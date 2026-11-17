@@ -1,0 +1,60 @@
+{
+  "title": "Tukar Outlook MSG ke PDF percuma, tanpa Outlook | GladOffice",
+  "description": "Simpan mesej Outlook MSG sebagai PDF tanpa memasang Outlook: subjek, pengepala, nama lampiran dan teks pada halaman A4. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar MSG ke PDF",
+  "lead": "Hasilkan PDF daripada mesej Outlook pada komputer tanpa Outlook. GladOffice membaca fail `.msg` dan menulis PDF.",
+  "app": "email",
+  "why": {
+    "h2": "Mengapa menukar MSG ke PDF",
+    "text": "Fail MSG hanya dibuka dalam Outlook dan beberapa program lain. PDF mesej itu dibuka pada sebarang peranti dan mudah dilampirkan pada laporan atau fail kes."
+  },
+  "steps": [
+    {
+      "title": "Buka MSG anda",
+      "text": "Tekan **Buka E-mel** pada halaman ini, kemudian pilih fail `.msg` yang anda seret keluar daripada Outlook atau terima sebagai lampiran."
+    },
+    {
+      "title": "Semak isi",
+      "text": "Pastikan teks mesej dipaparkan. Mesej yang hanya disimpan sebagai RTF termampat tiada teks untuk dimasukkan ke PDF."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Dokumen PDF (.pdf)** dan pilih tempat untuk menyimpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Subjek, pengirim dan penerima Kepada serta Sk dengan nama dan alamat mereka."
+    },
+    {
+      "text": "Masa mesej dihantar, ditulis dalam bahasa anda."
+    },
+    {
+      "text": "Nama lampiran, termasuk e-mel yang dilampirkan pada mesej."
+    },
+    {
+      "text": "Isi teks biasa yang disimpan oleh Outlook, atau teks isi HTML apabila tiada teks biasa, sebagai teks boleh dicari."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya teks ditulis: pemformatan Outlook, imej dan logo tandatangan tiada dalam PDF."
+    },
+    {
+      "text": "Lampiran disenaraikan mengikut nama tetapi tidak dibenamkan. Simpan dengan butang **Simpan** di sebelah setiap lampiran."
+    },
+    {
+      "text": "Penerima Skt tidak dipaparkan."
+    },
+    {
+      "text": "Halaman bersaiz A4."
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

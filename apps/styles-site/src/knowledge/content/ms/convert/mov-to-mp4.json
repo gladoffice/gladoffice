@@ -1,0 +1,74 @@
+{
+  "title": "Tukar MOV ke MP4 percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar video MOV iPhone dan Mac ke MP4 pada peranti anda. Jika seluruh video disimpan, imej disalin tanpa pengekodan semula. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar MOV ke MP4",
+  "lead": "Simpan QuickTime MOV sebagai MP4 yang diterima oleh lebih banyak aplikasi dan laman web.",
+  "app": "video",
+  "why": {
+    "h2": "Mengapa menukar MOV ke MP4",
+    "text": "iPhone dan perakam skrin Mac menyimpan video sebagai MOV. MP4 menyimpan jenis video yang sama, tetapi lebih banyak program, telefon dan borang muat naik menerima sambungan `.mp4`."
+  },
+  "steps": [
+    {
+      "title": "Pilih MOV anda",
+      "text": "Tekan **Buka Video** pada halaman ini, kemudian pilih fail `.mov`. Ia dibuka dan dimainkan dalam aplikasi Video. Anda juga boleh melepaskan fail pada tetingkap GladOffice."
+    },
+    {
+      "title": "Tandai bahagian jika anda mahukannya",
+      "text": "Untuk mengekalkan satu bahagian sahaja, tekan **Tetapkan permulaan** dan **Tetapkan pengakhiran** pada masa yang betul. Tanpa bahagian, seluruh video disimpan."
+    },
+    {
+      "title": "Simpan sebagai MP4",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Video MP4 (.mp4)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan. Tab kekal pada MOV anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Saiz imej video."
+    },
+    {
+      "text": "Apabila anda menyimpan seluruh video: imej H.264 atau H.265 dan bunyi AAC, disalin seadanya tanpa kehilangan data."
+    },
+    {
+      "text": "Trek bunyi, disalin atau dikodkan semula supaya sesuai dengan MP4."
+    },
+    {
+      "text": "Tempoh video, atau bahagian yang anda tandai."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bahagian yang tidak bermula tepat pada bingkai utama dikodkan semula sebagai H.264, yang mengurangkan sedikit kualiti."
+    },
+    {
+      "text": "Dalam pelayar tanpa WebCodecs, video dirakam semasa dimainkan: penyimpanan mengambil masa sepanjang video, dan imej dikodkan semula."
+    },
+    {
+      "text": "MOV H.265 (HEVC) kekal H.265 dalam MP4, jadi ia hanya dimainkan di tempat H.265 boleh dimainkan."
+    },
+    {
+      "text": "MP4 ditawarkan hanya apabila pelayar anda boleh mengekod H.264, walaupun imej disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "MOV mesti boleh dimainkan dahulu",
+      "paragraphs": [
+        "Aplikasi Video menukar apa yang boleh dimainkan oleh pelayar anda. MOV dengan kodek yang tidak dinyahkod oleh pelayar, seperti H.265 dalam sesetengah pelayar atau Apple ProRes, memaparkan \"Video ini tidak dapat dimainkan dalam pelayar ini\" dan tidak boleh ditukar di situ. Cuba fail yang sama dalam pelayar lain, atau pada peranti yang merakamnya."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa MP4 tiada dalam senarai Simpan Sebagai?",
+      "a": "Pelayar anda tiada pengekod H.264 yang boleh digunakan oleh halaman ini. Aplikasi Video menyemaknya apabila video dibuka dan hanya menyenaraikan apa yang boleh ditulis. Cuba pelayar lain, atau simpan sebagai WebM."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "convert/mp4-to-mp3",
+    "formats/mov",
+    "formats/mp4"
+  ]
+}

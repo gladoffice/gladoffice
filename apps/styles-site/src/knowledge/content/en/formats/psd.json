@@ -187,11 +187,5 @@
       "general: PSD, TIFF and PNG feature comparison, format specifications"
     ]
   },
-  "related": [
-    "formats/tiff",
-    "formats/png",
-    "convert/psd-to-png",
-    "apps/image",
-    "apps/design"
-  ]
+  "related": ["formats/tiff", "formats/png", "formats/jpg"]
 }

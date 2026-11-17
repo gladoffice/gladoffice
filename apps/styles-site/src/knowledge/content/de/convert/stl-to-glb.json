@@ -1,0 +1,67 @@
+{
+  "title": "STL kostenlos im Browser in GLB umwandeln | GladOffice",
+  "description": "Wandeln Sie ein STL-Netz lokal in GLB für Web, AR oder Spiele-Engines um. Modell vorher prüfen, alle Dreiecke erhalten. Kostenlos, ohne Upload oder Konto.",
+  "h1": "STL in GLB umwandeln",
+  "lead": "Erstellen Sie eine GLB aus einer 3D-Druckdatei, damit Webseiten, AR-Betrachter und Spiele-Engines sie anzeigen können.",
+  "app": "model",
+  "why": {
+    "h2": "Warum STL in GLB umwandeln?",
+    "text": "STL ist für 3D-Drucker gedacht. 3D-Webbetrachter, AR auf Telefonen und Spiele-Engines laden glTF, und GLB ist dessen Ein-Datei-Variante. Durch Umwandeln können Sie ein druckbares Bauteil auf einer Webseite oder in einer Szene zeigen."
+  },
+  "steps": [
+    {
+      "title": "Ihre STL wählen",
+      "text": "Drücken Sie auf dieser Seite **3D-Modell öffnen** und wählen Sie die `.stl`-Datei, binär oder als Text. Drehen Sie das Modell und prüfen Sie darunter Größe und Dreieckszahl."
+    },
+    {
+      "title": "Als GLB speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Binäres glTF-3D-Modell (.glb)** und den Speicherort. Der Tab bleibt bei Ihrer STL."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedes Dreieck an exakt denselben Koordinaten."
+    },
+    {
+      "text": "Die Normalen, die angeben, in welche Richtung jede Fläche zeigt."
+    },
+    {
+      "text": "Farben als Vertexfarben, wenn eine binäre STL sie enthält."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Größe wird nicht umgerechnet. STL-Zahlen sind meist Millimeter, glTF liest Meter. Ein Bauteil von 120 mm ist deshalb in der GLB 120 m lang. Skalieren Sie es im verwendenden Programm mit 0,001."
+    },
+    {
+      "text": "Die GLB erhält das einfache graue Material des Betrachters: hellgrau, matt und von beiden Seiten sichtbar."
+    },
+    {
+      "text": "Die ganze STL wird zu einem Netz. STL hat keine Teile oder Namen, die erhalten werden könnten."
+    },
+    {
+      "text": "Schalten Sie vor dem Speichern **Drahtgitter** aus: Ist es eingeschaltet, wird die GLB als Linien statt als Flächen geschrieben."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Den Maßstab am Einsatzort der GLB korrigieren",
+      "paragraphs": [
+        "Die App 3D-Modell schreibt die Zahlen unverändert. Stellen Sie im Webbetrachter, in der AR-App oder Spiele-Engine den Modellmaßstab auf 0,001, wenn die STL in Millimetern vorlag, oder auf 0,01 bei Zentimetern. Die Größenzeile in der App 3D-Modell zeigt die Zahlen der Datei, damit Sie die Einheit erkennen können."
+      ]
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/stl",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Ist die GLB kleiner als die STL?",
+      "a": "Verglichen mit einer Text-STL ja: GLB speichert Zahlen binär. Verglichen mit einer binären STL ist sie etwas größer, da sie für jede Ecke eines Dreiecks eine Normale speichert, während STL eine pro Dreieck speichert."
+    }
+  ]
+}

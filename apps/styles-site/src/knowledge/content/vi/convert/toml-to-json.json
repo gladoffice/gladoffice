@@ -1,0 +1,78 @@
+{
+  "title": "Đổi TOML sang JSON miễn phí, không tải lên | GladOffice",
+  "description": "Đổi tệp TOML như pyproject.toml hoặc Cargo.toml sang JSON. Miễn phí, không tải lên. Cách chuyển bảng, ngày tháng, số thực và chú thích sang JSON.",
+  "h1": "Đổi TOML sang JSON",
+  "lead": "Đổi tệp thiết lập TOML sang JSON cho tập lệnh, API hoặc công cụ đọc JSON. Bảng thành các đối tượng lồng nhau.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao nên đổi TOML sang JSON",
+    "text": "TOML là định dạng thiết lập của dự án Python (`pyproject.toml`), gói Rust (`Cargo.toml`) và nhiều công cụ khác. JSON dễ xử lý hơn trong chương trình khác và thể hiện rõ cách lồng bảng TOML."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp TOML",
+      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.toml`, hoặc thả tệp vào cửa sổ."
+    },
+    {
+      "title": "Lưu dưới dạng JSON",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **JSON (.json)** trong danh sách Loại tệp."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "JSON được ghi thành tệp mới; thẻ vẫn ở TOML của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bảng như `[tool.poetry]` thành đối tượng lồng nhau, còn mảng bảng (`[[bin]]`) thành mảng đối tượng."
+    },
+    {
+      "text": "Chuỗi, số nguyên, boolean và mảng."
+    },
+    {
+      "text": "Thứ tự khóa trong từng bảng."
+    },
+    {
+      "text": "Khóa có dấu chấm và bảng nội tuyến thành các đối tượng lồng nhau thông thường."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mất chú thích vì JSON không có chú thích."
+    },
+    {
+      "text": "Ngày và giờ thành văn bản dạng ISO, có thêm mili giây: `2024-01-02T10:00:00Z` thành `\"2024-01-02T10:00:00.000Z\"`."
+    },
+    {
+      "text": "Số thực không có phần lẻ mất `.0`: `1.0` thành `1`."
+    },
+    {
+      "text": "`inf` và `nan` thành `null` vì JSON không chứa được chúng."
+    },
+    {
+      "text": "Số nguyên lớn hơn 9,007,199,254,740,991 không đọc được chính xác, nên tệp không được chuyển đổi và dòng trạng thái nêu dòng có vấn đề."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON không có kiểu ngày tháng",
+      "paragraphs": [
+        "TOML có các giá trị ngày và giờ thực: ngày-giờ có độ lệch múi giờ, ngày-giờ cục bộ, ngày cục bộ và giờ cục bộ. JSON không có những kiểu này nên mỗi giá trị thành một chuỗi. Chương trình đọc JSON nhận văn bản và phải tự phân tích ngày tháng. Đổi JSON ngược sang TOML sẽ ghi các giá trị đó thành chuỗi trong dấu nháy, không phải ngày tháng."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-toml",
+    "convert/yaml-to-toml",
+    "convert/yaml-to-json",
+    "formats/toml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Nếu TOML có lỗi thì sao?",
+      "a": "Không ghi gì cả. Dòng trạng thái hiển thị `Không lưu được dưới dạng JSON:` cùng thông báo của bộ phân tích, nêu dòng và cột."
+    }
+  ]
+}

@@ -19,6 +19,16 @@ const STOP = '<style>*{animation:none!important}</style>'
 export const isSvgFile = (file: { type: string; name?: string }): boolean =>
   file.type === 'image/svg+xml' || (!file.type && /\.svg$/i.test(file.name ?? ''))
 
+/** an SVG library asset's markup: it carries `<gladoffice:asset>` metadata (svg-asset-library.md, 1) */
+export const isLibraryAsset = (svg: string): boolean => /<gladoffice:asset[\s>]/.test(svg)
+
+/** a dropped or uploaded file's markup when it is an SVG library asset, else null */
+export async function libraryAssetText(file: Blob & { name?: string }): Promise<string | null> {
+  if (!isSvgFile(file)) return null
+  const text = await file.text()
+  return isLibraryAsset(text) ? text : null
+}
+
 /** a `.json` file that may be a Lottie animation (`isLottie` decides once it is read) */
 export const isJsonFile = (file: { type: string; name?: string }): boolean =>
   file.type === 'application/json' || /\.json$/i.test(file.name ?? '')

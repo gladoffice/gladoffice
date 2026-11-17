@@ -1,0 +1,85 @@
+{
+  "title": "Convertir MIDI a MusicXML gratis en tu navegador | GladOffice",
+  "description": "Convierte MIDI a partitura MusicXML para MuseScore, Finale, Sibelius o Dorico. Notas cuantizadas y cada cambio documentado. Sin subir archivos.",
+  "h1": "Convertir MIDI a MusicXML",
+  "lead": "Convierte las notas de un MIDI en una partitura que abran los programas de notación. La conversión informa de cada nota que ha tenido que desplazar.",
+  "app": "music",
+  "why": {
+    "h2": "Por qué convertir MIDI a MusicXML",
+    "text": "Un MIDI dice qué teclas se pulsan y cuándo, pero no cómo se escribe la música. Los programas de notación importan MusicXML como partitura, con duraciones, ligaduras de prolongación, voces y armaduras ya resueltas."
+  },
+  "steps": [
+    {
+      "title": "Abre el archivo MIDI",
+      "text": "Pulsa **Abrir Música y partituras** en esta página, elige Archivo › Abrir… y selecciona el archivo `.mid` o `.midi`. Las notas aparecen en pentagramas, uno por pista y canal."
+    },
+    {
+      "title": "Lee el informe y ajusta la partitura",
+      "text": "El **Informe de conversión** enumera las notas ajustadas a la cuadrícula y todo lo omitido, por pista y compás. Corrige notas en el pentagrama o establece la tonalidad en **Ajustes de la canción** si el archivo no la tenía."
+    },
+    {
+      "title": "Exporta MusicXML",
+      "text": "Elige Archivo › Exportar › MusicXML…. Abre el archivo `.musicxml` en tu programa de notación."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las alturas. El importador nunca cambia una altura ni añade una nota."
+    },
+    {
+      "text": "Los eventos de tempo, indicación de compás y armadura, y las anacrusas claramente marcadas en el archivo."
+    },
+    {
+      "text": "Las notas que empiezan y terminan juntas forman un acorde; las solapadas se distribuyen en hasta ocho voces."
+    },
+    {
+      "text": "El pedal de resonancia como marcas Ped. y de liberación, en sus momentos exactos."
+    },
+    {
+      "text": "Los nombres de pista y la velocidad de pulsación de cada nota como volumen de reproducción en MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cada pulso se cuantiza a semicorcheas o tresillos de semicorchea, según encaje mejor con las notas. El informe señala las notas desplazadas más de una fusa."
+    },
+    {
+      "text": "Las duraciones se escriben con los valores escritos más largos, unidos con ligaduras a través de pulsos y barras de compás cuando hace falta."
+    },
+    {
+      "text": "Un archivo sin armadura se escribe en do mayor. El MusicXML exportado nombra cada nota de tecla negra como sostenido, por ejemplo la sostenido para si bemol."
+    },
+    {
+      "text": "Bombo, caja y charles del canal de percusión se escriben como notas; no se importan otros instrumentos de percusión."
+    },
+    {
+      "text": "Las claves, barras de unión y direcciones de plica se dejan a elección del programa de notación."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cuantización: qué hace la aplicación con los tiempos imprecisos",
+      "paragraphs": [
+        "Las notas tocadas en un teclado rara vez caen exactamente en el pulso. Para cada pulso de negra, el importador mide la distancia de las notas a una cuadrícula de semicorcheas y a otra de tresillos de semicorchea, y usa la que mejor encaje, con ritmo binario en caso de empate. Después mueve el inicio y el final de cada nota a esa cuadrícula.",
+        "Una importación MIDI no produce valores menores que una semicorchea o un tresillo de semicorchea. Los pasajes rápidos, como fusas, se fusionan en la cuadrícula y una nota que quedaría sin duración recibe un paso de cuadrícula; se informa de ambos casos."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué la parte de mi mano izquierda muestra varias voces?",
+      "a": "Las notas que se solapan sin empezar y terminar juntas no pueden compartir plica, por lo que pasan a voces separadas. Tocar legato suele producir estos solapamientos."
+    },
+    {
+      "q": "¿Se conservan los instrumentos?",
+      "a": "Cada pista conserva su nombre y su primer instrumento, y la parte MusicXML identifica ese instrumento. Se omiten los cambios de programa posteriores."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

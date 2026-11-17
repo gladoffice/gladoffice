@@ -1,0 +1,58 @@
+{
+  "title": "Đổi AVIF sang PNG miễn phí, giữ độ trong suốt | GladOffice",
+  "description": "Đổi AVIF sang PNG không mất dữ liệu trên thiết bị và giữ nền trong suốt. Miễn phí, không tài khoản. Hỗ trợ trình duyệt, HDR và các thay đổi khác.",
+  "h1": "Đổi AVIF sang PNG",
+  "lead": "Chuyển ảnh AVIF thành PNG giữ độ trong suốt và mở được gần như mọi nơi.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi AVIF sang PNG",
+    "text": "Đồ họa và ảnh tách nền AVIF từ trang web thường có nền trong suốt. PNG giữ nền đó, không mất dữ liệu và mở được trong trình sửa ảnh, phần mềm văn phòng, công cụ thiết kế chưa đọc AVIF."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp AVIF",
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.avif`. Vùng trong suốt hiện trên nền ô bàn cờ."
+    },
+    {
+      "title": "Lưu dưới dạng PNG",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** trong **Loại tệp**, rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Độ trong suốt, kể cả viền mềm."
+    },
+    {
+      "text": "Mọi pixel đúng như trình duyệt giải mã, không mất thêm dữ liệu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Màu được giữ ở 8 bit mỗi kênh nên AVIF 10-bit, 12-bit hoặc HDR mất phần độ sâu và dải sáng bổ sung."
+    },
+    {
+      "text": "AVIF động chỉ mở khung đầu."
+    },
+    {
+      "text": "PNG lớn hơn AVIF nhiều lần, đặc biệt với ảnh chụp."
+    },
+    {
+      "text": "Siêu dữ liệu trong AVIF (EXIF, XMP) không được sao chép."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khi trình duyệt không mở được AVIF",
+      "paragraphs": [
+        "Ứng dụng Hình ảnh dùng bộ giải mã AVIF của trình duyệt. Chrome, Edge, Firefox và Safari hiện nay đều có; trình duyệt cũ không mở tệp được. GladOffice có mang bộ mã hóa AVIF riêng nên lưu AVIF hoạt động ở mọi nơi."
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-jpg",
+    "convert/png-to-avif",
+    "convert/webp-to-png",
+    "formats/avif",
+    "formats/png"
+  ]
+}

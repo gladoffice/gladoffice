@@ -222,6 +222,20 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | DjVu & XPS    | `#E0ACE3`   | `#8F5194`     | `#7A3D7F`    | `#E0ACE3`    | `#EFC7F0`   |
   | CAD drawing   | `#FEACA1`   | `#A84C43`     | `#913831`    | `#FEACA1`    | `#FFC8BF`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
+  | Batch convert | rainbow     | `#2E7D32`     | `#1B5E20`    | `#81C784`    | `#A5D6A7`   |
+
+  **Batch convert is a rainbow** (owner, 2026-11-17): its tile is a 135° linear gradient
+  red → orange → yellow → green → blue → violet (`--kind-convert-1` … `-6` and
+  `--kind-convert-tile`), light `#E53935 #F57C00 #F4B400 #43A047 #1E88E5 #8E24AA`, dark
+  `#EF5350 #FB8C00 #F9B300 #43A047 #1E88E5 #AB47BC` (the end stops reach 3:1 on the surface
+  in both themes), with the white glyph like every editor tile. Where one solid colour is
+  needed (the card's hover border, text, the accent) it takes the gradient's middle, green:
+  `--kind-convert` `#43A047` and the accents in the table. Its glyph is our own (icons.ts,
+  `convertArcs`): two semicircular arcs with a gap at each side, the upper one going over and
+  pointing forward (down on the right), the lower one coming back (up on the left), each
+  with its own arrowhead, so it does not read as a browser reload. Other viewers stays
+  neutral. Test: `Batch convert is a rainbow with a green fallback in both themes`
+  (`apps/web/tests/kind-colours.test.ts`).
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
@@ -721,8 +735,9 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       `.docx .docm .dotx .dotm .doc .odt .rtf`; Spreadsheet `.xlsx .xlsm .csv .tsv .xls .ods`;
       Presentation `.pptx .glad .pptm .ppsx .ppt .odp` (a new deck saves as `.glad`);
       Design, Website & App and Video `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the
-      other text formats it lists; Music `.musicxml .gladmusic .mid .mxl .abc` (owner
-      decision, 2026-10-26).
+      other text formats it lists; Music `.musicxml .gladmusic .mid .abc` (owner
+      decision, 2026-10-26; `.mxl` left out on 2026-11-16: Music opens it but its Export
+      writes plain `.musicxml`, so it is `openOnly`).
     - **End bubble, exports only**: formats the editor writes but does not open, true to its export menus
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
@@ -1764,6 +1779,52 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
   `/new opens Home`.
 
+## Batch convert page (owner, 2026-11-16, Alpha)
+
+- **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
+  `description_convert` "Convert many files at once: documents, sheets, pictures, sound and
+  more"), a link to `#/convert`. Its colour is a **rainbow** and its icon two arcs that convert
+  back and forth (owner, 2026-11-17; Kind colours below). No format
+  bubbles, no template count; Hide and Move like the other cards; a layout saved before it
+  existed gets it after Other viewers. Other viewers and Batch convert are the two **page
+  cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,
+  `route`, `icon`), which Home, its hidden-items list, the layout's card list
+  (`home-layout.ts`) and the command palette read; nothing else names them one by one.
+- **Command palette.** "Batch convert" (`label_convert`) after the New entries goes to
+  `#/convert`. (The command palette list above gains it.)
+- **The page** (`#/convert`; conversions.md, 10): shown in Home's place like the Other viewers
+  page, with a Back to Home link and the heading "Batch convert"; its component, runner and
+  data load the first time it opens. Its address follows the links-to-routes rule: the card
+  and the palette entry are `<a href="#/convert">` handled in-app only for an unmodified
+  primary click (`plainClick`).
+- **Prefilled route.** `#/convert?to=<ext>&from=<ext>[,<ext>…]` (conversions.md, 10.4):
+  `to` preselects One format for all with that target, `from` limits Add files. Knowledge
+  pages link to it.
+- **Path redirects on the main site** (as New links; owner, 2026-11-16): the exact path
+  `/convert` goes to `/#/convert` and `/viewers` to `/#/viewers`, 302, keeping the query
+  (`/convert?to=pdf` reaches the page with `to=pdf`: the app reads the query from the hash
+  or, as a host may leave it, from the search). Never `/convert/*`: the converter's files
+  live under `/convert/manifest.json` and `/convert/<module>.<hash>/`. The Knowledge site's
+  conversion pages moved from `/convert` to `/conversions` so that `/convert` is the app's
+  (knowledge-site.md). The app itself has no language paths (a deep link takes `?lang=`),
+  so no redirect is repeated under a language prefix. `apps/web/public/_redirects` holds the
+  rules; `vite dev`, `vite preview` (`config/new-links.ts`), the static server used for
+  previews and the 4179 routing (`tools/serve-static.mjs`, which reads `_redirects` with
+  exact-path matching), the deploy check and the service worker's offline navigation do the
+  same (`apps/web/STATIC-HOSTING.md`).
+- **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
+- Tests: `Home ends with Other viewers and Batch convert, both page cards from the
+  registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
+  entries` (`apps/web/tests/shell-registry.test.ts`), `a layout saved before Batch convert
+  gets it after Other viewers` (`apps/web/tests/home-layout.test.ts`), `the command palette
+  offers Batch convert` (`apps/web/tests/components/command-palette.test.ts`), `the convert
+  route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
+  `/convert and /viewers redirect to their hash routes with the query, /convert/ files do
+  not` (`apps/web/tests/new-link-redirect.test.ts`), `the dev and preview servers redirect
+  /convert and /viewers` and the service worker's offline redirect
+  (`apps/web/tests/service-worker-cache.test.ts`); E2E `e2e/web/batch-convert.spec.ts`
+  (conversions.md, 10.5) and `/convert?to=pdf opens Batch convert with PDF chosen`.
+
 ## Deep links (owner decisions, 2026-10-28)
 
 Other sites of ours (the style site, `docs/spec/styles-site.md`) link into the app with two
@@ -1809,6 +1870,9 @@ of New links); the static site pages (About, Privacy, …) do not read them.
   `tools/serve-static.mjs`, which follows the build's `_redirects`; nginx needs
   `$is_args$args`; `apps/web/STATIC-HOSTING.md`). The service worker answers the same redirect
   offline and serves the cached shell for a navigation to the app's own address with a query.
+- **`/#/install`** opens the Install dialog over Home, from any page or site of ours
+  (Install › Address); unlike the parameters above it stays in the address while the dialog
+  is open.
 - **Used once.** Before the first render the app removes `lang`, `template`, `format` and `style` from the address
   with `history.replaceState`, keeping the hash route and any other parameter, so a reload or
   Back never switches the language again or makes a second document; the new document's tab then
@@ -2041,7 +2105,9 @@ file is written`, `Save As preselects the format the editor's title names`. Save
   export arrives, fails, times out or the signal aborts. That editor talks only to the
   asking frame, never to the shell: it opens no tab and leaves no recent file or
   recovery copy. Failures reject with an `Error` already in the user's language; an
-  abort rejects with an `AbortError`. Acceptance: `shell converts an Office file to PDF
+  abort rejects with an `AbortError`. The hidden frame is `apps/web/src/hidden-editor.ts`
+  (`openHidden`), shared with Batch convert (conversions.md 10.3), which also mounts page
+  kinds in a hidden container of the shell page. Acceptance: `shell converts an Office file to PDF
 in a hidden editor` (`apps/web/tests/components/office-pdf.test.ts`), `a Word document becomes a
 PDF through the PDF editor's platform` (`e2e/web/pdf-office-convert.spec.ts`).
 - **Capture timeout.** A capture fails after 120 s without an answer. An editor whose
@@ -2232,11 +2298,12 @@ shows no busy ring while the save type or the file picker is open`
 
 Status messages, errors and offers such as "Update ready · Reload" appear in one live
 region (`#notices`, `aria-live="polite"`; each notice is `role="status"`, or `alert` for
-an error). Plain status messages leave after 7 s; errors and notices with actions (one
-or more buttons) stay until dismissed. A notice never takes focus. The shell's own notices are worded when
+an error). Plain status messages leave after 7 s; errors, notices with actions (one
+or more buttons) and notices that name what an import left out stay until dismissed: the
+user must not miss them, and a slow opening could outlast the timer. A notice never takes focus. The shell's own notices are worded when
 shown, so one that stays follows a language switch; a note an editor already translated
-is shown as written. Test: `a notice that stays follows a language switch; an editor
-note stays as written`.
+is shown as written. Tests: `a notice that stays follows a language switch; an editor
+note stays as written`, `a plain notice leaves after 7 s; one asked to stay waits to be dismissed`.
 
 - **Wide windows:** a stack at the bottom inline-end corner, over the page.
 - **Phones (650px and narrower):** a strip between the header and the editor, in the
@@ -2302,6 +2369,19 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   iOS), the hint is gone and the About and palette entries read **Offline use** and open
   the same dialog in its installed state. Installing (`appinstalled`) switches them at
   once.
+- **Address** (owner decision, 2026-11-16). The dialog has a fixed, linkable hash route,
+  `#/install` (`INSTALL_ROUTE`, `apps/web/src/install.ts`), so other pages can link to it
+  (the Knowledge site's "Works offline" card links to `/#/install`). Opening that address
+  (a cold load, an edited address, Back or Forward) shows the dialog over Home; closing it
+  leaves Home's address. Every entry that opens the dialog sets the address too: About's
+  **Install** (or **Offline use**, or the desktop app's **Updates and storage**) and the
+  hint's **How to install** are `<a href="#/install">` links that handle only an unmodified
+  primary click in place (`plainClick`, Links to routes), over whatever is in front, with a
+  history entry of their own, so Back or closing returns to the address it was opened over;
+  a modified click opens the address in a new tab. The palette's entry and the hidden-items
+  dropdown's Open do the same through `openInstall`. Any other address closes the dialog.
+  The music library's address works the same way (`apps/web/src/lib/hash-overlay.ts`).
+  In the desktop app the address opens Updates and storage, the dialog in its place.
 - **The hint** has a close button; closing it puts it in Home's hidden-items dropdown
   and stores the choice with the Home layout. Restore returns the hint; Open shows the
   dialog. It never shows where the browser cannot install (desktop Firefox outside
@@ -2448,7 +2528,8 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   the choice lives in one place, `markIcon` in `InstallDialog.svelte`). Each mark cell
   carries its meaning as its accessible label and title. Colours come from the theme
   tokens; every button and link has the pointer cursor.
-- Tests (`apps/web/tests/install.test.ts`): `detects the browser and system from client
+- Tests (`apps/web/tests/install.test.ts`): `the install route names the Install dialog and
+nothing else`, `detects the browser and system from client
 hints, else the user agent`, `an iPad asking for the desktop page gets the iOS steps`,
   `each browser and system gets its own steps first`, `an installed app or the desktop
 app shows no install entry`, `the hint hides once dismissed and where installing is
@@ -2462,7 +2543,10 @@ downloads deletes every cache but the shell's and nothing else`, `clearing all d
 every cache, database and storage of the origin and unregisters the worker`;
   (`apps/web/tests/offline-plan.test.ts`) `the offline plan lists the converter, every OCR
 language and the cut-out's WebAssembly build with their sizes`. Home storage acceptance:
-  `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`). Acceptance
+  `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
+  (`apps/web/tests/components/install-route.test.ts`) `opening Install adds #/install, and
+closing it returns to the address it was opened over`, `the #/install address opens Install
+over Home, and closing it leaves Home`. Acceptance
   (`e2e/web/install-guide.spec.ts`, Chromium): `the About dialog's Install opens the
 comparison with the reader's system first`, `without an install prompt the install
 buttons show the reader's steps`, `without an install prompt the install buttons show the
@@ -2470,7 +2554,9 @@ reader's steps (Safari emulated)`, `the Install dialog keeps its title and close
 visible while its content scrolls`, `clearing offline downloads keeps a recovery copy`, `clearing all data
 removes the recovery copy after the confirmation`, `the full web app downloads every feature with
 progress and Cancel`, `the installed app shows the full and light switch`, `the Home
-install hint opens the dialog and stays dismissed after a reload`.
+install hint opens the dialog and stays dismissed after a reload`, `the #/install address
+opens the Install dialog over Home from a cold load and closing it leaves Home`, `About's
+Install is a link to #/install and Back closes the dialog`.
 
 ## Focus
 
@@ -2484,6 +2570,19 @@ editor reaches it: the shell asks for the focus right after `initialize`, and th
 takes it before it reports `mounted`, not a round trip later (`apps/web/src/editor-runtime.ts`;
 `apps/web/tests/editor-runtime-focus.test.ts` `a focus asked while the editor loads is taken
 as it mounts, before mounted`).
+A focus the shell hands over shows no focus ring: it is not the user's keyboard focus. The
+hand-over in an island's frame focuses with `focusVisible: false` (`apps/web/src/focus-guard.ts`);
+an editor mounted in the page follows the shell's own focus, which a pointer press leaves
+without a ring. A new frame takes a script's first focus as keyboard focus in Chromium and
+WebKit, so the PDF editor's page stage, which keeps the browser's own ring, showed it around
+the whole document on open (2026-11-17). The editor still holds the focus, so its shortcuts
+work at once, and a focus the user moves with Tab shows its ring as before; the Audio editor,
+whose whole editor takes the keys, showed none and now draws an inset ring in its accent.
+Acceptance: `a focus handed over shows no focus ring` (`apps/web/tests/focus-guard.test.ts`);
+E2E `e2e/web/focus-on-open.spec.ts`: `<card> opens without a focus ring and Tab shows one`
+over Home's create cards, the Other viewers page and Batch convert, `<kind> opens a file
+without a focus ring and Tab shows one` over the viewers, `PDF keys work right after opening
+without a focus ring` and `PDF Tab back into the page stage shows its ring`.
 
 ## Stored data from older versions
 
@@ -2548,7 +2647,7 @@ Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Do
 Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards, in Home's order, with the
-card's name and action (`homeCategories`, `createNew`: New Website opens a blank website as the
+card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the
 Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), About GladOffice, Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language, AI
 settings, and opening or closing the AI assistant (while a provider is configured
@@ -2646,7 +2745,14 @@ Editor wrappers supply commands only. Only the trigger's background colours vary
 The shared component owns the font, size, padding, radius, border, text colour,
 hover/active/focus effects, transitions, opening and closing motion, positioning,
 menu width, item height, separators, checked items and keyboard behaviour. No editor
-overrides these styles. Menu command lists may differ. File menus and submenus are
+overrides these styles. Every `file-menu.css` rule that sets an element's margin, padding
+or border has at least two classes' specificity, so an editor's scoped reset
+(`.gladoffice-artboard *` sets them to zero) cannot tie with it and win by load order;
+every focus rule that sets an outline outranks an editor's keyboard focus rule (Artboard's
+`.gladoffice-artboard .artboard-root :where(button, …):focus-visible`, three classes' weight).
+Acceptance: `the File menu's box rules outrank an editor's scoped reset` and `the File
+menu's focus rings outrank an editor's keyboard focus rule`
+(`packages/ui/tests/file-menu.test.ts`). Menu command lists may differ. File menus and submenus are
 implemented in this shared component. Docs' File › Export
 submenu contains the two HTML formats; PDF and page-image exports keep their File entries
 ([docs-export-lifecycle.md](docs-export-lifecycle.md)). Opening with a click or the

@@ -2,7 +2,7 @@
   "title": "Convert GIF to PDF free, in your browser, no upload | GladOffice",
   "description": "Put GIF images, charts and old scans into a PDF on your own device. One page per GIF; an animated GIF becomes one still page. Free, no upload, no account.",
   "h1": "Convert GIF to PDF",
-  "lead": "Turn GIF files, such as simple charts, logos or old scanned pages, into a PDF. The conversion runs in your browser.",
+  "lead": "Turn GIF files, such as simple charts, logos or old scanned pages, into a PDF.",
   "app": "pdf",
   "why": {
     "h2": "Why convert GIF to PDF",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the PDF app",
-      "text": "Press **Open PDF** on this page.",
+      "title": "Open Combine files",
+      "text": "Press **Open PDF** on this page, then choose Home › Combine files. The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.",
       "src": [
-        "docs/spec/shell.md › New links (PDF)"
-      ]
-    },
-    {
-      "title": "Choose Home › Combine files",
-      "text": "The Combine files into a PDF dialog opens. Remove the open PDF from the list if you do not want it.",
-      "src": [
+        "docs/spec/shell.md › New links (PDF)",
         "apps/pdf/src/locales/en.json ribbon.home.combine, addFiles.titleCreate, addFiles.remove"
       ]
     },

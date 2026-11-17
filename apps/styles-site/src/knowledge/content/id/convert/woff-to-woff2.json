@@ -1,0 +1,53 @@
+{
+  "title": "Konversi WOFF ke WOFF2 gratis, perbarui font web | GladOffice",
+  "description": "Ubah font web WOFF ke WOFF2 di browser: tabel diekstrak dari zlib lalu dikemas ulang dengan Brotli. Gratis, tanpa unggah atau akun, berfungsi luring.",
+  "h1": "Konversi WOFF ke WOFF2",
+  "lead": "Pindahkan font web lama ke format yang diutamakan browser saat ini. Font diekstrak dan dikemas ulang, dengan semua tabel tetap tidak berubah.",
+  "app": "font",
+  "why": {
+    "h2": "Alasan mengonversi WOFF ke WOFF2",
+    "text": "WOFF mengompresi setiap tabel secara terpisah dengan zlib. WOFF2 mengompresi seluruh font dengan Brotli dan merupakan format yang digunakan browser modern serta layanan font. Jika situs masih hanya mencantumkan WOFF, menambahkan WOFF2 memungkinkan browser mengambil berkas yang lebih baru."
+  },
+  "steps": [
+    {
+      "title": "Buka WOFF Anda",
+      "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.woff`. Telusuri tampilan Glif untuk memastikan font memiliki karakter yang diperlukan situs Anda."
+    },
+    {
+      "title": "Simpan sebagai WOFF2",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Font Web (.woff2)**, lalu pilih lokasi penyimpanan. Penulis WOFF2 baru dimuat saat ini."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap tabel font, tanpa perubahan: tabel WOFF didekompresi ke byte aslinya dan disimpan apa adanya dalam WOFF2."
+    },
+    {
+      "text": "Garis bentuk TrueType atau CFF, sesuai yang dimiliki font."
+    },
+    {
+      "text": "Nama font, sehingga aturan `@font-face` yang menyebut keluarga font tetap berfungsi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Blok metadata dan blok data privat WOFF tidak terbawa."
+    },
+    {
+      "text": "Besarnya pengurangan ukuran bergantung pada font. Kompresor Brotli GladOffice dan tabel garis bentuk tanpa transformasinya mengemas kurang rapat dibanding encoder Google, sehingga penghematan dibanding WOFF mungkin kecil."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/otf-to-woff2",
+    "convert/woff-to-ttf",
+    "formats/woff",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Perlukah saya menyimpan WOFF di situs saya?",
+      "a": "Hanya untuk browser yang sangat lama. Cantumkan WOFF2 terlebih dahulu dalam `@font-face`; browser yang membacanya tidak pernah mengunduh WOFF."
+    }
+  ]
+}

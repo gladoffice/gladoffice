@@ -1,0 +1,69 @@
+{
+  "title": "PNG na WebP za darmo, z przezroczystością | GladOffice",
+  "description": "Konwertuj grafiki PNG na mniejsze WebP na swoim urządzeniu. Z przezroczystością, stratnie, z wybraną jakością. Za darmo, bez konta. Instrukcja i FAQ.",
+  "h1": "Konwersja PNG na WebP",
+  "lead": "Zmniejsz obrazy PNG do internetu, zachowując przezroczyste tło.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować PNG na WebP",
+    "text": "Pliki PNG ze zdjęciami i dużymi grafikami są ciężkie. WebP zachowuje przezroczystość jak PNG, ale zwykle daje znacznie mniejszy plik, więc strona z wieloma obrazami ładuje się szybciej."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PNG",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.png`."
+    },
+    {
+      "title": "Zapisz jako WebP",
+      "text": "Wybierz Plik › Zapisz jako… i **Obraz WebP (.webp)** w polu **Zapisz jako typ**. Okno **Jakość** ma suwak od 1 do 100, początkowo 90, i wynikowy rozmiar. Naciśnij **OK** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Przezroczystość: przezroczyste i półprzezroczyste piksele pozostają przezroczyste."
+    },
+    {
+      "text": "Wszystkie widoczne warstwy, spłaszczone do jednego obrazu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP jest zapisywany stratnie, z wybraną jakością, a nie bezstratnie. Drobny tekst i cienkie linie mogą się lekko rozmyć."
+    },
+    {
+      "text": "Plik zapisuje koder WebP przeglądarki. Chrome, Edge i Firefox go mają. Safari nie: tam plik zawiera dane PNG pod nazwą `.webp`, więc do konwersji użyj innej przeglądarki."
+    },
+    {
+      "text": "16-bitowy PNG jest zapisywany z 8 bitami na kanał, bo tyle obsługuje WebP."
+    },
+    {
+      "text": "Tekst zapisany w PNG (tytuł, autor, program) nie jest kopiowany."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Aplikacja Obraz zapisuje stratny WebP",
+      "paragraphs": [
+        "WebP ma tryb bezstratny, ale aplikacja Obraz zapisuje stratny WebP. W przypadku zrzutów ekranu z tekstem i grafiki pikselowej, które muszą pozostać dokładne, zachowaj PNG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego mój WebP jest większy od PNG?",
+      "a": "Może tak być w przypadku małych, jednolitych grafik, takich jak ikony z niewielką liczbą kolorów, które PNG już dobrze przechowuje. W takim przypadku zachowaj PNG."
+    },
+    {
+      "q": "Czy mogę zmniejszyć obraz w pikselach przed konwersją?",
+      "a": "Tak. Wybierz Obraz › Rozmiar obrazu… i ustaw szerokość i wysokość w pikselach lub procentach, a następnie zapisz jako WebP. Możesz też go przyciąć."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-webp",
+    "convert/webp-to-png",
+    "convert/png-to-avif",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/webp"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Konversi WAV ke FLAC gratis, lossless, tanpa unggah | GladOffice",
+  "description": "Kompresi WAV ke FLAC lossless di perangkat Anda, sekitar separuh ukuran, semua sampel utuh. 16 atau 24-bit, hingga 8 kanal. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi WAV ke FLAC",
+  "lead": "Perkecil rekaman WAV menjadi sekitar separuh ukurannya tanpa kehilangan satu sampel pun.",
+  "app": "audio",
+  "why": {
+    "h2": "Alasan mengonversi WAV ke FLAC",
+    "text": "FLAC menyimpan sampel yang persis sama dengan WAV dalam sekitar separuh ruang, dan memiliki tempat untuk tag serta sampul. Ini format yang lazim untuk menyimpan rekaman dan koleksi musik tanpa kehilangan data."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas WAV Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.wav`."
+    },
+    {
+      "title": "Simpan sebagai FLAC",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio FLAC, 16-bit (.flac)** pada Simpan sebagai jenis, lalu simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap sampel WAV 16-bit atau 24-bit, secara persis."
+    },
+    {
+      "text": "Kedalaman bit: WAV 16-bit menghasilkan FLAC 16-bit, WAV 24-bit menghasilkan FLAC 24-bit."
+    },
+    {
+      "text": "Laju sampel, berapa pun nilainya."
+    },
+    {
+      "text": "Setiap kanal, hingga delapan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV 32-bit atau floating-point ditulis sebagai FLAC 24-bit, batas tertinggi yang ditulis encoder. Suara di atas skala penuh dipotong."
+    },
+    {
+      "text": "WAV 8-bit ditulis sebagai FLAC 16-bit."
+    },
+    {
+      "text": "FLAC tidak memiliki tag atau sampul; satu-satunya blok metadata adalah `STREAMINFO` dengan checksum MD5 suara."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Encoder FLAC",
+      "paragraphs": [
+        "Encoder ini milik GladOffice sendiri: encoder mencoba prediktor tetap dan LPC serta pengodean Rice untuk setiap blok. Mendekode berkas mengembalikan sampel yang sama. Encoder berjalan di worker latar belakang dan hanya dimuat saat pertama kali Anda menyimpan FLAC."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "Apakah FLAC dapat diputar di mana saja?",
+      "a": "FLAC dapat diputar di kebanyakan pemutar musik dan browser modern. Sebagian perangkat lama dan stereo mobil memerlukan MP3."
+    }
+  ]
+}

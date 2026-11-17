@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { choreograph } from '@gladoffice/artboard/animation/choreograph'
 import { loadMotionContext, planTemplateV2 } from '../tools/auto-animate-core.mjs'
+import { VIDEO_CATEGORIES } from '../scripts/validate-core.mjs'
 
 /** family → its flagship deck (geometric-ornament has none: its website) */
 const FLAGSHIPS: Record<string, string> = {
@@ -89,32 +90,14 @@ describe('hand-made flagship motion: print, paper, craft, ornament, building and
 
 // --- video, short-form and app flagships (feat/flagship-video-app) ---
 
-/** videos, mobile videos and stories: hook, beat, kinetic type and an end card */
+/**
+ * videos, mobile videos and stories: hook, beat, kinetic type and an end card (the others
+ * became Design templates and left the library, template-semantics.md, Design templates from
+ * video templates)
+ */
 const VIDEO_FLAGSHIPS: [family: string, id: string][] = [
-  ['swiss', 'mobile-video-afterimage-speedrun-relay-astra40'],
-  ['photo-editorial', 'mobile-video-bristol-cat-soft-corner-g7100'],
-  ['photo-cinematic', 'mobile-video-heavy-rotation-g2270'],
-  ['digital-neon', 'mobile-video-valentine-vaporwave-synthwave-g214'],
-  ['photo-studio', 'mobile-video-drift-audio-sleeve-g9270'],
-  ['stitch-textile', 'mobile-video-maya-theo-coastal-chart-g11022'],
-  ['vector-flat', 'mobile-video-root-renew-earth-dial-g3296'],
-  ['photo-film', 'mobile-video-night-reading-tide-g13007'],
-  ['art-deco', 'story-gilded-hour-stage-model-g3273'],
-  ['natural-history', 'story-hollow-hour-moth-study-g3329'],
-  ['constructivist', 'story-rolling-meeple-woven-game-g3081'],
-  ['photo-editorial', 'story-neon-thread-hourglass-g13145'],
-  ['dye-cloth', 'story-wildstem-open-wrapper-g7031'],
-  ['quiet-minimal', 'story-clay-studio-night-sign-g13321'],
-  ['folk-painting', 'story-local1000-quote-of-the-day-minimal-g20912'],
-  ['pen-line', 'video-one-good-turn-motion-g10446'],
   ['paper-layers', 'video-our-family-day-nz-g10709'],
-  ['watercolour', 'video-oat-and-ink-film-g12182'],
-  ['toy-clay', 'video-prairie-paper-market-g4250'],
   ['collage-scrapbook', 'video-kit-repair-open-day-g8495'],
-  ['pastel-crayon', 'video-india-harbour-sessions-video-titles-g4582'],
-  ['relief-print', 'video-jamaica-open-pace-programme-storyboard-g6080'],
-  ['doodle-cartoon', 'video-first-song-night-g12499'],
-  ['gouache', 'video-handwoven-release-g6181'],
 ]
 
 /** apps: screen arrivals by shared axis, container transform or fade through; presses */
@@ -146,8 +129,12 @@ describe('hand-made flagship motion: video, short-form and apps', () => {
   for (const [, id] of VIDEO_FLAGSHIPS)
     it(`${id} times every page and opens with motion in its first second`, () => {
       const t = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'))
+      // video templates may cut short montage shots, down to the motion checker's
+      // shot-length floor (families-and-choreographies.md 4.18, item 8; checker.md)
+      const video = VIDEO_CATEGORIES.includes(t.category)
       for (const p of t.pages) {
-        expect(p.advanceAfter).toBeGreaterThan(2000)
+        if (video) expect(p.advanceAfter).toBeGreaterThanOrEqual(400)
+        else expect(p.advanceAfter).toBeGreaterThan(2000)
         const auto = p.elements.flatMap(
           (e: { animation?: { trigger: string; delay: number; order: number } }) =>
             e.animation?.trigger === 'auto' ? [e.animation] : [],
@@ -251,7 +238,6 @@ const SIGNATURE_SWAPS: [id: string, page: number, element: string, effect: strin
     'trial-frame',
     'halftone-develop',
   ],
-  ['story-local1000-cybersecurity-tips-phishing-g20681', 0, 'screen-frame', 'crt-on'],
   ['presentation-iznik-lale-woven-trade-g9176', 0, 'e182', 'tile-flip'],
   ['presentation-dot-retro-futurism-space-tourism-g9394', 0, 'art-hero0', 'crt-on'],
   ['presentation-dot-retro-futurism-space-tourism-g9394', 3, 'p4-ph1', 'glitch-in'],

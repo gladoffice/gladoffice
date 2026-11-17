@@ -1,0 +1,63 @@
+{
+  "title": "Converti TSV in CSV gratis, tabulazioni in virgole | GladOffice",
+  "description": "Trasforma file separati da tabulazioni in CSV nel browser. Campi con virgole racchiusi correttamente, output UTF-8. Gratis, senza caricamenti o account.",
+  "h1": "Converti TSV in CSV",
+  "lead": "Sostituisci le tabulazioni tra campi con virgole, aggiungendo le virgolette richieste da CSV.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire TSV in CSV",
+    "text": "Molti moduli d'importazione accettano solo `.csv`. Sostituire a mano tabulazioni con virgole rompe i campi che contengono già virgole, come indirizzi o numeri con separatori delle migliaia. Una vera conversione racchiude quei campi tra virgolette."
+  },
+  "steps": [
+    {
+      "title": "Apri il file TSV",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… oppure trascina il file `.tsv` nella finestra. Un `.tsv` si apre sempre con la tabulazione come delimitatore."
+    },
+    {
+      "title": "Esporta CSV",
+      "text": "Scegli File › Esporta CSV… e scegli dove salvare `<name>.csv`. Il `.tsv` resta aperto e invariato."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni riga e campo, nello stesso ordine."
+    },
+    {
+      "text": "Campi con virgole, virgolette o interruzioni di riga, ora racchiusi tra virgolette per restare un solo campo."
+    },
+    {
+      "text": "Zeri iniziali e ID lunghi, letti come testo."
+    },
+    {
+      "text": "Qualsiasi set di caratteri: il TSV viene letto nella propria codifica e il CSV scritto in UTF-8 con indicatore dell'ordine dei byte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le tabulazioni tra campi diventano virgole."
+    },
+    {
+      "text": "Le righe terminano con interruzioni Windows (CRLF), qualunque cosa usasse il TSV."
+    },
+    {
+      "text": "I valori vengono scritti come visualizzati dal foglio: una colonna formattata, ad esempio in valuta, viene esportata in quella forma."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Il mio file è un .txt separato da tabulazioni. Come lo converto?",
+      "a": "Rinominalo con finale `.tsv`, poi aprilo. Un `.txt` si apre in [Codice e testo](apps/text) come testo semplice, non come tabella."
+    },
+    {
+      "q": "Posso pulire i dati prima di convertire?",
+      "a": "Sì. Il file è un normale foglio: ordina, filtra, usa Rimuovi duplicati o modifica celle, poi esporta. Salva sul `.tsv` stesso riscrive TSV."
+    }
+  ],
+  "related": [
+    "convert/csv-to-tsv",
+    "convert/tsv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/csv"
+  ]
+}

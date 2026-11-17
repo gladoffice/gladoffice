@@ -12,7 +12,7 @@
   import { previewsContent } from './templates'
   import { readTilePreview, storeTilePreview, type TilePreview } from './templatePreview'
   import { inView } from '@gladoffice/ui/in-view'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import TemplateTile from './TemplateTile.svelte'
   import LazyPart from '../LazyPart.svelte'

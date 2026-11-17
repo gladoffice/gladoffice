@@ -1,0 +1,69 @@
+{
+  "title": "Konversi WebP ke PDF gratis di browser tanpa unggah | GladOffice",
+  "description": "Ubah gambar WebP dari situs web ke PDF di perangkat Anda. Satu gambar per halaman, tanpa kompresi tambahan, ukuran pas, A4, atau Letter. Gratis, tanpa unggah.",
+  "h1": "Konversi WebP ke PDF",
+  "lead": "Masukkan gambar WebP, seperti gambar yang disimpan dari halaman web, ke dalam PDF yang dapat dicetak, dikirim, atau diunggah.",
+  "app": "pdf",
+  "why": {
+    "h2": "Alasan mengonversi WebP ke PDF",
+    "text": "Banyak situs web menyajikan gambar sebagai WebP, sehingga gambar yang Anda simpan dari halaman sering berakhiran `.webp`. Formulir unggahan, printer, dan program lama sering menolak WebP tetapi menerima PDF."
+  },
+  "steps": [
+    {
+      "title": "Buka Gabung file",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabung file. Dialog Gabungkan file menjadi PDF terbuka. Hapus PDF yang terbuka dari daftar jika tidak Anda inginkan."
+    },
+    {
+      "title": "Tambah file WebP",
+      "text": "Tekan **Tambah file…** atau jatuhkan berkas `.webp` ke dialog. Seret baris untuk mengurutkannya."
+    },
+    {
+      "title": "Pilih ukuran halaman",
+      "text": "Pada Gambar, pilih **Sesuaikan dengan gambar**, **A4**, atau **Letter**."
+    },
+    {
+      "title": "Buat dan simpan",
+      "text": "Tekan **Buat PDF**, lalu pilih File › Simpan di tab baru."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Gambar sesuai tampilan browser, pada ukuran piksel penuhnya."
+    },
+    {
+      "text": "Piksel yang didekode masuk ke PDF tanpa kompresi JPEG, sehingga tidak ada kehilangan baru."
+    },
+    {
+      "text": "Berkas WebP lossless maupun lossy dapat digunakan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP animasi menghasilkan satu halaman diam: browser menyerahkan satu bingkai."
+    },
+    {
+      "text": "WebP lossy mempertahankan sedikit keburaman yang sudah ada; konversi tidak dapat mengembalikan detail."
+    },
+    {
+      "text": "Dengan **Sesuaikan dengan gambar**, ukuran halaman dihitung pada 96 piksel per inci."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Browser mana yang dapat mengonversi WebP ke PDF?",
+      "a": "Versi terbaru Chrome, Edge, Firefox, dan Safari semuanya mendekode WebP, sehingga konversi berfungsi pada masing-masing browser."
+    },
+    {
+      "q": "Bisakah saya mencampur WebP dengan JPG dan PNG dalam satu PDF?",
+      "a": "Ya. Dialog Gabung file menerima gambar PNG, JPEG, GIF, BMP, dan WebP sekaligus, bersama PDF dan berkas Office."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/png-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/webp",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "title": "Ubah takarir SRT ke VTT gratis tanpa unggahan | GladOffice",
+  "description": "Jadikan takarir SubRip .srt sebagai WebVTT .vtt untuk pemutar video HTML5. Gratis, di browser, tanpa unggahan. Waktu, huruf miring, dan pemisah baris tetap.",
+  "h1": "Ubah SRT ke VTT",
+  "lead": "Jadikan takarir SubRip sebagai WebVTT, format takarir yang diputar browser web dengan elemen HTML `<track>`. Waktu dan teks tetap sama.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa mengubah SRT ke VTT",
+    "text": "SRT adalah berkas takarir paling umum, tetapi browser tidak memutarnya di halaman web. Elemen HTML `<track>` membaca WebVTT, sehingga video di situs memerlukan takarir berupa `.vtt`."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas SRT Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.srt`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai VTT",
+      "text": "Pilih File › Simpan Sebagai…, lalu **Takarir WebVTT (.vtt)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "VTT ditulis sebagai berkas baru; tab tetap menampilkan SRT Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap cue beserta waktu mulai dan akhirnya, hingga milidetik."
+    },
+    {
+      "text": "Teks, termasuk pemisah baris di dalam cue."
+    },
+    {
+      "text": "Huruf miring, tebal, dan garis bawah: `<i>`, `<b>`, dan `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Berkas dimulai dengan baris `WEBVTT` yang diwajibkan WebVTT."
+    },
+    {
+      "text": "Waktu memakai titik sebelum milidetik: `00:00:01,000` menjadi `00:00:01.000`."
+    },
+    {
+      "text": "Nomor cue dihilangkan. Nomor bersifat opsional dalam WebVTT."
+    },
+    {
+      "text": "`<font color>` dan tag lain dihapus, sehingga warna hilang. Teks di dalamnya tetap."
+    },
+    {
+      "text": "Kode posisi seperti `{\\an8}` tidak dikonversi dan tetap dalam teks. Hapus, atau atur posisi `line:` pada cue secara manual."
+    },
+    {
+      "text": "Berkas ditulis sebagai UTF-8, apa pun pengodean yang dipakai SRT."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "SRT lama dalam pengodean lain",
+      "paragraphs": [
+        "Banyak SRT disimpan dalam pengodean lama seperti Windows-1252, GB18030, atau Big5. Aplikasi Kode & Teks mendeteksi pengodean saat membuka berkas, dan bilah status menampilkannya. Jika huruf terlihat salah, pakai pemilih pengodean pada bilah status untuk membuka ulang dengan pengodean benar sebelum konversi. VTT selalu UTF-8, yang diharapkan browser."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bagaimana memakai VTT di halaman web?",
+      "a": "Tambahkan elemen `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` di dalam elemen `<video>`. Browser menampilkan cue sesuai waktunya."
+    },
+    {
+      "q": "Bagaimana jika SRT saya memiliki cue rusak?",
+      "a": "Blok tanpa baris waktu valid dilewati. Cue lain dikonversi."
+    }
+  ],
+  "related": [
+    "convert/vtt-to-srt",
+    "formats/srt",
+    "formats/vtt",
+    "formats/mp4",
+    "apps/video",
+    "apps/text"
+  ]
+}

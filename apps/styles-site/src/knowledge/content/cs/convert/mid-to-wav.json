@@ -1,0 +1,86 @@
+{
+  "title": "MIDI do WAV zdarma, 16 či 24 bitů, bez nahrávání | GladOffice",
+  "description": "Vykreslete MIDI do nekomprimovaného WAV v prohlížeči, 16 či 24 bitů. Pro úpravy, mixování nebo vypálení na CD. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod MIDI na WAV",
+  "lead": "Vykreslete noty souboru MIDI do nekomprimovaného audia. GladOffice je přehraje vlastními nástroji a zapíše 16bitový nebo 24bitový soubor WAV.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převádět MIDI na WAV",
+    "text": "Audio editory, video editory a digitální zvukové pracovní stanice bez potíží přijímají WAV, který nemá ztráty kompresí. Je obvyklou volbou, když se bude zvuk později upravovat, mixovat nebo znovu kódovat."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor MIDI",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.mid` nebo `.midi`. Pokud se zobrazí **Zpráva o převodu**, přečtěte si ji."
+    },
+    {
+      "title": "Zkontrolujte zvuk",
+      "text": "Stiskněte **Přehrát**. Pokud chcete, změňte v **Nastavení skladby** nástroj, úroveň stopy nebo celkový dozvuk."
+    },
+    {
+      "title": "Exportujte WAV",
+      "text": "Zvolte Soubor › Export › WAV (16 bitů)… pro CD a většinu použití, nebo WAV (24 bitů)… pro další úpravy."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny výšky tónů a rychlosti úhozu, změny tempa a pravý pedál."
+    },
+    {
+      "text": "První nástroj každé stopy, namapovaný na jeden z hlasů aplikace."
+    },
+    {
+      "text": "Úplný zvuk vykreslení bez komprese: WAV obsahuje přesně vzorky vytvořené syntezátorem, zaokrouhlené na 16 nebo 24 bitů."
+    },
+    {
+      "text": "Doznění: soubor trvá, dokud neutichne poslední nota a neskončí dozvuk."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV je stereofonní PCM při 44 100 Hz."
+    },
+    {
+      "text": "Při importu se noty umístí na mřížku šestnáctin nebo šestnáctinových triol, takže živá hra se zpřesní."
+    },
+    {
+      "text": "Ohýbání tónu, aftertouch, pozdější změny programu a kontroléry kromě pravého pedálu se vynechají."
+    },
+    {
+      "text": "Z bicího kanálu hrají jen velký buben, malý buben a hi-hat."
+    },
+    {
+      "text": "Úroveň se nenormalizuje. Mix hraje podle nastavení a měkký omezovač na hlavním výstupu drží špičky v rozsahu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "16 nebo 24 bitů",
+      "paragraphs": [
+        "16bitový WAV má kvalitu CD a otevře se všude. 24bitový zachová více detailů v tichých pasážích a poskytne rezervu pro pozdější změny úrovně v editoru. Oba mají stejnou délku a stejný zvuk; 24bitový soubor je o polovinu větší.",
+        "Pokud chcete menší soubor bez jakékoli ztráty, zvolte místo toho FLAC (bezztrátový)…: dekóduje se na přesně stejné vzorky jako 24bitový WAV."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jak velký bude soubor WAV?",
+      "a": "Přibližně 10,6 MB za minutu při 16 bitech a asi 16 MB za minutu při 24 bitech, protože WAV je nekomprimované stereo při 44 100 Hz."
+    },
+    {
+      "q": "Obsahuje WAV metronom?",
+      "a": "Ne. Metronom a odpočítávání slouží jen k poslechu v aplikaci."
+    },
+    {
+      "q": "Mohu exportovat jen některé stopy?",
+      "a": "Ano. Před exportem ztlum nechtěné stopy nebo zapněte sólo u těch, které chcete. Vykreslení respektuje ztlumení a sólo stejně jako mixážní pult."
+    }
+  ],
+  "related": [
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-wav",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/wav"
+  ]
+}

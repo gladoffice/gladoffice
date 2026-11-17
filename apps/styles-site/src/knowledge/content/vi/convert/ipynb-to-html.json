@@ -1,0 +1,84 @@
+{
+  "title": "Đổi IPYNB sang HTML miễn phí, không cần Jupyter | GladOffice",
+  "description": "Chuyển notebook Jupyter thành một HTML mở trong mọi trình duyệt, có biểu đồ và bảng bên trong. Không Jupyter, Python, tải lên hay tài khoản.",
+  "h1": "Đổi IPYNB sang HTML",
+  "lead": "Chuyển notebook Jupyter thành trang web ai cũng mở được. Biểu đồ lưu trong trang nên chỉ có một tệp để gửi.",
+  "app": "notebook",
+  "why": {
+    "h2": "Vì sao đổi notebook sang HTML",
+    "text": "Để đọc `.ipynb`, người nhận cần Jupyter hoặc chương trình notebook khác. HTML mở trong mọi trình duyệt trên mọi máy tính hay điện thoại, hiện chữ, mã và kết quả đúng thứ tự."
+  },
+  "steps": [
+    {
+      "title": "Chọn notebook",
+      "text": "Bấm **Mở Notebook** trên trang này rồi chọn `.ipynb`. Bạn cũng có thể thả vào cửa sổ GladOffice bất cứ lúc nào."
+    },
+    {
+      "title": "Lưu dưới dạng trang web",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Trang web (.html)** trong Loại tệp."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Trang đặt tên theo notebook. Notebook không thay đổi và thẻ vẫn mở."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi ô đúng thứ tự, cùng nhãn `In [n]:` và `Out[n]:`."
+    },
+    {
+      "text": "Ô Markdown thành văn bản có định dạng, cùng ảnh đính kèm."
+    },
+    {
+      "text": "Mã tô màu cho notebook Python, JavaScript và TypeScript."
+    },
+    {
+      "text": "Đầu ra PNG, JPEG, GIF và SVG lưu trong trang."
+    },
+    {
+      "text": "Đầu ra HTML như bảng dữ liệu được làm sạch rồi đặt vào trang."
+    },
+    {
+      "text": "Dấu vết lỗi cùng màu của cửa sổ dòng lệnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tiện ích tương tác và đầu ra JavaScript không hoạt động. Chỉ hiện dạng văn bản thuần nếu có."
+    },
+    {
+      "text": "Trang không chạy tập lệnh và không tải gì từ trang khác. Ảnh ô Markdown liên kết từ web bị bỏ."
+    },
+    {
+      "text": "Công thức LaTeX hiện dưới dạng mã nguồn."
+    },
+    {
+      "text": "Trang có giao diện sáng riêng, không đổi theo chủ đề GladOffice. Trên màn hình hẹp, nhãn chuyển lên trên mã."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Một tệp, an toàn để gửi",
+      "paragraphs": [
+        "Trang chứa ảnh dạng dữ liệu trong HTML nên không cần thư mục ảnh bên cạnh. Nó còn có chính sách nội dung cấm tập lệnh và yêu cầu ra ngoài. Người nhận thấy kết quả mà không phải chạy gì."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "HTML có hiện đầu ra nếu notebook chưa từng chạy không?",
+      "a": "Không. Bộ chuyển đổi không chạy mã nên ô không có đầu ra đã lưu cũng không có đầu ra trên trang. Chạy và lưu notebook trong Jupyter trước nếu cần kết quả."
+    },
+    {
+      "q": "Tôi có thể ẩn mã trong HTML không?",
+      "a": "Hiện chưa. Trang luôn hiện ô mã cùng đầu ra."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-pdf",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/html",
+    "apps/notebook"
+  ]
+}

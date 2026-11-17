@@ -1,0 +1,68 @@
+{
+  "title": "Đổi CSV sang PDF miễn phí, bảng sẵn để in | GladOffice",
+  "description": "Chuyển CSV thành bảng PDF để in trong trình duyệt. Thêm đường lưới, cho cột vừa trang và lặp hàng tiêu đề. Miễn phí, không tải lên.",
+  "h1": "Đổi CSV sang PDF",
+  "lead": "Tạo bảng PDF gọn gàng để in từ bản xuất CSV. Vài thiết lập trang biến dữ liệu thô thành các trang dễ đọc.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao đổi CSV sang PDF",
+    "text": "CSV là dữ liệu thô: mở dạng văn bản khó đọc, khi in không có cột hay ngắt trang. PDF hiển thị cùng dữ liệu thành bảng trên trang cố định để mọi người mở, in hoặc đính kèm báo cáo."
+  },
+  "steps": [
+    {
+      "title": "Mở CSV",
+      "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.csv` vào cửa sổ."
+    },
+    {
+      "title": "Hiện đường lưới",
+      "text": "CSV không có đường viền. Trên thẻ Bố cục trang, trong Tùy chọn trang tính › Đường lưới, chọn **In** để đường ô xuất hiện trong PDF."
+    },
+    {
+      "title": "Cho cột vừa trang",
+      "text": "Đặt Hướng thành Ngang và Thu phóng cho vừa › Chiều rộng thành 1 trang nếu bảng rộng. Muốn lặp tiêu đề ở mọi trang, chọn Tiêu đề in › Lặp hàng 1."
+    },
+    {
+      "title": "Xuất PDF",
+      "text": "Chọn Tệp › Xuất PDF… rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi giá trị như trang tính hiển thị, giữ số 0 đầu và mã dài vì chúng được đọc dạng văn bản."
+    },
+    {
+      "text": "Văn bản mọi ngôn ngữ được vẽ thành chữ PDF thật có thể tìm kiếm, nhúng phông cần thiết, kể cả tiếng Trung, Nhật và Hàn."
+    },
+    {
+      "text": "Hàng nguyên vẹn: không hàng nào bị tách giữa hai trang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nếu không thiết lập trang, PDF là A4 dọc ở 100 %, không đường lưới, vì CSV không mang thiết lập trang."
+    },
+    {
+      "text": "Cột giữ độ rộng của trang tính nên chữ dài hơn cột bị cắt tại ô có nội dung kế tiếp. Hãy mở rộng các cột trước khi xuất."
+    },
+    {
+      "text": "In và Xuất PDF xử lý tối đa 50,000 ô một lần. Với bảng lớn hơn, đặt Vùng in cho một phần rồi xuất lần lượt."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể tạo PDF từ một phần CSV không?",
+      "a": "Có. Chọn ô rồi chọn Bố cục trang › Vùng in › Đặt vùng in. Chỉ vùng đó được đưa vào PDF."
+    },
+    {
+      "q": "Tôi có thể ghép nhiều CSV thành một PDF không?",
+      "a": "Có. Trong [ứng dụng PDF](apps/pdf), chọn Gộp tệp rồi thêm CSV; mỗi tệp được chuyển bằng cùng cơ chế xuất."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "formats/csv",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "title": "SVG vektor: kreslete a animujte vektorovou grafiku | GladOffice",
+  "description": "Kreslete tvary a cesty, animujte je na časové ose, ovládejte postavy kostrou a exportujte SVG, PNG, Lottie, MP4 nebo GIF v prohlížeči.",
+  "h1": "Kreslete a animujte grafiku SVG v prohlížeči",
+  "lead": "Kreslete tvary, cesty a text a potom je animujte na časové ose. Uložený soubor je běžný `.svg`, který každý prohlížeč zobrazí a přehraje; editor SVG vektor jej znovu otevře i s klíčovými snímky.",
+  "fan": [
+    "png",
+    "gif",
+    "svg",
+    "json",
+    "mp4"
+  ],
+  "glance": [
+    {
+      "label": "Režimy",
+      "text": "**Návrh** pro grafiku, **Animace** pro časovou osu"
+    },
+    {
+      "label": "Nová kresba",
+      "text": "Bílá pracovní plocha 800 × 600 nebo některá z přibližně 40 ukázek v Soubor › Nový ze šablony…"
+    },
+    {
+      "label": "Exportuje",
+      "text": "Statické a animované SVG, PNG, Lottie, dotLottie, video MP4 nebo WebM, animovaný GIF a posloupnost snímků"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Tvary, cesty a text",
+      "text": "Kreslete obdélníky, elipsy, čáry, mnohoúhelníky, cesty perem a text a seskupujte je. Nástrojem Uzel upravujte body cesty jako rohové, hladké nebo symetrické."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Kombinujte tvary",
+      "text": "Sjednotit, Odečíst, Protnout a Vyloučit změní dva či více tvarů na jednu cestu z nabídky Úpravy nebo tlačítky vedle Zarovnat."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Přichytávání a vodítka",
+      "text": "Při posouvání či změně velikosti se okraje a středy přichytávají k dalším tvarům a kreslicí ploše s vodicími čarami. Podržte Ctrl (⌘ na Mac) pro volné umístění. Zobrazení › Přichytávání funkci vypne."
+    },
+    {
+      "glyph": "clock",
+      "title": "Animace klíčovými snímky",
+      "text": "V režimu Animace změna na pozici přehrávací hlavy zapíše klíčový snímek. Pohybovat se může pozice, otočení, měřítko, krytí, barva výplně a tahu, šířka tahu, kreslení čáry i samotný tvar cesty, každý s vlastním průběhem zrychlení."
+    },
+    {
+      "glyph": "bone",
+      "title": "Kosti pro postavy",
+      "text": "Nástrojem **Kost** vytvořte kostru, připojte části postavy ke kostem a tažením cíle IK nastavte pózu paže či nohy."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Smyčka nebo jedno přehrání",
+      "text": "Nastavení **Smyčka** určuje, zda se animace uloženého souboru opakuje stále, nebo se přehraje jednou a zastaví na posledním snímku."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Import a export Lottie",
+      "text": "Exportujte Lottie JSON nebo soubor `.lottie` (dotLottie) pro aplikace a weby a načítejte animace Lottie přes Soubor › Importovat Lottie…."
+    },
+    {
+      "glyph": "film",
+      "title": "Video a GIF",
+      "text": "Animaci lze exportovat jako video MP4 či WebM, animovaný GIF nebo ZIP snímků PNG, vykreslených snímek po snímku ze stejné časové osy, kterou vidíte."
+    },
+    {
+      "glyph": "type",
+      "title": "Text, který se přenáší",
+      "text": "Export SVG může vložit potřebná písma nebo převést text na obrysy, takže vypadá stejně i na zařízení bez těchto písem."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Vkládejte obrázky",
+      "text": "Soubor › Vložit obrázek…, přetažený nebo vložený obrázek přidá PNG, JPEG, WebP, GIF či SVG. Uchovává se uvnitř kresby, takže zůstává jeden soubor."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ukládání a export",
+      "paragraphs": [
+        "Uložit zapíše běžný `.svg`. Animace je v CSS, takže ji prohlížeč, webová stránka či `<img>` přehraje bez skriptů. Vlastní model editoru s klíčovými snímky, průběhem zrychlení, názvy vrstev a kostmi je uložen v metadatech souboru.",
+        "Pokud kresbu změní jiný program, editor SVG vektor pozná, že grafika už neodpovídá jeho modelu. Přečte aktuální kresbu a oznámí, pokud musel animaci na časové ose vynechat."
+      ]
+    },
+    {
+      "h2": "Spolupráce s dalšími aplikacemi",
+      "paragraphs": [
+        "Kresbu SVG lze vložit jako obrázek do dokumentu [Design](apps/design) nebo [Video](apps/movie) a animace se v něm přehrává. Klikněte pravým tlačítkem a zvolte **Upravit v editoru SVG vektoru**, abyste se pustili do úprav na vlastní kartě."
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "Jedna kreslicí plocha na soubor; více ploch a export pouze výběru jsou plánované."
+        },
+        {
+          "text": "Přechody se nastavují polem úhlu; úchyty přechodů na plátně jsou plánované."
+        },
+        {
+          "text": "Výplň může být žádná, jednobarevná nebo lineární přechod."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč se SVG otevírá v aplikaci Kód a text nebo Obrázek?",
+      "a": "`.svg` se otevře v aplikaci naposledy vybrané pro SVG, poprvé v editoru SVG vektor. Soubor › Otevřít v editoru přepíná mezi editorem SVG vektor, aplikací [Kód a text](apps/text) pro zdrojový kód a [Obrázek](apps/image) pro pixely."
+    },
+    {
+      "q": "Proč jsou Video a GIF v exportu neaktivní?",
+      "a": "Vyžadují pohyb. Kresba bez klíčových snímků hlásí „Pro export videa nebo GIFu přidejte animaci.“ Nejprve přepněte na Animace a změňte něco v jiném čase na časové ose."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/movie",
+    "apps/image"
+  ]
+}

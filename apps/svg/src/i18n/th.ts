@@ -594,6 +594,18 @@ export default {
   'bones.attachedTo': 'ยึดกับ {name}',
   'bones.ikDrivenTrack': 'คำนวณโดย IK: แทร็กการหมุนนี้จะถูกละเว้นขณะที่ยังมีข้อจำกัดอยู่',
   'bones.showBones': 'แสดงกระดูก',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'การเคลื่อนไหว',
+  'bones.motionHint': 'การเคลื่อนไหว: ใส่แอนิเมชันให้ตัวละครตั้งแต่เพลย์เฮด',
+  'bones.motion.idle': 'ยืนนิ่ง',
+  'bones.motion.walk': 'เดิน',
+  'bones.motion.run': 'วิ่ง',
+  'bones.motion.wave': 'โบกมือ',
+  'bones.motion.sit': 'นั่ง',
+  'bones.motion.jump': 'กระโดด',
+  'bones.motion.talk': 'พูด',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'ตัวอย่างสี',
   'bones.load.malformedBones': 'ข้าม “project.bones” ที่รูปแบบไม่ถูกต้อง',
   'bones.load.malformedBone': 'ข้ามกระดูก “{id}” ที่รูปแบบไม่ถูกต้อง',
   'bones.load.malformedIk': 'ข้าม “project.ik” ที่รูปแบบไม่ถูกต้อง',

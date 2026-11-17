@@ -8,6 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./features": "./src/features.ts",
+    "./conversions": "./src/conversions.ts",
+    "./export-settings": "./src/export-settings.ts",
     "./op-catalog": "./src/op-catalog.ts",
     "./agent-surface": "./src/agent-surface.ts",
     "./lazy-agent-surface": "./src/lazy-agent-surface.ts",
@@ -20,6 +22,7 @@
     "./unzip-capped": "./src/unzip-capped.ts",
     "./base64": "./src/base64.ts",
     "./escape": "./src/escape.ts",
+    "./expression": "./src/expression.ts",
     "./text": "./src/text.ts",
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",

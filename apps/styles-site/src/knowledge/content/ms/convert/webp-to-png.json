@@ -1,0 +1,55 @@
+{
+  "title": "Tukar WebP kepada PNG dan kekalkan ketelusan | GladOffice",
+  "description": "Tukar WebP kepada PNG pada peranti anda dan kekalkan latar lut sinar. Output tanpa kehilangan data, percuma, tanpa akaun. Perubahan, animasi dan jawapan.",
+  "h1": "Tukar WebP kepada PNG",
+  "lead": "Tukar WebP kepada PNG yang mengekalkan latar lut sinar tanpa kehilangan tambahan.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar WebP kepada PNG",
+    "text": "Logo, ikon dan pelekat daripada laman web sering berupa WebP berlatar lut sinar. PNG mengekalkan ketelusan dan dibuka dalam hampir setiap program, termasuk editor imej dan program pejabat lama yang tidak membaca WebP."
+  },
+  "steps": [
+    {
+      "title": "Buka fail WebP",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.webp`. Kawasan lut sinar dipaparkan pada corak papan dam."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ketelusan, termasuk tepi lembut yang separa lut sinar."
+    },
+    {
+      "text": "Setiap piksel tepat seperti WebP dinyahkod. WebP tanpa kehilangan menjadi PNG serupa; yang berkehilangan mengekalkan rupanya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP beranimasi hanya dibuka sebagai bingkai pertama, jadi PNG ialah imej pegun."
+    },
+    {
+      "text": "PNG biasanya lebih besar daripada WebP, sering beberapa kali ganda untuk foto."
+    },
+    {
+      "text": "Metadata dalam WebP (EXIF, XMP, profil warna) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG atau JPG daripada WebP",
+      "paragraphs": [
+        "Pilih PNG untuk grafik, tangkap layar dan apa-apa yang lut sinar. Pilih JPG untuk foto, yang menghasilkan fail jauh lebih kecil: lihat [WebP kepada JPG](convert/webp-to-jpg). JPG meletakkan kawasan lut sinar pada putih."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

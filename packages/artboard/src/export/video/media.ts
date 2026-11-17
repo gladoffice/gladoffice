@@ -16,6 +16,8 @@ export {
   Output,
   QTFF,
   QUALITY_HIGH,
+  QUALITY_MEDIUM,
+  QUALITY_VERY_HIGH,
   WEBM,
   WebMOutputFormat,
   canEncodeAudio,

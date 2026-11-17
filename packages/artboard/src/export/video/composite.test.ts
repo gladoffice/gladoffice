@@ -8,7 +8,7 @@ import { createDocument, createPage, createShape } from '../../utils/factory'
 import { keyframesParam, type Keyframe } from '../../animation/effects/keyframes'
 import { drawFrame, type Ctx2D, type DrawnPage } from './draw'
 import { pageTexts, planVideo } from './plan'
-import { clipOf } from './scene'
+import { clipOf, type DrawOp, type PageMeta } from './scene'
 import { NATIVE_FIELDS, splitLayers } from './split'
 import { sampleAt } from './scene'
 
@@ -32,7 +32,7 @@ function planned(elements: CanvasElement[]) {
   const plan = planVideo(doc, { pages: [0], perPage: 2000 })
   const p = plan.pages[0]!
   const { meta, units } = splitLayers(page, 1000, 500, p.timeline, p.clicks, true)
-  const at = (local: number) => sampleAt(plan, 0, { meta, texts: pageTexts(page) }, local)
+  const at = (local: number) => sampleAt(plan, 0, { meta }, local)
   return { meta, units, at }
 }
 
@@ -78,6 +78,106 @@ function recorder() {
 }
 
 const picture = { image: {} as CanvasImageSource, rect: { x: 0, y: 0, w: 1000, h: 500 } }
+
+interface PixelRect {
+  x: number
+  y: number
+  w: number
+  h: number
+  label: string
+}
+
+/**
+ * The frame's pixels as labels (10 px cells, centres sampled): `drawFrame` on a context that
+ * keeps the transform and the rectangle clips, and fills a picture's covered rect (page px of
+ * the layer's capture, from `covers`) where the clips let it through. Enough for clips and
+ * moves without a real canvas.
+ */
+function rasterise(meta: PageMeta, ops: DrawOp[], covers: (chain: string[]) => PixelRect | null) {
+  const W = 1000
+  const H = 500
+  const cell = 10
+  const cells: (string | null)[] = new Array((W / cell) * (H / cell)).fill(null)
+  type Box = [number, number, number, number]
+  let m: number[] = [1, 0, 0, 1, 0, 0]
+  let clips: Box[] = []
+  let path: Box | null = null
+  const stack: { m: number[]; clips: Box[] }[] = []
+  const map = (x: number, y: number) => [
+    m[0]! * x + m[2]! * y + m[4]!,
+    m[1]! * x + m[3]! * y + m[5]!,
+  ]
+  const box = (x: number, y: number, w: number, h: number): Box => {
+    const [ax, ay] = map(x, y)
+    const [bx, by] = map(x + w, y + h)
+    return [Math.min(ax!, bx!), Math.min(ay!, by!), Math.max(ax!, bx!), Math.max(ay!, by!)]
+  }
+  const inside = (b: Box, x: number, y: number) => x >= b[0] && x < b[2] && y >= b[1] && y < b[3]
+  const target: Record<string, unknown> = {
+    canvas: { width: W, height: H },
+    globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    filter: 'none',
+    fillStyle: '#000',
+    save: () => stack.push({ m: [...m], clips: [...clips] }),
+    restore: () => ({ m, clips } = stack.pop()!),
+    setTransform: (...a: number[]) => (m = a),
+    beginPath: () => (path = null),
+    rect: (x: number, y: number, w: number, h: number) => (path = box(x, y, w, h)),
+    roundRect: (x: number, y: number, w: number, h: number) => (path = box(x, y, w, h)),
+    clip: () => path && clips.push(path),
+    fillRect: () => {},
+    drawImage: (image: { cover?: PixelRect }) => {
+      const c = image.cover
+      if (!c) return
+      const b = box(c.x, c.y, c.w, c.h)
+      for (let j = 0; j < H / cell; j++)
+        for (let i = 0; i < W / cell; i++) {
+          const x = i * cell + cell / 2
+          const y = j * cell + cell / 2
+          if (inside(b, x, y) && clips.every((k) => inside(k, x, y)))
+            cells[j * (W / cell) + i] = c.label
+        }
+    },
+  }
+  const ctx = new Proxy(target, {
+    get: (t, key) => (key in t ? t[key as string] : () => {}),
+    set: (t, key, v) => ((t[key as string] = v), true),
+  }) as unknown as Ctx2D
+  const page: DrawnPage = {
+    meta,
+    layers: meta.layers.map((l) => ({
+      picture: { image: { cover: covers(l.chain) } as never, rect: { x: 0, y: 0, w: W, h: H } },
+    })),
+    placement: { scale: 1, x: 0, y: 0 },
+  }
+  drawFrame(
+    ctx,
+    [{ page: 0, ops }],
+    () => page,
+    () => ({ canvas: {} as never, ctx }),
+  )
+  return {
+    label: (x: number, y: number) =>
+      cells[Math.floor(y / cell) * (W / cell) + Math.floor(x / cell)] ?? null,
+    bounds(label: string) {
+      let x0 = Infinity,
+        y0 = Infinity,
+        x1 = -Infinity,
+        y1 = -Infinity
+      cells.forEach((c, k) => {
+        if (c !== label) return
+        const x = (k % (W / cell)) * cell
+        const y = Math.floor(k / (W / cell)) * cell
+        x0 = Math.min(x0, x)
+        y0 = Math.min(y0, y)
+        x1 = Math.max(x1, x + cell)
+        y1 = Math.max(y1, y + cell)
+      })
+      return { x0, x1, y0, y1 }
+    },
+  }
+}
 
 describe('masks and blends in the video export (masks-blend.md 10.5)', () => {
   it("a group's clipShape clips its moving children in place", () => {
@@ -199,6 +299,82 @@ describe('masks and blends in the video export (masks-blend.md 10.5)', () => {
     )
     expect(calls).toContain('ellipse(200,100,200,50,0,0,6)')
     expect(calls).toContain('roundRect(0,0,400,200,20)')
+  })
+
+  it('an all-zero inset clips to the box as CSS inset(0) does', () => {
+    expect(clipOf({ inset: [0, 0, 0, 0] }, 400, 200)).toEqual({ rect: [0, 0, 400, 200] })
+    const { meta, at } = planned([
+      createShape({ id: 's', width: 400, height: 200, clipShape: { inset: [0, 0, 0, 0] } }),
+    ])
+    expect(meta.targets.s!.clip).toEqual({ rect: [0, 0, 400, 200] })
+    const op = at(0).ops.find((o) => meta.layers[o.layer]!.chain.includes('s'))!
+    expect(op.clips.map((c) => c.shape)).toEqual([{ rect: [0, 0, 400, 200] }])
+    // an animated inset that ends at 0 0 0 0 still clips there, as the player's inset(0%) does
+    const wipe = planned([
+      createShape({
+        id: 'w',
+        width: 400,
+        height: 200,
+        animation: kf([
+          { offset: 0, inset: [0, 100, 0, 0] },
+          { offset: 1, inset: [0, 0, 0, 0] },
+        ]),
+      }),
+    ])
+    const end = wipe.at(1000).ops.find((o) => wipe.meta.layers[o.layer]!.chain.includes('w'))!
+    expect(end.clips.map((c) => c.shape)).toEqual([{ rect: [0, 0, 400, 200] }])
+  })
+
+  it("a window group's inset(0) keeps its moving photo and its still scrim inside the window", () => {
+    // the window: g at (100, 50), 400 x 200; inside, a camera group panning its photo 100 px
+    // left and a still rgba gradient scrim over the top half (video-v3, 2026-11-16)
+    const camera = group(
+      [createShape({ id: 'photo', x: 0, y: 0, width: 400, height: 200, fill: '#c08040' })],
+      {
+        id: 'cam',
+        x: 0,
+        y: 0,
+        animation: kf([
+          { offset: 0, x: 0 },
+          { offset: 1, x: -100 },
+        ]),
+      },
+    )
+    const scrim = createShape({
+      id: 'scrim',
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 100,
+      fill: {
+        type: 'linear',
+        angle: 180,
+        stops: [
+          { color: 'rgba(18,26,33,0.62)', offset: 0 },
+          { color: 'rgba(18,26,33,0)', offset: 1 },
+        ],
+      },
+    })
+    const { meta, at } = planned([group([camera, scrim], { clipShape: { inset: [0, 0, 0, 0] } })])
+    // each layer's picture: what it covers on the page at rest (the capture, page px)
+    const covers = (chain: string[]): PixelRect | null =>
+      chain.includes('cam')
+        ? { x: 100, y: 50, w: 400, h: 200, label: 'photo' }
+        : chain.includes('g')
+          ? { x: 100, y: 50, w: 400, h: 100, label: 'scrim' }
+          : null
+    const grid = rasterise(meta, at(1000).ops, covers)
+    // the photo has moved 100 px left, but nothing of it shows left of the window's edge
+    expect(grid.label(60, 150)).toBe(null)
+    expect(grid.label(150, 150)).toBe('photo')
+    // the scrim lies over the photo inside the window, its edges the window's
+    expect(grid.label(150, 70)).toBe('scrim')
+    expect(grid.label(60, 70)).toBe(null)
+    // the window's right part has no photo left (it moved), as in the editor
+    expect(grid.label(450, 150)).toBe(null)
+    // (the scrim covers the photo's top half, so the photo's own cells start under it)
+    expect(grid.bounds('photo')).toEqual({ x0: 100, x1: 400, y0: 150, y1: 250 })
+    expect(grid.bounds('scrim')).toEqual({ x0: 100, x1: 500, y0: 50, y1: 150 })
   })
 
   // docs/spec/video.md, 11, Slots: a filled slot's clip covers its box

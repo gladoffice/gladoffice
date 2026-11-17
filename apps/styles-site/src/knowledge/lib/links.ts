@@ -9,8 +9,17 @@ import { join } from 'node:path'
 /** the index pages, which always exist */
 export const INDEX_IDS = ['knowledge', 'apps', 'formats', 'convert'] as const
 
-/** a page's path in a language: `/apps/pdf`, `/de/apps/pdf` */
-export const pathOf = (id: string, lang: string) => `${lang === 'en' ? '' : `/${lang}`}/${id}`
+/**
+ * The address segment of a page id: conversion ids keep their `convert/` prefix (and their
+ * content folder), but the pages live under `/conversions`, since `/convert` is the app's
+ * (URLs; owner, 2026-11-16)
+ */
+const segmentOf = (id: string) =>
+  id === 'convert' || id.startsWith('convert/') ? `conversions${id.slice(7)}` : id
+
+/** a page's path in a language: `/apps/pdf`, `/de/apps/pdf`, `/conversions/heic-to-jpg` */
+export const pathOf = (id: string, lang: string) =>
+  `${lang === 'en' ? '' : `/${lang}`}/${segmentOf(id)}`
 
 class MissingPageError extends Error {
   constructor(

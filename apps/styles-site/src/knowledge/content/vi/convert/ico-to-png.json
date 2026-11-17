@@ -1,0 +1,56 @@
+{
+  "title": "Đổi ICO sang PNG miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi biểu tượng Windows hoặc favicon ICO thành PNG có độ trong suốt trên thiết bị. Miễn phí, không tải lên hay tài khoản. Kích thước, bước làm và giải đáp.",
+  "h1": "Đổi ICO sang PNG",
+  "lead": "Lấy PNG từ biểu tượng Windows hoặc favicon trang web. Ứng dụng Hình ảnh mở `.ico` và lưu PNG giữ độ trong suốt.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi ICO sang PNG",
+    "text": "ICO chứa một hoặc nhiều ảnh biểu tượng nhỏ, dùng trong Windows và làm favicon web. Phần lớn chương trình ảnh, trình sửa tài liệu và trang web nhận PNG, nên cần PNG để dùng lại biểu tượng trong tài liệu hoặc thiết kế."
+  },
+  "steps": [
+    {
+      "title": "Mở biểu tượng",
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.ico`."
+    },
+    {
+      "title": "Lưu ảnh",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** trong **Loại tệp** rồi chọn nơi lưu. Chỉ Tệp › Lưu sẽ ghi lại ICO."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Độ trong suốt: vùng trong quanh biểu tượng vẫn trong."
+    },
+    {
+      "text": "Pixel của ảnh biểu tượng trình duyệt mở, không mất dữ liệu."
+    },
+    {
+      "text": "Kích thước pixel: PNG lớn đúng bằng ảnh đó trong biểu tượng, không phóng to."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG chứa một ảnh. ICO nhiều cỡ (ví dụ 16, 32 và 256 pixel) chỉ cho ảnh mà trình duyệt chọn giải mã."
+    },
+    {
+      "text": "Muốn tạo lại ICO, Lưu dưới dạng **Biểu tượng Windows (.ico)** ghi ảnh ở 16, 32, 48 và 256 px; biểu tượng nhỏ được phóng cho cỡ lớn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Biểu tượng nhỏ",
+      "paragraphs": [
+        "Nhiều favicon chỉ rộng 16 hoặc 32 pixel; PNG cùng cỡ, quá nhỏ để in hoặc làm nút lớn. Ảnh › Kích thước ảnh… phóng được nhưng pixel phóng trông mềm hoặc vỡ hạt; biểu tượng nguồn lớn hơn cho kết quả tốt hơn."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/svg-to-png",
+    "convert/gif-to-png",
+    "formats/ico",
+    "formats/png",
+    "convert/png-to-ico"
+  ]
+}

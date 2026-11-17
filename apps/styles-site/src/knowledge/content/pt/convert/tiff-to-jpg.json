@@ -1,0 +1,67 @@
+{
+  "title": "Converta TIFF em JPG grátis no navegador, sem envio | GladOffice",
+  "description": "Converta fotos e digitalizações TIFF em JPG no dispositivo, em qualquer navegador. Maior página, qualidade à escolha, transparência branca. Grátis, sem conta.",
+  "h1": "Converta TIFF em JPG",
+  "lead": "Transforme digitalizações e fotos TIFF grandes em JPGs para enviar por e-mail ou carregar. O próprio GladOffice lê TIFF.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter TIFF em JPG",
+    "text": "Scanners, câmeras e fluxos de impressão salvam TIFF porque armazena imagens sem perdas. Os arquivos são grandes, e a maioria dos navegadores, serviços de e-mail e formulários de envio não os exibe. Um JPG da mesma imagem tem uma fração do tamanho e abre em qualquer lugar."
+  },
+  "steps": [
+    {
+      "title": "Abra o TIFF",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o `.tif` ou `.tiff`. Se instalou o GladOffice como app, também pode abrir TIFFs pelo gerenciador de arquivos do computador."
+    },
+    {
+      "title": "Salve como JPEG",
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Imagem JPEG (.jpg)** em **Salvar como tipo**. A caixa de diálogo **Qualidade** mostra um controle de 1 a 100, inicialmente em 90, com o tamanho do arquivo gerado. Pressione **OK** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A imagem da maior página do TIFF."
+    },
+    {
+      "text": "TIFFs sem compressão e comprimidos com LZW de outros programas abrem, incluindo os gravados pelo ImageMagick."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Um TIFF com várias páginas abre só na maior. As outras páginas não são convertidas."
+    },
+    {
+      "text": "Digitalizações grandes são reduzidas a 4096 pixels no lado maior ao abrir."
+    },
+    {
+      "text": "Um TIFF de 16 bits é reduzido a 8 bits por canal."
+    },
+    {
+      "text": "Áreas transparentes ficam brancas, e o JPG tem perdas na qualidade escolhida."
+    },
+    {
+      "text": "Etiquetas TIFF como resolução (dpi), EXIF e perfis de cor não são copiadas."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Funciona em todos os navegadores",
+      "paragraphs": [
+        "A maioria dos navegadores não exibe TIFF, então o GladOffice o lê com seu módulo TIFF próprio (UTIF.js), servido pelo próprio site do GladOffice. Ele carrega na primeira abertura de TIFF e roda em segundo plano, para uma digitalização grande não travar a página."
+      ]
+    },
+    {
+      "h2": "Documentos digitalizados com muitas páginas",
+      "paragraphs": [
+        "O app Imagem abre uma página de um TIFF de várias páginas. O app PDF também aceita TIFFs em Página Inicial › Combinar e cria uma página PDF de cada um, mas também usa apenas a maior página de um arquivo."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/png-to-tiff",
+    "convert/jpg-to-pdf",
+    "formats/tiff",
+    "formats/jpg"
+  ]
+}

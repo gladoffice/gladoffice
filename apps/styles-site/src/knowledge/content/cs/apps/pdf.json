@@ -1,0 +1,102 @@
+{
+  "title": "Editor PDF zdarma, offline a bez nahrávání | GladOffice",
+  "description": "Upravujte text PDF, vyplňujte a podepisujte formuláře, slučujte, dělte a komprimujte PDF, rozpoznávejte skeny a převádějte na Word, Excel či PowerPoint.",
+  "h1": "Upravujte, podepisujte a převádějte PDF bez nahrávání",
+  "lead": "**Editor PDF zdarma.** Měňte text, vyplňujte a podepisujte formuláře, komentujte, slučujte a rozdělujte soubory, rozpoznávejte naskenovaný text a převádějte na Word, Excel či PowerPoint.",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "Vytváří PDF z",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Upravujte text a obrázky",
+      "text": "Klikněte do existujícího textu a změňte jej na místě se zachováním písma PDF, pokud obsahuje potřebná písmena. Přesouvejte obrázky, měňte jejich velikost nebo kamkoli přidejte nový text."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komentujte a označujte",
+      "text": "Zvýraznění, podtržení, přeškrtnutí, připnuté komentáře, textová pole, popisky, tvary, šipky, pero pro volné kreslení a razítka jako Schváleno nebo Důvěrné."
+    },
+    {
+      "glyph": "signature",
+      "title": "Vyplňte a podepište",
+      "text": "Pište do polí formuláře nebo kamkoli na stránku bez polí. Nakreslete či napište podpis a umístěte jej. Přidejte digitální podpis vlastním digitálním ID, certifikujte dokument a ověřte existující podpisy."
+    },
+    {
+      "glyph": "combine",
+      "title": "Slučujte a rozdělujte",
+      "text": "**Sloučit soubory** vytvoří jedno PDF z PDF, obrázků (včetně HEIC, AVIF, TIFF a PSD), Word, Excel, PowerPoint, HTML a Markdown v pořadí, které zvolíte. **Rozdělit** rozdělí PDF do několika souborů; **Extrahovat** uloží vybrané stránky jako nový soubor."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Uspořádejte stránky",
+      "text": "Vkládejte, mažte, nahrazujte, otáčejte a ořezávejte stránky a obracejte jejich pořadí; měňte velikost stránky; tiskněte několik stránek na list (N-up) nebo rozdělte každou stránku do mřížky."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Rozpoznejte naskenovaný text (OCR)",
+      "text": "Umožněte ve skenech hledat a kopírovat text. Angličtina je vestavěná; dalších 20 jazyků rozhraní se při prvním výběru stáhne z vlastního webu GladOffice."
+    },
+    {
+      "glyph": "stamp",
+      "title": "Záhlaví, čísla, vodoznaky",
+      "text": "Přidejte záhlaví a zápatí, čísla stránek, číslování Bates, vodoznak nebo pozadí na všechny stránky či rozsah."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Ochrana a začernění",
+      "text": "Nastavte nebo odstraňte heslo, trvale odstraňte citlivý text či oblasti a před sdílením vyčistěte skrytá metadata."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Zmenšete soubory",
+      "text": "**Komprimovat** zmenší PDF pro e-mail. **Dávkově** použije nástroje stránek na více PDF najednou."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Vytvářejte formuláře",
+      "text": "Přidávejte textová pole, zaškrtávací políčka, přepínače, seznamy, tlačítka a pole podpisu; importujte či exportujte data formuláře; slučte vyplněný formulář s obsahem stránky, aby jej už nešlo měnit."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Procházejte dlouhé dokumenty",
+      "text": "Upravujte záložky, odkazy a přílohy; prohledávejte celý soubor; čtěte dvě stránky vedle sebe nebo na tmavém pozadí."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Extrahujte",
+      "text": "Uložte všechny obrázky z PDF (s vynecháním drobných ikon a duplikátů) nebo všechen text v jednom kroku."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Umí upravovat naskenované PDF?",
+      "a": "Sken je obrázek stránky, takže zprvu není co upravovat jako text. GladOffice rozpozná naskenované PDF a nabídne **Rozpoznat text**, které přidá prohledávatelnou a kopírovatelnou textovou vrstvu. Při převodu skenu na Word nebo PowerPoint se text rozpozná automaticky."
+    },
+    {
+      "q": "Je začernění bezpečná?",
+      "a": "Ano. Začernění odstraní text a obrázky pod černým obdélníkem ze samotného souboru, nejen je zakryje. Ověřit to můžete vyhledáním odstraněných slov v uloženém PDF."
+    },
+    {
+      "q": "Otevře PDF chráněné heslem?",
+      "a": "Ano, po zadání hesla. Při uložení zůstane soubor chráněný heslem."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

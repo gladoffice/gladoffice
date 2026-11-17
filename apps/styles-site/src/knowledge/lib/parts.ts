@@ -6,7 +6,7 @@ import type { AppSlug } from './apps'
 import { conversionFormats, type KnowledgeLang, type PageEntry } from './content'
 import { appTileUse, formatIconUse, glyphUse } from './format-icon'
 import type { Faq } from './schema'
-import { APPS, CONTENT, appHref, hrefOf, html, lineOf } from './site'
+import { APPS, CONTENT, appHref, hrefOf, html, lineOf, pathOf } from './site'
 import { escapeHtml } from './text'
 import { fill, knowledgeStrings } from '../i18n/strings'
 
@@ -19,13 +19,16 @@ const formatHref = (ext: string, lang: KnowledgeLang) =>
     ? `${lang === 'en' ? '' : `/${lang}`}/formats/${ext}`
     : undefined
 
-/** extensions as chips: a blank page in the format's colour and `.ext`, linked to its page */
+/**
+ * extensions as chips: a blank page in the format's colour and `.ext`, linked to its page; left
+ * to right on a right-to-left page, so `.pdf` never reads `pdf.` (Languages)
+ */
 export function chips(exts: readonly string[], lang: KnowledgeLang): string {
   return `<ul class="chips">${exts
     .map((ext) => {
       const inner = `${formatIconUse({ ext, size: 18, label: false })}.${escapeHtml(ext)}`
       const href = formatHref(ext, lang)
-      return `<li>${href ? `<a href="${href}">${inner}</a>` : `<span>${inner}</span>`}</li>`
+      return `<li>${href ? `<a href="${href}" dir="ltr">${inner}</a>` : `<span dir="ltr">${inner}</span>`}</li>`
     })
     .join('')}</ul>`
 }
@@ -81,14 +84,23 @@ export const conversionName = (key: string, lang: KnowledgeLang) => {
   return fill(knowledgeStrings(lang).conversionLine, { from: upper(from), to: upper(to) })
 }
 
-/** An app's name as HTML. */
-export const appNameHtml = (slug: AppSlug) => escapeHtml(APPS.nameOf(slug))
+/** An app's name in a language as HTML. */
+export const appNameHtml = (slug: AppSlug, lang: KnowledgeLang = 'en') =>
+  escapeHtml(APPS.nameOf(slug, lang))
 
-/** an app's name with its page link when it has one */
-export function appLink(slug: AppSlug, lang: KnowledgeLang, from: string): string {
+/**
+ * an app's name with its page link when it has one; `names`: the language of the names, English
+ * on a fallback page, whose body is English (Languages)
+ */
+export function appLink(
+  slug: AppSlug,
+  lang: KnowledgeLang,
+  from: string,
+  names: KnowledgeLang = lang,
+): string {
   // a generated link: plain text while the app has no page
   const href = CONTENT.byId.has(`apps/${slug}`) ? appHref(slug, lang, from) : undefined
-  const name = appNameHtml(slug)
+  const name = appNameHtml(slug, names)
   return href ? `<a href="${href}">${name}</a>` : name
 }
 
@@ -102,7 +114,7 @@ export function conversionRow(
 ): string {
   const { from, to } = conversionFormats(page.key)
   const name = escapeHtml(conversionName(page.key, lang))
-  const href = `${lang === 'en' ? '' : `/${lang}`}/${page.id}`
+  const href = pathOf(page.id, lang)
   const link = page.id === current ? `<b>${name}</b>` : `<a href="${href}">${name}</a>`
   return `<li>${icons ? pair(from, to, 40) : ''}<span class="what">${link}<span class="how">${escapeHtml(lineOf(page, lang))}</span></span></li>`
 }
@@ -119,10 +131,10 @@ export function iconLinks(
   return `<ul class="ilinks">${pages
     .map((page) => {
       const ext = conversionFormats(page.key)[side]
-      const href = `${lang === 'en' ? '' : `/${lang}`}/${page.id}`
+      const href = pathOf(page.id, lang)
       const name = escapeHtml(conversionName(page.key, lang))
-      // the lists' own icon symbol (ki-fs-…), so a page draws each format once
-      return `<li><a href="${href}" aria-label="${name}">${formatIconUse({ ext, size: 32 })}.${escapeHtml(ext)}</a></li>`
+      // the lists' own icon symbol (ki-fs-…), so a page draws each format once; `.ext` left to right
+      return `<li><a href="${href}" aria-label="${name}" dir="ltr">${formatIconUse({ ext, size: 32 })}.${escapeHtml(ext)}</a></li>`
     })
     .join('')}</ul>`
 }
@@ -130,8 +142,14 @@ export function iconLinks(
 /**
  * A related card: the page's icon, its name and one line. A page id that names no page is
  * left out (with GLADOFFICE_KNOWLEDGE_ALLOW_MISSING) or fails the build (lib/links.ts).
+ * `names`: the language of an app's name, as appLink's.
  */
-export function relatedCard(id: string, lang: KnowledgeLang, from: string): string {
+export function relatedCard(
+  id: string,
+  lang: KnowledgeLang,
+  from: string,
+  names: KnowledgeLang = lang,
+): string {
   const href = hrefOf(id, lang, from)
   if (!href) return ''
   const s = knowledgeStrings(lang)
@@ -151,8 +169,8 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
             : s.crumbKnowledge
   else if (kind === 'apps') {
     icon = appTileUse({ kind: key, size: 44 })
-    title = APPS.nameOf(key as AppSlug)
-    titleHtml = appNameHtml(key as AppSlug)
+    title = APPS.nameOf(key as AppSlug, names)
+    titleHtml = appNameHtml(key as AppSlug, names)
   } else if (kind === 'formats') {
     icon = formatIconUse({ ext: key, size: 44 })
     title = upper(key)
@@ -163,40 +181,6 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
   }
   const line = page ? lineOf(page, lang) : ''
   return `<li><a href="${href}">${icon}<b>${titleHtml ?? escapeHtml(title)}</b><span>${escapeHtml(line)}</span></a></li>`
-}
-
-/** a related list's ids: a format page may name bare format ids */
-export const relatedIds = (ids: readonly string[]) =>
-  ids.map((id) =>
-    id.includes('/') || ['knowledge', 'apps', 'formats', 'convert'].includes(id)
-      ? id
-      : `formats/${id}`,
-  )
-
-/** the kinds a related list is grouped by, in their order, with their headings (Page templates › Related) */
-const RELATED_KINDS = [
-  ['formats', 'relatedFormats'],
-  ['convert', 'relatedConversions'],
-  ['apps', 'relatedApps'],
-] as const
-
-/**
- * A related list grouped by kind: formats, conversions, apps (an index page goes with its
- * kind), each with its heading; kinds with no page are left out.
- */
-export function relatedGroups(ids: readonly string[], lang: KnowledgeLang) {
-  const s = knowledgeStrings(lang)
-  const kindOf = (id: string) => id.split('/')[0]
-  const known: readonly string[] = RELATED_KINDS.map(([kind]) => kind)
-  return [
-    ...RELATED_KINDS.map(([kind, key]) => ({
-      kind,
-      heading: s[key],
-      ids: ids.filter((id) => kindOf(id) === kind),
-    })),
-    // the hub
-    { kind: 'other', heading: s.related, ids: ids.filter((id) => !known.includes(kindOf(id)!)) },
-  ].filter((g) => g.ids.length)
 }
 
 /** the questions of a page, as HTML; none when it has no `faq` (Questions) */

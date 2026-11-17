@@ -1,0 +1,58 @@
+{
+  "title": "Ubah JPG ke WebP gratis untuk web lebih cepat | GladOffice",
+  "description": "Ubah foto JPG ke WebP untuk situs Anda di perangkat Anda. Biasanya lebih kecil dengan tampilan serupa, kualitas pilihan Anda. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah JPG ke WebP",
+  "lead": "Buat versi WebP foto Anda untuk situs atau toko.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah JPG ke WebP",
+    "text": "WebP biasanya menghasilkan berkas lebih kecil daripada JPG dengan tampilan sama, sehingga halaman lebih cepat dimuat. Semua browser saat ini menampilkan WebP, dan sebagian besar pembuat situs serta sistem konten menerimanya."
+  },
+  "steps": [
+    {
+      "title": "Buka JPG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.jpg`. Potong sekarang jika halaman memerlukan bentuk berbeda."
+    },
+    {
+      "title": "Simpan sebagai WebP",
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar WebP (.webp)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tampilan foto, pada kualitas pilihan Anda."
+    },
+    {
+      "text": "Semua pemotongan, perapian, atau teks yang Anda tambahkan sebelum menyimpan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP memakai kompresi lossy: foto dikompresi ulang, sehingga sedikit detail tambahan hilang."
+    },
+    {
+      "text": "Enkoder WebP bawaan browser menulis berkas. Chrome, Edge, dan Firefox memilikinya. Safari tidak: di sana berkas berupa data PNG dengan nama `.webp`, jadi pakai browser lain untuk konversi ini."
+    },
+    {
+      "text": "Data EXIF foto (tanggal pengambilan, kamera, lokasi) tidak disalin, sehingga juga tidak masuk ke situs Anda."
+    },
+    {
+      "text": "Foto dengan sisi panjang lebih dari 4096 piksel diperkecil ke 4096 saat dibuka."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WebP atau AVIF untuk web",
+      "paragraphs": [
+        "AVIF biasanya menghasilkan berkas lebih kecil lagi daripada WebP, dan browser saat ini menampilkannya, tetapi penyimpanan lebih lama dan lebih sedikit program membukanya. Lihat [JPG ke AVIF](convert/jpg-to-avif). WebP adalah pilihan lebih aman jika program lain juga akan membuka berkas."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-webp",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/webp",
+    "formats/jpg"
+  ]
+}

@@ -191,10 +191,10 @@ function batch1(): Record<string, MotionEffect> {
       { o: 0.75, xp: 0.15, yp: 0, plates: [1.5, -1] },
       { o: 1, xp: 0, yp: 0, plates: [0, 0] },
     ]),
+    // an eraser reveals the new page fully: only the clip moves (motion/build-foundation.md)
     'eraser-wipe': nearest('eraser-wipe', 800, 'glide', 'wipe', () => [
-      { o: 0, opacity: 0.55, polygon: sweep(-7, strokes) },
-      { o: 0.7, opacity: 0.85 },
-      { o: 1, opacity: 1, polygon: sweep(101, strokes) },
+      { o: 0, polygon: sweep(-7, strokes) },
+      { o: 1, polygon: sweep(101, strokes) },
     ]),
     'grid-push': nearest('grid-push', 800, 'linear', 'push', () =>
       Array.from({ length: 17 }, (_, k) => ({ o: r3(k / 16), polygon: columns(k / 16) })),

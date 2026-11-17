@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The SVG editor's Export dialog formats that run without the dialog (docs/spec/conversions.md
+ * 10.7): Lottie, dotLottie, video and animated GIF, as `EditorHandle.exportFormats` lists them.
+ * Data only, no Svelte or browser global: the conversion table's generator imports it in Node.
+ */
+import type { SaveFormat } from '@gladoffice/platform'
+
+export const SVG_EXPORT_FORMATS: SaveFormat[] = [
+  { id: 'lottie', extensions: ['json'], mimeType: 'application/json' },
+  // players and hosts serve .lottie as a ZIP; the format has no registered type
+  { id: 'dotlottie', extensions: ['lottie'], mimeType: 'application/zip' },
+  { id: 'mp4', extensions: ['mp4'], mimeType: 'video/mp4' },
+  { id: 'webm', extensions: ['webm'], mimeType: 'video/webm' },
+  { id: 'gif', extensions: ['gif'], mimeType: 'image/gif' },
+]

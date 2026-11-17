@@ -1,0 +1,71 @@
+{
+  "title": "Converti TSV in XLSX gratis, tabulazioni in Excel | GladOffice",
+  "description": "Trasforma TSV in cartella Excel nel browser. Le tabulazioni separano sempre le colonne, gli ID mantengono gli zeri iniziali. Gratis, senza caricamenti.",
+  "h1": "Converti TSV in XLSX",
+  "lead": "Apri un'esportazione separata da tabulazioni come foglio, formattala e salvala come cartella Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire TSV in XLSX",
+    "text": "Database, strumenti analitici e strumenti di laboratorio esportano spesso TSV. In una cartella di lavoro i dati possono contenere formule, formattazione, filtri, grafici e più fogli e i colleghi la aprono in Excel con doppio clic."
+  },
+  "steps": [
+    {
+      "title": "Apri il file TSV",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… oppure trascina il file `.tsv` nella finestra."
+    },
+    {
+      "title": "Salva come XLSX",
+      "text": "Scegli File › Salva con nome…. Nell'elenco **Tipo di file**, seleziona Cartella di lavoro di Excel (.xlsx), poi scegli dove salvare."
+    },
+    {
+      "title": "Continua nella cartella di lavoro",
+      "text": "La scheda riapre il `.xlsx`, quindi formattazione e formule aggiunte da ora vengono conservate."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni colonna esattamente come separata dalle tabulazioni, anche se i campi contengono virgole o punti e virgola, perché `.tsv` usa sempre la tabulazione."
+    },
+    {
+      "text": "Numeri semplici come numeri utilizzabili nei calcoli."
+    },
+    {
+      "text": "ID di campioni, codici e numeri telefonici con zeri iniziali o oltre 15 cifre, mantenuti come testo."
+    },
+    {
+      "text": "Fino a 1.048.576 righe e 16.384 colonne."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le date vengono lette come testo e mantengono esattamente la forma originale."
+    },
+    {
+      "text": "I numeri con virgola decimale, come `3,14`, restano testo."
+    },
+    {
+      "text": "Le righe oltre 1.048.576 non vengono aperte e l'app lo segnala."
+    }
+  ],
+  "faq": [
+    {
+      "q": "E se premo Salva anziché Salva con nome?",
+      "a": "Salva riscrive il `.tsv`. Se il foglio ha formule o formattazione, una finestra offre prima **Salva in .xlsx**, equivalente a Salva con nome."
+    },
+    {
+      "q": "Il file è separato da tabulazioni ma termina in .txt. Cosa faccio?",
+      "a": "Rinominalo in `.tsv` e aprilo; altrimenti `.txt` si apre come testo semplice in [Codice e testo](apps/text). Oppure, in una cartella aperta, scegli Dati › Da testo/CSV, che accetta anche `.txt`."
+    },
+    {
+      "q": "Posso aggiungere il TSV a una cartella esistente?",
+      "a": "Sì. Apri la cartella, seleziona una cella e scegli Dati › Da testo/CSV. Importa fino a 50.000 celle."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/xlsx"
+  ]
+}

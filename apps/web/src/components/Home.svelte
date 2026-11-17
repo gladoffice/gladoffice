@@ -58,14 +58,11 @@
   import FormatBubble from './FormatBubble.svelte'
   import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
-  import {
-    createNew,
-    createNewFrom,
-    openImageLibrary,
-    openSceneList,
-  } from '../lib/new-link.svelte'
-  import { install, installHintShown } from '../lib/install.svelte'
-  import { openViewersPage, ui, VIEWERS_ROUTE } from '../lib/ui.svelte'
+  import { createNew, createNewFrom, openImageLibrary, openSceneList } from '../lib/new-link.svelte'
+  import { INSTALL_ROUTE } from '../install'
+  import { install, installHintShown, openInstall } from '../lib/install.svelte'
+  import { openHomePage, ui } from '../lib/ui.svelte'
+  import { homePageCards } from '../shell-registry'
 
   const openShortcut = $derived(platformShortcuts('⌘O', currentLang()))
 
@@ -165,9 +162,13 @@
 
   let layout = $state(readHomeLayout())
   const visibleCards = $derived(layout.cards.filter((id) => !layout.hidden.includes(id)))
-  /** each card with its editor's category; Other viewers has none (viewers.md, Shell) */
+  /** each card with its editor's category, or its page (shell.md, Batch convert page) */
   const cards = $derived(
-    visibleCards.map((id) => ({ id, category: homeCategories.find((card) => card.id === id) })),
+    visibleCards.map((id) => ({
+      id,
+      category: homeCategories.find((card) => card.id === id),
+      page: homePageCards.find((card) => card.id === id),
+    })),
   )
   const shown = (id: HomeItem) => !layout.hidden.includes(id)
   const itemName = (id: HomeItem) =>
@@ -195,9 +196,7 @@
             ? galleryRoute()
             : id === 'music'
               ? MUSIC_LIBRARY_ROUTE
-              : id === 'viewers'
-                ? VIEWERS_ROUTE
-                : undefined,
+              : homePageCards.find((card) => card.id === id)?.route,
       })),
   )
 
@@ -268,9 +267,10 @@
     // Music and Templates open their libraries (the Music card shares the section's id)
     if (id === 'music') return openMusicLibrary()
     if (id === 'templates') ui.templateLink = templateRoute(readHashRoute(galleryRoute()))
-    else if (id === 'install') install.open = true
-    else if (id === 'viewers') openViewersPage()
+    else if (id === 'install') openInstall()
     else {
+      const page = homePageCards.find((card) => card.id === id)
+      if (page) return openHomePage(page.id)
       const card = homeCategories.find((category) => category.id === id)
       if (card) void createNew(card)
     }
@@ -405,7 +405,7 @@
   id="home-panel"
   aria-label={t('home')}
   class="home-panel"
-  hidden={workspace.active !== 'home' || ui.viewers}
+  hidden={workspace.active !== 'home' || !!ui.page}
 >
   <div class="home-heading">
     <div>
@@ -443,19 +443,21 @@
       </div>
     {/if}
     <div class="create-grid" style={roomColumns(cards.length)}>
-      {#each cards as { id, category }, index (id)}
+      {#each cards as { id, category, page }, index (id)}
         <div class="create-slot" style={cardStart(cards.length, index)} animate:cardMove>
           <div class="create-surface">
             <a
               class="create-card {id}"
               class:drop-target={id === 'pdf' && dropDepth > 0}
-              href={category ? newCardRoute(category.id) : VIEWERS_ROUTE}
+              href={category ? newCardRoute(category.id) : page?.route}
               data-kind={id}
               data-file-drop={id === 'pdf' ? '' : undefined}
               {...id === 'pdf' ? dropZone : {}}
               aria-label={category ? t(`action_${category.id}`) : undefined}
               onclick={(event) =>
-                follow(event, () => (category ? createNew(category) : openViewersPage()))}
+                follow(event, () =>
+                  category ? createNew(category) : page && openHomePage(page.id),
+                )}
               ><span class="card-heading"
                 ><span class="file-icon">{@html trustedHtml(fileTile(id))}</span><span
                   class="card-title">{t(`label_${id}`)}</span
@@ -722,8 +724,11 @@
         >{t('installHint')}{#if install.copiesExpire}
           {t('safariKeepsCopies')}{/if}</span
       >
-      <button class="quiet-button" id="install-hint-open" onclick={() => (install.open = true)}
-        >{t('installHintAction')}</button
+      <a
+        class="quiet-button"
+        id="install-hint-open"
+        href={INSTALL_ROUTE}
+        onclick={(event) => follow(event, openInstall)}>{t('installHintAction')}</a
       >
       <button
         class="icon-button"

@@ -1,0 +1,63 @@
+{
+  "title": "Converti TAR in ZIP gratis, senza installazioni | GladOffice",
+  "description": "Converti archivi TAR in ZIP nel browser. File, cartelle, nomi lunghi e date conservati; ZIP compresso. Gratis, senza caricamenti o account.",
+  "h1": "Converti TAR in ZIP",
+  "lead": "Trasforma un TAR da Linux o macOS in uno ZIP compresso, facile da aprire su Windows e da inviare.",
+  "app": "archive",
+  "why": {
+    "h2": "Perché convertire TAR in ZIP",
+    "text": "TAR proviene da Unix ed è comune su Linux e macOS. ZIP è ciò che si aspetta la maggior parte degli utenti Windows e dei moduli di caricamento. Inoltre TAR non è compresso, mentre ZIP sì."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo TAR",
+      "text": "Premi **Apri Archivio** su questa pagina, poi scegli il file `.tar` oppure trascinalo nella finestra di GladOffice."
+    },
+    {
+      "title": "Salva come ZIP",
+      "text": "Scegli File › Salva con nome e seleziona **Archivio ZIP (.zip)**."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Salva lo ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni file e cartella, con il percorso, byte per byte."
+    },
+    {
+      "text": "Percorsi lunghi dalle intestazioni GNU e pax."
+    },
+    {
+      "text": "La data di modifica di ogni file, dal 1980 in poi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "I file vengono compressi con Deflate, quindi lo ZIP è solitamente più piccolo del TAR."
+    },
+    {
+      "text": "Permessi Unix, proprietari e gruppi non vengono conservati, quindi uno script eseguibile perde il contrassegno di esecuzione."
+    },
+    {
+      "text": "Collegamenti simbolici, collegamenti fisici e voci di dispositivo vengono omessi."
+    },
+    {
+      "text": "I percorsi vengono ripuliti: niente percorsi assoluti o `..` e i caratteri vietati da Windows diventano `_`."
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "C'è un limite di dimensioni?",
+      "a": "Sì. Un file può raggiungere 500 MB decompresso e tutti i file insieme 2 GB. Un file oltre il limite viene elencato ma non può essere decompresso, impedendo la scrittura dello ZIP."
+    }
+  ]
+}

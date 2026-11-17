@@ -1,0 +1,83 @@
+{
+  "title": "HTML gratis naar Markdown omzetten, zonder ophalen | GladOffice",
+  "description": "Maak van HTML nette Markdown: koppen, lijsten, links en tabellen blijven, stijlen en scripts verdwijnen. Gratis, in je browser, zonder iets op te halen.",
+  "h1": "HTML naar Markdown omzetten",
+  "lead": "Maak van een opgeslagen webpagina of HTML-export Markdown voor notities, documentatie of een statische site. Scripts draaien nooit en niets waarnaar de pagina verwijst, wordt opgehaald.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom HTML naar Markdown omzetten",
+    "text": "HTML-exports van webpagina's, wiki's en contentsystemen zitten vol markeringen. Markdown bewaart tekst en structuur in een vorm die je zelf kunt lezen en bewerken en die documentatietools en statische-sitegeneratoren accepteren."
+  },
+  "steps": [
+    {
+      "title": "Open je HTML-bestand",
+      "text": "Sleep het `.html`-bestand naar het GladOffice-venster of kies Bestand › Openen…. Het opent in de app Code en tekst, die de bron toont."
+    },
+    {
+      "title": "Open het in de app Document",
+      "text": "Kies Bestand › Openen met › Document. De pagina opent opnieuw als document."
+    },
+    {
+      "title": "Opslaan als Markdown",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **Markdown (.md)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "De Markdown wordt als nieuw bestand geschreven. Het tabblad blijft op je HTML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Koppen, alinea's, vet, cursief en inline code."
+    },
+    {
+      "text": "Lijsten, citaten, codeblokken en tabellen."
+    },
+    {
+      "text": "Links met hun adressen."
+    },
+    {
+      "text": "Afbeeldingen die als `data:`-adressen in de pagina zijn opgeslagen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Stijlen worden weggelaten: `<style>`-elementen, gekoppelde stijlbladen en de attributen `style` en `class`."
+    },
+    {
+      "text": "Scripts, frames, formulieren, knoppen, video, audio, canvas en inline SVG worden verwijderd."
+    },
+    {
+      "text": "Een via pad of webadres gekoppelde afbeelding wordt haar alternatieve tekst. Er wordt niets gedownload."
+    },
+    {
+      "text": "CSS-indelingen zoals kolommen, kaarten en kleuren worden platte tekst in leesvolgorde."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tabellen met samengevoegde cellen",
+      "paragraphs": [
+        "Markdown-tabellen hebben geen samengevoegde cellen. Een pagina met `colspan` of `rowspan` in tabellen opent niet in de app Document en kan dus niet op deze manier worden omgezet. Verwijder eerst de samengevoegde cellen in Code en tekst of splits zo'n tabel in eenvoudigere tabellen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een webpagina via haar adres omzetten?",
+      "a": "Nee. Sla de pagina eerst als `.html`-bestand op in je browser en open daarna dat bestand."
+    },
+    {
+      "q": "Waarom opent mijn HTML-bestand niet in de app Document?",
+      "a": "De meest voorkomende reden is een tabel met samengevoegde cellen, die Markdown niet ondersteunt. Een zeer grote of zeer diep geneste pagina wordt ook geweigerd."
+    }
+  ],
+  "related": [
+    "convert/md-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/md",
+    "apps/doc",
+    "apps/text"
+  ]
+}

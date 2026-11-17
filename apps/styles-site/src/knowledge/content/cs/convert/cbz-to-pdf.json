@@ -1,0 +1,72 @@
+{
+  "title": "CBZ na PDF zdarma, komiksy v prohlížeči | GladOffice",
+  "description": "Převeďte komiksy CBZ na PDF na vlastním zařízení, obrázek na stránku, v pořadí názvů. Zdarma, bez nahrávání a účtu. Postup, omezení a odpovědi.",
+  "h1": "Převod CBZ na PDF",
+  "lead": "Převeďte komiks CBZ na PDF s jedním obrázkem na stránku, které otevře a vytiskne každá čtečka PDF.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět CBZ na PDF",
+    "text": "Čtečky komiksů otevírají CBZ, ale většina ostatních programů a mnoho tabletů ne. PDF otevře každý prohlížeč a čtečka PDF a snadno se tiskne či sdílí."
+  },
+  "steps": [
+    {
+      "title": "Vyberte CBZ",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.cbz`, nebo jej přetáhněte do okna GladOffice. Prolistujte jej a zkontrolujte pořadí."
+    },
+    {
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Dokument PDF (.pdf)**."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Uložte PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý obrázek stránky, jeden na stránku PDF."
+    },
+    {
+      "text": "Pořadí stránek podle názvů souborů, s čísly vyhodnocenými jako čísla (`2` před `10`)."
+    },
+    {
+      "text": "Celý obrázek: každý se zmenší či zvětší na stránku a vystředí, nikdy neořízne."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Každá stránka je A5 na výšku. Obrázky jiných proporcí, například dvojstrany, mají kolem sebe bílé místo."
+    },
+    {
+      "text": "Obrázky se překreslí jako JPEG přibližně při 192 dpi pro stránku A5 (asi 1118 × 1588 pixelů), takže velmi velké skeny ztratí detaily a stránky PNG svou bezeztrátovou kvalitu."
+    },
+    {
+      "text": "Není zde textová vrstva: PDF obsahuje jen obrázky, takže v něm nelze hledat."
+    },
+    {
+      "text": "Název PDF je název souboru; `ComicInfo.xml` se nečte."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč některé stránky chybí?",
+      "a": "Použijí se jen obrázky s příponou malými písmeny (`.jpg`, `.png`, `.webp` atd.), takže stránka `PAGE01.JPG` se vynechá. Přejmenujte takové soubory uvnitř ZIP a zkuste to znovu."
+    },
+    {
+      "q": "Mohu převést CBR na PDF?",
+      "a": "Ne. Komiksy CBR jsou archivy RAR a GladOffice RAR nečte."
+    },
+    {
+      "q": "Mohu zvolit velikost stránky či kvalitu obrázku?",
+      "a": "Ne. Stránky jsou vždy A5 a obrázky se zapisují jako JPEG s kvalitou 92."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-epub",
+    "convert/cbz-to-azw3",
+    "convert/jpg-to-pdf",
+    "formats/cbz",
+    "formats/pdf",
+    "apps/ebook"
+  ]
+}

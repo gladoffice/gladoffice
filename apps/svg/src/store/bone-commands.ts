@@ -16,6 +16,7 @@ import {
   setBoneSetup,
 } from '../bones/edit'
 import type { BoneLocal } from '../bones/types'
+import { applyMotion } from '../library/motion'
 import type { Bone, BoneId, NodeId, Project, Vec2 } from '../model/types'
 import type { Command } from './commands'
 
@@ -140,4 +141,17 @@ export function SetBonePoseCommand(
     ...command('Pose bone', (project) => project, mergeKey),
     bonePoseChange: { boneId, values },
   }
+}
+
+/**
+ * A motion of the asset's rig written at `atMs` (docs/spec/svg-asset-library.md, 10): bone
+ * and IK-target keys as one undo step. Ids are fixed when the command is made, so a redo
+ * writes the same keys.
+ */
+export function ApplyMotionCommand(motionId: string, atMs: number): Command {
+  const prefix = crypto.randomUUID()
+  return command('Apply motion', (project) => {
+    let count = 0
+    return applyMotion(project, motionId, atMs, () => `${prefix}-${(count += 1)}`)
+  })
 }

@@ -1,0 +1,430 @@
+// SPDX-License-Identifier: Apache-2.0
+// The motion library applied to a rigged asset (docs/spec/svg-asset-library.md, 10): the
+// motion's keys are sampled with this character's own bone lengths (forward kinematics),
+// feet on the ground stay planted, and the result is written as bone and IK-target tracks.
+// Pure: project in, project out.
+import { thinSamples, type BoneSample } from '../bones/bake'
+import { boneWorldMatrices, IDENTITY, poseAt, setupPose, validIk } from '../bones/pose'
+import type { Pose } from '../bones/types'
+import { applyMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
+import type { Matrix } from '../model/geometry'
+import type { AnimatableProperty, AssetInfo, Keyframe, Project, Vec2 } from '../model/types'
+import { isTrackOf, newTrack } from '../store/track-commands'
+import { MOTIONS, RIGS, type Motion, type MotionKey, type PoseValues, type Rig } from './index'
+
+export interface MotionEntry {
+  id: string
+  motion: Motion
+}
+
+/** The motions of the document's standard rig that support its view, in library order. */
+export function motionsFor(project: Project): MotionEntry[] {
+  const asset = project.asset
+  if (!asset || !project.bones || !RIGS[asset.rig]) return []
+  return Object.entries(MOTIONS[asset.rig]?.motions ?? {})
+    .filter(([, motion]) => motion.views.includes(asset.view))
+    .map(([id, motion]) => ({ id, motion }))
+}
+
+interface CycleKey {
+  time: number
+  values: PoseValues
+  contact: Set<string>
+  ease: NonNullable<MotionKey['ease']>
+}
+
+/** `-l` and `-r` swapped, also in a `<bone>.y` name. */
+const mirrorId = (id: string) =>
+  id.replace(
+    /-([lr])(\.y)?$/,
+    (_, side: string, lift = '') => `-${side === 'l' ? 'r' : 'l'}${lift}`,
+  )
+
+function keyValues(rig: Rig, asset: AssetInfo, key: MotionKey): PoseValues {
+  const front = asset.view === 'front'
+  let values: PoseValues = {}
+  const pose = key.pose ? rig.poses[key.pose] : undefined
+  if (pose) {
+    values = { ...(front && pose.bonesFront ? pose.bonesFront : pose.bones) }
+    for (const lift of ['hips.x', 'hips.y', 'body.x', 'body.y'] as const)
+      if (pose[lift] !== undefined) values[lift] = pose[lift]!
+    values = { ...values, ...(asset.poses?.[key.pose!] ?? {}) }
+  }
+  return { ...values, ...((front && key.valuesFront) || key.values || {}) }
+}
+
+/** The keys of one cycle, the mirrored half added. */
+function cycleKeys(motion: Motion, rig: Rig, asset: AssetInfo): CycleKey[] {
+  const keys = motion.keys.map((key) => ({
+    time: key.time,
+    values: keyValues(rig, asset, key),
+    contact: new Set(key.contact ?? []),
+    ease: key.ease ?? 'smooth',
+  }))
+  if (!motion.mirror) return keys
+  const half = motion.duration / 2
+  return [
+    ...keys,
+    ...keys.map((key) => ({
+      ...key,
+      time: key.time + half,
+      values: Object.fromEntries(Object.entries(key.values).map(([id, v]) => [mirrorId(id), v])),
+      contact: new Set([...key.contact].map(mirrorId)),
+    })),
+  ]
+}
+
+/** The motion at `time` (ms from its start): its values and the feet planted. */
+function motionAt(
+  keys: CycleKey[],
+  motion: Motion,
+  names: string[],
+  time: number,
+): { values: PoseValues; contact: Set<string> } {
+  const count = keys.length
+  const key = (index: number) =>
+    motion.loop
+      ? {
+          ...keys[((index % count) + count) % count],
+          time:
+            keys[((index % count) + count) % count].time +
+            Math.floor(index / count) * motion.duration,
+        }
+      : keys[Math.min(count - 1, Math.max(0, index))]
+  let t = time
+  if (motion.loop) t = ((t % motion.duration) + motion.duration) % motion.duration
+  else if (t >= keys[count - 1].time)
+    return { values: keys[count - 1].values, contact: keys[count - 1].contact }
+  else if (t <= keys[0].time) return { values: keys[0].values, contact: keys[0].contact }
+  let index = 0
+  while (index < count - 1 && keys[index + 1].time <= t) index += 1
+  const from = key(index)
+  const to = key(index + 1)
+  const span = to.time - from.time
+  const u = span > 0 ? (t - from.time) / span : 0
+  const contact =
+    u === 0 ? from.contact : new Set([...from.contact].filter((foot) => to.contact.has(foot)))
+  const before = key(index - 1).values
+  const after = key(index + 2).values
+  const values: PoseValues = {}
+  for (const name of names) {
+    const v0 = from.values[name] ?? 0
+    const v1 = to.values[name] ?? 0
+    if (from.ease === 'hold') values[name] = v0
+    else if (from.ease === 'linear') values[name] = v0 + (v1 - v0) * u
+    else if (from.ease === 'inOut') values[name] = v0 + (v1 - v0) * u * u * (3 - 2 * u)
+    else {
+      // Catmull-Rom through the neighbouring keys (a once motion's ends repeat themselves).
+      const vp = motion.loop || index > 0 ? (before[name] ?? 0) : v0
+      const vn = motion.loop || index + 2 < count ? (after[name] ?? 0) : v1
+      values[name] =
+        0.5 *
+        (2 * v0 +
+          (-vp + v1) * u +
+          (2 * vp - 5 * v0 + 4 * v1 - vn) * u * u +
+          (-vp + 3 * v0 - 3 * v1 + vn) * u * u * u)
+    }
+  }
+  return { values, contact }
+}
+
+const degreesOf = (m: Matrix) => (Math.atan2(m.b, m.a) * 180) / Math.PI
+const nearTurn = (angle: number, near: number) => angle + 360 * Math.round((near - angle) / 360)
+
+/** What the motion needs to know about the character, from its setup pose. */
+function character(project: Project, rig: Rig) {
+  const bones = project.bones!
+  const setup = setupPose(project)
+  const world = boneWorldMatrices(project, setup)
+  const top = (id: string) => {
+    let current = id
+    const seen = new Set<string>()
+    while (bones[current].parentId && bones[bones[current].parentId!] && !seen.has(current)) {
+      seen.add(current)
+      current = bones[current].parentId!
+    }
+    return current
+  }
+  const groundOf = (id: string) => world.get(top(id))!.f
+  const rigBones = Object.keys(rig.bones).filter((id) => bones[id])
+  const root = rigBones.find((id) => rig.bones[id].parent === null)
+  return { project, bones, setup, world, groundOf, rigBones, root }
+}
+
+type Character = ReturnType<typeof character>
+
+/** The forward-kinematics pose of `values`, the rig's root moved `travel` along x. */
+function fkPose(c: Character, values: PoseValues, travel: number): Pose {
+  const pose: Pose = { ...c.setup }
+  for (const id of c.rigBones) {
+    const turn = values[id]
+    const shift = values[`${id}.x`]
+    const lift = values[`${id}.y`]
+    if (!turn && !shift && !lift) continue
+    const leg = c.groundOf(id) - c.world.get(id)!.f
+    pose[id] = {
+      ...pose[id],
+      rotation: pose[id].rotation + (turn ?? 0),
+      x: pose[id].x + (shift ?? 0) * leg,
+      y: pose[id].y + (lift ?? 0) * leg,
+    }
+  }
+  if (travel && c.root) pose[c.root] = { ...pose[c.root], x: pose[c.root].x + travel }
+  return pose
+}
+
+/** A foot's sole: the toe under its tip and the heel behind its ankle, on the ground (setup). */
+function sole(c: Character, foot: string) {
+  const setup = c.world.get(foot)!
+  const ankle = applyMatrix(setup, { x: 0, y: 0 })
+  const tip = applyMatrix(setup, { x: c.bones[foot].length, y: 0 })
+  const ground = c.groundOf(foot)
+  const toe = { x: tip.x, y: ground }
+  const heel = { x: ankle.x - 0.3 * (tip.x - ankle.x), y: ground }
+  return {
+    toe,
+    heel,
+    tip,
+    ground,
+    length: toe.x - heel.x,
+    inverse: invertMatrix(setup) ?? IDENTITY,
+  }
+}
+
+type Sole = ReturnType<typeof sole>
+
+/** Heel and toe of a posed foot, and which of them is lower (on the ground first). */
+function soleNow(s: Sole, world: Matrix) {
+  const delta = multiplyMatrices(world, s.inverse)
+  const heel = applyMatrix(delta, s.heel)
+  const toe = applyMatrix(delta, s.toe)
+  const kind: 'heel' | 'toe' = heel.y >= toe.y - 1e-6 ? 'heel' : 'toe'
+  const lowest = Math.max(heel.y, toe.y, applyMatrix(delta, s.tip).y)
+  return { heel, toe, kind, point: kind === 'heel' ? heel : toe, lowest }
+}
+
+/** Planted stretches of a flag list: [first, last] index pairs. */
+function runs(flags: boolean[]): [number, number][] {
+  const result: [number, number][] = []
+  for (let i = 0; i < flags.length; i += 1) {
+    if (!flags[i] || (i > 0 && flags[i - 1])) continue
+    let j = i
+    while (j + 1 < flags.length && flags[j + 1]) j += 1
+    result.push([i, j])
+  }
+  return result
+}
+
+/** The forward speed (units per ms) at which the planted feet do not slide. */
+function travelSpeed(
+  c: Character,
+  keys: CycleKey[],
+  motion: Motion,
+  names: string[],
+  feet: string[],
+) {
+  const span = motion.loop ? 2 * motion.duration : motion.duration
+  const step = motion.duration / 100
+  const times: number[] = []
+  for (let t = 0; t <= span + 1e-9; t += step) times.push(t)
+  const frames = times.map((t) => motionAt(keys, motion, names, t))
+  let distance = 0
+  let duration = 0
+  for (const foot of feet) {
+    const s = sole(c, foot)
+    for (const [first, last] of runs(frames.map((f) => f.contact.has(foot)))) {
+      if (first === 0 || last === times.length - 1 || first === last) continue
+      const at = (i: number) =>
+        soleNow(s, boneWorldMatrices(c.project, fkPose(c, frames[i].values, 0)).get(foot)!)
+      const start = at(first)
+      const end = at(last)
+      const heel = start.kind === 'heel' ? start.heel.x : start.toe.x - s.length
+      distance += heel + (end.kind === 'toe' ? s.length : 0) - end.point.x
+      duration += times[last] - times[first]
+    }
+  }
+  return duration > 0 ? distance / duration : 0
+}
+
+const TOLERANCE = { rotation: 0.1, position: 0.1 }
+
+/**
+ * Writes the motion `motionId` at `atMs` (svg-asset-library.md, 10): one cycle or more for a
+ * loop (to the document's end), the whole motion for a once; the document grows to fit. Bones
+ * in an IK chain are moved through their targets, keyed at the forward-kinematics tips; a
+ * chain the motion bends the other way has its bend flipped. `newId` names new tracks and keys.
+ */
+export function applyMotion(
+  project: Project,
+  motionId: string,
+  atMs: number,
+  newId: () => string,
+): Project {
+  const asset = project.asset
+  const rig = asset && RIGS[asset.rig]
+  const motion = asset && MOTIONS[asset.rig]?.motions[motionId]
+  if (!asset || !rig || !motion || !project.bones || !motion.views.includes(asset.view))
+    return project
+  const c = character(project, rig)
+  const keys = cycleKeys(motion, rig, asset)
+  const names = [...new Set(keys.flatMap((key) => Object.keys(key.values)))]
+  const feet = [...new Set(keys.flatMap((key) => [...key.contact]))].filter((id) => c.bones[id])
+  const soles = new Map(feet.map((foot) => [foot, sole(c, foot)]))
+  const start = Math.max(0, atMs)
+  const end = motion.loop
+    ? Math.max(start + motion.duration, project.duration)
+    : start + motion.duration
+  const step = 1000 / (project.fps > 0 ? project.fps : 30)
+  const times: number[] = []
+  for (let t = start; t < end - 1e-6; t += step) times.push(t)
+  times.push(end)
+
+  const speed = motion.travel ? travelSpeed(c, keys, motion, names, feet) : 0
+  const rootStart =
+    c.root && motion.travel ? poseAt(project, start)[c.root].x - c.setup[c.root].x : 0
+  const frames = times.map((time) => {
+    const at = motionAt(keys, motion, names, time - start)
+    const pose = fkPose(c, at.values, rootStart + speed * (time - start))
+    return { time, ...at, pose, world: boneWorldMatrices(project, pose) }
+  })
+
+  // Planted feet: the heel or toe on the ground stays where it landed; between plants the
+  // correction fades from one to the next, and no foot goes below the ground.
+  const corrections = new Map<string, Vec2[]>()
+  for (const foot of feet) {
+    const s = soles.get(foot)!
+    const now = frames.map((frame) => soleNow(s, frame.world.get(foot)!))
+    const fixed: (Vec2 | null)[] = frames.map(() => null)
+    for (const [first, last] of runs(frames.map((frame) => frame.contact.has(foot)))) {
+      const anchor = now[first]
+      const heel = anchor.kind === 'heel' ? anchor.heel.x : anchor.toe.x - s.length
+      for (let i = first; i <= last; i += 1) {
+        const x = heel + (now[i].kind === 'toe' ? s.length : 0)
+        fixed[i] = { x: x - now[i].point.x, y: s.ground - now[i].point.y }
+      }
+    }
+    const result = fixed.map((value, i) => {
+      if (value) return value
+      let before = i - 1
+      while (before >= 0 && !fixed[before]) before -= 1
+      let after = i + 1
+      while (after < fixed.length && !fixed[after]) after += 1
+      const a = before >= 0 ? fixed[before]! : null
+      const b = after < fixed.length ? fixed[after]! : null
+      if (!a || !b) return a ?? b ?? { x: 0, y: 0 }
+      const u = (times[i] - times[before]) / (times[after] - times[before])
+      return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }
+    })
+    corrections.set(
+      foot,
+      result.map((value, i) => {
+        const lowest = now[i].lowest + value.y
+        return lowest > s.ground ? { x: value.x, y: value.y - (lowest - s.ground) } : value
+      }),
+    )
+  }
+
+  // IK: each chain's target at its forward-kinematics tip (a planted foot's corrected).
+  const chains = validIk(project)
+  const footOf = (boneId: string) => feet.find((foot) => c.bones[foot].parentId === boneId)
+  const targetsAt = (i: number) => {
+    const frame = frames[i]
+    const targets: Pose = {}
+    for (const constraint of chains) {
+      const last = constraint.boneIds[constraint.boneIds.length - 1]
+      let tip = applyMatrix(frame.world.get(last)!, { x: c.bones[last].length, y: 0 })
+      const foot = footOf(last)
+      if (foot) {
+        const shift = corrections.get(foot)![i]
+        tip = { x: tip.x + shift.x, y: tip.y + shift.y }
+      }
+      const parent = c.bones[constraint.targetId].parentId
+      const local = parent
+        ? applyMatrix(invertMatrix(frame.world.get(parent)!) ?? IDENTITY, tip)
+        : tip
+      targets[constraint.targetId] = { ...frame.pose[constraint.targetId], x: local.x, y: local.y }
+    }
+    return targets
+  }
+
+  // A chain the motion bends the other way takes the motion's bend.
+  const ik = (project.ik ?? []).map((constraint) => {
+    if (constraint.boneIds.length < 2 || !chains.includes(constraint)) return constraint
+    let votes = 0
+    for (const frame of frames) {
+      const [a, b] = constraint.boneIds as [string, string]
+      const pivot = applyMatrix(frame.world.get(a)!, { x: 0, y: 0 })
+      const elbow = applyMatrix(frame.world.get(b)!, { x: 0, y: 0 })
+      const tip = applyMatrix(frame.world.get(b)!, { x: c.bones[b].length, y: 0 })
+      const cross =
+        (tip.x - pivot.x) * (elbow.y - pivot.y) - (tip.y - pivot.y) * (elbow.x - pivot.x)
+      const size =
+        Math.hypot(tip.x - pivot.x, tip.y - pivot.y) *
+        Math.hypot(elbow.x - pivot.x, elbow.y - pivot.y)
+      if (size > 0 && Math.abs(cross) / size > 0.02) votes += cross < 0 ? -1 : 1
+    }
+    const bend: 1 | -1 = votes < 0 ? -1 : 1
+    return votes !== 0 && bend !== constraint.bend ? { ...constraint, bend } : constraint
+  })
+  const solvedProject: Project = { ...project, ik }
+  const driven = new Set(chains.flatMap((constraint) => constraint.boneIds))
+  const targets = new Set(chains.map((constraint) => constraint.targetId))
+  const lifted = new Set(c.rigBones.filter((id) => names.includes(`${id}.y`)))
+  const shifted = new Set(c.rigBones.filter((id) => names.includes(`${id}.x`)))
+  const turned = c.rigBones.filter((id) => !driven.has(id) && id !== c.root)
+
+  // Samples per bone; children of a chain keep the world angle forward kinematics gave them.
+  const samples = new Map<string, BoneSample[]>()
+  const push = (id: string, time: number, x: number, y: number, rotation: number) => {
+    const list = samples.get(id) ?? []
+    const previous = list.at(-1)?.rotation ?? rotation
+    list.push({ timeMs: time, x, y, rotation: nearTurn(rotation, previous) })
+    samples.set(id, list)
+  }
+  frames.forEach((frame, i) => {
+    const patch = { ...frame.pose, ...targetsAt(i) }
+    const solved = boneWorldMatrices(solvedProject, poseAt(solvedProject, null, patch))
+    for (const id of turned) {
+      const parent = c.bones[id].parentId
+      const rotation =
+        parent && driven.has(parent)
+          ? degreesOf(frame.world.get(id)!) - degreesOf(solved.get(parent)!)
+          : patch[id].rotation
+      push(id, frame.time, patch[id].x, patch[id].y, nearTurn(rotation, patch[id].rotation))
+    }
+    for (const id of new Set([
+      ...targets,
+      ...lifted,
+      ...shifted,
+      ...(motion.travel && c.root ? [c.root] : []),
+    ]))
+      if (!turned.includes(id)) push(id, frame.time, patch[id].x, patch[id].y, patch[id].rotation)
+  })
+
+  const written: [string, AnimatableProperty][] = []
+  for (const id of turned) written.push([id, 'rotation'])
+  for (const id of lifted) written.push([id, 'y'])
+  for (const id of shifted) written.push([id, 'x'])
+  for (const id of targets) written.push([id, 'x'], [id, 'y'])
+  if (motion.travel && c.root) written.push([c.root, 'x'])
+
+  let tracks = project.tracks
+  for (const [boneId, property] of written) {
+    const kept = thinSamples(samples.get(boneId) ?? [], TOLERANCE)
+    const keyframes: Keyframe[] = kept.map((sample) => ({
+      id: newId(),
+      time: Math.round(sample.timeMs * 1000) / 1000,
+      value: sample[property as 'x' | 'y' | 'rotation'],
+      easing: { kind: 'linear' },
+    }))
+    const index = tracks.findIndex((track) => isTrackOf(track, { boneId }, property))
+    const old =
+      index >= 0 ? tracks[index].keyframes.filter((k) => k.time < start || k.time > end) : []
+    const track = {
+      ...(index >= 0 ? tracks[index] : newTrack(newId(), { boneId }, property)),
+      keyframes: [...old, ...keyframes].sort((a, b) => a.time - b.time),
+    }
+    tracks = index >= 0 ? tracks.map((t, j) => (j === index ? track : t)) : [...tracks, track]
+  }
+  return { ...project, ik, tracks, duration: Math.max(project.duration, end) }
+}

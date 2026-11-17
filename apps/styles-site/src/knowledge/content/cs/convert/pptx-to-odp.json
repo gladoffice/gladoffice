@@ -1,0 +1,54 @@
+{
+  "title": "PPTX do ODP zdarma, PowerPoint do OpenDocument | GladOffice",
+  "description": "Převeďte PowerPoint PPTX na OpenDocument ODP v prohlížeči pro LibreOffice Impress. Bez instalace, nahrávání a účtu. Postup a změny.",
+  "h1": "Převod PPTX na ODP",
+  "lead": "Uložte prezentaci PowerPoint ve formátu OpenDocument, který používá LibreOffice Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převádět PPTX na ODP",
+    "text": "ODP je standard OASIS a ISO. Některé veřejné instituce a školy vyžadují soubory OpenDocument a uživatelé LibreOffice v něm běžně pracují."
+  },
+  "steps": [
+    {
+      "title": "Otevřete prezentaci",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte `.pptx`."
+    },
+    {
+      "title": "Uložte jako ODP",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte `.odp`. Seznam upozorňuje, že se prezentace převádí."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Převodník zapíše ODP a ukazuje průběh. Od té chvíle Uložit dál zapisuje `.odp`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Prezentace tak, jak ji GladOffice ukládá do XML PowerPointu, následně převedená do ODP vlastním exportem LibreOffice."
+    },
+    {
+      "text": "Váš původní soubor `.pptx`."
+    },
+    {
+      "text": "Název souboru s příponou `.odp`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.odp` se nabízí jen tehdy, když ho převodník v prohlížeči umí zapsat. Při otevírání prezentace se na to jednou zeptá a čeká nejvýše 5 sekund."
+    },
+    {
+      "text": "PowerPoint a OpenDocument popisují snímky odlišně a převodník zatím nehlásí, co se nepřeneslo."
+    },
+    {
+      "text": "Při prvním použití se stáhne převodník, přibližně 35 MB."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Đổi TXT sang PDF miễn phí, không tải lên | GladOffice",
+  "description": "Đổi văn bản thuần thành PDF có văn bản thực, chọn được ngay trên thiết bị. Có thể đặt phông chữ và trang trước. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi TXT sang PDF",
+  "lead": "Mở tệp `.txt` thuần thành tài liệu, chọn phông chữ và khổ trang nếu muốn, rồi xuất thành PDF có văn bản tìm kiếm và sao chép được.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao nên đổi TXT sang PDF",
+    "text": "Tệp văn bản không có trang, phông chữ hay lề: mỗi chương trình hiển thị khác nhau, và nhiều biểu mẫu, máy in yêu cầu PDF. PDF cố định các trang để văn bản được in và đọc giống nhau mọi nơi."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp văn bản",
+      "text": "Thả tệp `.txt` vào cửa sổ GladOffice hoặc chọn Tệp › Mở…. Tệp mở trong ứng dụng Mã và văn bản."
+    },
+    {
+      "title": "Mở trong ứng dụng Tài liệu",
+      "text": "Chọn Tệp › Mở bằng › Tài liệu. Mỗi dòng thành một đoạn văn. Chọn phông chữ, cỡ chữ hoặc bố cục trang ngay lúc này nếu muốn."
+    },
+    {
+      "title": "Xuất thành PDF",
+      "text": "Chọn **Tệp › Xuất PDF** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Mọi dòng**, theo thứ tự, cùng các dòng trống."
+    },
+    {
+      "text": "**Văn bản thực** trong PDF: có thể chọn, tìm kiếm và sao chép."
+    },
+    {
+      "text": "**Mọi bộ ký tự** của tệp: đọc được UTF-8, UTF-16 và các mã hóa cũ."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Dòng dài tự xuống dòng** ở lề trang: tệp văn bản không có chiều rộng dòng, nhưng trang thì có."
+    },
+    {
+      "text": "**Trang và phông chữ dùng mặc định của ứng dụng Tài liệu** cho đến khi bạn thay đổi."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/md-to-pdf",
+    "convert/docx-to-txt",
+    "formats/txt",
+    "formats/pdf"
+  ]
+}

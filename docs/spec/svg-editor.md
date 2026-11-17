@@ -111,6 +111,9 @@ Alpha ships it on, with no Preview label. With it off:
   it imports the markup, keeping what the editor does not model, so changes made in
   another app win over a stale model (a notice says when timeline animation was dropped).
   An opened file saved without edits returns its original bytes.
+- **Library assets:** an SVG with `<gladoffice:asset>` metadata and no editor metadata
+  opens rigged (bones, IK, swatches; svg-asset-library.md, 11); the model keeps the
+  optional `swatches` and `asset` fields, and the Bones panel offers the rig's motions.
 - **Loop or play once:** the file's CSS animations repeat forever unless the document's
   **Loop** is off (`loop: false` in the model; absent means on, so older files loop):
   then each animation runs once and stops on its last frame
@@ -683,6 +686,8 @@ in the template gallery (`#/templates`, Home's template shelf, the gallery's cou
 are a picture source of the editors that place pictures, and the SVG Vector editor opens
 them as new documents. The files, manifest, translations and checks are the samples
 contract below (Samples, (a)–(f)), unchanged but for the manifest's `animated` field.
+The larger library of rigged, recolourable assets drawn from 2026-11-16 has its own
+format: [svg-asset-library.md](svg-asset-library.md).
 
 - **The source** (`@gladoffice/svg/samples`): `loadSvgAssets(lang)` gives each asset with
   its name and tags in the reader's language (English where a translation is missing),

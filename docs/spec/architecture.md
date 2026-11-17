@@ -262,9 +262,9 @@ never stall in Converting`.
   site, under `convert/`: the frame must be same-origin with the page (it shares the
   page's cross-origin isolation for LibreOffice's `SharedArrayBuffer`, and the page
   talks to it with `postMessage` to its own origin), and a module is about 22 files, so
-  the three take about 70 of the app Worker's 99,000 files. The Knowledge site's conversion
-  pages share the `/convert` path: the app's Worker keeps the converter's files by more
-  specific routes (Build and hosting, Hosting). A separate `convert0` site, as the
+  the three take about 70 of the app Worker's 99,000 files. `/convert` is the app's alone
+  (the Knowledge site's conversion pages are under `/conversions`, owner decision 2026-11-16;
+  Build and hosting, Hosting). A separate `convert0` site, as the
   fonts have, would need a cross-origin frame with its own isolation and buys nothing.
   - **Pieces of at most 20 MiB, gzip-packed, at build time.** `bun run build:web` with
     `GLADOFFICE_CONVERT_DIR` (`apps/web/config/convert-files.ts`) reads the package
@@ -389,6 +389,14 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
   `rows of plain values never reach the XML parser`,
   `rows a rule changes are fixed among plain rows, which keep their bytes and order`,
   `a cell whose children are out of order is not taken for a plain row`.
+  An XML part of 1 MiB or more is inflated by the platform's own zlib
+  (`DecompressionStream`, `RepairOptions.inflate`), smaller parts by fflate as before:
+  in Chromium the 190 MiB worksheet inflates in 0.75-0.9 s against fflate's 3.2-9.6 s
+  on the shared machine at load 40 (2026-11-17). A part it cannot read is read by
+  fflate. The CLI keeps fflate (`inflate: null`): Node's `DecompressionStream` is no
+  faster there. Acceptance (`large-sheet.test.ts`): `a large XML part is inflated by
+  the browser inflater, small parts by fflate`, `a part the browser inflater cannot
+  read is read by fflate`.
 - **Rules:**
   - drawings: a Word drawing without `wp:docPr`, a picture without `pic:nvPicPr`
     (`pic:cNvPr` with its drawing's id and name, `pic:cNvPicPr`) or `pic:spPr`
@@ -516,21 +524,19 @@ passes the Office schema check` (after the Office compatibility repair).
 
   | Worker                 | Wrangler file             | Folder            | Routes                                                                                                                                                                                                    |
   | ---------------------- | ------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `gladoffice` (the app) | `wrangler.toml`           | `dist/`           | `gladoffice.com/*`, and the converter's `gladoffice.com/convert/manifest.json`, `…/convert/writer.*`, `…/convert/impress.*`, `…/convert/calc.*`                                                           |
+  | `gladoffice` (the app) | `wrangler.toml`           | `dist/`           | `gladoffice.com/*` (`/convert` and the converter's files under it among them)                                                                                                                           |
   | `gladoffice-styles`    | `wrangler.styles.toml`    | `dist-styles/`    | `gladoffice.com/styles`, `gladoffice.com/styles/*`, `gladoffice.com/sitemap-styles-*`                                                                                                                     |
-  | `gladoffice-knowledge` | `wrangler.knowledge.toml` | `dist-knowledge/` | `/knowledge`, `/apps`, `/apps/*`, `/formats`, `/formats/*`, `/convert`, `/convert/*` at the root and under each of the 20 other language codes (`/de/apps/*`, …), `/_knowledge/*`, `/sitemap-knowledge-*` |
+  | `gladoffice-knowledge` | `wrangler.knowledge.toml` | `dist-knowledge/` | `/knowledge`, `/apps`, `/apps/*`, `/formats`, `/formats/*`, `/conversions`, `/conversions/*` at the root and under each of the 20 other language codes (`/de/apps/*`, …), `/_knowledge/*`, `/sitemap-knowledge-*` |
 
   The most specific route wins (a pattern without `*` over any with one, then the longer
-  path), so the app's catch-all takes only what the other two leave, and the converter's
-  files (Deploying the converter, above) stay the app's beside the Knowledge site's
-  `/convert/<a>-to-<b>` pages. A route does not strip its path: each folder holds its files
+  path), so the app's catch-all takes only what the other two leave, `/convert` and the
+  converter's files (Deploying the converter, above) among them. A route does not strip its path: each folder holds its files
   at the paths they are requested at (`dist-styles/styles/…`, `dist-knowledge/de/apps/…`),
   as they are built. `apps/web/config/site-workers.ts` reads the routes from the wrangler
   files and picks the Worker of a path the same way, for the deploy check, the build check
   and the local servers. The app's paths and the other sites' never collide: nothing in
-  `dist/` starts with `/styles`, `/knowledge`, `/apps`, `/formats` or `/_knowledge`, and the
-  converter's folders under `/convert/` are `<module>.<hash>/`, which no conversion page
-  (`/convert/<a>-to-<b>`) matches. The app's service worker leaves both other sites alone (Service worker,
+  `dist/` starts with `/styles`, `/knowledge`, `/apps`, `/formats`, `/conversions` or
+  `/_knowledge`, and nothing in `dist-knowledge/` under `/convert`. The app's service worker leaves both other sites alone (Service worker,
   below). No `workers.dev` address (`workers_dev = false`), no `run_worker_first`, no
   Workers Caching.
 
@@ -588,6 +594,13 @@ address is never deployed`, `the deploy script runs the check before wrangler`.
 paths from dist-styles and dist-knowledge`). Nothing is merged and nothing is refused: a
   local `dist-styles/` with its thumbnails and previews, or built with `--local-assets`,
   serves there too.
+  A rebuild never stops a local server: while a site's `_headers` is missing it has no
+  header rules (the folder counts as built again once the file is back), and a page or file
+  that vanishes between the lookup and the read is a 404 (`local-sites.test.ts`: `the local
+servers answer 404 and keep running when a page or _headers vanishes during a rebuild`).
+  `tools/serve-static.mjs` behaves the same and starts without a `_headers` file
+  (`tools/tests/serve-static.test.mjs`: `serve-static answers 404 and keeps running when a
+file or _headers is missing`).
 - **Asset sites** stay on their subdomains (`tmpl0`, `font0`, `img0`, `img1`, `thumb0`,
   `preview0`), each a free Pages project under 20,000 files; a site that grows splits again
   (`img2`, …).
@@ -677,9 +690,9 @@ offline too`, `apps/web/tests/service-worker-cache.test.ts`). The only cross-ori
   offline too; nothing is stored for another release. It never precaches, stores or
   answers anything under `/styles/`, the style site deployed beside the app (styles-site.md):
   those pages always come from the network (`leaves the style site to the network`); nor the
-  Knowledge site's pages, of which only `/convert/<a>-to-<b>` lies under a folder the worker
-  handles: under `convert/` it keeps only the module list and the module folders
-  (`<module>.<hash>/`), so a conversion page is the network's (`leaves the Knowledge site's
+  Knowledge site's pages, none of which lies under a folder the worker handles (the conversion
+  pages are under `/conversions`); under `convert/` it keeps only the module list and the
+  module folders (`<module>.<hash>/`), so any other address there is the network's (`leaves the Knowledge site's
 conversion pages beside the converter to the network`)
   (`apps/web/config/service-worker.ts`;
   `apps/web/tests/service-worker-cache.test.ts`: `serves an older window its release's
@@ -1403,6 +1416,9 @@ the picture site`, `a picture's name gives its picture site`).
     copy, `--group <g>` fetches only the named groups), `assets:status` lists its missing
     files apart, and the build warns instead of refusing. `models` is optional until the
     owner uploads its pack.
+  - The SVG asset library (`apps/svg/library/`, written by `tools/svg-assets/import.mjs`;
+    svg-asset-library.md, 14) is a fourth packed folder, group `svg-library`, served in the
+    template files' `svg/library/`. It is optional until its first pack is published.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
     sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark),
@@ -1493,13 +1509,19 @@ rel="canonical">` (the production URL from `GLADOFFICE_SITE_URL`); `og:type`
     routes), so it has no `hreflang`; its locale is `en_US` with the 21 interface
     languages as alternates, its title is `index.html`'s `<title>`, and its description
     comes from `site-meta.ts`. Pages not meant for search say `<meta name="robots"
-content="noindex">` and have no canonical or social tags: the 404 pages, the editor
-    frame (`editor.html`), the HTML-to-Word host (`html2docx.html`) and the present
-    frame (`web-present.html`). The connector page is a public guide and is indexed.
+content="noindex">` and have no canonical or social tags and are in no sitemap: the 404
+    pages and every helper page the build emits, that is every HTML entry of the build
+    (`vite.config.ts` `rollupOptions.input`) but the app page, every page in `public/`, and
+    the converter frame (`tools/lo-wasm/runtime/runner.html`, copied to
+    `convert/<module>.<hash>/runner.html`): today the editor frame (`editor.html`), the
+    HTML-to-Word host (`html2docx.html`), the present frame (`web-present.html`), the embed
+    frame (`embed-frame.html`) and the converter frame (2026-11-16). A new helper page is
+    covered by the test as soon as it is an entry. The connector page is a public guide and is
+    indexed.
     Acceptance (`apps/web/tests/site-meta.test.ts`): `the app page has description,
 canonical and social tags`, `every static page has canonical, hreflang, Open Graph and
-Twitter tags in its language`, `404 pages are not indexed`, `utility pages are not
-indexed`, `the social image is 1200 x 630 and absolute from the site URL`.
+Twitter tags in its language`, `404 pages are not indexed`, `every helper page of the
+build is noindex and in no sitemap`, `the social image is 1200 x 630 and absolute from the site URL`.
   - `apps/web/config/site-meta.ts` makes the JSON-LD, the sitemap and the schema files,
     and the dev server serves them at the same paths. No `window.gladoffice` page API yet
     (it needs a security review first).
@@ -2031,6 +2053,8 @@ everything it imports, is free of React and of the barrel
 | Subpath                                                      | Contents                                                                              |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | `@gladoffice/ui/svelte/Dropdown.svelte`                      | Themed select (`gs-dd` classes, `dropdown.css`)                                       |
+| `@gladoffice/ui/svelte/Icon.svelte`                          | A lucide icon from its data (status bars, the PDF and design editors)                 |
+| `@gladoffice/ui/modal`                                       | `modal` action (native modal `<dialog>`: Tab wrap, Escape, focus) and `onBackdrop`    |
 | `@gladoffice/ui/svelte/MenuSelect.svelte`                    | Ribbon dropdown anchored below its trigger (`menu-select` classes)                    |
 | `@gladoffice/ui/svelte/EditableMenuSelect.svelte`            | Font name and size box; Enter or clicking away commits, Escape reverts                |
 | `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
@@ -2041,9 +2065,11 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info), `setToastEmitter`; per editor frame               |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
 | `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
-| `@gladoffice/ui/color-palette`                               | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
+| `@gladoffice/ui/color`                                       | `parseHexColor` and the pickers' HSV conversions (loaded on use)                      |
+| `@gladoffice/ui/color-palette`                               | The Word palette rows, `swatchGridMove` (its arrow keys), `normalizeSwatchHex`        |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
-| `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`                                                                        |
+| `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`, `resolveDrawRect` (Docs and Sheets shape draw)                        |
+| `@gladoffice/ui/linked-picture`                              | `openLinkedPicture`: a Docs or Sheets picture in a linked Picture tab                 |
 | `@gladoffice/ui/symbol-fonts`                                | `isSymbolFontFamily`                                                                  |
 | `@gladoffice/ui/wheel-zoom`                                  | Wheel zoom and paging classifiers                                                     |
 | `@gladoffice/ui/font-list`, `@gladoffice/ui/wordart-presets` | Font lists, WordArt presets                                                           |

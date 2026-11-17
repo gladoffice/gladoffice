@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
+import { EditorNotReadyError } from '@gladoffice/platform'
 import type { ChromeActions } from '../../chrome/types'
+import { afterFullLoad } from '../after-full-load'
 import { delimitedSaveWouldLose } from '../delimited-save'
 import { toUniverStyle, preloadEntireWorkbook } from '../univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
@@ -148,6 +150,15 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     watchCells,
     setWatchOpen,
   } = deps
+  function loadEntireWorkbook(): void {
+    const runtime = univerRef.current
+    if (!runtime || fullLoadRunning.current) return
+    fullLoadRunning.current = true
+    setMessage(t('appFullLoadRunning'))
+    void preloadEntireWorkbook(runtime, lazyWorkbookRef, setMessage).finally(() => {
+      fullLoadRunning.current = false
+    })
+  }
   return {
     command: handleRibbonCommand,
     save: () => void handleSave('save'),
@@ -167,7 +178,8 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     prepareDelimitedSave: async () => {
       if (!(await commitActiveEditor())) throw new DOMException('', 'AbortError')
       const workbook = univerRef.current?.univerAPI.getActiveWorkbook()
-      if (!workbook) throw new Error(t('appSaveFailed'))
+      // the sheet has not started yet: not ready, never a failed save (spreadsheet.md)
+      if (!workbook) throw new EditorNotReadyError('The workbook is still opening.')
       const worksheets = workbook.getSheets()
       const state = lazyWorkbookRef.current
       const journal = state?.editJournal
@@ -256,14 +268,12 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     insertEquation: (dataUrl, width, height) =>
       handleInsertEquationImpl(visualContext(), dataUrl, width, height),
     insertChart: (kind) => void handleInsertChartImpl(visualContext(), kind),
-    loadEntireWorkbook: () => {
-      const runtime = univerRef.current
-      if (!runtime || fullLoadRunning.current) return
-      fullLoadRunning.current = true
-      setMessage(t('appFullLoadRunning'))
-      void preloadEntireWorkbook(runtime, lazyWorkbookRef, setMessage).finally(() => {
-        fullLoadRunning.current = false
-      })
+    loadEntireWorkbook,
+    fullLoad: async () => {
+      const state = lazyWorkbookRef.current
+      if (!state || state.flags.preloadComplete) return
+      if (!state.flags.preloadRunning) loadEntireWorkbook()
+      await afterFullLoad({ lazyWorkbookRef, setMessage }, t('appFullLoadRunning'), async () => {})
     },
     findWorkbook: () =>
       univerRef.current?.univer

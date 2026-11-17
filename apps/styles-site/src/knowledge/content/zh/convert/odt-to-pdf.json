@@ -1,0 +1,74 @@
+{
+  "title": "免费在线将ODT OpenDocument转为PDF | GladOffice",
+  "description": "在浏览器中将LibreOffice或OpenOffice的.odt文档制作成PDF，无需安装LibreOffice。文本可选择，免费，无需上传。",
+  "h1": "ODT转PDF",
+  "lead": "在未安装LibreOffice的电脑上，将OpenDocument文本文件转换为PDF。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么将ODT转为PDF",
+    "text": "并非每个人都有能打开ODT的程序，ODT在Word中的外观也可能不同。PDF向所有读者显示相同页面，也是大多数表单、门户网站和打印服务接受的格式。"
+  },
+  "steps": [
+    {
+      "title": "打开.odt文件",
+      "text": "点击本页的**打开文档**，然后选择文件 › 打开…，或将`.odt`文件拖放到窗口中。为WebAssembly构建的LibreOffice文档转换器会读取它，首次使用需下载约35 MB。"
+    },
+    {
+      "title": "导出PDF",
+      "text": "选择文件 › 导出PDF，然后选择保存位置。PDF页面与视图 › 页面预览中显示的一致。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "在一个文件中保留各节的纸张大小和方向。"
+    },
+    {
+      "text": "带页码的页眉页脚，包括首页不同和奇偶页不同设置。"
+    },
+    {
+      "text": "表格、图像、形状、水印和页面颜色。"
+    },
+    {
+      "text": "可选择、可搜索的文本，以及可点击的网页链接。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "页面由文档应用而非LibreOffice排版，因此换行或分页位置可能与LibreOffice Writer不同。"
+    },
+    {
+      "text": "读取ODT时，没有Word对应项的ODF功能可能被简化。"
+    },
+    {
+      "text": "设备上缺少的字体会用相似字体绘制，并在导出后提示中列出。"
+    },
+    {
+      "text": "不会根据标题创建PDF书签。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "LibreOffice文档中的字体",
+      "paragraphs": [
+        "LibreOffice文档常使用Liberation Sans、Liberation Serif或Carlito。GladOffice自带这些字体，并嵌入PDF，因此此类文档保留文字宽度。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "导出前能编辑文档吗？",
+      "a": "能。ODT会作为可编辑文档打开。保存将更改写回ODT，导出PDF使用你看到的内容。"
+    },
+    {
+      "q": "能将多个ODT合并为一个PDF吗？",
+      "a": "能。在[PDF应用](apps/pdf)中选择开始 › 合并文件，并添加ODT。它也接受DOCX、DOC和RTF。"
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/odt-to-docx",
+    "formats/odt"
+  ]
+}

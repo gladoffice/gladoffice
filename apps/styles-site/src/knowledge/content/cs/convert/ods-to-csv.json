@@ -1,0 +1,64 @@
+{
+  "title": "ODS do CSV zdarma, tabulky OpenDocument do CSV | GladOffice",
+  "description": "Exportujte list tabulky OpenDocument (.ods) do CSV v prohlížeči bez LibreOffice. Výstup UTF-8, hodnoty podle zobrazení. Zdarma, bez nahrávání.",
+  "h1": "Převod ODS na CSV",
+  "lead": "Vezměte jeden list ze souboru `.ods`, například tabulku veřejných dat, a uložte ho jako CSV pro databázi, skript nebo jiný program.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět ODS na CSV",
+    "text": "Veřejné instituce často zveřejňují tabulky jako ODS, protože jde o otevřený standard. Datové nástroje, databáze a programovací jazyky čtou CSV mnohem častěji než ODS."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor ODS",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.ods` do okna. Poprvé se stáhne tabulkový převodník (přibližně 35 MB) a dialog ukáže průběh."
+    },
+    {
+      "title": "Vyberte list",
+      "text": "Klikněte na kartu potřebného listu. CSV obsahuje jeden list."
+    },
+    {
+      "title": "Exportujte CSV",
+      "text": "Zvolte Soubor › Exportovat CSV… a vyberte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny hodnoty listu podle zobrazení včetně výsledků vzorců."
+    },
+    {
+      "text": "Text v libovolném jazyce zapsaný v UTF-8 se značkou pořadí bajtů."
+    },
+    {
+      "text": "Zalomení řádků a čárky uvnitř buněk, uzavřené do uvozovek, aby každá buňka zůstala jedním polem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Exportuje se pouze aktivní list."
+    },
+    {
+      "text": "Styly, sloučené buňky, komentáře a grafy nejsou součástí CSV."
+    },
+    {
+      "text": "Řádky končí konci řádků Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "CSV má nahoře několik řádků poznámek. Jak je odstraním?",
+      "a": "Před exportem tyto řádky z listu odstraňte. Export zapisuje list od prvního řádku."
+    },
+    {
+      "q": "Mohu jako oddělovač zvolit středník?",
+      "a": "Ne, Exportovat CSV vždy používá čárky. Soubor › Exportovat TSV… místo nich zapisuje tabulátory."
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xls-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/ods",
+    "formats/csv"
+  ]
+}

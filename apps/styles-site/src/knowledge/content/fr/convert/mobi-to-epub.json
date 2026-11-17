@@ -1,0 +1,79 @@
+{
+  "title": "Convertir MOBI en EPUB gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez vos MOBI en EPUB sur votre appareil pour Kobo, Apple Books et d’autres lecteurs. Chapitres, sommaire, couverture et images gardés. Gratuit.",
+  "h1": "Convertir MOBI en EPUB",
+  "lead": "Transformez un ancien livre Kindle MOBI en EPUB lisible par presque toutes les autres liseuses et applications de lecture.",
+  "app": "ebook",
+  "why": {
+    "h2": "Pourquoi convertir MOBI en EPUB",
+    "text": "MOBI est surtout lu par les Kindle. Les liseuses Kobo et PocketBook, Apple Books, Google Play Books et la plupart des applications de bibliothèque attendent EPUB, la norme ouverte du livre numérique."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre MOBI",
+      "text": "Appuyez sur **Ouvrir Livre numérique** sur cette page, puis choisissez le `.mobi` ou déposez-le dans la fenêtre de GladOffice. Vérifiez sa lisibilité avant conversion."
+    },
+    {
+      "title": "Enregistrez au format EPUB",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Livre numérique EPUB (.epub)**."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Enregistrez l’EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les chapitres avec leur texte, images et styles."
+    },
+    {
+      "text": "La table des matières, comme page EPUB 3 et comme `toc.ncx` EPUB 2 pour les anciens lecteurs."
+    },
+    {
+      "text": "Les liens entre chapitres et vers les pages web."
+    },
+    {
+      "text": "La couverture, déclarée pour être trouvée par les lecteurs EPUB 2 et EPUB 3."
+    },
+    {
+      "text": "Le titre, les auteurs, la langue, l’identifiant, l’éditeur, la description et la date."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un MOBI contenant aussi une partie KF8 plus récente est converti depuis celle-ci, qui porte la mise en page récente."
+    },
+    {
+      "text": "Chaque section devient un fichier de chapitre distinct dans l’EPUB."
+    },
+    {
+      "text": "Scripts, formulaires, contenus audio et vidéo sont supprimés."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Type d’EPUB obtenu",
+      "paragraphs": [
+        "GladOffice écrit un EPUB 3 avec son propre outil : fichier `mimetype` en premier et non compressé, conteneur, paquet avec les informations du livre, table des matières et un fichier par chapitre. Liste des fichiers, ordre de lecture et table des matières sont cohérents, et tous les chapitres sont répertoriés."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi mon MOBI ne s’ouvre-t-il pas ?",
+      "a": "La plupart des MOBI achetés contiennent des DRM, que GladOffice ne supprime pas ; le message est « Ce livre est protégé (DRM) et ne peut pas être ouvert ». Un fichier endommagé indique « Ce livre n’a pas pu être lu »."
+    },
+    {
+      "q": "Les images d’Internet sont-elles conservées ?",
+      "a": "Non. GladOffice ne récupère jamais les ressources web référencées par un livre. Les images internes au MOBI sont conservées ; celles liées en ligne sont omises."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/fb2-to-epub",
+    "convert/mobi-to-azw3",
+    "convert/mobi-to-pdf",
+    "formats/mobi",
+    "formats/epub"
+  ]
+}

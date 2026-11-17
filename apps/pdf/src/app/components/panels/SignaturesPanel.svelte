@@ -5,7 +5,7 @@
   import { protectActions } from '@/app/protect/protectActions';
   import { trustStore } from '@/app/protect/trustStore';
   import type { SignatureReport } from '@/engine/sign';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { lang, t, watch } from '@/web-svelte/reactive';
 
   const document = watch(documentStore);

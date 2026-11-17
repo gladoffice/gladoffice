@@ -1,0 +1,58 @@
+{
+  "title": "Converta AVIF em PNG grátis e mantenha transparência | GladOffice",
+  "description": "Converta AVIF em PNG sem perdas no seu dispositivo, mantendo fundo transparente. Grátis, sem conta. Navegadores compatíveis, HDR e outras mudanças.",
+  "h1": "Converta AVIF em PNG",
+  "lead": "Transforme AVIF em PNG que mantém transparência e abre em quase qualquer lugar.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter AVIF em PNG",
+    "text": "Gráficos e recortes AVIF de sites costumam ter fundo transparente. PNG mantém, é sem perdas e abre em editores de imagem, programas de escritório e ferramentas de design que ainda não leem AVIF."
+  },
+  "steps": [
+    {
+      "title": "Abra o AVIF",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o `.avif`. Áreas transparentes aparecem sobre um padrão quadriculado."
+    },
+    {
+      "title": "Salve como PNG",
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Imagem PNG (.png)** em **Salvar como tipo** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparência, incluindo bordas suaves."
+    },
+    {
+      "text": "Cada pixel como o navegador o decodifica, sem novas perdas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cores ficam em 8 bits por canal, então AVIF de 10 bits, 12 bits ou HDR perde profundidade e faixa de brilho extras."
+    },
+    {
+      "text": "AVIF animado abre apenas no primeiro quadro."
+    },
+    {
+      "text": "PNG fica muitas vezes maior que AVIF, principalmente em fotos."
+    },
+    {
+      "text": "Metadados AVIF (EXIF, XMP) não são copiados."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quando seu navegador não abre AVIF",
+      "paragraphs": [
+        "O app Imagem usa o decodificador AVIF do navegador. Chrome, Edge, Firefox e Safari atuais têm um; em navegador antigo, o arquivo não abre. O GladOffice traz codificador AVIF próprio, então salvar como AVIF funciona em qualquer lugar."
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-jpg",
+    "convert/png-to-avif",
+    "convert/webp-to-png",
+    "formats/avif",
+    "formats/png"
+  ]
+}

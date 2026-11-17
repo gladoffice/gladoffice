@@ -134,11 +134,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/obj",
-    "formats/glb",
-    "convert/stl-to-glb",
-    "convert/stl-to-obj",
-    "apps/model"
-  ]
+  "related": ["formats/obj", "formats/glb", "formats/gltf"]
 }

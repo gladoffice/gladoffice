@@ -2,7 +2,7 @@
   "title": "Convert MP4 to WebM free, in your browser, no upload | GladOffice",
   "description": "Re-encode an MP4 as a royalty-free WebM for your web page, on your own device. VP9, AV1 or VP8 video with Opus sound. Free, no upload, no account.",
   "h1": "Convert MP4 to WebM",
-  "lead": "Make a WebM copy of an MP4 for a web page or a site that asks for WebM. Your browser does the encoding, so the video stays on your device.",
+  "lead": "Make a WebM copy of an MP4 for a web page or a site that asks for WebM.",
   "app": "video",
   "why": {
     "h2": "Why convert MP4 to WebM",
@@ -14,17 +14,11 @@
   },
   "steps": [
     {
-      "title": "Open the Video app",
-      "text": "Press **Open Video** on this page. GladOffice asks you for a video file.",
+      "title": "Choose your MP4",
+      "text": "Press **Open Video** on this page, then pick the `.mp4` file. It opens and plays in the Video app.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Choose your MP4",
-      "text": "Pick the `.mp4` file. It opens and plays in the Video app.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "apps/web/src/file-kind.ts video"
       ]
     },

@@ -1,0 +1,110 @@
+{
+  "title": "Cipta video dengan garis masa, muzik dan kapsyen | GladOffice",
+  "description": "Cipta video pendek daripada adegan dalam pelayar: animasikan teks dan gambar, tambah muzik, kesan bunyi, suara dan kapsyen, eksport MP4, WebM atau GIF.",
+  "h1": "Cipta video beranimasi dengan garis masa dan bunyi",
+  "lead": "Bina video daripada adegan teks, gambar, bentuk dan klip, atur masanya pada garis masa, tambah muzik, kesan bunyi, suara anda dan kapsyen, dan eksport MP4 atau WebM.",
+  "fan": [
+    "webm",
+    "gif",
+    "mp4",
+    "glad",
+    "srt"
+  ],
+  "glance": [
+    {
+      "label": "Video baharu",
+      "text": "16:9 pada 1920 × 1080; juga 9:16, 1:1, 4:5, 4:3 dan 21:9"
+    },
+    {
+      "label": "Tempoh",
+      "text": "Setiap adegan 0.5 s hingga 10 minit, seluruh video paling lama 30 minit"
+    },
+    {
+      "label": "Eksport video",
+      "text": "MP4 atau WebM pada 720p, 1080p atau saiz asal video, 30 atau 60 bingkai sesaat"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Adegan pada garis masa",
+      "text": "Adegan dimainkan berturut-turut. Seret tepi adegan untuk menetapkan tempohnya dan seret blok untuk menyusun semula. Setiap unsur mempunyai bar masa, jadi ia hanya kelihatan sepanjang sebahagian adegannya."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animasi dan peralihan",
+      "text": "Kesan masuk, penegasan, keluar dan gelung muncul sebagai segmen pada baris setiap unsur, yang boleh diseret untuk mengubah masa. Adegan mendapat peralihan, dan Animasi automatik mengatur masa seluruh adegan untuk anda."
+    },
+    {
+      "glyph": "music",
+      "title": "Muzik, kesan bunyi dan suara",
+      "text": "Tiga lorong bunyi: Muzik daripada pustaka muzik atau fail anda sendiri, Kesan bunyi terbina dalam, dan Suara yang dirakam daripada mikrofon semasa video dimainkan. Setiap klip mempunyai kelantangan, pudar dan gelung."
+    },
+    {
+      "glyph": "captions",
+      "title": "Kapsyen",
+      "text": "Tambah baris kapsyen pada barisnya sendiri atau import fail `.srt` atau `.vtt`. Kapsyen dibenamkan kekal dalam video yang dieksport, dan **Fail sari kata** turut menyimpan `.srt` di sebelahnya."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Klip video dan audio",
+      "text": "Fail video atau audio yang diletakkan pada adegan dimainkan sendiri semasa kelihatan. Pangkas, pisahkan pada kepala main dengan S, dan tetapkan kelajuan dari 0.25× hingga 4×, kelantangan dan pudarnya."
+    },
+    {
+      "glyph": "play",
+      "title": "Pratonton dengan bunyi",
+      "text": "Space memainkan video dari kepala main dengan bunyinya, memaparkan bingkai yang sama seperti eksport."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Templat dengan bunyi",
+      "text": "Mulakan dengan templat video landskap, mudah alih atau cerita. Muzik, kesan bunyi dan kapsyennya turut disertakan."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Komposisi HTML untuk pembangun",
+      "text": "Eksport komposisi HyperFrames (HTML) atau projek Remotion sedia dijalankan untuk terus mengerjakan video sebagai kod."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "paragraphs": [
+        "Eksport mengadun setiap klip, bunyi kesan dan trek muzik menjadi satu trek audio. Pelayar anda mengekodkannya: AAC dalam MP4 jika boleh, atau Opus jika tidak. Jika pelayar tidak dapat mengekod sebarang audio, video disimpan tanpa bunyi dan notis menyatakannya. GIF beranimasi tidak pernah mempunyai bunyi."
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Paling banyak 64 klip bunyi, setiap satu paling besar 50 MB."
+        },
+        {
+          "text": "Tiga lorong bunyi tetap; lorong tidak boleh ditambah, dinamakan semula atau disusun semula."
+        },
+        {
+          "text": "Kelajuan klip turut mengubah picnya; tiada regangan masa."
+        },
+        {
+          "text": "Tiada kunci kroma dan tiada pembingkaian utama bagi sebarang sifat pada kanvas."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah ini aplikasi yang sama yang memainkan fail MP4 saya?",
+      "a": "Tidak. Aplikasi ini membuat video baharu dan menyimpannya sebagai projek `.glad`. Untuk memainkan, memotong atau menukar fail video sedia ada, buka dalam [Video](apps/video), yang memainkan fail."
+    },
+    {
+      "q": "Bolehkah saya membuka MP4 dan mengeditnya di sini?",
+      "a": "Bukan sebagai fail tersendiri. Letakkan MP4 pada adegan sebagai klip, kemudian pangkas, pisah dan lajukan di sana. Eksport ialah video baharu; MP4 anda tidak diubah."
+    }
+  ],
+  "related": [
+    "apps/video",
+    "apps/design",
+    "apps/svg",
+    "apps/audio"
+  ]
+}

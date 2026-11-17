@@ -1,0 +1,81 @@
+{
+  "title": "Convertitore JSON in XML gratis, senza caricamenti | GladOffice",
+  "description": "Trasforma JSON in XML rientrato nel browser. Gratis, senza caricamenti. Chiavi in elementi, chiavi @ in attributi, array ripetuti e chiavi rifiutate.",
+  "h1": "Converti JSON in XML",
+  "lead": "Trasforma dati JSON in XML per un sistema, un feed o un'importazione che legge solo XML. Le regole sono fisse e descritte qui sotto.",
+  "app": "text",
+  "why": {
+    "h2": "Perché convertire JSON in XML",
+    "text": "Molti sistemi aziendali, formati per ufficio e vecchi servizi web accettano ancora XML. La conversione permette di preparare i dati in JSON e consegnarli nella forma prevista."
+  },
+  "steps": [
+    {
+      "title": "Apri il file JSON",
+      "text": "Premi **Apri Codice e testo** su questa pagina, poi scegli File › Apri… e seleziona il file `.json` oppure trascinalo nella finestra."
+    },
+    {
+      "title": "Salva come XML",
+      "text": "Scegli File › Salva con nome…, poi **XML (.xml)** nell'elenco Tipo di file."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "L'XML viene scritto come nuovo file; la scheda resta sul JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni chiave come elemento con quel nome, con oggetti annidati come elementi annidati."
+    },
+    {
+      "text": "Chiavi che iniziano con `@` come attributi e una chiave `#text` come testo dell'elemento."
+    },
+    {
+      "text": "Array come elemento ripetuto una volta per voce."
+    },
+    {
+      "text": "Numeri e booleani scritti come testo."
+    },
+    {
+      "text": "Caratteri come `&` e `<`, convertiti in `&amp;` e `&lt;`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un oggetto con una chiave diventa l'elemento radice, salvo se quella chiave contiene un elenco. Qualsiasi altra struttura viene racchiusa in un elemento `<root>`."
+    },
+    {
+      "text": "Un array al livello principale diventa elementi `<item>` dentro `<root>`. Anche un array dentro un array viene racchiuso in `<item>`."
+    },
+    {
+      "text": "`null` diventa un elemento vuoto, come `<note/>`."
+    },
+    {
+      "text": "I tipi vanno persi: XML memorizza `3`, `true` e `\"3\"` tutti come testo."
+    },
+    {
+      "text": "Il file inizia con `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` ed è rientrato di due spazi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Chiavi che non possono essere nomi XML",
+      "paragraphs": [
+        "I nomi di elementi e attributi XML non possono contenere spazi, iniziare con cifra, trattino o punto né iniziare con `xml`. Una chiave JSON come `first name` o `2024` non può diventare un elemento, quindi non viene salvato nulla e la barra di stato mostra, ad esempio, `Non salvato come XML: “first name” non può essere un nome XML.` Rinomina prima queste chiavi nel JSON."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "L'XML segue il mio schema?",
+      "a": "Il convertitore non conosce gli schemi. Scrive gli elementi nell'ordine e con i nomi presenti nel JSON, quindi struttura il JSON come richiesto dallo schema."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/json-to-toml",
+    "formats/json",
+    "formats/xml",
+    "apps/text"
+  ]
+}

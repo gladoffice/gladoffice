@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { X } from 'lucide';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t } from '@/web-svelte/reactive';
 
   let {

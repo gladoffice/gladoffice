@@ -3,6 +3,7 @@
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'
+import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
 import { posAfterText } from './after-text'
 
 /**
@@ -111,52 +112,17 @@ function hasSwitch(args: string, letter: string): boolean {
   return new RegExp(`\\\\${letter}(?=\\s|$)`).test(args)
 }
 
-function toRoman(n: number): string {
-  const table: Array<[number, string]> = [
-    [1000, 'M'],
-    [900, 'CM'],
-    [500, 'D'],
-    [400, 'CD'],
-    [100, 'C'],
-    [90, 'XC'],
-    [50, 'L'],
-    [40, 'XL'],
-    [10, 'X'],
-    [9, 'IX'],
-    [5, 'V'],
-    [4, 'IV'],
-    [1, 'I'],
-  ]
-  let out = ''
-  for (const [value, glyph] of table) {
-    while (n >= value) {
-      out += glyph
-      n -= value
-    }
-  }
-  return out
-}
-
-function toAlpha(n: number): string {
-  let out = ''
-  while (n > 0) {
-    n--
-    out = String.fromCharCode(65 + (n % 26)) + out
-    n = Math.floor(n / 26)
-  }
-  return out
-}
-
 export function formatSeqNumber(n: number, format: string | undefined): string {
   switch (format) {
+    // Word shows nothing for a Roman zero (SEQ \r 0)
     case 'ROMAN':
-      return toRoman(n)
+      return n < 1 ? '' : toRoman(n).toUpperCase()
     case 'roman':
-      return toRoman(n).toLowerCase()
+      return n < 1 ? '' : toRoman(n)
     case 'ALPHABETIC':
-      return toAlpha(n)
+      return toBase26Letters(n)
     case 'alphabetic':
-      return toAlpha(n).toLowerCase()
+      return toBase26Letters(n).toLowerCase()
     default:
       return String(n)
   }

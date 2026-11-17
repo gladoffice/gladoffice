@@ -96,19 +96,6 @@
           ]
         }
       ]
-    },
-    {
-      "h2": "How GladOffice handles XLSX",
-      "paragraphs": [
-        "The Spreadsheet app writes your edits into the original file when you save, so parts it does not change stay as they were. Saving ends with a compatibility check that fixes what Excel would refuse or repair.",
-        "A workbook file can be up to 128 MiB. A formula image from another website (`IMAGE()`) is not loaded; the cell shows a placeholder and the formula stays as written, so Excel still shows the image."
-      ],
-      "src": [
-        "docs/spec/editors.md › Sheets chrome › Saving",
-        "apps/sheets/tests/xlsx-preservation.test.ts writes a formula while preserving unknown and chart parts",
-        "docs/spec/editors.md › Spreadsheet › Engine",
-        "docs/spec/editors.md › Spreadsheet › Pictures from other sites"
-      ]
     }
   ],
   "apps": [
@@ -178,18 +165,11 @@
       "general: spreadsheet file formats, ECMA-376, OASIS OpenDocument, RFC 4180"
     ]
   },
-  "related": [
-    "formats/xls",
-    "formats/xlsm",
-    "formats/ods",
-    "formats/csv",
-    "convert/xlsx-to-pdf",
-    "convert/xlsx-to-csv"
-  ],
+  "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv"],
   "faq": [
     {
       "q": "Why does my XLSX file open as a ZIP archive?",
-      "a": "An XLSX file is a ZIP archive of XML parts. Some systems show it as a ZIP when the extension is lost or changed. Rename it to end in `.xlsx` and open it again.",
+      "a": "Some systems show it as a ZIP, the package it really is, when the extension is lost or changed. Rename it to end in `.xlsx` and open it again.",
       "src": [
         "general: ECMA-376 Part 2, Open Packaging Conventions"
       ]

@@ -8,6 +8,7 @@ import type {
   AgentWriterPort,
   NavigateTarget,
 } from './agent'
+import type { ExportSettings } from './export-settings'
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -210,6 +211,12 @@ export interface EditorSaveOptions {
    */
   agent?: boolean
   /**
+   * The values a Save As dialog would ask for, chosen beforehand (Batch convert;
+   * docs/spec/conversions.md 10.3): the picture quality (1–100) or the sound bitrate in
+   * kbit/s. The editor uses a value its format has and ignores the rest.
+   */
+  settings?: { quality?: number; bitrate?: number }
+  /**
    * A slow step (a format conversion downloading, starting or running) is still moving;
    * each call restarts the shell's capture timeout, so only a stalled save times out.
    */
@@ -285,8 +292,13 @@ export interface EditorHandle {
   /**
    * The export in one of `exportFormats`, written nowhere: the shell decides where it
    * goes. A long export reports progress (per page), which keeps the request alive.
+   * `settings` are a dialog export's options (Batch convert; conversions.md 10.7): the
+   * editor takes what fits its format and its defaults (`exportSettingsFor`) for the rest.
    */
-  exportAs?(format: string, options?: AgentCallOptions): Promise<OfficeFile>
+  exportAs?(
+    format: string,
+    options?: AgentCallOptions & { settings?: ExportSettings },
+  ): Promise<OfficeFile>
 }
 
 export interface OpenOptions {

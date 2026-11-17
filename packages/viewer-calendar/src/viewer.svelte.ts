@@ -3,6 +3,7 @@
 import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
+import { CALENDAR_FORMATS } from './formats'
 import { en, stringsFor, text, uiLang, type Strings } from './i18n'
 import { parseIcs } from './ics'
 import { fileText } from './lines'
@@ -33,15 +34,11 @@ export async function openCalendar(file: OfficeFile, context: EditorContext): Pr
     isCalendar ? eventRows(events, state.strings, state.lang) : contactRows(contacts, state.strings)
   const converters: Converter[] = [
     {
-      id: 'csv',
-      extensions: ['csv'],
-      mimeType: 'text/csv',
+      ...CALENDAR_FORMATS.csv,
       convert: async () => writeCsv(rows()),
     },
     {
-      id: 'xlsx',
-      extensions: ['xlsx'],
-      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      ...CALENDAR_FORMATS.xlsx,
       async convert() {
         const { writeXlsx } = await import('./xlsx')
         return writeXlsx(rows(), isCalendar ? state.strings.events : state.strings.contacts)

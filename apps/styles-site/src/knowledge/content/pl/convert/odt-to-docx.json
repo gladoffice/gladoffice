@@ -1,0 +1,67 @@
+{
+  "title": "ODT na DOCX za darmo, LibreOffice na Word | GladOffice",
+  "description": "Konwertuj plik OpenDocument Text z LibreOffice na Word DOCX w przeglądarce. Bez wysyłania, konta i instalowania LibreOffice.",
+  "h1": "Konwersja ODT na DOCX",
+  "lead": "Zamień dokument LibreOffice lub OpenOffice w plik Word. Konwersja używa LibreOffice skompilowanego do WebAssembly.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować ODT na DOCX",
+    "text": "ODT to domyślny format LibreOffice Writer. Word otwiera ODT, ale złożony układ może się zmienić, a wiele biur, szkół i formularzy przesyłania plików wymaga DOCX."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik .odt",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.odt` w oknie. Uruchomi się konwerter dokumentów; za pierwszym razem pobiera około 35 MB i pokazuje postęp."
+    },
+    {
+      "title": "Zapisz jako Dokument programu Word",
+      "text": "Wybierz Plik › Zapisz jako… W polu **Zapisz jako typ** wybierz Dokument programu Word (.docx), a następnie miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tekst, style, tabele, obrazy, nagłówki i stopki w postaci zapisywanej przez LibreOffice w DOCX. Konwerter to ten sam LibreOffice, w którym powstała większość plików ODT."
+    },
+    {
+      "text": "Zmiany wprowadzone po otwarciu."
+    },
+    {
+      "text": "Oryginalny `.odt`, który nie ulega zmianie."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Funkcje dostępne tylko w ODF, takie jak niektóre rodzaje ramek i pól, mogą zostać uproszczone, ponieważ format Word nie ma ich dokładnych odpowiedników."
+    },
+    {
+      "text": "Konwerter jeszcze nie wylicza elementów, których nie przeniósł."
+    },
+    {
+      "text": "Podziały wierszy i stron mogą się przesunąć, ponieważ aplikacja Dokument samodzielnie układa strony i może używać innych czcionek niż twój komputer."
+    },
+    {
+      "text": "Makra LibreOffice Basic nie są przenoszone."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jeśli chcesz, nadal edytuj w ODT",
+      "paragraphs": [
+        "Do edycji nie trzeba konwertować. Po naciśnięciu Zapisz aplikacja Dokument zapisuje otwarty ODT z powrotem jako ODT, więc możesz pracować na pliku LibreOffice i zwrócić go w tym samym formacie."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-odt",
+    "convert/doc-to-docx",
+    "convert/odt-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ],
+  "faq": [
+    {
+      "q": "Czy DOCX otworzy się poprawnie w Wordzie?",
+      "a": "Tak. Zapisany plik to zwykły pakiet Word, a każdy zapis kończy się naprawą zapewniającą zgodność z Office. Po konwersji sprawdź złożone układy."
+    }
+  ]
+}

@@ -138,13 +138,7 @@
       "apps/docs/src/web/save-as.ts macroFormats"
     ]
   },
-  "related": [
-    "formats/docx",
-    "formats/dotx",
-    "formats/xlsm",
-    "formats/pptm",
-    "apps/doc"
-  ],
+  "related": ["formats/docx", "formats/dotx", "formats/xlsm", "formats/pptm"],
   "faq": [
     {
       "q": "Is it safe to open a DOCM file in GladOffice?",

@@ -219,7 +219,9 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
 - **Patch** (owner, 2026-11-11, like Photoshop's Patch tool, Source mode): draw a freehand
   outline round what should go (or start from the current selection); then drag inside it
   to where the replacement should come from: while dragging, the outline follows the
-  pointer and the area under it shows in place as a preview; on release the selected
+  pointer and the area under it shows in place as a preview (built again only when the
+  offset moves, not at every redraw of the marching ants; `the Patch preview is built once
+  per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the selected
   area takes the texture of the source area and is blended into its surroundings at the
   edge (the difference between source and destination along the outline is spread over
   the inside by a membrane, i.e. a Poisson-style seamless clone), so colour and light
@@ -291,7 +293,9 @@ Shift+letter steps through the group's tools.
 
 - **Fits the window** (usability review, 2026-11-13): when the window is too short for the
   rail, the tools and the colours wrap into a second column instead of scrolling out of
-  sight; a flyout or menu that would cross the window's edge opens moved back inside it.
+  sight; a flyout or menu that would cross the window's edge opens moved back inside it,
+  placed by the shared menu helper (docs/spec/shell.md, Menus stay in the window): a
+  flyout with no room below its group flips up.
 - **Foreground and background colour** sit under the tools: two overlapping swatches
   (a click opens the colour input for that one), a swap button (X) and a reset button (D:
   black on white, the start values). Brush, text, bucket, shapes and Alt+Backspace use the
@@ -1031,7 +1035,15 @@ Save writes back into the host document (shell.md, Linked tabs).
 - **The host was edited meanwhile:** nothing special; Save replaces the picture as it is
   then (same element, its current frame and crop kept), one undo step on top of the host's
   history. Replacing the picture in the host by other means does not break the link.
+- **The host is hidden** behind the linked tab when Save writes back; the write-back must
+  not depend on the host being shown (Firefox gives a hidden frame no text selection, so
+  the hidden Docs editor gives up the focus before the change is applied).
 - Closing the host with a linked tab that has unsaved changes asks first, naming the tab.
+- Docs and Sheets open the tab through one helper, `openLinkedPicture` in
+  `@gladoffice/ui/linked-picture`: `<picture>.jpg` for a JPEG, `<picture>.png` otherwise, a
+  data URL read without a fetch; each host passes its own Save. Acceptance: `opens a data URL
+  picture as a PNG file named after the picture, without fetching it`
+  (`packages/ui/tests/linked-picture.test.ts`).
 - **Edit in the Music editor** (Design, Website & App, Slides: on a page's background
   music, editors/design-objects.md, Background music) opens the piece in a linked Music tab the same way;
   Save renders the piece and replaces the page's clip in one undo step, keeping the

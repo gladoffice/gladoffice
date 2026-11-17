@@ -2,7 +2,7 @@
   "title": "Convert ODS to XLSX free, in your browser, no upload | GladOffice",
   "description": "Convert OpenDocument spreadsheets (.ods) to Excel .xlsx in your browser, with LibreOffice doing the reading. Free, no upload, no install, no account.",
   "h1": "Convert ODS to XLSX",
-  "lead": "Turn a LibreOffice Calc spreadsheet into an Excel workbook for someone who uses Excel. The file is read by LibreOffice running in your browser.",
+  "lead": "Turn a LibreOffice Calc spreadsheet into an Excel workbook for someone who uses Excel. The file is read by LibreOffice built for the web.",
   "app": "sheet",
   "why": {
     "h2": "Why convert ODS to XLSX",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Spreadsheet app",
-      "text": "Press **Open Spreadsheet** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the ODS file",
-      "text": "Choose File › Open… or drop the `.ods` file on the window. The first time, the spreadsheet converter downloads (about 35 MB).",
+      "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.ods` file on the window. The first time, the spreadsheet converter downloads (about 35 MB).",
       "src": [
+        "docs/spec/shell.md › New links",
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
         "docs/spec/architecture.md › Heavy files on use"
       ]
@@ -36,7 +30,7 @@
     },
     {
       "title": "Save as XLSX",
-      "text": "Choose File › Save As…, pick Excel Workbook (.xlsx) and choose where to save. The `.ods` is not changed.",
+      "text": "Choose File › Save As…, pick Excel Workbook (.xlsx) and choose where to save.",
       "src": [
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
         "apps/web/src/i18n/en.ts saveFormat_xlsx",

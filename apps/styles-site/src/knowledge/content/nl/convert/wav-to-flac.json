@@ -1,0 +1,67 @@
+{
+  "title": "WAV gratis en verliesvrij naar FLAC, zonder upload | GladOffice",
+  "description": "Comprimeer WAV op je apparaat naar verliesvrije FLAC, ongeveer half zo groot, met behoud van elke sample. 16- of 24-bits, tot 8 kanalen. Gratis, zonder upload.",
+  "h1": "WAV naar FLAC omzetten",
+  "lead": "Verklein WAV-opnamen tot ongeveer de helft zonder ook maar één sample te verliezen.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom WAV naar FLAC omzetten",
+    "text": "FLAC bewaart precies dezelfde samples als een WAV in ongeveer de helft van de ruimte en heeft plaats voor tags en een hoesafbeelding. Het is het gebruikelijke formaat om opnamen en muziekcollecties zonder verlies te bewaren."
+  },
+  "steps": [
+    {
+      "title": "Je WAV-bestand openen",
+      "text": "Druk op **Audio openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.wav`-bestand."
+    },
+    {
+      "title": "Opslaan als FLAC",
+      "text": "Kies Bestand › Opslaan als…, selecteer **FLAC-audio, 16-bits (.flac)** bij Opslaan als type en sla op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke sample van een 16-bits of 24-bits WAV, exact."
+    },
+    {
+      "text": "De bitdiepte: een 16-bits WAV geeft een 16-bits FLAC, een 24-bits WAV een 24-bits FLAC."
+    },
+    {
+      "text": "De samplefrequentie, ongeacht welke."
+    },
+    {
+      "text": "Elk kanaal, tot maximaal acht."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een 32-bits of floating-point-WAV wordt geschreven als 24-bits FLAC, het maximum van de encoder. Geluid boven het maximale niveau wordt afgeknipt."
+    },
+    {
+      "text": "Een 8-bits WAV wordt geschreven als 16-bits FLAC."
+    },
+    {
+      "text": "De FLAC heeft geen tags of hoesafbeelding; het enige metadatablok is `STREAMINFO` met een MD5-controlesom van het geluid."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De FLAC-encoder",
+      "paragraphs": [
+        "De encoder is van GladOffice zelf: die probeert vaste en LPC-voorspellers en Rice-codering voor elk blok. Het decoderen van het bestand levert dezelfde samples terug. De encoder draait in een achtergrondworker en wordt pas geladen wanneer je voor het eerst een FLAC opslaat."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "Speelt de FLAC overal af?",
+      "a": "Die speelt af in de meeste muziekspelers en actuele browsers. Sommige oudere apparaten en autoradio's hebben in plaats daarvan MP3 nodig."
+    }
+  ]
+}

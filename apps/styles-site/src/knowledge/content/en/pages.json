@@ -3,13 +3,13 @@
     "title": "GladOffice Knowledge: apps, file formats and conversions | GladOffice",
     "description": "What each GladOffice app does, what every common file format is and how to open it, and how to convert between formats in your browser, with no upload.",
     "h1": "Apps, file formats and conversions",
-    "lead": "What each GladOffice app does, which files it opens and saves, what a file format is, and how to convert one format into another. Every conversion here runs in your browser, on your device.",
+    "lead": "What each GladOffice app does, which files it opens and saves, what a file format is, and how to convert one format into another.",
     "sections": [
       {
         "h2": "How these pages are written",
         "paragraphs": [
           "Each page says what GladOffice does today. Planned features are marked **coming**. Which app opens which file comes from the app itself, so these pages and the app agree.",
-          "GladOffice is free and open source. You can read how it handles your files on the [privacy page](/privacy)."
+          "You can read how GladOffice handles your files on the [privacy page](/privacy)."
         ],
         "src": [
           "docs/spec/knowledge-site.md › Rules",
@@ -34,6 +34,6 @@
     "title": "Convert files free in your browser, with no upload | GladOffice",
     "description": "Convert documents, PDFs, images, sound and e-books between formats on your own device. Each page has the steps, what is kept and what changes.",
     "h1": "Conversions",
-    "lead": "Each conversion runs in your browser, so your file never leaves your device. Every page has the steps, what is kept and what changes."
+    "lead": "Every conversion page has the steps in the app, what is kept and what changes."
   }
 }

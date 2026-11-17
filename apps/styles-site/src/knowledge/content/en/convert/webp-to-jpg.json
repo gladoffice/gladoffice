@@ -2,7 +2,7 @@
   "title": "Convert WebP to JPG free, in your browser, no upload | GladOffice",
   "description": "Turn WebP images saved from websites into JPG files that every program opens. Free, on your own device, no account. Transparency, animation and quality.",
   "h1": "Convert WebP to JPG",
-  "lead": "Images saved from websites often come as WebP. Convert them to JPG for programs and upload forms that do not take WebP, in your browser and on your device.",
+  "lead": "Images saved from websites often come as WebP. Convert them to JPG for programs and upload forms that do not take WebP.",
   "app": "image",
   "why": {
     "h2": "Why convert WebP to JPG",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the WebP file",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.webp` file.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the WebP file",
-      "text": "Choose File › Open… and pick the `.webp` file. Your browser's own decoder reads it.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "docs/spec/image-editor.md › Formats (In: what the browser decodes)",
         "packages/image-editor/src/codec.ts decode (createImageBitmap)"
@@ -31,7 +25,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The WebP file is not changed.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -45,12 +39,6 @@
     }
   ],
   "kept": [
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
-    },
     {
       "text": "The image as it looks, whether the WebP was lossy or lossless.",
       "src": [

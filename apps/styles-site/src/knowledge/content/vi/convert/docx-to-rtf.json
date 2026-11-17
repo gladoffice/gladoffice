@@ -1,0 +1,67 @@
+{
+  "title": "Đổi DOCX sang RTF miễn phí, Word sang văn bản RTF | GladOffice",
+  "description": "Lưu DOCX thành RTF cho chương trình cũ, WordPad hoặc hệ thống chỉ nhận RTF. Trong trình duyệt, không tải lên hay tài khoản.",
+  "h1": "Đổi DOCX sang RTF",
+  "lead": "Lưu Word thành Định dạng văn bản phong phú, được hầu hết trình xử lý văn bản và nhiều hệ thống cũ chấp nhận.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi DOCX sang RTF",
+    "text": "Một số chương trình cũ, hệ thống quản lý tài liệu và phần mềm y tế hoặc pháp lý nhập RTF nhưng không nhập DOCX. WordPad và TextEdit mở RTF; cấu trúc văn bản thuần giúp phần mềm khác dễ đọc."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp Word",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.docx` vào cửa sổ."
+    },
+    {
+      "title": "Lưu dưới dạng Định dạng văn bản phong phú",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Định dạng Rich Text (.rtf), rồi chọn nơi lưu. Lần đầu, bộ chuyển đổi tải khoảng 35 MB. RTF chỉ có trong danh sách khi bộ chuyển đổi chạy được trong trình duyệt."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Văn bản cùng phông, cỡ, nhấn mạnh, màu, định dạng đoạn và bảng theo cách LibreOffice ghi vào RTF."
+    },
+    {
+      "text": "Ảnh được ghi vào tệp dạng văn bản thập lục phân."
+    },
+    {
+      "text": "Tệp RTF tiêu chuẩn bắt đầu bằng `{\\rtf`, mở lại với văn bản nguyên vẹn."
+    }
+  ],
+  "changes": [
+    {
+      "text": "RTF thường lớn gấp nhiều lần DOCX khi tài liệu có ảnh vì RTF không nén ảnh."
+    },
+    {
+      "text": "Tính năng Word mới mà RTF không mô tả được bị đơn giản hóa hoặc bỏ; bộ chuyển đổi chưa liệt kê chúng."
+    },
+    {
+      "text": "Word có mật khẩu được lưu thành RTF không mật khẩu."
+    },
+    {
+      "text": "Macro không được lưu: RTF không chứa được."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF hay văn bản thuần",
+      "paragraphs": [
+        "Nếu chương trình kia chỉ cần chữ, [DOCX sang TXT](convert/docx-to-txt) cho tệp nhỏ hơn và không cần bộ chuyển đổi. Chọn RTF khi cần giữ phông, chữ đậm và bảng."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Lưu có tiếp tục ghi RTF sau chuyển đổi không?",
+      "a": "Có. Sau Lưu dưới dạng, thẻ sửa tệp RTF và mỗi lần Lưu lại ghi RTF qua bộ chuyển đổi."
+    }
+  ],
+  "related": [
+    "convert/rtf-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-txt",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

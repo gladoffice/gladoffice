@@ -361,6 +361,7 @@
       "dependencies": {
         "@gladoffice/artboard": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",
@@ -427,6 +428,7 @@
         "@gladoffice/music": "*",
         "@gladoffice/music-library": "*",
         "@gladoffice/office-convert": "*",
+        "@gladoffice/pdf": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-artboard": "*",
         "@gladoffice/pptx-engine": "*",
@@ -926,6 +928,7 @@
       "name": "@gladoffice/ooxml-repair",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/zip-gate": "workspace:*",
         "fflate": "^0.8.3",
       },
       "devDependencies": {

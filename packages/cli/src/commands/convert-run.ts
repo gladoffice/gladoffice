@@ -36,15 +36,35 @@ import { CliError, EXIT } from '../result'
 import { describeRoutes, ROUTES } from './convert'
 import { escapeHtml } from '../escape-html'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
+import { isBatch, runBatch } from './convert-batch'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
+  // several inputs, globs, a target per category or an --out folder: a batch
+  // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
+  if (isBatch(args, ctx)) return runBatch(args, ctx, convertFile)
   const input = resolveInput(args.positionals[0], ctx, 'any')
-  const from = extension(input)
   const to = flagString(args, 'to')?.toLowerCase()
   if (!to)
     throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
       reason: 'missing_argument',
     })
+  const { output, detail } = await convertFile(input, to, flagString(args, 'out'), args, ctx)
+  return {
+    summary: `converted ${basename(input)} → ${basename(output)}`,
+    outputPath: output,
+    detail,
+  }
+}
+
+/** One file by its route: refused when there is none, else written to `out` (default: beside it). */
+async function convertFile(
+  input: string,
+  to: string,
+  out: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<{ output: string; detail: Record<string, unknown> }> {
+  const from = extension(input)
   const targets = ROUTES[from]
   if (!targets?.includes(to)) {
     throw new CliError(
@@ -60,18 +80,14 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     )
   }
   // resolved before produce(): the legacy-workbook route writes the output itself
-  const output = resolveOutput(flagString(args, 'out'), ctx, {
+  const output = resolveOutput(out, ctx, {
     fallback: join(dirname(input), `${basename(input, extname(input))}.${to}`),
     force: flagBool(args, 'force'),
     fresh: true,
   })
   const result = await produce(input, from, to, output, args, ctx)
   if (result.bytes) await writeChecked(output, result.bytes)
-  return {
-    summary: `converted ${basename(input)} → ${basename(output)}`,
-    outputPath: output,
-    detail: result.detail,
-  }
+  return { output, detail: result.detail }
 }
 
 /** What to do instead of a route `convert` does not make: another command when one makes it. */
@@ -81,9 +97,26 @@ function refusalSuggestion(from: string, to: string, input: string): string {
   if (from === 'gladmusic' && MUSIC_RENDER.includes(to))
     return `render it with \`gladoffice music render ${basename(input)} --out <file.${to}>\``
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
+  if (APP_ONLY[from]?.includes(to))
+    return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`
   if (from === 'svg')
     return "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG Vector editor's exports (PNG, video, Lottie) are in the GladOffice app"
   return 'pick a route from detail.supported'
+}
+
+/**
+ * the dialog exports Batch convert runs in the app and the CLI cannot (conversions.md 10.7):
+ * pages drawn by the artboard or PDFium, the SVG editor's player, video encoding
+ */
+const DRAWN = ['jpg', 'svg', 'html', 'mp4', 'webm', 'gif']
+const APP_ONLY: Record<string, readonly string[]> = {
+  pptx: [...DRAWN, 'glad'],
+  pptm: [...DRAWN, 'glad'],
+  ppsx: [...DRAWN, 'glad'],
+  odp: [...DRAWN, 'glad'],
+  glad: DRAWN,
+  pdf: ['jpg'],
+  svg: ['json', 'lottie', 'mp4', 'webm', 'gif'],
 }
 
 /** `music render` outputs (commands/music.ts) */

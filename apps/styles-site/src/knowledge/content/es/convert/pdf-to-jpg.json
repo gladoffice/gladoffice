@@ -1,0 +1,71 @@
+{
+  "title": "Convertir PDF a JPG gratis, páginas a imágenes | GladOffice",
+  "description": "Guarda páginas PDF como JPG a 72, 150 o 300 ppp en tu dispositivo. Elige todas, una o un intervalo; varias se entregan en ZIP. Gratis, sin subir archivos.",
+  "h1": "Convertir PDF a JPG",
+  "lead": "Convierte páginas PDF en imágenes JPG para publicar, enviar por chat o poner en una diapositiva.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por qué convertir PDF a JPG",
+    "text": "Un JPG se abre en cualquier teléfono, sitio web y red social, mientras muchos no muestran PDF. Los JPG también son pequeños, importante al enviar una página por mensaje o correo."
+  },
+  "steps": [
+    {
+      "title": "Abre tu PDF",
+      "text": "Pulsa **Abrir PDF** en esta página y elige **Abrir PDF** o suelta el `.pdf` en la ventana."
+    },
+    {
+      "title": "Elige Convertir › A imágenes",
+      "text": "Se abre el cuadro Convertir a imágenes."
+    },
+    {
+      "title": "Elige JPEG, resolución y páginas",
+      "text": "Elige **JPEG** y después 72, 150 o 300 ppp. En Páginas, elige Todas, Página actual, Seleccionadas o un Intervalo como `1-3, 5`."
+    },
+    {
+      "title": "Exporta",
+      "text": "Pulsa **Exportar** y elige dónde guardarlo. Una página se guarda como `<name>-<page>.jpg`; varias se guardan como un ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todo lo que ves en la página: texto, imágenes, dibujos, comentarios, sellos y campos de formulario rellenados."
+    },
+    {
+      "text": "Las proporciones de página. A 150 ppp, una A4 produce unos 1240 × 1754 píxeles."
+    },
+    {
+      "text": "Tu PDF, que no se modifica."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El texto pasa a ser píxeles: ya no puedes seleccionarlo, buscarlo ni editarlo en la imagen."
+    },
+    {
+      "text": "JPEG tiene pérdidas. Las páginas se guardan con calidad 90, que puede dejar un leve desenfoque alrededor del texto pequeño. Elige PNG para texto nítido."
+    },
+    {
+      "text": "Los enlaces y marcadores no funcionan en una imagen."
+    },
+    {
+      "text": "Las páginas se dibujan sobre blanco, porque JPEG no admite transparencia."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué resolución elegir",
+      "paragraphs": [
+        "**72 ppp** produce archivos pequeños para vistas previas o miniaturas. **150 ppp**, la opción predeterminada, es nítida en la mayoría de las pantallas y adecuada para chat y correo. **300 ppp** sirve para imprimir y ampliar texto pequeño; tiene cuatro veces los píxeles de 150 ppp.",
+        "Para obtener las fotos dentro del PDF con calidad original, usa Convertir › Extraer imágenes. Guarda cada imagen tal como está almacenada, con las fotos JPEG intactas."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-png",
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

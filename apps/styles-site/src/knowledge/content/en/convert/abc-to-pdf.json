@@ -2,7 +2,7 @@
   "title": "Convert ABC notation to PDF sheet music free | GladOffice",
   "description": "Print an ABC tune as PDF sheet music with chord symbols, lyrics and repeat signs. Laid out on A4 or Letter pages in your browser. Free, no upload.",
   "h1": "Convert ABC to PDF",
-  "lead": "Turn a tune written in ABC notation into printable sheet music. GladOffice reads the tune, engraves it on staves and writes vector PDF pages on your device.",
+  "lead": "Turn a tune written in ABC notation into printable sheet music. GladOffice reads the tune, engraves it on staves and writes vector PDF pages.",
   "app": "music",
   "why": {
     "h2": "Why convert ABC to PDF",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Music & Scores app",
-      "text": "Press **Open Music & Scores** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open the ABC file",
-      "text": "Choose File › Open… and pick the `.abc` file. The first tune in the file opens.",
+      "text": "Press **Open Music & Scores** on this page, then choose File › Open… and pick the `.abc` file. The first tune in the file opens.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts music",
         "docs/spec/music.md › Editor wiring"
       ]
@@ -140,7 +134,7 @@
     },
     {
       "q": "Can I add a chord accompaniment to the printout?",
-      "a": "Yes. Add a Pad or Bass line track in the **Tracks** tab. It plays from the chord symbols and prints in lighter ink while File › Export › Include accompaniment tracks is ticked. Untick it to print only the tune.",
+      "a": "Yes. Add a Pad or Bass line track in the **Tracks** tab. It plays from the chord symbols and prints in lighter ink while File › Export › **Score exports include accompaniment** is ticked. Untick it to print only the tune.",
       "src": [
         "docs/spec/music.md › Tracks in the panel",
         "docs/spec/music.md › Score PDF and image"

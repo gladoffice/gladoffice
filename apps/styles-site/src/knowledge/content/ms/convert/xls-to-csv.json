@@ -1,0 +1,60 @@
+{
+  "title": "Tukar XLS kepada CSV percuma, Excel lama kepada CSV | GladOffice",
+  "description": "Eksport helaian Excel 97-2003 .xls kepada CSV dalam pelayar. Nilai seperti dipaparkan, UTF-8 dengan tanda tertib bait. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar XLS kepada CSV",
+  "lead": "Keluarkan data daripada buku kerja `.xls` lama sebagai CSV yang boleh diimport alat semasa.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar XLS kepada CSV",
+    "text": "Perisian perniagaan lama, bank dan sistem kerajaan sering masih mengeksport `.xls`. Pangkalan data, skrip dan banyak perkhidmatan web tidak membacanya, tetapi semuanya membaca CSV."
+  },
+  "steps": [
+    {
+      "title": "Buka fail XLS",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.xls` pada tetingkap. Pada kali pertama, penukar hamparan dimuat turun (kira-kira 35 MB)."
+    },
+    {
+      "title": "Pilih helaian",
+      "text": "Klik tab helaian yang mahu dieksport. CSV mengandungi satu helaian."
+    },
+    {
+      "title": "Eksport CSV",
+      "text": "Pilih Fail › Eksport CSV… dan pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap nilai helaian seperti dipaparkan, dengan format nombor dan tarikh digunakan."
+    },
+    {
+      "text": "Hasil formula, dikira semula oleh aplikasi Hamparan."
+    },
+    {
+      "text": "Teks dalam sebarang bahasa: tanpa mengira halaman kod fail lama, CSV ialah UTF-8 dengan tanda tertib bait."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya helaian aktif masuk ke CSV; eksport helaian lain satu demi satu."
+    },
+    {
+      "text": "Pemformatan, sel bercantum, carta dan makro bukan sebahagian CSV."
+    },
+    {
+      "text": "Jika penukar tidak boleh berjalan, fail masih dibuka melalui pembaca lebih ringkas; nilai dan formula dibawa, dan tarikh dipaparkan dalam format standard."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/ods-to-csv",
+    "formats/xls",
+    "formats/csv"
+  ],
+  "faq": [
+    {
+      "q": "Mengapa tarikh saya ditulis berbeza dalam CSV?",
+      "a": "CSV mengandungi apa yang dipaparkan sel. Ubah format tarikh lajur dahulu, contohnya kepada `yyyy-mm-dd`, dan CSV mengikutinya."
+    }
+  ]
+}

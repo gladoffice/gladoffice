@@ -1,0 +1,86 @@
+{
+  "title": "XLSX gratis naar CSV omzetten, zonder upload | GladOffice",
+  "description": "Exporteer een Excel-werkblad op je apparaat naar CSV. UTF-8 dat Excel terugleest, waarden zoals getoond, zonder upload of account. Stappen en limieten.",
+  "h1": "XLSX naar CSV omzetten",
+  "lead": "Zet een werkblad van een Excel-werkmap om naar een CSV-bestand dat databases, mailingtools en scripts kunnen importeren.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom XLSX naar CSV omzetten",
+    "text": "Veel systemen importeren gegevens alleen als CSV: databases, webwinkels, mailinglijsten, bank- en boekhoudtools en de meeste programmeertalen. CSV is platte tekst, dus elk programma kan het lezen, maar bevat slechts één tabel met waarden en verder niets."
+  },
+  "steps": [
+    {
+      "title": "Je werkmap openen",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.xlsx`-bestand op het venster."
+    },
+    {
+      "title": "Het werkblad kiezen",
+      "text": "Klik op het tabblad van het gewenste werkblad. Een CSV-bestand bevat één werkblad en de export neemt het actieve werkblad."
+    },
+    {
+      "title": "CSV exporteren",
+      "text": "Kies Bestand › CSV exporteren… en kies waar je `<workbook name>.csv` wilt opslaan. De werkmap blijft open als `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke waarde zoals het werkblad die toont, met toegepaste getalnotatie: datums, valuta en percentages zien eruit zoals op het scherm."
+    },
+    {
+      "text": "Het resultaat van elke formule, ook als het werkblad formules toont in plaats van resultaten."
+    },
+    {
+      "text": "Tekst in elke taal: het bestand is UTF-8 met een bytevolgordemarkering, zodat Excel het correct leest."
+    },
+    {
+      "text": "Komma's, aanhalingstekens en regeleinden in een cel: zo'n veld krijgt aanhalingstekens op dezelfde manier als in Excel."
+    },
+    {
+      "text": "De werkmap zelf, die niet door de export verandert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen het actieve werkblad wordt geëxporteerd. Bij meer dan één werkblad vermeldt de statusmelding welk werkblad is geschreven."
+    },
+    {
+      "text": "Formules worden hun resultaten en opmaak, samengevoegde cellen, grafieken en afbeeldingen worden weggelaten."
+    },
+    {
+      "text": "Het scheidingsteken is altijd een komma en rijen eindigen met Windows-regeleinden (CRLF)."
+    },
+    {
+      "text": "Een werkblad waarvan de tekst meer dan 64 miljoen tekens bevat, is te groot om te exporteren en de app meldt dat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "CSV exporteren of Opslaan als",
+      "paragraphs": [
+        "Bestand › CSV exporteren… schrijft een kopie en laat je `.xlsx` open, zodat je de werkmap verder kunt bewerken. Er wordt niet eerst naar verloren formules gevraagd, omdat het menu-item al CSV vermeldt.",
+        "Een bestand dat je als `.csv` hebt geopend, is anders: Opslaan schrijft opnieuw CSV en de app waarschuwt als de werkmap inmiddels meer dan waarden bevat. Zie [CSV naar XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een CSV met puntkomma's in plaats van komma's krijgen?",
+      "a": "CSV exporteren gebruikt altijd komma's. Programma's die puntkomma's verwachten, laten meestal het scheidingsteken kiezen bij het importeren. Gebruik Bestand › TSV exporteren… als tabs ook goed zijn."
+    },
+    {
+      "q": "Waarom zien mijn datums of getallen er anders uit in de CSV?",
+      "a": "Ze zouden eruit moeten zien zoals op het scherm, omdat de export de weergegeven tekst schrijft. Een waarde getoond als `1,234.50` wordt geschreven als `\"1,234.50\"`. Stel eerst een gewone getalnotatie in als het andere programma onopgemaakte getallen nodig heeft."
+    },
+    {
+      "q": "Waarom is CSV exporteren nog niet beschikbaar bij een grote werkmap?",
+      "a": "Een grote werkmap laadt de rijen op de achtergrond. De export wacht totdat de hele werkmap is geladen en meldt dat als je het eerder probeert."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

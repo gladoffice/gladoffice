@@ -1,0 +1,67 @@
+{
+  "title": "TIFF gratis naar JPG omzetten, zonder upload | GladOffice",
+  "description": "Zet TIFF-scans en foto's op je apparaat om naar JPG, in elke browser. Grootste pagina, instelbare kwaliteit, transparantie op wit. Gratis, zonder account.",
+  "h1": "TIFF naar JPG omzetten",
+  "lead": "Zet grote TIFF-scans en foto's om naar JPG-bestanden die je kunt e-mailen en uploaden. GladOffice leest de TIFF zelf.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom TIFF naar JPG omzetten",
+    "text": "Scanners, camera's en drukwerkprocessen slaan TIFF op omdat dit afbeeldingen zonder verlies kan bewaren. De bestanden zijn groot en de meeste browsers, e-maildiensten en uploadformulieren tonen ze niet. Een JPG van dezelfde afbeelding is een fractie zo groot en opent overal."
+  },
+  "steps": [
+    {
+      "title": "De TIFF openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.tif`- of `.tiff`-bestand. Als je GladOffice als app hebt geïnstalleerd, kun je TIFF-bestanden ook vanuit het bestandsbeheer van je computer openen."
+    },
+    {
+      "title": "Opslaan als JPEG",
+      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, beginnend op 90, met de grootte van het resulterende bestand. Druk op **OK** en kies vervolgens waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De afbeelding van de grootste pagina van de TIFF."
+    },
+    {
+      "text": "Ongecomprimeerde en met LZW gecomprimeerde TIFF's uit andere programma's openen, waaronder die van ImageMagick."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een TIFF met meerdere pagina's opent alleen als de grootste pagina. De andere pagina's worden niet omgezet."
+    },
+    {
+      "text": "Grote scans worden bij het openen verkleind tot 4096 pixels aan de lange zijde."
+    },
+    {
+      "text": "Een 16-bits TIFF wordt teruggebracht tot 8 bits per kanaal."
+    },
+    {
+      "text": "Transparante gebieden worden wit en de JPG heeft verlies op de gekozen kwaliteit."
+    },
+    {
+      "text": "TIFF-tags zoals resolutie (dpi), EXIF en kleurprofielen worden niet gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Werkt in elke browser",
+      "paragraphs": [
+        "De meeste browsers kunnen TIFF niet tonen, dus GladOffice leest het met een eigen TIFF-module (UTIF.js), aangeboden vanaf de eigen site van GladOffice. Die wordt geladen wanneer je voor het eerst een TIFF opent en draait op de achtergrond, zodat een grote scan de pagina niet blokkeert."
+      ]
+    },
+    {
+      "h2": "Gescande documenten met veel pagina's",
+      "paragraphs": [
+        "De Afbeelding-app opent één pagina van een TIFF met meerdere pagina's. De PDF-app accepteert ook TIFF-bestanden via Start › Combineren en maakt van elk een PDF-pagina, maar gebruikt eveneens alleen de grootste pagina van een bestand."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/png-to-tiff",
+    "convert/jpg-to-pdf",
+    "formats/tiff",
+    "formats/jpg"
+  ]
+}

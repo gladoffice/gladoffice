@@ -1,0 +1,71 @@
+{
+  "title": "Exporter une création en PNG avec transparence | GladOffice",
+  "description": "Enregistrez une création, affiche ou publication .glad en PNG à 1x, 2x ou 3x, avec fond transparent si nécessaire. Gratuit, dans votre navigateur, sans envoi.",
+  "h1": "Exporter une création en PNG",
+  "lead": "Transformez une création `.glad` en PNG pour le web, une conversation ou l’impression. Vous choisissez les dimensions et la conservation du fond.",
+  "app": "design",
+  "why": {
+    "h2": "Pourquoi exporter une création en PNG",
+    "text": "Réseaux sociaux, conversations et documents acceptent des images, pas des fichiers de création. Le PNG garde texte et contours nets sans artefacts de compression et permet un fond transparent, utile aux logos et autocollants."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre création",
+      "text": "Appuyez sur **Ouvrir Design** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.glad`, avant d’aller à la page souhaitée."
+    },
+    {
+      "title": "Choisissez PNG",
+      "text": "Appuyez sur **Exporter** en haut à droite, puis choisissez **PNG**. Réglez Qualité sur 1x, 2x ou 3x ; le bouton affiche les dimensions en pixels. Cochez **Arrière-plan transparent** pour omettre l’arrière-plan de la page."
+    },
+    {
+      "title": "Exportez",
+      "text": "Appuyez sur **Exporter** et choisissez l’emplacement. Si Pages est réglé sur **Tout**, les pages sont réunies dans un ZIP de PNG numérotés."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La page exactement telle que le canevas la dessine : l’export utilise le même moteur de rendu."
+    },
+    {
+      "text": "Les dimensions multipliées par 1, 2 ou 3. Une publication de 1080 × 1080 à 2x devient 2160 × 2160 px."
+    },
+    {
+      "text": "La transparence là où la page n’a pas d’arrière-plan propre, ou partout avec **Arrière-plan transparent**."
+    },
+    {
+      "text": "Le texte avec les polices de GladOffice et de votre appareil, dessiné dans l’image."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un PNG ne contient pas d’animations : la page montre leur état final. Utilisez Vidéo ou GIF animé pour conserver le mouvement."
+    },
+    {
+      "text": "Le texte devient des pixels non modifiables. Gardez le fichier `.glad` pour les changements."
+    },
+    {
+      "text": "Plusieurs pages sont livrées dans un ZIP de PNG numérotés, par exemple `poster-01.png`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Copier plutôt qu’enregistrer",
+      "paragraphs": [
+        "**Copier cette page comme image** dans la boîte d’exportation place un PNG dans le presse-papiers. Collez-le dans une conversation, un e-mail ou un document sans enregistrer de fichier au préalable."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je exporter à une autre taille que la création ?",
+      "a": "Redimensionnez d’abord la création avec Fichier › Redimensionner le design, puis exportez. Qualité ne fait que multiplier ses dimensions."
+    }
+  ],
+  "related": [
+    "convert/glad-to-jpg",
+    "convert/glad-to-pdf",
+    "convert/glad-to-svg",
+    "formats/glad",
+    "formats/png"
+  ]
+}

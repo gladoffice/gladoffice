@@ -1,0 +1,68 @@
+{
+  "title": "Converti OBJ in STL gratis per stampa 3D | GladOffice",
+  "description": "Trasforma OBJ in STL binario per il tuo slicer, sul dispositivo. Facce divise in triangoli, tutti gli oggetti uniti. Gratis, senza caricamenti o account.",
+  "h1": "Converti OBJ in STL",
+  "lead": "Crea un STL stampabile da un Wavefront OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Perché convertire OBJ in STL",
+    "text": "Programmi e scanner 3D esportano spesso OBJ. STL è il formato letto da ogni slicer per stampanti 3D e un STL binario è compatto e semplice."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo OBJ",
+      "text": "Premi **Apri Modello 3D** su questa pagina, poi scegli il file `.obj`. Non serve il `.mtl`: STL non ha materiali."
+    },
+    {
+      "title": "Controlla dimensioni e triangoli",
+      "text": "La riga sotto il modello mostra larghezza, altezza e profondità, lette dallo slicer come millimetri, e il numero di triangoli."
+    },
+    {
+      "title": "Salva come STL",
+      "text": "Scegli File › Salva con nome, seleziona **Modello 3D STL (.stl)** in Tipo di file e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni faccia, divisa in triangoli dove aveva più di tre vertici."
+    },
+    {
+      "text": "Le coordinate così come sono, con ogni oggetto al suo posto."
+    },
+    {
+      "text": "Tutti gli oggetti, uniti in un unico STL binario."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nomi di oggetti e materiali, coordinate delle texture e colori dei vertici vengono omessi: STL contiene solo triangoli."
+    },
+    {
+      "text": "Le normali dell'ombreggiatura uniforme vengono sostituite da una normale piatta per triangolo. La forma resta uguale."
+    },
+    {
+      "text": "Linee e punti nell'OBJ vengono omessi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Unità",
+      "paragraphs": [
+        "Né OBJ né STL memorizzano un'unità. I numeri passano invariati e gli slicer li leggono come millimetri. Un modello creato in metri o centimetri arriva troppo piccolo; moltiplica la scala nello slicer per 1.000 o 10."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "L'app ripara i fori nella mesh?",
+      "a": "No. Converte la mesh così com'è. Lo slicer segnala i bordi aperti e solitamente può ripararli."
+    }
+  ]
+}

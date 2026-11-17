@@ -1,0 +1,137 @@
+{
+  "title": "Fail GLAD: format reka bentuk GladOffice | GladOffice",
+  "description": "Fail .glad ialah reka bentuk, persembahan, laman web atau aplikasi GladOffice. Lihat kandungannya, buka percuma dalam pelayar, eksport PNG, PDF, PPTX atau HTML.",
+  "h1": "GLAD",
+  "name": "Dokumen reka bentuk GladOffice",
+  "lead": "GLAD ialah format fail aplikasi Reka bentuk, Persembahan, Laman Web & Apl dan Video GladOffice. Satu fail `.glad` mengandungi seluruh reka bentuk, set slaid, laman web, set skrin aplikasi atau video.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.glad`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice+json`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks JSON, petikan keadaan dokumen"
+    },
+    {
+      "label": "Versi",
+      "value": "Skema 3"
+    },
+    {
+      "label": "Spesifikasi",
+      "value": "JSON Schema di [gladoffice.com/schema/glad.json](/schema/glad.json)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail GLAD",
+      "paragraphs": [
+        "Fail `.glad` ialah format tanpa kehilangan data bagi aplikasi kanvas GladOffice. Ia mengekalkan semua yang dapat dilakukan oleh penyunting: setiap halaman, elemen, gaya teks, animasi, peralihan, nota pembentang dan tetapan. PowerPoint, PNG atau HTML ialah eksport daripadanya; fail `.glad` ialah fail yang terus anda sunting.",
+        "`kind` menyatakan jenis dokumen dan menentukan tempat ia dibuka: `deck` dibuka dalam [aplikasi Persembahan](apps/slides), dan `design`, `site` serta `app` dibuka dalam [aplikasi Reka bentuk](apps/design), dengan laman web dan skrin aplikasi sebagai [Laman Web & Apl](apps/site)."
+      ]
+    },
+    {
+      "h2": "Kandungannya",
+      "list": [
+        {
+          "text": "`schema` (sentiasa 3), `name`, `width`, `height` dan `kind`."
+        },
+        {
+          "text": "`pages`, setiap satunya dengan latar, saiz dan elemen: teks, imej, bentuk, garis, kumpulan, jadual, carta, video dan audio, benaman serta kawalan borang."
+        },
+        {
+          "text": "Imej, video dan audio disimpan dalam fail sebagai data, tidak sekali-kali sebagai pautan ke laman lain. Fon dinamakan mengikut keluarga, bukan dibenamkan."
+        }
+      ]
+    },
+    {
+      "h2": "Selamat dibuka",
+      "paragraphs": [
+        "GladOffice menganggap setiap fail `.glad` sebagai tidak dipercayai. Semasa membacanya, warna, nombor, nama fon dan sumber imej disemak supaya fail yang direka secara jahat tidak dapat menyuntik penanda atau memuatkan apa-apa dari laman lain. Nilai yang gagal semakan menggunakan nilai lalai."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "design",
+      "text": "Membuka reka bentuk dan mengeksport PNG, JPG, PDF, SVG, HTML, video dan GIF animasi."
+    },
+    {
+      "app": "slides",
+      "text": "Membuka persembahan `.glad` dan mengeksportnya sebagai PowerPoint, PDF, imej, video atau HTML."
+    },
+    {
+      "app": "site",
+      "text": "Membuka laman web dan skrin aplikasi serta mengeksportnya sebagai folder laman web atau satu fail HTML."
+    },
+    {
+      "app": "movie",
+      "text": "Membuka video `.glad` dengan babak, garis masa, bunyi dan kapsyennya, serta mengeksport MP4, WebM, GIF animasi atau HTML."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Mengekalkan semuanya",
+      "Boleh dibuka dalam",
+      "Sesuai untuk"
+    ],
+    "rows": [
+      {
+        "label": "GLAD",
+        "cells": [
+          "Ya",
+          "GladOffice",
+          "Fail kerja anda"
+        ]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "Sebahagian besar set slaid",
+          "PowerPoint dan kebanyakan aplikasi slaid",
+          "Berkongsi set slaid untuk disunting"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Rupa, bukan kebolehsuntingan",
+          "Mana-mana pembaca PDF",
+          "Penghantaran dan cetakan"
+        ]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "Rupa, sebagai vektor",
+          "Pelayar dan penyunting vektor",
+          "Satu halaman sebagai lukisan"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bolehkah AI menulis fail .glad?",
+      "a": "Ya. GladOffice menerbitkan JSON Schema dan panduan untuk alat AI di [gladoffice.com/agents.md](/agents.md). Fail yang diterima oleh skema boleh dibuka."
+    },
+    {
+      "q": "Bolehkah saya menamakan semula fail .glad kepada .json?",
+      "a": "Anda boleh membacanya sebagai JSON, tetapi GladOffice tidak menyimpan reka bentuk dengan sambungan lain kerana menamakan semula bukan penukaran."
+    }
+  ],
+  "related": [
+    "formats/svg",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

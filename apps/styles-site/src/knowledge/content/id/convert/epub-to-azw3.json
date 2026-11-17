@@ -1,0 +1,78 @@
+{
+  "title": "Ubah EPUB ke AZW3 untuk Kindle gratis | GladOffice",
+  "description": "Ubah buku EPUB ke AZW3 di browser lalu salin ke Kindle melalui kabel. Gratis, tanpa unggahan atau akun. Bab, daftar isi, dan sampul dipertahankan.",
+  "h1": "Ubah EPUB ke AZW3 untuk Kindle",
+  "lead": "Jadikan EPUB sebagai berkas AZW3 yang dibuka Kindle setelah Anda salin melalui kabel.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa mengubah EPUB ke AZW3",
+    "text": "Perangkat Kindle tidak membaca berkas EPUB yang disalin melalui kabel, tetapi membaca AZW3."
+  },
+  "steps": [
+    {
+      "title": "Pilih EPUB Anda",
+      "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.epub`, atau jatuhkan ke jendela GladOffice. Buku terbuka untuk dibaca."
+    },
+    {
+      "title": "Simpan sebagai AZW3",
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik Kindle (.azw3)**."
+    },
+    {
+      "title": "Salin ke Kindle",
+      "text": "Simpan berkas, hubungkan Kindle ke komputer melalui USB, lalu salin `.azw3` ke sana."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bab beserta teks, judul bagian, dan lembar gaya buku."
+    },
+    {
+      "text": "Daftar isi, serta tautan dari satu bab ke bab lain."
+    },
+    {
+      "text": "Sampul, ditandai sebagai sampul pada header buku."
+    },
+    {
+      "text": "Judul, penulis, penerbit, deskripsi, tanggal, dan bahasa."
+    },
+    {
+      "text": "Gambar JPEG, PNG, GIF, dan SVG apa adanya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gambar WebP, AVIF, dan BMP digambar ulang sebagai PNG, sehingga AZW3 hanya memuat gambar JPEG, PNG, GIF, dan SVG. Gambar yang tidak bisa digambar ulang dihilangkan."
+    },
+    {
+      "text": "Font yang ditanam dalam EPUB tidak disertakan dalam AZW3."
+    },
+    {
+      "text": "Skrip, formulir, audio, video, dan bingkai tertanam dihapus, serta gambar yang dimuat buku dari web tidak disertakan."
+    },
+    {
+      "text": "Header menandai berkas sebagai buku, dengan jenis dokumen `EBOK`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara AZW3 dibuat",
+      "paragraphs": [
+        "GladOffice memiliki penulis KF8 sendiri, yang baru dimuat ketika Anda memilih AZW3. Penulis membuat basis data Palm dengan header MOBI dan EXTH, rekaman teks terkompresi, indeks bab dan daftar isi, serta gambar. AZW3 yang ditulisnya bisa dibuka lagi di aplikasi E-book dengan bab, daftar isi, dan sampul yang sama."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengonversi EPUB yang dibeli di toko?",
+      "a": "Tidak jika memiliki DRM. GladOffice menolak buku terlindungi dengan pesan \"Buku ini dilindungi (DRM) dan tidak bisa dibuka\". EPUB yang perlindungannya hanya pengaburan font terbuka secara normal."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-azw3",
+    "convert/azw3-to-epub",
+    "convert/epub-to-pdf",
+    "convert/epub-to-docx",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "title": "Outlook MSG do PDF zdarma, bez Outlooku | GladOffice",
+  "description": "Uložte zprávu Outlook MSG jako PDF bez instalovaného Outlooku: předmět, záhlaví, názvy příloh a text na stránkách A4. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod MSG na PDF",
+  "lead": "Vytvořte PDF ze zprávy Outlook na počítači bez Outlooku. GladOffice přečte soubor `.msg` a zapíše PDF.",
+  "app": "email",
+  "why": {
+    "h2": "Proč převádět MSG na PDF",
+    "text": "MSG se otevře pouze v Outlooku a několika dalších programech. PDF zprávy se otevře na libovolném zařízení a snadno se připojí ke zprávě nebo spisu."
+  },
+  "steps": [
+    {
+      "title": "Otevřete MSG",
+      "text": "Na této stránce stiskněte **Otevřít E-mail** a vyberte soubor `.msg`, který jste přetáhli z Outlooku nebo obdrželi jako přílohu."
+    },
+    {
+      "title": "Zkontrolujte tělo zprávy",
+      "text": "Ověřte, že se text zprávy zobrazuje. Zpráva uložená pouze jako komprimované RTF nemá text, který by šlo vložit do PDF."
+    },
+    {
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **Dokument PDF (.pdf)** a zvolte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Předmět, odesílatel a příjemci v polích Komu a Kopie včetně jmen a adres."
+    },
+    {
+      "text": "Čas odeslání zprávy zapsaný ve vašem jazyce."
+    },
+    {
+      "text": "Názvy příloh včetně e-mailů připojených ke zprávě."
+    },
+    {
+      "text": "Prosté textové tělo uložené Outlookem, nebo text těla HTML, pokud prosté textové tělo chybí, jako prohledávatelný text."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zapisuje se jen text: formátování Outlooku, obrázky a loga v podpisech nejsou v PDF."
+    },
+    {
+      "text": "Přílohy se uvedou názvem, ale nevloží se. Uložte je tlačítkem **Uložit** vedle každé z nich."
+    },
+    {
+      "text": "Příjemci skryté kopie se nezobrazují."
+    },
+    {
+      "text": "Stránky mají formát A4."
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

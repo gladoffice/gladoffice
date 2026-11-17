@@ -62,9 +62,14 @@ it('the card star has no round background and draws its own edge and halo on any
   expect(base).not.toMatch(/background:(?!\s*(?:transparent|none))/)
   expect(base).not.toMatch(/box-shadow/)
   expect(css).not.toMatch(/\.fav-btn:hover\s*\{[^}]*background:\s*var/)
-  const onPicture = rule('.style-cards > li > .fav-btn svg')
-  expect(onPicture).toContain('var(--on-picture-edge)')
-  expect(onPicture).toContain('var(--on-picture-halo)')
+  // one glow for every star toggle, the style page's beside its name included (owner, 2026-11-17)
+  const glow = rule('.fav-btn svg')
+  expect(glow).toContain('var(--on-picture-edge)')
+  expect(glow).toContain('var(--on-picture-halo)')
+  const filters = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]*\{[^}]*\bfilter:/g) ?? []
+  expect(filters.filter((r) => /fav/.test(r)).map((r) => r.slice(0, r.indexOf('{')).trim())).toEqual([
+    '.fav-btn svg',
+  ])
   const tokens = readFileSync(join(__dirname, '../../../packages/ui/src/tokens.css'), 'utf8')
   expect(tokens).toMatch(/--on-picture-edge:/)
   expect(tokens).toMatch(/--on-picture-halo:/)

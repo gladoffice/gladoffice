@@ -1,0 +1,71 @@
+{
+  "title": "Đổi DOCX sang DOC miễn phí cho Word 97-2003 | GladOffice",
+  "description": "Lưu DOCX thành .doc Word 97-2003 cho Word cũ và hệ thống chỉ nhận DOC. Trong trình duyệt, miễn phí, không tải lên.",
+  "h1": "Đổi DOCX sang DOC",
+  "lead": "Lưu tài liệu bằng định dạng nhị phân của Word 97 đến 2003. LibreOffice biên dịch cho WebAssembly ghi DOC ngay trong trình duyệt.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi DOCX sang DOC",
+    "text": "Word 2003 trở về trước không mở DOCX nếu thiếu tiện ích bổ sung; một số hệ thống tài liệu, tòa án và công ty cũ vẫn yêu cầu `.doc`."
+  },
+  "steps": [
+    {
+      "title": "Mở DOCX",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi mở `.docx` bằng Tệp › Mở… hoặc thả vào cửa sổ."
+    },
+    {
+      "title": "Lưu dưới dạng Tài liệu Word 97-2003",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Tài liệu Word 97–2003 (.doc). Hộp cho biết bộ chuyển đổi tài liệu ghi định dạng này."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lần đầu, bộ chuyển đổi tải khoảng 35 MB và hiện tiến trình. Sau đó thẻ sửa `.doc`; Lưu tiếp tục ghi DOC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Văn bản, kiểu, bảng, ảnh, đầu và chân trang mà định dạng Word 97-2003 chứa được, theo cách LibreOffice ghi."
+    },
+    {
+      "text": "Tệp Word 97-2003 thật, dạng tệp phức hợp OLE, mở lại với văn bản nguyên vẹn."
+    },
+    {
+      "text": "Văn bản đọc được sau nhiều vòng chuyển qua lại giữa DOC và DOCX."
+    },
+    {
+      "text": "Bản `.docx` gốc không thay đổi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tính năng từ Word 2007 trở lên như biểu đồ mới, SmartArt và một số hiệu ứng chữ bị đơn giản hóa hoặc chuyển thành ảnh."
+    },
+    {
+      "text": "Tài liệu có mật khẩu được lưu thành DOC không có mật khẩu."
+    },
+    {
+      "text": "Bộ chuyển đổi chưa liệt kê những gì không được giữ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khi định dạng không xuất hiện",
+      "paragraphs": [
+        "Lưu dưới dạng chỉ liệt kê DOC, ODT và RTF khi bộ chuyển đổi chạy được trên trang. Nếu thiếu, bộ chuyển đổi không có trong bản GladOffice này hoặc không chạy được trong trình duyệt; DOCX, định dạng văn bản và xuất PDF vẫn hoạt động."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có nên giữ bản DOCX không?",
+      "a": "Có, nếu tài liệu dùng tính năng Word mới. DOC không chứa hết chúng nên DOCX vẫn là bản đầy đủ."
+    }
+  ],
+  "related": [
+    "convert/doc-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-rtf",
+    "formats/doc",
+    "formats/docx"
+  ]
+}

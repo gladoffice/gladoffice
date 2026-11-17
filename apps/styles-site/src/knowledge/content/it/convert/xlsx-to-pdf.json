@@ -1,0 +1,85 @@
+{
+  "title": "Excel XLSX in PDF gratis, testo selezionabile | GladOffice",
+  "description": "Esporta Excel in PDF nel browser: area di stampa, titoli, intestazioni e adattamento rispettati, testo ricercabile e font incorporati. Senza caricamenti.",
+  "h1": "Converti Excel in PDF",
+  "lead": "Trasforma un foglio di una cartella di lavoro `.xlsx` in un PDF impaginato come per la stampa. Il testo nel PDF è testo vero, selezionabile e ricercabile.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire un foglio di calcolo in PDF",
+    "text": "Un PDF appare uguale su ogni schermo e stampante e non può essere modificato per errore. Rapporti, fatture e listini vengono di solito inviati come PDF, così chi legge non ha bisogno di Excel e vede le pagine come le hai impaginate."
+  },
+  "steps": [
+    {
+      "title": "Apri la cartella di lavoro",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… o trascina il file `.xlsx` nella finestra e fai clic sulla scheda del foglio desiderato."
+    },
+    {
+      "title": "Imposta le pagine",
+      "text": "Nella scheda Layout di pagina controlla Orientamento, Dimensioni, Margini, Area di stampa e Adatta alle dimensioni. Si usano le impostazioni di pagina della cartella di lavoro così come sono."
+    },
+    {
+      "title": "Esporta PDF",
+      "text": "Scegli File › Esporta PDF… e seleziona dove salvare il file."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L'area di stampa, i titoli di stampa ripetuti su ogni pagina, il ridimensionamento e l'adattamento alla pagina, griglia e intestazioni quando sono impostate per la stampa."
+    },
+    {
+      "text": "Intestazioni e piè di pagina con le loro immagini, numeri e conteggio delle pagine e intestazioni diverse per la prima pagina e le pagine pari."
+    },
+    {
+      "text": "Riempimenti, bordi, grafici e immagini esattamente come disegnati."
+    },
+    {
+      "text": "Le larghezze delle colonne di Excel: il testo lungo non allarga mai una colonna e il testo senza ritorno a capo si estende nelle celle vuote adiacenti come sullo schermo."
+    },
+    {
+      "text": "Testo vero nei font usati dal foglio, incorporati per un PDF uguale ovunque e ricercabile."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Si esporta solo il foglio attivo."
+    },
+    {
+      "text": "Ogni esportazione include al massimo 50.000 celle. Un foglio più grande richiede un'Area di stampa più piccola e l'app lo segnala."
+    },
+    {
+      "text": "Ogni pagina è un'immagine di riempimenti, linee, grafici e immagini con il testo sovrapposto, quindi il file è più grande di uno composto solo da testo e linee."
+    },
+    {
+      "text": "Il testo ruotato o verticale e quello dentro i grafici restano parte dell'immagine della pagina, quindi non si possono selezionare."
+    },
+    {
+      "text": "Un font che GladOffice non può incorporare viene sostituito da un carattere simile Liberation o Carlito e il messaggio di stato ne indica il nome."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Come vengono suddivise le pagine",
+      "paragraphs": [
+        "Le righe non vengono mai divise tra pagine. Le colonne che non rientrano nella larghezza di una pagina proseguono su altre pagine, prima verso il basso e poi a destra, come stampa Excel per impostazione predefinita. Ogni area di stampa inizia una nuova pagina.",
+        "Per far stare un foglio largo su meno pagine, imposta Layout di pagina › Adatta alle dimensioni › Larghezza a 1 pagina oppure cambia Orientamento in Orizzontale."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Come inserisco tutti i fogli di una cartella di lavoro in un PDF?",
+      "a": "Esporta ogni foglio con File › Esporta PDF…, poi unisci i file con Combina nell'[app PDF](apps/pdf). L'app PDF può anche accettare direttamente file `.xlsx` e convertirli nello stesso modo."
+    },
+    {
+      "q": "Quale formato carta usa il PDF?",
+      "a": "Quello impostato nella cartella di lavoro. Una cartella senza formato carta usa A4 verticale al 100 %. Cambialo con Layout di pagina › Dimensioni."
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

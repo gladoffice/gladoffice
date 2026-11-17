@@ -1,0 +1,74 @@
+{
+  "title": "Đổi PDF sang PowerPoint miễn phí, chỉnh sửa được | GladOffice",
+  "description": "Chuyển mỗi trang PDF thành trang chiếu PowerPoint chỉnh sửa được trên thiết bị. Hộp chữ, bảng và hình vẫn sửa được. Miễn phí, không tải lên.",
+  "h1": "Đổi PDF sang PowerPoint",
+  "lead": "Tạo bản trình bày `.pptx` từ PDF, mỗi trang một trang chiếu, có chữ sửa được.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao đổi PDF sang PowerPoint",
+    "text": "Bản trình bày thường được chia sẻ dưới dạng PDF. Khi cần trình chiếu lại, cập nhật số liệu hoặc dùng lại vài trang trong bản riêng, bạn cần đưa về trang chiếu."
+  },
+  "steps": [
+    {
+      "title": "Mở PDF",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn **Mở PDF** hoặc thả `.pdf` vào cửa sổ."
+    },
+    {
+      "title": "Chuyển sang PowerPoint",
+      "text": "Chọn Chuyển đổi › Sang PowerPoint. Bạn thấy trang đang chuyển và có thể hủy."
+    },
+    {
+      "title": "Lưu bản trình bày",
+      "text": "Chọn nơi lưu `<name>.pptx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi trang một trang chiếu, kích thước bằng trang. Trang dọc tạo trang chiếu dọc."
+    },
+    {
+      "text": "Mỗi khối chữ thành hộp chữ riêng ở vị trí cũ trên trang."
+    },
+    {
+      "text": "Bảng thành bảng PowerPoint thật, giữ ô gộp và màu tô."
+    },
+    {
+      "text": "Hình có màu tô, kể cả hình bo tròn, thành hình PowerPoint sau chữ."
+    },
+    {
+      "text": "Ảnh trên trang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang khác cỡ trang đầu được co về cỡ trang đầu và căn giữa vì bản trình bày chỉ có một kích thước."
+    },
+    {
+      "text": "Trang quét được OCR, chữ thay ảnh trang. Trang OCR không tìm thấy từ vẫn là ảnh toàn trang chiếu."
+    },
+    {
+      "text": "Phông được ghép với phông phổ biến Windows, macOS nên chữ có thể rộng hoặc hẹp hơn PDF đôi chút."
+    },
+    {
+      "text": "PDF không có hoạt ảnh, chuyển tiếp, ghi chú diễn giả nên bản trình bày cũng không có."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Có dùng với PDF quét không?",
+      "a": "Có. Sang PowerPoint chạy OCR trên bản sao trang quét rồi đặt chữ trong hộp chỉnh sửa được. Đọc tiếng Anh và ngôn ngữ giao diện; với ngôn ngữ khác, chạy Chuyển đổi › Nhận dạng văn bản trước."
+    },
+    {
+      "q": "Tôi có thể chỉ chuyển vài trang không?",
+      "a": "Sang PowerPoint chuyển cả PDF. Lưu trang cần thành PDF mới bằng Trang › Trích xuất trước rồi chuyển tệp đó."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

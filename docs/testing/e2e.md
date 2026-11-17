@@ -57,7 +57,7 @@ through the shared locks (AGENTS.md › The easiest pitfalls).
   all three browsers and the site modes nightly. To repeat a push shard locally:
   `GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --shard 1/8`.
 
-- `e2e/web/flow-export*` and `e2e/web/video-glyphs.spec.ts` need the artboard render
+- `e2e/web/flow-export*`, `e2e/web/video-glyphs.spec.ts` and `e2e/web/video-strokes.spec.ts` need the artboard render
   harness (`packages/artboard/dev/render.html`) at `GLADOFFICE_RENDER_URL`:
 
   ```bash
@@ -65,6 +65,14 @@ through the shared locks (AGENTS.md › The easiest pitfalls).
   GLADOFFICE_RENDER_URL=http://127.0.0.1:4400/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/flow-export.spec.ts
   ```
+
+## Firefox under Playwright
+
+- Playwright's Firefox keeps WebAssembly at its baseline compiler (its debugger is attached;
+  turning the baseline compiler off leaves "no WebAssembly compiler available"), so long WASM
+  jobs run 5 to 10 times slower than in a plain Firefox. The MP3 encoder takes about 2 s
+  per second of audio there against 0.25 s in a plain Firefox of the same build (2026-11-16),
+  so a spec that encodes minutes of audio skips Firefox; Chromium and WebKit cover it.
 
 ## This Linux box
 

@@ -2,7 +2,7 @@
   "title": "Convert PNG to AVIF free, with transparency | GladOffice",
   "description": "Convert PNG images to small AVIF files on your own device, with transparency kept. Works in any browser, quality you choose. Free, no account. Answers.",
   "h1": "Convert PNG to AVIF",
-  "lead": "Shrink PNG graphics and screenshots into AVIF and keep their transparent background. The encoder comes with GladOffice and runs in your browser.",
+  "lead": "Shrink PNG graphics and screenshots into AVIF and keep their transparent background.",
   "app": "image",
   "why": {
     "h2": "Why convert PNG to AVIF",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the PNG",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.png` file.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the PNG",
-      "text": "Choose File › Open… and pick the `.png` file.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open"
       ]
     },
@@ -48,12 +42,6 @@
       "src": [
         "packages/image-editor/src/formats/avif-encode.ts avifBytes (RGBA input)",
         "general: AVIF alpha channel, AOMedia AV1 Image File Format"
-      ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {

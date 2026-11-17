@@ -1,0 +1,56 @@
+{
+  "title": "Đổi OTF sang WOFF2 miễn phí, giữ đường nét CFF | GladOffice",
+  "description": "Chuyển phông OpenType OTF thành WOFF2 cho web trong trình duyệt. Giữ nguyên đường nét CFF, tính năng và trục biến đổi. Miễn phí, không tải lên.",
+  "h1": "Đổi OTF sang WOFF2",
+  "lead": "Tạo phông web từ OpenType có đường nét PostScript (CFF). Đường nét vào WOFF2 nguyên vẹn.",
+  "app": "font",
+  "why": {
+    "h2": "Vì sao đổi OTF sang WOFF2",
+    "text": "Trình duyệt nạp OTF được nhưng nó không nén. WOFF2 chứa cùng phông OpenType trong luồng Brotli nên trang tải nhanh hơn. Hãng phông thường cung cấp OTF cho in ấn, còn web cần WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Mở OTF",
+      "text": "Bấm **Mở Phông chữ** trên trang này rồi chọn `.otf`. Dùng chế độ Mẫu để kiểm tra cỡ 12 đến 96 px, phông biến đổi có thanh trượt từng trục."
+    },
+    {
+      "title": "Lưu dưới dạng WOFF2",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Phông chữ web (.woff2)**. Chọn nơi lưu; thẻ vẫn ở OTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Đường nét CFF hoặc CFF2 giữ nguyên. WOFF2 không định nghĩa phép biến đổi CFF nên không bộ mã hóa nào đổi chúng."
+    },
+    {
+      "text": "Bảng bố trí OpenType (`GSUB`, `GPOS`): chữ ghép, kerning, chữ hoa nhỏ và dạng thay thế."
+    },
+    {
+      "text": "Biến thể phông: WOFF2 ghi nó chứa OpenType CFF, giải mã lại thành OTF."
+    },
+    {
+      "text": "Tên, phiên bản và văn bản giấy phép."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tệp nén Brotli bằng bộ nén riêng GladOffice, không chặt bằng bộ mã hóa Google."
+    },
+    {
+      "text": "Giữ mọi glyph: không tạo tập con nên phông nhiều hệ chữ vẫn lớn."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Có dùng với OTF biến đổi được không?",
+      "a": "Có. Bảng biến đổi chép cùng các bảng khác nên trục vẫn hoạt động trong trình duyệt."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "title": "免费将Word DOCX转为PNG图像，每页一张 | GladOffice",
+  "description": "在浏览器中将Word文档的每页保存为192 dpi清晰PNG。单页生成PNG，多页生成ZIP。无需上传。",
+  "h1": "DOCX转PNG",
+  "lead": "将Word文档的每页转换为PNG图像，用于幻灯片、网站、聊天或预览。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么将DOCX转为PNG",
+    "text": "页面图像能在任何支持图像的应用中准确呈现页面外观，例如聊天、幻灯片、社交媒体帖子或网页。PNG保持文字边缘清晰，不会产生JPEG的模糊。"
+  },
+  "steps": [
+    {
+      "title": "打开DOCX",
+      "text": "点击本页的**打开文档**，通过文件 › 打开…打开`.docx`，或将它拖放到窗口中。"
+    },
+    {
+      "title": "导出页面",
+      "text": "选择文件 › 将页面导出为图片…。应用会排版并绘制每个页面。"
+    },
+    {
+      "title": "保存结果",
+      "text": "选择保存位置。单页文档生成一个`.png`，多页文档生成名为`<document>-pages.zip`的ZIP。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "按页面预览排版的所有页面，包含页眉、页脚、页码、图像和页面颜色。"
+    },
+    {
+      "text": "每页自身的纸张大小和方向，分辨率为192 dpi：A4页面约为1587 × 2245像素。"
+    },
+    {
+      "text": "页面顺序，文件名按序编号：`<document>-01.png`、`<document>-02.png`等。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "文本变为图像的一部分，不能选择、搜索或编辑。"
+    },
+    {
+      "text": "链接不再可点击。"
+    },
+    {
+      "text": "不能选择单个页面或其他分辨率，所有页面均以192 dpi写入。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "其他图像格式",
+      "paragraphs": [
+        "要获得JPG页面或只导出部分页面，请先用文件 › 导出PDF生成PDF，再在[PDF应用](apps/pdf)中打开，将所需页面转换为图像。参阅[PDF转JPG](convert/pdf-to-jpg)。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "背景透明吗？",
+      "a": "不透明。每张图像显示完整页面，包括纸张颜色；除非文档设置了其他颜色，否则为白色。"
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/pdf-to-jpg",
+    "convert/docx-to-html",
+    "formats/png",
+    "formats/docx"
+  ]
+}

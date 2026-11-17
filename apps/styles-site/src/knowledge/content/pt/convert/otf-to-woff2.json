@@ -1,0 +1,56 @@
+{
+  "title": "Converta OTF em WOFF2 grátis, contornos CFF mantidos | GladOffice",
+  "description": "Transforme fonte OpenType OTF em fonte web WOFF2 no navegador. Contornos CFF, recursos e eixos variáveis mantidos intactos. Grátis, sem envio nem conta.",
+  "h1": "Converta OTF em WOFF2",
+  "lead": "Crie uma fonte web a partir de uma fonte OpenType com contornos PostScript (CFF). Os contornos entram intactos no WOFF2.",
+  "app": "font",
+  "why": {
+    "h2": "Por que converter OTF em WOFF2",
+    "text": "Navegadores podem carregar OTF, mas ele não é comprimido. WOFF2 contém a mesma fonte OpenType em um fluxo Brotli, para que páginas carreguem mais rápido. Fundições tipográficas costumam entregar OTF para impressão, e você precisa de WOFF2 para a web."
+  },
+  "steps": [
+    {
+      "title": "Abra seu OTF",
+      "text": "Pressione **Abrir Fonte** nesta página e escolha o arquivo `.otf`. Use a visualização Amostra para conferir tamanhos de 12 a 96 px, com um controle por eixo para fontes variáveis."
+    },
+    {
+      "title": "Salve como WOFF2",
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Fonte da Web (.woff2)**. Escolha onde salvar; a aba continua no OTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Os contornos CFF ou CFF2, intactos. WOFF2 não define transformação para CFF, então nenhum codificador os altera."
+    },
+    {
+      "text": "Tabelas de layout OpenType (`GSUB`, `GPOS`): ligaduras, kerning, versaletes e alternativas."
+    },
+    {
+      "text": "A variante da fonte: o WOFF2 informa que contém uma fonte OpenType CFF e decodifica de volta para OTF."
+    },
+    {
+      "text": "Nomes, versão e texto da licença."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O arquivo é comprimido com Brotli pelo compressor próprio do GladOffice, que compacta menos que o codificador do Google."
+    },
+    {
+      "text": "Todos os glifos são mantidos: não há redução a subconjunto, então uma fonte com muitos sistemas de escrita continua grande."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Funciona com fontes OTF variáveis?",
+      "a": "Sim. As tabelas de variação são copiadas com as demais, então os eixos continuam funcionando no navegador."
+    }
+  ]
+}

@@ -12,6 +12,8 @@ import './topbar.css'
 import './site-footer.css'
 import './dialog.css'
 import './styles.css'
+import './home.css'
+import './panels.css'
 import App from './App.svelte'
 import { musicLibraryParams, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
 import { newRoute } from './new-links'
@@ -20,9 +22,10 @@ import { applyDocumentLanguage, resolveLanguage, storeLanguage } from './languag
 import { addressWithoutDeepLink, readDeepLink } from './deep-links'
 import { messageForError } from './lib/error-message'
 import { notify } from './lib/notices.svelte'
-import { followDialogRoute, ui } from './lib/ui.svelte'
+import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
+import { addressWithoutConvertQuery, convertQuery } from './convert-route'
 import { followMusicLibraryRoute } from './lib/music-library.svelte'
-import { install, watchInstall } from './lib/install.svelte'
+import { followInstallRoute, install, watchInstall } from './lib/install.svelte'
 import { startErrorReports } from './lib/bug-report'
 import {
   activeTab,
@@ -65,15 +68,20 @@ if (plainAddress !== undefined) history.replaceState(history.state, '', plainAdd
 // saved as a choice in the language menu is (blocked storage still uses it for this visit)
 if (deepLink.lang) storeLanguage(deepLink.lang)
 const startupRoute = readHashRoute(location.hash)
-const startupDialog = followDialogRoute(startupRoute)
+// `#/install` opens the Install dialog over Home (shell.md, Install › Address)
+const startupDialog = followInstallRoute(location.hash) || followDialogRoute(startupRoute)
 // a template link opens on Home, whatever tab the session had in front
 const startupLink = templateRoute(startupRoute)
 // the motion showcase's address opens its documents once the session is back (motion.md, 9.15)
 const startupShowcase = showcaseRoute(startupRoute)
 // the music library's address opens Home with the library over it (music-library.md, Shell)
 const startupMusicLibrary = musicLibraryParams(location.hash) !== undefined
-// the Other viewers page's address opens it in Home's place (viewers.md, Shell)
-const startupViewers = startupRoute === 'viewers'
+// a page card's address opens its page in Home's place (shell.md, Batch convert page); the
+// page's query may sit on the search, as a host redirect leaves it (conversions.md, 10.4)
+const startupPage = homePageRoute(startupRoute)
+const startupPageQuery = convertQuery(location.hash, location.search)
+const pageAddress = startupPage && addressWithoutConvertQuery(location.href)
+if (pageAddress !== undefined) history.replaceState(history.state, '', pageAddress)
 // a new link makes a document once the session is back (shell.md, New links)
 // a deep link's template wins over a new link's kind: one document, never two
 const startupNew = deepLink.template || deepLink.format ? undefined : newRoute(startupRoute)
@@ -194,13 +202,16 @@ void import('@gladoffice/ai-web/settings')
   })
 if (startupLink) ui.templateLink = startupLink
 if (startupMusicLibrary) followMusicLibraryRoute(location.hash)
-if (startupViewers) ui.viewers = true
+if (startupPage) {
+  ui.page = startupPage
+  ui.pageQuery = startupPageQuery
+}
 void restoreSession(
   startupDialog ||
     startupLink ||
     startupShowcase ||
     startupMusicLibrary ||
-    startupViewers ||
+    startupPage ||
     startupNew ||
     deepLink.template ||
     deepLink.format

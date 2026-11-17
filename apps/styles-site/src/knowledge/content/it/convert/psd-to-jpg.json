@@ -1,0 +1,61 @@
+{
+  "title": "Converti PSD in JPG gratis, senza Photoshop | GladOffice",
+  "description": "Converti PSD Photoshop in anteprima JPG da inviare o pubblicare, sul dispositivo. Livelli uniti su bianco, qualità a scelta. Gratis, senza account.",
+  "h1": "Converti PSD in JPG",
+  "lead": "Crea un piccolo JPG da Photoshop da inviare per revisione o pubblicare online. L'app Immagine apre il PSD senza Photoshop.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire PSD in JPG",
+    "text": "Un PSD può occupare centinaia di megabyte e si apre solo in pochi programmi. Un JPG dell'immagine finale è piccolo, si apre su ogni telefono o computer ed è ciò che clienti, tipografie e social richiedono di solito."
+  },
+  "steps": [
+    {
+      "title": "Apri il PSD",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.psd`. Livelli, gruppi e maschere si aprono nell'elenco livelli."
+    },
+    {
+      "title": "Salva come JPEG",
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine JPEG (.jpg)** in **Tipo di file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "I livelli visibili, combinati con opacità, metodi di fusione, maschere, gruppi e livelli di regolazione."
+    },
+    {
+      "text": "Le modifiche nell'app Immagine prima di salvare, come ritaglio o testo aggiunto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le aree trasparenti diventano bianche, perché JPEG non ha trasparenza. Un progetto su sfondo trasparente riceve uno sfondo bianco."
+    },
+    {
+      "text": "Tutti i livelli vengono uniti in un JPEG con perdita, alla qualità scelta."
+    },
+    {
+      "text": "Gli effetti di livello (ombre esterne, tracce, bagliori) non vengono conservati."
+    },
+    {
+      "text": "I PSD a 16 e 32 bit vengono ridotti a 8 bit per canale."
+    },
+    {
+      "text": "I documenti grandi vengono ridimensionati a 4096 pixel sul lato maggiore."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Uno sfondo bianco o colorato",
+      "paragraphs": [
+        "L'app Immagine mette sempre un JPG su bianco. Per un altro colore, aggiungi un **Nuovo livello**, spostalo in fondo, riempilo di colore e salva. Per uno sfondo trasparente, salva invece in PNG: vedi [Da PSD a PNG](convert/psd-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/psd",
+    "formats/jpg"
+  ]
+}

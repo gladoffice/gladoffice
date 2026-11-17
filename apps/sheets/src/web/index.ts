@@ -55,6 +55,7 @@ export async function mountEditor(
       prepare: () => frame.chrome.actions.prepareDelimitedSave(),
       choose: (format) => chooseDelimitedSave(frame.chrome, format),
       request: (format) => frame.chrome.actions.textSaveRequest(format),
+      fullLoad: () => frame.chrome.actions.fullLoad(),
     },
   })
   applyAiPanelPrefs(await window.desktopApi.getAiPanelPrefs())

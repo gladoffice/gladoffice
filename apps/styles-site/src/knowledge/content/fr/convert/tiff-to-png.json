@@ -1,0 +1,64 @@
+{
+  "title": "Convertir TIFF en PNG gratuit, sans perte | GladOffice",
+  "description": "Convertissez TIFF en PNG sans perte sur votre appareil, avec transparence conservée. Tout navigateur, plus grande page retenue. Gratuit, sans envoi.",
+  "h1": "Convertir TIFF en PNG",
+  "lead": "Transformez un TIFF en PNG sans perte accepté par les navigateurs, logiciels bureautiques et sites. GladOffice lit lui-même le TIFF : cela fonctionne donc dans tout navigateur.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir TIFF en PNG",
+    "text": "TIFF et PNG sont tous deux sans perte, mais PNG est celui qu’affichent les navigateurs, sites et la plupart des programmes. Les PNG sont généralement plus petits que les TIFF non compressés et gardent la transparence."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le TIFF",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.tif` ou `.tiff`. Le module TIFF se charge la première fois."
+    },
+    {
+      "title": "Enregistrez en PNG",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image PNG (.png)** dans **Type de fichier**, puis choisissez où l’enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque pixel de la plus grande page du TIFF, sans perte, à 8 bits par canal."
+    },
+    {
+      "text": "La transparence, si le TIFF possède un canal alpha."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seule la plus grande page d’un TIFF multipage est convertie."
+    },
+    {
+      "text": "Un TIFF de 16 bits devient un PNG de 8 bits : la profondeur tonale supplémentaire utile à la retouche photo est perdue."
+    },
+    {
+      "text": "Les images de plus de 4096 pixels sur le côté le plus long sont réduites à 4096."
+    },
+    {
+      "text": "Les balises TIFF comme la résolution (dpi), EXIF et les profils colorimétriques ne sont pas copiées."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG ou JPG à partir d’un TIFF",
+      "paragraphs": [
+        "PNG convient aux dessins au trait, scans de texte, captures d’écran et images transparentes, car il préserve chaque pixel. Pour les photos couleur et photos numérisées, un JPG est bien plus petit : voir [TIFF en JPG](convert/tiff-to-jpg)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-jpg",
+    "convert/png-to-tiff",
+    "convert/psd-to-png",
+    "formats/tiff",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Le PNG sera-t-il plus petit que le TIFF ?",
+      "a": "Généralement, si le TIFF n’était pas compressé, car PNG compresse sans perte. Un TIFF déjà compressé peut donner un fichier de taille similaire."
+    }
+  ]
+}

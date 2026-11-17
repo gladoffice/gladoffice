@@ -2,7 +2,7 @@
   "title": "Convert JPG to WebP free, for faster web pages | GladOffice",
   "description": "Convert JPG photos to WebP for your website on your own device. Usually smaller at a similar look, quality you choose. Free, no upload, no account. Answers.",
   "h1": "Convert JPG to WebP",
-  "lead": "Make WebP versions of your photos for a website or a shop. The Image app converts them in your browser, so nothing is uploaded.",
+  "lead": "Make WebP versions of your photos for a website or a shop.",
   "app": "image",
   "why": {
     "h2": "Why convert JPG to WebP",
@@ -13,24 +13,18 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the JPG",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.jpg` file. Crop it now if the page needs a different shape.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the JPG",
-      "text": "Choose File › Open… and pick the `.jpg` file. Crop it now if the page needs a different shape.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "packages/image-editor/src/locales/en.ts crop"
       ]
     },
     {
       "title": "Save as WebP",
-      "text": "Choose File › Save As… and pick **WebP Image (.webp)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it. The JPG is not changed.",
+      "text": "Choose File › Save As… and pick **WebP Image (.webp)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_webp",
@@ -44,12 +38,6 @@
     }
   ],
   "kept": [
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE"
-      ]
-    },
     {
       "text": "The look of the photo, at the quality you choose.",
       "src": [

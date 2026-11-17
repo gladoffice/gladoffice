@@ -1,0 +1,68 @@
+{
+  "title": "Convertir OBJ a STL gratis para impresión 3D | GladOffice",
+  "description": "Convierte OBJ a STL binario para tu laminador, en tu dispositivo. Caras divididas en triángulos y objetos unidos. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir OBJ a STL",
+  "lead": "Crea un STL imprimible desde Wavefront OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Por qué convertir OBJ a STL",
+    "text": "Los programas y escáneres 3D suelen exportar OBJ. STL es el formato que leen todos los laminadores para impresoras 3D, y un STL binario es compacto y sencillo."
+  },
+  "steps": [
+    {
+      "title": "Elige tu OBJ",
+      "text": "Pulsa **Abrir Modelo 3D** en esta página y selecciona el `.obj`. No necesitas su `.mtl`: STL no tiene materiales."
+    },
+    {
+      "title": "Comprueba dimensiones y triángulos",
+      "text": "La línea bajo el modelo muestra ancho, alto y profundidad, que el laminador lee como milímetros, y el número de triángulos."
+    },
+    {
+      "title": "Guarda como STL",
+      "text": "Elige Archivo › Guardar como…, selecciona **Modelo 3D STL (.stl)** en Guardar como tipo y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las caras, divididas en triángulos si tenían más de tres vértices."
+    },
+    {
+      "text": "Las coordenadas tal como están, con cada objeto en su posición."
+    },
+    {
+      "text": "Todos los objetos, unidos en un STL binario."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Se omiten nombres de objetos y materiales, coordenadas de textura y colores de vértice: STL solo contiene triángulos."
+    },
+    {
+      "text": "Las normales de sombreado suave se sustituyen por una normal plana por triángulo. La forma sigue igual."
+    },
+    {
+      "text": "Se omiten las líneas y puntos del OBJ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Unidades",
+      "paragraphs": [
+        "Ni OBJ ni STL almacenan unidad. Los números pasan sin cambios y los laminadores los leen como milímetros. Un modelo hecho en metros o centímetros llega demasiado pequeño; escálalo por 1,000 o 10 en el laminador."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "¿La aplicación repara agujeros en la malla?",
+      "a": "No. Convierte la malla tal como está. El laminador informa de bordes abiertos y suele poder repararlos."
+    }
+  ]
+}

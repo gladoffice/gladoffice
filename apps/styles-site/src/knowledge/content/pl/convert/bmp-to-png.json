@@ -1,0 +1,57 @@
+{
+  "title": "BMP na PNG za darmo i bezstratnie online | GladOffice",
+  "description": "Konwertuj bitmapy BMP na znacznie mniejsze bezstratne PNG na swoim urządzeniu. Za darmo, bez wysyłania i konta. Co zostaje, co się zmienia i odpowiedzi.",
+  "h1": "Konwersja BMP na PNG",
+  "lead": "Zmniejsz stare bitmapy Windows do PNG bez utraty piksela. Aplikacja Obraz otwiera BMP i zapisuje go jako PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować BMP na PNG",
+    "text": "BMP zwykle nie jest kompresowany, więc pliki są duże. PNG też jest bezstratny, dobrze kompresuje i jest akceptowany przez witryny, pocztę i programy biurowe. Konwersja mocno zmniejsza plik bez zmiany obrazu."
+  },
+  "steps": [
+    {
+      "title": "Otwórz BMP",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, wybierz Plik › Otwórz… i wskaż `.bmp`."
+    },
+    {
+      "title": "Zapisz",
+      "text": "Wybierz Plik › Zapisz jako… i **Obraz PNG (.png)** w polu **Zapisz jako typ**. Zwykłe Plik › Zapisz ponownie zapisałoby BMP."
+    },
+    {
+      "title": "Wybierz miejsce docelowe",
+      "text": "Wybierz miejsce i nazwę, jeśli przeglądarka pozwala GladOffice zapisywać pliki; w przeciwnym razie PNG jest pobierany."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy piksel, bez strat."
+    },
+    {
+      "text": "Przezroczystość, jeśli BMP ma kanał alfa i przeglądarka go odczytuje."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Plik zwykle staje się znacznie mniejszy."
+    },
+    {
+      "text": "Obrazy większe niż 4096 pikseli na dłuższym boku są zmniejszane do 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kto odczytuje BMP",
+      "paragraphs": [
+        "Aplikacja Obraz używa dekodera BMP przeglądarki. Chrome, Edge, Firefox i Safari czytają typowe warianty BMP. Rzadki wariant nieobsługiwany przez przeglądarkę się nie otworzy."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/bmp",
+    "formats/png",
+    "convert/png-to-bmp"
+  ]
+}

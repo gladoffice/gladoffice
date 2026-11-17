@@ -1,0 +1,74 @@
+{
+  "title": "Đổi Word DOCX sang HTML miễn phí, tệp hoặc trang web | GladOffice",
+  "description": "Chuyển Word thành trang web giống bản gốc, có phông và ảnh trong một tệp HTML hoặc thư mục trang web. Không tải lên.",
+  "h1": "Đổi DOCX sang HTML",
+  "lead": "Xuất bản tài liệu Word thành trang web. Ứng dụng Tài liệu ghi một HTML chứa ảnh, phông hoặc một thư mục sẵn dùng cho trang web.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi DOCX sang HTML",
+    "text": "Trang web mở trong mọi trình duyệt trên mọi thiết bị mà không cần tải tệp hoặc chương trình văn phòng. Hướng dẫn, chính sách, bản tin và báo cáo thường được viết bằng Word rồi đăng lên web hoặc mạng nội bộ."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp Word",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.docx` vào cửa sổ."
+    },
+    {
+      "title": "Chọn xuất HTML",
+      "text": "Chọn Tệp › Xuất › **HTML (một tệp)** để có một `.html`, hoặc **HTML (thư mục trang web .zip)** để có ZIP gồm `index.html`, biểu định kiểu, ảnh và phông trong thư mục."
+    },
+    {
+      "title": "Lưu tệp",
+      "text": "Chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Hình thức văn bản: phông, cỡ, màu, khoảng cách và căn chỉnh được ghi vào trang dưới dạng kiểu nên không cần tệp khác."
+    },
+    {
+      "text": "Ảnh dưới dạng dữ liệu trong HTML hoặc tệp trong thư mục `assets`."
+    },
+    {
+      "text": "Phông dùng để vẽ tài liệu được nhúng trong trang hoặc thư mục `fonts`, để trang trông như nhau trên máy không có phông đó."
+    },
+    {
+      "text": "Tiêu đề, danh sách, bảng và liên kết."
+    },
+    {
+      "text": "Ngôn ngữ văn bản trong `<html lang>`, cùng hướng phải sang trái cho tiếng Ả Rập hoặc Do Thái."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang là một cột dài không ngắt trang; đầu trang và chân trang bị bỏ."
+    },
+    {
+      "text": "Nội dung xóa được theo dõi bị bỏ; bình luận không hiển thị."
+    },
+    {
+      "text": "Phông nhúng làm tệp lớn hơn chỉ có văn bản."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "HTML gọn để chỉnh sửa",
+      "paragraphs": [
+        "Bản xuất giữ hình thức tài liệu. Nếu muốn HTML đơn giản, có ngữ nghĩa để dán vào công cụ dựng web hoặc sửa tay, chọn Tệp › Lưu dưới dạng… › Trang web (.html). Trang đó chỉ giữ văn bản và cấu trúc cơ bản."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Nên chọn kiểu xuất HTML nào?",
+      "a": "Chọn **HTML (một tệp)** để gửi email hoặc tải lên một tệp. Chọn **HTML (thư mục trang web .zip)** để đưa lên máy chủ web, nơi trình duyệt có thể lưu đệm biểu định kiểu và ảnh."
+    }
+  ],
+  "related": [
+    "convert/html-to-docx",
+    "convert/docx-to-md",
+    "convert/docx-to-epub",
+    "convert/docx-to-pdf",
+    "formats/html"
+  ]
+}

@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open Website & App",
-      "text": "Press **Open Website & App** on this page, or open GladOffice and drop the `.glad` file on Home.",
+      "title": "Open your design",
+      "text": "Press **Open Website & App** on this page, then choose File › Open and pick the `.glad` file. Check it at other widths with the Desktop, Tablet and Phone switch in the top bar.",
       "src": [
         "docs/spec/shell.md › New links (site)",
-        "apps/web/src/file-kind.ts editors.design"
-      ]
-    },
-    {
-      "title": "Open your design",
-      "text": "Choose File › Open and pick the `.glad` file. Check it at other widths with the Desktop, Tablet and Phone switch in the top bar.",
-      "src": [
+        "apps/web/src/file-kind.ts editors.design",
         "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen",
         "docs/spec/editors.md › Auto layout and breakpoints › Width preview"
       ]

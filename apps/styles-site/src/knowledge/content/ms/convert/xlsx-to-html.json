@@ -1,0 +1,78 @@
+{
+  "title": "Tukar Excel XLSX kepada jadual HTML percuma | GladOffice",
+  "description": "Eksport Excel sebagai satu halaman web, jadual setiap helaian: nilai dipaparkan, sel bercantum, fon, isian dan sempadan. Tiada skrip. Percuma dalam pelayar.",
+  "h1": "Tukar XLSX kepada HTML",
+  "lead": "Tukar buku kerja Excel kepada satu halaman HTML dengan tajuk dan jadual bagi setiap helaian. Halaman tiada skrip dan tidak memuatkan apa-apa dari laman lain.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar XLSX kepada HTML",
+    "text": "Halaman web dibuka dalam sebarang pelayar pada sebarang telefon tanpa Excel. Anda boleh meletakkan jadual pada laman web, melampirkannya pada e-mel atau menyimpannya sebagai salinan data baca sahaja."
+  },
+  "steps": [
+    {
+      "title": "Buka buku kerja anda",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.xlsx` pada tetingkap."
+    },
+    {
+      "title": "Eksport HTML",
+      "text": "Pilih Fail › Eksport HTML… dan pilih tempat menyimpan `<workbook name>.html`. Buku kerja kekal terbuka sebagai `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap helaian yang kelihatan, di bawah tajuk namanya, mengikut urutan buku kerja."
+    },
+    {
+      "text": "Nilai seperti dipaparkan helaian, dengan format nombor digunakan, dan hasil formula menggantikan formula."
+    },
+    {
+      "text": "Sel bercantum, lebar lajur dan garis grid."
+    },
+    {
+      "text": "Tebal, condong, garis bawah, saiz dan warna fon, warna isian, penjajaran, teks berbalut dan sempadan sel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Helaian tersembunyi dan helaian carta ditinggalkan, begitu juga imej dan carta."
+    },
+    {
+      "text": "Jadual tetap: formula, pengisihan dan penapisan tidak berfungsi dalam halaman."
+    },
+    {
+      "text": "Halaman menamakan fon sel tetapi tidak membawanya, jadi pelayar tanpa fon itu menunjukkan fon lain."
+    },
+    {
+      "text": "Helaian dengan lebih daripada 50,000 sel dalam julat digunakan tidak boleh dieksport, dan aplikasi menyatakan helaian terlalu besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Halaman yang selamat dikongsi",
+      "paragraphs": [
+        "Halaman ialah satu fail `.html` dengan gayanya di dalam. Ia tiada skrip atau alamat laman lain, jadi dibuka di luar talian dan tidak memuatkan apa-apa apabila dilihat. Teks seperti `<b>` dalam sel dipaparkan sebagai teks, bukan dibaca sebagai HTML."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mengeksport satu helaian sahaja?",
+      "a": "Eksport mengambil setiap helaian yang kelihatan. Helaian tersembunyi ditinggalkan, jadi helaian yang anda sembunyikan sebelum eksport tidak berada dalam halaman."
+    },
+    {
+      "q": "Mengapa Eksport HTML belum tersedia pada buku kerja besar?",
+      "a": "Buku kerja besar memuatkan baris di latar belakang. Eksport menunggu sehingga seluruh buku kerja dimuatkan dan memaklumkannya jika anda mencuba lebih awal."
+    },
+    {
+      "q": "Adakah halaman berfungsi pada telefon?",
+      "a": "Ya. Halaman menetapkan ruang pandang mudah alih, dan helaian lebih lebar daripada skrin boleh ditatal ke sisi dalam bahagiannya sendiri."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Convertir la notation ABC en MIDI gratuitement | GladOffice",
+  "description": "Transformez un air ABC en MIDI à lire sur un clavier ou dans un séquenceur. Reprises et parties suivent leur ordre. Dans votre navigateur, sans envoi.",
+  "h1": "Convertir ABC en MIDI",
+  "lead": "Transformez un air écrit en notation ABC en fichier MIDI. GladOffice lit l’air, déroule ses reprises et ses parties, puis écrit le fichier MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir ABC en MIDI",
+    "text": "L’ABC est facile à saisir et à partager, mais les claviers, séquenceurs et applications d’entraînement lisent le MIDI. La conversion permet d’écouter un air à toute vitesse ou de le charger dans une station audionumérique."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier ABC",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.abc`. Le premier air du fichier s’ouvre."
+    },
+    {
+      "title": "Ajoutez un accompagnement si nécessaire",
+      "text": "Les symboles d’accords ne produisent pas de son à eux seuls. Pour les entendre dans le MIDI, ajoutez une piste Nappe ou Ligne de basse dans l’onglet **Pistes**."
+    },
+    {
+      "title": "Exportez le MIDI",
+      "text": "Choisissez Fichier › Exporter › MIDI…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les notes, accords entre crochets, liaisons de prolongation, triolets et autres divisions irrégulières, petites notes et rythmes pointés tels que `>`."
+    },
+    {
+      "text": "Les reprises, premières et deuxièmes fins, et l’ordre des parties de la ligne `P:` de l’en-tête, développés selon leur lecture."
+    },
+    {
+      "text": "Le tempo de `Q:`, la mesure, la tonalité et leurs changements dans l’air."
+    },
+    {
+      "text": "Chaque voix `V:` dans une piste MIDI distincte, avec l’instrument de `%%MIDI program`. Une voix sur `%%MIDI channel 10` devient une piste de percussion sur le canal 10."
+    },
+    {
+      "text": "Les nuances et accents tels que `!f!` et `!>!`, sous forme de vélocités des notes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seul le premier air d’un fichier qui en contient plusieurs est converti."
+    },
+    {
+      "text": "Les symboles d’accords tels que `\"Am\"` ne sont pas écrits dans le fichier MIDI."
+    },
+    {
+      "text": "Les paroles des lignes `w:` sont omises du fichier MIDI."
+    },
+    {
+      "text": "Une voix sans `%%MIDI program` utilise le programme 0, le piano à queue acoustique, comme dans les lecteurs ABC."
+    },
+    {
+      "text": "Les roulements (`~`), indications d’archet et doigtés sont omis et signalés dans le rapport de conversion."
+    },
+    {
+      "text": "Une voix mêlant plusieurs percussions prend l’instrument de la première, et le fichier MIDI écrit tous ses coups sur la touche de cet instrument. Le rapport de conversion signale ces voix."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mon fichier est un recueil de plusieurs airs. Comment tous les convertir ?",
+      "a": "L’application n’ouvre que le premier air. Placez chaque air souhaité dans un fichier distinct et convertissez-les un par un."
+    },
+    {
+      "q": "Puis-je ralentir l’air pour m’entraîner ?",
+      "a": "Oui. Changez le tempo dans le champ BPM des commandes de lecture avant l’exportation : le fichier MIDI utilisera ce nouveau tempo."
+    }
+  ],
+  "related": [
+    "convert/abc-to-pdf",
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "formats/abc",
+    "formats/mid"
+  ]
+}

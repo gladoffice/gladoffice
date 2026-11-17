@@ -1,0 +1,77 @@
+{
+  "title": "M4A gratis naar MP3 omzetten, zonder upload | GladOffice",
+  "description": "Zet M4A van iPhone, iTunes of Dictafoon op je apparaat om naar MP3 met 192 kbit/s. Gratis, zonder upload of account. Wat verandert en antwoorden.",
+  "h1": "M4A naar MP3 omzetten",
+  "lead": "Maak van een M4A van een iPhone, voicerecorder of muziekbibliotheek een MP3 die overal afspeelt.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom M4A naar MP3 omzetten",
+    "text": "Apple-apparaten slaan muziek en dictafoonopnamen op als M4A. Sommige oudere spelers, autoradio's, websites en programma's accepteren MP3 maar geen M4A. Een MP3-kopie is dus makkelijker te delen."
+  },
+  "steps": [
+    {
+      "title": "Open je M4A-bestand",
+      "text": "Druk op **Audio openen** op deze pagina, kies Bestand › Openen… en selecteer het `.m4a`-bestand."
+    },
+    {
+      "title": "Bewerk het als je wilt",
+      "text": "Trim het begin en einde van een opname of gebruik Effecten › Ruisonderdrukking voor achtergrondruis."
+    },
+    {
+      "title": "Opslaan als MP3",
+      "text": "Kies Bestand › Opslaan als…, selecteer **MP3-audio (.mp3)** bij Opslaan als type en sla het bestand op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De volledige duur van de audio."
+    },
+    {
+      "text": "Een samplefrequentie van 44.1 of 48 kHz."
+    },
+    {
+      "text": "Stereokanalen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een AAC-M4A wordt gedecodeerd en opnieuw gecodeerd als MP3 met 192 kbit/s: een tweede stap met kwaliteitsverlies die wat extra detail kost."
+    },
+    {
+      "text": "Een mono-opname, zoals een spraakmemo, wordt een stereo-MP3 met hetzelfde geluid in beide kanalen."
+    },
+    {
+      "text": "Titel, artiest en omslagafbeelding worden niet gekopieerd."
+    },
+    {
+      "text": "Hoofdstukken in een M4A-luisterboek blijven niet behouden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke M4A-bestanden openen",
+      "paragraphs": [
+        "De app Audio opent M4A met de decoder van je browser. M4A met AAC opent in actuele browsers. Gekochte bestanden met kopieerbeveiliging (`.m4p`) openen niet.",
+        "Als een bestand niet opent, toont het tabblad ‘Deze browser kan niet decoderen’ met de bestandsnaam."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Heeft MP3 of M4A betere kwaliteit?",
+      "a": "Bij dezelfde bitsnelheid klinkt AAC in M4A meestal beter. M4A naar MP3 omzetten verbetert niets. Doe het als een apparaat of site MP3 nodig heeft."
+    },
+    {
+      "q": "Welke bitsnelheid heeft de MP3?",
+      "a": "Een constante 192 kbit/s in stereo. Dat is hoger dan bij veel spraakmemo's, dus de MP3 kan groter zijn dan de M4A."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-wav",
+    "convert/mp3-to-m4a",
+    "convert/aac-to-mp3",
+    "convert/mp4-to-mp3",
+    "formats/m4a",
+    "formats/mp3"
+  ]
+}

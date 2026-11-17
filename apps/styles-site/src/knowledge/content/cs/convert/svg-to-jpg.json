@@ -1,0 +1,75 @@
+{
+  "title": "SVG do JPG zdarma, na bílém pozadí | GladOffice",
+  "description": "Převeďte kresby a loga SVG na JPG na svém zařízení. Průhledné oblasti zbělají, kvalitu si zvolíte. Zdarma, bez nahrávání a účtu. Rozměry, písma a odpovědi.",
+  "h1": "Převod SVG na JPG",
+  "lead": "Převeďte SVG na JPG pro formuláře, tiskárny a programy, které chtějí běžný formát fotografie. Kresbu vykreslí prohlížeč.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět SVG na JPG",
+    "text": "Některé nahrávací formuláře, tržiště a tiskové služby přijímají pouze JPG. JPG nemá průhlednost, takže kresba dostane neprůhledné pozadí, což takové služby často očekávají."
+  },
+  "steps": [
+    {
+      "title": "Otevřete SVG",
+      "text": "Na této stránce stiskněte **Otevřít Obrázek**, zvolte Soubor › Otevřít… a vyberte soubor `.svg`. Ve výchozím nastavení se otevře v editoru SVG vektor."
+    },
+    {
+      "title": "Přejděte do aplikace Obrázek",
+      "text": "Zvolte Soubor › Otevřít v editoru › Obrázek. Kresba se vykreslí jako obrázek."
+    },
+    {
+      "title": "Uložte jako JPEG",
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Uložit jako typ** vyberte **Obrázek JPEG (.jpg)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 90 a velikost výsledného souboru. Stiskněte **OK** a zvolte místo uložení. Samotné Soubor › Uložit by zapsalo PNG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vzhled kresby podle vykreslení v prohlížeči."
+    },
+    {
+      "text": "Rozměry uvedené v šířce a výšce SVG, nejvýše 4096 pixelů na delší straně."
+    },
+    {
+      "text": "Úpravy přidané v aplikaci Obrázek, například barevná vrstva pozadí."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Průhledné oblasti zbělají."
+    },
+    {
+      "text": "JPG je ztrátový při jakékoli kvalitě. Ostré okraje tvarů a textu mohou vykazovat jemné artefakty; PNG je zachová čisté."
+    },
+    {
+      "text": "Obrázek se skládá z pixelů a při zvětšení se rozmaže."
+    },
+    {
+      "text": "Písma a obrázky odkazované mimo SVG se nenačítají."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Loga a čárová kresba",
+      "paragraphs": [
+        "JPEG je určený pro fotografie. Jednolité barvy a ostré okraje, typické pro většinu log a ikon SVG, se lépe komprimují a zůstanou čistší v PNG. JPG použijte jen tehdy, když ho příjemce vyžaduje; jinak viz [SVG do PNG](convert/svg-to-png)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu zvolit jinou barvu pozadí než bílou?",
+      "a": "Ano. Přidejte **Novou vrstvu**, přesuňte ji pod kresbu, vyplňte svou barvou a uložte jako JPEG."
+    },
+    {
+      "q": "Jaké rozměry bude JPG mít?",
+      "a": "Šířku a výšku uvedené v SVG, nejvýše 4096 pixelů na delší straně. Obrázek › Velikost obrázku je může po otevření SVG změnit, ale zvětšené pixely vypadají měkce; pro ostrý větší JPG nejprve zvyšte šířku a výšku v SVG."
+    }
+  ],
+  "related": [
+    "convert/svg-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/svg",
+    "formats/jpg"
+  ]
+}

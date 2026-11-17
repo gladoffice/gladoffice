@@ -1,0 +1,71 @@
+{
+  "title": "Tukar 7z kepada ZIP percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar arkib 7z kepada ZIP pada peranti anda tanpa 7-Zip. Fail, folder dan tarikh dikekalkan. Percuma, tanpa muat naik atau akaun. Langkah, had dan jawapan.",
+  "h1": "Tukar 7z kepada ZIP",
+  "lead": "Tukar arkib 7z menjadi ZIP yang boleh dibuka dengan alat terbina dalam pada kebanyakan komputer.",
+  "app": "archive",
+  "why": {
+    "h2": "Mengapa tukar 7z kepada ZIP",
+    "text": "ZIP ialah format arkib yang diterima oleh hampir semua sistem, borang muat naik dan perkhidmatan e-mel. 7z memampatkan fail menjadi lebih kecil, tetapi masih memerlukan program tambahan untuk dibuka pada banyak komputer."
+  },
+  "steps": [
+    {
+      "title": "Pilih fail 7z anda",
+      "text": "Tekan **Buka Arkib** pada halaman ini, kemudian pilih fail `.7z`, atau seret dan lepaskannya pada tetingkap GladOffice. Fail di dalamnya disenaraikan sebagai pepohon."
+    },
+    {
+      "title": "Simpan sebagai ZIP",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Arkib ZIP (.zip)**."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Simpan ZIP. Namanya mengikut fail 7z, manakala fail 7z kekal terbuka dan tidak berubah."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap fail, bait demi bait."
+    },
+    {
+      "text": "Folder, termasuk folder kosong, dan laluan setiap fail."
+    },
+    {
+      "text": "Tarikh pengubahsuaian setiap fail, dari tahun 1980 dan seterusnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fail dimampatkan satu demi satu dengan Deflate dan bukannya bersama-sama dengan LZMA2, jadi ZIP biasanya lebih besar daripada 7z."
+    },
+    {
+      "text": "Laluan dibersihkan: tiada laluan mutlak atau `..`, dan aksara `< > : \" | ? *` menjadi `_`."
+    },
+    {
+      "text": "Atribut fail tidak dikekalkan. Folder dan fail tanpa tarikh mendapat tarikh penukaran."
+    },
+    {
+      "text": "Penukaran berhenti jika mana-mana fail tidak dapat diekstrak: fail yang dimampatkan dengan PPMd, BZip2 atau BCJ2, atau fail yang melebihi had saiz."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Had",
+      "paragraphs": [
+        "Seluruh arkib diekstrak dalam pelayar anda. Satu fail boleh diekstrak kepada saiz maksimum 500 MB dan semua fail bersama-sama kepada 2 GB. Arkib 7z yang disulitkan tidak boleh dibuka, jadi tidak boleh ditukar."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa penukaran gagal?",
+      "a": "Setiap fail mesti diekstrak untuk membina ZIP. Fail yang dimampatkan dengan kaedah yang tiada dalam GladOffice (PPMd, BZip2, BCJ2) atau ditandai **Terlalu besar untuk diekstrak** akan menghentikannya. Anda masih boleh mengekstrak fail lain."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/gz-to-zip",
+    "formats/7z",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

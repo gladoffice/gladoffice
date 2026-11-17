@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 const tokensCss = read('../../../packages/ui/src/tokens.css')
-const shellCss = read('../src/styles.css')
+const shellCss = ['styles', 'home', 'panels'].map((name) => read(`../src/${name}.css`)).join('\n')
 const artboardCss = read('../../../packages/artboard/src/theme.css')
 
 /** the custom properties of the first rule whose selector starts with `selector` */
@@ -70,6 +70,7 @@ const kinds = [
   'scene3d',
   'movie',
   ...(Object.keys(viewers) as (keyof typeof viewers)[]),
+  'convert',
 ] as const
 
 describe('kind colours', () => {
@@ -118,12 +119,41 @@ describe('kind colours', () => {
       // the accent reads as text on the editor's grey panel too
       expect(contrast(light[`--kind-${kind}-accent`]!, '#f6f7f9'), kind).toBeGreaterThanOrEqual(4.5)
     }
-    // the shell's tiles take the dark glyph; the Other viewers card stays neutral
+    // the shell's tiles take the dark glyph; the Other viewers page card stays neutral
     for (const kind of Object.keys(viewers))
       expect(block(shellCss, `.${kind} {`)['--gladoffice-tile-glyph'], kind).toBe(
         `var(--kind-${kind}-ink)`,
       )
     expect(block(shellCss, '.viewers {')['--file-tile']).toBe('var(--text-secondary)')
+  })
+
+  it('Batch convert is a rainbow with a green fallback in both themes', () => {
+    const stops = (tokens: Record<string, string>) =>
+      [1, 2, 3, 4, 5, 6].map((i) => tokens[`--kind-convert-${i}`])
+    expect(stops(light)).toEqual(['#e53935', '#f57c00', '#f4b400', '#43a047', '#1e88e5', '#8e24aa'])
+    expect(stops(dark)).toEqual(['#ef5350', '#fb8c00', '#f9b300', '#43a047', '#1e88e5', '#ab47bc'])
+    // one gradient through the six stops, red first, violet last
+    expect(
+      light['--kind-convert-tile']!.replace(/\s+/g, ' ').replace('( ', '(').replace(' )', ')'),
+    ).toBe(
+      'linear-gradient(135deg, var(--kind-convert-1), var(--kind-convert-2), var(--kind-convert-3), var(--kind-convert-4), var(--kind-convert-5), var(--kind-convert-6))',
+    )
+    // the solid fallback is the gradient's middle, green
+    expect(light['--kind-convert']).toBe('var(--kind-convert-4)')
+    // the tile's end stops stand out from the surface in each theme
+    for (const { name, tokens, surfaces } of themes)
+      for (const stop of [stops(tokens)[0]!, stops(tokens)[5]!])
+        for (const surface of surfaces)
+          expect(contrast(stop, surface), `${name} ${stop}`).toBeGreaterThanOrEqual(3)
+    expect(block(shellCss, '.convert {')).toEqual({
+      '--file-color': 'var(--kind-convert-accent)',
+      '--file-tile': 'var(--kind-convert)',
+      '--file-on': 'var(--kind-convert-on-accent)',
+    })
+    expect(shellCss).toMatch(/\.file-tile\.convert \{[^}]*background: var\(--kind-convert-tile\);/)
+    const icons = read('../src/icons.ts')
+    expect(icons).toMatch(/\bconvert: convertArcs\b/)
+    expect(icons).not.toMatch(/\bFiles\b/)
   })
 
   it("Audio's teal reads as text on the editor's grey panel", () => {

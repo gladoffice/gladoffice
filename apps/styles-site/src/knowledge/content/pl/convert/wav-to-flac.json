@@ -1,0 +1,67 @@
+{
+  "title": "WAV na FLAC za darmo, bezstratnie | GladOffice",
+  "description": "Kompresuj WAV do bezstratnego FLAC lokalnie, do około połowy rozmiaru, zachowując każdą próbkę. 16 lub 24 bity, do 8 kanałów. Bezpłatnie, bez konta.",
+  "h1": "Konwersja WAV na FLAC",
+  "lead": "Zmniejsz nagrania WAV do około połowy rozmiaru bez utraty choćby jednej próbki.",
+  "app": "audio",
+  "why": {
+    "h2": "Po co konwertować WAV na FLAC",
+    "text": "FLAC przechowuje dokładnie te same próbki co WAV na mniej więcej połowie miejsca i ma miejsce na tagi oraz okładkę. To typowy format bezstratnego przechowywania nagrań i kolekcji muzycznych."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik WAV",
+      "text": "Naciśnij **Otwórz Audio** na tej stronie, wybierz Plik › Otwórz… i wskaż plik `.wav`."
+    },
+    {
+      "title": "Zapisz jako FLAC",
+      "text": "Wybierz Plik › Zapisz jako…, **Audio FLAC, 16-bitowe (.flac)** w polu Zapisz jako typ i zapisz."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda próbka 16- lub 24-bitowego WAV, dokładnie."
+    },
+    {
+      "text": "Głębia bitowa: 16-bitowy WAV daje 16-bitowy FLAC, a 24-bitowy WAV daje 24-bitowy FLAC."
+    },
+    {
+      "text": "Częstotliwość próbkowania, niezależnie od wartości."
+    },
+    {
+      "text": "Każdy kanał, do ośmiu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "32-bitowy lub zmiennoprzecinkowy WAV jest zapisywany jako 24-bitowy FLAC, czyli maksimum kodera. Dźwięk powyżej pełnej skali zostaje obcięty."
+    },
+    {
+      "text": "8-bitowy WAV jest zapisywany jako 16-bitowy FLAC."
+    },
+    {
+      "text": "FLAC nie ma tagów ani okładki; jego jedynym blokiem metadanych jest `STREAMINFO` z sumą MD5 dźwięku."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Koder FLAC",
+      "paragraphs": [
+        "Koder jest własnym rozwiązaniem GladOffice: dla każdego bloku próbuje predyktorów stałych i LPC oraz kodowania Rice'a. Dekodowanie pliku odtwarza te same próbki. Działa w procesie roboczym w tle i ładuje się dopiero przy pierwszym zapisie FLAC."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "Czy FLAC odtwarza się wszędzie?",
+      "a": "Działa w większości odtwarzaczy muzycznych i aktualnych przeglądarek. Niektóre starsze urządzenia i radioodtwarzacze samochodowe wymagają zamiast niego MP3."
+    }
+  ]
+}

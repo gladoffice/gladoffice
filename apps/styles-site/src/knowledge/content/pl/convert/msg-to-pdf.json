@@ -1,0 +1,60 @@
+{
+  "title": "Outlook MSG na PDF za darmo, bez Outlook | GladOffice",
+  "description": "Zapisz Outlook MSG jako PDF bez instalacji Outlook: temat, nagłówki, nazwy załączników i tekst na A4. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja MSG na PDF",
+  "lead": "Utwórz PDF wiadomości Outlook na komputerze bez Outlook. GladOffice czyta `.msg` i zapisuje PDF.",
+  "app": "email",
+  "why": {
+    "h2": "Po co konwertować MSG na PDF",
+    "text": "MSG otwiera się tylko w Outlook i kilku innych programach. PDF wiadomości otwiera się na każdym urządzeniu i łatwo dołączyć go do raportu lub akt sprawy."
+  },
+  "steps": [
+    {
+      "title": "Otwórz MSG",
+      "text": "Naciśnij **Otwórz Pocztę** na tej stronie i wybierz `.msg` wyciągnięty z Outlook lub otrzymany jako załącznik."
+    },
+    {
+      "title": "Sprawdź treść",
+      "text": "Upewnij się, że tekst wiadomości jest widoczny. Wiadomość tylko ze skompresowanym RTF nie ma tekstu do umieszczenia w PDF."
+    },
+    {
+      "title": "Zapisz jako PDF",
+      "text": "Wybierz Plik › Zapisz jako…, **Dokument PDF (.pdf)** i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Temat, nadawca i odbiorcy Do oraz DW z nazwami i adresami."
+    },
+    {
+      "text": "Czas wysłania zapisany w Twoim języku."
+    },
+    {
+      "text": "Nazwy załączników, także e-maili dołączonych do wiadomości."
+    },
+    {
+      "text": "Tekstowa treść z Outlook lub tekst HTML, gdy brak wersji tekstowej, jako tekst do wyszukiwania."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zapisywany jest tylko tekst: formatowanie Outlook, obrazy i logo podpisu nie trafiają do PDF."
+    },
+    {
+      "text": "Załączniki są wymienione z nazwy, ale nie osadzone. Zapisz je przyciskiem **Zapisz** obok każdego."
+    },
+    {
+      "text": "Odbiorcy UDW nie są pokazywani."
+    },
+    {
+      "text": "Strony są A4."
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

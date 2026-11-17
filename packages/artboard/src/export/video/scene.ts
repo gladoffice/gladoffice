@@ -82,8 +82,6 @@ export interface LayerMeta {
   chain: string[]
   /** where its picture goes, page px */
   rect: { x: number; y: number; w: number; h: number }
-  /** a count up's layer: its pictures by the text it shows */
-  texts?: string[]
   /** a video clip played from its Play command, or a 3D clip (element id) */
   media?: string
   /** the clip covers its box, cut at its edges (`MediaElement.fit`); else contained */
@@ -212,8 +210,6 @@ export interface DrawOp {
   matrix: Mat
   /** clip paths in their target's own box (`matrix`: that box → page px) */
   clips: { matrix: Mat; shape: ClipShape }[]
-  /** a count up: the picture for this text */
-  text?: string
   /** a playing clip: seconds into it (its picture replaces the poster), and its box */
   clip?: number
   clipBox?: { matrix: Mat; w: number; h: number; cover?: true }
@@ -321,7 +317,10 @@ export function parseOrigin(origin: string, w: number, h: number): [number, numb
   return [x, y]
 }
 
-/** a frame's clip in its target's box (CSS: a circle's % radius is of the box's diagonal / √2) */
+/**
+ * a frame's clip in its target's box (CSS: a circle's % radius is of the box's diagonal / √2;
+ * `inset(0)` clips to the box, as the editor and the player draw it: a window's photo stays in)
+ */
 export function clipOf(f: MotionFrame, w: number, h: number): ClipShape | null {
   if (f.polygon && f.polygon.length >= 6)
     return { poly: f.polygon.map((v, i) => pct(v, i % 2 ? h : w)) }
@@ -333,7 +332,7 @@ export function clipOf(f: MotionFrame, w: number, h: number): ClipShape | null {
     const [r, cx, cy] = f.circle
     return { circle: [pct(cx, w), pct(cy, h), pct(r, Math.hypot(w, h) / Math.SQRT2)] }
   }
-  if (f.inset && (f.inset.some((n) => n !== 0) || f.round)) {
+  if (f.inset) {
     const [top, right, bottom, left] = f.inset
     const x = pct(left, w)
     const y = pct(top, h)
@@ -451,7 +450,6 @@ export function pageOps(
     const filters: FilterFn[] = []
     const masks: SoftMask[] = []
     const pieces: PieceOp[] = []
-    let text: string | undefined
     let boil: number | undefined
     for (const key of layer.chain) {
       const st = states.get(key)
@@ -484,7 +482,6 @@ export function pageOps(
         if (key === layer.chain.at(-1) && st.pieces?.length)
           pieces.push(...pieceOps(st, g, outer, i))
       }
-      if (st.text !== undefined) text = st.text
       if (st.boil !== undefined && st.boil >= 0) boil = Math.round(st.boil)
     }
     if (alpha <= 0 && !pieces.length) return
@@ -494,7 +491,6 @@ export function pageOps(
     if (pieces.length) op.pieces = pieces
     const mode = blendOf(meta, layer.chain)
     if (mode) op.blend = mode
-    if (text !== undefined && layer.texts) op.text = text
     if (boil !== undefined && layer.boil?.includes(boil)) op.boil = boil
     if (layer.glyphs?.some((w) => local >= w.from && local < w.to)) op.glyphs = local
     const vector = layer.vector && vectorState(layer.vector, states)
@@ -582,13 +578,12 @@ export interface PageDraw {
 /** whatever the frame needs of each planned page */
 export interface PageInput {
   meta: PageMeta
-  texts: Map<string, string>
 }
 
 /** the draw list of planned page `i` at `local` ms on its clock */
 export function sampleAt(plan: VideoPlan, i: number, input: PageInput, local: number): PageDraw {
   const p = plan.pages[i]!
-  const states = sampleTimeline(p.timeline, local, { clicks: p.clicks, texts: input.texts })
+  const states = sampleTimeline(p.timeline, local, { clicks: p.clicks })
   const clips = new Map<string, number | null>()
   for (const layer of input.meta.layers)
     if (layer.media)

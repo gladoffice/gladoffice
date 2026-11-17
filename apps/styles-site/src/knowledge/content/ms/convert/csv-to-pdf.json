@@ -1,0 +1,68 @@
+{
+  "title": "Tukar CSV kepada PDF percuma, jadual boleh cetak | GladOffice",
+  "description": "Tukar CSV kepada jadual PDF boleh cetak dalam pelayar. Tambah garis grid, muatkan lajur pada halaman dan ulang baris pengepala. Percuma, tanpa muat naik.",
+  "h1": "Tukar CSV kepada PDF",
+  "lead": "Cipta jadual PDF yang kemas dan boleh dicetak daripada eksport CSV. Beberapa tetapan halaman menukar baris data mentah kepada halaman yang mudah dibaca.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar CSV kepada PDF",
+    "text": "Fail CSV ialah data mentah: sukar dibaca sebagai teks dan tiada lajur atau pemisah halaman apabila dicetak. PDF menunjukkan data yang sama sebagai jadual pada halaman tetap yang boleh dibuka, dicetak atau dilampirkan pada laporan oleh sesiapa sahaja."
+  },
+  "steps": [
+    {
+      "title": "Buka CSV",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau seret dan lepaskan fail `.csv` pada tetingkap."
+    },
+    {
+      "title": "Tunjukkan grid",
+      "text": "CSV tiada sempadan. Pada tab Susun Atur Halaman, di bawah Opsyen Helaian › Garis Grid, tandakan **Cetak** supaya garisan sel muncul dalam PDF."
+    },
+    {
+      "title": "Muatkan lajur",
+      "text": "Tetapkan Orientasi kepada Landskap dan Skala agar Muat › Lebar kepada 1 halaman jika jadual lebar. Untuk mengulang baris pengepala pada setiap halaman, pilih Tajuk Cetakan › Ulang Baris 1."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Pilih Fail › Eksport PDF… dan pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap nilai seperti yang ditunjukkan oleh helaian, dengan sifar awalan dan ID panjang kekal kerana dibaca sebagai teks."
+    },
+    {
+      "text": "Teks dalam sebarang bahasa, dilukis sebagai teks PDF sebenar yang boleh dicari dengan fon yang diperlukan terbenam, termasuk bahasa Cina, Jepun dan Korea."
+    },
+    {
+      "text": "Baris penuh: satu baris tidak pernah dibahagikan antara dua halaman."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tanpa tetapan halaman, PDF ialah A4 potret pada 100 %, tanpa garis grid, kerana CSV tidak mengandungi persediaan halaman."
+    },
+    {
+      "text": "Lajur mengekalkan lebar helaian, jadi teks yang lebih panjang daripada lajurnya dipotong pada sel berisi seterusnya. Lebarkan lajur tersebut sebelum mengeksport."
+    },
+    {
+      "text": "Cetak dan Eksport PDF mengambil maksimum 50,000 sel pada satu masa. Untuk jadual lebih besar, tetapkan Kawasan Cetakan pada sebahagiannya dan eksport bahagian satu demi satu."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mencipta PDF daripada sebahagian CSV sahaja?",
+      "a": "Ya. Pilih sel dan pilih Susun Atur Halaman › Kawasan Cetakan › Tetapkan Kawasan Cetakan. Hanya julat itu dimasukkan ke dalam PDF."
+    },
+    {
+      "q": "Bolehkah saya menggabungkan beberapa CSV menjadi satu PDF?",
+      "a": "Ya. Dalam [aplikasi PDF](apps/pdf), pilih Gabung fail dan tambah fail CSV; setiap satunya ditukar dengan eksport yang sama."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "formats/csv",
+    "formats/pdf"
+  ]
+}

@@ -2,7 +2,7 @@
 // The apps of the Knowledge site (docs/spec/knowledge-site.md, URLs, Never disagrees with the
 // app): app slug ↔ EditorKind, names from the shell dictionary, opens and saves from
 // apps/web/src/file-kind.ts (through AppData, lib/app-data.ts). Pure.
-import type { AppData } from './app-data'
+import type { AppData, Capability } from './app-data'
 import { ALIASES, canonical } from './format-icon'
 
 /**
@@ -61,6 +61,21 @@ const SLUG_OF_KIND: Record<string, AppSlug> = Object.fromEntries(
 /** a Home card's (or a viewer's) slug */
 const SLUG_OF_CARD: Record<string, AppSlug> = Object.fromEntries(APP_SLUGS.map((s) => [APP_TABLE[s].card, s]))
 
+/** the `.glad` document kind each Design-based app makes (conversions.md 10.1, `docKind`) */
+const DOC_KIND: Partial<Record<AppSlug, string>> = { slides: 'deck', design: 'design', site: 'site', movie: 'video' }
+
+/**
+ * Whether an app does a conversion of the capability table: its kind does it, and for the
+ * design editor's targets that hold only for some `.glad` kinds, the app's own kind is one of
+ * them; Presentation also does the design editor's conversions of a deck (a `.glad` deck).
+ */
+export function appDoes(slug: AppSlug, c: Capability): boolean {
+  const docKind = DOC_KIND[slug]
+  const fits = !c.docKind || !docKind || c.docKind.includes(docKind)
+  if (APP_TABLE[slug].kind === c.kind) return fits
+  return slug === 'slides' && c.kind === 'design' && fits
+}
+
 /** the canonical extension list, each format once, in the given order */
 const formats = (list: readonly string[]) => [...new Set(list.map(canonical))]
 
@@ -74,10 +89,14 @@ export function makeApps(data: AppData) {
     viewers: APP_SLUGS.filter(isViewer),
     isViewer,
     kindOf: (slug: AppSlug) => APP_TABLE[slug].kind,
-    /** the app's name: the shell's Home card title (`label_<card>`), or a name decided ahead */
-    nameOf: (slug: AppSlug): string => {
+    /**
+     * the app's name in a language: the shell's Home card title (`label_<card>`) in it, or an
+     * English name decided ahead; English where the language has none
+     */
+    nameOf: (slug: AppSlug, lang = 'en'): string => {
       const id = APP_TABLE[slug].card
-      return NAMES_AHEAD_OF_SHELL[id] ?? data.labels[id] ?? slug
+      const own = lang === 'en' ? NAMES_AHEAD_OF_SHELL[id] : data.labelsIn[lang]?.[id]
+      return own ?? data.labels[id] ?? slug
     },
     /** the app's new link, on the site's own origin (URLs, Buttons) */
     newLink: (slug: AppSlug) => `/#/new/${linkOf(slug)}`,
@@ -91,6 +110,11 @@ export function makeApps(data: AppData) {
       const c = card(slug)
       return c ? formats([...c.opensAndSaves, ...c.exports]) : []
     },
+    /** the app that does a conversion: its kind's page, a design target's `.glad` kind's app */
+    appFor: (c: Capability): AppSlug | undefined =>
+      c.kind === 'design' && c.docKind
+        ? APP_SLUGS.find((slug) => (APP_TABLE[slug].kind === 'design' || slug === 'slides') && appDoes(slug, c))
+        : SLUG_OF_KIND[c.kind],
     /** the apps that open a format (its id): the default first, as the app chooses */
     appsOpening: (ext: string): AppSlug[] => {
       const spellings = [ext, ...Object.entries(ALIASES).filter(([, to]) => to === ext).map(([from]) => from)]

@@ -9,9 +9,10 @@ import { join } from 'node:path'
 import { buildVersion } from '@gladoffice/web/config/build-version'
 import { OG_IMAGE, knowledgeChrome } from '@gladoffice/web/config/site-pages'
 import type { Strings } from '../src/i18n/types'
-import { readAppData } from '../src/knowledge/lib/app-data'
+import { readAppData, shellDictionaries } from '../src/knowledge/lib/app-data'
 import { APP_LINKS, APP_SLUGS } from '../src/knowledge/lib/apps'
 import { knowledgeStrings } from '../src/knowledge/i18n/strings'
+import { INDEX_IDS, pathOf } from '../src/knowledge/lib/links'
 import { CACHE, REPO } from '../src/lib/paths.mjs'
 import { buildToday } from '../src/lib/today-build'
 import { SITE_LANGS, type SiteData } from '../src/lib/types'
@@ -42,6 +43,16 @@ const chrome = await knowledgeChrome({
     }
   },
   sectionName: (lang) => knowledgeStrings(lang).sectionName,
+  // the Knowledge link's dropdown: the three index pages (knowledge-site.md, Knowledge menu)
+  menu: (lang) => {
+    const s = knowledgeStrings(lang)
+    const [, apps, formats, conversions] = INDEX_IDS
+    return [
+      { label: s.wayApps, href: pathOf(apps, lang) },
+      { label: s.wayFormats, href: pathOf(formats, lang) },
+      { label: s.crumbConvert, href: pathOf(conversions, lang) },
+    ]
+  },
 })
 /** the scripts' code, which the pages inline themselves (the CSP allows each by its hash) */
 const code = (html: string) => html.replace(/^<script>\n?|\n?<\/script>$/g, '')
@@ -84,7 +95,7 @@ mkdirSync(CACHE, { recursive: true })
 writeFileSync(
   join(CACHE, 'knowledge.json'),
   JSON.stringify({
-    app: readAppData(APP_LINKS),
+    app: readAppData(APP_LINKS, await shellDictionaries(SITE_LANGS)),
     chrome: { ...chrome, theme: code(chrome.theme), script: code(chrome.script) },
     fonts: fontFaces('Bricolage Grotesque', 'bricolagegrotesque'),
     // the main site's share picture until the site draws its own (Search engines)

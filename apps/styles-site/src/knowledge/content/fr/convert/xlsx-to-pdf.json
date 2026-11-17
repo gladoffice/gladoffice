@@ -1,0 +1,85 @@
+{
+  "title": "Convertir Excel XLSX en PDF gratuit, texte réel | GladOffice",
+  "description": "Exportez Excel en PDF dans votre navigateur. Zone d’impression, titres, en-têtes et échelle respectés, texte recherchable et polices incorporées. Sans envoi.",
+  "h1": "Convertir Excel en PDF",
+  "lead": "Transformez une feuille d’un classeur `.xlsx` en PDF mis en page comme à l’impression. Le texte du PDF est du vrai texte sélectionnable et recherchable.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir une feuille de calcul en PDF",
+    "text": "Un PDF a le même aspect sur tout écran et toute imprimante et ne peut pas être modifié par accident. Rapports, factures et tarifs sont généralement envoyés en PDF : le lecteur n’a pas besoin d’Excel et voit les pages selon votre mise en page."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre classeur",
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre, puis cliquez sur l’onglet de la feuille souhaitée."
+    },
+    {
+      "title": "Configurez les pages",
+      "text": "Dans l’onglet Mise en page, vérifiez Orientation, Taille, Marges, Zone d’impression et Mise à l'échelle. La configuration de page du classeur est utilisée telle quelle."
+    },
+    {
+      "title": "Exportez le PDF",
+      "text": "Choisissez Fichier › Exporter en PDF… puis où enregistrer le fichier."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La zone d’impression, les titres répétés sur chaque page, l’échelle et l’ajustement à la page, le quadrillage et les en-têtes si leur impression est activée."
+    },
+    {
+      "text": "Les en-têtes et pieds de page avec leurs images, numéros et nombre de pages, ainsi que les en-têtes différents pour la première page et les pages paires."
+    },
+    {
+      "text": "Les remplissages, bordures, graphiques et images exactement tels que dessinés."
+    },
+    {
+      "text": "Les largeurs de colonne Excel : un texte long n’élargit jamais une colonne, et le texte sans renvoi à la ligne déborde dans les cellules voisines vides, comme à l’écran."
+    },
+    {
+      "text": "Du vrai texte dans les polices de la feuille, incorporées pour que le PDF ait le même aspect partout et permette la recherche."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seule la feuille active est exportée."
+    },
+    {
+      "text": "Un export contient au maximum 50,000 cellules. Une feuille plus grande nécessite une Zone d’impression plus petite, et l’application le signale."
+    },
+    {
+      "text": "Chaque page est une image des remplissages, lignes, graphiques et images, sur laquelle le texte est superposé : le fichier est donc plus gros qu’un PDF fait seulement de texte et de lignes."
+    },
+    {
+      "text": "Le texte pivoté ou vertical et celui des graphiques restent dans l’image de page : ils ne sont donc pas sélectionnables."
+    },
+    {
+      "text": "Une police que GladOffice ne peut pas incorporer est remplacée par une police Liberation ou Carlito similaire, et le message d’état la nomme."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Comment les pages sont découpées",
+      "paragraphs": [
+        "Les lignes ne sont jamais coupées entre deux pages. Les colonnes qui ne tiennent pas en largeur vont sur d’autres pages, vers le bas puis vers la droite, comme l’impression par défaut d’Excel. Chaque zone d’impression commence une nouvelle page.",
+        "Pour faire tenir une feuille large sur moins de pages, réglez Mise en page › Mise à l'échelle › Largeur sur 1 page, ou passez Orientation en Paysage."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Comment réunir toutes les feuilles d’un classeur dans un PDF ?",
+      "a": "Exportez chaque feuille avec Fichier › Exporter en PDF…, puis réunissez les fichiers avec Combiner dans [l’application PDF](apps/pdf). L’application PDF peut aussi accepter directement les `.xlsx` et les convertir de la même manière."
+    },
+    {
+      "q": "Quel format de papier le PDF utilise-t-il ?",
+      "a": "Celui défini dans le classeur. Un classeur sans format de papier utilise A4 en portrait à 100 %. Modifiez-le avec Mise en page › Taille."
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Converta MusicXML em notação ABC grátis, sem envio | GladOffice",
+  "description": "Transforme uma partitura MusicXML ou MXL em notação ABC para colar, editar e compartilhar. Vozes, acordes, letras e repetições mantidos. No navegador.",
+  "h1": "Converta MusicXML em ABC",
+  "lead": "Transforme uma partitura de um programa de notação em notação ABC, o formato musical de texto simples usado para melodias folclóricas. O GladOffice grava ABC 2.1 e relata tudo que ABC não comporta.",
+  "app": "music",
+  "why": {
+    "h2": "Por que converter MusicXML em ABC",
+    "text": "ABC é texto simples: cabe em um e-mail, publicação de fórum ou coleção de melodias, e você pode editar em qualquer editor de texto. Muitos músicos folk e sites de melodias compartilham música assim."
+  },
+  "steps": [
+    {
+      "title": "Abra a partitura",
+      "text": "Pressione **Abrir Música e partituras** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.musicxml` ou `.mxl`. Para um MusicXML com extensão `.xml`, use Arquivo › Importar…."
+    },
+    {
+      "title": "Confira a partitura",
+      "text": "Leia o **Relatório de conversão** e corrija o que precisar na pauta."
+    },
+    {
+      "title": "Exporte ABC",
+      "text": "Escolha Arquivo › Exportar › ABC…. Um segundo relatório lista tudo que ABC não comporta."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Notas, pausas, acordes, ligaduras de prolongamento e de expressão, quiálteras e notas de ornamento de cada parte."
+    },
+    {
+      "text": "Cada parte, ou cada pauta de uma parte de piano, como voz ABC com seu nome e uma linha `%%MIDI program` para o instrumento. Vozes extras na pauta viram sobreposições (`&`)."
+    },
+    {
+      "text": "Sinais de repetição, primeira e segunda casas, e segno, coda, D.C., D.S. e Fine."
+    },
+    {
+      "text": "Cifras de acordes, dinâmicas, reguladores, articulações, ornamentos, marcas de pedal e indicações de expressão."
+    },
+    {
+      "text": "Letras como linhas `w:`, uma por estrofe."
+    },
+    {
+      "text": "Título, compositor, compasso, tonalidade e andamento, e mudanças dentro da partitura."
+    }
+  ],
+  "changes": [
+    {
+      "text": "As notas são grafadas conforme a tonalidade, então uma grafia enarmônica como sol bemol em uma tonalidade com sustenidos sai como fá sustenido."
+    },
+    {
+      "text": "Velocidades das notas, tremolo, linhas de oitava e letras de uma segunda voz na mesma pauta são perdidos, e o relatório os lista."
+    },
+    {
+      "text": "Uma mudança gradual de andamento vira uma mudança no seu final."
+    },
+    {
+      "text": "Dedilhado, glissando e alguns ornamentos mais raros são descartados na leitura da partitura."
+    },
+    {
+      "text": "As quebras de linha são novas: os compassos são escritos quatro por linha, voz por voz. O layout e as fontes do arquivo não são mantidos."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Outros programas ABC podem ler o resultado?",
+      "a": "O arquivo segue o padrão ABC 2.1, com uma melodia numerada `X:1`. Programas com suporte a várias vozes (`V:`) leem partituras de várias partes; reprodutores mais simples podem ler só a primeira voz."
+    },
+    {
+      "q": "Como mantenho só a melodia?",
+      "a": "Apague as outras faixas na aba **Faixas**, exporte ABC e desfaça para recuperá-las."
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

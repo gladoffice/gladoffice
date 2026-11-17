@@ -55,7 +55,7 @@
     {
       "h2": "How GladOffice handles PPTM",
       "paragraphs": [
-        "The [Presentation app](apps/slides) opens a PPTM like a PPTX. The tab keeps the `.pptm` name, and Save and Save As keep the macro-enabled type, so the deck is never relabelled as `.pptx`. The macros are kept in the file. GladOffice has no VBA editor."
+        "The [Presentation app](apps/slides) opens a PPTM like a PPTX. The tab keeps the `.pptm` name, and Save and Save As keep the macro-enabled type, so the deck is never relabelled as `.pptx`."
       ],
       "src": [
         "apps/web/src/file-kind.ts editors.slides (pptm keeps its macros)",
@@ -126,10 +126,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/pptx",
-    "formats/ppsx",
-    "formats/potx",
-    "apps/slides"
-  ]
+  "related": ["formats/pptx", "formats/ppsx", "formats/potx"]
 }

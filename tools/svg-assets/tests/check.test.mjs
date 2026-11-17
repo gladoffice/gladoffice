@@ -1,0 +1,687 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/svg-asset-library.md, Acceptance.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { formatReport, verdict } from '../check.mjs'
+import { applyMatrix, shapePoints } from '../lib/geometry.mjs'
+import { poseMatrices, poseValues, posedSvg } from '../lib/pose.mjs'
+import { RIGS, checkAsset } from '../lib/rules.mjs'
+import { lightness } from '../lib/craft.mjs'
+
+const PERSON_FILE = 'people-walker-jacket-flat-cut.svg'
+const PERSON = readFileSync(new URL(`./fixtures/${PERSON_FILE}`, import.meta.url), 'utf8')
+const DOG_FILE = 'animals-dog-trot-flat-cut.svg'
+const DOG = readFileSync(new URL(`./fixtures/${DOG_FILE}`, import.meta.url), 'utf8')
+const metaOf = (svg) => JSON.parse(/<gladoffice:asset[^>]*>(.*?)<\/gladoffice:asset>/s.exec(svg)[1])
+/** The person with its metadata changed by `edit`. */
+function withMeta(edit, svg = PERSON) {
+  const meta = metaOf(svg)
+  edit(meta)
+  return svg.replace(
+    /(<gladoffice:asset[^>]*>).*?(<\/gladoffice:asset>)/s,
+    (_, a, b) => `${a}${JSON.stringify(meta)}${b}`,
+  )
+}
+const rules = (result) => result.errors.map((e) => e.rule)
+
+const SWATCHES = [
+  { id: 'primary', color: '#2F6B57' },
+  { id: 'secondary', color: '#ADB7D6' },
+  { id: 'accent', color: '#E47869' },
+  { id: 'outline', color: '#183E37' },
+]
+function asset({
+  id,
+  style = 'flat-cut',
+  category = 'objects',
+  rig = 'none',
+  bones = {},
+  body,
+  size = { class: 'door', height: 2100 },
+  ground = null,
+  view = 'side',
+  swatches = SWATCHES,
+  w = 1000,
+  h = 1000,
+}) {
+  const meta = {
+    format: 1,
+    id,
+    name: 'Test asset',
+    tags: ['test', 'asset', 'sample'],
+    category,
+    style,
+    view,
+    rig,
+    ground,
+    size,
+    swatches,
+    bones,
+    poses: {},
+    author: 'Test',
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">${JSON.stringify(meta)}</gladoffice:asset></metadata>${body}</svg>`
+}
+const DOOR_BODY =
+  '<rect x="20" y="20" width="960" height="960" fill="#ADB7D6" data-gladoffice-swatch="secondary"/>' +
+  '<g data-gladoffice-bone="door"><rect x="100" y="100" width="400" height="860" fill="#2F6B57" data-gladoffice-swatch="primary"/>' +
+  '<circle cx="450" cy="520" r="20" fill="#E47869" data-gladoffice-swatch="accent"/></g>' +
+  '<line x1="20" y1="980" x2="980" y2="980" stroke="#183E37" stroke-width="8" data-gladoffice-swatch="outline"/>'
+const DOOR = asset({
+  id: 'objects-door-flat-cut',
+  rig: 'parts',
+  bones: { door: { parent: null, pivot: [100, 530], hint: 'scaleX 1..0.2' } },
+  body: DOOR_BODY,
+})
+
+test('a valid flat-cut humanoid asset passes', () => {
+  const r = checkAsset(PERSON, PERSON_FILE)
+  assert.deepEqual(r.errors, [])
+  assert.equal(r.id, 'people-walker-jacket-flat-cut')
+})
+
+test('the Astra pilot person, re-rigged to humanoid-v1, passes', () => {
+  assert.notEqual(verdict(checkAsset(PERSON, PERSON_FILE)), 'FAIL')
+})
+
+test('the trotting dog, re-rigged to quadruped-v1, passes', () => {
+  const result = checkAsset(DOG, DOG_FILE)
+  assert.deepEqual(result.errors, [])
+  // Drawn before the asset-craft study: only its construction warnings.
+  const craft = ['contact', 'bend-side', 'limb-order', 'joint-disc']
+  assert.deepEqual(
+    result.warnings.filter((w) => !craft.includes(w.rule)),
+    [],
+  )
+})
+
+test('a valid parts asset and a still pass', () => {
+  assert.deepEqual(checkAsset(DOOR, 'objects-door-flat-cut.svg').errors, [])
+  const still = asset({
+    id: 'symbols-heart-flat-cut',
+    category: 'symbols',
+    view: 'icon',
+    size: null,
+    body: DOOR_BODY.replace(/<g [^>]*>|<\/g>/g, ''),
+  })
+  assert.deepEqual(checkAsset(still, 'symbols-heart-flat-cut.svg').errors, [])
+})
+
+test('a file without metadata fails with the rule name', () => {
+  const r = checkAsset(PERSON.replace(/<metadata>.*?<\/metadata>/s, ''), PERSON_FILE)
+  assert.ok(rules(r).includes('metadata'))
+  assert.equal(verdict(r), 'FAIL')
+})
+
+test('forbidden elements, attributes, transforms and external references fail', () => {
+  const add = (markup) =>
+    rules(checkAsset(DOOR.replace('</svg>', `${markup}</svg>`), 'objects-door-flat-cut.svg'))
+  assert.ok(add('<text x="1" y="1">Hi</text>').includes('element'))
+  assert.ok(
+    add(
+      '<rect x="1" y="1" width="2" height="2" fill="#2F6B57" data-gladoffice-swatch="primary" transform="rotate(4)"/>',
+    ).includes('transform'),
+  )
+  assert.ok(
+    add(
+      '<rect x="1" y="1" width="2" height="2" fill="#2F6B57" data-gladoffice-swatch="primary" style="opacity:.5"/>',
+    ).includes('attribute'),
+  )
+  assert.ok(
+    add(
+      '<rect x="1" y="1" width="2" height="2" fill="url(https://example.com/x.svg#a)"/>',
+    ).includes('reference'),
+  )
+  assert.ok(add('<image href="x.png"/>').includes('element'))
+  assert.ok(
+    add('<path d="M1.25 1 L2 2 Z" fill="#2F6B57" data-gladoffice-swatch="primary"/>').includes(
+      'decimals',
+    ),
+  )
+})
+
+test('a colour without its swatch, or different from it, fails', () => {
+  const file = 'objects-door-flat-cut.svg'
+  assert.ok(
+    rules(checkAsset(DOOR.replace(' data-gladoffice-swatch="accent"', ''), file)).includes(
+      'swatch',
+    ),
+  )
+  assert.ok(
+    rules(
+      checkAsset(
+        DOOR.replace(
+          '#E47869" data-gladoffice-swatch="accent"',
+          '#FF0000" data-gladoffice-swatch="accent"',
+        ),
+        file,
+      ),
+    ).includes('swatch'),
+  )
+  assert.ok(
+    rules(
+      checkAsset(
+        DOOR.replace('data-gladoffice-swatch="accent"', 'data-gladoffice-swatch="gold"'),
+        file,
+      ),
+    ).includes('swatch'),
+  )
+})
+
+test('fewer than four or more than six swatches fail, and mono-line takes two to four', () => {
+  const few = withMeta((m) => m.swatches.splice(3))
+  assert.ok(rules(checkAsset(few, PERSON_FILE)).includes('swatches'))
+  const many = withMeta((m) => m.swatches.push({ id: 'metal', color: '#999999' }))
+  assert.ok(rules(checkAsset(many, PERSON_FILE)).includes('swatches'))
+  const body =
+    '<path d="M20 20 L980 980" fill="none" stroke="#183E37" stroke-width="8" data-gladoffice-swatch="outline"/><circle cx="500" cy="500" r="100" fill="#E47869" data-gladoffice-swatch="accent"/>'
+  const two = [SWATCHES[3], SWATCHES[2]]
+  const mono = (swatches) =>
+    checkAsset(
+      asset({
+        id: 'symbols-dot-mono-line',
+        category: 'symbols',
+        style: 'mono-line',
+        view: 'icon',
+        size: null,
+        swatches,
+        body,
+      }),
+      'symbols-dot-mono-line.svg',
+    )
+  assert.deepEqual(mono(two).errors, [])
+  assert.ok(rules(mono([SWATCHES[3]])).includes('swatches'))
+})
+
+test('a nested bone group and an unknown bone fail', () => {
+  const nested = PERSON.replace(
+    '<g data-gladoffice-bone="shin-l">',
+    '<g data-gladoffice-bone="thigh-l"><g data-gladoffice-bone="shin-l">',
+  ).replace(/(<g data-gladoffice-bone="shin-l">[\s\S]*?<\/g>)/, '$1</g>')
+  assert.ok(rules(checkAsset(nested, PERSON_FILE)).includes('bone-group'))
+  const unknown = PERSON.replace('data-gladoffice-bone="neck"', 'data-gladoffice-bone="tail"')
+  assert.ok(rules(checkAsset(unknown, PERSON_FILE)).includes('bone-group'))
+})
+
+test('a missing required bone or a wrong parent fails', () => {
+  assert.ok(
+    rules(
+      checkAsset(
+        withMeta((m) => delete m.bones.spine),
+        PERSON_FILE,
+      ),
+    ).includes('bones'),
+  )
+  assert.ok(
+    rules(
+      checkAsset(
+        withMeta((m) => (m.bones['shin-l'].parent = 'hips')),
+        PERSON_FILE,
+      ),
+    ).includes('bones'),
+  )
+  assert.ok(
+    rules(
+      checkAsset(
+        withMeta(
+          (m) => (m.bones['x-scarf'] = { parent: 'tail', pivot: [500, 300], tip: [520, 330] }),
+        ),
+        PERSON_FILE,
+      ),
+    ).includes('bones'),
+  )
+})
+
+test('a limb drawn far from its setup direction fails', () => {
+  const r = checkAsset(
+    withMeta((m) => (m.bones['foot-r'].tip = [525, 990])),
+    PERSON_FILE,
+  )
+  assert.ok(r.errors.some((e) => e.rule === 'setup' && e.message.startsWith('foot-r')))
+})
+
+test('a pivot outside its parts fails', () => {
+  const r = checkAsset(
+    withMeta((m) => (m.bones['forearm-l'].pivot = [900, 421])),
+    PERSON_FILE,
+  )
+  assert.ok(r.errors.some((e) => e.rule === 'pivot' && e.message.includes('forearm-l')))
+})
+
+test('a size outside the scale class fails', () => {
+  assert.ok(
+    rules(
+      checkAsset(
+        withMeta((m) => (m.size.height = 3000)),
+        PERSON_FILE,
+      ),
+    ).includes('size'),
+  )
+  assert.ok(
+    rules(
+      checkAsset(
+        withMeta((m) => (m.size.class = 'hobbit')),
+        PERSON_FILE,
+      ),
+    ).includes('size'),
+  )
+})
+
+test('a humanoid not drawn at 2 mm per unit fails', () => {
+  assert.ok(
+    rules(
+      checkAsset(
+        withMeta((m) => (m.size.height = 1900)),
+        PERSON_FILE,
+      ),
+    ).includes('scale'),
+  )
+})
+
+test('mono-line with two stroke widths fails', () => {
+  const body =
+    '<path d="M20 20 L980 980" fill="none" stroke="#183E37" stroke-width="8" data-gladoffice-swatch="outline"/><path d="M20 980 L980 20" fill="none" stroke="#183E37" stroke-width="4" data-gladoffice-swatch="outline"/>'
+  const r = checkAsset(
+    asset({
+      id: 'symbols-cross-mono-line',
+      category: 'symbols',
+      style: 'mono-line',
+      view: 'icon',
+      size: null,
+      body,
+    }),
+    'symbols-cross-mono-line.svg',
+  )
+  assert.ok(r.errors.some((e) => e.rule === 'style' && e.message.includes('one stroke width')))
+})
+
+test('gradients outside shaded-game fail', () => {
+  const defs =
+    '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000"><stop offset="0" stop-color="#2F6B57" data-gladoffice-swatch="primary"/><stop offset="1" stop-color="#ADB7D6" data-gladoffice-swatch="secondary"/></linearGradient></defs>'
+  const body = `${defs}<rect x="20" y="20" width="960" height="960" fill="url(#g)"/>`
+  const flat = checkAsset(
+    asset({ id: 'symbols-tile-flat-cut', category: 'symbols', view: 'icon', size: null, body }),
+    'symbols-tile-flat-cut.svg',
+  )
+  assert.ok(flat.errors.some((e) => e.rule === 'style' && e.message.includes('gradients')))
+  const shaded = checkAsset(
+    asset({
+      id: 'symbols-tile-shaded-game',
+      category: 'symbols',
+      style: 'shaded-game',
+      view: 'icon',
+      size: null,
+      body:
+        body +
+        '<circle cx="500" cy="500" r="40" fill="#E47869" data-gladoffice-swatch="accent"/><circle cx="500" cy="500" r="20" fill="#183E37" data-gladoffice-swatch="outline"/>',
+    }),
+    'symbols-tile-shaded-game.svg',
+  )
+  assert.deepEqual(shaded.errors, [])
+})
+
+test('a file over its size limit fails', () => {
+  const big = DOOR.replace(
+    '</svg>',
+    `${'<circle cx="500" cy="500" r="10" fill="#E47869" data-gladoffice-swatch="accent"/>'.repeat(600)}</svg>`,
+  )
+  assert.ok(rules(checkAsset(big, 'objects-door-flat-cut.svg')).includes('size'))
+})
+
+test('posing an asset rotates each bone group about its pivot down the chain', () => {
+  const meta = metaOf(PERSON)
+  const values = { 'thigh-r': -30, 'shin-r': 20 }
+  const m = poseMatrices(meta, values)
+  // The thigh's own pivot stays put; the knee swings forward (+x) about the hip.
+  const hip = meta.bones['thigh-r'].pivot
+  assert.deepEqual(applyMatrix(m['thigh-r'], ...hip).map(Math.round), hip)
+  const knee = meta.bones['shin-r'].pivot
+  const movedKnee = applyMatrix(m['thigh-r'], ...knee)
+  assert.ok(movedKnee[0] > knee[0] + 50)
+  // The shin carries the thigh's turn too: its pivot lands where the thigh put it.
+  assert.deepEqual(applyMatrix(m['shin-r'], ...knee).map(Math.round), movedKnee.map(Math.round))
+  assert.equal(m['thigh-l'][0], 1)
+  const posed = posedSvg(PERSON, meta, 'walk-contact')
+  assert.match(posed, /data-gladoffice-bone="thigh-r" transform="matrix\(/)
+  assert.equal(
+    poseValues(meta, 'walk-contact')['hips.y'],
+    RIGS['humanoid-v1'].poses['walk-contact']['hips.y'],
+  )
+})
+
+test('a folder report lists every asset with its verdict', () => {
+  const results = [checkAsset(PERSON, PERSON_FILE), checkAsset('<svg', 'broken.svg')]
+  const report = formatReport(results)
+  assert.match(report, /2 assets: 1 pass, 1 fail/)
+  assert.match(report, /## people-walker-jacket-flat-cut: PASS/)
+  assert.match(report, /## broken.svg: FAIL/)
+})
+
+test('the rig files are consistent: parents exist, no cycles, poses name known bones', () => {
+  for (const rig of Object.values(RIGS)) {
+    for (const [id, bone] of Object.entries(rig.bones)) {
+      if (bone.parent !== null) assert.ok(rig.bones[bone.parent], `${rig.id}: ${id}'s parent`)
+      if (bone.next)
+        assert.equal(rig.bones[bone.next].parent, id, `${rig.id}: ${id}'s next is its child`)
+      const seen = new Set()
+      for (let p = id; p; p = rig.bones[p].parent) {
+        assert.ok(!seen.has(p), `${rig.id}: cycle at ${id}`)
+        seen.add(p)
+      }
+    }
+    for (const ik of rig.ik)
+      for (const b of ik.bones) assert.ok(rig.bones[b], `${rig.id}: ${ik.id}`)
+    for (const [id, pose] of Object.entries(rig.poses)) {
+      for (const key of [...Object.keys(pose.bones), ...Object.keys(pose.bonesFront ?? {})])
+        assert.ok(rig.bones[key], `${rig.id} ${id}: ${key}`)
+    }
+  }
+})
+
+test('an outline that rings a limb joint fails as an exposed joint cap', () => {
+  const knee = withMeta((m) => m).replace(
+    '</svg>',
+    '<g data-gladoffice-bone="shin-r"><circle cx="528" cy="735" r="26" fill="none" stroke="#183E37" stroke-width="4" data-gladoffice-swatch="primary.deep"/></g></svg>',
+  )
+  const r = checkAsset(knee, PERSON_FILE)
+  assert.ok(r.errors.some((e) => e.rule === 'joint' && e.message.includes('shin-r')))
+  assert.ok(!checkAsset(PERSON, PERSON_FILE).errors.some((e) => e.rule === 'joint'))
+})
+
+test('in a shipped pose nothing but a foot goes below the ground', () => {
+  const kneeling = withMeta((m) => (m.poses['walk-passing'] = { 'thigh-l': -160, 'thigh-r': -160 }))
+  const r = checkAsset(kneeling, PERSON_FILE)
+  assert.ok(r.errors.some((e) => e.rule === 'pose-ground' && e.message.includes('walk-passing')))
+  assert.ok(!checkAsset(PERSON, PERSON_FILE).errors.some((e) => e.rule === 'pose-ground'))
+})
+
+test('a posed preview stands on its lowest foot', () => {
+  const r = checkAsset(PERSON, PERSON_FILE)
+  const posed = posedSvg(PERSON, r.meta, 'walk-passing', r.shapes)
+  const again = checkAsset(posed.replace(/ transform="matrix\([^)]*\)"/g, ''), PERSON_FILE)
+  assert.ok(again.errors.length === 0)
+  // The grounded preview's feet: the lowest posed point of a foot group sits on 940.
+  const moved = /data-gladoffice-bone="foot-r" transform="matrix\(([^)]*)\)"/.exec(posed)
+  assert.ok(moved, 'foot-r is transformed')
+})
+
+test('a gradient-filled shape may have an outline stroke', () => {
+  const swatches = [...SWATCHES]
+  const defs =
+    '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000"><stop offset="0" stop-color="#2F6B57" data-gladoffice-swatch="primary"/><stop offset="1" stop-color="#ADB7D6" data-gladoffice-swatch="secondary"/></linearGradient></defs>'
+  const body = `${defs}<rect x="20" y="20" width="960" height="960" fill="url(#g)" stroke="#183E37" stroke-width="8" data-gladoffice-swatch="primary"/><circle cx="500" cy="500" r="40" fill="#E47869" data-gladoffice-swatch="accent"/>`
+  const r = checkAsset(
+    asset({
+      id: 'symbols-tile-shaded-game',
+      category: 'symbols',
+      style: 'shaded-game',
+      view: 'icon',
+      size: null,
+      swatches,
+      body,
+    }),
+    'symbols-tile-shaded-game.svg',
+  )
+  assert.deepEqual(r.errors, [])
+})
+
+test('a drawing that spans less than 80 % of its box on both axes fails', () => {
+  const dots = (size) =>
+    SWATCHES.map(
+      (sw, i) =>
+        `<circle cx="${100 + i * (size / 4)}" cy="${100 + i * (size / 4)}" r="40" fill="${sw.color}" data-gladoffice-swatch="${sw.id}"/>`,
+    ).join('')
+  const make = (size) =>
+    checkAsset(
+      asset({
+        id: 'symbols-dots-flat-cut',
+        category: 'symbols',
+        view: 'icon',
+        size: null,
+        body: dots(size),
+      }),
+      'symbols-dots-flat-cut.svg',
+    )
+  assert.ok(make(400).errors.some((e) => e.rule === 'padding'))
+  assert.ok(!make(1000).errors.some((e) => e.rule === 'padding'))
+})
+
+test('a long prop held in a hand warns unless it points down in setup and the walk poses', () => {
+  const lance = withMeta(
+    (m) => (m.bones['x-sword'] = { parent: 'hand-r', pivot: [540, 540], tip: [800, 560] }),
+  )
+  const r = checkAsset(lance, PERSON_FILE)
+  assert.ok(r.warnings.some((w) => w.rule === 'held-prop' && w.message.includes('x-sword')))
+  const down = withMeta(
+    (m) => (m.bones['x-sword'] = { parent: 'hand-r', pivot: [540, 540], tip: [470, 800] }),
+  )
+  assert.ok(!checkAsset(down, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
+  const knife = withMeta(
+    (m) => (m.bones['x-knife'] = { parent: 'hand-r', pivot: [540, 540], tip: [545, 600] }),
+  )
+  assert.ok(!checkAsset(knife, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
+})
+
+test('shaded-game warns on a flat value spread', () => {
+  const flat = [
+    { id: 'primary', color: '#808080', tones: { shade: '#707070' } },
+    { id: 'secondary', color: '#ADB7D6' },
+    { id: 'accent', color: '#E47869' },
+    { id: 'outline', color: '#183E37' },
+  ]
+  const body = `<rect x="20" y="20" width="960" height="960" fill="#808080" data-gladoffice-swatch="primary"/><circle cx="500" cy="500" r="40" fill="#707070" data-gladoffice-swatch="primary.shade"/><circle cx="300" cy="300" r="40" fill="#ADB7D6" data-gladoffice-swatch="secondary"/><circle cx="700" cy="700" r="40" fill="#E47869" data-gladoffice-swatch="accent"/>`
+  const r = checkAsset(
+    asset({
+      id: 'symbols-tile-shaded-game',
+      category: 'symbols',
+      style: 'shaded-game',
+      view: 'icon',
+      size: null,
+      swatches: flat,
+      body,
+    }),
+    'symbols-tile-shaded-game.svg',
+  )
+  assert.ok(r.warnings.some((w) => w.rule === 'value-spread' && w.message.includes('primary')))
+  assert.ok(!r.warnings.some((w) => w.rule === 'shaded-outline'))
+})
+
+test('a character-large or character-small humanoid fills the box instead of 2 mm per unit', () => {
+  // The fixture person is 784 units tall: a giant must fill the box (at least 800).
+  const giant = withMeta((m) => (m.size = { class: 'character-large', height: 3900 }))
+  const scale = checkAsset(giant, PERSON_FILE).errors.filter((e) => e.rule === 'scale')
+  assert.equal(scale.length, 1)
+  assert.match(scale[0].message, /fills the box/)
+  assert.doesNotMatch(scale[0].message, /2 mm per unit/)
+  // A goblin of 1,050 mm drawn 784 units tall passes (at least 600).
+  const goblin = withMeta((m) => (m.size = { class: 'character-small', height: 1050 }))
+  assert.ok(!checkAsset(goblin, PERSON_FILE).errors.some((e) => e.rule === 'scale'))
+})
+
+test('a move between subpaths draws nothing, and Z draws the closing edge', () => {
+  const path = (d) => shapePoints({ name: 'path', attrs: new Map([['d', d]]) })
+  const two = path('M 0 0 L 10 0 M 20 0 L 30 0')
+  assert.deepEqual(two.starts, [2])
+  const closed = path('M 0 0 L 10 0 L 10 10 Z')
+  assert.deepEqual(closed.at(-1), [0, 0])
+  // Two side lines as one path with two subpaths do not ring a joint between them.
+  const sides = withMeta((m) => m).replace(
+    '</svg>',
+    '<g data-gladoffice-bone="shin-r"><path d="M 508 700 L 508 770 M 548 700 L 548 770" fill="none" stroke="#183E37" stroke-width="4" data-gladoffice-swatch="primary.deep"/></g></svg>',
+  )
+  const r = checkAsset(sides, PERSON_FILE)
+  assert.ok(
+    ![...r.errors, ...r.warnings].some((p) => p.rule === 'joint' && p.message.includes('shin-r')),
+  )
+})
+
+test('the joint-recipe references pass with no joint or held-prop problem', () => {
+  for (const file of [
+    'animals-cat-tabby-rounded-cartoon.svg',
+    'people-goblin-scout-shaded-game.svg',
+  ]) {
+    const text = readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8')
+    const r = checkAsset(text, file)
+    assert.deepEqual(r.errors, [], file)
+    assert.ok(!r.warnings.some((w) => w.rule === 'joint' || w.rule === 'held-prop'), file)
+  }
+})
+
+const fixture = (file) => readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8')
+const CAT_FILE = 'animals-cat-tabby-rounded-cartoon.svg'
+const CAT = fixture(CAT_FILE)
+const has = (problems, rule, text = '') =>
+  problems.some((p) => p.rule === rule && p.message.includes(text))
+
+test('a foot that floats above the ground in the setup pose fails (foot-ground)', () => {
+  assert.ok(!has(checkAsset(PERSON, PERSON_FILE).errors, 'foot-ground'))
+  const sole = /\n\s*<path d="M 414 927 L 513 927[^>]*\/>/
+  assert.match(PERSON, sole)
+  const r = checkAsset(PERSON.replace(sole, ''), PERSON_FILE)
+  assert.ok(has(r.errors, 'foot-ground', 'foot-l'))
+})
+
+test('every standard pose lists its contact feet, and a contact foot off the ground warns (contact)', () => {
+  for (const rig of Object.values(RIGS))
+    for (const [id, pose] of Object.entries(rig.poses)) {
+      assert.ok(Array.isArray(pose.contact), `${rig.id} ${id}: contact`)
+      for (const foot of pose.contact)
+        assert.match(foot, /^(foot|paw-front|paw-hind)-[lr]$/, `${rig.id} ${id}`)
+    }
+  // The cat master ships values for its own legs in both trot poses: every contact paw down.
+  const cat = checkAsset(CAT, CAT_FILE)
+  assert.ok(!has(cat.warnings, 'contact', 'trot-reach'))
+  assert.ok(!has(cat.warnings, 'contact', 'trot-passing'))
+  const standard = withMeta((m) => (m.poses['trot-reach'] = {}), CAT)
+  assert.ok(has(checkAsset(standard, CAT_FILE).warnings, 'contact', 'in trot-reach'))
+})
+
+test('a knee drawn bent backwards fails, a knee bent forward passes (bend-side)', () => {
+  const knee = (x) =>
+    checkAsset(
+      withMeta((m) => (m.bones['shin-r'].pivot = [x, 735])),
+      PERSON_FILE,
+    )
+  assert.ok(has(knee(470).errors, 'bend-side', 'shin-r'))
+  assert.ok(!has([...knee(560).errors, ...knee(560).warnings], 'bend-side'))
+  // A quadruped's hind leg drawn the cartoon way only warns.
+  assert.ok(has(checkAsset(DOG, DOG_FILE).warnings, 'bend-side', 'lower-hind'))
+})
+
+test('a leg longer than the hip is high warns (leg-fit)', () => {
+  assert.ok(!has(checkAsset(PERSON, PERSON_FILE).warnings, 'leg-fit'))
+  const bent = withMeta((m) => (m.bones['shin-r'].pivot = [600, 735]))
+  assert.ok(has(checkAsset(bent, PERSON_FILE).warnings, 'leg-fit', 'right leg'))
+})
+
+test('a limb child drawn after its parent warns (limb-order)', () => {
+  assert.ok(has(checkAsset(PERSON, PERSON_FILE).warnings, 'limb-order', 'shin-r'))
+  assert.ok(!has(checkAsset(CAT, CAT_FILE).warnings, 'limb-order'))
+})
+
+test('a knee whose parent stops short of the pivot fails (joint-disc)', () => {
+  assert.ok(!has(checkAsset(PERSON, PERSON_FILE).errors, 'joint-disc'))
+  const short = PERSON.replace(
+    'L 556 728 Q 559 750 541 761 Q 521 770 506 753 Q 498 744 498 731 Z',
+    'L 554 700 L 500 700 Z',
+  )
+  assert.notEqual(short, PERSON)
+  assert.ok(has(checkAsset(short, PERSON_FILE).errors, 'joint-disc', 'shin-r'))
+})
+
+test('a gradient shared by two bones fails (gradient-scope)', () => {
+  const shaded = (bones) =>
+    checkAsset(
+      withMeta((m) => (m.style = 'shaded-game'))
+        .replace(
+          /(<g data-gladoffice-bone="(thigh-r|shin-r)">\s*<path [^>]*?)fill="#ADB7D6"/g,
+          (whole, head, bone) => (bones.includes(bone) ? `${head}fill="url(#leg)"` : whole),
+        )
+        .replace(
+          '<g data-gladoffice-bone="thigh-l">',
+          '<defs><linearGradient id="leg" gradientUnits="userSpaceOnUse" x1="490" y1="0" x2="560" y2="0"><stop offset="0" stop-color="#ADB7D6" data-gladoffice-swatch="secondary"/><stop offset="1" stop-color="#72849A" data-gladoffice-swatch="secondary.shade"/></linearGradient></defs><g data-gladoffice-bone="thigh-l">',
+        ),
+      PERSON_FILE,
+    )
+  assert.ok(has(shaded(['thigh-r', 'shin-r']).errors, 'gradient-scope', 'leg'))
+  assert.ok(!has(shaded(['thigh-r']).errors, 'gradient-scope'))
+})
+
+test('a held prop whose grip is outside the hand warns (prop-grip)', () => {
+  const prop = (pivot) =>
+    checkAsset(
+      withMeta((m) => (m.bones['x-cup'] = { parent: 'hand-r', pivot, tip: [pivot[0], 580] })),
+      PERSON_FILE,
+    ).warnings
+  assert.ok(!has(prop([540, 530]), 'prop-grip'))
+  assert.ok(has(prop([575, 530]), 'prop-grip', 'x-cup'))
+})
+
+test('a shade tone lighter than its base warns, in perceived lightness (tone-ramp)', () => {
+  // Yellow light on a coral base is lighter to the eye though not in HSL.
+  assert.ok(lightness('#E8B74C') > lightness('#E47869'))
+  assert.ok(!has(checkAsset(PERSON, PERSON_FILE).warnings, 'tone-ramp'))
+  const light = withMeta((m) => (m.swatches[0].tones.shade = '#F6D8C4'))
+  assert.ok(has(checkAsset(light, PERSON_FILE).warnings, 'tone-ramp', 'skin.shade'))
+})
+
+test('far limbs no darker than the near ones warn in a side view (far-tone)', () => {
+  assert.ok(!has(checkAsset(PERSON, PERSON_FILE).warnings, 'far-tone'))
+  const swapped = PERSON.replace(/-([lr])"/g, (_, s) => (s === 'l' ? '-r"' : '-l"'))
+  assert.ok(has(checkAsset(swapped, PERSON_FILE).warnings, 'far-tone'))
+})
+
+test('a joint hidden at rest but open at the range extremes warns (rom-sweep)', () => {
+  assert.ok(!has(checkAsset(PERSON, PERSON_FILE).warnings, 'rom-sweep'))
+  // A knee outline hidden under a long coat at rest; the sweep lifts the knee out of it.
+  const ring = PERSON.replace(
+    '</svg>',
+    '<g data-gladoffice-bone="shin-r"><circle cx="528" cy="735" r="34" fill="none" stroke="#183E37" stroke-width="4" data-gladoffice-swatch="primary.deep"/></g><g data-gladoffice-bone="hips"><rect x="440" y="600" width="150" height="200" fill="#ADB7D6" data-gladoffice-swatch="secondary"/></g></svg>',
+  )
+  const r = checkAsset(ring, PERSON_FILE)
+  assert.ok(!has([...r.errors, ...r.warnings], 'joint', 'shin-r'))
+  assert.ok(has(r.warnings, 'rom-sweep', 'in sweep, the outline shows'))
+  assert.match(posedSvg(PERSON, r.meta, 'sweep', r.shapes), /bone="shin-r" transform="matrix/)
+})
+
+test('landmarks: the long-armed presenter has short legs, not long arms', () => {
+  // GUIDE-v2: the presenters' arms were about right; the crotch and fingertips sat low.
+  const file = 'people-presenter-mono-line.svg'
+  const text = readFileSync(new URL(`./fixtures/long-armed/${file}`, import.meta.url), 'utf8')
+  const r = checkAsset(text, file)
+  const landmarks = r.warnings.find((w) => w.rule === 'landmarks')
+  assert.ok(landmarks, 'landmarks warns')
+  assert.match(landmarks.message, /fingertip/)
+  assert.ok(!r.warnings.some((w) => w.rule === 'arm-frame'), 'the arm itself fits its frame')
+})
+
+test('a straight horizontal arm in a shipped pose warns stiff-arm', () => {
+  const stiff = withMeta((m) => (m.poses['walk-passing'] = { 'upper-arm-r': -79, 'forearm-r': 0 }))
+  const r = checkAsset(stiff, PERSON_FILE)
+  assert.ok(r.warnings.some((w) => w.rule === 'stiff-arm' && w.message.includes('walk-passing')))
+  assert.ok(!checkAsset(PERSON, PERSON_FILE).warnings.some((w) => w.rule === 'stiff-arm'))
+})
+
+test('hands that hang away from the body or shoulders too wide warn in a front view', () => {
+  // The A/B presenter the owner judged long-armed (2026-11-17): splayed hands, wide shoulders.
+  const file = 'people-presenter-mono-line.svg'
+  const text = readFileSync(new URL(`./fixtures/long-armed/${file}`, import.meta.url), 'utf8')
+  const r = checkAsset(text, file)
+  assert.deepEqual(r.errors, [])
+  assert.ok(r.warnings.some((w) => w.rule === 'hand-hang'))
+  assert.ok(r.warnings.some((w) => w.rule === 'shoulder-width'))
+  // The side-view person has no front-view hand or shoulder warning.
+  const person = checkAsset(PERSON, PERSON_FILE)
+  assert.ok(!person.warnings.some((w) => w.rule === 'hand-hang' || w.rule === 'shoulder-width'))
+})
+
+test('shaded-outline warns on a hard contour of dark strokes', () => {
+  // The goblin was redrawn before the owner's no-outline verdict: it has a dark stroke contour.
+  const file = 'people-goblin-scout-shaded-game.svg'
+  const text = readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8')
+  assert.ok(checkAsset(text, file).warnings.some((w) => w.rule === 'shaded-outline'))
+  // Removing every stroke from it removes the warning.
+  const bare = text.replace(/ stroke="#[0-9A-Fa-f]{6}"/g, '')
+  assert.ok(!checkAsset(bare, file).warnings.some((w) => w.rule === 'shaded-outline'))
+})

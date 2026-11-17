@@ -128,11 +128,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/ttf",
-    "formats/woff2",
-    "formats/woff",
-    "convert/otf-to-woff2",
-    "apps/font"
-  ]
+  "related": ["formats/ttf", "formats/woff2", "formats/woff"]
 }

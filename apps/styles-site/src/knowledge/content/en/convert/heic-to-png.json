@@ -2,7 +2,7 @@
   "title": "Convert HEIC to PNG free, in your browser, no upload | GladOffice",
   "description": "Convert iPhone HEIC photos to lossless PNG on your own device. Free, no upload, no account. Orientation applied, location data left out. Steps and answers.",
   "h1": "Convert HEIC to PNG",
-  "lead": "Turn iPhone HEIC photos into PNG files with no further quality loss. The photo is decoded and saved in your browser, so it stays on your device.",
+  "lead": "Turn iPhone HEIC photos into PNG files with no further quality loss.",
   "app": "image",
   "why": {
     "h2": "Why convert HEIC to PNG",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open your photo",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.heic` or `.heif` file. The tab's name ends in `.png` at once, because the Image app opens HEIC but does not write it.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open your photo",
-      "text": "Choose File › Open… and pick the `.heic` or `.heif` file. The tab's name ends in `.png` at once, because the Image app opens HEIC but does not write it.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "apps/web/src/file-kind.ts picture openOnly",
         "packages/image-editor/src/shell.svelte.ts mountEditor name",
@@ -41,7 +35,7 @@
     },
     {
       "title": "Choose where it goes",
-      "text": "Where your browser lets GladOffice write files, you pick the place and name. Otherwise the PNG is downloaded. The HEIC file is not changed.",
+      "text": "Where your browser lets GladOffice write files, you pick the place and name. Otherwise the PNG is downloaded.",
       "src": [
         "docs/spec/shell.md › Files, Saving"
       ]

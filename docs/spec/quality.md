@@ -238,7 +238,12 @@ covered: an editor's code, a template, its pictures, a font and the converter.
   fragment changes no request). If any still fail, name the families and ask
   the user to check the connection and retry or explicitly export with fallback fonts.
   Cancel leaves the document and export dialog open. The new warning stays English
-  until the translation pass.
+  until the translation pass. An export through the workspace control (an AI's, or
+  Batch convert's; conversions.md 10.3) asks nothing: it exports with the fallback fonts
+  and the returned file's `notices` name the families ("Some fonts could not be
+  downloaded: {fonts}. Exported with fallback fonts."). Acceptance: `an export through
+  the workspace control never asks about missing fonts`
+  (`packages/artboard/src/mount.test.ts`).
 - **Try again recovers.** Once the connection is back, Try again in the failure panel
   opens the editor, the template or the converted file; a reopened document loads its
   fonts.
@@ -565,7 +570,7 @@ the local machine keeps focused runs during development.
   Firefox and WebKit on Linux in eight shards each, and on Chromium and WebKit on macOS and
   Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
   report per OS. Each of the template-site, picture-site and font-site modes,
-  flow-export and video-glyphs (with the artboard render harness) has its own job with its own build and
+  flow-export, video-glyphs and video-strokes (with the artboard render harness) has its own job with its own build and
   servers (`docs/testing/e2e.md`), and the style site its own build and run, each with its
   HTML report.
 - **Reports and retries.** Every browser job keeps its traces of failed tests (`traces-*`).
@@ -986,9 +991,11 @@ preview worker, within its gzip budget`.
   (`i18n/`, `locales/`), tests, fixtures, vendored code and the template library. A clone is
   15 lines and 80 tokens or more; files over 1,000 lines are not scanned (jscpd's default,
   the file-size ceiling above). Two limits on the duplicated share of lines: **code** (every
-  format but CSS, the scripts and markup of Svelte files included) at most 0.25 %, and
-  **CSS** (stylesheets and Svelte `<style>` blocks) at most 2.0 %: the Tailwind removal left
-  2.8 %, and the shared artboard and PDF classes took it to 1.7 % (2026-11-15). A failure
+  format but CSS, the scripts and markup of Svelte files included) at most 0.08 %, and
+  **CSS** (stylesheets and Svelte `<style>` blocks) at most 1.83 %: the Tailwind removal left
+  2.8 %, and the shared artboard and PDF classes took it to 1.7 % (2026-11-15); the reuse
+  audit's third wave measured code 0.07 % and CSS 1.73 %, and the limits sit just above
+  (2026-11-16). A failure
   lists the largest clones. One scan takes about 2.5 minutes and 2.5 GB, inside Node's
   default heap. Acceptance (`tools/tests/check-duplicates.test.mjs`):
   `splits jscpd's figures into code and CSS`, `fails only past a limit and names it`,
@@ -1119,6 +1126,25 @@ editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `Sheets dialogs are nati
 Escape (cancel) closes and focus returns to the opener`, `Escape in a search field that has
 text closes the dialog`, `a click on the Sheets backdrop cancels; one on the card or its padding does
 not` (`apps/sheets/tests/modal-dialog.test.ts`).
+- **One modal action** does all of the above for the dialogs the editors open on use: `modal`
+  in `@gladoffice/ui/modal` (from the Sheets one, reuse audit 2026-11-15), with `onBackdrop`
+  for the backdrop press. It listens for keys after the dialog's controls, Svelte's delegated
+  handlers included, so a picker inside closes on Escape alone; it keeps Escape and Tab
+  from the editor's shortcuts; the first focus is a control the dialog focused itself, else
+  `[data-autofocus]`, else the first control that is not a `[data-close]` button; the opener
+  gets the focus back unless the user moved it elsewhere. The Docs and Sheets dialog shells
+  and the artboard `Modal.svelte` use it. The PDF editor's `Modal.svelte`, XFA warning and
+  CJK region dialogs and the artboard choice dialog keep their own code: they are in their
+  editors' first open, where the action would add a request and bytes (2026-11-16); the PDF
+  modal focuses its first control, its close button (`PDF modal focuses its first control
+  and returns focus to the launcher on close`). The shell's own dialogs (`apps/web`, always
+  mounted and closed through `close()`), the picture editor's batch dialog and the music
+  library (their own chunks), Docs' image viewer (its own keys) and Paste Special (moved
+  after it opens) and the PDF busy overlay (reopens itself) keep their own too. Acceptance
+  (`packages/ui/tests/modal.test.ts`): `opens modal and focuses its first control, not the
+  close button`, `Escape closes it once, also from a search field with text; not while
+  composing or handled`, `gives the focus back to the opener on close, unless the user moved
+  it elsewhere`.
 - **Anchored lists fall back to a plain position**: the shared dropdown list
   (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour
   panels (`.menu-select-drop`, `.sheets-color-pop`, `apps/sheets/src/renderer/styles.css`)

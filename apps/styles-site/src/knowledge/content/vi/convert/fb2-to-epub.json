@@ -1,0 +1,71 @@
+{
+  "title": "Đổi FB2 sang EPUB miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi sách FictionBook (FB2) sang EPUB trên thiết bị. Mục thành chương, giữ ghi chú và ảnh, xử lý bảng mã Cyrillic. Miễn phí.",
+  "h1": "Đổi FB2 sang EPUB",
+  "lead": "Chuyển FictionBook thành EPUB mà Apple Books, Kobo và phần lớn ứng dụng đọc mở được.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi FB2 sang EPUB",
+    "text": "FB2 phổ biến với sách Nga và Đông Âu, nhưng nhiều máy đọc, ứng dụng ngoài khu vực không mở. EPUB là tiêu chuẩn gần như tất cả đều đọc."
+  },
+  "steps": [
+    {
+      "title": "Chọn FB2",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.fb2` hoặc thả vào cửa sổ GladOffice. Cần giải nén `.fb2.zip` trước; [ứng dụng Tệp nén](apps/archive) làm được."
+    },
+    {
+      "title": "Lưu dưới dạng EPUB",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Sách điện tử EPUB (.epub)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi mục cấp cao nhất thành chương riêng, cùng tiêu đề, đề từ, thơ và trích dẫn."
+    },
+    {
+      "text": "Ghi chú thành chương riêng cùng liên kết tới chúng."
+    },
+    {
+      "text": "Ảnh lưu trong FB2 được ghi thành tệp ảnh riêng."
+    },
+    {
+      "text": "Bìa, tiêu đề, tác giả, ngôn ngữ, ngày và phần giới thiệu thành mô tả sách."
+    },
+    {
+      "text": "Mục lục."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Văn bản bảng mã Cyrillic hoặc khác được ghi thành UTF-8 mà mọi trình đọc EPUB yêu cầu."
+    },
+    {
+      "text": "FB2 không có định kiểu riêng nên EPUB dùng kiểu mặc định đơn giản của trình đọc cho tiêu đề, đề từ và thơ."
+    },
+    {
+      "text": "Thể loại, dịch giả và lịch sử tài liệu không được chuyển theo."
+    }
+  ],
+  "faq": [
+    {
+      "q": "FB2 hiện chữ lạ ở nơi khác. EPUB có đúng không?",
+      "a": "Có, miễn FB2 nêu bảng mã ở dòng đầu như thông thường. GladOffice đọc bảng mã đó và ghi EPUB bằng UTF-8."
+    },
+    {
+      "q": "Tôi có thể mở .fbz hoặc .fb2.zip không?",
+      "a": "Không trực tiếp. Mở `.fb2.zip` trong [ứng dụng Tệp nén](apps/archive), bấm đúp `.fb2` bên trong; tệp mở ở Sách điện tử để lưu EPUB. `.fbz` cũng là ZIP nhưng GladOffice không mở đuôi đó: hãy đổi đuôi bản sao thành `.zip` trước."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-pdf",
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "formats/fb2",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

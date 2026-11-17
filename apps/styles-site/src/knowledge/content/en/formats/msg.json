@@ -153,11 +153,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/eml",
-    "formats/pdf",
-    "convert/msg-to-eml",
-    "convert/msg-to-pdf",
-    "apps/email"
-  ]
+  "related": ["formats/eml", "formats/pdf", "formats/html"]
 }

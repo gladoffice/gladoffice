@@ -2,7 +2,7 @@
   "title": "Convert TOML to JSON free in your browser, no upload | GladOffice",
   "description": "Turn a TOML file such as pyproject.toml or Cargo.toml into JSON. Free, no upload. How tables, dates, floats and comments come out on the JSON side.",
   "h1": "Convert TOML to JSON",
-  "lead": "Turn a TOML settings file into JSON for a script, an API or a tool that reads JSON. Tables become nested objects, and the file stays on your device.",
+  "lead": "Turn a TOML settings file into JSON for a script, an API or a tool that reads JSON. Tables become nested objects.",
   "app": "text",
   "why": {
     "h2": "Why convert TOML to JSON",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the Code & Text app",
-      "text": "Press **Open Code & Text** on this page.",
-      "src": [
-        "docs/spec/shell.md › New links"
-      ]
-    },
-    {
       "title": "Open your TOML file",
-      "text": "Choose File › Open… and pick the `.toml` file, or drop it on the window.",
+      "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.toml` file, or drop it on the window.",
       "src": [
+        "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts code toml"
       ]
     },
@@ -36,9 +30,10 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the new JSON file. Your TOML file is not changed.",
+      "text": "The JSON is written as a new file; the tab stays on your TOML.",
       "src": [
-        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\""
+        "apps/code/src/save-formats.ts codeSaveFormats (every conversion but JSON to YAML is export: a copy)",
+        "docs/spec/conversions.md › 5 (A lossy conversion writes a copy)"
       ]
     }
   ],

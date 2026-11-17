@@ -2,7 +2,7 @@
   "title": "Convert PSD to PNG free, without Photoshop | GladOffice",
   "description": "Convert Photoshop PSD files to PNG on your own device, without Photoshop. Layers, masks and blend modes flattened, transparency kept. Free, no account.",
   "h1": "Convert PSD to PNG",
-  "lead": "Get a PNG out of a Photoshop file without Photoshop. The Image app opens the PSD with its layers in your browser, and saves the image as PNG.",
+  "lead": "Get a PNG out of a Photoshop file without Photoshop. The Image app opens the PSD with its layers, and saves the image as PNG.",
   "app": "image",
   "why": {
     "h2": "Why convert PSD to PNG",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. A new, blank image opens.",
+      "title": "Open the PSD",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.psd` file. Its layers appear in the layer list with their names.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture (aliases image, photo)"
-      ]
-    },
-    {
-      "title": "Open the PSD",
-      "text": "Choose File › Open… and pick the `.psd` file. Its layers appear in the layer list with their names.",
-      "src": [
+        "apps/web/src/new-links.ts picture (aliases image, photo)",
         "packages/ui/src/strings-file-menu.ts open",
         "e2e/web/image-editor.spec.ts a PSD opens with its layers and saves as TIFF",
         "docs/spec/image-editor.md › Formats (PSD)"
@@ -40,7 +34,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. The PSD is not changed.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
@@ -68,13 +62,6 @@
       "text": "Layers placed at an offset land in the right place.",
       "src": [
         "packages/image-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity (a layer at an offset lands there)"
-      ]
-    },
-    {
-      "text": "The pixel size, up to 4096 pixels on the longer side.",
-      "src": [
-        "packages/image-editor/src/doc.ts MAX_SIDE",
-        "packages/image-editor/src/codec.ts decode (PSD)"
       ]
     }
   ],

@@ -2,7 +2,7 @@
   "title": "Convert ICS to CSV free, one row per event | GladOffice",
   "description": "Export the events of an ICS calendar to a CSV file: title, start, end, all day, location, description and repeat rule. Free, in your browser, no upload.",
   "h1": "Convert ICS to CSV",
-  "lead": "Turn a calendar file into a table with one row per event, ready for a spreadsheet or a script. The calendar is read and the CSV written on your device.",
+  "lead": "Turn a calendar file into a table with one row per event, ready for a spreadsheet or a script.",
   "app": "calendar",
   "why": {
     "h2": "Why convert ICS to CSV",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Calendar & Contacts app",
-      "text": "Press **Open Calendar & Contacts** on this page. The app asks for a calendar or contacts file.",
+      "title": "Open your ICS",
+      "text": "Press **Open Calendar & Contacts** on this page, then choose the `.ics` file. Check the events in the List or Month view.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Open your ICS",
-      "text": "Choose the `.ics` file. Check the events in the List or Month view.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "docs/spec/viewers.md › Calendar and contacts",
         "packages/viewer-calendar/src/locales/en.ts list month"
       ]

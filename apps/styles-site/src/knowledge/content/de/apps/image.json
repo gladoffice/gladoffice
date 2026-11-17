@@ -1,0 +1,167 @@
+{
+  "title": "Bilder kostenlos mit Ebenen im Browser bearbeiten | GladOffice",
+  "description": "Bearbeiten Sie Fotos mit Ebenen, Auswahlen, Pinseln, Retusche und Kurven. Öffnet PSD, HEIC, TIFF und AVIF. Kostenlos, ohne Upload oder Konto, auch offline.",
+  "h1": "Fotos und Bilder mit Ebenen im Browser bearbeiten",
+  "lead": "Öffnen Sie ein Foto, einen Screenshot oder eine Photoshop-Datei, bearbeiten Sie sie mit Ebenen, Auswahlen, Pinseln und Retuschewerkzeugen und speichern Sie als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP oder ICO.",
+  "fan": [
+    "webp",
+    "png",
+    "jpg",
+    "psd",
+    "heic"
+  ],
+  "glance": [
+    {
+      "label": "Wird als PNG gespeichert",
+      "text": "`svg`, `heic`, `heif`, `jxl` und Kamera-RAW-Dateien (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) werden geöffnet. Speichern schreibt ein PNG neben das Original."
+    },
+    {
+      "label": "Qualität",
+      "text": "Speichern unter… JPEG, WebP oder AVIF fragt nach einer Qualität von 1 bis 100 und zeigt die resultierende Dateigröße. Der Startwert ist 90, bei AVIF 60."
+    },
+    {
+      "label": "Maximale Bildgröße",
+      "text": "4096 px an der längeren Seite. Größere Bilder werden beim Öffnen verkleinert."
+    },
+    {
+      "label": "Neues Bild",
+      "text": "Weiß, 1200 × 800 px."
+    },
+    {
+      "label": "Auch in anderen Apps",
+      "text": "**Bild bearbeiten** bei einem Bild in den Apps Dokument, Tabelle, Präsentation, Design, Website & App und PDF öffnet denselben Editor."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Ebenen, Masken und Mischmodi",
+      "text": "Fügen Sie Ebenen hinzu, duplizieren, sortieren, verstecken und verbinden Sie sie, jeweils mit eigener Deckkraft. Ebenen unterstützen Masken, 16 Mischmodi, Gruppen und Einstellungsebenen."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Auswahlen",
+      "text": "Rechteckauswahl, Ellipsenauswahl, Lasso, Polygon-Lasso, Magnetisches Lasso, Nach Farbe auswählen und Schnellauswahl sowie Auswahl › Motiv auswählen. Das Werkzeug Zeichenstift erstellt einen Pfad, der zur Auswahl, Füllung oder Kontur wird. Umschalt erweitert eine Auswahl, Alt zieht davon ab."
+    },
+    {
+      "glyph": "brush",
+      "title": "Pinsel und Malwerkzeuge",
+      "text": "Pinsel, Radierer, Wischfinger, Füllwerkzeug, Verlauf, Formen, Weichzeichnen, Scharfzeichnen, Abwedler und Nachbelichter. Der Stiftdruck verändert die Pinselgröße."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retuschieren und Objekte entfernen",
+      "text": "Kopierstempel, Reparaturpinsel, Bereichsreparaturpinsel, Ausbessern und Inhaltsbasiert füllen. Umranden Sie ein Objekt, und der Bereich wird aus dem übrigen Bild gefüllt."
+    },
+    {
+      "glyph": "crop",
+      "title": "Zuschneiden, transformieren und verformen",
+      "text": "Schneiden Sie mit freiem oder festem Seitenverhältnis zu und richten Sie um bis zu 45° gerade aus. Spiegeln, drehen Sie um 90°, skalieren oder ziehen Sie an den vier Ecken, um die Perspektive zu ändern. Die Gitterverformung biegt das Bild mit einem Punktraster. Filter › Verflüssigen verschiebt, dreht, zieht zusammen und bläht auf."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Farbanpassungen",
+      "text": "Das Menü Bild enthält Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Schwellenwert, Verlaufsumsetzung, Farben umkehren und Sättigung verringern mit Live-Vorschau. Die meisten funktionieren auch als später änderbare Einstellungsebenen. Das Menü Filter ergänzt Gaußscher Weichzeichner, Unscharf maskieren, Rauschen hinzufügen, Rauschen reduzieren und Mosaik."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Hintergrund entfernen",
+      "text": "Bild › Hintergrund entfernen schneidet das Motiv auf Ihrem Gerät frei. Die Farben behalten ihre volle Auflösung."
+    },
+    {
+      "glyph": "type",
+      "title": "Text",
+      "text": "Klicken Sie zum Schreiben mit einer beliebigen Schrift aus der Liste, in jeder Größe und Farbe, fett oder normal, horizontal oder von oben nach unten, mit Kontur und Schatten. Der Text wird zu einer eigenen Ebene."
+    },
+    {
+      "glyph": "file-image",
+      "title": "Photoshop-Dateien mit ihren Ebenen",
+      "text": "Eine PSD-Datei öffnet sich mit Ebenen, Gruppen, Masken und Mischmodi und wird genauso zurückgespeichert, einschließlich des zusammengefügten Bildes."
+    },
+    {
+      "glyph": "images",
+      "title": "Bildbibliothek",
+      "text": "Datei › Aus der Bildbibliothek öffnen durchsucht die GladOffice-Bildbibliothek nach Thema, Stil oder Farbe und öffnet ein Bild in einem neuen Tab. Bild › Aus der Bildbibliothek einfügen fügt eines als neue Ebene hinzu."
+    },
+    {
+      "glyph": "history",
+      "title": "Protokollbereich",
+      "text": "Jede Änderung ist ein benannter Schritt. Die letzten 100 bleiben erhalten. Klicken Sie auf einen Schritt, um zu ihm zurückzukehren."
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Bildgröße und Qualität",
+      "text": "Bild › Bildgröße… legt Breite und Höhe in Pixeln oder Prozent mit Proportionen beibehalten fest und skaliert alle Ebenen in einem Schritt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "list": [
+        {
+          "text": "[PNG](formats/png) erhält Transparenz ohne Verluste."
+        },
+        {
+          "text": "[JPEG](formats/jpg) wird auf weißem Hintergrund geschrieben, da JPEG keine Transparenz hat, mit der unter Speichern unter… gewählten Qualität."
+        },
+        {
+          "text": "[AVIF](formats/avif) wird in jedem Browser mit dem eigenen Encoder von GladOffice geschrieben, [WebP](formats/webp) mit dem browserinternen Encoder."
+        },
+        {
+          "text": "Alle Formate außer [PSD](formats/psd) speichern das sichtbare Bild mit zusammengefügten Ebenen."
+        },
+        {
+          "text": "[GIF](formats/gif) macht jede sichtbare Ebene von unten nach oben zu einem Einzelbild einer Endlosschleife im Abstand von 100 ms. Datei › Ebenen als Bilder exportieren… speichert jede Ebene als PNG in einer ZIP-Datei."
+        },
+        {
+          "text": "[TIFF](formats/tiff) wird unkomprimiert geschrieben, daher sind die Dateien groß."
+        },
+        {
+          "text": "[ICO](formats/ico) enthält das Bild mit 16, 32, 48 und 256 px, jeweils in ein Quadrat eingepasst. [BMP](formats/bmp) ist unkomprimiert mit 32-Bit. TGA hat 32-Bit oder ohne Transparenz 24-Bit und nutzt Lauflängenkodierung."
+        }
+      ]
+    },
+    {
+      "h2": "Browserunterstützung",
+      "list": [
+        {
+          "text": "HEIC öffnet sich in Safari sowie in Chrome oder Edge unter Windows oder macOS. Firefox und die meisten Linux-Browser können es nicht öffnen."
+        },
+        {
+          "text": "WebP wird mit dem browserinternen Encoder geschrieben, den Chrome, Edge und Firefox haben. Safari hat keinen. Dort erhält die Datei deshalb PNG-Daten unter dem Namen `.webp`."
+        },
+        {
+          "text": "JPEG XL öffnet sich nur, wenn der Browser es decodieren kann, derzeit also in Safari."
+        }
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Der Editor arbeitet mit 8 Bit je Farbkanal. Ein 16-Bit-PNG, -TIFF oder -PSD öffnet sich mit 8 Bit."
+        },
+        {
+          "text": "Ein geändertes Bild wird nur mit seinen Pixeln gespeichert. Kameradaten, Standort und Farbprofile werden nicht geschrieben. Ein unverändertes Bild wird wie die Originaldatei gespeichert."
+        },
+        {
+          "text": "Animiertes WebP, PNG oder AVIF öffnet sich mit dem ersten Einzelbild. Ein animiertes GIF öffnet sich mit allen Einzelbildern, aber deren Zeitabstände bleiben nicht erhalten."
+        },
+        {
+          "text": "Eine Kamera-RAW-Datei öffnet sich als das von der Kamera darin gespeicherte Vorschaubild, nicht mit den vollständigen RAW-Daten. Der Editor weist darauf hin."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Das Öffnen von OpenEXR- und Radiance-HDR-Bildern ist in Vorbereitung.",
+      "coming": true
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/svg"
+  ]
+}

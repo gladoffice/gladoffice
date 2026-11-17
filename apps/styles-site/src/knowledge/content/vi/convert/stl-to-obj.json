@@ -1,0 +1,68 @@
+{
+  "title": "Đổi STL sang OBJ miễn phí, không tải lên | GladOffice",
+  "description": "Đổi lưới STL thành Wavefront OBJ cho chương trình 3D ngay trên thiết bị. Giữ mọi tam giác, pháp tuyến và màu sắc. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi STL sang OBJ",
+  "lead": "Lưu tệp in 3D thành OBJ cho chương trình 3D, công cụ trò chơi hoặc tập lệnh đọc OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Vì sao nên đổi STL sang OBJ",
+    "text": "OBJ là định dạng trao đổi phổ biến cho chương trình 3D, có thể chứa tọa độ kết cấu và tên vật liệu mà STL không hỗ trợ. Một số công cụ nhập OBJ nhưng không nhập STL."
+  },
+  "steps": [
+    {
+      "title": "Chọn STL",
+      "text": "Nhấn **Mở Mô hình 3D** trên trang này, rồi chọn tệp `.stl` dạng nhị phân hoặc văn bản. Mô hình hiển thị màu xám hoặc màu riêng nếu có."
+    },
+    {
+      "title": "Lưu dưới dạng OBJ",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Mô hình 3D Wavefront OBJ (.obj)** dưới Loại tệp, rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi tam giác, ở cùng tọa độ."
+    },
+    {
+      "text": "Pháp tuyến của mỗi tam giác, được ghi cho từng góc của tam giác đó."
+    },
+    {
+      "text": "Màu của STL có màu, dưới dạng màu đỉnh sau mỗi vị trí."
+    }
+  ],
+  "changes": [
+    {
+      "text": "STL lưu riêng các góc của mỗi tam giác, và OBJ cũng vậy: một góc chung của sáu tam giác được ghi sáu lần. OBJ lớn hơn mức cần thiết và chương trình 3D có thể hiển thị các mặt rời nhau cho đến khi bạn hợp nhất các đỉnh."
+    },
+    {
+      "text": "OBJ là văn bản nên lớn gấp vài lần STL nhị phân."
+    },
+    {
+      "text": "Không ghi vật liệu hay tệp `.mtl`: màu xám trình xem hiển thị không thuộc OBJ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Đơn vị giữ nguyên",
+      "paragraphs": [
+        "Cả STL lẫn OBJ đều không lưu đơn vị, và các số được chuyển sang nguyên vẹn. Nếu STL dùng mili mét, hãy đặt mili mét khi nhập OBJ."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao OBJ của tôi trông rõ từng mặt?",
+      "a": "STL có một pháp tuyến mỗi tam giác và OBJ giữ chúng, nên mỗi tam giác được đổ bóng phẳng. Hãy dùng tính năng đổ bóng mượt của chương trình 3D sau khi nhập."
+    },
+    {
+      "q": "Tôi có thể thêm kết cấu cho OBJ không?",
+      "a": "Không phải trong GladOffice. OBJ không có tọa độ kết cấu vì STL không có. Trước tiên hãy trải UV mô hình trong một chương trình 3D."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/stl",
+    "formats/obj"
+  ]
+}

@@ -8,6 +8,7 @@ import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 import type { OfficeFile } from '@gladoffice/platform'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
+import { repairPackage } from '@gladoffice/ooxml-repair'
 
 const worker = vi.hoisted(() => ({
   opened: [] as string[],
@@ -18,6 +19,8 @@ const worker = vi.hoisted(() => ({
   csv: [] as { text: string; skeleton: Uint8Array; name: string; delimiter?: string }[],
   /** what the editor's save plan writes */
   planned: new Uint8Array([9, 9]) as Uint8Array,
+  /** archives the save plans wrote */
+  writes: 0,
 }))
 
 vi.mock('@gladoffice/xlsx-wasm', () => ({
@@ -62,8 +65,15 @@ vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', async (importOriginal) =>
 }))
 vi.mock('../src/web/archive-source', () => ({
   browserEntrySource: async () => ({ has: async () => false }),
-  applyBrowserPlan: async () => worker.planned,
+  applyBrowserPlan: async () => {
+    worker.writes += 1
+    return worker.planned
+  },
 }))
+vi.mock('@gladoffice/ooxml-repair', async (importOriginal) => {
+  const repair = await importOriginal<typeof import('@gladoffice/ooxml-repair')>()
+  return { ...repair, repairPackage: vi.fn(repair.repairPackage) }
+})
 vi.mock('../src/web/save-plan', () => ({
   planWorkbookChanges: async () => ({ touchedEntries: [] }),
 }))
@@ -152,10 +162,14 @@ async function mount({
   // what App.tsx does when the shell asks for the bytes
   const requests: { background?: boolean }[] = []
   let reopen = false
+  // the journal: each edit changes the save request
+  let edits = 0
   api.onCloseSaveRequest(async (request: { background?: boolean }) => {
     requests.push(request)
     const web = (window as any).gladofficeWeb
-    await web.runSave(() => api.saveWorkbookEdits({ sessionId: metadata.sessionId, reopen }))
+    await web.runSave(() =>
+      api.saveWorkbookEdits({ sessionId: metadata.sessionId, reopen, edits: [edits] }),
+    )
     api.reportCloseSaveResult(true)
   })
   return {
@@ -167,6 +181,9 @@ async function mount({
     requests,
     splitSave: () => {
       reopen = true
+    },
+    edit: () => {
+      edits += 1
     },
   }
 }
@@ -180,6 +197,8 @@ beforeEach(() => {
   worker.csv.length = 0
   worker.failOpen.clear()
   worker.planned = new Uint8Array([9, 9])
+  worker.writes = 0
+  vi.mocked(repairPackage).mockClear()
 })
 
 describe('saving through the shell', () => {
@@ -238,6 +257,29 @@ describe('saving through the shell', () => {
     await bridge.save({ onProgress })
     // started, then source read, plan built and archive written
     expect(onProgress).toHaveBeenCalledTimes(4)
+  })
+
+  it('a Save right after the recovery capture of the same edits writes and repairs once', async () => {
+    const { bridge } = await mount()
+    const recovery = await bridge.save({ background: true })
+    const saved = await bridge.save()
+    expect(worker.writes).toBe(1)
+    expect(repairPackage).toHaveBeenCalledTimes(1)
+    expect(saved.bytes).toEqual(recovery.bytes)
+    // each capture hands out bytes of its own
+    expect(saved.bytes).not.toBe(recovery.bytes)
+    bridge.dispose()
+  })
+
+  it('an edit after the recovery capture is written again', async () => {
+    const { bridge, edit } = await mount()
+    await bridge.save({ background: true })
+    edit()
+    worker.planned = new Uint8Array([8, 8])
+    expect((await bridge.save()).bytes).toEqual(new Uint8Array([8, 8]))
+    expect(worker.writes).toBe(2)
+    expect(repairPackage).toHaveBeenCalledTimes(2)
+    bridge.dispose()
   })
 
   it('a failing merge source closes the sessions already opened', async () => {
@@ -676,6 +718,51 @@ describe('delimited saves', () => {
     await expect(bridge.save()).rejects.toMatchObject({ name: 'AbortError' })
     hooks.choose.mockResolvedValueOnce('keep')
     expect((await bridge.save()).name).toBe('Data.csv')
+    bridge.dispose()
+  })
+
+  it('Save As CSV with agent asks nothing', async () => {
+    const order: string[] = []
+    const hooks = {
+      ...delimited(true, 'cancel'),
+      // an agent's save waits for the full load first
+      fullLoad: vi.fn(async () => void order.push('full load')),
+    }
+    hooks.request.mockImplementation((format: 'csv' | 'tsv') => {
+      order.push(`request ${format}`)
+      return { fileName: `Data.${format}`, content: 'a,b\r\n' }
+    })
+    const { bridge } = await mount({ file: book('Data.xlsx'), delimited: hooks })
+    for (const format of ['csv', 'tsv'] as const) {
+      const saved = await bridge.save({ format, agent: true })
+      expect(saved.name).toBe(`Data.${format}`)
+      expect(hooks.request).toHaveBeenLastCalledWith(format)
+    }
+    expect(hooks.choose).not.toHaveBeenCalled()
+    expect(order).toEqual(['full load', 'request csv', 'full load', 'request tsv'])
+    // a user's Save As starts no full load
+    await bridge.save({ format: 'csv' }).catch(() => {})
+    expect(hooks.fullLoad).toHaveBeenCalledTimes(2)
+    bridge.dispose()
+  })
+
+  it('Save As CSV while the workbook is still opening answers not ready', async () => {
+    // before the controller connects, its idle actions answer nothing; once it has
+    // connected but the sheet has not started, the text request is null
+    const hooks = {
+      prepare: vi.fn(async () => undefined as unknown as boolean),
+      choose: vi.fn(async () => 'keep' as const),
+      request: vi.fn(() => null),
+      fullLoad: vi.fn(async () => {}),
+    }
+    const { bridge } = await mount({ file: book('Data.xlsx'), delimited: hooks })
+    for (const agent of [true, false])
+      await expect(bridge.save({ format: 'csv', agent })).rejects.toMatchObject({
+        name: 'EditorNotReadyError',
+      })
+    // the sheet is there: the same save goes through
+    hooks.request.mockReturnValue({ fileName: 'Data.csv', content: 'a,b\r\n' } as never)
+    expect((await bridge.save({ format: 'csv', agent: true })).name).toBe('Data.csv')
     bridge.dispose()
   })
 

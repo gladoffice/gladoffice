@@ -13,18 +13,10 @@
   "glance": [
     {
       "label": "Edits the font",
-      "text": "No. The Font app is a viewer: its File menu has Open and Save As, and Save As writes a converted copy.",
+      "text": "No. The Font app is a viewer.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "docs/spec/shell.md › Shared editor File menu"
-      ]
-    },
-    {
-      "label": "Saves fonts as",
-      "text": "TTF (OTF when the font has CFF outlines) and WOFF2",
-      "src": [
-        "packages/viewer-font/src/viewer.svelte.ts converters",
-        "apps/web/src/i18n/en.ts saveFormat_ttf saveFormat_otf saveFormat_woff2"
       ]
     },
     {
@@ -126,7 +118,7 @@
   ],
   "sections": [
     {
-      "h2": "What the Font app does not show",
+      "h2": "Limits",
       "list": [
         {
           "text": "The font's OpenType features (such as ligatures or small capitals) and its kerning pairs are not listed. The app reads only the `name`, `head`, `maxp`, `cmap` and `fvar` tables.",
@@ -176,17 +168,11 @@
     },
     {
       "q": "Can I convert OTF to TTF?",
-      "a": "No. The Font app does not convert CFF outlines to TrueType outlines. Save As offers OTF for a font with CFF outlines and TTF for a font with TrueType outlines.",
+      "a": "No. The Font app does not convert CFF outlines to TrueType outlines.",
       "src": [
         "packages/viewer-font/src/viewer.svelte.ts info.cff"
       ]
     }
   ],
-  "related": [
-    "formats/woff2",
-    "formats/ttf",
-    "formats/otf",
-    "convert/ttf-to-woff2",
-    "convert/woff2-to-ttf"
-  ]
+  "related": ["apps/design", "apps/site", "apps/text"]
 }

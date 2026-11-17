@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { listHomeCategories, type HomeCategory } from './file-kind'
 import { currentKind } from './renamed-kinds'
-import { homeCardRegistry } from './shell-registry'
+import { homeCardRegistry, homePageCards, type HomePageId } from './shell-registry'
 
 export type HomeSection = 'templates' | 'music' | 'recent'
-/** a create card: an editor's, or Other viewers, which opens the viewers page (viewers.md) */
-export type HomeCard = HomeCategory['id'] | 'viewers'
+/** a create card: an editor's, or a page card, which opens its page (shell.md, Batch convert page) */
+export type HomeCard = HomeCategory['id'] | HomePageId
 export type HomeItem = HomeCard | HomeSection | 'install'
 interface HomeLayout {
   version: 1
@@ -15,20 +15,25 @@ interface HomeLayout {
 }
 const homeLayoutKey = 'gladoffice-home-layout'
 const sectionIds: HomeSection[] = ['templates', 'music', 'recent']
+/** the page cards' ids, in their order (shell-registry.ts) */
+const pageCardIds: HomePageId[] = homePageCards.map(({ id }) => id)
 /**
- * the create cards in their default order: the editors', then Other viewers last; the 3D,
+ * the create cards in their default order: the editors', then the page cards last; the 3D,
  * SVG and Video cards only with their switches on (architecture.md, Feature switches)
  */
 export const listHomeCards = (
   with3d?: boolean,
   withSvg?: boolean,
   withVideo?: boolean,
-): HomeCard[] => [...listHomeCategories(with3d, withSvg, withVideo).map(({ id }) => id), 'viewers']
+): HomeCard[] => [
+  ...listHomeCategories(with3d, withSvg, withVideo).map(({ id }) => id),
+  ...pageCardIds,
+]
 export const homeCards = listHomeCards()
 const itemIds = [...homeCards, ...sectionIds, 'install']
 const cardIds = homeCards
 /** cards added after layouts were first saved: one saved without them gets them (shell.md) */
-const laterCards: HomeCard[] = ['audio', 'svg', 'scene3d', 'movie', 'viewers']
+const laterCards: HomeCard[] = ['audio', 'svg', 'scene3d', 'movie', ...pageCardIds]
 const defaults = (): HomeLayout => ({
   version: 1,
   hidden: [],
@@ -37,7 +42,7 @@ const defaults = (): HomeLayout => ({
 })
 
 /**
- * every card once; a layout saved before Audio, SVG, Video and Other viewers existed lacks
+ * every card once; a layout saved before Audio, SVG, Video and the page cards existed lacks
  * only those (`withLaterCards` puts them in)
  */
 const validCards = (cards: unknown[]) =>

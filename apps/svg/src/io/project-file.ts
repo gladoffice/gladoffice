@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type {
   AnimTrack,
+  AssetInfo,
   Bone,
   BoneId,
   Easing,
@@ -12,6 +13,7 @@ import type {
   Project,
   SceneNode,
   Stroke,
+  Swatch,
   SvgRect,
   Transform,
   Vec2,
@@ -208,11 +210,12 @@ function readPreserved(value: unknown, path: string, warnings: WarningList): Pre
 
 function readGradientStop(value: unknown, path: string, warnings: WarningList): GradientStop {
   const object = objectAt(value, path)
-  warnUnknown(object, ['offset', 'color', 'opacity'], path, warnings)
+  warnUnknown(object, ['offset', 'color', 'opacity', 'swatch'], path, warnings)
   return {
     offset: numberAt(object.offset, `${path}.offset`),
     color: stringAt(object.color, `${path}.color`),
     opacity: numberAt(object.opacity, `${path}.opacity`),
+    ...(typeof object.swatch === 'string' ? { swatch: object.swatch } : {}),
   }
 }
 
@@ -540,6 +543,47 @@ function readIk(value: unknown, warnings: WarningList): IkConstraint[] {
   })
 }
 
+/** Swatches that are well formed (docs/spec/svg-asset-library.md, 11); others are dropped. */
+export function readSwatches(value: unknown): Swatch[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((entry): Swatch[] => {
+    if (!isObject(entry) || typeof entry.id !== 'string' || typeof entry.color !== 'string')
+      return []
+    const tones = isObject(entry.tones)
+      ? Object.entries(entry.tones).filter(
+          (tone): tone is [string, string] => typeof tone[1] === 'string',
+        )
+      : []
+    return [
+      {
+        id: entry.id,
+        color: entry.color,
+        ...(tones.length ? { tones: Object.fromEntries(tones) } : {}),
+      },
+    ]
+  })
+}
+
+function readAsset(value: unknown): AssetInfo | undefined {
+  if (!isObject(value) || typeof value.id !== 'string' || typeof value.rig !== 'string')
+    return undefined
+  const poses: Record<string, Record<string, number>> = {}
+  if (isObject(value.poses)) {
+    for (const [id, pose] of Object.entries(value.poses)) {
+      if (!isObject(pose)) continue
+      poses[id] = Object.fromEntries(
+        Object.entries(pose).filter((entry): entry is [string, number] => isFiniteNumber(entry[1])),
+      )
+    }
+  }
+  return {
+    id: value.id,
+    rig: value.rig,
+    view: typeof value.view === 'string' ? value.view : 'side',
+    ...(Object.keys(poses).length ? { poses } : {}),
+  }
+}
+
 /**
  * Bone references that cannot be followed are dropped: unknown parents become roots, a
  * parent link closing a cycle becomes a root, unknown bones on nodes are detached, bone
@@ -628,6 +672,8 @@ export function deserializeProject(json: string): {
       'bones',
       'boneOrder',
       'ik',
+      'swatches',
+      'asset',
     ],
     'project',
     warnings,
@@ -668,6 +714,8 @@ export function deserializeProject(json: string): {
             : [],
         }),
     ...(object.ik === undefined ? {} : { ik: readIk(object.ik, warnings) }),
+    ...(object.swatches === undefined ? {} : { swatches: readSwatches(object.swatches) }),
+    ...(readAsset(object.asset) ? { asset: readAsset(object.asset) } : {}),
   }
   const project = validateBones(parsed)
   if (project.width <= 0 || project.height <= 0) fail('width and height must be greater than zero')

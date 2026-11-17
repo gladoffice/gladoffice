@@ -2,7 +2,7 @@
   "title": "Convert GLB to OBJ free, in your browser, no upload | GladOffice",
   "description": "Turn a GLB or glTF model into a Wavefront OBJ that older 3D programs import, on your own device. Shapes, UVs and names kept. Free, no upload, no account.",
   "h1": "Convert GLB to OBJ",
-  "lead": "Save a GLB model as OBJ for a 3D program or tool that does not read glTF. The conversion runs in your browser.",
+  "lead": "Save a GLB model as OBJ for a 3D program or tool that does not read glTF.",
   "app": "model",
   "why": {
     "h2": "Why convert GLB to OBJ",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the 3D Model app",
-      "text": "Press **Open 3D Model** on this page. GladOffice asks you for a model file.",
+      "title": "Choose your GLB",
+      "text": "Press **Open 3D Model** on this page, then pick the `.glb` file, or a self-contained `.gltf`, and check that it looks right.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
-    },
-    {
-      "title": "Choose your GLB",
-      "text": "Pick the `.glb` file, or a self-contained `.gltf`, and check that it looks right.",
-      "src": [
+        "apps/web/src/new-links.ts viewerKinds",
         "apps/web/src/file-kind.ts model",
         "packages/viewer-model/src/load.ts loadGltf"
       ]

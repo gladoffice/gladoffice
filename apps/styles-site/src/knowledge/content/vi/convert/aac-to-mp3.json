@@ -1,0 +1,68 @@
+{
+  "title": "Đổi AAC sang MP3 miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi luồng âm thanh .aac thô sang MP3 stereo 192 kbit/s ngay trên thiết bị. Miễn phí, không tải lên hay tài khoản. Những thay đổi và giải đáp.",
+  "h1": "Đổi AAC sang MP3",
+  "lead": "Chuyển tệp `.aac` không có vỏ chứa từ máy ghi, luồng phát hoặc công cụ video thành MP3 phát được trên mọi thiết bị.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao đổi AAC sang MP3",
+    "text": "Tệp `.aac` trần là âm thanh AAC không có vỏ chứa. Một số trình phát, trình chỉnh sửa và trang web không chấp nhận, và định dạng này ít chỗ cho thẻ thông tin. Bản MP3 phát được gần như mọi nơi."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp AAC",
+      "text": "Bấm **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.aac`."
+    },
+    {
+      "title": "Lưu dưới dạng MP3",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp rồi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ thời lượng âm thanh."
+    },
+    {
+      "text": "Các kênh stereo."
+    },
+    {
+      "text": "Chỉnh sửa của bạn, trộn từ mọi rãnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC được giải mã và mã hóa lại thành MP3 ở 192 kbit/s: thêm một bước mất dữ liệu."
+    },
+    {
+      "text": "MP3 có tần số 32, 44.1 hoặc 48 kHz; tần số khác được lấy mẫu lại thành 48 kHz."
+    },
+    {
+      "text": "Luồng mono thành MP3 stereo với âm thanh giống nhau ở hai kênh."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu tệp AAC theo dạng gốc",
+      "paragraphs": [
+        "Ứng dụng Âm thanh không ghi tệp `.aac` trần. Nếu sửa AAC rồi bấm Lưu, tệp thành WAV cùng tên và bản gốc giữ nguyên. Muốn giữ âm thanh AAC, lưu thành **Âm thanh M4A, AAC** trong trình duyệt mã hóa được AAC."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "AAC có tốt hơn MP3 không?",
+      "a": "Ở cùng tốc độ bit, AAC thường nghe hay hơn. Chuyển sang MP3 khi thiết bị hoặc chương trình cần, không phải để tăng chất lượng."
+    },
+    {
+      "q": "Thẻ thông tin có được giữ không?",
+      "a": "Không. MP3 do ứng dụng Âm thanh ghi không có thẻ thông tin."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/opus-to-mp3",
+    "convert/wav-to-mp3",
+    "formats/aac",
+    "formats/mp3"
+  ]
+}

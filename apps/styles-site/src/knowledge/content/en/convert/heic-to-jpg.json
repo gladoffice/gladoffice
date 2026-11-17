@@ -1,8 +1,8 @@
 {
   "title": "Convert HEIC to JPG free, in your browser, no upload | GladOffice",
-  "description": "Convert iPhone HEIC photos to JPG on your own device. Free, no upload, no account. Full resolution kept. Steps, browser support and answers.",
+  "description": "Convert iPhone HEIC photos to JPG on your own device. Free, no upload, no account. Up to 4096 px on the long side. Steps, browser support and answers.",
   "h1": "Convert HEIC to JPG",
-  "lead": "**Convert images.** Turn iPhone photos into JPG files that open everywhere: Windows, websites, email and older apps. The photo is converted on your device and never uploaded.",
+  "lead": "**Convert images.** Turn iPhone photos into JPG files that open everywhere: Windows, websites, email and older apps.",
   "app": "image",
   "why": {
     "h2": "Why convert HEIC?",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Image app",
-      "text": "Press **Open Image** on this page. It opens in your browser; nothing to install.",
+      "title": "Open your HEIC photo",
+      "text": "Press **Open Image** on this page, then choose **File › Open**, or drop the `.heic` file onto the page. You can rotate, crop or touch it up first if you like.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/new-links.ts picture image"
-      ]
-    },
-    {
-      "title": "Open your HEIC photo",
-      "text": "Choose **File › Open**, or drop the `.heic` file onto the page. You can rotate, crop or touch it up first if you like.",
-      "src": [
+        "apps/web/src/new-links.ts picture image",
         "docs/spec/image-editor.md › Formats"
       ]
     },
@@ -42,7 +36,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Your browser asks for a folder (or downloads the file). The original HEIC is not changed.",
+      "text": "Your browser asks for a folder (or downloads the file).",
       "src": [
         "docs/spec/image-editor.md › Formats"
       ]
@@ -50,9 +44,11 @@
   ],
   "kept": [
     {
-      "text": "**Width and height**: the full resolution of the photo.",
+      "text": "**Width and height**: up to 4096 pixels on the longer side. A bigger photo, such as a 48-megapixel shot, opens scaled down to that size.",
       "src": [
-        "packages/image-editor/src/formats/heic.ts readHeif"
+        "packages/image-editor/src/formats/heic.ts readHeif",
+        "packages/image-editor/src/codec.ts decode (MAX_SIDE 4096)",
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {

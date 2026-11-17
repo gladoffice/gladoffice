@@ -25,13 +25,6 @@
       "src": [
         "docs/spec/viewers.md › Kinds, E-book"
       ]
-    },
-    {
-      "label": "Remembers",
-      "text": "Your place, bookmarks, highlights and notes, per book, on this device",
-      "src": [
-        "docs/spec/viewers.md › E-book"
-      ]
     }
   ],
   "features": [
@@ -81,7 +74,7 @@
     {
       "glyph": "images",
       "title": "Comics",
-      "text": "CBZ comic archives open as one image per page, and convert to EPUB, AZW3 or PDF the same way.",
+      "text": "CBZ comic archives open as one image per page.",
       "src": [
         "docs/spec/viewers.md › E-book"
       ]
@@ -89,7 +82,7 @@
   ],
   "sections": [
     {
-      "h2": "Edit as a document",
+      "h2": "With other apps",
       "paragraphs": [
         "One button turns the book into a Word document and opens it in the [Document app](apps/doc). Fix typos, rewrite a chapter or add a cover, then export it as EPUB again."
       ],
@@ -111,7 +104,7 @@
     },
     {
       "q": "Where are my bookmarks and notes kept?",
-      "a": "In your browser's storage on this device, for up to 200 books (the oldest are dropped first). They are never sent anywhere, and they do not follow you to another device or browser. Clearing the browser's site data removes them; the book file itself is never changed.",
+      "a": "In your browser's storage on this device, for up to 200 books (the oldest are dropped first). They do not follow you to another device or browser. Clearing the browser's site data removes them; the book file itself is never changed.",
       "src": [
         "docs/spec/viewers.md › E-book"
       ]
@@ -125,11 +118,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/epub",
-    "apps/doc",
-    "apps/pdf",
-    "apps/text",
-    "apps/archive"
-  ]
+  "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]
 }

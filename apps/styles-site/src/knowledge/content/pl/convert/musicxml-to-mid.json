@@ -1,0 +1,73 @@
+{
+  "title": "MusicXML na MIDI za darmo w przeglądarce | GladOffice",
+  "description": "Zamień MusicXML lub MXL na MIDI dla keyboardu, sekwencera lub DAW. Repetycje, dynamika i pedał są odgrywane. Na urządzeniu, bez wysyłania.",
+  "h1": "Konwersja MusicXML na MIDI",
+  "lead": "Zamień zapisaną partyturę w wykonanie MIDI. GladOffice odgrywa repetycje, dynamikę i ozdobniki i zapisuje je jako zdarzenia MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować MusicXML na MIDI",
+    "text": "Sekwencery, cyfrowe stacje robocze, pianina cyfrowe i aplikacje do ćwiczeń czytają MIDI, nie MusicXML. MIDI pozwala też grać partyturę własnymi brzmieniami instrumentów."
+  },
+  "steps": [
+    {
+      "title": "Otwórz partyturę",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.musicxml` lub `.mxl`. Dla MusicXML z nazwą `.xml` użyj Plik › Importuj…"
+    },
+    {
+      "title": "Odtwórz całość",
+      "text": "Naciśnij **Odtwórz**, aby usłyszeć zawartość MIDI."
+    },
+    {
+      "title": "Eksport MIDI",
+      "text": "Wybierz Plik › Eksportuj › MIDI… Krótki raport wyliczy elementy niemieszczące się w MIDI."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda nuta w dokładnym czasie oraz tempo, metrum i tonacja, także zmiany tempa, stopniowe rit. i accel. w krokach oraz fermaty."
+    },
+    {
+      "text": "Repetycje, volty, D.C. i D.S. rozwinięte w kolejności odtwarzania."
+    },
+    {
+      "text": "Dynamika i akcenty jako siła uderzenia nut, a sustain jako kontroler 64."
+    },
+    {
+      "text": "Tryle, obiegniki i tremolo jako grane nuty; pizzicato przełącza ścieżkę na brzmienie Pizzicato Strings dla tych nut."
+    },
+    {
+      "text": "Ścieżka MIDI na partię, z programem General MIDI instrumentu; perkusja trafia na kanał 10."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Łuki, głosy, artykulacja, określenia ekspresji i inne oznaczenia stają się tylko wykonaniem; wygląd zapisu ginie."
+    },
+    {
+      "text": "Symbole akordów i słowa nie są zapisywane do MIDI."
+    },
+    {
+      "text": "MIDI ma 16 kanałów, z czego jeden dla perkusji, więc partytury z ponad 15 partiami o określonej wysokości nie da się eksportować do MIDI."
+    },
+    {
+      "text": "Plik to MIDI typu 1 przy 480 impulsach na ćwierćnutę."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego MIDI brzmi inaczej w innym programie?",
+      "a": "MIDI przechowuje tylko numer instrumentu, a każdy program ma własne brzmienia. Brzmienia syntezatora GladOffice nie są częścią pliku."
+    },
+    {
+      "q": "Eksport zgłasza za dużo ścieżek. Co mogę zrobić?",
+      "a": "MIDI ma 15 kanałów instrumentów o określonej wysokości. Usuń lub scal partie na karcie **Ścieżki**, aż zostanie najwyżej 15, albo eksportuj grupy partii osobno."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-mp3",
+    "convert/abc-to-mid",
+    "formats/musicxml",
+    "formats/mid"
+  ]
+}

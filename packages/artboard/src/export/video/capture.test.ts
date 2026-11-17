@@ -3,10 +3,10 @@
 // animated GIF export, Capture extent and scale).
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
-import { createDocument, createPage, createShape } from '../../utils/factory'
+import { createDocument, createPage, createShape, createText } from '../../utils/factory'
 import { sampleTimeline } from '../../animation/sample'
 import { keyframesParam } from '../../animation/effects/keyframes'
-import { pageFrames, pageTexts, planVideo, frameTime, videoAt } from './plan'
+import { pageFrames, planVideo, frameTime, videoAt } from './plan'
 import { splitLayers, boxOf } from './split'
 import { IDENTITY, pageOps, translate, type DrawOp, type Mat, type PageMeta } from './scene'
 import {
@@ -59,15 +59,9 @@ function exported(elements: CanvasElement[]) {
   const plan = planVideo(doc, { pages: [0], perPage: 2000 })
   const p = plan.pages[0]!
   const { meta } = splitLayers(page, W, H, p.timeline, p.clicks)
-  const texts = pageTexts(page)
   const frames: FrameOps[] = pageFrames(plan, 0, 30).map((local) => ({
     local,
-    ops: pageOps(
-      meta,
-      sampleTimeline(p.timeline, local, { clicks: p.clicks, texts }),
-      new Map(),
-      local,
-    ),
+    ops: pageOps(meta, sampleTimeline(p.timeline, local, { clicks: p.clicks }), new Map(), local),
   }))
   return { meta, frames, plan }
 }
@@ -284,6 +278,43 @@ describe('planCapture', () => {
       expect(plan.layers[i]!.scale).toBeLessThan(2.8)
       expect(plan.layers[i]!.scale).toBeGreaterThan(1)
     }
+  })
+
+  it('a count up is drawn from its glyphs, never a picture per number', () => {
+    // the repro: a count of 3.2 s inside a camera diving out from 2.4×
+    const count = {
+      ...createText({ id: 'km', text: '41 230 km', x: 560, y: 400, width: 800, height: 170 }),
+      animation: {
+        effect: 'count-up',
+        duration: 1800,
+        delay: 0,
+        trigger: 'auto',
+        order: 0,
+      } as ElementAnimation,
+    }
+    const big = createShape({ id: 'big', x: 0, y: 0, width: W, height: H })
+    const { meta, frames } = exported([
+      camera(
+        [big, count],
+        [
+          { offset: 0, scale: 2.4 },
+          { offset: 1, scale: 1 },
+        ],
+        2000,
+      ),
+    ])
+    const layer = meta.layers.findIndex((l) => l.chain.at(-1) === 'km')
+    expect(layer).toBeGreaterThan(0)
+    // drawn from its glyphs while it counts, never as the player shows it
+    expect(meta.layers[layer]!.glyphs).toEqual([{ from: 0, to: 1800, step: expect.any(Number) }])
+    expect(meta.layers[layer]!.sampled ?? []).toEqual([])
+    const extents = meta.layers.map((_, i) => (i === layer ? extentOf(count) : null))
+    const plan = planCapture(meta, frames, extents, 1)
+    // nothing else on the page is pushed below the output scale
+    for (const l of plan.layers) expect(l.scale).toBeGreaterThanOrEqual(1)
+    // the frames that draw the count draw its glyphs
+    const mid = frames.find((f) => f.local >= 900)!
+    expect(mid.ops.find((o) => o.layer === layer)?.glyphs).toBe(mid.local)
   })
 
   it('a clip is not captured again', () => {

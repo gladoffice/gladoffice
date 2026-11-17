@@ -1,0 +1,78 @@
+{
+  "title": "Excel XLSX na tabelę HTML za darmo | GladOffice",
+  "description": "Eksportuj skoroszyt Excela jako stronę z tabelą na arkusz: wartości jak na ekranie, scalone komórki, czcionki, wypełnienia i obramowania. Bez skryptów.",
+  "h1": "Konwersja XLSX na HTML",
+  "lead": "Zamień skoroszyt Excela w jedną stronę HTML z nagłówkiem i tabelą dla każdego arkusza. Strona nie ma skryptów i niczego nie ładuje z innych witryn.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować XLSX na HTML",
+    "text": "Strona internetowa otwiera się w każdej przeglądarce, na każdym telefonie, bez Excela. Możesz umieścić tabelę w witrynie, załączyć do e-maila lub zachować jako kopię danych tylko do odczytu."
+  },
+  "steps": [
+    {
+      "title": "Otwórz skoroszyt",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.xlsx` w oknie."
+    },
+    {
+      "title": "Eksportuj HTML",
+      "text": "Wybierz Plik › Eksportuj do HTML… i wskaż miejsce zapisu `<workbook name>.html`. Skoroszyt pozostaje otwarty jako `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy widoczny arkusz pod nagłówkiem ze swoją nazwą, w kolejności skoroszytu."
+    },
+    {
+      "text": "Wartości w postaci wyświetlanej przez arkusz, z zastosowanymi formatami liczb, oraz wyniki formuł zamiast formuł."
+    },
+    {
+      "text": "Scalone komórki, szerokości kolumn i linie siatki."
+    },
+    {
+      "text": "Pogrubienie, kursywa, podkreślenie, rozmiar i kolor czcionki, kolory wypełnienia, wyrównanie, zawijanie tekstu i obramowania komórek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ukryte arkusze i arkusze wykresów są pomijane, podobnie jak obrazy i wykresy."
+    },
+    {
+      "text": "Tabela jest statyczna: na stronie nie działają formuły, sortowanie ani filtrowanie."
+    },
+    {
+      "text": "Strona podaje nazwy czcionek komórek, ale ich nie zawiera, więc przeglądarka bez danej czcionki pokaże inną."
+    },
+    {
+      "text": "Arkusza z ponad 50,000 komórek w używanym zakresie nie można wyeksportować, a aplikacja informuje, że arkusz jest za duży."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Strona bezpieczna do udostępnienia",
+      "paragraphs": [
+        "Strona jest jednym plikiem `.html` ze stylami wewnątrz. Nie zawiera skryptów ani adresów innych witryn, więc otwiera się offline i niczego nie ładuje podczas oglądania. Tekst taki jak `<b>` w komórce jest pokazywany jako tekst, nie odczytywany jako HTML."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę wyeksportować tylko jeden arkusz?",
+      "a": "Eksport obejmuje każdy widoczny arkusz. Ukryte są pomijane, więc arkusz ukryty przed eksportem nie trafi na stronę."
+    },
+    {
+      "q": "Dlaczego Eksportuj HTML nie jest gotowe dla dużego skoroszytu?",
+      "a": "Duży skoroszyt ładuje wiersze w tle. Eksport czeka na wczytanie całego skoroszytu i informuje o tym przy wcześniejszej próbie."
+    },
+    {
+      "q": "Czy strona działa na telefonie?",
+      "a": "Tak. Strona ustawia mobilny obszar widoku, a arkusz szerszy niż ekran przewija się w bok we własnej sekcji."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "title": "ICS gratis naar CSV omzetten, één rij per afspraak | GladOffice",
+  "description": "Exporteer ICS-afspraken naar CSV: titel, begin, einde, hele dag, locatie, beschrijving en herhaling. Gratis, in je browser, zonder upload.",
+  "h1": "ICS naar CSV omzetten",
+  "lead": "Maak van een kalenderbestand een tabel met één rij per afspraak, klaar voor een spreadsheet of script.",
+  "app": "calendar",
+  "why": {
+    "h2": "Waarom ICS naar CSV omzetten",
+    "text": "Een ICS-bestand is voor kalenderprogramma's, niet om uren te tellen, seizoenswedstrijden te lijsten of een planning af te drukken. CSV opent in elk spreadsheetprogramma en is makkelijk te filteren en sorteren."
+  },
+  "steps": [
+    {
+      "title": "Open je ICS",
+      "text": "Druk op **Agenda en contacten openen** op deze pagina en kies het `.ics`-bestand. Controleer de afspraken in de lijst- of maandweergave."
+    },
+    {
+      "title": "Opslaan als CSV",
+      "text": "Kies Bestand › Opslaan als…, selecteer **CSV, door komma’s gescheiden waarden (.csv)** en kies waar je het opslaat."
+    },
+    {
+      "title": "Open de CSV",
+      "text": "Open het bestand in de [app Spreadsheet](apps/sheet) of een ander spreadsheetprogramma."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eén rij per afspraak met de kolommen Titel, Begin, Einde, Hele dag, Locatie, Beschrijving en Herhaling, onder een koprij in je interfacetaal."
+    },
+    {
+      "text": "Begin en einde als `YYYY-MM-DD HH:mm` in je eigen tijdzone."
+    },
+    {
+      "text": "Afspraken voor de hele dag als datums, met de laatste dag van de afspraak als einde."
+    },
+    {
+      "text": "De herhalingsregel in woorden, zoals ‘Elke dag, 5 keer’."
+    },
+    {
+      "text": "Komma's, aanhalingstekens en regeleinden in een beschrijving, geciteerd volgens RFC 4180, in UTF-8 met bytevolgordemarkering zodat spreadsheetprogramma's accenten goed lezen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een terugkerende afspraak is één rij: de afzonderlijke datums worden niet apart vermeld."
+    },
+    {
+      "text": "Een verplaatst exemplaar van een terugkerende afspraak krijgt een eigen rij."
+    },
+    {
+      "text": "Organisator, deelnemers, herinneringen en de eigen tijdzonenaam van de afspraak worden niet geëxporteerd."
+    },
+    {
+      "text": "Taken en dagboekitems worden overgeslagen. Een herhaling per uur of minuut laat Herhaling leeg."
+    },
+    {
+      "text": "Een waarde die een spreadsheet als formule zou uitvoeren, wordt als tekst met een voorafgaande apostrof geschreven."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik deze CSV importeren in Google Calendar of Outlook?",
+      "a": "De kolommen komen niet overeen met de importindeling die die programma's vereisen. Importeer om afspraken tussen kalenderprogramma's te verplaatsen het ICS-bestand zelf, dat ze allemaal lezen."
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

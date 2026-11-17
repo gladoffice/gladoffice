@@ -7,6 +7,7 @@ import type {
   ExecutedToolCall,
 } from '@gladoffice/agent-core'
 import type { OfficeFile, SaveFormat } from './types'
+import type { ExportSettings } from './export-settings'
 
 export type {
   AgentImage,
@@ -180,7 +181,10 @@ export interface EditorControlPort {
   navigate(request: NavigateTarget): Promise<Reply<boolean>>
   /** Formats the editor exports beyond its Save As formats. */
   exportFormats(request: Record<string, never>): Promise<Reply<SaveFormat[]>>
-  exportAs(request: { format: string }, options?: AgentCallOptions): Promise<Reply<OfficeFile>>
+  exportAs(
+    request: { format: string; settings?: ExportSettings },
+    options?: AgentCallOptions,
+  ): Promise<Reply<OfficeFile>>
 }
 
 export interface AgentLaunchRequest {

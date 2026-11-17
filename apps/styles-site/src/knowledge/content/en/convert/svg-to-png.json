@@ -2,7 +2,7 @@
   "title": "Convert SVG to PNG free, with transparency | GladOffice",
   "description": "Convert SVG vector graphics to PNG images on your own device, with a transparent background. Free, no account. Which size you get, fonts, steps and answers.",
   "h1": "Convert SVG to PNG",
-  "lead": "Turn an SVG logo, icon or drawing into a PNG for documents, slides and sites that do not take SVG. The drawing is rendered by your browser, on your device.",
+  "lead": "Turn an SVG logo, icon or drawing into a PNG for documents, slides and sites that do not take SVG. The drawing is rendered by your browser.",
   "app": "image",
   "why": {
     "h2": "Why convert SVG to PNG",
@@ -31,7 +31,7 @@
     },
     {
       "title": "Save as PNG",
-      "text": "Choose File › Save, or File › Save As… with **PNG Image (.png)**. An SVG opened in the Image app is saved as PNG, under the same name with `.png`. The SVG is not changed.",
+      "text": "Choose File › Save, or File › Save As… with **PNG Image (.png)**. An SVG opened in the Image app is saved as PNG, under the same name with `.png`.",
       "src": [
         "docs/spec/image-editor.md › Package (an SVG saves as PNG beside it)",
         "packages/image-editor/src/shell.svelte.ts mountEditor name",

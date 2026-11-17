@@ -1,0 +1,70 @@
+{
+  "title": "免费在浏览器中将MP3转为OGG（Opus） | GladOffice",
+  "description": "在本机将MP3转换为含160 kbit/s Opus音频的Ogg文件。免费，无需上传或注册账号。了解为何使用Opus而非Vorbis，以及转换变化。",
+  "h1": "MP3转OGG",
+  "lead": "为MP3创建Ogg副本，供游戏、网页或要求Ogg的程序使用。音频应用通过浏览器编码器写入Ogg Opus。",
+  "app": "audio",
+  "why": {
+    "h2": "为什么将MP3转为OGG",
+    "text": "一些游戏引擎、自由软件和网页项目偏好免许可费的Ogg。Ogg Opus也能在比MP3更低的比特率下保持良好音质。"
+  },
+  "steps": [
+    {
+      "title": "打开MP3文件",
+      "text": "点击本页的**打开音频**，然后选择文件 › 打开…，选取`.mp3`文件。"
+    },
+    {
+      "title": "另存为Ogg Opus",
+      "text": "选择文件 › 另存为，在保存类型中选择**Ogg Opus音频(.ogg)**，然后保存。如果列表中没有，说明浏览器无法编码Opus。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "完整时长：Ogg文件头记录编码器启动采样，供播放器跳过。"
+    },
+    {
+      "text": "立体声。"
+    },
+    {
+      "text": "你的编辑结果，所有轨道混音后输出。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "内部音频为Opus，不是Vorbis。只支持Ogg Vorbis的播放器无法播放。"
+    },
+    {
+      "text": "MP3先解码，再以160 kbit/s编码为Opus，这是第二次有损处理。"
+    },
+    {
+      "text": "音频重采样为Opus始终使用的48 kHz。"
+    },
+    {
+      "text": "单声道MP3会变为立体声Ogg Opus。"
+    },
+    {
+      "text": "不复制ID3标签，Ogg标签只记录编码器名称GladOffice。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "哪些浏览器能保存Ogg Opus",
+      "paragraphs": [
+        "Opus编码由浏览器的WebCodecs音频编码器完成，音频应用自行写入Ogg页。应用会先检查编码器再列出格式，因此只有可用时另存为才会显示**Ogg Opus音频(.ogg)**。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "OGG会比MP3小吗？",
+      "a": "如果MP3为192 kbit/s，会小一点；如果MP3比特率更低，则会更大。"
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-m4a",
+    "formats/ogg",
+    "formats/opus"
+  ]
+}

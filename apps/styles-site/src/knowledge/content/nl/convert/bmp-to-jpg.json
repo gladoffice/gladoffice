@@ -1,0 +1,62 @@
+{
+  "title": "BMP gratis naar kleine JPG omzetten, zonder upload | GladOffice",
+  "description": "Zet grote BMP-bitmaps en scans op je eigen apparaat om naar kleine JPG's. Kies de kwaliteit; transparantie wordt wit. Gratis, zonder account.",
+  "h1": "BMP naar JPG omzetten",
+  "lead": "Maak van een grote BMP-foto of -scan een kleine JPG die je kunt e-mailen of uploaden.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom BMP naar JPG omzetten",
+    "text": "Oude scanners, camera's en Windows-programma's slaan BMP op, meestal geheel ongecomprimeerd. Voor foto's en scans is een JPG een fractie van de grootte en overal te openen. Dat helpt bij e-mail- en uploadlimieten."
+  },
+  "steps": [
+    {
+      "title": "Open de BMP",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies Bestand › Openen… en selecteer het `.bmp`-bestand."
+    },
+    {
+      "title": "Opslaan als JPEG",
+      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, met beginwaarde 90, en de resulterende bestandsgrootte. Druk op **OK** en kies waar je het opslaat. Gewoon Bestand › Opslaan zou opnieuw de BMP schrijven."
+    },
+    {
+      "title": "Kies de bestemming",
+      "text": "Kies een locatie en naam of laat de browser het bestand downloaden."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het uiterlijk van de afbeelding met de gekozen JPEG-kwaliteit."
+    },
+    {
+      "text": "Bewerkingen vóór het opslaan, zoals bijsnijden of overgeschilderde markeringen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG heeft kwaliteitsverlies. Foto's zien er hetzelfde uit, maar tekst en lijntekeningen kunnen lichte artefacten langs randen krijgen."
+    },
+    {
+      "text": "Transparante gebieden van een 32-bits BMP worden wit."
+    },
+    {
+      "text": "Het bestand wordt veel kleiner, vooral bij foto's."
+    },
+    {
+      "text": "Afbeeldingen met meer dan 4096 pixels aan de langste zijde worden verkleind tot 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JPG of PNG van een BMP",
+      "paragraphs": [
+        "Kies JPG voor foto's en kleurenscans. Voor screenshots, diagrammen en tekst is PNG verliesvrij en vaak klein genoeg: zie [BMP naar PNG](convert/bmp-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/png-to-jpg",
+    "convert/tiff-to-jpg",
+    "formats/bmp",
+    "formats/jpg"
+  ]
+}

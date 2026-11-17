@@ -1,0 +1,54 @@
+{
+  "title": "PPTX in ODP gratis, PowerPoint in OpenDocument | GladOffice",
+  "description": "Converti PPTX PowerPoint in OpenDocument ODP nel browser per LibreOffice Impress. Senza installazioni, caricamenti o account. Passaggi e limiti.",
+  "h1": "Converti PPTX in ODP",
+  "lead": "Salva una presentazione PowerPoint nel formato OpenDocument usato da LibreOffice Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "Perché convertire PPTX in ODP",
+    "text": "ODP è uno standard OASIS e ISO. Alcuni enti pubblici e scuole richiedono file OpenDocument e chi usa LibreOffice ci lavora per impostazione predefinita."
+  },
+  "steps": [
+    {
+      "title": "Apri la presentazione",
+      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona il `.pptx`."
+    },
+    {
+      "title": "Salva come ODP",
+      "text": "Scegli File › Salva con nome e seleziona `.odp` nell'elenco Tipo di file. L'elenco avverte che la presentazione viene convertita."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Il convertitore scrive l'ODP mostrando l'avanzamento. Da quel momento Salva continua a scrivere `.odp`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La presentazione come salvata da GladOffice in XML PowerPoint, poi trasformata in ODP dall'esportazione LibreOffice."
+    },
+    {
+      "text": "Il file `.pptx` originale."
+    },
+    {
+      "text": "Il nome del file, con estensione `.odp`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.odp` compare solo quando il convertitore può scriverlo nel browser. Il controllo viene fatto una volta, per massimo 5 secondi, mentre si apre la presentazione."
+    },
+    {
+      "text": "PowerPoint e OpenDocument descrivono le diapositive in modo diverso e il convertitore non segnala ancora ciò che non è stato trasferito."
+    },
+    {
+      "text": "La prima volta viene scaricato il convertitore, circa 35 MB."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

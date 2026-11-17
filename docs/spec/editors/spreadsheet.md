@@ -114,6 +114,15 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
       the text format. The live workbook keeps its features until closed; background
       recovery captures are XLSX so recovery does not discard those features.
+    - An AI's or a batch's Save As (`agent: true`; agent-rpc.md, No editor dialog on an AI
+      save; conversions.md 10.3) shows no warning and keeps the text format. Acceptance:
+      `Save As CSV with agent asks nothing` (`apps/sheets/tests/web-bridge.test.ts`).
+    - A Save As CSV, TSV or JSON asked for while the workbook is still opening (the
+      editor has mounted, but its controller or the sheet is not there yet) answers "not
+      ready" (`EditorNotReadyError`), as a capture does, never "Unable to save the
+      workbook."; the hidden host of Batch convert then asks again (conversions.md 10.3).
+      Acceptance: `Save As CSV while the workbook is still opening answers not ready`
+      (`apps/sheets/tests/web-bridge.test.ts`).
     - The warning title, explanation, save choices and checkbox follow the UI
       language in all 21 languages, keeping the chosen CSV/TSV format name.
       Acceptance: `delimited-save labels follow every loaded language and keep the chosen format`.
@@ -284,6 +293,35 @@ edit`. The styled fixtures
       time is the engine's (open, save, reopen in the worker). Guard (unit, `packages/ooxml-repair/tests/large-sheet.test.ts`):
       `rows of plain values never reach the XML parser`.
 
+      One pass per journal (2026-11-17). Chromium profile of the spec on a production
+      build (quiet machine, 35.7 s in all): opening 7.2 s (the engine's openCsv 3 s, the
+      page 3.7 s, about 0.4 s of it Univer's table filter asked once per row), the save
+      12 s (the engine's streamed row read 5 s and archive write 2 s, then on the page
+      the repair 3.5 s, 2.5 s of it fflate unzipping the 190 MiB worksheet, and 2 s of
+      browser storage), reopening 15 s (the engine's open 4 s and worksheet index 8 s,
+      the page 4 s). Under load a second cost appears: the spec's Save As comes more
+      than 1.2 s after the edit, so the recovery copy's background capture of the same
+      edit is already running, and the Save waited for it and then ran the whole pass
+      again (two row reads of 6-27 s each at load 20-37 on the dev server). Now:
+      - The bridge keeps the last archive a save request wrote, by its request (as
+        JSON) and the session bytes it started from, and the last capture's repair, by
+        the bytes the capture handed out: the same journal against the same bytes is
+        the same archive, so a Save right after the recovery capture of the same edits
+        takes its bytes and its repair, and any edit (a new request) plans and writes
+        again. A split save's first phase is never reused. The formula-result pass
+        still runs on the reused bytes for a user save. Acceptance
+        (`web-bridge.test.ts`): `a Save right after the recovery capture of the same
+        edits writes and repairs once`, `an edit after the recovery capture is written
+        again`.
+      - The repair inflates the large worksheet with the browser's own zlib
+        (architecture.md, Office compatibility on save).
+      - Removing the saved tab's recovery copy compares its bytes in a plain loop
+        (`equalFileContent`, platform): a callback per byte took 0.5 s for the 24 MB
+        workbook. Acceptance (`packages/platform/tests/platform.test.ts`): `a recovery
+        copy equals a file of the same bytes, whatever its time`.
+      What remains is the engine's (row read, archive write, open and index) and the
+      grid's layout; the budget is unchanged.
+
       Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
       `browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns`,
@@ -374,6 +412,24 @@ passes the strict metadata check`.
       `File › Export TSV shows its status and paints it before the sheet is read`,
       `File › Export HTML shows its status and paints it before the sheet is read`,
       `Save As CSV, TSV or JSON shows its status and paints it before the sheet is read`.
+    - Export PDF, Print, Export CSV, Export TSV and Export HTML asked for while the
+      workbook is still loading in full (the full load a small workbook starts at open,
+      or Load entire workbook) wait for that load and then run; meanwhile the status says
+      the export needs the fully loaded workbook. Before, they refused with that message
+      and the load's own "Workbook fully loaded" replaced it at once, so the export
+      seemed to do nothing (WebKit, whose load is slower, 2026-11-16). With no full load
+      running they refuse as before. Acceptance (unit,
+      `apps/sheets/tests/after-full-load.test.ts`): `an export during the full load says
+      it waits, then runs once the load ends`, `an export with no full load running runs
+      at once (and refuses with its own message)`, `a workbook replaced during the wait
+      drops the export`.
+    - An export through the workspace control and an AI's or a batch's Save As CSV, TSV
+      or JSON (`agent: true`; conversions.md 10.3) never refuse a partly loaded workbook:
+      they start the full load when none runs (Load entire workbook, `fullLoad` in the
+      chrome actions), wait for it, then run. Acceptance: `an export through the
+      workspace control waits for the full load` (`apps/sheets/tests/control-hooks.test.ts`),
+      `Save As CSV with agent asks nothing` (`apps/sheets/tests/web-bridge.test.ts`; it
+      waits for the full load first).
     - File › Print and Ctrl/⌘P lay the active sheet out with `print-html.ts` (print
       area, print titles, scaling and fit-to-page, headers and footers with their
       pictures, gridlines, headings, charts and pictures), then cut it into fixed

@@ -1,0 +1,60 @@
+{
+  "title": "免费将WOFF2转为TTF，便于安装字体 | GladOffice",
+  "description": "将WOFF2网页字体还原为可在Windows、macOS或Linux安装的TTF或OTF。在浏览器中解码。免费，无需上传或注册账号。",
+  "h1": "将WOFF2转为TTF",
+  "lead": "将WOFF2网页字体解包为内部的桌面字体，以便安装并在其他程序中使用。",
+  "app": "font",
+  "why": {
+    "h2": "为什么要将WOFF2转为TTF",
+    "text": "操作系统不会安装WOFF2文件，大多数桌面程序也无法使用。解包后可得到电脑能安装的TrueType或OpenType字体。"
+  },
+  "steps": [
+    {
+      "title": "打开WOFF2",
+      "text": "点击本页的**打开字体**，再选取`.woff2`文件。GladOffice的WOFF2解码器随之加载，然后打开字体的信息视图。"
+    },
+    {
+      "title": "另存为TTF",
+      "text": "选择文件 › 另存为，再选择**TrueType字体(.ttf)**。如果字体使用CFF轮廓，选项则为**OpenType字体(.otf)**。"
+    },
+    {
+      "title": "安装字体",
+      "text": "选择保存位置，再用系统字体工具安装保存的文件。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "每个字形的轮廓。经过变换的`glyf`和`loca`表按WOFF2规范重建。"
+    },
+    {
+      "text": "所有其他表：名称、许可、字偶间距、OpenType功能、微调和可变字体数据。"
+    },
+    {
+      "text": "轮廓类型：TrueType字体生成TTF，CFF字体生成OTF。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "文件变大，因为TTF不压缩。"
+    },
+    {
+      "text": "重建的`glyf`和`loca`表可能与生成WOFF2时的原字体字节不同，但绘制相同形状。"
+    },
+    {
+      "text": "无法打开使用可选`hmtx`变换或包含字体集合的WOFF2。"
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "我可以安装网页字体吗？",
+      "a": "取决于字体许可。许多开源字体允许安装；部分商业网页字体许可不允许。字体应用的信息视图显示许可文本。"
+    }
+  ]
+}

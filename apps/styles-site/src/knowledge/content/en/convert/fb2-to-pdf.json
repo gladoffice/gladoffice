@@ -2,7 +2,7 @@
   "title": "Convert FB2 to PDF free, no upload, no account | GladOffice",
   "description": "Convert FictionBook (FB2) e-books to PDF in your browser: A5 pages, selectable Latin and Cyrillic text, notes at the end. Free, no upload, offline.",
   "h1": "Convert FB2 to PDF",
-  "lead": "Turn an FB2 book into a PDF that opens on any device and prints with fixed A5 pages. The conversion runs in your browser.",
+  "lead": "Turn an FB2 book into a PDF that opens on any device and prints with fixed A5 pages.",
   "app": "ebook",
   "why": {
     "h2": "Why convert FB2 to PDF",
@@ -13,16 +13,10 @@
   },
   "steps": [
     {
-      "title": "Open the E-book app",
-      "text": "Press **Open E-book** on this page. GladOffice asks for a book.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
       "title": "Choose your FB2",
-      "text": "Pick the `.fb2` file, or drop it on the GladOffice window. Unzip a `.fb2.zip` first in the [Archive app](apps/archive).",
+      "text": "Press **Open E-book** on this page, then pick the `.fb2` file, or drop it on the GladOffice window. Unzip a `.fb2.zip` first in the [Archive app](apps/archive).",
       "src": [
+        "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/file-kind.ts ebook, archive"
       ]
     },
@@ -36,7 +30,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Save the PDF. The FB2 stays open and unchanged.",
+      "text": "Save the PDF.",
       "src": [
         "docs/spec/viewers.md › The viewer frame"
       ]

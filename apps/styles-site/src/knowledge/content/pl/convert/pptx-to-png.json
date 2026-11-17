@@ -1,0 +1,68 @@
+{
+  "title": "Slajdy PowerPoint na PNG za darmo, do skali 3x | GladOffice",
+  "description": "Zapisuj slajdy PowerPoint PPTX jako PNG w przeglądarce, w skali 1x, 2x lub 3x, także z przezroczystym tłem. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja slajdów PowerPoint na PNG",
+  "lead": "Zapisz jeden lub wszystkie slajdy prezentacji jako ostre obrazy PNG.",
+  "app": "slides",
+  "why": {
+    "h2": "Po co zapisywać slajdy jako PNG",
+    "text": "PNG slajdu wstawisz do dokumentu, witryny, czatu lub posta społecznościowego, gdzie nie można umieścić prezentacji. PNG jest bezstratny, więc tekst, linie i wykresy pozostają ostre, a przezroczystość może zostać zachowana."
+  },
+  "steps": [
+    {
+      "title": "Otwórz prezentację i przejdź do slajdu",
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i prezentację. Kliknij potrzebny slajd na pasku slajdów."
+    },
+    {
+      "title": "Wybierz PNG i rozmiar",
+      "text": "Wybierz Plik › Eksportuj projekt i wskaż **PNG**. Ustaw Jakość na 1x, 2x lub 3x, Strony na **Bieżąca strona** lub **Wszystkie** i zaznacz **Przezroczyste tło**, jeśli go potrzebujesz."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Naciśnij **Eksportuj**. Jeden slajd daje `.png`; wszystkie slajdy dają jeden ZIP z obrazami `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy piksel slajdu tak, jak rysuje go edytor, bez strat kompresji."
+    },
+    {
+      "text": "Proporcje slajdu. Slajd 16:9 ma 1920 × 1080 px przy 1x, 3840 × 2160 przy 2x i 5760 × 3240 przy 3x."
+    },
+    {
+      "text": "Przy **Przezroczyste tło** tło slajdu jest pomijane i rysowana jest tylko zawartość."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG jest płaskim obrazem: tekstu nie można już edytować ani zaznaczać."
+    },
+    {
+      "text": "Przy **Wszystkie** slajdy trafiają do jednego ZIP, `deck-png.zip`, zawierającego `deck-01.png`, `deck-02.png` itd."
+    },
+    {
+      "text": "Animacje są pokazywane w stanie końcowym, a wideo jako nieruchoma klatka."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Skopiuj slajd zamiast go zapisywać",
+      "paragraphs": [
+        "Gdy wybrany jest PNG lub JPG, okno Eksportuj ma też opcję **Kopiuj tę stronę jako obraz**. Umieszcza bieżący slajd w schowku, więc możesz wkleić go do innej aplikacji bez zapisywania pliku."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-jpg",
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-mp4",
+    "convert/png-to-jpg",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Czy moje czcionki będą wyglądały poprawnie w obrazie?",
+      "a": "Tak, jeśli aplikacja je ma: eksport przenosi do obrazu potrzebne slajdowi fragmenty czcionek. Brakujące czcionki są rysowane podobnym krojem, tak jak w edytorze."
+    }
+  ]
+}

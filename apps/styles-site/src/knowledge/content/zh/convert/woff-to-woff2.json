@@ -1,0 +1,53 @@
+{
+  "title": "免费将WOFF转为WOFF2，更新旧网页字体 | GladOffice",
+  "description": "在浏览器中将WOFF网页字体转为WOFF2：从zlib解压各表，再用Brotli打包。免费，无需上传或注册账号，支持离线。",
+  "h1": "将WOFF转为WOFF2",
+  "lead": "将旧网页字体转为当前浏览器首选格式。字体先解包再重新打包，每个表均保持不变。",
+  "app": "font",
+  "why": {
+    "h2": "为什么要将WOFF转为WOFF2",
+    "text": "WOFF用zlib分别压缩每个表。WOFF2用Brotli压缩整个字体，是当前浏览器和字体服务使用的格式。如果网站仍只列出WOFF，添加WOFF2可让浏览器使用较新的文件。"
+  },
+  "steps": [
+    {
+      "title": "打开WOFF",
+      "text": "点击本页的**打开字体**，再选取`.woff`文件。浏览字形视图，确认字体包含网站所需字符。"
+    },
+    {
+      "title": "另存为WOFF2",
+      "text": "选择文件 › 另存为，选择**网页字体(.woff2)**，再选择保存位置。WOFF2写入器此时才加载。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "每个字体表都保持不变：WOFF中的表解压回原始字节，再原样存入WOFF2。"
+    },
+    {
+      "text": "字体原有的TrueType或CFF轮廓。"
+    },
+    {
+      "text": "字体名称，因此指定字体系列的`@font-face`规则仍有效。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "不保留WOFF元数据块和私有数据块。"
+    },
+    {
+      "text": "文件缩小多少取决于字体。GladOffice的Brotli压缩器和未变换的轮廓表不如Google编码器压缩紧凑，因此相比WOFF的改善可能很小。"
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/otf-to-woff2",
+    "convert/woff-to-ttf",
+    "formats/woff",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "应该在网站上保留WOFF吗？",
+      "a": "仅在支持非常旧的浏览器时需要。在`@font-face`中先列出WOFF2；能读取它的浏览器不会下载WOFF。"
+    }
+  ]
+}

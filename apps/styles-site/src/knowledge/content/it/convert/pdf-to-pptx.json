@@ -1,0 +1,74 @@
+{
+  "title": "Converti PDF in PowerPoint gratis e modificabile | GladOffice",
+  "description": "Trasforma ogni pagina PDF in diapositiva PowerPoint modificabile sul dispositivo. Caselle di testo, tabelle e forme modificabili. Gratis, senza caricamenti.",
+  "h1": "Converti PDF in PowerPoint",
+  "lead": "Crea una presentazione `.pptx` da un PDF, una diapositiva per pagina, con testo modificabile.",
+  "app": "pdf",
+  "why": {
+    "h2": "Perché convertire PDF in PowerPoint",
+    "text": "Le presentazioni vengono spesso condivise in PDF. Per presentarle di nuovo, aggiornare un dato o riusare alcune pagine nella tua presentazione, servono di nuovo come diapositive."
+  },
+  "steps": [
+    {
+      "title": "Apri il PDF",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli **Apri PDF** oppure trascina il file `.pdf` nella finestra."
+    },
+    {
+      "title": "Converti in PowerPoint",
+      "text": "Scegli Converti › In PowerPoint. Vedi quale pagina viene convertita e puoi annullare."
+    },
+    {
+      "title": "Salva la presentazione",
+      "text": "Scegli dove salvare `<name>.pptx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Una diapositiva per pagina, con le stesse dimensioni della pagina. Una pagina verticale produce una diapositiva verticale."
+    },
+    {
+      "text": "Ogni blocco di testo diventa una casella distinta nella posizione originaria sulla pagina."
+    },
+    {
+      "text": "Le tabelle diventano vere tabelle PowerPoint, con celle unite e riempimenti."
+    },
+    {
+      "text": "Le forme piene, incluse quelle arrotondate, diventano forme PowerPoint dietro al testo."
+    },
+    {
+      "text": "Le immagini sulla pagina."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le pagine di dimensioni diverse dalla prima vengono scalate alle dimensioni della prima e centrate, perché una presentazione ha un solo formato diapositiva."
+    },
+    {
+      "text": "Le scansioni vengono riconosciute con OCR e il testo sostituisce l'immagine della pagina. Una pagina dove OCR non trova parole resta un'immagine a tutta diapositiva."
+    },
+    {
+      "text": "I font vengono associati a quelli comuni di Windows e macOS, quindi il testo può essere un po' più largo o stretto che nel PDF."
+    },
+    {
+      "text": "Animazioni, transizioni e note del relatore non sono in un PDF, quindi la presentazione ne è priva."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funziona con PDF scansionati?",
+      "a": "Sì. In PowerPoint esegue OCR su una copia delle scansioni e inserisce il testo in caselle modificabili. Legge inglese e lingua dell'interfaccia; per altre lingue, esegui prima Converti › Riconosci testo."
+    },
+    {
+      "q": "Posso convertire solo poche pagine?",
+      "a": "In PowerPoint converte tutto il PDF. Salva prima le pagine desiderate in un nuovo PDF con Pagine › Estrai, poi converti quel file."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

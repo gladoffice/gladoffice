@@ -1,0 +1,74 @@
+{
+  "title": "PDF na PNG za darmo, ostre obrazy | GladOffice",
+  "description": "Zapisuj strony PDF jako bezstratne PNG z ostrym tekstem w 72, 150 lub 300 dpi. Wybierz strony; kilka trafi do ZIP. Za darmo, bez wysyłania.",
+  "h1": "Konwersja PDF na PNG",
+  "lead": "Zamień strony PDF w obrazy PNG z ostrym tekstem i liniami, do dokumentacji, slajdów lub projektów graficznych.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować PDF na PNG",
+    "text": "PNG jest bezstratny: tekst, cienkie linie i diagramy pozostają ostre, bez rozmycia krawędzi. Dlatego lepiej niż JPG nadaje się do stron z tekstem, wykresów, planów i zrzutów ekranu."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PDF",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, a następnie wybierz **Otwórz PDF** lub upuść plik `.pdf` w oknie."
+    },
+    {
+      "title": "Wybierz Konwertuj › Do obrazów",
+      "text": "Otworzy się okno Konwertuj na obrazy z już wybranym formatem **PNG**."
+    },
+    {
+      "title": "Wybierz rozdzielczość i strony",
+      "text": "Wybierz 72, 150 lub 300 dpi. W polu Strony wybierz Wszystkie, Bieżąca strona, Zaznaczone lub Zakres, np. `2-4`."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Naciśnij **Eksportuj** i wybierz miejsce zapisu. Jedna strona zapisuje się jako `<name>-<page>.png`; kilka stron jako `<name>-images.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy piksel dokładnie w narysowanej postaci: PNG nie wprowadza rozmycia kompresji."
+    },
+    {
+      "text": "Tekst, obrazy, rysunki, komentarze, stemple i wypełnione pola formularza, tak jak na wydruku strony."
+    },
+    {
+      "text": "Proporcje strony przy wybranej rozdzielczości. Strona Letter przy 300 dpi ma 2550 × 3300 pikseli."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pliki PNG całych stron są większe niż JPG, szczególnie w przypadku stron ze zdjęciami."
+    },
+    {
+      "text": "Tło strony jest białe, a nie przezroczyste, nawet tam, gdzie strona PDF nie ma wypełnienia."
+    },
+    {
+      "text": "Tekstu w obrazie nie można już zaznaczać ani przeszukiwać."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Obrazy stron czy obrazy wewnątrz",
+      "paragraphs": [
+        "Do obrazów rysuje całe strony. Jeśli chcesz tylko zdjęcia i grafiki umieszczone w PDF, wybierz Konwertuj › Wyodrębnij obrazy. Zapisuje każdy obraz w jego formacie (zdjęcia JPEG bez zmian, pozostałe jako PNG), może pominąć drobne ikony i zachowuje jedną kopię powtarzających się obrazów. Możesz tam też wybrać **Konwertuj wszystko na PNG**.",
+        "Aby skopiować pojedynczy obraz, wybierz narzędzie Zaznacz, kliknij obraz i wybierz z jego menu **Kopiuj obraz** lub **Zapisz obraz jako…**."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Jaką rozdzielczość wybrać do druku?",
+      "a": "Wybierz 300 dpi. Domyślne 150 dpi wystarcza do ekranów, a 72 dpi daje małe podglądy."
+    }
+  ]
+}

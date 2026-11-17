@@ -1,0 +1,74 @@
+{
+  "title": "PDF do PNG zdarma, ostré obrázky, bez nahrávání | GladOffice",
+  "description": "Uložte stránky PDF jako bezztrátové PNG s ostrým textem při 72, 150 či 300 dpi. Vyberte stránky; více jich dostanete v jednom ZIP. Zdarma, bez nahrávání.",
+  "h1": "Převod PDF na PNG",
+  "lead": "Převeďte stránky PDF na obrázky PNG s ostrým textem a čarami pro dokumentaci, prezentace nebo návrhářskou práci.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převádět PDF na PNG",
+    "text": "PNG je bezztrátové: text, tenké čáry a diagramy zůstávají ostré bez rozmazaných okrajů. Proto se na stránky s textem, grafy, plány a snímky obrazovky hodí lépe než JPG."
+  },
+  "steps": [
+    {
+      "title": "Otevřete PDF",
+      "text": "Na této stránce stiskněte **Otevřít PDF** a potom zvolte **Otevřít PDF**, nebo přetáhněte soubor `.pdf` do okna."
+    },
+    {
+      "title": "Zvolte Převod › Do obrázků",
+      "text": "Otevře se dialog Převést na obrázky s již vybraným **PNG**."
+    },
+    {
+      "title": "Vyberte rozlišení a stránky",
+      "text": "Zvolte 72, 150 nebo 300 dpi. V části Stránky zvolte Všechny, Aktuální stránka, Vybrané nebo Rozsah, například `2-4`."
+    },
+    {
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a zvolte místo uložení. Jedna stránka se uloží jako `<name>-<page>.png`; více stránek jako `<name>-images.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý pixel přesně podle vykreslení: PNG nepřidává rozmazání kompresí."
+    },
+    {
+      "text": "Text, obrázky, kresby, komentáře, razítka a vyplněná formulářová pole tak, jak se stránka tiskne."
+    },
+    {
+      "text": "Poměr stran stránky při zvoleném rozlišení. Stránka Letter při 300 dpi má 2550 × 3300 pixelů."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG celých stránek jsou větší než JPG, zejména u stránek s fotografiemi."
+    },
+    {
+      "text": "Pozadí stránky je bílé, ne průhledné, i tam, kde stránka PDF nemá výplň."
+    },
+    {
+      "text": "Text v obrázku už nelze označovat ani prohledávat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Obrázky stránek, nebo obrázky uvnitř",
+      "paragraphs": [
+        "Na obrázky vykresluje celé stránky. Pokud chcete jen fotografie a grafiku vložené do PDF, zvolte Převod › Extrahovat obrázky. Každý obrázek uloží ve vlastním formátu (fotografie JPEG beze změny, ostatní jako PNG), může vynechat drobné ikony a ponechá jednu kopii opakovaných obrázků. Můžete tam také zvolit **Převést vše na PNG**.",
+        "Chcete-li zkopírovat jeden obrázek, zvolte nástroj Výběr, klikněte na obrázek a z jeho nabídky vyberte **Kopírovat obrázek** nebo **Uložit obrázek jako…**."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Jaké rozlišení mám zvolit pro tisk?",
+      "a": "Zvolte 300 dpi. Výchozích 150 dpi stačí pro obrazovky a 72 dpi vytvoří malé náhledy."
+    }
+  ]
+}

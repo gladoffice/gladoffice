@@ -5,6 +5,8 @@ import { CliError, EXIT } from './result'
 export interface ParsedArgs {
   positionals: string[]
   flags: Record<string, string | true>
+  /** every value a repeated flag got, in order (`--to a --to b`); `flags` keeps the last */
+  lists?: Record<string, string[]>
 }
 
 /**
@@ -18,6 +20,11 @@ export function parseArgs(
 ): ParsedArgs {
   const positionals: string[] = []
   const flags: Record<string, string | true> = {}
+  const lists: Record<string, string[]> = {}
+  const set = (key: string, value: string) => {
+    flags[key] = value
+    ;(lists[key] ??= []).push(value)
+  }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--') {
@@ -51,24 +58,30 @@ export function parseArgs(
           { reason: 'invalid_argument' },
         )
       }
-      flags[key] = value
+      set(key, value)
       continue
     }
     const key = arg.slice(2)
     const next = argv[i + 1]
     if (!booleans.has(key) && next !== undefined && !next.startsWith('--')) {
-      flags[key] = next
+      set(key, next)
       i++
     } else {
       flags[key] = true
     }
   }
-  return { positionals, flags }
+  return { positionals, flags, lists }
 }
 
 export function flagString(args: ParsedArgs, name: string): string | undefined {
   const v = args.flags[name]
   return typeof v === 'string' ? v : undefined
+}
+
+/** every value of a flag given once or more, in order */
+export function flagStrings(args: ParsedArgs, name: string): string[] {
+  const one = flagString(args, name)
+  return args.lists?.[name] ?? (one === undefined ? [] : [one])
 }
 
 export function flagBool(args: ParsedArgs, name: string): boolean {

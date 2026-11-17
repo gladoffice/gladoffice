@@ -84,7 +84,7 @@ describe('motion gate', () => {
   })
 
   it('a real video template is measured as its baseline says', () => {
-    const id = 'video-museum-minute-g34325'
+    const id = 'video-our-family-day-nz-g10709'
     const t = JSON.parse(
       readFileSync(join(import.meta.dirname, '..', 'templates', `${id}.json`), 'utf8'),
     )

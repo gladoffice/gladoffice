@@ -1,0 +1,804 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  // The Batch convert page (docs/spec/conversions.md, 10.2; shell.md, Batch convert page):
+  // loaded the first time it opens, shown in Home's place. Files of any kind, one target for
+  // all or one per category, converted one at a time by the runner (./convert/), loaded with
+  // the page; the result goes to the shell's export.
+  import { untrack } from 'svelte'
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import type { OfficeFile } from '@gladoffice/platform'
+  import { allTargetExtensions, conversions } from '@gladoffice/platform/conversions'
+  import type { ConversionCategory } from '@gladoffice/platform/conversions'
+  import { nextPaint } from '@gladoffice/platform/yield-to-main'
+  import {
+    EXPORT_OPTIONS,
+    exportDefaults,
+    exportSettingsFor,
+    type ExportOptionGroup,
+    type ExportSettings,
+  } from '@gladoffice/platform/export-settings'
+  import { plainClick } from '@gladoffice/ui/plain-click'
+  import { gladExportKind } from '../file-kind'
+  import { icon } from '../icons'
+  import { t } from '../i18n/runtime.svelte'
+  import { ui } from '../lib/ui.svelte'
+  import { activate, exportFromEditor } from '../lib/workspace.svelte'
+  import { parseConvertQuery } from '../convert-route'
+  import { saveFormatLabel } from '../save-format-label'
+  import {
+    acceptOf,
+    categoriesOf,
+    categoryTargets,
+    choiceFor,
+    chosenExtension,
+    firstTarget,
+    jobsOf,
+    listFile,
+    optionsOf,
+    PDF_PICTURE_START,
+    startMode,
+    startTarget,
+    targetsOf,
+    type Listed,
+    type Mode,
+  } from '../convert-plan'
+  import { loadConvertEngine, type ConvertEngine, type ConvertSettings } from '../convert-engine'
+
+  let {
+    query = '',
+    engine = loadConvertEngine,
+    exportFile = exportFromEditor,
+  }: {
+    /** the route's query (`to=pdf&from=docx`, conversions.md 10.4) */
+    query?: string
+    /** the runner, loaded on the first Convert (tests pass a fake) */
+    engine?: () => Promise<ConvertEngine>
+    /** the shell's export: it picks the destination */
+    exportFile?: (file: OfficeFile) => Promise<boolean>
+  } = $props()
+
+  // the route: an unknown `to` or `from` is ignored
+  const route = $derived(parseConvertQuery(query))
+  const routeTarget = $derived(
+    route.to && allTargetExtensions().includes(route.to) ? route.to : undefined,
+  )
+  const accept = $derived(acceptOf(route.from))
+
+  let files = $state.raw<Listed[]>([])
+  let chosenMode = $state<Mode>()
+  const mode = $derived(chosenMode ?? startMode(files, routeTarget))
+
+  // One format for all: every target a listed file reaches (the route's first when it names one)
+  const allMenu = $derived.by(() => {
+    const reached = targetsOf(files)
+    return routeTarget && !reached.includes(routeTarget) ? [routeTarget, ...reached] : reached
+  })
+  let allChoice = $state<string>()
+  const allTarget = $derived(
+    allChoice && allMenu.includes(allChoice)
+      ? allChoice
+      : (routeTarget ?? firstTarget(files, allMenu)),
+  )
+
+  // A format per type: one menu per category present, its own targets only
+  const categories = $derived(categoriesOf(files))
+  let typeChoices = $state<Partial<Record<ConversionCategory, string>>>({})
+  const typeMenus = $derived(
+    categories.map((category) => {
+      const own = files.filter((listed) => listed.category === category)
+      const menu = categoryTargets(files, category)
+      const chosen = typeChoices[category]
+      return {
+        category,
+        menu,
+        target: chosen && menu.includes(chosen) ? chosen : startTarget(own, menu),
+      }
+    }),
+  )
+  const typeTargets = $derived(
+    Object.fromEntries(typeMenus.map(({ category, target }) => [category, target])) as Partial<
+      Record<ConversionCategory, string>
+    >,
+  )
+
+  const jobs = $derived(jobsOf(files, mode, allTarget, typeTargets))
+  const options = $derived(optionsOf(jobs.map((job) => job.choice)))
+
+  // the options, with the editors' own start values from the table (conversions.md, 10.1)
+  let quality = $state<number>()
+  let resizeMode = $state<'none' | 'percent' | 'fit'>('none')
+  let percent = $state(50)
+  let fitWidth = $state(1920)
+  let fitHeight = $state(1080)
+  let pageSize = $state<'fit' | 'a4' | 'letter'>(PDF_PICTURE_START.pageSize)
+  let margin = $state<number>(PDF_PICTURE_START.margin)
+  let bitrate = $state<number>()
+  const bitrates = $derived(options.bitrate)
+  // a new target starts from its own values, as its Save As does
+  const qualityTarget = $derived(options.quality?.ext)
+  const bitrateTarget = $derived(options.bitrate?.ext)
+  $effect(() => {
+    if (qualityTarget) quality = untrack(() => options.quality?.start)
+  })
+  $effect(() => {
+    if (bitrateTarget) bitrate = untrack(() => options.bitrate?.start)
+  })
+
+  // Settings (10.7): a former dialog export's options, each group from its start values
+  const groupNames: Record<ExportOptionGroup, () => string> = {
+    video: () => t('convertVideo'),
+    gif: () => t('convertGif'),
+    images: () => t('convertPageImages'),
+    epub: () => t('convertEpub'),
+  }
+  const videoQualityNames = {
+    medium: () => t('convertQualityMedium'),
+    high: () => t('convertQualityHigh'),
+    'very-high': () => t('convertQualityVeryHigh'),
+  }
+  let exportChoices = $state(
+    Object.fromEntries(
+      (Object.keys(EXPORT_OPTIONS) as ExportOptionGroup[]).map((group) => [
+        group,
+        exportDefaults(group),
+      ]),
+    ) as Record<ExportOptionGroup, ExportSettings>,
+  )
+
+  let running = $state(false)
+  /** the running file's export progress in percent, when the export reports one */
+  let filePercent = $state<number>()
+  let progress = $state<{ current: number; total: number; name: string }>()
+  let skipped = $state.raw<{ name: string; reason: string }[]>([])
+  let status = $state('')
+  let controller: AbortController | undefined
+  let input = $state<HTMLInputElement>()
+
+  // leaving the page cancels a run after the current file; nothing is exported then
+  $effect(() => () => controller?.abort())
+
+  /** a target's name, as Save as type says it */
+  function targetLabel(ext: string, listed?: readonly Listed[]): string {
+    for (const entry of listed ?? files) {
+      const choice = choiceFor(entry, ext)
+      if (choice) return saveFormatLabel(choice.kind, choice.target.id, ext)
+    }
+    const kind = conversions.find((entry) => entry.targets.some((target) => target.ext === ext))
+    const target = kind?.targets.find((entry) => entry.ext === ext)
+    return saveFormatLabel(kind?.kind, target?.id ?? ext, ext)
+  }
+  const categoryName = (category: ConversionCategory) =>
+    category === 'images' ? t('convertPictures') : t(`label_${category}`)
+
+  /** what a listed file is written as, or why it is not */
+  function fileTarget(listed: Listed): string {
+    if (!listed.category) return t('convertCannot')
+    const ext = chosenExtension(listed, mode, allTarget, typeTargets)
+    if (!ext) return ''
+    return choiceFor(listed, ext)
+      ? targetLabel(ext, [listed])
+      : t('convertCannotTo', { format: targetLabel(ext) })
+  }
+
+  async function add(picked: readonly File[]): Promise<void> {
+    const listed = await Promise.all(
+      picked.map(async (file) =>
+        listFile(
+          file,
+          /\.glad$/i.test(file.name)
+            ? gladExportKind(new Uint8Array(await file.arrayBuffer()))
+            : undefined,
+        ),
+      ),
+    )
+    files = [...files, ...listed]
+  }
+
+  function added(): void {
+    void add([...(input?.files ?? [])])
+    if (input) input.value = ''
+  }
+
+  const isFileDrag = (event: DragEvent) => !!event.dataTransfer?.types.includes('Files')
+  function dragover(event: DragEvent): void {
+    if (!isFileDrag(event) || running) return
+    event.preventDefault()
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
+  }
+  function drop(event: DragEvent): void {
+    if (!isFileDrag(event)) return
+    // handled here: the shell's drop leaves these files alone
+    event.preventDefault()
+    if (!running) void add([...(event.dataTransfer?.files ?? [])])
+  }
+
+  const whole = (n: number | undefined, min: number, max: number) =>
+    Math.min(max, Math.max(min, Math.round(Number(n) || min)))
+
+  function settings(): ConvertSettings {
+    return {
+      ...(options.quality && { quality: whole(quality, 1, 100) }),
+      ...(options.resize && {
+        resize:
+          resizeMode === 'percent'
+            ? { mode: 'percent', percent: whole(percent, 1, 400) }
+            : resizeMode === 'fit'
+              ? {
+                  mode: 'fit',
+                  width: whole(fitWidth, 1, 16384),
+                  height: whole(fitHeight, 1, 16384),
+                }
+              : { mode: 'none' },
+      }),
+      ...(options.pdfPage && { pdf: { pageSize, margin: Math.max(0, Number(margin) || 0) } }),
+      ...(options.bitrate && bitrate && { bitrate }),
+      ...(options.groups.length > 0 && {
+        export: Object.fromEntries(
+          options.groups.map((group) => [group, exportSettingsFor(group, exportChoices[group])]),
+        ),
+      }),
+    }
+  }
+
+  async function run(): Promise<void> {
+    const todo = jobs
+    // files that cannot be written in their target are skipped with that reason
+    const left = files
+      .filter((listed) => !todo.some((job) => job.file === listed.file))
+      .map((listed) => ({ name: listed.file.name, reason: fileTarget(listed) }))
+    const signal = (controller = new AbortController()).signal
+    running = true
+    skipped = []
+    status = ''
+    // visible at once (shell.md, Long actions), before the runner loads
+    progress = { current: todo.length ? 1 : 0, total: todo.length, name: todo[0]?.file.name ?? '' }
+    await nextPaint()
+    try {
+      const runner = await engine()
+      const result = await runner.convertFiles(todo, {
+        signal,
+        settings: settings(),
+        progress: (current, total, name) => {
+          progress = { current, total, name }
+          filePercent = undefined
+        },
+        fileProgress: (done, total) =>
+          (filePercent = total ? Math.min(100, Math.round((done / total) * 100)) : undefined),
+      })
+      skipped = [...left, ...result.skipped]
+      if (result.canceled || signal.aborted) {
+        status = t('convertCanceled')
+        return
+      }
+      const out = await runner.convertedOutput(result.files)
+      if (out && !signal.aborted) await exportFile(out)
+    } catch (error) {
+      status = t('convertFailed', { error: error instanceof Error ? error.message : String(error) })
+    } finally {
+      running = false
+      progress = undefined
+      filePercent = undefined
+      controller = undefined
+    }
+  }
+
+  function home(event: MouseEvent): void {
+    if (!plainClick(event)) return
+    event.preventDefault()
+    ui.page = undefined
+    activate('home')
+  }
+</script>
+
+<div class="convert-panel" data-file-drop ondragover={dragover} ondrop={drop} role="presentation">
+  <section class="convert-page" aria-labelledby="convert-page-title">
+    <a class="convert-back" href="#/home" onclick={home}>{t('backToHome')}</a>
+    <h1 id="convert-page-title">{t('label_convert')}</h1>
+    <input
+      bind:this={input}
+      type="file"
+      multiple
+      {accept}
+      hidden
+      onchange={added}
+      data-convert-input
+    />
+    <button
+      type="button"
+      class="convert-button"
+      disabled={running}
+      onclick={() => input?.click()}
+      data-convert-add>{t('convertAddFiles')}</button
+    >
+    {#if files.length}
+      <ul class="convert-files" aria-label={t('convertFiles')} data-convert-files>
+        {#each files as listed, index (listed)}
+          <li class:cannot={!listed.category}>
+            <span class="convert-name">{listed.file.name}</span>
+            <span class="convert-kind">{listed.category ? categoryName(listed.category) : ''}</span>
+            <span class="convert-target">{fileTarget(listed)}</span>
+            <button
+              type="button"
+              class="convert-remove icon-button"
+              disabled={running}
+              aria-label={t('convertRemove', { name: listed.file.name })}
+              title={t('convertRemove', { name: listed.file.name })}
+              onclick={() => (files = files.filter((_, other) => other !== index))}
+              >{@html trustedHtml(icon('close'))}</button
+            >
+          </li>
+        {/each}
+      </ul>
+    {/if}
+
+    <fieldset class="convert-to" disabled={running}>
+      <legend>{t('convertTo')}</legend>
+      <label
+        ><input
+          type="radio"
+          name="convert-mode"
+          value="all"
+          checked={mode === 'all'}
+          onchange={() => (chosenMode = 'all')}
+          data-convert-mode="all"
+        />{t('convertOneForAll')}</label
+      >
+      <label
+        ><input
+          type="radio"
+          name="convert-mode"
+          value="per-type"
+          checked={mode === 'per-type'}
+          onchange={() => (chosenMode = 'per-type')}
+          data-convert-mode="per-type"
+        />{t('convertPerType')}</label
+      >
+      {#if mode === 'all'}
+        {#if allMenu.length}
+          <label class="convert-field"
+            ><span>{t('convertTo')}</span>
+            <select
+              value={allTarget}
+              onchange={(event) => (allChoice = event.currentTarget.value)}
+              data-convert-all-target
+            >
+              {#each allMenu as ext (ext)}
+                <option value={ext}>{targetLabel(ext)}</option>
+              {/each}
+            </select></label
+          >
+        {/if}
+      {:else}
+        {#each typeMenus as { category, menu, target } (category)}
+          <label class="convert-field"
+            ><span>{categoryName(category)}</span>
+            <select
+              value={target}
+              onchange={(event) =>
+                (typeChoices = { ...typeChoices, [category]: event.currentTarget.value })}
+              data-convert-target={category}
+            >
+              {#each menu as ext (ext)}
+                <option value={ext}
+                  >{targetLabel(
+                    ext,
+                    files.filter((listed) => listed.category === category),
+                  )}</option
+                >
+              {/each}
+            </select></label
+          >
+        {/each}
+      {/if}
+    </fieldset>
+
+    {#if options.quality || options.resize || options.pdfPage || bitrates}
+      <fieldset class="convert-options" disabled={running}>
+        {#if options.quality}
+          <label class="convert-field"
+            ><span>{t('convertQuality')}</span>
+            <input type="range" min="1" max="100" bind:value={quality} data-convert-quality /><span
+              class="convert-number">{quality}</span
+            ></label
+          >
+        {/if}
+        {#if options.resize}
+          <label class="convert-field"
+            ><span>{t('convertResize')}</span>
+            <select bind:value={resizeMode} data-convert-resize>
+              <option value="none">{t('convertResizeNone')}</option>
+              <option value="percent">{t('convertResizePercent')}</option>
+              <option value="fit">{t('convertResizeFit')}</option>
+            </select></label
+          >
+          {#if resizeMode === 'percent'}
+            <label class="convert-field convert-sub"
+              ><input
+                type="number"
+                min="1"
+                max="400"
+                aria-label={t('convertResizePercent')}
+                bind:value={percent}
+                data-convert-percent
+              /> %</label
+            >
+          {:else if resizeMode === 'fit'}
+            <div class="convert-field convert-sub">
+              <input
+                type="number"
+                min="1"
+                aria-label={t('convertWidth')}
+                bind:value={fitWidth}
+                data-convert-width
+              />
+              ×
+              <input
+                type="number"
+                min="1"
+                aria-label={t('convertHeight')}
+                bind:value={fitHeight}
+                data-convert-height
+              /> px
+            </div>
+          {/if}
+        {/if}
+        {#if options.pdfPage}
+          <label class="convert-field"
+            ><span>{t('convertPageSize')}</span>
+            <select bind:value={pageSize} data-convert-page-size>
+              <option value="fit">{t('convertPageFit')}</option>
+              <option value="a4">{t('convertPageA4')}</option>
+              <option value="letter">{t('convertPageLetter')}</option>
+            </select></label
+          >
+          {#if pageSize !== 'fit'}
+            <label class="convert-field"
+              ><span>{t('convertMargin')}</span>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                bind:value={margin}
+                data-convert-margin
+              /></label
+            >
+          {/if}
+        {/if}
+        {#if bitrates}
+          <label class="convert-field"
+            ><span>{t('convertBitrate')}</span>
+            <select bind:value={bitrate} data-convert-bitrate>
+              {#each bitrates.choices as choice (choice)}
+                <option value={choice}>{t('convertKbps', { n: choice })}</option>
+              {/each}
+            </select></label
+          >
+        {/if}
+      </fieldset>
+    {/if}
+
+    {#if options.groups.length}
+      <details class="convert-settings" data-convert-settings>
+        <summary>{t('convertSettings')}</summary>
+        <fieldset disabled={running}>
+          {#each options.groups as group (group)}
+            <fieldset class="convert-group" data-convert-group={group}>
+              <legend>{groupNames[group]()}</legend>
+              {#if group === 'video'}
+                <label class="convert-field"
+                  ><span>{t('convertResolution')}</span>
+                  <select
+                    bind:value={exportChoices.video.resolution}
+                    data-convert-setting="video.resolution"
+                  >
+                    {#each EXPORT_OPTIONS.video.resolution.choices as choice (choice)}
+                      <option value={choice}>{choice}p</option>
+                    {/each}
+                  </select></label
+                >
+                <label class="convert-field"
+                  ><span>{t('convertFrameRate')}</span>
+                  <select bind:value={exportChoices.video.fps} data-convert-setting="video.fps">
+                    {#each EXPORT_OPTIONS.video.fps.choices as choice (choice)}
+                      <option value={choice}>{t('convertFps', { n: choice })}</option>
+                    {/each}
+                  </select></label
+                >
+                <label class="convert-field"
+                  ><span>{t('convertQuality')}</span>
+                  <select
+                    bind:value={exportChoices.video.videoQuality}
+                    data-convert-setting="video.videoQuality"
+                  >
+                    {#each EXPORT_OPTIONS.video.videoQuality.choices as choice (choice)}
+                      <option value={choice}>{videoQualityNames[choice]()}</option>
+                    {/each}
+                  </select></label
+                >
+              {:else if group === 'gif'}
+                <label class="convert-field"
+                  ><span>{t('convertWidth')}</span>
+                  <select bind:value={exportChoices.gif.width} data-convert-setting="gif.width">
+                    {#each EXPORT_OPTIONS.gif.width.choices as choice (choice)}
+                      <option value={choice}>{t('convertPixels', { n: choice })}</option>
+                    {/each}
+                  </select></label
+                >
+                <label class="convert-field"
+                  ><span>{t('convertFrameRate')}</span>
+                  <select bind:value={exportChoices.gif.fps} data-convert-setting="gif.fps">
+                    {#each EXPORT_OPTIONS.gif.fps.choices as choice (choice)}
+                      <option value={choice}>{t('convertFps', { n: choice })}</option>
+                    {/each}
+                  </select></label
+                >
+              {:else if group === 'images'}
+                <label class="convert-field"
+                  ><span>{t('convertQuality')}</span>
+                  <input
+                    type="number"
+                    min={EXPORT_OPTIONS.images.quality.min}
+                    max={EXPORT_OPTIONS.images.quality.max}
+                    bind:value={exportChoices.images.quality}
+                    data-convert-setting="images.quality"
+                  /></label
+                >
+                <label class="convert-field"
+                  ><span>{t('convertScale')}</span>
+                  <select
+                    bind:value={exportChoices.images.scale}
+                    data-convert-setting="images.scale"
+                  >
+                    {#each EXPORT_OPTIONS.images.scale.choices as choice (choice)}
+                      <option value={choice}>{choice}×</option>
+                    {/each}
+                  </select></label
+                >
+              {:else}
+                <label
+                  ><input
+                    type="checkbox"
+                    bind:checked={exportChoices.epub.toc}
+                    data-convert-setting="epub.toc"
+                  />{t('convertToc')}</label
+                >
+              {/if}
+            </fieldset>
+          {/each}
+        </fieldset>
+      </details>
+    {/if}
+
+    {#if progress}
+      <p class="convert-status" aria-live="polite" data-convert-progress>
+        {t('convertProgress', progress)}
+      </p>
+      {#if filePercent !== undefined}
+        <p class="convert-status" data-convert-file-progress>
+          {t('convertFilePercent', { percent: filePercent })}
+        </p>
+      {/if}
+    {/if}
+    {#if status}
+      <p class="convert-status" role="status">{status}</p>
+    {/if}
+    {#if skipped.length}
+      <div class="convert-skipped" data-convert-skipped>
+        <h2>{t('convertSkipped')}</h2>
+        <ul class="convert-files">
+          {#each skipped as entry, index (index)}
+            <li>
+              <span class="convert-name">{entry.name}</span>
+              <span class="convert-reason">{entry.reason}</span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
+
+    <div class="convert-buttons">
+      {#if running}
+        <button
+          type="button"
+          class="convert-button"
+          onclick={() => controller?.abort()}
+          data-convert-cancel>{t('cancel')}</button
+        >
+      {/if}
+      <button
+        type="button"
+        class="primary-button"
+        disabled={running || !jobs.length}
+        onclick={() => void run()}
+        data-convert-run>{t('convertRun')}</button
+      >
+    </div>
+  </section>
+</div>
+
+<style>
+  /* the Other viewers page's look (ViewersPage.svelte) and the picture batch dialog's fields */
+  .convert-panel {
+    height: 100%;
+    overflow: auto;
+  }
+  .convert-page {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 32px;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .convert-back {
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  .convert-back:hover {
+    color: var(--text);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 600;
+  }
+  h2 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .convert-button {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .convert-button:hover:not(:disabled) {
+    border-color: var(--border-hover);
+    background: var(--bg-hover-subtle);
+  }
+  .convert-button:focus-visible,
+  .convert-remove:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .convert-files {
+    align-self: stretch;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+  }
+  .convert-files li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 2px;
+    min-height: 36px;
+    padding: 4px 4px 4px 12px;
+  }
+  .convert-files li + li {
+    border-top: 1px solid var(--border);
+  }
+  .convert-name {
+    flex: 1 1 160px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .convert-kind,
+  .convert-target,
+  .convert-reason {
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .convert-reason {
+    flex-basis: 100%;
+  }
+  .cannot .convert-target {
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+  .convert-remove {
+    cursor: pointer;
+  }
+  fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-self: stretch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    margin-bottom: 6px;
+    padding: 0;
+    font-weight: 600;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .convert-field {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .convert-field > span:first-child {
+    min-width: 96px;
+  }
+  select {
+    min-width: 0;
+    max-width: 100%;
+    height: 32px;
+    font: inherit;
+    cursor: pointer;
+  }
+  input[type='number'] {
+    width: 5em;
+    font: inherit;
+  }
+  input[type='radio'],
+  input[type='range'],
+  input[type='checkbox'] {
+    cursor: pointer;
+  }
+  .convert-settings {
+    align-self: stretch;
+  }
+  .convert-settings summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .convert-settings summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .convert-settings > fieldset {
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .convert-group legend {
+    font-weight: 500;
+  }
+  .convert-sub {
+    padding-inline-start: 104px;
+  }
+  .convert-number {
+    min-width: 2.5em;
+    font-variant-numeric: tabular-nums;
+  }
+  .convert-status {
+    margin: 0;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .convert-skipped {
+    align-self: stretch;
+  }
+  .convert-buttons {
+    display: flex;
+    gap: 8px;
+    align-self: flex-end;
+  }
+  @media (max-width: 480px) {
+    .convert-sub {
+      padding-inline-start: 0;
+    }
+  }
+</style>

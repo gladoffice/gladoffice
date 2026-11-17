@@ -1,0 +1,74 @@
+{
+  "title": "Converta Word DOCX em HTML grátis, arquivo ou site | GladOffice",
+  "description": "Transforme um documento Word em uma página web com a aparência original, fontes e imagens em um só HTML ou em uma pasta de site. Sem envio.",
+  "h1": "Converta DOCX em HTML",
+  "lead": "Publique um documento Word como página web. O app Documento grava um arquivo HTML com imagens e fontes embutidas ou uma pasta pronta para um site.",
+  "app": "doc",
+  "why": {
+    "h2": "Por que converter DOCX em HTML",
+    "text": "Uma página web abre em qualquer navegador e dispositivo sem download nem programa de escritório. Manuais, políticas, boletins e relatórios costumam ser escritos no Word e depois publicados em um site ou intranet."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo Word",
+      "text": "Pressione **Abrir Documento** nesta página e escolha Arquivo › Abrir… ou arraste o arquivo `.docx` para a janela."
+    },
+    {
+      "title": "Escolha a exportação HTML",
+      "text": "Escolha Arquivo › Exportar › **HTML (arquivo único)** para um arquivo `.html` ou **HTML (pasta do site .zip)** para um ZIP com `index.html`, folhas de estilo, imagens e fontes em pastas."
+    },
+    {
+      "title": "Salve o arquivo",
+      "text": "Escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A aparência do texto: fontes, tamanhos, cores, espaçamento e alinhamento são gravados na página como estilos, então ela não precisa de outro arquivo."
+    },
+    {
+      "text": "Imagens, dentro do HTML como dados ou como arquivos em uma pasta `assets`."
+    },
+    {
+      "text": "As fontes que o documento usa, incorporadas à página ou em uma pasta `fonts`, para que a página tenha a mesma aparência em computadores sem elas."
+    },
+    {
+      "text": "Títulos, listas, tabelas e links."
+    },
+    {
+      "text": "O idioma do texto em `<html lang>` e a direção da direita para a esquerda para árabe ou hebraico."
+    }
+  ],
+  "changes": [
+    {
+      "text": "A página é uma coluna longa sem quebras de página, e os cabeçalhos e rodapés são omitidos."
+    },
+    {
+      "text": "Exclusões controladas são omitidas, e comentários não são exibidos."
+    },
+    {
+      "text": "Fontes incorporadas deixam o arquivo maior que o texto sozinho."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "HTML limpo para editar",
+      "paragraphs": [
+        "A exportação preserva a aparência do documento. Se quiser HTML simples e semântico para colar em um criador de sites ou editar à mão, escolha Arquivo › Salvar Como… › Página da Web (.html). Essa página preserva apenas o texto e a estrutura básica."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Qual exportação HTML devo escolher?",
+      "a": "Use **HTML (arquivo único)** para enviar por e-mail ou carregar um único arquivo. Use **HTML (pasta do site .zip)** para colocar a página em um servidor web, onde o navegador pode armazenar as folhas de estilo e imagens em cache."
+    }
+  ],
+  "related": [
+    "convert/html-to-docx",
+    "convert/docx-to-md",
+    "convert/docx-to-epub",
+    "convert/docx-to-pdf",
+    "formats/html"
+  ]
+}

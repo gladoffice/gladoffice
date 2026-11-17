@@ -1,11 +1,13 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // All formats, `/formats` (docs/spec/knowledge-site.md, Page templates › Index pages): by
-// category, each an icon and its name.
+// category, each an icon and its name, with a filter by name, extension and category that the
+// page's inline script shows and runs (the whole list without script).
 import GladLine from '../../components/GladLine.astro'
 import KnowledgePage from '../../layouts/KnowledgePage.astro'
 import { LANGS, indexIn, indexLanguages, pageIn, type KnowledgeLang } from '../../lib/content'
-import { formatIconUse } from '../../lib/format-icon'
+import { ALIASES, formatIconUse } from '../../lib/format-icon'
+import { formatMatches, formatSearchText } from '../../lib/format-filter.js'
 import { collectionPage } from '../../lib/jsonld'
 import { CONTENT, MODEL, SITE_URL, absolute, html, langParam, pathOf } from '../../lib/site'
 import { escapeHtml } from '../../lib/text'
@@ -18,6 +20,45 @@ const s = knowledgeStrings(lang)
 const meta = indexIn(CONTENT, lang).data.formats
 const url = (id: string) => absolute(pathOf(id, lang))
 const groups = MODEL.formatsByCategory()
+const catName = (category: string) => s[`cat_${category}` as KnowledgeKey] ?? category
+const total = MODEL.formats.length
+/** what the filter finds a format by */
+const searchText = (ext: string, name: string, category: string) =>
+  formatSearchText({
+    ext,
+    aliases: Object.keys(ALIASES).filter((a) => ALIASES[a] === ext),
+    name,
+    category: catName(category),
+  })
+// the filter's script: the same text on every page (one hash in the content security policy)
+const SCRIPT = `;(function (formatMatches) {
+  var form = document.querySelector('.ffilter')
+  var q = form.querySelector('input')
+  var cat = form.querySelector('select')
+  var count = form.querySelector('.ffilter-count')
+  var sections = document.querySelectorAll('section[data-cat]')
+  form.hidden = false
+  form.addEventListener('submit', function (e) { e.preventDefault() })
+  function run() {
+    var shown = 0
+    sections.forEach(function (sec) {
+      var inCat = !cat.value || sec.getAttribute('data-cat') === cat.value
+      var left = 0
+      sec.querySelectorAll('li[data-f]').forEach(function (li) {
+        var on = inCat && formatMatches(li.getAttribute('data-f'), q.value)
+        li.hidden = !on
+        if (on) left++
+      })
+      sec.hidden = !left
+      shown += left
+    })
+    count.textContent = shown
+      ? form.getAttribute('data-count').replace('{count}', shown).replace('{total}', form.getAttribute('data-total'))
+      : form.getAttribute('data-none')
+  }
+  q.addEventListener('input', run)
+  cat.addEventListener('change', run)
+})(${formatMatches.toString()})`
 ---
 
 <KnowledgePage
@@ -50,20 +91,42 @@ const groups = MODEL.formatsByCategory()
     </div>
   </div>
   <GladLine lang={lang} />
+  <form
+    class="ffilter"
+    role="search"
+    hidden
+    data-count={s.filterCount}
+    data-total={String(total)}
+    data-none={s.filterNone}
+  >
+    <label>
+      <span>{s.filterFind}</span>
+      <input type="search" autocomplete="off" spellcheck="false" />
+    </label>
+    <label>
+      <span>{s.filterCategory}</span>
+      <select>
+        <option value="">{s.filterAll}</option>
+        {groups.map((g) => <option value={g.category}>{catName(g.category)}</option>)}
+      </select>
+    </label>
+    <p class="ffilter-count" aria-live="polite"></p>
+  </form>
   {
     groups.map((g) => (
-      <section aria-labelledby={`c-${g.category}`} class="sec">
-        <h2 id={`c-${g.category}`}>{s[`cat_${g.category}` as KnowledgeKey] ?? g.category}</h2>
+      <section aria-labelledby={`c-${g.category}`} class="sec" data-cat={g.category}>
+        <h2 id={`c-${g.category}`}>{catName(g.category)}</h2>
         <ul
           class="rel"
           set:html={g.pages
-            .map(
-              (p) =>
-                `<li><a href="${pathOf(p.id, lang)}">${formatIconUse({ ext: p.key, size: 44 })}<b>${p.key.toUpperCase()}</b><span>${escapeHtml(pageIn(p, lang).data.name)}</span></a></li>`,
-            )
+            .map((p) => {
+              const name = pageIn(p, lang).data.name
+              return `<li data-f="${escapeHtml(searchText(p.key, name, g.category))}"><a href="${pathOf(p.id, lang)}">${formatIconUse({ ext: p.key, size: 44 })}<b>${p.key.toUpperCase()}</b><span>${escapeHtml(name)}</span></a></li>`
+            })
             .join('')}
         />
       </section>
     ))
   }
+  <script is:inline set:html={SCRIPT} />
 </KnowledgePage>

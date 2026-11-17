@@ -9,6 +9,7 @@ import {
   editors,
   fileKind,
   gladKind,
+  gladExportKind,
   kindForFile,
   tileKind,
   formatBytes,
@@ -84,6 +85,14 @@ describe('file routing', () => {
     expect(gladKind(bytes({ schema: 3, pages: [], kind: 'site' }))).toBe('site')
     expect(gladKind(bytes({ schema: 3, kind: 'app', pages: [] }))).toBe('app')
     expect(gladKind(bytes({ schema: 3, pages: [] }))).toBeUndefined()
+    // a document that does not say exports as the artboard reads it (Batch convert's targets)
+    expect(gladExportKind(bytes({ schema: 3, pages: [{}], width: 800, height: 600 }))).toBe(
+      'design',
+    )
+    expect(gladExportKind(bytes({ schema: 3, pages: [{}, {}], width: 1920, height: 1080 }))).toBe(
+      'deck',
+    )
+    expect(gladExportKind(bytes({ schema: 3, pages: [], kind: 'site' }))).toBe('site')
     expect(tileKind('design', 'site')).toBe('web')
     expect(tileKind('design', 'app')).toBe('web')
     expect(tileKind('design', 'deck')).toBe('slides')
@@ -331,7 +340,7 @@ describe('Home categories', () => {
       design: '.glad',
       web: '.glad',
       movie: '.glad',
-      music: '.musicxml .gladmusic .mid .mxl .abc',
+      music: '.musicxml .gladmusic .mid .abc',
       image: '.png .jpg .webp .gif .avif .tif .psd .bmp .ico .tga',
       svg: '.svg',
       audio: '.mp3 .wav .m4a .flac .ogg .opus',

@@ -604,6 +604,18 @@ export const en = {
   'bones.attachedTo': 'Attached to {name}',
   'bones.ikDrivenTrack': 'Solved by IK: this rotation track is ignored while the constraint exists',
   'bones.showBones': 'Show bones',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Motion',
+  'bones.motionHint': 'Motion: animate the character from the playhead',
+  'bones.motion.idle': 'Idle',
+  'bones.motion.walk': 'Walk',
+  'bones.motion.run': 'Run',
+  'bones.motion.wave': 'Wave',
+  'bones.motion.sit': 'Sit',
+  'bones.motion.jump': 'Jump',
+  'bones.motion.talk': 'Talk',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Swatches',
   'bones.load.malformedBones': 'Ignored malformed “project.bones”.',
   'bones.load.malformedBone': 'Ignored malformed bone “{id}”.',
   'bones.load.malformedIk': 'Ignored malformed “project.ik”.',

@@ -1,0 +1,68 @@
+{
+  "title": "Tukar DOC kepada DOCX percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar fail Word 97-2003 .doc lama kepada .docx pada peranti anda. Penukar berjalan dalam pelayar, jadi tiada yang dimuat naik. Percuma, tanpa akaun.",
+  "h1": "Tukar DOC kepada DOCX",
+  "lead": "Bawa dokumen Word 97-2003 lama ke dalam format Word semasa.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar DOC kepada DOCX",
+    "text": "DOC ialah format binari yang digunakan Word sehingga Office 2007. DOCX menggantikannya: ia standard terbuka, lebih banyak program membacanya sepenuhnya dan ia menyokong ciri versi Word baharu. Sesetengah laman web dan borang hanya menerima DOCX."
+  },
+  "steps": [
+    {
+      "title": "Buka fail .doc",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih Fail › Buka…, atau seret dan lepaskan fail `.doc` pada tetingkap. Pada kali pertama, aplikasi memuat turun penukar dokumen, kira-kira 35 MB, dan menunjukkan kemajuannya dengan butang Batal."
+    },
+    {
+      "title": "Simpan sebagai Dokumen Word",
+      "text": "Pilih Fail › Simpan Sebagai…. Di bawah **Simpan sebagai jenis**, pilih Dokumen Word (.docx)."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Tab kini menyunting `.docx` baharu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks dengan pemformatan, jadual, imej, pengepala dan pengaki yang dibaca oleh LibreOffice daripada DOC. Penukar ialah LibreOffice yang dibina untuk WebAssembly."
+    },
+    {
+      "text": "Apa-apa yang anda sunting selepas membuka fail."
+    },
+    {
+      "text": "Fail `.doc` asal, yang tidak berubah."
+    },
+    {
+      "text": "Pakej Word yang sah: simpanan berakhir dengan langkah pembaikan untuk keserasian Office."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sesetengah butiran susun atur mungkin berbeza daripada Word kerana DOC dibaca oleh LibreOffice dan kemudian disusun oleh aplikasi Dokumen."
+    },
+    {
+      "text": "Penukar belum menyenaraikan perkara yang tidak dipindahkan, jadi semak dokumen sebelum menghantarnya."
+    },
+    {
+      "text": "Makro tidak dipindahkan kerana DOCX tidak boleh memuatkannya. Simpan sebagai Dokumen Word Didayakan Makro (.docm) jika anda memerlukan jenis fail yang boleh."
+    },
+    {
+      "text": "Sejarah buat asal berakhir pada Simpan Sebagai kerana tab dibuka semula pada fail baharu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Penukaran pertama memuat turun penukar",
+      "paragraphs": [
+        "Penukar dokumen berukuran kira-kira 35 MB. Ia datang daripada laman GladOffice sendiri dan disimpan oleh pelayar anda, jadi fail seterusnya ditukar tanpa muat turun, termasuk di luar talian. Pemasangan luar talian penuh menyertakannya dari awal."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/rtf-to-docx",
+    "convert/doc-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/doc"
+  ]
+}

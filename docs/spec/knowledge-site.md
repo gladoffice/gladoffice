@@ -14,6 +14,27 @@ visual reference; this spec is what the built site must do.
   and on the Knowledge pages. On a Knowledge page the bar's section reads "/ Knowledge" and
   links to the hub. The site footer has a "Knowledge" link right after "Styles" too, wherever
   it is shown (shell.md, Site footer; owner decision, 2026-11-12).
+- **Knowledge menu** (owner decision, 2026-11-16). On the Knowledge pages only, the top bar's
+  "Knowledge" link has a dropdown with "Apps", "File formats" and "Conversions" (the
+  Knowledge strings `wayApps`, `wayFormats`, `crumbConvert`), linking to the three index pages
+  in the page's language (`/<lang>/apps`…, English at the root). It follows the WAI
+  disclosure-navigation pattern: "Knowledge" stays a link to the hub; a small chevron button
+  beside it (`aria-expanded`, `aria-controls`, named "Knowledge") opens and closes the menu on a
+  click, a tap, Enter or Space. Hovering the link or the button opens it, and so does focus
+  anywhere in the group (CSS `:hover` and `:focus-within`, so it works without script: the hub
+  link still works and Tab reaches the menu's links). Escape closes it and returns focus to the
+  button; a press outside or focus leaving the group closes it. In the phone menu (1050 px and
+  narrower) the three links are listed indented under "Knowledge" and the button is hidden.
+  Targets are at least 44 px on a coarse pointer; theme tokens only; nothing scrolls sideways
+  at 390 px. The markup is added to the rendered bar at build time
+  (`withKnowledgeMenu` in `apps/web/config/site-pages.ts`, from `knowledgeChrome`'s `menu`
+  option, filled by `apps/styles-site/scripts/knowledge-data.ts`), so the app's own top bar,
+  `TopBar.svelte`, and its first-load bundle carry none of it; the classes' CSS lives with the
+  bar (`apps/web/src/topbar.css`). The behaviour is a few lines
+  (`apps/web/site/site-menu.js`) that only the Knowledge pages' script carries (the cached
+  `/_knowledge/site.<hash>.js`), so the static pages' inline script, whose hash their CSP
+  names, is unchanged. The app's static pages and the style site pass no menu and are
+  unchanged.
 - **One Astro project.** The site is built inside `apps/styles-site`: the same top bar, About
   dialog, footer, theme switch, language menu and daily palette as the styles site
   (`.cache/chrome.json`, `todayHeadScript`). It has its own Astro configuration
@@ -25,9 +46,20 @@ visual reference; this spec is what the built site must do.
   never needs the styles site's renders, so it builds in minutes.
 - **Never disagrees with the app.** Which app opens and saves which extension comes from
   `apps/web/src/file-kind.ts` (`editors`, `homeCategories`, `viewerKinds`) at build time, not
-  from the page texts. Which conversions a format or an app page lists comes from the
-  conversion pages that exist. App names come from the shell dictionary (`label_<kind>`, the
-  Home card titles).
+  from the page texts. Which conversions the app does comes from the conversion table,
+  `@gladoffice/platform/conversions` (conversions.md, 10.1), generated from the shell registry
+  and every editor's and viewer's own lists: `scripts/knowledge-data.ts` reads it into
+  `.cache/knowledge.json` as pairs (`readCapabilities`, `lib/app-data.ts`: each kind's sources,
+  that is what it opens, what Open with gives it and what a target names in `from`, to each
+  target its lists allow for that source; the Alpha switches, 3D off; Export "images" counts as
+  PNG; pictures to PDF is the PDF editor's). The conversion maps and an app's Saves row (its
+  Home card formats, then every format the table says it writes) come from it; the lists under
+  the maps are the conversion pages. Every conversion page's pair is in the table, done by the
+  page's app (`appDoes`, `lib/apps.ts`: Presentation also does a `.glad` deck's), and a format
+  that some app opens but none writes, its own file included, is open-only (`isOpenOnly`). App
+  names come from the shell dictionary (`label_<kind>`, the Home card titles). Tests: `every
+  conversion page's pair is a real capability`, `an open-only format is never a target and the
+  map marks it`.
 - **Verified facts only.** Every statement about GladOffice in a page is backed by a spec, the
   code or a test, and the English content file records where (`src`, below). What the specs
   plan but the app does not do yet is either left out or marked **coming**; a page never says
@@ -41,32 +73,54 @@ visual reference; this spec is what the built site must do.
   conversion the app cannot do today has no page.
 - **The GladOffice intro** is on every page (owner, 2026-11-13): one lead
   sentence, "GladOffice is a free and open-source office suite that runs in your browser.", and
-  a row of four cards, each a Lucide glyph, a short title and one line:
+  four cards, each a Lucide glyph, a short title and one line:
   1. "Nothing leaves your device": "Frontend-only, just static files: the whole app runs on
      your device, so no server ever sees your documents. Everything is local and not
      uploaded."
   2. "No account, no tracking": "Open it and start. There's no sign-up, and nothing counts what
      you do."
-  3. "Works offline": "Install it from your browser or as a desktop app, then use it without a
-     connection."
-  4. "AI only with your key": "AI stays off until you add your own provider's key, and then it
-     talks only to that provider."
+  3. "Works offline": "[Install it](/#/install) from your browser or as a desktop app, then use
+     it without a connection." The link goes to the app's Install page (`/#/install`, shell.md;
+     owner, 2026-11-16).
+  4. "AI only when you connect it": "AI stays off until you connect it: add your own provider's
+     key, or let an agent on your own AI subscription, such as Claude Code or Codex, work in
+     GladOffice through MCP or the command line. GladOffice has no AI server." (owner,
+     2026-11-16, replacing "AI only with your key": AI works with the user's own key in the app
+     or through the user's own harness over MCP or the CLI; ai.md, agent-connector.md.)
 
   In the lead sentence the name is the brand wordmark (shell.md, Brand wordmark; owner,
   2026-11-14): the string has `{brand}` where the name goes, in every language, and
   `GladLine.astro` fills it with `brandHtml`. The wordmark's two font files are hashed assets
   under `_knowledge/`, preloaded in the head, as are "Open GladOffice"'s in the top bar.
+  The logo's mark and the wordmark together are one link to the main site's home (`/`, the
+  footer logo's address; owner, 2026-11-17): `<a class="glad-brand gladoffice-logo-link">`
+  with the mark from `apps/web/src/logo.ts` (`gladofficeMark`, the top bar logo's ring and
+  smile). Hovering it or focusing it from the keyboard (`:focus-visible`) redraws the smile
+  like the top bar's logo, from the same rule in `apps/web/src/topbar.css`
+  (`.gladoffice-logo-link`), which `prefers-reduced-motion` turns off; the pointer is a hand.
+  The rest of the sentence stays plain text outside the link, wherever `{brand}` sits in a
+  language. Acceptance (`apps/styles-site/tests/knowledge-brand.test.ts`): `the intro's logo
+  and name are one link to home with the shared smile hook`, `the shared smile rule plays on
+  hover and keyboard focus and stops for reduced motion`.
   The words are site-wide strings (`introLead`, `intro<Card>` and `intro<Card>Text` in
-  `src/knowledge/i18n/en.ts`) and the glyphs one list in `components/GladLine.astro`; the
-  intro is the only place the suite's promises are stated. Where it sits and how much it shows
-  (owner, 2026-11-13, after the design review): wider than 760 px it stays right under the
-  hero but compact, the lead sentence on one line and the four cards as small items in a row,
-  each its glyph and title only; a card's line shows in a small box under the item while the
-  pointer is over it or it has the focus (each item is focusable, and the line is always in
-  the accessibility tree), word for word as above. At 760 px and narrower it moves to the end
-  of the page, just before the end call, and shows the four cards with their lines in one
-  column. The page is rendered once; the move is CSS alone (`main` becomes a flex column and
-  the intro takes a later `order`), in the theme tokens. An app
+  `src/knowledge/i18n/en.ts`, rendered with the text marks) and the glyphs one list in
+  `components/GladLine.astro`; the intro is the only place the suite's promises are stated:
+  no app or format page repeats them in a card, a section or a question (Writing rules,
+  No repeats).
+
+  How it shows (owner, 2026-11-16, replacing the compact row with a line on hover): the four
+  cards are open by default, on every screen, each its glyph, title and line; wider than
+  760 px they sit in a row of four (two by two from 761 to 1100 px) right under the hero. A
+  chevron button at the end of the lead line ("Show or hide the details", `introToggle`,
+  `aria-expanded`, `aria-controls` the cards) folds the intro to the lead line alone and opens
+  it again; the chevron points up while open, down while folded. The choice is remembered per
+  viewer in `localStorage['gladoffice-knowledge-intro']` (`closed` or `open`), every access in
+  a `try`; a small inline script in the head sets the class `glad-min` on `<html>` before the
+  first paint, so a folded intro never flashes open. Without script, or without storage, the
+  page shows the intro open and the button stays hidden. At 760 px and narrower it moves to
+  the end of the page, just before the end call, the four cards in one column. The page is
+  rendered once; the move is CSS alone (`main` becomes a flex column and the intro takes a
+  later `order`), in the theme tokens. An app
   page has no promise badges and no privacy section of its own, and a conversion page no
   privacy block (owner, 2026-11-13); a privacy fact that holds
   only for one app (Code & Text's previews run no scripts and load nothing from other sites)
@@ -92,10 +146,18 @@ visual reference; this spec is what the built site must do.
 | An app          | `/apps/<slug>`            | `/<lang>/apps/<slug>`            |
 | All formats     | `/formats`                | `/<lang>/formats`                |
 | A format        | `/formats/<ext>`          | `/<lang>/formats/<ext>`          |
-| All conversions | `/convert`                | `/<lang>/convert`                |
-| A conversion    | `/convert/<from>-to-<to>` | `/<lang>/convert/<from>-to-<to>` |
+| All conversions | `/conversions`                | `/<lang>/conversions`                |
+| A conversion    | `/conversions/<from>-to-<to>` | `/<lang>/conversions/<from>-to-<to>` |
 
 - The language segment is the main site's (`/<lang>/about`), not the styles site's.
+- **`/conversions`, not `/convert`** (owner, 2026-11-16): `/convert` is the app's (the Batch
+  convert tool, `/#/convert`; the app answers the bare `/convert` too), so no Knowledge page
+  lives at or links to `/convert…`. Inside the site a conversion keeps its page id
+  `convert/<from>-to-<to>`, its content folder `content/<lang>/convert/` and the index id
+  `convert`; only the address changes, in one place (`pathOf`, `lib/links.ts`), which every
+  link, canonical, hreflang, sitemap entry, breadcrumb and JSON-LD address goes through.
+  Nothing was published under `/convert`, so there are no redirects. Test: `conversion pages
+  live under /conversions and nothing links to /convert`.
 - **App slugs** are the app's new-link slugs: `doc`, `sheet`, `slides`, `pdf`, `design`,
   `site`, `movie`, `text`, `music`, `image`, `svg`, `audio`; viewers by kind id: `ebook`,
   `archive`, `font`, `email`, `calendar`, `notebook`, `video`, `model`, `paged`, `cad`. The
@@ -141,7 +203,8 @@ A text field is plain text with three inline marks and nothing else:
 - `` `code` `` for an extension, a file name or a menu path's literal
 - `[label](target)` for a link. `target` is a page id (`apps/pdf`, `formats/epub`,
   `convert/heic-to-jpg`, `knowledge`, `apps`, `formats`, `convert`), a path of the main site
-  (`/styles/`, `/privacy`, `/licenses`) or an `https://` address. Page ids are resolved to the
+  (`/styles/`, `/privacy`, `/licenses`, or an app route such as `/#/install`) or an
+  `https://` address. Page ids are resolved to the
   page's address in the reader's language; a page id that names no page fails the build.
 
 Menu paths are written with the app's own menu words and a `›` (File › Save As). No HTML, no
@@ -197,13 +260,14 @@ interface AppPage extends Meta {
   glance: { label: string; text: T; src: string[] }[]
   /** 6–12 things the app does; `glyph` is a Lucide name from the icon data */
   features: { glyph: string; title: string; text: T; src: string[]; coming?: boolean }[]
-  /** free sections after the features (limits, how it compares, browser support) */
+  /** free sections after the features, only the kinds of the app page structure, in its
+   *  order (Page templates › App page structure) */
   sections?: Section[]
   /** conversions planned but not built; the built ones are listed from the conversion pages */
   comingConversions?: Fact[]
   /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
-  /** 3–6 page ids */
+  /** 3–6 app page ids (`apps/pdf`): the "Related apps" list */
   related: string[]
 }
 
@@ -221,7 +285,7 @@ interface FormatPage extends Meta {
   compare?: { columns: string[]; rows: { label: string; cells: string[] }[]; src: string[] }
   /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
-  /** 3–6 format ids or page ids */
+  /** 3–6 format page ids (`formats/jpg`): the "Related formats" list */
   related: string[]
 }
 
@@ -229,7 +293,7 @@ interface ConvertPage extends Meta {
   /** the app that does it (slug); its name is on the button */
   app: string
   why: { h2: string; text: T; src: string[] }
-  /** 3–5 steps with the app's real menu words */
+  /** 2–5 steps with the app's real menu words; the first opens the file, starting from the page's button (no step of its own for "Open the app") */
   steps: { title: string; text: T; src: string[] }[]
   /** what survives the conversion */
   kept: Fact[]
@@ -268,9 +332,32 @@ run it on every content file.
   general statement.
 - Titles are what people search for: "Convert HEIC to JPG free, in your browser, no upload |
   GladOffice", "DOCX file: what it is and how to open or convert it | GladOffice".
+- **No repeats** (owner, 2026-11-16): pages are written for search but concise. A fact is
+  said once on a page, in the one place the page structure gives it (lead, glance or facts
+  box, a card, a section, a question), never again in another. The suite's promises (nothing
+  leaves your device, no account or tracking, offline use, AI only when you connect it) are
+  said by the GladOffice intro alone: no lead, card, section, question or end call repeats
+  them; a page's `title` and `description` may name them, because they are what people search
+  for. A sentence that would be the same on several pages belongs once in the page it is
+  about (a converter fact on the app's page, not on every format it opens). The test
+  `no sentence is said twice on a page or on two app or format pages` refuses a sentence of
+  30 characters or more twice in one page's text (`title`, `description`, `h1`, headings,
+  labels, questions and table cells aside) and a sentence of 40 or more on two app or format
+  pages (a facts box's values aside: two formats may share a standard), and a sentence of 40
+  or more on four conversion pages outside their steps (steps share the app's menu words by
+  design: two pages into JPG both pick JPEG Image (.jpg); the Image app's 4096-pixel limit is
+  said on its app page, not on every picture conversion).
 - Every page differs in substance from its neighbours: `png-to-jpg` and `webp-to-jpg` share a
   shape but each says what is particular to its source format (transparency, animation,
   metadata, colour depth).
+- **No boilerplate** (owner, 2026-11-16: no repeated content; concise). A sentence or step that
+  would fit every page of its kind is left out: the GladOffice intro states the promises once
+  ("the conversion runs in your browser"), and generic Save As or editor behaviour ("the new
+  file keeps the name with the new extension", "each change can be undone", an optional "edit
+  it if you like" step) says nothing about the pair. A conversion's first step opens the file
+  and starts from the page's button ("Press **Open Audio** on this page, then choose File ›
+  Open… and pick the `.mp3` file"), with no step of its own for opening the app. Test:
+  `no conversion page repeats a boilerplate sentence`.
 
 ### Questions
 
@@ -313,17 +400,19 @@ take the daily palette.
 - **App** (`apps-pdf.html`, `apps-ebook.html`): breadcrumb; hero (h1, lead, "Open <App>"
   button, and under them a fan of three to five format icons around the app tile; beside them
   the "At a glance" box with the generated Opens and Saves rows and the page's own rows); the GladOffice intro;
-  features grid; free sections; conversions (generated: every conversion page whose `app` is
-  this app, as icon pairs; then the coming ones as text); questions (left out
-  when the page has none, Questions); related; end
+  features grid; free sections; conversions (generated: the app's conversion map, then the
+  list of every conversion page whose `app` is this app, folded; then the coming ones as
+  text; Conversion diagrams); questions (left out
+  when the page has none, Questions); "Related apps"; end
   call with the button.
 - **Format** (`formats-epub.html`): breadcrumb; hero (icon pile, h1 the extension in capitals
   with the full name, lead, button into the first app that opens it; facts box); the
   GladOffice intro; "On this page", a row of jump links to the page's own sections in their
   order (`onThisPage`); sections; apps that open it (generated from `editors` and the File › Open with
   choices, `editorChoiceFor`, the default app first; tiles with the page's line for
-  each); conversions from and to it (generated from the conversion pages); comparison table;
-  questions (when there are any); related, grouped by kind; end call.
+  each); conversions from and to it (its conversion map and the folded lists; Conversion
+  diagrams); comparison table;
+  questions (when there are any); "Related formats"; end call.
 - **Conversion** (`convert-heic-to-jpg.html`, `convert-docx-to-pdf.html`): breadcrumb; hero
   (h1, the pair large under it, lead, button, the same source's other conversions; Conversion
   diagrams); the GladOffice intro;
@@ -332,10 +421,20 @@ take the daily palette.
   end call.
 - **Index pages.** `/apps`: the editors (twelve with 3D off), then the ten viewers, each tile with its name
   and one line (the page's `description` shortened by the template to the `lead`'s first
-  sentence). `/formats`: formats by category, each an icon and its name. `/convert`:
-  conversions by the source format's category, as icon pairs, after the conversion map; under
-  the h1 a row of jump links, one per category in the map's order and colours, each to its
-  "From <category>" heading, and each map box's heading links there too. Each category's list
+  sentence). `/formats`: formats by category, each an icon and its name, and above the
+  lists a filter (owner, 2026-11-16): one search field ("Find a format", `type="search"`, with
+  its label) and a category menu ("Category", a `<select>`: all categories, then each one).
+  Typing narrows the list as you type; a format stays when every word of the search is in its
+  name (`FormatPage.name`), its extension, another spelling of it (`ALIASES`: `jpeg` finds
+  JPG) or its category's name in the page's language, a leading dot ignored and case ignored
+  (`formatMatches`, `lib/format-filter.js`); the menu keeps only that category. A category
+  with no format left is hidden, and a polite live line says "12 of 90 formats" or "No format
+  matches.". The script is small, inline and on this page only; without it the filter stays
+  hidden and the page is the whole list. `/conversions`:
+  conversions by the source format's category, as icon pairs, after the conversion map; after
+  the map ("What converts to what") and before the first list ("From Documents") a row of jump
+  links (owner, 2026-11-16; before, under the h1), one per category in the map's order and
+  colours, each to its "From <category>" heading, and each map box's heading links there too. Each category's list
   is a `<details>` whose summary is its heading, open in the HTML (so the page is whole
   without script); at 760 px and narrower the page's script closes all but the first, and
   opens a closed one when a jump link leads into it. `/knowledge`: the hub: a short
@@ -346,11 +445,41 @@ take the daily palette.
   diagram (features, steps, kept and changes, conversions, related) has its heading full width
   above it; a section of prose or a table (free sections, why, apps that open it, comparison,
   questions) has its heading in the left rail (`sec-split`).
-- **Related** is grouped by kind: formats, conversions, apps, each group under its own heading
-  ("Related formats", "Related conversions", "Related apps"); a list of one kind has that
-  kind's heading only (`relatedGroups`, `lib/parts.ts`).
+- **Related** is one kind per page (owner, 2026-11-16, replacing the lists grouped by kind):
+  an app page ends with "Related apps" (its `related`, app pages only), a format page with
+  "Related formats" (format pages only), a conversion page with "Related conversions"; an app
+  or format page's own conversions are in its conversions section, never in a related list.
+  The validator refuses another kind in an app or format page's `related`.
 - **Buttons in the dark theme** are the kind's solid light-theme fill (`--kf-l`) with white
   text, which reaches 4.5:1 by construction (`kindTheme`), not a pale tint with dark text.
+
+**App page structure** (owner, 2026-11-16). Every app page has the same parts in the same
+order, and each kind of fact has one place:
+
+- `lead`: what the app is for, in one or two sentences.
+- `glance` ("At a glance", after the generated Opens and Saves rows): short facts with a
+  value, one line each: the formats it writes besides those rows, which formats need the
+  document converter, sizes and limits as numbers, what a new document is, whether it edits
+  (a viewer says it does not), what it needs from the browser.
+- `features` ("What you can do"), one capability a card, the title naming what you do or the
+  tool you use. A safety fact of this app alone (Code & Text's previews run no scripts) is one
+  card. Not in a card: how files from other programs open, what a format keeps when the app
+  writes it, what depends on the browser, and what the app cannot do; those are sections.
+- `sections`, only these kinds, each at most once, in this order, each only when the app has
+  such facts (`APP_SECTIONS`, `lib/schema.ts`):
+  1. "Opening <kind> files" ("Opening Word files", "Opening other notation files"): how
+     files made elsewhere are read: fidelity, fonts and their stand-ins, conversion reports,
+     where a file opens.
+  2. "Saving and exporting": what each format keeps when the app writes it, and which format
+     a saved file gets.
+  3. "With other apps": working on the same file or picture in another GladOffice app.
+  4. "Browser support": what the reader's browser decides (decoders, encoders, folder
+     access).
+  5. "Limits": what the app does not do or open, and the limits behind the glance numbers.
+- conversions (generated), `faq` (Questions), `related` ("Related apps"), end call.
+
+The validator refuses another heading or another order in an English app page (`every app
+page follows the app page structure`).
 
 **App hero** (owner, 2026-11-13). The two columns end at the same height on a desktop
 screen (1280–1440 px), the picture band under the text taking up the difference, and the
@@ -370,12 +499,19 @@ top of the pair under the h1, not with the h1.
 ### Conversion diagrams
 
 Owner decision, 2026-11-13: conversions are also drawn, with the site's own format icons,
-arrows and dashed boxes per kind, in the kind colours and the theme tokens. Everything is
-generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
-`conversionsTo`); there is no hand list.
+arrows and dashed boxes per kind, in the kind colours and the theme tokens. Owner, 2026-11-16:
+the maps draw what the app really does (Never disagrees with the app), not only the
+conversions that have a page: every conversion of the table between two formats that have a
+format page, and every conversion page (`MODEL.conversionMap`); there is no hand list. A
+conversion with its own page links to it; one without a page links to the app that does it
+(the default editor of its source; on an app page, that app), by the app's new link
+(`/#/new/<link>`, as the page's button: no app route opens an editor's file picker, and a
+viewer's new link asks for a file; shell.md, New links). A format some app opens but none
+writes is drawn with a dashed border and a title, the hint says what that means
+(`mapOpenOnly`), and it is never a target.
 
-- **The conversion map** on `/convert`, between the GladOffice intro and the lists: every
-  format that a conversion page starts or ends at, in one dashed box per kind (the icon
+- **The conversion map** on `/conversions`, between the GladOffice intro and the lists: every
+  format a drawn conversion starts or ends at, in one dashed box per kind (the icon
   module's categories, in their order), each box tinted with its kind's colour. A format that
   converts to something is a button (`aria-pressed`); choosing it (click, tap, Enter or Space)
   highlights the formats it converts to with a 2 px ring, draws an arrow from it to each of
@@ -388,22 +524,48 @@ generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
   as links right under its box (`.cmap-list`). On a coarse pointer every chip and link of the
   map is at least 44 px tall. Choosing it again or pressing Escape clears the choice. A polite
   live region says what was chosen ("PNG converts to 8 formats: …") and when it is cleared.
-  The map's script is small, inline and on this page only; its data is a JSON block in the
-  page. Without script the map stays hidden and the page is the lists, which are always
-  there, as before.
-- **A format page** draws its conversions without script: a dashed box of the formats that
-  convert to it on the left ("These become PDF", `diagramFrom`), the format's own icon in the
-  middle, a dashed box of the formats it converts to on the right ("PDF becomes",
-  `diagramTo`), joined by a line with an arrowhead each way; each icon links to its
-  conversion page. A side with no conversions is left out, and the one box left is as wide as
-  its icons (`cdia-one`). On narrow screens the three parts stack, joined by downward arrows.
-  The lists with each conversion's line follow it, as text, each under its own box (the
-  conversions to this format on the left); a list of more than eight shows the first eight
-  and the rest behind a `<details>` "All N conversions" (`allConversions`).
+  Its data is a JSON block in the map's section. Without script the map stays hidden and the
+  page is the lists, which are always there, as before.
+- **A format page and an app page** draw their own map in their Conversions section (owner,
+  2026-11-16), the same component (`ConvertMap.astro`, `nested`) and the same script: a format
+  page's map has the format, what converts to it and what it converts to
+  (`MODEL.conversionMap({ format })`), and starts with the format chosen, quietly (its arrows
+  and linked targets show at once); an app page's has the conversions that app does
+  (`MODEL.conversionMap({ app })`). Choosing a format highlights and links its targets as on
+  `/conversions`; a target whose conversion has a page links to it, one without a page links
+  to the app that does it ("HEIC to TIFF in Image", `mapOpenApp`; the app's new link, as the
+  page's button). The plain list of the page's conversions follows the map, in the HTML for
+  every reader and search engines but folded in a `<details>` "All N conversions"
+  (`moreConversions`), closed; on a format page the conversions into the format on the left,
+  the ones from it on the right. Without script the map stays hidden and the folded list is
+  the section. The static format diagram of 2026-11-13 (`cdia`, "These become PDF") is gone.
+- **One script for every map.** The map's script is one content-hashed file,
+  `/_knowledge/cmap.<hash>.js` (`lib/chrome-files.mjs` `cachedScriptPath`, written by the
+  build), loaded with `defer` and cached as immutable, like the page script; each map carries
+  only its own data, a JSON block inside its section.
 - **A conversion page** shows the pair large under the h1, the source's icon, a thick arrow,
   the result's icon (`role="img"`, named "HEIC to JPG"); the hero's right column is then the
   "At a glance" box alone. Under the button a row "The same file can also become:" links to
   the other conversions from the same source, as icons; it is left out when there are none.
+
+### Batch convert links
+
+Owner item, 2026-11-16: every conversion-related page leads to the app's Batch convert tool
+(conversions.md, 10; the route `#/convert`, 10.4), in one line, "Convert many files at
+once: Batch convert" (`batchLink`), a plain `<a href>` to the app route on the site's own
+origin, drawn by one template part (`components/BatchLink.astro`), never written in content:
+
+- `/conversions`: under the conversion map, `/#/convert`;
+- a conversion page: under the steps, prefilled, `/#/convert?to=<to>&from=<from>` (the
+  source with its other spellings, `from=jpg,jpeg`, since `from` limits the tool's file
+  picker);
+- a format page: under its Conversions section's list, `/#/convert?from=<ext>` (and its
+  spellings);
+- an app page with a Conversions section: under its list, `/#/convert`.
+
+Every pair and format with a page is one the app converts (`every conversion page's pair is
+a real capability`), so the tool takes it. The Other viewers page's former "Batch convert
+images" button is never linked. Test: `conversion pages link to Batch convert, prefilled`.
 
 ### Icons
 
@@ -422,7 +584,12 @@ Each distinct icon is drawn once per page: the page refers to it with
 icon of 48 px and up, `ki-fs-epub` the small cut, `ki-fsb-epub` the blank small page of a
 chip, `ki-t-pdf` an app tile, `ki-g-check` a glyph), so ids are unique per page by
 construction; the layout renders the page's body, collects the ids it refers to and writes
-their symbols (`iconSheet`). The icon module keeps its pure functions: `formatIcon` returns a whole inline SVG (the hero
+their symbols (`iconSheet`). What every format icon of a cut shares is drawn once in the
+sheet's `<defs>` (Build and hosting, Page weight): the page outline with its edge paint
+(`ki-s-page-<cut>`), the label band (`ki-s-band-<cut>`), and the flap with its shadow and
+the page's inner hairline as one group (`ki-s-top-<cut>`, the flap's colour from the
+reference); a format's symbol holds only its colours and label, so a chip's blank page is two
+references. The icon module keeps its pure functions: `formatIcon` returns a whole inline SVG (the hero
 art, drawn once, stays inline); `formatIconUse`, `appTileUse` and `glyphUse` return the
 reference.
 
@@ -444,11 +611,32 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
 - `hreflang` on any page lists English, `x-default` (English) and exactly the languages that
   have a translated file for that page.
 - Traditional Chinese content is generated from Simplified Chinese (`tools/zh-tw.mjs`), never
-  translated.
-- Translation is a later step (a Sonnet translator with `docs/spec/i18n.md`'s glossary);
-  nothing in this spec is translated by the coordinating model. Until then the new interface
-  strings (`navKnowledge` and `src/knowledge/i18n`) hold the English text in every dictionary,
-  which `tools/i18n-untranslated.mjs` lists.
+  translated: each `content/zh/…` file gets a git-ignored `content/zh-TW/…` twin, written
+  with the interface word fixes (the pages name the app's menus and buttons), except that
+  the word for app stays an app (OpenCC's word, never the interface's Apply) and the Slides
+  app takes Taiwan's word for a presentation, as its interface name does (2026-11-17).
+  Acceptance (`tools/tests/zh-tw.test.mjs`): `the Knowledge pages get zh-TW from zh,
+  git-ignored, with the app word kept as an app`.
+- Translation follows AGENTS.md (the interface translator with `docs/spec/i18n.md`'s
+  glossary); nothing in this spec is translated by the coordinating model. The site's own words
+  are one dictionary a language, `src/knowledge/i18n/<lang>.ts`, `satisfies Record<KnowledgeKey,
+  string>` against English, so a missing key is a type error; the zh-TW one is generated from
+  zh like the other interface dictionaries (`OPTIONAL_UI_SOURCES` in `tools/zh-tw.mjs`,
+  git-ignored), with the word for app kept as an app, as on the pages. Every language has one
+  (KT1, 2026-11-17). Acceptance (`apps/styles-site/tests/knowledge-chrome.test.ts`): `every
+  language has the Knowledge interface strings, with English's placeholders and marks`.
+- **App names** in a language are the shell's names in that language (`label_<card>` of
+  `apps/web/src/i18n/<lang>.ts`), on buttons, breadcrumbs, cards and maps, so the page names the
+  app the way the app's Home does. Acceptance: `app names in a language are the shell's names in
+  that language`.
+- **Right to left** (ar, he). The page is `dir="rtl"`; what is Latin and ordered stays left to
+  right inside it: each extension chip and each linked format icon is `dir="ltr"` (so `.pdf`
+  never reads `pdf.`), and inline code is `direction: ltr; unicode-bidi: isolate`. Arrows that
+  point from one format to the other follow the reading direction: the conversion page's big
+  arrow and the small pair arrow are mirrored, so they point at the target, and the breadcrumbs'
+  separators sit on the inline-start side. Acceptance (unit): `chips and linked format icons are
+  left to right`; (E2E, `e2e/styles-site/knowledge.spec.ts`): `a right-to-left page keeps
+  extensions left to right and points the conversion arrow at the target` (2026-11-17).
 
 ## Search engines
 
@@ -475,11 +663,13 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   `_redirects` lines for the alias spellings). It deploys as it is, as a static-assets Worker
   of its own, `gladoffice-knowledge` (`wrangler.knowledge.toml`; owner decision, 2026-11-13;
   `docs/spec/architecture.md` › Build and hosting › Hosting): routes `/knowledge`, `/apps`,
-  `/apps/*`, `/formats`, `/formats/*`, `/convert` and `/convert/*` at the root and under each
-  other language's code, `/_knowledge/*` and `/sitemap-knowledge-*`, beside the app's and the
-  style site's Workers on gladoffice.com. The app keeps its converter files under `/convert/`
-  (`convert/manifest.json`, `convert/<module>.<hash>/`) by more specific routes, which no conversion
-  slug (`<a>-to-<b>`) can match; the deploy check fails a file another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
+  `/apps/*`, `/formats`, `/formats/*`, `/conversions` and `/conversions/*` at the root and under
+  each other language's code, `/_knowledge/*` and `/sitemap-knowledge-*`, beside the app's and
+  the style site's Workers on gladoffice.com. `/convert` and everything under it are the app's
+  (Batch convert and the converter's files, `convert/manifest.json`, `convert/<module>.<hash>/`;
+  owner decision, 2026-11-16: the conversion pages moved to `/conversions`, nothing was
+  published under the old address, so there are no redirects); the deploy check fails a file
+  another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
   sitemaps (`tools/sitemap-index.mjs`).
 - **Not found.** A missing page under the Worker's routes answers with `dist-knowledge/404.html`
   and status 404 (`not_found_handling = "404-page"`): the site's own layout (top bar, footer),
@@ -496,11 +686,16 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   pages × 21 + a few. With about 230 pages that is about 4,900 files; the build prints the
   count and a test refuses more than 9,000.
 - **Page weight.** Landing pages stay light: the typical (median) English format and
-  conversion page under 60 KB of HTML and none over 100 KB (a format that is a hub, such as
-  PDF, lists dozens of conversions), the conversions index (`/convert`)
+  conversion page under 60 KB of HTML and no English format or conversion page over 100 KB (a
+  format that is a hub, such as PDF, lists dozens of conversions), the conversions index (`/conversions`)
   under 400 KB, and `dist-knowledge/` under 400 MB. The build prints the sizes and the largest
   pages and fails over these numbers; the test `a knowledge page stays under its weight
-budget` checks the built site when it is there. The target for the whole site is 250 MB:
+budget` checks the built site when it is there. The 100 KB line holds for the English pages
+  only (owner decision, 2026-11-17): a translation of the same page in a script that UTF-8
+  writes with two or three bytes a character (Arabic, Hebrew, Hindi, Thai, Chinese, Japanese,
+  Russian) is heavier for the same text, and the PDF format page in those languages is 100 to
+  118 KB while its English page is 98 KB; the site total and the conversions index still count
+  every language. The target for the whole site is 250 MB:
   the main site's chrome (top bar with the logo, About dialog, footer with the logo again,
   the theme and page scripts inline) was about 38 KB of every page, about 230 MB over the
   site's 6,000 files. On 2026-11-14 the site passed its budget (402 MB, the typical
@@ -509,7 +704,11 @@ budget` checks the built site when it is there. The target for the whole site is
   script (6.6 KB) is one content-hashed file, `/_knowledge/site.<hash>.js`, loaded with
   `defer` and cached as immutable, and the logo's wordmark (4.5 KB) is one hidden path that
   the top bar and the footer refer to with `<use>`. The head scripts (the theme, today's
-  palette) stay inline, because they must run before the first paint. The chrome itself is
+  palette) stay inline, because they must run before the first paint. On 2026-11-17 the 21
+  languages took the site to 415.7 MB and the English PDF page to 101 KB; the icon sheet now
+  draws what every format icon of a cut shares once (Icons), the label outlines lose the
+  space before a minus sign, and the chrome's copies drop the main site's hydration markers
+  (`<!--[-->`, `<!---->`: the Knowledge pages never hydrate the chrome). The chrome itself is
   shared with the style site and changes there. Test: `the logo wordmark is drawn once and
 the page script is one cached file`.
 - **Headers.** Its own Worker serves only the Knowledge pages, so `_headers` has one
@@ -570,11 +769,18 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `a format page's apps are the editors that open its extension`
 - `a format page lists the conversions that have a page`
 - `an app's Opens row shows six common formats and the rest behind +N more`
-- `the conversion map lists every format of every conversion page once, in its kind's box`
+- `the conversion map draws every conversion the app does between formats with a page, each format once`
+- `every conversion page's pair is a real capability`
+- `an open-only format is never a target and the map marks it`
 - `every format with a page has an icon category`
 - `every glyph a page names is in the icon data`
 - `a conversion page names two formats and an app that exist`
+- `conversion pages live under /conversions and nothing links to /convert`
+- `no conversion page repeats a boilerplate sentence`
 - `app names are the shell's names`
+- `app names in a language are the shell's names in that language`
+- `every language has the Knowledge interface strings, with English's placeholders and marks`
+- `chips and linked format icons are left to right`
 - `no page text names an internal project or the former product name`
 - `a fallback page has the English canonical and no hreflang of its own`
 - `hreflang lists only the translated languages`
@@ -586,7 +792,12 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `a knowledge page stays under its weight budget`
 - `each icon is drawn once per page and every reference has its symbol`
 - `the top bar and the site footer have a Knowledge link after Styles`
-- `related pages are grouped by kind`
+- `the Knowledge link has a menu of Apps, File formats and Conversions on Knowledge pages only`
+  (`knowledge-chrome.test.ts`)
+- `an app page relates apps only and a format page formats only`
+- `every app page follows the app page structure`
+- `no sentence is said twice on a page or on two app or format pages`
+- `a format matches its name, extensions and category`
 
 End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a port from
 4900 to 4929):
@@ -595,17 +806,24 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 - `an app page's hero fits a 1440 x 900 screen with both columns ending together`
 - `the Open button goes to the app's new link`
 - `a format page links to its apps and conversions`
+- `a right-to-left page keeps extensions left to right and points the conversion arrow at the target`
 - `a conversion page shows steps, kept and changes`
 - `the conversion map highlights a format's targets as links and clears with Escape`
 - `without script the conversion map is hidden and the lists remain`
-- `a format page draws its conversions as linked icons`
+- `a format page draws its conversions as an interactive map`
+- `an app page's conversions map links pages and opens the app for the rest`
+- `the conversion list is collapsed but in the HTML`
+- `conversion pages link to Batch convert, prefilled`
 - `the conversion map keeps dimmed chips opaque and draws no arrow inside a box`
 - `on a phone the conversion map lists the targets under the chosen box and draws no arrows`
-- `the GladOffice intro is compact under the hero on a desktop and at the end on a phone`
+- `the GladOffice intro shows its four points under the hero on a desktop and at the end on a phone`
+- `the GladOffice intro collapses to one line and remembers it`
 - `a format hero fits a 1440 x 900 screen and a conversion's glance lines up with its pair`
 - `long pages have jump links to their sections`
+- `the formats index filters by name, extension and category`
 - `the knowledge pages follow the theme switch`
 - `no knowledge page scrolls sideways at 390 px`
 - `the language menu opens the same page in another language`
 - `a knowledge page makes no request to another origin`
 - `the JSON-LD of each page type parses and names its type`
+- `the Knowledge menu opens on hover, focus, keyboard and tap`

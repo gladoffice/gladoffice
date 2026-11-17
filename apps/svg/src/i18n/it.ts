@@ -634,6 +634,18 @@ export default {
   'bones.ikDrivenTrack':
     'Risolto dall’IK: questa traccia di rotazione viene ignorata finché il vincolo esiste',
   'bones.showBones': 'Mostra ossa',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Movimento',
+  'bones.motionHint': 'Movimento: anima il personaggio a partire dall’indicatore di riproduzione',
+  'bones.motion.idle': 'Riposo',
+  'bones.motion.walk': 'Camminare',
+  'bones.motion.run': 'Correre',
+  'bones.motion.wave': 'Salutare',
+  'bones.motion.sit': 'Sedersi',
+  'bones.motion.jump': 'Saltare',
+  'bones.motion.talk': 'Parlare',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Campioni',
   'bones.load.malformedBones': '“project.bones” non valido ignorato.',
   'bones.load.malformedBone': 'Osso “{id}” non valido ignorato.',
   'bones.load.malformedIk': '“project.ik” non valido ignorato.',

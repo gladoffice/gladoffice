@@ -1,0 +1,62 @@
+{
+  "title": "ICS gratis naar Excel (XLSX) omzetten in je browser | GladOffice",
+  "description": "Exporteer ICS-afspraken naar Excel: één blad, vette koppen, één rij per afspraak, tijden in je tijdzone. Gratis, zonder upload of account.",
+  "h1": "ICS naar Excel omzetten",
+  "lead": "Maak van een kalenderbestand een Excel-werkmap met één rij per afspraak. GladOffice schrijft de werkmap met een eigen kleine schrijver.",
+  "app": "calendar",
+  "why": {
+    "h2": "Waarom ICS naar Excel omzetten",
+    "text": "Een werkmap is de makkelijkste manier om een planning te delen met mensen met een andere kalender, eigen kolommen toe te voegen of een datalijst af te drukken."
+  },
+  "steps": [
+    {
+      "title": "Open je ICS",
+      "text": "Druk op **Agenda en contacten openen** op deze pagina en kies het `.ics`-bestand. Klik op een afspraak om de details te controleren."
+    },
+    {
+      "title": "Opslaan als XLSX",
+      "text": "Kies Bestand › Opslaan als…, selecteer **Excel-werkmap (.xlsx)** en kies waar je het opslaat. Pas nu wordt de werkmapschrijver geladen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eén blad genaamd Afspraken, in je interfacetaal, met één rij per afspraak."
+    },
+    {
+      "text": "De kolommen Titel, Begin, Einde, Hele dag, Locatie, Beschrijving en Herhaling, met de koprij vetgedrukt."
+    },
+    {
+      "text": "Kolommen aangepast aan hun inhoud, tot een vaste maximale breedte."
+    },
+    {
+      "text": "Tijden in je tijdzone, afspraken voor de hele dag als datums en de herhalingsregel in woorden."
+    },
+    {
+      "text": "Beschrijvingen met meerdere regels, bewaard in één cel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elke cel is tekst. Datums en tijden worden geschreven als `YYYY-MM-DD HH:mm`-tekst, niet als Excel-datums. Voor datumformules moet je ze dus eerst omzetten."
+    },
+    {
+      "text": "Een terugkerende afspraak is één rij met de regel, niet één rij per datum."
+    },
+    {
+      "text": "Organisator, deelnemers, herinneringen en taken worden niet geëxporteerd."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik de afspraken in Excel op datum sorteren?",
+      "a": "Ja. De datums zijn tekst in de vorm `YYYY-MM-DD HH:mm`, die als gewone tekst in datumvolgorde sorteert. Zet de kolom voor datumberekeningen eerst om naar datums."
+    }
+  ],
+  "related": [
+    "convert/ics-to-csv",
+    "convert/vcf-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/ics",
+    "formats/xlsx"
+  ]
+}

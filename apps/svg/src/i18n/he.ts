@@ -594,6 +594,18 @@ export default {
   'bones.attachedTo': 'מחובר אל {name}',
   'bones.ikDrivenTrack': 'נפתר על ידי IK: מתעלמים מרצועת הסיבוב הזו כל עוד האילוץ קיים',
   'bones.showBones': 'הצג עצמות',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'תנועה',
+  'bones.motionHint': 'תנועה: הנפש את הדמות מראש הניגון',
+  'bones.motion.idle': 'עמידה',
+  'bones.motion.walk': 'הליכה',
+  'bones.motion.run': 'ריצה',
+  'bones.motion.wave': 'נפנוף',
+  'bones.motion.sit': 'ישיבה',
+  'bones.motion.jump': 'קפיצה',
+  'bones.motion.talk': 'דיבור',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'דוגמיות צבע',
   'bones.load.malformedBones': 'התעלמות מ-“project.bones” פגום.',
   'bones.load.malformedBone': 'התעלמות מעצם פגומה “{id}”.',
   'bones.load.malformedIk': 'התעלמות מ-“project.ik” פגום.',

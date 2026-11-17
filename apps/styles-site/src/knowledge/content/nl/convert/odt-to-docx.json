@@ -1,0 +1,67 @@
+{
+  "title": "ODT gratis naar DOCX, LibreOffice naar Word | GladOffice",
+  "description": "Zet in je browser een OpenDocument Text-bestand uit LibreOffice om naar Word DOCX. Zonder upload, account of installatie van LibreOffice.",
+  "h1": "ODT naar DOCX omzetten",
+  "lead": "Zet een LibreOffice- of OpenOffice-document om naar een Word-bestand. De omzetting gebruikt LibreOffice gebouwd voor WebAssembly.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom ODT naar DOCX omzetten",
+    "text": "ODT is het standaardformaat van LibreOffice Writer. Word opent ODT, maar complexe opmaak kan verschuiven en veel kantoren, scholen en uploadformulieren vragen om DOCX."
+  },
+  "steps": [
+    {
+      "title": "Het .odt-bestand openen",
+      "text": "Druk op **Document openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.odt`-bestand op het venster. De documentconverter start; de eerste keer wordt ongeveer 35 MB gedownload en zie je de voortgang."
+    },
+    {
+      "title": "Opslaan als Word-document",
+      "text": "Kies Bestand › Opslaan als…. Selecteer bij **Opslaan als type** Word-document (.docx) en kies vervolgens waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De tekst, stijlen, tabellen, afbeeldingen, kop- en voetteksten zoals LibreOffice die naar DOCX schrijft. De converter is hetzelfde LibreOffice waarmee de meeste ODT-bestanden zijn gemaakt."
+    },
+    {
+      "text": "Je wijzigingen na het openen."
+    },
+    {
+      "text": "De oorspronkelijke `.odt`, die niet verandert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Functies die alleen ODF heeft, zoals bepaalde kader- en veldtypen, kunnen worden vereenvoudigd omdat het Word-formaat geen exacte tegenhanger heeft."
+    },
+    {
+      "text": "De converter vermeldt nog niet wat niet is overgenomen."
+    },
+    {
+      "text": "Regel- en pagina-einden kunnen verschuiven omdat de Document-app zelf de pagina's opmaakt en mogelijk andere lettertypen gebruikt dan je computer."
+    },
+    {
+      "text": "LibreOffice Basic-macro's worden niet overgenomen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Desgewenst in ODT blijven bewerken",
+      "paragraphs": [
+        "Je hoeft niet om te zetten om te kunnen bewerken. De Document-app slaat een geopende ODT weer op als ODT wanneer je op Opslaan drukt, zodat je aan een LibreOffice-bestand kunt werken en het in zijn eigen formaat kunt teruggeven."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-odt",
+    "convert/doc-to-docx",
+    "convert/odt-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ],
+  "faq": [
+    {
+      "q": "Opent de DOCX correct in Word?",
+      "a": "Ja. Het opgeslagen bestand is een normaal Word-pakket en elke opslag eindigt met een reparatiestap voor Office-compatibiliteit. Controleer complexe opmaak na het omzetten."
+    }
+  ]
+}

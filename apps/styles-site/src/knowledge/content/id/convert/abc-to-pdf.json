@@ -1,0 +1,92 @@
+{
+  "title": "Ubah notasi ABC ke partitur PDF gratis | GladOffice",
+  "description": "Cetak lagu ABC sebagai partitur PDF dengan simbol akor, lirik, dan tanda pengulangan. Ditata pada halaman A4 atau Letter di browser. Gratis, tanpa unggahan.",
+  "h1": "Ubah ABC ke PDF",
+  "lead": "Jadikan lagu dalam notasi ABC sebagai partitur siap cetak. GladOffice membaca lagu, menyusunnya pada paranada, dan menulis halaman PDF vektor.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah ABC ke PDF",
+    "text": "ABC cepat diketik dan mudah dibagikan, tetapi kebanyakan pemain membaca notasi balok. PDF dicetak sama di mana saja dan terbuka di ponsel atau tablet apa pun."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas ABC",
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.abc`. Lagu pertama dalam berkas dibuka."
+    },
+    {
+      "title": "Periksa partiturnya",
+      "text": "Baca **Laporan konversi** untuk mengetahui hal yang dihilangkan, lalu perbaiki not, judul, atau komponis jika perlu."
+    },
+    {
+      "title": "Ekspor PDF",
+      "text": "Pilih File › Ekspor › Partitur PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, akor dalam tanda kurung, ikatan nada, slur, triol dan tuplet lain, serta not hias."
+    },
+    {
+      "text": "Tanda pengulangan serta akhiran pertama dan kedua, dicetak seperti tertulis, serta segno, coda, D.C., D.S., dan Fine."
+    },
+    {
+      "text": "Simbol akor seperti `\"Am\"` di atas paranada, serta lirik dari baris `w:` di bawahnya, dengan beberapa bait."
+    },
+    {
+      "text": "Dinamika, tanda crescendo dan diminuendo, staccato, aksen, fermata, trill, mordent, dan turn."
+    },
+    {
+      "text": "Judul dari `T:` dan komponis dari `C:`, di bagian atas halaman 1."
+    },
+    {
+      "text": "Setiap suara `V:` pada paranada tersendiri, diberi nama dari `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lagu pertama dari berkas berisi beberapa lagu yang dicetak."
+    },
+    {
+      "text": "Modus seperti D dorian atau G mixolydian ditampilkan dengan tanda mula tangga nada mayor atau minor yang sesuai. Notnya tetap sama."
+    },
+    {
+      "text": "Bagian dari `P:` dicetak satu demi satu sesuai urutan penulisan, masing-masing dengan nama dalam kotak. Urutan putar pada header, seperti `AABB`, dipakai untuk pemutaran, bukan pencetakan."
+    },
+    {
+      "text": "Arahan pemformatan (`%%…`), kata kunci tanda kunci, dan pemisah baris dalam berkas diabaikan. Aplikasi menata musik berdasarkan lebar alami birama."
+    },
+    {
+      "text": "Kolom informasi seperti `O:`, `R:`, dan `N:` tidak dicetak. Penjarian, roll (`~`), dan tanda gesekan dihilangkan. Laporan mencantumkan keduanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ukuran halaman dan paranada",
+      "paragraphs": [
+        "Halaman memakai A4, atau Letter jika wilayah browser memakainya, dengan margin 15 mm dan nomor halaman di bagian bawah setiap halaman. Satu sistem tidak pernah dipisah ke dua halaman.",
+        "Lagu dengan satu atau dua paranada memakai paranada sekitar 5.3 mm, ukuran yang nyaman dibaca di penyangga partitur. Partitur dengan lebih banyak suara memakai paranada lebih kecil, sekitar 3.7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Berkas saya adalah kumpulan lagu. Bisakah saya mencetak semuanya?",
+      "a": "Aplikasi hanya membuka lagu pertama. Letakkan setiap lagu dalam berkas tersendiri, ekspor PDF masing-masing, lalu gabungkan dengan alat penggabung PDF."
+    },
+    {
+      "q": "Bisakah saya menambahkan iringan akor pada hasil cetak?",
+      "a": "Ya. Tambahkan trek Pad atau Garis bas di tab **Trek**. Trek bermain dari simbol akor dan dicetak lebih tipis saat File › Ekspor › **Ekspor partitur menyertakan iringan** dicentang. Hapus centang untuk mencetak lagunya saja."
+    },
+    {
+      "q": "Apakah teks dalam PDF bisa dicari?",
+      "a": "Judul, komponis, nama paranada, dan kata lainnya berupa teks asli yang bisa Anda cari dan salin. Simbol musik digambar sebagai bentuk vektor, sehingga PDF tidak memerlukan font musik."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

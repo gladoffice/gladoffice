@@ -1,0 +1,64 @@
+{
+  "title": "Convertir TIFF a PNG gratis y sin pérdidas | GladOffice",
+  "description": "Convierte TIFF a PNG sin pérdidas en tu dispositivo conservando transparencia. Funciona en cualquier navegador y toma la página mayor. Gratis y sin cuenta.",
+  "h1": "Convertir TIFF a PNG",
+  "lead": "Convierte TIFF en PNG sin pérdidas que acepten navegadores, programas ofimáticos y sitios web. GladOffice lee TIFF por sí mismo, así que funciona en cualquier navegador.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir TIFF a PNG",
+    "text": "TIFF y PNG son sin pérdidas, pero PNG es el que muestran navegadores, sitios web y la mayoría de los programas. PNG suele ser menor que TIFF sin comprimir y conserva transparencia."
+  },
+  "steps": [
+    {
+      "title": "Abre el TIFF",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.tif` o `.tiff`. El módulo TIFF se carga la primera vez."
+    },
+    {
+      "title": "Guarda como PNG",
+      "text": "Elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Guardar como tipo** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada píxel de la página más grande del TIFF, sin pérdidas, a 8 bits por canal."
+    },
+    {
+      "text": "La transparencia, si el TIFF tiene canal alfa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Solo se convierte la página más grande de un TIFF multipágina."
+    },
+    {
+      "text": "Un TIFF de 16 bits pasa a ser PNG de 8 bits, perdiendo la profundidad tonal adicional para editar fotos."
+    },
+    {
+      "text": "Las imágenes cuyo lado mayor supera los 4096 píxeles se reducen a 4096."
+    },
+    {
+      "text": "No se copian etiquetas TIFF como resolución (ppp), EXIF y perfiles de color."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG o JPG desde TIFF",
+      "paragraphs": [
+        "PNG es adecuado para dibujos de líneas, escaneos de texto, capturas y cualquier imagen transparente porque conserva cada píxel. Para fotos en color y escaneos fotográficos, JPG es varias veces menor: consulta [TIFF a JPG](convert/tiff-to-jpg)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-jpg",
+    "convert/png-to-tiff",
+    "convert/psd-to-png",
+    "formats/tiff",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "¿El PNG será menor que el TIFF?",
+      "a": "Normalmente sí si el TIFF no estaba comprimido, porque PNG comprime sin pérdidas. Un TIFF ya comprimido puede quedar de tamaño similar."
+    }
+  ]
+}

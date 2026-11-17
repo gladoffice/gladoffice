@@ -2,16 +2,18 @@
 // Text effects drawn from pictures of the text taken once (docs/spec/editors.md, Video and
 // animated GIF export › Frames): a segmented effect (text rise, text pop: lines, words or
 // graphemes moving each on its own clock) and tracking in (the letter spacing closing up).
-// The text is captured a few times with some of its segments or graphemes hidden, so that
-// each one's picture can be cut out cleanly; a frame then places each piece as the player
-// would: a segment moved by its own frame inside its clip, a grapheme where the browser
-// lays it out at that moment's letter spacing (measured, never captured). Pure DOM and
-// canvas; layers.ts mounts the page and captures.
+// and a count up (the number of the moment). The text is captured a few times with some of
+// its segments or graphemes hidden, so that each one's picture can be cut out cleanly; a
+// frame then places each piece as the player would: a segment moved by its own frame
+// inside its clip, a grapheme where the browser lays it out at that moment's letter
+// spacing or number (measured, never captured). Pure DOM and canvas; layers.ts mounts the
+// page and captures.
 import type { MotionKeyframe } from '../../animation/frame'
 import { frameAt } from '../../animation/frame'
 import { easing } from '../../animation/easing'
 import { artboardPieces } from '../../animation/pieces'
 import { segmentText } from '../../animation/segment'
+import { countFrame, zeroOf } from '../../animation/countup'
 import type { Step } from '../../animation/timeline'
 import type { Picture } from './draw'
 import { motionMatrix, parseOrigin, type Mat } from './scene'
@@ -86,11 +88,15 @@ const grow = (r: Rect, top: number, right: number, bottom: number, left: number)
   h: r.h + top + bottom,
 })
 
-/** the text captured with each group shown alone, and with none (what is not text) */
+/**
+ * the text captured with each group shown alone, and with none (what is not text; skipped
+ * with `own` false); a node in group -1 is never shown
+ */
 async function captureBy(
   host: GlyphHost,
   nodes: HTMLElement[],
   group: number[],
+  own = true,
 ): Promise<{ own: Picture | null; groups: (Picture | null)[] }> {
   host.show()
   const was = nodes.map((n) => n.style.visibility)
@@ -98,13 +104,13 @@ async function captureBy(
     nodes.forEach((n, i) => (n.style.visibility = group[i] === g ? 'visible' : 'hidden'))
   const groups: (Picture | null)[] = []
   try {
-    only(-1)
-    const own = await host.capture()
+    only(-2)
+    const bare = own ? await host.capture() : null
     for (let g = 0; g <= Math.max(-1, ...group); g++) {
       only(g)
       groups.push(await host.capture())
     }
-    return { own, groups }
+    return { own: bare, groups }
   } finally {
     nodes.forEach((n, i) => (n.style.visibility = was[i]!))
   }
@@ -460,6 +466,119 @@ async function trackLayout(
   }
 }
 
+/** a text node's graphemes that draw something (whitespace draws nothing), by offsets */
+function inkOf(data: string): { s: string; a: number; b: number }[] {
+  const out: { s: string; a: number; b: number }[] = []
+  let at = 0
+  for (const g of segmentText(data, 'grapheme')) {
+    if (g.w >= 0 && /\S/.test(g.s)) out.push({ s: g.s, a: at, b: at + g.s.length })
+    at += g.s.length
+  }
+  return out
+}
+
+/**
+ * A count up (`step.count`, docs/spec/motion/effects.md 2.1): each grapheme of its text
+ * captured once, then each digit of its script it lacks captured once from the text with
+ * its number written in that digit; a frame sets each grapheme of that moment's number
+ * where the browser lays the text out (measured, never captured).
+ */
+async function countLayout(
+  host: GlyphHost,
+  el: HTMLElement,
+  step: Step,
+): Promise<GlyphLayout | null> {
+  const count = step.count!
+  const text = textNodes(el).find((t) => t.data.includes(count.number))
+  if (!text) return null
+  const original = text.data
+  const at = original.indexOf(count.number)
+  const written = (n: string) =>
+    original.slice(0, at) + n + original.slice(at + count.number.length)
+  // the text as written, then its number in each digit some frame shows and it lacks
+  const has = new Set(inkOf(original).map((g) => g.s))
+  const needed = new Set(count.frames.flatMap((f) => inkOf(f).map((g) => g.s)))
+  const specimens = [original]
+  for (const g of needed) {
+    if (has.has(g)) continue
+    if (zeroOf(g) < 0) return null
+    specimens.push(written(count.number.replace(/\p{Nd}/gu, g)))
+  }
+  const range = document.createRange()
+  const rectOf = (node: Node, a: number, b: number) => {
+    range.setStart(node, a)
+    range.setEnd(node, b)
+    return pageRect(host, range.getBoundingClientRect())
+  }
+  const em = parseFloat(getComputedStyle(text.parentElement ?? el).fontSize) || 16
+  /** each grapheme's picture, where it sits in it, and its place there at rest */
+  const glyphs = new Map<string, { piece: Piece; rect: Rect }>()
+  let own: Picture | null = null
+  try {
+    for (const [k, specimen] of specimens.entries()) {
+      // each grapheme wrapped for the capture, the text node put back after it
+      const ink = inkOf(specimen)
+      const parts: Node[] = []
+      const spans: HTMLElement[] = []
+      let from = 0
+      for (const g of ink) {
+        if (g.a > from) parts.push(document.createTextNode(specimen.slice(from, g.a)))
+        const span = document.createElement('span')
+        span.textContent = g.s
+        parts.push(span)
+        spans.push(span)
+        from = g.b
+      }
+      if (from < specimen.length) parts.push(document.createTextNode(specimen.slice(from)))
+      text.replaceWith(...parts)
+      try {
+        // a grapheme not captured yet, its first place; the others never shown
+        const take = ink.map((g, i) => !glyphs.has(g.s) && ink.findIndex((o) => o.s === g.s) === i)
+        // measured with the wrappers in place, as the pictures are taken (trackLayout)
+        const rects = spans.map((span) => {
+          range.selectNodeContents(span)
+          return pageRect(host, range.getBoundingClientRect())
+        })
+        const regions = rects.map((r) => grow(r, 0.25 * em, 0.25 * em, 0.25 * em, 0.25 * em))
+        const chosen = take.flatMap((t, i) => (t ? [i] : []))
+        const groupOf = captureGroups(chosen.map((i) => regions[i]!))
+        const group = take.map(() => -1)
+        chosen.forEach((i, j) => (group[i] = groupOf[j]!))
+        const captured = await captureBy(host, spans, group, k === 0)
+        if (k === 0) own = captured.own
+        for (const i of chosen) {
+          const picture = captured.groups[group[i]!]
+          if (picture)
+            glyphs.set(ink[i]!.s, { piece: { picture, from: regions[i]! }, rect: rects[i]! })
+        }
+      } finally {
+        parts[0]!.parentNode!.insertBefore(text, parts[0]!)
+        for (const n of parts) n.parentNode?.removeChild(n)
+        text.data = original
+      }
+    }
+  } finally {
+    text.data = original
+  }
+  return (local) => {
+    // the text of the moment, laid out by the browser and measured, then as written again
+    text.data = written(countFrame(count, local, step.duration))
+    const now = inkOf(text.data).map((g) => ({ s: g.s, r: rectOf(text, g.a, g.b) }))
+    text.data = original
+    return paint(
+      host.scale,
+      own,
+      now.flatMap(({ s, r }) => {
+        const g = glyphs.get(s)
+        if (!g) return []
+        return [
+          { piece: g.piece, matrix: [1, 0, 0, 1, r.x - g.rect.x, r.y - g.rect.y] as Mat, alpha: 1 },
+        ]
+      }),
+    )
+  }
+}
+
 /**
  * The layout of a text step (split.ts `glyphStep`) of element `el`, or null when it cannot
  * be cut into pieces (the layer is then captured as the player shows it).
@@ -470,6 +589,7 @@ export async function glyphLayout(
   step: Step,
 ): Promise<GlyphLayout | null> {
   try {
+    if (step.count) return await countLayout(host, el, step)
     return step.seg ? await segmentLayout(host, el, step) : await trackLayout(host, el, step)
   } catch {
     return null

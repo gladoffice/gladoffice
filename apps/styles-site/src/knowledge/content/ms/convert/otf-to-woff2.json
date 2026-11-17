@@ -1,0 +1,56 @@
+{
+  "title": "Tukar OTF ke WOFF2 percuma, kekalkan garis CFF | GladOffice",
+  "description": "Tukar fon OpenType OTF ke fon web WOFF2 dalam pelayar. Garis bentuk CFF, ciri dan paksi boleh ubah dikekalkan seadanya. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar OTF ke WOFF2",
+  "lead": "Hasilkan fon web daripada fon OpenType dengan garis bentuk PostScript (CFF). Garis bentuk dimasukkan ke WOFF2 tanpa perubahan.",
+  "app": "font",
+  "why": {
+    "h2": "Mengapa menukar OTF ke WOFF2",
+    "text": "Pelayar boleh memuatkan OTF, tetapi ia tidak dimampatkan. WOFF2 menyimpan fon OpenType yang sama dalam aliran Brotli, jadi halaman anda dimuatkan lebih cepat. Pengeluar fon sering membekalkan OTF untuk cetakan, dan anda memerlukan WOFF2 untuk web."
+  },
+  "steps": [
+    {
+      "title": "Buka OTF anda",
+      "text": "Tekan **Buka Fon** pada halaman ini, kemudian pilih fail `.otf`. Gunakan paparan Sampel untuk menyemaknya pada saiz 12 hingga 96 px, dengan satu peluncur bagi setiap paksi untuk fon boleh ubah."
+    },
+    {
+      "title": "Simpan sebagai WOFF2",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Fon Web (.woff2)**. Pilih tempat untuk menyimpan; tab kekal pada OTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Garis bentuk CFF atau CFF2, tanpa perubahan. WOFF2 tidak mentakrifkan transformasi untuk CFF, jadi tiada pengekod mengubahnya."
+    },
+    {
+      "text": "Jadual tataletak OpenType (`GSUB`, `GPOS`): ligatur, pelarasan jarak pasangan aksara, huruf besar bersaiz kecil dan bentuk alternatif."
+    },
+    {
+      "text": "Jenis fon: WOFF2 menyatakan ia mengandungi fon OpenType CFF, dan dinyahkod kembali kepada OTF."
+    },
+    {
+      "text": "Nama, versi dan teks lesen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fail dimampatkan dengan Brotli menggunakan pemampat GladOffice sendiri, yang memampat kurang padat daripada pengekod Google."
+    },
+    {
+      "text": "Setiap glif dikekalkan: tiada subset dibuat, jadi fon dengan banyak sistem tulisan kekal besar."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Adakah ia berfungsi dengan fon OTF boleh ubah?",
+      "a": "Ya. Jadual variasi disalin bersama yang lain, jadi paksi terus berfungsi dalam pelayar."
+    }
+  ]
+}

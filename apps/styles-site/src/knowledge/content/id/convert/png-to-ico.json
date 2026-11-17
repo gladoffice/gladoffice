@@ -1,0 +1,78 @@
+{
+  "title": "Ubah PNG ke ICO gratis, favicon di browser | GladOffice",
+  "description": "Buat ikon Windows atau favicon (ICO) dari PNG di perangkat Anda, dengan ukuran 16, 32, 48, dan 256 px serta transparansi. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah PNG ke ICO",
+  "lead": "Jadikan logo atau gambar sebagai `.ico` untuk favicon situs atau ikon Windows.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah PNG ke ICO",
+    "text": "Windows memakai ICO untuk ikon program, folder, dan pintasan, dan banyak situs masih menyajikan `favicon.ico`. Satu ICO memuat ikon sama dalam beberapa ukuran, sehingga setiap tempat bisa menampilkan ukuran yang sesuai."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.png`."
+    },
+    {
+      "title": "Jadikan persegi jika mau",
+      "text": "Ikon berbentuk persegi. Pakai alat Potong dengan **Rasio aspek** 1:1 untuk memilih bagian yang diinginkan; jika tidak, seluruh gambar disesuaikan ke dalam persegi."
+    },
+    {
+      "title": "Simpan sebagai ICO",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Ikon Windows (.ico)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparansi: setiap ukuran dalam ICO disimpan sebagai PNG dengan kanal alfanya."
+    },
+    {
+      "text": "Empat ukuran dalam satu berkas: 16, 32, 48, dan 256 px."
+    },
+    {
+      "text": "Bentuk gambar: diskalakan agar muat pada setiap persegi, tidak pernah diregangkan."
+    },
+    {
+      "text": "Hasil edit Anda, dengan semua lapisan terlihat diratakan menjadi ikon."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gambar yang tidak persegi mendapat pita transparan di atas dan bawah, atau kiri dan kanan."
+    },
+    {
+      "text": "Setiap ukuran adalah hasil perubahan ukuran berkualitas tinggi. Detail halus dan teks tipis hilang pada 16 px, sehingga logo sederhana paling cocok."
+    },
+    {
+      "text": "Gambar lebih kecil dari 256 px diperbesar untuk ukuran 256 px dan terlihat lembut di sana."
+    },
+    {
+      "text": "Ukurannya tetap: Anda tidak bisa menambahkan 24, 64, atau 128 px, atau menghilangkan ukuran."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Memakai ICO sebagai favicon",
+      "paragraphs": [
+        "Beri nama berkas `favicon.ico` dan letakkan di folder teratas situs, atau rujuk dari halaman dengan tautan yang `rel`-nya `icon`. Browser saat ini juga menerima PNG sebagai favicon, tetapi banyak alat masih mencari `favicon.ico` dahulu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah ICO berfungsi di versi Windows lama?",
+      "a": "Gambar disimpan sebagai PNG di dalam ICO, yang dibaca Windows Vista dan setelahnya. Windows XP serta program lama yang hanya membaca ikon bitmap mungkin tidak menampilkannya."
+    },
+    {
+      "q": "Bisakah saya membuka ICO lagi dan mengubahnya?",
+      "a": "Ya. Aplikasi Gambar membuka ICO sebagai satu gambar, pada ukuran pilihan browser. Untuk perubahan, simpan PNG dan buat ICO baru darinya, agar Anda memulai dari gambar yang lebih besar."
+    }
+  ],
+  "related": [
+    "convert/ico-to-png",
+    "convert/png-to-bmp",
+    "convert/svg-to-png",
+    "formats/png",
+    "formats/ico"
+  ]
+}

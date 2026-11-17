@@ -1,0 +1,67 @@
+{
+  "title": "DOCX na RTF za darmo, Word na Rich Text online | GladOffice",
+  "description": "Zapisz Word DOCX jako Rich Text Format dla starszych programów, WordPad lub systemów przyjmujących tylko RTF. W przeglądarce, bez wysyłania i konta.",
+  "h1": "Konwersja DOCX na RTF",
+  "lead": "Zapisz Word jako Rich Text Format, akceptowany przez prawie każdy edytor tekstu i wiele starszych systemów.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować DOCX na RTF",
+    "text": "Niektóre starsze programy, systemy zarządzania dokumentami oraz oprogramowanie medyczne lub prawnicze importują RTF, ale nie DOCX. WordPad i TextEdit otwierają RTF, a tekstowa struktura ułatwia odczyt innym programom."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik Word",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz Plik › Otwórz… lub upuść `.docx` na okno."
+    },
+    {
+      "title": "Zapisz jako Rich Text Format",
+      "text": "Wybierz Plik › Zapisz jako… W polu **Zapisz jako typ** wskaż Rich Text Format (.rtf) i miejsce zapisu. Za pierwszym razem konwerter pobiera około 35 MB. RTF jest na liście tylko wtedy, gdy konwerter może działać w przeglądarce."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tekst z czcionkami, rozmiarami, wyróżnieniami, kolorami, formatowaniem akapitów i tabelami zgodnie z zapisem LibreOffice do RTF."
+    },
+    {
+      "text": "Obrazy zapisane w pliku jako tekst szesnastkowy."
+    },
+    {
+      "text": "Standardowy RTF zaczynający się od `{\\rtf`, który otwiera się ponownie z tekstem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "RTF jest często kilka razy większy niż DOCX, gdy dokument ma obrazy, ponieważ RTF ich nie kompresuje."
+    },
+    {
+      "text": "Nowsze funkcje Word, których RTF nie opisuje, są upraszczane lub pomijane, a konwerter jeszcze ich nie wylicza."
+    },
+    {
+      "text": "Word chroniony hasłem zapisuje się jako RTF bez hasła."
+    },
+    {
+      "text": "Makra nie są zapisywane: RTF nie może ich zawierać."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF czy zwykły tekst",
+      "paragraphs": [
+        "Jeśli inny program potrzebuje tylko słów, [DOCX na TXT](convert/docx-to-txt) daje mniejszy plik i nie wymaga konwertera. Wybierz RTF, gdy trzeba zachować czcionki, pogrubienie i tabele."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy Zapisz po konwersji nadal zapisuje RTF?",
+      "a": "Tak. Po Zapisz jako karta edytuje RTF, a każdy Zapisz zapisuje RTF przez konwerter."
+    }
+  ],
+  "related": [
+    "convert/rtf-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-txt",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

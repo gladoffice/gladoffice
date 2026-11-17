@@ -1,0 +1,61 @@
+{
+  "title": "PSD gratis naar JPG omzetten, zonder Photoshop | GladOffice",
+  "description": "Zet Photoshop PSD op je apparaat om naar een JPG om te mailen of plaatsen. Lagen worden op wit samengevoegd, je kiest de kwaliteit. Gratis, zonder account.",
+  "h1": "PSD naar JPG omzetten",
+  "lead": "Maak een kleine JPG van een Photoshop-bestand om ter beoordeling te versturen of online te plaatsen. De Afbeelding-app opent de PSD zonder Photoshop.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom PSD naar JPG omzetten",
+    "text": "Een PSD kan honderden megabytes groot zijn en opent maar in enkele programma's. Een JPG van de voltooide afbeelding is klein, opent op elke telefoon of computer en is wat klanten, drukkerijen en sociale sites meestal vragen."
+  },
+  "steps": [
+    {
+      "title": "De PSD openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.psd`-bestand. De lagen, groepen en maskers openen in de lagenlijst."
+    },
+    {
+      "title": "Opslaan als JPEG",
+      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, beginnend op 90, met de grootte van het resulterende bestand. Druk op **OK** en kies vervolgens waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De zichtbare lagen, gecombineerd met hun dekking, overvloeimodi, maskers, groepen en aanpassingslagen."
+    },
+    {
+      "text": "Bewerkingen die je vóór het opslaan in de Afbeelding-app uitvoert, zoals bijsnijden of tekst toevoegen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transparante gebieden worden wit, omdat JPEG geen transparantie heeft. Een ontwerp op een doorzichtige achtergrond krijgt een witte."
+    },
+    {
+      "text": "Alle lagen worden samengevoegd tot één JPEG-afbeelding met verlies op de gekozen kwaliteit."
+    },
+    {
+      "text": "Laageffecten (slagschaduwen, omlijningen, gloed) blijven niet behouden."
+    },
+    {
+      "text": "16-bits en 32-bits PSD's worden teruggebracht tot 8 bits per kanaal."
+    },
+    {
+      "text": "Grote documenten worden verkleind tot 4096 pixels aan de lange zijde."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Een witte of gekleurde achtergrond",
+      "paragraphs": [
+        "De Afbeelding-app zet een JPG altijd op wit. Voeg voor een andere achtergrondkleur een **Nieuwe laag** toe, verplaats die helemaal naar onderen, vul die met de kleur en sla op. Sla voor een transparante achtergrond op als PNG: zie [PSD naar PNG](convert/psd-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/psd",
+    "formats/jpg"
+  ]
+}

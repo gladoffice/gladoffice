@@ -8,6 +8,7 @@ import type { CanvasElement, ImageElement } from '../../types'
 import { mediaFromFile, mediaTypeOf } from '../../media/import'
 import { becomeVideo, isSlot, type VideoSource } from '../../media/slot'
 import { mediaAccept } from '../../media/media'
+import { libraryAssetText } from '../../media/artwork'
 
 /** marker type on internal image drags (payload data is unreadable during dragover) */
 export const IMAGE_DRAG_MIME = 'application/x-gladoffice-artboard-image'
@@ -43,8 +44,29 @@ export async function fillImageFromFile(id: string, file: File | Blob): Promise<
     if (!video) throw new Error(`${file.name} is not a video this browser can read`)
     return fillWithVideo(id, video)
   }
+  if (await placeAssetFile(file, { placeholderId: id })) return
   const { src, aspect } = await importImageFile(file)
   editor.setImageSource([id], src, aspect)
+}
+
+/**
+ * A library-format SVG asset file put in as native elements (docs/spec/svg-asset-library.md,
+ * 11): into the placeholder, else at the point; false for any other file. A file it cannot
+ * read is told in a toast. The converter loads only here.
+ */
+export async function placeAssetFile(
+  file: File | Blob,
+  where: { placeholderId?: string | null; at?: { x: number; y: number } },
+): Promise<boolean> {
+  const text = await libraryAssetText(file)
+  if (!text) return false
+  try {
+    const { placeAssetMarkup } = await import('../../media/svgAssets')
+    placeAssetMarkup(text, where)
+  } catch (error) {
+    errorToast(t('Could not import {name}', { name: (file as File).name ?? '' }), error)
+  }
+  return true
 }
 
 /** the placeholder filled with the file; false after the could-not-import toast */

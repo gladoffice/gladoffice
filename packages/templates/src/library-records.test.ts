@@ -15,4 +15,4 @@ it('every picture has an up-to-date library record', () => {
     ...librarySources(),
   })
   expect(errors.slice(0, 20)).toEqual([])
-}, 60_000)
+}, 120_000) // reads every template in the catalogue: under machine load 30 s is not enough

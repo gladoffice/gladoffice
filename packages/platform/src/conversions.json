@@ -1,0 +1,1419 @@
+{
+  "kinds": [
+    {
+      "kind": "docs",
+      "category": "docs",
+      "opens": [
+        "docx",
+        "docm",
+        "dotx",
+        "dotm",
+        "doc",
+        "odt",
+        "rtf",
+        "pages"
+      ],
+      "targets": [
+        {
+          "id": "docx",
+          "ext": "docx",
+          "via": "save"
+        },
+        {
+          "id": "docm",
+          "ext": "docm",
+          "via": "save"
+        },
+        {
+          "id": "dotx",
+          "ext": "dotx",
+          "via": "save"
+        },
+        {
+          "id": "dotm",
+          "ext": "dotm",
+          "via": "save"
+        },
+        {
+          "id": "doc",
+          "ext": "doc",
+          "via": "save",
+          "needs": "office-converter",
+          "notice": "converter"
+        },
+        {
+          "id": "odt",
+          "ext": "odt",
+          "via": "save",
+          "needs": "office-converter",
+          "notice": "converter"
+        },
+        {
+          "id": "rtf",
+          "ext": "rtf",
+          "via": "save",
+          "needs": "office-converter",
+          "notice": "converter"
+        },
+        {
+          "id": "txt",
+          "ext": "txt",
+          "via": "save",
+          "notice": "lossy"
+        },
+        {
+          "id": "md",
+          "ext": "md",
+          "via": "save",
+          "notice": "lossy"
+        },
+        {
+          "id": "html",
+          "ext": "html",
+          "via": "save",
+          "notice": "lossy"
+        },
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "export"
+        },
+        {
+          "id": "images",
+          "ext": "zip",
+          "via": "export"
+        },
+        {
+          "id": "epub",
+          "ext": "epub",
+          "via": "export",
+          "options": "epub"
+        }
+      ]
+    },
+    {
+      "kind": "sheets",
+      "category": "sheets",
+      "opens": [
+        "xlsx",
+        "xlsm",
+        "csv",
+        "tsv",
+        "xls",
+        "ods",
+        "xltx",
+        "xltm",
+        "xlsb",
+        "numbers"
+      ],
+      "targets": [
+        {
+          "id": "xlsx",
+          "ext": "xlsx",
+          "via": "save",
+          "from": [
+            "xlsx",
+            "csv",
+            "tsv",
+            "xls",
+            "ods",
+            "xltx",
+            "xltm",
+            "xlsb",
+            "numbers",
+            "json"
+          ]
+        },
+        {
+          "id": "json",
+          "ext": "json",
+          "via": "save",
+          "notice": "lossy"
+        },
+        {
+          "id": "csv",
+          "ext": "csv",
+          "via": "save",
+          "notice": "lossy"
+        },
+        {
+          "id": "tsv",
+          "ext": "tsv",
+          "via": "save",
+          "notice": "lossy"
+        },
+        {
+          "id": "xls",
+          "ext": "xls",
+          "via": "save",
+          "needs": "office-converter",
+          "notice": "converter"
+        },
+        {
+          "id": "ods",
+          "ext": "ods",
+          "via": "save",
+          "needs": "office-converter",
+          "notice": "converter"
+        },
+        {
+          "id": "xlsm",
+          "ext": "xlsm",
+          "via": "save",
+          "from": [
+            "xlsm"
+          ]
+        },
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "export"
+        },
+        {
+          "id": "html",
+          "ext": "html",
+          "via": "export"
+        }
+      ]
+    },
+    {
+      "kind": "slides",
+      "category": "slides",
+      "opens": [
+        "pptx",
+        "pptm",
+        "ppsx",
+        "ppt",
+        "potx",
+        "odp",
+        "key"
+      ],
+      "targets": [
+        {
+          "id": "pptx",
+          "ext": "pptx",
+          "via": "save",
+          "from": [
+            "pptx",
+            "ppt",
+            "potx",
+            "odp",
+            "key"
+          ]
+        },
+        {
+          "id": "ppt",
+          "ext": "ppt",
+          "via": "save",
+          "needs": "office-converter",
+          "notice": "converter"
+        },
+        {
+          "id": "odp",
+          "ext": "odp",
+          "via": "save",
+          "needs": "office-converter",
+          "notice": "converter"
+        },
+        {
+          "id": "pptm",
+          "ext": "pptm",
+          "via": "save",
+          "from": [
+            "pptm"
+          ]
+        },
+        {
+          "id": "ppsx",
+          "ext": "ppsx",
+          "via": "save",
+          "from": [
+            "ppsx"
+          ]
+        },
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "export"
+        },
+        {
+          "id": "png",
+          "ext": "png",
+          "via": "export"
+        },
+        {
+          "id": "zip",
+          "ext": "zip",
+          "via": "export"
+        },
+        {
+          "id": "handouts",
+          "ext": "docx",
+          "via": "export",
+          "docKind": [
+            "deck"
+          ]
+        },
+        {
+          "id": "pptx",
+          "ext": "pptx",
+          "via": "export"
+        },
+        {
+          "id": "jpeg",
+          "ext": "jpg",
+          "via": "export",
+          "options": "images"
+        },
+        {
+          "id": "svg",
+          "ext": "svg",
+          "via": "export"
+        },
+        {
+          "id": "html",
+          "ext": "html",
+          "via": "export"
+        },
+        {
+          "id": "mp4",
+          "ext": "mp4",
+          "via": "export",
+          "needs": "video-encoder",
+          "options": "video"
+        },
+        {
+          "id": "webm",
+          "ext": "webm",
+          "via": "export",
+          "needs": "video-encoder",
+          "options": "video"
+        },
+        {
+          "id": "gif",
+          "ext": "gif",
+          "via": "export",
+          "options": "gif"
+        },
+        {
+          "id": "glad",
+          "ext": "glad",
+          "via": "export"
+        },
+        {
+          "id": "docx",
+          "ext": "docx",
+          "via": "export",
+          "docKind": [
+            "design"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "pdf",
+      "category": "pdf",
+      "opens": [
+        "pdf"
+      ],
+      "targets": [
+        {
+          "id": "docx",
+          "ext": "docx",
+          "via": "export",
+          "notice": "converter"
+        },
+        {
+          "id": "xlsx",
+          "ext": "xlsx",
+          "via": "export",
+          "notice": "converter"
+        },
+        {
+          "id": "pptx",
+          "ext": "pptx",
+          "via": "export",
+          "notice": "converter"
+        },
+        {
+          "id": "images",
+          "ext": "zip",
+          "via": "export"
+        },
+        {
+          "id": "jpeg",
+          "ext": "jpg",
+          "via": "export",
+          "options": "images"
+        },
+        {
+          "id": "png",
+          "ext": "png",
+          "via": "export"
+        },
+        {
+          "id": "txt",
+          "ext": "txt",
+          "via": "export"
+        },
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "ui",
+          "from": [
+            "png",
+            "jpg",
+            "jpeg",
+            "gif",
+            "bmp",
+            "webp",
+            "avif",
+            "tif",
+            "tiff",
+            "heic",
+            "heif",
+            "psd",
+            "docx",
+            "docm",
+            "doc",
+            "odt",
+            "rtf",
+            "xlsx",
+            "xlsm",
+            "xls",
+            "ods",
+            "csv",
+            "pptx",
+            "pptm",
+            "ppsx",
+            "ppt",
+            "odp",
+            "html",
+            "htm",
+            "md",
+            "markdown"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "design",
+      "category": "design",
+      "opens": [
+        "glad",
+        "vsdx",
+        "vsd",
+        "pub"
+      ],
+      "targets": [
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "export"
+        },
+        {
+          "id": "png",
+          "ext": "png",
+          "via": "export"
+        },
+        {
+          "id": "zip",
+          "ext": "zip",
+          "via": "export"
+        },
+        {
+          "id": "handouts",
+          "ext": "docx",
+          "via": "export",
+          "docKind": [
+            "deck"
+          ]
+        },
+        {
+          "id": "pptx",
+          "ext": "pptx",
+          "via": "export",
+          "docKind": [
+            "deck",
+            "design"
+          ]
+        },
+        {
+          "id": "jpeg",
+          "ext": "jpg",
+          "via": "export",
+          "options": "images"
+        },
+        {
+          "id": "svg",
+          "ext": "svg",
+          "via": "export"
+        },
+        {
+          "id": "html",
+          "ext": "html",
+          "via": "export"
+        },
+        {
+          "id": "mp4",
+          "ext": "mp4",
+          "via": "export",
+          "needs": "video-encoder",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ],
+          "options": "video"
+        },
+        {
+          "id": "webm",
+          "ext": "webm",
+          "via": "export",
+          "needs": "video-encoder",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ],
+          "options": "video"
+        },
+        {
+          "id": "gif",
+          "ext": "gif",
+          "via": "export",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ],
+          "options": "gif"
+        },
+        {
+          "id": "docx",
+          "ext": "docx",
+          "via": "export",
+          "docKind": [
+            "design"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "code",
+      "category": "code",
+      "opens": [
+        "md",
+        "txt",
+        "html",
+        "markdown",
+        "htm",
+        "svg",
+        "css",
+        "js",
+        "mjs",
+        "cjs",
+        "jsx",
+        "ts",
+        "tsx",
+        "json",
+        "xml",
+        "yaml",
+        "yml",
+        "py",
+        "sh",
+        "ini",
+        "toml",
+        "log",
+        "tex",
+        "sql",
+        "srt",
+        "vtt",
+        "c",
+        "cpp",
+        "cc",
+        "h",
+        "hpp",
+        "java",
+        "kt",
+        "go",
+        "rs",
+        "rb",
+        "php",
+        "swift",
+        "cs",
+        "lua",
+        "r",
+        "pl",
+        "bat",
+        "ps1"
+      ],
+      "targets": [
+        {
+          "id": "json",
+          "ext": "json",
+          "via": "save",
+          "from": [
+            "json",
+            "xml",
+            "yaml",
+            "yml",
+            "toml",
+            "csv",
+            "tsv"
+          ]
+        },
+        {
+          "id": "yaml",
+          "ext": "yaml",
+          "via": "save",
+          "from": [
+            "json",
+            "xml",
+            "yaml",
+            "toml",
+            "csv",
+            "tsv"
+          ]
+        },
+        {
+          "id": "toml",
+          "ext": "toml",
+          "via": "save",
+          "from": [
+            "json",
+            "yaml",
+            "yml",
+            "toml"
+          ]
+        },
+        {
+          "id": "xml",
+          "ext": "xml",
+          "via": "save",
+          "from": [
+            "json",
+            "xml",
+            "yaml",
+            "yml",
+            "toml",
+            "csv",
+            "tsv"
+          ]
+        },
+        {
+          "id": "csv",
+          "ext": "csv",
+          "via": "save",
+          "from": [
+            "json",
+            "yaml",
+            "yml",
+            "csv"
+          ]
+        },
+        {
+          "id": "yaml",
+          "ext": "yml",
+          "via": "save",
+          "from": [
+            "yml"
+          ]
+        },
+        {
+          "id": "srt",
+          "ext": "srt",
+          "via": "save",
+          "from": [
+            "srt",
+            "vtt"
+          ]
+        },
+        {
+          "id": "vtt",
+          "ext": "vtt",
+          "via": "save",
+          "from": [
+            "srt",
+            "vtt"
+          ]
+        },
+        {
+          "id": "tsv",
+          "ext": "tsv",
+          "via": "save",
+          "from": [
+            "tsv"
+          ]
+        },
+        {
+          "id": "docx",
+          "ext": "docx",
+          "via": "export",
+          "from": [
+            "md",
+            "html",
+            "markdown",
+            "htm"
+          ]
+        },
+        {
+          "id": "epub",
+          "ext": "epub",
+          "via": "export",
+          "from": [
+            "md",
+            "markdown"
+          ],
+          "options": "epub"
+        }
+      ]
+    },
+    {
+      "kind": "music",
+      "category": "music",
+      "opens": [
+        "musicxml",
+        "gladmusic",
+        "mid",
+        "midi",
+        "mxl",
+        "abc"
+      ],
+      "targets": [
+        {
+          "id": "gladmusic",
+          "ext": "gladmusic",
+          "via": "save"
+        },
+        {
+          "id": "musicxml",
+          "ext": "musicxml",
+          "via": "export"
+        },
+        {
+          "id": "mid",
+          "ext": "mid",
+          "via": "export"
+        },
+        {
+          "id": "midi",
+          "ext": "midi",
+          "via": "export"
+        },
+        {
+          "id": "abc",
+          "ext": "abc",
+          "via": "export"
+        },
+        {
+          "id": "wav",
+          "ext": "wav",
+          "via": "export"
+        },
+        {
+          "id": "mp3",
+          "ext": "mp3",
+          "via": "export"
+        },
+        {
+          "id": "ogg",
+          "ext": "ogg",
+          "via": "export",
+          "needs": "opus"
+        },
+        {
+          "id": "m4a",
+          "ext": "m4a",
+          "via": "export",
+          "needs": "aac"
+        },
+        {
+          "id": "flac",
+          "ext": "flac",
+          "via": "export"
+        },
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "export"
+        },
+        {
+          "id": "svg",
+          "ext": "svg",
+          "via": "export"
+        },
+        {
+          "id": "png",
+          "ext": "png",
+          "via": "export"
+        }
+      ]
+    },
+    {
+      "kind": "image",
+      "category": "images",
+      "opens": [
+        "png",
+        "jpg",
+        "webp",
+        "jpeg",
+        "gif",
+        "avif",
+        "tif",
+        "tiff",
+        "psd",
+        "bmp",
+        "ico",
+        "tga",
+        "heic",
+        "heif",
+        "jxl",
+        "dng",
+        "cr2",
+        "cr3",
+        "nef",
+        "arw",
+        "orf",
+        "rw2",
+        "raf"
+      ],
+      "targets": [
+        {
+          "id": "png",
+          "ext": "png",
+          "via": "picture-batch"
+        },
+        {
+          "id": "jpeg",
+          "ext": "jpg",
+          "via": "picture-batch",
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 90
+            }
+          }
+        },
+        {
+          "id": "webp",
+          "ext": "webp",
+          "via": "picture-batch",
+          "needs": "webp",
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 90
+            }
+          }
+        },
+        {
+          "id": "avif",
+          "ext": "avif",
+          "via": "picture-batch",
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 60
+            }
+          }
+        },
+        {
+          "id": "tiff",
+          "ext": "tif",
+          "via": "picture-batch"
+        },
+        {
+          "id": "psd",
+          "ext": "psd",
+          "via": "save"
+        },
+        {
+          "id": "gif",
+          "ext": "gif",
+          "via": "save",
+          "notice": "lossy"
+        },
+        {
+          "id": "tga",
+          "ext": "tga",
+          "via": "save"
+        },
+        {
+          "id": "bmp",
+          "ext": "bmp",
+          "via": "picture-batch"
+        },
+        {
+          "id": "ico",
+          "ext": "ico",
+          "via": "picture-batch",
+          "notice": "lossy"
+        },
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "pictures-to-pdf"
+        }
+      ]
+    },
+    {
+      "kind": "svg",
+      "category": "images",
+      "feature": "svg",
+      "opens": [
+        "svg"
+      ],
+      "targets": [
+        {
+          "id": "png",
+          "ext": "png",
+          "via": "picture-batch"
+        },
+        {
+          "id": "jpeg",
+          "ext": "jpg",
+          "via": "picture-batch",
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 90
+            }
+          }
+        },
+        {
+          "id": "webp",
+          "ext": "webp",
+          "via": "picture-batch",
+          "needs": "webp",
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 90
+            }
+          }
+        },
+        {
+          "id": "avif",
+          "ext": "avif",
+          "via": "picture-batch",
+          "notice": "lossy",
+          "settings": {
+            "quality": {
+              "start": 60
+            }
+          }
+        },
+        {
+          "id": "tiff",
+          "ext": "tif",
+          "via": "picture-batch"
+        },
+        {
+          "id": "bmp",
+          "ext": "bmp",
+          "via": "picture-batch"
+        },
+        {
+          "id": "ico",
+          "ext": "ico",
+          "via": "picture-batch",
+          "notice": "lossy"
+        },
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "pictures-to-pdf"
+        },
+        {
+          "id": "lottie",
+          "ext": "json",
+          "via": "export"
+        },
+        {
+          "id": "dotlottie",
+          "ext": "lottie",
+          "via": "export"
+        },
+        {
+          "id": "mp4",
+          "ext": "mp4",
+          "via": "export",
+          "needs": "video-encoder",
+          "options": "video"
+        },
+        {
+          "id": "webm",
+          "ext": "webm",
+          "via": "export",
+          "needs": "video-encoder",
+          "options": "video"
+        },
+        {
+          "id": "gif",
+          "ext": "gif",
+          "via": "export",
+          "options": "gif"
+        }
+      ]
+    },
+    {
+      "kind": "audio",
+      "category": "audio",
+      "opens": [
+        "mp3",
+        "wav",
+        "m4a",
+        "flac",
+        "ogg",
+        "aac",
+        "opus"
+      ],
+      "targets": [
+        {
+          "id": "wav",
+          "ext": "wav",
+          "via": "save"
+        },
+        {
+          "id": "flac",
+          "ext": "flac",
+          "via": "save"
+        },
+        {
+          "id": "mp3",
+          "ext": "mp3",
+          "via": "save",
+          "notice": "lossy",
+          "settings": {
+            "bitrate": {
+              "choices": [
+                96,
+                128,
+                160,
+                192,
+                256,
+                320
+              ],
+              "start": 192
+            }
+          }
+        },
+        {
+          "id": "m4a",
+          "ext": "m4a",
+          "via": "save",
+          "needs": "aac",
+          "notice": "lossy"
+        },
+        {
+          "id": "ogg",
+          "ext": "ogg",
+          "via": "save",
+          "needs": "opus",
+          "notice": "lossy",
+          "settings": {
+            "bitrate": {
+              "choices": [
+                64,
+                96,
+                128,
+                160,
+                192,
+                256
+              ],
+              "start": 160
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "ebook",
+      "category": "ebook",
+      "opens": [
+        "epub",
+        "mobi",
+        "azw3",
+        "azw",
+        "fb2",
+        "fbz",
+        "cbz"
+      ],
+      "targets": [
+        {
+          "id": "epub",
+          "ext": "epub",
+          "via": "save"
+        },
+        {
+          "id": "azw3",
+          "ext": "azw3",
+          "via": "save"
+        },
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "save"
+        },
+        {
+          "id": "docx",
+          "ext": "docx",
+          "via": "save",
+          "from": [
+            "epub",
+            "mobi",
+            "azw3",
+            "azw",
+            "fb2",
+            "fbz"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "archive",
+      "category": "archive",
+      "opens": [
+        "zip",
+        "7z",
+        "tar",
+        "gz",
+        "tgz"
+      ],
+      "targets": [
+        {
+          "id": "zip",
+          "ext": "zip",
+          "via": "save"
+        }
+      ]
+    },
+    {
+      "kind": "font",
+      "category": "font",
+      "opens": [
+        "ttf",
+        "otf",
+        "woff",
+        "woff2"
+      ],
+      "targets": [
+        {
+          "id": "ttf",
+          "ext": "ttf",
+          "via": "save",
+          "from": [
+            "ttf",
+            "woff",
+            "woff2"
+          ]
+        },
+        {
+          "id": "woff2",
+          "ext": "woff2",
+          "via": "save"
+        },
+        {
+          "id": "otf",
+          "ext": "otf",
+          "via": "save",
+          "from": [
+            "otf",
+            "woff",
+            "woff2"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "email",
+      "category": "email",
+      "opens": [
+        "eml",
+        "msg"
+      ],
+      "targets": [
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "save"
+        },
+        {
+          "id": "eml",
+          "ext": "eml",
+          "via": "save"
+        }
+      ]
+    },
+    {
+      "kind": "calendar",
+      "category": "calendar",
+      "opens": [
+        "ics",
+        "vcf"
+      ],
+      "targets": [
+        {
+          "id": "csv",
+          "ext": "csv",
+          "via": "save"
+        },
+        {
+          "id": "xlsx",
+          "ext": "xlsx",
+          "via": "save"
+        }
+      ]
+    },
+    {
+      "kind": "notebook",
+      "category": "notebook",
+      "opens": [
+        "ipynb"
+      ],
+      "targets": [
+        {
+          "id": "html",
+          "ext": "html",
+          "via": "save"
+        },
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "save"
+        },
+        {
+          "id": "py",
+          "ext": "py",
+          "via": "save"
+        }
+      ]
+    },
+    {
+      "kind": "video",
+      "category": "video",
+      "opens": [
+        "mp4",
+        "webm",
+        "mov",
+        "m4v"
+      ],
+      "targets": [
+        {
+          "id": "webm",
+          "ext": "webm",
+          "via": "save",
+          "needs": "video-encoder",
+          "notice": "lossy"
+        },
+        {
+          "id": "mp4",
+          "ext": "mp4",
+          "via": "save",
+          "needs": "video-encoder",
+          "notice": "lossy"
+        },
+        {
+          "id": "gif",
+          "ext": "gif",
+          "via": "save",
+          "notice": "lossy"
+        }
+      ]
+    },
+    {
+      "kind": "model",
+      "category": "model",
+      "opens": [
+        "glb",
+        "gltf",
+        "obj",
+        "stl"
+      ],
+      "targets": [
+        {
+          "id": "glb",
+          "ext": "glb",
+          "via": "save"
+        },
+        {
+          "id": "obj",
+          "ext": "obj",
+          "via": "save"
+        },
+        {
+          "id": "stl",
+          "ext": "stl",
+          "via": "save"
+        }
+      ]
+    },
+    {
+      "kind": "paged",
+      "category": "paged",
+      "opens": [
+        "djvu",
+        "djv",
+        "xps",
+        "oxps"
+      ],
+      "targets": [
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "save"
+        },
+        {
+          "id": "png",
+          "ext": "png",
+          "via": "save"
+        }
+      ]
+    },
+    {
+      "kind": "cad",
+      "category": "cad",
+      "opens": [
+        "dxf"
+      ],
+      "targets": [
+        {
+          "id": "svg",
+          "ext": "svg",
+          "via": "save"
+        },
+        {
+          "id": "png",
+          "ext": "png",
+          "via": "save"
+        },
+        {
+          "id": "pdf",
+          "ext": "pdf",
+          "via": "save"
+        }
+      ]
+    },
+    {
+      "kind": "scene3d",
+      "category": "scene3d",
+      "feature": "3d",
+      "opens": [
+        "glb",
+        "gltf",
+        "obj",
+        "stl"
+      ],
+      "targets": [
+        {
+          "id": "glb",
+          "ext": "glb",
+          "via": "save"
+        },
+        {
+          "id": "obj",
+          "ext": "obj",
+          "via": "save",
+          "notice": "lossy"
+        },
+        {
+          "id": "stl",
+          "ext": "stl",
+          "via": "save",
+          "notice": "lossy"
+        }
+      ]
+    },
+    {
+      "kind": "hex",
+      "category": "hex",
+      "opens": [],
+      "targets": []
+    }
+  ],
+  "openWith": [
+    {
+      "extensions": [
+        "md",
+        "markdown"
+      ],
+      "editors": [
+        "code",
+        "docs"
+      ]
+    },
+    {
+      "extensions": [
+        "csv",
+        "tsv"
+      ],
+      "editors": [
+        "sheets",
+        "code"
+      ]
+    },
+    {
+      "extensions": [
+        "html",
+        "htm"
+      ],
+      "editors": [
+        "code",
+        "docs"
+      ]
+    },
+    {
+      "extensions": [
+        "svg"
+      ],
+      "editors": [
+        "svg",
+        "code",
+        "image"
+      ]
+    },
+    {
+      "extensions": [
+        "txt"
+      ],
+      "editors": [
+        "code",
+        "docs"
+      ]
+    },
+    {
+      "extensions": [
+        "mp4",
+        "webm",
+        "mov",
+        "m4v"
+      ],
+      "editors": [
+        "video",
+        "audio"
+      ]
+    },
+    {
+      "extensions": [
+        "json"
+      ],
+      "editors": [
+        "code",
+        "sheets"
+      ]
+    },
+    {
+      "extensions": [
+        "glb",
+        "gltf",
+        "obj",
+        "stl"
+      ],
+      "editors": [
+        "model",
+        "scene3d"
+      ]
+    }
+  ]
+}

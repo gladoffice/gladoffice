@@ -80,7 +80,7 @@
       "toPowerPoint": "PowerPointに変換",
       "toImages": "画像に変換",
       "toText": "テキストに変換",
-      "ocr": "Recognize text",
+      "ocr": "テキストを認識",
       "extractImages": "画像を抽出",
       "extractText": "テキストを抽出"
     },

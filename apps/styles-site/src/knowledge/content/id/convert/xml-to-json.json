@@ -1,0 +1,81 @@
+{
+  "title": "Konversi XML ke JSON gratis di browser tanpa unggah | GladOffice",
+  "description": "Ubah XML ke JSON dengan atribut sebagai kunci @name dan elemen berulang sebagai larik. Gratis, tanpa unggah. Aturan pemetaan lengkap dan yang dihapus.",
+  "h1": "Konversi XML ke JSON",
+  "lead": "Ubah berkas XML, umpan, atau hasil ekspor menjadi JSON yang dapat digunakan dalam skrip atau aplikasi web. Pemetaan mengikuti aturan tetap yang dijelaskan di bawah.",
+  "app": "text",
+  "why": {
+    "h2": "Alasan mengonversi XML ke JSON",
+    "text": "Banyak sistem lama, umpan, dan hasil ekspor menghasilkan XML, sedangkan kebanyakan API web dan kode JavaScript bekerja dengan JSON. Konversi menghindarkan Anda dari menelusuri pohon XML melalui kode."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas XML Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.xml`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai JSON",
+      "text": "Pilih File › Simpan Sebagai…, lalu **JSON (.json)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "JSON ditulis sebagai berkas baru; tab tetap pada XML Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elemen akar, sebagai satu-satunya kunci objek JSON."
+    },
+    {
+      "text": "Atribut, sebagai kunci yang diawali `@`: `id=\"1\"` menjadi `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Elemen anak berdasarkan nama. Elemen dengan nama yang sama menjadi larik."
+    },
+    {
+      "text": "Teks, sebagai string biasa untuk elemen yang hanya berisi teks, atau sebagai `#text` di samping atribut dan anak."
+    },
+    {
+      "text": "Bagian CDATA, sebagai bagian dari teks elemen."
+    },
+    {
+      "text": "Awalan ruang nama dalam nama, seperti `dc:title`, serta atribut `xmlns` sebagai kunci `@xmlns`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap nilai berupa string. `<count>3</count>` menjadi `\"3\"`, bukan angka 3."
+    },
+    {
+      "text": "Komentar, instruksi pemrosesan, dan deklarasi tipe dokumen dihapus."
+    },
+    {
+      "text": "Spasi dan pergantian baris di sekitar teks dipangkas."
+    },
+    {
+      "text": "Dalam konten campuran, seperti paragraf dengan `<b>` di dalamnya, potongan teks digabung menjadi satu `#text` dan posisinya di antara elemen anak hilang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Satu elemen atau larik",
+      "paragraphs": [
+        "Elemen yang muncul sekali menjadi objek atau string. Jika nama yang sama muncul dua kali atau lebih di bawah satu induk, elemen menjadi larik. Jadi, dua berkas XML dengan struktur yang sama dapat menghasilkan JSON berbeda: daftar dengan satu `<book>` menghasilkan objek, daftar dengan dua menghasilkan larik. Kode yang membaca JSON sebaiknya menerima keduanya."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Apa yang terjadi jika XML tidak terbentuk dengan benar?",
+      "a": "Tidak ada yang ditulis. Baris status menampilkan `Tidak disimpan sebagai JSON:` dengan pesan pengurai browser yang menunjukkan baris dan kolom."
+    }
+  ]
+}

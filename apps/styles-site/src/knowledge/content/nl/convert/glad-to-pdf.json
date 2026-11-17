@@ -1,0 +1,74 @@
+{
+  "title": "GladOffice-ontwerp naar PDF met selecteerbare tekst | GladOffice",
+  "description": "Sla een .glad-ontwerp, flyer, cv of poster op als PDF met selecteerbare tekst en klikbare links, één pagina per ontwerppagina. Gratis, zonder upload.",
+  "h1": "Een ontwerp als PDF exporteren",
+  "lead": "Maak van een `.glad`-ontwerp een PDF om af te drukken, e-mailen of uploaden, met alle pagina's in één bestand en echte selecteerbare tekst.",
+  "app": "design",
+  "why": {
+    "h2": "Waarom een ontwerp als PDF exporteren",
+    "text": "Drukkerijen, vacaturesites en formulieren vragen PDF. Het bewaart meerdere pagina's in één bestand, drukt op de juiste grootte af en laat de lezer tekst selecteren en doorzoeken."
+  },
+  "steps": [
+    {
+      "title": "Open je ontwerp",
+      "text": "Druk op **Ontwerp openen** op deze pagina, kies Bestand › Openen… en selecteer het bestand."
+    },
+    {
+      "title": "Kies PDF",
+      "text": "Druk op **Exporteren** en kies **PDF**. Bij meerdere pagina's worden **Alle** geëxporteerd, tenzij je **Huidige pagina** kiest."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Stel Kwaliteit in, druk op **Exporteren** en kies waar je het opslaat. De voortgang verschijnt per pagina."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pagina op haar eigen grootte en hoogte, met 144 pixels per inch. Een bericht van 1080 × 1080 wordt een vierkante pagina van 7.5 inch."
+    },
+    {
+      "text": "Tekst als echte, selecteerbare en doorzoekbare tekst in het eigen lettertype, waarvan de gebruikte tekens in het bestand worden opgenomen."
+    },
+    {
+      "text": "Links op elementen blijven aanklikbaar, bijvoorbeeld het e-mailadres op een cv."
+    },
+    {
+      "text": "De pagina-achtergrond en elke afbeelding en vorm, zoals het canvas ze tekent."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elke pagina bevat onder de tekst een afbeelding van het ontwerp. Kwaliteit 1x tot 3x bepaalt de resolutie en bestandsgrootte."
+    },
+    {
+      "text": "Tekst in een niet in te bedden lettertype of bedekt door een later element blijft in de afbeelding. De melding noemt het lettertype."
+    },
+    {
+      "text": "Er worden geen snijtekens of afloop toegevoegd en kleuren blijven RGB."
+    },
+    {
+      "text": "Animaties, video's en ingebedde spelers spelen niet af in de PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Thuis afdrukken",
+      "paragraphs": [
+        "Bestand › Afdrukken… (Ctrl+P) drukt het ontwerp af met een eigen voorbeeld. Je kunt alle pagina's, de huidige pagina of een bereik zoals `1-3, 5` afdrukken in kleur, grijstinten of zwart-wit."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is de PDF klaar voor de drukkerij?",
+      "a": "De pagina heeft de exacte grootte, maar geen afloop of snijtekens en RGB-kleuren. Vraag je drukkerij of dat voldoende is en kies Kwaliteit 3x."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

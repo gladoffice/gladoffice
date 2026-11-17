@@ -1,0 +1,51 @@
+{
+  "title": "Konversi TXT ke PDF gratis di browser tanpa unggah | GladOffice",
+  "description": "Ubah teks biasa ke PDF dengan teks asli yang dapat dipilih di perangkat Anda. Atur font dan halaman jika perlu. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi TXT ke PDF",
+  "lead": "Buka berkas `.txt` biasa sebagai dokumen, beri font dan ukuran halaman jika perlu, lalu ekspor menjadi PDF dengan teks yang dapat dicari dan disalin.",
+  "app": "doc",
+  "why": {
+    "h2": "Alasan mengonversi TXT ke PDF",
+    "text": "Berkas teks tidak memiliki halaman, font, atau margin: setiap program menampilkannya secara berbeda, dan banyak formulir serta printer memerlukan PDF. PDF menetapkan halaman agar teks dicetak dan dibaca dengan tampilan yang sama di mana saja."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas teks Anda",
+      "text": "Jatuhkan berkas `.txt` ke jendela GladOffice, atau pilih File › Buka…. Berkas dibuka di aplikasi Kode & Teks."
+    },
+    {
+      "title": "Buka di aplikasi Dokumen",
+      "text": "Pilih File › Buka dengan › Dokumen. Setiap baris menjadi paragraf. Pilih font, ukuran, atau tata letak halaman sekarang jika diperlukan."
+    },
+    {
+      "title": "Ekspor sebagai PDF",
+      "text": "Pilih **File › Ekspor PDF** lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Setiap baris**, sesuai urutan, beserta baris kosongnya."
+    },
+    {
+      "text": "**Teks asli** dalam PDF: dapat dipilih, dicari, dan disalin."
+    },
+    {
+      "text": "**Set karakter apa pun** dalam berkas: UTF-8, UTF-16, dan pengodean lama dapat dibaca."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Baris panjang membungkus** pada margin halaman: berkas teks tidak memiliki lebar baris, tetapi halaman memilikinya."
+    },
+    {
+      "text": "**Halaman dan font mengikuti bawaan aplikasi Dokumen** sampai Anda mengubahnya."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/md-to-pdf",
+    "convert/docx-to-txt",
+    "formats/txt",
+    "formats/pdf"
+  ]
+}

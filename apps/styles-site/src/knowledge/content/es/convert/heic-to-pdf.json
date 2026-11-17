@@ -1,0 +1,51 @@
+{
+  "title": "Convertir HEIC a PDF gratis, sin subir archivos | GladOffice",
+  "description": "Pon fotos HEIC de iPhone en un PDF en tu dispositivo, una por página, al tamaño de la foto o ajustadas a A4 o Carta. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir HEIC a PDF",
+  "lead": "Convierte una o varias fotos de iPhone en un solo PDF, una por página, sin pasarlas primero a JPG.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por qué convertir HEIC a PDF",
+    "text": "Los iPhone guardan fotos como HEIC, que muchos formularios de subida y ordenadores Windows no aceptan. Los recibos, páginas firmadas y documentos de identidad fotografiados suelen pedirse como un solo PDF."
+  },
+  "steps": [
+    {
+      "title": "Abre Combinar",
+      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar. Se abre el cuadro Combinar archivos en un PDF."
+    },
+    {
+      "title": "Añade tus fotos",
+      "text": "Pulsa **Añadir archivos…** o suelta los archivos `.heic` o `.heif` en el cuadro y arrastra las filas al orden que quieras. En Imágenes, elige **Ajustar a la imagen**, **A4** o **Carta**."
+    },
+    {
+      "title": "Crea y guarda",
+      "text": "Pulsa **Crear PDF**. El nuevo PDF se abre en una pestaña nueva; elige Archivo › Guardar para conservarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Toda la resolución** de cada foto y el orden de las filas, una página por foto."
+    },
+    {
+      "text": "**Tus fotos**: los HEIC se leen, nunca se modifican."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**HEIC necesita el descodificador de tu navegador.** GladOffice usa el descodificador HEVC del navegador o sistema: Safari, y Chrome o Edge en Windows y macOS. En otros, como Firefox o Linux, no se añade la foto y el cuadro explica por qué."
+    },
+    {
+      "text": "**La foto se guarda como píxeles**, no como los datos comprimidos del HEIC, por lo que el PDF suele ser mayor que los HEIC."
+    },
+    {
+      "text": "Con **Ajustar a la imagen**, cada página tiene el tamaño de la foto a 96 píxeles por pulgada; una foto de iPhone de 4032 píxeles de ancho produce una página de 42 pulgadas. Elige A4 o Carta para páginas imprimibles."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "convert/heic-to-png",
+    "formats/heic",
+    "formats/pdf"
+  ]
+}

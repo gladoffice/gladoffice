@@ -1,0 +1,64 @@
+{
+  "title": "Konversi TIFF ke PNG gratis, lossless, di browser | GladOffice",
+  "description": "Konversi TIFF ke PNG lossless di perangkat Anda dengan transparansi tetap utuh. Semua browser, mengambil halaman terbesar. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi TIFF ke PNG",
+  "lead": "Ubah TIFF menjadi PNG lossless yang diterima browser, program kantor, dan situs web. GladOffice membaca TIFF sendiri, sehingga berfungsi di browser apa pun.",
+  "app": "image",
+  "why": {
+    "h2": "Alasan mengonversi TIFF ke PNG",
+    "text": "TIFF dan PNG sama-sama lossless, tetapi PNG dapat ditampilkan oleh browser, situs web, dan kebanyakan program. Berkas PNG biasanya lebih kecil daripada TIFF tanpa kompresi dan mempertahankan transparansi."
+  },
+  "steps": [
+    {
+      "title": "Buka TIFF",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.tif` atau `.tiff`. Modul TIFF dimuat saat pertama kali digunakan."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanannya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel halaman terbesar TIFF, tanpa kehilangan data, pada 8 bit per kanal."
+    },
+    {
+      "text": "Transparansi, jika TIFF memiliki kanal alfa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya halaman terbesar dari TIFF multihalaman yang dikonversi."
+    },
+    {
+      "text": "TIFF 16-bit menjadi PNG 8-bit, sehingga kedalaman tonal tambahan untuk mengedit foto hilang."
+    },
+    {
+      "text": "Gambar dengan sisi terpanjang melebihi 4096 piksel diperkecil menjadi 4096."
+    },
+    {
+      "text": "Tag TIFF seperti resolusi (dpi), EXIF, dan profil warna tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG atau JPG dari TIFF",
+      "paragraphs": [
+        "PNG cocok untuk gambar garis, pindai teks, tangkapan layar, dan apa pun yang transparan, karena mempertahankan setiap piksel. Untuk foto berwarna dan pindai foto, JPG jauh lebih kecil: lihat [TIFF ke JPG](convert/tiff-to-jpg)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-jpg",
+    "convert/png-to-tiff",
+    "convert/psd-to-png",
+    "formats/tiff",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Apakah PNG akan lebih kecil daripada TIFF?",
+      "a": "Biasanya, jika TIFF tidak dikompresi, karena PNG mengompresi tanpa kehilangan data. TIFF yang sudah dikompresi mungkin menghasilkan ukuran yang mirip."
+    }
+  ]
+}

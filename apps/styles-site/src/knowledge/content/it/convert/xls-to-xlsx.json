@@ -1,0 +1,69 @@
+{
+  "title": "Converti XLS in XLSX gratis conservando gli stili | GladOffice",
+  "description": "Converti vecchi file Excel 97-2003 .xls in .xlsx nel browser. Stili, celle unite e larghezze conservati. Gratis, senza caricamenti, offline dopo il primo uso.",
+  "h1": "Converti XLS in XLSX",
+  "lead": "Porta una vecchia cartella di lavoro Excel 97–2003 nel formato attuale. La conversione usa LibreOffice compilato per il web.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire XLS in XLSX",
+    "text": "Il formato `.xls` si ferma a 65.536 righe e 256 colonne e non supporta le nuove funzionalità di Excel. XLSX contiene un milione di righe, è uno standard aperto ed è letto in modo più affidabile da altri programmi e servizi online."
+  },
+  "steps": [
+    {
+      "title": "Apri il file XLS",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… o trascina il file `.xls` nella finestra. La prima volta l'app scarica il convertitore di fogli di calcolo (circa 35 MB) e ne mostra l'avanzamento."
+    },
+    {
+      "title": "Scegli Salva con nome",
+      "text": "Scegli File › Salva con nome…. Nell'elenco **Tipo di file**, seleziona Cartella di lavoro di Excel (.xlsx)."
+    },
+    {
+      "title": "Salva il nuovo file",
+      "text": "Scegli dove salvarlo. La scheda si riapre sul `.xlsx` e i salvataggi successivi mantengono quel formato."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni foglio con i suoi valori e formule."
+    },
+    {
+      "text": "Stili delle celle come grassetto e riempimenti, celle unite e larghezze delle colonne, perché è LibreOffice a leggere il file."
+    },
+    {
+      "text": "Le tue modifiche: puoi cambiare la cartella di lavoro prima di salvarla come `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le macro VBA del `.xls` non vengono conservate, perché un file `.xlsx` non può contenere macro."
+    },
+    {
+      "text": "Il convertitore non elenca ancora ciò che non ha potuto trasferire: controlla quindi grafici e formattazioni insolite dopo la conversione."
+    },
+    {
+      "text": "Dove il convertitore non può funzionare, il file si apre come nuovo `.xlsx` con soli valori, formule e formati di data, senza gli stili."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Informazioni sul convertitore",
+      "paragraphs": [
+        "I vecchi formati Office passano da LibreOffice compilato in WebAssembly, distribuito dal sito di GladOffice ed eseguito in un riquadro nascosto del browser. Si scarica quando serve per la prima volta, viene conservato dal browser e da allora funziona offline. L'installazione offline completa lo scarica in anticipo.",
+        "Un riquadro sopra il foglio mostra scaricamento e conversione. Premi Annulla per interromperli."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xls-to-csv",
+    "convert/xlsx-to-xls",
+    "convert/ods-to-xlsx",
+    "convert/xlsb-to-xlsx",
+    "formats/xls"
+  ],
+  "faq": [
+    {
+      "q": "Dopo la conversione il file si aprirà nell'Excel attuale?",
+      "a": "Sì. Ogni cartella di lavoro salvata passa da un controllo di compatibilità che corregge ciò che Excel rifiuterebbe o riparerebbe."
+    }
+  ]
+}

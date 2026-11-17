@@ -8,7 +8,8 @@ non-whitespace text are recognized; even a short existing text layer is retained
 Excel keeps its existing conversion behavior. The open PDF, its dirty state and
 undo history do not change.
 
-Recognition uses English plus the current interface language, at the existing
+Recognition uses the current interface language followed by English
+(`ocrLanguagesFor`, docs/spec/i18n.md), at the existing
 300 dpi default with orientation detection. For another document language, the
 user can first run Convert → OCR with the desired language. Models, workers and
 fonts come from the application's origin, and load only when recognition is needed.

@@ -1,0 +1,61 @@
+{
+  "title": "Tukar PSD kepada JPG percuma tanpa Photoshop | GladOffice",
+  "description": "Tukar Photoshop PSD kepada pratonton JPG untuk e-mel atau siaran pada peranti anda. Lapisan diratakan pada putih, kualiti pilihan anda. Percuma, tanpa akaun.",
+  "h1": "Tukar PSD kepada JPG",
+  "lead": "Buat JPG kecil daripada fail Photoshop untuk dihantar bagi semakan atau disiarkan dalam talian. Aplikasi Imej membuka PSD tanpa Photoshop.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar PSD kepada JPG",
+    "text": "PSD boleh mencapai ratusan megabait dan hanya dibuka dalam beberapa program. JPG imej siap adalah kecil, boleh dibuka pada sebarang telefon atau komputer, dan biasanya diminta oleh pelanggan, kedai percetakan dan laman sosial."
+  },
+  "steps": [
+    {
+      "title": "Buka PSD",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.psd`. Lapisan, kumpulan dan topengnya dibuka dalam senarai lapisan."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, bersama saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Lapisan yang kelihatan, digabungkan dengan kelegapan, mod adunan, topeng, kumpulan dan lapisan pelarasannya."
+    },
+    {
+      "text": "Suntingan dalam aplikasi Imej sebelum menyimpan, seperti pangkasan atau teks tambahan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kawasan lut sinar menjadi putih kerana JPEG tiada ketelusan. Reka bentuk berlatar jernih mendapat latar putih."
+    },
+    {
+      "text": "Semua lapisan diratakan menjadi satu imej JPEG dengan kehilangan data, pada kualiti pilihan anda."
+    },
+    {
+      "text": "Kesan lapisan (bayang jatuh, strok, cahaya) tidak dikekalkan."
+    },
+    {
+      "text": "PSD 16 bit dan 32 bit dikurangkan kepada 8 bit setiap saluran."
+    },
+    {
+      "text": "Dokumen besar dikecilkan kepada 4096 piksel pada sisi panjang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Latar putih atau berwarna",
+      "paragraphs": [
+        "Aplikasi Imej sentiasa meletakkan JPG pada putih. Untuk warna lain, tambah **Lapisan baharu**, alih ke bawah sekali, isi dengan warna, kemudian simpan. Untuk latar lut sinar, simpan sebagai PNG: lihat [PSD kepada PNG](convert/psd-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/psd",
+    "formats/jpg"
+  ]
+}

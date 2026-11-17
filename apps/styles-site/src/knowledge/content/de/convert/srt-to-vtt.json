@@ -1,0 +1,82 @@
+{
+  "title": "SRT-Untertitel kostenlos in VTT umwandeln | GladOffice",
+  "description": "SubRip (.srt) in WebVTT (.vtt) für HTML5-Videoplayer umwandeln. Gratis im Browser, ohne Upload. Zeitangaben, Kursivschrift und Zeilenumbrüche bleiben erhalten.",
+  "h1": "SRT in VTT umwandeln",
+  "lead": "Wandeln Sie SubRip-Untertitel in WebVTT um, das Untertitelformat, das Webbrowser mit dem HTML-Element `<track>` abspielen. Zeitablauf und Text bleiben gleich.",
+  "app": "text",
+  "why": {
+    "h2": "Warum SRT in VTT umwandeln?",
+    "text": "SRT ist das gängigste Untertitelformat, doch Browser spielen es nicht auf Webseiten ab. Das HTML-Element `<track>` liest WebVTT, deshalb benötigt ein Video auf einer Website seine Untertitel als `.vtt`."
+  },
+  "steps": [
+    {
+      "title": "Ihre SRT-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.srt`-Datei, oder ziehen Sie sie in das Fenster."
+    },
+    {
+      "title": "Als VTT speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und dann **WebVTT-Untertitel (.vtt)** in der Liste Dateityp."
+    },
+    {
+      "title": "Den Speicherort wählen",
+      "text": "Die VTT wird als neue Datei geschrieben; der Tab bleibt bei Ihrer SRT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeder Untertitel mit seiner Start- und Endzeit, auf die Millisekunde genau."
+    },
+    {
+      "text": "Der Text einschließlich der Zeilenumbrüche innerhalb eines Untertitels."
+    },
+    {
+      "text": "Kursiv, fett und unterstrichen: `<i>`, `<b>` und `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Datei beginnt mit der von WebVTT geforderten Zeile `WEBVTT`."
+    },
+    {
+      "text": "Zeitangaben verwenden vor den Millisekunden einen Punkt: Aus `00:00:01,000` wird `00:00:01.000`."
+    },
+    {
+      "text": "Untertitelnummern entfallen. In WebVTT sind sie optional."
+    },
+    {
+      "text": "`<font color>` und andere Tags werden entfernt, sodass Farben verloren gehen. Der Text darin bleibt."
+    },
+    {
+      "text": "Positionscodes wie `{\\an8}` werden nicht umgewandelt und bleiben im Text. Entfernen Sie sie oder legen Sie für den Untertitel von Hand eine Position mit `line:` fest."
+    },
+    {
+      "text": "Die Datei wird als UTF-8 geschrieben, unabhängig von der Codierung der SRT."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Alte SRT-Dateien in anderen Codierungen",
+      "paragraphs": [
+        "Viele SRT-Dateien wurden in einer älteren Codierung wie Windows-1252, GB18030 oder Big5 gespeichert. Die App Code & Text erkennt die Codierung beim Öffnen und zeigt sie in der Statusleiste an. Sehen die Zeichen falsch aus, verwenden Sie vor dem Umwandeln die Codierungsauswahl in der Statusleiste, um die Datei mit der richtigen Codierung erneut zu öffnen. Die VTT-Datei ist immer UTF-8, wie Browser es erwarten."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wie verwende ich die VTT-Datei auf einer Webseite?",
+      "a": "Fügen Sie innerhalb Ihres `<video>`-Elements ein Element `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` hinzu. Der Browser zeigt die Untertitel zu ihren Zeitpunkten an."
+    },
+    {
+      "q": "Was passiert bei einem fehlerhaften Untertitel in meiner SRT-Datei?",
+      "a": "Ein Block ohne gültige Zeitzeile wird übersprungen. Die anderen Untertitel werden umgewandelt."
+    }
+  ],
+  "related": [
+    "convert/vtt-to-srt",
+    "formats/srt",
+    "formats/vtt",
+    "formats/mp4",
+    "apps/video",
+    "apps/text"
+  ]
+}

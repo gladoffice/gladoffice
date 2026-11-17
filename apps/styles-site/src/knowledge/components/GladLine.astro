@@ -1,25 +1,38 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // The GladOffice intro: one lead sentence and four cards with the suite's promises
-// (docs/spec/knowledge-site.md, Rules › The GladOffice intro; owner, 2026-11-13). The words are
-// the site-wide strings `introLead` and `intro<Card>`/`intro<Card>Text`. Wide, it is a compact
-// row under the hero, each card's line shown on hover or focus; at 760 px and narrower CSS
-// moves it to the end of the page with the lines shown (knowledge.css, .glad).
+// (docs/spec/knowledge-site.md, Rules › The GladOffice intro; owner, 2026-11-13, 2026-11-16).
+// The words are the site-wide strings `introLead` and `intro<Card>`/`intro<Card>Text`. The
+// cards are open by default; the chevron button folds the intro to its lead line and the choice
+// is remembered (the head script in KnowledgePage.astro sets `glad-min` before the first
+// paint). Without script the button stays hidden and the cards stay open. At 760 px and
+// narrower CSS moves the intro to the end of the page (knowledge.css, .glad).
 import type { KnowledgeLang } from '../lib/content'
 import { glyphUse } from '../lib/format-icon'
 import { renderText } from '../lib/text'
 import { knowledgeStrings, type KnowledgeKey } from '../i18n/strings'
-import { brandHtml } from '@gladoffice/web/src/wordmark'
+import { BRAND_TOKEN, brandHtml } from '@gladoffice/web/src/wordmark'
+import { gladofficeMark } from '@gladoffice/web/src/logo'
 
 interface Props {
   lang: KnowledgeLang
 }
 const { lang } = Astro.props
 const s = knowledgeStrings(lang)
-const MARK =
-  '<svg class="mark" viewBox="12 12 96 96" aria-hidden="true"><circle class="ring" cx="60" cy="60" r="38" fill="none" stroke-width="16"/><path class="smile" d="M44 64 Q60 80 76 64" fill="none" stroke-width="9" stroke-linecap="round"/></svg>'
-// the name as the brand wordmark (docs/spec/shell.md, Brand wordmark)
-const line = brandHtml(renderText(s.introLead, { page: () => undefined }))
+// Lucide's chevron-up; CSS turns it down while the intro is folded
+const CHEVRON =
+  '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>'
+// the intro links only to main-site paths (`/#/install`), never to a page id
+const text = (t: string) => renderText(t, { page: () => undefined })
+// the logo's mark and the name as the brand wordmark (docs/spec/shell.md, Brand wordmark) are
+// one link to the main site's home, wherever {brand} sits; hovering or focusing it redraws the
+// smile like the top bar's logo (topbar.css, .gladoffice-logo-link; owner, 2026-11-17)
+const line = brandHtml(
+  text(s.introLead).replace(
+    BRAND_TOKEN,
+    `<a class="glad-brand gladoffice-logo-link" href="/">${gladofficeMark}${BRAND_TOKEN}</a>`,
+  ),
+)
 /** the four cards: a Lucide glyph from the icon data and the card's strings */
 const CARDS: [glyph: string, title: KnowledgeKey, text: KnowledgeKey][] = [
   ['lock-keyhole', 'introDevice', 'introDeviceText'],
@@ -30,16 +43,49 @@ const CARDS: [glyph: string, title: KnowledgeKey, text: KnowledgeKey][] = [
 ---
 
 <aside class="glad" aria-label={s.aboutGladOffice}>
-  <p class="glad-line"><Fragment set:html={MARK} /><span set:html={line} /></p>
-  <ul class="glad-cards">
+  <div class="glad-head">
+    <p class="glad-line" set:html={line} />
+    <button
+      type="button"
+      class="glad-toggle"
+      aria-expanded="true"
+      aria-controls="glad-cards"
+      aria-label={s.introToggle}
+      title={s.introToggle}
+      hidden
+      set:html={CHEVRON}
+    ></button>
+  </div>
+  <ul class="glad-cards" id="glad-cards">
     {
-      CARDS.map(([glyph, title, text]) => (
-        <li tabindex="0">
+      CARDS.map(([glyph, title, line]) => (
+        <li>
           <Fragment set:html={glyphUse(glyph, 22)} />
           <b>{s[title]}</b>
-          <span>{s[text]}</span>
+          <span set:html={text(s[line])} />
         </li>
       ))
     }
   </ul>
+  {/* the same text on every page, so the content security policy holds one hash for it */}
+  <script is:inline>
+    ;(function () {
+      var root = document.documentElement
+      var button = document.querySelector('.glad-toggle')
+      if (!button) return
+      var show = function (min) {
+        root.classList.toggle('glad-min', min)
+        button.setAttribute('aria-expanded', String(!min))
+      }
+      show(root.classList.contains('glad-min'))
+      button.hidden = false
+      button.addEventListener('click', function () {
+        var min = !root.classList.contains('glad-min')
+        show(min)
+        try {
+          localStorage.setItem('gladoffice-knowledge-intro', min ? 'closed' : 'open')
+        } catch (e) {}
+      })
+    })()
+  </script>
 </aside>

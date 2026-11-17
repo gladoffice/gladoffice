@@ -1,0 +1,79 @@
+{
+  "title": "Convertir CSV a Excel XLSX conservando ceros | GladOffice",
+  "description": "Convierte CSV en un libro de Excel en tu navegador. Detecta el delimitador y la codificación, conserva códigos con ceros iniciales y abre un millón de filas.",
+  "h1": "Convertir CSV a XLSX",
+  "lead": "Abre un archivo CSV como hoja, añade fórmulas, formato y gráficos, y guárdalo como libro de Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir CSV a XLSX",
+    "text": "Un archivo CSV solo contiene valores. Si añades fórmulas, anchos de columna, colores, filtros, gráficos o una segunda hoja, necesitas un formato de libro para conservarlos. XLSX es el formato de Excel y de la mayoría de los programas de hojas de cálculo."
+  },
+  "steps": [
+    {
+      "title": "Abre tu CSV",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el archivo `.csv` en la ventana. El delimitador y la codificación se detectan automáticamente."
+    },
+    {
+      "title": "Elige Guardar como",
+      "text": "Elige Archivo › Guardar como…. En la lista **Guardar como tipo**, selecciona Libro de Excel (.xlsx)."
+    },
+    {
+      "title": "Guarda el libro",
+      "text": "Elige dónde guardarlo. La pestaña vuelve a abrirse con el nuevo `.xlsx` y las siguientes veces se guarda allí."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las filas hasta 1,048,576 y las columnas hasta 16,384, como en Excel."
+    },
+    {
+      "text": "Los códigos con ceros iniciales (`007`), valores con signo `+` y enteros de más de 15 dígitos, que siguen siendo texto en lugar de convertirse en números."
+    },
+    {
+      "text": "Los números simples, incluidos decimales y exponentes como `1.5e3`, que se convierten en números con los que puedes calcular."
+    },
+    {
+      "text": "El texto en codificaciones antiguas chinas, japonesas, coreanas y de Europa occidental, leído como Unicode."
+    },
+    {
+      "text": "Los campos entre comillas que contienen comas o saltos de línea."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las fechas se leen como texto, no como fechas, por lo que conservan su forma exacta en el archivo."
+    },
+    {
+      "text": "No se abren las filas posteriores a 1,048,576 ni las columnas posteriores a 16,384; la aplicación lo indica al abrir el archivo."
+    },
+    {
+      "text": "Los formatos numéricos de otras configuraciones regionales, como `1.234,5`, siguen siendo texto."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cuando guardas un CSV que ahora contiene más",
+      "paragraphs": [
+        "Si editas un `.csv` y pulsas Guardar, la aplicación vuelve a escribir CSV. Si la hoja contiene fórmulas, formato u otras hojas, aparece antes un cuadro: **Guardar como CSV** conserva solo los valores y **Guardar como .xlsx** guarda un libro y vuelve a abrirlo en la pestaña.",
+        "Si siempre quieres CSV, marca **No volver a preguntar** en ese cuadro."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Qué tamaño de CSV puedo convertir?",
+      "a": "Hasta 1,048,576 filas por hoja. Como referencia, un CSV de 45 MB con un millón de filas mostró sus primeras celdas tras 6 a 8 segundos en Chrome, y se guardó y volvió a abrir."
+    },
+    {
+      "q": "¿Puedo añadir un CSV a un libro existente?",
+      "a": "Sí. En el libro, selecciona una celda y elige Datos › Desde texto/CSV. Importa hasta 50,000 celdas en la selección."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

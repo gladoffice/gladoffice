@@ -1,0 +1,74 @@
+{
+  "title": "Eksport reka bentuk GladOffice kepada PDF | GladOffice",
+  "description": "Simpan reka bentuk, risalah, resume atau poster .glad sebagai PDF: teks boleh pilih, pautan boleh klik, satu halaman setiap halaman reka bentuk. Percuma.",
+  "h1": "Eksport reka bentuk sebagai PDF",
+  "lead": "Tukar reka bentuk `.glad` kepada PDF untuk dicetak, dihantar melalui e-mel atau dimuat naik, dengan semua halaman dalam satu fail dan teks sebenar yang boleh dipilih.",
+  "app": "design",
+  "why": {
+    "h2": "Mengapa eksport reka bentuk sebagai PDF",
+    "text": "Kedai cetak, laman pekerjaan dan borang meminta PDF. Ia menyimpan beberapa halaman dalam satu fail, mencetak pada saiz betul dan membolehkan pembaca memilih serta mencari teks."
+  },
+  "steps": [
+    {
+      "title": "Buka reka bentuk anda",
+      "text": "Tekan **Buka Reka bentuk** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail."
+    },
+    {
+      "title": "Pilih PDF",
+      "text": "Tekan **Eksport** dan pilih **PDF**. Reka bentuk berbilang halaman mengeksport **Semua** halaman melainkan anda memilih **Halaman semasa**."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tetapkan Kualiti, tekan **Eksport** dan pilih tempat simpanan. Kemajuan ditunjukkan halaman demi halaman."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap halaman pada saiz dan ketinggiannya sendiri, pada 144 piksel seinci. Siaran 1080 × 1080 menjadi halaman segi empat sama 7.5 inci."
+    },
+    {
+      "text": "Teks sebagai teks sebenar yang boleh dipilih dan dicari dalam fonnya sendiri, dibenamkan sebagai subset dalam fail."
+    },
+    {
+      "text": "Pautan pada elemen kekal boleh diklik, contohnya alamat e-mel resume."
+    },
+    {
+      "text": "Latar halaman dan setiap imej serta bentuk, seperti yang dilukis oleh kanvas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap halaman mengandungi imej reka bentuk di bawah teks; Kualiti 1x hingga 3x menetapkan resolusi dan saiz failnya."
+    },
+    {
+      "text": "Teks dalam fon yang tidak dapat dibenamkan oleh PDF, atau ditutupi elemen kemudian, kekal dalam imej dan notis menamakan fon itu."
+    },
+    {
+      "text": "Tiada tanda pangkas atau bleed ditambah dan warna kekal RGB."
+    },
+    {
+      "text": "Animasi, video dan pemain terbenam tidak dimainkan dalam PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mencetak di rumah",
+      "paragraphs": [
+        "Fail › Cetak… (Ctrl+P) mencetak reka bentuk dengan pratontonnya sendiri. Anda boleh mencetak semua halaman, halaman semasa atau julat seperti `1-3, 5`, dalam warna, skala kelabu atau hitam putih."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah PDF sedia untuk kedai cetak?",
+      "a": "Saiz halamannya tepat, tetapi tiada bleed atau tanda pangkas dan warnanya RGB. Tanya kedai cetak sama ada itu mencukupi dan pilih Kualiti 3x."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

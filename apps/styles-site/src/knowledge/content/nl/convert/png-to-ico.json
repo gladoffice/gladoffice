@@ -1,0 +1,78 @@
+{
+  "title": "PNG gratis naar ICO, favicon in je browser | GladOffice",
+  "description": "Maak op je apparaat een Windows-pictogram of favicon (ICO) van PNG, met groottes van 16, 32, 48 en 256 px en transparantie. Gratis, zonder upload of account.",
+  "h1": "PNG naar ICO omzetten",
+  "lead": "Zet een logo of afbeelding om naar een `.ico`-bestand voor een websitefavicon of Windows-pictogram.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom PNG naar ICO omzetten",
+    "text": "Windows gebruikt ICO-bestanden voor programma-, map- en snelkoppelingspictogrammen en veel websites bieden nog een `favicon.ico` aan. Eén ICO bevat hetzelfde pictogram in verschillende groottes, zodat elke plek de passende grootte kan tonen."
+  },
+  "steps": [
+    {
+      "title": "De PNG openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.png`-bestand."
+    },
+    {
+      "title": "Desgewenst vierkant maken",
+      "text": "Een pictogram is vierkant. Gebruik het gereedschap Bijsnijden met **Beeldverhouding** 1:1 om het gewenste deel te kiezen; anders wordt de hele afbeelding in het vierkant gepast."
+    },
+    {
+      "title": "Opslaan als ICO",
+      "text": "Kies Bestand › Opslaan als…, selecteer **Windows-pictogram (.ico)** bij **Opslaan als type** en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparantie: elke grootte in de ICO wordt opgeslagen als PNG met een alfakanaal."
+    },
+    {
+      "text": "Vier groottes in één bestand: 16, 32, 48 en 256 px."
+    },
+    {
+      "text": "De vorm van de afbeelding: die wordt passend geschaald in elk vierkant, nooit uitgerekt."
+    },
+    {
+      "text": "Je bewerkingen, met alle zichtbare lagen samengevoegd tot het pictogram."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een niet-vierkante afbeelding krijgt transparante stroken boven en onder, of links en rechts."
+    },
+    {
+      "text": "Elke grootte is een hoogwaardige schaling van de afbeelding. Fijne details en dunne tekst gaan verloren op 16 px, dus een eenvoudig logo werkt het beste."
+    },
+    {
+      "text": "Een afbeelding kleiner dan 256 px wordt vergroot voor de grootte van 256 px en ziet er daar onscherp uit."
+    },
+    {
+      "text": "De groottes staan vast: je kunt geen 24, 64 of 128 px toevoegen of een grootte weglaten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De ICO als favicon gebruiken",
+      "paragraphs": [
+        "Noem het bestand `favicon.ico` en zet het in de hoofdmap van je website, of verwijs er vanuit je pagina's naar met een link waarvan `rel` gelijk is aan `icon`. Actuele browsers accepteren ook PNG als favicon, maar veel tools zoeken nog eerst naar `favicon.ico`."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Werkt de ICO op oudere Windows-versies?",
+      "a": "De afbeeldingen worden als PNG in de ICO opgeslagen, wat Windows Vista en later kunnen lezen. Windows XP en oudere programma's die alleen bitmappictogrammen lezen, tonen die mogelijk niet."
+    },
+    {
+      "q": "Kan ik de ICO opnieuw openen en wijzigen?",
+      "a": "Ja. De Afbeelding-app opent een ICO als één afbeelding, op de grootte die je browser kiest. Bewaar voor wijzigingen je PNG en maak daarvan een nieuwe ICO, zodat je vanuit de grotere afbeelding begint."
+    }
+  ],
+  "related": [
+    "convert/ico-to-png",
+    "convert/png-to-bmp",
+    "convert/svg-to-png",
+    "formats/png",
+    "formats/ico"
+  ]
+}

@@ -623,6 +623,18 @@ export default {
   'bones.attachedTo': 'Đã gắn vào {name}',
   'bones.ikDrivenTrack': 'Do IK giải: track xoay này bị bỏ qua khi ràng buộc còn tồn tại',
   'bones.showBones': 'Hiện xương',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Chuyển động',
+  'bones.motionHint': 'Chuyển động: tạo hoạt ảnh cho nhân vật từ đầu phát',
+  'bones.motion.idle': 'Đứng yên',
+  'bones.motion.walk': 'Đi bộ',
+  'bones.motion.run': 'Chạy',
+  'bones.motion.wave': 'Vẫy tay',
+  'bones.motion.sit': 'Ngồi',
+  'bones.motion.jump': 'Nhảy',
+  'bones.motion.talk': 'Nói',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Bảng màu mẫu',
   'bones.load.malformedBones': 'Đã bỏ qua “project.bones” sai định dạng.',
   'bones.load.malformedBone': 'Đã bỏ qua xương “{id}” sai định dạng.',
   'bones.load.malformedIk': 'Đã bỏ qua “project.ik” sai định dạng.',

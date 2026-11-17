@@ -2,7 +2,7 @@
   "title": "Convert PPT to PPTX free, in your browser, no upload | GladOffice",
   "description": "Convert old PowerPoint 97-2003 PPT files to PPTX in your browser. No PowerPoint, no upload, no account. Open the PPT, then Save As PPTX. Steps and answers.",
   "h1": "Convert PPT to PPTX",
-  "lead": "Bring an old PowerPoint 97-2003 deck into the current format. GladOffice opens the PPT with a converter that runs on your computer and saves it as PPTX.",
+  "lead": "Bring an old PowerPoint 97-2003 deck into the current format. GladOffice opens the PPT with its built-in converter and saves it as PPTX.",
   "app": "slides",
   "why": {
     "h2": "Why convert PPT to PPTX",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Presentation app",
-      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.ppt` on Home.",
+      "title": "Open the PPT",
+      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the file. The office converter turns it into PowerPoint XML; the first time it downloads, about 35 MB.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
-    },
-    {
-      "title": "Open the PPT",
-      "text": "Choose File › Open and pick the file. The office converter turns it into PowerPoint XML; the first time it downloads, about 35 MB.",
-      "src": [
+        "apps/web/src/file-kind.ts editors.slides",
         "docs/spec/editors.md › Presentation › .ppt and .odp",
         "docs/spec/architecture.md › Heavy files on use"
       ]

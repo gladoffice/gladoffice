@@ -13,7 +13,7 @@
   },
   "steps": [
     {
-      "title": "Open the Code & Text app",
+      "title": "Open your Markdown file",
       "text": "Press **Open Code & Text** on this page, then open your `.md` file with File › Open…, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",

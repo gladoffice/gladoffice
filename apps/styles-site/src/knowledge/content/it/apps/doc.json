@@ -1,0 +1,113 @@
+{
+  "title": "Editor Word gratis nel browser, senza upload | GladOffice",
+  "description": "Scrivi e modifica documenti Word nel browser. Apri DOCX, DOC, ODT e RTF, registra revisioni ed esporta PDF, HTML o EPUB. Senza upload né account.",
+  "h1": "Scrivi e modifica documenti Word nel browser",
+  "lead": "Apri file DOCX, DOC, ODT e RTF, modificali con commenti e revisioni ed esporta PDF, pagine web ed e-book.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "Salva anche in",
+      "text": "`txt`, `md` e `html` tramite File › Salva con nome…, mantenendo solo testo e struttura di base"
+    },
+    {
+      "label": "Vecchi formati",
+      "text": "`doc`, `odt` e `rtf` passano dal convertitore di documenti, circa 35 MB, scaricato alla prima apertura o salvataggio di questi file e conservato per l'uso offline"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Apri e salva file Word",
+      "text": "DOCX, DOCM, DOTX e DOTM si aprono e si salvano nel proprio formato. Le parti del file che non hai toccato vengono riscritte senza modifiche e ogni salvataggio termina con una riparazione per la compatibilità con Office."
+    },
+    {
+      "glyph": "history",
+      "title": "Vecchi Word, OpenDocument e RTF",
+      "text": "I file DOC, ODT e RTF si aprono e si salvano nel loro formato. File › Salva con nome… converte tra questi e DOCX; elenca DOC, ODT e RTF solo quando il convertitore può essere eseguito nel browser."
+    },
+    {
+      "glyph": "download",
+      "title": "Esporta PDF, immagini, pagine web ed e-book",
+      "text": "File › Esporta PDF scrive un PDF con testo reale e selezionabile. Esporta pagine come immagini… scrive un PNG per pagina e File › Esporta crea una pagina HTML, una cartella sito web o un libro EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Commenti, revisioni e confronto",
+      "text": "Commenta e rispondi, registra modifiche con Revisioni e accettale o rifiutale una per una o tutte insieme. Confronta mostra le differenze con un altro documento, paragrafo per paragrafo."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Riferimenti",
+      "text": "Inserisci un sommario dai titoli, note a piè di pagina e di chiusura, didascalie, citazioni con bibliografia e un indice analitico."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Layout di pagina",
+      "text": "Le sezioni possono avere dimensioni della carta e orientamento propri. Colonne, intestazioni e piè di pagina con numeri di pagina, colore, bordi e filigrane vengono mostrati come in stampa."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Equazioni",
+      "text": "Inserisci e modifica equazioni. Vengono disegnate con Cambria Math se presente sul dispositivo, altrimenti con STIX Two Math, un carattere matematico distribuito da GladOffice."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "File protetti da password",
+      "text": "I file DOCX, DOCM, DOTX e DOTM crittografati da Word 2007 o successivo o da LibreOffice vengono decrittografati nel browser dopo aver inserito la password e la mantengono al salvataggio. Altri schemi di crittografia vengono rifiutati."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Macro conservate, mai eseguite",
+      "text": "Le macro di un file DOCM o DOTM vengono conservate come dati e risalvate, ma non vengono mai eseguite. Salvare il file in DOCX le rimuove e la finestra Salva con nome ti avvisa prima."
+    },
+    {
+      "glyph": "type",
+      "title": "Caratteri su ogni computer",
+      "text": "I caratteri GladOffice hanno lo stesso aspetto ovunque; vengono elencati anche quelli installati sul dispositivo."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML e testo come documenti",
+      "text": "Apri un file Markdown, HTML o di testo semplice con File › Apri con › Documento per modificarlo come un documento Word. Salva riscrive il file nel suo formato; una pagina HTML viene riscritta come HTML semplice e semantico."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Scrittura e traduzione con l'AI",
+      "text": "Dopo aver aggiunto un fornitore di AI, l'assistente scrive e traduce nel documento. Le modifiche dell'AI sono annullabili come le tue."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apertura dei file Word",
+      "paragraphs": [
+        "L'app Documento impagina da sé nel browser. Le interruzioni di pagina possono cadere in punti diversi da Word, soprattutto quando un carattere richiesto dal documento manca sul dispositivo.",
+        "Calibri, Cambria e altri caratteri Office mancanti vengono mostrati con sostituti della stessa larghezza."
+      ]
+    },
+    {
+      "h2": "Salvataggio ed esportazione",
+      "paragraphs": [
+        "File › Esporta PDF e Stampa scrivono le pagine esattamente come appaiono nell'anteprima. Un documento di 38 pagine viene esportato in PDF in circa cinque secondi su un computer non occupato."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "paragraphs": [
+        "Un documento molto grande si apre in Modalità di lettura e premi Esc per modificarlo. Nei documenti grandi l'ortografia non viene controllata mentre scrivi finché non la attivi in Revisione › Ortografia."
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

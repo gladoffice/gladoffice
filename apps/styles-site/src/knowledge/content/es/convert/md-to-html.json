@@ -1,0 +1,79 @@
+{
+  "title": "Convertir Markdown a HTML gratis, sin subir archivos | GladOffice",
+  "description": "Convierte Markdown en una página HTML sencilla y autónoma con títulos, listas, tablas y enlaces. Gratis, en tu navegador, sin subir archivos ni cuenta.",
+  "h1": "Convertir Markdown a HTML",
+  "lead": "Convierte un `.md` en una página HTML que puedas abrir en cualquier navegador o pegar en un sitio web. La página tiene una estructura limpia sin estilos.",
+  "app": "doc",
+  "why": {
+    "h2": "Por qué convertir Markdown a HTML",
+    "text": "Markdown es fácil de escribir, pero los navegadores, herramientas de correo y la mayoría de los gestores de contenido aceptan HTML. La conversión produce los mismos títulos, listas, enlaces y tablas como elementos HTML."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo Markdown",
+      "text": "Suelta el archivo `.md` en la ventana de GladOffice o elige Archivo › Abrir…. Se abre en Código y texto, que muestra el código fuente."
+    },
+    {
+      "title": "Cambia a Documento",
+      "text": "Pulsa **Editar como documento** en la franja sobre el texto. El archivo vuelve a abrirse en Documento."
+    },
+    {
+      "title": "Guarda como página web",
+      "text": "Elige Archivo › Guardar como… y **Página web (.html)** en la lista Guardar como tipo. La lista advierte que este formato solo conserva el texto y la estructura básica."
+    },
+    {
+      "title": "Elige dónde guardarla",
+      "text": "El HTML se escribe como archivo nuevo; la pestaña sigue en tu Markdown."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Títulos, párrafos, negrita, cursiva y código en línea."
+    },
+    {
+      "text": "Listas con viñetas, numeradas y de tareas."
+    },
+    {
+      "text": "Tablas, citas y bloques de código."
+    },
+    {
+      "text": "Enlaces, con sus direcciones."
+    }
+  ],
+  "changes": [
+    {
+      "text": "La página no tiene hoja de estilo. Se muestra con las fuentes predeterminadas del navegador, lista para tu propio CSS."
+    },
+    {
+      "text": "El título de página es el nombre de archivo sin `.md`."
+    },
+    {
+      "text": "No se escribe el bloque de metadatos al principio del archivo (entre líneas `---`)."
+    },
+    {
+      "text": "Lo que Documento no puede guardar en HTML se descarta o reduce a texto, y una nota tras guardar lo enumera."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otras formas de compartir Markdown",
+      "paragraphs": [
+        "Para conservar el aspecto de la vista previa, imprímela como PDF: en Código y texto, elige Archivo › Imprimir…. Para Word, usa Archivo › Exportar como Word ([Markdown a DOCX](convert/md-to-docx)). Para un libro electrónico, usa Archivo › Exportar como EPUB ([Markdown a EPUB](convert/md-to-epub))."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué cambia a Documento?",
+      "a": "Código y texto edita el código fuente Markdown y no genera HTML a partir de él. Documento lee Markdown como documento y lo guarda en otros formatos, incluido HTML."
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}

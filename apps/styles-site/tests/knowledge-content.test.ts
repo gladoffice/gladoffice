@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { makeContent } from '../src/knowledge/lib/content'
 import { CONTENT } from '../src/knowledge/lib/content-files'
 import { questionIssues } from '../src/knowledge/lib/questions'
-import { formatIssue, validatePage, type Faq } from '../src/knowledge/lib/schema'
+import { formatIssue, repeatedSentences, validatePage, type Faq } from '../src/knowledge/lib/schema'
 
 /** every object in a file, with its JSON path */
 function* objects(value: unknown, path = ''): Generator<[Record<string, unknown>, string]> {
@@ -39,6 +39,63 @@ describe('knowledge content', () => {
           missing.push(`${page.id}: ${path || '(page)'}`)
       }
     expect(missing).toEqual([])
+  })
+
+  it('every app page follows the app page structure', () => {
+    const headings = (id: string, h2s: string[]) =>
+      validatePage(
+        'apps',
+        {
+          ...CONTENT.byId.get(id)!.en,
+          sections: h2s.map((h2) => ({ h2, paragraphs: ['A fact.'], src: ['x'] })),
+        },
+        { file: 'f', english: true },
+      ).map((i) => `${i.field}: ${i.reason}`)
+    expect(
+      headings('apps/slides', [
+        'Opening PowerPoint files',
+        'Saving and exporting',
+        'With other apps',
+        'Browser support',
+        'Limits',
+      ]),
+    ).toEqual([])
+    expect(headings('apps/slides', ['Limits'])).toEqual([])
+    // the owner's example: a fonts section of its own, and a section out of order
+    expect(headings('apps/slides', ['Fonts']).join()).toContain('is not a section of an app page')
+    expect(headings('apps/slides', ['Limits', 'Saving and exporting']).join()).toContain(
+      'comes after',
+    )
+    expect(headings('apps/slides', ['Limits', 'Limits']).join()).toContain('comes after')
+    // and every page does
+    expect(CONTENT.issues.filter((i) => i.field.startsWith('sections')).map(formatIssue)).toEqual([])
+  })
+
+  it('no sentence is said twice on a page or on two app or format pages', () => {
+    expect(
+      repeatedSentences([
+        ['apps/a', { lead: 'The file stays on your own device. It opens fast.', glance: [{ label: 'X', text: 'The file stays on your own device.' }] }],
+        ['apps/b', { lead: 'Saving ends with a check that fixes what Excel would refuse.' }],
+        ['formats/c', { faq: [{ q: 'Q?', a: 'Saving ends with a check that fixes what Excel would refuse.' }] }],
+        // short sentences, meta fields and table cells may repeat
+        ['formats/d', { title: 'The file stays on your device.', lead: 'It opens fast.', compare: { rows: [{ label: 'a', cells: ['Every browser and program, everywhere', 'Every browser and program, everywhere'] }] } }],
+        // a sentence on four conversion pages, outside the steps, is boilerplate
+        ...['a', 'b', 'c', 'd'].map((k): [string, unknown] => [`convert/${k}-to-x`, { kept: [{ text: 'The pixel size, up to 4096 pixels on the longer side.' }] }]),
+        // three, or in the steps, is not
+        ...['e', 'f', 'g'].map((k): [string, unknown] => [`convert/${k}-to-x`, { kept: [{ text: 'Mono stays mono and stereo stays stereo, always.' }] }]),
+        ...['h', 'i', 'j', 'k'].map((k): [string, unknown] => [`convert/${k}-to-x`, { steps: [{ text: 'Choose File › Save As… and pick JPEG Image (.jpg).' }] }]),
+      ]),
+    ).toEqual([
+      'apps/a: "the file stays on your own device" twice (lead, glance[0].text)',
+      'apps/b, formats/c: "saving ends with a check that fixes what excel would refuse"',
+      'convert/a-to-x, convert/b-to-x, convert/c-to-x, convert/d-to-x: "the pixel size, up to 4096 pixels on the longer side"',
+    ])
+    expect(
+      repeatedSentences([
+        ['pages.json', CONTENT.index.en],
+        ...CONTENT.pages.map((p) => [p.id, p.en] as [string, unknown]),
+      ]),
+    ).toEqual([])
   })
 
   it('the validator names the file, the field and the reason', () => {
@@ -149,10 +206,35 @@ describe('knowledge content', () => {
     ).toContain('the steps')
     const glance = CONTENT.byId.get('apps/text')!.en as { glance: { text: string }[] }
     expect(
-      withFaq('apps/text', [q('Which encodings?', glance.glance[3]!.text), ...own(1)]).join(),
+      withFaq('apps/text', [q('Which languages?', glance.glance[0]!.text), ...own(1)]).join(),
     ).toContain("restates the page's hero, glance or facts")
     expect(reasons('repeats')).toEqual([])
     expect(reasons('restates')).toEqual([])
+  })
+
+  it('no conversion page repeats a boilerplate sentence', () => {
+    // what would fit every page: the intro's promises and generic Save As or editor behaviour
+    // (Writing rules › No boilerplate)
+    const boilerplate = [
+      /the conversion runs in your browser/i,
+      /the new file keeps the name with the new extension/i,
+      /each change can be undone/i,
+      /its waveform appears in a track/i,
+    ]
+    const found: string[] = []
+    for (const page of CONTENT.pages) {
+      if (page.kind !== 'convert') continue
+      const text = JSON.stringify(page.en, (k, v) => (k === 'src' ? undefined : v))
+      for (const re of boilerplate) if (re.test(text)) found.push(`${page.id}: ${re.source}`)
+      const steps = (page.en as { steps: { title: string; text: string }[] }).steps
+      // no step of its own for opening the app: the first step opens the file
+      if (
+        /^Open (?:the )?[\w &]+ app$/.test(steps[0]!.title) ||
+        /^Press \*\*Open [^*]+\*\* on this page\./.test(steps[0]!.text)
+      )
+        found.push(`${page.id}: a step only opens the app`)
+    }
+    expect(found).toEqual([])
   })
 
   it('a fact marked coming says so in words', () => {

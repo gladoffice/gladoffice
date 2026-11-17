@@ -1,0 +1,85 @@
+{
+  "title": "MIDI na MusicXML za darmo w przeglądarce | GladOffice",
+  "description": "Zamień MIDI na nuty MusicXML do MuseScore, Finale, Sibelius lub Dorico. Nuty są kwantowane, a każda zmiana zgłaszana. Bez wysyłania.",
+  "h1": "Konwersja MIDI na MusicXML",
+  "lead": "Zamień nuty MIDI na zapisaną partyturę dla programów nutowych. Konwersja zgłasza każdą nutę, którą musiała przesunąć.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować MIDI na MusicXML",
+    "text": "MIDI mówi, które klawisze i kiedy nacisnąć, ale nie jak zapisać muzykę. Programy nutowe importują MusicXML jako pełną partyturę z ustalonymi długościami nut, łukami, głosami i znakami przykluczowymi."
+  },
+  "steps": [
+    {
+      "title": "Otwórz MIDI",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.mid` lub `.midi`. Nuty pojawią się na pięcioliniach, po jednej na ścieżkę i kanał."
+    },
+    {
+      "title": "Przeczytaj raport i uporządkuj",
+      "text": "**Raport konwersji** wymienia nuty przesunięte na siatkę i pominięcia według ścieżki i taktu. Popraw nuty na pięciolinii lub ustaw brakującą tonację w panelu **Ustawienia utworu**."
+    },
+    {
+      "title": "Eksport MusicXML",
+      "text": "Wybierz Plik › Eksportuj › MusicXML… Otwórz `.musicxml` w swoim programie nutowym."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda wysokość dźwięku. Import nigdy nie zmienia wysokości ani nie dodaje nut."
+    },
+    {
+      "text": "Zdarzenia tempa, metrum i znaków przykluczowych oraz wyraźnie oznaczone w pliku przedtakty."
+    },
+    {
+      "text": "Nuty zaczynające się i kończące razem tworzą akord; nakładające się trafiają do maksymalnie ośmiu głosów."
+    },
+    {
+      "text": "Pedał sustain jako Ped. i znaki zwolnienia w dokładnych momentach."
+    },
+    {
+      "text": "Nazwy ścieżek oraz siła uderzenia każdej nuty jako głośność odtwarzania w MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Każda miara jest kwantowana do szesnastek lub triol szesnastkowych, zależnie od lepszego dopasowania. Nuty przesunięte o więcej niż trzydziestodwójkę są oznaczane w raporcie."
+    },
+    {
+      "text": "Długości nut są zapisywane największymi możliwymi wartościami, łączonymi łukami przez miary i kreski taktowe, gdzie potrzeba."
+    },
+    {
+      "text": "Plik bez znaków przykluczowych zapisuje się w C-dur. Eksport MusicXML nazywa każdy dźwięk czarnego klawisza z krzyżykiem, np. ais zamiast b."
+    },
+    {
+      "text": "Stopa, werbel i hi-hat z kanału perkusji są zapisane nutami; inne bębny nie są importowane."
+    },
+    {
+      "text": "Klucze, belki i kierunki lasek wybiera później program nutowy."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kwantyzacja: co aplikacja robi ze swobodnym rytmem",
+      "paragraphs": [
+        "Nuty grane na klawiaturze rzadko trafiają dokładnie w miarę. Dla każdej ćwierćnutowej miary import mierzy odległość nut od siatki szesnastek i triol szesnastkowych, wybierając lepsze dopasowanie, a przy remisie rytm prosty. Potem przesuwa każdy początek i koniec nuty na tę siatkę.",
+        "Import MIDI nie daje wartości drobniejszych niż szesnastka lub triolowa szesnastka. Szybkie pasaże, np. trzydziestodwójki, łączą się na siatce, a nuta skrócona do zera otrzymuje jeden krok; oba przypadki są zgłaszane."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego partia lewej ręki ma kilka głosów?",
+      "a": "Nuty nakładające się, ale niezaczynające i niekończące razem, nie mogą dzielić laski, więc trafiają do osobnych głosów. Gra legato często tworzy takie nakładanie."
+    },
+    {
+      "q": "Czy instrumenty są przenoszone?",
+      "a": "Każda ścieżka zachowuje nazwę i pierwszy instrument; partia MusicXML wskazuje ten instrument. Późniejsze zmiany programu są pomijane."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

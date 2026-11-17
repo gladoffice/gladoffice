@@ -1,0 +1,57 @@
+{
+  "title": "Convertir BMP en PNG gratuitement et sans perte | GladOffice",
+  "description": "Convertissez vos images BMP en PNG sans perte bien plus petits sur votre appareil. Gratuit, sans envoi ni compte. Éléments conservés, changements et réponses.",
+  "h1": "Convertir BMP en PNG",
+  "lead": "Réduisez vos anciennes images Windows en PNG sans perdre un pixel. L’application Image ouvre le BMP et l’enregistre en PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir BMP en PNG",
+    "text": "Les BMP sont généralement non compressés, donc volumineux. Le PNG est lui aussi sans perte, compresse bien et est accepté par les sites, messageries et logiciels bureautiques. La conversion réduit fortement le fichier sans modifier l’image."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le BMP",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.bmp`."
+    },
+    {
+      "title": "Enregistrez-le",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image PNG (.png)** dans **Type de fichier**. Fichier › Enregistrer réécrirait simplement le BMP."
+    },
+    {
+      "title": "Choisissez la destination",
+      "text": "Choisissez un emplacement et un nom si votre navigateur permet à GladOffice d’écrire des fichiers ; sinon, le PNG est téléchargé."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque pixel, sans perte."
+    },
+    {
+      "text": "La transparence, si le BMP possède un canal alpha que votre navigateur sait lire."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le fichier devient généralement beaucoup plus petit."
+    },
+    {
+      "text": "Les images dont le grand côté dépasse 4096 pixels sont réduites à 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qui lit le BMP",
+      "paragraphs": [
+        "L’application Image utilise le décodeur BMP de votre navigateur. Chrome, Edge, Firefox et Safari lisent tous les variantes courantes. Une variante rare que le navigateur ne sait pas lire ne s’ouvre pas."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/bmp",
+    "formats/png",
+    "convert/png-to-bmp"
+  ]
+}

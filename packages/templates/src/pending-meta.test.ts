@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Templates committed English first (`EN: ` metadata) are listed until translated
 // (template-semantics.md, Translations, Pending catalogue metadata).
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   addPending,
@@ -11,6 +9,7 @@ import {
   prunePending,
   readPendingMeta,
 } from '../scripts/pending-meta.mjs'
+import { readTemplates } from '../scripts/build-library.mjs'
 
 const meta = (name: string, tags = ['a', 'b', 'c'], description = 'Une phrase.') => ({
   name,
@@ -60,10 +59,6 @@ describe('pending catalogue metadata', () => {
   })
 
   it('the pending-meta list names exactly the templates with EN: placeholders', () => {
-    const dir = join(import.meta.dirname, '..', 'templates')
-    const templates = readdirSync(dir)
-      .filter((f) => f.endsWith('.json'))
-      .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')))
-    expect(pendingMetaProblems(templates, readPendingMeta(), { full: true })).toEqual([])
-  })
+    expect(pendingMetaProblems(readTemplates(), readPendingMeta(), { full: true })).toEqual([])
+  }, 120_000) // reads every template in the catalogue: under machine load 30 s is not enough
 })

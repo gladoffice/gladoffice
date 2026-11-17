@@ -1,0 +1,75 @@
+{
+  "title": "Tukar YAML kepada JSON percuma dalam pelayar | GladOffice",
+  "description": "Tukar YAML kepada JSON dengan sauh diselesaikan dan urutan kunci kekal. Percuma, tanpa muat naik. Pengendalian komen, tarikh dan fail berbilang dokumen.",
+  "h1": "Tukar YAML kepada JSON",
+  "lead": "Tukar fail konfigurasi atau data YAML kepada JSON untuk API, skrip atau alat yang hanya membaca JSON.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa tukar YAML kepada JSON",
+    "text": "JSON dibaca oleh setiap bahasa pengaturcaraan dan kebanyakan alat web tanpa pustaka tambahan. Penukaran juga menunjukkan makna tepat YAML: nilai yang berupa nombor, teks dan perkara yang diwakili setiap alias."
+  },
+  "steps": [
+    {
+      "title": "Buka fail YAML anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.yaml` atau `.yml`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai JSON",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **JSON (.json)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "JSON ditulis sebagai fail baharu; tab kekal pada YAML anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap pemetaan, senarai dan nilai, bersama urutan kunci."
+    },
+    {
+      "text": "Nombor, `true`, `false` dan `null` (juga ditulis `~`). Nombor heksadesimal dan oktal menjadi nilai perpuluhannya."
+    },
+    {
+      "text": "Sauh dan alias: setiap `*alias` digantikan dengan salinan penuh nilai dalam `&anchor`."
+    },
+    {
+      "text": "JSON diinden dua ruang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komen hilang kerana JSON tiada komen."
+    },
+    {
+      "text": "Tarikh seperti `2024-01-02` kekal teks. `yes`, `no`, `on` dan `off` juga kekal teks, bukan benar atau palsu, seperti yang ditakrifkan YAML 1.2."
+    },
+    {
+      "text": "`.inf` dan `.nan` menjadi `null` kerana JSON tidak boleh menyimpannya."
+    },
+    {
+      "text": "Fail dengan beberapa dokumen dipisahkan oleh `---` tidak ditukar. Baris status memaklumkannya dan menamakan baris."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Beberapa dokumen dalam satu fail",
+      "paragraphs": [
+        "Manifest Kubernetes sering mengandungi beberapa dokumen dipisahkan oleh baris `---`. JSON mempunyai satu nilai setiap fail, jadi penukaran menolak fail sedemikian dan bukannya menyimpan satu dokumen sahaja. Salin setiap dokumen ke fail sendiri, kemudian tukar setiap satu. Satu `---` di paling awal fail diterima."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-yaml",
+    "convert/yaml-to-toml",
+    "convert/toml-to-json",
+    "formats/yaml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Apa berlaku jika YAML saya mempunyai ralat?",
+      "a": "Tiada apa ditulis. Baris status menunjukkan `Tidak disimpan sebagai JSON:` dengan mesej penghurai dan baris tempat ia berhenti."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "title": "Converti contatti VCF in Excel (XLSX) gratis | GladOffice",
+  "description": "Esporta vCard in una cartella Excel con una riga per contatto. Telefoni come testo per mantenere zeri iniziali e segni più. Gratis, nel browser.",
+  "h1": "Converti VCF in Excel",
+  "lead": "Trasforma un file di contatti in una cartella Excel con una riga per contatto e intestazioni in grassetto. GladOffice scrive la cartella.",
+  "app": "calendar",
+  "why": {
+    "h2": "Perché convertire VCF in Excel",
+    "text": "In una cartella puoi esaminare tutta la rubrica insieme, trovare duplicati, aggiungere colonne e condividere l'elenco con chi non usa il tuo programma di contatti."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo VCF",
+      "text": "Premi **Apri Calendario e contatti** su questa pagina, poi scegli il `.vcf` esportato dal telefono o programma di contatti."
+    },
+    {
+      "title": "Salva come XLSX",
+      "text": "Scegli File › Salva con nome, seleziona **Cartella di lavoro di Excel (.xlsx)** e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un foglio chiamato Contatti, nella lingua dell'interfaccia, con una riga per scheda."
+    },
+    {
+      "text": "Colonne Nome, Organizzazione, Ruolo, Telefoni, Email, Indirizzi, Compleanno e Nota, con intestazioni in grassetto."
+    },
+    {
+      "text": "Telefoni come testo, per mantenere zeri iniziali e segni più come scritti."
+    },
+    {
+      "text": "Note su più righe in una cella e caratteri come `<` e `&` nei nomi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Più telefoni, email o indirizzi dello stesso contatto condividono una cella, separati da punti e virgola, senza i tipi."
+    },
+    {
+      "text": "Foto dei contatti e siti web non sono nella cartella."
+    },
+    {
+      "text": "I compleanni sono testo come scritto nella scheda, non date Excel."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Quanti contatti può contenere un file?",
+      "a": "GladOffice non impone un limite alle schede; ciascuna diventa una riga."
+    }
+  ]
+}

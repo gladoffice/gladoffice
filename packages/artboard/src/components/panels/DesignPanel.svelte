@@ -27,7 +27,7 @@
   import type { StyleBrowse } from '../../stylepicker/types'
   import { getEditorConfig } from '../config'
   import { errorToast } from '../overlays.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { restoreDesign } from './templates'
   import { setShapeFill } from '../../utils/fills'
   import { styleWhole } from '../../text/runs'

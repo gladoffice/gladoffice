@@ -8,7 +8,7 @@ export default {
   navPrivacy: 'Datenschutz',
   navLicenses: 'Lizenzen',
   navStyles: 'Stile',
-  navKnowledge: 'Knowledge',
+  navKnowledge: 'Wissen',
   opensInNewTab: 'öffnet sich in einem neuen Tab',
 
   // Not found (404.html)

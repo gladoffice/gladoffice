@@ -1,0 +1,82 @@
+{
+  "title": "MusicXML na nuty PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Drukuj MusicXML lub MXL jako PDF bez instalowania programu nutowego. Partytura jest układana na A4 lub Letter w przeglądarce. Bez wysyłania.",
+  "h1": "Konwersja MusicXML na PDF",
+  "lead": "Utwórz PDF do druku z MusicXML lub MXL bez programu nutowego. GladOffice układa partyturę ponownie i zapisuje strony wektorowe.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować MusicXML na PDF",
+    "text": "Partytury często są udostępniane jako MusicXML, ale do druku lub wysłania muzykowi potrzebujesz PDF. Bez programu nutowego w ogóle nie otworzysz MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Otwórz partyturę",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.musicxml` lub `.mxl`. Dla MusicXML z nazwą `.xml` użyj Plik › Importuj…"
+    },
+    {
+      "title": "Sprawdź partyturę",
+      "text": "Przejrzyj partyturę i pominięcia w oknie **Raport konwersji**. Przed drukiem możesz poprawić nuty, tytuł lub kompozytora."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Wybierz Plik › Eksportuj › Partytura w PDF…"
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nuty, pauzy, głosy, łuki przedłużające, grupy niemiarowe i przednutki każdej partii."
+    },
+    {
+      "text": "Znaki repetycji, pierwsza i druga volta, segno, coda i D.C. lub D.S., drukowane zgodnie z zapisem."
+    },
+    {
+      "text": "Dynamika, widełki, łuki artykulacyjne, artykulacja, ozdobniki, oznaczenia pedału, znaki prób i określenia ekspresji."
+    },
+    {
+      "text": "Symbole akordów nad pięciolinią i słowa pod nią, z łącznikami i liniami przedłużającymi sylaby."
+    },
+    {
+      "text": "Tytuł i kompozytor z pliku na górze strony 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Układ jest nowy: podziały stron i systemów, odstępy, czcionki i kolory pliku nie są używane."
+    },
+    {
+      "text": "Klucze są dobierane z nut każdej pięciolinii, a laski i belki rysuje aplikacja."
+    },
+    {
+      "text": "Zapis nut wynika z tonacji, więc zapis enharmoniczny, np. ges w tonacji krzyżykowej, drukuje się jako fis."
+    },
+    {
+      "text": "Palcowanie, glissando i niektóre rzadsze ozdobniki są pomijane, a raport wskazuje miejsca."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Rozmiar strony i pięciolinii",
+      "paragraphs": [
+        "Strony to A4 lub Letter, jeśli używa go region przeglądarki, z marginesami 15 mm i numerem na dole każdej strony. System nigdy nie jest dzielony na dwie strony.",
+        "Melodia, zapis melodii z akordami lub partia fortepianu na jednej lub dwóch pięcioliniach otrzymuje pięciolinię około 5.3 mm. Większe partytury używają około 3.7 mm, podobnie do druku pełnej partytury, więc utwór na sześć pięciolinii i 114 taktów mieści się na sześciu stronach Letter."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę wydrukować pojedynczą partię z pełnej partytury?",
+      "a": "Usuń inne ścieżki na karcie **Ścieżki**, wyeksportuj PDF, potem cofnij, aby je przywrócić."
+    },
+    {
+      "q": "Czy tekst w PDF można wyszukiwać?",
+      "a": "Tytuł, kompozytor, nazwy pięciolinii i inne słowa są prawdziwym tekstem do wyszukiwania i kopiowania. Symbole nutowe są kształtami wektorowymi, więc PDF nie potrzebuje czcionki nutowej."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

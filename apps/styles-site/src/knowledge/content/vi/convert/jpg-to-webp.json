@@ -1,0 +1,58 @@
+{
+  "title": "Đổi JPG sang WebP miễn phí cho trang web nhanh hơn | GladOffice",
+  "description": "Đổi JPG sang WebP cho trang web trên thiết bị. Thường nhỏ hơn với hình thức tương đương, tự chọn chất lượng. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi JPG sang WebP",
+  "lead": "Tạo bản WebP của ảnh cho trang web hoặc cửa hàng.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi JPG sang WebP",
+    "text": "WebP thường tạo tệp nhỏ hơn JPG với hình thức tương đương nên trang tải nhanh hơn. Mọi trình duyệt hiện nay hiển thị WebP; phần lớn công cụ dựng web và hệ thống nội dung chấp nhận."
+  },
+  "steps": [
+    {
+      "title": "Mở JPG",
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.jpg`. Cắt ảnh lúc này nếu trang cần tỷ lệ khác."
+    },
+    {
+      "title": "Lưu dưới dạng WebP",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh WebP (.webp)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Hình thức ảnh ở chất lượng bạn chọn."
+    },
+    {
+      "text": "Mọi cắt xén, chỉnh ảnh hoặc chữ thêm trước khi lưu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP mất dữ liệu: ảnh nén lại nên mất thêm một ít chi tiết."
+    },
+    {
+      "text": "Bộ mã hóa WebP của trình duyệt ghi tệp. Chrome, Edge và Firefox có bộ này. Safari không có: tệp ở đó chứa dữ liệu PNG dưới tên `.webp`, nên hãy dùng trình duyệt khác để chuyển."
+    },
+    {
+      "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) không được chép, cũng giúp tránh đưa lên trang web."
+    },
+    {
+      "text": "Ảnh cạnh dài vượt 4096 pixel bị thu xuống 4096 khi mở."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WebP hay AVIF cho web",
+      "paragraphs": [
+        "AVIF thường nhỏ hơn cả WebP, được trình duyệt hiện nay hiển thị, nhưng lưu lâu hơn và ít chương trình mở được. Xem [JPG sang AVIF](convert/jpg-to-avif). WebP an toàn hơn nếu chương trình khác cũng cần mở tệp."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-webp",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/webp",
+    "formats/jpg"
+  ]
+}

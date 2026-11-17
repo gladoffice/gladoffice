@@ -1,0 +1,83 @@
+{
+  "title": "MusicXML gratis naar WAV, 16- of 24-bits audio | GladOffice",
+  "description": "Render een MusicXML- of MXL-partituur in je browser naar ongecomprimeerde WAV-audio, als mix of per partij voor een DAW of video. Gratis, zonder upload.",
+  "h1": "MusicXML naar WAV omzetten",
+  "lead": "Render een partituur naar ongecomprimeerde audio voor een video, een digitaal audiowerkstation of een cd. GladOffice speelt het MusicXML-bestand met eigen instrumenten en schrijft een 16-bits of 24-bits WAV.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MusicXML naar WAV omzetten",
+    "text": "Video-editors en audiowerkstations werken het beste met ongecomprimeerde WAV. Je kunt die later mixen, knippen en coderen zonder het verlies dat ontstaat door een MP3 te decoderen en opnieuw te coderen."
+  },
+  "steps": [
+    {
+      "title": "De partituur openen",
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.musicxml`- of `.mxl`-bestand."
+    },
+    {
+      "title": "De mix instellen",
+      "text": "Controleer op het tabblad **Sporen** het instrument, niveau, panorama en de galm van elke partij. Druk op de knop **Solo** om slechts één partij te renderen."
+    },
+    {
+      "title": "WAV exporteren",
+      "text": "Kies Bestand › Exporteren › WAV (16-bits)… of WAV (24-bits)…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De uitvoering van de partituur: dynamiek, crescendo- en decrescendotekens, herhalingen, tempowisselingen, pedaal en versieringen."
+    },
+    {
+      "text": "Elke sample van de render, afgerond naar 16 of 24 bits, zonder compressie."
+    },
+    {
+      "text": "Het volledige einde, totdat de laatste noot en de galm zijn weggestorven."
+    },
+    {
+      "text": "Dezelfde audio bij elke export: een bestand wordt elke keer en op elk apparaat identiek gerenderd."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De WAV is stereo op 44,100 Hz."
+    },
+    {
+      "text": "Instrumenten zijn de synthesizerklanken van GladOffice, gekozen op basis van het instrument van de partij of het General MIDI-programma, anders de elektrische piano."
+    },
+    {
+      "text": "Liedteksten worden niet gezongen."
+    },
+    {
+      "text": "Het niveau wordt niet genormaliseerd; de zachte limiter van het masterkanaal houdt de pieken binnen bereik."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eén bestand per partij",
+      "paragraphs": [
+        "Exporteer voor een mix in een ander programma elke partij afzonderlijk: zet de partij op solo, exporteer de WAV en zet daarna de volgende op solo. Elk bestand begint aan het begin van het stuk, zodat de partijen gelijklopen wanneer je ze allemaal op nul plaatst.",
+        "De partijen behouden hun panorama en galm van het tabblad **Sporen**. Zet eerst het panorama in het midden en de galm op nul als je droge, gecentreerde partijen wilt."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Moet ik 16-bits of 24-bits kiezen?",
+      "a": "16-bits is cd-kwaliteit en opent overal. Kies 24-bits als je niveaus gaat wijzigen of de audio verder gaat bewerken."
+    },
+    {
+      "q": "Heeft een solopartij nog de galm van de andere partijen?",
+      "a": "Nee. Als een spoor op solo staat, spelen alleen solosporen en stuurt elk spoor zijn eigen geluid naar de galm."
+    },
+    {
+      "q": "Wordt het klikspoor meegenomen?",
+      "a": "Nee. De metronoom en het aftellen zijn om in de app te luisteren en zitten niet in de geëxporteerde audio."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-wav",
+    "convert/wav-to-mp3",
+    "formats/musicxml",
+    "formats/wav"
+  ]
+}

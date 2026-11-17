@@ -1,0 +1,68 @@
+{
+  "title": "PNG na PDF za darmo, bezstratnie w przeglądarce | GladOffice",
+  "description": "Połącz zrzuty, skany i diagramy PNG w PDF lokalnie, bez rozmycia JPEG. Obraz na stronę, dopasowaną lub A4 albo Letter. Za darmo, bez wysyłania.",
+  "h1": "Konwersja PNG na PDF",
+  "lead": "Zbierz zrzuty ekranu, diagramy lub zeskanowane strony PNG w jednym PDF. Obrazy pozostają bezstratne.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować PNG na PDF",
+    "text": "PNG to typowy format zrzutów ekranu, diagramów i stron zapisywanych przez aplikacje skanujące. Wysyłanie dziesięciu plików PNG jest niewygodne; jeden PDF utrzymuje ich kolejność, dobrze się drukuje i jest akceptowany wszędzie, gdzie przesyła się dokumenty."
+  },
+  "steps": [
+    {
+      "title": "Otwórz Połącz pliki",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, a następnie wybierz Narzędzia główne › Połącz pliki. Otworzy się okno Połącz pliki w PDF. Usuń otwarty PDF z listy, jeśli nie chcesz go w nowym pliku."
+    },
+    {
+      "title": "Dodaj pliki PNG",
+      "text": "Naciśnij **Dodaj pliki…** lub upuść pliki `.png` w oknie dialogowym, a następnie przeciągnij wiersze do właściwej kolejności."
+    },
+    {
+      "title": "Wybierz rozmiar strony",
+      "text": "W sekcji Obrazy wybierz **Dopasuj do obrazu**, **A4** lub **Letter** oraz margines dla A4 i Letter."
+    },
+    {
+      "title": "Utwórz i zapisz",
+      "text": "Naciśnij **Utwórz PDF**. PDF otworzy się na nowej karcie; wybierz Plik › Zapisz."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy piksel: obraz jest zapisywany z pikseli bez kompresji JPEG, więc tekst i linie na zrzutach ekranu pozostają ostre."
+    },
+    {
+      "text": "Pełny rozmiar w pikselach każdego obrazu."
+    },
+    {
+      "text": "Kolejność listy, po jednej stronie na obraz."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Przy **Dopasuj do obrazu** rozmiar strony jest liczony jako 96 pikseli na cal. Rozdzielczość zapisana w PNG nie jest odczytywana."
+    },
+    {
+      "text": "Przy **A4** lub **Letter** szeroki obraz otrzymuje stronę poziomą i jest skalowany do obszaru wewnątrz marginesów."
+    },
+    {
+      "text": "PDF z dużymi bezstratnymi obrazami może być duży. Narzędzia główne › Kompresuj zmienia rozdzielczość obrazów na 300, 150 lub 96 dpi, jeśli potrzebujesz mniejszego pliku."
+    },
+    {
+      "text": "Tekst na zrzucie ekranu jest częścią obrazu. Konwertuj › Rozpoznaj tekst dodaje warstwę umożliwiającą wyszukiwanie."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-png",
+    "convert/webp-to-pdf",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę dodać strony PNG do istniejącego PDF?",
+      "a": "Tak. Otwórz PDF, wybierz Strony › Wstaw, dodaj pliki PNG i wskaż ich miejsce. Możesz też nacisnąć + między dwiema miniaturami stron."
+    }
+  ]
+}

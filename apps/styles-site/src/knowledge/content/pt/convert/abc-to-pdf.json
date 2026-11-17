@@ -1,0 +1,92 @@
+{
+  "title": "Converta notação ABC em partitura PDF grátis | GladOffice",
+  "description": "Imprima ABC como partitura PDF com cifras, letras e repetições. Layout em páginas A4 ou Carta no navegador. Grátis, sem enviar arquivos.",
+  "h1": "Converta ABC em PDF",
+  "lead": "Transforme uma música em notação ABC em partitura para impressão. O GladOffice lê, escreve nas pautas e grava páginas PDF vetoriais.",
+  "app": "music",
+  "why": {
+    "h2": "Por que converter ABC em PDF",
+    "text": "ABC é rápido de digitar e fácil de compartilhar, mas a maioria dos músicos lê notação em pauta. PDF imprime igual em qualquer lugar e abre em qualquer celular ou tablet."
+  },
+  "steps": [
+    {
+      "title": "Abra o ABC",
+      "text": "Pressione **Abrir Música e partituras** nesta página, escolha Arquivo › Abrir… e selecione o `.abc`. A primeira música do arquivo abre."
+    },
+    {
+      "title": "Confira a partitura",
+      "text": "Leia o **Relatório de conversão** para ver omissões e corrija notas, título ou compositor, se necessário."
+    },
+    {
+      "title": "Exporte PDF",
+      "text": "Escolha Arquivo › Exportar › Partitura em PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Notas, acordes entre colchetes, ligaduras de prolongamento e expressão, tercinas e outras quiálteras e notas de ornamento."
+    },
+    {
+      "text": "Sinais de repetição e primeira e segunda casas, impressos como escritos, além de segno, coda, D.C., D.S. e Fine."
+    },
+    {
+      "text": "Cifras como `\"Am\"` acima da pauta e letras das linhas `w:` abaixo, com várias estrofes."
+    },
+    {
+      "text": "Dinâmicas, reguladores, staccato, acentos, fermatas, trinados, mordentes e grupetos."
+    },
+    {
+      "text": "Título de `T:` e compositor de `C:` no topo da página 1."
+    },
+    {
+      "text": "Cada voz `V:` em sua própria pauta, nomeada por `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Só a primeira música de um arquivo com várias é impressa."
+    },
+    {
+      "text": "Um modo como ré dórico ou sol mixolídio aparece com a armadura da tonalidade maior ou menor correspondente. As notas permanecem iguais."
+    },
+    {
+      "text": "Partes de `P:` são impressas uma após outra na ordem escrita, cada uma com nome em uma caixa. A ordem de execução do cabeçalho, como `AABB`, é usada na reprodução, não na impressão."
+    },
+    {
+      "text": "Diretivas de formatação (`%%…`), indicações textuais de clave e quebras de linha são ignoradas. O app organiza a música pelas larguras naturais dos compassos."
+    },
+    {
+      "text": "Campos como `O:`, `R:` e `N:` não são impressos. Dedilhados, ornamentos do tipo roll (`~`) e marcações de arco são descartados. O relatório lista ambos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tamanho de página e pauta",
+      "paragraphs": [
+        "As páginas são A4, ou Carta onde a região do navegador usa esse formato, com margens de 15 mm e número no rodapé. Um sistema nunca é dividido entre páginas.",
+        "Uma música de uma ou duas pautas usa pauta de cerca de 5.3 mm, bom tamanho para ler na estante. Partituras com mais vozes usam pauta menor, cerca de 3.7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meu arquivo é uma coletânea. Posso imprimir todas as músicas?",
+      "a": "O app abre só a primeira. Coloque cada música em um arquivo próprio, exporte PDF de cada e una com uma ferramenta de mesclagem PDF."
+    },
+    {
+      "q": "Posso adicionar acompanhamento de acordes à impressão?",
+      "a": "Sim. Adicione faixa de Base sustentada ou Linha de baixo na aba **Faixas**. Ela toca a partir das cifras e imprime em tinta mais clara enquanto Arquivo › Exportar › **A exportação da partitura inclui o acompanhamento** estiver marcado. Desmarque para imprimir só a música."
+    },
+    {
+      "q": "O texto do PDF é pesquisável?",
+      "a": "Título, compositor, nomes de pautas e outras palavras são texto real para pesquisar e copiar. Os símbolos musicais são formas vetoriais, então PDF não precisa de fonte musical."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

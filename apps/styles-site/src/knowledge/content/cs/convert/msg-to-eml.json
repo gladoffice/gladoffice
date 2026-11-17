@@ -1,0 +1,62 @@
+{
+  "title": "MSG do EML zdarma, s přílohami, bez nahrávání | GladOffice",
+  "description": "Převeďte Outlook MSG na standardní EML pro Thunderbird, Apple Mail a další programy. Přílohy a obrázky zůstanou. Zdarma v prohlížeči.",
+  "h1": "Převod MSG na EML",
+  "lead": "Převeďte zprávu Outlook na standardní e-mailový soubor, který otevře každý poštovní program. Zpráva se převede i s přílohami.",
+  "app": "email",
+  "why": {
+    "h2": "Proč převádět MSG na EML",
+    "text": "MSG je vlastní binární formát Outlooku a čte ho jen málo jiných programů. EML je internetový standard pro jednu zprávu: otevřou ho Thunderbird, Apple Mail i mnoho archivačních nástrojů a zůstává čitelný jako text."
+  },
+  "steps": [
+    {
+      "title": "Otevřete MSG",
+      "text": "Na této stránce stiskněte **Otevřít E-mail** a vyberte soubor `.msg`. Spolu s ním se načte čtečka Outlooku a zpráva se otevře se záhlavím, tělem a přílohami."
+    },
+    {
+      "title": "Uložte jako EML",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **E-mailová zpráva (.eml)** a zvolte místo uložení. Nový soubor má název původního MSG s příponou `.eml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Od, Komu, Kopie, Předmět a datum odeslání zprávy."
+    },
+    {
+      "text": "Prosté textové i HTML tělo jako alternativy podle očekávání poštovních programů."
+    },
+    {
+      "text": "Všechny přílohy bajt po bajtu, s názvem a typem."
+    },
+    {
+      "text": "Obrázky zobrazené uvnitř těla HTML, propojené identifikátorem obsahu."
+    },
+    {
+      "text": "E-maily připojené ke zprávě, každý jako `.eml` uvnitř nové zprávy."
+    },
+    {
+      "text": "Diakritika a názvy v jiných písmech než latince, zapsané v UTF-8 se standardně kódovanými záhlavími a názvy souborů."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zapíše se pouze pět polí záhlaví. Skrytá kopie, Reply-To, Message-ID a vlákno odpovědí se nepřenesou."
+    },
+    {
+      "text": "Data specifická pro Outlook, například kategorie, příznaky a data následných akcí, se nezachovají."
+    },
+    {
+      "text": "Tělo uložené pouze jako komprimované RTF se ztratí, protože ho aplikace E-mail nečte."
+    },
+    {
+      "text": "Datum se zapíše v GMT."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

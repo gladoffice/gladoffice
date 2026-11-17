@@ -1,0 +1,61 @@
+{
+  "title": "Convertir PSD en JPG gratuit, sans Photoshop | GladOffice",
+  "description": "Convertissez un PSD Photoshop en aperçu JPG à envoyer ou publier, sur votre appareil. Calques aplatis sur blanc, qualité au choix. Gratuit, sans compte.",
+  "h1": "Convertir PSD en JPG",
+  "lead": "Créez un petit JPG à partir d’un fichier Photoshop pour le faire relire ou le publier. L’application Image ouvre le PSD sans Photoshop.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir PSD en JPG",
+    "text": "Un PSD peut peser plusieurs centaines de mégaoctets et ne s’ouvre que dans quelques programmes. Un JPG de l’image finale est léger, s’ouvre sur tout téléphone ou ordinateur et correspond au format généralement demandé par les clients, imprimeurs et réseaux sociaux."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le PSD",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.psd`. Ses calques, groupes et masques s’ouvrent dans la liste des calques."
+    },
+    {
+      "title": "Enregistrez en JPEG",
+      "text": "Choisissez Fichier › Enregistrer sous… puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte de dialogue **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez où l’enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les calques visibles, combinés avec leur opacité, modes de fusion, masques, groupes et calques de réglage."
+    },
+    {
+      "text": "Les modifications effectuées dans l’application Image avant l’enregistrement, comme un recadrage ou du texte ajouté."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les zones transparentes deviennent blanches, car JPEG ne gère pas la transparence. Une création sur fond transparent reçoit un fond blanc."
+    },
+    {
+      "text": "Tous les calques sont aplatis en une image JPEG avec perte, à la qualité choisie."
+    },
+    {
+      "text": "Les effets de calque (ombres portées, contours, lueurs) ne sont pas conservés."
+    },
+    {
+      "text": "Les PSD de 16 et 32 bits sont réduits à 8 bits par canal."
+    },
+    {
+      "text": "Les grands documents sont réduits à 4096 pixels sur leur côté le plus long."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Un fond blanc ou coloré",
+      "paragraphs": [
+        "L’application Image place toujours le JPG sur fond blanc. Pour une autre couleur de fond, ajoutez un **Nouveau calque**, placez-le tout en bas, remplissez-le de cette couleur, puis enregistrez. Pour un fond transparent, enregistrez plutôt en PNG : voir [PSD en PNG](convert/psd-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/psd",
+    "formats/jpg"
+  ]
+}

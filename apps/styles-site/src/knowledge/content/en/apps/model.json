@@ -2,7 +2,7 @@
   "title": "Free 3D model viewer for GLB, glTF, OBJ and STL | GladOffice",
   "description": "View GLB, glTF, OBJ and STL models in your browser: orbit, wireframe, size and triangle count. Convert between GLB, OBJ and STL. Free, nothing uploaded.",
   "h1": "View and convert 3D models in your browser",
-  "lead": "Open a GLB, glTF, OBJ or STL file, turn it around, check its size and triangles, and save it as GLB, OBJ or STL. The model stays on your device.",
+  "lead": "Open a GLB, glTF, OBJ or STL file, turn it around, check its size and triangles, and save it as GLB, OBJ or STL.",
   "fan": [
     "obj",
     "gltf",
@@ -105,7 +105,7 @@
     {
       "glyph": "shield-check",
       "title": "Nothing outside the file is fetched",
-      "text": "Files a model names outside itself are never downloaded. Outside images and an OBJ's `.mtl` material file are listed under the model as not loaded. A glTF whose geometry is in an outside file does not open, and the message names that file.",
+      "text": "Files a model names outside itself are never downloaded. Outside images and an OBJ's `.mtl` material file are listed under the model as not loaded.",
       "src": [
         "docs/spec/viewers.md › 3D model",
         "packages/viewer-model/src/load.ts setURLModifier, mtllib",
@@ -117,7 +117,7 @@
   ],
   "sections": [
     {
-      "h2": "What each format brings in",
+      "h2": "Opening 3D model files",
       "list": [
         {
           "text": "**GLB** and self-contained **glTF**: meshes, materials, embedded textures and vertex colours, shown with a neutral light rig.",
@@ -143,7 +143,7 @@
       ]
     },
     {
-      "h2": "What Save As keeps",
+      "h2": "Saving and exporting",
       "list": [
         {
           "text": "**GLB**: meshes, materials, textures, vertex colours and the node tree. Animations are not saved. Turn **Wireframe** off first: while it is on, the GLB is written as lines.",
@@ -167,25 +167,22 @@
             "packages/viewer-model/src/save.ts STLExporter binary: true",
             "node_modules/three/examples/jsm/exporters/STLExporter.js"
           ]
+        },
+        {
+          "text": "The 3D Model app never rescales a model. The numbers are written as they were read. STL and OBJ files have no unit, and STL files for 3D printing are usually in millimetres, while glTF counts in metres. An STL saved as GLB can therefore look 1,000 times too large in another program; scale it there.",
+          "src": [
+            "packages/viewer-model/src/save.ts saveModel (no scaling)",
+            "packages/viewer-model/src/stats.ts size in the model's units",
+            "general: glTF 2.0 specification (units in metres), Khronos Group; STL has no units, 3D Systems STL format"
+          ]
         }
-      ]
-    },
-    {
-      "h2": "Units and scale",
-      "paragraphs": [
-        "The 3D Model app never rescales a model. The numbers are written as they were read. STL and OBJ files have no unit, and STL files for 3D printing are usually in millimetres, while glTF counts in metres. An STL saved as GLB can therefore look 1,000 times too large in another program; scale it there."
-      ],
-      "src": [
-        "packages/viewer-model/src/save.ts saveModel (no scaling)",
-        "packages/viewer-model/src/stats.ts size in the model's units",
-        "general: glTF 2.0 specification (units in metres), Khronos Group; STL has no units, 3D Systems STL format"
       ]
     }
   ],
   "faq": [
     {
       "q": "Does the viewer play animations?",
-      "a": "No. An animated model is shown still, in the pose stored in the file, and animations are not saved when you convert it.",
+      "a": "No. An animated model is shown still, in the pose stored in the file.",
       "src": [
         "packages/viewer-model/src/scene.ts (no animation mixer)",
         "packages/viewer-model/src/save.ts GLTFExporter without animations"
@@ -200,11 +197,5 @@
       ]
     }
   ],
-  "related": [
-    "formats/glb",
-    "formats/stl",
-    "formats/obj",
-    "convert/stl-to-glb",
-    "apps/video"
-  ]
+  "related": ["apps/video", "apps/image", "apps/design"]
 }

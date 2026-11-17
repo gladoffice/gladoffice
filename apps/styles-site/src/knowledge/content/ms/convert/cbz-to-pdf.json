@@ -1,0 +1,72 @@
+{
+  "title": "Tukar CBZ kepada PDF percuma dalam pelayar | GladOffice",
+  "description": "Tukar buku komik CBZ kepada PDF pada peranti anda, satu halaman setiap imej mengikut urutan nama. Percuma, tanpa muat naik atau akaun. Langkah, had dan jawapan.",
+  "h1": "Tukar CBZ kepada PDF",
+  "lead": "Tukar komik CBZ kepada PDF dengan satu halaman setiap imej, yang boleh dibuka dalam sebarang pembaca PDF dan dicetak.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa tukar CBZ kepada PDF",
+    "text": "Pembaca komik membuka CBZ, tetapi kebanyakan program lain dan banyak tablet tidak. PDF boleh dibuka dalam setiap pelayar dan pembaca PDF serta mudah dicetak atau dikongsi."
+  },
+  "steps": [
+    {
+      "title": "Pilih CBZ anda",
+      "text": "Tekan **Buka E-buku** pada halaman ini, kemudian pilih fail `.cbz`, atau seret dan lepaskannya pada tetingkap GladOffice. Selak halaman untuk menyemak urutan."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Dokumen PDF (.pdf)**."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Simpan PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap imej halaman, satu bagi setiap halaman PDF."
+    },
+    {
+      "text": "Urutan halaman mengikut nama fail, dengan nombor dikira sebagai nombor (`2` sebelum `10`)."
+    },
+    {
+      "text": "Keseluruhan imej: setiap imej diskalakan supaya muat pada halaman dan diletakkan di tengah, tidak pernah dipangkas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap halaman ialah A5 potret. Imej dengan bentuk lain, seperti hamparan dua halaman, mendapat ruang putih di sekelilingnya."
+    },
+    {
+      "text": "Imej dilukis semula sebagai JPEG pada kira-kira 192 dpi untuk halaman A5 (kira-kira 1118 × 1588 piksel), jadi imbasan sangat besar kehilangan butiran dan halaman PNG tidak lagi mengekalkan kualiti tanpa kehilangan data."
+    },
+    {
+      "text": "Tiada lapisan teks: PDF hanya mengandungi imej, jadi tidak boleh dicari."
+    },
+    {
+      "text": "Tajuk PDF ialah nama fail; `ComicInfo.xml` tidak dibaca."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa sesetengah halaman hilang?",
+      "a": "Hanya imej dengan sambungan huruf kecil (`.jpg`, `.png`, `.webp` dan sebagainya) digunakan, jadi halaman bernama `PAGE01.JPG` dilangkau. Namakan semula fail tersebut dalam ZIP dan cuba lagi."
+    },
+    {
+      "q": "Bolehkah saya menukar CBR kepada PDF?",
+      "a": "Tidak. Komik CBR ialah arkib RAR dan GladOffice tidak membaca RAR."
+    },
+    {
+      "q": "Bolehkah saya memilih saiz halaman atau kualiti imej?",
+      "a": "Tidak. Halaman sentiasa A5 dan imej ditulis sebagai JPEG pada kualiti 92."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-epub",
+    "convert/cbz-to-azw3",
+    "convert/jpg-to-pdf",
+    "formats/cbz",
+    "formats/pdf",
+    "apps/ebook"
+  ]
+}

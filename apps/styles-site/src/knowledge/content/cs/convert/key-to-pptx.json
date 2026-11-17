@@ -1,0 +1,77 @@
+{
+  "title": "Keynote do PowerPointu zdarma, bez Macu | GladOffice",
+  "description": "Převeďte soubory Apple Keynote KEY na PowerPoint PPTX ve Windows, Linuxu nebo Chromebooku, v prohlížeči. Bez Macu, nahrávání a účtu. Postup a omezení.",
+  "h1": "Převést Keynote do PowerPointu",
+  "lead": "Otevřete soubor Apple Keynote na počítači bez Macu a uložte ho jako prezentaci PowerPoint.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převést Keynote do PowerPointu",
+    "text": "Keynote běží pouze na zařízeních Apple a jeho formát `.key` není zveřejněný. Když vám někdo pošle prezentaci Keynote a používáte Windows nebo Linux, PPTX je verze, kterou můžete otevřít, upravit a promítat."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor Keynote",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte `.key`. Kancelářský převodník ho načte a otevře kopii pro PowerPoint pojmenovanou podle souboru s koncovkou `.pptx`."
+    },
+    {
+      "title": "Zkontrolujte snímky",
+      "text": "Projděte prezentaci. Pruh nad snímky uvádí, co editor importoval pouze přibližně."
+    },
+    {
+      "title": "Uložte jako PPTX",
+      "text": "Stiskněte Uložit (Ctrl+S). První uložení se zeptá na umístění a zapíše `.pptx`. Soubor `.key` se nikdy nemění."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Obsah, který načte import Keynote v převodníku: převodník je LibreOffice sestavený pro prohlížeč a jeho prezentační modul zahrnuje filtr Keynote."
+    },
+    {
+      "text": "Váš původní soubor `.key` beze změny."
+    },
+    {
+      "text": "Vše, co potom upravíte, se uloží jako standardní XML PowerPointu, které otevřou Keynote, PowerPoint i Impress."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Formát Keynote není veřejný, takže import je rekonstrukcí. Pokud můžete, porovnejte výsledek s originálem."
+    },
+    {
+      "text": "GladOffice neumí ukládat zpět do `.key`."
+    },
+    {
+      "text": "Písma dostupná pouze na zařízeních Apple se vykreslí podobným písmem a jsou uvedená v podrobnostech importu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pokud máte Mac",
+      "paragraphs": [
+        "Samotný Keynote exportuje PowerPoint přes Soubor › Exportovat do › PowerPoint. To je nejvěrnější převod, protože Keynote zná vlastní formát. GladOffice se hodí, když nemáte po ruce zařízení Apple."
+      ]
+    },
+    {
+      "h2": "Pages a Numbers",
+      "list": [
+        {
+          "text": "Soubory Apple Pages a Numbers zatím nelze otevřít; jejich podpora přijde ve vydání Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Co když se soubor neotevře?",
+      "a": "Pokud zde převodník není dostupný nebo soubor nedokáže přečíst, aplikace to oznámí. Pak je řešením export z Keynote na Macu."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
+}

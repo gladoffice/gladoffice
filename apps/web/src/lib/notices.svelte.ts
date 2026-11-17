@@ -24,14 +24,18 @@ export function dismiss(id: number): void {
   if (index >= 0) notices.splice(index, 1)
 }
 
-/** Show a message; plain status messages leave by themselves, errors and actions stay. */
+/**
+ * Show a message; plain status messages leave by themselves after 7 s, errors, actions and
+ * a notice asked to `stay` (one the user must not miss, docs/spec/shell.md, Notices) stay.
+ */
 export function notify(
   message: NoticeText,
   error = false,
   action?: NoticeAction | NoticeAction[],
+  options: { stay?: boolean } = {},
 ): void {
   const id = ++nextId
   const actions = action ? [action].flat() : []
   notices.push({ id, message, error, actions })
-  if (!error && !actions.length) setTimeout(() => dismiss(id), 7000)
+  if (!error && !actions.length && !options.stay) setTimeout(() => dismiss(id), 7000)
 }

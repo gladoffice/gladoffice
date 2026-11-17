@@ -1,0 +1,74 @@
+{
+  "title": "Convertir Word DOCX a texto TXT gratis, UTF-8 | GladOffice",
+  "description": "Guarda el texto de Word como .txt UTF-8: una línea por párrafo, celdas separadas por tabulaciones y eliminaciones omitidas. En tu navegador.",
+  "h1": "Convertir DOCX a TXT",
+  "lead": "Extrae solo las palabras de un documento Word. La aplicación Documento escribe un archivo de texto sin formato UTF-8.",
+  "app": "doc",
+  "why": {
+    "h2": "Por qué convertir DOCX a TXT",
+    "text": "El texto sin formato se abre en cualquier editor y sistema, y lo aceptan muchos formularios, bases de datos, scripts, herramientas de subtítulos y contadores de palabras. No contiene formato oculto ni metadatos."
+  },
+  "steps": [
+    {
+      "title": "Abre tu DOCX",
+      "text": "Pulsa **Abrir Documento** en esta página y abre tu `.docx` con Archivo › Abrir… o soltándolo en la ventana."
+    },
+    {
+      "title": "Guarda como texto sin formato",
+      "text": "Elige Archivo › Guardar como…. En **Guardar como tipo**, selecciona Texto sin formato (.txt). El cuadro advierte que solo se conservan el texto y la estructura básica."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "Elige dónde guardarlo. El archivo de texto se escribe como una copia; la pestaña sigue en tu documento Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "El texto de cada párrafo, título y elemento de lista, una línea por cada uno."
+    },
+    {
+      "text": "Las tablas, una línea por fila con las celdas separadas por tabulaciones, para poder pegarlas en una hoja de cálculo."
+    },
+    {
+      "text": "Los saltos de línea dentro de un párrafo."
+    },
+    {
+      "text": "Todos los sistemas de escritura e idiomas, codificados como UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Desaparecen todo el formato, las imágenes, los encabezados y los pies."
+    },
+    {
+      "text": "Se omiten las eliminaciones con control de cambios, por lo que el texto se lee como si se hubieran aceptado todos los cambios."
+    },
+    {
+      "text": "Las viñetas y los números de lista no se escriben como caracteres."
+    },
+    {
+      "text": "Las líneas terminan con LF, el final de línea de Linux y macOS; el Bloc de notas de Windows actual lo lee."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Texto con algo de estructura",
+      "paragraphs": [
+        "Si quieres conservar títulos, listas y enlaces como marcas legibles, guarda como Markdown; consulta [DOCX a Markdown](convert/docx-to-md). Si deben mantenerse fuentes y negrita pero el archivo debe ser sencillo, consulta [DOCX a RTF](convert/docx-to-rtf)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Qué codificación usa el archivo TXT?",
+      "a": "UTF-8 sin marca de orden de bytes, que admite todos los idiomas. Para guardar con otra codificación, abre el TXT en [Código y texto](apps/text) y elige una en Guardar con codificación."
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/docx-to-rtf",
+    "convert/docx-to-html",
+    "formats/txt",
+    "formats/docx"
+  ]
+}

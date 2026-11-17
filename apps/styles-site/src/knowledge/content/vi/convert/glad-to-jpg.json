@@ -1,0 +1,64 @@
+{
+  "title": "Xuất thiết kế GladOffice thành JPG nhỏ, sắc nét | GladOffice",
+  "description": "Lưu thiết kế .glad, tờ rơi hoặc bài đăng thành JPG ở cỡ 1x, 2x, 3x. Nhỏ hơn PNG, được chấp nhận mọi nơi. Miễn phí, không tải lên.",
+  "h1": "Xuất thiết kế thành JPG",
+  "lead": "Lưu thiết kế `.glad` thành JPG, tệp ảnh nhỏ nhất được mọi trang và thiết bị chấp nhận.",
+  "app": "design",
+  "why": {
+    "h2": "Vì sao xuất thiết kế thành JPG",
+    "text": "Một số trang và biểu mẫu chỉ nhận JPG; JPG của thiết kế nhiều ảnh chụp nhỏ hơn PNG nhiều. Phù hợp tờ rơi, áp phích và bài đăng có ảnh chụp."
+  },
+  "steps": [
+    {
+      "title": "Mở thiết kế",
+      "text": "Bấm **Mở Thiết kế** trên trang này, rồi chọn Tệp › Mở…, chọn tệp và đến trang mong muốn."
+    },
+    {
+      "title": "Chọn JPG",
+      "text": "Bấm **Xuất** rồi chọn **JPG**. Đặt Chất lượng thành 1x, 2x hoặc 3x, mục Trang thành **Trang hiện tại** hoặc **Tất cả**."
+    },
+    {
+      "title": "Xuất",
+      "text": "Bấm **Xuất** rồi chọn nơi lưu. Một trang tạo `.jpg`; khi Trang là **Tất cả**, mọi trang vào một ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Màu nền, chuyển sắc hoặc ảnh nền riêng của trang."
+    },
+    {
+      "text": "Kích thước trang nhân 1, 2 hoặc 3."
+    },
+    {
+      "text": "Chữ dùng phông GladOffice và phông thiết bị, được vẽ vào ảnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG mất dữ liệu: ảnh được ghi ở chất lượng 0.92, khó phân biệt với gốc nhưng không hoàn toàn giống."
+    },
+    {
+      "text": "JPG không có độ trong suốt. Mọi vùng xuyên thấu của trang thành trắng."
+    },
+    {
+      "text": "Hoạt ảnh hiện trạng thái kết thúc."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể đặt mức nén JPG không?",
+      "a": "Chưa. Chất lượng cố định 0.92; nút Chất lượng chọn kích thước ảnh."
+    },
+    {
+      "q": "Làm sao giảm dung lượng?",
+      "a": "Chọn Chất lượng 1x để ghi trang đúng kích thước gốc. Bạn cũng có thể thu nhỏ thiết kế bằng Tệp › Đổi kích thước thiết kế trước khi xuất."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

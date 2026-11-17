@@ -1,0 +1,60 @@
+{
+  "title": "XLS gratis naar CSV, oude Excel-bestanden omzetten | GladOffice",
+  "description": "Exporteer in je browser een werkblad uit een oude Excel 97-2003 .xls naar CSV. Waarden zoals getoond, UTF-8 met bytevolgordemarkering. Gratis, zonder upload.",
+  "h1": "XLS naar CSV omzetten",
+  "lead": "Haal de gegevens uit een oude `.xls`-werkmap als een CSV-bestand dat actuele tools importeren.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom XLS naar CSV omzetten",
+    "text": "Oudere bedrijfssoftware, banken en overheidssystemen exporteren vaak nog `.xls`. Databases, scripts en veel webdiensten lezen dat niet, maar ze lezen allemaal CSV."
+  },
+  "steps": [
+    {
+      "title": "Het XLS-bestand openen",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.xls`-bestand op het venster. De eerste keer wordt de spreadsheetconverter gedownload (ongeveer 35 MB)."
+    },
+    {
+      "title": "Het werkblad kiezen",
+      "text": "Klik op het tabblad van het werkblad dat je wilt exporteren. Een CSV bevat één werkblad."
+    },
+    {
+      "title": "CSV exporteren",
+      "text": "Kies Bestand › CSV exporteren… en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke waarde van het werkblad zoals die wordt getoond, met toegepaste getal- en datumnotaties."
+    },
+    {
+      "text": "Formuleresultaten, opnieuw berekend door de Spreadsheet-app."
+    },
+    {
+      "text": "Tekst in elke taal: ongeacht de codetabel van het oude bestand is de CSV UTF-8 met een bytevolgordemarkering."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen het actieve werkblad gaat naar de CSV; exporteer de andere werkbladen één voor één."
+    },
+    {
+      "text": "Opmaak, samengevoegde cellen, grafieken en macro's maken geen deel uit van CSV."
+    },
+    {
+      "text": "Als de converter niet kan draaien, opent het bestand toch via een eenvoudigere lezer; waarden en formules gaan mee en datums verschijnen in een standaardnotatie."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/ods-to-csv",
+    "formats/xls",
+    "formats/csv"
+  ],
+  "faq": [
+    {
+      "q": "Waarom worden mijn datums anders geschreven in de CSV?",
+      "a": "De CSV bevat wat de cel toont. Wijzig eerst de datumnotatie van de kolom, bijvoorbeeld naar `yyyy-mm-dd`, en de CSV volgt die."
+    }
+  ]
+}

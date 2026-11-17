@@ -1,0 +1,65 @@
+{
+  "title": "DOCX를 ODT로 무료 변환, Word에서 OpenDocument로 | GladOffice",
+  "description": "Word DOCX를 LibreOffice용이나 ODF 요구 사항에 맞는 OpenDocument 텍스트 파일로 저장하세요. 업로드 없이 브라우저에서 실행됩니다. 무료이며 계정이 필요 없습니다.",
+  "h1": "DOCX를 ODT로 변환",
+  "lead": "Word 문서를 공개 OpenDocument 형식으로 저장하세요. WebAssembly용으로 빌드한 LibreOffice가 브라우저 안에서 ODT를 씁니다.",
+  "app": "doc",
+  "why": {
+    "h2": "DOCX를 ODT로 변환하는 이유",
+    "text": "ODT는 ISO 표준이자 LibreOffice의 기본 형식입니다. 일부 공공기관은 수신하거나 게시하는 문서에 OpenDocument를 요구하며 LibreOffice 사용자는 자체 형식에서 가장 충실한 결과를 얻습니다."
+  },
+  "steps": [
+    {
+      "title": "Word 파일 열기",
+      "text": "이 페이지에서 **문서 열기**를 누른 뒤 파일 › 열기…를 선택하거나 `.docx` 파일을 창에 놓으세요."
+    },
+    {
+      "title": "OpenDocument 텍스트로 저장",
+      "text": "파일 › 다른 이름으로 저장…을 선택하세요. **파일 형식**에서 OpenDocument 텍스트 (.odt)를 고르세요. 대화 상자에 문서 변환기가 이 형식을 쓴다고 안내합니다."
+    },
+    {
+      "title": "저장 위치 선택",
+      "text": "처음에는 변환기가 약 35 MB를 다운로드하고 진행 상황을 표시합니다. 이후 탭에서 새 `.odt`를 편집하며 저장하면 같은 형식을 유지합니다."
+    }
+  ],
+  "kept": [
+    {
+      "text": "LibreOffice가 ODT로 쓰는 텍스트, 스타일, 표, 이미지, 머리글, 바닥글."
+    },
+    {
+      "text": "텍스트와 함께 다시 열 수 있는 실제 OpenDocument 파일: `mimetype`이 `application/vnd.oasis.opendocument.text`인 ZIP입니다."
+    },
+    {
+      "text": "변경하지 않는 원본 `.docx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "다른 이름으로 저장 대화 상자의 안내처럼 일부 서식이 바뀔 수 있으며 변환기는 유지되지 않은 항목을 아직 나열하지 않습니다."
+    },
+    {
+      "text": "열기 암호가 있는 Word 파일은 암호 없는 ODT로 저장하며 앱에 이를 알립니다."
+    },
+    {
+      "text": "DOCM의 매크로는 ODT에 쓰지 않습니다."
+    },
+    {
+      "text": "탭을 새 파일로 다시 열기 때문에 다른 이름으로 저장 시점에 실행 취소 기록과 해당 탭의 AI 대화가 끝납니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "OpenDocument 텍스트가 제공되지 않을 때",
+      "paragraphs": [
+        "다른 이름으로 저장에는 해당 페이지에서 문서 변환기가 실행될 수 있을 때만 ODT, DOC, RTF가 나열됩니다. 이들이 없다면 해당 GladOffice 사본에 변환기가 포함되지 않았거나 브라우저에서 실행할 수 없는 것입니다. DOCX, 텍스트 형식, PDF 내보내기는 여전히 작동합니다."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/docx-to-rtf",
+    "convert/docx-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ]
+}

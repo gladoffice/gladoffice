@@ -3,7 +3,7 @@
   import { X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { shownName, t } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
 
   /** Slide Master view's own strip: what is being edited, and the way back. */
   const name = $derived(shownName(editor.doc.pages[editor.pageIndex]?.name ?? ''))

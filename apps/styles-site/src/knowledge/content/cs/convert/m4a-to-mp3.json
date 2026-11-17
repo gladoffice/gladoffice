@@ -1,0 +1,77 @@
+{
+  "title": "M4A na MP3 zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte M4A z iPhonu, iTunes či Voice Memos na MP3 na svém zařízení s tokem 192 kbit/s. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
+  "h1": "Převod M4A na MP3",
+  "lead": "Převeďte M4A z iPhonu, diktafonu nebo hudební knihovny na MP3, které přehrajete všude.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět M4A na MP3",
+    "text": "Zařízení Apple ukládají hudbu a nahrávky Voice Memos jako M4A. Některé starší přehrávače, autorádia, weby a programy přijímají MP3, ale ne M4A, takže kopie MP3 se snáze sdílí."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor M4A",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.m4a`."
+    },
+    {
+      "title": "Případně upravte zvuk",
+      "text": "Ořízněte začátek a konec nahrávky nebo pro hluk na pozadí použijte Efekty › Redukce šumu."
+    },
+    {
+      "title": "Uložte jako MP3",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Celá délka zvuku."
+    },
+    {
+      "text": "Vzorkovací frekvence 44,1 nebo 48 kHz."
+    },
+    {
+      "text": "Stereofonní kanály."
+    }
+  ],
+  "changes": [
+    {
+      "text": "M4A s AAC se dekóduje a znovu zakóduje jako MP3 při 192 kbit/s: jde o druhý ztrátový krok, který odstraní trochu dalších detailů."
+    },
+    {
+      "text": "Monofonní nahrávka, například hlasová poznámka, se změní na stereofonní MP3 se stejným zvukem v obou kanálech."
+    },
+    {
+      "text": "Název, interpret a obrázek obalu se nekopírují."
+    },
+    {
+      "text": "Kapitoly v audioknize M4A se nezachovají."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Které soubory M4A lze otevřít",
+      "paragraphs": [
+        "Aplikace Zvuk otevírá M4A pomocí dekodéru vašeho prohlížeče. M4A s AAC se otevřou v současných prohlížečích. Zakoupené soubory s ochranou proti kopírování (`.m4p`) se neotevřou.",
+        "Pokud se soubor neotevře, karta zobrazí „Tento prohlížeč nedokáže dekódovat“ a název souboru."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Má lepší kvalitu MP3, nebo M4A?",
+      "a": "Při stejném datovém toku zní AAC v M4A obvykle lépe. Převod M4A na MP3 nic nezlepší; použijte ho, když zařízení nebo web vyžaduje MP3."
+    },
+    {
+      "q": "Jaký datový tok má MP3?",
+      "a": "Konstantních 192 kbit/s ve stereu. To je více než u mnoha hlasových poznámek, takže MP3 může být větší než M4A."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-wav",
+    "convert/mp3-to-m4a",
+    "convert/aac-to-mp3",
+    "convert/mp4-to-mp3",
+    "formats/m4a",
+    "formats/mp3"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "title": "Đổi JSON sang CSV miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển danh sách bản ghi JSON thành CSV với hàng tiêu đề gồm mọi khóa. Giá trị lồng nhau giữ dạng chữ JSON. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi JSON sang CSV",
+  "lead": "Chuyển mảng đối tượng JSON thành tệp CSV có thể nhập vào bảng tính, cơ sở dữ liệu và công cụ gửi thư.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao đổi JSON sang CSV",
+    "text": "API và ứng dụng xuất JSON nhưng bảng tính, cơ sở dữ liệu và nhiều biểu mẫu nhập cần CSV. CSV là một bảng phẳng nên phù hợp JSON dạng danh sách bản ghi tương tự."
+  },
+  "steps": [
+    {
+      "title": "Mở JSON",
+      "text": "Bấm **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`, hoặc thả vào cửa sổ."
+    },
+    {
+      "title": "Lưu dưới dạng CSV",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **CSV, giá trị phân tách bằng dấu phẩy (.csv)** trong Loại tệp."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "CSV được ghi thành tệp mới; thẻ vẫn ở JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi bản ghi một hàng. Hàng tiêu đề chứa mọi khóa xuất hiện trong bất kỳ bản ghi nào, theo thứ tự xuất hiện đầu tiên."
+    },
+    {
+      "text": "Văn bản có dấu phẩy, nháy hoặc xuống dòng được đặt trong dấu nháy theo yêu cầu CSV."
+    },
+    {
+      "text": "Đối tượng và danh sách lồng nhau được ghi vào ô dạng chữ JSON như `[\"x\"]`."
+    },
+    {
+      "text": "Mảng các mảng được ghi từng hàng nguyên dạng, không thêm tiêu đề."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Khóa thiếu trong bản ghi và giá trị `null` thành ô trống."
+    },
+    {
+      "text": "Số, `true` và `false` thành văn bản thuần vì CSV không có kiểu dữ liệu."
+    },
+    {
+      "text": "Số nguyên dài hơn 15 hoặc 16 chữ số bị mất các chữ số cuối vì JSON được đọc thành số JavaScript."
+    },
+    {
+      "text": "Tệp là UTF-8 không dấu thứ tự byte, dùng dấu phẩy và kết thúc dòng LF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON nào chuyển được",
+      "paragraphs": [
+        "JSON phải là danh sách bản ghi: mảng đối tượng, mảng các mảng hoặc đối tượng chỉ có một danh sách chứa bản ghi, như `{ \"total\": 2, \"rows\": [ … ] }`. Khi đó các giá trị khác của đối tượng bị bỏ.",
+        "Dạng khác, như một đối tượng hoặc danh sách giá trị thuần, không ghi gì. Thanh trạng thái báo `Không lưu được dưới dạng CSV: CSV cần một danh sách bản ghi (mảng đối tượng hoặc mảng).`"
+      ]
+    },
+    {
+      "h2": "Qua ứng dụng Bảng tính",
+      "paragraphs": [
+        "Muốn xem bản ghi thành bảng trước, chọn Tệp › Mở bằng › Bảng tính. Danh sách mở thành trang tính; Tệp › Xuất CSV… ghi CSV có dấu thứ tự byte, giúp Excel hiện đúng dấu tiếng và hệ chữ khác. Ứng dụng Bảng tính cũng nhận đối tượng có danh sách `rows` khi còn chứa danh sách khác."
+      ]
+    }
+  ],
+  "related": [
+    "convert/csv-to-json",
+    "convert/json-to-xlsx",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/csv"
+  ]
+}

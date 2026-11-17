@@ -637,6 +637,18 @@ export default {
   'bones.ikDrivenTrack':
     'Von IK gelöst: Diese Rotationsspur wird ignoriert, solange die Beschränkung besteht',
   'bones.showBones': 'Knochen anzeigen',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Bewegung',
+  'bones.motionHint': 'Bewegung: Die Figur ab dem Abspielkopf animieren',
+  'bones.motion.idle': 'Stehen',
+  'bones.motion.walk': 'Gehen',
+  'bones.motion.run': 'Rennen',
+  'bones.motion.wave': 'Winken',
+  'bones.motion.sit': 'Sitzen',
+  'bones.motion.jump': 'Springen',
+  'bones.motion.talk': 'Sprechen',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Farbfelder',
   'bones.load.malformedBones': 'Fehlerhaftes „project.bones“ ignoriert.',
   'bones.load.malformedBone': 'Fehlerhafter Knochen „{id}“ ignoriert.',
   'bones.load.malformedIk': 'Fehlerhaftes „project.ik“ ignoriert.',

@@ -1,0 +1,77 @@
+{
+  "title": "M4A kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
+  "description": "Wandeln Sie M4A vom iPhone, aus iTunes oder Sprachmemos lokal in MP3 mit 192 kbit/s um. Gratis, ohne Upload oder Konto.",
+  "h1": "M4A in MP3 umwandeln",
+  "lead": "Wandeln Sie M4A vom iPhone, Aufnahmegerät oder aus einer Musikbibliothek in überall abspielbares MP3 um.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum M4A in MP3 umwandeln",
+    "text": "Apple-Geräte speichern Musik und Sprachmemos als M4A. Einige ältere Player, Autoradios, Websites und Programme akzeptieren MP3, aber kein M4A. Eine MP3-Kopie lässt sich leichter teilen."
+  },
+  "steps": [
+    {
+      "title": "M4A-Datei öffnen",
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie Datei › Öffnen… und `.m4a`."
+    },
+    {
+      "title": "Bei Bedarf bearbeiten",
+      "text": "Kürzen Sie Anfang und Ende einer Aufnahme oder nutzen Sie Effekte › Rauschminderung gegen Hintergrundrauschen."
+    },
+    {
+      "title": "Als MP3 speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **MP3-Audio (.mp3)** und speichern Sie."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die vollständige Audiodauer."
+    },
+    {
+      "text": "Eine Abtastrate von 44.1 oder 48 kHz."
+    },
+    {
+      "text": "Die Stereokanäle."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC in M4A wird decodiert und erneut als MP3 mit 192 kbit/s codiert: ein zweiter verlustbehafteter Schritt mit weiterem Detailverlust."
+    },
+    {
+      "text": "Monoaufnahmen wie Sprachmemos werden zu Stereo-MP3 mit gleichem Ton auf beiden Kanälen."
+    },
+    {
+      "text": "Titel, Interpret und Coverbild werden nicht kopiert."
+    },
+    {
+      "text": "Kapitel in Hörbuch-M4A bleiben nicht erhalten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welche M4A-Dateien öffnen",
+      "paragraphs": [
+        "Die Audio-App öffnet M4A mit dem Browserdecoder. M4A mit AAC öffnet in aktuellen Browsern. Gekaufte kopiergeschützte Dateien (`.m4p`) öffnen nicht.",
+        "Wenn eine Datei nicht öffnet, zeigt der Tab „Dieser Browser kann nicht decodieren“ mit dem Dateinamen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Hat MP3 oder M4A die bessere Qualität?",
+      "a": "Bei gleicher Bitrate klingt AAC in M4A meist besser. Die Umwandlung in MP3 verbessert nichts; nutzen Sie sie nur, wenn ein Gerät oder eine Website MP3 benötigt."
+    },
+    {
+      "q": "Welche Bitrate hat MP3?",
+      "a": "Konstant 192 kbit/s in Stereo. Das ist mehr als bei vielen Sprachmemos, deshalb kann MP3 größer sein als M4A."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-wav",
+    "convert/mp3-to-m4a",
+    "convert/aac-to-mp3",
+    "convert/mp4-to-mp3",
+    "formats/m4a",
+    "formats/mp3"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "title": "Xuất thiết kế web GladOffice thành HTML và CSS | GladOffice",
+  "description": "Xuất thiết kế web hoặc ứng dụng .glad thành thư mục HTML, CSS, phông, ảnh hoặc một HTML. Thích ứng màn hình, bố trí không cần JavaScript. Miễn phí.",
+  "h1": "Xuất thiết kế web thành HTML",
+  "lead": "Chuyển trang web hoặc ứng dụng thiết kế trong GladOffice thành HTML và CSS thật để đưa lên mọi dịch vụ lưu trữ web.",
+  "app": "site",
+  "why": {
+    "h2": "Vì sao xuất thiết kế thành HTML",
+    "text": "Máy chủ web cung cấp HTML, không phải tệp thiết kế. Xuất tạo trang hoạt động, trang đích hoặc nguyên mẫu bấm được mà ai cũng mở trong trình duyệt."
+  },
+  "steps": [
+    {
+      "title": "Mở thiết kế",
+      "text": "Bấm **Mở Trang web và ứng dụng** trên trang này, rồi chọn Tệp › Mở… và chọn `.glad`. Kiểm tra độ rộng khác bằng nút Máy tính, Máy tính bảng và Điện thoại ở thanh trên."
+    },
+    {
+      "title": "Chọn HTML",
+      "text": "Bấm **Xuất** rồi chọn **HTML**. Chọn **Thư mục trang web (.zip)**, mặc định cho web và ứng dụng, hoặc **Một tệp HTML**."
+    },
+    {
+      "title": "Xuất",
+      "text": "Bấm **Xuất** rồi chọn nơi lưu. Giải nén ZIP và mở `index.html` để xem trang."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi trang, với liên kết giữa chúng hoạt động dưới dạng liên kết tương đối."
+    },
+    {
+      "text": "Trang bố trí tự động tự dàn lại bằng flexbox và truy vấn phương tiện ở độ rộng máy tính bảng, điện thoại."
+    },
+    {
+      "text": "Phông, ảnh và đoạn video được chép vào thư mục, giữ giấy phép."
+    },
+    {
+      "text": "Hiệu ứng xuất hiện khi cuộn, khi rê chuột, hoạt ảnh và cả màu sáng, tối."
+    },
+    {
+      "text": "Điều khiển biểu mẫu thành trường nhập HTML thật có nhãn, hoạt động không cần JavaScript."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang không có bố trí tự động được co giãn theo cửa sổ bằng CSS, không dàn lại. **Chuyển sang bố cục thích ứng** chuyển đổi chúng trước."
+    },
+    {
+      "text": "**Giữ nguyên bố cục** xuất từng trang đúng từng pixel thay vì thích ứng."
+    },
+    {
+      "text": "Biểu mẫu chưa có gửi hay xác thực; bạn tự kết nối."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Thư mục trang web chứa gì",
+      "paragraphs": [
+        "`index.html` và một HTML cho mỗi trang khác, `css/site.css` chứa kiểu dùng chung cùng biểu định kiểu mỗi trang, `js/site.js` cho chuyển động, `tokens.css` chứa màu và phông thiết kế, `fonts/` và `assets/` chỉ chứa tệp các trang dùng. README mô tả trang, văn bản, liên kết, màu và phông cho lập trình viên hoặc tác nhân AI phát triển tiếp."
+      ]
+    },
+    {
+      "h2": "Mã có ngữ nghĩa với AI của bạn",
+      "paragraphs": [
+        "Nếu đã thêm nhà cung cấp AI, xuất HTML có **Tạo mã ngữ nghĩa**. Tính năng gửi mô tả thiết kế và ảnh trang đầu tới nhà cung cấp, rồi mở HTML được viết trong thẻ Mã và văn bản mới. Không có khóa thì nút không hiện."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bố trí có dùng JavaScript không?",
+      "a": "Không. Kích thước và tỷ lệ từng trang hoàn toàn bằng CSS từ lần vẽ đầu. Tập lệnh chỉ phát chuyển động và đọc lại tỷ lệ."
+    },
+    {
+      "q": "Trang khai báo ngôn ngữ nào?",
+      "a": "Ngôn ngữ văn bản thiết kế, nhận diện không dùng AI, để trình đọc màn hình và công cụ tìm kiếm đọc đúng."
+    },
+    {
+      "q": "Tôi có thể xuất thiết kế không phải web không?",
+      "a": "Có. Áp phích, bản trình bày và thiết kế khác cũng xuất HTML, mặc định thành một tệp."
+    },
+    {
+      "q": "Video và bản đồ nhúng có hoạt động trong bản xuất không?",
+      "a": "Có. Trong trang xuất, chúng tải từ trang riêng như nội dung nhúng trên web. Trong trình chỉnh sửa, chúng chỉ tải sau khi bấm Xem trước."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

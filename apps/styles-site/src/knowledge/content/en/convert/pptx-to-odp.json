@@ -2,7 +2,7 @@
   "title": "Convert PPTX to ODP free, PowerPoint to OpenDocument | GladOffice",
   "description": "Convert PowerPoint PPTX decks to OpenDocument ODP in your browser for LibreOffice Impress. No install, no upload, no account. Steps and what changes.",
   "h1": "Convert PPTX to ODP",
-  "lead": "Save a PowerPoint deck in the OpenDocument format that LibreOffice Impress uses. The converter runs in your browser, on your computer.",
+  "lead": "Save a PowerPoint deck in the OpenDocument format that LibreOffice Impress uses.",
   "app": "slides",
   "why": {
     "h2": "Why convert PPTX to ODP",
@@ -13,17 +13,11 @@
   },
   "steps": [
     {
-      "title": "Open the Presentation app",
-      "text": "Press **Open Presentation** on this page, or open GladOffice and drop the `.pptx` on Home.",
+      "title": "Open your deck",
+      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the `.pptx`.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
-    },
-    {
-      "title": "Open your deck",
-      "text": "Choose File › Open and pick the `.pptx`.",
-      "src": [
+        "apps/web/src/file-kind.ts editors.slides",
         "packages/artboard/src/components/toolbar/TopBar.svelte FileMenu onOpen"
       ]
     },
@@ -37,7 +31,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Pick a folder and a name. The converter writes the ODP, showing its progress. From then on, Save keeps writing `.odp`.",
+      "text": "The converter writes the ODP, showing its progress. From then on, Save keeps writing `.odp`.",
       "src": [
         "docs/spec/editors.md › Presentation › Save as type (a deck saved as .odp keeps saving in that format)"
       ]

@@ -1,0 +1,82 @@
+{
+  "title": "Word-DOCX gratis naar EPUB-e-book omzetten | GladOffice",
+  "description": "Maak in je browser een EPUB-e-book van een Word-document, met hoofdstukken, inhoudsopgave en omslag. Gratis, zonder upload of account.",
+  "h1": "DOCX naar EPUB omzetten",
+  "lead": "Maak een e-book van een Word-manuscript. Elke Kop 1 begint een hoofdstuk en de inhoudsopgave wordt opgebouwd uit je koppen.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom DOCX naar EPUB omzetten",
+    "text": "EPUB is het open e-bookformaat dat Apple Books, Kobo, Google Play Books, bibliotheekapps en veel e-readers lezen. Anders dan PDF past de tekst zich aan een telefoon of klein e-inkscherm aan, en lezers kunnen de lettergrootte wijzigen."
+  },
+  "steps": [
+    {
+      "title": "Open je DOCX",
+      "text": "Druk op **Document openen** op deze pagina en open je `.docx` via Bestand › Openen… of door het naar het venster te slepen."
+    },
+    {
+      "title": "Markeer de hoofdstukken",
+      "text": "Geef elke hoofdstuktitel de stijl Kop 1 en secties binnen hoofdstukken Kop 2. Zet de omslagafbeelding helemaal bovenaan, vóór alle tekst."
+    },
+    {
+      "title": "Exporteer de EPUB",
+      "text": "Kies Bestand › Exporteren › **EPUB (.epub)** en kies waar je het opslaat."
+    },
+    {
+      "title": "Controleer het in een reader",
+      "text": "Open de `.epub` in de app [E-book](apps/ebook) van GladOffice of op je e-reader om de hoofdstukken en inhoudsopgave te controleren."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Een hoofdstuk voor elke Kop 1, elk in een eigen bestand."
+    },
+    {
+      "text": "Een inhoudsopgave met Kop 1 en Kop 2."
+    },
+    {
+      "text": "De eerste afbeelding als omslag als die vóór alle tekst staat."
+    },
+    {
+      "text": "Alinea's, lijsten, tabellen, nadruk, afbeeldingen en weblinks."
+    },
+    {
+      "text": "De taal van het boek, herkend uit de tekst. De titel is de bestandsnaam."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pagina's, kopteksten, voetteksten en paginanummers bestaan niet in een boek met aanpasbare tekstindeling. De reader deelt de pagina's in."
+    },
+    {
+      "text": "De auteur wordt niet ingevuld. Voeg die toe in een e-bookeditor als je winkel dat vereist."
+    },
+    {
+      "text": "Links naar andere bestanden op je computer worden verwijderd. Alleen web-, e-mail- en interne boeklinks blijven behouden."
+    },
+    {
+      "text": "Zonder Kop 1 wordt het hele document één hoofdstuk."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat de EPUB bevat",
+      "paragraphs": [
+        "Het bestand is EPUB 3 met een EPUB 2-`toc.ncx`, zodat ook oudere readers de inhoudsopgave vinden. Het bevat eerst het item `mimetype`, daarna de omslag, een inhoudspagina en een bestand per hoofdstuk.",
+        "Open voor Kindle de EPUB in de app [E-book](apps/ebook) en sla op als AZW3. Kindle-apparaten lezen geen via een kabel gekopieerde EPUB."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Komt de EPUB door winkelcontroles?",
+      "a": "De schrijver volgt de EPUB-structuurregels: het item `mimetype`, de container, pakketmetadata, een overeenkomend manifest en spine en de navigatie. Winkels kunnen meer vereisen, zoals een auteur."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/md-to-docx",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

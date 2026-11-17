@@ -1,0 +1,69 @@
+{
+  "title": "XLS kostenlos in XLSX umwandeln, Formatierung bleibt | GladOffice",
+  "description": "Alte Excel-97–2003-Dateien (.xls) im Browser in .xlsx umwandeln. Stile, Zellverbünde und Spaltenbreiten bleiben. Gratis, ohne Upload, nach Erstnutzung offline.",
+  "h1": "XLS in XLSX umwandeln",
+  "lead": "Überführen Sie eine alte Excel-97–2003-Arbeitsmappe ins aktuelle Format. Die Umwandlung verwendet LibreOffice für das Web.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum XLS in XLSX umwandeln?",
+    "text": "Das Format `.xls` endet bei 65.536 Zeilen und 256 Spalten und bietet keinen Platz für neuere Excel-Funktionen. XLSX enthält eine Million Zeilen, ist ein offener Standard und wird von anderen Programmen und Onlinediensten zuverlässiger gelesen."
+  },
+  "steps": [
+    {
+      "title": "Die XLS-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.xls`-Datei in das Fenster. Beim ersten Mal lädt die App den Tabellenkonverter herunter (etwa 35 MB) und zeigt den Fortschritt."
+    },
+    {
+      "title": "Speichern unter… wählen",
+      "text": "Wählen Sie Datei › Speichern unter…. Wählen Sie in der Liste **Dateityp** Excel-Arbeitsmappe (.xlsx)."
+    },
+    {
+      "title": "Die neue Datei speichern",
+      "text": "Wählen Sie den Speicherort. Der Tab öffnet sich mit der `.xlsx` neu, und spätere Speichervorgänge behalten dieses Format bei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedes Blatt mit seinen Werten und Formeln."
+    },
+    {
+      "text": "Zellformatierungen wie Fettdruck und Füllungen, verbundene Zellen und Spaltenbreiten, da LibreOffice die Datei liest."
+    },
+    {
+      "text": "Ihre Bearbeitungen: Sie können die Arbeitsmappe ändern, bevor Sie sie als `.xlsx` speichern."
+    }
+  ],
+  "changes": [
+    {
+      "text": "VBA-Makros der `.xls` bleiben nicht erhalten, da eine `.xlsx`-Datei keine Makros enthalten kann."
+    },
+    {
+      "text": "Der Konverter listet noch nicht auf, was er nicht übernehmen konnte. Prüfen Sie nach der Umwandlung deshalb Diagramme und ungewöhnliche Formatierungen."
+    },
+    {
+      "text": "Wo der Konverter nicht ausgeführt werden kann, öffnet sich die Datei als neue `.xlsx` nur mit Werten, Formeln und Datumsformaten, ohne ihre Formatierung."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Über den Konverter",
+      "paragraphs": [
+        "Alte Office-Formate werden mit zu WebAssembly kompiliertem LibreOffice verarbeitet, das von GladOffices eigener Website kommt und in einem verborgenen Frame Ihres Browsers läuft. Es wird beim ersten Bedarf heruntergeladen, im Browser gespeichert und funktioniert danach offline. Die vollständige Offline-Installation lädt es vorab herunter.",
+        "Ein Kasten über dem Blatt zeigt Download und Umwandlung. Drücken Sie Abbrechen, um den Vorgang zu stoppen."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xls-to-csv",
+    "convert/xlsx-to-xls",
+    "convert/ods-to-xlsx",
+    "convert/xlsb-to-xlsx",
+    "formats/xls"
+  ],
+  "faq": [
+    {
+      "q": "Öffnet sich die Datei nach der Umwandlung im aktuellen Excel?",
+      "a": "Ja. Jede gespeicherte Arbeitsmappe durchläuft eine Kompatibilitätsprüfung, die korrigiert, was Excel ablehnen oder reparieren würde."
+    }
+  ]
+}

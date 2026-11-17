@@ -7,18 +7,12 @@
   import { t } from '../i18n/runtime.svelte'
   import { changeLanguage } from '../lib/language-switch'
   import { theme, toggleTheme } from '../lib/theme.svelte'
-  import {
-    workspace,
-    activeTab,
-    activate,
-    openFiles,
-    saveTab,
-    ai,
-  } from '../lib/workspace.svelte'
+  import { workspace, activeTab, activate, openFiles, saveTab, ai } from '../lib/workspace.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
-  import { ui } from '../lib/ui.svelte'
-  import { appUpdatesEntry, install, installEntry } from '../lib/install.svelte'
+  import { openHomePage, ui } from '../lib/ui.svelte'
+  import { homePageCards } from '../shell-registry'
+  import { appUpdatesEntry, install, installEntry, openInstall } from '../lib/install.svelte'
   import { icon } from '../icons'
 
   let { open = $bindable(false), onAiSettings }: { open: boolean; onAiSettings(): void } = $props()
@@ -43,6 +37,14 @@
         label: t(`action_${category.id}`),
         run: () => createNew(category),
       })),
+      // then Batch convert (docs/spec/shell.md, Batch convert page)
+      ...homePageCards
+        .filter((card) => 'palette' in card)
+        .map((card) => ({
+          id: `page-${card.id}`,
+          label: t(`label_${card.id}`),
+          run: () => openHomePage(card.id),
+        })),
       { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
       { id: 'open', label: t('openFile'), run: () => void openFiles() },
       ...(tab
@@ -69,11 +71,11 @@
             {
               id: 'install',
               label: t(install.installed ? 'installOfflineUse' : 'installTitle'),
-              run: () => (install.open = true),
+              run: openInstall,
             },
           ]
         : appUpdatesEntry()
-          ? [{ id: 'app-updates', label: t('appUpdatesTitle'), run: () => (install.open = true) }]
+          ? [{ id: 'app-updates', label: t('appUpdatesTitle'), run: openInstall }]
           : []),
       ...(tab && (ai.available || agentDock.open)
         ? [

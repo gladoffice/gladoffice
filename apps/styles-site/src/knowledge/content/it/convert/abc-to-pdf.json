@@ -1,0 +1,92 @@
+{
+  "title": "Converti notazione ABC in spartito PDF gratis | GladOffice",
+  "description": "Stampa ABC in PDF con sigle degli accordi, testo cantato e ritornelli. Pagine A4 o Letter nel browser. Gratis, senza upload.",
+  "h1": "Converti ABC in PDF",
+  "lead": "Trasforma una melodia ABC in spartito stampabile. GladOffice la legge, la incide sui pentagrammi e scrive pagine PDF vettoriali.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire ABC in PDF",
+    "text": "ABC è rapido da digitare e facile da condividere, ma quasi tutti i musicisti leggono il pentagramma. PDF si stampa uguale ovunque e si apre su ogni telefono o tablet."
+  },
+  "steps": [
+    {
+      "title": "Apri il file ABC",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e il `.abc`. Si apre il primo brano."
+    },
+    {
+      "title": "Controlla lo spartito",
+      "text": "Leggi il **Rapporto di conversione** per le omissioni, poi correggi note, titolo o compositore se serve."
+    },
+    {
+      "title": "Esporta PDF",
+      "text": "Scegli File › Esporta › Spartito PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Note, accordi tra parentesi, legature di valore e di frase, terzine e altri gruppi irregolari e note di abbellimento."
+    },
+    {
+      "text": "Segni di ritornello e prima e seconda volta, stampati come scritti, e segno, coda, D.C., D.S. e Fine."
+    },
+    {
+      "text": "Sigle come `\"Am\"` sopra il pentagramma e testo delle righe `w:` sotto, con più strofe."
+    },
+    {
+      "text": "Dinamiche, forcelle, staccato, accenti, corone, trilli, mordenti e gruppetti."
+    },
+    {
+      "text": "Titolo da `T:` e compositore da `C:`, in cima alla pagina 1."
+    },
+    {
+      "text": "Ogni voce `V:` sul proprio pentagramma, con nome da `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Viene stampato solo il primo brano di un file con più brani."
+    },
+    {
+      "text": "Un modo come re dorico o sol misolidio appare con l'armatura della tonalità maggiore o minore corrispondente. Le note restano uguali."
+    },
+    {
+      "text": "Le parti di `P:` si stampano una dopo l'altra nell'ordine scritto, ciascuna con nome in un riquadro. L'ordine dell'intestazione, come `AABB`, serve alla riproduzione, non alla stampa."
+    },
+    {
+      "text": "Direttive di formattazione (`%%…`), indicazioni testuali delle chiavi e a capo del file sono ignorati. L'app impagina secondo le larghezze naturali delle battute."
+    },
+    {
+      "text": "Campi come `O:`, `R:` e `N:` non si stampano. Diteggiature, abbellimenti di tipo roll (`~`) e segni d'arcata vengono scartati. Il rapporto elenca entrambi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Dimensioni di pagina e pentagramma",
+      "paragraphs": [
+        "Le pagine sono A4, o Letter dove usato dalla regione del browser, con margini di 15 mm e numero al piede di ogni pagina. Un sistema non viene mai diviso tra due pagine.",
+        "Un brano di uno o due pentagrammi usa pentagrammi di circa 5.3 mm, adatti alla lettura su leggio. Spartiti con più voci usano pentagrammi più piccoli, circa 3.7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Il mio file è una raccolta. Posso stampare tutti i brani?",
+      "a": "L'app apre solo il primo. Metti ogni brano in un file separato, esporta un PDF per ciascuno e uniscili con uno strumento di unione PDF."
+    },
+    {
+      "q": "Posso aggiungere accompagnamento di accordi alla stampa?",
+      "a": "Sì. Aggiungi una traccia Tappeto armonico o Linea di basso nella scheda **Tracce**. Suona dalle sigle degli accordi e si stampa più chiara se File › Esporta › **Gli spartiti esportati includono l’accompagnamento** è selezionato. Deseleziona per stampare solo la melodia."
+    },
+    {
+      "q": "Il testo del PDF è ricercabile?",
+      "a": "Titolo, compositore, nomi dei pentagrammi e altre parole sono testo reale ricercabile e copiabile. I simboli musicali sono forme vettoriali, quindi il PDF non richiede un carattere musicale."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

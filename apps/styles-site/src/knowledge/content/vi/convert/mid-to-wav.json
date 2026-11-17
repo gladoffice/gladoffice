@@ -1,0 +1,86 @@
+{
+  "title": "Đổi MIDI sang WAV miễn phí, 16 hoặc 24-bit | GladOffice",
+  "description": "Dựng MIDI thành WAV không nén trong trình duyệt ở 16 hoặc 24 bit. Phù hợp chỉnh sửa, hòa âm hoặc ghi CD. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi MIDI sang WAV",
+  "lead": "Dựng nốt MIDI thành âm thanh không nén. GladOffice chơi bằng nhạc cụ riêng rồi ghi WAV 16-bit hoặc 24-bit.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi MIDI sang WAV",
+    "text": "Trình chỉnh sửa âm thanh, video và phần mềm âm thanh số đều nhận WAV, không có hao hụt do nén. Đây là lựa chọn thường dùng khi âm thanh còn sửa, hòa trộn hoặc mã hóa lại."
+  },
+  "steps": [
+    {
+      "title": "Mở MIDI",
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Đọc **Báo cáo chuyển đổi** nếu xuất hiện."
+    },
+    {
+      "title": "Kiểm tra âm thanh",
+      "text": "Bấm **Phát**. Đổi nhạc cụ, mức âm rãnh hoặc độ vang tổng trong **Cài đặt bài hát** nếu muốn."
+    },
+    {
+      "title": "Xuất WAV",
+      "text": "Chọn Tệp › Xuất › WAV (16-bit)… cho CD và phần lớn nhu cầu, hoặc WAV (24-bit)… để chỉnh tiếp."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi cao độ, lực nhấn, thay đổi tốc độ và bàn đạp ngân."
+    },
+    {
+      "text": "Nhạc cụ đầu mỗi rãnh, ánh xạ sang một tiếng của ứng dụng."
+    },
+    {
+      "text": "Toàn bộ âm thanh dựng không nén: WAV chứa chính mẫu bộ tổng hợp tạo, làm tròn thành 16 hoặc 24 bit."
+    },
+    {
+      "text": "Phần cuối: tệp kéo dài đến khi nốt cuối tắt và đuôi vang hết."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV là PCM stereo 44,100 Hz."
+    },
+    {
+      "text": "Nốt được đặt trên lưới móc kép hoặc chùm ba móc kép khi nhập nên màn trình diễn trở nên chính xác."
+    },
+    {
+      "text": "Uốn cao độ, lực nhấn sau nốt, đổi chương trình về sau và bộ điều khiển ngoài bàn đạp ngân bị bỏ."
+    },
+    {
+      "text": "Từ kênh trống chỉ phát bass, snare và hi-hat."
+    },
+    {
+      "text": "Mức âm không chuẩn hóa. Bản phối phát đúng thiết lập, bộ giới hạn mềm tổng giữ đỉnh trong phạm vi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "16-bit hay 24-bit",
+      "paragraphs": [
+        "WAV 16-bit có chất lượng CD, mở mọi nơi. 24-bit giữ nhiều chi tiết hơn ở đoạn nhỏ và có dư địa khi đổi mức âm sau trong trình chỉnh sửa. Cả hai cùng thời lượng, âm thanh; tệp 24-bit lớn gấp rưỡi.",
+        "Muốn tệp nhỏ hơn không mất gì, chọn FLAC (không mất dữ liệu)…: giải mã cho đúng các mẫu của WAV 24-bit."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "WAV lớn bao nhiêu?",
+      "a": "Khoảng 10.6 MB mỗi phút ở 16 bit, 16 MB mỗi phút ở 24 bit vì WAV là stereo không nén 44,100 Hz."
+    },
+    {
+      "q": "WAV có tiếng máy đếm nhịp không?",
+      "a": "Không. Máy đếm nhịp và đếm vào chỉ để nghe trong ứng dụng."
+    },
+    {
+      "q": "Tôi có thể chỉ xuất vài rãnh không?",
+      "a": "Có. Tắt tiếng rãnh không muốn hoặc bật phát riêng các rãnh muốn trước khi xuất. Quá trình dựng theo tắt tiếng, phát riêng như bàn trộn."
+    }
+  ],
+  "related": [
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-wav",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/wav"
+  ]
+}

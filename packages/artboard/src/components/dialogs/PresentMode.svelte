@@ -21,12 +21,13 @@
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { provideEmbedLive } from '../../embed/preview.svelte'
+  import { CalcLive, fieldKey, provideCalcLive } from '../../calc/live.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { showSession, showSounds, showTimeline } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import { choiceDialog } from '../overlays.svelte'
 
@@ -39,6 +40,9 @@
   type Nav = 'forward' | 'back'
   // an embed loads in the show when it is clicked (docs/spec/editors.md, Embeds)
   provideEmbedLive('show')
+  // the values typed into number inputs: this show's own, from the defaults
+  // (docs/spec/editors/presentation.md, Interactive slides)
+  provideCalcLive(new CalcLive(() => editor.doc))
 
   /** a custom show plays only its slides, in its order, from its first */
   const order = untrack(() => showOrder(editor.doc, ui.customShow))
@@ -216,11 +220,18 @@
     if (!ui.reading) root.requestFullscreen?.().catch(() => undefined)
     poke()
     const onResize = () => (size = { w: window.innerWidth, h: window.innerHeight })
-    // leaving fullscreen with the browser's own Esc ends the presentation, as Esc does
+    // leaving fullscreen with the browser's own Esc ends the presentation, as Esc does;
+    // with an input focused that Esc is the one that leaves the input (the page never saw
+    // the key): the show goes on in the window (docs/spec/editors/presentation.md)
     const onFs = () => {
-      if (!document.fullscreenElement) exit()
+      if (document.fullscreenElement) return
+      const active = document.activeElement
+      if (active instanceof HTMLElement && active.closest('[data-show-input]')) active.blur()
+      else exit()
     }
     const onKey = (e: KeyboardEvent) => {
+      // a key typed into a number input on the slide is the input's
+      if (fieldKey(e)) return
       if (menu || grid) {
         if (e.key === 'Escape') {
           menu = null
@@ -350,6 +361,8 @@
     // a blanked screen comes back on a click; the pen and the laser never turn pages
     if (tools.screen !== 'none') return void (tools.screen = 'none')
     if (tools.tool !== 'arrow') return
+    // a click into a number input on the slide is the input's
+    if ((e.target as Element).closest?.('[data-show-input]')) return
     const linked = (e.target as HTMLElement).closest?.('[data-link-page],[data-link-url]')
     const target = linked?.getAttribute('data-link-page')
     const url = linked?.getAttribute('data-link-url')

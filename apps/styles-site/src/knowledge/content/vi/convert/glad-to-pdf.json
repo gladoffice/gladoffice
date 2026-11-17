@@ -1,0 +1,74 @@
+{
+  "title": "Xuất thiết kế GladOffice thành PDF có chữ chọn được | GladOffice",
+  "description": "Lưu thiết kế .glad, tờ rơi, CV hoặc áp phích thành PDF có chữ chọn được, liên kết bấm được, mỗi trang thiết kế một trang. Miễn phí, không tải lên.",
+  "h1": "Xuất thiết kế thành PDF",
+  "lead": "Chuyển thiết kế `.glad` thành PDF để in, gửi email hoặc tải lên, mọi trang trong một tệp với chữ thật chọn được.",
+  "app": "design",
+  "why": {
+    "h2": "Vì sao xuất thiết kế thành PDF",
+    "text": "Nhà in, trang tuyển dụng và biểu mẫu yêu cầu PDF. Nó giữ nhiều trang trong một tệp, in đúng cỡ và cho người đọc chọn, tìm kiếm chữ."
+  },
+  "steps": [
+    {
+      "title": "Mở thiết kế",
+      "text": "Bấm **Mở Thiết kế** trên trang này, rồi chọn Tệp › Mở… và chọn tệp."
+    },
+    {
+      "title": "Chọn PDF",
+      "text": "Bấm **Xuất** rồi chọn **PDF**. Thiết kế nhiều trang xuất **Tất cả** trừ khi chọn **Trang hiện tại**."
+    },
+    {
+      "title": "Xuất",
+      "text": "Đặt Chất lượng, bấm **Xuất** rồi chọn nơi lưu. Tiến trình hiển thị theo từng trang."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi trang giữ kích thước và chiều cao riêng, ở 144 pixel mỗi inch. Bài đăng 1080 × 1080 thành trang vuông 7.5 inch."
+    },
+    {
+      "text": "Chữ thật chọn và tìm kiếm được, dùng phông riêng với tập con ký tự nhúng trong tệp."
+    },
+    {
+      "text": "Liên kết trên phần tử vẫn bấm được, chẳng hạn email trên CV."
+    },
+    {
+      "text": "Nền trang cùng mọi ảnh và hình dạng đúng như khung vẽ hiển thị."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mỗi trang có ảnh thiết kế dưới chữ; Chất lượng 1x đến 3x đặt độ phân giải và dung lượng."
+    },
+    {
+      "text": "Chữ dùng phông PDF không nhúng được hoặc bị phần tử sau che vẫn ở trong ảnh; thông báo nêu tên phông."
+    },
+    {
+      "text": "Không thêm dấu xén hay vùng tràn lề, màu vẫn RGB."
+    },
+    {
+      "text": "Hoạt ảnh, video và trình phát nhúng không phát trong PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "In tại nhà",
+      "paragraphs": [
+        "Tệp › In… (Ctrl+P) in thiết kế với bản xem trước riêng. Có thể in tất cả, trang hiện tại hoặc phạm vi như `1-3, 5`, bằng màu, thang xám hoặc đen trắng."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "PDF đã sẵn sàng cho nhà in chưa?",
+      "a": "Trang có đúng kích thước nhưng không có vùng tràn lề, dấu xén và dùng màu RGB. Hỏi nhà in xem đã đủ chưa, rồi chọn Chất lượng 3x."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

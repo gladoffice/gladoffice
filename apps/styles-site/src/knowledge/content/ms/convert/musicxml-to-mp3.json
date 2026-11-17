@@ -1,0 +1,70 @@
+{
+  "title": "Tukar MusicXML ke MP3 percuma, dengar skor | GladOffice",
+  "description": "Dengar skor MusicXML atau MXL dan simpan sebagai MP3. Dinamik, ulangan dan pedal dimainkan oleh instrumen dalam pelayar. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar MusicXML ke MP3",
+  "lead": "Dengar skor sebelum sesiapa memainkannya. GladOffice memainkan fail MusicXML atau MXL dengan instrumennya sendiri dan menyimpan persembahan sebagai MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menukar MusicXML ke MP3",
+    "text": "MP3 membolehkan sesiapa mendengar skor: ahli koir mempelajari bahagiannya, kumpulan muzik menyemak susunan, atau guru berkongsi latihan. Mereka tidak memerlukan program notasi untuk mendengar."
+  },
+  "steps": [
+    {
+      "title": "Buka skor",
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.musicxml` atau `.mxl`."
+    },
+    {
+      "title": "Dengar dan tetapkan bunyi",
+      "text": "Tekan **Main**. Dalam tab **Trek**, pilih instrumen lain untuk sesuatu bahagian, atau ubah aras, kedudukan stereo atau gemanya."
+    },
+    {
+      "title": "Eksport MP3",
+      "text": "Pilih Fail › Eksport › MP3…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dinamik daripada pppp hingga ffff, aksen seperti sfz dan fp, serta tanda kembangan crescendo dan diminuendo, sebagai perubahan kelantangan."
+    },
+    {
+      "text": "Ulangan, akhiran dan lompatan, dimainkan mengikut urutan; perubahan tempo, rit., accel. dan fermata."
+    },
+    {
+      "text": "Pedal penahan, tril, turn, tremolo, kord arpeggio dan pizzicato."
+    },
+    {
+      "text": "Instrumen setiap bahagian apabila fail menamakan program General MIDI; bahagian perkusi menerima suara dram yang sepadan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bahagian tanpa instrumen yang dikenali oleh aplikasi dimainkan pada piano elektrik. Ubah dalam tab **Trek**."
+    },
+    {
+      "text": "Bahagian diletakkan seperti ensembel: violin di kiri, viola di kanan, selo dan bes berhampiran tengah, setiap satunya dengan sedikit gema."
+    },
+    {
+      "text": "Lirik tidak dinyanyikan. Suara koir hanya menyanyikan vokal."
+    },
+    {
+      "text": "MP3 ialah stereo pada 192 kbit/s dan 44,100 Hz."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menghasilkan trek latihan untuk satu bahagian?",
+      "a": "Ya. Solokan bahagian itu, atau naikkan arasnya dan rendahkan yang lain dalam tab **Trek**, kemudian eksport. Render mengikut tetapan bisu, solo dan aras."
+    },
+    {
+      "q": "Bolehkah saya mengubah tempo sebelum mengeksport?",
+      "a": "Ya. Tetapkan tempo dalam medan BPM kawalan main balik, atau tambah perubahan tempo pada sesuatu bar dalam **Tetapan lagu**; MP3 mengikutinya."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-wav",
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-mid",
+    "formats/musicxml",
+    "formats/mp3"
+  ]
+}

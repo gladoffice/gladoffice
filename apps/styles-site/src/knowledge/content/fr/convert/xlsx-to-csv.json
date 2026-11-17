@@ -1,0 +1,86 @@
+{
+  "title": "Convertir XLSX en CSV gratuit, sans envoi | GladOffice",
+  "description": "Exportez une feuille Excel en CSV sur votre appareil. UTF-8 lisible par Excel, valeurs telles qu’affichées, sans envoi ni compte. Étapes et limites.",
+  "h1": "Convertir XLSX en CSV",
+  "lead": "Transformez une feuille d’un classeur Excel en CSV importable par les bases de données, outils de publipostage et scripts.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir XLSX en CSV",
+    "text": "De nombreux systèmes n’importent les données qu’en CSV : bases de données, boutiques en ligne, listes de diffusion, outils bancaires et comptables, et la plupart des langages de programmation. CSV est du texte brut lisible par tout programme, mais ne contient qu’un tableau de valeurs, rien d’autre."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre classeur",
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre."
+    },
+    {
+      "title": "Choisissez la feuille",
+      "text": "Cliquez sur l’onglet de la feuille souhaitée. Un CSV contient une seule feuille, et l’export prend la feuille active."
+    },
+    {
+      "title": "Exportez le CSV",
+      "text": "Choisissez Fichier › Exporter en CSV… puis où enregistrer `<workbook name>.csv`. Le classeur reste ouvert en `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les valeurs telles qu’affichées par la feuille, avec leur format de nombre appliqué : dates, devises et pourcentages se lisent comme à l’écran."
+    },
+    {
+      "text": "Le résultat de chaque formule, même lorsque la feuille affiche les formules plutôt que leurs résultats."
+    },
+    {
+      "text": "Le texte dans toute langue : le fichier est en UTF-8 avec une marque d’ordre des octets pour qu’Excel le lise correctement."
+    },
+    {
+      "text": "Les virgules, guillemets et sauts de ligne dans une cellule : ces champs sont placés entre guillemets comme le fait Excel."
+    },
+    {
+      "text": "Le classeur lui-même, que l’export ne modifie pas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seule la feuille active est exportée. S’il y a plusieurs feuilles, le message d’état nomme celle qui a été écrite."
+    },
+    {
+      "text": "Les formules deviennent leurs résultats ; mise en forme, cellules fusionnées, graphiques et images sont omis."
+    },
+    {
+      "text": "Le séparateur est toujours la virgule, et les lignes se terminent par des fins de ligne Windows (CRLF)."
+    },
+    {
+      "text": "Une feuille dont le texte dépasse 64 millions de caractères est trop grande pour être exportée, et l’application le signale."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Exporter en CSV ou Enregistrer sous",
+      "paragraphs": [
+        "Fichier › Exporter en CSV… écrit une copie et laisse votre `.xlsx` ouvert pour continuer à modifier le classeur. Il ne demande pas d’abord de confirmer la perte des formules, car le menu indique déjà CSV.",
+        "Un fichier ouvert en `.csv` est différent : Enregistrer réécrit du CSV, et l’application avertit si le classeur contient désormais plus que des valeurs. Voir [CSV en XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je obtenir un CSV avec des points-virgules plutôt que des virgules ?",
+      "a": "Exporter en CSV utilise toujours des virgules. Les programmes qui attendent des points-virgules permettent généralement de préciser le séparateur à l’import. Si les tabulations conviennent, utilisez plutôt Fichier › Exporter en TSV…."
+    },
+    {
+      "q": "Pourquoi mes dates ou nombres ont-ils un autre aspect dans le CSV ?",
+      "a": "Ils devraient être identiques à l’écran, car l’export écrit le texte affiché. Une valeur affichée `1,234.50` est écrite `\"1,234.50\"`. Définissez d’abord un format numérique simple si l’autre programme a besoin de nombres bruts."
+    },
+    {
+      "q": "Pourquoi Exporter en CSV n’est-il pas encore prêt sur un gros classeur ?",
+      "a": "Un gros classeur charge ses lignes en arrière-plan. L’export attend que tout le classeur soit chargé et le signale si vous essayez plus tôt."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

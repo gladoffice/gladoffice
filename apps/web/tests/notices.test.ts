@@ -21,3 +21,23 @@ it('a notice that stays follows a language switch; an editor note stays as writt
   expect(noticeText(error!.actions[0]!.label)).toBe('Réessayer')
   expect(noticeText(note!.message)).toBe('Comments are not kept in Markdown.')
 })
+
+it('a plain notice leaves after 7 s; one asked to stay waits to be dismissed', async () => {
+  vi.useFakeTimers()
+  try {
+    vi.stubGlobal('$state', (value: unknown) => value)
+    vi.resetModules()
+    const { notices, notify, dismiss } = await import('../src/lib/notices.svelte')
+    notify('Saved')
+    notify('Opened “harbour” as a new video. Left out: Scripts', false, undefined, { stay: true })
+    expect(notices).toHaveLength(2)
+    vi.advanceTimersByTime(7000)
+    expect(notices.map((n) => n.message)).toEqual([
+      'Opened “harbour” as a new video. Left out: Scripts',
+    ])
+    dismiss(notices[0]!.id)
+    expect(notices).toHaveLength(0)
+  } finally {
+    vi.useRealTimers()
+  }
+})
