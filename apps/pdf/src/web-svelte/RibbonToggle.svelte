@@ -15,6 +15,7 @@
   title={label}
   aria-expanded={!collapsed}
   aria-controls="pdf-ribbon-panel"
+  data-command="ribbon.collapse"
   onclick={onToggle}
 >
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"

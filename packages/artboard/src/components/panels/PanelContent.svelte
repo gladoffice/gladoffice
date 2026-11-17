@@ -25,6 +25,7 @@
     type="button"
     title={t('Close panel')}
     aria-label={t('Close panel')}
+    data-command="panel.content.Close panel"
     onclick={() => (editor.activePanel = null)}
     class="close"
   >

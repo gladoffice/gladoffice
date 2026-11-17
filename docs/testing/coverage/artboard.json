@@ -1,6 +1,6 @@
 {
   "area": "artboard",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "palette",
@@ -1091,10 +1091,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/components/shortcuts.test.ts › T makes 96 px text at a 1080 px short side"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Add text adds a text box"
       ],
-      "status": "partial",
-      "note": "insertElements(createText, {edit}) tested through the T key; the palette entry (own sizes) is never run"
+      "status": "covered"
     },
     {
       "id": "palette.rect",
@@ -1102,10 +1101,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › set as default shape styles the shapes inserted after it"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Add rectangle, Add circle and Add line"
       ],
-      "status": "partial",
-      "note": "insertElements(createShape) tested; the palette entry is never run"
+      "status": "covered"
     },
     {
       "id": "palette.circle",
@@ -1113,19 +1111,19 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › set as default shape styles the shapes inserted after it"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Add rectangle, Add circle and Add line"
       ],
-      "status": "partial",
-      "note": "insertElements(createShape) tested with a rect; circle and the palette entry never run"
+      "status": "covered"
     },
     {
       "id": "palette.line",
       "label": "Add line",
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test inserts a line through insertElements(createLine); the artboard palette is never run by any test"
+      "tests": [
+        "packages/artboard/src/components/dialogs/palette.test.ts › Add rectangle, Add circle and Add line"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.qr",
@@ -1133,10 +1131,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/utils/generated.test.ts › encodes QR codes (including non-ASCII text) as crisp SVG"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Add QR code puts a QR code picture"
       ],
-      "status": "partial",
-      "note": "createQrImage tested; inserting it on the page is not"
+      "status": "covered"
     },
     {
       "id": "palette.icons",
@@ -1144,10 +1141,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/components/panels/deck.test.ts › the side panel resizes on its inner edge"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Browse icons opens the Elements panel"
       ],
-      "status": "partial",
-      "note": "activePanel=elements only shows a side panel as setup; Elements content not asserted"
+      "status": "covered"
     },
     {
       "id": "palette.upload",
@@ -1200,19 +1196,20 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/components/shortcuts.test.ts › F5 and Shift+F5 start the show elsewhere"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Present starts the show",
+        "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+Alt+P starts the show"
       ],
-      "status": "partial",
-      "note": "F5/startShow sets the same ui.presenting flag; the palette entry and Ctrl+Alt+P are never run"
+      "status": "covered"
     },
     {
       "id": "palette.play-full-screen",
       "label": "Play full screen",
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "video full-screen play from the palette or Ctrl+Alt+P is not tested"
+      "tests": [
+        "packages/artboard/src/components/dialogs/palette.test.ts › Present starts the show; a video lists Play full screen instead"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.custom-shows",
@@ -1241,9 +1238,10 @@
       "label": "Animate…",
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "AnimatePanel tests render the panel directly; opening it via activePanel=animate is not tested"
+      "tests": [
+        "packages/artboard/src/components/dialogs/palette.test.ts › Animate… opens the Animate panel"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.autoanimate",
@@ -1251,11 +1249,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/animation/auto.test.ts › auto-animate shows large pictures first",
-        "packages/artboard/src/animation/auto.test.ts › picks the mode from the document kind"
+        "packages/artboard/src/components/dialogs/palette.test.ts › gives the texts of every page an entrance, in one undo step"
       ],
-      "status": "partial",
-      "note": "autoAnimate per page tested; the all-pages mapDocument loop (prev page, page height) is not"
+      "status": "covered"
     },
     {
       "id": "palette.layers",
@@ -1306,9 +1302,10 @@
       "label": "Select all",
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "editor.selectAll has no test in the artboard"
+      "tests": [
+        "packages/artboard/src/components/dialogs/palette.test.ts › Select all selects every element"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.dup",
@@ -1409,10 +1406,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/restyle/restyle.test.ts › reset design skips locked elements"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Unlock unlocks the selection"
       ],
-      "status": "partial",
-      "note": "only locking is tested; no test sets locked: false"
+      "status": "covered"
     },
     {
       "id": "palette.front",
@@ -1442,10 +1438,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › aligns a single element to the page"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Align left, Align top and Align middle"
       ],
-      "status": "partial",
-      "note": "alignSelection asserted for centerH and bottom only; left never"
+      "status": "covered"
     },
     {
       "id": "palette.ac",
@@ -1475,10 +1470,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › aligns a single element to the page"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Align left, Align top and Align middle"
       ],
-      "status": "partial",
-      "note": "alignSelection asserted for centerH and bottom only; top never"
+      "status": "covered"
     },
     {
       "id": "palette.am",
@@ -1486,10 +1480,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › aligns a single element to the page"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Align left, Align top and Align middle"
       ],
-      "status": "partial",
-      "note": "alignSelection asserted for centerH and bottom only; centerV never"
+      "status": "covered"
     },
     {
       "id": "palette.ab",
@@ -1519,10 +1512,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › distributes three elements evenly"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Distribute vertically spaces three elements"
       ],
-      "status": "partial",
-      "note": "only the h axis is asserted; v never"
+      "status": "covered"
     },
     {
       "id": "palette.addpage",
@@ -1586,10 +1578,10 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/components/uiState.test.ts › a video starts with its pages bar folded"
+        "packages/artboard/src/components/dialogs/palette.test.ts › folds and shows the page strip of a design",
+        "packages/artboard/src/components/dialogs/palette.test.ts › folds and shows the slide rail of a deck on a wide window"
       ],
-      "status": "partial",
-      "note": "togglePages tested; in a wide-window deck the palette toggles the page strip, not the slide rail the status bar toggles (likely no visible effect)"
+      "status": "covered"
     },
     {
       "id": "palette.zin",
@@ -1608,10 +1600,9 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › the canvas is fitted until a zoom or pan moves it"
+        "packages/artboard/src/components/dialogs/palette.test.ts › Zoom out zooms out by the step"
       ],
-      "status": "partial",
-      "note": "zoomBy(1.5) only asserted to leave the fit; zoom out never asserted"
+      "status": "covered"
     },
     {
       "id": "palette.fit",
@@ -1662,27 +1653,30 @@
       "label": "Add rectangle",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "R is only pressed in a test that expects it to do nothing (presenter view)"
+      "tests": [
+        "packages/artboard/src/components/shortcuts-keys.test.ts › R adds a square rectangle"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.Add circle",
       "label": "Add circle",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "C key quick insert not tested"
+      "tests": [
+        "packages/artboard/src/components/shortcuts-keys.test.ts › R adds a square rectangle"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.Add line",
       "label": "Add line",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "L key quick insert not tested"
+      "tests": [
+        "packages/artboard/src/components/shortcuts-keys.test.ts › R adds a square rectangle"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.Undo / redo",
@@ -1702,11 +1696,11 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › copy/paste clones with fresh ids and an offset",
+        "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+X cuts the selection",
+        "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+C copies on the canvas",
         "e2e/web/middle-paste.spec.ts › Ctrl+V after a middle-button pan still pastes text"
       ],
-      "status": "partial",
-      "note": "cutSelection (Ctrl+X) has no test; Ctrl+C on the canvas never pressed"
+      "status": "covered"
     },
     {
       "id": "shortcut.Duplicate",
@@ -1724,9 +1718,10 @@
       "label": "Duplicate while moving",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Alt+drag duplicate (CanvasViewport onStart) not tested"
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › an Alt-drag moves a copy"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.Copy style / paste style",
@@ -1756,9 +1751,10 @@
       "label": "Select all",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "editor.selectAll has no test; Ctrl+A is only pressed inside text boxes"
+      "tests": [
+        "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+A selects every element"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.Group / ungroup",
@@ -1777,10 +1773,10 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
       "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a double-click on a picture crops it",
         "e2e/web/deep-select.spec.ts › double-clicks reach a text deep in a website section and edit it in place"
       ],
-      "status": "partial",
-      "note": "double-click to edit text tested; crop image and fill photo frame by double-click not"
+      "status": "covered"
     },
     {
       "id": "shortcut.Deselect / finish editing",
@@ -1809,10 +1805,9 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
       "tests": [
-        "e2e/web/slides-editing.spec.ts › an elbow connector glues to a shape and follows it"
+        "packages/artboard/src/components/shortcuts-keys.test.ts › an arrow moves the selection 1 px"
       ],
-      "status": "partial",
-      "note": "only Shift+arrows are pressed; the 1px step and the one-undo-step gesture are not asserted"
+      "status": "covered"
     },
     {
       "id": "shortcut.Nudge 10px",
@@ -1830,18 +1825,20 @@
       "label": "Move along one axis",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Shift+drag axis lock not tested"
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a drag with Shift held moves along the axis"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.Move without snapping",
       "label": "Move without snapping",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "not tested; and the drag skips snapping only on metaKey, so Ctrl+drag still snaps on Windows/Linux"
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a Ctrl-drag (⌘ on a Mac) moves without snapping"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.Bring forward / send backward",
@@ -1870,9 +1867,11 @@
       "label": "Zoom",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+wheel is used as setup in canvas-keeps-scroll.spec.ts but the zoom is never asserted; pinch untested"
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › Ctrl+wheel zooms about the pointer",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a two-finger pinch zooms"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.Pan",
@@ -1880,11 +1879,10 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
       "tests": [
-        "e2e/web/canvas-keeps-scroll.spec.ts › Website: edits after scrolling down leave the canvas where it is",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › Space+drag pans the canvas",
         "e2e/web/middle-paste.spec.ts › Design: a middle-button drag pans"
       ],
-      "status": "partial",
-      "note": "wheel (two-finger) and middle-button pan asserted; Space+drag not"
+      "status": "covered"
     },
     {
       "id": "shortcut.Zoom in / out",
@@ -1892,10 +1890,9 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
       "tests": [
-        "packages/artboard/src/components/shortcuts.test.ts › keys pressed while annotating leave the document alone"
+        "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+- zooms out by the step"
       ],
-      "status": "partial",
-      "note": "Ctrl+= asserted to change the zoom; Ctrl+- not tested"
+      "status": "covered"
     },
     {
       "id": "shortcut.Fit width & height",
@@ -1934,9 +1931,10 @@
       "label": "Present",
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+Alt+P never pressed"
+      "tests": [
+        "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+Alt+P starts the show"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.All commands",
@@ -1987,10 +1985,9 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › turning auto layout on converts the group"
+        "packages/artboard/src/components/shortcuts-keys.test.ts › Shift+A groups two selected elements"
       ],
-      "status": "partial",
-      "note": "setAutoLayout tested; Shift+A and addAutoLayoutToSelection (grouping first, desktop only) not"
+      "status": "covered"
     },
     {
       "id": "shortcut.Move earlier or later in auto layout",
@@ -1998,11 +1995,9 @@
       "surface": "shortcut",
       "defined": "packages/artboard/src/components/dialogs/ShortcutsDialog.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › reordering at desktop moves the element in its group",
-        "packages/artboard/src/components/responsive/ops.test.ts › reordering at a breakpoint writes order for the moved siblings only"
+        "packages/artboard/src/components/shortcuts-keys.test.ts › an arrow moves a child of an auto layout frame later"
       ],
-      "status": "partial",
-      "note": "reorder() tested; the arrow-key routing (selectedInAutoLayout, moveInLayout) not"
+      "status": "covered"
     },
     {
       "id": "shortcut.Next placeholder",
@@ -2021,11 +2016,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › copy/paste clones with fresh ids and an offset",
-        "packages/artboard/src/store/editorStore.test.ts › delete prunes the selection"
+        "packages/artboard/src/components/canvas/menus.test.ts › Cut copies the element to the clipboard and removes it"
       ],
-      "status": "partial",
-      "note": "cutSelection (copy then delete) is never run; only its two halves are tested"
+      "status": "covered"
     },
     {
       "id": "context.Copy",
@@ -2068,10 +2061,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "e2e/web/slides-editing.spec.ts › Change Shape keeps the shape and swaps its outline"
+        "packages/artboard/src/components/canvas/menus.test.ts › Change shape opens the shape picker"
       ],
-      "status": "partial",
-      "note": "the toolbar button is tested; the menu entry (clickToolbar) is never run"
+      "status": "covered"
     },
     {
       "id": "context.Edit points",
@@ -2135,10 +2127,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › turning auto layout on converts the group"
+        "packages/artboard/src/components/canvas/menus.test.ts › Add auto layout gives a website group auto layout"
       ],
-      "status": "partial",
-      "note": "setAutoLayout tested; toggleAutoLayout(id, true) and the menu entry are never run"
+      "status": "covered"
     },
     {
       "id": "context.Bring to front",
@@ -2189,9 +2180,10 @@
       "label": "Save as image…",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "saveAsPicture (crop to selection, rasterize, host save) has no test; only its menu position is checked"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Save as image… draws the selection alone"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.Link",
@@ -2199,10 +2191,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/components/toolbar/LinkPopover.test.ts › shows the address of the element that is selected now"
+        "packages/artboard/src/components/canvas/menus.test.ts › Link opens the link popover of the element"
       ],
-      "status": "partial",
-      "note": "the Link popover is tested; the menu entry (clickToolbar link) is never run"
+      "status": "covered"
     },
     {
       "id": "context.Replace image",
@@ -2340,36 +2331,40 @@
       "label": "Size and position…",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "opens the Position popover via clickToolbar; neither the entry nor the popover opening is tested"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Size and position… opens the Position popover"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.Format…",
       "label": "Format…",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "opens the Effects popover via clickToolbar; no test runs it"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Format… opens the Effects popover"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.Flip horizontally",
       "label": "Flip horizontally",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "slides-editing.spec clicks it but only asserts the menu closed; the menu's own flip() is never asserted (toolbar flip is a different path)"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Flip horizontally and Flip vertically mirror"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.Flip vertically",
       "label": "Flip vertically",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test runs the menu flip on flipV"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Flip horizontally and Flip vertically mirror"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.Center on page",
@@ -2377,10 +2372,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › aligns a single element to the page"
+        "packages/artboard/src/components/canvas/menus.test.ts › Center on page centres one element"
       ],
-      "status": "partial",
-      "note": "alignSelection('centerH') asserted; 'centerV' never asserted and the menu entry never run"
+      "status": "covered"
     },
     {
       "id": "context.Align centers",
@@ -2388,10 +2382,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › aligns a single element to the page"
+        "packages/artboard/src/components/canvas/menus.test.ts › Align centers lines several elements up"
       ],
-      "status": "partial",
-      "note": "multi-selection alignSelection centerH/centerV never asserted; only single-element centerH"
+      "status": "covered"
     },
     {
       "id": "context.New comment",
@@ -2477,19 +2470,19 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › delete prunes the selection"
+        "packages/artboard/src/components/canvas/menus.test.ts › Delete removes the element and its toast undoes it"
       ],
-      "status": "partial",
-      "note": "deleteElements tested; deleteWithUndo (count, toast with Undo) is never run"
+      "status": "covered"
     },
     {
       "id": "context.Select all",
       "label": "Select all",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "editor.selectAll has no test in artboard"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Select all selects every element"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.Hide ruler",
@@ -2497,10 +2490,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "e2e/web/slides-rail.spec.ts › the ruler and the gridlines show from the slide menu"
+        "packages/artboard/src/components/canvas/menus.test.ts › the ruler, gridlines and guides show and hide again"
       ],
-      "status": "partial",
-      "note": "only Show is asserted; the toggle back is not"
+      "status": "covered"
     },
     {
       "id": "context.Show ruler",
@@ -2518,10 +2510,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "e2e/web/slides-rail.spec.ts › the ruler and the gridlines show from the slide menu"
+        "packages/artboard/src/components/canvas/menus.test.ts › the ruler, gridlines and guides show and hide again"
       ],
-      "status": "partial",
-      "note": "only Show is asserted; the toggle back is not"
+      "status": "covered"
     },
     {
       "id": "context.Show gridlines",
@@ -2539,10 +2530,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/components/panels/deck.test.ts › the slide background menu follows PowerPoint's, and shows guides"
+        "packages/artboard/src/components/canvas/menus.test.ts › the ruler, gridlines and guides show and hide again"
       ],
-      "status": "partial",
-      "note": "only Show guides is clicked; the test resets ui.guides directly"
+      "status": "covered"
     },
     {
       "id": "context.Show guides",
@@ -2571,10 +2561,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › showing guides adds PowerPoint's centre guides"
+        "packages/artboard/src/components/canvas/menus.test.ts › Add horizontal guide adds a horizontal guide"
       ],
-      "status": "partial",
-      "note": "only addGuide('v') is asserted; addGuide('h') and this entry never run"
+      "status": "covered"
     },
     {
       "id": "context.New slide",
@@ -2595,10 +2584,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › add/duplicate/delete/move pages"
+        "packages/artboard/src/components/canvas/menus.test.ts › Add scene adds a scene, and none to a video 30 minutes long"
       ],
-      "status": "partial",
-      "note": "addPage tested; the entry calls editor.addPage directly, bypassing addScene() and its 30-minute limit (tested in actions.test.ts)"
+      "status": "covered"
     },
     {
       "id": "context.Add page",
@@ -2618,10 +2606,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "e2e/web/slides-layouts.spec.ts › a slide is added with a layout and its prompts show on the canvas only"
+        "packages/artboard/src/components/canvas/menus.test.ts › Layout… on a slide opens the layout picker"
       ],
-      "status": "partial",
-      "note": "the page toolbar Layout button is tested; the menu entry (clearSelection + clickToolbar layout) is never run"
+      "status": "covered"
     },
     {
       "id": "context.Reset slide",
@@ -2629,10 +2616,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "packages/artboard/src/layouts/layouts.test.ts › puts moved and resized placeholders back, keeping their text"
+        "packages/artboard/src/components/canvas/menus.test.ts › Reset slide puts moved placeholders back"
       ],
-      "status": "partial",
-      "note": "resetPage tested; editor.resetSlide (layout lookup, undo step) and the entry never run"
+      "status": "covered"
     },
     {
       "id": "context.Duplicate slide",
@@ -2710,10 +2696,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "e2e/web/slides-background.spec.ts › format background applies a picture to all slides"
+        "packages/artboard/src/components/canvas/menus.test.ts › Format background… opens the background panel"
       ],
-      "status": "partial",
-      "note": "the page toolbar button is tested; the menu entry (clearSelection + clickFormatBackground) is never run"
+      "status": "covered"
     },
     {
       "id": "context.Resize video",
@@ -2777,27 +2762,36 @@
       "label": "Cut",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "text menu entry (document.execCommand / clipboard) never run"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Cut, Copy and Select all run the browser",
+        "e2e/web/artboard-text-clipboard.nightly.spec.ts › the text menu selects all, cuts, copies and pastes"
+      ],
+      "status": "partial",
+      "note": "jsdom asserts the entry runs execCommand(cut); the cut text in a browser: E2E written, not yet run"
     },
     {
       "id": "text-context.Copy",
       "label": "Copy",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "text menu entry (document.execCommand / clipboard) never run"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Cut, Copy and Select all run the browser",
+        "e2e/web/artboard-text-clipboard.nightly.spec.ts › the text menu selects all, cuts, copies and pastes"
+      ],
+      "status": "partial",
+      "note": "jsdom asserts the entry runs execCommand(copy); the copied text in a browser: E2E written, not yet run"
     },
     {
       "id": "text-context.Paste",
       "label": "Paste",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "text menu entry (document.execCommand / clipboard) never run"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Paste types the clipboard",
+        "e2e/web/artboard-text-clipboard.nightly.spec.ts › the text menu selects all, cuts, copies and pastes"
+      ],
+      "status": "partial",
+      "note": "jsdom asserts readText → insertText and the toast when the clipboard cannot be read; in a browser: E2E written, not yet run"
     },
     {
       "id": "text-context.Bold",
@@ -2816,10 +2810,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "e2e/web/slides-editing.spec.ts › context menus follow PowerPoint"
+        "packages/artboard/src/components/canvas/menus.test.ts › Italic and Underline style the text box"
       ],
-      "status": "partial",
-      "note": "same toggleText path tested with bold only"
+      "status": "covered"
     },
     {
       "id": "text-context.Underline",
@@ -2827,46 +2820,51 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
-        "e2e/web/slides-editing.spec.ts › context menus follow PowerPoint"
+        "packages/artboard/src/components/canvas/menus.test.ts › Italic and Underline style the text box"
       ],
-      "status": "partial",
-      "note": "same toggleText path tested with bold only"
+      "status": "covered"
     },
     {
       "id": "text-context.Bulleted list",
       "label": "Bulleted list",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "the menu listStyle toggle is not tested"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Bulleted list and Numbered list set the list style"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-context.Numbered list",
       "label": "Numbered list",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "the menu listStyle toggle is not tested"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Bulleted list and Numbered list set the list style"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-context.Link",
       "label": "Link",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "clickToolbar(link) from the text menu not tested (Ctrl+K in a text box is a different path)"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Link opens the link popover for the text box"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-context.Select all",
       "label": "Select all",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "text menu entry (document.execCommand / clipboard) never run"
+      "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Cut, Copy and Select all run the browser",
+        "e2e/web/artboard-text-clipboard.nightly.spec.ts › the text menu selects all, cuts, copies and pastes"
+      ],
+      "status": "partial",
+      "note": "jsdom asserts the entry runs execCommand(selectAll); in a browser: E2E written, not yet run"
     },
     {
       "id": "export.png",
@@ -2919,11 +2917,11 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/export-formats.ts",
       "tests": [
-        "packages/artboard/src/export/svg.test.ts › a page is an svg with its size, background and fonts",
-        "packages/artboard/src/mount-exports.test.ts › the artboard exports SVG, HTML, video, GIF and a project file without its dialog"
+        "e2e/web/artboard-export.nightly.spec.ts › SVG from the Export dialog reads back",
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Current page writes the page in view alone"
       ],
       "status": "partial",
-      "note": "pageToSvg is asserted; svgExport/exportSvg are mocked in mount-exports and no test exports SVG from the dialog and reads the file"
+      "note": "E2E written, not yet run: the SVG written through the dialog parsed (size, fills, text; current page alone, All as a ZIP of two)"
     },
     {
       "id": "export.gladoffice",
@@ -2941,9 +2939,10 @@
       "label": "Remove image",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/BackgroundPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "setPageBackgroundImage(undefined) never asserted"
+      "tests": [
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › Remove image takes the picture off the page"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.background.Background image",
@@ -2962,10 +2961,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/BackgroundPanel.svelte",
       "tests": [
-        "e2e/web/slides-background.spec.ts › format background applies a picture to all slides"
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › Stretch switches a tiled picture back"
       ],
-      "status": "partial",
-      "note": "only the default stretch is asserted; switching back from tile to stretch is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.background.Tile",
@@ -2983,10 +2981,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/BackgroundPanel.svelte",
       "tests": [
-        "packages/artboard/src/export/svg.test.ts › a stretched picture fills the page; a tiled one repeats at its tile size"
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › Transparency writes the picture"
       ],
-      "status": "partial",
-      "note": "export draws a stored transparency; the slider writing it through setPageBackgroundImage is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.background.Hide background graphics",
@@ -3049,36 +3046,41 @@
       "label": "3-D",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ChartControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "threeD toggle written inline, never asserted"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › 3-D switches a clustered column chart",
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › 3-D is not offered"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.chart.Clustered",
       "label": "Clustered",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ChartControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "grouping segmented control untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Clustered, Stacked and 100% stacked set the grouping"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.chart.Stacked",
       "label": "Stacked",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ChartControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "grouping segmented control untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Clustered, Stacked and 100% stacked set the grouping"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.chart.100% stacked",
       "label": "100% stacked",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ChartControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "grouping segmented control untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Clustered, Stacked and 100% stacked set the grouping"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.chart.Edit data",
@@ -3108,26 +3110,30 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ChartControls.svelte",
       "tests": [
-        "e2e/web/slides-charts.spec.ts › a chart is inserted, edited and saved as pptx"
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Chart elements: the axis titles",
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › a pie offers data labels"
       ],
-      "status": "partial",
-      "note": "chart title tested; axis titles and legend untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.chart.Data labels",
       "label": "Data labels",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ChartControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Chart elements: the axis titles, data labels"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.chart.Gridlines",
       "label": "Gridlines",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ChartControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Chart elements: the axis titles, data labels and gridlines"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.chart.Chart styles",
@@ -3144,9 +3150,10 @@
       "label": "Chart colors",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ChartControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "palette switch (and clearing series colours) untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Chart colors switches the palette and clears"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.chart-data.Edit data",
@@ -3162,35 +3169,40 @@
       "label": "Series name",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Series name, Add series and Delete"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.chart-data.Color",
       "label": "Color",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "series colour picker in Edit data"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Color sets a series"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.chart-data.Delete",
       "label": "Delete",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "ChartDataDialog.test clicks a Delete but asserts only the switch state"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Series name, Add series and Delete"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.chart-data.Chart type",
       "label": "Chart type",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "per-series type (combo) in Edit data"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Chart type per series"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.chart-data.Categories",
@@ -3209,19 +3221,19 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
       "tests": [
-        "packages/artboard/src/components/toolbar/ChartDataDialog.test.ts › stays on while the data is edited"
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Color single values: a value"
       ],
-      "status": "partial",
-      "note": "only the switch state is asserted; no test sets a per-value colour and applies it"
+      "status": "covered"
     },
     {
       "id": "dialog.chart-data.Add series",
       "label": "Add series",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "narrow-slides-dialogs clicks it but asserts nothing about the new series"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Series name, Add series and Delete"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.chart-data.Add category",
@@ -3240,18 +3252,19 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
       "tests": [
-        "packages/artboard/src/chart/data.test.ts › Paste data fills the chart grid from TSV and from an HTML table"
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Paste data fills the grid from the clipboard"
       ],
-      "status": "partial",
-      "note": "via fillChartData; the button (clipboard read, toast) is untested"
+      "status": "covered"
     },
     {
       "id": "dialog.chart-data.Cancel",
       "label": "Cancel",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/chart-options.test.ts › Cancel closes without changing the chart"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.chart-data.Apply",
@@ -3300,19 +3313,19 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
       "tests": [
-        "packages/artboard/src/utils/custom.test.ts › a look pasted on a group marks its children"
+        "packages/artboard/src/components/panels/bars.test.ts › Paste style gives the selection the copied look"
       ],
-      "status": "partial",
-      "note": "only the custom marks are asserted, not the pasted values; the toolbar button is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.context.Opacity",
       "label": "Opacity",
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "opacity slider (updateElements opacity) untested"
+      "tests": [
+        "packages/artboard/src/components/panels/bars.test.ts › the Opacity slider sets the opacity"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.context.Auto layout, sizing and breakpoints",
@@ -3356,10 +3369,10 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
       "tests": [
-        "packages/artboard/src/utils/custom.test.ts › moving, sizing, content and derived syncs record nothing"
+        "packages/artboard/src/components/panels/bars.test.ts › Position's W, H and Rotate fields",
+        "packages/artboard/src/components/panels/bars.test.ts › at a website's phone width W and H write that breakpoint"
       ],
-      "status": "partial",
-      "note": "updateElements width is called, but only the custom marks are asserted; the breakpoint writeLayout path is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.context.H",
@@ -3367,10 +3380,10 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
       "tests": [
-        "packages/artboard/src/utils/custom.test.ts › moving, sizing, content and derived syncs record nothing"
+        "packages/artboard/src/components/panels/bars.test.ts › Position's W, H and Rotate fields",
+        "packages/artboard/src/components/panels/bars.test.ts › at a website's phone width W and H write that breakpoint"
       ],
-      "status": "partial",
-      "note": "height through the field and the breakpoint writeLayout path are untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.context.Rotate",
@@ -3378,10 +3391,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › ungrouping a rotated group preserves child page positions"
+        "packages/artboard/src/components/panels/bars.test.ts › Position's W, H and Rotate fields"
       ],
-      "status": "partial",
-      "note": "updateElements rotation is used as a setup step; the field itself is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.context.Lock",
@@ -3446,11 +3458,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › aligns a single element to the page",
-        "packages/artboard/src/store/editorStore.test.ts › reorders front/back/forward/backward"
+        "packages/artboard/src/components/panels/bars.test.ts › Position opens its popover, showing the selected element"
       ],
-      "status": "partial",
-      "note": "align and layer order covered via store functions; the popover itself is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.context.Distribute H",
@@ -3469,10 +3479,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › distributes three elements evenly"
+        "packages/artboard/src/components/panels/bars.test.ts › Distribute V spaces three selected elements"
       ],
-      "status": "partial",
-      "note": "only distributeSelection('h') is tested"
+      "status": "covered"
     },
     {
       "id": "toolbar.effects.Effects: shadow, outline, highlight",
@@ -3499,9 +3508,10 @@
       "label": "Stop preview",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/EmbedControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the toolbar toggle back to the placeholder is untested (only deselecting is)"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Preview loads this embed and Stop preview goes back"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.embed.Preview",
@@ -3509,11 +3519,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/EmbedControls.svelte",
       "tests": [
-        "packages/artboard/src/embed/embed.test.ts › loads nothing until Preview",
-        "e2e/web/embed.spec.ts › an embed loads nothing until Preview"
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Preview loads this embed"
       ],
-      "status": "partial",
-      "note": "tests press the canvas Preview button (same embedUi.previewing state); the toolbar button is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.flip.Flip horizontally",
@@ -3531,27 +3539,29 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/FlipButtons.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › the image toolbar flips the selected image"
+        "packages/artboard/src/components/panels/bars.test.ts › Flip vertically mirrors the selected picture"
       ],
-      "status": "partial",
-      "note": "only flipH is clicked and asserted"
+      "status": "covered"
     },
     {
       "id": "toolbar.form.Bold",
       "label": "Bold",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/FormControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "form control Bold (fontWeight toggle) untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Bold switches the control"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.form.Radius",
       "label": "Radius",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/FormControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Radius sets the control"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.form.Form control",
@@ -3578,18 +3588,20 @@
       "label": "Line weight",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/GeneratedControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "icon stroke width slider untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Line weight sets a Lucide icon"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.generated.QR code link or text",
       "label": "QR code link or text",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/GeneratedControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "QR re-encode on commit untested (only createQrImage is)"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › QR code link or text re-encodes"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.image.Crop image",
@@ -3623,9 +3635,10 @@
       "label": "Radius",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "image corner radius field untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Radius rounds the corners"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.image.Crop to shape",
@@ -3655,10 +3668,10 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
       "tests": [
-        "packages/artboard/src/components/canvas/placeholders.test.ts › a picture that cannot be read shows the could-not-import toast"
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Upload image opens the file chooser, whose file replaces",
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › with a picture library, Upload image in the Replace menu"
       ],
-      "status": "partial",
-      "note": "via replaceImageFromFile; the file input wiring from the button and menu item is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.image.Crop",
@@ -3676,18 +3689,20 @@
       "label": "Filters",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "filter sliders untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Filters set each filter"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.image.Reset",
       "label": "Reset",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "reset to NEUTRAL_FILTERS untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Filters set each filter and Reset makes them neutral"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.image.None",
@@ -3735,44 +3750,55 @@
       "label": "Line kind",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/LineControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "line element kind select (setLineKind) untested; only the shape outline kind is"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Line kind gives the line a drawn kind"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.link.Link",
       "label": "Link",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/LinkPopover.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+K opens the popover but no link is ever set from it; LinkPopover.test only checks the shown address"
+      "tests": [
+        "packages/artboard/src/components/toolbar/link.test.ts › Apply links the element to the typed address",
+        "packages/artboard/src/components/toolbar/link.test.ts › Go to page links the element"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.link.Apply",
       "label": "Apply",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/LinkPopover.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "applyUrl (normalizeLinkUrl + setLink) untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/link.test.ts › Apply links the element to the typed address",
+        "packages/artboard/src/components/toolbar/link.test.ts › Enter applies too",
+        "packages/artboard/src/components/toolbar/link.test.ts › an unsafe address is refused",
+        "packages/artboard/src/components/toolbar/link.test.ts › Apply links only the selected characters"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.link.Remove link",
       "label": "Remove link",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/LinkPopover.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/link.test.ts › Remove link deletes the link",
+        "packages/artboard/src/components/toolbar/link.test.ts › Apply links only the selected characters, blue and underlined; Remove link unlinks them"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.media.Stop",
       "label": "Stop",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/MediaControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "clicked in background-music.spec with no assertion"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Play and Stop start and stop this clip"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.media.Play",
@@ -3789,9 +3815,10 @@
       "label": "Loop",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/MediaControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "clicked in slides-media.spec with no assertion on loop"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Loop switches looping on and off"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.media.Start automatically in a show",
@@ -3799,26 +3826,29 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/MediaControls.svelte",
       "tests": [
-        "packages/artboard/src/animation/effects.test.ts › Start automatically sees a Play with the page"
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Start automatically in a show adds and removes"
       ],
-      "status": "partial",
-      "note": "via setPlaysWithSlide; the toolbar click in slides-media.spec asserts nothing"
+      "status": "covered"
     },
     {
       "id": "toolbar.media.Volume",
       "label": "Volume",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/MediaControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Volume is stored as a fraction"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.media.Use this frame as the poster",
       "label": "Use this frame as the poster",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/MediaControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Use this frame as the poster works only while playing"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.page.Format background",
@@ -3867,10 +3897,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/PageControls.svelte",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › add/duplicate/delete/move pages"
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › Add scene adds a scene to a video"
       ],
-      "status": "partial",
-      "note": "via addPage; the video 30-minute limit in addScene is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.page.Add page",
@@ -3942,10 +3971,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/PageControls.svelte",
       "tests": [
-        "packages/artboard/src/utils/recolor.test.ts › replaces a color everywhere and keeps alpha"
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › a swatch’s colour picker replaces that colour"
       ],
-      "status": "partial",
-      "note": "via replaceColorFn; the Colors popover and its swatch pickers are untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.page.Bulk create",
@@ -3953,60 +3981,69 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/PageControls.svelte",
       "tests": [
-        "packages/artboard/src/utils/bulk.test.ts › finds fields and fills one page per record",
-        "packages/artboard/src/utils/bulk.test.ts › the page toolbar shows Bulk create only"
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › Bulk create opens the bulk dialog"
       ],
-      "status": "partial",
-      "note": "fill logic and visibility tested; the toolbar button opening the dialog is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.picture-fill.Image or texture fill",
       "label": "Image or texture fill",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/PictureFillPopover.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test opens the shape picture-fill popover"
+      "tests": [
+        "packages/artboard/src/components/toolbar/picture-fill.test.ts › Image or texture fill opens the picture fill"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.picture-fill.Remove image",
       "label": "Remove image",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/PictureFillPopover.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/picture-fill.test.ts › Remove image takes the picture off and leaves the fill colour"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.picture-fill.Insert image",
       "label": "Insert image",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/PictureFillPopover.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/picture-fill.test.ts › Insert image fills the shape with the picked picture"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.picture-fill.Stretch",
       "label": "Stretch",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/PictureFillPopover.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/picture-fill.test.ts › Tile repeats the picture at its own size, Stretch fits it again"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.picture-fill.Tile",
       "label": "Tile",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/PictureFillPopover.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/picture-fill.test.ts › Tile repeats the picture at its own size, Stretch fits it again"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.picture-fill.Transparency",
       "label": "Transparency",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/PictureFillPopover.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/picture-fill.test.ts › Transparency sets how much of the picture shows through"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.recolor.Shuffle accent colors",
@@ -4023,11 +4060,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/RecolorPanel.svelte",
       "tests": [
-        "packages/artboard/src/utils/recolor.test.ts › maps light and dark neutrals too, keeping lightness order",
-        "packages/artboard/src/utils/recolor.test.ts › recolors text that became unreadable on the page background"
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › Whole design maps the background too"
       ],
-      "status": "partial",
-      "note": "via wholePaletteMapping + fixTextContrast; applyPalette in the panel is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.recolor.Accents only",
@@ -4035,19 +4070,19 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/RecolorPanel.svelte",
       "tests": [
-        "packages/artboard/src/utils/recolor.test.ts › maps accents onto a palette by lightness and keeps neutrals"
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › Accents only maps the accents"
       ],
-      "status": "partial",
-      "note": "via paletteMapping + mapDocColors; applyPalette in the panel is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.recolor.Shuffle",
       "label": "Shuffle",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/RecolorPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "accent rotation is inline in RecolorPanel, untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/page-controls.test.ts › Shuffle rotates the accent colours"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.result.Formula",
@@ -4096,10 +4131,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TableControls.svelte",
       "tests": [
-        "packages/artboard/src/utils/table.test.ts › rows and columns insert and delete, keeping the box their sum"
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Insert row above puts a new row"
       ],
-      "status": "partial",
-      "note": "only insertRow 'below' is tested"
+      "status": "covered"
     },
     {
       "id": "toolbar.table.Insert row below",
@@ -4118,10 +4152,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TableControls.svelte",
       "tests": [
-        "packages/artboard/src/utils/table.test.ts › rows and columns insert and delete, keeping the box their sum"
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Insert column left puts a new column"
       ],
-      "status": "partial",
-      "note": "only insertColumn 'right' is tested"
+      "status": "covered"
     },
     {
       "id": "toolbar.table.Insert column right",
@@ -4196,16 +4229,21 @@
       "label": "All borders",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TableControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › All borders keeps a wider border width",
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › No borders sets the width to 0"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.table.No borders",
       "label": "No borders",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TableControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › No borders sets the width to 0"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.table-style.Table style",
@@ -4223,10 +4261,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TableStylePopover.svelte",
       "tests": [
-        "packages/artboard/src/utils/table.test.ts › a right-to-left table puts the first column on the right"
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Table style › Right to left"
       ],
-      "status": "partial",
-      "note": "the rtl layout is tested on the model; the switch is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.textbox.Text box options",
@@ -4254,10 +4291,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
       "tests": [
-        "packages/artboard/src/utils/fontSteps.test.ts › grow and shrink follow PowerPoint's font sizes in a deck"
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Decrease font size steps the box down"
       ],
-      "status": "partial",
-      "note": "stepFontPx(-1) tested; the button (stepFont -1) is not"
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Font size",
@@ -4284,9 +4320,10 @@
       "label": "Text highlight color",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "highlight swatches (styleText highlight) untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Text highlight color marks the selected characters"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Bold",
@@ -4294,20 +4331,21 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
       "tests": [
-        "e2e/web/design-panel.spec.ts › reset design returns a hand-edited element to the design items",
-        "packages/artboard/src/store/editorStore.test.ts › a text edit session with style commands is one undo step"
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Bold sets weight 700 on the whole box",
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Bold on a selection makes only the selected characters 700"
       ],
-      "status": "partial",
-      "note": "styleText fontWeight 700 tested; the toolbar click asserts only the custom mark; toggling off untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Weight and width",
       "label": "Weight and width",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "font axes popover untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Weight and width: the Weight slider",
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Weight and width on a family without a width axis"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Weight",
@@ -4315,10 +4353,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › a text edit session with style commands is one undo step"
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Weight and width: the Weight slider"
       ],
-      "status": "partial",
-      "note": "styleText fontWeight tested; the slider is not"
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Width",
@@ -4326,37 +4363,39 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
       "tests": [
-        "packages/artboard/src/text/axes.test.ts › runs keep font width canonical"
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Weight and width: the Weight slider sets the weight and Width the font stretch"
       ],
-      "status": "partial",
-      "note": "styleRange fontStretch tested; the slider through styleText is not"
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Italic",
       "label": "Italic",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "toggleText italic untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Italic, Underline and Strikethrough each switch"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Underline",
       "label": "Underline",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "toggleText underline untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Italic, Underline and Strikethrough each switch"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Strikethrough",
       "label": "Strikethrough",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "toggleText strike untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Italic, Underline and Strikethrough each switch"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Superscript",
@@ -4374,10 +4413,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
       "tests": [
-        "e2e/web/slides-editing.spec.ts › a text box takes Enter to edit, and superscript from the toolbar"
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Subscript lowers the text"
       ],
-      "status": "partial",
-      "note": "same toggleText baseline path; sub itself untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Clear formatting",
@@ -4385,10 +4423,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
       "tests": [
-        "packages/artboard/src/text/runs.test.ts › clears formatting"
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Clear formatting with a selection"
       ],
-      "status": "partial",
-      "note": "clearRunStyles tested; clearFormatting with a selection (styleRange baseStyle) untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Decrease list level",
@@ -4396,10 +4433,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
       "tests": [
-        "e2e/web/slides-editing.spec.ts › align and indent paragraphs from the toolbar and the keyboard"
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Decrease list level lowers the level"
       ],
-      "status": "partial",
-      "note": "only indentText(+1) from the toolbar is asserted"
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Increase list level",
@@ -4417,19 +4453,19 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
       "tests": [
-        "e2e/web/slides-text.spec.ts › text box margins, wrapping and paragraph direction"
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Text direction: the vertical directions"
       ],
-      "status": "partial",
-      "note": "paragraph RTL tested; vertical text directions (data-direction) untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Left-to-right",
       "label": "Left-to-right",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "switching a paragraph back to LTR untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Left-to-right switches a right-to-left paragraph back"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Right-to-left",
@@ -4446,59 +4482,70 @@
       "label": "Columns",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "text columns untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Columns sets two columns"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Spacing",
       "label": "Spacing",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "column gap slider untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Columns sets two columns with a gap from Spacing"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Line height & letter spacing",
       "label": "Line height & letter spacing",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "popover untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Line height & letter spacing: line height"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Line height",
       "label": "Line height",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Line height & letter spacing: line height"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Letter spacing",
       "label": "Letter spacing",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Line height & letter spacing: line height, letter spacing"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Space before",
       "label": "Space before",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › space before and after"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Space after",
       "label": "Space after",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › space before and after"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Uppercase",
@@ -4516,27 +4563,30 @@
       "label": "Bulleted list",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "listStyle toggle untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Bulleted list and Numbered list switch"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Numbered list",
       "label": "Numbered list",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "listStyle toggle untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Bulleted list and Numbered list switch"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.Bullets and numbering",
       "label": "Bullets and numbering",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "bullet/number gallery, start at, colour and size untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Bullets and numbering picks a bullet"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.text.WordArt styles",
@@ -4564,9 +4614,10 @@
       "label": "No color",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TextControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "clearing the text highlight untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/text-format.test.ts › Text highlight color marks the selected characters and No color clears it"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.top.Export video",
@@ -4606,10 +4657,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [
-        "packages/artboard/src/components/video/wording.test.ts › a video says scene where a design says page"
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › Resize video opens the resize dialog"
       ],
-      "status": "partial",
-      "note": "only the label in a video is checked; resizing a video is not"
+      "status": "covered"
     },
     {
       "id": "toolbar.top.Resize design",
@@ -4649,10 +4699,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/myTemplates.test.ts › my templates head the Slides Templates panel and apply like library templates"
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › Save as template keeps the deck in My templates"
       ],
-      "status": "partial",
-      "note": "saveMyTemplate(templateFromDeck) tested from the Templates panel button; the File menu entry is untested"
+      "status": "covered"
     },
     {
       "id": "toolbar.top.Search all commands (Ctrl+K)",
@@ -4758,18 +4807,20 @@
       "label": "From beginning",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "startShow(beginning) untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › From beginning presents from the first slide"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.top.From current slide",
       "label": "From current slide",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "startShow(current) untested"
+      "tests": [
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › From current slide presents"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.top.Custom slide show…",
@@ -4786,9 +4837,10 @@
       "label": "Undo",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/BulkCreateDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the toast Undo after Bulk create"
+      "tests": [
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Bulk create's toast Undo takes the created pages back"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.bulk.Bulk create",
@@ -4837,8 +4889,10 @@
       "label": "Cancel",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/EquationDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/elements-insert.test.ts › the Equation dialog's Cancel inserts nothing"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.export.Export",
@@ -4854,9 +4908,10 @@
       "label": "Current scene",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "only its pressed state is asserted (ExportDialog.test); no export of the current scene alone"
+      "tests": [
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Current scene in a video writes the scene in view alone"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.export.Current page",
@@ -4864,11 +4919,9 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
       "tests": [
-        "packages/artboard/src/components/dialogs/ExportDialog.test.ts › a design exports its current page by default",
-        "e2e/web/design.spec.ts › a design exports as PNG and JPG at its size"
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Current page writes the page in view alone, All writes every page in one ZIP"
       ],
-      "status": "partial",
-      "note": "default pressed state asserted; exports run on one-page designs, so writing only the current page of several is untested"
+      "status": "covered"
     },
     {
       "id": "dialog.export-footer.Exporting…",
@@ -4898,10 +4951,9 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ExportFooter.svelte",
       "tests": [
-        "apps/web/tests/editor-runtime-error-report.test.ts › an editor frame opens the issue page"
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Report on GitHub after a failed export reports that failure"
       ],
-      "status": "partial",
-      "note": "via copyEditorError; the button after a failed export is not clicked (its target leaves the app)"
+      "status": "covered"
     },
     {
       "id": "dialog.export-footer.Copy this page as an image",
@@ -4941,10 +4993,9 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › the HTML format choice uses kind defaults and exports the remembered choice"
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › HTML's Export as writes Slides, Website, App or Pages"
       ],
-      "status": "partial",
-      "note": "HTML per document kind is tested; switching Export as in the dialog is not"
+      "status": "covered"
     },
     {
       "id": "dialog.export-html.Website",
@@ -4952,10 +5003,9 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › the HTML format choice uses kind defaults and exports the remembered choice"
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › HTML's Export as writes Slides, Website, App or Pages"
       ],
-      "status": "partial",
-      "note": "HTML per document kind is tested; switching Export as in the dialog is not"
+      "status": "covered"
     },
     {
       "id": "dialog.export-html.App",
@@ -4963,10 +5013,9 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › the HTML format choice uses kind defaults and exports the remembered choice"
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › HTML's Export as writes Slides, Website, App or Pages"
       ],
-      "status": "partial",
-      "note": "HTML per document kind is tested; switching Export as in the dialog is not"
+      "status": "covered"
     },
     {
       "id": "dialog.export-html.Pages",
@@ -4974,10 +5023,9 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › the HTML format choice uses kind defaults and exports the remembered choice"
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › HTML's Export as writes Slides, Website, App or Pages"
       ],
-      "status": "partial",
-      "note": "HTML per document kind is tested; switching Export as in the dialog is not"
+      "status": "covered"
     },
     {
       "id": "dialog.export-html.Responsive HTML and CSS written by your AI provider, opened as code",
@@ -5015,10 +5063,10 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
       "tests": [
-        "e2e/web/narrow-design-dialogs.spec.ts › phone resize export and print remain operable"
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › switching back to Resize this design from copies resizes in place again",
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › W and H typed in Resize this design are the size the design gets"
       ],
-      "status": "partial",
-      "note": "mode switch; the phone spec resizes without asserting the new size"
+      "status": "covered"
     },
     {
       "id": "dialog.resize.Create resized copies",
@@ -5056,10 +5104,10 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
       "tests": [
-        "e2e/web/narrow-design-dialogs.spec.ts › phone resize export and print remain operable"
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › W and H typed in Resize this design are the size the design gets",
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › W and H are kept within 50 and 8000 px"
       ],
-      "status": "partial",
-      "note": "filled, but the resulting width is not asserted"
+      "status": "covered"
     },
     {
       "id": "dialog.resize.H",
@@ -5067,10 +5115,10 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
       "tests": [
-        "e2e/web/narrow-design-dialogs.spec.ts › phone resize export and print remain operable"
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › W and H typed in Resize this design are the size the design gets",
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › W and H are kept within 50 and 8000 px"
       ],
-      "status": "partial",
-      "note": "filled, but the resulting height is not asserted"
+      "status": "covered"
     },
     {
       "id": "dialog.resize.Resize",
@@ -5078,12 +5126,10 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ResizeDialog.svelte",
       "tests": [
-        "packages/artboard/src/components/canvas/SizeChooser.test.ts › choosing 9:16 makes the video vertical in one undo step",
-        "packages/artboard/src/utils/resize.test.ts › never distorts shapes",
-        "e2e/web/narrow-design-dialogs.spec.ts › phone resize export and print remain operable"
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › W and H typed in Resize this design are the size the design gets",
+        "packages/artboard/src/components/dialogs/dialog-effects.test.ts › Resize without re-lay-out keeps the elements where they were"
       ],
-      "status": "partial",
-      "note": "via editor.resizeDoc and the resize util; the dialog Resize (W/H, scale switch) has no assertion"
+      "status": "covered"
     },
     {
       "id": "dialog.zoom.Insert Section Zoom",
@@ -5109,10 +5155,9 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ZoomDialog.svelte",
       "tests": [
-        "e2e/web/narrow-slides-dialogs.spec.ts › Slides phone equation header footer and zoom dialogs apply or cancel"
+        "packages/artboard/src/components/panels/elements-insert.test.ts › the Zoom dialog's Cancel inserts nothing"
       ],
-      "status": "partial",
-      "note": "asserts the dialog closes, not that nothing was inserted"
+      "status": "covered"
     },
     {
       "id": "dialog.zoom.Insert",
@@ -5210,9 +5255,10 @@
       "label": "Remove shades",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/DesignPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "editor.removeRamp untested"
+      "tests": [
+        "packages/artboard/src/components/panels/design-shades.test.ts › Remove shades removes that ramp alone"
+      ],
+      "status": "covered"
     },
     {
       "id": "panel.design.Back to the template’s design",
@@ -5261,11 +5307,9 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/DesignPanel.svelte",
       "tests": [
-        "e2e/web/textures.spec.ts › a texture on the background and shades on shapes",
-        "packages/artboard/src/utils/ramp.test.ts › addRamp keeps one ramp per colour"
+        "packages/artboard/src/components/panels/design-shades.test.ts › Make shades from the selection adds a ramp of the selected colour"
       ],
-      "status": "partial",
-      "note": "editor.addRamp is exercised through the colour picker button; the Design panel button (selection colour) is not clicked"
+      "status": "covered"
     },
     {
       "id": "panel.design.Change layout",
@@ -5347,10 +5391,10 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
       "tests": [
-        "packages/artboard/src/media/screenRecording.test.ts › records what is shared until it stops, as a webm file"
+        "packages/artboard/src/components/panels/elements-insert.test.ts › Screen recording inserts the recording as a video once it stops",
+        "packages/artboard/src/components/panels/elements-insert.test.ts › a recording that stops with nothing recorded inserts nothing"
       ],
-      "status": "partial",
-      "note": "via startScreenRecording; inserting the recording as a video after Stop is untested"
+      "status": "covered"
     },
     {
       "id": "panel.elements.Equation",
@@ -5378,18 +5422,22 @@
       "label": "Section Zoom",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "insertSectionZooms untested; the phone spec only opens and cancels the dialog"
+      "tests": [
+        "packages/artboard/src/components/panels/elements-insert.test.ts › Section Zoom inserts a zoom to the picked section",
+        "packages/artboard/src/components/panels/elements-insert.test.ts › Section Zoom and Summary Zoom wait for sections"
+      ],
+      "status": "covered"
     },
     {
       "id": "panel.elements.Summary Zoom",
       "label": "Summary Zoom",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "insertSummaryZoom untested"
+      "tests": [
+        "packages/artboard/src/components/panels/elements-insert.test.ts › Summary Zoom adds a summary slide in its own section",
+        "packages/artboard/src/components/panels/elements-insert.test.ts › Section Zoom and Summary Zoom wait for sections"
+      ],
+      "status": "covered"
     },
     {
       "id": "panel.elements.Insert table",
@@ -5426,8 +5474,10 @@
       "label": "Cancel",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/panels/EmbedDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/elements-insert.test.ts › the Embed dialog's Cancel inserts nothing"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.embed.Insert",
@@ -5464,8 +5514,10 @@
       "label": "Show more icons",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/IconsSection.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/panel-effects.test.ts › Show more icons lists every featured icon"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.insert-table.Insert table",
@@ -5481,8 +5533,10 @@
       "label": "Cancel",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/panels/InsertTableDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/elements-insert.test.ts › Insert Table's Cancel inserts nothing"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.insert-table.Insert",
@@ -5519,10 +5573,9 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/LayersPanel.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › the Layers panel lists elements and hides and locks them"
+        "packages/artboard/src/components/panels/bars.test.ts › a row's Show and Unlock buttons"
       ],
-      "status": "partial",
-      "note": "Hide asserted through the same toggle; showing again is not"
+      "status": "covered"
     },
     {
       "id": "panel.layers.Hide",
@@ -5540,10 +5593,9 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/LayersPanel.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › the Layers panel lists elements and hides and locks them"
+        "packages/artboard/src/components/panels/bars.test.ts › a row's Show and Unlock buttons"
       ],
-      "status": "partial",
-      "note": "Lock asserted through the same toggle; unlocking is not"
+      "status": "covered"
     },
     {
       "id": "panel.layers.Lock",
@@ -5610,9 +5662,10 @@
       "label": "Close panel",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/PanelContent.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "narrow-slides-dialogs.spec clicks it without asserting the panel closed"
+      "tests": [
+        "packages/artboard/src/components/panels/bars.test.ts › Close panel closes the open panel"
+      ],
+      "status": "covered"
     },
     {
       "id": "panel.rail.Resize side panel",
@@ -5651,11 +5704,9 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
       "tests": [
-        "e2e/web/slides-rail.spec.ts › outline view lists the slides and reading view plays",
-        "e2e/web/slides-rail.spec.ts › the slide sorter reorders and opens slides"
+        "packages/artboard/src/components/panels/bars.test.ts › Normal leaves Outline view and Slide Sorter"
       ],
-      "status": "partial",
-      "note": "Outline view and Slide Sorter are toggled on; toggling back with Normal is never asserted"
+      "status": "covered"
     },
     {
       "id": "panel.status.Outline view",
@@ -5755,9 +5806,10 @@
       "label": "All sizes",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the deck size switch in the panel; only the Home gallery All sizes is tested"
+      "tests": [
+        "packages/artboard/src/components/panels/templates-filters.test.ts › a deck's size switch shows one size's templates, and All sizes every one"
+      ],
+      "status": "covered"
     },
     {
       "id": "panel.templates.Category",
@@ -5776,20 +5828,21 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
       "tests": [
-        "e2e/web/catalog-split.spec.ts › template search applies a template from its category",
-        "e2e/web/narrow-design-dialogs.spec.ts › phone templates and command dialogs remain operable"
+        "packages/artboard/src/components/panels/templates-filters.test.ts › a design's Size menu keeps the templates of the size chosen",
+        "packages/artboard/src/components/panels/templates-filters.test.ts › a deck's size switch shows one size's templates"
       ],
-      "status": "partial",
-      "note": "selected, but the filtered tiles are not asserted"
+      "status": "covered"
     },
     {
-      "id": "panel.templates.Search",
-      "label": "Search",
+      "id": "panel.templates.Retry",
+      "label": "Retry",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the panel Retry button (label Search) after a failed load; only the Home gallery retry is tested"
+      "tests": [
+        "packages/artboard/src/components/panels/templates-filters.test.ts › a failed template load offers Retry, which loads them again"
+      ],
+      "status": "covered",
+      "note": "the button now reads Retry (was t('Search')): the entry id becomes panel.templates.Retry; data-command=\"panel.templates.Retry\""
     },
     {
       "id": "panel.uploads.Uploads",
@@ -5816,8 +5869,10 @@
       "label": "Remove upload",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/UploadsPanel.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/panel-effects.test.ts › Remove upload takes the upload out of the panel and out of storage"
+      ],
+      "status": "covered"
     },
     {
       "id": "panel.uploads.Import HyperFrames composition",
@@ -5825,11 +5880,9 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/UploadsPanel.svelte",
       "tests": [
-        "packages/artboard/src/export/hyperframes/read.test.ts › an imported scene goes after the last scene",
-        "packages/artboard/src/components/panels/UploadsPanel.test.ts › Import HyperFrames composition sits under For developers"
+        "packages/artboard/src/components/panels/panel-effects.test.ts › Import HyperFrames composition adds the composition as a new scene"
       ],
-      "status": "partial",
-      "note": "via withImportedScene; the button (file pick, replaceDocument, notice) is untested"
+      "status": "covered"
     },
     {
       "id": "panel.uploads.SVG assets",
@@ -5847,25 +5900,31 @@
       "label": "Pick color from screen",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/ColorPicker.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "EyeDropper (Chromium only)"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Pick color from screen sets the colour the eyedropper picked",
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › the eyedropper is offered only where the browser has one"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.color.Add stop",
       "label": "Add stop",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/ColorPicker.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Add stop adds a stop in the middle, up to four"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.color.Remove stop",
       "label": "Remove stop",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/ColorPicker.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Remove stop removes the chosen stop, keeping at least two"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.color.Make shades from this color",
@@ -5882,8 +5941,10 @@
       "label": "Radial",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/ColorPicker.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Radial makes the gradient radial, and pressed again linear"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.font.Font family",
@@ -5900,85 +5961,100 @@
       "label": "Color",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/HexAlphaPicker.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "saturation/brightness area; only the hex field is tested"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › the colour square sets saturation and brightness"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.hex-alpha.Hue",
       "label": "Hue",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/HexAlphaPicker.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › the hue bar turns the hue"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.hex-alpha.Opacity",
       "label": "Opacity",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/HexAlphaPicker.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › the opacity bar sets the alpha of the colour"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.texture.Tint",
       "label": "Tint",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/TexturePicker.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Two colors gives the texture an ink and a ground, Tint goes back to one colour"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.texture.Two colors",
       "label": "Two colors",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/TexturePicker.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Two colors gives the texture an ink and a ground, Tint goes back to one colour"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.texture.Scale",
       "label": "Scale",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/TexturePicker.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "pickers.test checks only the slider names"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Scale, Contrast and Opacity set the texture"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.texture.Contrast",
       "label": "Contrast",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/TexturePicker.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "pickers.test checks only the slider names"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Scale, Contrast and Opacity set the texture"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.texture.Opacity",
       "label": "Opacity",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/TexturePicker.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "pickers.test checks only the slider names"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Scale, Contrast and Opacity set the texture"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.texture.Remove texture",
       "label": "Remove texture",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/TexturePicker.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Remove texture takes the texture fill away"
+      ],
+      "status": "covered"
     },
     {
       "id": "picker.texture.Shuffle",
       "label": "Shuffle",
       "surface": "picker",
       "defined": "packages/artboard/src/components/pickers/TexturePicker.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the texture seed is tested in procedural.test, the button is not"
+      "tests": [
+        "packages/artboard/src/components/pickers/picker-effects.test.ts › Shuffle draws the texture again from another seed"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.print.Print",
@@ -5996,16 +6072,20 @@
       "label": "Previous page",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/print/print-options.test.ts › Next page and Previous page step through the preview"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.print.Next page",
       "label": "Next page",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/print/print-options.test.ts › Next page and Previous page step through the preview"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.print.Full page",
@@ -6013,11 +6093,9 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
       "tests": [
-        "e2e/web/slides-print.spec.ts › print shows handouts, notes and ranges",
-        "packages/artboard/src/export/print.test.ts › a full page is the slide"
+        "packages/artboard/src/components/print/print-options.test.ts › Full page after Notes pages prints the slides at their own size"
       ],
-      "status": "partial",
-      "note": "the default layout is asserted; choosing Full page after another layout is not"
+      "status": "covered"
     },
     {
       "id": "dialog.print.All",
@@ -6025,18 +6103,19 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
       "tests": [
-        "e2e/web/slides-print.spec.ts › print shows handouts, notes and ranges"
+        "packages/artboard/src/components/print/print-options.test.ts › Current prints the slide in view alone, All every slide"
       ],
-      "status": "partial",
-      "note": "the default range is asserted; clicking All is not"
+      "status": "covered"
     },
     {
       "id": "dialog.print.Current",
       "label": "Current",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/print/print-options.test.ts › Current prints the slide in view alone, All every slide"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.print.Custom",
@@ -6065,10 +6144,9 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
       "tests": [
-        "packages/artboard/src/export/print.test.ts › Letter in the Americas, A4 elsewhere"
+        "packages/artboard/src/components/print/print-options.test.ts › Letter, A4, Portrait and Landscape size the printed paper"
       ],
-      "status": "partial",
-      "note": "the default paper by region is tested; choosing Letter in the dialog is not"
+      "status": "covered"
     },
     {
       "id": "dialog.print.Portrait",
@@ -6076,10 +6154,9 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
       "tests": [
-        "packages/artboard/src/export/print.test.ts › grids follow the orientation"
+        "packages/artboard/src/components/print/print-options.test.ts › Letter, A4, Portrait and Landscape size the printed paper"
       ],
-      "status": "partial",
-      "note": "via handoutGrid; the dialog switch is not used"
+      "status": "covered"
     },
     {
       "id": "dialog.print.Landscape",
@@ -6087,35 +6164,39 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
       "tests": [
-        "packages/artboard/src/export/print.test.ts › grids follow the orientation"
+        "packages/artboard/src/components/print/print-options.test.ts › Letter, A4, Portrait and Landscape size the printed paper"
       ],
-      "status": "partial",
-      "note": "via handoutGrid; the dialog switch is not used"
+      "status": "covered"
     },
     {
       "id": "dialog.print.Color",
       "label": "Color",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "colour mode"
+      "tests": [
+        "packages/artboard/src/components/print/print-options.test.ts › Color, Grayscale and Black and white set the preview and the printed sheets"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.print.Grayscale",
       "label": "Grayscale",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/print/print-options.test.ts › Color, Grayscale and Black and white set the preview and the printed sheets"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.print.Black and white",
       "label": "Black and white",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/print/print-options.test.ts › Color, Grayscale and Black and white set the preview and the printed sheets"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.print.Print hidden slides",
@@ -6132,8 +6213,10 @@
       "label": "Frame slides",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/print/print-options.test.ts › Frame slides outlines every printed slide"
+      ],
+      "status": "covered"
     },
     {
       "id": "responsive.focal.Click the image where its subject is",
@@ -6684,9 +6767,10 @@
       "label": "Find previous",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/find/FindBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "step(-1) (button or Shift+Enter) untested"
+      "tests": [
+        "packages/artboard/src/components/panels/bars.test.ts › Find previous and Shift+Enter step back"
+      ],
+      "status": "covered"
     },
     {
       "id": "find.Find next",
@@ -6726,11 +6810,9 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/find/FindBar.svelte",
       "tests": [
-        "packages/artboard/src/find/find.test.ts › replaces one match keeping its run style",
-        "packages/artboard/src/find/find.test.ts › after Replace the next match shown is after the replacement"
+        "packages/artboard/src/components/panels/bars.test.ts › Replace… opens the replace row, and Replace replaces"
       ],
-      "status": "partial",
-      "note": "via replaceMatch and nextAfterReplace; the bar button is not clicked"
+      "status": "covered"
     },
     {
       "id": "find.Replace all",
@@ -6748,9 +6830,10 @@
       "label": "Replace…",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/find/FindBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the button that opens the replace row; the spec opens it with Ctrl+H"
+      "tests": [
+        "packages/artboard/src/components/panels/bars.test.ts › Replace… opens the replace row"
+      ],
+      "status": "covered"
     },
     {
       "id": "canvas.comments.Comments",
@@ -6758,38 +6841,40 @@
       "surface": "canvas",
       "defined": "packages/artboard/src/components/canvas/CommentBadges.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/deck.test.ts › follows PowerPoint's: paste options, new slide, background, hide, new comment",
-        "e2e/web/slides-comments.spec.ts › a comment is posted and deleted in the pane"
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a click on a comment badge opens the comments pane"
       ],
-      "status": "partial",
-      "note": "the badge is shown in e2e; its click (activePanel = comments) is never run"
+      "status": "covered"
     },
     {
       "id": "canvas.crop.Zoom",
       "label": "Zoom",
       "surface": "canvas",
       "defined": "packages/artboard/src/components/canvas/CropOverlay.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the crop zoom slider (cropScale) has no test"
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › the Zoom slider scales the picture"
+      ],
+      "status": "covered"
     },
     {
       "id": "canvas.crop.Cancel",
       "label": "Cancel",
       "surface": "canvas",
       "defined": "packages/artboard/src/components/canvas/CropOverlay.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Cancel restoring the initial crop has no test"
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › Cancel puts the crop back as it was and ends it",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › Cancel leaves no undo step and the document unchanged"
+      ],
+      "status": "covered"
     },
     {
       "id": "canvas.crop.Done",
       "label": "Done",
       "surface": "canvas",
       "defined": "packages/artboard/src/components/canvas/CropOverlay.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Done (stopCrop, one undo step) has no test"
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › Done keeps the crop and ends it, one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "canvas.embed.Preview",
@@ -6819,10 +6904,9 @@
       "surface": "canvas",
       "defined": "packages/artboard/src/components/canvas/GuidesLayer.svelte",
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › showing guides adds PowerPoint's centre guides; moving off the slide removes one"
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a horizontal guide is dragged to a new place"
       ],
-      "status": "partial",
-      "note": "moveGuide/dropGuide on a horizontal guide asserted in the store; dragging one on the canvas is not"
+      "status": "covered"
     },
     {
       "id": "canvas.media.Play",
@@ -6840,9 +6924,11 @@
       "label": "Rotate",
       "surface": "canvas",
       "defined": "packages/artboard/src/components/canvas/SelectionLayer.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the rotate handle drag (15 degree soft snap) has no test"
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › turns the element, snapping to 15° stops",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › turns freely with Shift held"
+      ],
+      "status": "covered"
     },
     {
       "id": "canvas.pen.Stop",
@@ -6979,6 +7065,18 @@
       "note": "via annotate.close() (Esc on the bar); the Done click itself untested"
     },
     {
+      "id": "annotate.Send",
+      "label": "Send to AI",
+      "surface": "annotate",
+      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "manual": true,
+      "tests": [
+        "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes and leaves with Esc"
+      ],
+      "status": "covered",
+      "note": "manual: its label is conditional (Send to AI / Send to {name}), no source regex finds it"
+    },
+    {
       "id": "gallery.filters.Made with",
       "label": "Made with",
       "surface": "gallery",
@@ -7041,8 +7139,8 @@
       "status": "covered"
     },
     {
-      "id": "gallery.Search",
-      "label": "Search",
+      "id": "gallery.Retry",
+      "label": "Retry",
       "surface": "gallery",
       "defined": "packages/artboard/src/gallery/TemplateGallery.svelte",
       "tests": [
@@ -7358,11 +7456,9 @@
       "defined": "packages/artboard/src/components/shortcuts.ts",
       "manual": true,
       "tests": [
-        "e2e/web/slides-formats.spec.ts › a potx opens as a new presentation",
-        "e2e/web/slides-import.spec.ts › a pptx edited in Slides saves as pptx after asking where"
+        "packages/artboard/src/components/shortcuts-keys.test.ts › Ctrl+S asks the host to save and Ctrl+Shift+S to save as"
       ],
-      "status": "partial",
-      "note": "Ctrl+S asserted by the download; Ctrl+Shift+S (save-as) never pressed"
+      "status": "covered"
     },
     {
       "id": "shortcut.ctrl-p",
@@ -7417,10 +7513,9 @@
       "defined": "packages/artboard/src/components/shortcuts.ts",
       "manual": true,
       "tests": [
-        "e2e/web/slides-editing.spec.ts › a text box takes Enter to edit, and superscript from the toolbar"
+        "packages/artboard/src/components/shortcuts-keys.test.ts › F2 edits the selected text box"
       ],
-      "status": "partial",
-      "note": "Enter on a text box tested; F2 and the table-cell branch not"
+      "status": "covered"
     },
     {
       "id": "shortcut.type-replaces-text",
@@ -7429,10 +7524,11 @@
       "defined": "packages/artboard/src/components/shortcuts.ts",
       "manual": true,
       "tests": [
-        "packages/artboard/src/components/shortcuts.test.ts › V puts an armed tool down"
+        "packages/artboard/src/components/shortcuts-keys.test.ts › a typed character on a selected text box opens it",
+        "e2e/web/artboard-text-clipboard.nightly.spec.ts › the text menu selects all, cuts, copies and pastes"
       ],
       "status": "partial",
-      "note": "a typed key is shown to open the edit; the replacement of the text is never asserted"
+      "note": "jsdom proves the key opens the edit and inserts the typed character (execCommand spied); the replacement in a real browser is in the nightly E2E: E2E written, not yet run"
     },
     {
       "id": "shortcut.tab-cycle",
@@ -7487,8 +7583,10 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/TextPanel.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/artboard/src/components/panels/panel-effects.test.ts › each font combination adds a heading and body text in its two fonts"
+      ],
+      "status": "covered"
     },
     {
       "id": "panel.text.wordart",
@@ -7696,10 +7794,9 @@
       "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
       "manual": true,
       "tests": [
-        "packages/artboard/src/export/html/flow.test.ts › exact layout keeps the fixed export for pages with auto layout"
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Exact layout asks the HTML writer for the fixed layout"
       ],
-      "status": "partial",
-      "note": "via buildHtmlFiles exact flag; the dialog checkbox is never toggled"
+      "status": "covered"
     },
     {
       "id": "dialog.export.transparent",
@@ -7707,9 +7804,13 @@
       "surface": "dialog",
       "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "no test exports a PNG or copy without its background"
+      "tests": [
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Transparent background writes the PNG without the page background",
+        "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Copy this page as an image copies it without its background when Transparent is on",
+        "e2e/web/artboard-export.nightly.spec.ts › Transparent background exports a PNG without the page colour"
+      ],
+      "status": "partial",
+      "note": "unit: the page drawn for the PNG and for the copied image has a transparent background; E2E written, not yet run: the PNG and clipboard pixels read back (corner alpha 0)"
     },
     {
       "id": "dialog.export.pages-all",
@@ -7741,9 +7842,11 @@
       "surface": "canvas",
       "defined": "packages/artboard/src/components/canvas/SelectionLayer.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "element drags in canvas-keeps-scroll and editor-performance assert only scroll/timing, never the new position; Alt-drag duplicate untested"
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a drag moves the element by the distance dragged",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › an Alt-drag moves a copy"
+      ],
+      "status": "covered"
     },
     {
       "id": "canvas.resize",
@@ -7765,11 +7868,10 @@
       "defined": "packages/artboard/src/components/canvas/SelectionLayer.svelte",
       "manual": true,
       "tests": [
-        "packages/artboard/src/utils/snapping.test.ts › snaps to a sibling edge and excludes the moving element",
-        "packages/artboard/src/utils/snapping.test.ts › guides drag, snap and drag off: shown guides are snap lines"
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a drag snaps to a sibling edge near it",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a Ctrl-drag (⌘ on a Mac) moves without snapping"
       ],
-      "status": "partial",
-      "note": "snapRect tested; snapping during a canvas drag is not"
+      "status": "covered"
     },
     {
       "id": "canvas.marquee",
@@ -7777,9 +7879,11 @@
       "surface": "canvas",
       "defined": "packages/artboard/src/components/canvas/CanvasViewport.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "beginMarquee (drag on empty canvas selects intersecting elements) has no test"
+      "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a drag on empty canvas selects the elements it touches",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a Shift-marquee adds to the selection"
+      ],
+      "status": "covered"
     },
     {
       "id": "canvas.click-select",
@@ -7919,10 +8023,10 @@
       "defined": "packages/artboard/src/components/canvas/CanvasViewport.svelte",
       "manual": true,
       "tests": [
-        "packages/artboard/src/store/editorStore.test.ts › the canvas is fitted until a zoom or pan moves it"
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › Ctrl+wheel zooms about the pointer",
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a two-finger pinch zooms"
       ],
-      "status": "partial",
-      "note": "zoomBy tested in the store; Ctrl+wheel is used in canvas-keeps-scroll but the zoom/anchor is never asserted"
+      "status": "covered"
     },
     {
       "id": "dialog.export.docx",
@@ -7931,11 +8035,10 @@
       "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
       "manual": true,
       "tests": [
-        "packages/artboard/src/components/panels/panels.test.ts › Design exports Word from the Export dialog after loading its fonts",
-        "packages/artboard/src/export/docx-page.test.ts › maps a filled, outlined rectangle to one closed path"
+        "e2e/web/artboard-export.nightly.spec.ts › a design exported to Word holds its text"
       ],
       "status": "partial",
-      "note": "exportDocx is mocked in the dialog test; no test reads the Word file a design exports"
+      "note": "E2E written, not yet run: the .docx unzipped and word/document.xml text read (current page vs all); jsdom cannot lay out the pages for the Word converter"
     }
   ]
 }

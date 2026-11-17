@@ -43,24 +43,41 @@
   <div class="options">
     {#each ['high', 'medium', 'low'] as value}
       <label class="option">
-        <input type="radio" name="preset" {value} bind:group={preset} class="choice" />
+        <input
+          type="radio"
+          name="preset"
+          {value}
+          bind:group={preset}
+          class="choice"
+          data-command={`dialog.compress.${value}`}
+        />
         {t(`dialogs.compress.${value}`)}
       </label>
     {/each}
     <div class="extras">
       <label class="option">
-        <input type="checkbox" bind:checked={removeMeta} class="choice" />
+        <input
+          type="checkbox"
+          bind:checked={removeMeta}
+          class="choice"
+          data-command="dialog.compress.removeMetadata"
+        />
         {t('dialogs.compress.removeMetadata')}
       </label>
       <label class="option">
-        <input type="checkbox" bind:checked={flatten} class="choice" />
+        <input
+          type="checkbox"
+          bind:checked={flatten}
+          class="choice"
+          data-command="dialog.compress.flatten"
+        />
         {t('dialogs.compress.flatten')}
       </label>
     </div>
   </div>
   <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
-    <Button variant="primary" onclick={submit}>{t('dialogs.compress.submit')}</Button>
+    <Button variant="primary" onclick={submit} command="dialog.compress">{t('dialogs.compress.submit')}</Button>
   </div>
 </Modal>
 

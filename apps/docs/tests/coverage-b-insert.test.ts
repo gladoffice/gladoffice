@@ -6,24 +6,22 @@ import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { strFromU8, unzipSync } from 'fflate'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import Insert from '../src/web-svelte/Insert.svelte'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
 type View = Awaited<ReturnType<typeof nativeRetirementDocs>>
-const en = (key: StringKey) => translate('en', key)
 function click(node: HTMLElement) {
   node.click()
   flushSync()
 }
-function button(root: ParentNode, key: StringKey) {
-  const label = en(key)
-  const found = [...root.querySelectorAll<HTMLButtonElement>('button')].find(
-    (node) => node.textContent?.trim() === label || node.getAttribute('aria-label') === label,
+/** a control by its coverage id (data-command) and value, or a menu opener (data-opens) */
+function button(root: ParentNode, command: string, value?: string, attribute = 'data-command') {
+  const found = root.querySelector<HTMLButtonElement>(
+    `[${attribute}="${command}"]${value === undefined ? '' : `[data-value="${value}"]`}`,
   )
-  expect(found, `Missing ${key}`).toBeDefined()
+  expect(found, `Missing ${command} ${value ?? ''}`).not.toBeNull()
   return found!
 }
 async function openInsert(text = 'Alpha paragraph') {
@@ -51,8 +49,8 @@ const textboxes = (editor: Editor) => {
 it('Insert › Text Box › Simple Text Box inserts an empty text box that saves as a wps text box, one undo step', async () => {
   const view = await openInsert()
   const editor = view.controller.editor
-  click(button(view.target, 'ribbonTextBox'))
-  click(button(view.target, 'ribbonTextBoxSimple'))
+  click(button(view.target, 'insert.textBox', undefined, 'data-opens'))
+  click(button(view.target, 'insert.text-box-simple'))
   expect(textboxes(editor)).toHaveLength(1)
   const { parsed, documentXml } = await savedXml(view)
   expect(documentXml).toContain('<wps:txbx>')
@@ -65,8 +63,8 @@ it('Insert › Text Box › Simple Text Box inserts an empty text box that saves
 it('Insert › Text Box › Draw Text Box places a text box where the user clicks', async () => {
   const view = await openInsert()
   const editor = view.controller.editor
-  click(button(view.target, 'ribbonTextBox'))
-  click(button(view.target, 'ribbonTextBoxDraw'))
+  click(button(view.target, 'insert.textBox', undefined, 'data-opens'))
+  click(button(view.target, 'insert.textBox', 'draw'))
   const dom = editor.view.dom as HTMLElement
   expect(dom.classList.contains('doc-shape-drawing')).toBe(true)
   // jsdom has no layout: the gesture anchors at the end of the first paragraph
@@ -133,7 +131,7 @@ it('Insert › Image inserts the picked picture into the document, one undo step
   const component = mount(Insert, { target, props })
   try {
     flushSync()
-    click(button(target, 'ribbonPicture'))
+    click(button(target, 'insert.Picture'))
     let picture: Record<string, unknown> | null = null
     await vi.waitFor(() => {
       editor.state.doc.forEach((node) => {
@@ -165,16 +163,16 @@ it('Insert › Comment starts a comment on the selection that saves into the DOC
   const view = await openInsert()
   view.controller.editor.commands.setTextSelection({ from: 1, to: 6 })
   flushSync()
-  click(button(view.target, 'ribbonComment'))
+  click(button(view.target, 'insert.comment'))
   let composer: HTMLTextAreaElement | null = null
   await vi.waitFor(() => {
-    composer = view.target.querySelector<HTMLTextAreaElement>('.comment-compose textarea')
+    composer = view.target.querySelector<HTMLTextAreaElement>('[data-field="comment-draft"]')
     expect(composer).not.toBeNull()
   })
   composer!.value = 'Check this word'
   composer!.dispatchEvent(new Event('input', { bubbles: true }))
   flushSync()
-  click(view.target.querySelector<HTMLButtonElement>('.comment-compose .primary')!)
+  click(view.target.querySelector<HTMLButtonElement>('[data-command="panel.comments-new"]')!)
   await tick()
   const { parsed, documentXml } = await savedXml(view)
   expect(parsed.comments.map((comment) => comment.text)).toContain('Check this word')

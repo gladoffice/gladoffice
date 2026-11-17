@@ -50,6 +50,7 @@
           <input
             type="radio"
             name="zoom-choice"
+            data-command="dialog.zoom.{value}"
             data-autofocus={choice === value ? '' : undefined}
             checked={choice === value}
             onchange={() => (choice = value)}
@@ -61,6 +62,7 @@
         <input
           type="radio"
           name="zoom-choice"
+          data-command="dialog.zoom.fit"
           checked={choice === 'fit'}
           onchange={() => (choice = 'fit')}
         />
@@ -70,6 +72,7 @@
         <input
           type="radio"
           name="zoom-choice"
+          data-command="dialog.zoom.custom"
           checked={choice === 'custom'}
           onchange={() => (choice = 'custom')}
         />
@@ -78,6 +81,7 @@
           type="number"
           min={SHEET_ZOOM_MIN}
           max={SHEET_ZOOM_MAX}
+          data-command="dialog.zoom.percent"
           data-autofocus={choice === 'custom' ? '' : undefined}
           value={custom}
           onfocus={() => (choice = 'custom')}
@@ -96,7 +100,11 @@
     {/if}
   </section>
   <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="primary-action" onclick={apply}>{t('dlgOk')}</button>
+    <button class="secondary" data-command="dialog.zoom.cancel" onclick={chrome.closeDialog}
+      >{t('dlgCancel')}</button
+    >
+    <button class="primary-action" data-command="dialog.zoom.ok" onclick={apply}
+      >{t('dlgOk')}</button
+    >
   </div>
 </Dialog>

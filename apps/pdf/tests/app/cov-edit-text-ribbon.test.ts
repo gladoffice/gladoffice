@@ -3,10 +3,11 @@
 // runs, Undo restores them, and the saved PDF carries the change.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, screen } from '@testing-library/dom';
+import { fireEvent } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import '../engine/helpers/pdfium';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { command } from './helpers/commands';
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
 import { initI18n, changeLanguage } from '@/app/i18n';
 import { currentDocumentBytes, editorStore, enterEditMode } from '@/app/editor/editorSession';
@@ -70,11 +71,9 @@ function addText(): TextRunSnapshot {
 function select(...ids: string[]) {
   flushSync(() => editorStore.selection.selectMany(ids));
 }
-function button(name: string): HTMLButtonElement {
-  return screen.getAllByRole('button', { name })[0] as HTMLButtonElement;
-}
-function click(name: string) {
-  const b = button(name);
+const button = (id: string) => command(id);
+function click(id: string) {
+  const b = button(id);
   expect(b).toBeEnabled();
   flushSync(() => b.click());
 }
@@ -115,13 +114,13 @@ describe('PDF Edit tab: Font group', () => {
     const run = addText();
     expect(run.fontId).toBe('base14:Helvetica');
     select(run.id);
-    expect(button('Bold').getAttribute('aria-pressed')).toBe('false');
-    click('Bold');
+    expect(button('ribbon.edit.font.bold').getAttribute('aria-pressed')).toBe('false');
+    click('ribbon.edit.font.bold');
     await expect.poll(() => runWith('Added words').fontId).toMatch(/Helvetica-Bold/);
-    expect(button('Bold').getAttribute('aria-pressed')).toBe('true');
+    expect(button('ribbon.edit.font.bold').getAttribute('aria-pressed')).toBe('true');
     await undo();
     expect(runWith('Added words').fontId).toBe(run.fontId);
-    click('Bold');
+    click('ribbon.edit.font.bold');
     await expect.poll(() => runWith('Added words').fontId).toMatch(/Helvetica-Bold/);
     const out = await saved();
     expect(toLatin1(out.bytes)).toMatch(/\/BaseFont\s*\/Helvetica-Bold/);
@@ -132,11 +131,11 @@ describe('PDF Edit tab: Font group', () => {
     await openInEditor(SUBSET);
     const run = addText();
     select(run.id);
-    click('Italic');
+    click('ribbon.edit.font.italic');
     await expect.poll(() => runWith('Added words').fontId).toMatch(/Helvetica-Oblique/);
     await undo();
     expect(runWith('Added words').fontId).toBe(run.fontId);
-    click('Italic');
+    click('ribbon.edit.font.italic');
     await expect.poll(() => runWith('Added words').fontId).toMatch(/Helvetica-Oblique/);
     expect(toLatin1((await saved()).bytes)).toMatch(/\/BaseFont\s*\/Helvetica-Oblique/);
   });
@@ -144,7 +143,7 @@ describe('PDF Edit tab: Font group', () => {
   it('Size sets the font size of every selected run in one undo step and saves it', async () => {
     await openInEditor(SUBSET);
     select(runWith(FOX).id, runWith(PACK).id);
-    const size = screen.getByTestId('font-size') as HTMLSelectElement;
+    const size = command<HTMLSelectElement>('ribbon.edit.font.size');
     expect(size.value).toBe('');
     flushSync(() => fireEvent.change(size, { target: { value: '24' } }));
     expect(runWith(FOX).fontSize).toBe(24);
@@ -162,7 +161,7 @@ describe('PDF Edit tab: Font group', () => {
   it('Fill recolours the selected run, Undo restores it, the saved PDF keeps the colour', async () => {
     await openInEditor(SUBSET);
     select(runWith(FOX).id);
-    const fill = screen.getByTestId('fill-color') as HTMLInputElement;
+    const fill = command<HTMLInputElement>('ribbon.edit.font.fill');
     flushSync(() => fireEvent.input(fill, { target: { value: '#ff0000' } }));
     expect(runWith(FOX).fill).toEqual({ r: 255, g: 0, b: 0, a: 255 });
     expect(runWith(PACK).fill).toEqual({ r: 0, g: 0, b: 0, a: 255 });
@@ -181,7 +180,7 @@ describe('PDF Edit tab: Font group', () => {
   it('Outline strokes the selected run, Undo removes it, the saved PDF keeps the outline', async () => {
     await openInEditor(SUBSET);
     select(runWith(FOX).id);
-    const outline = screen.getByTitle('Outline').querySelector('input')!;
+    const outline = command<HTMLInputElement>('ribbon.edit.font.outline');
     flushSync(() => fireEvent.input(outline, { target: { value: '#0000ff' } }));
     let run = runWith(FOX);
     expect(run.renderMode).toBe(2);
@@ -201,14 +200,14 @@ describe('PDF Edit tab: Font group', () => {
 describe('PDF Edit tab: Paragraph group', () => {
   for (const [name, title, check] of [
     [
-      'Align right',
+      'ribbon.edit.align.right',
       'Align right lines up the right edges of the selected paragraph and Undo restores them',
       (edges: { left: number; right: number }[]) => {
         for (const e of edges) expect(e.right).toBeCloseTo(edges[0]!.right, 2);
       },
     ],
     [
-      'Center',
+      'ribbon.edit.align.center',
       'Center lines up the line centres of the selected paragraph and Undo restores them',
       (edges: { left: number; right: number }[]) => {
         const mid = (e: { left: number; right: number }) => (e.left + e.right) / 2;
@@ -235,19 +234,19 @@ describe('PDF Edit tab: Paragraph group', () => {
     await openInEditor(PARAGRAPH);
     const para = runWith('First line of the body');
     select(para.id);
-    click('Align right');
+    click('ribbon.edit.align.right');
     const right = lineEdges(para.id);
-    click('Align left');
+    click('ribbon.edit.align.left');
     const left = lineEdges(para.id);
     for (const e of left) expect(e.left).toBeCloseTo(left[0]!.left, 2);
     expect(left).not.toEqual(right);
     await undo();
     expect(lineEdges(para.id)).toEqual(right);
     // The aligned lines reach the saved PDF.
-    click('Align left');
+    click('ribbon.edit.align.left');
     await undo();
     await undo();
-    click('Align right');
+    click('ribbon.edit.align.right');
     const out = await saved();
     const savedRights = out.runs
       .filter((r) => r.fontSize < 15)
@@ -260,9 +259,9 @@ describe('PDF Edit tab: Paragraph group', () => {
     const fox = runWith(FOX);
     const pack = runWith(PACK);
     select(fox.id);
-    expect(button('Merge')).toBeDisabled();
+    expect(button('ribbon.edit.paragraph.merge')).toBeDisabled();
     select(fox.id, pack.id);
-    click('Merge');
+    click('ribbon.edit.paragraph.merge');
     expect(runs()).toHaveLength(2);
     expect(runWith(FOX).text).toBe(`${FOX}\n${PACK}`);
     expect(editorStore.selection.value.runIds).toEqual([]);
@@ -274,7 +273,7 @@ describe('PDF Edit tab: Paragraph group', () => {
     await openInEditor(PARAGRAPH);
     const para = runWith('First line of the body');
     select(para.id);
-    click('Ungroup');
+    click('ribbon.edit.paragraph.ungroup');
     const lines = para.text.split('\n');
     for (const line of lines) expect(runs().some((r) => r.text === line)).toBe(true);
     expect(editorStore.selection.value.runIds).toEqual([]);
@@ -286,11 +285,10 @@ describe('PDF Edit tab: Paragraph group', () => {
   it('Wrap toggles the editor between growing and wrapping text boxes', async () => {
     await openInEditor(SUBSET);
     const initial = editorStore.getState().widthMode;
-    const label = initial === 'wrap' ? 'Wrap: on' : 'Wrap: off';
-    click(label);
+    click('ribbon.edit.paragraph.wrap');
     const next = initial === 'wrap' ? 'grow' : 'wrap';
     expect(editorStore.getState().widthMode).toBe(next);
-    const flipped = button(next === 'wrap' ? 'Wrap: on' : 'Wrap: off');
+    const flipped = button('ribbon.edit.paragraph.wrap');
     expect(flipped.getAttribute('aria-pressed')).toBe(String(next === 'wrap'));
     flushSync(() => flipped.click());
     expect(editorStore.getState().widthMode).toBe(initial);
@@ -298,30 +296,30 @@ describe('PDF Edit tab: Paragraph group', () => {
 });
 
 describe('PDF Edit tab: Change case', () => {
-  async function chooseCase(label: string) {
-    click('Change case');
-    const item = screen.getByRole('menuitem', { name: label });
+  async function chooseCase(id: string) {
+    click('ribbon.edit.case.menu');
+    const item = command(id);
     flushSync(() => item.click());
   }
 
-  for (const [label, title, expected] of [
+  for (const [id, title, expected] of [
     [
-      'UPPERCASE',
+      'ribbon-menu.edit.case.upper',
       'UPPERCASE rewrites every selected run in one undo step and saves the text',
       ['HELLO WORLD. THIS IS LOUD', 'SECOND LINE HERE'],
     ],
     [
-      'lowercase',
+      'ribbon-menu.edit.case.lower',
       'lowercase rewrites every selected run in one undo step and saves the text',
       ['hello world. this is loud', 'second line here'],
     ],
     [
-      'Title Case',
+      'ribbon-menu.edit.case.title',
       'Title Case rewrites every selected run in one undo step and saves the text',
       ['Hello World. This Is Loud', 'Second Line Here'],
     ],
     [
-      'Sentence case',
+      'ribbon-menu.edit.case.sentence',
       'Sentence case rewrites every selected run in one undo step and saves the text',
       ['Hello world. This is loud', 'Second line here'],
     ],
@@ -331,11 +329,11 @@ describe('PDF Edit tab: Change case', () => {
       const first = runWith('HELLO');
       const second = runWith('second line');
       select(first.id, second.id);
-      await chooseCase(label);
+      await chooseCase(id);
       expect(runs().map((r) => r.text)).toEqual(expected);
       await undo();
       expect(runs().map((r) => r.text)).toEqual(['HELLO WORLD. THIS IS LOUD', 'second line here']);
-      await chooseCase(label);
+      await chooseCase(id);
       const out = await saved();
       for (const line of expected) expect(out.text).toContain(line);
     });
@@ -347,7 +345,7 @@ describe('PDF Edit tab: Insert group', () => {
     await openInEditor(SUBSET);
     viewStore.getState().setTool('edit');
     flushSync();
-    const add = screen.getByTestId('edit-type-text');
+    const add = command('ribbon.edit.addText');
     flushSync(() => add.click());
     expect(viewStore.getState().tool).toBe('addText');
     expect(add.getAttribute('aria-pressed')).toBe('true');

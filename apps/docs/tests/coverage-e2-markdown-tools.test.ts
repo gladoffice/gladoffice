@@ -83,7 +83,7 @@ it('Markdown Move block up from the block menu moves the selected block above it
   v.target.querySelector<HTMLButtonElement>('[data-md-actions]')!.click()
   await tick()
   const moveUp = v.target.querySelector<HTMLButtonElement>(
-    '[data-md-block-menu] [data-md-command="move-up"]',
+    '[data-md-block-menu] [data-command="md.move-up"]',
   )!
   expect(moveUp.disabled).toBe(false)
   moveUp.click()
@@ -126,10 +126,7 @@ it('Markdown hover gutter plus adds a block below the hovered block, not the sel
   v.editor.view.dom.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientY: 50 }))
   await tick()
   const before = v.editor.getJSON()
-  const plus = v.target.querySelector<HTMLButtonElement>(
-    '[data-md-grip] button:not([data-md-drag])',
-  )!
-  expect(plus.textContent).toBe('+')
+  const plus = v.target.querySelector<HTMLButtonElement>('[data-command="md.gutter-add-below"]')!
   plus.click()
   await tick()
   expect(v.texts()).toEqual(['First', 'Second', '/', 'Third'])
@@ -143,7 +140,9 @@ it('Markdown slash menu option click applies the entry and removes the query tex
   const v = await ui('')
   v.editor.commands.insertContent('/heading-2')
   await tick()
-  const option = v.target.querySelector<HTMLButtonElement>('[data-md-slash] [role="option"]')!
+  const option = v.target.querySelector<HTMLButtonElement>(
+    '[data-command="md.key-slash-enter"][data-value="heading-2"]',
+  )!
   option.click()
   await tick()
   expect(v.editor.state.doc.firstChild?.type.name).toBe('docHeading')

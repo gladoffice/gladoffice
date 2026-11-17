@@ -54,6 +54,7 @@
       aria-orientation={v ? 'vertical' : 'horizontal'}
       aria-label={v ? t('Vertical guide') : t('Horizontal guide')}
       data-guide={g.orient}
+      data-command={v ? 'canvas.guides.Vertical guide' : 'canvas.guides.Horizontal guide'}
       class="artboard-guide"
       style:left="{v ? g.pos - 4 / z : 0}px"
       style:top="{v ? 0 : g.pos - 4 / z}px"

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { command, queryCommand } from './helpers/commands';
 import ReviewTab from '@/app/components/ribbon/tabs/ReviewTab.svelte';
 import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
 import TextLayer from '@/app/components/stage/TextLayer.svelte';
@@ -62,8 +63,6 @@ async function saved(): Promise<AnnotationInfo[]> {
     doc.dispose();
   }
 }
-const colourInput = (view: ReturnType<typeof renderSvelte>, title: string) =>
-  view.getByTitle(title).querySelector<HTMLInputElement>('input[type="color"]')!;
 function choose(input: HTMLInputElement | HTMLSelectElement, value: string, type = 'input') {
   flushSync(() => fireEvent[type === 'change' ? 'change' : 'input'](input, { target: { value } }));
 }
@@ -75,15 +74,14 @@ function drag(layer: HTMLElement, from: [number, number], to: [number, number]) 
 
 it('ribbon highlight colour and opacity reach a new highlight, saved bytes and undo', async () => {
   await open('text');
-  const ribbon = renderSvelte(ReviewTab, {});
-  choose(colourInput(ribbon, 'Colour'), '#00c853');
-  const [, opacity] = ribbon.container.querySelectorAll<HTMLSelectElement>('.stroke-select');
-  choose(opacity!, '0.5', 'change');
+  renderSvelte(ReviewTab, {});
+  choose(command<HTMLInputElement>('ribbon.review.highlightColor'), '#00c853');
+  choose(command<HTMLSelectElement>('ribbon.review.opacity'), '0.5', 'change');
   expect(annotationStore.getState().style).toMatchObject({
     highlightColor: '#00c853',
     opacity: 0.5,
   });
-  flushSync(() => fireEvent.click(ribbon.getByTestId('tool-highlight')));
+  flushSync(() => fireEvent.click(command('tool.highlight')));
   expect(viewStore.getState().tool).toBe('highlight');
   const doc = documentStore.getState().doc!;
   const text = renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 });
@@ -108,19 +106,18 @@ it('ribbon highlight colour and opacity reach a new highlight, saved bytes and u
 
 it('ribbon stroke, fill, width and opacity reach a new rectangle and its saved bytes', async () => {
   await open('blank');
-  const ribbon = renderSvelte(ReviewTab, {});
-  choose(colourInput(ribbon, 'Stroke'), '#123456');
-  choose(colourInput(ribbon, 'Fill'), '#abcdef');
-  const [width, opacity] = ribbon.container.querySelectorAll<HTMLSelectElement>('.stroke-select');
-  choose(width!, '4', 'change');
-  choose(opacity!, '0.75', 'change');
+  renderSvelte(ReviewTab, {});
+  choose(command<HTMLInputElement>('ribbon.review.stroke'), '#123456');
+  choose(command<HTMLInputElement>('ribbon.review.fill'), '#abcdef');
+  choose(command<HTMLSelectElement>('ribbon.review.strokeWidth'), '4', 'change');
+  choose(command<HTMLSelectElement>('ribbon.review.opacity'), '0.75', 'change');
   expect(annotationStore.getState().style).toMatchObject({
     strokeColor: '#123456',
     fillColor: '#abcdef',
     strokeWidth: 4,
     opacity: 0.75,
   });
-  flushSync(() => fireEvent.click(ribbon.getByTestId('tool-rect')));
+  flushSync(() => fireEvent.click(command('tool.rect')));
   const draw = renderSvelte(DrawLayer, { pageIndex: 0, zoom: 1 });
   drag(draw.getByTestId('draw-layer-0'), [40, 40], [140, 100]);
   await committed(1);
@@ -138,18 +135,18 @@ it('ribbon stroke, fill, width and opacity reach a new rectangle and its saved b
 
 it('ribbon no fill clears the default fill so a new ellipse has no interior colour', async () => {
   await open('blank');
-  const ribbon = renderSvelte(ReviewTab, {});
-  expect(ribbon.queryByText('no fill')).toBeNull();
-  choose(colourInput(ribbon, 'Fill'), '#ff8800');
+  renderSvelte(ReviewTab, {});
+  expect(queryCommand('ribbon.review.noFill')).toBeNull();
+  choose(command<HTMLInputElement>('ribbon.review.fill'), '#ff8800');
   flushSync(() => viewStore.getState().setTool('ellipse'));
   const draw = renderSvelte(DrawLayer, { pageIndex: 0, zoom: 1 });
   const layer = draw.getByTestId('draw-layer-0');
   drag(layer, [40, 40], [140, 100]);
   await committed(1);
   expect(rgbToHex(live()[0]!.interiorColor)).toBe('#ff8800');
-  flushSync(() => fireEvent.click(ribbon.getByText('no fill')));
+  flushSync(() => fireEvent.click(command('ribbon.review.noFill')));
   expect(annotationStore.getState().style.fillColor).toBeNull();
-  expect(ribbon.queryByText('no fill')).toBeNull();
+  expect(queryCommand('ribbon.review.noFill')).toBeNull();
   drag(layer, [40, 200], [140, 260]);
   await committed(2);
   const [filled, empty] = await saved();
@@ -170,32 +167,31 @@ it('annotation properties change stroke, fill, no fill, width and opacity with u
     opacity: 1,
   });
   expect(annotationStore.getState().selected).toMatchObject({ pageIndex: 0, index: 0 });
-  const panel = renderSvelte(AnnotationProperties, {});
-  const props = () => panel.getByTestId('annotation-properties');
+  renderSvelte(AnnotationProperties, {});
   let step = 1;
   const next = () => committed(++step);
 
-  choose(panel.getByTestId('prop-stroke') as HTMLInputElement, '#00aa00');
+  choose(command<HTMLInputElement>('annot-props.color'), '#00aa00');
   await next();
   expect(rgbToHex(live()[0]!.color)).toBe('#00aa00');
 
-  const fill = props().querySelectorAll<HTMLInputElement>('input[type="color"]')[1]!;
+  const fill = command<HTMLInputElement>('annot-props.fill');
   choose(fill, '#ffee00');
   await next();
   expect(rgbToHex(live()[0]!.interiorColor)).toBe('#ffee00');
 
-  flushSync(() => fireEvent.click(panel.getByText('no fill')));
+  flushSync(() => fireEvent.click(command('annot-props.clearFill')));
   await next();
   expect(live()[0]!.interiorColor).toBeNull();
-  expect(panel.queryByText('no fill')).toBeNull();
+  expect(queryCommand('annot-props.clearFill')).toBeNull();
 
-  const width = props().querySelector<HTMLInputElement>('input[type="number"]')!;
+  const width = command<HTMLInputElement>('annot-props.width');
   fireEvent.input(width, { target: { value: '6' } });
   fireEvent.blur(width);
   await next();
   expect(live()[0]!.strokeWidth).toBe(6);
 
-  choose(props().querySelector<HTMLInputElement>('input[type="range"]')!, '40');
+  choose(command<HTMLInputElement>('annot-props.opacity'), '40');
   await next();
   expect(live()[0]!.opacity).toBeCloseTo(0.4, 2);
 
@@ -225,11 +221,8 @@ it('annotation properties change a text box font size with undo', async () => {
     contents: 'Sized',
     fontSize: 12,
   });
-  const panel = renderSvelte(AnnotationProperties, {});
-  const inputs = panel
-    .getByTestId('annotation-properties')
-    .querySelectorAll<HTMLInputElement>('input[type="number"]');
-  const size = inputs[inputs.length - 1]!;
+  renderSvelte(AnnotationProperties, {});
+  const size = command<HTMLInputElement>('annot-props.fontSize');
   expect(size).toHaveValue(12);
   fireEvent.input(size, { target: { value: '24' } });
   fireEvent.blur(size);

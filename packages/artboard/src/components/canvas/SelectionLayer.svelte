@@ -478,6 +478,7 @@
           <div
             role="presentation"
             class="artboard-rotate-handle"
+            data-command="canvas.selection.Rotate"
             style="right:{-ROTATE_OFFSET}px;top:50%;margin-top:-9px"
             onpointerdown={beginRotate}
             title={t('Rotate')}
@@ -486,6 +487,7 @@
           <div
             role="presentation"
             class="artboard-rotate-handle"
+            data-command="canvas.selection.Rotate"
             style="left:50%;margin-left:-9px;bottom:{-ROTATE_OFFSET}px"
             onpointerdown={beginRotate}
             title={t('Rotate')}

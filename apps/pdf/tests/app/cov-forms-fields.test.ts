@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { command, queryCommand } from './helpers/commands';
 import FormLayer from '@/app/components/stage/FormLayer.svelte';
 import FieldProperties from '@/app/components/panels/FieldProperties.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
@@ -182,19 +183,19 @@ function commitInput(input: HTMLInputElement | HTMLTextAreaElement, value: strin
 
 it('field properties set a tooltip, max length, font size and text colour with undo', async () => {
   await openTextAndCombo();
-  const panel = selectField(0);
+  selectField(0);
   const city = () => live()[0]!;
-  commitInput(panel.getByLabelText('Tooltip') as HTMLInputElement, 'Your city');
+  commitInput(command<HTMLInputElement>('field-props.tooltip'), 'Your city');
   await committed(1);
   expect(city().alternateName).toBe('Your city');
-  commitInput(panel.getByLabelText('Max length') as HTMLInputElement, '8');
+  commitInput(command<HTMLInputElement>('field-props.maxLen'), '8');
   await committed(2);
   expect(city().maxLen).toBe(8);
-  commitInput(panel.getByLabelText('Size') as HTMLInputElement, '16');
+  commitInput(command<HTMLInputElement>('field-props.fontSize'), '16');
   await committed(3);
   expect(city().fontSize).toBeCloseTo(16, 0);
   flushSync(() =>
-    fireEvent.input(panel.getByLabelText('Colour'), { target: { value: '#0055aa' } }),
+    fireEvent.input(command('field-props.textColor'), { target: { value: '#0055aa' } }),
   );
   await committed(4);
   expect(rgbToHex(city().textColor ?? null)).toBe('#0055aa');
@@ -217,31 +218,28 @@ it('field properties set a tooltip, max length, font size and text colour with u
 
 it('field properties set and clear the border and background colours with undo', async () => {
   await openTextAndCombo();
-  const panel = selectField(0);
+  selectField(0);
   const city = () => live()[0]!;
-  const colours = () =>
-    panel.getByTestId('field-properties').querySelectorAll<HTMLInputElement>('input[type="color"]');
-  // Text colour, border, background.
-  expect(colours()).toHaveLength(3);
-  flushSync(() => fireEvent.input(colours()[1]!, { target: { value: '#112233' } }));
+  flushSync(() => fireEvent.input(command('field-props.border'), { target: { value: '#112233' } }));
   await committed(1);
   expect(rgbToHex(city().borderColor)).toBe('#112233');
-  flushSync(() => fireEvent.input(colours()[2]!, { target: { value: '#eeffdd' } }));
+  flushSync(() =>
+    fireEvent.input(command('field-props.background'), { target: { value: '#eeffdd' } }),
+  );
   await committed(2);
   expect(rgbToHex(city().backgroundColor)).toBe('#eeffdd');
   let stored = (await saved())[0]!;
   expect(rgbToHex(stored.borderColor)).toBe('#112233');
   expect(rgbToHex(stored.backgroundColor)).toBe('#eeffdd');
 
-  const clears = () => panel.getAllByRole('button', { name: 'none' });
-  expect(clears()).toHaveLength(2);
-  flushSync(() => fireEvent.click(clears()[0]!));
+  flushSync(() => fireEvent.click(command('field-props.border.clear')));
   await committed(3);
   expect(city().borderColor).toBeNull();
-  flushSync(() => fireEvent.click(clears()[0]!));
+  flushSync(() => fireEvent.click(command('field-props.background.clear')));
   await committed(4);
   expect(city().backgroundColor).toBeNull();
-  expect(panel.queryAllByRole('button', { name: 'none' })).toHaveLength(0);
+  expect(queryCommand('field-props.border.clear')).toBeNull();
+  expect(queryCommand('field-props.background.clear')).toBeNull();
   stored = (await saved())[0]!;
   expect(stored.borderColor).toBeNull();
   expect(stored.backgroundColor).toBeNull();
@@ -254,8 +252,8 @@ it('field properties set and clear the border and background colours with undo',
 
 it('field properties replace a choice field options list, one per line, with undo', async () => {
   await openTextAndCombo();
-  const panel = selectField(1);
-  const options = panel.container.querySelector<HTMLTextAreaElement>('.options-input')!;
+  selectField(1);
+  const options = command<HTMLTextAreaElement>('field-props.options');
   expect(options).toHaveValue('France\nSpain');
   // Unchanged text commits nothing.
   fireEvent.blur(options);

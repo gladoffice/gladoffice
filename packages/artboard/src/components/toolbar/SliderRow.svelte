@@ -10,6 +10,7 @@
     max,
     step = 1,
     onChange,
+    command,
   }: {
     label: string
     display: string
@@ -18,6 +19,8 @@
     max: number
     step?: number
     onChange: (v: number) => void
+    /** the coverage id, as `data-command` (docs/testing/coverage.md) */
+    command?: string
   } = $props()
 </script>
 
@@ -26,7 +29,7 @@
     <span class="label">{label}</span>
     <span class="value">{display}</span>
   </div>
-  <GestureSlider {value} {min} {max} {step} {onChange} {label} />
+  <GestureSlider {value} {min} {max} {step} {onChange} {label} {command} />
 </div>
 
 <style>

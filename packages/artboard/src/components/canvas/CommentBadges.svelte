@@ -16,6 +16,7 @@
   <button
     type="button"
     data-comment-badge={c.id}
+    data-command="canvas.comments.Comments"
     class="badge"
     style:left="{c.x}px"
     style:top="{c.y}px"

@@ -16,12 +16,6 @@
   const place = $derived(el ? pagePlacement(editor.page, el.id) : null)
   const crop = $derived(el && cropGeometry(el))
 
-  /** the crop as it was when the session started, for Cancel */
-  let initial: ImageElement | null = null
-  $effect.pre(() => {
-    if (el && initial?.id !== el.id) initial = el
-  })
-
   // cropping in the editor uses the cover-fit crop: a PowerPoint stretch crop goes
   const setCrop = (patch: Partial<ImageElement>) =>
     editor.updateElements([el!.id], { ...patch, stretch: undefined }, { transient: true })
@@ -45,18 +39,9 @@
     })
   }
 
-  const cancel = () => {
-    if (initial) {
-      const { cropX, cropY, cropScale, stretch } = initial
-      editor.updateElements([el!.id], { cropX, cropY, cropScale, stretch }, { transient: true })
-    }
-    done()
-  }
-
-  const done = () => {
-    initial = null
-    editor.stopCrop()
-  }
+  // Cancel puts the crop back as it was, with no undo step
+  const cancel = () => editor.stopCrop(true)
+  const done = () => editor.stopCrop()
 </script>
 
 {#if el && place && crop}
@@ -116,8 +101,19 @@
       value={el.cropScale}
       oninput={(e) => setCrop({ cropScale: parseFloat(e.currentTarget.value) })}
       title={t('Zoom')}
+      data-command="canvas.crop.Zoom"
     />
-    <button type="button" class="artboard-btn-ghost" onclick={cancel}>{t('Cancel')}</button>
-    <button type="button" class="artboard-btn-primary" onclick={done}>{t('Done')}</button>
+    <button
+      type="button"
+      class="artboard-btn-ghost"
+      data-command="canvas.crop.Cancel"
+      onclick={cancel}>{t('Cancel')}</button
+    >
+    <button
+      type="button"
+      class="artboard-btn-primary"
+      data-command="canvas.crop.Done"
+      onclick={done}>{t('Done')}</button
+    >
   </div>
 {/if}

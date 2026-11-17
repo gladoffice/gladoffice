@@ -461,6 +461,7 @@ export default {
   'Zoom level': '확대/축소 수준',
   'Fit width': '너비에 맞추기',
   'Could not load template': '템플릿을 불러올 수 없습니다',
+  Retry: '다시 시도',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '이미지 {count}개를 다운로드하지 못했습니다. 연결을 확인하고 템플릿을 다시 여세요.',
   '{count} pages': '페이지 {count}개',

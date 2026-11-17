@@ -38,7 +38,11 @@
 
 <Popover width={260}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Table style')} active={open || !!current}>
+    <IconBtn
+      label={t('Table style')}
+      data-command="toolbar.table-style.Table style"
+      active={open || !!current}
+    >
       <Icon icon={SwatchBook} size={15} />
     </IconBtn>
   {/snippet}
@@ -88,6 +92,7 @@
         <Switch
           on={!!table.rtl}
           label={t('Right to left')}
+          command="toolbar.table-style.Right to left"
           onChange={(on) =>
             change((x) => {
               if (on) x.rtl = true

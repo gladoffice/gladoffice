@@ -9,6 +9,12 @@ import { unzlibSync } from 'fflate';
 import { bytesWith, close, open, pixel } from '../engine/text/cov-obj-helpers';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { initI18n } from '@/app/i18n';
+import { fireEvent, waitFor } from '@testing-library/dom';
+import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { command } from './helpers/commands';
+import TextLayer from '@/app/components/stage/TextLayer.svelte';
+import { viewStore } from '@/app/stores/viewStore';
+import { annotationStore } from '@/app/stores/annotationStore';
 import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -30,6 +36,9 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 });
 afterEach(async () => {
+  cleanupSvelte();
+  annotationStore.getState().setImageSelection(null);
+  viewStore.getState().setTool('hand');
   for (const c of mounted.splice(0)) await unmount(c);
   for (const s of sessions.splice(0)) close(s);
   document.body.replaceChildren();
@@ -117,6 +126,37 @@ it('Copy image writes the picture as a PNG of its own pixels to the clipboard', 
   });
   expect(toast).toHaveBeenCalledWith('success', expect.any(String));
   // copying changes nothing in the document
+  expect(editorStore.history.size().undo).toBe(0);
+});
+
+it('Copy image in the picture menu of the Select tool copies the right-clicked picture', async () => {
+  await openPicture();
+  let written: Record<string, Promise<Blob>> | null = null;
+  vi.stubGlobal(
+    'ClipboardItem',
+    class {
+      constructor(readonly items: Record<string, Promise<Blob>>) {
+        written = items;
+      }
+    },
+  );
+  const write = vi.fn(async (items: { items: Record<string, Promise<Blob>> }[]) => {
+    await items[0]!.items['image/png'];
+  });
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { write } });
+  flushSync(() => viewStore.getState().setTool('select'));
+  const layer = renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 }).getByTestId('text-layer-0');
+  const height = documentStore.getState().pages[0]!.height;
+  // The picture spans x 100..180 and y 100..140 in page space; right-click its middle.
+  flushSync(() => fireEvent.contextMenu(layer, { clientX: 140, clientY: height - 120 }));
+  expect(annotationStore.getState().imageSelection).toMatchObject({ pageIndex: 0, objectIndex: 0 });
+  flushSync(() => fireEvent.click(command('view-image-menu.copyImage')));
+  await waitFor(() => expect(write).toHaveBeenCalledOnce());
+  const png = new Uint8Array(await (await written!['image/png']!).arrayBuffer());
+  expect(pngPixels(png).pixels).toEqual([
+    [255, 0, 0],
+    [0, 0, 255],
+  ]);
   expect(editorStore.history.size().undo).toBe(0);
 });
 

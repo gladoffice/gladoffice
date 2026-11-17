@@ -9,13 +9,7 @@ import { HOME, INSERT } from './ribbon/home-insert'
 import { PAGE_LAYOUT, FORMULAS, DATA, REVIEW, VIEW } from './ribbon/layout-to-view'
 import { CHART_DESIGN } from './ribbon/chart-design'
 export { FUNCTION_CATEGORIES } from './ribbon/model'
-export type {
-  RibbonContext,
-  Label,
-  Command,
-  RibbonItem,
-  RibbonTabId,
-} from './ribbon/model'
+export type { RibbonContext, Label, Command, RibbonItem, RibbonTabId } from './ribbon/model'
 export { normalView, pageBreakView } from './ribbon/layout-to-view'
 
 /** The ribbon: the fixed tabs in Excel's order, then the contextual Chart Design tab. */
@@ -154,10 +148,12 @@ export function runChromeCommand(command: string, host: ChromeCommandHost): bool
   }
   if (command === 'formula-bar-toggle') {
     // Univer keeps the formula bar's expanded state in component state with no
-    // command behind it; the fold arrow is the only way in.
+    // command behind it; the fold arrow is the only way in. The arrow has no data
+    // attribute or label, so it is found by its icon's component class (the only
+    // DropdownIcon in sheets-ui), not by Univer's utility classes.
     document
-      .querySelector<HTMLElement>('[data-u-comp="formula-bar"] .univer-w-5.univer-cursor-pointer')
-      ?.click()
+      .querySelector('[data-u-comp="formula-bar"] .univerjs-icon-dropdown-icon')
+      ?.parentElement?.click()
     return true
   }
   return false

@@ -48,26 +48,26 @@ describe('audio Effects dialog', () => {
   it('Gain raises the selected part by its dB, one undo step', async () => {
     await withSound(sine(440, 2, 0.2))
     selectFrames(4000, 12000)
-    await applyEffect('Gain', [6])
+    await applyEffect('effect.gain', [6])
     const [out] = await saved()
     expect(peak(out!, 4000, 12000)).toBeCloseTo(0.2 * 10 ** (6 / 20), 2)
     expect(peak(out!, 0, 3900)).toBeCloseTo(0.2, 2)
-    click('Undo')
+    click('quick.undo')
     expect(peak((await saved())[0]!, 4000, 12000)).toBeCloseTo(0.2, 2)
   })
 
   it('Normalize brings the whole track to the peak asked', async () => {
     await withSound(sine(440, 1, 0.1))
-    await applyEffect('Normalize', [-3])
+    await applyEffect('effect.normalize', [-3])
     expect(peak((await saved())[0]!)).toBeCloseTo(10 ** (-3 / 20), 2)
   })
 
   it('Fade in starts the selection at silence and Fade out ends it there', async () => {
     await withSound(new Float32Array(2 * RATE).fill(0.5))
     selectFrames(0, 4000)
-    await applyEffect('Fade in')
+    await applyEffect('effect.fadeIn')
     selectFrames(12000, 16000)
-    await applyEffect('Fade out')
+    await applyEffect('effect.fadeOut')
     const [out] = await saved()
     expect(out![0]).toBeCloseTo(0, 3)
     expect(out![2000]).toBeGreaterThan(0.05)
@@ -78,7 +78,7 @@ describe('audio Effects dialog', () => {
 
   it('Loudness match raises a quiet sound toward its target', async () => {
     await withSound(sine(440, 2, 0.02))
-    await applyEffect('Loudness match', [-14])
+    await applyEffect('effect.loudness', [-14])
     expect(rms((await saved())[0]!)).toBeGreaterThan(0.1)
   })
 
@@ -92,12 +92,11 @@ describe('audio Effects dialog', () => {
     const voice = sine(440, 2, 0.4)
     const mixed = hiss.map((v, i) => (i < RATE ? v : v + voice[i]!))
     await withSound(mixed)
-    click('Effects')
-    click('Noise reduction')
+    click('effect.noise')
     selectFrames(0, RATE)
-    click('Take the noise profile from the selection')
+    click('dialog.effect.takeProfile')
     selectFrames(0, 0)
-    click('Apply')
+    click('dialog.effect.apply')
     await expect
       .poll(() => document.querySelector('[role="dialog"]'), { timeout: 10000 })
       .toBeNull()
@@ -109,7 +108,7 @@ describe('audio Effects dialog', () => {
   it('Remove silence drops a quiet stretch longer than the minimum', async () => {
     const t = sine(440, 0.5)
     await withSound(Float32Array.from([...t, ...new Float32Array(RATE), ...t]))
-    await applyEffect('Remove silence', [-50, 0.5])
+    await applyEffect('effect.removeSilence', [-50, 0.5])
     const length = (await saved())[0]!.length
     expect(length).toBeLessThan(1.6 * RATE)
     expect(length).toBeGreaterThanOrEqual(RATE)
@@ -117,7 +116,7 @@ describe('audio Effects dialog', () => {
 
   it('Pitch raises the frequency by its semitones and keeps the length', async () => {
     await withSound(sine(440, 1))
-    await applyEffect('Pitch', [12])
+    await applyEffect('effect.pitch', [12])
     const [out] = await saved()
     expect(out!.length).toBe(RATE)
     expect(tone(out!, 880, 2000, 6000)).toBeGreaterThan(4 * tone(out!, 440, 2000, 6000))
@@ -125,14 +124,14 @@ describe('audio Effects dialog', () => {
 
   it('Tempo at 200 % halves the length', async () => {
     await withSound(sine(440, 2))
-    await applyEffect('Tempo', [200])
+    await applyEffect('effect.tempo', [200])
     expect(Math.abs((await saved())[0]!.length - RATE)).toBeLessThanOrEqual(RATE / 50)
   })
 
   it('EQ raises the band its field names', async () => {
     await withSound(sine(1500, 1, 0.1))
     // Low, Low mid, Mid, High mid, High: the mid band +9 dB
-    await applyEffect('EQ', [0, 0, 9, 0, 0])
+    await applyEffect('effect.eq', [0, 0, 9, 0, 0])
     const [out] = await saved()
     expect(tone(out!, 1500, 2000, 6000)).toBeGreaterThan(0.2)
   })
@@ -140,7 +139,7 @@ describe('audio Effects dialog', () => {
   it('Reverse turns the selected part round', async () => {
     const left = await withSound(ramp(1))
     selectFrames(1000, 2000)
-    await applyEffect('Reverse')
+    await applyEffect('effect.reverse')
     const [out] = await saved()
     expect(out![1000]).toBeCloseTo(left[1999]!, 4)
     expect(out![1999]).toBeCloseTo(left[1000]!, 4)

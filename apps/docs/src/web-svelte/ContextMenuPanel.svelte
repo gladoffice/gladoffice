@@ -257,6 +257,7 @@
     role={item.checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
     class={`ctx-item${item.ai ? ' gladoffice-ai' : ''}${item.strong ? ' ctx-item-strong' : ''}`}
     data-menu-id={item.id}
+    data-command={`context.${item.id}`}
     disabled={disabled(item)}
     data-tip={item.ai ? translate(props.lang, 'appAiBadgeTip') : undefined}
     aria-haspopup={item.children ? 'menu' : undefined}

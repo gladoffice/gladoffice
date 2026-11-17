@@ -47,6 +47,7 @@
   type="button"
   aria-label={t('edit.font.family')}
   data-testid="font-family"
+  data-command="ribbon.edit.font.family"
   {disabled}
   popovertarget={id}
   aria-haspopup="dialog"

@@ -226,6 +226,7 @@
       {#each tabs as tab (tab.id)}
         <button
           class="gladoffice-ribbon-tab"
+          data-command={`tab.${tab.id}`}
           class:active={collapse.tabActive(tab.id === current.id)}
           aria-current={collapse.tabActive(tab.id === current.id) ? 'true' : undefined}
           class:contextual={tab.contextual !== undefined}

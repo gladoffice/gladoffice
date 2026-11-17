@@ -61,7 +61,9 @@ describe('Make page responsive', () => {
     render(PageLayoutButton)
     const before = editor.doc
     const depth = editor.past.length
-    await fireEvent.click(document.querySelector('[data-convert-page]')!)
+    await fireEvent.click(
+      document.querySelector('[data-command="responsive.page-layout.Make page responsive"]')!,
+    )
     expect(editor.page.autoLayout?.direction).toBe('column')
     expect(editor.past.length).toBe(depth + 1)
     expect(overlays.toast).toBeNull()
@@ -75,7 +77,9 @@ describe('Make page responsive', () => {
   it('an app converts as an app', async () => {
     load([text('a', 20, 100, 300, 30), text('b', 20, 200, 300, 30)], 'app', 390)
     render(PageLayoutButton)
-    await fireEvent.click(document.querySelector('[data-convert-page]')!)
+    await fireEvent.click(
+      document.querySelector('[data-command="responsive.page-layout.Make page responsive"]')!,
+    )
     expect(vi.mocked(convertPage).mock.calls[0]![3]).toEqual({ kind: 'app' })
     expect(editor.page.autoLayout).toBeDefined()
   })
@@ -87,7 +91,9 @@ describe('Make page responsive', () => {
     render(PageLayoutButton)
     const before = editor.doc
     const depth = editor.past.length
-    await fireEvent.click(document.querySelector('[data-convert-page]')!)
+    await fireEvent.click(
+      document.querySelector('[data-command="responsive.page-layout.Make page responsive"]')!,
+    )
     expect(editor.doc).toBe(before)
     expect(editor.past.length).toBe(depth)
     expect(overlays.toast?.message).toBe(
@@ -100,7 +106,9 @@ describe('Make page responsive', () => {
     const real = vi.mocked(convertPage).getMockImplementation()!
     vi.mocked(convertPage).mockImplementationOnce((...args) => ({ ...real(...args), drift: 2 }))
     render(PageLayoutButton)
-    await fireEvent.click(document.querySelector('[data-convert-page]')!)
+    await fireEvent.click(
+      document.querySelector('[data-command="responsive.page-layout.Make page responsive"]')!,
+    )
     expect(editor.page.autoLayout).toBeDefined()
     expect(overlays.toast).toBeNull()
   })
@@ -125,7 +133,9 @@ describe('Add auto layout', () => {
       load([stack()], kind, kind === 'app' ? 390 : 1440)
       render(FrameControls, { group: findElement(editor.page, 'g') as GroupElement })
       const depth = editor.past.length
-      await fireEvent.click(document.querySelector('[data-add-auto-layout]')!)
+      await fireEvent.click(
+        document.querySelector('[data-command="responsive.frame.Add auto layout"]')!,
+      )
       const g = findElement(editor.page, 'g') as GroupElement
       expect(g.autoLayout?.direction).toBe('column')
       expect(editor.past.length).toBe(depth + 1)
@@ -142,13 +152,15 @@ describe('Add auto layout', () => {
     load([stack()])
     preview.set(768)
     render(FrameControls, { group: findElement(editor.page, 'g') as GroupElement })
-    expect(document.querySelector('[data-add-auto-layout]')).toBeNull()
+    expect(document.querySelector('[data-command="responsive.frame.Add auto layout"]')).toBeNull()
   })
 })
 
 describe('the preview handles', () => {
-  const width = () => document.querySelector<HTMLElement>('[data-preview-handle]')!
-  const height = () => document.querySelector<HTMLElement>('[data-preview-height-handle]')!
+  const width = () =>
+    document.querySelector<HTMLElement>('[data-command="responsive.preview.Preview width"]')!
+  const height = () =>
+    document.querySelector<HTMLElement>('[data-command="responsive.preview.Preview height"]')!
 
   it('the width handle steps with the keys, jumps to the ends and resets', async () => {
     load([])

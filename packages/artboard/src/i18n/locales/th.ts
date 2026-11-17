@@ -458,6 +458,7 @@ export default {
   'Zoom level': 'ระดับการซูม',
   'Fit width': 'พอดีความกว้าง',
   'Could not load template': 'ไม่สามารถโหลดเทมเพลตได้',
+  Retry: 'ลองอีกครั้ง',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'ดาวน์โหลดรูปภาพไม่ได้ {count} รูป ตรวจสอบการเชื่อมต่อแล้วเปิดแม่แบบอีกครั้ง',
   '{count} pages': '{count} หน้า',

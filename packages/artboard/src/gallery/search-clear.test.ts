@@ -44,16 +44,16 @@ const address = () => screen.getByTestId('address').textContent
 it('the search Clear button empties the search and shows every template again', async () => {
   render(GalleryHost, { library, onPreview: vi.fn(), filters: GALLERY_DEFAULTS })
   await waitFor(() => expect(count()).toBe('3 templates'))
-  const input = document.querySelector<HTMLInputElement>('.search-input')!
+  const input = document.querySelector<HTMLInputElement>('[data-gallery-search]')!
   // no Clear while the box is empty
-  expect(document.querySelector('.search-clear')).toBeNull()
+  expect(document.querySelector('[data-command="gallery.Clear"]')).toBeNull()
   await fireEvent.input(input, { target: { value: 'cherry' } })
   expect(address()).toBe('q=cherry')
-  const clear = document.querySelector<HTMLButtonElement>('.search-clear')!
+  const clear = document.querySelector<HTMLButtonElement>('[data-command="gallery.Clear"]')!
   expect(clear.title).toBe('Clear')
   await fireEvent.click(clear)
   expect(address()).toBe('')
   expect(input.value).toBe('')
-  expect(document.querySelector('.search-clear')).toBeNull()
+  expect(document.querySelector('[data-command="gallery.Clear"]')).toBeNull()
   await waitFor(() => expect(count()).toBe('3 templates'))
 })

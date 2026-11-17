@@ -88,7 +88,8 @@ nothing, an id found in the code has no entry, an entry is no longer found by a 
 not `manual`), an id is listed twice, a `covered` or `partial` entry lists no test, a `partial`
 or `exempt` entry has no note, a listed test file or test name does not exist, or the counts
 below are out of date (`node tools/check-coverage-map.mjs --summary` rewrites them). A
-`missing` entry fails in a `strict` area, and everywhere once `MISSING_FAILS` is on.
+`missing` entry fails: every area is `strict`, and `MISSING_FAILS` is on since 2026-11-17, when the
+last area was filled.
 `node tools/check-coverage-map.mjs --list <area> [status]` prints an area's commands.
 
 The guard runs in the push tier's checks.
@@ -97,24 +98,24 @@ The guard runs in the push tier's checks.
 
 <!-- coverage-counts:begin -->
 
-| Area      | Commands |  Covered | Partial | Missing |  Exempt |
-| --------- | -------: | -------: | ------: | ------: | ------: |
-| ai-design |      154 |      153 |       1 |       0 |       0 |
-| artboard  |      657 |      379 |     105 |     129 |      44 |
-| audio     |       99 |       98 |       1 |       0 |       0 |
-| cli       |      159 |      147 |       0 |       0 |      12 |
-| code      |       39 |       39 |       0 |       0 |       0 |
-| docs      |      621 |      613 |       8 |       0 |       0 |
-| image     |      259 |      257 |       0 |       0 |       2 |
-| music     |      223 |      221 |       0 |       0 |       2 |
-| pdf       |      399 |      349 |       1 |       0 |      49 |
-| scene3d   |      264 |      258 |       1 |       0 |       5 |
-| sheets    |      468 |      247 |     125 |      76 |      20 |
-| shell     |      240 |      234 |       3 |       0 |       3 |
-| slides    |      398 |      398 |       0 |       0 |       0 |
-| svg       |      257 |      257 |       0 |       0 |       0 |
-| video     |      140 |      140 |       0 |       0 |       0 |
-| viewers   |      168 |      164 |       2 |       0 |       2 |
-| **All**   | **4545** | **3954** | **247** | **205** | **139** |
+| Area | Commands | Covered | Partial | Missing | Exempt |
+| ---- | -------: | ------: | ------: | ------: | -----: |
+| ai-design | 154 | 153 | 1 | 0 | 0 |
+| artboard | 658 | 606 | 8 | 0 | 44 |
+| audio | 101 | 100 | 1 | 0 | 0 |
+| cli | 159 | 147 | 0 | 0 | 12 |
+| code | 39 | 39 | 0 | 0 | 0 |
+| docs | 624 | 616 | 8 | 0 | 0 |
+| image | 259 | 257 | 0 | 0 | 2 |
+| music | 223 | 221 | 0 | 0 | 2 |
+| pdf | 399 | 350 | 0 | 0 | 49 |
+| scene3d | 264 | 258 | 1 | 0 | 5 |
+| sheets | 471 | 402 | 49 | 0 | 20 |
+| shell | 240 | 233 | 4 | 0 | 3 |
+| slides | 398 | 398 | 0 | 0 | 0 |
+| svg | 257 | 257 | 0 | 0 | 0 |
+| video | 140 | 140 | 0 | 0 | 0 |
+| viewers | 168 | 164 | 2 | 0 | 2 |
+| **All** | **4554** | **4341** | **74** | **0** | **139** |
 
 <!-- coverage-counts:end -->

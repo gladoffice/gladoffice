@@ -459,6 +459,7 @@ export default {
   'Zoom level': 'רמת זום',
   'Fit width': 'התאמה לרוחב',
   'Could not load template': 'לא ניתן לטעון את התבנית',
+  Retry: 'ניסיון חוזר',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'לא ניתן להוריד {count} תמונות. יש לבדוק את החיבור ולפתוח שוב את התבנית.',
   '{count} pages': '{count} עמודים',

@@ -102,6 +102,7 @@
     <input
       bind:value={latex}
       data-equation-latex
+      data-command="dialog.equation.LaTeX"
       aria-label={t('LaTeX')}
       placeholder={t('Type LaTeX, e.g. a^2 + b^2 = c^2')}
       class="equation-latex"
@@ -124,7 +125,9 @@
       {/if}
     </div>
     <div class="actions">
-      <button type="button" class="cancel" onclick={close}>{t('Cancel')}</button>
+      <button type="button" class="cancel" onclick={close} data-command="dialog.equation.Cancel"
+        >{t('Cancel')}</button
+      >
       <button
         type="button"
         data-equation-apply

@@ -7,7 +7,7 @@
       "files": [
         "apps/code/src/CodeEditor.svelte"
       ],
-      "pattern": "class=\"code-tool(?: [\\w-]+)?\"\\s+title=\\{`?(?:\\$\\{)?t\\('(\\w+)'",
+      "pattern": "(?:data-command=\"|command: ')toolbar\\.(\\w+)(?=[\"'])",
       "prefix": "toolbar.",
       "min": 5
     },
@@ -16,7 +16,7 @@
       "files": [
         "apps/code/src/CodeEditor.svelte"
       ],
-      "pattern": "label: t\\('(\\w+)'\\)",
+      "pattern": "label: t\\('(?!outline')(\\w+)'\\)",
       "prefix": "file.",
       "min": 3
     },
@@ -145,8 +145,7 @@
       "defined": "apps/code/src/CodeEditor.svelte (select.code-syntax)",
       "manual": true,
       "tests": [
-        "apps/code/tests/editing-keys.test.ts › choosing a syntax highlights the text in that language",
-        "apps/code/tests/chrome.test.ts › the syntax follows the file name and can be changed"
+        "apps/code/tests/editing-keys.test.ts › choosing a syntax highlights the text in that language"
       ],
       "status": "covered"
     },

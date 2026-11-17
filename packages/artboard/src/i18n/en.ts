@@ -753,6 +753,7 @@ export const en = {
   'Zoom level': 'Zoom level',
   'Fit width': 'Fit width',
   'Could not load template': 'Could not load template',
+  Retry: 'Retry',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Images that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} pages',

@@ -121,6 +121,7 @@
       role="slider"
       tabindex="0"
       aria-label={t('Color')}
+      data-command="picker.hex-alpha.Color"
       aria-valuenow={Math.round(hsva.s)}
       aria-valuetext={t('Saturation {s}%, brightness {v}%', {
         s: Math.round(hsva.s),
@@ -139,6 +140,7 @@
       role="slider"
       tabindex="0"
       aria-label={t('Hue')}
+      data-command="picker.hex-alpha.Hue"
       aria-valuenow={Math.round(hsva.h)}
       aria-valuemin={0}
       aria-valuemax={360}
@@ -159,6 +161,7 @@
       role="slider"
       tabindex="0"
       aria-label={t('Opacity')}
+      data-command="picker.hex-alpha.Opacity"
       aria-valuenow={Math.round(hsva.a * 100)}
       aria-valuemin={0}
       aria-valuemax={100}

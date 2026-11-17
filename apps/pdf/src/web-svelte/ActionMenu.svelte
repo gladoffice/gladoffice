@@ -136,6 +136,7 @@
             disabled={entry.disabled}
             aria-disabled={entry.disabled || undefined}
             data-testid={entry.testId}
+            data-command={entry.command}
             onpointermove={(event) => {
               if (!entry.disabled) event.currentTarget.focus();
             }}

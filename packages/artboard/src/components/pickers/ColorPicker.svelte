@@ -270,6 +270,7 @@
           type="button"
           title={t('Pick color from screen')}
           class="eye-drop"
+          data-command="picker.color.Pick color from screen"
           onclick={eyeDrop}
         >
           <Icon icon={Pipette} size={13} />
@@ -315,6 +316,7 @@
         <button
           type="button"
           class="add-stop"
+          data-command="picker.color.Add stop"
           title={t('Add stop')}
           onclick={() =>
             updateGradient({
@@ -330,6 +332,7 @@
         <button
           type="button"
           class="remove-stop"
+          data-command="picker.color.Remove stop"
           title={t('Remove stop')}
           onclick={() => {
             const stops = gradient.stops.filter((_, j) => j !== stopIndex)
@@ -377,6 +380,7 @@
       <button
         type="button"
         class="radial-toggle"
+        data-command="picker.color.Radial"
         class:on={gradient.type === 'radial'}
         onclick={() => updateGradient({ type: gradient.type === 'radial' ? 'linear' : 'radial' })}
       >

@@ -118,6 +118,7 @@
         max="2"
         step="0.01"
         value={track.volume}
+        data-command="track.volume"
         aria-label={controller.t('volume')}
         title={controller.t('volume')}
         onchange={(e) => controller.setTrack(track.id, { volume: Number(e.currentTarget.value) })}
@@ -125,6 +126,7 @@
       <button
         type="button"
         class="au-icon"
+        data-command="track.mute"
         aria-label={controller.t('mute')}
         title={controller.t('mute')}
         aria-pressed={track.mute}
@@ -134,6 +136,7 @@
       <button
         type="button"
         class="au-icon"
+        data-command="track.solo"
         aria-label={controller.t('solo')}
         title={controller.t('solo')}
         aria-pressed={track.solo}
@@ -143,6 +146,7 @@
       <button
         type="button"
         class="au-icon"
+        data-command="track.ducking"
         aria-label={controller.t('ducking')}
         title={controller.t('ducking')}
         aria-pressed={!!track.ducking}
@@ -153,6 +157,7 @@
       <button
         type="button"
         class="au-icon"
+        data-command="track.remove"
         aria-label={controller.t('removeTrack')}
         title={controller.t('removeTrack')}
         onclick={() => controller.removeTrack(track.id)}><Icon icon={X} size={14} /></button
@@ -165,6 +170,7 @@
             >{controller.t(label)}
             <input
               type="number"
+              data-command={`track.duckingSettings.${key}`}
               {min}
               {max}
               {step}

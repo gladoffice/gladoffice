@@ -8,6 +8,8 @@ import {
   RATE,
   button,
   click,
+  controls,
+  nameOf,
   open,
   pickNext,
   press,
@@ -39,27 +41,27 @@ describe('audio editor commands', () => {
   it('the Delete button removes the selected part and Undo brings it back', async () => {
     const left = await rampOpen()
     selectFrames(4000, 8000)
-    click('Delete')
+    click('toolbar.delete')
     const [out] = await saved()
     expect(out!.length).toBe(2 * RATE - 4000)
     expect(out![4000]).toBeCloseTo(left[8000]!, 4)
-    click('Undo')
+    click('quick.undo')
     near((await saved())[0]!, left)
   })
 
   it('the Trim button keeps only the selected part', async () => {
     const left = await rampOpen()
     selectFrames(2000, 6000)
-    click('Trim')
+    click('toolbar.trim')
     near((await saved())[0]!, left.subarray(2000, 6000))
   })
 
   it('Copy then Paste at the cursor inserts the copied part there', async () => {
     const left = await rampOpen()
     selectFrames(0, 1000)
-    click('Copy')
+    click('toolbar.copy')
     selectFrames(5000, 5000)
-    click('Paste')
+    click('toolbar.paste')
     const [out] = await saved()
     expect(out!.length).toBe(2 * RATE + 1000)
     near(out!.subarray(5000, 6000), left.subarray(0, 1000))
@@ -69,7 +71,7 @@ describe('audio editor commands', () => {
   it('the Silence button zeroes the selected part and keeps the length', async () => {
     const left = await rampOpen()
     selectFrames(1000, 3000)
-    click('Silence')
+    click('toolbar.silence')
     const [out] = await saved()
     expect(out!.length).toBe(left.length)
     expect(out![2000]).toBe(0)
@@ -91,7 +93,7 @@ describe('audio editor commands', () => {
     selectFrames(1000, 3000)
     press('x', { ctrlKey: true })
     expect((await saved())[0]!.length).toBe(2 * RATE - 2000)
-    expect(button('Paste')!.disabled).toBe(false)
+    expect(button('toolbar.paste')!.disabled).toBe(false)
     press('v', { ctrlKey: true })
     near((await saved())[0]!, left)
   })
@@ -102,11 +104,11 @@ describe('audio editor commands', () => {
     for (const redo of [
       () => press('y', { ctrlKey: true }),
       () => press('z', { ctrlKey: true, shiftKey: true }),
-      () => click('Redo'),
+      () => click('quick.redo'),
     ]) {
       selectFrames(0, 1000)
       const before = await length()
-      click('Delete')
+      click('toolbar.delete')
       press('z', { ctrlKey: true })
       expect(await length()).toBe(before)
       redo()
@@ -118,12 +120,12 @@ describe('audio editor commands', () => {
     const left = await rampOpen(1)
     stubDecoder([new Float32Array(RATE).fill(0.25), new Float32Array(RATE).fill(0.25)])
     pickNext(new File([new Uint8Array(8)], 'more.mp3', { type: 'audio/mpeg' }))
-    click('Join')
+    click('toolbar.join')
     await vi.waitFor(async () => expect((await saved())[0]!.length).toBe(2 * RATE))
     const [out] = await saved()
     near(out!.subarray(0, RATE), left)
     expect(out![RATE + 10]).toBeCloseTo(0.25, 4)
-    click('Undo')
+    click('quick.undo')
     expect((await saved())[0]!.length).toBe(RATE)
   })
 
@@ -131,7 +133,7 @@ describe('audio editor commands', () => {
     await rampOpen(1)
     stubDecoder([new Float32Array(2 * RATE).fill(0.25), new Float32Array(2 * RATE).fill(0.25)])
     pickNext(new File([new Uint8Array(8)], 'music.mp3', { type: 'audio/mpeg' }))
-    click('Import audio')
+    click('toolbar.importAudio')
     await vi.waitFor(() => expect(ui.host.querySelectorAll('canvas.au-wave')).toHaveLength(2))
     expect(ui.host.textContent).toContain('music')
     // the mix holds both: the longer import sets the length
@@ -141,7 +143,7 @@ describe('audio editor commands', () => {
 
   it("a track's volume slider sets the level it mixes at", async () => {
     const left = await rampOpen(1)
-    const slider = ui.host.querySelector<HTMLInputElement>('input[aria-label="Volume"]')!
+    const slider = controls<HTMLInputElement>('track.volume')[0]!
     slider.value = '0.5'
     slider.dispatchEvent(new Event('change', { bubbles: true }))
     flushSync()
@@ -151,13 +153,13 @@ describe('audio editor commands', () => {
 
   it('the Ducking button turns ducking on with settings and off again', async () => {
     await rampOpen(1)
-    click('Add track')
-    const duck = () =>
-      ui.host.querySelectorAll<HTMLButtonElement>('button[aria-label="Ducking"]')[0]!
+    click('toolbar.addTrack')
+    const duck = () => controls('track.ducking')[0]!
     duck().click()
     flushSync()
     expect(duck().getAttribute('aria-pressed')).toBe('true')
-    const fields = () => ui.host.querySelectorAll<HTMLInputElement>('.au-ducking input')
+    const fields = () =>
+      ui.host.querySelectorAll<HTMLInputElement>('[data-command^="track.duckingSettings."]')
     expect(fields().length).toBe(3)
     // its settings: amount, attack and release, each an undoable change
     expect(fields()[0]!.value).toBe('12')
@@ -165,14 +167,14 @@ describe('audio editor commands', () => {
     fields()[0]!.dispatchEvent(new Event('change', { bubbles: true }))
     flushSync()
     expect(fields()[0]!.value).toBe('20')
-    click('Undo')
+    click('quick.undo')
     expect(fields()[0]!.value).toBe('12')
     duck().click()
     flushSync()
     expect(duck().getAttribute('aria-pressed')).toBe('false')
-    expect(ui.host.querySelector('.au-ducking')).toBeNull()
+    expect(fields()).toHaveLength(0)
     // two undo steps take it back to off, then on
-    click('Undo')
+    click('quick.undo')
     expect(duck().getAttribute('aria-pressed')).toBe('true')
   })
 
@@ -180,10 +182,10 @@ describe('audio editor commands', () => {
     await rampOpen(1)
     press(' ')
     expect(sources.some((s) => s.started)).toBe(true)
-    expect(button('Pause')).toBeTruthy()
-    click('Stop')
+    expect(nameOf(button('transport.play'))).toBe('Pause')
+    click('transport.stop')
     expect(sources.every((s) => !s.started || s.stopped)).toBe(true)
-    expect(button('Play')).toBeTruthy()
+    expect(nameOf(button('transport.play'))).toBe('Play')
     expect(ui.host.querySelector('[aria-label="Time"]')?.textContent).toBe('0:00.000')
   })
 
@@ -205,10 +207,10 @@ describe('audio editor commands', () => {
     }
     // 800 px at one frame a pixel: 0.1 s
     expect(span()).toContain('0:00.100')
-    click('Zoom out')
+    click('toolbar.zoomOut')
     expect(span()).toContain('0:00.200')
-    click('Zoom in')
-    click('Zoom in')
+    click('toolbar.zoomIn')
+    click('toolbar.zoomIn')
     expect(span()).toContain('0:00.050')
   })
 
@@ -216,7 +218,6 @@ describe('audio editor commands', () => {
     await rampOpen(2)
     // a 1:1 view: one frame a pixel
     selectFrames(0, 0)
-    const main = ui.host.querySelector<HTMLElement>('.au-main')!
     const canvas = ui.host.querySelector<HTMLCanvasElement>('canvas.au-wave')!
     const wheel = (deltaY: number, ctrlKey: boolean) => {
       const event = new WheelEvent('wheel', { deltaY, ctrlKey, bubbles: true, cancelable: true })
@@ -243,7 +244,6 @@ describe('audio editor commands', () => {
     expect(span()).toContain('0:00.016')
     wheel(-100, true)
     expect(span()).toContain('0:00.013')
-    expect(main).toBeTruthy()
   })
 })
 

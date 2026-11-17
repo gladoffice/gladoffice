@@ -9,6 +9,7 @@
     onOpen,
     ariaLabel,
     disabled = false,
+    field,
   }: {
     value: string
     options: readonly { value: string; label: string; disabled?: boolean }[]
@@ -16,6 +17,8 @@
     onOpen?: () => void
     ariaLabel: string
     disabled?: boolean
+    /** a stable name for tests (data-field), docs/testing/coverage.md */
+    field?: string
   } = $props()
   const id = $props.id()
   let wrap: HTMLSpanElement
@@ -95,6 +98,7 @@
     role="combobox"
     class="gs-dd-btn"
     {disabled}
+    data-field={field}
     data-value={value}
     aria-haspopup="listbox"
     aria-expanded={open}

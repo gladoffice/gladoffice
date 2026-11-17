@@ -111,7 +111,7 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
     name: 'read_sheet_features',
     description:
       "Read a worksheet's feature state: AutoFilter (range and column criteria), conditional formatting rules, data validation rules, defined names, " +
-      'freeze panes, hidden/protected status, shapes and images, and page setup pending save this session. ' +
+      'freeze panes, hidden/protected status, Excel tables (name, range, columns), shapes and images, and page setup pending save this session. ' +
       'Read the current state before modifying or clearing any of these existing settings — never change them blindly.',
     inputSchema: {
       type: 'object',

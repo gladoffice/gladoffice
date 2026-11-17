@@ -280,7 +280,7 @@
     data-tip={t(label)}
     aria-label={t(label)}
     aria-pressed={active}
-    data-command={id}
+    data-command={`home.${id}`}
     onclick={() => execute(id, body)}><Icon kind={icon} /></button
   >
 {/snippet}
@@ -310,6 +310,7 @@
     type="button"
     class={`list-gallery-card ${kind === 'multi' ? 'list-gallery-card-multi' : kind === 'bullets' ? 'list-gallery-glyph' : 'list-gallery-preview'}`}
     disabled={!bodyWritable}
+    data-command={`home.${kind === 'bullets' ? 'bulletLib' : kind === 'numbers' ? 'numberLib' : 'multiLib'}`}
     onclick={() => pick(() => lists.preset(levels, kind))}>{@render preview(levels, kind)}</button
   >
 {/snippet}
@@ -415,12 +416,14 @@
                 type="button"
                 class="list-gallery-define"
                 disabled={!bodyWritable}
+                data-opens={`dialog.define-${gallery.dialog === 'multi' ? 'multilevel' : gallery.dialog === 'number' ? 'number-format' : 'bullet'}`}
                 onclick={() => listDialog(gallery.dialog)}>{t(gallery.define)}…</button
               >
               {#if gallery.kind === 'numbers'}<button
                   type="button"
                   class="list-gallery-define"
                   disabled={!bodyWritable || !format.listOrdered}
+                  data-opens="dialog.set-numbering-value"
                   onclick={() => listDialog('value')}>{t('ribbonSetNumberingValue')}…</button
                 >{/if}
             </div>

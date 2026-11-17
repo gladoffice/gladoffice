@@ -356,6 +356,7 @@
           tabindex="-1"
           title={el.hidden ? t('Show') : t('Hide')}
           aria-label={el.hidden ? t('Show') : t('Hide')}
+          data-command={el.hidden ? 'panel.layers.Show' : 'panel.layers.Hide'}
           onclick={(e) => {
             e.stopPropagation()
             toggle(el.id, 'hidden')
@@ -370,6 +371,7 @@
           tabindex="-1"
           title={el.locked ? t('Unlock') : t('Lock')}
           aria-label={el.locked ? t('Unlock') : t('Lock')}
+          data-command={el.locked ? 'panel.layers.Unlock' : 'panel.layers.Lock'}
           onclick={(e) => {
             e.stopPropagation()
             toggle(el.id, 'locked')

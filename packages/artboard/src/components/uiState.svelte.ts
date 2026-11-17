@@ -179,6 +179,14 @@ class UiState {
       /* private mode */
     }
   }
+  /**
+   * The status bar's pages button and the palette's "Show or hide the page strip": a deck on
+   * a wide window folds its slide rail (`railed`), anything else its pages bar
+   */
+  toggleStrip(railed: boolean, video: boolean) {
+    if (railed) this.toggleRail()
+    else this.togglePages(video)
+  }
   toggleRail() {
     this.railCollapsed = !this.railCollapsed
     try {

@@ -111,8 +111,16 @@
     <div class="field">
       <Segmented
         options={[
-          { value: 'this', label: t('Resize this design') },
-          { value: 'copies', label: t('Create resized copies') },
+          {
+            value: 'this',
+            label: t('Resize this design'),
+            command: 'dialog.resize.Resize this design',
+          },
+          {
+            value: 'copies',
+            label: t('Create resized copies'),
+            command: 'dialog.resize.Create resized copies',
+          },
         ]}
         value={mode}
         onChange={(m) => (mode = m)}
@@ -181,6 +189,7 @@
     <div class="size-row">
       <NumberField
         label={t('W')}
+        command="dialog.resize.W"
         value={w}
         min={50}
         max={8000}
@@ -192,6 +201,7 @@
       />
       <NumberField
         label={t('H')}
+        command="dialog.resize.H"
         value={h}
         min={50}
         max={8000}
@@ -204,14 +214,21 @@
     </div>
 
     <label class="scale-option">
-      <input type="checkbox" class="sr-only" bind:checked={scaleContent} />
+      <input
+        type="checkbox"
+        class="sr-only"
+        bind:checked={scaleContent}
+        data-command="dialog.resize.Re-lay-out elements to fit"
+      />
       <span aria-hidden="true" class="artboard-checkbox" class:on={scaleContent}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
       <span class="scale-label">{t('Re-lay-out elements to fit (no stretching)')}</span>
     </label>
 
-    <button type="button" onclick={applyThis} class="primary">{t('Resize')}</button>
+    <button type="button" onclick={applyThis} class="primary" data-command="dialog.resize.Resize"
+      >{t('Resize')}</button
+    >
   {:else}
     <button
       type="button"

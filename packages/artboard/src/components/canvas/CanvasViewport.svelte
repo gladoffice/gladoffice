@@ -380,7 +380,7 @@
           if (Math.abs(pdx) > Math.abs(pdy)) pdy = 0
           else pdx = 0
         }
-        if (snapCandidates && startBox && !ev.metaKey) {
+        if (snapCandidates && startBox && !deepKey(ev)) {
           const moved = { ...startBox, x: startBox.x + pdx, y: startBox.y + pdy }
           const snap = snapRect(moved, snapCandidates, SNAP_THRESHOLD / editor.zoom)
           pdx += snap.dx
@@ -951,7 +951,7 @@
   {@attach guardMiddlePaste}
   role="application"
   tabindex="-1"
-  data-file-drop
+  data-file-drop data-command="canvas.marquee"
   class="artboard-viewport"
   style:cursor={viewportCursor({
     panning,

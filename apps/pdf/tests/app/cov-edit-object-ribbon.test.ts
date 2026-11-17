@@ -4,9 +4,8 @@
 // Delete, Lock/Unlock, Bring forward / Send backward, Rotate / flip, Align and Distribute,
 // Insert and Replace picture, and the Properties panel's picture X/Y/W/H fields.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/dom';
+import { fireEvent } from '@testing-library/dom';
 import { flushSync } from 'svelte';
-import i18next from 'i18next';
 import { makeFixture } from '../engine/helpers/fixtures';
 import {
   bytesWith,
@@ -18,6 +17,7 @@ import {
   type Picture,
 } from '../engine/text/cov-obj-helpers';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { command } from './helpers/commands';
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
 import PropertiesPanel from '@/app/components/panels/PropertiesPanel.svelte';
 import { initI18n } from '@/app/i18n';
@@ -78,14 +78,17 @@ async function savedCopy(): Promise<EditSession> {
   saved.push(s);
   return s;
 }
-const button = (key: string) => screen.getByRole('button', { name: i18next.t(key) });
+/** Controls by their data-command: the Edit tab's coverage ids are `ribbon.` + the label key
+ * (Lock and Unlock are one button), its menu entries `ribbon-menu.` + the label key. */
+const button = (key: string) =>
+  command(key === 'edit.object.unlock' ? 'ribbon.edit.object.lock' : `ribbon.${key}`);
 function click(key: string) {
   fireEvent.click(button(key));
   flushSync();
 }
 async function menu(menuKey: string, itemKey: string) {
   click(menuKey);
-  fireEvent.click(await screen.findByRole('menuitem', { name: i18next.t(itemKey) }));
+  fireEvent.click(command(`ribbon-menu.${itemKey}`));
   flushSync();
 }
 
@@ -358,7 +361,7 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
       decoded: { width: 2, height: 1, rgba: new Uint8Array([0, 0, 255, 255, 0, 0, 255, 255]) },
     });
     const before = steps();
-    fireEvent.click(screen.getByTestId('edit-insert-image'));
+    fireEvent.click(command('ribbon.edit.image.insert'));
     await vi.waitFor(() => expect(images()).toHaveLength(1));
     // 40 % of the page width, centred
     const box = { x: 178.5, y: 361.5, width: 238, height: 119 };
@@ -377,7 +380,7 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
   it('Image does nothing when the picker is closed', async () => {
     await openDoc(await makeFixture('blank'));
     picking.pickImageFile.mockResolvedValue(null);
-    fireEvent.click(screen.getByTestId('edit-insert-image'));
+    fireEvent.click(command('ribbon.edit.image.insert'));
     await vi.waitFor(() => expect(picking.pickImageFile).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 0));
     expect(images()).toHaveLength(0);
@@ -421,10 +424,10 @@ describe('PDF Properties panel › picture geometry', () => {
       ),
     );
     await cleanupSvelte();
-    const panel = renderSvelte(PropertiesPanel, {});
+    renderSvelte(PropertiesPanel, {});
     select([], [images()[0]!.id]);
     const set = (k: string, value: string, viaEnter = false) => {
-      const input = panel.getByTestId(`prop-${k}`) as HTMLInputElement;
+      const input = command<HTMLInputElement>(`properties-panel.image-geometry.${k}`);
       input.value = value;
       if (viaEnter) {
         input.focus();
@@ -441,7 +444,7 @@ describe('PDF Properties panel › picture geometry', () => {
     const box = { x: 250, y: 300, width: 120, height: 60 };
     expect(round(images()[0]!.bounds)).toEqual(box);
     // the fields show the new values
-    expect((panel.getByTestId('prop-x') as HTMLInputElement).value).toBe('250');
+    expect(command<HTMLInputElement>('properties-panel.image-geometry.x').value).toBe('250');
     const after = await savedCopy();
     expect(round(after.doc.page(0).images[0]!.bounds)).toEqual(box);
     expect(pixel(after, 300, 330)).toEqual(RED);
@@ -454,8 +457,8 @@ describe('PDF Properties panel › picture geometry', () => {
     expect(steps()).toBe(before + 4);
     expect(round(images()[0]!.bounds)).toEqual(box);
     // a refused entry shows the picture's value again
-    expect((panel.getByTestId('prop-width') as HTMLInputElement).value).toBe('120');
-    expect((panel.getByTestId('prop-y') as HTMLInputElement).value).toBe('300');
+    expect(command<HTMLInputElement>('properties-panel.image-geometry.width').value).toBe('120');
+    expect(command<HTMLInputElement>('properties-panel.image-geometry.y').value).toBe('300');
 
     editorStore.undo();
     expect(round(images()[0]!.bounds)).toEqual({ ...box, height: 40 });

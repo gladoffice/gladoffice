@@ -62,26 +62,19 @@ function panel(id: string) {
 }
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!
-const button = (name: string, root: ParentNode = document) =>
-  [...root.querySelectorAll<HTMLButtonElement>('button')].find(
-    (b) =>
-      b.getAttribute('aria-label') === name || b.title === name || b.textContent?.trim() === name,
-  )!
-/** the field row whose own label reads `name` */
-const row = (name: string) =>
-  [...document.querySelectorAll<HTMLElement>('.field-row')].find(
-    (r) => r.querySelector('.field-label, span')?.textContent?.trim() === name,
-  )!
-/** a NumberField by its visible hint */
-async function commitField(hint: string, value: number) {
-  const label = [...document.querySelectorAll('label.number-field')].find(
-    (l) => l.querySelector('.hint')?.textContent?.trim() === hint,
-  )!
-  const input = label.querySelector('input')!
+/** a NumberField, typed into and left, as the user commits it */
+async function commitField(selector: string, value: number) {
+  const input = $<HTMLInputElement>(selector)
   await fireEvent.input(input, { target: { value: String(value) } })
   await fireEvent.blur(input)
   flushSync()
 }
+/** an alignment grid cell, by its place in the grid (all nine share the command) */
+const cell = (place: string) =>
+  $(`[data-command="responsive.layout.Alignment"][data-cell="${place}"]`)
+/** a Width or Height option: both rows share the sizing commands */
+const sizing = (axis: 'width' | 'height', command: string) =>
+  document.querySelector<HTMLButtonElement>(`[data-axis="${axis}"] [data-command="${command}"]`)!
 
 /** `fn` adds exactly one undo step, and Undo takes the document back */
 async function oneStep(fn: () => unknown | Promise<unknown>) {
@@ -107,16 +100,18 @@ describe('auto layout of a group', () => {
       }),
     ])
     const { sync } = panel('g')
-    const sw = $<HTMLButtonElement>('[role="switch"][aria-label="Auto layout"]')
+    const sw = $<HTMLButtonElement>('[data-command="responsive.layout.Auto layout"]')
     expect(sw.getAttribute('aria-checked')).toBe('false')
     await oneStep(() => fireEvent.click(sw))
     // a stack of children becomes a column
     expect(group().autoLayout?.direction).toBe('column')
     sync()
-    expect($('[role="switch"][aria-label="Auto layout"]').getAttribute('aria-checked')).toBe('true')
+    expect($('[data-command="responsive.layout.Auto layout"]').getAttribute('aria-checked')).toBe(
+      'true',
+    )
     // off: Remove auto layout, every child where it is drawn
     const placed = group().children.map((c) => [c.id, c.x, c.y])
-    await oneStep(() => fireEvent.click($('[role="switch"][aria-label="Auto layout"]')))
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.Auto layout"]')))
     expect(group().autoLayout).toBeUndefined()
     expect(group().children.map((c) => [c.id, c.x, c.y])).toEqual(placed)
   })
@@ -125,57 +120,62 @@ describe('auto layout of a group', () => {
     site([frame([shape('a', 0)])])
     preview.set(768)
     panel('g')
-    expect(document.querySelector('[role="switch"][aria-label="Auto layout"]')).toBeNull()
-    expect($('.auto-state').textContent).toBe('On')
+    expect(document.querySelector('[data-command="responsive.layout.Auto layout"]')).toBeNull()
+    expect($('[data-auto-state]').textContent).toBe('On')
   })
 
   it('Row and Column write the direction', async () => {
     site([frame([shape('a', 0), shape('b', 110)], { autoLayout: al({ direction: 'column' }) })])
     const { sync } = panel('g')
-    await oneStep(() => fireEvent.click(button('Row')))
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.Row"]')))
     expect(group().autoLayout?.direction).toBe('row')
     sync()
-    await fireEvent.click(button('Column'))
+    await fireEvent.click($('[data-command="responsive.layout.Column"]'))
     expect(group().autoLayout?.direction).toBe('column')
   })
 
   it('the padding All field sets all four sides', async () => {
     site([frame([shape('a', 0)])])
     panel('g')
-    await oneStep(() => commitField('All', 24))
+    await oneStep(() => commitField('[data-command="responsive.layout.All"]', 24))
     expect(group().autoLayout?.padding).toEqual({ t: 24, r: 24, b: 24, l: 24 })
   })
 
   it('Per side shows the four sides, each writing only its own', async () => {
     site([frame([shape('a', 0)], { autoLayout: al({ padding: { t: 8, r: 8, b: 8, l: 8 } }) })])
     const { sync } = panel('g')
-    const toggle = button('Per side')
+    const toggle = $('[data-command="responsive.layout.Per side"]')
     expect(toggle.getAttribute('aria-pressed')).toBe('false')
     await fireEvent.click(toggle)
     expect(toggle.getAttribute('aria-pressed')).toBe('true')
-    expect(document.querySelector('.padding-grid')).not.toBeNull()
+    expect(document.querySelector('[data-padding-grid]')).not.toBeNull()
     // the All field gives way to the sides
-    const hints = () => [...document.querySelectorAll('.hint')].map((h) => h.textContent?.trim())
-    expect(hints()).not.toContain('All')
-    expect(hints()).toEqual(expect.arrayContaining(['Top', 'Right', 'Bottom', 'Left']))
-    await oneStep(() => commitField('Top', 1))
+    const shown = (selector: string) => document.querySelector(selector) !== null
+    expect(shown('[data-command="responsive.layout.All"]')).toBe(false)
+    expect(shown('[data-padding-grid] [data-command="responsive.layout.Top"]')).toBe(true)
+    expect(shown('[data-padding-grid] [data-command="responsive.layout.Right"]')).toBe(true)
+    expect(shown('[data-padding-grid] [data-command="responsive.layout.Bottom"]')).toBe(true)
+    expect(shown('[data-padding-grid] [data-command="responsive.layout.Left"]')).toBe(true)
+    await oneStep(() => commitField('[data-command="responsive.layout.Top"]', 1))
     sync()
-    await commitField('Right', 2)
+    await commitField('[data-command="responsive.layout.Right"]', 2)
     sync()
-    await commitField('Bottom', 3)
+    await commitField('[data-command="responsive.layout.Bottom"]', 3)
     sync()
-    await commitField('Left', 4)
+    await commitField('[data-command="responsive.layout.Left"]', 4)
     expect(group().autoLayout?.padding).toEqual({ t: 1, r: 2, b: 3, l: 4 })
     // back to one field
-    await fireEvent.click(button('Per side'))
-    expect(hints()).toContain('All')
+    await fireEvent.click($('[data-command="responsive.layout.Per side"]'))
+    expect(shown('[data-command="responsive.layout.All"]')).toBe(true)
   })
 
   it('unequal sides open Per side by themselves', () => {
     site([frame([shape('a', 0)], { autoLayout: al({ padding: { t: 1, r: 2, b: 1, l: 2 } }) })])
     panel('g')
     flushSync()
-    expect(button('Per side').getAttribute('aria-pressed')).toBe('true')
+    expect($('[data-command="responsive.layout.Per side"]').getAttribute('aria-pressed')).toBe(
+      'true',
+    )
   })
 
   it('on a right-to-left page Left and Right write the stored end and start', async () => {
@@ -184,59 +184,60 @@ describe('auto layout of a group', () => {
     const { sync } = panel('g')
     flushSync()
     // unequal sides: Per side is already open
-    expect(button('Per side').getAttribute('aria-pressed')).toBe('true')
+    expect($('[data-command="responsive.layout.Per side"]').getAttribute('aria-pressed')).toBe(
+      'true',
+    )
     // the Right field shows the start side (l), the Left field the end side (r)
-    const value = (hint: string) =>
-      [...document.querySelectorAll('label.number-field')]
-        .find((l) => l.querySelector('.hint')?.textContent?.trim() === hint)!
-        .querySelector('input')!.value
-    expect([value('Right'), value('Left')]).toEqual(['9', '5'])
-    await commitField('Right', 20)
+    expect([
+      $<HTMLInputElement>('[data-command="responsive.layout.Right"]').value,
+      $<HTMLInputElement>('[data-command="responsive.layout.Left"]').value,
+    ]).toEqual(['9', '5'])
+    await commitField('[data-command="responsive.layout.Right"]', 20)
     expect(group().autoLayout?.padding).toMatchObject({ l: 20, r: 5 })
     sync()
-    await commitField('Left', 30)
+    await commitField('[data-command="responsive.layout.Left"]', 30)
     expect(group().autoLayout?.padding).toMatchObject({ l: 20, r: 30 })
   })
 
   it('Wrap writes autoLayout.wrap on a row', async () => {
     site([frame([shape('a', 0), shape('b', 110)])])
     const { sync } = panel('g')
-    await oneStep(() => fireEvent.click($('[role="switch"][aria-label="Wrap"]')))
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.Wrap"]')))
     expect(group().autoLayout?.wrap).toBe(true)
     sync()
-    await fireEvent.click($('[role="switch"][aria-label="Wrap"]'))
+    await fireEvent.click($('[data-command="responsive.layout.Wrap"]'))
     expect(group().autoLayout?.wrap).toBe(false)
   })
 
   it('a column offers no Wrap', () => {
     site([frame([shape('a', 0)], { autoLayout: al({ direction: 'column' }) })])
     panel('g')
-    expect(document.querySelector('[role="switch"][aria-label="Wrap"]')).toBeNull()
+    expect(document.querySelector('[data-command="responsive.layout.Wrap"]')).toBeNull()
   })
 
   it('the alignment cell writes justify along the main axis and align across', async () => {
     site([frame([shape('a', 0)])])
     const { sync } = panel('g')
     // a row: columns are the main axis
-    await oneStep(() => fireEvent.click($('[data-cell="1-2"]')))
+    await oneStep(() => fireEvent.click(cell('1-2')))
     expect(group().autoLayout).toMatchObject({ justify: 'end', align: 'center' })
     sync()
-    expect($('[data-cell="1-2"]').getAttribute('aria-checked')).toBe('true')
-    expect($('[data-cell="1-2"]').getAttribute('aria-label')).toBe('Middle right')
+    expect(cell('1-2').getAttribute('aria-checked')).toBe('true')
+    expect(cell('1-2').getAttribute('aria-label')).toBe('Middle right')
     // the arrows move the choice through the grid
-    await fireEvent.keyDown($('[data-cell="1-2"]'), { key: 'ArrowDown' })
+    await fireEvent.keyDown(cell('1-2'), { key: 'ArrowDown' })
     expect(group().autoLayout).toMatchObject({ justify: 'end', align: 'end' })
     sync()
     // the middle cell centres both ways
-    expect($('[data-cell="1-1"]').getAttribute('aria-label')).toBe('Center')
-    await fireEvent.click($('[data-cell="1-1"]'))
+    expect(cell('1-1').getAttribute('aria-label')).toBe('Center')
+    await fireEvent.click(cell('1-1'))
     expect(group().autoLayout).toMatchObject({ justify: 'center', align: 'center' })
   })
 
   it('in a column the alignment cell writes justify down and align across', async () => {
     site([frame([shape('a', 0)], { autoLayout: al({ direction: 'column' }) })])
     panel('g')
-    await fireEvent.click($('[data-cell="2-1"]'))
+    await fireEvent.click(cell('2-1'))
     expect(group().autoLayout).toMatchObject({ justify: 'end', align: 'center' })
   })
 
@@ -246,85 +247,86 @@ describe('auto layout of a group', () => {
     ])
     const { sync } = panel('g')
     // every cell of the kept axis shows on
-    expect($('[data-cell="0-0"]').getAttribute('aria-checked')).toBe('true')
-    expect($('[data-cell="2-2"]').getAttribute('aria-checked')).toBe('true')
+    expect(cell('0-0').getAttribute('aria-checked')).toBe('true')
+    expect(cell('2-2').getAttribute('aria-checked')).toBe('true')
     const before = editor.doc
-    await fireEvent.click($('[data-cell="2-2"]'))
+    await fireEvent.click(cell('2-2'))
     expect(group().autoLayout).toMatchObject({ justify: 'space-between', align: 'stretch' })
     // nothing to write: no undo step
     expect(editor.doc).toBe(before)
     // with only Stretch on, the cell writes the main axis
-    await fireEvent.click(button('Space between'))
+    await fireEvent.click($('[data-command="responsive.layout.Space between"]'))
     sync()
-    await fireEvent.click($('[data-cell="0-2"]'))
+    await fireEvent.click(cell('0-2'))
     expect(group().autoLayout).toMatchObject({ justify: 'end', align: 'stretch' })
   })
 
   it('Space between and Stretch toggle on and back to start', async () => {
     site([frame([shape('a', 0)], { autoLayout: al({ justify: 'center', align: 'center' }) })])
     const { sync } = panel('g')
-    await oneStep(() => fireEvent.click(button('Space between')))
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.Space between"]')))
     expect(group().autoLayout?.justify).toBe('space-between')
     sync()
-    expect(button('Space between').getAttribute('aria-pressed')).toBe('true')
-    await fireEvent.click(button('Space between'))
+    expect($('[data-command="responsive.layout.Space between"]').getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+    await fireEvent.click($('[data-command="responsive.layout.Space between"]'))
     expect(group().autoLayout?.justify).toBe('start')
-    await oneStep(() => fireEvent.click(button('Stretch')))
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.Stretch"]')))
     expect(group().autoLayout?.align).toBe('stretch')
     sync()
-    expect(button('Stretch').getAttribute('aria-pressed')).toBe('true')
-    await fireEvent.click(button('Stretch'))
+    expect($('[data-command="responsive.layout.Stretch"]').getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+    await fireEvent.click($('[data-command="responsive.layout.Stretch"]'))
     expect(group().autoLayout?.align).toBe('start')
   })
 })
 
 describe('sizing, pinning and constraints of an element', () => {
-  const segment = (rowName: string, label: string) =>
-    [...row(rowName).querySelectorAll<HTMLButtonElement>('.segment')].find(
-      (b) => b.textContent?.trim() === label,
-    )!
-
   it('Width and Height write Fixed, Fill, Hug and Ratio', async () => {
     site([frame([shape('a', 0), createText({ id: 't', x: 110, y: 0, width: 200, height: 40 })])])
     const p = panel('a')
     // a shape cannot hug its content; a picture or shape can keep its ratio
-    expect(segment('Width', 'Hug')).toBeUndefined()
-    await oneStep(() => fireEvent.click(segment('Width', 'Fill')))
+    expect(sizing('width', 'responsive.layout.Hug')).toBeNull()
+    await oneStep(() => fireEvent.click(sizing('width', 'responsive.layout.Fill|sizing')))
     expect(el('a').layout?.width).toBe('fill')
     p.sync()
-    await fireEvent.click(segment('Width', 'Fixed'))
+    await fireEvent.click(sizing('width', 'responsive.layout.Fixed|sizing'))
     expect(el('a').layout?.width).toBe('fixed')
-    await oneStep(() => fireEvent.click(segment('Height', 'Ratio')))
+    await oneStep(() => fireEvent.click(sizing('height', 'responsive.layout.Ratio')))
     expect(el('a').layout?.height).toBe('ratio')
     p.sync()
-    await fireEvent.click(segment('Height', 'Fill'))
+    await fireEvent.click(sizing('height', 'responsive.layout.Fill|sizing'))
     expect(el('a').layout?.height).toBe('fill')
     p.sync()
-    await fireEvent.click(segment('Height', 'Fixed'))
+    await fireEvent.click(sizing('height', 'responsive.layout.Fixed|sizing'))
     expect(el('a').layout?.height).toBe('fixed')
     document.body.replaceChildren()
     // a text hugs, and has no ratio
     panel('t')
-    expect(segment('Height', 'Ratio')).toBeUndefined()
-    await fireEvent.click(segment('Width', 'Hug'))
+    expect(sizing('height', 'responsive.layout.Ratio')).toBeNull()
+    await fireEvent.click(sizing('width', 'responsive.layout.Hug'))
     expect(el('t').layout?.width).toBe('hug')
   })
 
   it('Fixed when scrolling In place pins the element where it stands', async () => {
     site([frame([shape('a', 0)])])
     const { sync } = panel('a')
-    await oneStep(() => fireEvent.click(segment('Fixed when scrolling', 'In place')))
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.In place"]')))
     expect(el('a').layout).toMatchObject(pinPatch('stay'))
     sync()
-    expect(segment('Fixed when scrolling', 'In place').getAttribute('aria-pressed')).toBe('true')
-    await fireEvent.click(segment('Fixed when scrolling', 'Off'))
+    expect($('[data-command="responsive.layout.In place"]').getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+    await fireEvent.click($('[data-command="responsive.layout.Off"]'))
     expect(el('a').layout?.pin).toBeUndefined()
   })
 
   it('the Horizontal and Vertical constraint menus write each axis, keeping the other', async () => {
     site([shape('a', 200)])
     const { sync } = panel('a')
-    const h = $<HTMLSelectElement>('select[aria-label="Horizontal"]')
+    const h = $<HTMLSelectElement>('[data-command="responsive.layout.Horizontal"]')
     expect([...h.options].map((o) => o.value)).toEqual([
       'left',
       'right',
@@ -335,45 +337,45 @@ describe('sizing, pinning and constraints of an element', () => {
     await oneStep(() => fireEvent.change(h, { target: { value: 'center' } }))
     expect(el('a').layout?.constraints).toEqual({ h: 'center', v: 'top' })
     sync()
-    await fireEvent.change($('select[aria-label="Vertical"]'), { target: { value: 'bottom' } })
+    await fireEvent.change($('[data-command="responsive.layout.Vertical"]'), {
+      target: { value: 'bottom' },
+    })
     expect(el('a').layout?.constraints).toEqual({ h: 'center', v: 'bottom' })
     sync()
-    await fireEvent.change($('select[aria-label="Horizontal"]'), { target: { value: 'right' } })
+    await fireEvent.change($('[data-command="responsive.layout.Horizontal"]'), {
+      target: { value: 'right' },
+    })
     expect(el('a').layout?.constraints).toEqual({ h: 'right', v: 'bottom' })
   })
 
   it('an element in the flow has no constraints until it ignores auto layout', async () => {
     site([frame([shape('a', 0)])])
     const { sync } = panel('a')
-    expect(document.querySelector('select[aria-label="Horizontal"]')).toBeNull()
-    await fireEvent.click($('[role="switch"][aria-label="Ignore auto layout"]'))
+    expect(document.querySelector('[data-command="responsive.layout.Horizontal"]')).toBeNull()
+    await fireEvent.click($('[data-command="responsive.layout.Ignore auto layout"]'))
     expect(el('a').layout?.absolute).toBe(true)
     sync()
-    expect(document.querySelector('select[aria-label="Horizontal"]')).not.toBeNull()
+    expect(document.querySelector('[data-command="responsive.layout.Horizontal"]')).not.toBeNull()
   })
 })
 
 describe('at tablet and phone', () => {
   const tablet = () => preview.set(768)
   const phone = () => preview.set(390)
-  const segment = (rowName: string, label: string) =>
-    [...row(rowName).querySelectorAll<HTMLButtonElement>('.segment')].find(
-      (b) => b.textContent?.trim() === label,
-    )!
 
   it('text Align Left, Center and Right write the tablet override only', async () => {
     site([frame([createText({ id: 't', x: 0, y: 0, align: 'right' })])])
     tablet()
     const { sync } = panel('t')
-    await oneStep(() => fireEvent.click(segment('Align', 'Center')))
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.Center"]')))
     expect(el('t').responsive?.tablet?.align).toBe('center')
     expect((el('t') as TextElement).align).toBe('right')
     sync()
-    await fireEvent.click(segment('Align', 'Left'))
+    await fireEvent.click($('[data-command="responsive.layout.Left"]'))
     expect(el('t').responsive?.tablet?.align).toBe('left')
     sync()
     // the desktop value again: nothing overridden
-    await fireEvent.click(segment('Align', 'Right'))
+    await fireEvent.click($('[data-command="responsive.layout.Right"]'))
     expect(el('t').responsive?.tablet?.align).toBeUndefined()
   })
 
@@ -381,7 +383,7 @@ describe('at tablet and phone', () => {
     site([frame([shape('a', 0)])])
     phone()
     const { sync } = panel('g')
-    const sw = () => $('[role="switch"][aria-label="Collapse into a menu"]')
+    const sw = () => $('[data-command="responsive.layout.Collapse into a menu"]')
     await oneStep(() => fireEvent.click(sw()))
     expect(group().responsive?.phone?.collapse).toBe(true)
     sync()
@@ -394,7 +396,7 @@ describe('at tablet and phone', () => {
     site([frame([shape('a', 0)], { responsive: { tablet: { collapse: true } } })])
     phone()
     panel('g')
-    const sw = $('[role="switch"][aria-label="Collapse into a menu"]')
+    const sw = $('[data-command="responsive.layout.Collapse into a menu"]')
     // phone inherits the tablet menu
     expect(sw.getAttribute('aria-checked')).toBe('true')
     await fireEvent.click(sw)
@@ -406,15 +408,15 @@ describe('at tablet and phone', () => {
     site([frame([shape('a', 0), shape('b', 110)])])
     tablet()
     const p = panel('a')
-    await oneStep(() => fireEvent.click($('[role="switch"][aria-label="Hide on tablet"]')))
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.Hide on tablet"]')))
     expect(el('a').responsive?.tablet?.hidden).toBe(true)
     p.sync()
-    await fireEvent.click($('[role="switch"][aria-label="Hide on tablet"]'))
+    await fireEvent.click($('[data-command="responsive.layout.Hide on tablet"]'))
     expect(el('a').responsive?.tablet?.hidden).toBeFalsy()
     document.body.replaceChildren()
     phone()
     panel('b')
-    await fireEvent.click($('[role="switch"][aria-label="Hide on phone"]'))
+    await fireEvent.click($('[data-command="responsive.layout.Hide on phone"]'))
     expect(el('b').responsive?.phone?.hidden).toBe(true)
   })
 
@@ -429,13 +431,13 @@ describe('at tablet and phone', () => {
     ])
     phone()
     panel('g')
-    expect(document.querySelector('[aria-label="Accordion"]')).toBeNull()
-    await oneStep(() => fireEvent.click($('[role="switch"][aria-label="Swipe row"]')))
+    expect(document.querySelector('[data-command="responsive.layout.Accordion"]')).toBeNull()
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.Swipe row"]')))
     expect(group().responsive?.phone?.autoLayout?.swipe).toBe(true)
     document.body.replaceChildren()
     panel('col')
-    expect(document.querySelector('[aria-label="Swipe row"]')).toBeNull()
-    await oneStep(() => fireEvent.click($('[role="switch"][aria-label="Accordion"]')))
+    expect(document.querySelector('[data-command="responsive.layout.Swipe row"]')).toBeNull()
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.Accordion"]')))
     expect(group('col').responsive?.phone?.accordion).toBe(true)
   })
 
@@ -443,10 +445,12 @@ describe('at tablet and phone', () => {
     site([frame([shape('a', 0, { link: 'https://example.com' })])])
     phone()
     const { sync } = panel('a')
-    await oneStep(() => fireEvent.click($('[role="switch"][aria-label="Sticky call to action"]')))
+    await oneStep(() =>
+      fireEvent.click($('[data-command="responsive.layout.Sticky call to action"]')),
+    )
     expect(ctaBarOf(editor.page)).toBe('a')
     sync()
-    await fireEvent.click($('[role="switch"][aria-label="Sticky call to action"]'))
+    await fireEvent.click($('[data-command="responsive.layout.Sticky call to action"]'))
     expect(ctaBarOf(editor.page)).toBeUndefined()
   })
 
@@ -455,15 +459,15 @@ describe('at tablet and phone', () => {
     tablet()
     const { sync } = panel('b')
     const order = (id: string) => overrideAt(el(id).responsive, 'tablet').order
-    await oneStep(() => fireEvent.click(button('Move earlier')))
+    await oneStep(() => fireEvent.click($('[data-command="responsive.layout.Move earlier"]')))
     expect([order('b'), order('a'), order('c')]).toEqual([0, 1, undefined])
     // the desktop order stands
     expect(group().children.map((c) => c.id)).toEqual(['a', 'b', 'c'])
     sync()
-    await fireEvent.click(button('Move later'))
+    await fireEvent.click($('[data-command="responsive.layout.Move later"]'))
     expect([order('a'), order('b'), order('c')]).toEqual([undefined, undefined, undefined])
     sync()
-    await fireEvent.click(button('Move later'))
+    await fireEvent.click($('[data-command="responsive.layout.Move later"]'))
     expect([order('b'), order('c')]).toEqual([2, 1])
   })
 
@@ -471,7 +475,7 @@ describe('at tablet and phone', () => {
     site([frame([createImage({ id: 'pic', x: 0, y: 0, width: 200, height: 200 })])])
     tablet()
     const { sync } = panel('pic')
-    const btn = () => $<HTMLButtonElement>('[data-set-focal]')
+    const btn = () => $<HTMLButtonElement>('[data-command="responsive.layout.Set focal point"]')
     await fireEvent.click(btn())
     expect(preview.focalPick).toBe('pic')
     sync()

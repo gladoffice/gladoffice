@@ -462,6 +462,7 @@ export default {
   'Zoom level': 'ズームレベル',
   'Fit width': '幅に合わせる',
   'Could not load template': 'テンプレートを読み込めませんでした',
+  Retry: '再試行',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count}枚の画像をダウンロードできませんでした。接続を確認し、テンプレートを開き直してください。',
   '{count} pages': '{count}ページ',

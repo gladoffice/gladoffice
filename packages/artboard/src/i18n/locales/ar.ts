@@ -460,6 +460,7 @@ export default {
   'Zoom level': 'مستوى التكبير/التصغير',
   'Fit width': 'ملاءمة العرض',
   'Could not load template': 'تعذّر تحميل القالب',
+  Retry: 'إعادة المحاولة',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'تعذّر تنزيل {count} من الصور. تحقّق من الاتصال وافتح القالب مجددًا.',
   '{count} pages': '{count} صفحة',

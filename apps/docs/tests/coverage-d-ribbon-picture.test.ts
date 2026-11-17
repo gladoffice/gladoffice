@@ -7,7 +7,6 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { translate } from '@gladoffice/docs-core/i18n/locale'
 import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import Ribbon from '../src/web-svelte/Ribbon.svelte'
@@ -82,11 +81,8 @@ function ribbon(editor: Editor, pickImage: () => Promise<PickImageResult | null>
   const component = mount(Ribbon, { target, props })
   flushSync()
   cleanups.unshift(() => unmount(component))
-  const label = translate('en', 'ribbonReplacePicture')
   const replace = () =>
-    [...target.querySelectorAll<HTMLButtonElement>('button')].find(
-      (button) => button.textContent?.trim() === label,
-    )!
+    target.querySelector<HTMLButtonElement>('[data-command="picture.ribbonReplacePicture"]')!
   return { props, replace }
 }
 

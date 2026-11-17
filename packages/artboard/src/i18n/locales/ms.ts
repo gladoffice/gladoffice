@@ -460,6 +460,7 @@ export default {
   'Zoom level': 'Tahap zum',
   'Fit width': 'Muat pada lebar',
   'Could not load template': 'Tidak dapat memuatkan templat',
+  Retry: 'Cuba lagi',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} imej tidak dapat dimuat turun. Semak sambungan dan buka semula templat.',
   '{count} pages': '{count} halaman',

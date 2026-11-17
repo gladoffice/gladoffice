@@ -172,6 +172,7 @@
   <button
     type="button"
     aria-label={labels.zoomOut}
+    data-command="zoom.out"
     {...tip(labels.zoomOut)}
     class={buttonClass}
     onclick={onZoomOut}>{@render icon(MINUS)}</button
@@ -214,6 +215,7 @@
   <button
     type="button"
     aria-label={labels.zoomIn}
+    data-command="zoom.in"
     {...tip(labels.zoomIn)}
     class={buttonClass}
     onclick={onZoomIn}>{@render icon(PLUS)}</button

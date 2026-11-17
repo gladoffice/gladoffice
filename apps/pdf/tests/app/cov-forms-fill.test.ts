@@ -8,6 +8,7 @@ import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import releaseSync from '@jitl/quickjs-wasmfile-release-sync';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { command } from './helpers/commands';
 import FormsTab from '@/app/components/ribbon/tabs/FormsTab.svelte';
 import HomeTab from '@/app/components/ribbon/tabs/HomeTab.svelte';
 import FormLayer from '@/app/components/stage/FormLayer.svelte';
@@ -76,8 +77,8 @@ it('Import data applies XFDF values from the picked file, recalculates, toasts a
   await open(formScriptPdf(SAMPLE_FIELDS));
   formActions.setScriptsEnabled(true);
   const openFiles = pickFile(xfdf({ a: '10', b: '5', missing: 'x' }));
-  const ribbon = renderSvelte(FormsTab, {});
-  flushSync(() => fireEvent.click(ribbon.getByRole('button', { name: /Import data/ })));
+  renderSvelte(FormsTab, {});
+  flushSync(() => fireEvent.click(command('ribbon.forms.importData')));
   await committed(1);
   expect(openFiles).toHaveBeenCalledOnce();
   expect(openFiles.mock.calls[0]![0]).toMatchObject({
@@ -128,7 +129,7 @@ it('Previous field walks back through the form, wrapping to the last field', asy
   const props = createComponentProps({ pageIndex: 0, zoom: 1, revision: 0, design: false });
   const view = renderSvelte(FormLayer, props);
   const ribbon = renderSvelte(FormsTab, {});
-  const previous = ribbon.getByTestId('forms-previous');
+  const previous = command('forms-fill.previous');
   const status = ribbon.getByTestId('form-fill-controls').querySelector('[role="status"]')!;
   flushSync(() => fireEvent.click(previous));
   await waitFor(() => expect(viewStore.getState().scrollTarget?.page).toBe(1));
@@ -153,16 +154,16 @@ it('Previous field walks back through the form, wrapping to the last field', asy
 it('Home > Fill moves to the first field of a form and picks the Text box tool without fields', async () => {
   await twoPageForm();
   const view = renderSvelte(FormLayer, { pageIndex: 0, zoom: 1, revision: 0, design: false });
-  const home = renderSvelte(HomeTab, {});
-  flushSync(() => fireEvent.click(home.getByTestId('home-fill')));
+  renderSvelte(HomeTab, {});
+  flushSync(() => fireEvent.click(command('ribbon.home.fill')));
   await waitFor(() => expect(view.getByTestId('fill-0-0')).toHaveFocus());
   expect(viewStore.getState().tool).toBe('hand');
   expect(formActions.fillProgress()).toEqual({ current: 1, total: 2 });
   await cleanupSvelte();
 
   await open(await makeFixture('blank'));
-  const plain = renderSvelte(HomeTab, {});
-  const fill = plain.getByTestId('home-fill');
+  renderSvelte(HomeTab, {});
+  const fill = command('ribbon.home.fill');
   flushSync(() => fireEvent.click(fill));
   await waitFor(() => expect(viewStore.getState().tool).toBe('textbox'));
   flushSync();

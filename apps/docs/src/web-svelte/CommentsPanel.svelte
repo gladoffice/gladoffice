@@ -192,6 +192,7 @@
     {#if !reply && comment.done}<span class="comment-resolved-badge">{t('appResolved')}</span>{/if}
     <button
       class="comment-card-edit"
+      data-opens="panel.comments-edit"
       disabled={!canEdit}
       data-tip={t('appEditComment')}
       aria-label={t('appEditComment')}
@@ -204,6 +205,7 @@
     >
     <button
       class="comment-card-del"
+      data-command={reply ? 'panel.comments-delete-reply' : 'panel.comments-delete'}
       disabled={!canEdit}
       data-tip={t(
         reply
@@ -227,13 +229,17 @@
     <textarea
       use:autofocus
       aria-label={t('appEditComment')}
+      data-field="edit-draft"
       disabled={!canEdit}
       bind:value={editDraft}
       onkeydown={(event) => composerKey(event, submitEdit, () => (editingId = null))}></textarea>
     <div class="comment-compose-actions">
       <button onclick={() => (editingId = null)}>{t('appCancel')}</button>
-      <button class="primary" disabled={!canEdit || !editDraft.trim()} onclick={submitEdit}
-        >{t('appSave')}</button
+      <button
+        class="primary"
+        data-command="panel.comments-edit"
+        disabled={!canEdit || !editDraft.trim()}
+        onclick={submitEdit}>{t('appSave')}</button
       >
     </div>
   </div>
@@ -253,6 +259,7 @@
         class:active={activeId === comment.id}
         role="button"
         tabindex="0"
+        data-command="panel.comments-jump"
         onclick={() => jumpTo(comment.id)}
         onkeydown={(event) => {
           if (event.target === event.currentTarget) activate(event, () => jumpTo(comment.id))
@@ -278,26 +285,34 @@
             use:autofocus
             aria-label={t('appReplyPlaceholder')}
             placeholder={t('appReplyPlaceholder')}
+            data-field="reply-draft"
             disabled={!canEdit}
             bind:value={replyDraft}
             onkeydown={(event) => composerKey(event, submitReply, () => (replyTo = null))}
           ></textarea>
           <div class="comment-compose-actions">
             <button onclick={() => (replyTo = null)}>{t('appCancel')}</button>
-            <button class="primary" disabled={!canEdit || !replyDraft.trim()} onclick={submitReply}
-              >{t('appReply')}</button
+            <button
+              class="primary"
+              data-command="panel.comments-reply"
+              disabled={!canEdit || !replyDraft.trim()}
+              onclick={submitReply}>{t('appReply')}</button
             >
           </div>
         </div>
       {:else}
         <button
+          data-opens="panel.comments-reply"
           disabled={!canEdit}
           onclick={() => {
             if (canEdit) replyTo = comment.id
           }}>{t('appReply')}</button
         >
-        <button disabled={!canEdit} onclick={() => resolve(comment)}
-          >{t(comment.done ? 'appReopen' : 'appResolve')}</button
+        <button
+          data-command="panel.comments-resolve"
+          data-value={comment.done ? 'reopen' : 'resolve'}
+          disabled={!canEdit}
+          onclick={() => resolve(comment)}>{t(comment.done ? 'appReopen' : 'appResolve')}</button
         >
       {/if}
     </div>
@@ -322,13 +337,17 @@
         use:autofocus
         aria-label={t('appCommentPlaceholder')}
         placeholder={t('appCommentPlaceholder')}
+        data-field="comment-draft"
         disabled={!canEdit}
         bind:value={draft}
         onkeydown={(event) => composerKey(event, submitNew, onCancelNew)}></textarea>
       <div class="comment-compose-actions">
         <button onclick={onCancelNew}>{t('appCancel')}</button>
-        <button class="primary" disabled={!canEdit || !draft.trim()} onclick={submitNew}
-          >{t('appCommentBtn')}</button
+        <button
+          class="primary"
+          data-command="panel.comments-new"
+          disabled={!canEdit || !draft.trim()}
+          onclick={submitNew}>{t('appCommentBtn')}</button
         >
       </div>
     </div>
@@ -339,6 +358,7 @@
       <div class="comments-resolved-group">
         <button
           class="comments-resolved-toggle"
+          data-opens="panel.comments-resolved"
           aria-expanded={showResolved}
           onclick={() => (showResolved = !showResolved)}
           ><span class="comments-resolved-caret" class:open={showResolved}>▸</span>{t(

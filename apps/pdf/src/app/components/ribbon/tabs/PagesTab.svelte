@@ -56,6 +56,7 @@
   <RibbonButton
     icon={Plus}
     label={t('ribbon.layout.insert')}
+    command="ribbon.layout.insert"
     hint={t('ribbon.hints.insert')}
     disabled={d}
     onclick={() => openDialog('addFiles', { mode: 'insert' })}
@@ -64,6 +65,7 @@
   <RibbonButton
     icon={Trash2}
     label={t('ribbon.layout.delete')}
+    command="ribbon.layout.delete"
     hint={t('ribbon.hints.delete')}
     disabled={d || pageCount <= 1}
     onclick={() => openDialog('deletePages')}
@@ -72,6 +74,7 @@
   <RibbonButton
     icon={FileOutput}
     label={t('ribbon.layout.extract')}
+    command="ribbon.layout.extract"
     hint={t('ribbon.hints.extract')}
     disabled={d}
     onclick={() => openDialog('extractPages')}
@@ -79,6 +82,7 @@
   <RibbonButton
     icon={Replace}
     label={t('ribbon.layout.replace')}
+    command="ribbon.layout.replace"
     hint={t('ribbon.hints.replace')}
     disabled={d}
     onclick={() => openDialog('replacePages')}
@@ -88,6 +92,7 @@
   <RibbonMenuButton
     icon={RotateCw}
     label={t('ribbon.layout.rotate')}
+    command="ribbon.layout.rotate"
     hint={t('ribbon.hints.rotate')}
     disabled={d}
     testId="layout-rotate"
@@ -96,6 +101,7 @@
   <RibbonButton
     icon={Crop}
     label={t('ribbon.layout.crop')}
+    command="ribbon.layout.crop"
     hint={t('ribbon.hints.crop')}
     disabled={d}
     active={tool === 'crop'}
@@ -104,6 +110,7 @@
   <RibbonButton
     icon={Scissors}
     label={t('ribbon.layout.split')}
+    command="ribbon.layout.split"
     hint={t('ribbon.hints.split')}
     disabled={d || pageCount <= 1}
     onclick={() => openDialog('split')}
@@ -111,6 +118,7 @@
   <RibbonButton
     icon={ArrowDownUp}
     label={t('ribbon.layout.reverse')}
+    command="ribbon.layout.reverse"
     hint={t('ribbon.hints.reverse')}
     disabled={!canModify || pageCount < 2}
     onclick={() => void pageActions.reverse()}
@@ -121,6 +129,7 @@
   <RibbonButton
     icon={Scaling}
     label={t('ribbon.layout.pageSize')}
+    command="ribbon.layout.pageSize"
     hint={t('ribbon.hints.pageSize')}
     disabled={!canModify}
     onclick={() => openDialog('pageSize')}
@@ -129,6 +138,7 @@
   <RibbonButton
     icon={LayoutGrid}
     label={t('ribbon.layout.nup')}
+    command="ribbon.layout.nup"
     hint={t('ribbon.hints.nup')}
     disabled={!canCopy}
     onclick={() => openDialog('nup')}
@@ -137,6 +147,7 @@
   <RibbonButton
     icon={Grid2x2}
     label={t('ribbon.layout.splitGrid')}
+    command="ribbon.layout.splitGrid"
     hint={t('ribbon.hints.splitGrid')}
     disabled={!canCopy}
     onclick={() => openDialog('splitGrid')}
@@ -147,12 +158,14 @@
   <RibbonButton
     icon={Heading}
     label={t('ribbon.layout.headerFooter')}
+    command="ribbon.layout.headerFooter"
     disabled={d}
     onclick={() => openDialog('headerFooter')}
   />
   <RibbonButton
     icon={Stamp}
     label={t('bates.title')}
+    command="ribbon.bates.title"
     disabled={d}
     onclick={() => openDialog('bates')}
     testId="layout-bates"
@@ -160,18 +173,21 @@
   <RibbonButton
     icon={ListOrdered}
     label={t('ribbon.layout.pageNumbers')}
+    command="ribbon.layout.pageNumbers"
     disabled={d}
     onclick={() => openDialog('pageNumbers')}
   />
   <RibbonButton
     icon={Droplets}
     label={t('ribbon.layout.watermark')}
+    command="ribbon.layout.watermark"
     disabled={d}
     onclick={() => openDialog('watermark')}
   />
   <RibbonButton
     icon={PaintBucket}
     label={t('ribbon.layout.background')}
+    command="ribbon.layout.background"
     disabled={d}
     onclick={() => openDialog('background')}
   />
@@ -180,6 +196,7 @@
   <RibbonButton
     icon={Bookmark}
     label={t('ribbon.layout.bookmarks')}
+    command="ribbon.layout.bookmarks"
     disabled={d}
     active={leftPanel === 'bookmarks'}
     onclick={() => setLeftPanel('bookmarks')}
@@ -187,6 +204,7 @@
   <RibbonButton
     icon={Link}
     label={t('ribbon.layout.links')}
+    command="ribbon.layout.links"
     hint={t('layout.linkHint')}
     testId="layout-links"
     disabled={d}
@@ -196,6 +214,7 @@
   <RibbonButton
     icon={Paperclip}
     label={t('ribbon.layout.attachments')}
+    command="ribbon.layout.attachments"
     disabled={d}
     active={leftPanel === 'attachments'}
     onclick={() => setLeftPanel('attachments')}
@@ -205,6 +224,7 @@
   <RibbonButton
     icon={Minimize2}
     label={t('ribbon.layout.compress')}
+    command="ribbon.layout.compress"
     hint={t('ribbon.hints.compress')}
     disabled={d}
     onclick={() => openDialog('compress')}
@@ -212,6 +232,7 @@
   <RibbonButton
     icon={Files}
     label={t('ribbon.layout.batch')}
+    command="ribbon.layout.batch"
     hint={t('ribbon.hints.batch')}
     onclick={() => openDialog('batch')}
     testId="convert-batch"

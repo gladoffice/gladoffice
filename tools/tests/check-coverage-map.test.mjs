@@ -24,7 +24,9 @@ test('extract finds the ids a source names, with its prefix', () => {
 })
 
 test('a complete map passes and counts its statuses', () => {
-  const r = run([entry('menu.copy'), entry('menu.paste', { status: 'missing', tests: [] })])
+  const r = run([entry('menu.copy'), entry('menu.paste', { status: 'missing', tests: [] })], {
+    missingFails: false,
+  })
   assert.deepEqual(r.problems, [])
   assert.deepEqual(r.counts, { covered: 1, partial: 0, missing: 1, exempt: 0 })
 })

@@ -49,8 +49,8 @@ test('Docs File › Open… opens the chosen Word file in a new tab', async ({ p
   await typedDocument(page, ' before open')
   const frame = await editor(page, 'docs')
   await opened(page, async () => {
-    await frame.locator('.gladoffice-file-menu-trigger').click()
-    await frame.getByRole('menuitem', { name: /^Open…/ }).click()
+    await frame.locator('[data-command="file-menu.trigger"]').click()
+    await frame.locator('[data-command="file-menu.open"]').click()
   })
 })
 
@@ -73,8 +73,8 @@ test('Docs Ctrl+Shift+S asks for the type and writes the chosen one', async ({ p
   await page.keyboard.press('Control+Shift+s')
   const chooser = page.locator('#save-format-dialog')
   await expect(chooser).toBeVisible()
-  await chooser.locator('select').selectOption('md')
-  await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+  await chooser.locator('[data-command="dialog.save-format.type"]').selectOption('md')
+  await chooser.locator('[data-command="dialog.save-format"]').click()
   const download = await next
   expect(download.suggestedFilename()).toBe('Keys.md')
   const path = info.outputPath('Keys.md')

@@ -19,8 +19,8 @@ import { globSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** Phase 2 of the coverage work turns this on: a `missing` entry then fails everywhere. */
-export const MISSING_FAILS = false
+/** On since 2026-11-17 (every area filled): a `missing` entry fails everywhere. */
+export const MISSING_FAILS = true
 
 export const STATUSES = ['covered', 'partial', 'missing', 'exempt']
 const MAP_DIR = 'docs/testing/coverage'

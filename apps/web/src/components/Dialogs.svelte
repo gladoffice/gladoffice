@@ -163,7 +163,7 @@
     {#if dialogs.saveFormat}
       <label class="save-format-field">
         <span>{t('saveFormatLabel')}</span>
-        <select bind:value={dialogs.saveFormat.selected}>
+        <select data-command="dialog.save-format.type" bind:value={dialogs.saveFormat.selected}>
           {#each dialogs.saveFormat.formats as format (format.id)}
             <option value={format.id}>{formatLabel(format)}</option>
           {/each}
@@ -174,8 +174,12 @@
       </p>
     {/if}
     <div class="dialog-actions">
-      <button value="cancel" class="quiet-button">{t('cancel')}</button>
-      <button value="save" class="primary-button">{t('save')}</button>
+      <button value="cancel" class="quiet-button" data-command="dialog.save-format.cancel"
+        >{t('cancel')}</button
+      >
+      <button value="save" class="primary-button" data-command="dialog.save-format"
+        >{t('save')}</button
+      >
     </div>
   </form>
 </dialog>

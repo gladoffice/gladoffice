@@ -185,6 +185,7 @@
         type="button"
         title="{combo.heading} + {combo.body}"
         onclick={() => addCombo(combo)}
+        data-command="panel.text.font-combination"
         class="card"
       >
         <div
