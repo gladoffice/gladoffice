@@ -25,9 +25,7 @@ async function railCount(entry: Locator): Promise<number> {
   return Number((await entry.locator('.category-count').textContent())!.replace(/\D/g, ''))
 }
 
-test('the image library opens in a gallery-size dialog and inserts a picture', async ({
-  page,
-}) => {
+test('the image library opens in a gallery-size dialog and inserts a picture', async ({ page }) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   await root.locator('[data-pe-image-menu]').click()

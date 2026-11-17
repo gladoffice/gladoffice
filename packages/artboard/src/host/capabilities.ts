@@ -90,7 +90,7 @@ export interface SvgAsset {
   width: number
   height: number
   animated: boolean
-  /** the `.svg` file */
+  /** the `.svg` file; a library asset's bundle with `#<id>` (fetchSvgAsset reads it) */
   url: string
 }
 

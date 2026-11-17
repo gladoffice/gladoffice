@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   musicLibraryOut,
+  svgLibraryCount,
   writeMusicLibrary,
   writeSvgLibrary,
   writeSvgSamples,
@@ -81,11 +82,10 @@ describe('template site build', () => {
     // docs/spec/svg-asset-library.md, 14: the whole folder into the template files' svg/library/
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-svg-library-'))
     const library = join(root, 'library')
-    mkdirSync(join(library, 'files', 'thumbs'), { recursive: true })
+    mkdirSync(join(library, 'bundles'), { recursive: true })
     mkdirSync(join(library, 'translations'))
     writeFileSync(join(library, 'index.json'), '{}')
-    writeFileSync(join(library, 'files', 'objects-a-flat-cut.svg'), '<svg/>')
-    writeFileSync(join(library, 'files', 'thumbs', 'objects-a-flat-cut.webp'), 'RIFF')
+    writeFileSync(join(library, 'bundles', 'objects--flat-cut.json'), '{"version":1,"assets":{}}')
     writeFileSync(join(library, 'translations', 'pending.json'), '{}')
     const samples = join(root, 'samples')
     mkdirSync(samples)
@@ -94,13 +94,11 @@ describe('template site build', () => {
       // the samples first, as a build writes them, then the library inside their folder
       writeSvgSamples(samples, svg)
       const out = join(svg, 'library')
-      expect(writeSvgLibrary(library, out)).toBe(4)
+      expect(writeSvgLibrary(library, out)).toBe(3)
       expect(readdirSync(svg, { recursive: true }).map(String).sort()).toEqual([
         'library',
-        'library/files',
-        'library/files/objects-a-flat-cut.svg',
-        'library/files/thumbs',
-        'library/files/thumbs/objects-a-flat-cut.webp',
+        'library/bundles',
+        'library/bundles/objects--flat-cut.json',
         'library/index.json',
         'library/translations',
         'library/translations/pending.json',
@@ -114,6 +112,16 @@ describe('template site build', () => {
     mkdirSync(join(root, 'empty'))
     expect(writeSvgLibrary(join(root, 'empty'), none)).toBe(0)
     expect(() => readdirSync(none)).toThrow()
+  })
+
+  it("the svg card counts the library's assets at build time", () => {
+    // svg-editor.md, SVG assets: Home's count is the samples plus the library index's assets
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-svg-count-'))
+    expect(svgLibraryCount(join(root, 'missing'))).toBe(0)
+    writeFileSync(join(root, 'index.json'), 'not json')
+    expect(svgLibraryCount(root)).toBe(0)
+    writeFileSync(join(root, 'index.json'), JSON.stringify({ version: 1, assets: [{}, {}, {}] }))
+    expect(svgLibraryCount(root)).toBe(3)
   })
 
   it('writes the music library for its own origin into dist-music, else beside the template files', () => {

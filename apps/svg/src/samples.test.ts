@@ -25,6 +25,7 @@ import {
   SVG_ASSET_CATEGORIES,
   fetchSvgAsset,
   filterSvgAssets,
+  loadSvgAssetThumbs,
   loadSvgAssets,
   sampleFilesBase,
   sampleThumbUrl,
@@ -614,8 +615,9 @@ describe('the library in the SVG assets source', () => {
       width: 1000,
       height: 1000,
       animated: false,
-      thumb: `${lib}files/thumbs/people-office-worker-flat-cut.webp`,
-      url: `${lib}files/people-office-worker-flat-cut.svg`,
+      thumb: '',
+      bundle: `${lib}bundles/people--flat-cut.json`,
+      url: `${lib}bundles/people--flat-cut.json#people-office-worker-flat-cut`,
       words: 'office worker person office office worker person office',
       category: 'people',
       style: 'flat-cut',
@@ -674,5 +676,63 @@ describe('the library in the SVG assets source', () => {
     await loadSvgAssets('fr', [], base, lib, fetcher)
     await loadSvgAssets('en', [], base, lib, fetcher)
     expect(seen).toEqual([`${lib}index.json`, `${lib}translations/fr.json`])
+  })
+
+  const WORKER_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><title>worker</title></svg>'
+  const LAMP_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><title>lamp #1</title></svg>'
+  /** a library with a bundle per asset's category and style */
+  const bundled = () => {
+    const lib = folder()
+    return {
+      lib,
+      ...server({
+        [`${lib}index.json`]: { version: 1, assets: [entry(), lamp] },
+        [`${lib}bundles/people--flat-cut.json`]: {
+          version: 1,
+          assets: { [entry().id]: WORKER_SVG },
+        },
+        [`${lib}bundles/objects--mono-line.json`]: {
+          version: 1,
+          assets: { [lamp.id]: LAMP_SVG },
+        },
+      }),
+    }
+  }
+
+  it("listing the library loads no bundle; a tile's thumbnail loads only its own bundle, once", async () => {
+    const { lib, fetcher, seen } = bundled()
+    const one = sample()
+    const assets = await loadSvgAssets('en', [one], base, lib, fetcher)
+    expect(searchSvgAssets(assets, 'lamp').map((a) => a.id)).toEqual([lamp.id])
+    expect(seen).toEqual([`${lib}index.json`])
+    const worker = assets[1]!
+    const thumbs = await loadSvgAssetThumbs([assets[0]!, worker], fetcher)
+    // the sample has its own thumbnail file; the library tile is the SVG itself
+    expect(Object.keys(thumbs)).toEqual([worker.id])
+    expect(thumbs[worker.id]).toMatch(/^data:image\/svg\+xml,/)
+    expect(decodeURIComponent(thumbs[worker.id]!.slice(thumbs[worker.id]!.indexOf(',') + 1))).toBe(
+      WORKER_SVG,
+    )
+    await loadSvgAssetThumbs([worker], fetcher)
+    expect(seen).toEqual([`${lib}index.json`, `${lib}bundles/people--flat-cut.json`])
+    // a bundle that does not load gives no thumbnail, and no error
+    expect(
+      await loadSvgAssetThumbs([{ ...worker, bundle: `${lib}bundles/none.json` }], fetcher),
+    ).toEqual({})
+  })
+
+  it('fetchSvgAsset reads a library asset from its bundle', async () => {
+    const { lib, fetcher, seen } = bundled()
+    const desk = (await loadSvgAssets('en', [], base, lib, fetcher)).find((a) => a.id === lamp.id)
+    const file = await fetchSvgAsset(desk!, fetcher)
+    expect(file.name).toBe('Desk lamp.svg')
+    expect(new TextDecoder().decode(file.bytes)).toBe(LAMP_SVG)
+    await fetchSvgAsset(desk!, fetcher)
+    expect(seen.filter((url) => url.includes('/bundles/'))).toEqual([
+      `${lib}bundles/objects--mono-line.json`,
+    ])
+    await expect(
+      fetchSvgAsset({ ...desk!, url: `${lib}bundles/objects--mono-line.json#nothing` }, fetcher),
+    ).rejects.toThrow(`${lamp.id}: not in its library bundle`)
   })
 })

@@ -41,7 +41,10 @@ const library = existsSync(LIBRARY_INDEX)
       }
     ).assets
   : []
-/** the tiles the picker shows with no search: the samples, then the library's assets */
+/**
+ * the assets the picker counts with no search: the samples, then the library's assets (the
+ * grid shows them a page at a time, so the status line holds the count)
+ */
 const pickerCount = assets.length + library.length
 
 /** the pictures on the editing canvas */
@@ -53,7 +56,9 @@ async function insertBall(frame: FrameLocator) {
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
   await frame.locator('[data-svg-assets-toggle]').click()
   const picker = frame.locator('[data-svg-assets]')
-  await expect(picker.locator('[data-svg-asset]')).toHaveCount(pickerCount)
+  await expect(picker.locator('[data-svg-assets-status]')).toContainText(
+    `${pickerCount.toLocaleString('en')} `,
+  )
   await picker.locator('[data-svg-assets-search]').fill('bouncing ball')
   const tile = picker.locator(`[data-svg-asset="${BALL.id}"]`)
   await expect(picker.locator('[data-svg-asset]')).toHaveCount(1)
@@ -199,6 +204,13 @@ test.describe('the SVG library in the SVG assets source', () => {
 
   test('a library asset inserts natively and opens rigged', async ({ page }) => {
     const asset = humanoid!
+    // the library's bundles (svg-asset-library.md, 14): each loads once, and only for tiles
+    // on show or the asset placed
+    const bundles: string[] = []
+    page.on('request', (request) => {
+      const found = /\/svg\/library\/bundles\/([^/?#]+)/.exec(request.url())
+      if (found) bundles.push(found[1]!)
+    })
     await page.goto('/')
     await page.getByRole('link', { name: 'New Design', exact: true }).click()
     const frame = await editor(page, 'design')
@@ -227,6 +239,11 @@ test.describe('the SVG library in the SVG assets source', () => {
       .toBeGreaterThan(4)
     await expect(pictures(frame)).toHaveCount(0)
     await expect(frame.locator('[data-asset-swatches] [data-asset-swatch]').first()).toBeVisible()
+    expect(bundles).toContain(`${asset.category}--${asset.style}.json`)
+    expect(new Set(bundles).size).toBe(bundles.length)
+    expect(bundles.length).toBeLessThan(
+      new Set(library.map((a) => `${a.category}--${a.style}`)).size,
+    )
 
     // the SVG Vector editor opens it rigged: the rig's bones and the Motion menu
     await page.goto('/#/new/svg?assets')
@@ -262,11 +279,14 @@ test.describe('the SVG assets are not templates', () => {
   test("Home's SVG Vector card counts assets and opens them", async ({ page }) => {
     await page.goto('/')
     const count = page.locator('.create-slot:has(.create-card.svg) a.card-templates')
-    await expect(count).toHaveText(`${assets.length} assets`)
+    // the samples and the library (svg-editor.md, SVG assets)
+    await expect(count).toHaveText(`${pickerCount.toLocaleString('en')} assets`)
     await expect(count).toHaveAttribute('href', '#/new/svg?assets')
     await count.click()
     const dialog = page.getByRole('dialog', { name: 'SVG assets' })
-    await expect(dialog.locator('[data-svg-asset]')).toHaveCount(pickerCount)
+    await expect(dialog.locator('[data-svg-assets-status]')).toContainText(
+      `${pickerCount.toLocaleString('en')} `,
+    )
     await dialog.locator(`[data-svg-asset="${BALL.id}"]`).click()
     await editor(page, 'svg')
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText(BALL.name)

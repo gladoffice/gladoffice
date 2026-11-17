@@ -44,7 +44,7 @@ vi.mock('@gladoffice/model-library/scenes', () => ({
 }))
 
 // the SVG Vector card's count: its SVG assets (none unless a test says so)
-const svgAssets = vi.hoisted(() => ({ SAMPLES: [] as { id: string }[] }))
+const svgAssets = vi.hoisted(() => ({ SVG_ASSET_COUNT: 0 }))
 vi.mock('@gladoffice/svg/samples', () => svgAssets)
 
 import Home from '../../src/components/Home.svelte'
@@ -314,7 +314,8 @@ it('the svg card counts assets', async () => {
     'fetch',
     vi.fn(async () => new Response(catalogue)),
   )
-  svgAssets.SAMPLES = [{ id: 'svg-a' }, { id: 'svg-b' }, { id: 'svg-c' }]
+  // the samples and the library together (svg-editor.md, SVG assets)
+  svgAssets.SVG_ASSET_COUNT = 1284
   try {
     const target = showHome()
     runIdle()
@@ -325,7 +326,7 @@ it('the svg card counts assets', async () => {
       expect(found).not.toBeNull()
       return found!
     })
-    expect(link.textContent).toBe('3 assets')
+    expect(link.textContent).toBe('1,284 assets')
     expect(link.getAttribute('href')).toBe('#/new/svg?assets')
     expect(link.title).toBe('Open the SVG assets')
     // a modified click is the browser's; a plain one opens the SVG assets dialog
@@ -338,7 +339,7 @@ it('the svg card counts assets', async () => {
     expect(ui.templateLink).toBeUndefined()
     expect(createTab).not.toHaveBeenCalled()
   } finally {
-    svgAssets.SAMPLES = []
+    svgAssets.SVG_ASSET_COUNT = 0
     ui.svgAssets = false
   }
 })

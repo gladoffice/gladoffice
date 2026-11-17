@@ -4,16 +4,19 @@
   // gallery's frame with the seven categories and their counts as its rail, the search, a
   // Style select and an Animated or rigged toggle on top, and the tiles in the gallery's
   // grid, 60 at a time. Shared by the artboard editors, Docs and the shell; the host passes
-  // its strings. The manifest, the library's index and the thumbnails load when it mounts,
-  // never before.
+  // its strings. The manifest and the library's index load when it mounts, never before; a
+  // library tile shows its SVG from its bundle, and only the bundles of the tiles on show
+  // load (svg-asset-library.md, 14).
   import GalleryFilterSelect from '@gladoffice/ui/svelte/GalleryFilterSelect.svelte'
   import GalleryFilterToggle from '@gladoffice/ui/svelte/GalleryFilterToggle.svelte'
   import GalleryFrame from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
+  import { untrack } from 'svelte'
   import {
     SVG_ASSET_CATEGORIES,
     SVG_ASSET_STYLES,
     filterSvgAssets,
+    loadSvgAssetThumbs,
     loadSvgAssets,
     type SvgAsset,
     type SvgAssetCategory,
@@ -99,6 +102,17 @@
     ...SVG_ASSET_STYLES.map((id) => ({ value: id, label: labels.styles[id] })),
   ])
 
+  /** the library tiles' pictures by id, as their bundles load */
+  let thumbs = $state.raw<Record<string, string>>({})
+  const visible = $derived(result ? result.shown.slice(0, shown) : [])
+  $effect(() => {
+    // the tiles on show that still miss their picture: only their bundles load
+    const known = untrack(() => thumbs)
+    const missing = visible.filter((asset) => asset.bundle && !known[asset.id])
+    if (missing.length)
+      void loadSvgAssetThumbs(missing).then((found) => (thumbs = { ...thumbs, ...found }))
+  })
+
   function pick(asset: SvgAsset) {
     if (!busy) onpick(asset)
   }
@@ -149,7 +163,7 @@
           hasMore={shown < result.shown.length}
           more={() => (shown += PAGE)}
         >
-          {#each result.shown.slice(0, shown) as asset (asset.id)}
+          {#each visible as asset (asset.id)}
             <button
               type="button"
               class="tile"
@@ -167,7 +181,14 @@
               }}
             >
               <span class="thumb">
-                <img src={asset.thumb} alt="" loading="lazy" draggable="false" />
+                {#if asset.thumb || thumbs[asset.id]}
+                  <img
+                    src={asset.thumb || thumbs[asset.id]}
+                    alt=""
+                    loading="lazy"
+                    draggable="false"
+                  />
+                {/if}
               </span>
               <span class="name">{asset.name}</span>
             </button>

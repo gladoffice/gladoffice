@@ -6,10 +6,17 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SvgAsset } from '../samples'
 
-const loaded = vi.hoisted(() => ({ assets: [] as SvgAsset[] }))
+const loaded = vi.hoisted(() => ({ assets: [] as SvgAsset[], bundles: [] as string[] }))
 vi.mock('../samples', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../samples')>()),
   loadSvgAssets: async () => loaded.assets,
+  // records the bundles asked for; a library tile's picture names its asset
+  loadSvgAssetThumbs: async (assets: SvgAsset[]) => {
+    for (const { bundle } of assets) if (bundle) loaded.bundles.push(bundle)
+    return Object.fromEntries(
+      assets.flatMap((a) => (a.bundle ? [[a.id, `data:image/svg+xml,${a.id}`]] : [])),
+    )
+  },
 }))
 const { default: AssetPicker } = await import('./AssetPicker.svelte')
 
@@ -99,6 +106,7 @@ async function picker(
   props: { compact?: boolean; onpick?: (asset: SvgAsset) => void } = {},
 ) {
   loaded.assets = assets
+  loaded.bundles = []
   const view = render(AssetPicker, {
     props: { lang: 'en', labels, onpick: () => {}, ...props },
   })
@@ -221,6 +229,47 @@ describe('the SVG assets picker', () => {
     await fireEvent.click(view.container.querySelector(`[data-svg-asset="${ball.id}"]`)!)
     expect(onpick).toHaveBeenCalledTimes(2)
     expect(onpick.mock.calls[1]![0].id).toBe(ball.id)
+  })
+
+  it('the picker loads the bundles of the tiles it shows only', async () => {
+    // 70 people in one bundle, then a vehicle in another: the first page is 60 people
+    const people = Array.from({ length: 70 }, (_, n) =>
+      asset(`people-p${n}-flat-cut`, `Person ${n}`, 'people', {
+        thumb: '',
+        bundle: 'https://x/bundles/people--flat-cut.json',
+        library: true,
+        style: 'flat-cut',
+      }),
+    )
+    const bike = asset('vehicles-bike-flat-cut', 'Bike', 'vehicles', {
+      thumb: '',
+      bundle: 'https://x/bundles/vehicles--flat-cut.json',
+      library: true,
+      style: 'flat-cut',
+    })
+    const { view, shown, choose, search } = await picker([ball, ...people, bike])
+    expect(shown()).toHaveLength(60)
+    const img = (id: string) =>
+      view.container.querySelector<HTMLImageElement>(`[data-svg-asset="${id}"] img`)
+    // a sample keeps its thumbnail file; a library tile shows its SVG once its bundle loads
+    expect(img(ball.id)!.getAttribute('src')).toBe(ball.thumb)
+    await vi.waitFor(() =>
+      expect(img(people[0]!.id)?.getAttribute('src')).toBe(`data:image/svg+xml,${people[0]!.id}`),
+    )
+    expect(new Set(loaded.bundles)).toEqual(new Set(['https://x/bundles/people--flat-cut.json']))
+    // searching shows the bike: its bundle loads, for its tile alone
+    await fireEvent.input(search(), { target: { value: 'bike' } })
+    expect(shown()).toEqual([bike.id])
+    await vi.waitFor(() => expect(img(bike.id)).not.toBeNull())
+    expect(loaded.bundles.at(-1)).toBe('https://x/bundles/vehicles--flat-cut.json')
+    expect(loaded.bundles.filter((b) => b.includes('vehicles'))).toHaveLength(1)
+    // People: only the one tile without a picture yet is asked for
+    await fireEvent.input(search(), { target: { value: '' } })
+    const before = loaded.bundles.length
+    await choose('People')
+    expect(shown()).toHaveLength(60)
+    await vi.waitFor(() => expect(img(people[59]!.id)).not.toBeNull())
+    expect(loaded.bundles).toHaveLength(before + 1)
   })
 
   it('the compact picker shows the categories as chips', async () => {
