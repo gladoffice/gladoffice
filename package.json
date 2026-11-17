@@ -116,6 +116,7 @@
     "@gladoffice/office-convert": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-artboard": "*",
+    "@gladoffice/templates": "*",
     "@gladoffice/viewer-archive": "*",
     "@gladoffice/viewer-calendar": "*",
     "@gladoffice/viewer-email": "*",

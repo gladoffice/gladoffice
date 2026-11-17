@@ -2258,7 +2258,8 @@
       "defined": "packages/image-editor/src/library/LibraryBrowser.svelte",
       "tests": [
         "packages/image-editor/tests/library.test.ts › the library browser filters by kind, orientation, colour and transparent background",
-        "packages/image-editor/tests/library.test.ts › a subject chip searches that subject"
+        "packages/image-editor/tests/library.test.ts › choosing a group keeps its pictures",
+        "packages/image-editor/tests/library.test.ts › the kind, orientation, colour and transparent filters narrow the grid and the counts"
       ],
       "status": "covered",
       "manual": true
