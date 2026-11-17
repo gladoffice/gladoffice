@@ -936,7 +936,7 @@ export const zh = {
   ribbonSvgAssetsAllStyles: '全部风格',
   ribbonSvgAssetsAllCategories: '全部类别',
   ribbonSvgAssetsStyleFlatCut: '扁平剪纸',
-  ribbonSvgAssetsStyleMonoLine: '等宽线条',
+  ribbonSvgAssetsStyleMonoLine: '单线描',
   ribbonSvgAssetsStyleRoundedCartoon: '圆润卡通',
   ribbonSvgAssetsStyleShadedGame: '游戏光影',
   ribbonSvgAssetsCategoryPeople: '人物',
