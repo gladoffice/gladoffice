@@ -49,11 +49,21 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
-      # the tag names the version the app carries (tools/ci/release-check.mjs)
+      # the tag names the version the app, the web shell and the CLI carry, and the updater
+      # sees it as newer than the latest published release (tools/ci/release-check.mjs)
       - name: Version
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
-        run: node tools/ci/release-check.mjs "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          previous=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [ -n "$previous" ] && [ "$previous" != "$GITHUB_REF_NAME" ]; then
+            node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --previous "$previous"
+          else
+            node tools/ci/release-check.mjs "$GITHUB_REF_NAME"
+          fi
       - name: Tauri system libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils

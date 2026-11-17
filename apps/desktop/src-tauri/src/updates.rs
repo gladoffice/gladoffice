@@ -429,6 +429,9 @@ mod tests {
     fn compares_versions_as_semver() {
         assert!(newer("0.2.0", "0.1.9"));
         assert!(newer("1.0.0", "1.0.0-alpha.3"));
+        assert!(newer("1.0.0-alpha.2", "1.0.0-alpha.1"));
+        assert!(newer("1.0.0-alpha.10", "1.0.0-alpha.2"));
+        assert!(newer("1.0.0-beta.1", "1.0.0-alpha.2"));
         assert!(!newer("0.1.0", "0.1.0"));
         assert!(!newer("garbage", "0.1.0"));
     }

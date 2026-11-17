@@ -4,7 +4,12 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { latestJsonProblems, versionProblems } from '../release-check.mjs'
+import {
+  compareVersions,
+  latestJsonProblems,
+  versionProblems,
+  windowsInstallerProblems,
+} from '../release-check.mjs'
 
 const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8')
 const version = JSON.parse(read('apps/desktop/src-tauri/tauri.conf.json')).version
@@ -32,20 +37,106 @@ const manifest = () => ({
   },
 })
 
-test('the tag names the version the desktop app, its crate and its package carry', () => {
+const VERSION_FILES = [
+  'package.json',
+  'apps/web/package.json',
+  'packages/cli/package.json',
+  'apps/desktop/src-tauri/tauri.conf.json',
+  'apps/desktop/src-tauri/Cargo.toml',
+  'apps/desktop/src-tauri/Cargo.lock',
+  'apps/desktop/package.json',
+]
+
+test('the release, the web shell, the CLI and the desktop app carry one version', () => {
+  assert.equal(version, JSON.parse(read('package.json')).version)
   assert.deepEqual(versionProblems(tag), [])
   const wrong = versionProblems('v9.9.9')
-  assert.equal(wrong.length, 3)
-  for (const file of [
-    'apps/desktop/src-tauri/tauri.conf.json',
-    'apps/desktop/src-tauri/Cargo.toml',
-    'apps/desktop/package.json',
-  ])
+  assert.equal(wrong.length, VERSION_FILES.length)
+  for (const file of VERSION_FILES)
     assert.ok(
       wrong.some((problem) => problem.includes(file) && problem.includes(version)),
       file,
     )
   assert.match(versionProblems('release-1')[0], /not a version tag/)
+})
+
+test('a pre-release tag such as v1.0.0-alpha.1 is a version tag', () => {
+  const problems = versionProblems('v1.0.0-alpha.1')
+  assert.ok(problems.every((problem) => !/not a version tag/.test(problem)))
+})
+
+test('versions compare as the updater compares them: alpha.1 < alpha.2 < alpha.10 < beta.1 < 1.0.0', () => {
+  const order = [
+    '0.9.9',
+    '1.0.0-alpha',
+    '1.0.0-alpha.1',
+    '1.0.0-alpha.2',
+    '1.0.0-alpha.10',
+    '1.0.0-alpha.beta',
+    '1.0.0-beta.1',
+    '1.0.0-rc.1',
+    '1.0.0',
+    '1.0.1-alpha.1',
+    '1.0.1',
+    '1.10.0',
+  ]
+  for (let i = 0; i < order.length; i++)
+    for (let j = 0; j < order.length; j++)
+      assert.equal(
+        Math.sign(compareVersions(order[i], order[j])),
+        Math.sign(i - j),
+        `${order[i]} vs ${order[j]}`,
+      )
+  assert.throws(() => compareVersions('1.0', '1.0.0'), /not a semantic version/)
+})
+
+test('a release the updater would not see as newer than the published one is refused', () => {
+  assert.deepEqual(versionProblems(tag, { previous: 'v0.0.1' }), [])
+  const files = Object.fromEntries(VERSION_FILES.map((file) => [file, read(file)]))
+  const at = (v) => (file) => files[file].replaceAll(version, v)
+  assert.deepEqual(
+    versionProblems('v1.0.0-alpha.2', {
+      previous: 'v1.0.0-alpha.1',
+      readFile: at('1.0.0-alpha.2'),
+    }),
+    [],
+  )
+  assert.deepEqual(
+    versionProblems('v1.0.0', { previous: 'v1.0.0-alpha.2', readFile: at('1.0.0') }),
+    [],
+  )
+  assert.match(
+    versionProblems('v1.0.0-alpha.1', { previous: 'v1.0.0', readFile: at('1.0.0-alpha.1') }).join(),
+    /not newer than the published 1\.0\.0/,
+  )
+  assert.match(
+    versionProblems('v1.0.0-alpha.2', {
+      previous: 'v1.0.0-alpha.2',
+      readFile: at('1.0.0-alpha.2'),
+    }).join(),
+    /not newer/,
+  )
+})
+
+test('NSIS takes a pre-release; an MSI needs a numeric wix version', () => {
+  const config = (targets, wix) => ({
+    version: '1.0.0-alpha.1',
+    bundle: { targets, ...(wix && { windows: { wix: { version: wix } } }) },
+  })
+  assert.deepEqual(windowsInstallerProblems(config(['deb', 'appimage', 'nsis'])), [])
+  assert.deepEqual(windowsInstallerProblems({ version: '1.0.0', bundle: { targets: ['msi'] } }), [])
+  assert.match(
+    windowsInstallerProblems(config(['msi']))[0],
+    /numeric bundle\.windows\.wix\.version/,
+  )
+  assert.match(windowsInstallerProblems(config('all'))[0], /wix/)
+  assert.deepEqual(windowsInstallerProblems(config(['msi'], '1.0.0.1')), [])
+  assert.equal(windowsInstallerProblems(config(['msi'], '1.0.0-alpha.1')).length, 1)
+  // the repository's own config builds NSIS only
+  assert.deepEqual(
+    windowsInstallerProblems(JSON.parse(read('apps/desktop/src-tauri/tauri.conf.json'))),
+    [],
+  )
 })
 
 test('a valid latest.json names the tag version and each signed asset of that release', () => {

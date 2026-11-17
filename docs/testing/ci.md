@@ -141,8 +141,13 @@ workflow (`workflow_call`) that runs it on the caller's commit and ref with `act
 `desktop-release.yml` on a tag: `gate` (the reusable workflow), then `package` builds the
 Linux and Windows packages once and smoke-tests that output before attaching it:
 
-1. the tag names the app's version (`node tools/ci/release-check.mjs <tag>`: `tauri.conf.json`,
-   `Cargo.toml` and `apps/desktop/package.json`; `verify-deb.mjs` then checks the `.deb`);
+1. the tag names the release's one version (`node tools/ci/release-check.mjs <tag> --previous
+<latest release>`: root, `apps/web` and `packages/cli` `package.json`, `tauri.conf.json`,
+   `Cargo.toml`, the crate's `Cargo.lock` entry and `apps/desktop/package.json`, all
+   `1.0.0-alpha.1` today), the updater sees it as newer than the latest published release
+   (semantic-version order: `1.0.0-alpha.1` < `1.0.0-alpha.2` < `1.0.0`), and no MSI is built
+   from a pre-release without a numeric `bundle.windows.wix.version` (NSIS takes a
+   pre-release; `verify-deb.mjs` then checks the `.deb`);
 2. on Linux, the web build inside the packages, served by `vite preview` on 4174, opens Home
    and one file of each family (`node tools/smoke-deploy.mjs --main http://127.0.0.1:4174/
 --only app-loads,files-open`);
@@ -233,7 +238,7 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run sweep:ui
 
 # the release gate
 node tools/ci/release-gate.mjs --sha "$(git rev-parse HEAD)" --ref main
-node tools/ci/release-check.mjs v0.1.0
+node tools/ci/release-check.mjs v1.0.0-alpha.1
 ```
 
 A branch that changes what the user sees is ready only after the click-through: every
