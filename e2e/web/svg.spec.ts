@@ -2,7 +2,7 @@
 // The SVG editor in the shell (docs/spec/svg-editor.md, Shell): a new drawing from Home,
 // opening, editing and saving a .svg, live language and theme, and the editor choice
 // (Code & Text by default, then SVG and Picture).
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -193,6 +193,11 @@ const samples = (
     samples: { id: string; name: string }[]
   }
 ).samples
+/** the library pack's assets follow the samples (svg-asset-library.md, 14); none without the pack */
+const LIBRARY_INDEX = join(__dirname, '../../apps/svg/library/index.json')
+const libraryCount = existsSync(LIBRARY_INDEX)
+  ? (JSON.parse(readFileSync(LIBRARY_INDEX, 'utf8')) as { assets: unknown[] }).assets.length
+  : 0
 
 test('File › New from asset in the SVG Vector editor opens an asset in a new SVG tab', async ({
   page,
@@ -207,7 +212,7 @@ test('File › New from asset in the SVG Vector editor opens an asset in a new S
   await svg.getByRole('menuitem', { name: /^New from asset/ }).click()
   const dialog = page.getByRole('dialog', { name: 'SVG assets' })
   const tiles = dialog.locator('[data-svg-asset]')
-  await expect(tiles).toHaveCount(samples.length)
+  await expect(tiles).toHaveCount(samples.length + libraryCount)
   // a tile shows the asset's thumbnail
   await expect(tiles.first().locator('img')).toHaveJSProperty('complete', true)
   await tiles.first().click()
