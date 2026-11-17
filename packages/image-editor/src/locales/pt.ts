@@ -233,10 +233,6 @@ export default {
   libraryTransparent: 'Plano de fundo transparente',
   libraryEmpty: 'Nenhuma imagem corresponde',
   libraryFailed: 'Não foi possível carregar a imagem.',
-  libraryCategories: 'Categorias',
-  libraryCount: '{count, plural, one {# imagem} many {# imagens} other {# imagens}}',
-  librarySearching: 'Pesquisando…',
-  libraryClear: 'Limpar',
   // layer model
   blendMode: 'Modo de mesclagem',
   blendNormal: 'Normal',

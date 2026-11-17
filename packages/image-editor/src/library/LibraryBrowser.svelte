@@ -14,9 +14,10 @@
   import GalleryFrame, { type GalleryCategory } from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
   import Icon from '../Icon.svelte'
-  import type { Key } from '../i18n'
+  import { uiLang, type Key } from '../i18n'
   import type { DialogProps } from '../tools/context'
   import { X } from '../vendor/lucide/icons'
+  import { libraryEn, libraryStringsFor, libraryText, type LibraryKey } from './strings'
   import {
     COLOURS,
     KINDS,
@@ -66,6 +67,11 @@
   let shown = $state('')
 
   const lang = untrack(() => ctx.lang ?? 'en')
+  // the browser's own strings (./strings.ts), outside the editor's first-open dictionary
+  let own = $state.raw(libraryEn)
+  void libraryStringsFor(lang).then((strings) => (own = strings))
+  const lt = (key: LibraryKey, params?: Record<string, number>) =>
+    libraryText(own, uiLang(lang), key, params)
   void loadLibrary().then(
     async (module) => {
       names = await module.pictureNames(lang)
@@ -153,9 +159,7 @@
     (group && names?.groups.find((g) => g.id === group)?.name) || ctx.t(command),
   )
   const status = $derived(
-    loading && !pictures.length
-      ? ctx.t('librarySearching')
-      : ctx.t('libraryCount', { count: total }),
+    loading && !pictures.length ? lt('searching') : lt('count', { count: total }),
   )
 
   /** "subject · style" in the interface language; the file name without either */
@@ -229,10 +233,10 @@
       {onQuery}
       {heading}
       labels={{
-        categories: ctx.t('libraryCategories'),
+        categories: lt('categories'),
         all: ctx.t('libraryAll'),
         search: ctx.t('librarySearch'),
-        clear: ctx.t('libraryClear'),
+        clear: lt('clear'),
       }}
       {status}
       statusAttrs={{ 'data-testid': 'pe-library-status', role: 'status' }}

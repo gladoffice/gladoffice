@@ -229,10 +229,6 @@ export default {
   libraryTransparent: 'Nền trong suốt',
   libraryEmpty: 'Không có ảnh phù hợp',
   libraryFailed: 'Không thể tải ảnh.',
-  libraryCategories: 'Danh mục',
-  libraryCount: '{count, plural, other {# ảnh}}',
-  librarySearching: 'Đang tìm…',
-  libraryClear: 'Xóa',
   // layer model
   blendMode: 'Chế độ hòa trộn',
   blendNormal: 'Bình thường',
