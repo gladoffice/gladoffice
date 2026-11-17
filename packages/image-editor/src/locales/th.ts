@@ -229,10 +229,6 @@ export default {
   libraryTransparent: 'พื้นหลังโปร่งใส',
   libraryEmpty: 'ไม่พบรูปภาพที่ตรงกัน',
   libraryFailed: 'ไม่สามารถโหลดรูปภาพได้',
-  libraryCategories: 'หมวดหมู่',
-  libraryCount: '{count, plural, other {# รูปภาพ}}',
-  librarySearching: 'กำลังค้นหา…',
-  libraryClear: 'ล้าง',
   // layer model
   blendMode: 'โหมดการผสม',
   blendNormal: 'ปกติ',

@@ -357,14 +357,14 @@
       {/if}
       {#if ed.dialog}
         {@const Dialog = ed.dialog.component}
-        {#if ed.dialogModal}
-          <!-- its own modal <dialog> (the library browser): no box beside the canvas -->
+        <!-- a modal one is its own <dialog> (the library browser): no box beside the canvas -->
+        <div
+          class={ed.dialogModal ? undefined : 'pe-dialog'}
+          class:pe-dialog-centred={ed.dialogCentred}
+          data-pe-dialog={ed.dialogModal ? undefined : ''}
+        >
           <Dialog bind:this={ed.dialogApi} {...ed.dialog.props} ctx={ed.ctx} close={() => (ed.dialog = null)} />
-        {:else}
-          <div class="pe-dialog" class:pe-dialog-centred={ed.dialogCentred} data-pe-dialog>
-            <Dialog bind:this={ed.dialogApi} {...ed.dialog.props} ctx={ed.ctx} close={() => (ed.dialog = null)} />
-          </div>
-        {/if}
+        </div>
       {/if}
       <!-- a standing live region, so a screen reader hears its first message too -->
       <div class="pe-notices">

@@ -229,10 +229,6 @@ export default {
   libraryTransparent: '透明背景',
   libraryEmpty: '没有匹配的图片',
   libraryFailed: '无法加载该图片。',
-  libraryCategories: '类别',
-  libraryCount: '{count, plural, other {#张图片}}',
-  librarySearching: '正在搜索…',
-  libraryClear: '清除',
   // layer model
   blendMode: '混合模式',
   blendNormal: '正常',

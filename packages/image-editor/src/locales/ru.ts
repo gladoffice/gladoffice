@@ -231,10 +231,6 @@ export default {
   libraryTransparent: 'Прозрачный фон',
   libraryEmpty: 'Подходящих изображений нет',
   libraryFailed: 'Не удалось загрузить изображение.',
-  libraryCategories: 'Категории',
-  libraryCount: '{count, plural, one {# изображение} few {# изображения} many {# изображений} other {# изображения}}',
-  librarySearching: 'Поиск…',
-  libraryClear: 'Очистить',
   // layer model
   blendMode: 'Режим наложения',
   blendNormal: 'Обычный',

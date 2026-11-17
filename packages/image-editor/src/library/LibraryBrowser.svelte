@@ -29,6 +29,9 @@
     type LibraryPick,
     type PictureKind,
   } from './source'
+  import { uiLang } from '@gladoffice/i18n/lazy-strings'
+  import { en as ownEn } from './locales/en'
+  import { libraryStringsFor, libraryText, type LibraryKey } from './strings'
 
   let {
     ctx,
@@ -66,6 +69,11 @@
   let shown = $state('')
 
   const lang = untrack(() => ctx.lang ?? 'en')
+  // the browser's own strings (strings.ts): English at once, the reader's language when loaded
+  let own = $state.raw<Record<LibraryKey, string>>(ownEn)
+  void libraryStringsFor(lang).then((loaded) => (own = loaded))
+  const lt = (key: LibraryKey, params?: Record<string, string | number>) =>
+    libraryText(own, uiLang(lang), key, params)
   void loadLibrary().then(
     async (module) => {
       names = await module.pictureNames(lang)
@@ -153,9 +161,7 @@
     (group && names?.groups.find((g) => g.id === group)?.name) || ctx.t(command),
   )
   const status = $derived(
-    loading && !pictures.length
-      ? ctx.t('librarySearching')
-      : ctx.t('libraryCount', { count: total }),
+    loading && !pictures.length ? lt('librarySearching') : lt('libraryCount', { count: total }),
   )
 
   /** "subject · style" in the interface language; the file name without either */
@@ -229,10 +235,10 @@
       {onQuery}
       {heading}
       labels={{
-        categories: ctx.t('libraryCategories'),
+        categories: lt('libraryCategories'),
         all: ctx.t('libraryAll'),
         search: ctx.t('librarySearch'),
-        clear: ctx.t('libraryClear'),
+        clear: lt('libraryClear'),
       }}
       {status}
       statusAttrs={{ 'data-testid': 'pe-library-status', role: 'status' }}

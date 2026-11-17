@@ -230,10 +230,6 @@ export const en = {
   libraryTransparent: 'Transparent background',
   libraryEmpty: 'No images match',
   libraryFailed: 'The image could not be loaded.',
-  libraryCategories: 'Categories',
-  libraryCount: '{count, plural, one {# image} other {# images}}',
-  librarySearching: 'Searching…',
-  libraryClear: 'Clear',
   // layer model
   blendMode: 'Blend mode',
   blendNormal: 'Normal',
