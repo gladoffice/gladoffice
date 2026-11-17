@@ -364,4 +364,15 @@ describe('Chart Design › Chart Elements (title and axis titles)', () => {
     expect(chart).toContain('Units')
     expect(chart).not.toContain('>Old<')
   })
+
+  it('the chart text dialog with an empty axis title removes it from the saved chart', async () => {
+    const { book, save } = boot(chartXml({ axisTitles: { category: 'Period', value: 'Units' } }))
+    expect(await save()).toContain('Period')
+    run(book, 'chart-axis-cat:')
+    run(book, 'chart-axis-val:')
+    const chart = await save()
+    expect(chart).not.toContain('Period')
+    expect(chart).not.toContain('Units')
+    expect(chart).toContain('Quarterly sales')
+  })
 })

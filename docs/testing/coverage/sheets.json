@@ -564,10 +564,10 @@
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
-        "apps/sheets/tests/ribbon-chart-design.test.ts › the chart text dialog result writes the title and axis titles"
+        "apps/sheets/tests/ribbon-chart-design.test.ts › the chart text dialog result writes the title and axis titles",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › the chart text dialog with an empty axis title removes it from the saved chart"
       ],
-      "status": "partial",
-      "note": "Title and axis titles are written to the saved chart XML (ribbon-chart-design.test.ts); removing an axis title with empty text is not asserted."
+      "status": "covered"
     },
     {
       "id": "dialog.consolidate",
@@ -3830,10 +3830,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/ribbon-review-notes.test.ts › note-open asks Univer for the note editor popup at the active cell"
+        "apps/sheets/tests/ribbon-review-notes.test.ts › note-open asks Univer for the note editor popup at the active cell",
+        "e2e/web/sheets-notes.nightly.spec.ts › Sheets ribbon New Note writes a note on the active cell"
       ],
       "status": "partial",
-      "note": "The test checks the command sends sheet.operation.add-note-popup at the active cell; the popup itself lives in Univer's note UI (needs the rendered grid), so a nightly E2E is still to write."
+      "note": "E2E written, not yet run: e2e/web/sheets-notes.nightly.spec.ts › Sheets ribbon New Note writes a note on the active cell. Unit: the command sends the Univer note command at the active cell."
     },
     {
       "id": "ribbon.note-prev",
@@ -3852,10 +3853,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/ribbon-review-notes.test.ts › note-show-toggle asks Univer to pin or unpin the note popup"
+        "apps/sheets/tests/ribbon-review-notes.test.ts › note-show-toggle asks Univer to pin or unpin the note popup",
+        "e2e/web/sheets-notes.nightly.spec.ts › Sheets ribbon Show Notes pins the note at the active cell and unpins it again"
       ],
       "status": "partial",
-      "note": "The test checks the command sends sheet.command.toggle-note-popup and leaves the note intact; the pinned popup lives in Univer's note UI, so a nightly E2E is still to write."
+      "note": "E2E written, not yet run: e2e/web/sheets-notes.nightly.spec.ts › Sheets ribbon Show Notes pins the note at the active cell and unpins it again. Unit: the command sends the Univer note command at the active cell."
     },
     {
       "id": "ribbon.outline-group:cols",
