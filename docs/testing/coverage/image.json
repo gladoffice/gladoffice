@@ -1,6 +1,6 @@
 {
   "area": "image",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "tools",
@@ -284,9 +284,10 @@
       "label": "picker",
       "surface": "tool",
       "defined": "packages/image-editor/src/tools/registry.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test clicks the canvas with the Eyedropper and checks the foreground colour"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › the Eyedropper sets the foreground from the picture"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.spotHeal",
@@ -532,18 +533,20 @@
       "label": "hand",
       "surface": "tool",
       "defined": "packages/image-editor/src/tools/registry.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test drags with the Hand tool and checks that the view moved"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › the Hand tool and Space held drag the picture"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.zoomTool",
       "label": "zoomTool",
       "surface": "tool",
       "defined": "packages/image-editor/src/tools/registry.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "toolbar.test only checks that Z chooses it; no click-to-zoom or Alt-click zoom-out check"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › the Zoom tool zooms in about the click"
+      ],
+      "status": "covered"
     },
     {
       "id": "command.brightnessContrast",
@@ -682,10 +685,10 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/packs/layers.ts",
       "tests": [
-        "packages/image-editor/tests/frame2.test.ts › Ctrl+G groups, the full Layers panel loads"
+        "packages/image-editor/tests/frame2.test.ts › Ctrl+G groups, the full Layers panel loads",
+        "packages/image-editor/tests/layer-actions.test.ts › Ctrl+Shift+G ungroups"
       ],
-      "status": "partial",
-      "note": "only checks that no group is left after Ctrl+Shift+G; the children keeping their order and pixels, and undo, are not checked"
+      "status": "covered"
     },
     {
       "id": "command.selectSubject",
@@ -943,10 +946,10 @@
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
-        "packages/image-editor/tests/toolbar.test.ts › every undo step has a name"
+        "packages/image-editor/tests/toolbar.test.ts › every undo step has a name",
+        "packages/image-editor/tests/view-tools.test.ts › Delete clears the selected pixels to transparent"
       ],
-      "status": "partial",
-      "note": "only the step name (stepDelete) is checked; no test reads that the selected pixels became transparent"
+      "status": "covered"
     },
     {
       "id": "key.nudge",
@@ -1005,10 +1008,10 @@
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
-        "packages/image-editor/tests/pending.test.ts › another action commits a pending transform first"
+        "packages/image-editor/tests/pending.test.ts › another action commits a pending transform first",
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+Shift+N and the New layer button add an empty layer"
       ],
-      "status": "partial",
-      "note": "checks the newLayer step and its undo; the new empty layer above the active one (and Ctrl+Alt+Shift+N) is not checked"
+      "status": "covered"
     },
     {
       "id": "key.cut",
@@ -1058,9 +1061,10 @@
       "label": "fit",
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+0 is never pressed; no test checks the view fits the window after it"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+      ],
+      "status": "covered"
     },
     {
       "id": "key.actualSize",
@@ -1068,46 +1072,50 @@
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
-        "e2e/web/image-editor.spec.ts › keys switch tools, colours and zoom"
+        "e2e/web/image-editor.spec.ts › keys switch tools, colours and zoom",
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
       ],
-      "status": "partial",
-      "note": "Ctrl+Alt+0 is checked (100 %); Ctrl+1 is not"
+      "status": "covered"
     },
     {
       "id": "key.zoomIn",
       "label": "zoomIn",
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+= / + never pressed; zoom level after it not checked"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+      ],
+      "status": "covered"
     },
     {
       "id": "key.zoomOut",
       "label": "zoomOut",
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+- / - never pressed; zoom level after it not checked"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+      ],
+      "status": "covered"
     },
     {
       "id": "key.holdHand",
       "label": "holdHand",
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Space-drag panning is not tested"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › the Hand tool and Space held drag the picture"
+      ],
+      "status": "covered"
     },
     {
       "id": "key.holdZoom",
       "label": "holdZoom",
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+Space zoom is not tested"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+Space held zooms in"
+      ],
+      "status": "covered"
     },
     {
       "id": "key.shortcuts",
@@ -1147,9 +1155,10 @@
       "label": "stepBackward",
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+Alt+Z is never pressed"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+Alt+Z steps back one step at a time"
+      ],
+      "status": "covered"
     },
     {
       "id": "key.save",
@@ -1220,10 +1229,10 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
       "tests": [
-        "packages/image-editor/tests/clipboard.test.ts › Edit › Copy says to press Ctrl+C when the clipboard cannot be written"
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Copy says to press Ctrl+C when the clipboard cannot be written",
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Copy and Edit › Cut put the selected pixels on the clipboard"
       ],
-      "status": "partial",
-      "note": "Edit › Cut is only checked for the cannot-write notice; the pixels it clears and the clipboard's PNG are checked for the Ctrl+X key only"
+      "status": "covered"
     },
     {
       "id": "menu.copy",
@@ -1231,10 +1240,10 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
       "tests": [
-        "packages/image-editor/tests/clipboard.test.ts › Edit › Copy says to press Ctrl+C when the clipboard cannot be written"
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Copy says to press Ctrl+C when the clipboard cannot be written",
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Copy and Edit › Cut put the selected pixels on the clipboard"
       ],
-      "status": "partial",
-      "note": "Edit › Copy is only checked for the cannot-write notice; the PNG it writes is checked for the Ctrl+C key only"
+      "status": "covered"
     },
     {
       "id": "menu.paste",
@@ -1378,10 +1387,10 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
       "tests": [
-        "packages/image-editor/tests/core.test.ts › invert and feather change the selection mask"
+        "packages/image-editor/tests/core.test.ts › invert and feather change the selection mask",
+        "packages/image-editor/tests/view-tools.test.ts › Select › Feather softens"
       ],
-      "status": "partial",
-      "note": "the feather maths are tested; the Select menu's Feather row with its radius field is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1440,7 +1449,8 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/adjust/registry.ts",
       "tests": [
-        "packages/image-editor/tests/layers.test.ts › an adjustment layer changes what is under it and its values can be edited again"
+        "packages/image-editor/tests/layers.test.ts › an adjustment layer changes what is under it and its values can be edited again",
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
       ],
       "status": "covered"
     },
@@ -1450,7 +1460,8 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/adjust/registry.ts",
       "tests": [
-        "packages/image-editor/tests/layers.test.ts › an adjustment layer changes what is under it and its values can be edited again"
+        "packages/image-editor/tests/layers.test.ts › an adjustment layer changes what is under it and its values can be edited again",
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
       ],
       "status": "covered"
     },
@@ -1460,28 +1471,30 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/adjust/registry.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers"
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
       ],
-      "status": "partial",
-      "note": "only through the agent (asLayer); the menu row and editing its values again are not tested"
+      "status": "covered"
     },
     {
       "id": "adjustmentLayer.curves",
       "label": "curves",
       "surface": "menu",
       "defined": "packages/image-editor/src/adjust/registry.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test adds a Curves adjustment layer"
+      "tests": [
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
+      ],
+      "status": "covered"
     },
     {
       "id": "adjustmentLayer.desaturate",
       "label": "desaturate",
       "surface": "menu",
       "defined": "packages/image-editor/src/adjust/registry.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test adds a Desaturate adjustment layer"
+      "tests": [
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
+      ],
+      "status": "covered"
     },
     {
       "id": "layers.newLayer",
@@ -1489,10 +1502,10 @@
       "surface": "panel",
       "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
       "tests": [
-        "packages/image-editor/tests/pending.test.ts › another action commits a pending transform first"
+        "packages/image-editor/tests/pending.test.ts › another action commits a pending transform first",
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+Shift+N and the New layer button add an empty layer"
       ],
-      "status": "partial",
-      "note": "the button is clicked in toolbar.test only for its step name; the new layer itself is not checked"
+      "status": "covered"
     },
     {
       "id": "layers.addPicture",
@@ -1500,10 +1513,10 @@
       "surface": "panel",
       "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
       "tests": [
-        "packages/image-editor/tests/menus-drop.test.ts › a picture dropped on the canvas becomes a new layer in one undo step"
+        "packages/image-editor/tests/menus-drop.test.ts › a picture dropped on the canvas becomes a new layer in one undo step",
+        "packages/image-editor/tests/layer-actions.test.ts › Add image as layer puts the chosen picture"
       ],
-      "status": "partial",
-      "note": "the drop path is tested; the button and its file picker are not"
+      "status": "covered"
     },
     {
       "id": "layers.duplicateLayer",
@@ -1522,10 +1535,10 @@
       "surface": "panel",
       "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
       "tests": [
-        "packages/image-editor/tests/core.test.ts › layer changes undo and redo"
+        "packages/image-editor/tests/core.test.ts › layer changes undo and redo",
+        "packages/image-editor/tests/layer-actions.test.ts › Move up and Move down reorder the active layer"
       ],
-      "status": "partial",
-      "note": "doc.moveLayer is tested by index; the Move up button is not clicked"
+      "status": "covered"
     },
     {
       "id": "layers.moveDown",
@@ -1533,10 +1546,10 @@
       "surface": "panel",
       "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
       "tests": [
-        "packages/image-editor/tests/core.test.ts › layer changes undo and redo"
+        "packages/image-editor/tests/core.test.ts › layer changes undo and redo",
+        "packages/image-editor/tests/layer-actions.test.ts › Move up and Move down reorder the active layer"
       ],
-      "status": "partial",
-      "note": "doc.moveLayer is tested by index; the Move down button is not clicked"
+      "status": "covered"
     },
     {
       "id": "layers.mergeDown",
@@ -1565,10 +1578,10 @@
       "surface": "panel",
       "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
       "tests": [
-        "packages/image-editor/tests/adjust2.test.ts › each new adjustment works as an adjustment layer and can be edited again"
+        "packages/image-editor/tests/adjust2.test.ts › each new adjustment works as an adjustment layer and can be edited again",
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
       ],
-      "status": "partial",
-      "note": "the adjustment layers are added by function; the button and its menu (adjustmentLayer.*) are not clicked"
+      "status": "covered"
     },
     {
       "id": "layers.deleteLayer",
@@ -1576,7 +1589,8 @@
       "surface": "panel",
       "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
       "tests": [
-        "packages/image-editor/tests/core.test.ts › layer changes undo and redo"
+        "packages/image-editor/tests/core.test.ts › layer changes undo and redo",
+        "packages/image-editor/tests/layer-actions.test.ts › Move up and Move down reorder the active layer"
       ],
       "status": "covered"
     },
@@ -1652,10 +1666,10 @@
       "surface": "panel",
       "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
       "tests": [
-        "packages/image-editor/tests/core.test.ts › layers composite with their opacity and visibility"
+        "packages/image-editor/tests/core.test.ts › layers composite with their opacity and visibility",
+        "packages/image-editor/tests/layer-actions.test.ts › the opacity slider sets the active layer"
       ],
-      "status": "partial",
-      "note": "the composite is tested; the opacity slider is not moved",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1674,9 +1688,11 @@
       "label": "selectionFromLayer",
       "surface": "panel",
       "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl/⌘+click on a layer (layerSelection) makes a selection from its alpha: not tested",
+      "tests": [
+        "packages/image-editor/tests/layer-actions.test.ts › click on a layer",
+        "packages/image-editor/tests/layer-actions.test.ts › Ctrl-click selects it"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1685,10 +1701,10 @@
       "surface": "panel",
       "defined": "packages/image-editor/src/layers/LayersPanel.svelte",
       "tests": [
-        "packages/image-editor/tests/frame2.test.ts › Ctrl+G groups, the full Layers panel loads"
+        "packages/image-editor/tests/frame2.test.ts › Ctrl+G groups, the full Layers panel loads",
+        "packages/image-editor/tests/layer-actions.test.ts › the mask thumbnail: a click targets the mask"
       ],
-      "status": "partial",
-      "note": "the mask becomes the target after Add mask; clicking the mask thumbnail, Alt-click (mask alone) and Shift-click (disable) are not tested",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1707,9 +1723,10 @@
       "label": "zoomOut",
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/StatusBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the − button is not clicked; zoom after it not checked"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › −, + and Fit buttons zoom out, in and to the window"
+      ],
+      "status": "covered"
     },
     {
       "id": "status.actualSize",
@@ -1726,18 +1743,20 @@
       "label": "zoomIn",
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/StatusBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the + button is not clicked; zoom after it not checked"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › −, + and Fit buttons zoom out, in and to the window"
+      ],
+      "status": "covered"
     },
     {
       "id": "status.fit",
       "label": "fit",
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/StatusBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the Fit button is not clicked; the view after it not checked"
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › −, + and Fit buttons zoom out, in and to the window"
+      ],
+      "status": "covered"
     },
     {
       "id": "status.shortcuts",
@@ -1776,10 +1795,10 @@
       "surface": "toolbar",
       "defined": "packages/image-editor/src/editor/ToolRail.svelte",
       "tests": [
-        "packages/image-editor/tests/toolbar.test.ts › X swaps and D resets the foreground and background colours"
+        "packages/image-editor/tests/toolbar.test.ts › X swaps and D resets the foreground and background colours",
+        "packages/image-editor/tests/view-tools.test.ts › the Default colors button resets black on white"
       ],
-      "status": "partial",
-      "note": "the D key is tested; the reset button is only checked for its tooltip"
+      "status": "covered"
     },
     {
       "id": "rail.flyout",
@@ -1810,10 +1829,10 @@
       "surface": "options-bar",
       "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
       "tests": [
-        "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography"
+        "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography",
+        "packages/image-editor/tests/pending-buttons.test.ts › Flip vertically and Apply mirror the layer"
       ],
-      "status": "partial",
-      "note": "the frame maths are tested; the Flip vertical button of a free transform is not clicked"
+      "status": "covered"
     },
     {
       "id": "options.transform.rotateLeft",
@@ -1821,10 +1840,10 @@
       "surface": "options-bar",
       "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
       "tests": [
-        "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography"
+        "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography",
+        "packages/image-editor/tests/pending-buttons.test.ts › Rotate 90° right and left turn the layer"
       ],
-      "status": "partial",
-      "note": "the frame maths are tested; the Rotate left button of a free transform is not clicked"
+      "status": "covered"
     },
     {
       "id": "options.transform.rotateRight",
@@ -1832,10 +1851,10 @@
       "surface": "options-bar",
       "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
       "tests": [
-        "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography"
+        "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography",
+        "packages/image-editor/tests/pending-buttons.test.ts › Rotate 90° right and left turn the layer"
       ],
-      "status": "partial",
-      "note": "the frame maths are tested; the Rotate right button of a free transform is not clicked"
+      "status": "covered"
     },
     {
       "id": "options.transformApply",
@@ -1844,10 +1863,10 @@
       "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
       "tests": [
         "packages/image-editor/tests/pending.test.ts › a click outside the transform frame commits it",
-        "e2e/web/image-editor-pending.spec.ts › Enter commits"
+        "e2e/web/image-editor-pending.spec.ts › Enter commits",
+        "packages/image-editor/tests/pending-buttons.test.ts › Flip vertically and Apply mirror the layer"
       ],
-      "status": "partial",
-      "note": "Enter and a click outside commit; the Apply button is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1856,10 +1875,10 @@
       "surface": "options-bar",
       "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
       "tests": [
-        "packages/image-editor/tests/pending.test.ts › Escape cancels the whole free transform"
+        "packages/image-editor/tests/pending.test.ts › Escape cancels the whole free transform",
+        "packages/image-editor/tests/pending-buttons.test.ts › Cancel drops the whole transform"
       ],
-      "status": "partial",
-      "note": "Escape cancels; the Cancel button is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1889,9 +1908,10 @@
       "label": "cropSwapSides",
       "surface": "options-bar",
       "defined": "packages/image-editor/src/tools/select/CropOptions.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the crop frame Swap sides button is not tested",
+      "tests": [
+        "packages/image-editor/tests/pending-buttons.test.ts › Swap width and height turns an aspect preset on its side"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1900,10 +1920,10 @@
       "surface": "options-bar",
       "defined": "packages/image-editor/src/tools/select/CropOptions.svelte",
       "tests": [
-        "e2e/web/image-editor-pending.spec.ts › crop: Escape cancels, Enter commits"
+        "e2e/web/image-editor-pending.spec.ts › crop: Escape cancels, Enter commits",
+        "packages/image-editor/tests/pending-buttons.test.ts › Apply crops to the frame and Cancel puts the frame back"
       ],
-      "status": "partial",
-      "note": "Enter commits a crop; the Apply button is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -1912,10 +1932,10 @@
       "surface": "options-bar",
       "defined": "packages/image-editor/src/tools/select/CropOptions.svelte",
       "tests": [
-        "e2e/web/image-editor-pending.spec.ts › crop: Escape cancels, Enter commits"
+        "e2e/web/image-editor-pending.spec.ts › crop: Escape cancels, Enter commits",
+        "packages/image-editor/tests/pending-buttons.test.ts › Apply crops to the frame and Cancel puts the frame back"
       ],
-      "status": "partial",
-      "note": "Escape cancels a crop; the Cancel button is not clicked",
+      "status": "covered",
       "manual": true
     },
     {
@@ -2013,10 +2033,10 @@
       "surface": "dialog",
       "defined": "packages/image-editor/src/ImageModal.svelte",
       "tests": [
-        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design"
+        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design",
+        "packages/image-editor/tests/modal.test.ts › Undo and Redo buttons step through its edits"
       ],
-      "status": "partial",
-      "note": "the keys are tested in the modal; its head Undo button is not clicked"
+      "status": "covered"
     },
     {
       "id": "modal.redo",
@@ -2024,10 +2044,10 @@
       "surface": "dialog",
       "defined": "packages/image-editor/src/ImageModal.svelte",
       "tests": [
-        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design"
+        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design",
+        "packages/image-editor/tests/modal.test.ts › Undo and Redo buttons step through its edits"
       ],
-      "status": "partial",
-      "note": "the keys are tested in the modal; its head Redo button is not clicked"
+      "status": "covered"
     },
     {
       "id": "modal.new-tab",
@@ -2437,10 +2457,10 @@
       "surface": "ai-tool",
       "defined": "packages/image-editor/src/agent/surface.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › offers image_read, image_apply, picture_search and guide"
+        "packages/image-editor/tests/agent.test.ts › offers image_read, image_apply, picture_search and guide",
+        "packages/image-editor/tests/agent-ops.test.ts › searches the picture library with the query, limit and kinds"
       ],
-      "status": "partial",
-      "note": "only listed among the tools; no test runs a search and checks its results in the picture surface"
+      "status": "covered"
     },
     {
       "id": "agent.guide",
@@ -2460,8 +2480,8 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › image_apply runs a batch as one undo step",
-        "packages/cli/tests/image.test.ts › image apply crops and adjusts a PNG on disk"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
       ],
       "status": "covered"
     },
@@ -2471,10 +2491,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
       ],
-      "status": "partial",
-      "note": "only with asLayer (an adjustment layer); the op on the pixels is not run"
+      "status": "covered"
     },
     {
       "id": "op.brightnessContrast",
@@ -2482,10 +2502,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/adjust.test.ts › brightness and contrast map the channels"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
       ],
-      "status": "partial",
-      "note": "the adjustment maths are tested through the editor; no test runs the op with values and checks the pixels (or asLayer)"
+      "status": "covered"
     },
     {
       "id": "op.curves",
@@ -2493,10 +2513,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/adjust.test.ts › curves interpolate the points"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
       ],
-      "status": "partial",
-      "note": "the adjustment maths are tested through the editor; no test runs the op with values and checks the pixels (or asLayer)"
+      "status": "covered"
     },
     {
       "id": "op.invertColors",
@@ -2504,10 +2524,11 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/adjust.test.ts › invert colours and desaturate keep alpha"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer",
+        "packages/image-editor/tests/agent-ops.test.ts › invert colours, desaturate and threshold through the op"
       ],
-      "status": "partial",
-      "note": "the adjustment maths are tested through the editor; no test runs the op with values and checks the pixels (or asLayer)"
+      "status": "covered"
     },
     {
       "id": "op.desaturate",
@@ -2515,10 +2536,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/adjust.test.ts › invert colours and desaturate keep alpha"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
       ],
-      "status": "partial",
-      "note": "the adjustment maths are tested through the editor; no test runs the op with values and checks the pixels (or asLayer)"
+      "status": "covered"
     },
     {
       "id": "op.colorBalance",
@@ -2526,10 +2547,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/adjust2.test.ts › levels, colour balance, black and white, threshold and gradient map change the colours"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
       ],
-      "status": "partial",
-      "note": "the adjustment maths are tested through the editor; no test runs the op with values and checks the pixels (or asLayer)"
+      "status": "covered"
     },
     {
       "id": "op.blackAndWhite",
@@ -2537,10 +2558,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/adjust2.test.ts › levels, colour balance, black and white, threshold and gradient map change the colours"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
       ],
-      "status": "partial",
-      "note": "the adjustment maths are tested through the editor; no test runs the op with values and checks the pixels (or asLayer)"
+      "status": "covered"
     },
     {
       "id": "op.threshold",
@@ -2548,10 +2569,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/adjust2.test.ts › levels, colour balance, black and white, threshold and gradient map change the colours"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
       ],
-      "status": "partial",
-      "note": "the adjustment maths are tested through the editor; no test runs the op with values and checks the pixels (or asLayer)"
+      "status": "covered"
     },
     {
       "id": "op.gradientMap",
@@ -2559,10 +2580,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/adjust2.test.ts › levels, colour balance, black and white, threshold and gradient map change the colours"
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
       ],
-      "status": "partial",
-      "note": "the adjustment maths are tested through the editor; no test runs the op with values and checks the pixels (or asLayer)"
+      "status": "covered"
     },
     {
       "id": "op.gaussianBlur",
@@ -2570,11 +2591,9 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection",
-        "packages/image-editor/tests/agent.test.ts › image_apply runs a batch as one undo step"
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
       ],
-      "status": "partial",
-      "note": "the op is only checked for its range rejection; the filter maths are tested through the editor"
+      "status": "covered"
     },
     {
       "id": "op.unsharpMask",
@@ -2582,10 +2601,9 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection"
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
       ],
-      "status": "partial",
-      "note": "the filter maths are tested through the editor; no test runs the op and checks the pixels"
+      "status": "covered"
     },
     {
       "id": "op.addNoise",
@@ -2593,10 +2611,9 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection"
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
       ],
-      "status": "partial",
-      "note": "the filter maths are tested through the editor; no test runs the op and checks the pixels"
+      "status": "covered"
     },
     {
       "id": "op.reduceNoise",
@@ -2604,10 +2621,9 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection"
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
       ],
-      "status": "partial",
-      "note": "the filter maths are tested through the editor; no test runs the op and checks the pixels"
+      "status": "covered"
     },
     {
       "id": "op.pixelate",
@@ -2615,10 +2631,9 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection"
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
       ],
-      "status": "partial",
-      "note": "the filter maths are tested through the editor; no test runs the op and checks the pixels"
+      "status": "covered"
     },
     {
       "id": "op.crop",
@@ -2646,10 +2661,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › crop, image size, flip and rotate change the picture through the agent"
+        "packages/image-editor/tests/agent.test.ts › crop, image size, flip and rotate change the picture through the agent",
+        "packages/image-editor/tests/agent-ops.test.ts › flip vertical and rotate left turn the picture"
       ],
-      "status": "partial",
-      "note": "horizontal is tested; vertical is not"
+      "status": "covered"
     },
     {
       "id": "op.rotate",
@@ -2657,10 +2672,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › crop, image size, flip and rotate change the picture through the agent"
+        "packages/image-editor/tests/agent.test.ts › crop, image size, flip and rotate change the picture through the agent",
+        "packages/image-editor/tests/agent-ops.test.ts › flip vertical and rotate left turn the picture"
       ],
-      "status": "partial",
-      "note": "right is tested; left and 180 are not"
+      "status": "covered"
     },
     {
       "id": "op.selectAll",
@@ -2668,10 +2683,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › deleteMask removes or applies it"
+        "packages/image-editor/tests/agent.test.ts › deleteMask removes or applies it",
+        "packages/image-editor/tests/agent-ops.test.ts › selectAll selects every pixel"
       ],
-      "status": "partial",
-      "note": "used before deleteMask; the full selection itself is not asserted"
+      "status": "covered"
     },
     {
       "id": "op.selectNone",
@@ -2698,9 +2713,10 @@
       "label": "feather",
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test runs the feather op"
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › feather softens the selection edge"
+      ],
+      "status": "covered"
     },
     {
       "id": "op.selectRect",
@@ -2717,9 +2733,10 @@
       "label": "selectEllipse",
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test runs the selectEllipse op"
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › selectEllipse the ellipse in its box"
+      ],
+      "status": "covered"
     },
     {
       "id": "op.selectColor",
@@ -2738,10 +2755,10 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › select by description is rejected without a model that reads pictures",
-        "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser"
+        "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser",
+        "packages/image-editor/tests/agent-ops.test.ts › selectSubject with the cut-out model selects"
       ],
-      "status": "partial",
-      "note": "only the rejection without the cut-out model; the op with a model is not run"
+      "status": "covered"
     },
     {
       "id": "op.selectDescription",
@@ -2770,10 +2787,10 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers"
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
+        "packages/image-editor/tests/agent-ops.test.ts › duplicateLayer copies the pixels above"
       ],
-      "status": "partial",
-      "note": "only the final layer count after deleteLayer + duplicateLayer + mergeDown"
+      "status": "covered"
     },
     {
       "id": "op.deleteLayer",
@@ -2782,10 +2799,10 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
-        "packages/image-editor/tests/agent.test.ts › image_apply runs a batch as one undo step"
+        "packages/image-editor/tests/agent.test.ts › image_apply runs a batch as one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › duplicateLayer copies the pixels above"
       ],
-      "status": "partial",
-      "note": "only the final layer count after deleteLayer + duplicateLayer + mergeDown, and the not-found rejection"
+      "status": "covered"
     },
     {
       "id": "op.renameLayer",
@@ -2867,19 +2884,20 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers"
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
+        "packages/image-editor/tests/agent-ops.test.ts › duplicateLayer copies the pixels above"
       ],
-      "status": "partial",
-      "note": "only the final layer count; the merged pixels are not checked"
+      "status": "covered"
     },
     {
       "id": "op.activeLayer",
       "label": "activeLayer",
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test runs the activeLayer op"
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › activeLayer makes the next ops change that layer"
+      ],
+      "status": "covered"
     },
     {
       "id": "op.fill",
@@ -2887,36 +2905,46 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › select by colour and by rectangle set the selection through the agent"
+        "packages/image-editor/tests/agent.test.ts › select by colour and by rectangle set the selection through the agent",
+        "packages/image-editor/tests/agent-ops.test.ts › fill, gradient and shape paint the pixels, not the mask, while the mask is the target"
       ],
-      "status": "covered"
+      "status": "partial",
+      "note": "BUG: with the mask as the editor's paint target, fill, gradient and shape paint the mask in greys, against the spec (\"never its mask\"); agent-ops.test.ts keeps an it.fails for it"
     },
     {
       "id": "op.gradient",
       "label": "gradient",
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test runs the gradient op (the guide test only reads its line)"
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › gradient paints from one colour to the other",
+        "packages/image-editor/tests/agent-ops.test.ts › fill, gradient and shape paint the pixels, not the mask, while the mask is the target"
+      ],
+      "status": "partial",
+      "note": "BUG: with the mask as the editor's paint target, fill, gradient and shape paint the mask in greys, against the spec (\"never its mask\"); agent-ops.test.ts keeps an it.fails for it"
     },
     {
       "id": "op.shape",
       "label": "shape",
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test runs the shape op (the guide test only reads its line)"
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › shape paints a filled rectangle or ellipse",
+        "packages/image-editor/tests/agent-ops.test.ts › fill, gradient and shape paint the pixels, not the mask, while the mask is the target"
+      ],
+      "status": "partial",
+      "note": "BUG: with the mask as the editor's paint target, fill, gradient and shape paint the mask in greys, against the spec (\"never its mask\"); agent-ops.test.ts keeps an it.fails for it"
     },
     {
       "id": "op.text",
       "label": "text",
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test runs the text op (it needs the browser text drawing)"
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › text hands its words, place, size, colour and effects to the text drawing",
+        "packages/image-editor/tests/text.test.ts › text stroke and shadow are drawn with the text"
+      ],
+      "status": "covered"
     },
     {
       "id": "op.removeBackground",

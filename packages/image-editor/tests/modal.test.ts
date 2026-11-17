@@ -197,3 +197,20 @@ it('every dictionary has every key', async () => {
   expect(langs.length).toBe(20)
   for (const file of langs) expect(Object.keys(files[file]!.default).sort()).toEqual(Object.keys(en).sort())
 })
+
+it("the modal's Undo and Redo buttons step through its edits, and Apply hands back what is left", async () => {
+  const { result } = await openEdited()
+  const undo = () => document.querySelector<HTMLButtonElement>('[data-image-editor-modal] [data-pe-undo]')!
+  const redo = () => document.querySelector<HTMLButtonElement>('[data-image-editor-modal] [data-pe-redo]')!
+  expect(redo().disabled).toBe(true)
+  await fireEvent.click(undo())
+  await waitFor(() => expect(undo().disabled).toBe(true))
+  expect(redo().disabled).toBe(false)
+  await fireEvent.click(redo())
+  await waitFor(() => expect(redo().disabled).toBe(true))
+  expect(undo().disabled).toBe(false)
+  // the edit is back: the cleared layer comes out transparent
+  await fireEvent.click(document.querySelector('[data-pe-apply]')!)
+  expect((await result)?.blob.type).toBe('image/png')
+  expect(encoded.at(-1)!.data[3]).toBe(0)
+})

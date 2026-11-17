@@ -266,6 +266,27 @@ describe('cut and copy', () => {
     expect(clipboard.write).not.toHaveBeenCalled()
   })
 
+  it('Edit › Copy and Edit › Cut put the selected pixels on the clipboard, Cut clearing them in one undo step', async () => {
+    const clipboard = stubClipboard()
+    const { doc, root, $ } = mountEditor()
+    doc.selection = boxMask(40, 30, [2, 3, 6, 8])
+    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await fireEvent.click(root.querySelector('[data-pe-menu="edit"] [data-pe-copy]')!)
+    await waitFor(() => expect(clipboard.written).toHaveLength(1))
+    expect(await clipboard.written[0]!.text()).toBe('4x5')
+    expect(at(clipboard.images[0]!, 0, 0)).toEqual([255, 255, 255, 255])
+    expect(doc.history.steps).toHaveLength(0)
+    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await fireEvent.click(root.querySelector('[data-pe-menu="edit"] [data-pe-cut]')!)
+    await waitFor(() => expect(doc.history.steps).toHaveLength(1))
+    expect(await clipboard.written[1]!.text()).toBe('4x5')
+    expect(doc.history.steps[0]!.label).toBe('cut')
+    expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(0)
+    expect(at(doc.layers[0]!.pixels, 10, 10)[3]).toBe(255)
+    doc.undo()
+    expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(255)
+  })
+
   it('Edit › Copy says to press Ctrl+C when the clipboard cannot be written', async () => {
     stubClipboard(async () => {
       throw new DOMException('denied', 'NotAllowedError')
