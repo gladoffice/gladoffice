@@ -1205,7 +1205,8 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/editor-ops-layout.test.ts › set_page_setup records every field the save writes, fit replacing scale"
+        "apps/sheets/tests/editor-ops-layout.test.ts › set_page_setup records every field the save writes, fit replacing scale",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
       ],
       "status": "covered"
     },
@@ -3558,40 +3559,56 @@
       "label": "appDeleteLabel",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs the command. A test should check it deletes the note at the active cell (set_note text:null on a file workbook, sheet.command.delete-note otherwise) and Undo restores it."
+      "tests": [
+        "apps/sheets/tests/ribbon-review-notes.test.ts › note-delete deletes the note at the active cell for the grid and the save",
+        "apps/sheets/tests/ribbon-review-notes.test.ts › note-delete on a demo workbook (no file) runs Univer delete-note",
+        "apps/sheets/tests/ribbon-review-notes.test.ts › Undo after note-delete brings the note back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.note-next",
       "label": "appNext",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs the command. A test should check it activates the next note in reading order with wrap-around and opens its popup."
+      "tests": [
+        "apps/sheets/tests/ribbon-review-notes.test.ts › note-next activates the next note in reading order, wraps around and opens its popup",
+        "apps/sheets/tests/ribbon-review-notes.test.ts › note-next and note-prev on a sheet without notes say so"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.note-open",
       "label": "appNewComment",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs the command. A test should check it opens the note editor popup at the active cell (sheet.operation.add-note-popup); only the Shift+F2 key mapping is tested."
+      "tests": [
+        "apps/sheets/tests/ribbon-review-notes.test.ts › note-open asks Univer for the note editor popup at the active cell"
+      ],
+      "status": "partial",
+      "note": "The test checks the command sends sheet.operation.add-note-popup at the active cell; the popup itself lives in Univer's note UI (needs the rendered grid), so a nightly E2E is still to write."
     },
     {
       "id": "ribbon.note-prev",
       "label": "appPrevious",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs the command. A test should check it activates the previous note in reading order with wrap-around."
+      "tests": [
+        "apps/sheets/tests/ribbon-review-notes.test.ts › note-prev activates the previous note in reading order and wraps around",
+        "apps/sheets/tests/ribbon-review-notes.test.ts › note-next and note-prev on a sheet without notes say so"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.note-show-toggle",
       "label": "appShowComments",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs the command. A test should check it pins/unpins the note popup at the selection."
+      "tests": [
+        "apps/sheets/tests/ribbon-review-notes.test.ts › note-show-toggle asks Univer to pin or unpin the note popup"
+      ],
+      "status": "partial",
+      "note": "The test checks the command sends sheet.command.toggle-note-popup and leaves the note intact; the pinned popup lives in Univer's note UI, so a nightly E2E is still to write."
     },
     {
       "id": "ribbon.outline-group:cols",
@@ -3670,39 +3687,56 @@
       "label": "appInsertPageBreak",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:breaks:insert on a loaded workbook and check the journalled page setup and the saved XML. (effectivePageBreaks/computePageBoundaries are tested separately in page-break-preview.test.ts)."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:breaks:insert adds a row and a column break at the active cell",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:breaks:insert on a full row places only the horizontal break",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:breaks:insert at A1 has nowhere to break",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:breaks waits for a sheet whose breaks are not indexed yet"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:breaks:remove",
       "label": "appRemovePageBreak",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:breaks:remove on a loaded workbook and check the journalled page setup and the saved XML."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:breaks:remove removes the breaks at the active cell",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:breaks:remove where there is no break says so"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:breaks:reset",
       "label": "appResetAllPageBreaks",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:breaks:reset on a loaded workbook and check the journalled page setup and the saved XML."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:breaks:reset journals no manual breaks for the save"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:fit",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:fit-width:<n> / fit-height:<n> on a loaded workbook and check the journalled page setup and the saved XML."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:fit-width and fit-height engage fit-to-page, keep the other axis",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:scale turns fit-to-page off",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:margins",
       "label": "appMargins",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "The phone page-setup E2E clicks Margins > Narrow but asserts nothing about margins. No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:margins:<normal|wide|narrow> on a loaded workbook and check the journalled page setup and the saved XML."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:margins journals each preset",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:orientation:landscape",
@@ -3719,94 +3753,129 @@
       "label": "appPortrait",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:orientation:portrait on a loaded workbook and check the journalled page setup and the saved XML. Only Landscape is exercised (narrow-sheets-dialogs E2E)."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:orientation:portrait and landscape journal the orientation",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:orientation acts on the ACTIVE sheet only",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:paper",
       "label": "appSizeLabel",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:paper:<code> on a loaded workbook and check the journalled page setup and the saved XML."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:paper journals the paper code and refuses codes out of range",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-area:clear",
       "label": "appClearPrintArea",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:print-area:clear on a loaded workbook and check the journalled page setup and the saved XML."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-area:clear journals no print area for the save",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-area:set",
       "label": "appSetPrintArea",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:print-area:set on a loaded workbook and check the journalled page setup and the saved XML. It should check the A1 area built from the selection."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-area:set journals the selection as the print area",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › refuses page setup on a workbook that is not a file",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-gridlines",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:print-gridlines:<0|1> on a loaded workbook and check the journalled page setup and the saved XML."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-gridlines journals on and off for the save",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-headings",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:print-headings:<0|1> on a loaded workbook and check the journalled page setup and the saved XML."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-headings journals on and off for the save",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-titles:clear",
       "label": "appClearPrintTitles",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:print-titles:clear on a loaded workbook and check the journalled page setup and the saved XML."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-titles:clear journals no titles for the save"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-titles:first-row",
       "label": "appRepeatRow1",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:print-titles:first-row on a loaded workbook and check the journalled page setup and the saved XML."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-titles:first-row journals row 1 as the repeated title"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-titles:selection",
       "label": "appRepeatSelectedRows",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs this command (handlePageLayoutCommand is never called in tests; the UI op executor's set_page_setup path is untested). A test should run page-layout:print-titles:selection on a loaded workbook and check the journalled page setup and the saved XML. It should check the 21-row cap (clampTitleRows)."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-titles:selection journals the selected rows as titles"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:theme",
       "label": "appGroupThemes",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "applyWorkbookTheme/restyleForTheme have no test. A test should apply page-layout:theme:<id> and check the theme colours/fonts in the model, the journal and the saved theme part, plus the no-theme message."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-themes.test.ts › page-layout:theme:<id> applies the preset colours and fonts to the model, the grid and the save",
+        "apps/sheets/tests/ribbon-layout-themes.test.ts › page-layout:theme on a workbook without a theme part says so",
+        "apps/sheets/tests/ribbon-layout-themes.test.ts › an unknown theme id does nothing"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:theme-colors",
       "label": "appColors",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "applyWorkbookTheme has no test. A test should apply page-layout:theme-colors:<id> and check the restyled cells and saved theme colours."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-themes.test.ts › page-layout:theme-colors:<id> changes only the colours, restyles the cells and saves them"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:theme-fonts",
       "label": "appFonts",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "applyWorkbookTheme has no test. A test should apply page-layout:theme-fonts:<id> and check the major/minor fonts in the model and saved theme."
+      "tests": [
+        "apps/sheets/tests/ribbon-layout-themes.test.ts › page-layout:theme-fonts:<id> changes only the major and minor fonts and saves them",
+        "apps/sheets/tests/ribbon-layout-themes.test.ts › page-layout:theme-fonts on a theme without a font scheme says so"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.paste",
