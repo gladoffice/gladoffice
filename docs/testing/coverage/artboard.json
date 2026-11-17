@@ -6185,11 +6185,10 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/FrameControls.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › turning auto layout on converts the group",
-        "packages/artboard/src/components/responsive/ops.test.ts › a stack of children becomes a column"
+        "packages/artboard/src/components/responsive/page-actions.test.ts › the button turns a %s group into a layout frame in one undo step",
+        "packages/artboard/src/components/responsive/page-actions.test.ts › is offered only at the design width"
       ],
-      "status": "partial",
-      "note": "via setAutoLayout; the button click, toggleAutoLayout app/site kind option and one undo step untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Auto layout",
@@ -6197,11 +6196,11 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › turning auto layout on converts the group",
-        "e2e/web/layout-frames.spec.ts › remove auto layout keeps every child in place"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › the Auto layout switch turns a group into a layout frame in one step, and off again",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › at a breakpoint the switch is only shown, never written there",
+        "packages/artboard/src/components/responsive/page-actions.test.ts › the button turns a %s group into a layout frame"
       ],
-      "status": "partial",
-      "note": "on via setAutoLayout, off path via Remove auto layout; the panel switch and app kind option untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Row",
@@ -6209,10 +6208,9 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › a tablet change writes only the changed fields through setOverride"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Row and Column write the direction"
       ],
-      "status": "partial",
-      "note": "writeAt with direction row only checked as not written when inherited; a real row write untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Column",
@@ -6230,9 +6228,10 @@
       "label": "All",
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "padAll (all four sides) write untested"
+      "tests": [
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › the padding All field sets all four sides"
+      ],
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Top",
@@ -6240,19 +6239,21 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › pinning is a layout field, overridable per breakpoint"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Per side shows the four sides, each writing only its own"
       ],
-      "status": "partial",
-      "note": "Fixed when scrolling Top via pinPatch; the padding Top field (padSide) untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Right",
       "label": "Right",
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "padding Right (padSide, RTL side swap) and text align Right untested"
+      "tests": [
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Per side shows the four sides, each writing only its own",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › on a right-to-left page Left and Right write the stored end and start",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › text Align Left, Center and Right write the tablet override only"
+      ],
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Bottom",
@@ -6260,19 +6261,21 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › pinning is a layout field, overridable per breakpoint"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Per side shows the four sides, each writing only its own"
       ],
-      "status": "partial",
-      "note": "Fixed when scrolling Bottom via pinPatch; the padding Bottom field untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Left",
       "label": "Left",
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "padding Left (padSide, RTL side swap) and text align Left untested"
+      "tests": [
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Per side shows the four sides, each writing only its own",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › on a right-to-left page Left and Right write the stored end and start",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › text Align Left, Center and Right write the tablet override only"
+      ],
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Wrap",
@@ -6280,10 +6283,10 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/layout/resolve.test.ts › wrap moves children to the next line"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Wrap writes autoLayout.wrap on a row",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › a column offers no Wrap"
       ],
-      "status": "partial",
-      "note": "engine wraps; the write of autoLayout.wrap untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Alignment",
@@ -6291,19 +6294,21 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/layout/resolve.test.ts › a fixed-height row aligns its children across its own height"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › the alignment cell writes justify along the main axis and align across",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › in a column the alignment cell writes justify down and align across",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › the alignment cell keeps Space between and Stretch"
       ],
-      "status": "partial",
-      "note": "engine alignment only; the grid choose() write (justify/align, kept space-between/stretch) untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Fixed|sizing",
       "label": "Fixed|sizing",
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test writes layout width/height fixed"
+      "tests": [
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Width and Height write Fixed, Fill, Hug and Ratio"
+      ],
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Fill|sizing",
@@ -6323,10 +6328,9 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/layout/resolve.test.ts › hug groups take their content size"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Width and Height write Fixed, Fill, Hug and Ratio"
       ],
-      "status": "partial",
-      "note": "engine hug only; the write untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Ratio",
@@ -6334,10 +6338,9 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › relayout settles boxes that keep their stored proportions at a fill width"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Width and Height write Fixed, Fill, Hug and Ratio"
       ],
-      "status": "partial",
-      "note": "stored ratio height relaid out; the write from the panel untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Ignore auto layout",
@@ -6367,10 +6370,9 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › pinning is a layout field, overridable per breakpoint"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Fixed when scrolling In place pins the element where it stands"
       ],
-      "status": "partial",
-      "note": "pinPatch tested with top, bottom and null; stay (In place) untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Horizontal",
@@ -6378,10 +6380,9 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/layout/resolve.test.ts › absolute children follow their constraints"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › the Horizontal and Vertical constraint menus write each axis, keeping the other"
       ],
-      "status": "partial",
-      "note": "engine constraints only; the constraints.h write untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Vertical",
@@ -6389,10 +6390,9 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/layout/resolve.test.ts › absolute children follow their constraints"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › the Horizontal and Vertical constraint menus write each axis, keeping the other"
       ],
-      "status": "partial",
-      "note": "engine constraints only; the constraints.v write untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Align left",
@@ -6408,9 +6408,12 @@
       "label": "Center",
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "text align Center (writeLayout align), the alignment cell and the constraint option untested"
+      "tests": [
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › text Align Left, Center and Right write the tablet override only",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › the alignment cell writes justify along the main axis and align across",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › the Horizontal and Vertical constraint menus write each axis, keeping the other"
+      ],
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Align center",
@@ -6471,11 +6474,10 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "e2e/web/responsive-editor.spec.ts › the width switch previews a website at tablet and phone",
-        "packages/artboard/src/layout/convert.test.ts › the topbar collapses below 1024"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Collapse into a menu writes the breakpoint, and off writes nothing where nothing above collapses",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › off at phone under a tablet menu writes false"
       ],
-      "status": "partial",
-      "note": "a collapsed menu renders and converts; the switch write (and its off-at-phone rule) untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Hide on phone",
@@ -6494,10 +6496,9 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/ops.test.ts › hiding at a breakpoint writes hidden into its override"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Hide on tablet and Hide on phone hide the element at that breakpoint"
       ],
-      "status": "partial",
-      "note": "setHiddenAt tested at phone only"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Move earlier",
@@ -6528,9 +6529,11 @@
       "label": "Per side",
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "per-side padding toggle untested"
+      "tests": [
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Per side shows the four sides, each writing only its own",
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › unequal sides open Per side by themselves"
+      ],
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Space between",
@@ -6538,10 +6541,9 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/layout/resolve.test.ts › justify space-between spreads children"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Space between and Stretch toggle on and back to start"
       ],
-      "status": "partial",
-      "note": "engine only; the toggle write untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Stretch",
@@ -6549,10 +6551,9 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
-        "packages/artboard/src/layout/resolve.test.ts › align stretch fills the cross axis"
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Space between and Stretch toggle on and back to start"
       ],
-      "status": "partial",
-      "note": "engine only; the toggle write untested"
+      "status": "covered"
     },
     {
       "id": "responsive.layout.Set focal point",
@@ -6560,10 +6561,10 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/LayoutPanel.svelte",
       "tests": [
+        "packages/artboard/src/components/responsive/layout-panel.test.ts › Set focal point arms and disarms the picker for the picture",
         "packages/artboard/src/components/responsive/FocalPicker.test.ts › sets the point with Enter"
       ],
-      "status": "partial",
-      "note": "the picker is tested with focalPick set directly; the button toggling it untested"
+      "status": "covered"
     },
     {
       "id": "responsive.menu.Preview the menu",
@@ -6590,11 +6591,12 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/PageLayoutButton.svelte",
       "tests": [
-        "packages/artboard/src/layout/convert.test.ts › the converted page relayouts to its design boxes",
-        "packages/artboard/src/layout/convert.test.ts › rows become a column group"
+        "packages/artboard/src/components/responsive/page-actions.test.ts › converts the open page to auto layout in one undo step",
+        "packages/artboard/src/components/responsive/page-actions.test.ts › an app converts as an app",
+        "packages/artboard/src/components/responsive/page-actions.test.ts › refuses a page that would drift more than 2 px, says so and changes nothing",
+        "packages/artboard/src/components/responsive/page-actions.test.ts › a drift of exactly 2 px still converts"
       ],
-      "status": "partial",
-      "note": "via convertPage; convertOpenPage (drift refusal, toast, one undo step) untested"
+      "status": "covered"
     },
     {
       "id": "responsive.preview.Preview width",
@@ -6602,10 +6604,10 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/PreviewHandle.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/preview.test.ts › the preview width clamps to 320–1920"
+        "packages/artboard/src/components/responsive/page-actions.test.ts › the width handle steps with the keys, jumps to the ends and resets",
+        "packages/artboard/src/components/responsive/page-actions.test.ts › dragging the width handle moves the width twice the pointer travel"
       ],
-      "status": "partial",
-      "note": "via preview.set; the handle drag, keys and double-click untested"
+      "status": "covered"
     },
     {
       "id": "responsive.preview.Drag to change the preview width; double-click for the design width",
@@ -6622,10 +6624,9 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/PreviewHandle.svelte",
       "tests": [
-        "packages/artboard/src/components/actions.test.ts › the fits use the preview width at a preview width"
+        "packages/artboard/src/components/responsive/page-actions.test.ts › the height handle drags, steps, clamps and goes back to the whole page"
       ],
-      "status": "partial",
-      "note": "preview.setHeight used only as setup for the fit; handle drag and double-click untested"
+      "status": "covered"
     },
     {
       "id": "responsive.preview.Drag to change the preview height; double-click for the whole page",
@@ -6882,10 +6883,9 @@
       "surface": "annotate",
       "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
       "tests": [
-        "e2e/web/annotate.spec.ts › annotating a slide sends the marks"
+        "packages/artboard/src/annotate/bar-controls.test.ts › Red, Blue and Green colour the next marks"
       ],
-      "status": "partial",
-      "note": "same handler as Blue (asserted); clicking Red untested (red is the default)"
+      "status": "covered"
     },
     {
       "id": "annotate.Blue",
@@ -6903,10 +6903,9 @@
       "surface": "annotate",
       "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
       "tests": [
-        "e2e/web/annotate.spec.ts › annotating a slide sends the marks"
+        "packages/artboard/src/annotate/bar-controls.test.ts › Red, Blue and Green colour the next marks"
       ],
-      "status": "partial",
-      "note": "same handler as Blue (asserted); clicking Green untested"
+      "status": "covered"
     },
     {
       "id": "annotate.Annotate for AI",
@@ -6942,9 +6941,11 @@
       "label": "Clear",
       "surface": "annotate",
       "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "annotate.clear() and the Clear button untested"
+      "tests": [
+        "packages/artboard/src/annotate/bar-controls.test.ts › Clear removes the marks being drawn",
+        "packages/artboard/src/annotate/bar-controls.test.ts › Clear after Send removes the sent marks"
+      ],
+      "status": "covered"
     },
     {
       "id": "annotate.Done",
@@ -7014,9 +7015,10 @@
       "label": "Clear",
       "surface": "gallery",
       "defined": "packages/artboard/src/gallery/TemplateGallery.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the search box clear button (query reset) untested"
+      "tests": [
+        "packages/artboard/src/gallery/search-clear.test.ts › the search Clear button empties the search and shows every template again"
+      ],
+      "status": "covered"
     },
     {
       "id": "gallery.Search",
@@ -7068,28 +7070,33 @@
       "surface": "model3d",
       "defined": "packages/artboard/src/model3d/Model3dControls.svelte",
       "tests": [
-        "packages/artboard/src/model3d/model3d.test.ts › frames the bounds from each view"
+        "packages/artboard/src/model3d/controls.test.ts › the %s view frames the model from that side",
+        "packages/artboard/src/model3d/controls.test.ts › Reset view goes back to three-quarter"
       ],
-      "status": "partial",
-      "note": "via fitCamera; the view menu writing the camera untested"
+      "status": "covered"
     },
     {
       "id": "model3d.On the web|3D model",
       "label": "On the web|3D model",
       "surface": "model3d",
       "defined": "packages/artboard/src/model3d/Model3dControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "setWeb (interactive, autoRotate, dropping autoRotate) untested"
+      "tests": [
+        "packages/artboard/src/model3d/controls.test.ts › Interactive and Turn by itself write the model; Interactive off drops Turn by itself",
+        "packages/artboard/src/model3d/controls.test.ts › Turn by itself off keeps Interactive"
+      ],
+      "status": "covered"
     },
     {
       "id": "model3d.Replace model",
       "label": "Replace model",
       "surface": "model3d",
       "defined": "packages/artboard/src/model3d/Model3dControls.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "replacedModel and the replace update untested"
+      "tests": [
+        "packages/artboard/src/model3d/controls.test.ts › replacedModel frames the new model and drops the poster, its view and the matrix",
+        "packages/artboard/src/model3d/controls.test.ts › the Replace model button swaps the model in one undo step",
+        "packages/artboard/src/model3d/controls.test.ts › a file core cannot read leaves the model and says so"
+      ],
+      "status": "covered"
     },
     {
       "id": "model3d.Edit in 3D editor",
@@ -7171,18 +7178,20 @@
       "label": "Collapse",
       "surface": "stylepicker",
       "defined": "packages/artboard/src/stylepicker/StyleFilters.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "category chevron toggle untested"
+      "tests": [
+        "packages/artboard/src/stylepicker/controls.test.ts › the category chevron expands and collapses its sub-categories without filtering"
+      ],
+      "status": "covered"
     },
     {
       "id": "stylepicker.filters.Expand",
       "label": "Expand",
       "surface": "stylepicker",
       "defined": "packages/artboard/src/stylepicker/StyleFilters.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "category chevron toggle untested (the category button expands, tested)"
+      "tests": [
+        "packages/artboard/src/stylepicker/controls.test.ts › the category chevron expands and collapses its sub-categories without filtering"
+      ],
+      "status": "covered"
     },
     {
       "id": "stylepicker.filters.All styles",
@@ -7190,19 +7199,19 @@
       "surface": "stylepicker",
       "defined": "packages/artboard/src/stylepicker/StyleFilters.svelte",
       "tests": [
-        "packages/artboard/src/stylepicker/panel.test.ts › the picker searches, filters and lists styles like one"
+        "packages/artboard/src/stylepicker/controls.test.ts › All styles clears the chosen category"
       ],
-      "status": "partial",
-      "note": "clicked, but its result (category cleared) not asserted"
+      "status": "covered"
     },
     {
       "id": "stylepicker.filters.Clear filters",
       "label": "Clear filters",
       "surface": "stylepicker",
       "defined": "packages/artboard/src/stylepicker/StyleFilters.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "Clear filters untested"
+      "tests": [
+        "packages/artboard/src/stylepicker/controls.test.ts › Clear filters clears every facet and the category"
+      ],
+      "status": "covered"
     },
     {
       "id": "stylepicker.list.Styles",
@@ -7229,10 +7238,10 @@
       "surface": "stylepicker",
       "defined": "packages/artboard/src/stylepicker/StyleListBar.svelte",
       "tests": [
-        "packages/artboard/src/stylepicker/panel.test.ts › the picker searches, filters and lists styles like one"
+        "packages/artboard/src/stylepicker/controls.test.ts › Back from More styles like this returns to the full list",
+        "packages/artboard/src/stylepicker/controls.test.ts › Back leaves Not sure? from a round and from its result"
       ],
-      "status": "partial",
-      "note": "Back from More like this clicked without its own assertion; Back from Not sure? untested"
+      "status": "covered"
     },
     {
       "id": "stylepicker.header.Search styles",
@@ -7249,9 +7258,10 @@
       "label": "Close",
       "surface": "stylepicker",
       "defined": "packages/artboard/src/stylepicker/StylePickerHeader.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the picker close button untested"
+      "tests": [
+        "packages/artboard/src/stylepicker/controls.test.ts › the header Close closes the picker"
+      ],
+      "status": "covered"
     },
     {
       "id": "stylepicker.header.Not sure?",
@@ -7269,10 +7279,9 @@
       "surface": "stylepicker",
       "defined": "packages/artboard/src/stylepicker/StyleRound.svelte",
       "tests": [
-        "packages/artboard/src/stylepicker/panel.test.ts › the picker searches, filters and lists styles like one"
+        "packages/artboard/src/stylepicker/controls.test.ts › choosing the first image in every round ranks other styles than the second"
       ],
-      "status": "partial",
-      "note": "only side b is chosen in tests"
+      "status": "covered"
     },
     {
       "id": "stylepicker.round.The second image",
