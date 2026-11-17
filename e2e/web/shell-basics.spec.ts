@@ -286,3 +286,29 @@ test('the active tab scrolls into view in a full strip without moving the page',
   await expect.poll(inView).toBe(true)
   expect(await pageStill()).toBe(true)
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the failure panel's links use the accent colour in ${theme}`, async ({ page }) => {
+    // docs/spec/quality.md, Bug reports › The addresses look like the app's links
+    await page.evaluate((t) => localStorage.setItem('gladoffice-theme', t), theme)
+    await page.reload()
+    await dropFile(
+      page,
+      'broken.docx',
+      Buffer.from('not a word file at all'),
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )
+    const links = page.locator('.error-report a')
+    await expect(links).toHaveCount(2)
+    const colours = await links.evaluateAll((all) => {
+      const probe = document.createElement('span')
+      probe.style.color = 'var(--accent)'
+      all[0]!.parentElement!.append(probe)
+      const accent = getComputedStyle(probe).color
+      probe.remove()
+      return { accent, links: all.map((a) => getComputedStyle(a).color) }
+    })
+    expect(colours.accent).not.toBe('rgb(0, 0, 238)')
+    expect(colours.links).toEqual([colours.accent, colours.accent])
+  })
+}
