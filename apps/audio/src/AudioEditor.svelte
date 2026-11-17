@@ -288,6 +288,7 @@
     label: t(edit.key),
     shortcut: 'shortcut' in edit ? keys(edit.shortcut) : undefined,
     disabled: edit.off,
+    command: `audio.edit.${edit.key}`,
     run: edit.run,
   })
   /** Edit: every edit command, with its shortcut; the clipboard ones first */
@@ -301,6 +302,7 @@
     EFFECTS.map((entry) => ({
       label: t(entry.id),
       disabled: c.busy,
+      command: `audio.effects.${entry.id}`,
       run: () => openEffect(entry),
     }))
   const record = () => ({

@@ -159,6 +159,7 @@
               <button
                 type="button"
                 role="menuitem"
+                data-command={entry.command}
                 disabled={entry.disabled}
                 onclick={() => {
                   open = false

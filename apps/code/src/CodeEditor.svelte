@@ -450,6 +450,7 @@
         (['plain', ...Object.keys(syntaxNames)] as Syntax[]).map((id) => ({
           label: syntaxLabel(id),
           checked: syntax === id,
+          command: `code.syntax.${id}`,
           run: () => (syntax = id),
         })),
     },

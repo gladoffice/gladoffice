@@ -82,7 +82,7 @@ it('menu rows show shortcuts, checks and separators', () => {
         { label: 'Animate', checked: false, shortcut: '⇧A', run: () => {} },
         'separator',
         { label: 'Snap', checkbox: true, checked: true, run: () => {} },
-        { label: 'Delete', danger: true, disabled: true, run: () => {} },
+        { label: 'Delete', danger: true, disabled: true, command: 'view.delete', run: () => {} },
       ],
     },
   ])
@@ -100,6 +100,9 @@ it('menu rows show shortcuts, checks and separators', () => {
   expect(rows[1]!.querySelector('kbd')?.textContent).toBe('⇧A')
   expect(rows[3]!.disabled).toBe(true)
   expect(rows[3]!.classList.contains('is-danger')).toBe(true)
+  // a row carries its command for tests that look for it wherever it is
+  expect(rows[3]!.dataset.command).toBe('view.delete')
+  expect(rows[0]!.hasAttribute('data-command')).toBe(false)
   expect(panel()!.querySelectorAll('[role="separator"]')).toHaveLength(1)
 
   // the arrow keys move through the enabled rows
