@@ -1,6 +1,6 @@
 {
   "area": "viewers",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "kit-agent-tools",
@@ -352,10 +352,9 @@
       "surface": "page",
       "defined": "apps/web/src/components/ViewersPage.svelte",
       "tests": [
-        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+        "apps/web/tests/components/viewers-page.test.ts › each viewer button asks for a file of its own kind"
       ],
-      "status": "partial",
-      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+      "status": "covered"
     },
     {
       "id": "page.choose.font",
@@ -371,30 +370,27 @@
       "surface": "page",
       "defined": "apps/web/src/components/ViewersPage.svelte",
       "tests": [
-        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+        "apps/web/tests/components/viewers-page.test.ts › each viewer button asks for a file of its own kind"
       ],
-      "status": "partial",
-      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+      "status": "covered"
     },
     {
       "id": "page.choose.calendar",
       "surface": "page",
       "defined": "apps/web/src/components/ViewersPage.svelte",
       "tests": [
-        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+        "apps/web/tests/components/viewers-page.test.ts › each viewer button asks for a file of its own kind"
       ],
-      "status": "partial",
-      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+      "status": "covered"
     },
     {
       "id": "page.choose.notebook",
       "surface": "page",
       "defined": "apps/web/src/components/ViewersPage.svelte",
       "tests": [
-        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+        "apps/web/tests/components/viewers-page.test.ts › each viewer button asks for a file of its own kind"
       ],
-      "status": "partial",
-      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+      "status": "covered"
     },
     {
       "id": "page.choose.video",
@@ -419,20 +415,18 @@
       "surface": "page",
       "defined": "apps/web/src/components/ViewersPage.svelte",
       "tests": [
-        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+        "apps/web/tests/components/viewers-page.test.ts › each viewer button asks for a file of its own kind"
       ],
-      "status": "partial",
-      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+      "status": "covered"
     },
     {
       "id": "page.choose.cad",
       "surface": "page",
       "defined": "apps/web/src/components/ViewersPage.svelte",
       "tests": [
-        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+        "apps/web/tests/components/viewers-page.test.ts › each viewer button asks for a file of its own kind"
       ],
-      "status": "partial",
-      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+      "status": "covered"
     },
     {
       "id": "page.choose.hex",
@@ -589,10 +583,11 @@
       "defined": "packages/ebook/src/convert/index.ts",
       "tests": [
         "packages/ebook/tests/pdf-pages.test.ts › chapters start a page and blocks are not split unless taller than a page",
-        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "e2e/web/viewers-ebook.nightly.spec.ts › Save As PDF writes A5 pages with each chapter on its own and a text layer"
       ],
       "status": "partial",
-      "note": "the page layout and the PDF magic are checked; no test reads the written PDF back (page count, A5 size, real text under the picture)"
+      "note": "E2E written, not yet run: e2e/web/viewers-ebook.nightly.spec.ts reads the PDF back (A5 pages, a page per chapter, a font on every page); the unit tests check the layout and the PDF magic only"
     },
     {
       "id": "ebook.saveas.docx",
@@ -609,9 +604,11 @@
       "label": "Edit as a document",
       "surface": "toolbar",
       "defined": "packages/ebook/src/open.svelte.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no test clicks it and checks a DOCX tab opens with the chapters (openNew)",
+      "tests": [
+        "packages/ebook/tests/edit-as-document.test.ts › Edit as a document opens the book as a DOCX with its chapters as headings",
+        "packages/ebook/tests/edit-as-document.test.ts › a comic has no Edit as a document"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -620,6 +617,7 @@
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
       "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the Contents tab lists the chapters, marks the current one and goes to the one clicked",
         "e2e/web/ebook.spec.ts › an EPUB opens, turns pages and remembers its place"
       ],
       "status": "covered"
@@ -630,10 +628,10 @@
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
       "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › a bookmark marks the page, is listed, goes back to it and can be removed",
         "packages/ebook/tests/reader.test.ts › position, bookmarks and notes come back for the same book"
       ],
-      "status": "partial",
-      "note": "the stored bookmarks are tested; no test presses the button and sees the bookmark listed, then removed"
+      "status": "covered"
     },
     {
       "id": "ebook.toolbar.appearance",
@@ -649,26 +647,30 @@
       "label": "Smaller text",
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "reader.test checks the appearance is stored, not that A− changes the page font size"
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the appearance sets the font size, line spacing, page colours and layout, and is kept"
+      ],
+      "status": "covered"
     },
     {
       "id": "ebook.toolbar.larger",
       "label": "Larger text",
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "as A−"
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the appearance sets the font size, line spacing, page colours and layout, and is kept"
+      ],
+      "status": "covered"
     },
     {
       "id": "ebook.appearance.lineSpacing",
       "label": "Line spacing",
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the appearance sets the font size, line spacing, page colours and layout, and is kept"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -676,8 +678,10 @@
       "label": "Light / Sepia / Night",
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the appearance sets the font size, line spacing, page colours and layout, and is kept"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -685,8 +689,10 @@
       "label": "Paginated / Scrolled",
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the appearance sets the font size, line spacing, page colours and layout, and is kept"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -694,9 +700,10 @@
       "label": "Previous page",
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the E2E turns back with ArrowLeft only, never the button"
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › Previous and Next page turn the page through the view"
+      ],
+      "status": "covered"
     },
     {
       "id": "ebook.toolbar.nextPage",
@@ -704,6 +711,7 @@
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
       "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › Previous and Next page turn the page through the view",
         "e2e/web/ebook.spec.ts › an EPUB opens, turns pages and remembers its place"
       ],
       "status": "covered"
@@ -713,9 +721,10 @@
       "label": "Reading progress",
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the slider is read, never moved to jump",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the progress slider jumps to that place in the book"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -724,6 +733,7 @@
       "surface": "shortcut",
       "defined": "packages/ebook/src/EbookViewer.svelte",
       "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › Page Up and Down turn by a page",
         "e2e/web/ebook.spec.ts › an in-book link and the arrow keys work from inside the page"
       ],
       "status": "covered"
@@ -743,16 +753,20 @@
       "label": "PageUp",
       "surface": "shortcut",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › Page Up and Down turn by a page"
+      ],
+      "status": "covered"
     },
     {
       "id": "ebook.key.PageDown",
       "label": "PageDown",
       "surface": "shortcut",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › Page Up and Down turn by a page"
+      ],
+      "status": "covered"
     },
     {
       "id": "ebook.page.link",
@@ -772,6 +786,7 @@
       "surface": "panel",
       "defined": "packages/ebook/src/EbookViewer.svelte",
       "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the Contents tab lists the chapters, marks the current one and goes to the one clicked",
         "e2e/web/ebook.spec.ts › an EPUB opens, turns pages and remembers its place"
       ],
       "status": "covered",
@@ -782,8 +797,10 @@
       "label": "Bookmarks tab",
       "surface": "panel",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the Contents tab lists the chapters, marks the current one and goes to the one clicked"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -791,8 +808,10 @@
       "label": "Notes tab",
       "surface": "panel",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the Contents tab lists the chapters, marks the current one and goes to the one clicked"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -800,8 +819,10 @@
       "label": "a contents entry (go to chapter)",
       "surface": "panel",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › the Contents tab lists the chapters, marks the current one and goes to the one clicked"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -809,8 +830,10 @@
       "label": "a bookmark (go to it)",
       "surface": "panel",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › a bookmark marks the page, is listed, goes back to it and can be removed"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -818,8 +841,10 @@
       "label": "Delete bookmark",
       "surface": "panel",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › a bookmark marks the page, is listed, goes back to it and can be removed"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -827,8 +852,10 @@
       "label": "a note (go to it)",
       "surface": "panel",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › a selection is highlighted or noted; notes are listed, edited, followed and deleted"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -836,8 +863,10 @@
       "label": "Add note / edit a note's text",
       "surface": "panel",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › a selection is highlighted or noted; notes are listed, edited, followed and deleted"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -845,8 +874,10 @@
       "label": "Delete note",
       "surface": "panel",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › a selection is highlighted or noted; notes are listed, edited, followed and deleted"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -854,9 +885,11 @@
       "label": "Highlight",
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the E2E sees the button after a selection but never presses it",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › a selection is highlighted or noted; notes are listed, edited, followed and deleted",
+        "packages/ebook/tests/reader-ui.test.ts › a book opens again at its place with its highlights drawn"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -864,9 +897,10 @@
       "label": "Add note",
       "surface": "toolbar",
       "defined": "packages/ebook/src/EbookViewer.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "as Highlight",
+      "tests": [
+        "packages/ebook/tests/reader-ui.test.ts › a selection is highlighted or noted; notes are listed, edited, followed and deleted"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1367,10 +1401,11 @@
       "defined": "packages/viewer-video/src/formats.ts",
       "tests": [
         "packages/viewer-video/tests/plan.test.ts › an MP4 holds H.264 and AAC",
-        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+        "e2e/web/file-menu-actions.spec.ts › every File entry of",
+        "e2e/web/viewers-video.nightly.spec.ts › Save As MP4 of a part plays back with that length and the picture"
       ],
       "status": "partial",
-      "note": "the plan and the file's magic are checked; no test plays the written MP4 back (duration, a cut)"
+      "note": "E2E written, not yet run: e2e/web/viewers-video.nightly.spec.ts plays the MP4 of a marked part back (ftyp, length, picture size); the unit tests check the plan and the magic only"
     },
     {
       "id": "video.saveas.gif",

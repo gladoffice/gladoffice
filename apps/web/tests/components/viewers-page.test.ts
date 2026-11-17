@@ -86,3 +86,25 @@ it('the Other viewers page has no Batch convert button', () => {
   expect(within(target).queryByRole('button', { name: /batch|convert/i })).toBeNull()
   expect(target.querySelector('.viewers-tool')).toBeNull()
 })
+
+it('each viewer button asks for a file of its own kind', () => {
+  const target = show()
+  const choices: [RegExp, string][] = [
+    [/^E-book/, 'ebook'],
+    [/^Archive/, 'archive'],
+    [/^Font/, 'font'],
+    [/^Email/, 'email'],
+    [/^Calendar & Contacts/, 'calendar'],
+    [/^Notebook/, 'notebook'],
+    [/^Video/, 'video'],
+    [/^3D Model/, 'model'],
+    [/^DjVu & XPS/, 'paged'],
+    [/^CAD drawing/, 'cad'],
+    [/^Hex/, 'hex'],
+  ]
+  for (const [name, kind] of choices) {
+    fireEvent.click(within(target).getByRole('button', { name }))
+    expect(openFilesIn).toHaveBeenLastCalledWith(kind)
+  }
+  expect(openFilesIn).toHaveBeenCalledTimes(choices.length)
+})
