@@ -751,8 +751,10 @@
       "id": "slides-op.addChart",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › addChart inserts a native chart and setChart changes"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.addComment",
@@ -786,16 +788,19 @@
       "id": "slides-op.addMedia",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "pptx.test.ts only checks that its local bytes are inlined, not that a video lands in the deck"
+      "tests": [
+        "packages/cli/tests/slides-ops-media.test.ts › addMedia embeds a local video and an audio file"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.addModel3d",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-media.test.ts › addModel3d embeds a GLB model with its poster frame"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.addPicture",
@@ -820,8 +825,10 @@
       "id": "slides-op.addSmartArt",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › addSmartArt builds a diagram of grouped shapes"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.addTable",
@@ -862,8 +869,10 @@
       "id": "slides-op.deleteComment",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › deleteComment removes one comment of a slide"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.deleteElement",
@@ -887,16 +896,19 @@
       "id": "slides-op.distributeElements",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/arrange-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › distributeElements evens the gaps between three shapes"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.duplicateSlide",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "engine function tested in packages/pptx-engine/tests/duplicate-slide.test.ts, not the op"
+      "tests": [
+        "packages/cli/tests/slides-ops-media.test.ts › duplicateSlide inserts a copy after the slide"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.findReplace",
@@ -920,9 +932,10 @@
       "id": "slides-op.groupElements",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "engine function tested in packages/pptx-engine/tests/group.test.ts, not the op"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › groupElements groups shapes, ungroupElement dissolves"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.insertEquation",
@@ -937,8 +950,11 @@
       "id": "slides-op.insertSlidePptx",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-media.test.ts › insertSlidePptx lands the slide of a one-slide deck"
+      ],
+      "status": "covered",
+      "note": "the test sends a slide without media and an empty layoutChain: JSON carries no bytes, so a source with pictures cannot come in through slides_apply"
     },
     {
       "id": "slides-op.moveSlide",
@@ -953,15 +969,19 @@
       "id": "slides-op.pasteElements",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-media.test.ts › pasteElements lands copied elements"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.pasteSlide",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-media.test.ts › pasteSlide lands a copied slide bundle"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.removeAnimation",
@@ -985,29 +1005,37 @@
       "id": "slides-op.reorderElement",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/arrange-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › reorderElement moves an element to the back and to the front"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.replacePicture",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-media.test.ts › setImageFill puts a picture into a shape, replacePicture swaps"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setAdvanceTime",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › setAdvanceTime sets the auto-advance of a slide"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setAnimations",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/animation-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › setAnimations replaces the timeline of a slide"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setBackground",
@@ -1022,22 +1050,28 @@
       "id": "slides-op.setChart",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › addChart inserts a native chart and setChart changes"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setConnectorEndpoints",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › setConnectorEndpoints re-routes a line"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setEffects",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › setEffects sets a shadow and a glow"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setFill",
@@ -1070,9 +1104,10 @@
       "id": "slides-op.setImageFill",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "pptx.test.ts only checks that its local bytes are inlined, not the fill"
+      "tests": [
+        "packages/cli/tests/slides-ops-media.test.ts › setImageFill puts a picture into a shape, replacePicture swaps"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setLink",
@@ -1106,39 +1141,47 @@
       "id": "slides-op.setPictureOpacity",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-media.test.ts › setPictureOpacity and setPictureSrcRect change the look"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setPictureSrcRect",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
       "tests": [
+        "packages/cli/tests/slides-ops-media.test.ts › setPictureOpacity and setPictureSrcRect change the look",
         "packages/cli/tests/audit.test.ts › flags elements fully off the slide and stretched pictures"
       ],
-      "status": "partial",
-      "note": "only as an audit fixture: the audit spares the cropped picture; no read-back of the crop"
+      "status": "covered"
     },
     {
       "id": "slides-op.setShapeAdjust",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › setShapeGeometry, setShapeAdjust and setShapeCustomGeometry reshape"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setShapeCustomGeometry",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › setShapeGeometry, setShapeAdjust and setShapeCustomGeometry reshape"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setShapeGeometry",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › setShapeGeometry, setShapeAdjust and setShapeCustomGeometry reshape"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setSlideLayout",
@@ -1225,22 +1268,27 @@
       "id": "slides-op.setTextAnchor",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › setTextAnchor and setTextBodyProps set the text box anchor"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setTextBodyProps",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › setTextAnchor and setTextBodyProps set the text box anchor"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setTransform",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
       "tests": [
-        "packages/cli/tests/audit.test.ts › returns typed findings whose setTransform suggestion fixes the geometry"
+        "packages/cli/tests/audit.test.ts › returns typed findings whose setTransform suggestion fixes the geometry",
+        "packages/cli/tests/slides-ops-shapes.test.ts › distributeElements evens the gaps between three shapes"
       ],
       "status": "covered"
     },
@@ -1275,9 +1323,10 @@
       "id": "slides-op.ungroupElement",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/element-ops.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "engine function tested in packages/pptx-engine/tests/group.test.ts, not the op"
+      "tests": [
+        "packages/cli/tests/slides-ops-shapes.test.ts › groupElements groups shapes, ungroupElement dissolves"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.add_slide",
