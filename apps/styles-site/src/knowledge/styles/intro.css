@@ -31,6 +31,9 @@
   text-decoration: none;
   /* the mark never wraps away from its name */
   white-space: nowrap;
+  /* the name's own font would make its inline box taller than the sentence's line (a pixel
+     with Outfit under Bricolage Grotesque, more under a CJK face): the link adds no height */
+  line-height: 0;
 }
 /* the top bar logo's lockup (apps/web/src/logo.ts) in em, whatever the sentence's size or
    font: its name is 77 logo units to the em, so the 96-unit mark box is 1.247em, ends 24

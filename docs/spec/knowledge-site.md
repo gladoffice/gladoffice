@@ -101,11 +101,13 @@ visual reference; this spec is what the built site must do.
   The lockup is the top bar logo's, in `em` so every language and font size works, CJK
   included (owner, 2026-11-17): the logo's name is 77 logo units to the em, so the mark box
   is 1.247em, ends 0.312em before the name and has its centre 0.358em above the baseline, on
-  the middle of the name's letters as in the bar; its margins leave a box of no height, so
-  the mark never makes the sentence's line taller, and `white-space: nowrap` keeps the mark
-  with its name. Acceptance (`e2e/styles-site/knowledge.spec.ts`): `the intro's logo sits on
-  its name like the top bar's logo, scaled to the text` (the centres within 1 px, the ring and
-  the gap within 1 px of the bar's scaled by the name's size, the line height unchanged).
+  the middle of the name's letters as in the bar. Its margins leave a box of no height and
+  the link's `line-height` is 0 (the name's own font would add a pixel under Bricolage
+  Grotesque, more under a CJK face), so the link never makes the sentence's line taller;
+  `white-space: nowrap` keeps the mark with its name. Acceptance
+  (`e2e/styles-site/knowledge.spec.ts`): `the intro's logo sits on its name like the top
+  bar's logo, scaled to the text` (the centres within 1 px, the ring and the gap within 1 px
+  of the bar's scaled by the name's size, the line height unchanged).
   The rest of the sentence stays plain text outside the link, wherever `{brand}` sits in a
   language. Acceptance (`apps/styles-site/tests/knowledge-brand.test.ts`): `the intro's logo
   and name are one link to home with the shared smile hook`, `the shared smile rule plays on
