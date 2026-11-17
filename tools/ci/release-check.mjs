@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { compareDebianVersions, debianVersion } from '../../apps/desktop/scripts/deb-version.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const read = (path) => readFileSync(join(root, path), 'utf8')
@@ -103,6 +104,15 @@ export function versionProblems(tag, { previous, readFile = read } = {}) {
   const before = previous?.replace(/^v/, '')
   if (before && SEMVER.test(before) && compareVersions(version, before) <= 0)
     problems.push(`${version} is not newer than the published ${before}: no updater offers it`)
+  // the .deb carries Debian's form (1.0.0~alpha.1), which apt must rank above the last one
+  if (
+    before &&
+    SEMVER.test(before) &&
+    compareDebianVersions(debianVersion(version), debianVersion(before)) <= 0
+  )
+    problems.push(
+      `the package ${debianVersion(version)} is not newer than ${debianVersion(before)} for apt`,
+    )
   return problems
 }
 

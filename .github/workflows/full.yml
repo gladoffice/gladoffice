@@ -565,6 +565,8 @@ jobs:
             exit 1
           fi
           for package in "${packages[@]}"; do
+            # the release's own post-step: the apt question and the Debian version
+            node apps/desktop/scripts/deb-apt-source.mjs "$package"
             node apps/desktop/scripts/verify-deb.mjs "$package"
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -2,6 +2,7 @@
 // The release smoke's version and update-manifest checks (tools/ci/release-check.mjs;
 // docs/testing/ci.md, Release gate).
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
@@ -10,6 +11,7 @@ import {
   versionProblems,
   windowsInstallerProblems,
 } from '../release-check.mjs'
+import { compareDebianVersions, debianVersion } from '../../../apps/desktop/scripts/deb-version.mjs'
 
 const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8')
 const version = JSON.parse(read('apps/desktop/src-tauri/tauri.conf.json')).version
@@ -174,4 +176,63 @@ test('latest.json problems are each reported', () => {
   assert.ok(
     latestJsonProblems(manifest(), tag, () => undefined).some((p) => /no \.sig file/.test(p)),
   )
+})
+
+/** dpkg's own answer when the runner has it, otherwise the pure-JS port of its rules */
+const hasDpkg = spawnSync('dpkg', ['--version']).status === 0
+const debianLess = (a, b) =>
+  hasDpkg
+    ? spawnSync('dpkg', ['--compare-versions', a, 'lt', b]).status === 0
+    : compareDebianVersions(a, b) < 0
+
+test('the produced .deb versions rank alpha < beta < rc < 1.0.0 for dpkg', () => {
+  const order = [
+    '0.9.9',
+    '1.0.0-alpha.1',
+    '1.0.0-alpha.2',
+    '1.0.0-alpha.10',
+    '1.0.0-beta.1',
+    '1.0.0-rc.1',
+    '1.0.0-rc.2',
+    '1.0.0',
+    '1.0.1-alpha.1',
+    '1.0.1',
+  ]
+  const packaged = order.map(debianVersion)
+  assert.equal(packaged[1], '1.0.0~alpha.1')
+  assert.equal(packaged[7], '1.0.0')
+  for (let i = 0; i < packaged.length; i++)
+    for (let j = 0; j < packaged.length; j++)
+      assert.equal(debianLess(packaged[i], packaged[j]), i < j, `${packaged[i]} < ${packaged[j]}`)
+})
+
+test('the pure-JS comparison agrees with dpkg --compare-versions', { skip: !hasDpkg }, () => {
+  const versions = [
+    '1.0.0~alpha.1',
+    '1.0.0~beta.1',
+    '1.0.0~rc.1',
+    '1.0.0',
+    '1.0.0-1',
+    '1.0.0-alpha.1',
+    '1.0.0+b1',
+    '1.0.0a',
+    '1.00.0',
+    '1:0.1',
+    '1.0.0~',
+    '10.0.0',
+  ]
+  for (const a of versions)
+    for (const b of versions)
+      assert.equal(
+        compareDebianVersions(a, b) < 0,
+        spawnSync('dpkg', ['--compare-versions', a, 'lt', b]).status === 0,
+        `${a} < ${b}`,
+      )
+})
+
+test('the semantic form in a .deb would rank an alpha above 1.0.0; the ~ form does not', () => {
+  assert.ok(compareDebianVersions('1.0.0-alpha.1', '1.0.0') > 0)
+  assert.ok(compareDebianVersions('1.0.0~alpha.1', '1.0.0') < 0)
+  assert.equal(debianVersion('1.0.0-rc.1+b5'), '1.0.0~rc.1+b5')
+  assert.equal(debianVersion('1.0.0-alpha-x.2'), '1.0.0~alpha.x.2')
 })

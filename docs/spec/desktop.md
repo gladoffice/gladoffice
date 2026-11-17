@@ -260,6 +260,13 @@ updater keeps the app current (owner decision, 2026-11-10):
   `debconf-set-selections` wrote nothing; and `apt-get update` against the repository
   `apt-repo.mjs` built (signed with the real apt key, served locally) verified `InRelease`
   and `apt-get download gladoffice` fetched the package with matching hashes.
+- **The package version** (`scripts/deb-version.mjs`, owner decision 2026-11-17): the
+  `.deb` and the repository's metadata use Debian's `~` for a pre-release, so
+  `1.0.0-alpha.N` is packaged as `1.0.0~alpha.N` (likewise beta and rc) and apt ranks it
+  below `1.0.0`; the app, the tag and `latest.json` keep the semantic version.
+  `deb-apt-source.mjs` sets it, `verify-deb.mjs` checks it, and `apt-repo.mjs` refuses a
+  package whose version is not the tag's Debian form. Acceptance: `the produced .deb
+versions rank alpha < beta < rc < 1.0.0 for dpkg` (tools/ci/tests/release-check.test.mjs).
 - **The repository** (`scripts/apt-repo.mjs`, run by the release workflow): one suite,
   `stable`, component `main`, `amd64`, holding the newest version only:
   `dists/stable/Release`, `InRelease` and `Release.gpg` (signed with the apt key, an

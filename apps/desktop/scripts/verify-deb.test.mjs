@@ -17,6 +17,7 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { verifyDeb } from './verify-deb.mjs'
 import { readSources } from './preflight.mjs'
+import { debianVersion } from './deb-version.mjs'
 
 const config = readSources().config
 const mimeDefinition = `<!-- SPDX-License-Identifier: MIT -->
@@ -52,7 +53,8 @@ function fixture({
   exec = 'gladoffice %F',
   packageName = 'gladoffice',
   binary = true,
-  version = config.version,
+  // as deb-apt-source.mjs leaves it: Debian's form of the app's version
+  version = debianVersion(config.version),
   architecture = hostArchitecture,
   mime = true,
   desktop = true,

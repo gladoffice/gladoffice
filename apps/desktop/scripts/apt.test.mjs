@@ -223,6 +223,29 @@ test(
   },
 )
 
+test(
+  "a pre-release .deb is packaged with Debian's ~ and the apt repository takes the tag in that form",
+  { skip: !hasDpkg },
+  (t) => {
+    const dir = scratch(t)
+    // as Tauri builds it: the app's semantic version
+    const deb = tinyDeb(dir, '1.0.0-alpha.1')
+    addAptSource(deb)
+    const field = (name) =>
+      spawnSync('dpkg-deb', ['--field', deb, name], { encoding: 'utf8' }).stdout.trim()
+    assert.equal(field('Version'), '1.0.0~alpha.1')
+    const built = buildRepository(deb, 'v1.0.0-alpha.1', join(dir, 'repo'))
+    assert.equal(built.version, '1.0.0~alpha.1')
+    assert.equal(built.filename, 'pool/main/g/gladoffice/gladoffice_1.0.0~alpha.1_amd64.deb')
+    // a package left in the semantic form, which apt would rank above 1.0.0, is refused
+    const raw = tinyDeb(join(dir, 'raw'), '1.0.0-alpha.1')
+    assert.throws(
+      () => buildRepository(raw, 'v1.0.0-alpha.1', join(dir, 'repo2')),
+      /packages as 1\.0\.0~alpha\.1/,
+    )
+  },
+)
+
 test('latest.json lists the AppImage and the Windows installer with their signatures at the tag', () => {
   const files = {
     'GladOffice-linux-x86_64.AppImage.sig': 'linux-signature\n',

@@ -70,6 +70,12 @@ test('desktop CI inspects actual generated debs before upload and fails on missi
     /packages=\(apps\/desktop\/src-tauri\/target\/release\/bundle\/deb\/\*\.deb\)/,
   )
   assert.match(inspection, /node apps\/desktop\/scripts\/verify-deb.mjs "\$package"/)
+  // the release's post-step first: the apt question and the Debian version (deb-version.mjs)
+  assert.ok(
+    inspection.indexOf('deb-apt-source.mjs "$package"') <
+      inspection.indexOf('verify-deb.mjs "$package"'),
+  )
+  assert.ok(inspection.includes('deb-apt-source.mjs "$package"'))
   assert.ok(position('bunx tauri build') < position('Verify generated Linux packages'))
   assert.ok(position('Verify generated Linux packages') < position('actions/upload-artifact@'))
   assert.doesNotMatch(inspection, /continue-on-error:|\|\| true/)
@@ -130,6 +136,8 @@ for (const scenario of ['missing', 'all accepted', 'verifier rejects']) {
           join(scripts, 'verify-deb.mjs'),
           `import { appendFileSync } from 'node:fs'\nappendFileSync('visited.jsonl', JSON.stringify(process.argv[2]) + '\\n')\nif (process.argv[2].includes('reject')) process.exit(23)\n`,
         )
+        // the post-step is a no-op here: only the wiring is under test
+        writeFileSync(join(scripts, 'deb-apt-source.mjs'), '')
         const bundle = join(directory, 'apps/desktop/src-tauri/target/release/bundle/deb')
         mkdirSync(bundle, { recursive: true })
         if (scenario !== 'missing') {
