@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Install dialog's test helpers (docs/spec/shell.md, Install): a small offline plan, its
+// files served by the page's routes, Chromium's install prompt, and the dialog opened from About.
+import { expect, type Page, type Route } from '@playwright/test'
+
+export const MB = 1024 * 1024
+/** the build's plan, made small: three heavy files of 20, 10 and 10 MB over a 50 MB light install */
+export const plan = {
+  light: 50 * MB,
+  files: [
+    { path: 'convert/writer.test/wasm.0.aaaa.gz', bytes: 20 * MB },
+    { path: 'pdf/tessdata/test/eng.traineddata.gz', bytes: 10 * MB },
+    { path: 'cutout/test/u2netp_fp16.onnx', bytes: 10 * MB },
+  ],
+}
+
+/** Serve the plan and its files; the converter's piece waits until `release` is called. */
+export async function mockPlan(page: Page, { failOnce }: { failOnce?: string } = {}) {
+  const requested: string[] = []
+  let release!: () => void
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/offline-plan.json', (route) => route.fulfill({ json: plan }))
+  for (const { path, bytes } of plan.files)
+    await page.route(`**/${path}`, async (route: Route) => {
+      requested.push(path)
+      if (path === failOnce && requested.filter((one) => one === path).length === 1)
+        return route.abort('connectionreset')
+      if (path.startsWith('convert/')) await held
+      await route.fulfill({ body: Buffer.alloc(bytes), contentType: 'application/octet-stream' })
+    })
+  return { requested, release }
+}
+
+/** Chromium's install prompt, as the browser would fire it */
+export async function offerPrompt(page: Page) {
+  await page.evaluate(() => {
+    const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      prompt: () => {
+        ;(window as unknown as { prompted: number }).prompted =
+          ((window as unknown as { prompted?: number }).prompted ?? 0) + 1
+        return Promise.resolve()
+      },
+      userChoice: Promise.resolve({ outcome: 'accepted' }),
+    })
+    window.dispatchEvent(event)
+  })
+}
+
+/** About › Install (or Offline use): the Install dialog, open */
+export async function openFromAbout(page: Page, name: string) {
+  await page.locator('#about-button').click()
+  const about = page.getByRole('dialog', { name: 'About GladOffice' })
+  // a link to the dialog's address (docs/spec/shell.md, Install › Address)
+  await about.getByRole('link', { name }).click()
+  await expect(about).toBeHidden()
+  const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
+  await expect(dialog).toBeVisible()
+  return dialog
+}

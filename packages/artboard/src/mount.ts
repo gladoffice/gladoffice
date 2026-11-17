@@ -102,7 +102,7 @@ const PART_TOO_LARGE = 'This file cannot be opened: one of its parts is larger t
 const PROBE_MS = 5_000
 
 export type Theme = 'light' | 'dark'
-export type HostCommand = 'save' | 'save-as' | 'open' | 'home'
+export type HostCommand = 'save' | 'save-as' | 'open'
 
 /**
  * The shared `EditorContext` plus what the artboard needs. Fields marked "spec" are in

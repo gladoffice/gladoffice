@@ -3,6 +3,7 @@
 import { type CompositionNote, asComposition, isComposition } from '../../hyperframes'
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 import {
+  type BrowserFileHandle,
   type EditorKind,
   type OfficeFile,
   isPlatformCancellation,
@@ -219,4 +220,13 @@ export async function acceptDroppedFiles(files: File[]): Promise<void> {
     }
   }
   await refreshRecent()
+}
+
+/** Files the operating system hands over: a PWA file handler or a desktop file association. */
+export async function openFromSystem(handles: BrowserFileHandle[]): Promise<void> {
+  try {
+    for (const file of await platform.files.openHandles(handles)) await openFile(file)
+  } catch (error) {
+    notify(() => t('openFailed', { error: messageForError(error) }), true)
+  }
 }

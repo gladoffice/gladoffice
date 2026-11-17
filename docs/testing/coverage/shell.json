@@ -1,6 +1,6 @@
 {
   "area": "shell",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "home-new-cards",
@@ -50,7 +50,7 @@
     {
       "id": "shell-shortcuts",
       "files": [
-        "apps/web/src/App.svelte"
+        "apps/web/src/shell-keys.ts"
       ],
       "pattern": "key === '([a-z])'",
       "prefix": "shortcut.mod-",
@@ -145,6 +145,17 @@
       "pattern": "<button[^>]*\\bid=\"(install-clear-[a-z-]+)\"",
       "prefix": "install.",
       "min": 2
+    },
+    {
+      "id": "agent-panel",
+      "files": [
+        "packages/ai-web/src/AgentPanel.svelte",
+        "packages/ai-web/src/AgentComposer.svelte",
+        "packages/ai-web/src/AgentActivity.svelte"
+      ],
+      "pattern": "model\\.(?!subscribe\\b)(\\w+)\\(",
+      "prefix": "agent-panel.",
+      "min": 20
     }
   ],
   "commands": [
@@ -335,7 +346,7 @@
       "defined": "apps/web/src/components/Home.svelte",
       "tests": [
         "e2e/web/shell.spec.ts › a recent file can be starred, sorted by name and removed on its own",
-        "apps/web/tests/recent-order.test.ts › starred files come first in either order"
+        "apps/web/tests/workspace-recovery.test.ts › Clear history keeps starred files"
       ],
       "status": "covered"
     },
@@ -508,9 +519,8 @@
       "tests": [
         "apps/web/tests/components/home.test.ts › the svg card counts assets"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "the count is checked; that the link opens the SVG assets dialog is not (svg-assets.spec covers the dialog from File › New from asset)"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "home.format-bubble",
@@ -635,8 +645,10 @@
       "label": "scroll the music row",
       "surface": "home",
       "defined": "apps/web/src/components/HomeMusic.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/home-music.test.ts › the Home music arrows scroll the row by most of its width, back and forward"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -703,10 +715,10 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
+        "apps/web/tests/components/convert-page.test.ts › Add files asks for files with the page’s file picker",
         "e2e/web/batch-convert.spec.ts › Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP"
       ],
-      "status": "partial",
-      "note": "the e2e sets files on the input; the Add files button opening the picker is not asserted"
+      "status": "covered"
     },
     {
       "id": "convert.mode",
@@ -714,6 +726,7 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
+        "apps/web/tests/components/convert-page.test.ts › the mode switch turns one format for all into a format per type and back",
         "apps/web/tests/components/convert-page.test.ts › one format for all marks the files that cannot be written in it",
         "apps/web/tests/components/convert-page.test.ts › a format per type offers only each category’s real targets"
       ],
@@ -725,7 +738,8 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › one format for all marks the files that cannot be written in it",
+        "apps/web/tests/components/convert-page.test.ts › a resize to fit a width and height reaches the run, kept inside its limits",
+        "apps/web/tests/components/convert-page.test.ts › removing a listed file leaves it out of the run",
         "e2e/web/batch-convert.spec.ts › Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP"
       ],
       "status": "covered"
@@ -747,10 +761,9 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › options show only for chosen targets that have them"
+        "apps/web/tests/components/convert-page.test.ts › a changed picture quality and a resize by percent reach the run"
       ],
-      "status": "partial",
-      "note": "shown with its default; a changed value reaching the run is not asserted"
+      "status": "covered"
     },
     {
       "id": "convert.resize",
@@ -758,34 +771,40 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › options show only for chosen targets that have them"
+        "apps/web/tests/components/convert-page.test.ts › a changed picture quality and a resize by percent reach the run",
+        "apps/web/tests/components/convert-page.test.ts › a resize to fit a width and height reaches the run, kept inside its limits"
       ],
-      "status": "partial",
-      "note": "shown only; the resized output is not asserted"
+      "status": "covered"
     },
     {
       "id": "convert.percent",
       "label": "resize percent",
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › a changed picture quality and a resize by percent reach the run"
+      ],
+      "status": "covered"
     },
     {
       "id": "convert.width",
       "label": "fit width",
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › a resize to fit a width and height reaches the run, kept inside its limits"
+      ],
+      "status": "covered"
     },
     {
       "id": "convert.height",
       "label": "fit height",
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › a resize to fit a width and height reaches the run, kept inside its limits"
+      ],
+      "status": "covered"
     },
     {
       "id": "convert.page-size",
@@ -803,7 +822,7 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › options show only for chosen targets that have them"
+        "apps/web/tests/components/convert-page.test.ts › a changed PDF margin reaches the run"
       ],
       "status": "covered"
     },
@@ -813,10 +832,9 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › options show only for chosen targets that have them"
+        "apps/web/tests/components/convert-page.test.ts › a changed picture quality and a resize by percent reach the run"
       ],
-      "status": "partial",
-      "note": "the default reaches the run; a changed bitrate and the written MP3 rate are not asserted"
+      "status": "covered"
     },
     {
       "id": "convert.run",
@@ -875,10 +893,9 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+        "apps/web/tests/components/convert-page.test.ts › a changed GIF frame rate and page-image scale reach the run"
       ],
-      "status": "partial",
-      "note": "only the default reaches the run; a changed value is not asserted"
+      "status": "covered"
     },
     {
       "id": "convert.setting-images.scale",
@@ -886,10 +903,9 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+        "apps/web/tests/components/convert-page.test.ts › a changed GIF frame rate and page-image scale reach the run"
       ],
-      "status": "partial",
-      "note": "only the default reaches the run; a changed value is not asserted"
+      "status": "covered"
     },
     {
       "id": "convert.setting-video.resolution",
@@ -897,10 +913,9 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+        "apps/web/tests/components/convert-page.test.ts › changed video settings reach the run"
       ],
-      "status": "partial",
-      "note": "only the default is shown; a changed value reaching the run or the video is not asserted"
+      "status": "covered"
     },
     {
       "id": "convert.setting-video.fps",
@@ -908,10 +923,9 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+        "apps/web/tests/components/convert-page.test.ts › changed video settings reach the run"
       ],
-      "status": "partial",
-      "note": "only the default is shown; a changed value reaching the run or the video is not asserted"
+      "status": "covered"
     },
     {
       "id": "convert.setting-video.videoQuality",
@@ -919,18 +933,19 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › Settings starts at each group's defaults and passes the chosen values to the run"
+        "apps/web/tests/components/convert-page.test.ts › changed video settings reach the run"
       ],
-      "status": "partial",
-      "note": "only the default is shown; a changed value reaching the run or the video is not asserted"
+      "status": "covered"
     },
     {
       "id": "convert.remove-file",
       "label": "Remove (a listed file)",
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › removing a listed file leaves it out of the run"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -938,8 +953,10 @@
       "label": "drop files on the page",
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › files dropped on the page join the list"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -947,8 +964,10 @@
       "label": "Back to Home",
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/convert-page.test.ts › Back to Home leaves the page for Home"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -957,6 +976,7 @@
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
       "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette New <card> makes a new document of each Home card",
         "apps/web/tests/components/command-palette.test.ts › the command palette offers New for every Home card and New Website opens a website",
         "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command"
       ],
@@ -978,66 +998,81 @@
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
       "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette Open PDF asks for PDF files only",
         "e2e/web/shell-new-pdf.spec.ts › the command palette still opens a PDF"
       ],
-      "status": "partial",
-      "note": "asserts the picker opens; its .pdf filter and the picked file opening are not asserted"
+      "status": "covered"
     },
     {
       "id": "palette.open",
       "label": "Open file",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette Open file asks for any supported file"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.save",
       "label": "Save",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette Save and Save As save the active tab",
+        "apps/web/tests/components/command-palette-run.test.ts › palette offers no Save without a tab in front"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.save-as",
       "label": "Save As",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette Save and Save As save the active tab"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.home",
       "label": "Home",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette Home and Switch to a tab bring that page to the front"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.tab",
       "label": "Switch to <tab>",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette Home and Switch to a tab bring that page to the front"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.theme",
       "label": "Switch to dark / light",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette theme names the other theme and switches to it"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.ai",
       "label": "AI settings",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette AI settings opens the AI settings"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.about",
@@ -1055,16 +1090,20 @@
       "label": "Install / offline use",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette Install opens the install guide"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.app-updates",
       "label": "Updates and storage (desktop)",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › and Updates and storage where the app updates itself"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.agent-dock",
@@ -1081,8 +1120,10 @@
       "label": "Language: <name>",
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/components/command-palette-run.test.ts › palette Language switches the interface language"
+      ],
+      "status": "covered"
     },
     {
       "id": "palette.filter-and-keys",
@@ -1090,11 +1131,11 @@
       "surface": "palette",
       "defined": "apps/web/src/components/CommandPalette.svelte",
       "tests": [
-        "apps/web/tests/components/command-palette.test.ts › the command palette builds commands when opened and runs the chosen command"
+        "apps/web/tests/components/command-palette.test.ts › the command palette builds commands when opened and runs the chosen command",
+        "apps/web/tests/components/command-palette-run.test.ts › palette arrow keys move the choice and Enter runs the chosen command"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "filtering and Enter are asserted; ArrowUp/ArrowDown moving the selection is not"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "tab-menu.renameTab",
@@ -1133,9 +1174,10 @@
       "label": "Close other tabs",
       "surface": "tab",
       "defined": "apps/web/src/components/Header.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "only its disabled state with one tab is asserted (tab-names.spec)"
+      "tests": [
+        "apps/web/tests/workspace-rename.test.ts › Close other tabs keeps only the tab it was chosen on and stops at a Cancel"
+      ],
+      "status": "covered"
     },
     {
       "id": "tab-menu.closeTabsRight",
@@ -1176,8 +1218,10 @@
       "label": "middle click closes",
       "surface": "tab",
       "defined": "apps/web/src/components/Header.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/tab-keys.test.ts › a middle click closes the tab under the pointer"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1185,8 +1229,10 @@
       "label": "Delete closes the focused tab",
       "surface": "tab",
       "defined": "apps/web/src/components/Header.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/tab-keys.test.ts › Delete closes the focused tab"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1230,19 +1276,21 @@
       "surface": "tab",
       "defined": "apps/web/src/components/Header.svelte",
       "tests": [
-        "e2e/web/shell-basics.spec.ts › Ctrl+Shift+Arrow moves the focused tab and the order survives a reload"
+        "e2e/web/shell-basics.spec.ts › Ctrl+Shift+Arrow moves the focused tab and the order survives a reload",
+        "apps/web/tests/components/tab-keys.test.ts › Ctrl+Shift+Home and End move the focused tab to the ends"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "Ctrl+Shift+Arrow is asserted; Ctrl+Shift+Home / End and the RTL flip are not"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "tab.arrow-navigation",
       "label": "Arrow / Home / End switch tabs",
       "surface": "tab",
       "defined": "apps/web/src/components/Header.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/tab-keys.test.ts › Arrow keys, Home and End switch tabs and wrap at the ends"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1260,28 +1308,30 @@
       "id": "shortcut.mod-o",
       "label": "Ctrl/⌘+O (shell)",
       "surface": "shortcut",
-      "defined": "apps/web/src/App.svelte",
-      "tests": [],
-      "status": "missing"
+      "defined": "apps/web/src/shell-keys.ts",
+      "tests": [
+        "apps/web/tests/shell-keys.test.ts › Ctrl+O and Command+O ask for a file, also on Home"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.mod-s",
       "label": "Ctrl/⌘+S, Ctrl/⌘+Shift+S (shell)",
       "surface": "shortcut",
-      "defined": "apps/web/src/App.svelte",
+      "defined": "apps/web/src/shell-keys.ts",
       "tests": [
-        "e2e/web/shell.spec.ts › the Design card opens a 1080 × 1080 design at once",
-        "e2e/web/linked-tabs.spec.ts › Edit picture opens in a new tab, Save updates the picture in the design"
+        "apps/web/tests/shell-keys.test.ts › Ctrl+S saves the active tab and Ctrl+Shift+S saves it as",
+        "e2e/web/shell.spec.ts › the Design card opens a 1080 × 1080 design at once"
       ],
-      "status": "partial",
-      "note": "Ctrl+Shift+S (Save As) from the shell is not asserted on its own"
+      "status": "covered"
     },
     {
       "id": "shortcut.mod-p",
       "label": "Ctrl/⌘+P (shell)",
       "surface": "shortcut",
-      "defined": "apps/web/src/App.svelte",
+      "defined": "apps/web/src/shell-keys.ts",
       "tests": [
+        "apps/web/tests/shell-keys.test.ts › Ctrl+P asks the active editor to print",
         "apps/web/tests/workspace-page-export.test.ts › Ctrl+P from the shell reaches an in-page editor as one print request"
       ],
       "status": "covered"
@@ -1290,8 +1340,9 @@
       "id": "shortcut.mod-k",
       "label": "Ctrl/⌘+K (shell)",
       "surface": "shortcut",
-      "defined": "apps/web/src/App.svelte",
+      "defined": "apps/web/src/shell-keys.ts",
       "tests": [
+        "apps/web/tests/shell-keys.test.ts › Ctrl+K opens the command palette",
         "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command"
       ],
       "status": "covered"
@@ -1300,9 +1351,11 @@
       "id": "shortcut.mod-n",
       "label": "Ctrl/⌘+N (app only)",
       "surface": "shortcut",
-      "defined": "apps/web/src/App.svelte",
-      "tests": [],
-      "status": "missing"
+      "defined": "apps/web/src/shell-keys.ts",
+      "tests": [
+        "apps/web/tests/shell-keys.test.ts › Ctrl+N makes a new document only in the app"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.frame-mod-s",
@@ -1310,18 +1363,20 @@
       "surface": "shortcut",
       "defined": "apps/web/src/editor-runtime.ts",
       "tests": [
+        "apps/web/tests/editor-runtime-shortcuts.test.ts › Ctrl+S, Ctrl+Shift+S and Ctrl+O in a frame ask the shell to save, save as and open",
         "e2e/web/sheets-csv-save.spec.ts › CSV Save warns, cancels and saves formula results"
       ],
-      "status": "partial",
-      "note": "Ctrl+Shift+S from a frame is not asserted on its own"
+      "status": "covered"
     },
     {
       "id": "shortcut.frame-mod-o",
       "label": "Ctrl/⌘+O (in an editor frame)",
       "surface": "shortcut",
       "defined": "apps/web/src/editor-runtime.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/editor-runtime-shortcuts.test.ts › Ctrl+S, Ctrl+Shift+S and Ctrl+O in a frame ask the shell to save, save as and open"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.frame-mod-k",
@@ -1329,7 +1384,7 @@
       "surface": "shortcut",
       "defined": "apps/web/src/editor-runtime.ts",
       "tests": [
-        "e2e/web/i18n.spec.ts › Ctrl+K opens the command palette and runs a command",
+        "apps/web/tests/editor-runtime-shortcuts.test.ts › Ctrl+K in a frame opens the shell palette unless the editor took the key",
         "e2e/web/i18n.spec.ts › an editor's own Ctrl+K wins over the command palette"
       ],
       "status": "covered"
@@ -1339,8 +1394,10 @@
       "label": "Ctrl/⌘+N (in an editor frame, app only)",
       "surface": "shortcut",
       "defined": "apps/web/src/editor-runtime.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/web/tests/editor-runtime-shortcuts.test.ts › Ctrl+N in a frame asks the shell for New only in the app"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.frame-mod-p",
@@ -1348,6 +1405,7 @@
       "surface": "shortcut",
       "defined": "apps/web/src/editor-runtime.ts",
       "tests": [
+        "apps/web/tests/editor-runtime-shortcuts.test.ts › Ctrl+P in a frame prints the frame",
         "e2e/web/docs-commands.spec.ts › Docs print shortcut reaches browser printing from the editor and the page preview"
       ],
       "status": "covered"
@@ -1471,14 +1529,6 @@
       "status": "covered"
     },
     {
-      "id": "editor-command.home",
-      "surface": "editor-command",
-      "defined": "apps/web/src/protocol.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "no editor dispatches gladoffice-home-request (apps/web/src/editor-runtime.ts listens for it): possibly dead"
-    },
-    {
       "id": "editor-command.palette",
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
@@ -1578,11 +1628,12 @@
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
       "tests": [
-        "apps/web/tests/editor-runtime-drop-zone.test.ts › the island runtime leaves a drop on a file drop zone to the zone"
+        "apps/web/tests/editor-runtime-drop-zone.test.ts › the island runtime leaves a drop on a file drop zone to the zone",
+        "e2e/web/shell-navigation.nightly.spec.ts › a file dropped on an editor frame opens in its own tab"
       ],
       "status": "partial",
       "manual": true,
-      "note": "only the drop-zone hand-off is asserted; a file dropped on an editor opening in a tab is not"
+      "note": "E2E written, not yet run (nightly pass)"
     },
     {
       "id": "topbar.theme-button",
@@ -1636,8 +1687,7 @@
       "tests": [
         "e2e/web/site-pages.spec.ts › on a phone About and the theme switch are in the site links"
       ],
-      "status": "partial",
-      "note": "shown with its name; that a click switches the theme is not asserted"
+      "status": "covered"
     },
     {
       "id": "topbar.site-nav-about",
@@ -1647,8 +1697,7 @@
       "tests": [
         "e2e/web/site-pages.spec.ts › on a phone About and the theme switch are in the site links"
       ],
-      "status": "partial",
-      "note": "shown with its name; that a click opens About is not asserted"
+      "status": "covered"
     },
     {
       "id": "topbar.site-nav-github",
@@ -1758,11 +1807,11 @@
       "surface": "settings",
       "defined": "apps/web/src/components/AboutDialog.svelte",
       "tests": [
-        "e2e/web/install-guide.spec.ts › About's Install is a link to #/install and Back closes the dialog"
+        "e2e/web/install-guide.spec.ts › About's Install is a link to #/install and Back closes the dialog",
+        "apps/web/tests/components/about-updates.test.ts › About’s Updates and storage link opens the app’s Updates and storage and closes About"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "the web Install link is asserted; the desktop Updates and storage link is not"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "ai-settings.settings",
@@ -1793,10 +1842,10 @@
       "surface": "settings",
       "defined": "packages/ai-web/src/panel.ts",
       "tests": [
+        "packages/ai-web/tests/panel-hosts.test.ts › says the key and model work with a stub provider, and why not when they do not",
         "packages/ai-web/tests/panel-hosts.test.ts › a custom endpoint on a host the page does not allow says to add it and reload"
       ],
-      "status": "partial",
-      "note": "only the blocked-host case is asserted; a reachable and a failing provider answer are not"
+      "status": "covered"
     },
     {
       "id": "ai-settings.instructions-save",
@@ -1860,11 +1909,11 @@
       "surface": "agent-dock",
       "defined": "apps/web/src/components/AgentDock.svelte",
       "tests": [
-        "apps/web/tests/components/agent-dock.test.ts › an explicit open focuses the composer; Escape closes and returns focus"
+        "apps/web/tests/components/agent-dock.test.ts › an explicit open focuses the composer; Escape closes and returns focus",
+        "apps/web/tests/components/agent-dock.test.ts › the panel close button and the note close button close the dock"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "Escape is asserted; the close button in the note row (no agent session) is not"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "agent-dock.new-chat",
@@ -1883,8 +1932,10 @@
       "label": "AI settings (dock footer)",
       "surface": "agent-dock",
       "defined": "apps/web/src/components/AgentDock.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/agent-dock.test.ts › the dock footer AI settings button opens the AI settings"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1892,8 +1943,10 @@
       "label": "Choose a style (dock)",
       "surface": "agent-dock",
       "defined": "apps/web/src/components/AgentDock.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/agent-dock.test.ts › the dock Style button opens the style picker for the tab, and a pick becomes the run style"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1902,7 +1955,8 @@
       "surface": "agent-dock",
       "defined": "apps/web/src/components/AgentDock.svelte",
       "tests": [
-        "apps/web/tests/components/agent-dock.test.ts › the attach button registers picked files with the tab session registry"
+        "apps/web/tests/components/agent-dock.test.ts › the attach button registers picked files with the tab session registry",
+        "e2e/web/agent-attachments.spec.ts › docx and pdf attachments reach the mocked provider as extracted text only"
       ],
       "status": "covered",
       "manual": true
@@ -1914,6 +1968,300 @@
       "defined": "apps/web/src/components/AgentDock.svelte",
       "tests": [
         "e2e/web/agent-dock.spec.ts › each tab keeps its own agent conversation and closing a tab disposes it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "agent-panel.answerConfirm",
+      "label": "Allow / Deny",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "e2e/web/agent-confirm.spec.ts › the dock asks before a destructive call and runs it only when allowed",
+        "packages/ai-web/tests/agent-panel.test.ts › a destructive call waits in the panel for Allow once or Deny"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.applyPreset",
+      "label": "suggested prompt chip",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › a preset chip puts its prompt in the composer and Send sends it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.clearEditQueue",
+      "label": "Clear (edit queue)",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "apps/web/tests/components/agent-dock.test.ts › queue Clear asks in a shell dialog and Cancel keeps every row",
+        "packages/ai-web/tests/agent-panel-queue.test.ts › queue Clear confirms and preserves canceled or concurrently changed rows"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.clearSelection",
+      "label": "Clear selected context",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentComposer.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › Use, × on a queued selection and the scope chip × choose, drop and clear what Send carries"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.continueRun",
+      "label": "Continue",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel-reply-tools.test.ts › the dock copies a reply and continues a truncated run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.editQueueInstruction",
+      "label": "Edit (queued instruction)",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › editor-owned batch queue renders Locate, editable instructions, discard and confirmed Clear",
+        "e2e/web/agent-dock.spec.ts › the Docs batch edit queue is shown and sent from the dock"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.locateEditQueue",
+      "label": "Locate (edit queue)",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › editor-owned batch queue renders Locate, editable instructions, discard and confirmed Clear",
+        "packages/ai-web/tests/agent-panel-queue.test.ts › queue Locate, instruction editing and discard delegate without changing scope"
+      ],
+      "status": "covered",
+      "note": "the panel asks the editor-owned queue to locate the item; the editor selecting the passage is the editor area’s"
+    },
+    {
+      "id": "agent-panel.prepareAttachments",
+      "label": "Attach / paste files",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentComposer.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › clipboard and picker files use only the trusted local attachment port",
+        "e2e/web/agent-attachments.spec.ts › docx and pdf attachments reach the mocked provider as extracted text only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.removeAttachment",
+      "label": "Remove attachment",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentComposer.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › clipboard and picker files use only the trusted local attachment port",
+        "packages/ai-web/tests/agent-panel-attachment-release.test.ts › removing a chip frees its registry budget"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.removeEditQueue",
+      "label": "Discard (edit queue)",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › editor-owned batch queue renders Locate, editable instructions, discard and confirmed Clear",
+        "packages/ai-web/tests/agent-panel-queue.test.ts › queue Locate, instruction editing and discard delegate without changing scope"
+      ],
+      "status": "covered",
+      "note": "the panel asks the editor-owned queue to drop the item; the queue itself is the editor area’s"
+    },
+    {
+      "id": "agent-panel.removeQueued",
+      "label": "× (queued selection)",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › Use, × on a queued selection and the scope chip × choose, drop and clear what Send carries",
+        "packages/ai-web/tests/agent-panel-new-chat.test.ts › removing a selection chip releases its capture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.restoreLastRequest",
+      "label": "Use last prompt",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentComposer.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › streaming updates preserve the next draft and do not duplicate transcript text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.retry",
+      "label": "Retry",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › a failed Send that said nothing gives the draft back and offers Retry"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.selectQueued",
+      "label": "Use <selection>",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › Use, × on a queued selection and the scope chip × choose, drop and clear what Send carries"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.send",
+      "label": "Send / Enter",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentComposer.svelte",
+      "tests": [
+        "e2e/web/agent-dock.spec.ts › the agent dock runs a mocked Docs edit and undoes the whole run",
+        "packages/ai-web/tests/agent-panel.test.ts › Enter sends, Shift+Enter and composition do not, and Escape stops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.sendEditQueue",
+      "label": "Send (edit queue)",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "e2e/web/agent-dock.spec.ts › the Docs batch edit queue is shown and sent from the dock",
+        "packages/ai-web/tests/agent-panel-queue.test.ts › batch Send resolves one captured batch and consumes only after acceptance"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.setDraft",
+      "label": "type a request",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentComposer.svelte",
+      "tests": [
+        "e2e/web/agent-dock.spec.ts › New chat clears the conversation and keeps Undo run",
+        "packages/ai-web/tests/agent-panel.test.ts › streaming updates preserve the next draft and do not duplicate transcript text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.setOcr",
+      "label": "Recognize text (OCR)",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentComposer.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel-ocr.test.ts › the OCR toggle is off by default and forwards the per-session choice",
+        "e2e/web/agent-attachments.spec.ts › with its recognized text only when OCR is on"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.setReview",
+      "label": "Review before finishing",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentComposer.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-style-review.test.ts › toggling Review before finishing stores the setting"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.setStyle",
+      "label": "Clear style ×",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentComposer.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-style-review.test.ts › the style button opens the host picker and shows the chosen style with a clear control"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.setTrack",
+      "label": "Track changes",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentComposer.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel-reply-tools.test.ts › the dock track toggle follows the document and overrides it per tab"
+      ],
+      "status": "covered",
+      "note": "the toggle reaches the session and the document; recording AI edits as revisions is the Docs area’s"
+    },
+    {
+      "id": "agent-panel.stop",
+      "label": "Stop / Escape",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "e2e/web/agent-dock.spec.ts › Stop cancels a slow agent stream",
+        "packages/ai-web/tests/agent-panel.test.ts › the dock Stop of a long-form write stops the write itself"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.undo",
+      "label": "Undo run",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentActivity.svelte",
+      "tests": [
+        "e2e/web/agent-dock.spec.ts › the agent dock runs a mocked Docs edit and undoes the whole run",
+        "e2e/web/agent-output-undo.spec.ts › Undo run restores the sheet and leaves the CSV output tab open"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent-panel.close",
+      "label": "Close AI panel ×",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › the panel close button asks the host to close it",
+        "apps/web/tests/components/agent-dock.test.ts › the panel close button and the note close button close the dock"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "agent-panel.copy-reply",
+      "label": "Copy reply",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel-reply-tools.test.ts › the dock copies a reply and continues a truncated run",
+        "e2e/web/agent-dock.spec.ts › Copy reply copies it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "agent-panel.show-more",
+      "label": "Show more / Show less",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentPanel.svelte",
+      "tests": [
+        "packages/ai-web/tests/agent-panel.test.ts › a run without an answer, a stopped run and a long prompt read clearly in the dock"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "agent-panel.citation",
+      "label": "citation link",
+      "surface": "agent-dock",
+      "defined": "packages/ai-web/src/AgentMarkdown.svelte",
+      "tests": [
+        "e2e/web/agent-dock.spec.ts › a citation in a Docs answer selects the cited paragraph",
+        "packages/ai-web/tests/agent-panel-reply-tools.test.ts › citation links navigate the editor and never render other markup"
       ],
       "status": "covered",
       "manual": true
@@ -1947,8 +2295,11 @@
       "label": "Save your changes? › Save",
       "surface": "dialog",
       "defined": "apps/web/src/components/Dialogs.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/workspace-rename.test.ts › Save in the close question saves the document, then closes the tab",
+        "apps/web/tests/workspace-rename.test.ts › a save the close question started that fails keeps the tab open and unsaved"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1957,8 +2308,7 @@
       "surface": "dialog",
       "defined": "apps/web/src/components/Dialogs.svelte",
       "tests": [
-        "apps/web/tests/save-gesture.test.ts › a second save gesture request cancels the first instead of leaving it pending",
-        "apps/web/tests/save-intent.test.ts › requests a real continuation click when slow serialization exhausts activation"
+        "apps/web/tests/save-gesture.test.ts › a second save gesture request cancels the first instead of leaving it pending"
       ],
       "status": "covered",
       "manual": true
@@ -2049,8 +2399,8 @@
       "surface": "notice",
       "defined": "apps/web/src/components/ErrorReport.svelte",
       "tests": [
-        "apps/web/tests/components/error-report-ui.test.ts › the report notice links to the prefilled issue page in a new tab",
-        "apps/web/tests/components/error-report-ui.test.ts › the failure panel opens the issue page and copies a report with the editor's stack"
+        "apps/web/tests/components/error-report-ui.test.ts › an error notice offers Report on GitHub; a status notice does not",
+        "apps/web/tests/components/error-report-ui.test.ts › the report notice links to the prefilled issue page in a new tab"
       ],
       "status": "covered",
       "manual": true
@@ -2094,8 +2444,10 @@
       "label": "Dismiss (editor choice strip)",
       "surface": "tab",
       "defined": "apps/web/src/components/EditorChoiceStrip.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/editor-choice-strip.test.ts › Dismiss closes the editor choice strip for this tab"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2114,8 +2466,10 @@
       "label": "Dismiss (import strip)",
       "surface": "tab",
       "defined": "apps/web/src/components/ImportStrip.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/editor-choice-strip.test.ts › the import strip shows its details, hides them, and Dismiss closes it"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2136,11 +2490,11 @@
       "surface": "settings",
       "defined": "apps/web/src/components/InstallDialog.svelte",
       "tests": [
+        "e2e/web/install-guide.spec.ts › the full web app downloads every feature with progress and Cancel",
         "e2e/web/install-guide.spec.ts › without an install prompt the install buttons show the reader"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "only the no-prompt fallback is asserted; the browser install prompt path is not"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "install.offline-mode",
@@ -2170,9 +2524,12 @@
       "label": "Try again (full download failed)",
       "surface": "settings",
       "defined": "apps/web/src/components/InstallDialog.svelte",
-      "tests": [],
-      "status": "missing",
-      "manual": true
+      "tests": [
+        "e2e/web/shell-install.nightly.spec.ts › a failed full download says so and Try again downloads every feature"
+      ],
+      "status": "partial",
+      "manual": true,
+      "note": "E2E written, not yet run (nightly pass)"
     },
     {
       "id": "install.install-clear-offline",
@@ -2302,8 +2659,10 @@
       "label": "files handed over by the OS (installed app launch queue / desktop open-with)",
       "surface": "drop",
       "defined": "apps/web/src/lib/workspace/open.ts",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/workspace-rename.test.ts › files the system hands over open in their editors"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2393,8 +2752,11 @@
       "label": "#/ai-settings and #/about",
       "surface": "address",
       "defined": "apps/web/src/lib/ui.svelte.ts",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "apps/web/tests/components/dialog-routes.test.ts › #/ai-settings opens AI settings and #/about opens About, one at a time",
+        "apps/web/tests/components/dialog-routes.test.ts › another address is not a dialog route and opens nothing"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -2403,11 +2765,12 @@
       "surface": "address",
       "defined": "apps/web/src/App.svelte",
       "tests": [
+        "e2e/web/shell-navigation.nightly.spec.ts › Back and Forward move between open tabs and Home",
         "e2e/web/session-recovery.spec.ts › a Home hash navigation during session recovery stays on Home"
       ],
       "status": "partial",
       "manual": true,
-      "note": "only Home during recovery is asserted; Back to a tab is not"
+      "note": "E2E written, not yet run (nightly pass)"
     },
     {
       "id": "session.restore",

@@ -83,3 +83,42 @@ describe('hosts in the AI settings', () => {
     await vi.waitFor(() => expect(status.textContent).toBe(en.savedSession))
   })
 })
+
+describe('Test connection', () => {
+  it('says the key and model work with a stub provider, and why not when they do not', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch')
+    fetch.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ data: [{ id: 'some-model', input_modalities: ['text', 'image'] }] }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    )
+    const root = await mount()
+    fillCustom(root, 'http://127.0.0.1:1234/v1')
+    const status = root.getElementById('settings-status')!
+    const test = root.getElementById('test') as HTMLButtonElement
+    test.click()
+    await vi.waitFor(() =>
+      expect(status.textContent).toBe(
+        `${en.testOk.replace('{model}', 'some-model')} ${en.testPictures}`,
+      ),
+    )
+    // one request, to the endpoint's model list, with the key
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(String(fetch.mock.calls[0]![0])).toBe('http://127.0.0.1:1234/v1/models')
+    expect((root.getElementById('pictures') as HTMLInputElement).checked).toBe(true)
+    expect(test.disabled).toBe(false)
+    // a refused key says so
+    fetch.mockResolvedValueOnce(new Response('{"error":"bad key"}', { status: 401 }))
+    test.click()
+    await vi.waitFor(() => expect(status.textContent).toBe(en.problem_key))
+    // a model the provider does not list says so
+    fetch.mockResolvedValueOnce(
+      new Response(JSON.stringify({ data: [{ id: 'other' }] }), { status: 200 }),
+    )
+    test.click()
+    await vi.waitFor(() =>
+      expect(status.textContent).toBe(en.testModelMissing.replace('{model}', 'some-model')),
+    )
+  })
+})
