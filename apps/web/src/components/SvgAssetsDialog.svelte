@@ -70,6 +70,25 @@
       empty: t('svgAssetsEmpty'),
       failed: t('svgAssetsFailed'),
       loading: t('svgAssetsLoading'),
+      style: t('svgAssetsStyle'),
+      category: t('svgAssetsCategory'),
+      allStyles: t('svgAssetsAllStyles'),
+      allCategories: t('svgAssetsAllCategories'),
+      styles: {
+        'flat-cut': t('svgAssetsStyleFlatCut'),
+        'mono-line': t('svgAssetsStyleMonoLine'),
+        'rounded-cartoon': t('svgAssetsStyleRoundedCartoon'),
+        'shaded-game': t('svgAssetsStyleShadedGame'),
+      },
+      categories: {
+        people: t('svgAssetsCategoryPeople'),
+        animals: t('svgAssetsCategoryAnimals'),
+        objects: t('svgAssetsCategoryObjects'),
+        vehicles: t('svgAssetsCategoryVehicles'),
+        buildings: t('svgAssetsCategoryBuildings'),
+        nature: t('svgAssetsCategoryNature'),
+        symbols: t('svgAssetsCategorySymbols'),
+      },
     }}
     {busy}
     onpick={(asset) => void pick(asset)}

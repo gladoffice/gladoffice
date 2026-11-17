@@ -124,7 +124,21 @@ export interface SvgArtworkModule {
 export interface SvgAssetPickerModule {
   default: Component<{
     lang: string
-    labels: { search: string; empty: string; failed: string; loading: string }
+    labels: {
+      search: string
+      empty: string
+      failed: string
+      loading: string
+      style: string
+      category: string
+      allStyles: string
+      allCategories: string
+      styles: Record<'flat-cut' | 'mono-line' | 'rounded-cartoon' | 'shaded-game', string>
+      categories: Record<
+        'people' | 'animals' | 'objects' | 'vehicles' | 'buildings' | 'nature' | 'symbols',
+        string
+      >
+    }
     busy?: string | null
     onpick: (asset: SvgAsset) => void
   }>
