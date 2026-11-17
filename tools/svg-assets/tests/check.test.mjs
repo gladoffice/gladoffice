@@ -685,3 +685,12 @@ test('shaded-outline warns on a hard contour of dark strokes', () => {
   const bare = text.replace(/ stroke="#[0-9A-Fa-f]{6}"/g, '')
   assert.ok(!checkAsset(bare, file).warnings.some((w) => w.rule === 'shaded-outline'))
 })
+
+test('cartoon-outline warns when rounded-cartoon parts lose their dark outline', () => {
+  // The approved cat master is fully outlined; without its strokes the outline is gone.
+  const file = 'animals-cat-tabby-rounded-cartoon.svg'
+  const text = readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8')
+  assert.ok(!checkAsset(text, file).warnings.some((w) => w.rule === 'cartoon-outline'))
+  const bare = text.replace(/ stroke="#[0-9A-Fa-f]{6}"/g, '')
+  assert.ok(checkAsset(bare, file).warnings.some((w) => w.rule === 'cartoon-outline'))
+})
