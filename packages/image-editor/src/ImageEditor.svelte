@@ -33,7 +33,6 @@
   } from './editor/pointer'
   import HeadMenus from './editor/HeadMenus.svelte'
   import { closePopups } from './editor/popups'
-  import PopupMenus from './editor/PopupMenus.svelte'
   import { EditorState } from './editor/state.svelte'
   import StatusBar from './editor/StatusBar.svelte'
   import { commitText, dropText } from './editor/text.svelte'
@@ -258,6 +257,14 @@
     return () => window.removeEventListener('pointerdown', outside, true)
   })
 
+  /** a rail group's flyout and the New adjustment layer menu: their module loads when one
+   *  first opens, and stays (docs/spec/image-editor.md, Budgets) */
+  let Popups = $state<typeof import('./editor/PopupMenus.svelte').default>()
+  $effect(() => {
+    if ((ed.flyout || ed.menu) && !Popups)
+      void import('./editor/PopupMenus.svelte').then((module) => (Popups = module.default))
+  })
+
   /** the extra options packs add to the active tool, loaded when it is first chosen */
   $effect(() => {
     for (const def of ed.extraOptions)
@@ -376,7 +383,9 @@
   </div>
   <StatusBar {ed} {layersId} />
 
-  <PopupMenus {ed} />
+  <!-- a rail group's flyout and the New adjustment layer menu load when one first opens
+       (docs/spec/image-editor.md, Budgets) -->
+  {#if Popups}<Popups {ed} />{/if}
   {#if ed.shortcutsOpen}
     {#await import('./ShortcutsDialog.svelte') then shortcuts}
       <shortcuts.default

@@ -1212,7 +1212,9 @@ loaded only when used (`tools/check-web-build.mjs`, quality.md, Budgets). The 12
 stays with the 2026-11-11 tools and counts every chunk of the editor, loaded at once or
 later. To keep the first open small, four parts are modules of their own, loaded on
 use and absent from the first open: the adjustments (`src/adjust/`), the magnetic lasso
-(`src/tools/magnetic.ts`), the Keyboard shortcuts list (`src/ShortcutsDialog.svelte`) and
+(`src/tools/magnetic.ts`), the Keyboard shortcuts list (`src/ShortcutsDialog.svelte`), a
+rail group's flyout with the New adjustment layer menu (`src/editor/PopupMenus.svelte`,
+loaded when one first opens; 2026-11-17, for the shared menu bar) and
 the library browser (`src/library/`; the templates package's library module stays its own
 chunk, outside the editor's budget).
 The other new tools are small pixel loops and load with the editor. The spot healing
