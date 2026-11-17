@@ -39,13 +39,15 @@ Code & Text first), in four states: light and dark, desktop (1280 × 800) and ph
 In each state it:
 
 1. probes the editor at rest;
-2. clicks every visible top-level control that opens UI: a control with `aria-haspopup`,
-   `aria-expanded`, a tab (`role="tab"`), or a name ending in `…`;
+2. clicks every visible top-level control that opens UI: first those that say so (a control
+   with `aria-haspopup`, `aria-expanded`, a tab, or a name ending in `…`), then every other
+   named button (many toolbars open panels and popovers without ARIA; links are left alone),
+   and a tab last, so that each ribbon tab's controls are swept while they show;
 3. in each menu it opened, and in each fold or panel it expanded (a phone's ribbon group),
    clicks every item that opens UI (a submenu or a name ending in `…`), one level deep, and
    probes what came; a state is probed and photographed whenever a menu, dialog, listbox or
-   popover opened, a tab or expander changed, or something now covers the editor's File
-   button (a preview without a dialog role);
+   popover opened, a tab or expander changed, a plain button showed new controls, or
+   something now covers the editor's File button (a preview without a dialog role);
 4. closes what it opened with Escape, then the dialog's or the cover's own Cancel, Close or
    Back, collapses an expander Escape left open, and reopens the editor when the click left
    it or nothing closed it.
@@ -91,8 +93,9 @@ Shell findings (outside the editor panel) are reported once, under `shell`.
 
 ## Limits
 
-- One kind takes at most `GLADOFFICE_SWEEP_KIND_MINUTES` (default 3) minutes; the sweep
-  notes where it stopped. Every kind in four states takes about half an hour on Chromium.
+- One kind takes at most `GLADOFFICE_SWEEP_KIND_MINUTES` (default 2.5) minutes; the sweep
+  notes where it stopped. Every kind in four states takes about 35 minutes on Chromium; a
+  larger cap sweeps deeper.
 - Contrast is measured on computed colours, not on pixels: a translucent layer over a
   picture is skipped, not guessed.
 - The pure parts (contrast, the deny-list, the report) have unit tests in

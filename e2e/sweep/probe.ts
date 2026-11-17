@@ -57,7 +57,7 @@ export function probeDocument(editorFrame: boolean): Probe {
   const content =
     '[contenteditable=""], [contenteditable="true"], [data-artboard-page], .artboard-page-shell, ' +
     '.docx-page, .page, .pdf-page, .cm-editor, svg, canvas, video, iframe, [class*="thumb"], ' +
-    '[class*="preview"], [class*="wordart"]'
+    '[class*="preview"], [class*="wordart"], [title^="WordArt"], [aria-label^="WordArt"]'
   const controls =
     'button, a, summary, label, [role="button"], [role="tab"], [role="menuitem"], ' +
     '[role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="link"]'

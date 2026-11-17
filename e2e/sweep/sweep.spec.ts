@@ -9,6 +9,7 @@ import { fallbackFileApis, isReportOnlyNotice, keepColorScheme, type Kind } from
 import {
   clickControl,
   clickable,
+  plain,
   closeOverlays,
   covered,
   editorRoot,
@@ -41,7 +42,7 @@ const wantedStates = process.env.GLADOFFICE_SWEEP_STATES?.split(',').map((s) => 
 const states = allStates.filter(
   (s) => !wantedStates?.length || wantedStates.includes(`${s.scheme}-${s.name}`),
 )
-const kindMinutes = Number(process.env.GLADOFFICE_SWEEP_KIND_MINUTES ?? 3)
+const kindMinutes = Number(process.env.GLADOFFICE_SWEEP_KIND_MINUTES ?? 2.5)
 /** menu items tried per menu, one level deep */
 const itemsPerMenu = 14
 
@@ -189,13 +190,16 @@ class KindSweep {
         const controls = await topControls(session.root).catch(() => [] as Found[])
         const todo = controls.filter((c) => !done.has(c.key))
         for (const control of todo)
-          if (!clickable(control)) {
+          if (!clickable(control) && !plain(control)) {
             done.add(control.key)
-            if (opensUi(control) && deniedReason(control)) this.stats.denied++
+            if (deniedReason(control)) this.stats.denied++
           }
-        // a tab last: its panel's own controls first, while they are showing
+        // what says it opens UI first, then plain buttons, a tab last: its panel's own
+        // controls first, while they are showing
         const next =
-          todo.find((c) => clickable(c) && c.attrs.role !== 'tab') ?? todo.find(clickable)
+          todo.find((c) => clickable(c) && c.attrs.role !== 'tab') ??
+          todo.find(plain) ??
+          todo.find(clickable)
         if (!next) break
         done.add(next.key)
         session = await this.control(session, state, next, controls, deadline)
@@ -253,7 +257,7 @@ class KindSweep {
       return session
     }
     this.stats.clicks++
-    await page.waitForTimeout(400)
+    await page.waitForTimeout(plain(control) ? 250 : 400)
     if (!(await this.alive(session))) {
       this.note('click-failed', this.describe(control), 'the click left the editor', 'reopened')
       return this.reopen(session, state)
@@ -263,14 +267,20 @@ class KindSweep {
     )
     const expanded = await this.expandedNow(session, control)
     const cover = await covered(session.root)
-    if (opened.length || cover || control.attrs.role === 'tab' || expanded === 'true')
+    // a plain button that showed a panel or a bar: new controls appeared
+    const seen = new Set(before.map((c) => c.key))
+    const appeared =
+      plain(control) &&
+      !opened.length &&
+      !cover &&
+      (await topControls(session.root).catch(() => [] as Found[])).some((c) => !seen.has(c.key))
+    if (opened.length || cover || appeared || control.attrs.role === 'tab' || expanded === 'true')
       await this.capture(session, control.name)
     const menu = opened[opened.length - 1]
     if (menu && (await this.isMenu(menu))) {
       const items = await menuItems(menu).catch(() => [] as Found[])
       session = await this.items(session, state, control, 'menu', items, rest, deadline)
     } else if (expanded === 'true' && !opened.length) {
-      const seen = new Set(before.map((c) => c.key))
       const inner = (await topControls(session.root).catch(() => [] as Found[])).filter(
         (c) => !seen.has(c.key),
       )
@@ -284,6 +294,17 @@ class KindSweep {
         'reopened',
       )
       return this.reopen(session, state)
+    }
+    // a panel a plain button showed and Escape left: its own click again hides it
+    if (appeared) {
+      const now = await this.find(session, control.key)
+      const still = (await topControls(session.root).catch(() => [] as Found[])).some(
+        (c) => !seen.has(c.key),
+      )
+      if (now && still) {
+        await clickControl(session.root.frame, now).catch(() => undefined)
+        await page.waitForTimeout(200)
+      }
     }
     // an expander that Escape leaves open (a ribbon fold, a side panel): its own click closes it
     if (expanded === 'true' && control.attrs['aria-expanded'] !== 'true') {

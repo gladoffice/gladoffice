@@ -87,6 +87,7 @@ function listControls({
         )
       )
         attrs[attr.name] = attr.value
+    attrs.tag = el.tagName.toLowerCase()
     const id = `${prefix}${n++}`
     el.setAttribute('data-sweep-id', id)
     found.push({ id, name: name || (el.getAttribute('title') ?? ''), attrs })
@@ -168,6 +169,18 @@ export async function menuItems(overlay: Overlay): Promise<Found[]> {
 
 /** the sweep may click it: it opens UI and is not on the deny-list */
 export const clickable = (control: Control) => opensUi(control) && !deniedReason(control)
+
+/**
+ * A plain button that says nothing of what it does (many toolbars open their panels and
+ * popovers without ARIA): tried after the ones that say so, when the deny-list lets it.
+ * Links are left alone: they lead away.
+ */
+export const plain = (control: Control) =>
+  !opensUi(control) &&
+  !deniedReason(control) &&
+  control.attrs.tag !== 'a' &&
+  control.attrs.href === undefined &&
+  control.name !== ''
 
 export async function clickControl(frame: Frame, control: Found): Promise<void> {
   await frame.locator(`[data-sweep-id="${control.id}"]`).first().click({ timeout: 4000 })
