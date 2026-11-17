@@ -155,7 +155,9 @@ test('Sheets names neither Univer nor "Manager named" in Name Manager and Advanc
   expect(text).not.toMatch(/\bUniver\b|Manager named|Advance options/)
 })
 
-test('the scanned PDF bar wraps Recognize text below its message at phone width', async ({ page }) => {
+test('the scanned PDF bar wraps Recognize text below its message at phone width', async ({
+  page,
+}) => {
   // docs/spec/editors/pdf.md, Scanned PDFs: at phone width with the Pages panel open the
   // button covered the message, which broke a word per line
   test.setTimeout(90_000)
@@ -179,7 +181,10 @@ test('the scanned PDF bar wraps Recognize text below its message at phone width'
   const frame = await editor(page, 'pdf')
   await expect(frame.getByTestId('page-0').locator('canvas').first()).toBeVisible()
   if (!(await frame.getByTestId('thumb-0').isVisible())) {
-    await frame.getByRole('button', { name: /^Pages/ }).first().click()
+    await frame
+      .getByRole('button', { name: /^Pages/ })
+      .first()
+      .click()
   }
   await expect(frame.getByTestId('thumb-0')).toBeVisible()
   const bar = frame.getByTestId('scanned-bar')
