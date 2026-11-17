@@ -59,7 +59,8 @@
     "./wordart-presets": "./src/wordart-presets.ts",
     "./wordmark.css": "./src/wordmark.css",
     "./menu-bar.css": "./src/menu-bar.css",
-    "./svelte/MenuBar.svelte": "./src/svelte/MenuBar.svelte"
+    "./svelte/MenuBar.svelte": "./src/svelte/MenuBar.svelte",
+    "./svelte/ToolbarOverflow.svelte": "./src/svelte/ToolbarOverflow.svelte"
   },
   "scripts": {
     "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
