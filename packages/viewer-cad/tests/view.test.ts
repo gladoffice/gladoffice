@@ -104,20 +104,46 @@ describe('view', () => {
     expect(group(1).getAttribute('display')).toBeNull()
     actions.querySelector<HTMLButtonElement>('[data-cad-layers]')!.click()
     flushSync()
-    const boxes = actions.querySelectorAll<HTMLInputElement>('[data-cad-layer]')
-    expect([...actions.querySelectorAll('.ca-name')].map((n) => n.textContent)).toEqual([
-      'Walls',
-      'Notes',
+    // the Layers list is a shared menu of checkbox rows (shell.md, Editor families)
+    const menu = actions.querySelector('.gladoffice-menu[data-cad-layer-list]')!
+    expect(menu).not.toBeNull()
+    const rows = actions.querySelectorAll<HTMLButtonElement>('[data-cad-layer]')
+    expect([...rows].map((row) => row.textContent!.trim())).toEqual(['✓Walls', '✓Notes'])
+    expect([...rows].map((row) => row.getAttribute('role'))).toEqual([
+      'menuitemcheckbox',
+      'menuitemcheckbox',
     ])
-    expect([...boxes].map((box) => box.checked)).toEqual([true, true])
-    boxes[1]!.click()
+    expect([...rows].map((row) => row.getAttribute('aria-checked'))).toEqual(['true', 'true'])
+    rows[1]!.click()
     flushSync()
     expect(group(1).getAttribute('display')).toBe('none')
     expect(group(0).getAttribute('display')).toBeNull()
+    // the menu stays open for the next layer
+    expect(actions.querySelector('[data-cad-layer="1"]')!.getAttribute('aria-checked')).toBe(
+      'false',
+    )
     // the ground button draws again; the layer stays hidden
-    actions.querySelector<HTMLButtonElement>('[data-cad-ground]')!.click()
+    const ground = actions.querySelector<HTMLButtonElement>('[data-cad-ground]')!
+    ground.click()
     flushSync()
-    expect(actions.querySelector('[data-cad-ground]')!.textContent).toContain('Dark background')
+    expect(ground.getAttribute('aria-label')).toBe('Dark background')
     expect(group(1).getAttribute('display')).toBe('none')
+  })
+
+  it('the CAD buttons are named toolbar buttons', async () => {
+    const { actions } = await setup()
+    const buttons = [...actions.querySelectorAll<HTMLButtonElement>('button')]
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Fit',
+      'Zoom out',
+      'Zoom in',
+      'Layers',
+      'Light background',
+    ])
+    for (const button of buttons) {
+      expect(button.classList.contains('gladoffice-tool-button')).toBe(true)
+      expect(button.title).toBe(button.getAttribute('aria-label'))
+      expect(button.textContent!.trim()).toBe('')
+    }
   })
 })

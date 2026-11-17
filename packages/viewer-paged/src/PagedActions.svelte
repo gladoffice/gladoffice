@@ -3,7 +3,8 @@
   /**
    * The DjVu & XPS viewer's controls in the File row (docs/spec/viewers.md, Fixed-page
    * documents › Page view): previous and next page, the page field with the count, zoom
-   * out, zoom in and Fit width.
+   * out, zoom in and Fit width, as the SVG family's toolbar buttons (shell.md, Editor
+   * families).
    */
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ChevronDown, ChevronUp, MoveHorizontal, ZoomIn, ZoomOut } from 'lucide'
@@ -23,28 +24,33 @@
   }
 </script>
 
-<button
-  type="button"
-  class="pa-btn"
-  data-pv-prev
-  aria-label={t('previousPage')}
-  title={t('previousPage')}
-  disabled={ui.page <= 1}
-  onclick={() => ui.view?.goTo(ui.page - 1)}
->
-  <Icon icon={ChevronUp} size={16} />
-</button>
-<button
-  type="button"
-  class="pa-btn"
-  data-pv-next
-  aria-label={t('nextPage')}
-  title={t('nextPage')}
-  disabled={ui.page >= ui.count}
-  onclick={() => ui.view?.goTo(ui.page + 1)}
->
-  <Icon icon={ChevronDown} size={16} />
-</button>
+{#snippet tool(
+  label: string,
+  icon: typeof ZoomIn,
+  data: string,
+  run: () => void,
+  extra: { disabled?: boolean; pressed?: boolean } = {},
+)}
+  <button
+    type="button"
+    class="gladoffice-tool-button"
+    {...{ [`data-pv-${data}`]: '' }}
+    aria-label={label}
+    title={label}
+    disabled={extra.disabled}
+    aria-pressed={extra.pressed}
+    onclick={run}
+  >
+    <Icon {icon} size={16} />
+  </button>
+{/snippet}
+
+{@render tool(t('previousPage'), ChevronUp, 'prev', () => ui.view?.goTo(ui.page - 1), {
+  disabled: ui.page <= 1,
+})}
+{@render tool(t('nextPage'), ChevronDown, 'next', () => ui.view?.goTo(ui.page + 1), {
+  disabled: ui.page >= ui.count,
+})}
 <label class="pa-page">
   <input
     class="pa-field"
@@ -59,77 +65,33 @@
   />
   <span data-pv-count>{t('pageCount', { count: ui.count })}</span>
 </label>
-<button
-  type="button"
-  class="pa-btn"
-  data-pv-zoom-out
-  aria-label={t('zoomOut')}
-  title={t('zoomOut')}
-  onclick={() => ui.view?.zoomOut()}
->
-  <Icon icon={ZoomOut} size={16} />
-</button>
-<button
-  type="button"
-  class="pa-btn"
-  data-pv-zoom-in
-  aria-label={t('zoomIn')}
-  title={t('zoomIn')}
-  onclick={() => ui.view?.zoomIn()}
->
-  <Icon icon={ZoomIn} size={16} />
-</button>
-<button
-  type="button"
-  class="pa-btn"
-  data-pv-fit
-  aria-pressed={ui.fit}
-  onclick={() => ui.view?.fitWidth()}
->
-  <Icon icon={MoveHorizontal} size={16} />{t('fitWidth')}
-</button>
+<span class="gladoffice-tool-separator" aria-hidden="true"></span>
+{@render tool(t('zoomOut'), ZoomOut, 'zoom-out', () => ui.view?.zoomOut())}
+{@render tool(t('zoomIn'), ZoomIn, 'zoom-in', () => ui.view?.zoomIn())}
+{@render tool(t('fitWidth'), MoveHorizontal, 'fit', () => ui.view?.fitWidth(), {
+  pressed: ui.fit,
+})}
 
 <style>
-  .pa-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    height: var(--control-height);
-    min-width: var(--control-height);
-    justify-content: center;
-    padding: 0 var(--space-2);
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text);
-    font: inherit;
-    font-size: var(--text-sm);
-    cursor: pointer;
-  }
-  .pa-btn:hover:not(:disabled) {
-    background: var(--bg-hover);
-  }
-  .pa-btn[aria-pressed='true'] {
-    background: var(--active-bg);
-    border-color: var(--border);
-  }
   .pa-page {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
+    margin-inline: var(--space-1);
     color: var(--text-muted);
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
   }
   .pa-field {
+    box-sizing: border-box;
     width: 4em;
     height: var(--control-height);
     padding: 0 var(--space-1);
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background: var(--bg-content);
     color: var(--text);
     font: inherit;
-    text-align: right;
+    text-align: end;
   }
 </style>
