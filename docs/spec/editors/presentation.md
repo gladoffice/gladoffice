@@ -336,7 +336,7 @@ loan, a savings plan, a quick what-if.
   audience window share them (typing in either updates both). The next-slide preview uses
   the same values. While an input has the focus the show's keys (arrows, Space, Page
   keys, B, W, numbers, Home, End, …) do not fire; Escape leaves the input, and the next
-  Escape ends the show as usual. A click or tap on an input never advances the slide. With the pen on, the ink layer covers the slide and takes the press, as for every other element; Escape in real full screen is the browser's own and ends the full screen.
+  Escape ends the show as usual. A click or tap on an input never advances the slide. With the pen on, the ink layer covers the slide and takes the press, as for every other element. Escape in real full screen is the browser's own: it ends the full screen and the page never sees the key. While an input has the focus that Escape is still the one that leaves the input: the input loses the focus and the show goes on in the window; the next Escape ends the show. Acceptance: `leaving full screen while an input has the focus keeps the show` (`packages/artboard/src/components/show/calc-live.test.ts`), `typing in Present updates the result` (`e2e/web/interactive-slides.spec.ts`, Firefox and WebKit leave full screen on Escape).
 - **Exports:**
   - PNG, JPG, SVG, PDF and print draw the inputs with their defaults and the results'
     stored text: still pictures of the defaults.

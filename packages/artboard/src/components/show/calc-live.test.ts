@@ -132,6 +132,22 @@ describe('interactive slides in the show', () => {
     void unmount(app)
   })
 
+  it('leaving full screen while an input has the focus keeps the show', () => {
+    const app = present()
+    const qty = field(document, 'qty')
+    qty.focus()
+    expect(document.activeElement).toBe(qty)
+    // the browser takes Escape in full screen: it leaves full screen, the page sees no key
+    document.dispatchEvent(new Event('fullscreenchange'))
+    flushSync()
+    expect(ui.presenting).toBe(true)
+    expect(document.activeElement).not.toBe(qty)
+    // the next Escape (now in the window) ends the show
+    keyOn(document.body, 'Escape')
+    expect(ui.presenting).toBe(false)
+    void unmount(app)
+  })
+
   it('a click on an input does not advance the slide', () => {
     const app = present()
     const qty = field(document, 'qty')

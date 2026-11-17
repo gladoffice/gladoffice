@@ -220,9 +220,14 @@
     if (!ui.reading) root.requestFullscreen?.().catch(() => undefined)
     poke()
     const onResize = () => (size = { w: window.innerWidth, h: window.innerHeight })
-    // leaving fullscreen with the browser's own Esc ends the presentation, as Esc does
+    // leaving fullscreen with the browser's own Esc ends the presentation, as Esc does;
+    // with an input focused that Esc is the one that leaves the input (the page never saw
+    // the key): the show goes on in the window (docs/spec/editors/presentation.md)
     const onFs = () => {
-      if (!document.fullscreenElement) exit()
+      if (document.fullscreenElement) return
+      const active = document.activeElement
+      if (active instanceof HTMLElement && active.closest('[data-show-input]')) active.blur()
+      else exit()
     }
     const onKey = (e: KeyboardEvent) => {
       // a key typed into a number input on the slide is the input's
