@@ -1,0 +1,1582 @@
+{
+  "area": "video",
+  "strict": true,
+  "sources": [
+    {
+      "id": "video-ops",
+      "files": [
+        "packages/artboard/src/video/ops.ts"
+      ],
+      "pattern": "^export function (\\w+)",
+      "flags": "m",
+      "prefix": "op.",
+      "min": 18
+    },
+    {
+      "id": "export-formats",
+      "files": [
+        "packages/artboard/src/components/dialogs/export-formats.ts"
+      ],
+      "pattern": "id: '(video|gif|hyperframes|remotion)'",
+      "prefix": "export-format.",
+      "min": 4
+    },
+    {
+      "id": "export-as",
+      "files": [
+        "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte"
+      ],
+      "pattern": "value: '(?!gif')([a-z][a-z0-9]*)'(?: as const)?, label: '[A-Za-z]",
+      "prefix": "export-as.",
+      "min": 4
+    },
+    {
+      "id": "keyframe-easing",
+      "files": [
+        "packages/artboard/src/components/video/KeyframePopover.svelte"
+      ],
+      "pattern": "\\{ id: '([a-z-]*)', label: '[A-Z][a-z ]+\\|easing' \\}",
+      "prefix": "keyframe-easing.",
+      "min": 10
+    }
+  ],
+  "commands": [
+    {
+      "id": "op.setSceneLength",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › a scene length is clamped and undoable",
+        "packages/artboard/src/video/ops.test.ts › shortening a scene fits each element"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.moveScene",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › a scene length is clamped and undoable; scenes reorder"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.setElementTimes",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › one drag is one undo step",
+        "packages/artboard/src/video/times.test.ts › a timed element is hidden outside its time"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.retimeStep",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › a time covering the scene is removed and a step retimes",
+        "packages/artboard/src/video/retime.test.ts › retiming a step in a video writes its at and moves no other step"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.addKeyframe",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › each keyframe edit is one undo step",
+        "packages/artboard/src/video/keyframe-lane.test.ts › adding a keyframe at the playhead keeps the motion unchanged"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.moveKeyframeTo",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › each keyframe edit is one undo step",
+        "packages/artboard/src/video/keyframe-lane.test.ts › a keyframe dragged past its step's end grows the step"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.editKeyframe",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › each keyframe edit is one undo step",
+        "packages/artboard/src/video/keyframe-lane.test.ts › editing a keyframe's values and easing changes the frame"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.deleteKeyframe",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › each keyframe edit is one undo step",
+        "packages/artboard/src/video/keyframe-lane.test.ts › deleting the last keyframe removes the step"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.addAudioClip",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › audio clips are added, moved, trimmed, set and removed",
+        "packages/artboard/src/video/clips.test.ts › addClip appends a clip, and refuses one past the 64th"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.setAudioClip",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › audio clips are added, moved, trimmed, set and removed",
+        "packages/artboard/src/video/clips.test.ts › fitClip keeps a clip valid"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.removeAudioClip",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › audio clips are added, moved, trimmed, set and removed"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.addCaption",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › the caption edits are undoable, one step each",
+        "packages/artboard/src/video/captions.test.ts › a cue added at a taken playhead goes to the next gap"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.setCaption",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › the caption edits are undoable, one step each"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.removeCaption",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › the caption edits are undoable, one step each"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.replaceCaptions",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › the caption edits are undoable, one step each"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.setCaptionsStyle",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › the caption edits are undoable, one step each",
+        "packages/artboard/src/video/captions.test.ts › a caption style is kept in range"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.removeAllCaptions",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › the caption edits are undoable, one step each"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.setMediaClip",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › the media clip edits change the document through undoable operations"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.trimMedia",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › the media clip edits change the document through undoable operations",
+        "packages/artboard/src/video/media-clip.test.ts › trimming the left edge moves start and offset together and Alt slips"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "op.splitMedia",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › the media clip edits change the document through undoable operations",
+        "packages/artboard/src/video/media-clip.test.ts › splitting at the playhead makes two elements"
+      ],
+      "surface": "store",
+      "defined": "packages/artboard/src/video/ops.ts"
+    },
+    {
+      "id": "timeline.play",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-timeline.spec.ts › Play plays the scenes with their sound and stops at the end"
+      ],
+      "label": "Play",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.back-to-start",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline-transport.test.ts › Back to start puts the playhead at 0"
+      ],
+      "label": "Back to start",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.zoom-in",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline-transport.test.ts › the timeline zoom buttons multiply and divide the zoom by 1.5"
+      ],
+      "label": "Zoom timeline in",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.zoom-out",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline-transport.test.ts › the timeline zoom buttons multiply and divide the zoom by 1.5"
+      ],
+      "label": "Zoom timeline out",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.fit",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline.test.ts › Fit timeline shows the whole video"
+      ],
+      "label": "Fit timeline",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.split",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline.test.ts › the transport's Split splits it at the playhead",
+        "e2e/web/video-clips.spec.ts › trimming and splitting a video on the timeline"
+      ],
+      "label": "Split at the playhead",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.snap",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/state.test.ts › the snapping choice is kept in this browser",
+        "packages/artboard/src/components/video/Timeline.test.ts › a bar snaps to the nearest beat when the grid and snapping are on",
+        "packages/artboard/src/video/retime.test.ts › a bar snaps to the playhead, to edges and to 100 ms"
+      ],
+      "label": "Snapping",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.beat-grid",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline.test.ts › the Beat grid toggle shows only when the video has a tempo",
+        "e2e/web/video-timeline.spec.ts › a video with library music shows a beat grid and bars snap to beats"
+      ],
+      "label": "Beat grid",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.fold",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline-transport.test.ts › Hide timeline folds the desktop tracks away",
+        "packages/artboard/src/components/video/Timeline.test.ts › on a phone the timeline starts folded and opens as a sheet over the canvas"
+      ],
+      "label": "Tracks (fold)",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.resize",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-shortcuts.spec.ts › the timeline drawn as tall as it goes leaves the canvas 240 px",
+        "packages/artboard/src/components/video/state.test.ts › the timeline leaves the canvas at least 240 px"
+      ],
+      "label": "Timeline height drag",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.scene-length-field",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline.test.ts › Enter in the Scene length field leaves it, so Ctrl+Z undoes the edit",
+        "e2e/web/video-shortcuts.spec.ts › Ctrl+Z right after Enter in Scene length undoes the length"
+      ],
+      "label": "Scene length",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "timeline.seek",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-timeline.spec.ts › the playhead shows the frame the export draws",
+        "packages/artboard/src/components/video/Timeline.test.ts › the ruler takes the focus on a press"
+      ],
+      "label": "Playhead (ruler press)",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "key.ruler-arrows",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline.test.ts › the ruler takes the focus on a press and moves the playhead with arrows, Home and End"
+      ],
+      "label": "Arrow keys on the ruler",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "key.home-end",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline.test.ts › the ruler takes the focus on a press and moves the playhead with arrows, Home and End"
+      ],
+      "label": "Home / End in the timeline",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "key.space-play",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline-transport.test.ts › Space plays and pauses, but not on a button or while typing"
+      ],
+      "label": "Space plays and pauses",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "key.s-split",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-clips.spec.ts › trimming and splitting a video on the timeline"
+      ],
+      "label": "S splits the selected clip",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "key.escape-preview",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline-transport.test.ts › Esc leaves the preview for the editing canvas"
+      ],
+      "label": "Esc leaves the preview",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "key.escape-clip-menu",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline-transport.test.ts › Esc in the tracks drops the selected audio clip"
+      ],
+      "label": "Esc closes the clip menu",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "scene.select",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/SceneStrip.test.ts › a click or Enter on a scene block selects that scene"
+      ],
+      "label": "Scene block (click, Enter)",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/SceneStrip.svelte",
+      "manual": true
+    },
+    {
+      "id": "scene.delete",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/SceneStrip.test.ts › Delete on a focused scene block deletes the scene, with Undo"
+      ],
+      "label": "Delete on a scene block",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/SceneStrip.svelte",
+      "manual": true
+    },
+    {
+      "id": "scene.length-drag",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-timeline.spec.ts › dragging a scene's edge sets its length"
+      ],
+      "label": "Scene length edge",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/SceneStrip.svelte",
+      "manual": true
+    },
+    {
+      "id": "scene.length-keys",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/SceneStrip.test.ts › the arrow keys on a scene's edge change its length"
+      ],
+      "label": "Arrow keys on the scene edge",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/SceneStrip.svelte",
+      "manual": true
+    },
+    {
+      "id": "scene.reorder",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/SceneStrip.test.ts › dragging a scene block past the next one reorders the scenes",
+        "packages/artboard/src/video/ops.test.ts › a scene length is clamped and undoable; scenes reorder"
+      ],
+      "label": "Drag a scene block",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/SceneStrip.svelte",
+      "manual": true
+    },
+    {
+      "id": "scene.add",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/SceneStrip.test.ts › Add scene adds a scene after the selected one"
+      ],
+      "label": "Add scene",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/SceneStrip.svelte",
+      "manual": true
+    },
+    {
+      "id": "scene.transition",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/SceneStrip.test.ts › a scene's transition wedge selects the scene and opens the Animate panel"
+      ],
+      "label": "Transition (wedge)",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/SceneStrip.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.move",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-timeline.spec.ts › one drag is one undo step",
+        "e2e/web/video-timeline.spec.ts › the time shows beside the pointer while a bar is dragged"
+      ],
+      "label": "Time bar drag",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.trim",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-timeline.spec.ts › dragging a time bar edge trims the element"
+      ],
+      "label": "Time bar edge",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.bar-keys",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ElementRows-keys.test.ts › a time bar's arrows move it by 0.1 s"
+      ],
+      "label": "Arrow keys / Enter on a time bar",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.step-retime",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ElementRows.test.ts › a loop's segment sits in the bar and drags the bar",
+        "packages/artboard/src/video/retime.test.ts › a step dragged past another swaps their order"
+      ],
+      "label": "Effect step drag",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.step-keys",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ElementRows-keys.test.ts › an effect step's arrows move its start"
+      ],
+      "label": "Arrow keys on an effect step",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.add-keyframe",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ElementRows.test.ts › adding a keyframe at the playhead keeps the motion unchanged",
+        "packages/artboard/src/components/video/ElementRows.test.ts › adding a keyframe with no Custom motion step makes one at the playhead"
+      ],
+      "label": "Add keyframe",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.keyframe-drag",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ElementRows.test.ts › a keyframe dragged past its step's end grows the step",
+        "packages/artboard/src/components/video/ElementRows.test.ts › the diamonds are reachable and movable with the keyboard",
+        "e2e/web/video-keyframes.spec.ts › the diamonds are reachable and movable with the keyboard"
+      ],
+      "label": "Keyframe diamond drag and keys",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.keyframe-delete-key",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ElementRows.test.ts › deleting the last keyframe removes the step"
+      ],
+      "label": "Delete on a keyframe diamond",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.keyframe-open",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ElementRows.test.ts › a click on a diamond selects its element and opens its popover"
+      ],
+      "label": "Click a diamond (opens its popover)",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.context-menu-key",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ElementRows-keys.test.ts › the menu key or Shift+F10 on a clip's bar opens its clip menu"
+      ],
+      "label": "ContextMenu / Shift+F10 on a row",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "element-row.clip-menu",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline.test.ts › a selected clip's ⋯ opens its menu"
+      ],
+      "label": "Clip menu (⋯)",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "keyframe.values",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › editing a keyframe's values and easing changes the frame at that time",
+        "e2e/web/video-keyframes.spec.ts › each keyframe edit is one undo step"
+      ],
+      "label": "Keyframe values (x, y, scale, turn, opacity…)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte",
+      "manual": true
+    },
+    {
+      "id": "keyframe.clip",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › editing a keyframe's values and easing changes the frame at that time"
+      ],
+      "label": "Clip (%)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte",
+      "manual": true
+    },
+    {
+      "id": "keyframe.time",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › a keyframe's time field moves it and Delete keyframe removes it"
+      ],
+      "label": "Time",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte",
+      "manual": true
+    },
+    {
+      "id": "keyframe.delete",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › a keyframe's time field moves it and Delete keyframe removes it"
+      ],
+      "label": "Delete keyframe",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte",
+      "manual": true
+    },
+    {
+      "id": "keyframe-easing.linear",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "label": "Linear",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte",
+      "manual": true
+    },
+    {
+      "id": "keyframe-easing.settle",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte"
+    },
+    {
+      "id": "keyframe-easing.reveal",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte"
+    },
+    {
+      "id": "keyframe-easing.glide",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte"
+    },
+    {
+      "id": "keyframe-easing.leave",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte"
+    },
+    {
+      "id": "keyframe-easing.overshoot",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte"
+    },
+    {
+      "id": "keyframe-easing.ink",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte"
+    },
+    {
+      "id": "keyframe-easing.classic",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte"
+    },
+    {
+      "id": "keyframe-easing.spring-gentle",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte"
+    },
+    {
+      "id": "keyframe-easing.spring-bouncy",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte"
+    },
+    {
+      "id": "keyframe-easing.spring-snappy",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/KeyframePopover.test.ts › each easing of the menu is stored on the keyframe and shapes the motion after it"
+      ],
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/KeyframePopover.svelte"
+    },
+    {
+      "id": "clip-menu.split",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline.test.ts › the transport's Split splits it at the playhead"
+      ],
+      "label": "Split at the playhead",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/video/ClipMenu.svelte",
+      "manual": true
+    },
+    {
+      "id": "clip.speed",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/video/ops.test.ts › the media clip edits change the document through undoable operations",
+        "e2e/web/video-clips.spec.ts › a trimmed, sped-up clip exports with its sound"
+      ],
+      "label": "Speed",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/ClipFields.svelte",
+      "manual": true
+    },
+    {
+      "id": "clip.mute",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ClipFields.test.ts › Mute mutes the clip and unchecking it unmutes"
+      ],
+      "label": "Mute",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/ClipFields.svelte",
+      "manual": true
+    },
+    {
+      "id": "clip.volume",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ClipFields.test.ts › Volume sets the clip volume from 0 to 100 %"
+      ],
+      "label": "Volume",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/ClipFields.svelte",
+      "manual": true
+    },
+    {
+      "id": "clip.fade-in",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ClipFields.test.ts › Fade in and Fade out are seconds stored as ms"
+      ],
+      "label": "Fade in (s)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/ClipFields.svelte",
+      "manual": true
+    },
+    {
+      "id": "clip.fade-out",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ClipFields.test.ts › Fade in and Fade out are seconds stored as ms"
+      ],
+      "label": "Fade out (s)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/ClipFields.svelte",
+      "manual": true
+    },
+    {
+      "id": "clip.loop",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/ClipFields.test.ts › Loop turns looping on and off"
+      ],
+      "label": "Loop",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/ClipFields.svelte",
+      "manual": true
+    },
+    {
+      "id": "clip.trim",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-clips.spec.ts › trimming and splitting a video on the timeline",
+        "packages/artboard/src/video/media-clip.test.ts › trimming the left edge moves start and offset together and Alt slips"
+      ],
+      "label": "Clip edge trim (Alt slips)",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/ElementRows.svelte",
+      "manual": true
+    },
+    {
+      "id": "clip.drop",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-clips.spec.ts › a dropped video becomes a clip the scene's length",
+        "packages/artboard/src/video/media-clip.test.ts › a video dropped on an empty scene gives the scene its length"
+      ],
+      "label": "Drop a video on a scene",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/video/media-clip.ts",
+      "manual": true
+    },
+    {
+      "id": "clip.turn-speed",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/turn-field.test.ts › the Turn speed field sets a 3D clip's turn in one undo step"
+      ],
+      "label": "Turn speed (°/s)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/TurnField.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-lane.add-sound",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/audio/AddClipMenu.test.ts › a built-in sound added on the Sound effects lane is a clip at the playhead",
+        "e2e/web/video-audio.spec.ts › a built-in sound added on the Sound effects lane is a clip at the playhead"
+      ],
+      "label": "Add to Sound effects: a built-in sound",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/audio/AddClipMenu.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-lane.preview-sound",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/audio/AddClipMenu.test.ts › a built-in sound added on the Sound effects lane is a clip at the playhead"
+      ],
+      "label": "Play sound",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/audio/AddClipMenu.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-lane.record",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/audio/AddClipMenu-take.test.ts › Record counts in 3-2-1, records, and Stop puts a Voice recording",
+        "packages/artboard/src/components/video/audio/AddClipMenu-take.test.ts › Stop during the count-in records nothing",
+        "packages/artboard/src/components/video/audio/AddClipMenu.test.ts › Record asks for the microphone only when pressed"
+      ],
+      "label": "Record",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/audio/AddClipMenu.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-lane.upload",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/audio/AddClipMenu-take.test.ts › Upload audio on the %s lane adds the file as a clip",
+        "packages/artboard/src/components/video/audio/AddClipMenu-take.test.ts › a file that is not audio is refused on the lane"
+      ],
+      "label": "Upload audio (Sound effects / Voice)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/audio/AddClipMenu.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-lane.full-refusal",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/audio/AddClipMenu.test.ts › a full video says why the clip cannot be added"
+      ],
+      "label": "Add when 64 clips exist",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/audio/AddClipMenu.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-lane.escape",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/audio/AddClipMenu.test.ts › Esc closes the menu"
+      ],
+      "label": "Esc closes the add menu",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/audio/AddClipMenu.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.move-trim",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › dragging a clip moves it, and its edges trim"
+      ],
+      "label": "Audio clip drag and edges",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.keys",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › a clip's keys: arrows move it"
+      ],
+      "label": "Arrow keys / Enter on an audio clip",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.volume",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › the settings popover sets the clip's volume, fades and loop"
+      ],
+      "label": "Volume",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.fade-in",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › the settings popover sets the clip's volume, fades and loop"
+      ],
+      "label": "Fade in (s)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.fade-out",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › the settings popover sets the clip's volume, fades and loop"
+      ],
+      "label": "Fade out (s)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.loop",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › the settings popover sets the clip's volume, fades and loop"
+      ],
+      "label": "Loop",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.delete",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › the settings popover sets the clip's volume, fades and loop",
+        "packages/artboard/src/components/video/AudioLanes.test.ts › a clip's keys: arrows move it"
+      ],
+      "label": "Delete (button and key)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.dropped-file",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/Timeline.test.ts › an audio file added in a video becomes a Music clip at the playhead"
+      ],
+      "label": "An audio file added elsewhere becomes a Music clip",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/Timeline.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.open",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog.test.ts › the Music lane opens the music picker with nothing selected"
+      ],
+      "label": "Add to Music",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.search",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › the search box asks the library for the words typed"
+      ],
+      "label": "Search the music library",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.preview",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › a piece's play button previews that piece"
+      ],
+      "label": "Play a library piece",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.choose",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog.test.ts › rendering library music shows its progress as a percentage",
+        "packages/artboard/src/video/clips.test.ts › a library piece keeps its id, volume and loop",
+        "e2e/web/video-timeline.spec.ts › a video with library music shows a beat grid"
+      ],
+      "label": "Choose a library piece",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.upload",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-audio.spec.ts › an uploaded file becomes a Music clip"
+      ],
+      "label": "Upload audio",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.start",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › the Music lane gets a clip with the trim, fades, volume and loop chosen",
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › a page's background music keeps the trim and fades"
+      ],
+      "label": "Start (s)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.end",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › the Music lane gets a clip with the trim, fades, volume and loop chosen",
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › a page's background music keeps the trim and fades"
+      ],
+      "label": "End (s)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.fade-in",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › the Music lane gets a clip with the trim, fades, volume and loop chosen",
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › a page's background music keeps the trim and fades"
+      ],
+      "label": "Fade in (s)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.fade-out",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › the Music lane gets a clip with the trim, fades, volume and loop chosen",
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › a page's background music keeps the trim and fades"
+      ],
+      "label": "Fade out (s)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.volume",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › the Music lane gets a clip with the trim, fades, volume and loop chosen",
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › a page's background music keeps the trim and fades"
+      ],
+      "label": "Volume",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.loop",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › the Music lane gets a clip with the trim, fades, volume and loop chosen",
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › does not loop with Loop off"
+      ],
+      "label": "Loop",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.apply",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog.test.ts › applying the page's own music again renders its edited score and keeps it",
+        "e2e/web/video-audio.spec.ts › an uploaded file becomes a Music clip"
+      ],
+      "label": "Apply",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "music.cancel",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › Cancel closes the picker and adds nothing"
+      ],
+      "label": "Cancel",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/BackgroundMusicDialog.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.add",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow.test.ts › the Captions row adds, edits, moves and removes cues",
+        "packages/artboard/src/components/video/CaptionRow.test.ts › + at a taken playhead adds the cue in the next gap"
+      ],
+      "label": "Add a caption at the playhead",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.edit-text",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow.test.ts › the Captions row adds, edits, moves and removes cues",
+        "e2e/web/video-captions.spec.ts › adding, editing and trimming a cue on the Captions row"
+      ],
+      "label": "Caption text (Enter, F2, Esc)",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.move-trim",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-captions.spec.ts › adding, editing and trimming a cue on the Captions row"
+      ],
+      "label": "Caption drag and edges",
+      "surface": "timeline",
+      "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.keys",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-shortcuts.spec.ts › a clicked caption takes Delete and the arrow keys"
+      ],
+      "label": "Delete and arrow keys on a cue",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.import",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-captions.spec.ts › an imported SRT shows in the preview at its times",
+        "packages/artboard/src/video/subtitles.test.ts › SRT and VTT read and write the same cues"
+      ],
+      "label": "Import subtitles…",
+      "surface": "menu",
+      "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.export-srt",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › Export subtitles (.srt) saves the captions as an SRT file",
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › the export items are off without captions"
+      ],
+      "label": "Export subtitles (.srt)",
+      "surface": "menu",
+      "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.export-vtt",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › Export subtitles (.vtt) saves a WebVTT file with the same cues"
+      ],
+      "label": "Export subtitles (.vtt)",
+      "surface": "menu",
+      "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.remove-all",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › Remove all captions empties the row as one undo step"
+      ],
+      "label": "Remove all captions",
+      "surface": "menu",
+      "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.style-open",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › Caption style… opens the style popover"
+      ],
+      "label": "Caption style…",
+      "surface": "menu",
+      "defined": "packages/artboard/src/components/video/CaptionRow.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.style-font",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › the Font control sets the captions font"
+      ],
+      "label": "Font",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.style-size",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › each style control changes the style"
+      ],
+      "label": "Size",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.style-color",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › each style control changes the style"
+      ],
+      "label": "Text color",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.style-behind",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › each style control changes the style"
+      ],
+      "label": "Behind the text",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.style-position",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › each style control changes the style"
+      ],
+      "label": "Position",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
+      "manual": true
+    },
+    {
+      "id": "size-chooser.choose",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/SizeChooser.test.ts › choosing 9:16 makes the video vertical in one undo step"
+      ],
+      "label": "Video size (16:9, 9:16, 1:1)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/SizeChooser.svelte",
+      "manual": true
+    },
+    {
+      "id": "play-full-screen.escape",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/PlayFullScreen.test.ts › Play full screen plays the video from the playhead over the window and Escape returns"
+      ],
+      "label": "Esc ends Play full screen",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/video/PlayFullScreen.svelte",
+      "manual": true
+    },
+    {
+      "id": "uploads.import-hyperframes",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/panels/UploadsPanel-hyperframes.test.ts › the button opens the file chooser, and the composition becomes a scene",
+        "packages/artboard/src/components/panels/UploadsPanel-hyperframes.test.ts › a file with no composition changes nothing",
+        "packages/artboard/src/export/hyperframes/read.test.ts › an imported scene goes after the last scene"
+      ],
+      "label": "Import HyperFrames composition",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/UploadsPanel.svelte",
+      "manual": true
+    },
+    {
+      "id": "export-format.video",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-export.spec.ts › a 3-slide animated deck exports to",
+        "e2e/web/video-export.spec.ts › a video document's music clip is in the exported WebM",
+        "packages/artboard/src/components/dialogs/ExportDialog.test.ts › a video document opens Export on Video with all its scenes"
+      ],
+      "label": "Video",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/export-formats.ts"
+    },
+    {
+      "id": "export-format.gif",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-export.spec.ts › an animated deck exports to a looping GIF of the planned length",
+        "packages/artboard/src/export/video/encoder.test.ts › a GIF merges identical frames and loops"
+      ],
+      "label": "Animated GIF",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/export-formats.ts"
+    },
+    {
+      "id": "export-format.hyperframes",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/export/hyperframes/write.test.ts › a two-scene video exports a composition",
+        "e2e/web/video-model3d-html.spec.ts › the HyperFrames export of a moving 3D model"
+      ],
+      "label": "HyperFrames (HTML)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/export-formats.ts"
+    },
+    {
+      "id": "export-format.remotion",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-remotion.spec.ts › the Export dialog downloads a Remotion project of a video",
+        "packages/artboard/src/export/remotion/write.test.ts › a video exports a Remotion project with its files"
+      ],
+      "label": "Remotion project (.zip)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/export-formats.ts"
+    },
+    {
+      "id": "export-as.mp4",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-export.spec.ts › a 3-slide animated deck exports to",
+        "e2e/web/video-export.spec.ts › a deck with sound effects exports to MP4 with an audio track"
+      ],
+      "label": "MP4",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte"
+    },
+    {
+      "id": "export-as.webm",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-export.spec.ts › a 3-slide animated deck exports to",
+        "e2e/web/video-export.spec.ts › a video document's music clip is in the exported WebM"
+      ],
+      "label": "WebM",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte"
+    },
+    {
+      "id": "export-as.apng",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-export.spec.ts › an animated deck exports to APNG and animated WebP of the planned length",
+        "packages/artboard/src/export/video/animated-image.test.ts › an APNG has a frame per change"
+      ],
+      "label": "APNG",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte"
+    },
+    {
+      "id": "export-as.webp",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-export.spec.ts › an animated deck exports to APNG and animated WebP of the planned length",
+        "packages/artboard/src/export/video/animated-image.test.ts › an animated WebP has a frame per change"
+      ],
+      "label": "WebP",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte"
+    },
+    {
+      "id": "export-option.resolution",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/export/video/plan.test.ts › 720p and 1080p are the short side; the page size is capped at 4K"
+      ],
+      "label": "Resolution",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte",
+      "manual": true
+    },
+    {
+      "id": "export-option.frame-rate",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/ExportDialog-motion.test.ts › 60 fps exports the video at 60 frames a second",
+        "packages/artboard/src/components/dialogs/ExportDialog-motion.test.ts › an animated GIF exports at 15 fps when chosen",
+        "e2e/web/video-export.spec.ts › a 3-slide animated deck exports to"
+      ],
+      "label": "Frame rate",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte",
+      "manual": true
+    },
+    {
+      "id": "export-option.seconds-per-page",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/export/video/plan.test.ts › the seconds per page apply only to pages without their own time",
+        "packages/artboard/src/components/dialogs/ExportDialog.test.ts › Seconds per page is offered for a design but not in a video document"
+      ],
+      "label": "Seconds per page",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte",
+      "manual": true
+    },
+    {
+      "id": "export-option.sound",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/dialogs/ExportDialog-motion.test.ts › Sound off exports none",
+        "e2e/web/video-export.spec.ts › a deck with sound effects exports to MP4 with an audio track of the planned length"
+      ],
+      "label": "Sound",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte",
+      "manual": true
+    },
+    {
+      "id": "export-option.captions",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-captions.spec.ts › a video exports with burned-in captions and an SRT file",
+        "packages/artboard/src/export/video/captions.test.ts › the caption at a time is drawn over the scene"
+      ],
+      "label": "Captions (burned in)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte",
+      "manual": true
+    },
+    {
+      "id": "export-option.subtitle-file",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-captions.spec.ts › a video exports with burned-in captions and an SRT file"
+      ],
+      "label": "Subtitle file (.srt)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte",
+      "manual": true
+    },
+    {
+      "id": "export.cancel",
+      "status": "covered",
+      "tests": [
+        "e2e/web/video-export.spec.ts › Cancel stops a video export and saves nothing"
+      ],
+      "label": "Cancel a video export",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
+      "manual": true
+    }
+  ]
+}

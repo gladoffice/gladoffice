@@ -131,8 +131,8 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   percentage is a button that sets 100 % (as Ctrl/⌘+1), and while a selection exists the
   size of its bounds shows beside the picture's size ("Selection 120 × 80 px").
   Acceptance (`tests/status-bar.test.ts`): `a small picture fits at a whole zoom up to
-  800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `the
-  percentage sets 100 %`, `the status bar shows the selection's size while there is one`.
+800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `the
+percentage sets 100 %`, `the status bar shows the selection's size while there is one`.
   On touch (usability review, 2026-11-13) a second finger drops what the first one started
   (a stroke leaves no trace and no undo step) and the two fingers pinch to zoom about their
   middle and pan; nothing is drawn until every finger has lifted.
@@ -176,10 +176,10 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   not written), so saving and reopening, Apply in the Edit image modal and the AI see
   pixels. Texts the AI's `text` op draws are text layers too. Acceptance
   (`tests/text-edit.test.ts`): `a committed text keeps its source on its layer`, `a click
-  with the Text tool on a text layer reopens its text and settings`, `editing a text
-  redraws its layer in one undo step that brings back the old text`, `Escape or an empty
-  text leaves the text layer as it was`, `a moved text reopens where it is now`, `a
-  duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec.ts`):
+with the Text tool on a text layer reopens its text and settings`, `editing a text
+redraws its layer in one undo step that brings back the old text`, `Escape or an empty
+text leaves the text layer as it was`, `a moved text reopens where it is now`, `a
+duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec.ts`):
   `a committed text is edited again with the Text tool and undo brings back the old text`.
 - **Rectangle select** (owner, 2026-11-11): dragging draws a rectangle selection; Shift
   while dragging keeps it square; a click without a drag deselects. Shift at the start of
@@ -221,7 +221,7 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   to where the replacement should come from: while dragging, the outline follows the
   pointer and the area under it shows in place as a preview (built again only when the
   offset moves, not at every redraw of the marching ants; `the Patch preview is built once
-  per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the selected
+per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the selected
   area takes the texture of the source area and is blended into its surroundings at the
   edge (the difference between source and destination along the outline is spread over
   the inside by a membrane, i.e. a Poisson-style seamless clone), so colour and light
@@ -323,8 +323,8 @@ Shift+letter steps through the group's tools.
   picture, is left to the shell (each file opens in its own tab, as before). A file that
   does not decode says the editor's cannot-open message. Acceptance (`tests/menus-drop.test.ts`):
   `the Edit, Select, Image and Filter menus sit in the head row after File`, `a picture
-  dropped on the canvas becomes a new layer in one undo step`, `a drop of another file is
-  left to the shell`.
+dropped on the canvas becomes a new layer in one undo step`, `a drop of another file is
+left to the shell`.
 - Every rail button, flyout row and menu row shows its shortcut in its tooltip or at the
   end of the row.
 
@@ -482,10 +482,10 @@ form of the platform.
 | Ctrl+E                                       | merge down                                                                                                                                |
 | Ctrl+Shift+N, Ctrl+Alt+Shift+N               | new layer                                                                                                                                 |
 | Ctrl+M, Ctrl+L; Ctrl+U; Ctrl+I; Ctrl+Shift+U | curves; hue/saturation; invert colours; desaturate                                                                                        |
-| Ctrl+Z; Ctrl+Y, Ctrl+Shift+Z; Ctrl+Alt+Z     | undo (inside a pending operation: its last adjustment, then the operation); redo (step forward); step backward                           |
+| Ctrl+Z; Ctrl+Y, Ctrl+Shift+Z; Ctrl+Alt+Z     | undo (inside a pending operation: its last adjustment, then the operation); redo (step forward); step backward                            |
 | Ctrl+0; Ctrl+1, Ctrl+Alt+0; Ctrl+=, Ctrl+−   | fit; 100 %; zoom in, out (`+` and `−` alone too)                                                                                          |
 | Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
-| Enter; Escape                                | commit (transform, crop, warp, text with Ctrl, outlines, a dialog's OK); cancel the whole pending operation                              |
+| Enter; Escape                                | commit (transform, crop, warp, text with Ctrl, outlines, a dialog's OK); cancel the whole pending operation                               |
 | Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Image tab only; the shared File menu's own keys)                                                                           |
 | Ctrl+X, Ctrl+C, Ctrl+V                       | cut, copy; paste a picture as a new layer (Cut, copy and paste, below)                                                                    |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
@@ -497,7 +497,7 @@ form of the platform.
   nudge can take longer than a second to apply, still joins (WebKit E2E flake, 2026-11-14).
   Inside a pending free transform the nudges move its frame instead, a run of them as one
   adjustment. Acceptance (`tests/pending.test.ts`): `a run of slow nudges is still one undo
-  step: the second counts from the end of the last`.
+step: the second counts from the end of the last`.
 - **Enter on a button** (usability review, 2026-11-13): a focused button takes its own
   Enter, except a button of the options bar that is neither a Cancel nor a menu (Flip,
   Rotate, Swap sides): there Enter applies what is under way (a transform, a crop, an
@@ -800,7 +800,7 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
   dialog on an AI save; owner decision, 2026-11-14, #20) never opens the dialog: it takes
   the quality the dialog would start at (the one chosen last for that file and type, else
   the default). Acceptance (`tests/save-dialogs.test.ts`): `an AI Save As JPEG takes the
-  last quality without the dialog`.
+last quality without the dialog`.
 - **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
   format but PSD, the notice says once a tab: "Saved as one flat image: only a PSD file keeps
   the layers."
@@ -825,9 +825,9 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
   (Ctrl+R by the browser's reload, Ctrl+L by Levels and the browser's address bar, R by
   the Blur group).
   Acceptance (`tests/turn.test.ts`): `rotating the image turns every layer and swaps the
-  canvas sides in one undo step`, `flipping the image mirrors every layer and the
-  selection`, `rotating 180° turns every layer mask with its layer`, `the Image menu turns
-  the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
+canvas sides in one undo step`, `flipping the image mirrors every layer and the
+selection`, `rotating 180° turns every layer mask with its layer`, `the Image menu turns
+the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
   `Image › Rotate 90° right makes a landscape image portrait and undo brings it back`.
 - **Fit canvas to content** (Image menu, after the five rows above; owner decision,
   2026-11-13): the canvas becomes the smallest box that holds every pixel layer's content
@@ -840,8 +840,8 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
   transparent picture) or the content already reaches all four edges, nothing changes and
   no step is recorded. A pending edit is applied first, as for Rotate. No keyboard
   shortcut. Acceptance (`tests/turn.test.ts`): `fitting the canvas trims the transparent
-  edges of every layer in one undo step`, `fitting the canvas leaves an empty or a full
-  picture as it is`.
+edges of every layer in one undo step`, `fitting the canvas leaves an empty or a full
+picture as it is`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
@@ -955,8 +955,9 @@ CLI/MCP tool is first called.
   - **layer:** add, duplicate, delete, rename, reorder, visibility, opacity, blend mode,
     group, add a mask from the selection, merge down, set the active layer;
   - **paint:** fill the selection or layer with a colour, gradient, a shape, text (with
-    its options). Fill, gradient and shape paint the layer's pixels, never its mask; the
-    guide says so on each of them and on the group;
+    its options). Fill, gradient and shape paint the layer's pixels, never its mask, in
+    full colour, also while the user has the mask as the paint target (owner decision,
+    2026-11-17); text adds a layer; the guide says so on each of them and on the group;
   - **picture:** remove background; insert a library picture as a layer (a name from the
     existing `picture_search`). Remove background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
@@ -1042,7 +1043,7 @@ Save writes back into the host document (shell.md, Linked tabs).
 - Docs and Sheets open the tab through one helper, `openLinkedPicture` in
   `@gladoffice/ui/linked-picture`: `<picture>.jpg` for a JPEG, `<picture>.png` otherwise, a
   data URL read without a fetch; each host passes its own Save. Acceptance: `opens a data URL
-  picture as a PNG file named after the picture, without fetching it`
+picture as a PNG file named after the picture, without fetching it`
   (`packages/ui/tests/linked-picture.test.ts`).
 - **Edit in the Music editor** (Design, Website & App, Slides: on a page's background
   music, editors/design-objects.md, Background music) opens the piece in a linked Music tab the same way;
@@ -1104,7 +1105,7 @@ mirrored as its irot and imir say, once`.
   `tiffStructureOk` in docx-engine): at most 64 directories reached once each, at most
   1,000 tags a directory, every value inside the file, every page at most 16,384 px a
   side and 150 million pixels; maker notes are not read. Acceptance: `a hostile TIFF is
-  refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (security
+refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (security
   review 2026-11-13).
 - **AVIF out** with jSquash's encoder (Apache-2.0; libavif and libaom, BSD-2-Clause), its
   single-threaded WebAssembly build.
@@ -1349,7 +1350,6 @@ E2E (`e2e/web/image-editor-pending.spec.ts`, Chromium):
 - `image content-aware fill shows a percentage and Cancel leaves the picture and its undo history unchanged`
 - `image Patch shows a percentage and Cancel leaves the picture and its undo history unchanged`, `image Select subject shows its step and Cancel leaves the selection and its undo history unchanged` (`e2e/web/image-editor-long-actions.spec.ts`)
 - `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
-
 
 `tools/tests/check-web-build-lazy.test.mjs`: `the picture formats stay out of the picture
 editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out

@@ -1,0 +1,2970 @@
+{
+  "area": "image",
+  "strict": true,
+  "sources": [
+    {
+      "id": "tools",
+      "files": [
+        "packages/image-editor/src/tools/registry.ts"
+      ],
+      "pattern": "^  (\\w+): \\{ group: '",
+      "flags": "m",
+      "prefix": "tool.",
+      "min": 30
+    },
+    {
+      "id": "pack-commands",
+      "files": [
+        "packages/image-editor/src/packs/*.ts"
+      ],
+      "pattern": "id: '(\\w+)',\\s+name: '\\w+',\\s+menu:",
+      "prefix": "command.",
+      "min": 15
+    },
+    {
+      "id": "pack-modes",
+      "files": [
+        "packages/image-editor/src/packs/*.ts"
+      ],
+      "pattern": "id: '(\\w+)',\\s+name: '\\w+',\\s+tool:",
+      "prefix": "mode."
+    },
+    {
+      "id": "pack-panels",
+      "files": [
+        "packages/image-editor/src/packs/*.ts"
+      ],
+      "pattern": "id: '(\\w+)', name: '\\w+', component",
+      "prefix": "panel."
+    },
+    {
+      "id": "key-table",
+      "files": [
+        "packages/image-editor/src/keys.ts"
+      ],
+      "pattern": "id: '(\\w+)',\\s+section:",
+      "prefix": "key.",
+      "min": 30
+    },
+    {
+      "id": "menus",
+      "files": [
+        "packages/image-editor/src/editor/PopupMenus.svelte"
+      ],
+      "pattern": "@render row\\(`?\\$?\\{?ed\\.t\\('(\\w+)'\\)",
+      "prefix": "menu.",
+      "min": 15
+    },
+    {
+      "id": "adjustment-layer-menu",
+      "files": [
+        "packages/image-editor/src/adjust/*.adjustment.ts"
+      ],
+      "pattern": "^  id: '(\\w+)'",
+      "flags": "m",
+      "prefix": "adjustmentLayer.",
+      "min": 10
+    },
+    {
+      "id": "layer-actions",
+      "files": [
+        "packages/image-editor/src/editor/LayersColumn.svelte"
+      ],
+      "pattern": "aria-label=\\{ed\\.t\\('(\\w+)'\\)\\} title=",
+      "prefix": "layers.",
+      "min": 8
+    },
+    {
+      "id": "full-layers-panel",
+      "files": [
+        "packages/image-editor/src/layers/LayersPanel.svelte"
+      ],
+      "pattern": "onclick=\\{\\(\\) => (\\w+)\\(doc",
+      "prefix": "layers."
+    },
+    {
+      "id": "status-bar",
+      "files": [
+        "packages/image-editor/src/editor/StatusBar.svelte"
+      ],
+      "pattern": "title=\\{`\\$\\{ed\\.t\\('(\\w+)'\\)",
+      "prefix": "status."
+    },
+    {
+      "id": "tool-rail",
+      "files": [
+        "packages/image-editor/src/editor/ToolRail.svelte"
+      ],
+      "pattern": "aria-label=\\{ed\\.t\\('(\\w+)'\\)\\} title=",
+      "prefix": "rail."
+    },
+    {
+      "id": "transform-options",
+      "files": [
+        "packages/image-editor/src/editor/OptionsBar.svelte"
+      ],
+      "pattern": "title=\\{ed\\.t\\('(\\w+)'\\)\\} aria-label",
+      "prefix": "options.transform."
+    },
+    {
+      "id": "modal",
+      "files": [
+        "packages/image-editor/src/ImageModal.svelte"
+      ],
+      "pattern": "onclick=\\{[^}]*\\}[^>\\n]*data-pe-([a-z-]+)",
+      "prefix": "modal."
+    },
+    {
+      "id": "start-card",
+      "files": [
+        "packages/image-editor/src/StartCard.svelte"
+      ],
+      "pattern": "onclick=\\{[^\\n]*?data-pe-start-([a-z]+)",
+      "prefix": "start."
+    },
+    {
+      "id": "file-menu",
+      "files": [
+        "packages/image-editor/src/shell.svelte.ts"
+      ],
+      "pattern": "label: `?\\$?\\{?text\\(strings, code, '(\\w+)'\\)",
+      "prefix": "file."
+    },
+    {
+      "id": "save-formats",
+      "files": [
+        "packages/image-editor/src/save-formats.ts"
+      ],
+      "pattern": "\\{ id: '(\\w+)', extensions",
+      "prefix": "save.",
+      "min": 10
+    },
+    {
+      "id": "agent-tools",
+      "files": [
+        "packages/image-editor/src/agent/surface.ts"
+      ],
+      "pattern": "^\\s+name: '(\\w+)',$",
+      "flags": "m",
+      "prefix": "agent."
+    },
+    {
+      "id": "ops",
+      "files": [
+        "packages/image-editor/src/agent/catalog.ts"
+      ],
+      "pattern": "op: '(\\w+)'",
+      "prefix": "op.",
+      "min": 30
+    },
+    {
+      "id": "adjust-ops",
+      "files": [
+        "packages/image-editor/src/adjust/*.adjustment.ts"
+      ],
+      "pattern": "^  id: '(\\w+)'",
+      "flags": "m",
+      "prefix": "op.",
+      "min": 10
+    },
+    {
+      "id": "filter-ops",
+      "files": [
+        "packages/image-editor/src/filters/gaussian-blur.ts",
+        "packages/image-editor/src/filters/unsharp-mask.ts",
+        "packages/image-editor/src/filters/add-noise.ts",
+        "packages/image-editor/src/filters/reduce-noise.ts",
+        "packages/image-editor/src/filters/pixelate.ts"
+      ],
+      "pattern": "^  name: '(\\w+)'",
+      "flags": "m",
+      "prefix": "op.",
+      "min": 5
+    }
+  ],
+  "commands": [
+    {
+      "id": "tool.move",
+      "label": "move",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/pending.test.ts › a Move drag and a run of nudges are one undo step each",
+        "e2e/web/image-editor-pending.spec.ts › move: a drag and a run of nudges are one undo step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.selectRect",
+      "label": "selectRect",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › rectangle select makes a rectangle mask, Shift adds and Alt subtracts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.selectEllipse",
+      "label": "selectEllipse",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/select-tools.test.ts › ellipse select makes an antialiased ellipse mask",
+        "e2e/web/image-editor.spec.ts › the tool rail"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.lasso",
+      "label": "lasso",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › lasso select fills the closed outline into the mask"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.lassoPolygon",
+      "label": "lassoPolygon",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/select-tools.test.ts › polygonal lasso closes its corners into the mask"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.lassoMagnetic",
+      "label": "lassoMagnetic",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/select-tools.test.ts › magnetic lasso follows an edge between two anchors"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.quickSelect",
+      "label": "quickSelect",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/select2.test.ts › quick selection grows over similar colours and stops at an edge",
+        "e2e/web/image-editor-select2.spec.ts › quick selection selects a part of a picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.selectColor",
+      "label": "selectColor",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › select by colour picks connected pixels within the tolerance"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.crop",
+      "label": "crop",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/select-tools.test.ts › crop cuts every layer to the frame as one undo step",
+        "packages/image-editor/tests/select-tools.test.ts › crop aspect presets keep the frame",
+        "packages/image-editor/tests/select-tools.test.ts › straighten turns the picture",
+        "e2e/web/image-editor-select.spec.ts › crop with an aspect preset"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.picker",
+      "label": "picker",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › the Eyedropper sets the foreground from the picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.spotHeal",
+      "label": "spotHeal",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/retouch-tools.test.ts › spot healing fills the painted area from the pixels round it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.heal",
+      "label": "heal",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/retouch-tools.test.ts › healing brush keeps the source texture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.patch",
+      "label": "patch",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › patch moves the source texture into the selection",
+        "e2e/web/image-editor.spec.ts › moved in by Patch"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.contentAwareFill",
+      "label": "contentAwareFill",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › content-aware fill fills the selection from the rest of the picture",
+        "e2e/web/image-editor-pending.spec.ts › content-aware fill: Ctrl+Z and Escape drop the outline"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.brush",
+      "label": "brush",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › a smoothed stroke trails the pointer and pressure scales the dab",
+        "e2e/web/image-editor.spec.ts › the picture editor draws, undoes and saves a PNG"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.stamp",
+      "label": "stamp",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/retouch-tools.test.ts › clone stamp copies from the Alt-clicked source",
+        "e2e/web/image-editor-retouch.spec.ts › the clone stamp copies"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.eraser",
+      "label": "eraser",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › the eraser lowers alpha inside the selection only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.gradient",
+      "label": "gradient",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › gradient draws linear, radial, angle and diamond",
+        "e2e/web/image-editor-paint.spec.ts › a gradient and a shape are drawn"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.bucket",
+      "label": "bucket",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › paint bucket fills connected pixels within the tolerance"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.blur",
+      "label": "blur",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › blur softens and sharpen strengthens an edge"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.sharpen",
+      "label": "sharpen",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › blur softens and sharpen strengthens an edge"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.smudge",
+      "label": "smudge",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › smudge carries colour along the stroke",
+        "packages/image-editor/tests/warp.test.ts › smudge with finger painting starts from the foreground colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.dodge",
+      "label": "dodge",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › dodge lightens and burn darkens"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.burn",
+      "label": "burn",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › dodge lightens and burn darkens"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.text",
+      "label": "text",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/text.test.ts › vertical text runs top to bottom",
+        "packages/image-editor/tests/text-edit.test.ts › editing a text redraws its layer in one undo step",
+        "e2e/web/image-editor-text.spec.ts › vertical text with a stroke and a shadow becomes a layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.pen",
+      "label": "pen",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/pen.test.ts › a pen path with smooth points becomes a selection, a fill and a stroke",
+        "e2e/web/image-editor-pen.spec.ts › a pen path selects a part of a picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.shapeRect",
+      "label": "shapeRect",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › shapes draw rectangle, rounded rectangle, ellipse, polygon, star, line and arrow"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.shapeRounded",
+      "label": "shapeRounded",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › shapes draw rectangle, rounded rectangle, ellipse, polygon, star, line and arrow"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.shapeEllipse",
+      "label": "shapeEllipse",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › shapes draw rectangle, rounded rectangle, ellipse, polygon, star, line and arrow"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.shapePolygon",
+      "label": "shapePolygon",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › shapes draw rectangle, rounded rectangle, ellipse, polygon, star, line and arrow"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.shapeStar",
+      "label": "shapeStar",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › shapes draw rectangle, rounded rectangle, ellipse, polygon, star, line and arrow"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.shapeLine",
+      "label": "shapeLine",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › shapes draw rectangle, rounded rectangle, ellipse, polygon, star, line and arrow"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.shapeArrow",
+      "label": "shapeArrow",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/paint-tools.test.ts › shapes draw rectangle, rounded rectangle, ellipse, polygon, star, line and arrow"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.hand",
+      "label": "hand",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › the Hand tool and Space held drag the picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.zoomTool",
+      "label": "zoomTool",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › the Zoom tool zooms in about the click"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.brightnessContrast",
+      "label": "brightnessContrast",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust.test.ts › brightness and contrast map the channels through one table",
+        "packages/image-editor/tests/adjust.test.ts › an adjustment keeps to the selection and is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.hueSaturation",
+      "label": "hueSaturation",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust.test.ts › hue, saturation and lightness shift the colours"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.curves",
+      "label": "curves",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust.test.ts › curves interpolate the points monotonically",
+        "e2e/web/image-editor-adjust.spec.ts › curves previews live, OK applies"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.invertColors",
+      "label": "invertColors",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust.test.ts › invert colours and desaturate keep alpha",
+        "packages/image-editor/tests/adjust.test.ts › an adjustment keeps to the selection and is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.desaturate",
+      "label": "desaturate",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust.test.ts › invert colours and desaturate keep alpha",
+        "packages/image-editor/tests/adjust.test.ts › an adjustment keeps to the selection and is one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.levels",
+      "label": "levels",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › levels, colour balance, black and white, threshold and gradient map change the colours",
+        "e2e/web/image-editor-adjust2.spec.ts › levels previews, applies and undoes, and Ctrl+L opens it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.colorBalance",
+      "label": "colorBalance",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › levels, colour balance, black and white, threshold and gradient map change the colours",
+        "packages/image-editor/tests/adjust2.test.ts › every new dialog opens and its Reset gives the defaults back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.blackAndWhite",
+      "label": "blackAndWhite",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › levels, colour balance, black and white, threshold and gradient map change the colours",
+        "packages/image-editor/tests/adjust2.test.ts › every new dialog opens and its Reset gives the defaults back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.threshold",
+      "label": "threshold",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › levels, colour balance, black and white, threshold and gradient map change the colours",
+        "packages/image-editor/tests/adjust2.test.ts › every new dialog opens and its Reset gives the defaults back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.gradientMap",
+      "label": "gradientMap",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › levels, colour balance, black and white, threshold and gradient map change the colours",
+        "packages/image-editor/tests/adjust2.test.ts › every new dialog opens and its Reset gives the defaults back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.libraryInsert",
+      "label": "libraryInsert",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/library.ts",
+      "tests": [
+        "packages/image-editor/tests/library.test.ts › insert from the picture library adds a fitted layer as one undo step",
+        "e2e/web/image-editor-library.spec.ts › a library picture is found by a query and a kind and inserted as a layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.groupLayers",
+      "label": "groupLayers",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/layers.ts",
+      "tests": [
+        "packages/image-editor/tests/frame2.test.ts › Ctrl+G groups, the full Layers panel loads",
+        "e2e/web/image-editor-layers.spec.ts › a masked layer in a group with a blend mode saves as PSD"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.ungroupLayers",
+      "label": "ungroupLayers",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/layers.ts",
+      "tests": [
+        "packages/image-editor/tests/frame2.test.ts › Ctrl+G groups, the full Layers panel loads",
+        "packages/image-editor/tests/layer-actions.test.ts › Ctrl+Shift+G ungroups"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.selectSubject",
+      "label": "selectSubject",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/select2.ts",
+      "tests": [
+        "packages/image-editor/tests/select2.test.ts › select subject makes the cut-out",
+        "packages/image-editor/tests/select2.test.ts › Cancel stops Select subject and leaves the selection and history unchanged"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.liquify",
+      "label": "liquify",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/warp.ts",
+      "tests": [
+        "packages/image-editor/tests/warp.test.ts › liquify pushes, twirls, puckers, bloats and reconstructs",
+        "e2e/web/image-editor-warp.spec.ts › mesh warp and liquify change the picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.imageSize",
+      "label": "imageSize",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/size.ts",
+      "tests": [
+        "packages/image-editor/tests/image-size.test.ts › image size resizes every layer and keeps proportions",
+        "e2e/web/image-convert.spec.ts › Image size halves a picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.canvasSize",
+      "label": "canvasSize",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/size.ts",
+      "tests": [
+        "packages/image-editor/tests/image-size.test.ts › canvas size extends and cuts every layer and mask about the anchor",
+        "e2e/web/image-editor-start.spec.ts › Canvas size extends it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.gaussianBlur",
+      "label": "gaussianBlur",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection",
+        "e2e/web/image-editor-filters.spec.ts › a Gaussian blur previews, applies and undoes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.unsharpMask",
+      "label": "unsharpMask",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.addNoise",
+      "label": "addNoise",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.reduceNoise",
+      "label": "reduceNoise",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.pixelate",
+      "label": "pixelate",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mode.meshWarp",
+      "label": "warp",
+      "surface": "tool-mode",
+      "defined": "packages/image-editor/src/packs/warp.ts",
+      "tests": [
+        "packages/image-editor/tests/warp.test.ts › mesh warp moves the picture with its points",
+        "packages/image-editor/tests/frame2.test.ts › a tool mode takes the canvas until Enter or Escape, and its key starts it",
+        "e2e/web/image-editor-warp.spec.ts › mesh warp and liquify change the picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.history",
+      "label": "history",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/history-panel.test.ts › the history panel lists every step and a click jumps back and forward",
+        "e2e/web/image-editor-adjust.spec.ts › the history panel jumps back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.brushSize",
+      "label": "brushSize",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › brackets change the brush size and number keys the opacity"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.hardness",
+      "label": "hardness",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › brackets change the brush size and number keys the opacity"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.amount",
+      "label": "amount",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › brackets change the brush size and number keys the opacity"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.commit",
+      "label": "commit",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Enter applies a pending flip while the Flip button has the focus",
+        "e2e/web/image-editor-pending.spec.ts › free transform: Enter commits"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.cancel",
+      "label": "cancel",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/pending.test.ts › Escape cancels the whole free transform",
+        "packages/image-editor/tests/long-actions.test.ts › Escape stops a content-aware fill and records no step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.swapColors",
+      "label": "swapColors",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/toolbar.test.ts › X swaps and D resets the foreground and background colours"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.resetColors",
+      "label": "resetColors",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/toolbar.test.ts › X swaps and D resets the foreground and background colours"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.fillForeground",
+      "label": "fillForeground",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Alt+Backspace fills the selection with the foreground and Ctrl+Backspace with the background"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.fillBackground",
+      "label": "fillBackground",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Alt+Backspace fills the selection with the foreground and Ctrl+Backspace with the background"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.selectAll",
+      "label": "selectAll",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.deselect",
+      "label": "deselect",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.reselect",
+      "label": "reselect",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.invert",
+      "label": "invert",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.deleteSelected",
+      "label": "deleteSelected",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/toolbar.test.ts › every undo step has a name",
+        "packages/image-editor/tests/view-tools.test.ts › Delete clears the selected pixels to transparent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.nudge",
+      "label": "nudge",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › arrow keys move the selection by 1 px and by 10 px with Shift"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.nudgeMore",
+      "label": "nudgeMore",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › arrow keys move the selection by 1 px and by 10 px with Shift"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.freeTransform",
+      "label": "freeTransform",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/pending.test.ts › Ctrl+Z inside a free transform undoes its last adjustment",
+        "e2e/web/image-editor-pending.spec.ts › free transform: Ctrl+Z steps back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.layerViaCopy",
+      "label": "layerViaCopy",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Ctrl+J makes a layer from the selection and Ctrl+E merges it down"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.mergeDown",
+      "label": "mergeDown",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Ctrl+J makes a layer from the selection and Ctrl+E merges it down"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.newLayer",
+      "label": "newLayer",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/pending.test.ts › another action commits a pending transform first",
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+Shift+N and the New layer button add an empty layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.cut",
+      "label": "cut",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/clipboard.test.ts › Ctrl+X copies and clears the selected pixels in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.copy",
+      "label": "copy",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/clipboard.test.ts › Ctrl+C puts the selected pixels on the clipboard as a PNG",
+        "e2e/web/image-editor-paste.spec.ts › a selection copied with Ctrl+C pastes back as a new layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.paste",
+      "label": "paste",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/clipboard.test.ts › a pasted picture becomes a new layer centred on the canvas in one undo step",
+        "e2e/web/image-editor-paste.spec.ts › a PNG pasted with Ctrl+V becomes a new layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.repeatFilter",
+      "label": "repeatFilter",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/filters.test.ts › the last filter repeats",
+        "packages/image-editor/tests/frame2.test.ts › the last filter repeats"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.fit",
+      "label": "fit",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.actualSize",
+      "label": "actualSize",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "e2e/web/image-editor.spec.ts › keys switch tools, colours and zoom",
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.zoomIn",
+      "label": "zoomIn",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.zoomOut",
+      "label": "zoomOut",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+= and + zoom in, Ctrl+- and - zoom out"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.holdHand",
+      "label": "holdHand",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › the Hand tool and Space held drag the picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.holdZoom",
+      "label": "holdZoom",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+Space held zooms in"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.shortcuts",
+      "label": "shortcuts",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › the shortcuts list shows every key of the key table",
+        "e2e/web/image-editor.spec.ts › keys switch tools, colours and zoom"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.undo",
+      "label": "undo",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab",
+        "packages/image-editor/tests/pending.test.ts › Ctrl+Z inside a free transform"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.redo",
+      "label": "redo",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab",
+        "packages/image-editor/tests/pending.test.ts › Ctrl+Shift+Z and Ctrl+Y redo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.stepBackward",
+      "label": "stepBackward",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+Alt+Z steps back one step at a time"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.save",
+      "label": "save",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "passive row: the shell's File › Save handles Ctrl+S (shell area); the PNG it writes is save.png"
+    },
+    {
+      "id": "key.saveAs",
+      "label": "saveAs",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "passive row: the shell's File › Save As handles Ctrl+Shift+S (shell area); the formats it writes are the save.* entries"
+    },
+    {
+      "id": "key.toolLetter",
+      "label": "tool:<group>",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/toolbar.test.ts › letter chooses its tool and Shift+letter steps through the group",
+        "e2e/web/image-editor.spec.ts › keys switch tools"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "key.toolNext",
+      "label": "toolNext",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/toolbar.test.ts › letter chooses its tool and Shift+letter steps through the group",
+        "e2e/web/image-editor.spec.ts › keys switch tools"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "menu.undo",
+      "label": "undo",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Undo and Edit › Redo step through the history",
+        "packages/image-editor/tests/pending.test.ts › Undo and Redo follow a pending operation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.redo",
+      "label": "redo",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Undo and Edit › Redo step through the history"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.cut",
+      "label": "cut",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Copy says to press Ctrl+C when the clipboard cannot be written",
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Copy and Edit › Cut put the selected pixels on the clipboard"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.copy",
+      "label": "copy",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Copy says to press Ctrl+C when the clipboard cannot be written",
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Copy and Edit › Cut put the selected pixels on the clipboard"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.paste",
+      "label": "paste",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/clipboard.test.ts › Edit › Paste adds the clipboard"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.selectAll",
+      "label": "selectAll",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.deselect",
+      "label": "deselect",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.reselect",
+      "label": "reselect",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.invert",
+      "label": "invert",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.contentAwareFill",
+      "label": "contentAwareFill",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/long-actions.test.ts › Cancel stops a content-aware fill and leaves the layer and history unchanged",
+        "e2e/web/image-editor-pending.spec.ts › the fill is one step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.rotateLeft",
+      "label": "rotateLeft",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/turn.test.ts › rotating the image turns every layer and swaps the canvas sides in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.rotateRight",
+      "label": "rotateRight",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/turn.test.ts › rotating the image turns every layer and swaps the canvas sides in one undo step",
+        "packages/image-editor/tests/turn.test.ts › the Image menu turns the image after applying a pending transform",
+        "e2e/web/image-editor-rotate.spec.ts › Rotate 90° right makes a landscape image portrait"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.rotate180",
+      "label": "rotate180",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/turn.test.ts › rotating 180° turns every layer mask with its layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.flipH",
+      "label": "flipH",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/turn.test.ts › flipping the image mirrors every layer and the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.flipV",
+      "label": "flipV",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/turn.test.ts › flipping the image mirrors every layer and the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.fitCanvas",
+      "label": "fitCanvas",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/turn.test.ts › fitting the canvas trims the transparent edges of every layer in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.removeBackground",
+      "label": "removeBackground",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/long-actions.test.ts › remove background says so before its dialog and after Apply",
+        "packages/image-editor/tests/modal.test.ts › the cut-out limits the layer alpha at full size",
+        "packages/cutout/tests/dialog.test.ts › one-click remove is the default and starts at once, then Apply hands back the cut-out",
+        "e2e/web/docs-picture-dialogs.spec.ts › Docs removes a picture background and reopens transparent pixels"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.feather",
+      "label": "feather",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › invert and feather change the selection mask",
+        "packages/image-editor/tests/view-tools.test.ts › Select › Feather softens"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "adjustmentLayer.levels",
+      "label": "levels",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › each new adjustment works as an adjustment layer and can be edited again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.colorBalance",
+      "label": "colorBalance",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › each new adjustment works as an adjustment layer and can be edited again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.blackAndWhite",
+      "label": "blackAndWhite",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › each new adjustment works as an adjustment layer and can be edited again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.threshold",
+      "label": "threshold",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › each new adjustment works as an adjustment layer and can be edited again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.gradientMap",
+      "label": "gradientMap",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › each new adjustment works as an adjustment layer and can be edited again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.invertColors",
+      "label": "invertColors",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/layers.test.ts › an adjustment layer changes what is under it and its values can be edited again",
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.brightnessContrast",
+      "label": "brightnessContrast",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/layers.test.ts › an adjustment layer changes what is under it and its values can be edited again",
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.hueSaturation",
+      "label": "hueSaturation",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.curves",
+      "label": "curves",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.desaturate",
+      "label": "desaturate",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.newLayer",
+      "label": "newLayer",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/pending.test.ts › another action commits a pending transform first",
+        "packages/image-editor/tests/view-tools.test.ts › Ctrl+Shift+N and the New layer button add an empty layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.addPicture",
+      "label": "addPicture",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/menus-drop.test.ts › a picture dropped on the canvas becomes a new layer in one undo step",
+        "packages/image-editor/tests/layer-actions.test.ts › Add image as layer puts the chosen picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.duplicateLayer",
+      "label": "duplicateLayer",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › layer changes undo and redo",
+        "packages/image-editor/tests/text-edit.test.ts › a duplicate of a text layer is a text layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.moveUp",
+      "label": "moveUp",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › layer changes undo and redo",
+        "packages/image-editor/tests/layer-actions.test.ts › Move up and Move down reorder the active layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.moveDown",
+      "label": "moveDown",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › layer changes undo and redo",
+        "packages/image-editor/tests/layer-actions.test.ts › Move up and Move down reorder the active layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.mergeDown",
+      "label": "mergeDown",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › merge down keeps the look"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.addMask",
+      "label": "addMask",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/frame2.test.ts › a mask is painted in greys",
+        "e2e/web/image-editor-layers.spec.ts › a masked layer in a group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.newAdjustmentLayer",
+      "label": "newAdjustmentLayer",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › each new adjustment works as an adjustment layer and can be edited again",
+        "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.deleteLayer",
+      "label": "deleteLayer",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › layer changes undo and redo",
+        "packages/image-editor/tests/layer-actions.test.ts › Move up and Move down reorder the active layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.setFolded",
+      "label": "setFolded",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/layers/LayersPanel.svelte",
+      "tests": [
+        "packages/image-editor/tests/frame2.test.ts › Ctrl+G groups, the full Layers panel loads"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.deleteMask",
+      "label": "deleteMask",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/layers/LayersPanel.svelte",
+      "tests": [
+        "packages/image-editor/tests/layers.test.ts › a layer mask hides the layer and painting on the mask changes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.applyMask",
+      "label": "applyMask",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/layers/LayersPanel.svelte",
+      "tests": [
+        "packages/image-editor/tests/layers.test.ts › a layer mask hides the layer and painting on the mask changes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.visibility",
+      "label": "visibility",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › layer changes undo and redo",
+        "packages/image-editor/tests/core.test.ts › layers composite with their opacity and visibility"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "layers.rename",
+      "label": "rename",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/layers-phone.test.ts › a double-click on a layer",
+        "packages/image-editor/tests/layers-phone.test.ts › the full Layers panel renames a layer on a double-click"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "layers.blend",
+      "label": "blend",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/layers.test.ts › blend modes composite by the standard formulas",
+        "e2e/web/image-editor-layers.spec.ts › a masked layer in a group with a blend mode"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "layers.opacity",
+      "label": "opacity",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › layers composite with their opacity and visibility",
+        "packages/image-editor/tests/layer-actions.test.ts › the opacity slider sets the active layer"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "layers.selectLayer",
+      "label": "selectLayer",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/frame2.test.ts › Ctrl+G groups, the full Layers panel loads"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "layers.selectionFromLayer",
+      "label": "selectionFromLayer",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/layer-actions.test.ts › click on a layer",
+        "packages/image-editor/tests/layer-actions.test.ts › Ctrl-click selects it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "layers.maskThumb",
+      "label": "maskThumb",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/layers/LayersPanel.svelte",
+      "tests": [
+        "packages/image-editor/tests/frame2.test.ts › Ctrl+G groups, the full Layers panel loads",
+        "packages/image-editor/tests/layer-actions.test.ts › the mask thumbnail: a click targets the mask"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "layers.editAdjustment",
+      "label": "editAdjustment",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/layers/LayersPanel.svelte",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › each new adjustment works as an adjustment layer and can be edited again"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "status.zoomOut",
+      "label": "zoomOut",
+      "surface": "status-bar",
+      "defined": "packages/image-editor/src/editor/StatusBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › −, + and Fit buttons zoom out, in and to the window"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.actualSize",
+      "label": "actualSize",
+      "surface": "status-bar",
+      "defined": "packages/image-editor/src/editor/StatusBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/status-bar.test.ts › the percentage sets 100 %"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.zoomIn",
+      "label": "zoomIn",
+      "surface": "status-bar",
+      "defined": "packages/image-editor/src/editor/StatusBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › −, + and Fit buttons zoom out, in and to the window"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.fit",
+      "label": "fit",
+      "surface": "status-bar",
+      "defined": "packages/image-editor/src/editor/StatusBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/view-tools.test.ts › −, + and Fit buttons zoom out, in and to the window"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.shortcuts",
+      "label": "shortcuts",
+      "surface": "status-bar",
+      "defined": "packages/image-editor/src/editor/StatusBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › the shortcuts list shows every key of the key table"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "status.layersToggle",
+      "label": "layersToggle",
+      "surface": "status-bar",
+      "defined": "packages/image-editor/src/editor/StatusBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/layers-phone.test.ts › opens the layers and history as a sheet and closes it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "rail.swapColors",
+      "label": "swapColors",
+      "surface": "toolbar",
+      "defined": "packages/image-editor/src/editor/ToolRail.svelte",
+      "tests": [
+        "packages/image-editor/tests/toolbar.test.ts › X swaps and D resets the foreground and background colours"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail.resetColors",
+      "label": "resetColors",
+      "surface": "toolbar",
+      "defined": "packages/image-editor/src/editor/ToolRail.svelte",
+      "tests": [
+        "packages/image-editor/tests/toolbar.test.ts › X swaps and D resets the foreground and background colours",
+        "packages/image-editor/tests/view-tools.test.ts › the Default colors button resets black on white"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail.flyout",
+      "label": "moreTools",
+      "surface": "toolbar",
+      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "tests": [
+        "packages/image-editor/tests/toolbar.test.ts › the rail shows one button a group and the flyout chooses another tool of the group",
+        "e2e/web/image-editor.spec.ts › the tool rail"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.transform.flipH",
+      "label": "flipH",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/keys.test.ts › Enter applies a pending flip while the Flip button has the focus",
+        "packages/image-editor/tests/pending.test.ts › another action commits a pending transform first"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "options.transform.flipV",
+      "label": "flipV",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography",
+        "packages/image-editor/tests/pending-buttons.test.ts › Flip vertically and Apply mirror the layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "options.transform.rotateLeft",
+      "label": "rotateLeft",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography",
+        "packages/image-editor/tests/pending-buttons.test.ts › Rotate 90° right and left turn the layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "options.transform.rotateRight",
+      "label": "rotateRight",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography",
+        "packages/image-editor/tests/pending-buttons.test.ts › Rotate 90° right and left turn the layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "options.transformApply",
+      "label": "transformApply",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/pending.test.ts › a click outside the transform frame commits it",
+        "e2e/web/image-editor-pending.spec.ts › Enter commits",
+        "packages/image-editor/tests/pending-buttons.test.ts › Flip vertically and Apply mirror the layer"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.transformCancel",
+      "label": "transformCancel",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/pending.test.ts › Escape cancels the whole free transform",
+        "packages/image-editor/tests/pending-buttons.test.ts › Cancel drops the whole transform"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.fillSelection",
+      "label": "fillSelection",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "tests": [
+        "e2e/web/image-editor.spec.ts › a rectangle selection is filled by Content-aware fill"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.modeButton",
+      "label": "modeButton",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "tests": [
+        "packages/image-editor/tests/frame2.test.ts › a tool mode takes the canvas until Enter or Escape, and its key starts it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.cropSwapSides",
+      "label": "cropSwapSides",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/tools/select/CropOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/pending-buttons.test.ts › Swap width and height turns an aspect preset on its side"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.cropApply",
+      "label": "cropApply",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/tools/select/CropOptions.svelte",
+      "tests": [
+        "e2e/web/image-editor-pending.spec.ts › crop: Escape cancels, Enter commits",
+        "packages/image-editor/tests/pending-buttons.test.ts › Apply crops to the frame and Cancel puts the frame back"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.cropCancel",
+      "label": "cropCancel",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/tools/select/CropOptions.svelte",
+      "tests": [
+        "e2e/web/image-editor-pending.spec.ts › crop: Escape cancels, Enter commits",
+        "packages/image-editor/tests/pending-buttons.test.ts › Apply crops to the frame and Cancel puts the frame back"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.penMakeSelection",
+      "label": "penMakeSelection",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/tools/pen/PenOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/pen.test.ts › a pen path with smooth points becomes a selection, a fill and a stroke"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.penFill",
+      "label": "penFill",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/tools/pen/PenOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/pen.test.ts › a pen path with smooth points becomes a selection, a fill and a stroke"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.penStroke",
+      "label": "penStroke",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/tools/pen/PenOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/pen.test.ts › a pen path with smooth points becomes a selection, a fill and a stroke"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.quickSelectSubject",
+      "label": "quickSelectSubject",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/tools/select2/QuickSelectOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/select2.test.ts › select subject makes the cut-out"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.liquifyTools",
+      "label": "liquifyTools",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/warp/LiquifyOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/warp.test.ts › liquify pushes, twirls, puckers, bloats and reconstructs"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.liquifyOk",
+      "label": "liquifyOk",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/warp/LiquifyOptions.svelte",
+      "tests": [
+        "e2e/web/image-editor-warp.spec.ts › mesh warp and liquify change the picture and each undoes in one step"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.meshApply",
+      "label": "meshApply",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/warp/MeshOptions.svelte",
+      "tests": [
+        "e2e/web/image-editor-warp.spec.ts › mesh warp and liquify change the picture and each undoes in one step"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "options.textOptions",
+      "label": "textOptions",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/text/TextOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/text.test.ts › the Text options set the orientation of the text box and the effects of the text",
+        "packages/image-editor/tests/text.test.ts › text stroke and shadow are drawn with the text"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "modal.undo",
+      "label": "undo",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/ImageModal.svelte",
+      "tests": [
+        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design",
+        "packages/image-editor/tests/modal.test.ts › Undo and Redo buttons step through its edits"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "modal.redo",
+      "label": "redo",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/ImageModal.svelte",
+      "tests": [
+        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design",
+        "packages/image-editor/tests/modal.test.ts › Undo and Redo buttons step through its edits"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "modal.new-tab",
+      "label": "new-tab",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/ImageModal.svelte",
+      "tests": [
+        "packages/image-editor/tests/modal.test.ts › Open in a new tab hands back the modal"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "modal.cancel",
+      "label": "cancel",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/ImageModal.svelte",
+      "tests": [
+        "packages/image-editor/tests/modal.test.ts › the modal hands back the edited picture on Apply and nothing on Cancel"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "modal.apply",
+      "label": "apply",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/ImageModal.svelte",
+      "tests": [
+        "packages/image-editor/tests/modal.test.ts › the modal hands back the edited picture on Apply and nothing on Cancel"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "modal.escape",
+      "label": "escape",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/ImageModal.svelte",
+      "tests": [
+        "packages/image-editor/tests/modal.test.ts › Escape with edits in the Edit image modal asks before discarding",
+        "packages/image-editor/tests/modal.test.ts › Escape in the discard question keeps editing",
+        "packages/image-editor/tests/modal.test.ts › Escape with no edits closes the Edit image modal at once",
+        "e2e/web/image-modal-escape.spec.ts › Escape with edits in the Edit image modal asks"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "start.open",
+      "label": "openImage",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/StartCard.svelte",
+      "tests": [
+        "packages/image-editor/tests/start.test.ts › Open image and Paste run File › Open and Edit › Paste"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "start.paste",
+      "label": "paste",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/StartCard.svelte",
+      "tests": [
+        "packages/image-editor/tests/start.test.ts › Open image and Paste run File › Open and Edit › Paste"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "start.draw",
+      "label": "startDrawing",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/StartCard.svelte",
+      "tests": [
+        "packages/image-editor/tests/start.test.ts › Start drawing makes the picture the chosen size and background",
+        "e2e/web/image-editor-start.spec.ts › a new image starts at a chosen size"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "notice.cancel",
+      "label": "cancel",
+      "surface": "notice",
+      "defined": "packages/image-editor/src/ImageEditor.svelte",
+      "tests": [
+        "packages/image-editor/tests/long-actions.test.ts › Cancel stops a content-aware fill and leaves the layer and history unchanged",
+        "packages/image-editor/tests/long-actions.test.ts › Cancel stops a patch",
+        "packages/image-editor/tests/long-actions.test.ts › Cancel stops remove background before its dialog"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "canvas.drop",
+      "label": "drop",
+      "surface": "canvas",
+      "defined": "packages/image-editor/src/editor/pointer.ts",
+      "tests": [
+        "packages/image-editor/tests/menus-drop.test.ts › a picture dropped on the canvas becomes a new layer in one undo step",
+        "e2e/web/image-editor-drop.spec.ts › a picture dropped on the canvas becomes a layer"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.adjustmentCancel",
+      "label": "adjustmentCancel",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/adjust/session.svelte.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust.test.ts › Cancel restores the layer"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.adjustmentReset",
+      "label": "adjustmentReset",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/adjust/Buttons.svelte",
+      "tests": [
+        "packages/image-editor/tests/adjust2.test.ts › every new dialog opens and its Reset gives the defaults back"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.filterPreview",
+      "label": "filterPreview",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/filters/FilterDialog.svelte",
+      "tests": [
+        "packages/image-editor/tests/filters.test.ts › a filter previews a large image on a screen-sized copy and runs on the full image only on OK"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.cutoutOneClick",
+      "label": "cutoutOneClick",
+      "surface": "dialog",
+      "defined": "packages/cutout/src",
+      "tests": [
+        "packages/cutout/tests/dialog.test.ts › one-click remove is the default and starts at once"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.cutoutByColor",
+      "label": "cutoutByColor",
+      "surface": "dialog",
+      "defined": "packages/cutout/src",
+      "tests": [
+        "packages/cutout/tests/dialog.test.ts › By color removes the corner colour without the model",
+        "packages/cutout/tests/colour.test.ts › clears the background from the edges"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.cutoutCancel",
+      "label": "cutoutCancel",
+      "surface": "dialog",
+      "defined": "packages/cutout/src",
+      "tests": [
+        "packages/cutout/tests/dialog.test.ts › and Cancel gives nothing"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.quality",
+      "label": "quality",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/quality.test.ts › the quality slider changes the encoded size",
+        "packages/image-editor/tests/save-dialogs.test.ts › an AI Save As JPEG takes the last quality without the dialog"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.layersNotKept",
+      "label": "layersNotKept",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/shell.svelte.ts",
+      "tests": [
+        "packages/image-editor/tests/save-dialogs.test.ts › a layered image saved to a flat format says the layers are not in the file"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.pdfPage",
+      "label": "pdfPage",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/PdfPage.svelte",
+      "tests": [
+        "packages/image-editor/tests/formats.test.ts › a PDF page opens as a picture at the chosen page",
+        "e2e/web/image-editor-formats.spec.ts › a page of a PDF open in the Picture tab"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.libraryFilters",
+      "label": "libraryFilters",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/library/LibraryBrowser.svelte",
+      "tests": [
+        "packages/image-editor/tests/library.test.ts › the library browser filters by kind, orientation, colour and transparent background",
+        "packages/image-editor/tests/library.test.ts › a subject chip searches that subject"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.batchFit",
+      "label": "batchFit",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/batch/BatchDialog.svelte",
+      "tests": [
+        "packages/image-editor/tests/batch.test.ts › fit within never enlarges and keeps proportions"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.batchCancel",
+      "label": "batchCancel",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/batch/BatchDialog.svelte",
+      "tests": [
+        "packages/image-editor/tests/batch.test.ts › Cancel stops after the current file"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.libraryOpen",
+      "label": "libraryOpen",
+      "surface": "file",
+      "defined": "packages/image-editor/src/shell.svelte.ts",
+      "tests": [
+        "packages/image-editor/tests/library.test.ts › open from the picture library opens the picture as a new document",
+        "e2e/web/image-editor-library.spec.ts › the Image editor with the image library"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.exportLayers",
+      "label": "exportLayers",
+      "surface": "file",
+      "defined": "packages/image-editor/src/shell.svelte.ts",
+      "tests": [
+        "packages/image-editor/tests/gif-frames.test.ts › Export frames writes one PNG per layer into a ZIP",
+        "packages/image-editor/tests/frames-export.test.ts › Export frames paints its notice"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.batchConvert",
+      "label": "batchConvert",
+      "surface": "file",
+      "defined": "packages/image-editor/src/shell.svelte.ts",
+      "tests": [
+        "packages/image-editor/tests/batch-dialog.test.ts › the batch dialog lists the chosen files and hands one ZIP to the export",
+        "packages/image-editor/tests/batch.test.ts › several pictures convert to the chosen format into one ZIP",
+        "e2e/web/image-batch.spec.ts › Batch convert turns two PNG files into a ZIP of WebP files"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.png",
+      "label": "png",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "e2e/web/image-editor.spec.ts › the picture editor draws, undoes and saves a PNG"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.jpeg",
+      "label": "jpeg",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "e2e/web/image-save-as-copy.spec.ts › an Image Save As JPEG writes a copy",
+        "packages/image-editor/tests/ico-export.test.ts › Save As in another format writes a copy"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.webp",
+      "label": "webp",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "packages/image-editor/tests/webp.test.ts › WebP is offered and written only where the browser encodes it",
+        "e2e/web/image-batch.spec.ts › a ZIP of WebP files"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.avif",
+      "label": "avif",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "packages/image-editor/tests/formats.test.ts › AVIF export writes an AVIF the decoder reads back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.tiff",
+      "label": "tiff",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "packages/image-editor/tests/formats.test.ts › TIFF round-trips the pixels",
+        "e2e/web/image-editor.spec.ts › a PSD opens with its layers and saves as TIFF"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.psd",
+      "label": "psd",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "packages/image-editor/tests/formats.test.ts › PSD keeps the layers, their names, visibility and opacity",
+        "packages/image-editor/tests/layers.test.ts › PSD keeps blend modes, masks, groups and adjustment layers",
+        "e2e/web/image-editor-layers.spec.ts › saves as PSD and opens again the same"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.gif",
+      "label": "gif",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "packages/image-editor/tests/formats.test.ts › animated GIF has one frame per visible layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.tga",
+      "label": "tga",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "packages/image-editor/tests/formats2.test.ts › TGA round-trips the pixels",
+        "e2e/web/image-editor-formats.spec.ts › the picture saves as TGA"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.bmp",
+      "label": "bmp",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "packages/image-editor/tests/formats2.test.ts › BMP is 32-bit BGRA and reads back",
+        "e2e/web/image-convert.spec.ts › a picture saves as ICO and BMP"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save.ico",
+      "label": "ico",
+      "surface": "file",
+      "defined": "packages/image-editor/src/save-formats.ts",
+      "tests": [
+        "packages/image-editor/tests/ico-export.test.ts › Save As ICO writes the icon and leaves the picture and its tab as they were",
+        "packages/image-editor/tests/formats2.test.ts › ICO holds PNG pictures at 16, 32, 48 and 256"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.image_read",
+      "label": "image_read",
+      "surface": "ai-tool",
+      "defined": "packages/image-editor/src/agent/surface.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › image_read lists the size, layers, selection and history",
+        "packages/cli/tests/image.test.ts › image read prints the layers of a PSD"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.image_apply",
+      "label": "image_apply",
+      "surface": "ai-tool",
+      "defined": "packages/image-editor/src/agent/surface.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › image_apply runs a batch as one undo step",
+        "packages/image-editor/tests/agent.test.ts › applies one undo step a call",
+        "packages/cli/tests/image.test.ts › image apply crops and adjusts a PNG on disk",
+        "e2e/web/image-editor-agent.spec.ts › the assistant applies levels and a crop"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.picture_search",
+      "label": "picture_search",
+      "surface": "ai-tool",
+      "defined": "packages/image-editor/src/agent/surface.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › offers image_read, image_apply, picture_search and guide",
+        "packages/image-editor/tests/agent-ops.test.ts › searches the picture library with the query, limit and kinds"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.guide",
+      "label": "guide",
+      "surface": "ai-tool",
+      "defined": "packages/image-editor/src/agent/surface.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › every adjustment and filter of the registry is an op with a guide entry",
+        "packages/cli/tests/image.test.ts › guide image lists the op groups"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "op.levels",
+      "label": "levels",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.hueSaturation",
+      "label": "hueSaturation",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.brightnessContrast",
+      "label": "brightnessContrast",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.curves",
+      "label": "curves",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.invertColors",
+      "label": "invertColors",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer",
+        "packages/image-editor/tests/agent-ops.test.ts › invert colours, desaturate and threshold through the op"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.desaturate",
+      "label": "desaturate",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.colorBalance",
+      "label": "colorBalance",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.blackAndWhite",
+      "label": "blackAndWhite",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.threshold",
+      "label": "threshold",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.gradientMap",
+      "label": "gradientMap",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.gaussianBlur",
+      "label": "gaussianBlur",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.unsharpMask",
+      "label": "unsharpMask",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addNoise",
+      "label": "addNoise",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.reduceNoise",
+      "label": "reduceNoise",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.pixelate",
+      "label": "pixelate",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.crop",
+      "label": "crop",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › crop, image size, flip and rotate change the picture through the agent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.imageSize",
+      "label": "imageSize",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › crop, image size, flip and rotate change the picture through the agent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.flip",
+      "label": "flip",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › crop, image size, flip and rotate change the picture through the agent",
+        "packages/image-editor/tests/agent-ops.test.ts › flip vertical and rotate left turn the picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.rotate",
+      "label": "rotate",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › crop, image size, flip and rotate change the picture through the agent",
+        "packages/image-editor/tests/agent-ops.test.ts › flip vertical and rotate left turn the picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectAll",
+      "label": "selectAll",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › deleteMask removes or applies it",
+        "packages/image-editor/tests/agent-ops.test.ts › selectAll selects every pixel"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectNone",
+      "label": "selectNone",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › select by colour and by rectangle set the selection through the agent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectInvert",
+      "label": "selectInvert",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › select by colour and by rectangle set the selection through the agent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.feather",
+      "label": "feather",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › feather softens the selection edge"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectRect",
+      "label": "selectRect",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › select by colour and by rectangle set the selection through the agent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectEllipse",
+      "label": "selectEllipse",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › selectEllipse the ellipse in its box"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectColor",
+      "label": "selectColor",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › select by colour and by rectangle set the selection through the agent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectSubject",
+      "label": "selectSubject",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › select by description is rejected without a model that reads pictures",
+        "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser",
+        "packages/image-editor/tests/agent-ops.test.ts › selectSubject with the cut-out model selects"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectDescription",
+      "label": "selectDescription",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › select by description is rejected without a model that reads pictures"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addLayer",
+      "label": "addLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
+        "packages/cli/tests/image.test.ts › image apply crops and adjusts a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.duplicateLayer",
+      "label": "duplicateLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
+        "packages/image-editor/tests/agent-ops.test.ts › duplicateLayer copies the pixels above"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.deleteLayer",
+      "label": "deleteLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
+        "packages/image-editor/tests/agent.test.ts › image_apply runs a batch as one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › duplicateLayer copies the pixels above"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.renameLayer",
+      "label": "renameLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.moveLayer",
+      "label": "moveLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setLayer",
+      "label": "setLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
+        "packages/cli/tests/image.test.ts › image apply crops and adjusts a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.groupLayer",
+      "label": "groupLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addMask",
+      "label": "addMask",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
+        "packages/cli/tests/image.test.ts › image apply edits and applies a layer mask"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.editMask",
+      "label": "editMask",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › editMask paints, inverts and turns off a mask",
+        "packages/cli/tests/image.test.ts › image apply edits and applies a layer mask"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.deleteMask",
+      "label": "deleteMask",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › deleteMask removes or applies it",
+        "packages/cli/tests/image.test.ts › image apply edits and applies a layer mask"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.mergeDown",
+      "label": "mergeDown",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
+        "packages/image-editor/tests/agent-ops.test.ts › duplicateLayer copies the pixels above"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.activeLayer",
+      "label": "activeLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › activeLayer makes the next ops change that layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.fill",
+      "label": "fill",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › select by colour and by rectangle set the selection through the agent",
+        "packages/image-editor/tests/agent-ops.test.ts › fill, gradient and shape paint the pixels, not the mask, while the mask is the target"
+      ],
+      "status": "covered",
+      "note": "Paints the layer pixels, never the mask, also with the mask as the paint target (owner decision 2026-11-17, fixed in apply.ts)."
+    },
+    {
+      "id": "op.gradient",
+      "label": "gradient",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › gradient paints from one colour to the other",
+        "packages/image-editor/tests/agent-ops.test.ts › fill, gradient and shape paint the pixels, not the mask, while the mask is the target"
+      ],
+      "status": "covered",
+      "note": "Paints the layer pixels, never the mask, also with the mask as the paint target (owner decision 2026-11-17, fixed in apply.ts)."
+    },
+    {
+      "id": "op.shape",
+      "label": "shape",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › shape paints a filled rectangle or ellipse",
+        "packages/image-editor/tests/agent-ops.test.ts › fill, gradient and shape paint the pixels, not the mask, while the mask is the target"
+      ],
+      "status": "covered",
+      "note": "Paints the layer pixels, never the mask, also with the mask as the paint target (owner decision 2026-11-17, fixed in apply.ts)."
+    },
+    {
+      "id": "op.text",
+      "label": "text",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › text hands its words, place, size, colour and effects to the text drawing",
+        "packages/image-editor/tests/text.test.ts › text stroke and shadow are drawn with the text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeBackground",
+      "label": "removeBackground",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › remove background that changes nothing is rejected with that reason"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.insertPicture",
+      "label": "insertPicture",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › a library picture is inserted as a layer by its name"
+      ],
+      "status": "covered"
+    }
+  ]
+}

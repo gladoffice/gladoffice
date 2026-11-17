@@ -17,6 +17,7 @@ import {
   type ImageTransformMode,
 } from '@/engine/text/commands/TransformImageObjectCommand';
 import type { EditorStore } from '@/engine/text/store/EditorStore';
+import type { Command } from '@/engine/text/commands/Command';
 import { historyStore } from '@/app/stores/historyStore';
 import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
 
@@ -70,7 +71,7 @@ function moveCommand(pageIndex: number, item: MovableItem, dx: number, dy: numbe
 export function toolbarController(store: EditorStore) {
   const sel = selectionActions(store);
   /** One gesture is one undo step, not one per object. */
-  const dispatchMoves = (moves: MoveCommand[]) => {
+  const dispatchAll = (moves: Command[]) => {
     if (moves.length === 1) store.dispatch(moves[0]);
     else if (moves.length > 1) store.dispatch(new CompositeCommand(moves));
   };
@@ -91,10 +92,11 @@ export function toolbarController(store: EditorStore) {
       for (const im of p.images) if (selImages.has(im.id) && !im.locked) allLocked = false;
     }
     const nextLocked = !allLocked;
+    const cmds: Command[] = [];
     for (const p of doc.loadedPages()) {
       for (const r of p.runs)
         if (selRuns.has(r.id) && r.locked !== nextLocked) {
-          store.dispatch(
+          cmds.push(
             new SetLockCommand({
               pageIndex: p.index,
               runId: r.id,
@@ -104,7 +106,7 @@ export function toolbarController(store: EditorStore) {
         }
       for (const im of p.images)
         if (selImages.has(im.id) && im.locked !== nextLocked) {
-          store.dispatch(
+          cmds.push(
             new SetLockCommand({
               pageIndex: p.index,
               imageId: im.id,
@@ -113,6 +115,7 @@ export function toolbarController(store: EditorStore) {
           );
         }
     }
+    dispatchAll(cmds);
   };
 
   const onChangeZOrder = (mode: ZOrderMode) => {
@@ -121,14 +124,15 @@ export function toolbarController(store: EditorStore) {
     const selRuns = new Set(store.selection.value.runIds);
     const selImages = new Set(store.selection.value.imageIds);
     if (selRuns.size === 0 && selImages.size === 0) return;
+    const cmds: Command[] = [];
     for (const p of doc.loadedPages()) {
       for (const r of p.runs) {
         if (!selRuns.has(r.id)) continue;
-        store.dispatch(new ChangeZOrderCommand({ pageIndex: p.index, runId: r.id, mode }));
+        cmds.push(new ChangeZOrderCommand({ pageIndex: p.index, runId: r.id, mode }));
       }
       for (const im of p.images) {
         if (!selImages.has(im.id)) continue;
-        store.dispatch(
+        cmds.push(
           new ChangeZOrderCommand({
             pageIndex: p.index,
             imageId: im.id,
@@ -137,6 +141,7 @@ export function toolbarController(store: EditorStore) {
         );
       }
     }
+    dispatchAll(cmds);
   };
 
   const onAlign = (mode: AlignMode) => {
@@ -211,7 +216,7 @@ export function toolbarController(store: EditorStore) {
         moves.push(moveCommand(p.index, it, dx, dy));
       }
     }
-    dispatchMoves(moves);
+    dispatchAll(moves);
   };
 
   const onDistribute = (axis: 'horizontal' | 'vertical') => {
@@ -255,7 +260,7 @@ export function toolbarController(store: EditorStore) {
         moves.push(moveCommand(p.index, it, dx, dy));
       }
     }
-    dispatchMoves(moves);
+    dispatchAll(moves);
   };
 
   const onTransformImage = (mode: ImageTransformMode) => {
@@ -263,10 +268,12 @@ export function toolbarController(store: EditorStore) {
     if (!doc) return;
     const selImages = new Set(store.selection.value.imageIds);
     if (selImages.size === 0) return;
+    // Locked pictures stay as they are, like every other bulk change.
+    const cmds: Command[] = [];
     for (const p of doc.loadedPages()) {
       for (const im of p.images) {
-        if (!selImages.has(im.id)) continue;
-        store.dispatch(
+        if (!selImages.has(im.id) || im.locked) continue;
+        cmds.push(
           new TransformImageObjectCommand({
             pageIndex: p.index,
             imageId: im.id,
@@ -275,6 +282,7 @@ export function toolbarController(store: EditorStore) {
         );
       }
     }
+    dispatchAll(cmds);
   };
 
   const onChangeCase = (mode: 'upper' | 'lower' | 'title' | 'sentence') => {
@@ -296,7 +304,8 @@ export function toolbarController(store: EditorStore) {
             (_m, sep: string, w: string) => sep + w[0].toUpperCase() + w.slice(1).toLowerCase(),
           );
         case 'sentence':
-          return s.replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, (m) => m.toUpperCase());
+          // Lowercase first, like the Docs editor: ALL-CAPS text otherwise stayed in caps.
+          return s.toLowerCase().replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, (m) => m.toUpperCase());
       }
     };
     // One composite = one undo step for the whole selection, and locked

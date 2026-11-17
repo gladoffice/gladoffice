@@ -372,7 +372,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     workbook.deleteDefinedName(op.name)
   } else if (op.op === 'set_page_setup') {
     sheetById(op.sheetId)
-    const prior = state.editJournal.pageSetup.get(op.sheetId) ?? {}
+    const hadPrior = state.editJournal.pageSetup.has(op.sheetId)
+    const prior = { ...(state.editJournal.pageSetup.get(op.sheetId) ?? {}) }
     const patch: PageSetupJournalState = {}
     if (op.orientation !== undefined) patch.orientation = op.orientation
     if (op.paperSize !== undefined) patch.paperSize = op.paperSize
@@ -396,6 +397,17 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       patch.fitToPage = patch.fitToWidth > 0 || patch.fitToHeight > 0
     }
     recordPageSetup(state.editJournal, op.sheetId, patch)
+    // One undo step, as every op (sheets-agent.md, Undo): restore the sheet's journal state.
+    const after = state.editJournal.pageSetup.get(op.sheetId)
+    const restorePageSetup = (value: PageSetupJournalState | undefined) => () => {
+      if (value === undefined) state.editJournal.pageSetup.delete(op.sheetId)
+      else state.editJournal.pageSetup.set(op.sheetId, { ...value })
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, {
+      undo: restorePageSetup(hadPrior ? prior : undefined),
+      redo: restorePageSetup(after),
+    })
   } else if (op.op === 'set_freeze') {
     // Journaled by the set-frozen mutation listener.
     const target = sheetById(op.sheetId)
@@ -647,19 +659,26 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
   } else if (op.op === 'set_note') {
     const target = sheetById(op.sheetId)
     const noteRange = target.getRange(op.address)
-    if (op.text === null) {
-      noteRange.deleteNote()
-    } else {
-      const cell = parseAddress(op.address)
-      noteRange.createOrUpdateNote({
-        id: `note-${op.sheetId}-${cell.row}-${cell.column}`,
-        row: cell.row,
-        col: cell.column,
-        width: 220,
-        height: 90,
-        note: op.text,
-      })
+    // The note facade writes mutations without history: take one undo step (sheets-agent.md, Undo).
+    const before = noteRange.getNote()
+    const cell = parseAddress(op.address)
+    const after =
+      op.text === null
+        ? null
+        : {
+            id: `note-${op.sheetId}-${cell.row}-${cell.column}`,
+            row: cell.row,
+            col: cell.column,
+            width: 220,
+            height: 90,
+            note: op.text,
+          }
+    const showNote = (note: typeof before) => () => {
+      if (note) noteRange.createOrUpdateNote(note)
+      else if (noteRange.getNote()) noteRange.deleteNote()
     }
+    showNote(after)()
+    pushVisualUndo(runtime, { undo: showNote(before && { ...before }), redo: showNote(after) })
   } else {
     const edit = await buildAiChartEdit(ctx.visualContext(), state, workbook, op)
     run.assertCurrent()

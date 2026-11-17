@@ -14,7 +14,7 @@ import {
   captureFailureError,
 } from '../../protocol'
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
-import { Tab, activate, ai, linkedTabs, requests, workspace } from './state.svelte'
+import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
 import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
 import { acceptDroppedFiles, compositionNames, notifyComposition, openFiles } from './open'
 import { armCaptureTimeout, autosave, exportForTab, exportFromEditor, saveTab } from './save'
@@ -160,7 +160,6 @@ function receive(tab: Tab, data: EditorToShell): void {
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
     else if (data.command === 'music-library') openMusicLibrary()
     else if (data.command === 'rename') beginRename(tab)
-    else activate('home')
   }
 }
 

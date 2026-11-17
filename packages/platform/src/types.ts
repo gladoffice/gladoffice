@@ -104,15 +104,7 @@ export interface EditorContext {
   chosen?: boolean
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
   request?(
-    command:
-      | 'save'
-      | 'save-as'
-      | 'open'
-      | 'home'
-      | 'music-library'
-      | 'rename'
-      | 'new'
-      | 'new-from-template',
+    command: 'save' | 'save-as' | 'open' | 'music-library' | 'rename' | 'new' | 'new-from-template',
   ): void
   /**
    * Open a new, unsaved document the editor derived from this one (e.g. a resized copy).

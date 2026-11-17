@@ -27,14 +27,19 @@ vi.mock('@gladoffice/scene3d-core/agent', async (importOriginal) => {
   return importOriginal()
 })
 
+// what the render tool drew from
+const drawn = vi.hoisted(() => ({ sources: [] as { root?: unknown }[] }))
 vi.mock('@gladoffice/scene3d-core/render', () => ({
-  renderPicture: async (_source: unknown, options: { width: number; height: number }) => ({
-    bytes: new Uint8Array([1]),
-    mimeType: 'image/png',
-    extension: 'png',
-    width: options.width,
-    height: options.height,
-  }),
+  renderPicture: async (source: { root?: unknown }, options: { width: number; height: number }) => {
+    drawn.sources.push(source)
+    return {
+      bytes: new Uint8Array([1]),
+      mimeType: 'image/png',
+      extension: 'png',
+      width: options.width,
+      height: options.height,
+    }
+  },
 }))
 
 const { mountEditor } = await import('../src/index')
@@ -185,9 +190,13 @@ describe('the agent surface in the editor', () => {
     expect(hits.length).toBeGreaterThan(0)
     const rendered = await call(tool('_render'), { width: 640, height: 480 })
     expect(rendered.isError).toBeFalsy()
+    expect(rendered.output).toBe('Rendered a 640 × 480 PNG and opened it in a new tab')
     expect(openNew).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Untitled.png', mimeType: 'image/png' }),
       { background: true },
     )
+    // the renderer's picture is the file the new tab gets, drawn from the editor's scene
+    expect(openNew.mock.calls.at(-1)![0].bytes).toEqual(new Uint8Array([1]))
+    expect(drawn.sources.at(-1)!.root).toBe(doc.root)
   })
 })

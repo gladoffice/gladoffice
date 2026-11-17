@@ -203,6 +203,34 @@ describe('startup', () => {
     expect(s.rssMb).toBeLessThan(ENTRY_RSS_MB)
   })
 
+  it('the stdio MCP server runs a tool call and answers with its result', async () => {
+    const csv = join(work, 'stdio.csv')
+    writeFileSync(csv, 'name,score\nAda,3\nGrace,5\n')
+    const session = MCP_SESSION.replace(
+      /\{"jsonrpc":"2\.0","id":2,"method":"tools\/list"\}\n/,
+      `${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'info', arguments: { file: csv } } })}\n`,
+    )
+    const s = await start(['mcp'], session, (out) => /"id":2[,}]/.test(out))
+    const reply = s.stdout
+      .split('\n')
+      .filter(Boolean)
+      .map(
+        (l) =>
+          JSON.parse(l) as {
+            id?: number
+            result?: { isError?: boolean; content?: { text?: string }[] }
+          },
+      )
+      .find((m) => m.id === 2)
+    expect(reply?.result?.isError).not.toBe(true)
+    const envelope = JSON.parse(reply!.result!.content![0]!.text!)
+    expect(envelope).toMatchObject({
+      status: 'ok',
+      command: 'info',
+      detail: { format: 'csv', rows: 3, columns: 2, delimiter: ',' },
+    })
+  })
+
   it('setup loads no engine chunk', async () => {
     // a temporary home with one agent and one browser, and nothing of the real home
     const s = await start(

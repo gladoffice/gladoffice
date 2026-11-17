@@ -95,6 +95,36 @@ describe('data conversions', () => {
     expect(String(broken.message)).toMatch(/line/i)
   })
 
+  it('every other Save As pair writes the target format with the same data', async () => {
+    const xml = (body: string) => `<?xml version="1.0" encoding="UTF-8"?>\n${body}`
+    const records = '- a: 1\n  b: x\n- a: 2\n  b: y\n'
+    const recordsXml = xml(
+      '<root>\n  <item>\n    <a>1</a>\n    <b>x</b>\n  </item>\n' +
+        '  <item>\n    <a>2</a>\n    <b>y</b>\n  </item>\n</root>\n',
+    )
+    // YAML to XML and CSV
+    expect(await convertText('library:\n  book: A\n  n: 2\n', 'yaml', 'xml')).toBe(
+      xml('<library>\n  <book>A</book>\n  <n>2</n>\n</library>\n'),
+    )
+    expect(await convertText(records, 'yaml', 'csv')).toBe('a,b\n1,x\n2,y\n')
+    // TOML to YAML and XML
+    expect(await convertText('name = "G"\n[owner]\nactive = true\n', 'toml', 'yaml')).toBe(
+      'name: G\nowner:\n  active: true\n',
+    )
+    expect(await convertText('[library]\nbook = "A"\n', 'toml', 'xml')).toBe(
+      xml('<library>\n  <book>A</book>\n</library>\n'),
+    )
+    // XML to YAML: XML text has no types, so numbers stay strings
+    expect(await convertText('<library><book>A</book><n>2</n></library>', 'xml', 'yaml')).toBe(
+      'library:\n  book: A\n  n: "2"\n',
+    )
+    // CSV and TSV to YAML and XML: typed records, a root of items
+    expect(await convertText('a,b\n1,x\n2,y\n', 'csv', 'yaml')).toBe(records)
+    expect(await convertText('a,b\n1,x\n2,y\n', 'csv', 'xml')).toBe(recordsXml)
+    expect(await convertText('a\tb\n1\tx\n2\ty\n', 'tsv', 'yaml')).toBe(records)
+    expect(await convertText('a\tb\n1\tx\n2\ty\n', 'tsv', 'xml')).toBe(recordsXml)
+  })
+
   it('SRT becomes WebVTT and back', () => {
     const srt =
       '1\r\n00:00:01,000 --> 00:00:02,500\r\n<i>Hello</i> <font color="red">there</font>\r\n\r\n' +

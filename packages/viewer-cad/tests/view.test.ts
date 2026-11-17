@@ -4,7 +4,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import CadActions from '../src/CadActions.svelte'
 import CadView from '../src/CadView.svelte'
-import { CadController } from '../src/controller.svelte'
+import { CadController, ZOOM_STEP } from '../src/controller.svelte'
 import { en } from '../src/locales/en'
 import { parseDxf } from '../src/parse'
 import { paddedExtent } from '../src/svg'
@@ -119,5 +119,66 @@ describe('view', () => {
     flushSync()
     expect(actions.querySelector('[data-cad-ground]')!.textContent).toContain('Dark background')
     expect(group(1).getAttribute('display')).toBe('none')
+  })
+  it('Zoom out shrinks the drawing about the centre, Zoom in grows it back', async () => {
+    const { view, actions, target } = await setup()
+    const scale = view.scale
+    const centre = view.toDrawing(200, 150)
+    actions.querySelector<HTMLButtonElement>('[data-cad-zoom-out]')!.click()
+    flushSync()
+    expect(view.scale).toBeCloseTo(scale / ZOOM_STEP, 9)
+    const after = view.toDrawing(200, 150)
+    expect(after[0]).toBeCloseTo(centre[0], 9)
+    expect(after[1]).toBeCloseTo(centre[1], 9)
+    expect(target.querySelector('[data-cad-transform]')!.getAttribute('transform')).toBe(
+      `matrix(${view.scale} 0 0 ${view.scale} ${view.x} ${view.y})`,
+    )
+    actions.querySelector<HTMLButtonElement>('[data-cad-zoom-in]')!.click()
+    flushSync()
+    expect(view.scale).toBeCloseTo(scale, 9)
+  })
+
+  it("the ground button switches the drawing's ground between dark and light", async () => {
+    const { target, actions } = await setup()
+    const host = target.querySelector<HTMLElement>('[data-cad-view]')!
+    // the paint on each ground is render.test's (colour 7 contrasts with the ground)
+    expect(host.style.background).toBe('rgb(33, 40, 48)')
+    actions.querySelector<HTMLButtonElement>('[data-cad-ground]')!.click()
+    flushSync()
+    expect(host.style.background).toBe('rgb(255, 255, 255)')
+    expect(actions.querySelector('[data-cad-ground]')!.textContent).toContain('Dark background')
+    actions.querySelector<HTMLButtonElement>('[data-cad-ground]')!.click()
+    flushSync()
+    expect(host.style.background).toBe('rgb(33, 40, 48)')
+    expect(actions.querySelector('[data-cad-ground]')!.textContent).toContain('Light background')
+  })
+
+  it('a drag pans the drawing and a pinch zooms it', async () => {
+    const { view, target } = await setup()
+    const host = target.querySelector<HTMLElement>('[data-cad-view]')!
+    const pointer = (type: string, id: number, x: number, y: number) =>
+      host.dispatchEvent(
+        new PointerEvent(type, { pointerId: id, clientX: x, clientY: y, button: 0, bubbles: true }),
+      )
+    const [x, y] = [view.x, view.y]
+    pointer('pointerdown', 1, 100, 100)
+    pointer('pointermove', 1, 130, 80)
+    pointer('pointerup', 1, 130, 80)
+    flushSync()
+    expect(view.x).toBeCloseTo(x + 30, 9)
+    expect(view.y).toBeCloseTo(y - 20, 9)
+    // moving without a button down does nothing
+    pointer('pointermove', 1, 300, 300)
+    expect(view.x).toBeCloseTo(x + 30, 9)
+    // two pointers moving apart zoom in by their spread
+    const scale = view.scale
+    pointer('pointerdown', 2, 100, 100)
+    pointer('pointerdown', 3, 200, 100)
+    pointer('pointermove', 3, 300, 100)
+    flushSync()
+    expect(view.scale).toBeCloseTo(scale * 2, 9)
+    expect(target.querySelector('[data-cad-transform]')!.getAttribute('transform')).toBe(
+      `matrix(${view.scale} 0 0 ${view.scale} ${view.x} ${view.y})`,
+    )
   })
 })

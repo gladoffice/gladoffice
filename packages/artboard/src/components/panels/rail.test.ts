@@ -1,0 +1,242 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The slide rail's own commands (docs/spec/editors.md, Slide rail and Sections): the
+// thumbnail menu's Paste as image, Reset slide and backgrounds, the section menu, New slide
+// with a layout, the thumbnail buttons and Ctrl+A.
+import { flushSync, tick } from 'svelte'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { mountEditor, type ArtboardEditorContext } from '../../mount'
+import { editor } from '../../store/editorStore.svelte'
+import type { TextElement } from '../../types'
+import { loadLazyParts } from '../lazy-parts'
+import { overlays } from '../overlays.svelte'
+
+vi.mock('../../export/rasterize', async (load) => ({
+  ...(await load<typeof import('../../export/rasterize')>()),
+  rasterizePageToDataUrl: async () => 'data:image/png;base64,c2xpZGU=',
+}))
+vi.mock('../picture', async (load) => ({
+  ...(await load<typeof import('../picture')>()),
+  pickPicture: (done: (src: string) => void) => done('data:image/png;base64,YmFja2dyb3VuZA=='),
+}))
+
+beforeAll(() => loadLazyParts())
+beforeAll(() => {
+  globalThis.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  Element.prototype.scrollIntoView = () => {}
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as never
+})
+
+let dispose: (() => void) | undefined
+afterEach(() => {
+  dispose?.()
+  dispose = undefined
+  document.body.replaceChildren()
+})
+
+async function open() {
+  const host = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(host, {
+    platform: { settings: { get: async (_: string, d: unknown) => d, set: async () => {} } },
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    blank: { width: 1920, height: 1080, kind: 'deck' as const, name: 'Talk' },
+  } as unknown as ArtboardEditorContext)
+  dispose = () => handle.dispose()
+  flushSync()
+  const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!
+  return { host, rail }
+}
+
+const thumbs = (rail: HTMLElement) => [...rail.querySelectorAll<HTMLElement>('[data-page-thumb]')]
+/** right-click `target` and pick `label` from the menu that opens */
+function pick(target: HTMLElement, label: string) {
+  target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+  flushSync()
+  const item = [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+    (el) => el.textContent?.trim() === label,
+  )
+  if (!item) throw new Error(`no menu item ${label}`)
+  item.click()
+  flushSync()
+}
+const sectionHead = (rail: HTMLElement, name: string) =>
+  rail.querySelector<HTMLElement>(`[data-section="${name}"] .section-name`)!
+const sections = () =>
+  (editor.doc.sections ?? []).map((s) => [
+    s.name,
+    editor.doc.pages.findIndex((p) => p.id === s.start),
+  ])
+
+describe('the thumbnail menu', () => {
+  it('Paste as image puts the copied slide on the current slide as a picture', async () => {
+    const { rail } = await open()
+    editor.addPage()
+    flushSync()
+    pick(thumbs(rail)[0]!, 'Copy')
+    pick(thumbs(rail)[1]!, 'Paste as image')
+    await vi.waitFor(() => expect(editor.page.elements.some((e) => e.type === 'image')).toBe(true))
+    const image = editor.page.elements.find((e) => e.type === 'image')!
+    expect(image).toMatchObject({ src: 'data:image/png;base64,c2xpZGU=', width: 960, height: 540 })
+    // no new slide: the picture goes on the slide shown
+    expect(editor.doc.pages).toHaveLength(2)
+  })
+
+  it('Reset slide puts the placeholders back where the layout has them', async () => {
+    const { rail } = await open()
+    const title = editor.page.elements.find(
+      (e): e is TextElement => e.type === 'text' && !!e.placeholder,
+    )!
+    const home = { x: title.x, y: title.y }
+    editor.updateElements([title.id], { x: home.x + 300, y: home.y + 200 })
+    editor.addPage()
+    flushSync()
+    pick(thumbs(rail)[0]!, 'Reset slide')
+    const back = editor.doc.pages[0]!.elements.find((e) => e.id === title.id)!
+    expect({ x: back.x, y: back.y }).toEqual(home)
+  })
+
+  it('Format background… shows the clicked slide with the background panel open', async () => {
+    const { host, rail } = await open()
+    editor.addPage()
+    flushSync()
+    pick(thumbs(rail)[0]!, 'Format background…')
+    expect(editor.pageIndex).toBe(0)
+    await vi.waitFor(() => {
+      flushSync()
+      expect(host.ownerDocument.querySelector('[data-background-panel]')).not.toBeNull()
+    })
+  })
+
+  it('Change background image… stretches the picked picture over the clicked slide', async () => {
+    const { rail } = await open()
+    editor.addPage()
+    flushSync()
+    pick(thumbs(rail)[0]!, 'Change background image…')
+    expect(editor.doc.pages[0]!.backgroundImage).toMatchObject({
+      src: 'data:image/png;base64,YmFja2dyb3VuZA==',
+      mode: 'stretch',
+    })
+    expect(editor.doc.pages[1]!.backgroundImage).toBeUndefined()
+  })
+})
+
+describe('the section menu', () => {
+  async function withSections() {
+    const opened = await open()
+    for (let i = 0; i < 3; i++) editor.addPage()
+    editor.setPageIndex(1)
+    editor.addSection('B')
+    editor.setPageIndex(3)
+    editor.addSection('C')
+    flushSync()
+    await tick()
+    return opened
+  }
+
+  it('Move section up swaps a section with the one before, its slides going with it', async () => {
+    const { rail } = await withSections()
+    const ids = editor.doc.pages.map((p) => p.id)
+    pick(sectionHead(rail, 'C'), 'Move section up')
+    expect(editor.doc.pages.map((p) => p.id)).toEqual([ids[0], ids[3], ids[1], ids[2]])
+    expect(sections()).toEqual([
+      ['Default Section', 0],
+      ['C', 1],
+      ['B', 2],
+    ])
+  })
+
+  it('Collapse all folds every section away and Expand all opens them', async () => {
+    const { rail } = await withSections()
+    pick(sectionHead(rail, 'B'), 'Collapse all')
+    expect(editor.doc.sections!.every((s) => s.collapsed)).toBe(true)
+    // only the slide shown stays in the rail
+    expect(thumbs(rail)).toHaveLength(1)
+    pick(sectionHead(rail, 'B'), 'Expand all')
+    expect(editor.doc.sections!.every((s) => !s.collapsed)).toBe(true)
+    expect(thumbs(rail)).toHaveLength(4)
+  })
+
+  it('Remove all sections keeps every slide and leaves no section', async () => {
+    const { rail } = await withSections()
+    pick(sectionHead(rail, 'C'), 'Remove all sections')
+    expect(editor.doc.sections ?? []).toEqual([])
+    expect(editor.doc.pages).toHaveLength(4)
+    expect(rail.querySelector('[data-section]')).toBeNull()
+    editor.undo()
+    expect(sections()).toHaveLength(3)
+  })
+})
+
+describe('the rail buttons and keys', () => {
+  it('New slide with layout adds a slide with the picked layout after the current one', async () => {
+    const { rail } = await open()
+    rail.querySelector<HTMLButtonElement>('[data-add-slide-layout]')!.click()
+    flushSync()
+    const blank = document.body.querySelector<HTMLButtonElement>(
+      '[data-layout-grid] [data-layout="blank"]',
+    )
+    const choice =
+      blank ??
+      document.body.querySelectorAll<HTMLButtonElement>('[data-layout-grid] [data-layout]')[1]!
+    const layout = choice.getAttribute('data-layout')
+    choice.click()
+    flushSync()
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.pageIndex).toBe(1)
+    expect(editor.page.layout).toBe(layout)
+  })
+
+  it("a thumbnail's Duplicate slide button copies it after itself", async () => {
+    const { rail } = await open()
+    editor.updateElements([editor.page.elements[0]!.id], { x: 123 })
+    flushSync()
+    thumbs(rail)[0]!.querySelector<HTMLButtonElement>('[aria-label="Duplicate slide"]')!.click()
+    flushSync()
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.doc.pages[1]!.elements[0]!.x).toBe(123)
+    expect(editor.doc.pages[1]!.id).not.toBe(editor.doc.pages[0]!.id)
+  })
+
+  it("a thumbnail's Delete slide button deletes it with Undo on the toast", async () => {
+    const { rail } = await open()
+    editor.addPage()
+    flushSync()
+    const ids = editor.doc.pages.map((p) => p.id)
+    thumbs(rail)[0]!.querySelector<HTMLButtonElement>('[aria-label="Delete slide"]')!.click()
+    flushSync()
+    expect(editor.doc.pages.map((p) => p.id)).toEqual([ids[1]])
+    const toast = overlays.toast!
+    expect(toast.action?.label).toBe('Undo')
+    toast.action!.onClick()
+    expect(editor.doc.pages.map((p) => p.id)).toEqual(ids)
+  })
+
+  it('Ctrl+A in the rail chooses every slide', async () => {
+    const { rail } = await open()
+    editor.addPage()
+    editor.addPage()
+    flushSync()
+    thumbs(rail)[0]!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'a', ctrlKey: true, bubbles: true, cancelable: true }),
+    )
+    flushSync()
+    expect(editor.chosenPages).toEqual([0, 1, 2])
+  })
+})

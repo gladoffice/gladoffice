@@ -1,0 +1,4444 @@
+{
+  "area": "slides",
+  "strict": true,
+  "sources": [
+    {
+      "id": "show-menu",
+      "files": [
+        "packages/artboard/src/components/dialogs/PresentMode.svelte"
+      ],
+      "pattern": "\\{ label: t\\('([^']+)'\\), run",
+      "prefix": "show-menu.",
+      "min": 5
+    },
+    {
+      "id": "rail-menu",
+      "files": [
+        "packages/artboard/src/components/panels/PagesBar.svelte"
+      ],
+      "pattern": "^\\s*\\{?\\s*label: t\\('([^']+)'\\)",
+      "flags": "m",
+      "prefix": "rail-menu.",
+      "min": 15
+    },
+    {
+      "id": "print-deck-layouts",
+      "files": [
+        "packages/artboard/src/components/print/PrintDialog.svelte"
+      ],
+      "pattern": "value: '(notes|outline|handouts)', label",
+      "prefix": "print-layout.",
+      "min": 3
+    },
+    {
+      "id": "export-pptx",
+      "files": [
+        "packages/artboard/src/components/dialogs/export-formats.ts"
+      ],
+      "pattern": "id: '(pptx)' as const",
+      "prefix": "export-format."
+    },
+    {
+      "id": "motion-effects",
+      "files": [
+        "packages/artboard/src/animation/catalogue.ts"
+      ],
+      "pattern": "\\brow\\(\\s*'([\\w-]+)',\\s*'(?!camera')",
+      "prefix": "effect.",
+      "min": 150
+    },
+    {
+      "id": "motion-camera",
+      "files": [
+        "packages/artboard/src/animation/catalogue.ts"
+      ],
+      "pattern": "\\brow\\(\\s*'([\\w-]+)',\\s*'camera'",
+      "prefix": "camera.",
+      "min": 4
+    },
+    {
+      "id": "motion-transitions",
+      "files": [
+        "packages/artboard/src/animation/catalogue.ts"
+      ],
+      "pattern": "\\btr\\(\\s*'([\\w-]+)'",
+      "prefix": "transition.",
+      "min": 30
+    },
+    {
+      "id": "motion-sounds",
+      "files": [
+        "packages/artboard/src/sound/sounds.ts"
+      ],
+      "pattern": "^\\s*'?([\\w-]+)'?: '[^'|]+\\|sound'",
+      "flags": "m",
+      "prefix": "sound.",
+      "min": 20
+    },
+    {
+      "id": "motion-paths",
+      "files": [
+        "packages/artboard/src/animation/effects.ts"
+      ],
+      "pattern": "id: '([a-z]+)',\\s*label: '[^']+',\\s*path:",
+      "prefix": "path.",
+      "min": 5
+    }
+  ],
+  "commands": [
+    {
+      "id": "show-key.next",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › a slide number and Enter jump",
+        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Right, Down, Space, PageDown and Enter show the next slide"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Right, Down, Space, PageDown, Enter"
+    },
+    {
+      "id": "show-key.previous",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Left, Up, PageUp and Backspace show the previous slide"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-key.first",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Home shows the first shown slide and End the last"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-key.last",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "packages/artboard/src/components/show/tools.test.ts › the show and presenter view move with the same keys",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Home shows the first shown slide and End the last"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-key.end",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › the pen draws in the show and B blanks the screen",
+        "packages/artboard/src/components/dialogs/PresentMode.test.ts › leaving with Esc in the page asks about the timings once"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Escape"
+    },
+    {
+      "id": "show-key.go-to-number",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › a slide number and Enter jump"
+      ],
+      "status": "covered",
+      "manual": true,
+      "note": "digits then Enter"
+    },
+    {
+      "id": "show-key.pen",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › the pen draws in the show",
+        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+L, Ctrl+A and Esc switch the tool"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-key.laser",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+L, Ctrl+A and Esc switch the tool",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Ctrl+L shows the laser dot where the pointer is"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-key.arrow",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "packages/artboard/src/components/show/tools.test.ts › Ctrl+P, Ctrl+L, Ctrl+A and Esc switch the tool"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-key.black-screen",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › the pen draws in the show and B blanks the screen",
+        "packages/artboard/src/components/show/tools.test.ts › B and W blank the screen"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-key.white-screen",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "packages/artboard/src/components/show/tools.test.ts › B and W blank the screen",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on a blanked screen only brings the slide back"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-key.erase-ink",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/show/tools.svelte.ts",
+      "tests": [
+        "packages/artboard/src/components/show/tools.test.ts › E erases the ink of the slide shown",
+        "e2e/web/slides-show.spec.ts › the pen draws in the show"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-key.fullscreen-audience",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/AudienceSlide.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/presenterHints.test.ts › the audience window hints at F for full screen",
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › F in the audience window asks for full screen there"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show-menu.Next",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Next and Previous turn the slides"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "show-menu.Previous",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Next and Previous turn the slides"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "show-menu.Last Viewed",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › a slide number and Enter jump"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "show-menu.See All Slides",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › a slide number and Enter jump"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "show-menu.End Show",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › End Show ends the show on the slide shown"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "show-menu.black-screen",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Black screen and White screen blank the slide"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Black screen"
+    },
+    {
+      "id": "show-menu.white-screen",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Black screen and White screen blank the slide"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "White screen"
+    },
+    {
+      "id": "show.previous-button",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Previous page and Next page turn the slides"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Previous page"
+    },
+    {
+      "id": "show.next-button",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Previous page and Next page turn the slides"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Next page"
+    },
+    {
+      "id": "show.mute",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.test.ts › the show plays the transition sound going forward, not back, and not when muted",
+        "e2e/web/slide-sounds.spec.ts › the show has a mute toggle"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Mute sounds"
+    },
+    {
+      "id": "show.exit",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Exit presentation ends the show there"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Exit presentation"
+    },
+    {
+      "id": "show.tool-buttons",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/show/ShowToolButtons.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › the pen, laser and black screen buttons switch the tools"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Pen, Laser pointer, Black screen"
+    },
+    {
+      "id": "show.click-advance",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on the right part moves on",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a click on a blanked screen only brings the slide back"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show.end-screen",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › a slide number and Enter jump; the show menu and its end"
+      ],
+      "status": "covered",
+      "manual": true,
+      "note": "black end screen after the last slide, then exit"
+    },
+    {
+      "id": "show.hidden-slides-skipped",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › hidden slides are skipped when presenting"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show.rehearse-keep",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Keep writes each slide its rehearsed time"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Keep"
+    },
+    {
+      "id": "show.rehearse-discard",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.test.ts › leaving a rehearsal with the browser's Esc asks about the timings and ends it",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › Don't keep leaves the slides untimed"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Don't keep"
+    },
+    {
+      "id": "show.interactive-input",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/show/ShowSlide.svelte",
+      "tests": [
+        "e2e/web/interactive-slides.spec.ts › typing in Present updates the result",
+        "packages/artboard/src/components/show/calc-live.test.ts"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "show.slide-zoom-jump",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/dialogs/PresentMode.svelte",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › a slide zoom jumps and returns in the show"
+      ],
+      "status": "covered",
+      "manual": true,
+      "note": "a Slide/Section Zoom clicked in the show, and Return to Zoom"
+    },
+    {
+      "id": "presenter.open",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › shows the notes and the next slide here, and the slide in the audience window",
+        "e2e/web/presenter-view.spec.ts › the presenter's slide plays each build"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "presenter.keys",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › shows the notes and the next slide here",
+        "packages/artboard/src/components/dialogs/PresenterView.test.ts › the presenter's slide plays each build with the audience window"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "presenter.previous-next",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › Previous page and Next page move both windows"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Previous page / Next page"
+    },
+    {
+      "id": "presenter.filmstrip-jump",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › a filmstrip slide shows that slide in both windows"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Slide {n} of {count}"
+    },
+    {
+      "id": "presenter.restart-timer",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › the timer counts, pauses and restarts from 0:00"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Restart timer"
+    },
+    {
+      "id": "presenter.notes-text-size",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › Smaller text and Larger text change the notes' size"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Smaller text / Larger text"
+    },
+    {
+      "id": "presenter.mute",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.test.ts › a sound plays once whichever window is open"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Mute sounds"
+    },
+    {
+      "id": "presenter.tools",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › the tools' buttons blank the audience's screen and arm the pen there"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Slide show tools"
+    },
+    {
+      "id": "web-present.open",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/WebPresent.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/WebPresent.test.ts › presenting a website starts on the current page",
+        "e2e/web/web-present.spec.ts › presenting a website shows its exported HTML full screen"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "web-present.links",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/dialogs/WebPresent.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/WebPresent.test.ts › a link to another page opens it and a web link opens a new tab"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "web-present.theme",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/WebPresent.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/WebPresent.test.ts › the theme button switches the page's look",
+        "e2e/web/web-present.spec.ts › a presented website switches light and dark"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Switch between light and dark"
+    },
+    {
+      "id": "web-present.window",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/WebPresent.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/WebPresent.test.ts › the window button leaves full screen without leaving Present"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "web-present.resize",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/dialogs/WebPresent.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/WebPresent.test.ts › the window's edges resize it by drag and by arrow keys within its limits"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Website width / height"
+    },
+    {
+      "id": "web-present.exit",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/WebPresent.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/WebPresent.test.ts › Esc on the exit button leaves too",
+        "packages/artboard/src/components/dialogs/WebPresent.test.ts › leaving selects the page last shown"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Exit presentation"
+    },
+    {
+      "id": "web-present.app-frame",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/dialogs/WebPresent.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/WebPresent.test.ts › an app is shown phone-sized",
+        "e2e/web/web-present.spec.ts › presenting an app shows its clickable prototype phone-sized"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "custom-shows.new",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › the Custom Shows dialog defines a show from picked slides",
+        "e2e/web/slides-show.spec.ts › a custom show plays its slides in its order"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "New…"
+    },
+    {
+      "id": "custom-shows.add",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › the Custom Shows dialog defines a show from picked slides"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Add"
+    },
+    {
+      "id": "custom-shows.remove-slide",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Edit opens the show; Remove, Move up and Move down change its slides on OK"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Remove"
+    },
+    {
+      "id": "custom-shows.move-up-down",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
+      "tests": [
+        "e2e/web/narrow-slides-dialogs.spec.ts › Slides phone custom shows keep ordered slides",
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Edit opens the show; Remove, Move up and Move down change its slides on OK"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Move up / Move down"
+    },
+    {
+      "id": "custom-shows.ok",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › the Custom Shows dialog defines a show from picked slides"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "OK"
+    },
+    {
+      "id": "custom-shows.cancel",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Cancel leaves the show as it was"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Cancel"
+    },
+    {
+      "id": "custom-shows.edit",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Edit opens the show; Remove, Move up and Move down change its slides on OK"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Edit…"
+    },
+    {
+      "id": "custom-shows.copy",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Copy adds a copy of the chosen show"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Copy"
+    },
+    {
+      "id": "custom-shows.remove",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Remove deletes the chosen show"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Remove"
+    },
+    {
+      "id": "custom-shows.show",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/CustomShowsDialog.svelte",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › a custom show plays its slides in its order",
+        "packages/artboard/src/components/dialogs/CustomShowsDialog.test.ts › Show plays the chosen show and closes the dialog"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Show"
+    },
+    {
+      "id": "custom-shows.pptx-roundtrip",
+      "surface": "file",
+      "defined": "packages/pptx-artboard/src/custom-shows.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/custom-shows.test.ts › custom shows round-trip through PowerPoint"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "header-footer.apply",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/HeaderFooterDialog.svelte",
+      "tests": [
+        "packages/artboard/src/footer/footer.test.ts › header and footer boxes go on every slide but the title",
+        "packages/artboard/src/components/dialogs/HeaderFooterDialog.test.ts › Apply puts a fixed date, the number and the footer on the current slide only"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Apply"
+    },
+    {
+      "id": "header-footer.apply-all",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/HeaderFooterDialog.svelte",
+      "tests": [
+        "packages/artboard/src/footer/footer.test.ts › header and footer boxes go on every slide but the title",
+        "packages/artboard/src/components/dialogs/HeaderFooterDialog.test.ts › Apply to All puts the footer on every slide but the title",
+        "packages/artboard/src/components/dialogs/HeaderFooterDialog.test.ts › switching all off removes the boxes"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Apply to All"
+    },
+    {
+      "id": "rail-menu.Cut",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › cutting every slide copies them",
+        "e2e/web/slides-rail.spec.ts › cut, copy and paste slides"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Copy",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › cut, copy and paste slides",
+        "packages/artboard/src/store/slides.test.ts › a copied slide pastes into a deck of another size"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Paste",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/store/slides.test.ts › Paste uses the destination theme",
+        "e2e/web/slides-rail.spec.ts › cut, copy and paste slides"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Paste: keep source formatting",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/store/slides.test.ts › keep source formatting keeps the slide as it was"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Paste as image",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Paste as image puts the copied slide on the current slide as a picture"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Add section",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › sections group slides in the rail and fold away",
+        "packages/artboard/src/sections/sections.test.ts › a first section takes the slides before it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Format background…",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Format background… shows the clicked slide with the background panel open"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Change background image…",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Change background image… stretches the picked picture over the clicked slide"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.New comment",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › follows PowerPoint's: paste options, new slide"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.new-slide",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › follows PowerPoint's: paste options, new slide"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "New slide"
+    },
+    {
+      "id": "rail-menu.duplicate-slide",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/store/slides.test.ts › Shift extends, Ctrl/⌘ toggles, and the slide commands act on all of them"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Duplicate slide"
+    },
+    {
+      "id": "rail-menu.delete-slide",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › cut, copy and paste slides",
+        "e2e/web/slides-rail.spec.ts › several slides are chosen with Shift and Ctrl and deleted together"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Delete slide"
+    },
+    {
+      "id": "rail-menu.reset-slide",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Reset slide puts the placeholders back where the layout has them"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Reset slide"
+    },
+    {
+      "id": "rail-menu.hide-slide",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/store/slides.test.ts › Shift extends, Ctrl/⌘ toggles, and the slide commands act on all of them"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Hide slide / Show slide"
+    },
+    {
+      "id": "rail-menu.Rename section",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/store/editorStore.test.ts › a command that changes nothing makes no undo step"
+      ],
+      "status": "covered",
+      "note": "store rename; the inline name field is driven in the E2E"
+    },
+    {
+      "id": "rail-menu.Remove section",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/sections/sections.test.ts › removing a section joins its slides to the one before"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Remove section and slides",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/sections/sections.test.ts › with slides they go too"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Remove all sections",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Remove all sections keeps every slide and leaves no section"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Move section up",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/sections/sections.test.ts › a first section takes the slides before it",
+        "packages/artboard/src/components/panels/rail.test.ts › Move section up swaps a section with the one before"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Move section down",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/sections/sections.test.ts › a first section takes the slides before it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Collapse all",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Collapse all folds every section away and Expand all opens them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail-menu.Expand all",
+      "surface": "context-menu",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Collapse all folds every section away and Expand all opens them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "rail.section-fold",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › sections group slides in the rail and fold away",
+        "packages/artboard/src/components/panels/deck.test.ts › the rail scrolls the current slide into view past a collapsed section"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "section header button"
+    },
+    {
+      "id": "rail.add-slide",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › the rail adds slides and moves through them with the arrow keys",
+        "packages/artboard/src/store/slides.test.ts › New Slide gives the slide the master and layout graphics"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "New slide"
+    },
+    {
+      "id": "rail.add-slide-with-layout",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › New slide with layout adds a slide with the picked layout"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "New slide with layout"
+    },
+    {
+      "id": "rail.duplicate-button",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › a thumbnail's Duplicate slide button copies it after itself"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Duplicate slide"
+    },
+    {
+      "id": "rail.hide-button",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › hidden slides are skipped when presenting"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Hide slide"
+    },
+    {
+      "id": "rail.delete-button",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › a thumbnail's Delete slide button deletes it with Undo on the toast"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Delete slide"
+    },
+    {
+      "id": "rail-key.copy-cut-paste",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › cut, copy and paste slides"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Ctrl+C / Ctrl+X / Ctrl+V in the rail"
+    },
+    {
+      "id": "rail-key.select-all",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/rail.test.ts › Ctrl+A in the rail chooses every slide"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Ctrl+A in the rail"
+    },
+    {
+      "id": "rail-key.delete",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › several slides are chosen with Shift and Ctrl and deleted together"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Delete / Backspace in the rail"
+    },
+    {
+      "id": "rail-key.arrows",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › the rail adds slides and moves through them with the arrow keys"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "rail.multi-select",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/store/slides.test.ts › Shift extends, Ctrl/⌘ toggles",
+        "e2e/web/slides-rail.spec.ts › several slides are chosen with Shift and Ctrl"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "rail.drag-reorder",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
+      "tests": [
+        "packages/artboard/src/store/slides.test.ts › moving a section's first slide out keeps the section",
+        "packages/artboard/src/components/panels/pageDrag.test.ts › dropSlot takes the nearest thumbnail's half",
+        "packages/artboard/src/components/panels/pageDrag.test.ts › movedOrder gathers chosen pages",
+        "packages/artboard/src/components/panels/pageDrag.test.ts › movePages is one undo step and keeps the moved pages chosen"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "view.slide-sorter",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › the slide sorter reorders and opens slides"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Slide Sorter"
+    },
+    {
+      "id": "view.outline",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › outline view lists the slides"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Outline view"
+    },
+    {
+      "id": "view.reading",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › reading view plays in the window"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Reading View"
+    },
+    {
+      "id": "view.slide-master",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [
+        "packages/artboard/src/masters/masters.test.ts › opens on the masters, saves the slides, and closes as one undo step",
+        "e2e/web/slides-master.spec.ts › slide master view edits a layout and the slides follow"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Slide Master"
+    },
+    {
+      "id": "view.close-master",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/canvas/MasterViewBar.svelte",
+      "tests": [
+        "packages/artboard/src/masters/masters.test.ts › opens on the masters, saves the slides, and closes as one undo step"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Close Master View"
+    },
+    {
+      "id": "sorter.reorder",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/canvas/SlideSorter.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › the slide sorter reorders and opens slides",
+        "packages/artboard/src/components/panels/pageDrag.test.ts › movePages is one undo step and keeps the moved pages chosen",
+        "packages/artboard/src/components/panels/pageDrag.test.ts › dropSlot takes the nearest thumbnail's half"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "sorter.open",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/canvas/SlideSorter.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › the slide sorter reorders and opens slides"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "outline.open-slide",
+      "surface": "pointer",
+      "defined": "packages/artboard/src/components/canvas/OutlineView.svelte",
+      "tests": [
+        "e2e/web/slides-rail.spec.ts › outline view lists the slides"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "notes.edit",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/NotesPane.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › speaker notes belong to their slide, undo, and survive save"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Speaker notes"
+    },
+    {
+      "id": "notes.resize",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/NotesPane.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/deck.test.ts › the notes handle resizes by drag, arrow keys, Home and End"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "notes.pptx-export",
+      "surface": "file",
+      "defined": "packages/pptx-artboard/src/export.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/export.test.ts › backgrounds, pictures with their crop, and speaker notes"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "slide-review.spelling",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/SlideReview.svelte",
+      "tests": [
+        "packages/artboard/src/slides/review.test.ts › a spelling fix is one undo step and keeps run styles"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Spelling and translation (AI)"
+    },
+    {
+      "id": "slide-review.translate",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/SlideReview.svelte",
+      "tests": [
+        "packages/artboard/src/slides/review.test.ts › a translated paragraph keeps each run's style",
+        "packages/artboard/src/slides/review.test.ts › the translation request names the language"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "paste.table",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/slides/paste-table.ts",
+      "tests": [
+        "packages/artboard/src/slides/paste-table.test.ts › an HTML table and TSV text paste as a table element",
+        "e2e/web/slides-paste.spec.ts › a table copied from a web page pastes as a table"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "interactive.insert-number-input",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/interactive.test.ts › deck Elements has an Interactive group",
+        "packages/artboard/src/components/panels/interactive.test.ts › inserting an interactive element is one undo step"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Number input"
+    },
+    {
+      "id": "interactive.insert-result",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/interactive.test.ts › deck Elements has an Interactive group",
+        "e2e/web/interactive-slides.spec.ts › inserts a number input and a calculated result in a deck"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Calculated result"
+    },
+    {
+      "id": "interactive.input-toolbar",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/FormControls.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/interactive.test.ts › the number input toolbar edits name, label, default, step, min and max"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "interactive.result-toolbar",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/ResultControls.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/interactive.test.ts › the result toolbar edits the formula, decimals, prefix and suffix"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "interactive.export",
+      "surface": "file",
+      "defined": "packages/artboard/src/calc/live.svelte.ts",
+      "tests": [
+        "e2e/web/interactive-slides.spec.ts › PDF and PPTX exports show the defaults",
+        "e2e/web/interactive-slides.spec.ts › the HTML export updates the result as you type",
+        "packages/pptx-artboard/tests/interactive.test.ts"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "print-layout.notes",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
+      "tests": [
+        "e2e/web/slides-print.spec.ts › print shows handouts, notes and ranges",
+        "packages/artboard/src/components/print/PrintSheets.test.ts › a notes page shows its slide above that slide's speaker notes"
+      ],
+      "status": "covered",
+      "label": "Notes pages"
+    },
+    {
+      "id": "print-layout.outline",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
+      "tests": [
+        "packages/artboard/src/components/print/PrintDialog.test.ts › a long outline preview lets the user scroll to its final line",
+        "e2e/web/slides-print.spec.ts › print shows handouts, notes and ranges"
+      ],
+      "status": "covered",
+      "label": "Outline"
+    },
+    {
+      "id": "print-layout.handouts",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/print/PrintDialog.svelte",
+      "tests": [
+        "e2e/web/slides-print.spec.ts › print shows handouts, notes and ranges"
+      ],
+      "status": "covered",
+      "label": "Handouts"
+    },
+    {
+      "id": "export-format.pptx",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
+      "tests": [
+        "e2e/web/slides-conversions.spec.ts › a design exports as PowerPoint",
+        "packages/pptx-artboard/tests/export.test.ts",
+        "packages/artboard/src/mount.test.ts › a deck opened from PowerPoint exports PowerPoint onto its own file"
+      ],
+      "status": "covered",
+      "label": "PowerPoint"
+    },
+    {
+      "id": "export-format.handouts",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/ExportDialog.svelte",
+      "tests": [
+        "packages/artboard/src/export/handouts.test.ts › handouts hold one table row per slide with its picture and notes",
+        "e2e/web/slides-conversions.spec.ts › a deck exports handouts as a Word file"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Handouts (Word)"
+    },
+    {
+      "id": "file.open-pptx",
+      "surface": "file",
+      "defined": "packages/pptx-artboard/src/import.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/import.test.ts",
+        "e2e/web/slides-import.spec.ts › a pptx with features the editor cannot edit yet opens in Slides"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.save-pptx",
+      "surface": "file",
+      "defined": "packages/artboard/src/pptx/pptxSaver.ts",
+      "tests": [
+        "packages/artboard/src/pptx/pptxSaver.test.ts › saves in the worker and falls back to the page when it fails",
+        "packages/artboard/src/mount.test.ts › saving onto a PowerPoint file says how many objects it could not hold",
+        "e2e/web/slides-import.spec.ts › a pptx edited in Slides saves as pptx after asking where",
+        "packages/pptx-artboard/tests/save.test.ts"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.pptx-variants",
+      "surface": "file",
+      "defined": "packages/artboard/src/mount.ts",
+      "tests": [
+        "e2e/web/slides-formats.spec.ts › a pptm keeps its macros",
+        "e2e/web/slides-formats.spec.ts › a potx opens as a new presentation",
+        "e2e/web/slides-formats.spec.ts › a ppsx keeps its slideshow type"
+      ],
+      "status": "covered",
+      "manual": true,
+      "note": "pptm, potx, ppsx"
+    },
+    {
+      "id": "file.ppt-odp-via-converter",
+      "surface": "file",
+      "defined": "packages/artboard/src/mount.ts",
+      "tests": [
+        "packages/artboard/src/mount.test.ts › saving as .ppt converts the deck and later saves keep .ppt",
+        "packages/artboard/src/mount.test.ts › a .ppt opens through the converter",
+        "e2e/web/slides-convert.spec.ts › a .ppt saves as .odp and .ppt through the converter"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.save-as-type",
+      "surface": "file",
+      "defined": "packages/artboard/src/mount.ts",
+      "tests": [
+        "packages/artboard/src/mount.test.ts › Save as type offers .ppt and .odp only when the converter can write them",
+        "packages/artboard/src/mount.test.ts › a PowerPoint tab and Save As keep the extension of its own file"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "effect.fade",
+      "label": "Fade",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/pptx-artboard/tests/slide-timing-order.test.ts › a looping video and a fade animation added to a PowerPoint slide save schema-valid"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.rise",
+      "label": "Rise",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › rise fades in while rising",
+        "packages/artboard/src/animation/voice.test.ts › at most 35 % of a page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fly-up",
+      "label": "Fly up",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fly-down",
+      "label": "Fly down",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fly-left",
+      "label": "Fly in from left",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fly-right",
+      "label": "Fly in from right",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.zoom",
+      "label": "Zoom",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s keeps its keyframes and easing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.scale-in",
+      "label": "Scale in",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/engine-fixes.test.ts › scale-in turns from its rotate parameter"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.wipe",
+      "label": "Wipe",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/export/video/scene.test.ts › a wipe in from the %s on a group clips the whole group by one edge"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.diagonal-wipe",
+      "label": "Diagonal wipe",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › diagonal wipe moves a slanted edge",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.iris",
+      "label": "Iris",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › iris opens a centred circle",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.blinds",
+      "label": "Blinds",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › blinds open eight horizontal slats",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.drop",
+      "label": "Drop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › drop bounces above its place and slides from the nearest edge with"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.squash-pop",
+      "label": "Squash pop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › squash-pop stretches as it grows and squashes as it springs back, keeping volume"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.card-flip",
+      "label": "Card flip",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch2.test.ts › card-flip turns the element in from edge on",
+        "packages/pptx-artboard/tests/motion.test.ts › particles, loops, morphs and the bar race are left out and listed; card flip is Grow & Turn"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.focus-in",
+      "label": "Focus in",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › focus in sharpens from a bright blur",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.blur-in",
+      "label": "Blur in",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gaps3.test.ts › blur-in comes into focus from slightly larger"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.colour-in",
+      "label": "Color in",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/review2.test.ts › the torn edge and colour-in overlays step on twos with the element"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.torn-reveal",
+      "label": "Torn paper",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/review2.test.ts › the torn edge and colour-in overlays step on twos with the element"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.polaroid",
+      "label": "Instant photo",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › polaroid develops",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.film-develop",
+      "label": "Darkroom",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/review.test.ts › film-develop is as bright in the browser as in the sampler halfway through"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.spotlight",
+      "label": "Spotlight",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/engine-fixes.test.ts › spotlight opens gently by default"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.light-sweep",
+      "label": "Light sweep",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › light sweep settles from over-exposed",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.shape-morph",
+      "label": "Shape morph",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch2.test.ts › shape-morph moves the outline from its source to its own"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.draw-on",
+      "label": "Draw on",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › draw-on draws strokes along their length, then fills; other elements wipe",
+        "packages/artboard/src/export/video/before-start.test.ts › a round-capped draw-on is not drawn before it starts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.route-draw",
+      "label": "Route",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/before-start-dom.test.ts › every element synced to a route-draw stays hidden until the head reaches it",
+        "packages/artboard/src/animation/review.test.ts › route-draw's follower rides a shape's outline in page px, not its 0–100 box"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.typewriter",
+      "label": "Typewriter",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/batch1b.test.ts › the typewriter keeps its look; with a caret it types grapheme by grapheme"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.text-rise",
+      "label": "Text rise",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effects/word-swap.test.ts › word swap with no words is a text rise",
+        "packages/artboard/src/animation/batch1b.test.ts › text rise, blur and pop split by"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.text-blur",
+      "label": "Text focus",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › text blur clears word by word",
+        "packages/artboard/src/animation/batch1b.test.ts › the player mounts the pieces with each step and restores them when it ends",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.text-pop",
+      "label": "Text pop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1b.test.ts › segments are staggered so the last ends with the effect",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.word-swap",
+      "label": "Word swap",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/export/video/before-start.test.ts › word swap draws nothing before its start",
+        "packages/artboard/src/export/video/before-start.test.ts › word swap is drawn by the player frame by frame in the video export"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.track-in",
+      "label": "Tracking in",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/review2.test.ts › track-in and glass-focus follow a spring"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.decode",
+      "label": "Decode",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1b.test.ts › odometer, flip board and decode end on the text as written",
+        "packages/artboard/src/export/video/before-start.test.ts › decode shows nothing before its step starts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.chalk-write",
+      "label": "Chalk writing",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/review.test.ts › chalk-write by word writes every word",
+        "packages/artboard/src/animation/voice.test.ts › ink wash bleeds ink and chalk writes on every page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.neon-on",
+      "label": "Neon sign",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1b.test.ts › neon flickers at most three times a second, whatever the seed",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.highlighter",
+      "label": "Highlighter",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › the highlight, the underline and the tape stay in the final state",
+        "packages/pptx-artboard/tests/motion.test.ts › highlight and underline are written as the runs"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.underline-draw",
+      "label": "Underline",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/motion.test.ts › highlight and underline are written as the runs",
+        "packages/artboard/src/export/html/html.test.ts › the highlight, the underline and the tape stay in the final state"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.count-up",
+      "label": "Count up",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/export/video/capture.test.ts › a count up is drawn from its glyphs, never a picture per number"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.odometer",
+      "label": "Odometer",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1b.test.ts › odometer, flip board and decode end on the text as written"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.flip-board",
+      "label": "Flip board",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1b.test.ts › odometer, flip board and decode end on the text as written"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.chart-grow",
+      "label": "Chart grow",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch2.test.ts › a preview of chart grow plays on the chart parts",
+        "packages/pptx-artboard/tests/review.test.ts › a chart build comes back as one chart-grow"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.progress-fill",
+      "label": "Progress fill",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch2.test.ts › progress-fill fills a bar along its length and a ring clockwise"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.bar-race",
+      "label": "Bar race",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch2.test.ts › bar-race reorders the bars period by period and ends on the chart as drawn"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.pulse",
+      "label": "Pulse",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.keyframes",
+      "label": "Custom motion",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/export/hyperframes/read.test.ts › a composition with CSS animations imports as a scene with timed elements and keyframes effects",
+        "packages/artboard/src/export/hyperframes/write.test.ts › motion is finite CSS keyframes local to its scene"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.spin",
+      "label": "Spin",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.grow",
+      "label": "Grow/Shrink",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.teeter",
+      "label": "Teeter",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.wiggle",
+      "label": "Wiggle",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gaps3.test.ts › wiggle turns twice to a seeded side and rests; as a loop it rests after 600 ms"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.sheen",
+      "label": "Sheen",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gaps3.test.ts › sheen on text sweeps the glyphs line by line and is empty at rest",
+        "packages/artboard/src/export/html/html.test.ts › a route has its follower, waiting unseen; a sheen waits outside its element"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.confetti",
+      "label": "Confetti",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch2.test.ts › confetti bursts seeded pieces that are gone by 2.4 s"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fade-out",
+      "label": "Fade",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.disappear",
+      "label": "Disappear",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fly-out-down",
+      "label": "Fly out down",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fly-out-up",
+      "label": "Fly out up",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fly-out-left",
+      "label": "Fly out to left",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fly-out-right",
+      "label": "Fly out to right",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.wipe-out",
+      "label": "Wipe",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/export/video/scene.test.ts › after a wipe out to the %s nothing of the group is drawn"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.zoom-out",
+      "label": "Zoom",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.shrink-turn",
+      "label": "Shrink & turn",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.float",
+      "label": "Float",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › float bobs up and down",
+        "packages/artboard/src/export/html/html.test.ts › a twelve-second loop plays once with no pause toggle",
+        "packages/artboard/src/export/html/html.test.ts › a document whose motion all ends exports no pause toggle"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.rotate-loop",
+      "label": "Slow turn",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › loops repeat; sheen sweeps once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.heartbeat",
+      "label": "Heartbeat",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › loops repeat; sheen sweeps once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.line-boil",
+      "label": "Line boil",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › line-boil steps through its seeded frames without easing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.ken-burns",
+      "label": "Ken Burns",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › Ken Burns pushes the picture in its frame",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade",
+        "packages/artboard/src/animation/engine-fixes.test.ts › an entrance's clip wins over a loop's until it ends, then the loop's takes over"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fall-loop",
+      "label": "Falling",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch2.test.ts › fall-loop sprites fall through the box and wrap around every period"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.twinkle",
+      "label": "Twinkle",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch2.test.ts › twinkle and breeze are periodic with a seeded phase"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.breeze",
+      "label": "Breeze",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch2.test.ts › twinkle and breeze are periodic with a seeded phase"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.stop-motion",
+      "label": "Stop motion",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › stop-motion holds each frame for 1/12 s and jitters by seed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.stamp",
+      "label": "Stamp",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › stamp lands hard at 120 ms from 130 % with a seeded turn",
+        "packages/artboard/src/animation/engine-fixes.test.ts › stamp can shake the page as it lands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.tape",
+      "label": "Tape",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/engine-fixes.test.ts › the default tape shows on a cream page",
+        "packages/artboard/src/export/html/html.test.ts › the highlight, the underline and the tape stay in the final state"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.cutout-drop",
+      "label": "Paper cut-out",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › cutout drop falls in with a shadow",
+        "packages/artboard/src/animation/batch1.test.ts › springs and handmade entrances end at rest",
+        "packages/pptx-artboard/tests/motion.test.ts › new effects are written as their nearest PowerPoint preset and listed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.ink-roll",
+      "label": "Ink roll",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/engine-fixes.test.ts › ink roll inks at an even pace by default"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.brush-reveal",
+      "label": "Brush strokes",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › plays its own generated mask from empty to full",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.hatch-in",
+      "label": "Hatching",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › plays its own generated mask from empty to full",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.scribble-in",
+      "label": "Crayon",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › plays its own generated mask from empty to full",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.ink-bleed",
+      "label": "Ink bleed",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/engine-fixes.test.ts › ink bleed spreads over its run, not all at its start"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.plate-register",
+      "label": "Print plates",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/web4.test.ts › plate register"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.layer-stack",
+      "label": "Paper layers",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › layer stack lowers a lifted",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fold-up",
+      "label": "Pop-up",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › fold up stands the element up",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.grid-slide",
+      "label": "Grid slide",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/review2.test.ts › block-slam comes from its nearest edge, grid-slide along its axis"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.grid-push",
+      "label": "Grid columns",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › grid-push raises six columns one after another",
+        "packages/artboard/src/export/video/transitions-export.test.ts › grid-push: the left column rises first"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.parts-reveal",
+      "label": "Parts",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1b.test.ts › strips, overlays and parts are added for the run and removed after"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fan-reveal",
+      "label": "Fan",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › fan reveal sweeps a fan",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.blueprint-build",
+      "label": "Blueprint",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › blueprint build draws a grid",
+        "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
+        "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.glass-focus",
+      "label": "Frosted glass",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/review2.test.ts › track-in and glass-focus follow a spring"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.block-slam",
+      "label": "Block slam",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/review2.test.ts › block-slam comes from its nearest edge, grid-slide along its axis"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.window-drag",
+      "label": "Window drag",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › a window is dragged in on threes with fading trail copies"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.popup-slam",
+      "label": "Pop-up slam",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › a dialog slams in three frames and shakes twice",
+        "packages/artboard/src/animation/humour.test.ts › a static export equals the page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.wordart-bounce",
+      "label": "WordArt bounce",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › wordart bounces in, then waves and cycles its hue as a loop"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.caption-slam",
+      "label": "Caption slam",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › a caption slams and the page shakes for four frames"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.shake",
+      "label": "Shake",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gaps3.test.ts › shake jolts four times on twos and rests; page shakes the page",
+        "packages/artboard/src/animation/engine-fixes.test.ts › stamp can shake the page as it lands"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.glow-up",
+      "label": "Glow up",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gaps3.test.ts › glow-up steps up by its level and settles"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.crash-zoom",
+      "label": "Crash zoom",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › crash zoom punches into its focus inside the frame and releases"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.annotate",
+      "label": "Annotate",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › annotate draws a circle in one sweep from a seeded start"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.tier-drop",
+      "label": "Tier drop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › tier drop falls from above the page, squashes and settles; the worst row wobbles"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.chat-pop",
+      "label": "Chat bubble",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › chat pop types for a seeded time, then pops from its side"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.danmaku",
+      "label": "Danmaku",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › danmaku flies each paragraph right to left in seeded lanes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.deep-fry",
+      "label": "Deep fry",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › deep fry pulses and jitters on threes",
+        "packages/artboard/src/animation/review.test.ts › blink and deep fry stay at three flashes a second or fewer at any duration"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.blink",
+      "label": "Blink",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › blink is on at rest and at its end",
+        "packages/artboard/src/animation/review.test.ts › blink and deep fry stay at three flashes a second or fewer at any duration"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.rainbow-cycle",
+      "label": "Rainbow",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › rainbow cycle turns the hue once a period"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.glitter",
+      "label": "Glitter",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › glitter twinkles seeded sparks over the element"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.stuck-progress",
+      "label": "Stuck progress",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › stuck progress jumps to 99 %, holds, then fills"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.hourglass",
+      "label": "Hourglass",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › the hourglass flips every 2 s with falling grains"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fireworks",
+      "label": "Fireworks",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › fireworks burst seeded shells inside the element",
+        "packages/artboard/src/animation/review.test.ts › fireworks pieces have keyframe offsets the browser accepts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.cursor-trail",
+      "label": "Cursor trail",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › cursor trail is a hover effect with one star to copy"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.scroll-parallax",
+      "label": "Scroll parallax",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/motion.test.ts › scroll parallax moves by depth over the section and pans far pictures inside their frame",
+        "packages/pptx-artboard/tests/motion.test.ts › scroll parallax and loops are left out and listed; a wipe keeps its side"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.hover-lift",
+      "label": "Lift",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › hover-lift rises at most 6 px (docs/spec/motion.md, 9.31)",
+        "packages/artboard/src/animation/choreograph.test.ts › the choreographer lifts only large cards (docs/spec/motion.md, 9.31)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.hover-zoom",
+      "label": "Zoom in frame",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › hover effects are at rest until hovered"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.hover-fill",
+      "label": "Fill",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/export/html/scheme.test.ts › nav-state accents, hover fills and borders take the other scheme",
+        "packages/artboard/src/utils/scheme.test.ts › a hover fill that would lower a text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.hover-underline",
+      "label": "Underline",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › the highlight, the underline and the tape stay in the final state",
+        "packages/artboard/src/animation/choreograph.test.ts › a nav group's links take hover-underline, not the group or its brand (6.2)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.scroll-scrub",
+      "label": "Scrub with scroll",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/scroll.test.ts › scroll scrub plays its effect over its slice of the band and back",
+        "packages/artboard/src/animation/scroll.test.ts › scroll scrub of an effect that needs the pieces scrubs a fade"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.pin-scrub",
+      "label": "Pin while scrolling",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/scroll-dom.test.ts › a pin grows the page, places what is below lower and carries its section",
+        "packages/artboard/src/animation/scroll-dom.test.ts › a pin carries nested elements below it in their groups"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.sticky-stack",
+      "label": "Sticky stack",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/scroll.test.ts › sticky stack cards stick in turn and the covered card shrinks and darkens",
+        "packages/artboard/src/export/html/flow.test.ts › never motion emits no flow pin or sticky-stack structure"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.h-scroll",
+      "label": "Scroll sideways",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/scroll.test.ts › h-scroll pins its band for the track’s overflow and slides it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fixed-backdrop",
+      "label": "Fixed backdrop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/scroll.test.ts › a fixed backdrop stays at its place on the screen while the page scrolls",
+        "packages/artboard/src/animation/web4.test.ts › a fixed backdrop as tall as the page stays on the screen to the end of the page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.scroll-theme",
+      "label": "Page color by section",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/scroll.test.ts › scroll theme steps carry their section’s top and colour"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.scroll-fade",
+      "label": "Fade out on scroll",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/scroll.test.ts › scroll fade fades the hero as it leaves",
+        "packages/artboard/src/animation/choreograph.test.ts › a website"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.scroll-value",
+      "label": "Number by scroll",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/scroll.test.ts › scroll value reads from at the start and as written at the end",
+        "packages/artboard/src/animation/scroll.test.ts › a scroll value near the page bottom reads as written at the end of the page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.marquee",
+      "label": "Marquee",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/scroll.test.ts › a marquee slides by its width each period with a copy behind it",
+        "packages/artboard/src/animation/choreograph.test.ts › a neo-brutal website marquees its widest one-line band (docs/spec/motion.md, 9.11)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.hover-tilt",
+      "label": "Tilt on hover",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/scroll.test.ts › hover tilt turns towards the pointer and its sheen comes in"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.tap-press",
+      "label": "Press",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch3-app.test.ts › is an interaction on the hover trigger that scales to 0.97"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.axis-lens",
+      "label": "Axis lens",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch4.test.ts › axis-lens swells the letters near the lens by a Gaussian of their distance"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.carve",
+      "label": "Carve",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch3-app.test.ts › carve fades in and steps through its filter frames, then lets go"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.drip",
+      "label": "Drip",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch3-app.test.ts › drip reveals from the top with drips ahead and ends whole"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.build-up",
+      "label": "Build up",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch3-app.test.ts › build-up rises out of its bottom edge; courses go bottom first"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.film-burn",
+      "label": "Film burn",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch3-app.test.ts › film-burn burns in with a light leak"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.radial-stagger",
+      "label": "Radial stagger",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › radial-stagger delays children by their distance from the origin with a seeded jitter"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.deal",
+      "label": "Deal",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › deal waits on the stack and deals each child in turn"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.explode",
+      "label": "Explode",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › explode spreads the parts, then draws the callouts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.callout-draw",
+      "label": "Callout draw",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › callout draw uncovers the box",
+        "packages/artboard/src/animation/gallery.test.ts › the gallery effects fade under reduced motion and are listed in the PowerPoint notice",
+        "packages/artboard/src/animation/gallery.test.ts › explode spreads the parts, then draws the callouts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.inscribe",
+      "label": "Inscribe",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › inscribe draws stroke after stroke with a nib"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.row-build",
+      "label": "Row build",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › row-build uncovers in hard rows"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.skew-settle",
+      "label": "Skew settle",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › skew-settle shears and kicks past level before resting"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.slider-reveal",
+      "label": "Before and after",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › slider-reveal uncovers to its split, holds and ends whole; the handle rides the edge",
+        "packages/artboard/src/animation/voice.test.ts › slider-reveal leads on a picture over another of the same box"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.pendulum",
+      "label": "Pendulum",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › the pendulum swing decays to rest; as a loop it repeats",
+        "packages/artboard/src/animation/engine-fixes.test.ts › pendulum can fade in as it starts to swing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.neon-strike",
+      "label": "Neon strike",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › neon strike flickers each letter in steps and ends lit"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.letters-converge",
+      "label": "Letters converge",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › letters converge on the text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.axis-morph",
+      "label": "Axis morph",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch4.test.ts › axis-morph moves the axes from from to the text",
+        "packages/artboard/src/animation/batch4.test.ts › axis-morph as a loop breathes and rests at the text"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.needle-sweep",
+      "label": "Needle sweep",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › the needle springs past its value and settles about its pivot",
+        "packages/artboard/src/animation/gallery.test.ts › the gallery effects fade under reduced motion and are listed in the PowerPoint notice"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.ripple-ring",
+      "label": "Ripple rings",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › ripple rings grow from the point and fade, gap ms apart"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.quake",
+      "label": "Quake",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › quake attacks and decays to rest; the page variant shakes the page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.infinite-zoom",
+      "label": "Infinite zoom",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/export/html/flow.test.ts › an infinite zoom",
+        "packages/artboard/src/animation/batch3-app.test.ts › infinite-zoom loops seamlessly through nested copies"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.mesh-drift",
+      "label": "Mesh drift",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch3-app.test.ts › mesh-drift is at rest at the start of each period and never shows an edge"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fire-flicker",
+      "label": "Fire flicker",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › the flicker loops are periodic",
+        "packages/artboard/src/animation/gallery.test.ts › the gallery effects fade under reduced motion and are listed in the PowerPoint notice"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.lamp-flicker",
+      "label": "Lamp flicker",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/gallery.test.ts › the flicker loops are periodic",
+        "packages/artboard/src/animation/gallery.test.ts › the gallery effects fade under reduced motion and are listed in the PowerPoint notice"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.shader-bg",
+      "label": "Shader background",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch4.test.ts › every shader preset is periodic in the phase",
+        "packages/artboard/src/animation/batch4.test.ts › the shader runtime draws on the step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.turntable-3d",
+      "label": "Turntable",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/components/canvas/MotionParts.test.ts › the sheen and the turntable",
+        "packages/artboard/src/animation/batch4.test.ts › every batch 4 effect is registered with its kind"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.stitch",
+      "label": "Stitch",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › stitch stitches serpentine rows with a band of half stitches ahead"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.weave",
+      "label": "Weave",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › weave hangs the warp, then passes the weft row by row"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.pull-print",
+      "label": "Pull print",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › pull-print shows the block mirrored under the sheet, then peels the sheet away",
+        "packages/artboard/src/animation/signatures.test.ts › pull-print's sheet is clipped to the element's outline"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.cut-unfold",
+      "label": "Cut unfold",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › cut-unfold swings the folded half open about the axis"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.fold-unfold",
+      "label": "Fold unfold",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › fold-unfold unfolds each panel in turn about its crease"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.tile-flip",
+      "label": "Tile flip",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › tile-flip opens tiles in their order"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.lead-light",
+      "label": "Lead light",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › lead-light and paint-fill light their regions one after another"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.paint-fill",
+      "label": "Paint fill",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › lead-light and paint-fill light their regions one after another"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.pattern-grow",
+      "label": "Pattern grow",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › pattern-grow builds a group ring by ring"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.backlight",
+      "label": "Backlight",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › backlight lights the screen, then swings the silhouettes in"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.halftone-develop",
+      "label": "Halftone",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/engine-fixes.test.ts › halftone develop is linear by default, so its dots read"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.dab-in",
+      "label": "Dab in",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › dab-in's mask scales with the element",
+        "packages/artboard/src/animation/signatures.test.ts › dab-in paints petals"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.spray-in",
+      "label": "Spray in",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › plays its own generated mask from empty to full",
+        "packages/artboard/src/animation/signatures.test.ts › the signature effects fade under reduced motion",
+        "packages/artboard/src/animation/signatures.test.ts › are registered with their kind, reduced form, PowerPoint mapping and video notes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.pixel-resolve",
+      "label": "Pixel resolve",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › pixel-resolve halves its blocks each step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.key-block",
+      "label": "Key block",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › key-block prints the key, then registers each block"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.iso-build",
+      "label": "Iso build",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › iso-build raises a group back to front"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.scroll-unroll",
+      "label": "Scroll unroll",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › scroll-unroll opens behind a travelling rod"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.glitch-in",
+      "label": "Glitch in",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › glitch-in locks after 300 ms and never shows less than before"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.crt-on",
+      "label": "CRT on",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › crt-on opens a line to the screen"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.smear-in",
+      "label": "Smear in",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › smear-in stretches along its travel and overshoots"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.stomp",
+      "label": "Stomp",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/signatures.test.ts › stomp steps down with a shrinking hard shadow and jolts the page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.path",
+      "label": "Motion path",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/draw-on.test.ts › an arc path draws no dashes before its start",
+        "packages/artboard/src/animation/golden.test.ts › a motion path follows its path eased over the whole run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.play",
+      "label": "Play",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/export/html/runtime.test.ts › plays a slide",
+        "packages/pptx-artboard/tests/media.test.ts › a Play animation is PowerPoint"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.pause",
+      "label": "Pause",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/export/video/audio-plan.test.ts › a clip plays from Play to Pause, resumes where it was, and a Stop goes back to its start",
+        "packages/artboard/src/export/video/scene.test.ts › plays from the Play command, holds at Pause, goes back to the poster at Stop"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.stop",
+      "label": "Stop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/export/video/audio-plan.test.ts › a clip plays from Play to Pause, resumes where it was, and a Stop goes back to its start",
+        "packages/artboard/src/export/video/scene.test.ts › plays from the Play command, holds at Pause, goes back to the poster at Stop"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "camera.drift",
+      "label": "Drift",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/motion.test.ts › drift writes one motion path per depth layer, with the slide; edges and text stay"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "camera.push-in",
+      "label": "Push in",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › push-in scales the page about its focus within 6 %; pull-out ends at rest",
+        "packages/pptx-artboard/tests/motion.test.ts › push-in and pull-out are left out and listed; depth parallax moves the pictures and written depths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "camera.pull-out",
+      "label": "Pull out",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › push-in scales the page about its focus within 6 %; pull-out ends at rest",
+        "packages/pptx-artboard/tests/motion.test.ts › push-in and pull-out are left out and listed; depth parallax moves the pictures and written depths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "camera.depth-parallax",
+      "label": "2.5D parallax",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › depth-parallax moves only pictures, a cut-out apart from its ground",
+        "packages/artboard/src/animation/batch1.test.ts › depth parallax moves text whose depth is written (7.14)"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.fade",
+      "label": "The new page fades in.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › keeps its keyframes and easing",
+        "packages/artboard/src/animation/review2.test.ts › a wipe, push, cover or uncover comes from its from side; a fade can go through black"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.push",
+      "label": "The new page pushes the old one off.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › keeps its keyframes and easing",
+        "packages/artboard/src/animation/review2.test.ts › a wipe, push, cover or uncover comes from its from side; a fade can go through black"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.wipe",
+      "label": "A straight edge sweeps the new page in.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › keeps its keyframes and easing",
+        "packages/pptx-artboard/tests/export.test.ts › split and wipe transitions round-trip"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.split",
+      "label": "The new page opens from the center outwards.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › keeps its keyframes and easing",
+        "packages/pptx-artboard/tests/export.test.ts › split and wipe transitions round-trip"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.zoom",
+      "label": "The new page zooms in from slightly smaller.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › keeps its keyframes and easing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.circle",
+      "label": "A growing circle shows the new page.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › keeps its keyframes and easing",
+        "packages/pptx-artboard/tests/transitions.test.ts › circle, cover, uncover, dissolve and random come back as themselves"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.cover",
+      "label": "The new page slides over the old one.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › keeps its keyframes and easing",
+        "packages/pptx-artboard/tests/transitions.test.ts › circle, cover, uncover, dissolve and random come back as themselves"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.uncover",
+      "label": "The old page slides away to show the new one.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › keeps its keyframes and easing",
+        "packages/pptx-artboard/tests/transitions.test.ts › circle, cover, uncover, dissolve and random come back as themselves"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.dissolve",
+      "label": "The new page appears in coarse speckles.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/golden.test.ts › keeps its keyframes and easing",
+        "packages/pptx-artboard/tests/transitions.test.ts › circle, cover, uncover, dissolve and random come back as themselves"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.random",
+      "label": "A different classic transition each time.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/export/video/plan.test.ts › picks a random transition from the page seed, the same every time",
+        "packages/artboard/src/animation/golden.test.ts › morph is a fade outside the show; random picks from the seed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.morph",
+      "label": "What both pages share moves into its new place.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/pptx-artboard/tests/transitions.test.ts › morph round-trips through PowerPoint",
+        "packages/artboard/src/animation/golden.test.ts › morph is a fade outside the show; random picks from the seed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.parallax-push",
+      "label": "Parallax push",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › parallax-push moves each layer by its depth during the push"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.zoom-through",
+      "label": "Zoom through",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › zoom through grows a circle",
+        "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.page-curl",
+      "label": "Page curl",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › page curl peels the old page back",
+        "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
+        "e2e/web/animate-panel.spec.ts › the transitions picker previews and applies a transition",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.curtains",
+      "label": "Theater curtains part to show the new page.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › curtains part from the middle",
+        "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.ripple",
+      "label": "A ring of ripples spreads from the center.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › ripple opens a centred circle",
+        "packages/pptx-artboard/tests/review.test.ts › a transition of a fractional duration is written in whole ms",
+        "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.gallery",
+      "label": "Pages slide past like frames on a gallery wall.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › gallery slides a small page in turned",
+        "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.conveyor",
+      "label": "Pages ride past on a conveyor belt.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › conveyor slides in tilted back",
+        "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.cube",
+      "label": "The page turns like the face of a cube.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › cube turns the page in about its left edge",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes",
+        "packages/artboard/src/export/video/fields.test.ts › 3-D turns are drawn flat and named"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.press",
+      "label": "The old page lifts off like a print pulled from the block.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › press lands slightly large",
+        "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.pop-up-page",
+      "label": "Pop-up page",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › pop-up page stands up from its foot",
+        "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.brush-wipe",
+      "label": "Brush wipe",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › brush wipe drags a ragged edge",
+        "packages/artboard/src/animation/batch1.test.ts › the new transitions end at rest",
+        "packages/pptx-artboard/tests/motion.test.ts › new transitions are written as their nearest PowerPoint transition and listed",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.ink-wipe",
+      "label": "Ink blot",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › ink wipe spreads a blot",
+        "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.torn-paper",
+      "label": "Torn paper",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › torn paper tears across",
+        "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.plate-slide",
+      "label": "Print plates",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › plate slide registers two colour plates",
+        "packages/artboard/src/animation/batch1.test.ts › the new transitions end at rest",
+        "packages/pptx-artboard/tests/motion.test.ts › new transitions are written as their nearest PowerPoint transition and listed",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.eraser-wipe",
+      "label": "An eraser sweeps across and leaves the new page.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/export/video/transitions-export.test.ts › eraser-wipe: the wiped part shows the new page fully, the rest the old one"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.grid-push",
+      "label": "Grid columns",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch1.test.ts › grid-push raises six columns one after another"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.seam",
+      "label": "A stitched seam opens to show the new page.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › seam opens a hairline",
+        "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.shutter",
+      "label": "A camera aperture opens on the new page.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › shutter opens a turning hexagon",
+        "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.pixel-dissolve",
+      "label": "The new page appears block by block.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › pixel dissolve fills a 16 × 9 grid",
+        "packages/artboard/src/animation/batch2.test.ts › 3-D transitions turn in perspective about their edge; exports carry them when used",
+        "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered",
+      "note": "BUG fixed: the last frame blended cell lists of different lengths into NaN (frame.ts frameAt now switches lists it cannot blend)."
+    },
+    {
+      "id": "transition.scroll-roll",
+      "label": "The old page rolls up like a hand scroll.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › scroll roll unrolls the page",
+        "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.whip-pan",
+      "label": "Whip pan",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › whip pan arrives fast",
+        "packages/artboard/src/animation/batch2.test.ts › 3-D transitions turn in perspective about their edge; exports carry them when used",
+        "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.shared-axis",
+      "label": "Shared axis",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch3-app.test.ts › shared-axis slides in on its axis and fades in from 30 %",
+        "packages/artboard/src/animation/batch3-app.test.ts › shared-axis z grows in"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.container-transform",
+      "label": "Container transform",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch3-app.test.ts › container-transform grows from its box; the CSS reads the box from variables"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.fade-through",
+      "label": "Fade through",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch3-app.test.ts › fade-through waits 30 %, then fades in from 0.92"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.film-burn",
+      "label": "Film burn",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/batch3-app.test.ts › film-burn burns in: a seeded hole spreads while the page settles from warm",
+        "packages/artboard/src/animation/batch3-app.test.ts › the app transitions and film-burn end at rest"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.checkerboard",
+      "label": "A checkerboard of squares, as in the early 2000s.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/humour.test.ts › the checkerboard fills one colour of cells, then the other"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.blinds-tr",
+      "label": "Bars grow down like window blinds, as in the early 2000s.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › blinds open six slats of the page",
+        "packages/artboard/src/animation/humour.test.ts › the checkerboard fills one colour of cells, then the other",
+        "packages/artboard/src/animation/humour.test.ts › the kitsch transitions play, never by random, and travel only when used",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "transition.newsflash",
+      "label": "The new page spins in from the center like a breaking headline.",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › newsflash spins in from a dot",
+        "packages/artboard/src/animation/humour.test.ts › the kitsch transitions play, never by random, and travel only when used",
+        "packages/pptx-artboard/tests/motion.test.ts › the kitsch transitions play and export as their nearest PowerPoint transition",
+        "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "sound.applause",
+      "label": "Applause",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.arrow",
+      "label": "Arrow",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.breeze",
+      "label": "Breeze",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.camera",
+      "label": "Camera",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.cash-register",
+      "label": "Cash register",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.chime",
+      "label": "Chime",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.click",
+      "label": "Click",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.coin",
+      "label": "Coin",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.drum-roll",
+      "label": "Drum roll",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.hammer",
+      "label": "Hammer",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.laser",
+      "label": "Laser",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.push",
+      "label": "Push",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.typewriter",
+      "label": "Typewriter",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.whoosh",
+      "label": "Whoosh",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.wind",
+      "label": "Wind",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.pop",
+      "label": "Pop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.page-turn",
+      "label": "Page turn",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.sparkle",
+      "label": "Sparkle",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.success",
+      "label": "Success",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.boing",
+      "label": "Boing",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.record-scratch",
+      "label": "Record scratch",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.thud",
+      "label": "Thud",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound peaks under -1 dBFS"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "path.right",
+      "label": "Line right",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/effects.ts (motionPaths)",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › Line right moves a quarter",
+        "e2e/web/slides-animations.spec.ts › a motion path from the gallery saves as a PowerPoint path",
+        "packages/artboard/src/animation/golden.test.ts › a motion path follows its path eased over the whole run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "path.down",
+      "label": "Line down",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/effects.ts (motionPaths)",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › Line down moves a quarter",
+        "e2e/web/slides-animations.spec.ts › a motion path from the gallery saves as a PowerPoint path",
+        "packages/artboard/src/animation/golden.test.ts › a motion path follows its path eased over the whole run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "path.diagonal",
+      "label": "Diagonal down right",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/effects.ts (motionPaths)",
+      "tests": [
+        "e2e/web/slides-animations.spec.ts › a motion path from the gallery saves as a PowerPoint path",
+        "packages/artboard/src/animation/golden.test.ts › a motion path follows its path eased over the whole run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "path.circle",
+      "label": "Circle",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/effects.ts (motionPaths)",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › Circle goes round and ends where it started",
+        "e2e/web/slides-animations.spec.ts › a motion path from the gallery saves as a PowerPoint path",
+        "packages/artboard/src/animation/golden.test.ts › a motion path follows its path eased over the whole run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "path.zigzag",
+      "label": "Zigzag",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/effects.ts (motionPaths)",
+      "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › Zigzag goes right in teeth",
+        "e2e/web/slides-animations.spec.ts › a motion path from the gallery saves as a PowerPoint path",
+        "packages/artboard/src/animation/golden.test.ts › a motion path follows its path eased over the whole run"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "animate.add-animation",
+      "label": "Add animation",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
+      "tests": [
+        "e2e/web/slides-animations.spec.ts › add animation lists several effects on one element"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.remove-animation",
+      "label": "Remove animation",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Remove animation deletes the effect"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.pick-effect",
+      "label": "Pick an effect",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/motion/MotionPicker.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › search matches labels and descriptions and picks the effect",
+        "e2e/web/animate-panel.spec.ts › search, preview, apply, change a parameter and undo"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.search",
+      "label": "Search effects",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/motion/MotionPicker.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › search matches labels and descriptions and picks the effect"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.recent",
+      "label": "Recently used",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/motion/recent.ts",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › recent effects come first"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.trigger",
+      "label": "Starts",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Starts sets the trigger of the edited effect",
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › the picker lists only effects that allow the chosen trigger"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.sequence",
+      "label": "Sequence: As one object / By paragraph",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
+      "tests": [
+        "e2e/web/slides-animations.spec.ts › a by-paragraph build plays paragraph by paragraph in the show"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.param",
+      "label": "Effect parameters",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/motion/MotionParams.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › a parameter change is one undo step and a default is removed",
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › word swap edits its words, swap time and split, each as one undo step"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.duration",
+      "label": "Duration",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/EffectTiming.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Duration and Delay write the edited effect"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.delay",
+      "label": "Delay",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/EffectTiming.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Duration and Delay write the edited effect"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.preview-effect",
+      "label": "Preview",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/EffectTiming.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Preview plays the edited effect on the element's node",
+        "e2e/web/animate-panel.spec.ts › search, preview, apply, change a parameter and undo",
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › closing the pane stops its canvas preview and leaves no style behind"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.preview-page",
+      "label": "Preview page / Preview scene",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Preview page plays every animated element"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.step-select",
+      "label": "Step name (selects the element)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › the steps select theirs"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.step-move",
+      "label": "Move up / Move down",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
+      "tests": [
+        "packages/artboard/src/animation/timeline.test.ts › moving a step keeps the steps one click reveals together",
+        "packages/artboard/src/animation/timeline.test.ts › moving a step with at swaps its start with its neighbour"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.sound-menu",
+      "label": "Sound",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/SoundPicker.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › the sound menu lists none and every sound sorted by label",
+        "e2e/web/slide-sounds.spec.ts › the sound menu previews a sound and the show has a mute toggle"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.sound-preview",
+      "label": "Play sound",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/SoundPicker.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › the preview button plays the chosen sound and picking plays nothing"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.auto-animate",
+      "label": "Auto-animate this page / scene",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/AutoAnimate.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › auto-animate in a video says the scene",
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › auto-animate that keeps the length says nothing",
+        "packages/artboard/src/animation/auto.test.ts › auto-animate keeps existing animations and does not change its input"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.auto-animate-all",
+      "label": "Auto-animate all pages / scenes",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/AutoAnimate.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Auto-animate all pages animates every slide",
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › auto-animate in a video says the scene"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.transition-pick",
+      "label": "Page transition",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PageTransition.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › the transitions picker applies a transition with its thumbnail",
+        "e2e/web/animate-panel.spec.ts › the transitions picker previews and applies a transition"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.transition-none",
+      "label": "None (transition)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PageTransition.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › the page transition None removes it"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.transition-options",
+      "label": "Transition options",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PageTransition.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › the panel offers the transition options"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.transition-sound",
+      "label": "Transition sound",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PageTransition.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresentMode.test.ts › the show plays the transition sound going forward, not back, and not when muted",
+        "packages/pptx-artboard/tests/sounds.test.ts › a transition sound exports as p:sndAc"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.advance-after",
+      "label": "Advance after (seconds)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PageTransition.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Advance after writes the time"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.transition-all",
+      "label": "Apply to all pages / scenes",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PageTransition.svelte",
+      "tests": [
+        "packages/artboard/src/animation/effects.test.ts › apply to all pages copies the transition sound"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.rehearse",
+      "label": "Rehearse timings",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PageTransition.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Rehearse timings starts the show, and Keep writes",
+        "packages/artboard/src/components/dialogs/PresentMode.test.ts › leaving a rehearsal with the browser"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.camera-pick",
+      "label": "Camera",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PageCamera.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › the camera: a move, its options, and None"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.camera-none",
+      "label": "None (camera)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PageCamera.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › the camera: a move, its options, and None"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.camera-param",
+      "label": "Camera parameters",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PageCamera.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › the camera: a move, its options, and None"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.motion-policy",
+      "label": "Animation for viewers",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/MotionPolicy.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel.test.ts › the Animate panel sets the motion policy as one undo step",
+        "e2e/web/motion-policy.spec.ts › never: everything at once, no loops and no pause toggle"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "animate.print-show-anyway",
+      "label": "Show effects anyway",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/animate/PrintNote.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › a print design shows its note until Show effects anyway"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "presenter.end-show",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › End show leaves presenter view on the slide shown"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "End show"
+    },
+    {
+      "id": "presenter.timer-pause",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › the timer counts, pauses and restarts from 0:00"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Pause timer / Resume timer"
+    }
+  ]
+}
