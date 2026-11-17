@@ -2778,4 +2778,27 @@ export default {
   'Upload video': 'Загрузить видео',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Не удалось скачать некоторые шрифты: {fonts}. Экспорт выполнен с заменой шрифтов.',
+  // ── interactive slides (English until translated)
+  Interactive: 'Интерактивные',
+  'Calculated result': 'Результат вычисления',
+  'Name|number input': 'Имя',
+  'Min|number input': 'Мин.',
+  'Max|number input': 'Макс.',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    'Имя начинается с буквы или _ и содержит только буквы, цифры и _',
+  'Another number input is already named “{name}”': 'Другое числовое поле уже имеет имя «{name}»',
+  Formula: 'Формула',
+  'The formula is empty': 'Формула пуста',
+  'The formula is too long': 'Формула слишком длинная',
+  'Unknown name “{name}”': 'Неизвестное имя «{name}»',
+  'Unknown function “{name}”': 'Неизвестная функция «{name}»',
+  '{name}() has the wrong number of arguments': 'У {name}() неверное количество аргументов',
+  'The result is not a number': 'Результат не является числом',
+  'The formula has a mistake near character {n}': 'В формуле ошибка рядом с символом {n}',
+  'The formula has a mistake': 'В формуле ошибка',
+  'Inputs: {names}': 'Входные данные: {names}',
+  'No number inputs yet': 'Числовых полей пока нет',
+  Decimals: 'Знаков после запятой',
+  Prefix: 'Префикс',
+  Suffix: 'Суффикс',
 } satisfies Record<MessageKey, string>

@@ -2751,4 +2751,28 @@ export default {
   'Upload video': 'ビデオをアップロード',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     '一部のフォントをダウンロードできませんでした：{fonts}。代替フォントで書き出しました。',
+  // ── interactive slides (English until translated)
+  Interactive: 'インタラクティブ',
+  'Calculated result': '計算結果',
+  'Name|number input': '名前',
+  'Min|number input': '最小値',
+  'Max|number input': '最大値',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    '名前は英字または_で始まり、英数字と_のみ使用できます',
+  'Another number input is already named “{name}”':
+    '別の数値入力欄で既に「{name}」という名前が使われています',
+  Formula: '数式',
+  'The formula is empty': '数式が空です',
+  'The formula is too long': '数式が長すぎます',
+  'Unknown name “{name}”': '不明な名前「{name}」',
+  'Unknown function “{name}”': '不明な関数「{name}」',
+  '{name}() has the wrong number of arguments': '{name}()の引数の数が正しくありません',
+  'The result is not a number': '結果が数値ではありません',
+  'The formula has a mistake near character {n}': '数式の{n}文字目付近に誤りがあります',
+  'The formula has a mistake': '数式に誤りがあります',
+  'Inputs: {names}': '入力：{names}',
+  'No number inputs yet': '数値入力欄はまだありません',
+  Decimals: '小数点以下の桁数',
+  Prefix: '接頭辞',
+  Suffix: '接尾辞',
 } satisfies Record<MessageKey, string>

@@ -3,7 +3,7 @@
 // rows no rule can change are set aside before the token pass, so a CSV at Excel's row
 // limit does not parse 190 MiB of rows on every save.
 import { describe, expect, it, vi } from 'vitest'
-import { strFromU8, strToU8 } from 'fflate'
+import { inflateSync, strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 
 const parsed = vi.hoisted(() => ({ chars: 0 }))
 vi.mock('../src/xml', async (importOriginal) => {
@@ -16,7 +16,7 @@ vi.mock('../src/xml', async (importOriginal) => {
     },
   }
 })
-const { repairXlsx } = await import('../src/index')
+const { repairPackage, repairXlsx } = await import('../src/index')
 
 const X = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
 const plainRow = (r: number) =>
@@ -65,5 +65,39 @@ describe('repairXlsx on a large worksheet', () => {
     expect(strFromU8(out['xl/worksheets/sheet1.xml']!)).toBe(
       sheet(plainRow(1) + '<row r="2"><c r="A2"><f>1+2</f><v>3</v></c></row>' + plainRow(3)),
     )
+  })
+})
+
+describe('repairPackage on a large worksheet', () => {
+  const rows = Array.from({ length: 20_000 }, (_, i) => plainRow(i + 1)).join('')
+  const small = sheet(plainRow(1))
+  const fixable = sheet('<row r="1"><c r="A1"><v>3</v><f>1+2</f></c></row>' + rows)
+  const pack = (large: string) =>
+    zipSync({
+      'xl/worksheets/sheet1.xml': [strToU8(large), { level: 1 }],
+      'xl/worksheets/sheet2.xml': strToU8(small),
+    })
+
+  it('a large XML part is inflated by the browser inflater, small parts by fflate', async () => {
+    const inflated: number[] = []
+    const inflate = async (raw: Uint8Array, size: number) => {
+      inflated.push(size)
+      return inflateSync(raw, { out: new Uint8Array(size) })
+    }
+    const bytes = pack(sheet(rows))
+    expect(await repairPackage(bytes, 'xlsx', { inflate })).toBe(bytes)
+    expect(inflated).toEqual([sheet(rows).length])
+    const fixed = await repairPackage(pack(fixable), 'xlsx', { inflate })
+    expect(fixed).toEqual(await repairPackage(pack(fixable), 'xlsx', { inflate: null }))
+    expect(strFromU8(unzipSync(fixed)['xl/worksheets/sheet1.xml']!)).toContain(
+      '<c r="A1"><f>1+2</f><v>3</v></c>',
+    )
+  })
+
+  it('a part the browser inflater cannot read is read by fflate', async () => {
+    const fixed = await repairPackage(pack(fixable), 'xlsx', {
+      inflate: () => Promise.reject(new TypeError('')),
+    })
+    expect(fixed).toEqual(await repairPackage(pack(fixable), 'xlsx', { inflate: null }))
   })
 })

@@ -21,6 +21,7 @@
     "./unzip-capped": "./src/unzip-capped.ts",
     "./base64": "./src/base64.ts",
     "./escape": "./src/escape.ts",
+    "./expression": "./src/expression.ts",
     "./text": "./src/text.ts",
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",

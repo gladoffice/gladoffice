@@ -2691,4 +2691,27 @@ export default {
   'Upload video': 'העלאת וידאו',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'לא ניתן להוריד חלק מהגופנים: {fonts}. הייצוא בוצע עם גופנים חלופיים.',
+  // ── interactive slides (English until translated)
+  Interactive: 'אינטראקטיבי',
+  'Calculated result': 'תוצאה מחושבת',
+  'Name|number input': 'שם',
+  'Min|number input': 'מינימום',
+  'Max|number input': 'מקסימום',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    'שם מתחיל באות או ב־_ ומכיל רק אותיות, ספרות ו־_',
+  'Another number input is already named “{name}”': 'כבר יש שדה מספרי אחר בשם “{name}”',
+  Formula: 'נוסחה',
+  'The formula is empty': 'הנוסחה ריקה',
+  'The formula is too long': 'הנוסחה ארוכה מדי',
+  'Unknown name “{name}”': 'השם “{name}” אינו מוכר',
+  'Unknown function “{name}”': 'הפונקציה “{name}” אינה מוכרת',
+  '{name}() has the wrong number of arguments': 'מספר הארגומנטים של {name}() שגוי',
+  'The result is not a number': 'התוצאה אינה מספר',
+  'The formula has a mistake near character {n}': 'יש שגיאה בנוסחה ליד התו {n}',
+  'The formula has a mistake': 'יש שגיאה בנוסחה',
+  'Inputs: {names}': 'קלטים: {names}',
+  'No number inputs yet': 'עדיין אין שדות מספריים',
+  Decimals: 'מקומות עשרוניים',
+  Prefix: 'קידומת',
+  Suffix: 'סיומת',
 } satisfies Record<MessageKey, string>

@@ -2751,4 +2751,27 @@ export default {
   'Upload video': 'Tải video lên',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Không tải được một số phông chữ: {fonts}. Đã xuất bằng phông thay thế.',
+  // ── interactive slides (English until translated)
+  Interactive: 'Tương tác',
+  'Calculated result': 'Kết quả tính toán',
+  'Name|number input': 'Tên',
+  'Min|number input': 'Nhỏ nhất',
+  'Max|number input': 'Lớn nhất',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    'Tên bắt đầu bằng một chữ cái hoặc _ và chỉ chứa chữ cái, chữ số và _',
+  'Another number input is already named “{name}”': 'Một ô nhập số khác đã có tên “{name}”',
+  Formula: 'Công thức',
+  'The formula is empty': 'Công thức trống',
+  'The formula is too long': 'Công thức quá dài',
+  'Unknown name “{name}”': 'Tên không xác định: “{name}”',
+  'Unknown function “{name}”': 'Hàm không xác định: “{name}”',
+  '{name}() has the wrong number of arguments': '{name}() có số lượng đối số không đúng',
+  'The result is not a number': 'Kết quả không phải là số',
+  'The formula has a mistake near character {n}': 'Công thức có lỗi gần ký tự {n}',
+  'The formula has a mistake': 'Công thức có lỗi',
+  'Inputs: {names}': 'Đầu vào: {names}',
+  'No number inputs yet': 'Chưa có ô nhập số nào',
+  Decimals: 'Số chữ số thập phân',
+  Prefix: 'Tiền tố',
+  Suffix: 'Hậu tố',
 } satisfies Record<MessageKey, string>

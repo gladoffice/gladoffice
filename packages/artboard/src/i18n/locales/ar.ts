@@ -2708,4 +2708,27 @@ export default {
   'Upload video': 'رفع فيديو',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'تعذّر تنزيل بعض الخطوط: {fonts}. تم التصدير بخطوط بديلة.',
+  // ── interactive slides (English until translated)
+  Interactive: 'تفاعلي',
+  'Calculated result': 'نتيجة محسوبة',
+  'Name|number input': 'الاسم',
+  'Min|number input': 'الحد الأدنى',
+  'Max|number input': 'الحد الأقصى',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    'يبدأ الاسم بحرف أو _ ولا يحتوي إلا على أحرف وأرقام و _',
+  'Another number input is already named “{name}”': 'يوجد بالفعل حقل رقمي آخر باسم «{name}»',
+  Formula: 'صيغة',
+  'The formula is empty': 'الصيغة فارغة',
+  'The formula is too long': 'الصيغة طويلة جدًا',
+  'Unknown name “{name}”': 'الاسم «{name}» غير معروف',
+  'Unknown function “{name}”': 'الدالة «{name}» غير معروفة',
+  '{name}() has the wrong number of arguments': 'عدد وسيطات {name}() غير صحيح',
+  'The result is not a number': 'النتيجة ليست عددًا',
+  'The formula has a mistake near character {n}': 'تحتوي الصيغة على خطأ قرب المحرف {n}',
+  'The formula has a mistake': 'تحتوي الصيغة على خطأ',
+  'Inputs: {names}': 'المدخلات: {names}',
+  'No number inputs yet': 'لا توجد حقول رقمية بعد',
+  Decimals: 'المنازل العشرية',
+  Prefix: 'بادئة',
+  Suffix: 'لاحقة',
 } satisfies Record<MessageKey, string>

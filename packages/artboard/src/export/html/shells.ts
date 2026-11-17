@@ -25,6 +25,10 @@ import { FLOW_SCROLL_SOURCE, flowScrollNeeded } from '../../animation/flow-scrol
 import { DRAG_SOURCE, dragNeeded } from '../../animation/drag'
 import { NAV_CSS } from '../../text/nav-state'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { CALC_SOURCE, calcNeeded } from '../../calc/walker'
+
+/** the live results' own script, constant text (calc/walker.ts); none without a result */
+const calcScript = (markup: string) => (calcNeeded(markup) ? `\n<script>${CALC_SOURCE}</script>` : '')
 
 /** the nav-state hover rules, only when the markup has a nav state (docs/spec/motion.md, 9.30) */
 const navCss = (markup: string) => (markup.includes('data-nav=') ? NAV_CSS : '')
@@ -176,6 +180,11 @@ const DECK_RUNTIME = `
     // keys on a focused player (space, arrows) work the player, not the slides
     if (e.target && e.target.closest && e.target.closest('video,audio')) return;
     var k = e.key;
+    // a focused input field takes the keys (typing, arrows, Page keys); Escape leaves it
+    if (e.target && e.target.closest && e.target.closest('input,textarea,select')) {
+      if (k === 'Escape' && e.target.blur) e.target.blur();
+      return;
+    }
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || (k === 'ArrowDown' && !long)) next();
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || (k === 'ArrowUp' && !long)) prev();
     else if (k === 'Home') show(0, 'forward');
@@ -189,6 +198,8 @@ const DECK_RUNTIME = `
   addEventListener('click', function (e) {
     // a click on a player's controls never turns the slide
     if (e.target.closest && e.target.closest('video,audio')) return;
+    // nor a click on a form control, its label or its field
+    if (e.target.closest && e.target.closest('.artboard-form,input,textarea,select,label')) return;
     var a = e.target.closest && e.target.closest('a');
     if (a) {
       var href = a.getAttribute('href') || '';
@@ -198,7 +209,9 @@ const DECK_RUNTIME = `
     if (e.clientX < innerWidth * 0.3) prev(); else next();
   });
   var x0 = null;
-  addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchstart', function (e) {
+    x0 = e.target.closest && e.target.closest('.artboard-form') ? null : e.touches[0].clientX;
+  }, { passive: true });
   addEventListener('touchend', function (e) {
     if (x0 === null) return;
     var dx = e.changedTouches[0].clientX - x0;
@@ -363,7 +376,7 @@ ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
 ${linksNeeded(sections) ? LINKS_SOURCE : ''}
 ${loops ? `${PAUSE_RUNTIME}artboardPause(${json(opts.pause)});` : ''}
-</script>
+</script>${calcScript(sections)}
 </body>
 </html>
 `
@@ -704,7 +717,7 @@ ${pause ? PAUSE_RUNTIME : ''}
 ${opts.mode === 'site' && timeline.loops?.length ? LOOPS_RUNTIME : ''}
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}
-</script>
+</script>${calcScript(opts.markup)}
 </body>
 </html>
 `)

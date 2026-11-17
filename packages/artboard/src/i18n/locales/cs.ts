@@ -2763,4 +2763,27 @@ export default {
   'Upload video': 'Nahrát video',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Některá písma se nepodařilo stáhnout: {fonts}. Exportováno s náhradními písmy.',
+  // ── interactive slides (English until translated)
+  Interactive: 'Interaktivní',
+  'Calculated result': 'Vypočítaný výsledek',
+  'Name|number input': 'Název',
+  'Min|number input': 'Min.',
+  'Max|number input': 'Max.',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    'Název začíná písmenem nebo _ a obsahuje pouze písmena, číslice a _',
+  'Another number input is already named “{name}”': 'Jiné číselné pole už má název „{name}“',
+  Formula: 'Vzorec',
+  'The formula is empty': 'Vzorec je prázdný',
+  'The formula is too long': 'Vzorec je příliš dlouhý',
+  'Unknown name “{name}”': 'Neznámý název „{name}“',
+  'Unknown function “{name}”': 'Neznámá funkce „{name}“',
+  '{name}() has the wrong number of arguments': '{name}() má nesprávný počet argumentů',
+  'The result is not a number': 'Výsledek není číslo',
+  'The formula has a mistake near character {n}': 'Vzorec obsahuje chybu poblíž znaku {n}',
+  'The formula has a mistake': 'Vzorec obsahuje chybu',
+  'Inputs: {names}': 'Vstupy: {names}',
+  'No number inputs yet': 'Zatím žádná číselná pole',
+  Decimals: 'Desetinná místa',
+  Prefix: 'Předpona',
+  Suffix: 'Přípona',
 } satisfies Record<MessageKey, string>

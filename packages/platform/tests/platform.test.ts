@@ -988,3 +988,20 @@ describe('renaming a file', () => {
     expect(await platform.files.rename!('unknown', 'x.docx')).toBe('none')
   })
 })
+
+describe('equalFileContent', () => {
+  const file = (bytes: number[]) => ({
+    id: 'a',
+    name: 'a.xlsx',
+    bytes: new Uint8Array(bytes),
+    mimeType: 'application/octet-stream',
+    lastModified: 1,
+  })
+  it('a recovery copy equals a file of the same bytes, whatever its time', () => {
+    expect(equalFileContent(file([1, 2, 3]), { ...file([1, 2, 3]), lastModified: 2 })).toBe(true)
+    expect(equalFileContent(file([1, 2, 3]), file([1, 2, 4]))).toBe(false)
+    expect(equalFileContent(file([1, 2, 3]), file([1, 2]))).toBe(false)
+    expect(equalFileContent(undefined, file([1]))).toBe(false)
+    expect(equalFileContent(file([1]), { ...file([1]), name: 'b.xlsx' })).toBe(false)
+  })
+})
