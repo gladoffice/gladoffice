@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # Deploying to Cloudflare (owner runbook)
 
 The owner's steps to put GladOffice online, in order. The hosting design and its reasons are in
@@ -102,6 +104,11 @@ route answers.
 
 Deploy them in this order, because each site the main site points at must exist first:
 `font0` → `img0` → `img1` → `tmpl0` → `thumb0` → `preview0`. For each one:
+
+Always upload the `dist-tmpl/` of the build in step 5, from the commit you deploy; never an
+older `dist-tmpl/` left on the machine. A stale one carries template text that the sources
+have since fixed (the release audit of 2026-11-17 found internal names in a build of
+2026-11-06). If `tmpl0` was ever uploaded from an older build, upload it again.
 
 1. Create a Pages project with Direct Upload, named after the subdomain (for example
    `gladoffice-font0`).

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel never flags a cell that fails its data-validation rule on screen; the
  * red "invalid data" mark only appears when the user runs Circle Invalid

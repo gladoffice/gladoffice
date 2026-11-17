@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Contract of the MS Gothic family aliases in fonts.css: advances match Word's
  * msgothic.ttc (Word probe 2026-09-03) — MS Gothic Latin is a 0.5em monospace,

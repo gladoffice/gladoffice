@@ -62,8 +62,8 @@ export default {
   picturesText:
     'Imej GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI dan diserahkan kepada domain awam di bawah CC0 1.0 Universal.',
   iconsHeading: 'Ikon',
-  iconsText:
-    'Phosphor Icons ialah pustaka ikon pihak ketiga di bawah lesen MIT. Lesen penuhnya terdapat dalam {notices}.',
+  iconLibrariesText:
+    'Ikon berasal daripada pustaka ikon pihak ketiga: Phosphor Icons, Octicons dan Fluent UI System Icons di bawah lesen MIT, serta Lucide di bawah lesen ISC. Lesen penuh pustaka ini terdapat dalam {notices}.',
   fontsHeading: 'Fon',
   fontsText:
     'Semua keluarga fon yang disertakan dalam GladOffice dilesenkan di bawah SIL Open Font License (OFL) atau Apache 2.0. Fon tersebut dibenarkan untuk dibenamkan dalam dokumen. Nama Fon Terpelihara dan sebarang penamaan semula setempat didokumenkan dalam {notice} dan dalam lesen fon yang terdapat dalam {notices}. Fail fon OFL tidak boleh dijual sebagai produk tersendiri.',
@@ -92,6 +92,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX dan Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow dan tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz dan Mediabunny (susun atur, fon dan video).',
+  builtOn3d: 'three.js (model dan babak 3D).',
   builtOnPictures: 'ONNX Runtime dan U²-Net (pengalihan keluar latar belakang imej).',
   enginesText:
     'Lesen dan penghargaan bagi enjin dan pustaka tersebut terdapat dalam {notices}; penghargaan lanjut terdapat dalam {notice}.',

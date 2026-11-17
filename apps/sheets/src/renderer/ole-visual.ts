@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Embedded OLE objects (worksheet `<oleObjects>` + `xl/embeddings/*`).
  *

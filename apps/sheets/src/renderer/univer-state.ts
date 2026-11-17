@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Shared Univer runtime types and lazy-workbook streaming state.
  *

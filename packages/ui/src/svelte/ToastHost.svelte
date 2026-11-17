@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified by GladOffice. -->
 <!-- Transient feedback for user actions (save and the like): a fixed top-centre pill
      that fades out; the status bar stays the durable log. Shows what `showToast`
      (`@gladoffice/ui/toast-bus`) sends. Colours come from the app's `--app-toast-*` tokens. -->

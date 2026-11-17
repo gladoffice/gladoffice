@@ -494,6 +494,15 @@ budget), and every picture is re-encoded as WebP by `packages/templates/tools/im
 original is kept as `assets/src/<name>.png` (the picture's `source` in `assets/manifest.json`,
 with Dot's prompt and generator). Licence CC0-1.0.
 
+## Dot's pictures from package B in package-C templates
+
+Package B (2026-10-24, 1,819 pictures) was Dot's delivery (GPT 6 Astra xhigh, the image tool of
+its harness). Package C's templates reuse some of those pictures, and their import recorded the
+author as unknown or as "provided/supplied package B"; those 32 records in
+`packages/templates/assets/manifest.json` (g31207, g31366, g31466, g31572, g31578, g31755,
+g31768, g31923) name Dot as the author (release audit, 2026-11-17). The pictures and their
+licence, CC0-1.0, are unchanged.
+
 ## Android debug network security config
 
 `apps/desktop/src-tauri/gen/android/app/src/debug/res/xml/network_security_config.xml` is

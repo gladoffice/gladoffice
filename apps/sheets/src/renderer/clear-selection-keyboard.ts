@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Delete / Backspace on a multi-cell selection must clear every selected
  * cell (Excel / Google Sheets). Univer 0.25 binds Backspace to

@@ -63,8 +63,8 @@ export default {
   picturesText:
     'GladOffice की इमेज इसके योगदानकर्ताओं ने AI की मदद से बनाई हैं और उन्हें CC0 1.0 Universal के तहत सार्वजनिक डोमेन को समर्पित किया गया है।',
   iconsHeading: 'आइकन',
-  iconsText:
-    'Phosphor Icons MIT लाइसेंस के तहत तीसरे पक्ष की एक आइकन लाइब्रेरी है। इसका पूरा लाइसेंस “{notices}” में है।',
+  iconLibrariesText:
+    'आइकन तीसरे पक्ष की इन आइकन लाइब्रेरी से लिए गए हैं: MIT लाइसेंस के तहत Phosphor Icons, Octicons और Fluent UI System Icons, और ISC लाइसेंस के तहत Lucide। इनके पूरे लाइसेंस “{notices}” में हैं।',
   fontsHeading: 'फ़ॉन्ट',
   fontsText:
     'GladOffice में शामिल सभी फ़ॉन्ट परिवार SIL Open Font License (OFL) या Apache 2.0 के तहत लाइसेंस प्राप्त हैं। उन्हें दस्तावेज़ों में एम्बेड करने की अनुमति है। आरक्षित फ़ॉन्ट नाम और स्थानीय स्तर पर नाम में किए गए सभी बदलाव {notice} में और “{notices}” में दिए गए फ़ॉन्ट लाइसेंसों में दर्ज हैं। OFL फ़ॉन्ट फ़ाइलों को अलग से नहीं बेचा जा सकता।',
@@ -93,6 +93,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX और Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow और tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz और Mediabunny (लेआउट, फ़ॉन्ट और वीडियो).',
+  builtOn3d: 'three.js (3D मॉडल और दृश्य).',
   builtOnPictures: 'ONNX Runtime और U²-Net (इमेज का बैकग्राउंड हटाना).',
   enginesText:
     'उनके लाइसेंस और श्रेय “{notices}” में हैं; अतिरिक्त आभार {notice} में व्यक्त किए गए हैं।',

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // skills/*/SKILL.md are copied into users' agent directories (Claude Code,
 // Codex, ...) and only replaced when metadata.version grows, so a body change
 // that keeps the version would never reach anyone. Diff-based like the other

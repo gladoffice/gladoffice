@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import writingGuide from './prompts/guides/writing.md?raw'
 import formattingGuide from './prompts/guides/formatting.md?raw'
 import layoutGuide from './prompts/guides/layout.md?raw'

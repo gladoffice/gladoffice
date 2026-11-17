@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Page Break Preview overlay (View tab): page boundaries drawn as float DOM
  * layers anchored to cell ranges, so they scroll and zoom with the grid.

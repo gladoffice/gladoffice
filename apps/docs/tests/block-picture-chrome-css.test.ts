@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * A picture-only paragraph is exactly the picture extent in Word. The block
  * picture wrapper must not add editing chrome (border/padding) to the flow:

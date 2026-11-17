@@ -1044,6 +1044,17 @@ library controls are links to the library route that handle only a plain click`
   the unreferenced dragonbox target or bigint, whose XFA build is disabled. The
   build-source review is in `tools/web-notices/README.md`. Acceptance:
   `the PDFium wasm package brings in the licenses of the libraries it links`.
+  `bun run check:licence-headers` (`tools/check-licence-headers.mjs`) holds AGENTS.md ›
+  Licenses: a source file at a path that exists in the GenOffice clone base (UPSTREAM.md;
+  `cd185020b5` in this history) and changed since then starts with
+  `SPDX-License-Identifier: Apache-2.0`, then `Modified by GladOffice.`; a new source file has
+  an `SPDX-License-Identifier` line. Gaining only the SPDX line is no change; vendored,
+  generated and fixture folders are not checked; a GenOffice file rewritten so that no
+  upstream code is left stays Apache-2.0 and is listed in the tool's `REWRITTEN` with its reason.
+  Acceptance (`tools/tests/check-licence-headers.test.mjs`):
+  `a changed GenOffice file without Apache-2.0 and the notice fails`,
+  `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
+  `the command compares with the base commit and names each problem`.
 
 ## Long actions
 

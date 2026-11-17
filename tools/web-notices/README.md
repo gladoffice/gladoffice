@@ -24,12 +24,14 @@ The command-line equivalent, after a successful web build, is:
 
 ```sh
 node tools/gen-web-notices.mjs --root . --graph dist/gladoffice-build.json \
-  --dist dist --fonts packages/fonts/hosted --output THIRD-PARTY-NOTICES.txt
+  --dist dist --fonts packages/fonts/hosted --cutout --output THIRD-PARTY-NOTICES.txt
 node --test tools/web-notices/tests/generator.test.mjs
 ```
 
 `--fonts` matches the build's hosted-font inventory even when those files are served
-from `dist-font` rather than the main `dist`. Keep it when regenerating the root notice.
+from `dist-font` rather than the main `dist`. Keep it when regenerating the root notice,
+and `--cutout` too: the build lists Remove Background's runtime and model (`cutout: true`),
+so without it the root copy misses onnxruntime-web.
 
 A malformed/empty graph, unresolvable package, missing full license, unreviewed
 font binary, or unavailable Cargo source is a build error. Output is replaced

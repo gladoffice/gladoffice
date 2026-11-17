@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Long plain-text cells must reach `fillText` as the slice that can touch the
  * clip box, anchored on the aligned edge, so scrolling a grid of paragraph

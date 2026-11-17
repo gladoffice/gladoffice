@@ -60,8 +60,8 @@ export default {
   picturesText:
     'ينشئ المساهمون في GladOffice صوره بمساعدة الذكاء الاصطناعي، وقد وضعت في الملكية العامة بموجب CC0 1.0 Universal.',
   iconsHeading: 'الأيقونات',
-  iconsText:
-    'Phosphor Icons مكتبة أيقونات تابعة لجهة خارجية بموجب ترخيص MIT. يرد ترخيصها الكامل في {notices}.',
+  iconLibrariesText:
+    'تأتي الأيقونات من مكتبات أيقونات تابعة لجهات خارجية: Phosphor Icons و Octicons و Fluent UI System Icons بموجب ترخيص MIT، و Lucide بموجب ترخيص ISC. ترد تراخيصها الكاملة في {notices}.',
   fontsHeading: 'الخطوط',
   fontsText:
     'جميع عائلات الخطوط المضمنة في GladOffice مرخصة بموجب SIL Open Font License (OFL) أو Apache 2.0. يسمح بتضمينها في المستندات. توثق أسماء الخطوط المحجوزة وأي تغييرات محلية للأسماء في {notice} وفي تراخيص الخطوط الواردة في {notices}. لا يجوز بيع ملفات خطوط OFL بمفردها.',
@@ -90,6 +90,7 @@ export default {
   builtOnCode: 'CodeMirror و marked و KaTeX و Mermaid (Code & Text)؛',
   builtOnMusic: 'VexFlow و tonal (Music)؛',
   builtOnLayout: 'Pretext و opentype.js و HarfBuzz و Mediabunny (التخطيط والخطوط والفيديو).',
+  builtOn3d: 'three.js (نماذج ومشاهد ثلاثية الأبعاد).',
   builtOnPictures: 'ONNX Runtime و U²-Net (إزالة خلفيات الصور).',
   enginesText:
     'ترد تراخيصها وبيانات نسب الأعمال في {notices}؛ وترد عبارات شكر وتقدير إضافية في {notice}.',
