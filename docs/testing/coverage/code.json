@@ -1,31 +1,39 @@
 {
   "area": "code",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "toolbar",
-      "files": ["apps/code/src/CodeEditor.svelte"],
+      "files": [
+        "apps/code/src/CodeEditor.svelte"
+      ],
       "pattern": "class=\"code-tool(?: [\\w-]+)?\"\\s+title=\\{`?(?:\\$\\{)?t\\('(\\w+)'",
       "prefix": "toolbar.",
       "min": 5
     },
     {
       "id": "file-menu",
-      "files": ["apps/code/src/CodeEditor.svelte"],
+      "files": [
+        "apps/code/src/CodeEditor.svelte"
+      ],
       "pattern": "label: t\\('(\\w+)'\\)",
       "prefix": "file.",
       "min": 3
     },
     {
       "id": "status-encoding",
-      "files": ["apps/code/src/CodeEditor.svelte"],
+      "files": [
+        "apps/code/src/CodeEditor.svelte"
+      ],
       "pattern": "\\['(\\w+)', t\\('\\w+WithEncoding'\\)\\]",
       "prefix": "status.encoding.",
       "min": 2
     },
     {
       "id": "keymap",
-      "files": ["apps/code/src/CodeEditor.svelte"],
+      "files": [
+        "apps/code/src/CodeEditor.svelte"
+      ],
       "pattern": "^\\s+(?:\\.\\.\\.)?(\\w+Keymap|indentWithTab),?$",
       "flags": "m",
       "prefix": "shortcut.",
@@ -33,13 +41,17 @@
     },
     {
       "id": "own-keys",
-      "files": ["apps/code/src/CodeEditor.svelte"],
+      "files": [
+        "apps/code/src/CodeEditor.svelte"
+      ],
       "pattern": "\\{ key: '(Mod-\\w+)'",
       "prefix": "shortcut."
     },
     {
       "id": "save-as",
-      "files": ["apps/code/src/save-formats.ts"],
+      "files": [
+        "apps/code/src/save-formats.ts"
+      ],
       "pattern": "^  (\\w+): \\['",
       "flags": "m",
       "prefix": "saveAs.",
@@ -47,21 +59,27 @@
     },
     {
       "id": "export-formats",
-      "files": ["apps/code/src/export-formats.ts"],
+      "files": [
+        "apps/code/src/export-formats.ts"
+      ],
       "pattern": "const (\\w+): SaveFormat = ",
       "prefix": "exportAs.",
       "min": 2
     },
     {
       "id": "text-ops",
-      "files": ["apps/code/src/agent/text-ops.ts"],
+      "files": [
+        "apps/code/src/agent/text-ops.ts"
+      ],
       "pattern": "op: z\\.literal\\('(\\w+)'\\)",
       "prefix": "ai.text_apply.",
       "min": 4
     },
     {
       "id": "agent-tools",
-      "files": ["apps/code/src/agent/tools.ts"],
+      "files": [
+        "apps/code/src/agent/tools.ts"
+      ],
       "pattern": "name: '(text_\\w+)'",
       "prefix": "ai.",
       "min": 2
@@ -84,7 +102,9 @@
       "label": "Wrap lines",
       "surface": "toolbar",
       "defined": "apps/code/src/CodeEditor.svelte",
-      "tests": ["apps/code/tests/chrome.test.ts › wrap is a pressed/unpressed toggle that wraps the text"],
+      "tests": [
+        "apps/code/tests/chrome.test.ts › wrap is a pressed/unpressed toggle that wraps the text"
+      ],
       "status": "covered"
     },
     {
@@ -92,7 +112,9 @@
       "label": "Check spelling",
       "surface": "toolbar",
       "defined": "apps/code/src/CodeEditor.svelte",
-      "tests": ["apps/code/tests/chrome.test.ts › spelling is off for code and can be turned on"],
+      "tests": [
+        "apps/code/tests/chrome.test.ts › spelling is off for code and can be turned on"
+      ],
       "status": "covered"
     },
     {
@@ -100,7 +122,9 @@
       "label": "Outline",
       "surface": "toolbar",
       "defined": "apps/code/src/CodeEditor.svelte",
-      "tests": ["apps/code/tests/chrome.test.ts › a Markdown outline lists the headings and jumps to one"],
+      "tests": [
+        "apps/code/tests/chrome.test.ts › a Markdown outline lists the headings and jumps to one"
+      ],
       "status": "covered"
     },
     {
@@ -120,9 +144,11 @@
       "surface": "toolbar",
       "defined": "apps/code/src/CodeEditor.svelte (select.code-syntax)",
       "manual": true,
-      "tests": ["apps/code/tests/chrome.test.ts › the syntax follows the file name and can be changed"],
-      "status": "partial",
-      "note": "the status bar names the chosen syntax; no test checks that the editor's highlighting (the language extension) changes with the choice"
+      "tests": [
+        "apps/code/tests/editing-keys.test.ts › choosing a syntax highlights the text in that language",
+        "apps/code/tests/chrome.test.ts › the syntax follows the file name and can be changed"
+      ],
+      "status": "covered"
     },
     {
       "id": "quick.undo",
@@ -130,9 +156,11 @@
       "surface": "toolbar",
       "defined": "apps/code/src/CodeEditor.svelte (QuickAccess onUndo)",
       "manual": true,
-      "tests": ["apps/code/tests/mount.test.ts › the workspace control runs the editor's own history and goes to a line"],
-      "status": "partial",
-      "note": "handle.undo runs the same CodeMirror history; no test clicks the quick-access Undo button"
+      "tests": [
+        "apps/code/tests/editing-keys.test.ts › quick access Undo, Redo and Save act on the text and the shell",
+        "apps/code/tests/mount.test.ts › the workspace control runs the editor's own history and goes to a line"
+      ],
+      "status": "covered"
     },
     {
       "id": "quick.redo",
@@ -140,9 +168,11 @@
       "surface": "toolbar",
       "defined": "apps/code/src/CodeEditor.svelte (QuickAccess onRedo)",
       "manual": true,
-      "tests": ["apps/code/tests/mount.test.ts › the workspace control runs the editor's own history and goes to a line"],
-      "status": "partial",
-      "note": "handle.redo runs the same CodeMirror history; no test clicks the quick-access Redo button"
+      "tests": [
+        "apps/code/tests/editing-keys.test.ts › quick access Undo, Redo and Save act on the text and the shell",
+        "apps/code/tests/mount.test.ts › the workspace control runs the editor's own history and goes to a line"
+      ],
+      "status": "covered"
     },
     {
       "id": "quick.save",
@@ -150,9 +180,10 @@
       "surface": "toolbar",
       "defined": "apps/code/src/CodeEditor.svelte (QuickAccess onSave)",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "File › Save and handle.save are tested; the quick-access Save button (enabled only while unsaved) is not"
+      "tests": [
+        "apps/code/tests/editing-keys.test.ts › quick access Undo, Redo and Save act on the text and the shell"
+      ],
+      "status": "covered"
     },
     {
       "id": "file.exportWord",
@@ -171,7 +202,9 @@
       "label": "Export as EPUB…",
       "surface": "file",
       "defined": "apps/code/src/CodeEditor.svelte",
-      "tests": ["apps/code/tests/chrome.test.ts › Markdown exports as EPUB"],
+      "tests": [
+        "apps/code/tests/chrome.test.ts › Markdown exports as EPUB"
+      ],
       "status": "covered"
     },
     {
@@ -190,7 +223,9 @@
       "label": "Word",
       "surface": "file",
       "defined": "apps/code/src/export-formats.ts (workspace export list)",
-      "tests": ["apps/code/tests/export-formats.test.ts › Code & Text exports Word and EPUB without a dialog"],
+      "tests": [
+        "apps/code/tests/export-formats.test.ts › Code & Text exports Word and EPUB without a dialog"
+      ],
       "status": "covered"
     },
     {
@@ -198,7 +233,9 @@
       "label": "EPUB",
       "surface": "file",
       "defined": "apps/code/src/export-formats.ts (workspace export list)",
-      "tests": ["apps/code/tests/export-formats.test.ts › Code & Text exports Word and EPUB without a dialog"],
+      "tests": [
+        "apps/code/tests/export-formats.test.ts › Code & Text exports Word and EPUB without a dialog"
+      ],
       "status": "covered"
     },
     {
@@ -220,45 +257,55 @@
       "label": "Save As from YAML (JSON, TOML, XML, CSV)",
       "surface": "file",
       "defined": "apps/code/src/save-formats.ts",
-      "tests": ["apps/code/tests/convert.test.ts › JSON, YAML and TOML convert into each other and back"],
-      "status": "partial",
-      "note": "YAML to JSON and to TOML are checked; YAML to XML and to CSV are not"
+      "tests": [
+        "apps/code/tests/convert.test.ts › every other Save As pair writes the target format with the same data",
+        "apps/code/tests/convert.test.ts › JSON, YAML and TOML convert into each other and back"
+      ],
+      "status": "covered"
     },
     {
       "id": "saveAs.toml",
       "label": "Save As from TOML (JSON, YAML, XML)",
       "surface": "file",
       "defined": "apps/code/src/save-formats.ts",
-      "tests": ["apps/code/tests/convert.test.ts › JSON, YAML and TOML convert into each other and back"],
-      "status": "partial",
-      "note": "TOML to JSON is checked; TOML to YAML and to XML are not"
+      "tests": [
+        "apps/code/tests/convert.test.ts › every other Save As pair writes the target format with the same data",
+        "apps/code/tests/convert.test.ts › JSON, YAML and TOML convert into each other and back"
+      ],
+      "status": "covered"
     },
     {
       "id": "saveAs.xml",
       "label": "Save As from XML (JSON, YAML)",
       "surface": "file",
       "defined": "apps/code/src/save-formats.ts",
-      "tests": ["apps/code/tests/convert.test.ts › XML maps attributes, text and repeated elements, and back"],
-      "status": "partial",
-      "note": "XML to JSON is checked; XML to YAML is not"
+      "tests": [
+        "apps/code/tests/convert.test.ts › every other Save As pair writes the target format with the same data",
+        "apps/code/tests/convert.test.ts › XML maps attributes, text and repeated elements, and back"
+      ],
+      "status": "covered"
     },
     {
       "id": "saveAs.csv",
       "label": "Save As from CSV (JSON, YAML, XML)",
       "surface": "file",
       "defined": "apps/code/src/save-formats.ts",
-      "tests": ["apps/code/tests/convert.test.ts › a list of records becomes CSV with the union of keys"],
-      "status": "partial",
-      "note": "CSV to JSON is checked; CSV to YAML and to XML are not"
+      "tests": [
+        "apps/code/tests/convert.test.ts › every other Save As pair writes the target format with the same data",
+        "apps/code/tests/convert.test.ts › a list of records becomes CSV with the union of keys"
+      ],
+      "status": "covered"
     },
     {
       "id": "saveAs.tsv",
       "label": "Save As from TSV (JSON, YAML, XML)",
       "surface": "file",
       "defined": "apps/code/src/save-formats.ts",
-      "tests": ["apps/code/tests/convert.test.ts › a list of records becomes CSV with the union of keys"],
-      "status": "partial",
-      "note": "TSV to JSON is checked; TSV to YAML and to XML are not"
+      "tests": [
+        "apps/code/tests/convert.test.ts › every other Save As pair writes the target format with the same data",
+        "apps/code/tests/convert.test.ts › a list of records becomes CSV with the union of keys"
+      ],
+      "status": "covered"
     },
     {
       "id": "saveAs.srt",
@@ -276,7 +323,9 @@
       "label": "Save As from WebVTT (SRT)",
       "surface": "file",
       "defined": "apps/code/src/save-formats.ts",
-      "tests": ["apps/code/tests/convert.test.ts › SRT becomes WebVTT and back"],
+      "tests": [
+        "apps/code/tests/convert.test.ts › SRT becomes WebVTT and back"
+      ],
       "status": "covered"
     },
     {
@@ -307,7 +356,9 @@
       "surface": "status-bar",
       "defined": "apps/code/src/CodeEditor.svelte (LF / CRLF)",
       "manual": true,
-      "tests": ["apps/code/tests/encoding.test.ts › the line-ending picker converts CRLF to LF and back"],
+      "tests": [
+        "apps/code/tests/encoding.test.ts › the line-ending picker converts CRLF to LF and back"
+      ],
       "status": "covered"
     },
     {
@@ -316,7 +367,9 @@
       "surface": "status-bar",
       "defined": "apps/code/src/CodeEditor.svelte",
       "manual": true,
-      "tests": ["apps/code/tests/chrome.test.ts › a failed Word export shows its error with Report on GitHub"],
+      "tests": [
+        "apps/code/tests/chrome.test.ts › a failed Word export shows its error with Report on GitHub"
+      ],
       "status": "covered"
     },
     {
@@ -346,34 +399,41 @@
       "label": "Undo and redo keys (Ctrl/⌘+Z, Ctrl/⌘+Y)",
       "surface": "shortcut",
       "defined": "apps/code/src/CodeEditor.svelte (CodeMirror historyKeymap)",
-      "tests": ["apps/code/tests/mount.test.ts › the workspace control runs the editor's own history and goes to a line"],
-      "status": "partial",
-      "note": "the history is checked through handle.undo/redo; no test presses Ctrl/⌘+Z in the text"
+      "tests": [
+        "apps/code/tests/editing-keys.test.ts › Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z redo",
+        "apps/code/tests/mount.test.ts › the workspace control runs the editor's own history and goes to a line"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.defaultKeymap",
       "label": "CodeMirror's editing keys (line move, comment, indent, select line…)",
       "surface": "shortcut",
       "defined": "apps/code/src/CodeEditor.svelte (CodeMirror defaultKeymap)",
-      "tests": [],
-      "status": "missing",
-      "note": "one test pressing a representative binding (e.g. Alt+ArrowUp moves a line, Ctrl/⌘+] indents) and checking the text"
+      "tests": [
+        "apps/code/tests/editing-keys.test.ts › the editing keys move a line and indent it"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.closeBracketsKeymap",
       "label": "Auto-closed brackets (Backspace deletes the pair)",
       "surface": "shortcut",
       "defined": "apps/code/src/CodeEditor.svelte (CodeMirror closeBracketsKeymap)",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/code/tests/editing-keys.test.ts › Backspace inside an empty bracket pair deletes both brackets"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.indentWithTab",
       "label": "Tab / Shift+Tab indent",
       "surface": "shortcut",
       "defined": "apps/code/src/CodeEditor.svelte (CodeMirror indentWithTab)",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/code/tests/editing-keys.test.ts › Tab indents the line and Shift+Tab takes the indent away"
+      ],
+      "status": "covered"
     },
     {
       "id": "ai.text_read",
@@ -426,7 +486,9 @@
       "label": "insert",
       "surface": "ai-op",
       "defined": "apps/code/src/agent/text-ops.ts",
-      "tests": ["packages/cli/tests/text.test.ts › replaces line ranges, inserts and replaces exact text, keeping CRLF and the BOM"],
+      "tests": [
+        "packages/cli/tests/text.test.ts › replaces line ranges, inserts and replaces exact text, keeping CRLF and the BOM"
+      ],
       "status": "covered"
     },
     {
@@ -434,7 +496,9 @@
       "label": "replaceText",
       "surface": "ai-op",
       "defined": "apps/code/src/agent/text-ops.ts",
-      "tests": ["packages/cli/tests/text.test.ts › replaces line ranges, inserts and replaces exact text, keeping CRLF and the BOM"],
+      "tests": [
+        "packages/cli/tests/text.test.ts › replaces line ranges, inserts and replaces exact text, keeping CRLF and the BOM"
+      ],
       "status": "covered"
     },
     {
@@ -442,7 +506,9 @@
       "label": "applyDiff",
       "surface": "ai-op",
       "defined": "apps/code/src/agent/text-ops.ts",
-      "tests": ["packages/cli/tests/text.test.ts › applies a unified diff, also when the hunk moved"],
+      "tests": [
+        "packages/cli/tests/text.test.ts › applies a unified diff, also when the hunk moved"
+      ],
       "status": "covered"
     }
   ]
