@@ -200,3 +200,35 @@ for (const [card, item] of Object.entries(cases) as [Card, (typeof cases)[Card]]
         .screenshot({ path: resolve(dir, `${card}-${theme}.png`) })
     }
   })
+
+// docs/spec/shell.md, Editor families › Library button
+test('music: the library button sits right after quick access', async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await fallbackFileApis(page)
+  const root = await open(page, 'music')
+  const library = root.locator('.music-toolbar [data-music-library]')
+  await expect(library).toBeVisible()
+  // the next element after quick access, a link with its icon, short label and tooltip
+  expect(
+    await library.evaluate((el) => ({
+      after: el.previousElementSibling?.classList.contains('gladoffice-quick-access'),
+      shared: el.classList.contains('gladoffice-library-button'),
+      gap:
+        el.getBoundingClientRect().left - el.previousElementSibling!.getBoundingClientRect().right,
+      icon: el.querySelector('svg')?.getBoundingClientRect().width,
+    })),
+  ).toEqual({ after: true, shared: true, gap: 8, icon: 16 })
+  await expect(library).toHaveAttribute('href', '#/music-library')
+  await expect(library).toHaveAttribute('title', 'Open a piece from the music library')
+  await expect(library.locator('.gladoffice-library-button-label')).toHaveText('Library')
+  // a phone hides the label; the name stays
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(library.locator('.gladoffice-library-button-label')).toBeHidden()
+  await expect(
+    root.getByRole('link', { name: 'Open a piece from the music library', exact: true }),
+  ).toBeVisible()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await library.click()
+  await expect(page.locator('dialog.music-library')).toBeVisible({ timeout: 30_000 })
+})
