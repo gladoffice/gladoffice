@@ -254,6 +254,23 @@
 </div>
 
 <style>
+  /* Hosts without the artboard's reset (the image editor) get the reset the gallery has
+     there; zero specificity, so every rule of the frame and its host still wins. */
+  :global(:where([data-gallery-frame]) :where(ul, ol)) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  :global(:where([data-gallery-frame]) :where(button, input)) {
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
   /* the artboard chrome tokens inside .gladoffice-artboard, the shell's elsewhere */
   .gallery {
     --gallery-ink-50: var(--color-ink-50, var(--bg-hover-subtle));
@@ -323,6 +340,8 @@
   }
 
   .category-count {
+    flex-shrink: 0;
+    white-space: nowrap;
     margin-inline-start: auto;
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
