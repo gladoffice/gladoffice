@@ -87,7 +87,7 @@ export type ShellToEditor =
   | { type: 'ai'; available: boolean; pictures?: boolean }
   | { type: 'outside-ai'; names: string[] }
   /** what the File menu offers (docs/spec/shell.md, New and Open with) */
-  | { type: 'file-menu'; fromTemplate: boolean; fromAsset?: boolean; openWith: FileMenuChoice[] }
+  | { type: 'file-menu'; fromTemplate: boolean; newFrom?: 'asset' | 'imageLibrary'; openWith: FileMenuChoice[] }
   | { type: 'dispose' }
 
 export type EditorToShell =

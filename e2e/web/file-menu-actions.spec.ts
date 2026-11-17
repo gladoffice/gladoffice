@@ -348,6 +348,7 @@ const targets: Record<string, Target> = {
     open: { link: /^New (Image|Picture)$/ },
     entries: {
       New: { newTab: /^Untitled (picture|image)/ },
+      'New from image library…': { newTab: /^Untitled (picture|image)/ },
       'Open…': { chooser: true },
       Save: { download: true, name: 'Untitled.png', magic: png },
       'Save As…': {
@@ -365,7 +366,6 @@ const targets: Record<string, Target> = {
         },
       },
       'Rename…': { rename: true },
-      'Open from image library': { dialog: /^Open from (image|picture) library/ },
       'Export layers as images…': {
         download: true,
         name: 'Untitled-frames.zip',

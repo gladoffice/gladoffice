@@ -98,19 +98,20 @@
             onSelect: onNew,
           },
         ]),
-    ...(!viewer && offer.fromTemplate
+    // New from X… directly under New: the SVG assets or the image library make a new document
+    // through the same request as New from template… (shell.md, New and Open with)
+    ...(!viewer && offer.newFrom
       ? [
           {
-            label: labels.newFromTemplate,
+            label: offer.newFrom === 'asset' ? labels.newFromAsset : labels.newFromImageLibrary,
             onSelect: shellRequest('gladoffice-new-template-request'),
           },
         ]
       : []),
-    // the SVG assets open as new documents through the same request (svg-editor.md, SVG assets)
-    ...(!viewer && offer.fromAsset
+    ...(!viewer && offer.fromTemplate
       ? [
           {
-            label: labels.newFromAsset,
+            label: labels.newFromTemplate,
             onSelect: shellRequest('gladoffice-new-template-request'),
           },
         ]

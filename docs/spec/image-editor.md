@@ -622,15 +622,21 @@ new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back a
 The editor reaches every picture of the image library (packages/templates/IMAGES.md §12;
 editors/design-styles.md, Library pictures), all kinds, through a **library browser**:
 
-- **Open from image library** (Image tab only: the File menu, next to Open): opens the
-  chosen picture as a new picture document in a new tab, at its own size.
+- **New from image library…** (Image tab only: the shared File menu, directly under New,
+  the shell's `newFrom: 'imageLibrary'` offer, as SVG's New from asset…; owner decision,
+  2026-11-17; shell.md, Shared editor File menu): opens a new Image tab on the library
+  (`#/new/image?library`, below), whose choice becomes that new image. It replaced the
+  former "Open from image library" row next to Open.
 - **`#/new/image?library`** (Home's Image card count; shell.md, Library count buttons;
   owner decision, 2026-11-15): a new Image tab whose browser opens at once in the Open mode
   (the shell's tab template `library`, as `#/new/3d?scenes`). The chosen picture becomes
   this tab's image, at its own size, named after it and unsaved (it exists nowhere yet, so
   the first save asks where); the start card goes. Closing the browser leaves the new
   blank image with its start card. If the image was edited before the choice, the picture
-  opens in a new tab as Open from image library does.
+  opens in a new tab.
+- **The library button** (Image tab only, right after Quick access; shell.md, Editor
+  families › Library button; owner decision, 2026-11-17): **Image library**, a pictures
+  icon, tooltip "Insert from image library"; it runs Insert from image library.
 - **Insert from image library** (the Image menu; Image tab and Edit image modal):
   places the chosen picture as a new layer named after it, centred and scaled down to fit
   as Add picture as layer does, makes it the active layer and chooses the Move tool, so it

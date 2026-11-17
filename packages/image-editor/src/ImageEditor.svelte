@@ -20,7 +20,7 @@
     startDrawing,
     undo as undoNow,
   } from './editor/commands'
-  import { makeContext } from './editor/context'
+  import { makeContext, runCommand } from './editor/context'
   import { escape as escapeNow, keyHandlers } from './editor/keys'
   import LayersColumn from './editor/LayersColumn.svelte'
   import OptionsBar from './editor/OptionsBar.svelte'
@@ -221,6 +221,12 @@
       window.removeEventListener('keyup', onKeyUp, true)
     }
   })
+
+  /** runs a menu command by its id, as its menu row does (the tab's library button: libraryInsert) */
+  export function command(id: string) {
+    const found = ed.commands.find((c) => c.id === id)
+    if (found) runCommand(ed, found)
+  }
 
   /** what the host's Escape should do first: true when the editor used it */
   export function escape(): boolean {

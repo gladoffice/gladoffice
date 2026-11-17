@@ -198,8 +198,10 @@ export const en = {
   ok: 'OK',
   history: 'History',
   // picture library
-  libraryOpen: 'Open from image library',
+  libraryOpen: 'New from image library',
   libraryInsert: 'Insert from image library',
+  // the library button after Quick access (shell.md, Editor families › Library button)
+  libraryButton: 'Image library',
   librarySearch: 'Search images',
   libraryKind: 'Kind',
   libraryOrientation: 'Orientation',

@@ -8,6 +8,8 @@ interface FileMenuLabels {
   newFromTemplate: string
   /** New from asset… (the SVG Vector editor's SVG assets; docs/spec/svg-editor.md) */
   newFromAsset: string
+  /** New from image library… (the Image editor's image library; docs/spec/image-editor.md) */
+  newFromImageLibrary: string
   open: string
   openWith: string
   save: string
@@ -40,6 +42,7 @@ export const FILE_MENU_LABELS: Record<Lang, FileMenuLabels> = {
     new: 'New',
     newFromTemplate: 'New from template…',
     newFromAsset: 'New from asset…',
+    newFromImageLibrary: 'New from image library…',
     open: 'Open…',
     openWith: 'Open with',
     save: 'Save',

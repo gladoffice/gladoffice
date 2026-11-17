@@ -214,3 +214,23 @@ for (const [card, item] of Object.entries(cases) as [Card, (typeof cases)[Card]]
         .screenshot({ path: resolve(dir, `${card}-${theme}.png`) })
     }
   })
+
+// docs/spec/shell.md, Editor families › Library button
+test('image: the library button sits right after quick access', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await fallbackFileApis(page)
+  const root = await open(page, 'image')
+  const library = root.locator('[data-pe-library-button]')
+  await expect(library).toBeVisible()
+  await expect(library).toHaveAttribute('title', 'Insert from image library')
+  await expect(library).toContainText('Image library')
+  // the element after the quick access group in the File row
+  expect(
+    await root
+      .locator('.gladoffice-file-row .gladoffice-quick-access')
+      .evaluate((el) => el.nextElementSibling?.hasAttribute('data-pe-library-button')),
+  ).toBe(true)
+  // it opens the image library to insert from it
+  await library.click()
+  await expect(root.locator('[data-pe-library]')).toHaveAttribute('aria-label', 'Insert from image library')
+})

@@ -187,9 +187,6 @@
     background: var(--hover);
     outline: none;
   }
-  .pe-menu-feather > button:disabled {
-    opacity: var(--disabled-opacity, 0.5);
-  }
   @media (pointer: coarse) {
     .pe-menu-feather > button {
       min-height: 44px;

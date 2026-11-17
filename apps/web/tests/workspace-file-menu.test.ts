@@ -208,7 +208,7 @@ it('File New from asset in an SVG tab opens the SVG assets dialog (svg-editor.md
   const context = await mount(drawing)
   expect(workspace.fileMenuState(drawing)).toEqual({
     fromTemplate: false,
-    fromAsset: true,
+    newFrom: 'asset',
     openWith: [],
   })
   ui.svgAssets = false

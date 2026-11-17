@@ -292,6 +292,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       globalThis.gladofficeFileMenu = {
         app: !!platform.app,
         fromTemplate: data.fromTemplate,
+        ...(data.newFrom ? { newFrom: data.newFrom } : {}),
         openWith: data.openWith,
       }
     } else if (data.type === 'print') requestPrint()

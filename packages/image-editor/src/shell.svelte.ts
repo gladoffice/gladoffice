@@ -158,6 +158,7 @@ export async function mountEditor(
           redo(): void
           finishPending(): void
           editing(): boolean
+          command(id: string): void
           openDialog: OpenDialog
           context(): ToolContext
         }
@@ -175,18 +176,19 @@ export async function mountEditor(
     },
     openPicture: () => pickPicture({ choosePage: pageChooser(props.editor?.openDialog) }),
     fileItems: [] as FileMenuItem[],
+    library: undefined as { label: string; tooltip: string } | undefined,
     // a new, blank image shows the start card (docs/spec/image-editor.md, Start card)
     ...(original ? {} : { start: { open: () => context.request?.('open') } }),
   })
-  // Open from picture library (docs/spec/image-editor.md, Picture library): the library
-  // browser and its module load on first use; the picture opens in a new tab, or, on the
-  // new image `#/new/image?library` made, as this tab's image while it has no edit yet
-  async function openFromLibrary(here = false) {
+  // New from image library… (docs/spec/image-editor.md, Picture library): the shell's File
+  // menu offer makes a new image `#/new/image?library`, whose library browser (loaded on
+  // first use) gives this tab its image while it has no edit yet, else a new tab
+  async function openFromLibrary() {
     const editor = props.editor
     if (!editor) return
     const { openFromLibrary: browse } = await import('./library/actions')
     browse(editor.openDialog, (file) =>
-      here && !doc.history.steps.length ? openHere(file) : context.openNew?.(file),
+      !doc.history.steps.length ? openHere(file) : context.openNew?.(file),
     )
   }
   /** a library picture as this new tab's image: its own size, named after it, unsaved */
@@ -244,10 +246,8 @@ export async function mountEditor(
     const code = uiLang(lang)
     const strings = await stringsFor(code)
     if (props.lang !== lang) return
+    props.library = { label: text(strings, code, 'libraryButton'), tooltip: text(strings, code, 'libraryInsert') }
     props.fileItems = [
-      ...(context.openNew
-        ? [{ label: text(strings, code, 'libraryOpen'), onSelect: () => void openFromLibrary() }]
-        : []),
       { label: `${text(strings, code, 'exportLayers')}…`, onSelect: () => void exportFrames() },
       { label: `${text(strings, code, 'batchConvert')}…`, onSelect: () => void batchConvert() },
     ]
@@ -255,7 +255,7 @@ export async function mountEditor(
   void fileItems(context.lang)
   const app = mount(ImageTab, { target: container, props })
   if (!original && context.template === LIBRARY_TEMPLATE)
-    void tick().then(() => openFromLibrary(true))
+    void tick().then(() => openFromLibrary())
 
   // The assistant (docs/spec/image-editor.md, AI): only for a shell-minted mount session; the
   // surface itself loads when the assistant first talks to the tab. Not in the Edit picture modal.
