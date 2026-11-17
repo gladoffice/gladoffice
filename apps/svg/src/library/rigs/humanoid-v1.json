@@ -257,15 +257,16 @@
       "views": ["side", "front", "three-quarter"],
       "contact": ["foot-l", "foot-r"],
       "bones": {
-        "upper-arm-r": -150,
-        "forearm-r": -25,
+        "upper-arm-r": -135,
+        "forearm-r": -60,
         "hand-r": -10,
-        "head": -4
+        "head": -6
       },
       "bonesFront": {
-        "upper-arm-r": 150,
-        "forearm-r": 25,
-        "hand-r": 10
+        "upper-arm-r": 120,
+        "forearm-r": 70,
+        "hand-r": 10,
+        "head": -6
       }
     },
     "sit": {

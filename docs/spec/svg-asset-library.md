@@ -198,7 +198,9 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   joint; it hides the segment behind it when a joint bends and does not count toward the
   two fill swatches. Other areas keep little or no fill.
   Do: continuous confident lines, open ends, the same weight for big and small things.
-  Don't: two weights, hatching, a fill under every shape, gradients. **Limb roots**
+  Don't: two weights, hatching, a fill under every shape, gradients. **Junctions**
+  (owner, 2026-11-17): where a line runs behind another it ends at a T-junction (on the front
+  line or one line width short); no paper halo under lines. **Limb roots**
   (Astra A/B, 2026-11-17): arms and legs start under the jacket's or the hem's outline
   (the sleeve and trouser lines continue the body's contour); a limb root is never drawn
   as a circle (it reads as a shoulder pad and closes a loop between the thighs).
@@ -465,6 +467,12 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
   short legs and low shoulders (the A/B presenters: crotch 0.43–0.45 H against 0.48,
   shoulder 0.76 against 0.80), so the frame is checked, not only the arm. These replace the
   earlier `arm-length` warning.
+  Owner decisions on the proportion table (2026-11-17): fingertips in flat-cut and
+  mono-line at 0.38–0.41 H (slightly above real anatomy); a **chibi** row for
+  rounded-cartoon heads of a third of H or more (2–3 heads: crotch and wrist 0.25–0.33 H,
+  shoulder 0.50–0.65, elbow 0.38–0.48, fingertip 0.20–0.28, hip 0.28–0.36, knee
+  0.12–0.17); shaded-game is **heroic, 6–7 heads** (head 0.143–0.167 H; the head share is
+  itself a landmark, so a 5.6-head knight warns).
 - **Hands and shoulders** (owner, 2026-11-17, the "looks long-armed" review; warnings,
   fantasy classes exempt): a hand (wrist to fingertips, as drawn) is about 0.75–0.85 × the
   head's height in realistic figures, the palm in proportion (`hand-size`: 0.4–0.95 as
@@ -501,7 +509,10 @@ figure) goes more than 3 units below it; fix the drawing or give the pose an ove
 
 - humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down` (the support
   knee bends), `walk-passing` (the swing knee lifts forward), `walk-up` (the support heel
-  rises, the swing leg reaches), `wave` (near arm raised, front or side), `sit`.
+  rises, the swing leg reaches), `wave` (near arm raised, front or side: the upper arm 45° above horizontal (front
+  view 30°), the elbow bent 60° (front 70°), the forearm near vertical, the hand above the head, the head tilted 6°
+  toward it; owner, 2026-11-17, replacing a nearly straight raised arm; a big-headed
+  side-view character ships its own wave values so the hand clears the face), `sit`.
 - quadruped-v1: `trot-reach` (near front and far hind legs forward), `trot-passing`,
   `sit`.
 

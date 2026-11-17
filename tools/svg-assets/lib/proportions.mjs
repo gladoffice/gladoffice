@@ -26,13 +26,14 @@ const ROWS = {
     hip: [0.48, 0.51],
     knee: [0.26, 0.28],
   },
-  stocky: {
-    shoulder: [0.72, 0.77],
-    elbow: [0.55, 0.59],
-    wrist: [0.43, 0.46],
-    fingertip: [0.34, 0.37],
-    hip: [0.46, 0.49],
-    knee: [0.24, 0.27],
+  // Chibi (owner, 2026-11-17): 2-3 heads; the crotch at .25 H (2 heads) to .33 H (3 heads).
+  chibi: {
+    shoulder: [0.5, 0.65],
+    elbow: [0.38, 0.48],
+    wrist: [0.25, 0.33],
+    fingertip: [0.2, 0.28],
+    hip: [0.28, 0.36],
+    knee: [0.12, 0.17],
   },
   cartoon: {
     shoulder: [0.55, 0.7],
@@ -43,6 +44,14 @@ const ROWS = {
     knee: [0.17, 0.22],
   },
 }
+/** Head height ÷ H per row (owner, 2026-11-17: shaded-game heroic 6-7 heads). */
+const HEAD = {
+  realistic: [0.125, 0.143],
+  heroic: [0.143, 0.167],
+  cartoon: [0.22, 0.33],
+  chibi: [0.33, 0.5],
+}
+const HEAD_SLACK = 0.01
 const CROTCH_BELOW_HIP = 0.03
 const TOLERANCE = 0.03
 const TOLERANCE_CARTOON = 0.04
@@ -53,10 +62,9 @@ const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFi
 /** The style row for this asset, or null when the rule does not apply. */
 function rowFor(m, headShare) {
   if (/^person-(child|toddler)$/.test(m.size?.class ?? '')) return null
-  if (m.style === 'rounded-cartoon') return 'cartoon'
-  // Helmets and hoods enlarge the measured head, so shaded-game takes the heroic row (6–7
-  // heads, GUIDE-v2's default) unless the head is clearly bigger.
-  if (m.style === 'shaded-game') return headShare >= 0.19 ? 'stocky' : 'heroic'
+  if (m.style === 'rounded-cartoon') return headShare >= 0.33 ? 'chibi' : 'cartoon'
+  // Shaded-game is heroic, 6–7 heads (owner, 2026-11-17); a bigger head is a finding.
+  if (m.style === 'shaded-game') return 'heroic'
   return 'realistic'
 }
 
@@ -96,8 +104,13 @@ export function checkProportions({ m, shapes, warn }) {
     ...(fingertipY === null ? {} : { fingertip: up(fingertipY) }),
   }
   if (row) {
-    const tol = row === 'cartoon' ? TOLERANCE_CARTOON : TOLERANCE
+    const tol = row === 'cartoon' || row === 'chibi' ? TOLERANCE_CARTOON : TOLERANCE
     const off = []
+    const [hlo, hhi] = HEAD[row]
+    if (headShare < hlo - HEAD_SLACK || headShare > hhi + HEAD_SLACK)
+      off.push(
+        `head ${headShare.toFixed(3)} H, ${(1 / headShare).toFixed(1)} heads (row ${hlo}–${hhi})`,
+      )
     for (const [name, [lo, hi]] of Object.entries(ROWS[row])) {
       const v = measured[name]
       if (v === undefined) continue
