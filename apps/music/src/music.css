@@ -88,19 +88,6 @@
 .music-play {
   color: var(--accent);
 }
-/* The top row takes the SVG family's look (docs/spec/music/editor.md, Top row): no border
-   at rest, the kind colour on its 14 % fill when pressed, groups parted by the shared
-   divider; the labelled buttons keep their labels. */
-.music-toolbar > .music-group {
-  gap: var(--space-1);
-  padding-inline-start: 0;
-  border-inline-start: 0;
-}
-.music-toolbar .music-tool[aria-pressed='true'] {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
-}
 /* Note entry (docs/spec/music.md, Note entry and editing): the palette under the toolbar. */
 .music-palette {
   display: flex;
@@ -154,7 +141,6 @@
   background: var(--accent-dark);
 }
 .music-tool:focus-visible,
-.music-toolbar .gladoffice-tool-button:focus-visible,
 .music-primary:focus-visible,
 .music-select:focus-visible,
 .music-score:focus-visible {
@@ -1219,7 +1205,6 @@
 /* touch: 44 px targets on a coarse pointer (docs/spec/music.md, Hit areas) */
 @media (pointer: coarse) {
   .music-tool,
-  .music-toolbar .gladoffice-tool-button,
   .music-toggle,
   .music-tab,
   .music-chip-button,
@@ -1240,7 +1225,6 @@
     min-height: 44px;
   }
   .music-tool,
-  .music-toolbar .gladoffice-tool-button,
   .music-toggle,
   .music-track-more,
   .music-chip button {

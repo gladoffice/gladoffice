@@ -469,3 +469,29 @@
     >{player.rendering ? t('rendering') : player.lastRender ? t('ready') : ''}</span
   >
 </div>
+
+<style>
+  /* The top row takes the SVG family's look (docs/spec/music/editor.md, Top row): no border
+     at rest, the kind colour on its 14 % fill when pressed, groups parted by the shared
+     divider; the labelled buttons keep their labels. */
+  .music-toolbar > .music-group {
+    gap: var(--space-1);
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .music-toolbar .music-tool[aria-pressed='true'] {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+  }
+  .music-shortcuts-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .music-shortcuts-button {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+</style>
