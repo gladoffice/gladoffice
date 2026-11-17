@@ -1,6 +1,6 @@
 {
   "area": "artboard",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "palette",
