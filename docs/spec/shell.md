@@ -222,19 +222,25 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | DjVu & XPS    | `#E0ACE3`   | `#8F5194`     | `#7A3D7F`    | `#E0ACE3`    | `#EFC7F0`   |
   | CAD drawing   | `#FEACA1`   | `#A84C43`     | `#913831`    | `#FEACA1`    | `#FFC8BF`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
-  | Batch convert | rainbow     | `#2E7D32`     | `#1B5E20`    | `#81C784`    | `#A5D6A7`   |
+  | Batch convert | red / blue  | `#0369A1`     | `#075985`    | `#38BDF8`    | `#7DD3FC`   |
 
-  **Batch convert is a rainbow** (owner, 2026-11-17): its tile is a 135° linear gradient
-  red → orange → yellow → green → blue → violet (`--kind-convert-1` … `-6` and
-  `--kind-convert-tile`), light `#E53935 #F57C00 #F4B400 #43A047 #1E88E5 #8E24AA`, dark
-  `#EF5350 #FB8C00 #F9B300 #43A047 #1E88E5 #AB47BC` (the end stops reach 3:1 on the surface
-  in both themes), with the white glyph like every editor tile. Where one solid colour is
-  needed (the card's hover border, text, the accent) it takes the gradient's middle, green:
-  `--kind-convert` `#43A047` and the accents in the table. Its glyph is our own (icons.ts,
+  **Batch convert is the logo's red and blue** (owner, 2026-11-17): its tile is split
+  diagonally into two triangles, a hard split and no blend, the logo's coral `#FF5A5F` in
+  the top-left triangle and its sky `#0EA5E9` in the bottom-right one
+  (`--kind-convert-tile`: `linear-gradient(135deg, var(--brand-coral) 50%,
+  var(--brand-sky) 50%)`). The tile takes the logo kit's own values (`--brand-coral`, `--brand-sky`) in both
+  themes, not the lighter dark-theme ring and smile, so the white glyph stays legible on both
+  halves (white reads 3.0:1 on the coral and 2.8:1 on the sky; owner decision 2026-10-20
+  allows a tile below 3:1), and both halves stand out from the dark surface. Where one solid
+  colour is needed (the card's hover border, the accent) it takes the logo blue:
+  `--kind-convert` is `--brand-sky` in both themes, and the accents in the table are the
+  sky's family, a shade darker in light (`#0369A1`) and the logo's dark-theme ring
+  (`#38BDF8`) in dark, so they read as text. Its glyph is our own (icons.ts,
   `convertArcs`): two semicircular arcs with a gap at each side, the upper one going over and
   pointing forward (down on the right), the lower one coming back (up on the left), each
   with its own arrowhead, so it does not read as a browser reload. Other viewers stays
-  neutral. Test: `Batch convert is a rainbow with a green fallback in both themes`
+  neutral. Test: `Batch convert is split diagonally into the logo red and blue, with a blue
+  fallback in both themes`
   (`apps/web/tests/kind-colours.test.ts`).
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -1788,8 +1794,9 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 
 - **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
   `description_convert` "Convert many files at once: documents, sheets, pictures, sound and
-  more"), a link to `#/convert`. Its colour is a **rainbow** and its icon two arcs that convert
-  back and forth (owner, 2026-11-17; Kind colours below). No format
+  more"), a link to `#/convert`. Its colour is the **logo's red and blue, split
+  diagonally**, and its icon two arcs that convert back and forth (owner, 2026-11-17; Kind
+  colours below). No format
   bubbles, no template count; Hide and Move like the other cards; a layout saved before it
   existed gets it after Other viewers. Other viewers and Batch convert are the two **page
   cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,

@@ -210,7 +210,7 @@
   --file-tile: var(--text-secondary);
   --file-on: var(--surface);
 }
-/* Batch convert is a rainbow; a border or text takes its solid middle (shell.md, Kind colours) */
+/* Batch convert is the logo's red and blue; a border or text takes the blue (shell.md, Kind colours) */
 .convert {
   --file-color: var(--kind-convert-accent);
   --file-tile: var(--kind-convert);
@@ -328,7 +328,7 @@ a.create-card.drop-target {
 .file-tile-bg {
   fill: var(--file-tile);
 }
-/* an SVG fill takes no CSS gradient: the rainbow is the tile's own background, rounded
+/* an SVG fill takes no CSS gradient: the red and blue split is the tile's own background, rounded
    like the rect (rx 4.8 of 24) */
 .file-tile.convert {
   background: var(--kind-convert-tile);
