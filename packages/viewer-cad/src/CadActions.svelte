@@ -39,7 +39,7 @@
     type="button"
     class="gladoffice-tool-button"
     {...{ [`data-cad-${data}`]: '' }}
-    data-command="cad.{data}"
+    data-command="cad.toolbar.{data}"
     aria-label={label}
     title={label}
     onclick={run}
@@ -58,7 +58,7 @@
     type="button"
     class="gladoffice-tool-button"
     data-cad-layers
-    data-command="cad.layers"
+    data-command="cad.toolbar.layers"
     aria-label={t('layers')}
     title={t('layers')}
     aria-expanded={open}
@@ -81,7 +81,7 @@
           role="menuitemcheckbox"
           aria-checked={view.visible[index]}
           data-cad-layer={index}
-          data-command="cad.layer.{layer.name}"
+          data-command="cad.toolbar.layer"
           onclick={() => view.setLayer(index, !view.visible[index])}
         >
           <span class="gladoffice-menu-label"

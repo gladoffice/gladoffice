@@ -33,6 +33,8 @@
     extra?: Snippet<[close: () => void]>
     /** data attribute names put on the menu's button, as `data-<name>` */
     data?: string
+    /** the button's `data-command`, by which tests find the menu */
+    command?: string
   }
 </script>
 
@@ -126,6 +128,7 @@
         aria-expanded={open === menu.id}
         bind:this={buttons[menu.id]}
         {...menu.data ? { [`data-${menu.data}`]: '' } : {}}
+        data-command={menu.command}
         onclick={() => (open = open === menu.id ? null : menu.id)}
         onkeydown={(event) => buttonKey(event, menu.id)}
         onpointerenter={() => {

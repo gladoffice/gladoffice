@@ -437,7 +437,13 @@
     })
   })
   const outlineMenus: MenuBarMenu[] = $derived([
-    { id: 'outline', label: t('outline'), data: 'code-outline', extra: outlineRows },
+    {
+      id: 'outline',
+      label: t('outline'),
+      data: 'code-outline',
+      command: 'toolbar.outline',
+      extra: outlineRows,
+    },
   ])
   // the syntax menu is named after the current syntax
   const syntaxLabel = (id: Syntax) => (id === 'plain' ? t('plainText') : syntaxNames[id])
@@ -446,11 +452,12 @@
       id: 'syntax',
       label: syntaxLabel(syntax),
       data: 'code-syntax',
+      command: 'toolbar.syntax',
       entries: () =>
         (['plain', ...Object.keys(syntaxNames)] as Syntax[]).map((id) => ({
           label: syntaxLabel(id),
           checked: syntax === id,
-          command: `code.syntax.${id}`,
+          command: `toolbar.syntax.${id}`,
           run: () => (syntax = id),
         })),
     },
