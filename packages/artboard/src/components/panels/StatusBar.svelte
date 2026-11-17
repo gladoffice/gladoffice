@@ -68,7 +68,7 @@
       ? t('Scene {n} / {total}', { n: editor.pageIndex + 1, total: editor.doc.pages.length })
       : t('Page {n} / {total}', { n: editor.pageIndex + 1, total: editor.doc.pages.length })}
   </button>
-  <span class="dot">·</span>
+  <span class="dot" aria-hidden="true">·</span>
   <span class="page-size">
     {editor.doc.width} × {pageHeight(editor.doc, editor.page)} px
   </span>
