@@ -217,3 +217,14 @@ it("the File menu's focus rings outrank an editor's keyboard focus rule", () => 
   }
   expect(weak).toEqual([])
 })
+
+it('a File row without its own colour draws its line in the border token', () => {
+  // docs/spec/shell.md, The File row: currentColor drew a near-black line (Audio, light)
+  const css = read('../src/file-menu.css')
+  const fallback = css.match(/:where\(\.gladoffice-file-row\)\s*\{([^}]*)\}/)?.[1] ?? ''
+  expect(fallback).toContain('border-bottom-color: var(--border)')
+  // the shared geometry rule leaves the colour to the editors
+  const rule = css.match(/\.gladoffice-file-row\.gladoffice-file-row\s*\{([^}]*)\}/)?.[1] ?? ''
+  expect(rule).not.toContain('border-bottom-color')
+  expect(rule).not.toMatch(/border-bottom\s*:/)
+})

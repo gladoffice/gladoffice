@@ -214,6 +214,12 @@ page's size when inserting, A4 or Letter). Other files are listed as skipped, by
 - A "+" between page thumbnails opens Insert mode at that place; files dropped between
   thumbnails are inserted there at once with the default options. Files dropped on
   Home's PDF card open a new PDF tab made from them (`EditorContext.sources`).
+- A right-click on a page thumbnail (or on the panel's empty part) opens its menu, which
+  stays open after the button is released. Where the browser opens a context menu on
+  the press (Linux), the release would light-dismiss it at once, so the menu opens after
+  the release; every PDF context menu opens through one helper (`ActionMenu`'s
+  `openAtPointer`). Acceptance: `a real right-click on a page thumbnail keeps its menu
+open` (`e2e/web/pdf-layout.spec.ts`).
 - Conversion happens first, behind a busy bar with Cancel and "Converting name (2 of
   5)"; the document changes only once everything converted. A file that fails stops
   the whole action and says which file and why; nothing is added. PDFs use their pages;

@@ -154,12 +154,7 @@
     event.preventDefault();
     event.stopPropagation();
     onSelect();
-    const at = { x: event.clientX, y: event.clientY };
-    if (event.buttons)
-      window.addEventListener('pointerup', () => setTimeout(() => imageMenu?.open(at)), {
-        once: true,
-      });
-    else imageMenu.open(at);
+    imageMenu.openAtPointer(event);
   }}
   onclick={(e) => {
     e.stopPropagation();

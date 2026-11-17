@@ -36,4 +36,8 @@
     font-size: 0.875rem;
     color: var(--text-muted);
   }
+  /* the app's link colour, visited or not (docs/spec/quality.md, Bug reports) */
+  .error-report a:is(:link, :visited) {
+    color: var(--accent);
+  }
 </style>

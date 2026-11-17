@@ -395,6 +395,11 @@ border reaches 3:1 against the track in both themes`
 moves the focused tab and the order survives a reload`. Test:
     `moving a tab reorders the strip but not the panels`
     (`apps/web/tests/workspace-tabs.test.ts`).
+  - **The active tab stays in view.** When the strip holds more tabs than fit, opening
+    a tab or switching to one scrolls the strip, and only the strip, so the active tab
+    is wholly visible; the page and the editor do not move (UI audit, 2026-11-17).
+    Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab scrolls into view in a
+full strip without moving the page`.
   - **Playing.** While a tab's document makes sound in the page, the tab shows a small
     speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
     stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the
@@ -2325,6 +2330,11 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
 - Acceptance: `header menus open over the notice strip at 390 × 844` and
   `… at 320 × 640` (`e2e/web/narrow.spec.ts`): with a notice shown, every item of the
   Language menu lies wholly inside the window and takes the click.
+- **Editor toasts wrap.** The editors' shared toast (`@gladoffice/ui/svelte/ToastHost.svelte`,
+  Docs and Sheets) wraps a long message onto more lines instead of cutting it off, and
+  stays inside the window with 16 px to spare on each side (a 390 px phone included).
+  Test: `a long toast wraps and stays inside the window`
+  (`packages/ui/tests/toast-host.test.ts`).
 - **Platform errors in the UI language.** A failure from `@gladoffice/platform` carries a
   stable `code` and the `params` its text needs: a wrong extension carries the
   `extension` to use, a failed read or write the browser's own `detail`. The shell shows
@@ -2888,7 +2898,9 @@ toolbar is the reference. That row carries the shared `gladoffice-file-row` clas
 `file-menu.css`, which owns its geometry and which no editor overrides:
 
 - 40 px tall (`--toolbar-height`), including a 1 px bottom line whose colour each editor
-  chooses (transparent where it shows none);
+  chooses (transparent where it shows none); an editor that chooses none gets the
+  `--border` token, never the text colour (`a File row without its own colour draws its
+line in the border token`, `packages/ui/tests/file-menu.test.ts`);
 - 8 px inline padding (`--space-3`) and 5.5 px block padding, so the row's 28 px
   controls (`--control-height`) are centred in the 39 px above the line;
 - File is first in the row: its box starts 8 px from the editor's inline-start edge

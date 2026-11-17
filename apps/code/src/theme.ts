@@ -35,6 +35,25 @@ export const codeTheme = EditorView.theme({
     minWidth: '0',
     maxWidth: '100%',
   },
+  // CodeMirror's stock fields are white and its buttons a light grey gradient, unreadable
+  // with the dark theme's light text; both take the tokens (docs/spec/editors/code-text.md)
+  '.cm-panel .cm-textfield, .cm-panel .cm-button': {
+    backgroundColor: 'var(--surface)',
+    backgroundImage: 'none',
+    color: 'var(--text)',
+    border: '1px solid var(--border)',
+    borderRadius: 'var(--radius-sm)',
+  },
+  '.cm-panel .cm-textfield:focus-visible, .cm-panel .cm-button:focus-visible': {
+    outline: '2px solid var(--accent)',
+    outlineOffset: '1px',
+  },
+  '.cm-panel .cm-button': { cursor: 'pointer' },
+  '.cm-panel .cm-button:hover': { backgroundColor: 'var(--bg-hover)' },
+  '.cm-panel .cm-button:active': {
+    backgroundColor: 'var(--pressed)',
+    backgroundImage: 'none',
+  },
   '.cm-panel.cm-search label': {
     display: 'inline-flex',
     alignItems: 'center',

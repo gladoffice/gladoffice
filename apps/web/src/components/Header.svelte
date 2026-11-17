@@ -50,6 +50,21 @@
     syncThemeColor(titleBar.overlay)
   })
 
+  // The active tab stays in view (docs/spec/shell.md, Tabs): opening or switching to a tab
+  // scrolls the strip, and only the strip (scrollIntoView would move the page too).
+  $effect(() => {
+    const id = workspace.active
+    void workspace.tabs.length
+    void tick().then(() => {
+      const tab = document.getElementById(`tab-${id}`)
+      if (!strip || !tab || !strip.contains(tab)) return
+      const area = strip.getBoundingClientRect()
+      const box = tab.getBoundingClientRect()
+      const by = box.left < area.left ? box.left - area.left : Math.max(0, box.right - area.right)
+      if (by) strip.scrollLeft += by
+    })
+  })
+
   // Reordering (docs/spec/shell.md, Tabs › Reordering): told to screen readers here.
   let announcement = $state('')
   async function move(tab: Tab, index: number, refocus: boolean): Promise<void> {
