@@ -336,7 +336,41 @@ loan, a savings plan, a quick what-if.
   audience window share them (typing in either updates both). The next-slide preview uses
   the same values. While an input has the focus the show's keys (arrows, Space, Page
   keys, B, W, numbers, Home, End, …) do not fire; Escape leaves the input, and the next
-  Escape ends the show as usual. A click or tap on an input never advances the slide. With the pen on, the ink layer covers the slide and takes the press, as for every other element. Escape in real full screen is the browser's own: it ends the full screen and the page never sees the key. While an input has the focus that Escape is still the one that leaves the input: the input loses the focus and the show goes on in the window; the next Escape ends the show. Acceptance: `leaving full screen while an input has the focus keeps the show` (`packages/artboard/src/components/show/calc-live.test.ts`), `typing in Present updates the result` (`e2e/web/interactive-slides.spec.ts`, Firefox and WebKit leave full screen on Escape).
+  Escape ends the show as usual. A click or tap on an input never advances the slide. With the pen on, the ink layer covers the slide and takes the press, as for every other element.
+- **Escape in full screen (Present; owner decision, 2026-11-17):**
+  - Where the browser has the Keyboard Lock API (`navigator.keyboard.lock`, Chromium and
+    Edge, only in full screen), the show locks Escape while it is full screen and unlocks
+    it when it leaves full screen or ends. The page then sees the key: a short press
+    while an input has the focus only leaves the input and the show stays full screen; a
+    short press with no input focused ends the show, as now and as in PowerPoint (on the
+    key's release, so that a held key never ends it). Holding Escape is the browser's own:
+    it leaves full screen and the show goes on in the window.
+  - Where Keyboard Lock is missing (Firefox, Safari, WebKitGTK) or the browser refuses
+    the lock, Escape in real full screen is the browser's own: it ends the full screen and
+    the page never sees the key. While an input has the focus that Escape is still the
+    one that leaves the input: the input loses the focus and the show goes on in the
+    window; the next Escape ends the show. With no input focused, leaving full screen
+    ends the show.
+  - The lock is feature-detected and a refused lock never throws. The presenter view, the
+    audience window and Present for websites and apps keep their own Escape; nothing
+    else changes.
+  - Only a top-level page may lock keys: the slides editor runs in a same-origin frame of
+    the shell and asks through the top window's `navigator.keyboard`.
+  - Acceptance:
+    - `packages/artboard/src/components/show/escape-lock.test.ts`:
+      `Escape in full screen: decisions with and without Keyboard Lock`.
+    - `packages/artboard/src/components/show/calc-live.test.ts`:
+      `leaving full screen while an input has the focus keeps the show`,
+      `with Keyboard Lock a short Escape in an input keeps full screen and the next one ends the show`,
+      `with Keyboard Lock holding Escape leaves full screen and keeps the show`,
+      `the show unlocks Escape when it ends`,
+      `a refused Keyboard Lock keeps the window behaviour`.
+    - `e2e/web/interactive-slides.spec.ts`: `typing in Present updates the result` (Firefox
+      and WebKit leave full screen on Escape);
+      `Present asks for the Escape lock in full screen and releases it when the show ends`
+      (Chromium only). A headless browser may grant the lock without holding the key back
+      and does not leave full screen on a held key, so the held-key path is covered by the
+      unit tests only.
 - **Exports:**
   - PNG, JPG, SVG, PDF and print draw the inputs with their defaults and the results'
     stored text: still pictures of the defaults.
