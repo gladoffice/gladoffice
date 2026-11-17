@@ -54,7 +54,7 @@
     {
       "h2": "Pokračujte v práci v Markdown",
       "paragraphs": [
-        "Po Uložit jako aplikace Dokument dál upravuje Markdown jako formátovaný dokument a každé Uložit zapisuje Markdown. Pro zobrazení a úpravu zdroje otevřete soubor v aplikaci [Kód a text](apps/text)."
+        "Uložit jako ponechá dokument Word na původní kartě; soubor `.md` je samostatná kopie. Chcete-li pokračovat v práci v Markdown, otevřete tuto kopii přes Soubor › Otevřít…: aplikace Dokument ji upravuje jako formátovaný dokument a každé použití Uložit zapisuje Markdown. Pro zobrazení a úpravu zdroje ji otevřete v aplikaci [Kód a text](apps/text)."
       ]
     }
   ],

@@ -54,7 +54,7 @@
     {
       "h2": "Dalsza praca w Markdown",
       "paragraphs": [
-        "Po Zapisz jako aplikacja Dokument nadal edytuje Markdown jako formatowany dokument, a każdy Zapisz zapisuje Markdown. Aby zobaczyć i edytować źródło, otwórz plik w [Kod i tekst](apps/text)."
+        "Zapisz jako pozostawia dokument Word w jego karcie; plik `.md` jest osobną kopią. Aby kontynuować pracę w Markdown, otwórz tę kopię przez Plik › Otwórz…: aplikacja Dokument edytuje ją jako formatowany dokument, a każde użycie Zapisz zapisuje Markdown. Aby zobaczyć i edytować źródło, otwórz tę kopię w aplikacji [Kod i tekst](apps/text)."
       ]
     }
   ],

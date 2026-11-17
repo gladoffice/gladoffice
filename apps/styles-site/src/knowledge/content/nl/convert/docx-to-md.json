@@ -54,7 +54,7 @@
     {
       "h2": "Verder werken in Markdown",
       "paragraphs": [
-        "Na Opslaan als blijft de app Document de Markdown als opgemaakt document bewerken en schrijft elke keer Opslaan Markdown. Open het bestand in [Code en tekst](apps/text) om de bron te zien en bewerken."
+        "Opslaan als laat je Word-document in zijn tabblad staan; het bestand `.md` is een aparte kopie. Om verder te werken in Markdown, open je die kopie via Bestand › Openen…: de app Document bewerkt die als opgemaakt document en elke keer dat je Opslaan kiest, schrijft de app Markdown. Open de kopie in [Code en tekst](apps/text) om de bron te zien en te bewerken."
       ]
     }
   ],

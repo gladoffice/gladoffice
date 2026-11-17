@@ -1,6 +1,6 @@
 {
   "title": "Converti HEIC in JPG gratis nel browser | GladOffice",
-  "description": "Converti foto HEIC di iPhone in JPG sul tuo dispositivo. Gratis, senza caricamenti o account. Risoluzione completa. Passaggi, browser supportati e risposte.",
+  "description": "Converti foto HEIC di iPhone in JPG sul tuo dispositivo. Gratis, senza upload né account. Lato lungo: max 4096 px. Passaggi, browser supportati e risposte.",
   "h1": "Converti HEIC in JPG",
   "lead": "**Converti immagini.** Trasforma le foto di iPhone in JPG apribili ovunque: Windows, siti web, email e app meno recenti.",
   "app": "image",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "**Larghezza e altezza**: la risoluzione completa della foto."
+      "text": "**Larghezza e altezza**: fino a 4096 pixel sul lato maggiore. Una foto più grande, come uno scatto da 48 megapixel, viene ridotta a queste dimensioni all’apertura."
     },
     {
       "text": "**Orientamento**: rotazione e riflessione memorizzate nell'HEIC vengono applicate, così la foto è orientata correttamente ovunque."

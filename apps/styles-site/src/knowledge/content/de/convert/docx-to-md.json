@@ -54,7 +54,7 @@
     {
       "h2": "In Markdown weiterarbeiten",
       "paragraphs": [
-        "Nach Speichern unter… bearbeitet die Dokument-App Markdown weiter als formatiertes Dokument; jedes Speichern schreibt Markdown. Öffnen Sie die Datei in [Code & Text](apps/text), um den Quelltext zu sehen und zu bearbeiten."
+        "Speichern unter… lässt Ihr Word-Dokument in seinem Tab; die Datei `.md` ist eine separate Kopie. Um in Markdown weiterzuarbeiten, öffnen Sie diese Kopie über Datei › Öffnen…: Die Dokument-App bearbeitet sie als formatiertes Dokument, und jedes Speichern schreibt Markdown. Öffnen Sie sie in [Code & Text](apps/text), um den Quelltext zu sehen und zu bearbeiten."
       ]
     }
   ],

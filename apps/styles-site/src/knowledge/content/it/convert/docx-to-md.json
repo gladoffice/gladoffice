@@ -54,7 +54,7 @@
     {
       "h2": "Continua a lavorare in Markdown",
       "paragraphs": [
-        "Dopo Salva con nome, l'app Documento continua a modificare il Markdown come documento formattato e ogni Salva scrive Markdown. Per vedere e modificare il sorgente, apri il file in [Codice e testo](apps/text)."
+        "Salva con nome lascia il documento Word nella sua scheda; il file `.md` è una copia separata. Per continuare a lavorare in Markdown, apri quella copia con File › Apri…: l’app Documento la modifica come documento formattato e ogni Salva scrive Markdown. Per vedere e modificare il sorgente, aprila in [Codice e testo](apps/text)."
       ]
     }
   ],

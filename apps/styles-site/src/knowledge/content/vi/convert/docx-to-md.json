@@ -54,7 +54,7 @@
     {
       "h2": "Tiếp tục làm việc với Markdown",
       "paragraphs": [
-        "Sau Lưu dưới dạng, ứng dụng Tài liệu tiếp tục sửa Markdown dưới dạng tài liệu có định dạng, mỗi lần Lưu ghi Markdown. Muốn xem và sửa nguồn, mở tệp trong [Mã và văn bản](apps/text)."
+        "Sau Lưu dưới dạng, tài liệu Word vẫn ở trong thẻ của nó; tệp `.md` là một bản sao riêng. Để tiếp tục làm việc với Markdown, mở bản sao đó bằng Tệp › Mở…: ứng dụng Tài liệu sửa bản sao như tài liệu có định dạng, và mỗi lần Lưu đều ghi Markdown. Muốn xem và sửa mã nguồn, mở bản sao trong [Mã và văn bản](apps/text)."
       ]
     }
   ],

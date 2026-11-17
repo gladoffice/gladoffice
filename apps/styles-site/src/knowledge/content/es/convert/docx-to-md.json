@@ -54,7 +54,7 @@
     {
       "h2": "Sigue trabajando en Markdown",
       "paragraphs": [
-        "Después de Guardar como, la aplicación Documento sigue editando el Markdown como un documento con formato y cada Guardar escribe Markdown. Para ver y editar el código fuente, abre el archivo en [Código y texto](apps/text)."
+        "Guardar como deja tu documento Word en su pestaña; el archivo `.md` es una copia independiente. Para seguir trabajando en Markdown, abre esa copia con Archivo › Abrir…: la aplicación Documento la edita como un documento con formato y cada Guardar escribe Markdown. Para ver y editar el código fuente, ábrela en [Código y texto](apps/text)."
       ]
     }
   ],

@@ -1,6 +1,6 @@
 {
   "title": "Tukar HEIC kepada JPG percuma, tanpa muat naik | GladOffice",
-  "description": "Tukar foto HEIC iPhone kepada JPG pada peranti anda. Percuma, tanpa muat naik atau akaun. Resolusi penuh dikekalkan. Langkah, sokongan pelayar dan jawapan.",
+  "description": "Tukar foto HEIC iPhone kepada JPG pada peranti anda. Percuma, tanpa muat naik atau akaun. Sisi panjang maksimum 4096 px. Langkah, sokongan pelayar dan jawapan.",
   "h1": "Tukar HEIC kepada JPG",
   "lead": "**Tukar imej.** Tukar foto iPhone kepada JPG yang boleh dibuka di mana-mana: Windows, laman web, e-mel dan aplikasi lama.",
   "app": "image",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "**Lebar dan tinggi**: resolusi penuh foto."
+      "text": "**Lebar dan tinggi**: sehingga 4096 piksel pada sisi panjang. Foto yang lebih besar, seperti tangkapan 48 megapiksel, dikecilkan kepada saiz itu semasa dibuka."
     },
     {
       "text": "**Orientasi**: putaran dan pembalikan yang disimpan dalam HEIC digunakan, supaya foto tegak dengan betul di mana-mana."

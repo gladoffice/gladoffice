@@ -1,6 +1,6 @@
 {
   "title": "HEIC gratis naar JPG omzetten, zonder upload | GladOffice",
-  "description": "Zet iPhone-HEIC-foto's op je apparaat om naar JPG. Gratis, zonder upload of account. Volledige resolutie behouden. Stappen en browserondersteuning.",
+  "description": "Zet iPhone-HEIC-foto’s op je apparaat om naar JPG. Gratis, zonder upload of account. Langste zijde: max. 4096 px. Stappen, browserondersteuning en antwoorden.",
   "h1": "HEIC naar JPG omzetten",
   "lead": "**Afbeeldingen omzetten.** Maak van iPhone-foto's JPG-bestanden die overal openen: Windows, websites, e-mail en oudere apps.",
   "app": "image",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "**Breedte en hoogte**: de volledige resolutie van de foto."
+      "text": "**Breedte en hoogte**: tot 4096 pixels aan de langste zijde. Een grotere foto, zoals een opname van 48 megapixels, wordt bij het openen tot die grootte verkleind."
     },
     {
       "text": "**Oriëntatie**: de in HEIC opgeslagen draaiing en spiegeling worden toegepast, zodat de foto overal rechtop staat."

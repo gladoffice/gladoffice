@@ -54,7 +54,7 @@
     {
       "h2": "Continuer à travailler en Markdown",
       "paragraphs": [
-        "Après Enregistrer sous, l’application Document continue de modifier le Markdown comme un document mis en forme, et chaque enregistrement écrit du Markdown. Pour voir et modifier le code source, ouvrez le fichier dans [Code et texte](apps/text)."
+        "Enregistrer sous laisse votre document Word dans son onglet ; le fichier `.md` est une copie distincte. Pour continuer à travailler en Markdown, ouvrez cette copie avec Fichier › Ouvrir… : l’application Document la modifie comme un document mis en forme, et chaque enregistrement écrit du Markdown. Pour voir et modifier le code source, ouvrez-la dans [Code et texte](apps/text)."
       ]
     }
   ],

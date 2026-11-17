@@ -1,6 +1,6 @@
 {
   "title": "Đổi HEIC sang JPG miễn phí trong trình duyệt | GladOffice",
-  "description": "Đổi ảnh HEIC iPhone sang JPG trên thiết bị. Miễn phí, không tải lên hay tài khoản. Giữ độ phân giải đầy đủ. Các bước và hỗ trợ trình duyệt.",
+  "description": "Đổi ảnh HEIC iPhone sang JPG trên thiết bị. Miễn phí, không tải lên, không cần tài khoản. Cạnh dài tối đa 4096 px. Các bước, trình duyệt hỗ trợ và giải đáp.",
   "h1": "Đổi HEIC sang JPG",
   "lead": "**Chuyển đổi ảnh.** Chuyển ảnh iPhone thành JPG mở được mọi nơi: Windows, trang web, email và ứng dụng cũ.",
   "app": "image",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "**Chiều rộng và cao**: độ phân giải đầy đủ của ảnh."
+      "text": "**Chiều rộng và cao**: tối đa 4096 pixel ở cạnh dài. Ảnh lớn hơn, như ảnh 48 megapixel, được thu nhỏ về kích thước này khi mở."
     },
     {
       "text": "**Hướng**: phép xoay và lật lưu trong HEIC được áp dụng để ảnh đúng chiều ở mọi nơi."

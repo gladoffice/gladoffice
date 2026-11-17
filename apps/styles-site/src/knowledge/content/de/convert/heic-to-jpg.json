@@ -1,6 +1,6 @@
 {
   "title": "HEIC kostenlos in JPG umwandeln, ohne Upload | GladOffice",
-  "description": "Wandeln Sie iPhone-HEIC-Fotos lokal in JPG um. Gratis, ohne Upload oder Konto. Volle Auflösung bleibt erhalten. Schritte und Browserunterstützung.",
+  "description": "iPhone-HEIC-Fotos lokal in JPG umwandeln. Gratis, ohne Upload oder Konto. Längere Seite: max. 4096 px. Schritte, Browserunterstützung und Antworten.",
   "h1": "HEIC in JPG umwandeln",
   "lead": "**Bilder umwandeln.** Erstellen Sie aus iPhone-Fotos JPG-Dateien, die überall öffnen: in Windows, auf Websites, in E-Mails und älteren Apps.",
   "app": "image",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "**Breite und Höhe**: die volle Fotoauflösung."
+      "text": "**Breite und Höhe**: bis zu 4096 Pixel an der längeren Seite. Ein größeres Foto, etwa eine Aufnahme mit 48 Megapixeln, wird beim Öffnen auf diese Größe verkleinert."
     },
     {
       "text": "**Ausrichtung**: Die in HEIC gespeicherte Drehung und Spiegelung werden angewandt, damit das Foto überall richtig ausgerichtet ist."

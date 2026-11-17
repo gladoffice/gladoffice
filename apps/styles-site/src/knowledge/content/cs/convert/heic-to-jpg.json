@@ -1,6 +1,6 @@
 {
   "title": "HEIC na JPG zdarma, bez nahrávání | GladOffice",
-  "description": "Převeďte fotografie HEIC z iPhone na JPG na vlastním zařízení. Zdarma, bez nahrávání a účtu. Plné rozlišení zůstane. Postup a podpora prohlížečů.",
+  "description": "Fotografie HEIC z iPhone na JPG na vašem zařízení. Zdarma, bez nahrávání a účtu. Delší strana až 4096 px. Postup, podpora prohlížečů a odpovědi.",
   "h1": "Převod HEIC na JPG",
   "lead": "**Převádějte obrázky.** Změňte fotografie z iPhone na JPG, které se otevřou všude: ve Windows, na webech, v e-mailu i starších aplikacích.",
   "app": "image",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "**Šířka a výška**: plné rozlišení fotografie."
+      "text": "**Šířka a výška**: až 4096 pixelů na delší straně. Větší fotografie, například 48megapixelový snímek, se při otevření zmenší na tuto velikost."
     },
     {
       "text": "**Orientace**: otočení a zrcadlení z HEIC se použijí, takže fotografie bude všude správně orientovaná."

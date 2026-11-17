@@ -54,7 +54,7 @@
     {
       "h2": "Continue trabalhando em Markdown",
       "paragraphs": [
-        "Após Salvar Como, o app Documento continua editando o Markdown como um documento formatado, e cada Salvar grava Markdown. Para ver e editar o código-fonte, abra o arquivo em [Código e texto](apps/text)."
+        "Salvar Como mantém seu documento Word na aba; o arquivo `.md` é uma cópia separada. Para continuar trabalhando em Markdown, abra essa cópia com Arquivo › Abrir…: o app Documento a edita como um documento formatado, e cada Salvar grava Markdown. Para ver e editar o código-fonte, abra essa cópia em [Código e texto](apps/text)."
       ]
     }
   ],

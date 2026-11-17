@@ -54,7 +54,7 @@
     {
       "h2": "Lanjutkan bekerja di Markdown",
       "paragraphs": [
-        "Setelah Simpan Sebagai, aplikasi Dokumen terus mengedit Markdown sebagai dokumen berformat, dan setiap Simpan menulis Markdown. Untuk melihat dan mengedit sumbernya, buka berkas di [Kode & Teks](apps/text)."
+        "Setelah Simpan Sebagai, dokumen Word tetap di tabnya; berkas `.md` adalah salinan terpisah. Untuk melanjutkan pekerjaan di Markdown, buka salinan itu melalui File › Buka…: aplikasi Dokumen mengeditnya sebagai dokumen berformat, dan setiap Simpan menulis Markdown. Untuk melihat dan mengedit sumbernya, buka salinan itu di [Kode & Teks](apps/text)."
       ]
     }
   ],
