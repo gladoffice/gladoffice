@@ -371,7 +371,7 @@ const CHECKS = {
   async 'app-loads'() {
     return withPage({}, async (page, problems) => {
       await page.goto(sites.main)
-      await page.getByRole('button', { name: 'Open file', exact: false }).waitFor()
+      await page.getByRole('button', { name: 'Open or drop a file', exact: false }).waitFor()
       const worker = await page.evaluate(async () => {
         const ready = await Promise.race([
           navigator.serviceWorker.ready.then(() => true),

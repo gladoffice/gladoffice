@@ -1,0 +1,79 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Automated UI consistency
+
+`e2e/web/ui-consistency.spec.ts` checks, on every CI push (Chromium), what the owner found by
+hand on 2026-11-17: a File button in the shell blue instead of its kind colour, a File button
+that vanished on hover, Quick access in the wrong place, a focus frame on open, text too faint
+to read. The rules it checks are in [`docs/spec/shell.md`](../spec/shell.md) (The File row,
+Quick access, Shared editor File menu, Focus, Kind colours, UI consistency, Editor families);
+this page lists what the spec asserts, as its test names.
+
+## How it runs
+
+- Every kind in `apps/web/src/shell-registry.ts`: each Home create card (`homeCardRegistry`,
+  feature switches respected as in `helpers.ts`) and each viewer (`kindRegistry`, marked as
+  a viewer) with a sample file from `e2e/fixtures`. A viewer without a sample fails the spec
+  at load, so a new viewer cannot be left out.
+- One page per kind, opened once and kept for that kind's tests (`<tile>` below is the card
+  id, or the viewer's kind). The light scheme is measured first, then dark, at 1280 × 720,
+  and last at 390 px wide; the tests run in that order so the page switches only twice.
+- An in-page probe (`e2e/web/ui-consistency-helpers.ts`) measures each state in one call and
+  follows an island editor into its frame. Colours are compared as computed sRGB; contrast
+  is WCAG 2's ratio against the effective background (the element's and its ancestors'
+  backgrounds composed until one is opaque; a picture or gradient behind the text makes it
+  undecidable and the text is skipped). Document content (editable text, canvases, pages,
+  a viewer's content) is not chrome and is not measured.
+- A check that fails on `next` because a branch in flight fixes it is `test.fixme` with that
+  branch named; one that fails for a bug nobody is fixing yet says "found by ui-consistency,
+  not yet fixed". Known low-contrast chrome text is listed by kind in the spec
+  (`knownLowContrast`) and reported as a fixme note on the test, so the rest of that kind's
+  chrome stays checked; remove an entry once its fix lands.
+
+## Acceptance
+
+Per kind:
+
+- `<tile>: opens with no console error`: no console error and no uncaught page error while
+  the kind opens (a short, commented allow-list holds the browser's own noise).
+- `<tile>: opens without a focus frame`: the focused element after opening shows no
+  `:focus-visible` outline or shadow.
+- `<tile>: the File button is the kind colour at rest and on hover (<scheme>)`, light and
+  dark: its background is `--kind-<tile>-accent` at rest and `--kind-<tile>-accent-hover`
+  under the pointer (Docs, Sheets and PDF, which have no kind token, keep their own fixed
+  colours), and its label has 4.5:1 or more against it.
+- `<tile>: quick access comes right after File` (editors; a viewer has no Quick access): in
+  the File row, Quick access is the next part after File.
+- `<tile>: the library button comes right after quick access` (Music, Image, SVG, Audio).
+- `<tile>: the File menu has 8 px corners, even rows and an edge (<scheme>)`: the open menu's
+  radius is 8 px, its rows are one height (within 1 px), and its border has 1.2:1 or more
+  against the menu's background, so the edge shows in dark too. In light, an editor's menu
+  also lists New first, then any New from X…, then New from template… (shell.md, Shared
+  editor File menu).
+- `<tile>: keyboard focus shows a ring in the kind colour`: File, focused from the keyboard,
+  draws its ring in `--accent`, the kind colour.
+- `<tile>: Save As's primary button is the kind colour`: where Save As asks for a type, the
+  dialog's Save button is filled with the kind colour.
+- `<tile>: chrome text has 4.5:1 contrast (<scheme>)`: every visible, enabled button, link,
+  menu item, tab, input and select in the editor's chrome has 4.5:1 or more (3:1 for large
+  text: 24 px, or 18.66 px bold).
+- `<tile>: nothing spills out of the toolbar at <width> px`, 1280 (light) and 390 (dark):
+  the File row is wider than its box only where it scrolls sideways on purpose (Sheets' tabs
+  on a phone), and no control of the chrome lies partly or wholly outside the viewport unless
+  it is inside a horizontal scroller (a control parked far off screen, a closed menu's row,
+  is not counted).
+
+## Open on next (2026-11-17)
+
+Marked `test.fixme` (or listed in `knownLowContrast`) until fixed:
+
+- `feat/ui-consistency-1`: Image's File button takes the shell blue; File's keyboard focus
+  shows the browser's ring instead of the kind colour, in every editor and viewer.
+- `feat/toolbar-family-svg`: Image puts its menus before Quick access; Image, SVG and Audio
+  have no library button after Quick access yet.
+- Found by ui-consistency, not yet fixed: the shell's Save As type dialog keeps the shell blue
+  for its Save button in every kind; PDF's File label on its dark hover colour is 4.08:1; low
+  contrast chrome text in the artboard top bar (Commands, its shortcut, Saved: 3.36:1 light,
+  4.18:1 dark), the Website & App template filter segments (4.39:1), the Docs style gallery
+  labels in dark (3.67:1), the PDF page numbers in dark (4.35:1), the SVG paint opacity
+  readout (3.05:1) and its inactive Animate tab in dark (3.72:1).

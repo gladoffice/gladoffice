@@ -5,7 +5,8 @@
 The common commands and the E2E basics (a preview on port 4174, never the user's 4173) are in
 [`AGENTS.md`](../../AGENTS.md) › Commands. This page holds the rest: the site modes, sparse
 builds, CI shards, the render harness and this Linux box's own settings. Builds and E2E runs go
-through the shared locks (AGENTS.md › The easiest pitfalls).
+through the shared locks (AGENTS.md › The easiest pitfalls). What CI runs in each tier, and how
+to run a tier locally, is in [`ci.md`](ci.md).
 
 ## Site modes, sparse builds, CI and the render harness
 
@@ -52,10 +53,11 @@ through the shared locks (AGENTS.md › The easiest pitfalls).
   that sets it is the per-push E2E build in `.github/workflows/web.yml`
   (`docs/spec/quality.md` → CI).
 
-- CI runs E2E sharded (`docs/spec/quality.md` → CI): Chromium on every push to `main` and
-  on pull requests (a sparse build, without the specs listed in `e2e/web/ci-specs.ts`),
-  all three browsers and the site modes nightly. To repeat a push shard locally:
-  `GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --shard 1/8`.
+- CI runs E2E sharded ([`ci.md`](ci.md)): Chromium in sixteen shards on every push to `main`
+  and on pull requests (a sparse build, without the specs listed in `e2e/web/ci-specs.ts`,
+  the slow ones among them), all three browsers on three systems, the site modes, the render
+  harness and the visual diff nightly. To repeat a push shard locally:
+  `GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --workers=1 --shard 1/16`.
 
 - `e2e/web/flow-export*`, `e2e/web/video-glyphs.spec.ts` and `e2e/web/video-strokes.spec.ts` need the artboard render
   harness (`packages/artboard/dev/render.html`) at `GLADOFFICE_RENDER_URL`:
