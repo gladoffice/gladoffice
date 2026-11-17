@@ -44,6 +44,9 @@
   let effectsButton: HTMLButtonElement
   let menu = $state<HTMLDivElement>()
   let dialog = $state<Effect>()
+  /** Import audio's popover: the built-in sounds and Sound file… (docs/spec/audio.md, Sound effects) */
+  let importOpen = $state(false)
+  let importButton: HTMLButtonElement
   let fitted = false
 
   const tracks = $derived((void c.version, c.doc.tracks))
@@ -196,6 +199,12 @@
     if ((button.disabled || !button.isConnected) && lost) root?.focus()
   }
 
+  /** Import audio's popover closes, the focus back on its button */
+  function closeImport() {
+    importOpen = false
+    importButton?.focus()
+  }
+
   function openEffect(entry: Effect) {
     effectsOpen = false
     c.message = ''
@@ -342,9 +351,29 @@
     {/if}
     <span class="au-sep"></span>
     <button type="button" class="au-button" onclick={() => c.addTrack()}>{t('addTrack')}</button>
-    <button type="button" class="au-button" disabled={c.busy} onclick={() => void c.importAudio()}
-      >{t('importAudio')}</button
-    >
+    <div class="au-menu-wrap">
+      <button
+        type="button"
+        class="au-button"
+        aria-haspopup="dialog"
+        aria-expanded={importOpen}
+        disabled={c.busy}
+        bind:this={importButton}
+        onclick={() => (importOpen = !importOpen)}>{t('importAudio')}</button
+      >
+      {#if importOpen}
+        {#await import('./SoundPicker.svelte') then picker}
+          <picker.default
+            controller={c}
+            onclose={closeImport}
+            onfile={() => {
+              closeImport()
+              void c.importAudio()
+            }}
+          />
+        {/await}
+      {/if}
+    </div>
     <span class="au-sep"></span>
     <button type="button" class="au-button" onclick={() => zoomBy(2)}>{t('zoomOut')}</button>
     <button type="button" class="au-button" onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button>

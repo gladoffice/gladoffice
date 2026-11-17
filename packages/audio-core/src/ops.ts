@@ -4,7 +4,8 @@
  * editor's commands, its in-app agent and the CLI and MCP tools. Ranges are in seconds on
  * one track; each op checks its input against its JSON schema and the document and names
  * what was wrong. A batch runs on a copy of the track list and commits as one undo step,
- * or not at all. Noise reduction, tempo and pitch load their code when a batch needs it.
+ * or not at all. Noise reduction, tempo and pitch load their code when a batch needs it, as
+ * does the synthesizer for a built-in sound effect (`insertSound`).
  */
 import {
   didYouMean,
@@ -27,7 +28,9 @@ import {
   removeSilence,
   reverse,
 } from './effects'
+import { SFX_IDS, sfxInfo, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { AudioDoc, type Channels, type Clipboard, type Ducking } from './model'
+import { remap } from './resample'
 
 // ── schemas ───────────────────────────────────────────────────────────
 
@@ -116,6 +119,22 @@ const OPS = {
     note: 'Add a sound file after the end of the track.',
     fields: { track, file },
     required: ['file'],
+  },
+  insertSound: {
+    group: 'edit',
+    note: "Insert a built-in sound effect (`sound`, its id) as a clip at `at` seconds (default: the cursor) on the track (default: the selected one); what follows moves later, and the clip is selected. In a document without tracks it goes on a new track named `name` (default: the sound's name).",
+    fields: {
+      sound: {
+        type: 'string',
+        enum: [...SFX_IDS],
+        description: "the sound effect's id",
+      },
+      track,
+      at: num('where, seconds', 0),
+      name: { type: 'string', description: "the new track's name, when there is no track" },
+    },
+    required: ['sound'],
+    example: '{"op":"insertSound","sound":"whoosh","at":3.5}',
   },
   silence: {
     group: 'edit',
@@ -223,7 +242,8 @@ export const AUDIO_OP_NAMES = Object.keys(OPS) as AudioOpName[]
 const GROUPS: { name: string; summary: string }[] = [
   {
     name: 'edit',
-    summary: 'selection, clipboard, delete, trim, split, crossfade, join, silence',
+    summary:
+      'selection, clipboard, delete, trim, split, crossfade, join, built-in sound effects, silence',
   },
   { name: 'level', summary: 'gain, normalize, fades, loudness' },
   { name: 'repair', summary: 'noise reduction, removing silence, EQ' },
@@ -293,10 +313,16 @@ function checkValue(path: string, schema: JsonSchema, value: unknown): string | 
       return `${path}: must be ${max === undefined ? `${min} or more` : `from ${min} to ${max}`} (${got})`
     return undefined
   }
-  if (type === 'string')
-    return typeof value === 'string' && value.trim()
-      ? undefined
-      : `${path}: must be a non-empty string (${got})`
+  if (type === 'string') {
+    if (typeof value !== 'string' || !value.trim())
+      return `${path}: must be a non-empty string (${got})`
+    const allowed = schema.enum as string[] | undefined
+    if (allowed && !allowed.includes(value)) {
+      const guess = didYouMean(value, allowed)
+      return `${path}: no "${value}"${guess ? ` (did you mean "${guess}"?)` : ''}; one of ${allowed.join(', ')}`
+    }
+    return undefined
+  }
   if (type === 'boolean')
     return typeof value === 'boolean' ? undefined : `${path}: must be true or false (${got})`
   if (type === 'object') {
@@ -376,6 +402,7 @@ export interface AudioOpModules {
   reduceNoise?: typeof import('./noise').reduceNoise
   tempo?: typeof import('./stretch').tempo
   pitch?: typeof import('./stretch').pitch
+  renderSfx?: typeof import('@gladoffice/music-core/sfx').renderSfx
   files?: Map<string, Channels>
 }
 
@@ -593,6 +620,35 @@ function applyOne(state: State, op: AudioOp): string {
       doc.insert(id, doc.trackEnd(id), channels)
       return `joined ${String(op.file)} (${seconds(channels[0]?.length ?? 0, rate)} s) to ${nameOf(doc, id)}`
     }
+    case 'insertSound': {
+      const id = op.sound as SfxId
+      const render = need(state.modules.renderSfx, op)
+      // a copy: the synthesizer keeps its render, and the document owns its samples
+      const sound = remap([render(id, rate).slice()], doc.channelCount)
+      const length = sound[0]?.length ?? 0
+      const at = (track: string) =>
+        op.at === undefined
+          ? state.selection.track === track
+            ? state.selection.start
+            : 0
+          : Math.round((op.at as number) * rate)
+      let target: string
+      if (!doc.tracks.length) {
+        const start = at('')
+        const name = (op.name as string | undefined) ?? sfxInfo(id).label
+        target = doc.addTrack(
+          name,
+          length ? [{ source: sound, offset: 0, length, at: start }] : [],
+        ).id
+        state.selection = { track: target, start, end: start + length }
+      } else {
+        target = trackOf(state, op)
+        const start = at(target)
+        doc.insert(target, start, sound)
+        state.selection = { track: target, start, end: start + length }
+      }
+      return `inserted ${id} (${seconds(length, rate)} s) at ${seconds(state.selection.start, rate)} s of ${nameOf(doc, target)}`
+    }
     case 'gain':
       return effect(state, op, `gain ${op.db as number} dB on`, (c) => gain(c, op.db as number))
     case 'normalize': {
@@ -766,6 +822,8 @@ export async function applyAudioOps(
   const modules: AudioOpModules = { files: new Map() }
   const names = new Set(ops.map((op) => op.op))
   if (names.has('noiseReduction')) modules.reduceNoise = (await import('./noise')).reduceNoise
+  if (names.has('insertSound'))
+    modules.renderSfx = (await import('@gladoffice/music-core/sfx')).renderSfx
   if (names.has('tempo') || names.has('pitch')) {
     const stretch = await import('./stretch')
     modules.tempo = stretch.tempo

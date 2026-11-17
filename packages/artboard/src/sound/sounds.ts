@@ -13,31 +13,7 @@ import { fromBase64 } from '@gladoffice/platform/base64'
 
 export { SFX, isSfxId, sfxInfo }
 
-/** each sound's label: an artboard dictionary key with the `|sound` context ("Push" is a transition too) */
-export const SOUND_LABELS: Record<SfxId, string> = {
-  applause: 'Applause|sound',
-  arrow: 'Arrow|sound',
-  breeze: 'Breeze|sound',
-  camera: 'Camera|sound',
-  'cash-register': 'Cash register|sound',
-  chime: 'Chime|sound',
-  click: 'Click|sound',
-  coin: 'Coin|sound',
-  'drum-roll': 'Drum roll|sound',
-  hammer: 'Hammer|sound',
-  laser: 'Laser|sound',
-  push: 'Push|sound',
-  typewriter: 'Typewriter|sound',
-  whoosh: 'Whoosh|sound',
-  wind: 'Wind|sound',
-  pop: 'Pop|sound',
-  'page-turn': 'Page turn|sound',
-  sparkle: 'Sparkle|sound',
-  success: 'Success|sound',
-  boing: 'Boing|sound',
-  'record-scratch': 'Record scratch|sound',
-  thud: 'Thud|sound',
-}
+export { SOUND_LABELS } from './labels'
 
 /** an imported sound's bytes: a base64 data URL of audio */
 const SOUND_SRC = /^data:audio\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,[a-z0-9+/=]*$/i

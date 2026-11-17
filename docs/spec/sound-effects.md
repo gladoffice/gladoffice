@@ -12,7 +12,7 @@ nothing is fetched. A deck keeps its sounds through PowerPoint, the HTML export 
 22 sounds: the useful ones of PowerPoint's built-in list, a few modern interface sounds and
 three for the humour motion families (docs/spec/motion/families-and-choreographies.md, 3.12). `id` is what files and the
 AI use; the label's artboard dictionary key is the label with the `|sound` context
-(`Push|sound`: "Push" is also a transition), listed in `sound/sounds.ts` `SOUND_LABELS`; the file name is the name
+(`Push|sound`: "Push" is also a transition), listed in `sound/labels.ts` `SOUND_LABELS`; the file name is the name
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound
 menu shows them by their usual name). Every sound has an author (`author` in the list, as
 templates have `author` and pieces `meta.composer`): the recipe's writer: "GPT 6.1 Sol xhigh" for Applause, "Claude Opus 5.5" for the others.
@@ -221,6 +221,13 @@ interface ElementAnimation {
   dropdown's tooltip says the same.
 - Buttons and the dropdown show the pointer cursor; colours come from the theme tokens.
   Every string is a key of the artboard dictionary.
+
+## Audio editor
+
+The Audio editor inserts any of these sounds as an ordinary clip from its **Import audio**
+popover, and its AI, CLI and MCP do so with the `insertSound` op (docs/spec/audio.md,
+Editor › Sound effects, and AI). The sound is rendered with `renderSfx` at the audio
+document's rate; once inserted it is plain samples, with no link back to its id.
 
 ## Playing in Present
 

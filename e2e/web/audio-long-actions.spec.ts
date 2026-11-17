@@ -88,6 +88,7 @@ test('Import shows Decoding… and Cancel adds no track', async ({ page }, testI
   await expect(root.locator('.au-track')).toHaveCount(1)
   const chooser = page.waitForEvent('filechooser')
   await root.getByRole('button', { name: 'Import audio', exact: true }).click()
+  await root.getByRole('button', { name: 'Sound file…', exact: true }).click()
   await (await chooser).setFiles(path)
   const status = root.locator('.au-live[role="status"] .au-status')
   await expect(status).toHaveText('Decoding…')
