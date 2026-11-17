@@ -26,6 +26,7 @@ export const NEEDS_SERVERS = [
   // the artboard render harness at GLADOFFICE_RENDER_URL (AGENTS.md, Commands)
   'flow-export.spec.ts',
   'video-glyphs.spec.ts',
+  'video-strokes.spec.ts',
 ]
 
 /** specs that compare a build with baselines recorded locally against another build */
