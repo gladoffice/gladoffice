@@ -1,0 +1,1912 @@
+{
+  "area": "viewers",
+  "strict": false,
+  "sources": [
+    {
+      "id": "kit-agent-tools",
+      "files": [
+        "packages/viewer-kit/src/agent.ts"
+      ],
+      "pattern": "name: '(viewer_\\w+)'",
+      "prefix": "kit.agent.",
+      "min": 4
+    },
+    {
+      "id": "viewer-kinds",
+      "files": [
+        "apps/web/src/shell-registry.ts"
+      ],
+      "pattern": "\\n  (\\w+): \\{\\s*extensions: [^\\n]*?\\s*typical: \\d+,\\s*viewer: true",
+      "prefix": "page.choose.",
+      "min": 11
+    },
+    {
+      "id": "ebook-saveas",
+      "files": [
+        "packages/ebook/src/convert/index.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "ebook.saveas.",
+      "min": 4
+    },
+    {
+      "id": "archive-saveas",
+      "files": [
+        "packages/viewer-archive/src/formats.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "archive.saveas."
+    },
+    {
+      "id": "font-saveas",
+      "files": [
+        "packages/viewer-font/src/formats.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "font.saveas.",
+      "min": 3
+    },
+    {
+      "id": "email-saveas",
+      "files": [
+        "packages/viewer-email/src/formats.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "email.saveas.",
+      "min": 2
+    },
+    {
+      "id": "calendar-saveas",
+      "files": [
+        "packages/viewer-calendar/src/formats.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "calendar.saveas.",
+      "min": 2
+    },
+    {
+      "id": "notebook-saveas",
+      "files": [
+        "packages/viewer-notebook/src/formats.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "notebook.saveas.",
+      "min": 3
+    },
+    {
+      "id": "video-saveas",
+      "files": [
+        "packages/viewer-video/src/formats.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "video.saveas.",
+      "min": 3
+    },
+    {
+      "id": "model-saveas",
+      "files": [
+        "packages/viewer-model/src/formats.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "model.saveas.",
+      "min": 3
+    },
+    {
+      "id": "paged-saveas",
+      "files": [
+        "packages/viewer-paged/src/formats.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "paged.saveas.",
+      "min": 2
+    },
+    {
+      "id": "cad-saveas",
+      "files": [
+        "packages/viewer-cad/src/formats.ts"
+      ],
+      "pattern": "id: '(\\w+)'",
+      "prefix": "cad.saveas.",
+      "min": 3
+    },
+    {
+      "id": "ebook-buttons",
+      "files": [
+        "packages/ebook/src/EbookViewer.svelte"
+      ],
+      "pattern": "title=\\{(?:bookmarked \\? t\\('\\w+'\\) : )?t\\('(\\w+)'\\)\\}",
+      "prefix": "ebook.toolbar.",
+      "min": 7
+    },
+    {
+      "id": "ebook-keys",
+      "files": [
+        "packages/ebook/src/EbookViewer.svelte"
+      ],
+      "pattern": "^\\s+(\\w+): \\(\\) => view!\\.",
+      "flags": "m",
+      "prefix": "ebook.key.",
+      "min": 4
+    },
+    {
+      "id": "archive-buttons",
+      "files": [
+        "packages/viewer-archive/src/ArchiveView.svelte"
+      ],
+      "pattern": ">\\{t\\('(extract\\w*)'\\)\\}",
+      "prefix": "archive.toolbar.",
+      "min": 2
+    },
+    {
+      "id": "archive-sort",
+      "files": [
+        "packages/viewer-archive/src/ArchiveView.svelte"
+      ],
+      "pattern": "\\{ key: '(\\w+)', label: '\\w+' \\}",
+      "prefix": "archive.sort.",
+      "min": 4
+    },
+    {
+      "id": "archive-keys",
+      "files": [
+        "packages/viewer-archive/src/ArchiveView.svelte"
+      ],
+      "pattern": "case '([A-Za-z]+)':",
+      "prefix": "archive.key.",
+      "min": 9
+    },
+    {
+      "id": "font-tabs",
+      "files": [
+        "packages/viewer-font/src/FontView.svelte"
+      ],
+      "pattern": "(?<=const sections = \\[[^\\]]*)'(\\w+)'",
+      "prefix": "font.tab.",
+      "min": 3
+    },
+    {
+      "id": "email-attachments",
+      "files": [
+        "packages/viewer-email/src/EmailView.svelte"
+      ],
+      "pattern": "aria-label=\\{t\\('(\\w+)Named'",
+      "prefix": "email.attachment.",
+      "min": 2
+    },
+    {
+      "id": "calendar-modes",
+      "files": [
+        "packages/viewer-calendar/src/CalendarView.svelte"
+      ],
+      "pattern": "aria-pressed=\\{mode === '(\\w+)'\\}",
+      "prefix": "calendar.toolbar.",
+      "min": 2
+    },
+    {
+      "id": "calendar-months",
+      "files": [
+        "packages/viewer-calendar/src/CalendarView.svelte"
+      ],
+      "pattern": "<button type=\"button\" aria-label=\\{t\\('(\\w+)'\\)\\}",
+      "prefix": "calendar.toolbar.",
+      "min": 2
+    },
+    {
+      "id": "video-buttons",
+      "files": [
+        "packages/viewer-video/src/VideoView.svelte"
+      ],
+      "pattern": "title=\\{(?:\\w+ \\? t\\('\\w+'\\) : )?t\\('(\\w+)'\\)\\}",
+      "prefix": "video.toolbar.",
+      "min": 8
+    },
+    {
+      "id": "video-marks",
+      "files": [
+        "packages/viewer-video/src/VideoView.svelte"
+      ],
+      "pattern": "data-vv-mark=\"(\\w+)\"",
+      "prefix": "video.toolbar.mark-",
+      "min": 2
+    },
+    {
+      "id": "model-buttons",
+      "files": [
+        "packages/viewer-model/src/ModelActions.svelte"
+      ],
+      "pattern": "data-mv-([a-z]+)",
+      "prefix": "model.toolbar.",
+      "min": 5
+    },
+    {
+      "id": "paged-buttons",
+      "files": [
+        "packages/viewer-paged/src/PagedActions.svelte"
+      ],
+      "pattern": "data-pv-(?!count)([a-z-]+)",
+      "prefix": "paged.toolbar.",
+      "min": 6
+    },
+    {
+      "id": "paged-keys",
+      "files": [
+        "packages/viewer-paged/src/view.ts"
+      ],
+      "pattern": "event\\.key === '(\\w+)'",
+      "prefix": "paged.key.",
+      "min": 4
+    },
+    {
+      "id": "cad-buttons",
+      "files": [
+        "packages/viewer-cad/src/CadActions.svelte"
+      ],
+      "pattern": "(?:class=\"ca-btn\" |\\n\\s+)data-cad-(?<id>[a-z-]+)(?=[\\s=])",
+      "prefix": "cad.toolbar.",
+      "min": 6
+    },
+    {
+      "id": "cad-keys",
+      "files": [
+        "packages/viewer-cad/src/CadView.svelte"
+      ],
+      "pattern": "event\\.key === '(\\d)'",
+      "prefix": "cad.key."
+    },
+    {
+      "id": "hex-keys",
+      "files": [
+        "packages/viewer-hex/src/HexView.svelte"
+      ],
+      "pattern": "^\\s+(\\w+): -?(?:step|page|Infinity),?$",
+      "flags": "m",
+      "prefix": "hex.key.",
+      "min": 6
+    }
+  ],
+  "commands": [
+    {
+      "id": "kit.file.open",
+      "label": "Open…",
+      "surface": "file",
+      "defined": "packages/viewer-kit/src/ViewerTab.svelte",
+      "tests": [
+        "packages/viewer-kit/tests/viewer-kit.test.ts › a viewer's File menu has Open and Save As and no Save"
+      ],
+      "status": "covered",
+      "note": "the frame asks the shell to open; the picker itself is the shell area's",
+      "manual": true
+    },
+    {
+      "id": "kit.file.save-as",
+      "label": "Save As…",
+      "surface": "file",
+      "defined": "packages/viewer-kit/src/frame.svelte.ts",
+      "tests": [
+        "packages/viewer-kit/tests/viewer-kit.test.ts › Save As runs the chosen converter and names the file after the original",
+        "apps/web/tests/workspace-viewers.test.ts › a viewer's Save As keeps the tab on the original file",
+        "e2e/web/viewers.spec.ts › a viewer's File menu converts through Save As"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "kit.shortcut.save",
+      "label": "Ctrl+S (Save As in a viewer)",
+      "surface": "shortcut",
+      "defined": "apps/web/src/lib/workspace/save.ts",
+      "tests": [
+        "apps/web/tests/workspace-viewers.test.ts › a viewer's Save As keeps the tab on the original file"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "kit.agent.viewer_info",
+      "surface": "ai-op",
+      "defined": "packages/viewer-kit/src/agent.ts",
+      "tests": [
+        "packages/viewer-kit/tests/agent.test.ts › a viewer's agent lists read tools and its conversions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "kit.agent.viewer_formats",
+      "surface": "ai-op",
+      "defined": "packages/viewer-kit/src/agent.ts",
+      "tests": [
+        "packages/viewer-kit/tests/agent.test.ts › a viewer's agent lists read tools and its conversions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "kit.agent.viewer_read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-kit/src/agent.ts",
+      "tests": [
+        "packages/viewer-kit/tests/agent.test.ts › a long read is cut at the cap and says how to continue",
+        "e2e/web/viewers-ai.spec.ts › a viewer answers viewer_read over the browser bridge"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "kit.agent.viewer_convert",
+      "surface": "ai-op",
+      "defined": "packages/viewer-kit/src/agent.ts",
+      "tests": [
+        "packages/viewer-kit/tests/agent.test.ts › convert writes through the shell's export and leaves the file untouched"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "page.choose.ebook",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "page.choose.archive",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+      ],
+      "status": "partial",
+      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+    },
+    {
+      "id": "page.choose.font",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/workspace-viewers.test.ts › choosing a viewer asks for a file of its formats; cancelling leaves things as they were"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "page.choose.email",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+      ],
+      "status": "partial",
+      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+    },
+    {
+      "id": "page.choose.calendar",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+      ],
+      "status": "partial",
+      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+    },
+    {
+      "id": "page.choose.notebook",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+      ],
+      "status": "partial",
+      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+    },
+    {
+      "id": "page.choose.video",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/workspace-viewers.test.ts › choosing a viewer asks for a file of its formats; cancelling leaves things as they were"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "page.choose.model",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "page.choose.paged",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+      ],
+      "status": "partial",
+      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+    },
+    {
+      "id": "page.choose.cad",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer"
+      ],
+      "status": "partial",
+      "note": "the page test clicks E-book, 3D Model and Hex; the workspace test opens Font and Video; this choice is not clicked by name (it runs the same openFilesIn with its kind)"
+    },
+    {
+      "id": "page.choose.hex",
+      "surface": "page",
+      "defined": "apps/web/src/components/ViewersPage.svelte",
+      "tests": [
+        "apps/web/tests/components/viewers-page.test.ts › choosing a viewer asks for a file of its formats and opens it in that viewer",
+        "apps/web/tests/workspace-viewers.test.ts › choosing Hex asks for any file and opens it as hex whatever its type"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ebook.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/ebook/src/reader.ts",
+      "tests": [
+        "packages/ebook/tests/reader.test.ts › the reader describes the file and reads each part",
+        "packages/ebook/tests/reader.test.ts › a chapter reads as text and the contents list its chapters"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "archive.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-archive/src/reader.ts",
+      "tests": [
+        "packages/viewer-archive/tests/reader.test.ts › the reader describes the file and reads each part",
+        "packages/viewer-archive/tests/reader.test.ts › an oversized entry is never unpacked for the agent"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "font.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-font/src/reader.ts",
+      "tests": [
+        "packages/viewer-font/tests/reader.test.ts › the reader describes the file and reads each part"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "email.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-email/src/reader.ts",
+      "tests": [
+        "packages/viewer-email/tests/reader.test.ts › the reader describes the file and reads each part",
+        "packages/viewer-email/tests/reader.test.ts › the attachment list has names and sizes, never bytes"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "calendar.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-calendar/src/reader.ts",
+      "tests": [
+        "packages/viewer-calendar/tests/reader.test.ts › the reader describes the file and reads each part"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "notebook.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-notebook/src/reader.ts",
+      "tests": [
+        "packages/viewer-notebook/tests/reader.test.ts › the reader describes the file and reads each part",
+        "packages/viewer-notebook/tests/reader.test.ts › cells read with their text outputs"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "video.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-video/src/reader.ts",
+      "tests": [
+        "packages/viewer-video/tests/reader.test.ts › the reader describes the file and reads each part"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "model.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-model/src/reader.ts",
+      "tests": [
+        "packages/viewer-model/tests/reader.test.ts › the reader describes the file and reads each part"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "paged.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-paged/src/reader.ts",
+      "tests": [
+        "packages/viewer-paged/tests/reader.test.ts › the reader describes the file and reads each part"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "cad.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-cad/src/reader.ts",
+      "tests": [
+        "packages/viewer-cad/tests/reader.test.ts › the reader describes the file and reads each part"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "hex.agent.read",
+      "surface": "ai-op",
+      "defined": "packages/viewer-hex/src/reader.ts",
+      "tests": [
+        "packages/viewer-hex/tests/reader.test.ts › the reader describes the file and reads each part",
+        "packages/viewer-hex/tests/reader.test.ts › an offset past the end or not a number is refused with the parts"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "ebook.saveas.epub",
+      "label": "EPUB",
+      "surface": "file",
+      "defined": "packages/ebook/src/convert/index.ts",
+      "tests": [
+        "packages/ebook/tests/convert.test.ts › a book read back from our EPUB keeps its chapters, contents and links",
+        "packages/ebook/tests/convert.test.ts › a CBZ becomes an EPUB with a page per picture",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ebook.saveas.azw3",
+      "label": "AZW3",
+      "surface": "file",
+      "defined": "packages/ebook/src/convert/index.ts",
+      "tests": [
+        "packages/ebook/tests/kf8-write.test.ts › our AZW3 reads back with the same chapters, contents and cover",
+        "e2e/web/ebook.spec.ts › Save As AZW3 writes a file that opens again as the same book"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ebook.saveas.pdf",
+      "label": "PDF",
+      "surface": "file",
+      "defined": "packages/ebook/src/convert/index.ts",
+      "tests": [
+        "packages/ebook/tests/pdf-pages.test.ts › chapters start a page and blocks are not split unless taller than a page",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "partial",
+      "note": "the page layout and the PDF magic are checked; no test reads the written PDF back (page count, A5 size, real text under the picture)"
+    },
+    {
+      "id": "ebook.saveas.docx",
+      "label": "DOCX",
+      "surface": "file",
+      "defined": "packages/ebook/src/convert/index.ts",
+      "tests": [
+        "packages/ebook/tests/convert.test.ts › a book becomes a DOCX with its chapters as headings"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ebook.toolbar.editAsDocument",
+      "label": "Edit as a document",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/open.svelte.ts",
+      "tests": [],
+      "status": "missing",
+      "note": "no test clicks it and checks a DOCX tab opens with the chapters (openNew)",
+      "manual": true
+    },
+    {
+      "id": "ebook.toolbar.sidePanel",
+      "label": "Contents, bookmarks and notes",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [
+        "e2e/web/ebook.spec.ts › an EPUB opens, turns pages and remembers its place"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ebook.toolbar.addBookmark",
+      "label": "Add bookmark / Remove bookmark",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [
+        "packages/ebook/tests/reader.test.ts › position, bookmarks and notes come back for the same book"
+      ],
+      "status": "partial",
+      "note": "the stored bookmarks are tested; no test presses the button and sees the bookmark listed, then removed"
+    },
+    {
+      "id": "ebook.toolbar.appearance",
+      "label": "Appearance",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "opens the Appearance popover; its controls are the ebook.appearance.* entries"
+    },
+    {
+      "id": "ebook.toolbar.smaller",
+      "label": "Smaller text",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "reader.test checks the appearance is stored, not that A− changes the page font size"
+    },
+    {
+      "id": "ebook.toolbar.larger",
+      "label": "Larger text",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "as A−"
+    },
+    {
+      "id": "ebook.appearance.lineSpacing",
+      "label": "Line spacing",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.appearance.pageColors",
+      "label": "Light / Sepia / Night",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.appearance.layout",
+      "label": "Paginated / Scrolled",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.toolbar.previousPage",
+      "label": "Previous page",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "the E2E turns back with ArrowLeft only, never the button"
+    },
+    {
+      "id": "ebook.toolbar.nextPage",
+      "label": "Next page",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [
+        "e2e/web/ebook.spec.ts › an EPUB opens, turns pages and remembers its place"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ebook.progress.slider",
+      "label": "Reading progress",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "the slider is read, never moved to jump",
+      "manual": true
+    },
+    {
+      "id": "ebook.key.ArrowLeft",
+      "label": "ArrowLeft",
+      "surface": "shortcut",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [
+        "e2e/web/ebook.spec.ts › an in-book link and the arrow keys work from inside the page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ebook.key.ArrowRight",
+      "label": "ArrowRight",
+      "surface": "shortcut",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [
+        "e2e/web/ebook.spec.ts › an in-book link and the arrow keys work from inside the page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ebook.key.PageUp",
+      "label": "PageUp",
+      "surface": "shortcut",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "ebook.key.PageDown",
+      "label": "PageDown",
+      "surface": "shortcut",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "ebook.page.link",
+      "label": "an in-book link",
+      "surface": "page",
+      "defined": "packages/ebook/src/frame-relay.ts",
+      "tests": [
+        "e2e/web/ebook.spec.ts › an in-book link and the arrow keys work from inside the page",
+        "packages/ebook/tests/frame-relay.test.ts › a page where no listener runs gets its links relayed from outside"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "ebook.panel.contents",
+      "label": "Contents tab",
+      "surface": "panel",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [
+        "e2e/web/ebook.spec.ts › an EPUB opens, turns pages and remembers its place"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "ebook.panel.bookmarks",
+      "label": "Bookmarks tab",
+      "surface": "panel",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.panel.notes",
+      "label": "Notes tab",
+      "surface": "panel",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.panel.toc-go",
+      "label": "a contents entry (go to chapter)",
+      "surface": "panel",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.panel.bookmark-go",
+      "label": "a bookmark (go to it)",
+      "surface": "panel",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.panel.deleteBookmark",
+      "label": "Delete bookmark",
+      "surface": "panel",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.panel.note-go",
+      "label": "a note (go to it)",
+      "surface": "panel",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.panel.note-edit",
+      "label": "Add note / edit a note's text",
+      "surface": "panel",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.panel.deleteNote",
+      "label": "Delete note",
+      "surface": "panel",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "ebook.selection.highlight",
+      "label": "Highlight",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "the E2E sees the button after a selection but never presses it",
+      "manual": true
+    },
+    {
+      "id": "ebook.selection.addNote",
+      "label": "Add note",
+      "surface": "toolbar",
+      "defined": "packages/ebook/src/EbookViewer.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "as Highlight",
+      "manual": true
+    },
+    {
+      "id": "archive.saveas.zip",
+      "label": "ZIP",
+      "surface": "file",
+      "defined": "packages/viewer-archive/src/formats.ts",
+      "tests": [
+        "packages/viewer-archive/tests/archive.test.ts › Save As ZIP holds every entry",
+        "packages/viewer-archive/tests/viewer.test.ts › Save As ZIP leaves out what cannot be unpacked and says so"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "archive.toolbar.extract",
+      "label": "Extract",
+      "surface": "toolbar",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [
+        "packages/viewer-archive/tests/archive.test.ts › extracting writes only below the folder"
+      ],
+      "status": "partial",
+      "note": "extract.ts is tested; no test selects rows and presses Extract to check only those entries are written"
+    },
+    {
+      "id": "archive.toolbar.extractAll",
+      "label": "Extract all",
+      "surface": "toolbar",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [
+        "packages/viewer-archive/tests/viewer.test.ts › without a folder picker, Extract all downloads one zip",
+        "packages/viewer-archive/tests/viewer.test.ts › Extract all downloads the entries it can unpack and names the others",
+        "packages/viewer-archive/tests/archive.test.ts › Extract all writes every entry it can unpack and names the others"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "archive.toolbar.filter",
+      "label": "Filter",
+      "surface": "toolbar",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "archive.sort.name",
+      "label": "sort by name",
+      "surface": "toolbar",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "a second click reverses the order"
+    },
+    {
+      "id": "archive.sort.size",
+      "label": "sort by size",
+      "surface": "toolbar",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "a second click reverses the order"
+    },
+    {
+      "id": "archive.sort.packed",
+      "label": "sort by packed",
+      "surface": "toolbar",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "a second click reverses the order"
+    },
+    {
+      "id": "archive.sort.modified",
+      "label": "sort by modified",
+      "surface": "toolbar",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "a second click reverses the order"
+    },
+    {
+      "id": "archive.tree.open",
+      "label": "double click an entry (open as a new tab)",
+      "surface": "panel",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [
+        "packages/viewer-archive/tests/viewer.test.ts › the tree lists entries; double click and Enter open a file as an unsaved copy",
+        "e2e/web/archive.spec.ts › a zip's text entry opens in Code & Text from the Archive viewer"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "archive.tree.select",
+      "label": "click / Ctrl+click an entry (select)",
+      "surface": "panel",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "archive.tree.fold",
+      "label": "fold / unfold a folder",
+      "surface": "panel",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "archive.key.Enter",
+      "label": "Enter",
+      "surface": "shortcut",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [
+        "packages/viewer-archive/tests/viewer.test.ts › the tree lists entries; double click and Enter open a file as an unsaved copy"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "archive.key.End",
+      "label": "End",
+      "surface": "shortcut",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [
+        "packages/viewer-archive/tests/viewer.test.ts › the tree lists entries; double click and Enter open a file as an unsaved copy"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "archive.key.ArrowDown",
+      "label": "ArrowDown",
+      "surface": "shortcut",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "archive.key.ArrowUp",
+      "label": "ArrowUp",
+      "surface": "shortcut",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "archive.key.PageDown",
+      "label": "PageDown",
+      "surface": "shortcut",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "archive.key.PageUp",
+      "label": "PageUp",
+      "surface": "shortcut",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "archive.key.Home",
+      "label": "Home",
+      "surface": "shortcut",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "archive.key.ArrowRight",
+      "label": "ArrowRight (unfold)",
+      "surface": "shortcut",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "archive.key.ArrowLeft",
+      "label": "ArrowLeft (fold / to parent)",
+      "surface": "shortcut",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "archive.key.Space",
+      "label": "Space (toggle selection)",
+      "surface": "shortcut",
+      "defined": "packages/viewer-archive/src/ArchiveView.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "font.saveas.ttf",
+      "label": "TTF",
+      "surface": "file",
+      "defined": "packages/viewer-font/src/formats.ts",
+      "tests": [
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "partial",
+      "note": "only the name and magic are checked; no test reads the TTF back (tables, a WOFF/WOFF2 source unwrapped)"
+    },
+    {
+      "id": "font.saveas.otf",
+      "label": "OTF",
+      "surface": "file",
+      "defined": "packages/viewer-font/src/formats.ts",
+      "tests": [],
+      "status": "missing",
+      "note": "a CFF font saving as OTF has no test"
+    },
+    {
+      "id": "font.saveas.woff2",
+      "label": "WOFF2",
+      "surface": "file",
+      "defined": "packages/viewer-font/src/formats.ts",
+      "tests": [
+        "packages/viewer-font/tests/font.test.ts › Save As WOFF2 decodes back to the same sfnt",
+        "packages/viewer-font/tests/viewer.test.ts › a font shows its info, its glyphs and saves as TTF and WOFF2"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "font.tab.info",
+      "label": "Info",
+      "surface": "tab",
+      "defined": "packages/viewer-font/src/FontView.svelte",
+      "tests": [
+        "packages/viewer-font/tests/viewer.test.ts › a font shows its info, its glyphs and saves as TTF and WOFF2"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "font.tab.sample",
+      "label": "Sample",
+      "surface": "tab",
+      "defined": "packages/viewer-font/src/FontView.svelte",
+      "tests": [
+        "packages/viewer-font/tests/viewer.test.ts › a font shows its info, its glyphs and saves as TTF and WOFF2"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "font.tab.glyphs",
+      "label": "Glyphs",
+      "surface": "tab",
+      "defined": "packages/viewer-font/src/FontView.svelte",
+      "tests": [
+        "packages/viewer-font/tests/viewer.test.ts › a font shows its info, its glyphs and saves as TTF and WOFF2"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "font.sample.text",
+      "label": "Sample text",
+      "surface": "toolbar",
+      "defined": "packages/viewer-font/src/FontView.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "typing in the field should change every sample line",
+      "manual": true
+    },
+    {
+      "id": "font.sample.axis",
+      "label": "a variation axis slider",
+      "surface": "toolbar",
+      "defined": "packages/viewer-font/src/FontView.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "should set font-variation-settings on the samples",
+      "manual": true
+    },
+    {
+      "id": "font.glyph.copy",
+      "label": "click a glyph (copy)",
+      "surface": "panel",
+      "defined": "packages/viewer-font/src/FontView.svelte",
+      "tests": [
+        "packages/viewer-font/tests/viewer.test.ts › a font shows its info, its glyphs and saves as TTF and WOFF2"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "email.saveas.pdf",
+      "label": "PDF",
+      "surface": "file",
+      "defined": "packages/viewer-email/src/formats.ts",
+      "tests": [
+        "packages/viewer-email/tests/viewer.test.ts › a message saves as a PDF with its headers and body"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "email.saveas.eml",
+      "label": "EML",
+      "surface": "file",
+      "defined": "packages/viewer-email/src/formats.ts",
+      "tests": [
+        "packages/viewer-email/tests/viewer.test.ts › an eml opens with its headers, a sandboxed body and its attachments",
+        "packages/viewer-email/tests/email.test.ts › a msg saves as an eml that parses to the same message"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "email.attachment.openAttachment",
+      "label": "Open",
+      "surface": "panel",
+      "defined": "packages/viewer-email/src/EmailView.svelte",
+      "tests": [
+        "packages/viewer-email/tests/viewer.test.ts › an eml opens with its headers, a sandboxed body and its attachments",
+        "packages/viewer-email/tests/viewer.test.ts › an attachment the shell does not open can only be saved"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "email.attachment.saveAttachment",
+      "label": "Save",
+      "surface": "panel",
+      "defined": "packages/viewer-email/src/EmailView.svelte",
+      "tests": [
+        "packages/viewer-email/tests/viewer.test.ts › an eml opens with its headers, a sandboxed body and its attachments"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "calendar.saveas.csv",
+      "label": "CSV",
+      "surface": "file",
+      "defined": "packages/viewer-calendar/src/formats.ts",
+      "tests": [
+        "packages/viewer-calendar/tests/calendar.test.ts › events save as CSV with one row each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "calendar.saveas.xlsx",
+      "label": "XLSX",
+      "surface": "file",
+      "defined": "packages/viewer-calendar/src/formats.ts",
+      "tests": [
+        "packages/viewer-calendar/tests/calendar.test.ts › contacts save as an XLSX that opens with the same rows"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "calendar.toolbar.list",
+      "label": "List",
+      "surface": "toolbar",
+      "defined": "packages/viewer-calendar/src/CalendarView.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "the list is the first view; no test switches back to it from Month"
+    },
+    {
+      "id": "calendar.toolbar.month",
+      "label": "Month",
+      "surface": "toolbar",
+      "defined": "packages/viewer-calendar/src/CalendarView.svelte",
+      "tests": [
+        "packages/viewer-calendar/tests/viewer.test.ts › an ics opens as a list and a month view with event details"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "calendar.toolbar.previousMonth",
+      "label": "Previous month",
+      "surface": "toolbar",
+      "defined": "packages/viewer-calendar/src/CalendarView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "calendar.toolbar.nextMonth",
+      "label": "Next month",
+      "surface": "toolbar",
+      "defined": "packages/viewer-calendar/src/CalendarView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "calendar.list.select",
+      "label": "click an event in the list (details)",
+      "surface": "panel",
+      "defined": "packages/viewer-calendar/src/CalendarView.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "calendar.month.select",
+      "label": "click an event in the month (details)",
+      "surface": "panel",
+      "defined": "packages/viewer-calendar/src/CalendarView.svelte",
+      "tests": [
+        "packages/viewer-calendar/tests/viewer.test.ts › an ics opens as a list and a month view with event details"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "calendar.contacts.select",
+      "label": "click a contact (details)",
+      "surface": "panel",
+      "defined": "packages/viewer-calendar/src/ContactsView.svelte",
+      "tests": [
+        "packages/viewer-calendar/tests/viewer.test.ts › a vcf opens as a list of contacts with details"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "notebook.saveas.html",
+      "label": "HTML",
+      "surface": "file",
+      "defined": "packages/viewer-notebook/src/formats.ts",
+      "tests": [
+        "packages/viewer-notebook/tests/notebook.test.ts › Save As HTML is one page without outside references"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "notebook.saveas.pdf",
+      "label": "PDF",
+      "surface": "file",
+      "defined": "packages/viewer-notebook/src/formats.ts",
+      "tests": [
+        "packages/viewer-notebook/tests/notebook.test.ts › Save As PDF writes the cells"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "notebook.saveas.py",
+      "label": "PY",
+      "surface": "file",
+      "defined": "packages/viewer-notebook/src/formats.ts",
+      "tests": [
+        "packages/viewer-notebook/tests/notebook.test.ts › Save As PY joins the code with cell markers"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.saveas.webm",
+      "label": "WebM",
+      "surface": "file",
+      "defined": "packages/viewer-video/src/formats.ts",
+      "tests": [
+        "e2e/web/video.spec.ts › a WebM plays, grabs a frame as a PNG and saves a cut",
+        "packages/viewer-video/tests/plan.test.ts › a stream already right for the container is kept"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.saveas.mp4",
+      "label": "MP4",
+      "surface": "file",
+      "defined": "packages/viewer-video/src/formats.ts",
+      "tests": [
+        "packages/viewer-video/tests/plan.test.ts › an MP4 holds H.264 and AAC",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "partial",
+      "note": "the plan and the file's magic are checked; no test plays the written MP4 back (duration, a cut)"
+    },
+    {
+      "id": "video.saveas.gif",
+      "label": "GIF",
+      "surface": "file",
+      "defined": "packages/viewer-video/src/formats.ts",
+      "tests": [
+        "packages/viewer-video/tests/gif.test.ts › a GIF of a cut has the frames of that range",
+        "packages/viewer-video/tests/gif.test.ts › a GIF is at most 480 px wide and 15 frames a second"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.toolbar.pause",
+      "label": "Play / Pause",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [
+        "e2e/web/video.spec.ts › a WebM plays, grabs a frame as a PNG and saves a cut"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.stage.click",
+      "label": "click the picture (play / pause)",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "calls the same toggle as the Play / Pause button (video.toolbar.pause)",
+      "manual": true
+    },
+    {
+      "id": "video.toolbar.position",
+      "label": "Position slider (seek)",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "video.toolbar.frameBack",
+      "label": "Previous frame",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "video.toolbar.frameForward",
+      "label": "Next frame",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "video.toolbar.mark-start",
+      "label": "Mark start",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [
+        "e2e/web/video.spec.ts › a WebM plays, grabs a frame as a PNG and saves a cut",
+        "packages/viewer-video/tests/cut.test.ts › the cut range clamps to the video and keeps start before end"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.toolbar.mark-end",
+      "label": "Mark end",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [
+        "e2e/web/video.spec.ts › a WebM plays, grabs a frame as a PNG and saves a cut",
+        "packages/viewer-video/tests/cut.test.ts › the cut range clamps to the video and keeps start before end"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "video.toolbar.clearPart",
+      "label": "Clear part",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "Save As should then write the whole video again",
+      "manual": true
+    },
+    {
+      "id": "video.toolbar.saveFrame",
+      "label": "Save frame as PNG",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [
+        "e2e/web/video.spec.ts › a WebM plays, grabs a frame as a PNG and saves a cut"
+      ],
+      "status": "partial",
+      "note": "checks a .png download by name only; not its bytes (PNG signature, the size of the video)"
+    },
+    {
+      "id": "video.toolbar.editFrame",
+      "label": "Edit frame in Picture",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "should open the frame as a new Picture tab (openNew)"
+    },
+    {
+      "id": "video.toolbar.speed",
+      "label": "Speed",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "video.toolbar.mute",
+      "label": "Mute / Unmute",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "video.toolbar.volume",
+      "label": "Volume",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "video.toolbar.fullScreen",
+      "label": "Full screen / Exit full screen",
+      "surface": "toolbar",
+      "defined": "packages/viewer-video/src/VideoView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "model.saveas.glb",
+      "label": "GLB",
+      "surface": "file",
+      "defined": "packages/viewer-model/src/formats.ts",
+      "tests": [
+        "packages/viewer-model/tests/model.test.ts › the viewer reads and saves through core as before",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "model.saveas.obj",
+      "label": "OBJ",
+      "surface": "file",
+      "defined": "packages/viewer-model/src/formats.ts",
+      "tests": [
+        "packages/viewer-model/tests/model.test.ts › the viewer reads and saves through core as before",
+        "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "model.saveas.stl",
+      "label": "STL",
+      "surface": "file",
+      "defined": "packages/viewer-model/src/formats.ts",
+      "tests": [
+        "packages/viewer-model/tests/model.test.ts › the viewer reads and saves through core as before",
+        "e2e/web/model.spec.ts › a GLB opens, orbits and saves as STL"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "model.toolbar.edit",
+      "label": "Edit in 3D editor",
+      "surface": "toolbar",
+      "defined": "packages/viewer-model/src/ModelActions.svelte",
+      "tests": [
+        "packages/viewer-model/tests/actions.test.ts › Edit in 3D editor asks the shell to open the file in the 3D editor",
+        "packages/viewer-model/tests/actions.test.ts › Edit in 3D editor is hidden when 3D is off"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "model.toolbar.reset",
+      "label": "Reset view",
+      "surface": "toolbar",
+      "defined": "packages/viewer-model/src/ModelActions.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "the E2E clicks it but asserts nothing after; the camera should return to the framed view"
+    },
+    {
+      "id": "model.toolbar.wireframe",
+      "label": "Wireframe",
+      "surface": "toolbar",
+      "defined": "packages/viewer-model/src/ModelActions.svelte",
+      "tests": [
+        "e2e/web/model.spec.ts › a GLB opens, orbits and saves as STL"
+      ],
+      "status": "partial",
+      "note": "only aria-pressed is checked, not that the materials draw as wireframe"
+    },
+    {
+      "id": "model.toolbar.grid",
+      "label": "Grid",
+      "surface": "toolbar",
+      "defined": "packages/viewer-model/src/ModelActions.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "model.toolbar.axes",
+      "label": "Axes",
+      "surface": "toolbar",
+      "defined": "packages/viewer-model/src/ModelActions.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "model.canvas.orbit",
+      "label": "drag to orbit",
+      "surface": "canvas",
+      "defined": "packages/scene3d-core/src/view/scene-view.ts",
+      "tests": [
+        "e2e/web/model.spec.ts › a GLB opens, orbits and saves as STL"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "model.key.arrows",
+      "label": "arrow keys pan (with Shift / Ctrl orbit)",
+      "surface": "shortcut",
+      "defined": "packages/scene3d-core/src/view/scene-view.ts",
+      "tests": [
+        "packages/scene3d-core/tests/view-options.test.ts › the orbit's arrow keys can be switched off; the viewer keeps them"
+      ],
+      "status": "partial",
+      "note": "checks the viewer keeps the key listener, not that a key moves the camera",
+      "manual": true
+    },
+    {
+      "id": "model.key.zoom",
+      "label": "+ / - zoom",
+      "surface": "shortcut",
+      "defined": "packages/scene3d-core/src/view/scene-view.ts",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "model.canvas.wheel",
+      "label": "wheel zoom",
+      "surface": "canvas",
+      "defined": "packages/scene3d-core/src/view/scene-view.ts",
+      "tests": [],
+      "status": "missing",
+      "note": "three.js OrbitControls; a test should check the camera distance changes",
+      "manual": true
+    },
+    {
+      "id": "paged.saveas.pdf",
+      "label": "PDF",
+      "surface": "file",
+      "defined": "packages/viewer-paged/src/formats.ts",
+      "tests": [
+        "packages/viewer-paged/tests/convert.test.ts › Save As PDF writes one picture page per page",
+        "e2e/web/viewer-paged.spec.ts › an XPS file opens, turns pages and saves as PDF"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "paged.saveas.png",
+      "label": "PNG",
+      "surface": "file",
+      "defined": "packages/viewer-paged/src/formats.ts",
+      "tests": [
+        "packages/viewer-paged/tests/convert.test.ts › Save As PNG writes the current page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "paged.toolbar.prev",
+      "label": "Previous page",
+      "surface": "toolbar",
+      "defined": "packages/viewer-paged/src/PagedActions.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "paged.toolbar.next",
+      "label": "Next page",
+      "surface": "toolbar",
+      "defined": "packages/viewer-paged/src/PagedActions.svelte",
+      "tests": [
+        "e2e/web/viewer-paged.spec.ts › an XPS file opens, turns pages and saves as PDF"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "paged.toolbar.page",
+      "label": "Page number field",
+      "surface": "toolbar",
+      "defined": "packages/viewer-paged/src/PagedActions.svelte",
+      "tests": [
+        "packages/viewer-paged/tests/view.test.ts › the page field goes to that page",
+        "e2e/web/viewer-paged.spec.ts › an XPS file opens, turns pages and saves as PDF"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "paged.toolbar.zoom-out",
+      "label": "Zoom out",
+      "surface": "toolbar",
+      "defined": "packages/viewer-paged/src/PagedActions.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "paged.toolbar.zoom-in",
+      "label": "Zoom in",
+      "surface": "toolbar",
+      "defined": "packages/viewer-paged/src/PagedActions.svelte",
+      "tests": [
+        "packages/viewer-paged/tests/view.test.ts › Fit width follows the tab"
+      ],
+      "status": "partial",
+      "note": "Ctrl++ (the same zoomIn) is tested; the button is never pressed"
+    },
+    {
+      "id": "paged.toolbar.fit",
+      "label": "Fit width",
+      "surface": "toolbar",
+      "defined": "packages/viewer-paged/src/PagedActions.svelte",
+      "tests": [
+        "packages/viewer-paged/tests/view.test.ts › Fit width follows the tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "paged.key.PageDown",
+      "label": "PageDown",
+      "surface": "shortcut",
+      "defined": "packages/viewer-paged/src/view.ts",
+      "tests": [
+        "packages/viewer-paged/tests/view.test.ts › the page field goes to that page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "paged.key.PageUp",
+      "label": "PageUp",
+      "surface": "shortcut",
+      "defined": "packages/viewer-paged/src/view.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "paged.key.Home",
+      "label": "Home",
+      "surface": "shortcut",
+      "defined": "packages/viewer-paged/src/view.ts",
+      "tests": [
+        "packages/viewer-paged/tests/view.test.ts › the page field goes to that page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "paged.key.End",
+      "label": "End",
+      "surface": "shortcut",
+      "defined": "packages/viewer-paged/src/view.ts",
+      "tests": [
+        "packages/viewer-paged/tests/view.test.ts › the page field goes to that page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "paged.key.ctrl-plus",
+      "label": "Ctrl++ / Ctrl+=",
+      "surface": "shortcut",
+      "defined": "packages/viewer-paged/src/view.ts",
+      "tests": [
+        "packages/viewer-paged/tests/view.test.ts › Fit width follows the tab"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "paged.key.ctrl-minus",
+      "label": "Ctrl+-",
+      "surface": "shortcut",
+      "defined": "packages/viewer-paged/src/view.ts",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "cad.saveas.svg",
+      "label": "SVG",
+      "surface": "file",
+      "defined": "packages/viewer-cad/src/formats.ts",
+      "tests": [
+        "packages/viewer-cad/tests/convert.test.ts › Save As SVG holds the visible layers",
+        "e2e/web/viewer-cad.spec.ts › a DXF file opens, hides a layer and saves as SVG"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cad.saveas.png",
+      "label": "PNG",
+      "surface": "file",
+      "defined": "packages/viewer-cad/src/formats.ts",
+      "tests": [
+        "packages/viewer-cad/tests/convert.test.ts › Save As PNG is the extent at 4096 px"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cad.saveas.pdf",
+      "label": "PDF",
+      "surface": "file",
+      "defined": "packages/viewer-cad/src/formats.ts",
+      "tests": [
+        "packages/viewer-cad/tests/convert.test.ts › Save As PDF writes one vector page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cad.toolbar.fit",
+      "label": "Fit",
+      "surface": "toolbar",
+      "defined": "packages/viewer-cad/src/CadActions.svelte",
+      "tests": [
+        "packages/viewer-cad/tests/view.test.ts › Fit shows the whole extent",
+        "e2e/web/viewer-cad.spec.ts › a DXF file opens, hides a layer and saves as SVG"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cad.toolbar.zoom-in",
+      "label": "Zoom in",
+      "surface": "toolbar",
+      "defined": "packages/viewer-cad/src/CadActions.svelte",
+      "tests": [
+        "e2e/web/viewer-cad.spec.ts › a DXF file opens, hides a layer and saves as SVG"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cad.toolbar.zoom-out",
+      "label": "Zoom out",
+      "surface": "toolbar",
+      "defined": "packages/viewer-cad/src/CadActions.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "cad.toolbar.layers",
+      "label": "Layers",
+      "surface": "toolbar",
+      "defined": "packages/viewer-cad/src/CadActions.svelte",
+      "tests": [
+        "packages/viewer-cad/tests/view.test.ts › unticking a layer hides its entities",
+        "e2e/web/viewer-cad.spec.ts › a DXF file opens, hides a layer and saves as SVG"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cad.toolbar.layer",
+      "label": "a layer checkbox",
+      "surface": "toolbar",
+      "defined": "packages/viewer-cad/src/CadActions.svelte",
+      "tests": [
+        "packages/viewer-cad/tests/view.test.ts › unticking a layer hides its entities",
+        "e2e/web/viewer-cad.spec.ts › a DXF file opens, hides a layer and saves as SVG"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cad.toolbar.ground",
+      "label": "Dark / Light background",
+      "surface": "toolbar",
+      "defined": "packages/viewer-cad/src/CadActions.svelte",
+      "tests": [
+        "packages/viewer-cad/tests/view.test.ts › unticking a layer hides its entities"
+      ],
+      "status": "partial",
+      "note": "only the button label is checked, not the drawing ground or colour 7 flipping"
+    },
+    {
+      "id": "cad.key.0",
+      "label": "0 (fit)",
+      "surface": "shortcut",
+      "defined": "packages/viewer-cad/src/CadView.svelte",
+      "tests": [
+        "packages/viewer-cad/tests/view.test.ts › Fit shows the whole extent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cad.canvas.wheel",
+      "label": "wheel zoom",
+      "surface": "canvas",
+      "defined": "packages/viewer-cad/src/CadView.svelte",
+      "tests": [
+        "packages/viewer-cad/tests/view.test.ts › the wheel zooms about the pointer"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "cad.canvas.pan",
+      "label": "drag / pinch to pan and zoom",
+      "surface": "canvas",
+      "defined": "packages/viewer-cad/src/CadView.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "hex.key.ArrowDown",
+      "label": "ArrowDown",
+      "surface": "shortcut",
+      "defined": "packages/viewer-hex/src/HexView.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "hex.test checks the scroll maths, not the keys"
+    },
+    {
+      "id": "hex.key.ArrowUp",
+      "label": "ArrowUp",
+      "surface": "shortcut",
+      "defined": "packages/viewer-hex/src/HexView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "hex.key.PageDown",
+      "label": "PageDown",
+      "surface": "shortcut",
+      "defined": "packages/viewer-hex/src/HexView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "hex.key.PageUp",
+      "label": "PageUp",
+      "surface": "shortcut",
+      "defined": "packages/viewer-hex/src/HexView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "hex.key.End",
+      "label": "End",
+      "surface": "shortcut",
+      "defined": "packages/viewer-hex/src/HexView.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "hex.key.Home",
+      "label": "Home",
+      "surface": "shortcut",
+      "defined": "packages/viewer-hex/src/HexView.svelte",
+      "tests": [],
+      "status": "missing"
+    }
+  ]
+}
