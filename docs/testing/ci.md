@@ -110,7 +110,8 @@ requires it green.
   when the job passes, so a changed look keeps failing until someone records it.
 - `ui-sweep`: `bun run sweep:ui` (`e2e/sweep/`) against the build on 4174 with
   `GLADOFFICE_SWEEP_OUT=ui-sweep`; the folder (its `REPORT.md` and screenshots) is the
-  artifact `ui-sweep`. A report, not a gate: it fails only when the sweep crashes.
+  artifact `ui-sweep`. A report, not a gate: it fails only when the sweep crashes
+  ([`ui-sweep.md`](ui-sweep.md)).
 - `lighthouse`: desktop performance and accessibility (`tools/check-web-performance.mjs`).
 - `styles-site`: the style site's build and its E2E on three browsers.
 - `os-build`: on macOS and Windows `test:web:unit`, `build:web` and `check-web-build`.
