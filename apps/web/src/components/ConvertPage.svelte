@@ -531,10 +531,6 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-  .convert-button:disabled {
-    cursor: default;
-    opacity: 0.6;
-  }
   .convert-files {
     align-self: stretch;
     margin: 0;

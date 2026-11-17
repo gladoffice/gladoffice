@@ -90,7 +90,9 @@ describe('brand wordmark', () => {
     }
     // the Knowledge intro line, and both sites' layouts load the rules and preload the fonts
     const line = read('apps/styles-site/src/knowledge/components/GladLine.astro')
-    expect(line).toContain('brandHtml(renderText(s.introLead')
+    // (since 5e06c57ffd the line goes through a local renderText wrapper that resolves no page ids)
+    expect(line).toContain('const text = (t: string) => renderText(t')
+    expect(line).toContain('brandHtml(text(s.introLead))')
     for (const layout of [
       'apps/styles-site/src/layouts/Page.astro',
       'apps/styles-site/src/knowledge/layouts/KnowledgePage.astro',
