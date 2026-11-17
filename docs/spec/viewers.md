@@ -112,6 +112,12 @@ function mountViewer(
 - The frame draws the File row (`gladoffice-file-row`, the shared `FileMenu` with **Open**
   and **Save As**; no Save, no Quick access: a viewer never edits its file) and the
   viewer's content below it, filling the tab.
+- The viewer's own controls follow File in one `.gladoffice-toolbar`: each command with an
+  icon is a toolbar button (`.gladoffice-tool-button`, icon only, named and with a tooltip;
+  a toggle shows its state with `aria-pressed`), groups are parted by
+  `.gladoffice-tool-separator`, a command with no icon (Edit as a document, Edit in 3D
+  editor) is a menu button (`.gladoffice-menubar-button`), and a list it opens is a
+  `.gladoffice-menu` (the CAD Layers). A field (the page number) keeps its own box.
 - `EditorHandle.saveFormats()` is the converters without `convert`; `save({ format })`
   runs that converter and returns the converted file named after the original with the
   format's first extension in place of its last one (a compressed tar's `.tar.gz`, `.tgz`
@@ -134,7 +140,13 @@ function mountViewer(
 
 Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 
-- `a viewer's File menu has Open and Save As and no Save`
+- `a viewer's File menu has Open and Save As and no Save` (its own buttons in the shared
+  toolbar after File); the viewers' own: `the CAD buttons are named toolbar buttons`
+  (`packages/viewer-cad/tests/view.test.ts`), `the page buttons are named toolbar buttons`
+  (`packages/viewer-paged/tests/actions.test.ts`), `the view buttons are named toolbar
+  buttons and the toggles say their state` (`packages/viewer-model/tests/actions.test.ts`),
+  `Edit as a document is a menu button in the File row`
+  (`packages/ebook/tests/edit-as-document.test.ts`)
 - `Save As runs the chosen converter and names the file after the original`
 - `a converter can say what the conversion changed`
 - `a save without a format returns the original file untouched`
@@ -821,7 +833,8 @@ stays unknown.
   weights are one hairline (`vector-effect: non-scaling-stroke`).
 - **View.** The drawing fitted to the tab; wheel and pinch zoom about the pointer, drag to
   pan, **Fit** button and the `0` key, zoom in/out buttons. A **Layers** button opens a
-  popover listing the layers with a checkbox each (frozen and off layers start unticked).
+  menu listing the layers as checkbox rows (`menuitemcheckbox`; frozen and off layers start
+  unticked); a row toggles its layer and the menu stays open for the next one.
   Nothing else: no measuring, no selection, no editing.
 - **Limits.** A file over 64 MB or 2 000 000 entities after block expansion is not drawn:
   the failure panel says the drawing is too large. Parsing runs in a worker.
@@ -850,7 +863,8 @@ extent with Y up`, `colour comes from the entity, its layer or its block`, `colo
 contrasts with the ground`, `a hidden layer draws nothing`, `an arc with a mirrored
 extrusion turns the other way`, `fitted text is squeezed or stretched to its length`.
 - `packages/viewer-cad/tests/view.test.ts`: `the wheel zooms about the pointer`, `Fit
-shows the whole extent`, `unticking a layer hides its entities`.
+shows the whole extent`, `unticking a layer hides its entities`, `the CAD buttons are named
+toolbar buttons`.
 - `packages/viewer-cad/tests/convert.test.ts`: `Save As SVG holds the visible layers`,
   `Save As PDF writes one vector page`, `Save As PNG is the extent at 4096 px`.
 - `packages/viewer-cad/tests/reader.test.ts`: `the reader describes the file and reads
