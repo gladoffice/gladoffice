@@ -13,6 +13,7 @@ export type MotionCheckId =
   | 'movers'
   | 'transition-kinds'
   | 'hard-cuts'
+  | 'same-ground-grid-push'
   | 'camera-kinds'
   | 'camera-repeat'
   | 'entrance-variety'

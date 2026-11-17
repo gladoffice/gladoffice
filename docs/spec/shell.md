@@ -2283,11 +2283,12 @@ shows no busy ring while the save type or the file picker is open`
 
 Status messages, errors and offers such as "Update ready · Reload" appear in one live
 region (`#notices`, `aria-live="polite"`; each notice is `role="status"`, or `alert` for
-an error). Plain status messages leave after 7 s; errors and notices with actions (one
-or more buttons) stay until dismissed. A notice never takes focus. The shell's own notices are worded when
+an error). Plain status messages leave after 7 s; errors, notices with actions (one
+or more buttons) and notices that name what an import left out stay until dismissed: the
+user must not miss them, and a slow opening could outlast the timer. A notice never takes focus. The shell's own notices are worded when
 shown, so one that stays follows a language switch; a note an editor already translated
-is shown as written. Test: `a notice that stays follows a language switch; an editor
-note stays as written`.
+is shown as written. Tests: `a notice that stays follows a language switch; an editor
+note stays as written`, `a plain notice leaves after 7 s; one asked to stay waits to be dismissed`.
 
 - **Wide windows:** a stack at the bottom inline-end corner, over the page.
 - **Phones (650px and narrower):** a strip between the header and the editor, in the

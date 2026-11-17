@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
 import { isIdentityTransform } from '../model/geometry'
-import type { Paint, Project, SceneNode, Transform } from '../model/types'
+import {
+  SWATCH_ATTR,
+  type Paint,
+  type Project,
+  type SceneNode,
+  type Transform,
+} from '../model/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export function formatSvgNumber(value: number): string {
@@ -273,6 +279,7 @@ function gradientDefinition(
           offset: formatSvgNumber(stop.offset),
           'stop-color': stop.color,
           'stop-opacity': formatSvgNumber(stop.opacity),
+          [SWATCH_ATTR]: stop.swatch,
         })}/>`,
     )
     .join('')

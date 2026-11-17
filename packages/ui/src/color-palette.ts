@@ -98,3 +98,54 @@ export const STANDARD_COLORS: readonly ColorSwatch[] = [
   { name: 'Dark Blue', hex: '002060' },
   { name: 'Purple', hex: '7030A0' },
 ]
+
+/** A swatch value as the pickers compare and emit it: `#RRGGBB` in upper case. */
+export const normalizeSwatchHex = (hex: string): string => `#${hex.replace(/^#/, '').toUpperCase()}`
+
+/**
+ * The roving focus of the Word-style palette grid (the Svelte and React pickers): where a
+ * key moves from row `r`, column `c`, given each row's length, or null for any other key.
+ * Arrows wrap across rows and around the grid; the column stays inside a shorter row.
+ */
+export function swatchGridMove(
+  key: string,
+  r: number,
+  c: number,
+  rowLengths: readonly number[],
+): [number, number] | null {
+  const rows = rowLengths.length
+  const len = (i: number): number => rowLengths[i] ?? 0
+  let nr = r
+  let nc = c
+  switch (key) {
+    case 'ArrowRight':
+      nc += 1
+      if (nc >= len(r)) {
+        nr = (r + 1) % rows
+        nc = 0
+      }
+      break
+    case 'ArrowLeft':
+      nc -= 1
+      if (nc < 0) {
+        nr = (r + rows - 1) % rows
+        nc = len(nr) - 1
+      }
+      break
+    case 'ArrowDown':
+      nr = (r + 1) % rows
+      break
+    case 'ArrowUp':
+      nr = (r + rows - 1) % rows
+      break
+    case 'Home':
+      nc = 0
+      break
+    case 'End':
+      nc = len(r) - 1
+      break
+    default:
+      return null
+  }
+  return [nr, Math.min(nc, len(nr) - 1)]
+}

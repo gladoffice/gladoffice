@@ -137,3 +137,13 @@ it('a zip with a composition index opens as a video document', async () => {
     expect(tab?.kind).toBe('archive')
   }
 })
+
+it("the notice of what a composition's import left out stays until dismissed", async () => {
+  const { notifyComposition } = await import('../src/lib/workspace/open')
+  notifyComposition('harbour-title', [{ kind: 'script', gsap: false }])
+  notifyComposition('plain', [])
+  const [leftOut, opened] = f.notify.mock.calls
+  // something was left out: the notice waits for the user; nothing left out: it may leave
+  expect(leftOut![3]).toEqual({ stay: true })
+  expect(opened![3]).toEqual({ stay: false })
+})

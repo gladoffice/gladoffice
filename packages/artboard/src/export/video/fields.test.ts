@@ -17,7 +17,7 @@ import { buildTimeline, pageContext } from '../../animation/timeline'
 import { TRANSITIONS } from '../../animation/effects/transitions'
 import { transitionFrame, transitionOrigin } from '../../animation/transition-frame'
 import { filterString } from './draw'
-import { pageTexts, planVideo } from './plan'
+import { planVideo } from './plan'
 import {
   IDENTITY,
   clipOf,
@@ -130,7 +130,7 @@ function planned(elements: CanvasElement[], extra: Partial<Page> = {}) {
   const plan = planVideo(doc, { pages: [0], perPage: 5000 })
   const p = plan.pages[0]!
   const { meta } = splitLayers(page, 1920, 1080, p.timeline, p.clicks)
-  const at = (local: number) => sampleAt(plan, 0, { meta, texts: pageTexts(page) }, local)
+  const at = (local: number) => sampleAt(plan, 0, { meta }, local)
   const sampled = (local: number) =>
     samplePage(page, local, { width: 1920, height: 1080, seed: documentSeed(doc) })
   return { doc, page, plan, meta, at, sampled }

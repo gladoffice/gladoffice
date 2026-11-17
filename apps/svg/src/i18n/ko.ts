@@ -610,6 +610,18 @@ export default {
   'bones.attachedTo': '{name}에 연결됨',
   'bones.ikDrivenTrack': 'IK로 계산됨: 제약 조건이 있는 동안 이 회전 트랙은 무시됩니다',
   'bones.showBones': '본 표시',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': '모션',
+  'bones.motionHint': '모션: 재생 헤드 위치부터 캐릭터를 움직입니다',
+  'bones.motion.idle': '대기',
+  'bones.motion.walk': '걷기',
+  'bones.motion.run': '달리기',
+  'bones.motion.wave': '손 흔들기',
+  'bones.motion.sit': '앉기',
+  'bones.motion.jump': '점프',
+  'bones.motion.talk': '말하기',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': '색상 견본',
   'bones.load.malformedBones': '“project.bones”: 잘못된 형식이어서 무시했습니다.',
   'bones.load.malformedBone': '본 “{id}”: 잘못된 형식이어서 무시했습니다.',
   'bones.load.malformedIk': '“project.ik”: 잘못된 형식이어서 무시했습니다.',

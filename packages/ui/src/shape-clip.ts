@@ -36,3 +36,37 @@ export function shapeClipCss(
   }
   return undefined
 }
+
+/** A shape-draw gesture's rectangle in viewport px. */
+export interface DrawRectPx {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/**
+ * Resolve a drag (viewport px) into the rectangle to draw (Docs and Sheets shape draw
+ * mode). Shift locks a square on the larger delta, growing in the drag direction.
+ */
+export function resolveDrawRect(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  shift: boolean,
+): DrawRectPx {
+  let dx = x2 - x1
+  let dy = y2 - y1
+  if (shift) {
+    const side = Math.max(Math.abs(dx), Math.abs(dy))
+    dx = dx < 0 ? -side : side
+    dy = dy < 0 ? -side : side
+  }
+  return {
+    x: Math.min(x1, x1 + dx),
+    y: Math.min(y1, y1 + dy),
+    w: Math.abs(dx),
+    h: Math.abs(dy),
+  }
+}

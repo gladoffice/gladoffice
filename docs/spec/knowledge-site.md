@@ -92,6 +92,16 @@ visual reference; this spec is what the built site must do.
   2026-11-14): the string has `{brand}` where the name goes, in every language, and
   `GladLine.astro` fills it with `brandHtml`. The wordmark's two font files are hashed assets
   under `_knowledge/`, preloaded in the head, as are "Open GladOffice"'s in the top bar.
+  The logo's mark and the wordmark together are one link to the main site's home (`/`, the
+  footer logo's address; owner, 2026-11-17): `<a class="glad-brand gladoffice-logo-link">`
+  with the mark from `apps/web/src/logo.ts` (`gladofficeMark`, the top bar logo's ring and
+  smile). Hovering it or focusing it from the keyboard (`:focus-visible`) redraws the smile
+  like the top bar's logo, from the same rule in `apps/web/src/topbar.css`
+  (`.gladoffice-logo-link`), which `prefers-reduced-motion` turns off; the pointer is a hand.
+  The rest of the sentence stays plain text outside the link, wherever `{brand}` sits in a
+  language. Acceptance (`apps/styles-site/tests/knowledge-brand.test.ts`): `the intro's logo
+  and name are one link to home with the shared smile hook`, `the shared smile rule plays on
+  hover and keyboard focus and stops for reduced motion`.
   The words are site-wide strings (`introLead`, `intro<Card>` and `intro<Card>Text` in
   `src/knowledge/i18n/en.ts`, rendered with the text marks) and the glyphs one list in
   `components/GladLine.astro`; the intro is the only place the suite's promises are stated:

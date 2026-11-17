@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
 import { createDocument, createLine, createPage, createShape } from '../../utils/factory'
 import { sampleTimeline } from '../../animation/sample'
-import { pageTexts, planVideo } from './plan'
+import { planVideo } from './plan'
 import { sampleAt, type VectorShape } from './scene'
 import { splitLayers } from './split'
 import { paintVector } from './stroke-draw'
@@ -41,7 +41,7 @@ function planned(elements: CanvasElement[], strokes = true) {
   const plan = planVideo(doc, { pages: [0], perPage: 3000 })
   const p = plan.pages[0]!
   const { meta } = splitLayers(page, 1920, 1080, p.timeline, p.clicks, true, true, strokes)
-  const at = (local: number) => sampleAt(plan, 0, { meta, texts: pageTexts(page) }, local)
+  const at = (local: number) => sampleAt(plan, 0, { meta }, local)
   const states = (local: number) => sampleTimeline(p.timeline, local, { clicks: p.clicks })
   const layerOf = (id: string) => meta.layers.findIndex((l) => l.chain.at(-1) === id)
   return { meta, at, states, layerOf, timeline: p.timeline }

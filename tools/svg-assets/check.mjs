@@ -77,7 +77,7 @@ function main(argv) {
     if (files.length !== 1 || !out) throw new Error('--pose needs one file and --out')
     const meta = results[0].meta
     if (!meta) throw new Error('the asset has no readable metadata')
-    writeFileSync(out, posedSvg(readFileSync(files[0], 'utf8'), meta, pose))
+    writeFileSync(out, posedSvg(readFileSync(files[0], 'utf8'), meta, pose, results[0].shapes))
     console.log(`wrote ${out} (${pose})`)
   }
   const text = formatReport(results)
@@ -85,7 +85,7 @@ function main(argv) {
   if (json)
     console.log(
       JSON.stringify(
-        results.map(({ meta, ...r }) => ({ ...r, verdict: verdict(r) })),
+        results.map(({ meta, shapes, ...r }) => ({ ...r, verdict: verdict(r) })),
         null,
         2,
       ),

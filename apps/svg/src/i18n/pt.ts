@@ -630,6 +630,18 @@ export default {
   'bones.ikDrivenTrack':
     'Resolvido por IK: esta faixa de rotação é ignorada enquanto a restrição existir',
   'bones.showBones': 'Mostrar ossos',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Movimento',
+  'bones.motionHint': 'Movimento: anime o personagem a partir do indicador de reprodução',
+  'bones.motion.idle': 'Repouso',
+  'bones.motion.walk': 'Andar',
+  'bones.motion.run': 'Correr',
+  'bones.motion.wave': 'Acenar',
+  'bones.motion.sit': 'Sentar',
+  'bones.motion.jump': 'Pular',
+  'bones.motion.talk': 'Falar',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Amostras',
   'bones.load.malformedBones': 'Um “project.bones” malformado foi ignorado.',
   'bones.load.malformedBone': 'Um osso “{id}” malformado foi ignorado.',
   'bones.load.malformedIk': 'Um “project.ik” malformado foi ignorado.',

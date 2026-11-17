@@ -30,6 +30,7 @@
     optionsOf,
     PDF_PICTURE_START,
     startMode,
+    startTarget,
     targetsOf,
     type Listed,
     type Mode,
@@ -83,7 +84,7 @@
       return {
         category,
         menu,
-        target: chosen && menu.includes(chosen) ? chosen : firstTarget(own, menu),
+        target: chosen && menu.includes(chosen) ? chosen : startTarget(own, menu),
       }
     }),
   )

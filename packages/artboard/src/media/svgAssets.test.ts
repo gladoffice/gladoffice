@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { beforeEach, expect, it } from 'vitest'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { createDocument, createImage } from '../utils/factory'
-import type { ImageElement } from '../types'
+import type { GroupElement, ImageElement } from '../types'
 import { svgArtworkOf } from './artwork'
 import { placeSvgAsset } from './svgAssets'
 
@@ -42,4 +42,67 @@ it('an SVG asset fills the selected placeholder', async () => {
   expect(await placeSvgAsset(asset, fetcher)).toBe(frame.id)
   expect(pictures()).toBe(before)
   expect(decoded((findElement(editor.doc.pages[0]!, frame.id) as ImageElement).src!)).toBe(markup)
+})
+
+// a library asset (docs/spec/svg-asset-library.md, 11) goes in as native elements
+const WALKER = readFileSync(
+  resolve(process.cwd(), '../../tools/svg-assets/tests/fixtures/people-walker-jacket-flat-cut.svg'),
+  'utf8',
+)
+const walker = { id: 'people-walker-jacket-flat-cut', name: 'Walker', url: 'https://x/w.svg' }
+const walkerFetch = (async () => new Response(WALKER)) as unknown as typeof fetch
+
+it('an editor-file SVG asset is still placed as a picture', async () => {
+  const id = await placeSvgAsset(asset, fetcher)
+  expect(findElement(editor.doc.pages[0]!, id)?.type).toBe('image')
+})
+
+it('a library asset is placed as one native group, centred, as one undo step', async () => {
+  const steps = editor.past.length
+  const id = await placeSvgAsset(walker, walkerFetch)
+  const group = findElement(editor.doc.pages[0]!, id) as GroupElement
+  expect(group).toMatchObject({ type: 'group', name: 'Walker' })
+  expect(group.children.every((c) => c.type === 'group')).toBe(true)
+  expect(editor.selection).toEqual([id])
+  expect(editor.past.length).toBe(steps + 1)
+  // centred on the page: a 1000 × 800 page with nothing scrolled
+  expect(group.x + group.width / 2).toBeCloseTo(500, -1)
+  expect(group.y + group.height / 2).toBeCloseTo(400, -1)
+  editor.undo()
+  expect(editor.doc.pages[0]!.elements).toHaveLength(0)
+})
+
+it('an asset fills the selected placeholder as one undo step', async () => {
+  const frame = createImage({ src: '', x: 100, y: 50, width: 300, height: 600 })
+  const after = createImage({ src: 'data:image/png;base64,AA', x: 0, y: 0 })
+  editor.addElements([frame, after])
+  editor.select([frame.id])
+  const steps = editor.past.length
+  const id = await placeSvgAsset(walker, walkerFetch)
+  const elements = editor.doc.pages[0]!.elements
+  // the group takes the frame's place in the stacking order
+  expect(elements.map((e) => e.id)).toEqual([id, after.id])
+  const group = elements[0] as GroupElement
+  // fitted inside the frame's box (the drawing is narrower than its square viewBox)
+  expect(group.x).toBeGreaterThanOrEqual(100)
+  expect(group.x + group.width).toBeLessThanOrEqual(400)
+  expect(group.y).toBeGreaterThanOrEqual(50)
+  expect(group.y + group.height).toBeLessThanOrEqual(650)
+  expect(editor.past.length).toBe(steps + 1)
+  expect(editor.selection).toEqual([id])
+  editor.undo()
+  expect(editor.doc.pages[0]!.elements.map((e) => e.id)).toEqual([frame.id, after.id])
+})
+
+it('a dropped asset file goes in natively where it is dropped; another SVG does not', async () => {
+  const { placeAssetFile } = await import('../components/canvas/placeholders')
+  const file = new File([WALKER], 'walker.svg', { type: 'image/svg+xml' })
+  expect(await placeAssetFile(file, { placeholderId: null, at: { x: 300, y: 200 } })).toBe(true)
+  const group = editor.doc.pages[0]!.elements[0] as GroupElement
+  expect(group.type).toBe('group')
+  expect(group.x + group.width / 2).toBeCloseTo(300, -1)
+  expect(group.y + group.height / 2).toBeCloseTo(200, -1)
+  const plain = new File([markup], 'ball.svg', { type: 'image/svg+xml' })
+  expect(await placeAssetFile(plain, { placeholderId: null })).toBe(false)
+  expect(editor.doc.pages[0]!.elements).toHaveLength(1)
 })

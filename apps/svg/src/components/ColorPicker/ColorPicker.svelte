@@ -32,6 +32,7 @@
     animated = false,
     kinds = ALL_KINDS,
     box,
+    compact = false,
     onChange,
   }: {
     paint: Paint
@@ -41,6 +42,8 @@
     kinds?: Paint['kind'][]
     /** the shape's own box, which an angle spans; absent for the artboard background */
     box?: { x: number; y: number; width: number; height: number }
+    /** the chip alone, without the value (the swatch panel) */
+    compact?: boolean
     onChange(paint: Paint, mergeKey: string): void
   } = $props()
 
@@ -134,7 +137,7 @@
 <div class="color-picker" bind:this={root}>
   <button
     bind:this={trigger}
-    class={['paint-trigger', animated && 'is-animated']}
+    class={['paint-trigger', animated && 'is-animated', compact && 'is-compact']}
     type="button"
     aria-label={t('color.edit', { target: label })}
     aria-expanded={open}
@@ -147,9 +150,12 @@
       class={['paint-chip', paint.kind === 'none' && 'is-none']}
       style:background={paintPreview(paint)}
     ></span>
-    <code class="paint-value">{paintLabel}</code>
-    {#if paint.kind !== 'none'}<span class="paint-opacity">{Math.round(activeColor.a * 100)}%</span
-      >{/if}
+    {#if !compact}
+      <code class="paint-value">{paintLabel}</code>
+      {#if paint.kind !== 'none'}<span class="paint-opacity"
+          >{Math.round(activeColor.a * 100)}%</span
+        >{/if}
+    {/if}
   </button>
   {#if open}
     <div
@@ -157,20 +163,22 @@
       class={['color-popover', placement?.above && 'is-above']}
       style:max-height={placement ? `${placement.maxHeight}px` : undefined}
     >
-      <div
-        class="paint-kind-tabs"
-        role="group"
-        aria-label={t('color.paintType', { target: label })}
-      >
-        {#each kinds as kind (kind)}
-          <button
-            type="button"
-            class={paint.kind === kind ? 'is-active' : ''}
-            onclick={() => chooseKind(kind)}
-            >{t(kind === 'linear-gradient' ? 'color.gradient' : `color.${kind}`)}</button
-          >
-        {/each}
-      </div>
+      {#if kinds.length > 1}
+        <div
+          class="paint-kind-tabs"
+          role="group"
+          aria-label={t('color.paintType', { target: label })}
+        >
+          {#each kinds as kind (kind)}
+            <button
+              type="button"
+              class={paint.kind === kind ? 'is-active' : ''}
+              onclick={() => chooseKind(kind)}
+              >{t(kind === 'linear-gradient' ? 'color.gradient' : `color.${kind}`)}</button
+            >
+          {/each}
+        </div>
+      {/if}
 
       {#if gradient}
         <div class="gradient-editor">

@@ -840,11 +840,13 @@ export is described (no licence text needed for a format).
     code the shell and the editor both import would be split out of every artboard
     editor's first open (section 2, Budgets). The editor reports what was left out
     (`onCompositionNotes`, the `composition-notes` message), listed in the shell's notice ("Opened “…” as a
-    new video. Left out: …"; the pptx import strip is per slide and does not fit). Every
+    new video. Left out: …"; the pptx import strip is per slide and does not fit), which
+    stays until dismissed when something was left out (shell.md, Notices). Every
     other `.html` and `.zip` keeps its routing (Code & Text, the archive viewer) and loads
     none of the import. Acceptance (`apps/web/tests/workspace-hyperframes.test.ts`): `an
 html file with a composition root opens as a video document`, `an ordinary html file
-opens as before`, `a zip with a composition index opens as a video document`; E2E
+opens as before`, `a zip with a composition index opens as a video document`, `the notice of what a
+composition's import left out stays until dismissed`; E2E
     (`e2e/web/hyperframes.spec.ts`): `File › Open of a composition opens a new video
 document`; budget (`tools/tests/check-web-build.test.mjs`): `the HyperFrames import
 loads only when a composition is opened`.

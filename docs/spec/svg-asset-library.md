@@ -49,7 +49,7 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   chain with transforms that compose to the identity in the setup pose; an asset writes
   only the innermost wrapper, without transforms. Opening an asset as a plain SVG drops
   the wrappers and keeps every shape where it is drawn (svg-import, `isBoneWrapper`), so
-  an asset already opens correctly in today's editor; section 7 adds the rig.
+  an asset already opens correctly in a plain import; section 11 adds the rig.
 - **Allowed elements:** `svg`, `metadata`, `gladoffice:asset`, `defs`,
   `linearGradient`, `stop`, `g`, `path`, `circle`, `ellipse`, `rect`, `line`,
   `polygon`, `polyline`. Nothing else: no `text`, `tspan`, `image`, `use`, `symbol`,
@@ -68,7 +68,9 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
 - **Every colour is a swatch** (section 3): every element with a colour in `fill`,
   `stroke` or `stop-color` has `data-gladoffice-swatch`, and the colour is that swatch's
   value. An element with both a coloured fill and a coloured stroke names the fill's swatch
-  and its stroke must be the `outline` swatch (or the same swatch).
+  and its stroke must be the `outline` swatch (or the same swatch). An element filled with
+  a gradient (its stops name their own swatches) names its stroke's swatch, or may stroke
+  in an `outline` tone under any swatch name (P1 review, 2026-11-16).
 - **Ids** are unique, lower-case kebab-case; only gradients need one.
 - **No text, no external references, no fonts.** Words, numbers and logos are drawn as
   shapes, never as letters a user would expect to edit; no real brand, logo, flag of a
@@ -114,7 +116,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   64 characters, unique in the library, never changed; the file is `<id>.svg`.
 - `name`: English, sentence case, at most 40 characters. `tags`: 3–8 English search words,
   lower case, each at most 24 characters, no repeats (what a user types to find it).
-  Names and tags are translated later (Sonnet), never by the drawer.
+  Names and tags are translated later by Codex `gpt-6.1-sol` at xhigh (Sonnet only if Codex
+  refuses; owner decision, 2026-11-17), never by the drawer.
 - `category`: `people`, `animals`, `objects`, `vehicles`, `buildings`, `nature`,
   `symbols` (section 5). `style`: `flat-cut`, `mono-line`, `rounded-cartoon`,
   `shaded-game` (section 4).
@@ -161,7 +164,7 @@ draws correctly anywhere without any tooling.
   and its shadow are one swatch with a `shade` tone, never two swatches.
 - `outline` is the swatch of every outline stroke (mono-line and rounded-cartoon) and of
   dark linework.
-- **Recolouring** (editors, section 7): setting a swatch's base colour rewrites every
+- **Recolouring** (editors, sections 7 and 11): setting a swatch's base colour rewrites every
   element that names it; each tone keeps its offset from the base in HSL (hue turned by
   the same angle, saturation and lightness moved by the same amount, clamped), so a
   shadow stays a shadow of the new colour. A tone can then be set by hand. One recolour is
@@ -215,8 +218,15 @@ scenes, ~150), `nature` (~120), `symbols` (decorations and symbols, ~120).
 
 **Scale.** A humanoid on the standard rig is drawn at **2 mm per viewBox unit** in a
 1000 × 1000 box with the ground at 940, so every person in the library has the same scale
-(an adult of 1,720 mm stands 860 units tall). Other assets fill their box (the subject
-within 20 units of the edges or closer) and say their real height in `size`. Proportions
+(an adult of 1,720 mm stands 860 units tall). A humanoid of the class `character-large` (a giant, a mech: taller than the
+1,880 mm the box holds at that scale) instead fills the box (at least 800 units tall) and
+states its real height in `size`; hosts place it in scale from that (P2 packaging,
+2026-11-16). **Padding** (one rule, the checker's
+`padding` error; P1 review, 2026-11-16): an asset without a standard rig is framed tightly,
+its drawing spanning at least 80 % of the box on at least one axis (the box is fitted to
+the subject; the other axis may keep room, a pin's shadow or a car's road line); assets on a
+standard rig keep room for their poses and the humanoid scale, so the rule does not apply
+to them. Every asset says its real height in `size`. Proportions
 between things drawn in one asset (a person and a bike, a door in a house) follow the
 chart.
 
@@ -298,8 +308,9 @@ children +0.04 to +0.08. The checker warns outside these ranges.
 
 ## 6. Standard rigs
 
-The rig files are `tools/svg-assets/rigs/humanoid-v1.json` and `quadruped-v1.json`.
-They are the single source for the checker, the editor's import and the motion library.
+The rig files are `apps/svg/src/library/rigs/humanoid-v1.json` and `quadruped-v1.json`
+(exported as `@gladoffice/svg/library`; the checker reads them by path). They are the
+single source for the checker, the editor's import and the motion library (section 10).
 
 Angles are degrees, clockwise as SVG (y down), measured from +x: 0 points right (the
 facing direction in a side view), 90 down, −90 up. A bone points from its pivot to its
@@ -340,6 +351,17 @@ front view.
   each segment overlapping the next with a round end around the joint pivot, so a turn of
   ±60° at the knee and elbow and ±40° at the hip, shoulder and ankle shows no gap. Never
   draw a whole leg as one slab.
+- **No exposed joint caps** (P1 review, 2026-11-16: the mono-line presenter, the cartoon
+  cat and the goblin looked like jointed mannequins): the seam of a joint is hidden. The
+  child segment's rounded end is tucked under the parent segment (drawn before it, inside
+  its fill), and an outline follows only the limb's outer sides, never round the joint: in
+  outlined styles stroke the outer edges as open side lines (or let the parent's fill cover
+  the child's outlined end); in mono-line, where nothing is filled, the side lines of the
+  two segments meet without a closing arc at the joint. No circle, ring or contrasting
+  disc on a joint. The checker measures how many degrees of visible outline (not covered
+  by a filled shape drawn later) ring each limb joint within 12–40 units of its pivot:
+  300° or more is an error (`joint`), 270° or more a warning; the two side lines of a
+  well-drawn joint show about 120–180°. The pose sheet stays the final judge.
 - Left and right limbs have the same lengths within 12 %; pivots of a pair coincide in a
   side view within 40 units (the far hip and shoulder may sit a little behind).
 
@@ -357,8 +379,8 @@ Side view facing right; the right legs (`-r`) are the near legs.
 | `ear-l`, `ear-r` (opt.) | `head`          | ear base                     | tip: ear tip    | any       | —    |
 | `tail-1` (opt.)         | `body`          | tail base                    | `tail-2` or tip | any       | —    |
 | `tail-2` (opt.)         | `tail-1`        | middle of the tail           | tip: tail end   | any       | —    |
-| `upper-front-l`, `-r`   | `body`          | shoulder                     | `lower-front-*` | 90        | 25   |
-| `lower-front-l`, `-r`   | `upper-front-*` | elbow                        | `paw-front-*`   | 90        | 25   |
+| `upper-front-l`, `-r`   | `body`          | shoulder                     | `lower-front-*` | 90        | 35   |
+| `lower-front-l`, `-r`   | `upper-front-*` | elbow                        | `paw-front-*`   | 90        | 35   |
 | `paw-front-l`, `-r`     | `lower-front-*` | wrist                        | tip: toe        | 0         | 40   |
 | `upper-hind-l`, `-r`    | `body`          | hip                          | `lower-hind-*`  | 90        | 35   |
 | `lower-hind-l`, `-r`    | `upper-hind-*`  | knee                         | `paw-hind-*`    | 90        | 35   |
@@ -368,6 +390,10 @@ Side view facing right; the right legs (`-r`) are the near legs.
   on `body`, `head` and every leg bone. Optional bones (`jaw`, ears, tail) are used by a
   motion when present and skipped when not. `tail-2` needs `tail-1`.
 - IK: each leg `[upper, lower]` with a target at the paw's pivot.
+- The standard poses assume the hind knee (between `upper-hind` and `lower-hind`) points
+  forward and the front elbow back. A drawing whose hind leg bends the other way (the
+  cartoon convention of the trotting dog, `tools/svg-assets/tests/fixtures/
+animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
 - The trotting dog sample (`apps/svg/samples/files/svg-character-dog-trot.svg`) is the
   reference: its `spine`, `neck`, `ear-1/2`, `tail-1/2`, `upper/lower-front/hind-l/r`
   bones map one to one (`spine` → `body`; ears are one chain there, two optional bones
@@ -377,6 +403,11 @@ Side view facing right; the right legs (`-r`) are the near legs.
 
 - Extra bones (`x-…`) hang from any bone: hair, a ponytail, a cape, a scarf, a sword, wings
   on a quadruped dragon. Motions leave them at rest; the editor lets a user key them.
+- **Held props** (P1 review, 2026-11-16: the knight's sword swung forward like a lance in
+  the walk): a prop held in a hand (`x-` bone on `hand-l`/`hand-r`) turns with the arm in
+  every motion. A long one (more than 1.5 forearms: a sword, a staff, a spear) on a walking
+  character is drawn sheathed or slung (its bone on `chest` or `hips`), or the asset ships
+  walk overrides that keep it pointing down; the checker warns (`held-prop`).
 - A creature that fits neither rig (a bird, a fish, a snake, a slime) uses `rig: "parts"`
   with its own bones and hints.
 
@@ -384,15 +415,23 @@ Side view facing right; the right legs (`-r`) are the near legs.
 
 A pose is `{ "<bone>": <degrees> }`: rotations relative to the setup pose, in the parent
 bone's space (svg-bones.md), plus `"hips.y"` (humanoid) or `"body.y"` (quadruped) as a
-fraction of the leg length (hip pivot to ground; negative is up). A pose may give
+fraction of the leg length (hip pivot to ground; negative is up) and `"hips.x"` or
+`"body.x"` the same way along x (negative is back: a sit moves the hips back over a
+seat). A pose may give
 `bonesFront`, the values for the front view (a raised arm turns the other way there). Bones not named stay at
 setup. The standard poses are in the rig files (`poses`); an asset's `poses` entry lists
 the ones it ships and overrides single values when its build needs it. The checker's
-`--pose <id>` writes the posed drawing for review. The motion library (later in this
-line) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
+`--pose <id>` writes the posed drawing for review, standing on its lowest foot or paw as
+the motion library plants it (forward kinematics, then the whole pose moved so the lowest
+foot touches the ground; P1 review: previews no longer float). **Feet on the ground in
+every shipped pose** (checker `pose-ground`): once the lowest foot or paw stands on the
+ground, no other part of the drawing (a tail, a sword, a cape, the body of a sitting
+figure) goes more than 3 units below it; fix the drawing or give the pose an override. The motion library
+(section 10) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
 
-- humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down`,
-  `walk-passing`, `wave` (near arm raised, front or side), `sit`.
+- humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down` (the support
+  knee bends), `walk-passing` (the swing knee lifts forward), `walk-up` (the support heel
+  rises, the swing leg reaches), `wave` (near arm raised, front or side), `sit`.
 - quadruped-v1: `trot-reach` (near front and far hind legs forward), `trot-passing`,
   `sit`.
 
@@ -406,11 +445,9 @@ line) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
   host. Hosts load the manifest, a thumbnail or a file only when the user opens the asset
   source; nothing of the library enters an initial bundle or a first open
   (`tools/check-web-build.mjs`).
-- **SVG Vector editor:** opening an asset builds the rig: one bone per metadata bone
-  (setup pose from the pivots), each bone group's shapes attached to its bone, the IK of
-  the standard rig, and the swatches; the standard motions of its rig are offered to apply
-  (keys written as one undo step). Saving writes the editor's own file (svg-editor.md,
-  File format), which keeps the swatches and `data-gladoffice-swatch`.
+- **SVG Vector editor:** opening an asset builds the rig, and the Bones panel's Motion
+  menu applies the rig's motions (section 11). Saving writes the editor's own file
+  (svg-editor.md, File format), which keeps the swatches and `data-gladoffice-swatch`.
 - **Swatch panel** (SVG Vector editor; a later branch): the asset's swatches as chips;
   changing one recolours every element that names it (section 3), undoable.
 - **Design, Slides, Website & App and Video:** today an asset is placed as one SVG picture
@@ -447,32 +484,175 @@ within tolerance, pivots on the drawing (inside the parts of the bone or its par
 parts on the required bones, extra bones' ids and parents, poses known, sizes, more than
 one decimal, the ground line, the scale class and range, a humanoid's drawn height against
 2 mm per unit, the style's stroke rules (mono-line one width, flat-cut no outline on
-filled shapes beyond three widths, no gradients outside shaded-game).
+filled shapes beyond three widths, no gradients outside shaded-game), padding (section 5),
+exposed joint caps (section 6, 300° or more), parts below the ground in a shipped pose
+(section 6, Poses).
 
 Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
-file over half its size limit, a subject far from the edges.
+file over half its size limit, a joint ring of 270–299°.
 
-## 10. Swatch panel (SVG Vector editor)
+## 10. Motion library
+
+The motions of each standard rig are one JSON file beside the rig,
+`apps/svg/src/library/motions/<rig>.json` (`@gladoffice/svg/library`, `MOTIONS`), loaded
+with the SVG Vector editor, never in an initial bundle.
+
+```json
+{
+  "rig": "humanoid-v1",
+  "motions": {
+    "walk": {
+      "views": ["side", "three-quarter"],
+      "duration": 1000,
+      "loop": true,
+      "mirror": true,
+      "travel": true,
+      "keys": [
+        { "time": 0, "pose": "walk-contact", "contact": ["foot-r", "foot-l"] },
+        { "time": 125, "pose": "walk-down", "contact": ["foot-r"] },
+        { "time": 250, "pose": "walk-passing", "contact": ["foot-r"] },
+        { "time": 375, "pose": "walk-up", "contact": ["foot-r"] }
+      ]
+    }
+  }
+}
+```
+
+- A motion has an id (the key), the `views` it supports, a `duration` in ms (one cycle of
+  a loop, or the whole of a once motion), `loop` (true: it repeats; false: it plays once
+  and holds its last key), and `keys`.
+- A key has a `time` in ms and its values in the pose language of section 6: a standard
+  `pose` of the rig (with the asset's own overrides for that pose), and `values` on top of
+  it (bone rotations relative to setup, `<bone>.x` and `<bone>.y` as fractions of the leg
+  length). In the front view `valuesFront` replaces `values`, and a pose's `bonesFront`
+  its `bones`. A bone a key does not name is at setup.
+- `contact`: the foot (or paw) bones on the ground at that key. A foot is **planted**
+  between two keys that both list it.
+- `ease`: how the values go from this key to the next: `smooth` (the default: a
+  Catmull-Rom curve through the neighbouring keys, so a cycle has no corners), `linear`,
+  `inOut` (eases out of this key and into the next) or `hold`.
+- `mirror: true`: the keys are the first half of the cycle; the second half repeats them
+  half a duration later with every `-l` and `-r` swapped (bones and contacts).
+- `travel: true`: the character moves forward (the rig's root bone along +x) at the speed
+  its planted feet give, measured with this character's own leg lengths, so feet do not
+  slide; otherwise it stays in place.
+
+The motions (view lists; a motion is offered only for the asset's view):
+
+| Rig          | Motion | Views                      | Kind                                                     |
+| ------------ | ------ | -------------------------- | -------------------------------------------------------- |
+| humanoid-v1  | `idle` | side, front, three-quarter | loop 3 s: breathing, a slight head and arm drift         |
+| humanoid-v1  | `walk` | side, three-quarter        | loop 1 s, mirrored, travels: contact, down, passing, up  |
+| humanoid-v1  | `run`  | side, three-quarter        | loop 0.7 s, mirrored, travels, with a flight phase       |
+| humanoid-v1  | `wave` | side, front, three-quarter | once 2.4 s: raise the near arm, wave twice, lower it     |
+| humanoid-v1  | `sit`  | side, three-quarter        | once 1.2 s: hips back and down onto a seat, feet planted |
+| humanoid-v1  | `jump` | side, three-quarter        | once 1.4 s: crouch, push, flight, land, recover          |
+| humanoid-v1  | `talk` | side, front, three-quarter | loop 2.4 s: head nods and hand gestures (no jaw bone)    |
+| quadruped-v1 | `idle` | side                       | loop 3 s: breathing, head and tail                       |
+| quadruped-v1 | `walk` | side                       | loop 1 s, mirrored, travels: a trot at walking pace      |
+| quadruped-v1 | `run`  | side                       | loop 0.6 s, mirrored, travels: a fast trot with flight   |
+| quadruped-v1 | `sit`  | side                       | once 1.2 s: to the rig's (or the asset's) `sit`          |
+
+**Applying a motion** (`applyMotion` in `apps/svg/src/library/motion.ts`, pure) to a
+document opened from an asset (section 11):
+
+- It starts at the playhead. A loop fills to the document's end (at least one cycle; the
+  last may be cut there); a once motion takes its duration. The document's duration grows
+  when the motion does not fit.
+- The keys are sampled once per frame (the document's fps) with forward kinematics on
+  this character's own bones: rotations added to the setup pose, lifts and shifts times
+  its leg length (the rig's root pivot is on the ground).
+- **Planted feet stay put.** Each foot has a sole on the ground in the setup pose: the toe
+  under its tip and the heel behind its ankle by 0.3 of the ankle-to-tip distance. While
+  planted, whichever of heel and toe is lower stays where the foot landed (a heel strike
+  rolls over the heel, a push-off over the toe). Between plants the correction fades from
+  one to the next, and no foot or paw (its sole or tip) goes below the ground.
+- **IK.** A limb with IK (the standard rig's are made on opening) is moved through its
+  target: the target is keyed at the limb's tip as forward kinematics puts it with this
+  character's bone lengths (a planted foot's corrected), so the solved limb matches the
+  motion; the limb's bones get no rotation keys (svg-bones.md: rotation tracks inside an
+  IK chain are ignored). A bone hanging from the end of a chain (a foot, a hand) is keyed
+  so it keeps the world angle forward kinematics gave it. When the motion bends a limb the
+  other way from its constraint (a wave in the front view), the constraint's bend is
+  flipped in the same step.
+- Written: a rotation track per rig bone outside the IK chains, `y` (and `x`) tracks of
+  lifted bones, `x` and `y` tracks of the IK targets, and the root's `x` when it travels;
+  extra bones (`x-…`) are left alone. Keys in the motion's time span on those tracks are
+  replaced; samples a straight line between neighbours reproduces within 0.1° or 0.1
+  units are dropped. Linear easing between the kept keys.
+- The whole application is **one undo step**.
+
+## 11. Opening an asset in the SVG Vector editor
+
+- **Recognised:** an SVG with `<gladoffice:asset>` metadata (section 2) and no editor
+  metadata (`<gladoffice:svg>`, svg-editor.md, File format). A file with both opens from
+  the editor's metadata; one whose editor metadata is stale is a plain import, as before.
+- **Parts:** every `<g data-gladoffice-bone="b">` becomes a group node attached to bone
+  `b` (`boneId`), named after the bone, in draw order; its shapes are its children, at
+  their drawn places. The `data-gladoffice-bone` attribute is not kept; each shape keeps
+  `data-gladoffice-swatch`.
+- **Bones** come from the metadata, parents first: a standard bone's parent from the rig,
+  an extra or `parts` bone's from the metadata. The setup pose: each bone's pivot as its
+  `x`, `y` in its parent's space; its direction from the pivot to its end (the pivot of
+  the rig's `next` bone, else its `tip`) gives the rotation, and that distance the length.
+  A bone with no end (the root) has length 0 and rotation 0. Bone ids and names are the
+  metadata's ids.
+- A viewBox that does not start at `0 0` (an asset framed in a wider scene) moves the
+  bones with the parts, so they stay on them.
+- **IK** of the standard rig: for each of the rig's `ik` entries, a two-bone constraint
+  (id from the rig) with a zero-length root target bone named as the rig says
+  (`foot-l-target`…) at the chain's tip (svg-bones.md, Add IK). Bend: a limb drawn
+  straight (within about 1°) takes the rig's bend (`knee-forward` is the editor's `bend`
+  −1 and `elbow-back` +1, for a side view facing right); a limb drawn bent keeps the bend
+  it is drawn with, so opening an asset moves nothing.
+- **Kept in the project model** (new optional fields, saved in the editor's metadata;
+  `version` stays 1, older files open unchanged): `swatches` (the metadata's swatches,
+  for the swatch panel) and `asset` (`id`, `rig`, `view`, and the asset's own pose
+  values), which the Motion menu reads. The asset's `name` becomes the document's name.
+  The `<gladoffice:asset>` metadata itself is not kept in the drawing; saving writes the
+  editor's own file.
+- **Motion menu:** in the Bones panel, beside Delete bone, a **Motion** button (tooltip
+  "Motion: animate the character from the playhead") opens a menu of the rig's motions
+  for the asset's view (section 10), shown only when the document has a standard rig and
+  `asset` says which. Choosing one applies it at the playhead as one undo step and shows
+  Animate mode. Nothing else in the UI is new.
+
+## 12. Swatch panel (SVG Vector editor)
 
 - A document with swatches (an opened asset, section 7; the project model's optional
-  `swatches`, saved in the editor's metadata) shows a **Swatches** tab beside Layers and
-  Bones. A document without swatches has no such tab; nothing else in the editor changes.
+  `swatches`, saved in the editor's metadata) shows a **Swatches** tab after Properties,
+  Layers and Bones in the inspector's tab strip. A document without swatches has no such
+  tab (an open Swatches tab falls back to Properties when the document loses its swatches);
+  nothing else in the editor changes.
 - The tab lists each swatch as a row: a chip of its base colour, its id (the role name, as
-  written), and a smaller chip per tone. Clicking a chip opens the editor's existing colour
-  picker for it.
+  written, not translated), and a smaller chip per tone. Clicking a chip opens the editor's
+  existing colour picker for it (solid colours only; swatch colours are opaque `#rrggbb`, so
+  the picker's opacity is ignored). The chips are the picker's own trigger in a compact form
+  (the chip without the value text); its tooltip names the swatch or tone (`skin`,
+  `skin.shade`).
+- **What names a swatch:** an element's `data-gladoffice-swatch` (kept in its `attrs`)
+  names the colour of its solid fill and of its solid stroke when they show that colour
+  (compared without case). A stroke of such an element that shows the `outline` swatch's
+  colour names `outline` (section 1: an element with a fill and a stroke names the fill's
+  swatch, and its stroke is the outline). A gradient stop names its own swatch: the model's
+  gradient stop has an optional `swatch` (the reference), read from and written as
+  `data-gladoffice-swatch` on `<stop>`. A colour keyframe (`fillColor`, `strokeColor`) of
+  an element that names a swatch follows it while it shows that colour.
 - **Changing a base colour** recolours every element whose `data-gladoffice-swatch` names
   the swatch or one of its tones: the base takes the new colour, each tone the colour
-  `recolourSwatch` (`@gladoffice/ui/swatches`) gives it (section 3), and every fill, stroke
-  and gradient stop that names them changes with it. **Changing a tone** sets that tone only,
-  and the elements that name it. Each change is one undo step; a drag in the picker is one
-  step when released.
+  `recolourSwatch` (`@gladoffice/ui/swatches`) gives it (section 3), and every fill, stroke,
+  gradient stop and colour keyframe that names them changes with it. **Changing a tone** sets
+  that tone only, and the uses that name it. Each change is one undo step; a drag in the
+  picker is one step when released (the picker's merge key, as for every colour in the
+  editor).
 - A colour set by hand on an element (Properties) keeps its swatch reference only while it
-  equals the swatch's colour; setting another colour removes the element's
-  `data-gladoffice-swatch`, so later swatch changes leave it alone.
+  equals the swatch's colour; setting another colour on the paint that follows the
+  reference removes the element's `data-gladoffice-swatch`, so later swatch changes leave it
+  alone. A gradient stop set to another colour loses its own `swatch`.
 - Saved files keep the swatches and the references; the animated export and every other
   export draw the colours, as they do today.
 
-## 11. Native insert (Design, Slides, Website & App, Video)
+## 13. Native insert (Design, Slides, Website & App, Video)
 
 - An asset in this format (it has `<gladoffice:asset>` metadata) chosen from the SVG assets
   source, or dropped or uploaded as a file, is inserted as **native elements**, not as one
@@ -483,29 +663,57 @@ file over half its size limit, a subject far from the edges.
   angle from the gradient line, stops and opacities kept), stroke, stroke width (scaled
   with the asset), caps and joins, and opacity. Circles, ellipses, rects, lines, polygons
   and polylines become paths. A `none` rig asset is one group of shapes.
-- Placed as a picture would be: into the selected empty placeholder, else centred on the
-  page at the source's width; the whole insert is one undo step. The SVG assets that are
-  the SVG Vector editor's own files (the current samples) are still placed as SVG
-  pictures, as today (svg-editor.md, SVG assets).
-- **Recolour:** every shape keeps its swatch reference (`swatch`), and the asset group keeps
-  the asset's swatches (`assetSwatches`). With the asset group (or anything inside it)
-  selected, the properties panel shows the same swatch rows as the SVG Vector editor's
-  Swatches tab (section 10, the same `recolourSwatch`), and a change recolours every shape
-  of that group that names the swatch, one undo step. A shape recoloured by hand drops its
-  reference, as in section 10. No other new control.
-- **Per-part motion:** each part group keeps its bone's pivot (`pivot`, in the group's own
-  box, 0–100 %), and a Custom motion step on a part turns it about that pivot (the
-  keyframes' `origin` defaults to it). The asset group keeps the rig (`assetRig`: the rig
-  id and each bone's parent, pivot and end), so the motion library (section 6 and the
-  Motion library) can later be applied there as keyframes per part, the chain baked by
-  forward kinematics; that step is not part of this branch.
-- The converter is pure (no DOM): it parses the asset's markup with the checker's rules
-  (`tools/svg-assets/lib`'s format, re-implemented or shared through a package export, never
-  imported across workspaces by path) and builds the elements; artboard reaches it, like
-  the SVG assets source, through its host capabilities (architecture.md, Artboard
-  capabilities), and it loads only when an asset is inserted.
-- Every export draws the elements as it draws shapes and groups today (PowerPoint gets
-  freeforms in a group).
+  - Painted shapes outside any bone group (a `parts` or `none` asset) sit directly in the
+    asset group, in draw order; a plain `<g>` inside a bone group is flattened, its paint
+    inherited. Every group's box is the tight box of what it holds; the asset is scaled
+    uniformly, its viewBox width becoming the width a picture of it would get.
+  - `fill-opacity`, `stroke-opacity` and `stop-opacity` become the alpha of the colour
+    (`#rrggbbaa`); `opacity` is the element's opacity. A `stroke-dasharray` makes the
+    stroke dashed. A stroke painted with a gradient takes the gradient's first stop.
+- Placed as a picture would be: into the selected empty placeholder (the asset fitted
+  inside its box and centred; the group takes the placeholder's place in the stacking
+  order), else centred on the visible page at the source's width; a drop on the canvas
+  goes where it is dropped, or into the empty placeholder under the pointer. The whole
+  insert is one undo step and selects the asset group. An uploaded asset file is kept in
+  Uploads as every picture is, and clicking it inserts it natively. The SVG assets that
+  are the SVG Vector editor's own files (the current samples, without the metadata) are
+  still placed as SVG pictures, as today (svg-editor.md, SVG assets); so is the AI's
+  `svg_asset_insert`, for now.
+- **Recolour:** every shape keeps its swatch references (`swatch`: `{ fill, stroke, stops }`,
+  each a reference as `data-gladoffice-swatch` writes it, `primary` or `primary.shade`;
+  `stops` one per gradient stop), and the asset group keeps the asset's swatches
+  (`assetSwatches`, section 3). With the asset group (or anything inside it) selected, the
+  context toolbar (the design editor's properties bar) shows the swatches as in the SVG
+  Vector editor's Swatches tab (section 12): per swatch a chip of its base colour and a
+  smaller chip per tone, each titled with its reference, opening the editor's existing
+  colour picker. Changing a base recolours its tones with the same `recolourSwatch`
+  (`@gladoffice/ui/swatches`), and every fill, stroke and gradient stop of that group that
+  names the swatch or a tone changes with it (its alpha kept), one undo step (a drag in
+  the picker is one step). Changing a tone sets that tone only. A shape whose fill or
+  stroke is changed by hand (an edit that marks it as the user's own, `utils/custom.ts`)
+  drops that reference, as in section 12. No other new control, no new UI string.
+- **Per-part motion:** each part group keeps its bone's pivot (`pivot`: `[x, y]` in % of
+  the group's own box, normally 0–100), and a Custom motion step on a part turns it about
+  that pivot: a `keyframes` step on a group with a `pivot` and no `params.origin` is
+  computed with `origin` at the pivot (the effect context, so every renderer plays it).
+  The asset group keeps the rig (`assetRig`: `{ id, bones }`, each bone's `parent`, `pivot`
+  and `end` in % of the asset group's box; `end` is the pivot of the rig's `next` bone,
+  else the bone's own `tip`), so the motion library (section 6 and section 10) can
+  later be applied there as keyframes per part, the chain baked by forward kinematics;
+  that step is not part of this branch.
+- The converter (`packages/artboard/src/media/svg-asset-native.ts`) is pure (no DOM): it
+  parses the asset's markup with its own small reader of the format of sections 1–2 (the
+  checker's `tools/svg-assets/lib` stays a tool; the standard rigs' parents and `next`
+  bones are a short table in the converter, matching `tools/svg-assets/rigs`) and builds
+  the elements. It needs nothing outside artboard but `@gladoffice/ui/swatches`, so it is
+  no host capability: it is a lazy module in the SVG assets source's chunk
+  (`media/svgAssets.ts`), loaded when that source opens or when a dropped or uploaded SVG
+  carries the asset metadata, never in a first open. The toolbar's swatch controls and the
+  recolour rule load with that module too, when the selection is (or is in) an asset group;
+  the toolbar itself only checks the selection (`utils/assetGroup.ts`, no imports).
+- Every export draws the elements as it draws shapes and groups today. PowerPoint gets one
+  freeform per shape, in draw order, with its colours, gradient and alpha: its export
+  flattens every group (pptx-mapping.md, Groups), so the parts are not PowerPoint groups.
 
 ## Acceptance
 
@@ -514,6 +722,7 @@ file over half its size limit, a subject far from the edges.
 - `a valid flat-cut humanoid asset passes`
 - `a valid parts asset and a still pass`
 - `the Astra pilot person, re-rigged to humanoid-v1, passes`
+- `the trotting dog, re-rigged to quadruped-v1, passes`
 - `a file without metadata fails with the rule name`
 - `forbidden elements, attributes, transforms and external references fail`
 - `a colour without its swatch, or different from it, fails`
@@ -527,20 +736,46 @@ file over half its size limit, a subject far from the edges.
 - `mono-line with two stroke widths fails`
 - `gradients outside shaded-game fail`
 - `a file over its size limit fails`
+- `an outline that rings a limb joint fails as an exposed joint cap`
+- `in a shipped pose nothing but a foot goes below the ground`
+- `a posed preview stands on its lowest foot`
+- `a gradient-filled shape may have an outline stroke`
+- `a drawing that spans less than 80 % of its box on both axes fails`
+- `a long prop held in a hand warns`
+- `a character-large humanoid fills the box instead of 2 mm per unit`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`
 
-Later in this line (each with its tests): the importer (`opening an asset builds its
-rig, IK and swatches`), the motion library (`a standard walk applies to every humanoid in
-the pilot`), the swatch panel (`changing a swatch recolours every use in one undo step`),
+The importer (`apps/svg/src/library/asset-import.test.ts`):
+
+- `opening an asset builds its rig, IK and swatches`
+- `opening an asset moves nothing in the setup pose`
+- `an asset framed by a wider viewBox keeps its bones on its parts`
+- `an opened asset saves as the editor's own file and keeps its swatches`
+
+The motion library (`apps/svg/src/library/motion.test.ts`,
+`apps/svg/src/components/BonesPanel/BonesPanel.test.ts`):
+
+- `the Motion menu offers the rig's motions for the asset's view`
+- `a standard walk applies to every humanoid in the pilot`
+- `every motion of both rigs applies at the playhead and gives finite poses`
+- `sit keeps the dog's paws planted with its own values`
+- `a motion that bends a limb the other way flips its IK bend`
+- `applying a motion is one undo step at the playhead`
+- `the Motion menu applies a motion at the playhead in one undo step`
+- `offers no Motion menu without a standard rig`
+
+Later in this line (each with its tests): the swatch panel (`changing a swatch recolours every use in one undo step`),
 native insert (`an asset inserts as one group per bone group`).
 
 Swatch panel (`apps/svg`): `a document with swatches shows the Swatches tab and one without
 does not`, `changing a swatch recolours every use in one undo step`, `changing a base colour
 moves its tones by the same HSL offset`, `changing a tone recolours only the elements that
-name it`, `a colour set by hand drops the element's swatch reference`, `swatches survive save
-and reopen`; (`packages/ui/tests/swatches.test.ts`) `recolouring a swatch keeps each tone
+name it`, `a recolour follows outline strokes, gradient stops and colour keyframes`, `a
+colour set by hand drops the element's swatch reference`, `swatches survive save and reopen`
+(`apps/svg/src/store/swatch-commands.test.ts`, the tab in
+`apps/svg/src/components/SwatchesPanel/SwatchesPanel.test.ts`); (`packages/ui/tests/swatches.test.ts`) `recolouring a swatch keeps each tone
 offset from the base in HSL`, `a reference names a base or a tone`.
 
 Native insert (`packages/artboard` and the host): `an asset inserts as one group with a group
@@ -548,7 +783,10 @@ per bone group in draw order`, `every SVG shape becomes a freeform shape with it
 stroke and opacity`, `a linear gradient is approximated in the shape's box`, `an asset fills
 the selected placeholder as one undo step`, `an editor-file SVG asset is still placed as a
 picture`, `recolouring a swatch in the properties panel recolours every shape that names
-it`, `a part keeps its pivot and a Custom motion step turns it about the pivot`, `the
-converter loads only when an asset is inserted` (check-web-build budgets unchanged); E2E
+it`, `a colour set by hand drops the shape's swatch reference`, `a part keeps its pivot and a
+Custom motion step turns it about the pivot`, `the asset group keeps the rig with each
+bone's parent, pivot and end`, `the converter loads only when an asset is inserted`
+(check-web-build budgets unchanged); (`packages/pptx-artboard/tests`) `an inserted asset
+exports as freeforms in draw order`; E2E
 `e2e/web/svg-assets.spec.ts`: `a library asset inserts as native shapes and recolours by
 swatch`.

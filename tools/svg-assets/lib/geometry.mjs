@@ -6,7 +6,7 @@
 const NUMBER = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g
 
 /** The numbers in an attribute such as `points` or a path's `d`. */
-export function numbers(text) {
+function numbers(text) {
   return (String(text).match(NUMBER) ?? []).map(Number)
 }
 
@@ -18,7 +18,7 @@ export function isEmptyBox(box) {
   return !(box.minX <= box.maxX && box.minY <= box.maxY)
 }
 
-export function addPoint(box, x, y, pad = 0) {
+function addPoint(box, x, y, pad = 0) {
   box.minX = Math.min(box.minX, x - pad)
   box.minY = Math.min(box.minY, y - pad)
   box.maxX = Math.max(box.maxX, x + pad)
@@ -35,7 +35,7 @@ export function unionBox(a, b) {
 const STEPS = 16
 
 /** The points a path's outline passes through, curves and arcs sampled. */
-export function pathPoints(d) {
+function pathPoints(d) {
   const tokens =
     String(d).match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
   const points = []
@@ -312,4 +312,45 @@ export function angleDiff(a, b) {
   if (d > 180) d -= 360
   if (d <= -180) d += 360
   return d
+}
+
+/** Points along a shape's outline (curves and round shapes sampled), for posed bounds. */
+export function shapePoints(element) {
+  const a = (name) => num0(element.attrs.get(name))
+  const round = (cx, cy, rx, ry) =>
+    Array.from({ length: 32 }, (_, i) => {
+      const t = (i / 32) * 2 * Math.PI
+      return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]
+    })
+  switch (element.name) {
+    case 'path':
+      return pathPoints(element.attrs.get('d') ?? '')
+    case 'circle':
+      return round(a('cx'), a('cy'), a('r'), a('r'))
+    case 'ellipse':
+      return round(a('cx'), a('cy'), a('rx'), a('ry'))
+    case 'rect': {
+      const [x, y, w, h] = [a('x'), a('y'), a('width'), a('height')]
+      return [
+        [x, y],
+        [x + w, y],
+        [x + w, y + h],
+        [x, y + h],
+      ]
+    }
+    case 'line':
+      return [
+        [a('x1'), a('y1')],
+        [a('x2'), a('y2')],
+      ]
+    case 'polygon':
+    case 'polyline': {
+      const values = numbers(element.attrs.get('points') ?? '')
+      const out = []
+      for (let i = 0; i + 1 < values.length; i += 2) out.push([values[i], values[i + 1]])
+      return out
+    }
+    default:
+      return []
+  }
 }

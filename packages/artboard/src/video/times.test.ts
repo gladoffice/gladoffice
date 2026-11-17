@@ -178,8 +178,7 @@ describe('element times in the player', () => {
     const p = plan.pages[0]!
     const { meta } = splitLayers(page, 1920, 1080, p.timeline, p.clicks, true)
     const layer = meta.layers.findIndex((l) => l.chain.at(-1) === 'a')
-    const drawn = (t: number) =>
-      sampleAt(plan, 0, { meta, texts: new Map() }, t).ops.some((o) => o.layer === layer)
+    const drawn = (t: number) => sampleAt(plan, 0, { meta }, t).ops.some((o) => o.layer === layer)
     expect([drawn(0), drawn(1000), drawn(1999)]).toEqual([false, false, false])
     expect(drawn(2000)).toBe(true)
   })

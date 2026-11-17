@@ -4,6 +4,7 @@
 // plays the same compiled timeline; the video export steps `t` frame by frame.
 import type { Page } from '../types'
 import { easing } from './easing'
+import { countFrame } from './countup'
 import { combine, frameAt, type MotionFrame, type MotionKeyframe } from './frame'
 import type { Piece } from './registry'
 import { reduceTimeline, type MotionLevel } from './reduce'
@@ -223,13 +224,13 @@ export function sampleTimeline(
     const count = s.count
     const text = opts.texts?.get(s.id)
     if (count && count.frames.length && text !== undefined) {
-      const last = count.frames.length - 1
-      const i = Math.min(last, Math.max(0, Math.floor((local / s.duration) * last)))
       const n = text.indexOf(count.number)
       st.text =
         local >= s.duration || n < 0
           ? text
-          : text.slice(0, n) + count.frames[i] + text.slice(n + count.number.length)
+          : text.slice(0, n) +
+            countFrame(count, local, s.duration) +
+            text.slice(n + count.number.length)
     }
   }
   for (const s of timeline.scroll ?? []) {

@@ -12,6 +12,10 @@ import type { ElementComposite } from './animation/clip-shape'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings } from './types-motion'
 export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
+import type { AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
+export type { AssetBone, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
+import type { AudioClip, Captions } from './types-video'
+export type { AudioClip, CaptionCue, CaptionStyle, Captions } from './types-video'
 
 export type Fill = string | GradientFill
 
@@ -457,64 +461,6 @@ interface PageTransition {
 export interface ElementTime {
   start?: number
   end?: number
-}
-
-/** a sound on a video's audio lanes, on the video's clock (docs/spec/video.md, Audio tracks) */
-export interface AudioClip {
-  id: string
-  /** the lane it sits on */ track: 'music' | 'sfx' | 'voice'
-  /** a built-in sound's id (`@gladoffice/music-core/sfx`), or audio bytes as a data URL */
-  src: SfxId | string
-  name: string
-  /** ms on the video's clock when it starts */
-  start: number
-  /** ms played (after `offset`); a looped clip repeats its source to fill it */
-  duration: number
-  /** ms into the source where playing starts (trim) */
-  offset?: number
-  /** 0 to 1, absent 1 */
-  volume?: number
-  /** ms */ fadeIn?: number
-  fadeOut?: number
-  loop?: boolean
-  /** background music from the library: the piece's id (as `MediaElement.music`) */
-  piece?: string
-  /** the music's tempo, beats a minute (20–300): the timeline's beat grid (docs/spec/video.md, 3) */
-  bpm?: number
-  /** beats in a bar (1–16, absent 4): the meter's numerator */
-  beatsPerBar?: number
-  /** ms into the piece where `src` begins (the music picker's start trim, absent 0): the beat grid's origin */
-  pieceStart?: number
-}
-
-/** a caption on a video's clock, ms (docs/spec/video.md, 10) */
-export interface CaptionCue {
-  id: string
-  start: number
-  /** after `start`, at least 200 ms */
-  end: number
-  /** at most 500 characters; \n breaks a line */
-  text: string
-}
-
-/** how a video's captions look (docs/spec/video.md, 10); document content, never chrome */
-export interface CaptionStyle {
-  /** the font family; absent: the document's body font */
-  font?: string
-  /** a share of the frame's short side, 0.02 to 0.12; absent 0.05 */
-  size?: number
-  /** the text colour; absent #FFFFFF */
-  color?: string
-  /** behind the text: a dark translucent plate (absent), a dark outline, or nothing */
-  background?: 'plate' | 'outline' | 'none'
-  /** where the captions sit; absent bottom */
-  position?: 'bottom' | 'top'
-}
-
-/** a video's one caption track, sorted by start and never overlapping (docs/spec/video.md, 10) */
-export interface Captions {
-  cues: CaptionCue[]
-  style?: CaptionStyle
 }
 
 /** what the document is, which decides how it exports and presents */
@@ -1200,6 +1146,8 @@ export interface ShapeElement extends ElementBase, Effects {
   shadow?: Shadow
   flipH?: boolean
   flipV?: boolean
+  /** a native SVG asset's shape: the swatches its colours name (svg-asset-library.md, 11) */
+  swatch?: SwatchRefs
 }
 
 /** PowerPoint's Slide Zoom and Section Zoom (`section`: the section's id) */
@@ -1282,6 +1230,10 @@ export interface GroupElement extends ElementBase {
   scaleContent?: true
   /** drawn only (layout/render.ts, never stored): the factor its content is drawn at */
   drawScale?: number
+  /** a native SVG asset (svg-asset-library.md, 11): its swatches and rig; a part's bone pivot (% of its box) */
+  assetSwatches?: AssetSwatch[]
+  assetRig?: AssetRig
+  pivot?: [number, number]
 }
 
 export interface CellBorder {

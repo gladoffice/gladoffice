@@ -623,6 +623,18 @@ export default {
   'bones.ikDrivenTrack':
     'Řešeno pomocí IK: tato rotační stopa je ignorována, dokud omezení existuje',
   'bones.showBones': 'Zobrazit kosti',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Pohyb',
+  'bones.motionHint': 'Pohyb: animujte postavu od přehrávací hlavy',
+  'bones.motion.idle': 'Klid',
+  'bones.motion.walk': 'Chůze',
+  'bones.motion.run': 'Běh',
+  'bones.motion.wave': 'Mávání',
+  'bones.motion.sit': 'Sezení',
+  'bones.motion.jump': 'Skok',
+  'bones.motion.talk': 'Mluvení',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Vzorníky',
   'bones.load.malformedBones': 'Chybně utvořené „project.bones“ bylo ignorováno.',
   'bones.load.malformedBone': 'Chybně utvořená kost „{id}“ byla ignorována.',
   'bones.load.malformedIk': 'Chybně utvořené „project.ik“ bylo ignorováno.',

@@ -103,7 +103,7 @@ function frameJob(doc: ArtboardDocument) {
     finish: async () => ({ blob: new Blob(), ext: 'webm' }),
     cancel: async () => {},
   }
-  const job = { plan, fps: 4, width: 320, height: 180, placements: [], texts: [[]] }
+  const job = { plan, fps: 4, width: 320, height: 180, placements: [] }
   return { asked, args: [job, source, canvas, sink] as const }
 }
 

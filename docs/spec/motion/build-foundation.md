@@ -371,8 +371,19 @@ alike, while the template's own timeline had them right.
 | `parallax-push` | a push (`glide`, 1000); every element off the page plane travels by its depth on top (far 0.6×, near 1.25×), far pictures inside their frame, by at most a tenth of their width × their depth (zoom ≤ 1.2×) | push (listed) |
 | `brush-wipe`    | a clip polygon with a ragged bristle edge sweeps from the left (`reveal`, 900)                                                                                                                              | wipe (listed) |
 | `plate-slide`   | the page slides in with two colour plates offset, which lock into register (`settle`, 900)                                                                                                                  | push (listed) |
-| `eraser-wipe`   | a clip with the eraser's rounded strokes sweeps from the left while a smudge (opacity) clears (`glide`, 800)                                                                                                | wipe (listed) |
+| `eraser-wipe`   | a clip with the eraser's rounded strokes sweeps from the left; the new page shows fully behind it (`glide`, 800)                                                                                            | wipe (listed) |
 | `grid-push`     | six columns rise into place one after another, 60 ms apart (`settle`, 800)                                                                                                                                  | push (listed) |
+
+The MP4 and WebM export draws these transitions from the same keyframes the show plays as CSS
+(`transitionFrame`): the new page inside the clip polygon, filled nonzero, at the keyframes'
+opacity, over the old page standing still. An eraser reveals the new page fully: `eraser-wipe`
+animates only its clip, the new page at opacity 1 throughout (owner decision, 2026-11-16; it
+faded in from 0.55 before, which read as a grey ghost of the next page). `grid-push` on two
+pages with the same ground reads as blocks of the old page vanishing column by column, so the
+motion checker warns (`same-ground-grid-push`, checker.md). Tests: `transitions-export.test.ts`
+(each transition draws the show's clip polygon and opacity over the page before, cell by cell
+through `planVideo`, `frameScene` and `drawFrame`; `eraser-wipe` shows the new page fully where
+it has wiped).
 
 **Websites: scroll reveal** (6.1, `animation/reveal.ts` `revealPlan`, the site runtime in
 `export/html/shells.ts`). The runtime has no IntersectionObserver any more: one scroll read

@@ -637,6 +637,18 @@ export default {
   'bones.ikDrivenTrack':
     'Résolu par IK : cette piste de rotation est ignorée tant que la contrainte existe',
   'bones.showBones': 'Afficher les os',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Mouvement',
+  'bones.motionHint': 'Mouvement : animez le personnage à partir de la tête de lecture',
+  'bones.motion.idle': 'Repos',
+  'bones.motion.walk': 'Marcher',
+  'bones.motion.run': 'Courir',
+  'bones.motion.wave': 'Saluer',
+  'bones.motion.sit': 'S’asseoir',
+  'bones.motion.jump': 'Sauter',
+  'bones.motion.talk': 'Parler',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Nuancier',
   'bones.load.malformedBones': 'Élément « project.bones » incorrect ignoré.',
   'bones.load.malformedBone': 'Os « {id} » incorrect ignoré.',
   'bones.load.malformedIk': 'Élément « project.ik » incorrect ignoré.',

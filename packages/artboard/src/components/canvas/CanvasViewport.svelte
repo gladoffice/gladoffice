@@ -14,8 +14,8 @@
   import { clickTarget, doubleClick, enteredGroup } from '../../utils/deep-select'
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
-  import { importImageFile, importLottieFile } from '../../export/images'
-  import { isJsonFile, isSvgFile } from '../../media/artwork'
+  import { isJsonFile } from '../../media/artwork'
+  import { isPicture, lottieOf, pictureOf } from './dropFiles'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
@@ -26,7 +26,7 @@
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
   import { insertElements, nextPlaceholder, withDefaultShape } from '../actions'
-  import { errorToast, toast } from '../overlays.svelte'
+  import { errorToast } from '../overlays.svelte'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
@@ -54,6 +54,7 @@
     fillPlaceholder,
     isImagePlaceholder,
     pickAndFillImage,
+    placeAssetFile,
     selectedPlaceholderId,
   } from './placeholders'
   import { DRAG_MIME } from '../panels/dragData'
@@ -729,36 +730,6 @@
     dropTargetId = carriesImage ? placeholderAt(e.target) : null
   }
 
-  /** a picture file: an image type, or an SVG known by its name */
-  const isPicture = (file: File) => file.type.startsWith('image/') || isSvgFile(file)
-
-  /** the file as a picture, or null after the could-not-import toast */
-  const pictureOf = async (file: File) => {
-    try {
-      return await importImageFile(file)
-    } catch (error) {
-      errorToast(t('Could not import {name}', { name: file.name }), error)
-      return null
-    }
-  }
-
-  /**
-   * a `.json` file as a Lottie animation's picture (docs/spec/svg-editor.md, Lottie): null
-   * when it is none, false after the could-not-import toast; what the import left out is
-   * told once
-   */
-  const lottieOf = async (file: File) => {
-    try {
-      const picture = await importLottieFile(file)
-      if (picture?.warnings)
-        toast(t('Some parts of {name} could not be imported.', { name: file.name }))
-      return picture
-    } catch (error) {
-      errorToast(t('Could not import {name}', { name: file.name }), error)
-      return false
-    }
-  }
-
   const onDrop = async (e: DragEvent) => {
     e.preventDefault()
     dropTargetId = null
@@ -821,7 +792,9 @@
     const isVideo = (f: File) => mediaTypeOf(f)?.kind === 'video'
     const fill =
       placeholderId && dropped.find((f) => isVideo(f) || (isPicture(f) && !mediaTypeOf(f)))
-    if (fill && (await fillPlaceholder(placeholderId, fill))) editor.select([placeholderId])
+    // (an SVG library asset takes the frame's place and selects itself: svg-asset-library.md, 11)
+    const filled = fill && (await fillPlaceholder(placeholderId, fill))
+    if (filled && findElement(editor.page, placeholderId)) editor.select([placeholderId])
     // video and audio go in as Insert › Video and Audio make them (docs/spec/editors.md)
     for (const file of dropped.filter((f) => mediaTypeOf(f) && f !== fill)) {
       const media = await mediaFromFile(file, editor.doc.width).catch(() => null)
@@ -839,6 +812,7 @@
     const placed: { src: string; aspect: number }[] = []
     for (const picture of lotties.values()) if (picture) placed.push(picture)
     for (const file of files) {
+      if (await placeAssetFile(file, { placeholderId: null, at: point })) continue
       const picture = await pictureOf(file)
       if (picture) placed.push(picture)
     }

@@ -36,7 +36,7 @@ import { clonePageMappingIds, resizeDocument } from '../utils/resize'
 import { setShapeFill } from '../utils/fills'
 import { cellBoxes } from '../utils/table'
 import { themeOf } from '../utils/theme'
-import { MASKS } from '../utils/mask'
+import { MASKS, RADIUS_HINT } from '../utils/mask'
 import { isSlot, newImageSource, slotSummary } from '../media/slot'
 import { lookSnapshot, markChanges } from '../utils/custom'
 import { setBackgroundFill } from '../utils/background'
@@ -567,7 +567,7 @@ function foreignFields(type: CanvasElement['type'], set: object): string | null 
   if (type === 'group') own.delete('blend') // a group's parts would blend with each other
   const bad = Object.keys(set).filter((k) => !own.has(k))
   if (!bad.length) return null
-  return `a ${type} element takes no ${bad.join(', ')} (its fields: ${[...own].join(', ')})`
+  return `a ${type} element takes no ${bad.join(', ')} (its fields: ${[...own].join(', ')})${bad.includes('radius') ? `; ${RADIUS_HINT}` : ''}`
 }
 
 /** Write checked fields on an element: text and shape fills through the editor's own setters. */
@@ -1063,7 +1063,7 @@ export const designElementFields = (with3d = FEATURE_3D): string[] => [
   ...(['text', 'shape', 'line', 'image', 'table', 'media'] as const).map(
     (type) => `  ${type}: ${TYPE_KEYS[type].map(fieldLabel).join(', ')}`,
   ),
-  `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these.`,
+  `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these; rounded corners are rounded-rect (radius is a picture's).`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  image filters: {grayscale, sepia 0..100 (0 = none, 100 = full: grayscale 100 is black and white), brightness, contrast, saturate 0..200 (100 = unchanged), blur 0..20 px, hueRotate 0..360 degrees}; name only the ones to change, the others stay.',
   COMPOSITE_GUIDE,

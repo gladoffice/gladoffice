@@ -9,7 +9,8 @@
   import { locale } from '../../i18n/locale.svelte'
   import { createImage } from '../../utils/factory'
   import { importImageFile, importLottieFile } from '../../export/images'
-  import { isJsonFile, isSvgFile } from '../../media/artwork'
+  import { isJsonFile, isSvgFile, libraryAssetText } from '../../media/artwork'
+  import { fromBase64 } from '@gladoffice/platform/base64'
   import { uid } from '../../utils/id'
   import { designScale, insertElements } from '../actions'
   import { IMAGE_DRAG_MIME, fillWithVideo, selectedPlaceholderId } from '../canvas/placeholders'
@@ -37,6 +38,8 @@
     addedAt: number
     /** a clip: the media element it inserts (`src` is then the clip's bytes) */
     media?: MediaElement
+    /** an SVG library asset: it inserts as native elements (svg-asset-library.md, 11) */
+    asset?: true
   }
 
   let items = $state.raw<UploadItem[]>([])
@@ -134,7 +137,14 @@
         if (!placed) continue
         if ('warnings' in placed && placed.warnings)
           toast(t('Some parts of {name} could not be imported.', { name: file.name }))
-        imported.push({ id: uid(), src: placed.src, aspect: placed.aspect, addedAt: Date.now() })
+        const asset = picture && (await libraryAssetText(file)) ? { asset: true as const } : {}
+        imported.push({
+          id: uid(),
+          src: placed.src,
+          aspect: placed.aspect,
+          addedAt: Date.now(),
+          ...asset,
+        })
       } catch (error) {
         errorToast(t('Could not import {name}', { name: file.name }), error)
       }
@@ -168,6 +178,13 @@
     }
   }
 
+  /** an uploaded library asset (its file as a data URL) inserted as native elements */
+  const placeUpload = async (asset: { url: string }) => {
+    const { placeAssetMarkup } = await import('../../media/svgAssets')
+    const svg = new TextDecoder().decode(fromBase64(asset.url.slice(asset.url.indexOf(',') + 1)))
+    return placeAssetMarkup(svg)
+  }
+
   const placeImage = (item: UploadItem) => {
     // a video fills the selected empty frame in place (docs/spec/video.md, 11, Slots)
     const frame = item.media?.kind === 'video' && selectedPlaceholderId()
@@ -178,6 +195,7 @@
       insertElements([{ ...structuredClone($state.snapshot(item.media)), id: uid() }])
       return
     }
+    if (item.asset) return void placeAsset({ id: item.id, name: '', url: item.src }, placeUpload)
     const placeholderId = selectedPlaceholderId()
     if (placeholderId) {
       editor.setImageSource([placeholderId], item.src, item.aspect)
@@ -278,9 +296,10 @@
           aria-label={item.media
             ? `${item.media.kind === 'video' ? t('Video') : t('Audio')}${item.media.name ? `: ${item.media.name}` : ''}`
             : undefined}
-          draggable={!item.media}
+          draggable={!item.media && !item.asset}
           ondragstart={(e) => {
-            if (item.media) return
+            // a clip, or a library asset (it goes in natively on a click)
+            if (item.media || item.asset) return
             e.dataTransfer?.setData(
               DRAG_MIME,
               JSON.stringify({ kind: 'image', src: item.src, aspect: item.aspect }),
