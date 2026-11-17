@@ -2724,7 +2724,13 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   shell loads the stylesheet for itself and every editor mounted in the page; Docs, Sheets
   and PDF inline it into their frame's stylesheet; the artboard island, whose first-open
   CSS has a byte budget, states the same values in its own dialog styles
-  (`packages/artboard`, test against the shared values).
+  (`packages/artboard`, test against the shared values). The shell's dialogs (Close, Save,
+  confirm, the bridge question, Save as type, About, AI settings, Install, App updates) take
+  the whole frame; the command palette, the template gallery, SVG assets and the music
+  library take its box and close button and keep their own size and edge-to-edge body;
+  Remove background (`packages/cutout`) takes the whole frame in every host. The shell's
+  element defaults (`button` font and colour, `h2`) leave the frame's buttons and title
+  alone, so its zero-specificity values apply.
 - **One tooltip look and timing** (phase 2, quick version). Every tooltip the suite draws
   itself (the ScreenTip, Home's card tooltips) takes the `--tooltip-*` tokens (font, radius, width)
   and the shared colours: the UI font at 12 px, `--surface` with a 1 px `--border-strong`,
@@ -2736,7 +2742,10 @@ Acceptance:
 
 - `the dialog frame carries zero specificity and the shared values` and `tooltips take one
   look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
-  uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`).
+  uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`; the shell's in
+  `e2e/web/dialog-frame-shell.spec.ts`, unit tests `shell: …`, `cutout: …` and
+  `music-library: …` in `apps/web/tests/components/dialog-frame.test.ts`,
+  `packages/cutout/tests/look.test.ts` and `packages/music-library/tests/dialog-frame.test.ts`).
 - `the shared focus ring is 2px of the accent, offset 2`, `the form controls carry zero
   specificity and inherit the font`, `the File trigger outranks blanket button rules` and
   `the UI font is one token` and `secondary text tokens reach 4.5:1 on every chrome surface
