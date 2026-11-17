@@ -25,7 +25,11 @@ const u16 = (bytes: Uint8Array, offset: number) => bytes[offset]! | (bytes[offse
 const u32 = (bytes: Uint8Array, offset: number) =>
   (u16(bytes, offset) | (u16(bytes, offset + 2) << 16)) >>> 0
 const u32be = (bytes: Uint8Array, offset: number) =>
-  ((bytes[offset]! << 24) | (bytes[offset + 1]! << 16) | (bytes[offset + 2]! << 8) | bytes[offset + 3]!) >>> 0
+  ((bytes[offset]! << 24) |
+    (bytes[offset + 1]! << 16) |
+    (bytes[offset + 2]! << 8) |
+    bytes[offset + 3]!) >>>
+  0
 
 const format = (id: string, label: string, ext = id): MagicFormat => ({ id, label, ext })
 
@@ -41,7 +45,11 @@ export function sniffMagic(bytes: Uint8Array): MagicFormat | undefined {
     if (at(bytes, 8, ascii('WEBP'))) return format('webp', 'WebP')
     if (at(bytes, 8, ascii('WAVE'))) return format('wav', 'WAV')
   }
-  if (at(bytes, 0, ascii('BM')) && bytes.length > 18 && [12, 40, 52, 56, 108, 124].includes(u32(bytes, 14)))
+  if (
+    at(bytes, 0, ascii('BM')) &&
+    bytes.length > 18 &&
+    [12, 40, 52, 56, 108, 124].includes(u32(bytes, 14))
+  )
     return format('bmp', 'BMP')
   if (at(bytes, 0, [0, 0, 1, 0]) && bytes.length > 22 && u16(bytes, 4) > 0 && bytes[9] === 0)
     return format('ico', 'ICO')
@@ -49,7 +57,10 @@ export function sniffMagic(bytes: Uint8Array): MagicFormat | undefined {
     return format('tiff', 'TIFF', 'tif')
   if (at(bytes, 0, ascii('8BPS'))) return format('psd', 'PSD')
   if (at(bytes, 4, ascii('ftyp'))) return isoFormat(String.fromCharCode(...bytes.subarray(8, 12)))
-  if (['moov', 'mdat', 'wide', 'free'].some((box) => at(bytes, 4, ascii(box))) && u32be(bytes, 0) >= 8)
+  if (
+    ['moov', 'mdat', 'wide', 'free'].some((box) => at(bytes, 4, ascii(box))) &&
+    u32be(bytes, 0) >= 8
+  )
     return format('mov', 'QuickTime', 'mov')
   if (at(bytes, 0, [0x1a, 0x45, 0xdf, 0xa3])) {
     const head = String.fromCharCode(...bytes.subarray(0, 64))
@@ -90,8 +101,22 @@ export function sniffMagic(bytes: Uint8Array): MagicFormat | undefined {
   if (at(bytes, 0, [0, 0x61, 0x73, 0x6d])) return format('wasm', 'WebAssembly', 'wasm')
   if (at(bytes, 0, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) return cfbFormat(bytes)
   if (at(bytes, 0, ascii('{\\rtf'))) return format('rtf', 'RTF')
-  if (at(bytes, 0, ascii('glTF'))) return format('glb', 'glTF binary')
+  if (isGlb(bytes)) return format('glb', 'glTF binary')
   return undefined
+}
+
+/**
+ * A GLB header, not just its magic: `glTF`, version 2, a total length that holds the
+ * header and a chunk, and a first chunk of type `JSON` (glTF 2.0, GLB file format).
+ */
+function isGlb(bytes: Uint8Array): boolean {
+  return (
+    at(bytes, 0, ascii('glTF')) &&
+    bytes.length >= 20 &&
+    u32(bytes, 4) === 2 &&
+    u32(bytes, 8) >= 28 &&
+    at(bytes, 16, ascii('JSON'))
+  )
 }
 
 /** ISO base media files (MP4, MOV, M4A, HEIC, AVIF) by their major brand */

@@ -1751,6 +1751,11 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   asks where, as for a template.
 - **No brand names in the interface.** Word, Excel and PowerPoint are only aliases in
   the address; no label, title or message shows them.
+- **Viewers.** Each viewer has a link too (`ebook`, `archive`, `font`, `email`, `calendar`,
+  `notebook`, `player`, `model`, `paged`, `cad`; `newTypes` in `kindRegistry`). A viewer
+  makes no document: its link asks for a file of its formats, or, when the browser allows no
+  picker because the link came without a click, shows the Other viewers page (viewers.md,
+  The viewer frame).
 - **PDF.** There is no blank PDF; `/new/pdf` opens the PDF editor as its New button on
   Home does, at its start state (open or create).
 - **A library piece** (owner, 2026-10-31). `#/new/music?piece=<id>` opens a copy of the
@@ -1777,7 +1782,7 @@ offline too` (`apps/web/tests/service-worker-cache.test.ts`), `the manifest has 
   (`apps/web/tests/manifest.test.ts`); acceptance (`e2e/web/new-links.spec.ts`): `/new/doc
 opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
-  `/new opens Home`.
+  `/new opens Home`, `a viewer's new link without a click opens the Other viewers page`.
 
 ## Batch convert page (owner, 2026-11-16, Alpha)
 

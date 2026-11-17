@@ -105,3 +105,17 @@ test('a file that is neither reports the failure', async () => {
     false,
   )
 })
+
+test('a calendar that never ends and holds no event reports the failure', async () => {
+  const ctx = context(file('BEGIN:VCALENDAR\nthis is not', 'bad.ics'))
+  await expect(mountEditor(host(), ctx)).rejects.toThrow()
+  expect(ctx.onOpenFailed).toHaveBeenCalledWith(
+    'This file is not a calendar or contacts file that can be read',
+    false,
+  )
+  // a well-formed calendar with no events opens empty
+  const empty = context(file('BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n', 'empty.ics'))
+  const handle = await mountEditor(host(), empty)
+  expect(empty.onOpenFailed).not.toHaveBeenCalled()
+  handle.dispose()
+})

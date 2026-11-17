@@ -154,7 +154,10 @@ A file no editor or viewer claims is never just refused.
   ZIP (and, by its first entries, DOCX, XLSX, PPTX, EPUB, ODT, ODS, ODP, JAR/APK), PDF,
   PNG, JPEG, GIF, WebP, BMP, ICO, TIFF, PSD, HEIC/AVIF, MP4/MOV, WebM/MKV, MP3, WAV,
   FLAC, OGG, MIDI, 7z, RAR, gzip, TAR, TTF/OTF, WOFF, WOFF2, SQLite, ELF, PE (exe/dll),
-  Mach-O, WASM, CFB (old Office), RTF, glTF binary. `sniffFile(bytes)` returns
+  Mach-O, WASM, CFB (old Office), RTF, glTF binary (the whole GLB header: `glTF`, version 2,
+  a total length that holds a chunk, and a first chunk of type `JSON`; the four bytes `glTF`
+  alone name nothing, test "only a real GLB header names glTF binary; four bytes glTF alone
+  do not"). `sniffFile(bytes)` returns
   `{ id, label, kind? }`: `label` is the format's own name (not translated), `kind` the
   editor or viewer that opens such a file, when one is registered on this build
   (`fileKind` of a canonical name such as `x.zip`; the module has no list of kinds of its
