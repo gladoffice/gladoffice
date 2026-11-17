@@ -821,6 +821,8 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
     CSS px, a PDF page at 72 dpi);
   - `epub`: Table of contents **on** or off.
   A value that is not one of the choices (or outside 1–100) takes the start value.
+- A Markdown or HTML file reaches Word (and Markdown EPUB) through its own kind first, Code &
+  Text's Export to Word and to EPUB (10.3's order), no longer through Docs' Save As.
 - The headless EPUB (Docs, Code & Text) takes its title from the first heading, else the
   file name; the menus keep the file name. Table of contents off leaves the book's
   navigation listing only its chapters (an EPUB always has one).
