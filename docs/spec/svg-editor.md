@@ -322,7 +322,7 @@ Alpha ships it on, with no Preview label. With it off:
   `@gladoffice/platform/unzip-capped` (at most 64 MB an entry, 256 MB in all, 1,000
   entries declared: fflate allocates what an entry declares; security review 2026-11-13,
   acceptance `a dotLottie whose entries declare more than the caps is refused before it is
-  unpacked`). The id is the file
+unpacked`). The id is the file
   name's letters, digits, `-` and `_`, else `animation`. The Export dialog's **dotLottie**
   tab sits after Lottie: the same Lottie warnings and JSON source preview, no Copy (a binary
   file), the file named `<tab>.lottie`, saved as `application/zip` (the type players and
@@ -750,6 +750,7 @@ Beta samples line (`feat/samples-svg`), and two pointers (`svg-cursor-arrow`,
 template gallery; they are now SVG assets, and the files keep the contract below, which is
 what the samples line delivers and what the hosts read. Their files are served beside the
 template files like the music and model libraries'.
+
 - **(a) Where the files go.** Everything is in `apps/svg/samples/`, in git:
   - `samples.json`, the manifest (c);
   - `files/<id>.svg`, one per sample (b);

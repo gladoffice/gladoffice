@@ -37,7 +37,9 @@ export function stubBrowser(): void {
     },
   )
   const noop = new Proxy({}, { get: () => () => ({ data: new Uint8ClampedArray(4) }) })
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(noop as unknown as CanvasRenderingContext2D)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+    noop as unknown as CanvasRenderingContext2D,
+  )
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300)
 }
@@ -82,7 +84,11 @@ export function at(p: { width: number; data: Uint8ClampedArray }, x: number, y: 
 }
 
 /** a key on the window, as the browser sends it */
-export async function press(key: string, init: KeyboardEventInit = {}, target: Element | Document | Window = document.body) {
+export async function press(
+  key: string,
+  init: KeyboardEventInit = {},
+  target: Element | Document | Window = document.body,
+) {
   await fireEvent.keyDown(target, { key, bubbles: true, ...init })
   await fireEvent.keyUp(target, { key, bubbles: true, ...init })
 }

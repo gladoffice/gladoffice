@@ -20,7 +20,16 @@ import {
   toggleMask,
 } from '../layers/model'
 import { blank, fitInto, type BlendMode, type Pixels } from '../pixels'
-import { combine, ellipseMask, feather, fillSelected, invert, rectMask, selectByColor, type SelectMode } from '../selection'
+import {
+  combine,
+  ellipseMask,
+  feather,
+  fillSelected,
+  invert,
+  rectMask,
+  selectByColor,
+  type SelectMode,
+} from '../selection'
 import { imageSize } from '../size/resize'
 import { turnImage } from '../size/turn'
 import type { TextSpec } from '../text/commit'
@@ -53,8 +62,12 @@ const AI_PREFIX = 'AI' // M: move to the dictionary
 
 type Raw = Record<string, unknown>
 
-const fail = (message: string, def: OpDef, reason: OpFailure['reason'] = 'op_rejected', extra: Partial<OpFailure> = {}) =>
-  new OpError(message, reason, { usage: usageOf(def), ...extra })
+const fail = (
+  message: string,
+  def: OpDef,
+  reason: OpFailure['reason'] = 'op_rejected',
+  extra: Partial<OpFailure> = {},
+) => new OpError(message, reason, { usage: usageOf(def), ...extra })
 
 function hasNeed(env: ApplyEnv, need: Need): boolean {
   if (need === 'model') return !!env.subject
@@ -71,7 +84,11 @@ function labelOf(def: OpDef, raw: Raw): Key {
     return raw.enabled ? 'enableMask' : 'disableMask'
   if (def.op === 'deleteMask' && raw.apply) return 'applyMask'
   if (def.op === 'setLayer')
-    return raw.blend !== undefined ? 'blendMode' : raw.opacity !== undefined ? 'stepLayerOpacity' : 'stepLayerVisibility'
+    return raw.blend !== undefined
+      ? 'blendMode'
+      : raw.opacity !== undefined
+        ? 'stepLayerOpacity'
+        : 'stepLayerVisibility'
   return def.name
 }
 
@@ -95,7 +112,9 @@ function pick(doc: PictureDoc, def: OpDef, raw: Raw): number {
   if (raw.layer === undefined) return doc.active
   const i = raw.layer as number
   if (i >= doc.layers.length)
-    throw fail(`layer #${i} does not exist`, def, 'target_not_found', { valid_range: [0, doc.layers.length - 1] })
+    throw fail(`layer #${i} does not exist`, def, 'target_not_found', {
+      valid_range: [0, doc.layers.length - 1],
+    })
   doc.active = i
   doc.target = 'pixels'
   return i
@@ -104,7 +123,10 @@ function pick(doc: PictureDoc, def: OpDef, raw: Raw): number {
 function needPixels(doc: PictureDoc, def: OpDef): void {
   const layer = doc.layers[doc.active]!
   if (layer.kind || !layer.pixels.width)
-    throw fail(`layer #${doc.active} has no pixels (a ${layer.kind ?? 'empty'} layer): choose a pixel layer`, def)
+    throw fail(
+      `layer #${doc.active} has no pixels (a ${layer.kind ?? 'empty'} layer): choose a pixel layer`,
+      def,
+    )
 }
 
 /** `render` on the active layer (or its mask) inside the selection, one step named `label` */
@@ -113,7 +135,9 @@ function renderOn(doc: PictureDoc, label: Key, render: Render): void {
   const dst = blank(src.width, src.height)
   render(src, dst)
   if (doc.selection) masked(src, dst, doc.selection)
-  const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : [0, 0, doc.width, doc.height]
+  const box = doc.selection
+    ? bounds(doc.selection, doc.width, doc.height)
+    : [0, 0, doc.width, doc.height]
   if (box) doc.edit(label, (p) => p.data.set(dst.data), doc.layer, [...box])
 }
 
@@ -159,19 +183,27 @@ function nearColor(p: Pixels, rgb: readonly number[], tolerance: number): Uint8A
   const mask = new Uint8Array(p.width * p.height)
   for (let q = 0; q < mask.length; q++) {
     const i = q * 4
-    if (p.data[i + 3] && Math.hypot(p.data[i]! - rgb[0]!, p.data[i + 1]! - rgb[1]!, p.data[i + 2]! - rgb[2]!) <= max)
+    if (
+      p.data[i + 3] &&
+      Math.hypot(p.data[i]! - rgb[0]!, p.data[i + 1]! - rgb[1]!, p.data[i + 2]! - rgb[2]!) <= max
+    )
       mask[q] = 255
   }
   return mask
 }
 
 /** the subject inside `box` of the visible picture, as a mask of the whole picture */
-async function subjectIn(doc: PictureDoc, env: ApplyEnv, box: [number, number, number, number]): Promise<Uint8Array> {
+async function subjectIn(
+  doc: PictureDoc,
+  env: ApplyEnv,
+  box: [number, number, number, number],
+): Promise<Uint8Array> {
   const [x0, y0, x1, y1] = box
   const picture = doc.flattenBox(box)
   const found = await env.subject!(picture)
   const mask = new Uint8Array(doc.width * doc.height)
-  for (let y = y0; y < y1; y++) mask.set(found.subarray((y - y0) * (x1 - x0), (y - y0 + 1) * (x1 - x0)), y * doc.width + x0)
+  for (let y = y0; y < y1; y++)
+    mask.set(found.subarray((y - y0) * (x1 - x0), (y - y0 + 1) * (x1 - x0)), y * doc.width + x0)
   return mask
 }
 
@@ -199,7 +231,14 @@ async function run(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv): Promis
       const filter = FILTERS.find((f) => f.name === def.op)!
       pick(doc, def, raw)
       needPixels(doc, def)
-      renderOn(doc, filter.name, filter.render({ ...filter.defaults(), ...(fieldsOf(raw, 'layer') as Record<string, number>) }))
+      renderOn(
+        doc,
+        filter.name,
+        filter.render({
+          ...filter.defaults(),
+          ...(fieldsOf(raw, 'layer') as Record<string, number>),
+        }),
+      )
       return `${def.op} on ${at()}`
     }
     default:
@@ -207,26 +246,44 @@ async function run(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv): Promis
   }
 }
 
-async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name: (key: Key) => string): Promise<string> {
+async function other(
+  doc: PictureDoc,
+  def: OpDef,
+  raw: Raw,
+  env: ApplyEnv,
+  name: (key: Key) => string,
+): Promise<string> {
   const size = () => `${doc.width} × ${doc.height}`
   switch (def.op) {
     case 'crop': {
       const angle = (raw.angle as number | undefined) ?? 0
       const [x0, y0, x1, y1] = angle
-        ? [Math.round(raw.x as number), Math.round(raw.y as number), Math.round((raw.x as number) + (raw.width as number)), Math.round((raw.y as number) + (raw.height as number))]
+        ? [
+            Math.round(raw.x as number),
+            Math.round(raw.y as number),
+            Math.round((raw.x as number) + (raw.width as number)),
+            Math.round((raw.y as number) + (raw.height as number)),
+          ]
         : boxOf(doc, def, raw)
       const w = x1 - x0
       const h = y1 - y0
       if (w < 1 || h < 1) throw fail('the box is empty', def, 'out_of_range')
-      if (w > MAX_SIDE || h > MAX_SIDE) throw fail(`at most ${MAX_SIDE} px a side`, def, 'out_of_range')
+      if (w > MAX_SIDE || h > MAX_SIDE)
+        throw fail(`at most ${MAX_SIDE} px a side`, def, 'out_of_range')
       doc.resize(w, h, (p) => cropPixels(p, x0, y0, w, h, angle), 'crop')
       return `cropped to ${size()}`
     }
     case 'imageSize': {
-      const { width, height, percent } = raw as { width?: number; height?: number; percent?: number }
+      const { width, height, percent } = raw as {
+        width?: number
+        height?: number
+        percent?: number
+      }
       const k = percent !== undefined ? percent / 100 : undefined
-      const w = width ?? Math.round(k !== undefined ? doc.width * k : (doc.width * height!) / doc.height)
-      const h = height ?? Math.round(k !== undefined ? doc.height * k : (doc.height * width!) / doc.width)
+      const w =
+        width ?? Math.round(k !== undefined ? doc.width * k : (doc.width * height!) / doc.height)
+      const h =
+        height ?? Math.round(k !== undefined ? doc.height * k : (doc.height * width!) / doc.width)
       if (width === undefined && height === undefined && percent === undefined)
         throw fail('give width, height or percent', def)
       if (w < 1 || h < 1 || w > MAX_SIDE || h > MAX_SIDE)
@@ -269,7 +326,10 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
       const point = raw.point as [number, number] | undefined
       if (!point && raw.color === undefined) throw fail('give a point or a colour', def)
       const pixels = doc.layer.pixels.width ? doc.layer.pixels : doc.flatten()
-      if (point && (point[0] < 0 || point[1] < 0 || point[0] >= doc.width || point[1] >= doc.height))
+      if (
+        point &&
+        (point[0] < 0 || point[1] < 0 || point[0] >= doc.width || point[1] >= doc.height)
+      )
         throw fail(`the point lies outside the ${size()} picture`, def, 'out_of_range')
       const mask = point
         ? selectByColor(pixels, point[0], point[1], tolerance, raw.contiguous !== false)
@@ -288,7 +348,12 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
         const pad = Math.round(Math.min(doc.width, doc.height) * 0.1)
         const xs = points!.map((p) => p[0])
         const ys = points!.map((p) => p[1])
-        box = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad]
+        box = [
+          Math.min(...xs) - pad,
+          Math.min(...ys) - pad,
+          Math.max(...xs) + pad,
+          Math.max(...ys) + pad,
+        ]
       }
       const clipped: [number, number, number, number] = [
         Math.max(0, Math.floor(box[0])),
@@ -304,7 +369,9 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
     case 'addLayer': {
       const pixels = blank(doc.width, doc.height)
       if (raw.fill !== undefined) fillSelected(pixels, null, rgbOf(env, raw.fill as string))
-      const label = (raw.name as string | undefined) ?? name('layerName').replace('{n}', String(doc.layers.length + 1))
+      const label =
+        (raw.name as string | undefined) ??
+        name('layerName').replace('{n}', String(doc.layers.length + 1))
       doc.addLayer(pixels, label)
       doc.target = 'pixels'
       return `layer ${JSON.stringify(label)} added as #${doc.active}`
@@ -342,7 +409,8 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
       if (raw.visible !== undefined) doc.setLayer(i, { visible: raw.visible as boolean })
       if (raw.opacity !== undefined) doc.setLayer(i, { opacity: (raw.opacity as number) / 100 })
       if (raw.blend !== undefined) {
-        if (raw.blend === 'passThrough' && layer.kind !== 'group') throw fail('passThrough is for groups', def)
+        if (raw.blend === 'passThrough' && layer.kind !== 'group')
+          throw fail('passThrough is for groups', def)
         install(doc)
         setBlend(doc, i, raw.blend as BlendMode | 'passThrough')
       }
@@ -352,7 +420,10 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
       pick(doc, def, raw)
       install(doc)
       const groups = doc.layers.filter((l) => l.kind === 'group').length
-      groupLayer(doc, (raw.name as string | undefined) ?? name('groupName').replace('{n}', String(groups + 1)))
+      groupLayer(
+        doc,
+        (raw.name as string | undefined) ?? name('groupName').replace('{n}', String(groups + 1)),
+      )
       return `grouped into #${doc.active}`
     }
     case 'addMask': {
@@ -405,7 +476,11 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
       const i = pick(doc, def, raw)
       const count = doc.layers.length
       if (i > 0) doc.mergeDown(i)
-      if (doc.layers.length === count) throw fail(`layer #${i} cannot merge into the layer below it (both must be pixel layers of one group)`, def)
+      if (doc.layers.length === count)
+        throw fail(
+          `layer #${i} cannot merge into the layer below it (both must be pixel layers of one group)`,
+          def,
+        )
       return `merged into #${doc.active}`
     }
     case 'activeLayer':
@@ -421,7 +496,9 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
     case 'gradient': {
       pick(doc, def, raw)
       needPixels(doc, def)
-      const [a, b] = ((raw.colors as string[] | undefined) ?? ['foreground', 'background']).map((c) => rgbOf(env, c))
+      const [a, b] = ((raw.colors as string[] | undefined) ?? ['foreground', 'background']).map(
+        (c) => rgbOf(env, c),
+      )
       const [fx, fy] = raw.from as [number, number]
       const [tx, ty] = raw.to as [number, number]
       const dx = tx - fx
@@ -429,27 +506,46 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
       const len2 = dx * dx + dy * dy || 1
       const radial = raw.type === 'radial'
       const sel = doc.selection
-      doc.edit('gradient', (p) => {
-        for (let y = 0; y < p.height; y++)
-          for (let x = 0; x < p.width; x++) {
-            const q = y * p.width + x
-            const w = sel ? sel[q]! / 255 : 1
-            if (!w) continue
-            const px = x + 0.5 - fx
-            const py = y + 0.5 - fy
-            const t = Math.min(1, Math.max(0, radial ? Math.sqrt((px * px + py * py) / len2) : (px * dx + py * dy) / len2))
-            const i = q * 4
-            for (let c = 0; c < 3; c++) p.data[i + c] = p.data[i + c]! + (a![c]! + (b![c]! - a![c]!) * t - p.data[i + c]!) * w
-            p.data[i + 3] = p.data[i + 3]! + (255 - p.data[i + 3]!) * w
-          }
-      }, pixelLayer(doc))
+      doc.edit(
+        'gradient',
+        (p) => {
+          for (let y = 0; y < p.height; y++)
+            for (let x = 0; x < p.width; x++) {
+              const q = y * p.width + x
+              const w = sel ? sel[q]! / 255 : 1
+              if (!w) continue
+              const px = x + 0.5 - fx
+              const py = y + 0.5 - fy
+              const t = Math.min(
+                1,
+                Math.max(
+                  0,
+                  radial ? Math.sqrt((px * px + py * py) / len2) : (px * dx + py * dy) / len2,
+                ),
+              )
+              const i = q * 4
+              for (let c = 0; c < 3; c++)
+                p.data[i + c] =
+                  p.data[i + c]! + (a![c]! + (b![c]! - a![c]!) * t - p.data[i + c]!) * w
+              p.data[i + 3] = p.data[i + 3]! + (255 - p.data[i + 3]!) * w
+            }
+        },
+        pixelLayer(doc),
+      )
       return `gradient on #${doc.active}`
     }
     case 'shape': {
       pick(doc, def, raw)
       needPixels(doc, def)
       const [x0, y0, x1, y1] = boxOf(doc, def, raw)
-      const mask = (raw.shape === 'ellipse' ? ellipseMask : rectMask)(doc.width, doc.height, x0, y0, x1, y1)
+      const mask = (raw.shape === 'ellipse' ? ellipseMask : rectMask)(
+        doc.width,
+        doc.height,
+        x0,
+        y0,
+        x1,
+        y1,
+      )
       const rgb = rgbOf(env, (raw.color as string | undefined) ?? 'foreground')
       doc.edit('shapes', (p) => fillSelected(p, mask, rgb), pixelLayer(doc), [x0, y0, x1, y1])
       return `${raw.shape as string} on #${doc.active}`
@@ -481,19 +577,31 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
       let lowered = false
       for (let q = 0; q < mask.length && !lowered; q++) lowered = mask[q]! < data[q * 4 + 3]!
       if (!lowered)
-        throw fail(`the cut-out model found no background to remove in #${doc.active}: nothing changed`, def)
+        throw fail(
+          `the cut-out model found no background to remove in #${doc.active}: nothing changed`,
+          def,
+        )
       let clear = 0
-      doc.edit('removeBackground', (p) => {
-        for (let q = 0; q < mask.length; q++) {
-          p.data[q * 4 + 3] = Math.min(p.data[q * 4 + 3]!, mask[q]!)
-          if (!p.data[q * 4 + 3]) clear++
-        }
-      }, layer)
+      doc.edit(
+        'removeBackground',
+        (p) => {
+          for (let q = 0; q < mask.length; q++) {
+            p.data[q * 4 + 3] = Math.min(p.data[q * 4 + 3]!, mask[q]!)
+            if (!p.data[q * 4 + 3]) clear++
+          }
+        },
+        layer,
+      )
       return `background removed from #${doc.active}: ${Math.round((clear / mask.length) * 100)}% of it transparent`
     }
     case 'insertPicture': {
       const found = await env.library!(raw.name as string)
-      if (!found) throw fail(`no library picture "${raw.name as string}": use a name from picture_search`, def, 'target_not_found')
+      if (!found)
+        throw fail(
+          `no library picture "${raw.name as string}": use a name from picture_search`,
+          def,
+          'target_not_found',
+        )
       doc.addLayer(fitInto(found.pixels, doc.width, doc.height), found.title, 'libraryInsert')
       doc.target = 'pixels'
       return `picture ${JSON.stringify(found.title)} added as #${doc.active}`
@@ -503,9 +611,20 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
 }
 
 /** checks the whole batch, then applies it as one undo step; nothing changes when an op is rejected */
-export async function applyImageOps(doc: PictureDoc, ops: unknown, env: ApplyEnv = {}): Promise<ApplyResult> {
+export async function applyImageOps(
+  doc: PictureDoc,
+  ops: unknown,
+  env: ApplyEnv = {},
+): Promise<ApplyResult> {
   if (!Array.isArray(ops) || !ops.length)
-    return { failure: { index: 0, op: '?', error: 'ops must be a non-empty list of ops', reason: 'op_rejected' } }
+    return {
+      failure: {
+        index: 0,
+        op: '?',
+        error: 'ops must be a non-empty list of ops',
+        reason: 'op_rejected',
+      },
+    }
   const defs: OpDef[] = []
   let index = 0
   const failure = (err: OpError): ApplyResult => ({
@@ -534,7 +653,8 @@ export async function applyImageOps(doc: PictureDoc, ops: unknown, env: ApplyEnv
     const step = await doc.group(
       labelOf(defs[0]!, ops[0] as Raw),
       async () => {
-        for (; index < ops.length; index++) summary.push(await run(doc, defs[index]!, ops[index] as Raw, env))
+        for (; index < ops.length; index++)
+          summary.push(await run(doc, defs[index]!, ops[index] as Raw, env))
       },
       AI_PREFIX,
     )

@@ -11,6 +11,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ## Alpha release
 
 ### Not started
+
 - [ ] Sheets 40 MB CSV time budget (`e2e/web/sheets-large-csv.spec.ts`, 90 s): not a regression (a build from before the cutover fails the same way under the same load; quiet runs take 24–37 s; logs ../tmp/cutover-bugs-b/). The wall-time budget fails whenever the machine is loaded (load 25+); decide how the suite runs it alone on a quiet machine (its own serial step after the parallel run, or CI only) — the budget stays — 2026-11-17 perf/sheets-large-csv: profiled (spreadsheet.md, Large CSVs, One pass per journal); a Save right after the recovery capture of the same edits reuses its archive and repair (under load the Save ran the whole pass twice), the repair inflates large parts with the browser's zlib, the recovery-copy compare is a plain loop; quiet dev-server runs 22.7–34.6 s before, 20.1–30.4 s after. Left: the engine's row read, archive write, open and index (Rust), Univer's per-row table filter (0.4 s open, 1 s reopen), and Recent files reading every recent file's bytes on each refresh
 - [ ] Reuse audit, the copies left (2026-11-16; report: ../tmp/reuse-audit/REPORT.md, "Wave 3: deferred"): helpers two first opens would share only through the FileMenu chunk (taken back out after batch3, picture editor 95.2 > 93 KiB): preset shape paths (group 12), font faces from bytes (group 25), the design editor's list numbering, the first-open colour copies (Sheets themes, PDF annotations and forms, the SVG picker, the design editor's parseColor) — each needs a chunk both first opens already load; the PDF Modal, XFA warning, CJK region and artboard choice dialogs keep their own focus code (the spec focuses the first control, close button included); the copies in AnimatePanel and the video timeline CSS clones (after the motion round); the artboard `ui/Icon.svelte` wrapper; the image-editor Icon; modal shells not on `@gladoffice/ui/modal` (web shell dialogs, Docs ImageViewer and Paste Special, PDF Busy, image-editor BatchModal, MusicLibrary); artboard `formatColor` and `themeColors.ts`; the SVG standalone-entry hex parsing; the Font and XPS viewers' and Sheets' `new FontFace`
 
@@ -71,6 +72,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### Waiting on Claude quota
 
 ### Done
+
 - [x] Decided (coverage, 2026-11-17; owner 2026-11-17: A, follow the spec): Picture editor AI ops fill, gradient and shape with the mask as the paint target paint the mask in greys (`packages/image-editor` apply.ts `rgbOf`), but image-editor.md › AI says AI ops never paint the mask. Fixed: they always paint the layer's pixels (apply.ts), test in agent-ops.test.ts, spec image-editor.md › AI.
 - [x] Interactive slides (owner, 2026-11-17): number inputs and calculated result boxes in Slides (and the same controls in Website & App) — in Present a typed number updates the results at once; a result box holds a short formula over named inputs, on the shared safe expression evaluator (`@gladoffice/platform/expression`); editing shows the default values; PPTX and PDF export draw the current values as static text, HTML export keeps it live (moved to Alpha, owner 2026-11-17; spec: docs/spec/editors/presentation.md, Interactive slides; branch feat/interactive-slides) — done on feat/interactive-slides, waiting for the batch merge (unit, Chromium E2E e2e/web/interactive-slides.spec.ts, build and check-web-build green) (2026-11-17)
 - [x] Old video templates become Design templates with light motion (owner approved 2026-11-15, light motion 2026-11-16; template-semantics.md, Design templates from video templates) — done 2026-11-17: `tools/video-to-design.mjs` and the Vertical Post category (tmpl/static-pilot), 736 converted templates, and the old video templates retired from the Video library with the 15 redone ones kept (tmpl/video-retire), merged with motion/batch6 b522465f3d
@@ -603,6 +605,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [x] Renamed to GladOffice; `.glad`; fonts site `font0` (2026-10-15) — commit: 3d1dc067e3
 - [x] About and Privacy pages (2026-10-15) — commit: c565a7075b
 - [x] Template text in es, ja and ko (2026-10-15) — commit: 040536eefa
+
 ## Beta release
 
 ### Not started

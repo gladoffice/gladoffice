@@ -69,7 +69,9 @@ it('the modal hands back the edited picture on Apply and nothing on Cancel', asy
   const edited = openImageEditor({ src: new Blob(), lang: () => 'en' })
   await opened()
   await fireEvent.keyDown(document.body, { key: 'Delete' })
-  await waitFor(() => expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull())
+  await waitFor(() =>
+    expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull(),
+  )
   await fireEvent.click(document.querySelector('[data-pe-apply]')!)
   expect((await edited)?.blob.type).toBe('image/png')
   expect(encoded.at(-1)!.data[3]).toBe(0)
@@ -95,7 +97,9 @@ async function openEdited() {
   void result.then(() => (settled = true))
   await opened()
   await fireEvent.keyDown(document.body, { key: 'Delete' })
-  await waitFor(() => expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull())
+  await waitFor(() =>
+    expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull(),
+  )
   return { result, settled: () => settled }
 }
 const question = () => document.querySelector('[data-pe-discard-question]')
@@ -160,16 +164,26 @@ it("Open in a new tab hands back the modal's picture with its unsaved changes", 
   await fireEvent.click(screen.getByText('Cancel'))
   await plain
   // untouched: the picture as it came, nothing unsaved
-  const untouched = openImageEditor({ src: new Blob(), lang: () => 'en', openInTab: 'Open in a new tab' })
+  const untouched = openImageEditor({
+    src: new Blob(),
+    lang: () => 'en',
+    openInTab: 'Open in a new tab',
+  })
   await opened()
   await fireEvent.click(screen.getByText('Open in a new tab'))
   expect(await untouched).toMatchObject({ width: 4, newTab: true, unsaved: false })
   expect(document.querySelector('[data-image-editor-modal]')).toBeNull()
   // an edit travels with it and the tab opens unsaved
-  const edited = openImageEditor({ src: new Blob(), lang: () => 'en', openInTab: 'Open in a new tab' })
+  const edited = openImageEditor({
+    src: new Blob(),
+    lang: () => 'en',
+    openInTab: 'Open in a new tab',
+  })
   await opened()
   await fireEvent.keyDown(document.body, { key: 'Delete' })
-  await waitFor(() => expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull())
+  await waitFor(() =>
+    expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull(),
+  )
   await fireEvent.click(document.querySelector('[data-pe-new-tab]')!)
   const result = await edited
   expect(result).toMatchObject({ newTab: true, unsaved: true })
@@ -195,13 +209,16 @@ it('every dictionary has every key', async () => {
   })
   const langs = Object.keys(files).filter((f) => !f.endsWith('/en.ts'))
   expect(langs.length).toBe(20)
-  for (const file of langs) expect(Object.keys(files[file]!.default).sort()).toEqual(Object.keys(en).sort())
+  for (const file of langs)
+    expect(Object.keys(files[file]!.default).sort()).toEqual(Object.keys(en).sort())
 })
 
 it("the modal's Undo and Redo buttons step through its edits, and Apply hands back what is left", async () => {
   const { result } = await openEdited()
-  const undo = () => document.querySelector<HTMLButtonElement>('[data-image-editor-modal] [data-pe-undo]')!
-  const redo = () => document.querySelector<HTMLButtonElement>('[data-image-editor-modal] [data-pe-redo]')!
+  const undo = () =>
+    document.querySelector<HTMLButtonElement>('[data-image-editor-modal] [data-pe-undo]')!
+  const redo = () =>
+    document.querySelector<HTMLButtonElement>('[data-image-editor-modal] [data-pe-redo]')!
   expect(redo().disabled).toBe(true)
   await fireEvent.click(undo())
   await waitFor(() => expect(undo().disabled).toBe(true))

@@ -315,21 +315,18 @@ describe('layer and paint ops', () => {
 
   // spec image-editor.md, AI: paint ops paint the layer's pixels, never its mask, even while
   // the mask is the user's paint target (owner decision, 2026-11-17)
-  it(
-    'fill, gradient and shape paint the pixels, not the mask, while the mask is the target',
-    async () => {
-      const doc = new PictureDoc(40, 30, solid(40, 30, [0, 255, 0, 255]))
-      await ok(doc, [{ op: 'addMask' }])
-      doc.target = 'mask'
-      await ok(doc, [
-        { op: 'fill', color: '#000000' },
-        { op: 'gradient', from: [0, 0], to: [39, 0], colors: ['#000000', '#000000'] },
-        { op: 'shape', shape: 'rectangle', x: 0, y: 0, width: 10, height: 10, color: '#000000' },
-      ])
-      expect(at(doc.layers[0]!.mask!.pixels, 5, 15)[0]).toBe(255)
-      expect(at(doc.layers[0]!.pixels, 5, 15)).toEqual([0, 0, 0, 255])
-    },
-  )
+  it('fill, gradient and shape paint the pixels, not the mask, while the mask is the target', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [0, 255, 0, 255]))
+    await ok(doc, [{ op: 'addMask' }])
+    doc.target = 'mask'
+    await ok(doc, [
+      { op: 'fill', color: '#000000' },
+      { op: 'gradient', from: [0, 0], to: [39, 0], colors: ['#000000', '#000000'] },
+      { op: 'shape', shape: 'rectangle', x: 0, y: 0, width: 10, height: 10, color: '#000000' },
+    ])
+    expect(at(doc.layers[0]!.mask!.pixels, 5, 15)[0]).toBe(255)
+    expect(at(doc.layers[0]!.pixels, 5, 15)).toEqual([0, 0, 0, 255])
+  })
 
   it('shape paints a filled rectangle or ellipse in its box', async () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
