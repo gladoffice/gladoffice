@@ -192,3 +192,59 @@
     transform: translateY(0);
   }
 }
+
+/* The library button right after Quick access (Editor families › Library button); Music's
+   library button is the reference */
+.gladoffice-library-button.gladoffice-library-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height);
+  min-width: var(--control-height);
+  margin: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.gladoffice-library-button.gladoffice-library-button:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.gladoffice-library-button.gladoffice-library-button:focus-visible {
+  outline: 2px solid var(--tool-accent, var(--accent));
+  outline-offset: 1px;
+}
+
+.gladoffice-library-button.gladoffice-library-button svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 760px) {
+  .gladoffice-library-button-label.gladoffice-library-button-label {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .gladoffice-library-button.gladoffice-library-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
