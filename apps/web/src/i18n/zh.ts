@@ -579,7 +579,7 @@ export default {
   svgAssetsAllStyles: '全部风格',
   svgAssetsAllCategories: '全部类别',
   svgAssetsStyleFlatCut: '扁平剪纸',
-  svgAssetsStyleMonoLine: '等宽线条',
+  svgAssetsStyleMonoLine: '单线描',
   svgAssetsStyleRoundedCartoon: '圆润卡通',
   svgAssetsStyleShadedGame: '游戏光影',
   svgAssetsCategoryPeople: '人物',

@@ -2640,7 +2640,7 @@ export default {
   'Could not load SVG assets': '无法加载SVG素材',
   'Loading SVG assets…': '正在加载SVG素材…',
   'Flat cut-paper': '扁平剪纸',
-  'Mono-line': '等宽线条',
+  'Mono-line': '单线描',
   'Rounded cartoon': '圆润卡通',
   'Shaded game': '游戏光影',
   People: '人物',
