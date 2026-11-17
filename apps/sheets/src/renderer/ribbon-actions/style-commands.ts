@@ -483,14 +483,20 @@ export function handleStyleCommand(
           primary?.actualRow ?? range.getRow(),
           primary?.actualColumn ?? range.getColumn(),
         )
-        if (argument === 'time') {
-          cell.setValue(serial - Math.floor(serial))
-          cell.setNumberFormat('h:mm')
-        } else {
-          // 1904-system workbooks store serials 1462 days lower
-          const dayShift = ctx.lazyWorkbookRef.current?.file.date1904 === true ? 1462 : 0
-          cell.setValue(Math.floor(serial) - dayShift)
-          cell.setNumberFormat('yyyy/m/d')
+        // the value and its format are one undo step, as one keystroke in Excel
+        const undoBatch = beginUndoBatch(runtime, { userAction: true })
+        try {
+          if (argument === 'time') {
+            cell.setValue(serial - Math.floor(serial))
+            cell.setNumberFormat('h:mm')
+          } else {
+            // 1904-system workbooks store serials 1462 days lower
+            const dayShift = ctx.lazyWorkbookRef.current?.file.date1904 === true ? 1462 : 0
+            cell.setValue(Math.floor(serial) - dayShift)
+            cell.setNumberFormat('yyyy/m/d')
+          }
+        } finally {
+          undoBatch.settle()
         }
         return
       }
