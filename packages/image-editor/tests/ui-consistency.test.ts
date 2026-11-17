@@ -52,8 +52,9 @@ describe('UI consistency', () => {
       // the stylesheet itself comes with the shell's tokens (apps/web/src/main.ts)
       expect(source).toMatch(/class="[^"]*\bgladoffice-form\b/)
     }
-    // no local rule fights them: no own border, radius or appearance on a field
-    expect(rule(style(library), '.pe-library-search {')).not.toMatch(/border|height|background/)
+    // no local rule fights them: no own border, radius or appearance on a field (the
+    // library's search is the shared gallery frame's, docs/spec/gallery-frame.md)
+    expect(style(library)).not.toContain('.pe-library-search')
     expect(rule(style(batch), '\n  select {')).not.toMatch(/font:/)
   })
 
@@ -130,7 +131,13 @@ describe('UI consistency', () => {
   })
 
   it('the editor keeps the one shared focus ring', () => {
-    for (const [path, source] of Object.entries(sources))
-      expect(style(source).includes(':focus-visible'), path).toBe(false)
+    for (const [path, source] of Object.entries(sources)) {
+      // the library's cards ring their picture as every gallery's cards do (the template
+      // gallery's and the SVG assets'; docs/spec/gallery-frame.md, Look)
+      const own = path.endsWith('/library/LibraryBrowser.svelte')
+        ? style(source).replace(/\.pe-library-item:focus-visible[^{]*\{[^}]*\}/g, '')
+        : style(source)
+      expect(own.includes(':focus-visible'), path).toBe(false)
+    }
   })
 })

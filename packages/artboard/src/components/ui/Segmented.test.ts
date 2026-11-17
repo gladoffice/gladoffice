@@ -12,22 +12,38 @@ import Segmented from './Segmented.svelte'
 afterEach(() => document.body.replaceChildren())
 
 const css = readFileSync(join(import.meta.dirname, '..', '..', 'theme.css'), 'utf8')
+const shared = readFileSync(
+  join(import.meta.dirname, '..', '..', '..', '..', 'ui', 'src', 'tokens.css'),
+  'utf8',
+)
 
 /** the custom properties of the first rule whose selector starts with `selector` */
-function block(selector: string): Record<string, string> {
-  const start = css.indexOf(selector)
+function block(source: string, selector: string): Record<string, string> {
+  const start = source.indexOf(selector)
   if (start < 0) throw new Error(`no rule ${selector}`)
-  const open = css.indexOf('{', start)
-  const body = css.slice(open + 1, css.indexOf('}', open))
+  const open = source.indexOf('{', start)
+  const body = source.slice(open + 1, source.indexOf('}', open))
   const props: Record<string, string> = {}
-  // a shared token's var() reads as its fallback, that token's own value (theme.test.ts)
   for (const [, name, value] of body.matchAll(/(--[\w-]+):\s*([^;]+);/g))
-    props[name!] = value!.trim().replace(/^var\(--[\w-]+, (#[0-9a-f]+)\)$/i, '$1')
+    props[name!] = value!.trim()
   return props
 }
 
-const light = block('.gladoffice-artboard {')
-const themes = { light, dark: { ...light, ...block(".gladoffice-artboard[data-theme='dark'] {") } }
+// the island loads tokens.css with the theme: a shared token's var() reads as that token
+// in the theme (theme.test.ts)
+const sharedLight = block(shared, '\n:root {')
+const sharedDark = { ...sharedLight, ...block(shared, "\n[data-theme='dark'] {") }
+const resolved = (props: Record<string, string>, tokens: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(props).map(([name, value]) => {
+      const token = /^var\((--[\w-]+)\)$/.exec(value)?.[1]
+      return [name, token && tokens[token] ? tokens[token] : value]
+    }),
+  )
+const lightRaw = block(css, '.gladoffice-artboard {')
+const darkRaw = { ...lightRaw, ...block(css, ".gladoffice-artboard[data-theme='dark'] {") }
+const light = resolved(lightRaw, sharedLight)
+const themes = { light, dark: resolved(darkRaw, sharedDark) }
 
 it("the chosen segment's border reaches 3:1 against the track in both themes", () => {
   for (const [name, tokens] of Object.entries(themes)) {

@@ -53,7 +53,9 @@ exactly as before (its unit tests, E2E and the visual-diff harness are unchanged
   chrome tokens where the frame sits in `.gladoffice-artboard` (the template gallery and
   the artboard editors), with the shell tokens (`packages/ui/src/tokens.css`) as their
   fallbacks elsewhere; never raw colours. Light and dark, RTL (logical properties; the
-  fold and the chip row mirror), `cursor: pointer` on every control, visible focus.
+  fold and the chip row mirror), `cursor: pointer` on every control, visible focus: the
+  shared ring (shell.md, UI consistency), except that a card rings its picture in the
+  accent, as the template gallery's cards do.
 - **Keyboard:** every category, filter and card is a focusable control; Tab moves through
   rail, search, filters and grid; Enter or Space on a card chooses it (as a click);
   Escape closes the dialog (the native `<dialog>`).
