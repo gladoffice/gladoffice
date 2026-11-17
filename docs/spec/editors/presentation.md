@@ -56,7 +56,7 @@ offers design sizes in a design, slide sizes in a deck and nothing on a website 
     the list (the editor's `Segmented`); it starts on the document's own orientation
     (portrait for a square one), shows every size in that orientation, and flipping it
     turns the chosen size too. Created copies take the switch's orientation.
-  Acceptance (`data/presets.test.ts`): `no two presets of a kind share a size in either
+    Acceptance (`data/presets.test.ts`): `no two presets of a kind share a size in either
 orientation`, `a design lists paper sizes first`, `every preset turns to the other
 orientation and a square one stays`, `a named size turns its size or ratio with the
 orientation`; (`components/dialogs/ResizeDialog.test.ts`) `the orientation switch turns

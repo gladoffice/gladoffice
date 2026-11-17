@@ -1,13 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import {
-  NEW_SIZES,
-  canResize,
-  resizePresets,
-  sizeParam,
-  startOrientation,
-  turned,
-} from './presets'
+import { NEW_SIZES, canResize, resizePresets, sizeParam, startOrientation, turned } from './presets'
 
 const KINDS = ['design', 'deck', 'video'] as const
 /** a size's key in either orientation */

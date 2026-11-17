@@ -1,8 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
-import type { SizePreset } from '../types'
-
 export type Orientation = 'portrait' | 'landscape'
+
+/** A size Resize offers (docs/spec/editors/presentation.md, Size presets). */
+export type SizePreset = {
+  /** stable id, unique in the catalogue */
+  id: string
+  /** English name, translated; `{size}` stands for `size` in the chosen orientation */
+  name: string
+  /** in its usual orientation */
+  width: number
+  height: number
+  /** paper, print, social, presentation, web or video */
+  category: string
+  /** the size or ratio a name holds, in the usual orientation: [a, b, separator] */
+  size?: [number, number, ':' | ' × ']
+  /** English uses, translated and shown under the size */
+  hint?: string
+}
 
 /**
  * The size catalogue (docs/spec/editors/presentation.md, Size presets): each size once, in

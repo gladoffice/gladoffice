@@ -5,9 +5,7 @@
 import { expect, test } from '@playwright/test'
 import { editor, featureVideo, featureVideoOff } from './helpers'
 
-test('a new design opens A4 portrait and More opens Resize with design sizes', async ({
-  page,
-}) => {
+test('a new design opens A4 portrait and More opens Resize with design sizes', async ({ page }) => {
   await page.goto('/new/design')
   const frame = await editor(page, 'design')
   await expect(frame.getByText('794 × 1123 px')).toBeVisible()
@@ -25,7 +23,7 @@ test('a new design opens A4 portrait and More opens Resize with design sizes', a
   await expect(dialog.locator('[data-preset]').first()).toHaveAttribute('data-preset', 'a3')
 })
 
-test('a new video\'s More opens Resize with video sizes', async ({ page }) => {
+test("a new video's More opens Resize with video sizes", async ({ page }) => {
   test.skip(!featureVideo, featureVideoOff)
   await page.goto('/new/video')
   const frame = await editor(page, 'design')

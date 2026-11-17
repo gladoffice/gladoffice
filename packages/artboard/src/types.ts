@@ -1767,20 +1767,3 @@ export interface Template extends TemplateMeta {
   /** a video template's film look and motion blur (docs/spec/motion/film-post.md) */
   film?: FilmSettings
 }
-
-/** A size Resize offers (docs/spec/editors/presentation.md, Size presets). */
-export type SizePreset = {
-  /** stable id, unique in the catalogue */
-  id: string
-  /** English name, translated; `{size}` stands for `size` in the chosen orientation */
-  name: string
-  /** in its usual orientation */
-  width: number
-  height: number
-  /** paper, print, social, presentation, web or video */
-  category: string
-  /** the size or ratio a name holds, in the usual orientation: [a, b, separator] */
-  size?: [number, number, ':' | ' × ']
-  /** English uses, translated and shown under the size */
-  hint?: string
-}

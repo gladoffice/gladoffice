@@ -10,8 +10,8 @@
     startOrientation,
     turned,
     type Orientation,
+    type SizePreset,
   } from '../../data/presets'
-  import type { SizePreset } from '../../types'
   import { resolveKind } from '../../export/html/kind'
   import { resizedCopy } from '../../utils/resize'
   import { getEditorConfig } from '../config'
