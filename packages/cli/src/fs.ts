@@ -161,7 +161,8 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
   const { pictureConverter } = await import('./formats/picture-convert')
   const pictures = pictureConverter()
   try {
-    return await repairPackage(bytes, kind, { convertPicture: pictures.convert })
+    // Node's DecompressionStream is no faster than fflate (the browser's is)
+    return await repairPackage(bytes, kind, { convertPicture: pictures.convert, inflate: null })
   } finally {
     await pictures.close()
     const missed = pictures.missed()
