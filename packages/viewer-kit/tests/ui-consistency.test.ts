@@ -157,3 +157,37 @@ it('the video player and the Audio dialogs take the shared form controls', () =>
       /\.au-dialog \{[^}]*border: 1px solid var\(--border\);\s*border-radius: var\(--radius-lg\);/,
     )
 })
+
+it('native controls of the media editors and viewers sit in gladoffice-form containers', () => {
+  // UI sweep 2026-11-17: no select, range or number field keeps the browser's own look
+  const containers: [string, string][] = [
+    ['apps/audio/src/AudioEditor.svelte', 'class="au-editor gladoffice-form"'],
+    ['apps/music/src/MusicEditor.svelte', 'class="gladoffice-music gladoffice-form"'],
+    ['apps/code/src/CodeEditor.svelte', 'class="code-toolbar gladoffice-file-row gladoffice-form"'],
+    ['packages/ebook/src/EbookViewer.svelte', 'class="eb-appearance gladoffice-form"'],
+    ['packages/ebook/src/EbookViewer.svelte', 'class="eb-foot gladoffice-form"'],
+    ['apps/svg/src/components/PropertiesPanel/NumericProperty.svelte', "'gladoffice-form'"],
+  ]
+  for (const [file, container] of containers) expect(read(file), file).toContain(container)
+  // no local rule draws those selects again
+  expect(read('apps/code/src/code.css')).toMatch(
+    /\.code-syntax \{\s*margin-inline-start: auto;\s*\}/,
+  )
+  expect(read('packages/ebook/src/EbookViewer.svelte')).toMatch(
+    /\.eb-row select \{\s*cursor: pointer;\s*\}/,
+  )
+})
+
+it('SVG secondary text reaches 4.5:1 on its own backgrounds', () => {
+  // UI sweep 2026-11-17: the artboard label on the canvas grey, the layers hint, the
+  // segmented controls on the --bg-hover-strong track in dark (secondary text is 4.29:1 there)
+  const css = read('apps/svg/src/styles/global.css')
+  const rule = (selector: string) => {
+    const at = css.lastIndexOf(`${selector} {`)
+    return css.slice(at, css.indexOf('}', at))
+  }
+  expect(rule('.gladoffice-svg .artboard-label')).toContain('color: var(--text-secondary)')
+  expect(css).not.toMatch(/\.layers-heading span:last-child \{\s*opacity/)
+  for (const selector of ['mode-switch', 'segmented-control', 'paint-kind-tabs'])
+    expect(rule(`.gladoffice-svg .${selector} button`), selector).not.toContain('--text-secondary')
+})

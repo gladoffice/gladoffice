@@ -549,7 +549,7 @@
             {#each TRANSFORM_FIELDS.slice(5) as definition (definition.name)}
               {@render transformField(definition)}
             {/each}
-            <div class="property-field anchor-property-field">
+            <div class="property-field anchor-property-field gladoffice-form">
               <span>{t('props.anchor')}</span>
               <span class="anchor-input-pair">
                 {@render anchorInput('x', sharedValue(nodes.map((node) => node.transform.anchorX)))}

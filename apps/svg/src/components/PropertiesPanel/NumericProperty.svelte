@@ -35,7 +35,15 @@
   let mergeKey = ''
 </script>
 
-<div class={['property-field', keyframe && 'is-animatable', keyframe?.animated && 'is-animated']}>
+<!-- the number field is the shared form control: no spin buttons (shell.md, UI consistency) -->
+<div
+  class={[
+    'property-field',
+    'gladoffice-form',
+    keyframe && 'is-animatable',
+    keyframe?.animated && 'is-animated',
+  ]}
+>
   <span>{label}</span>
   <span class="property-input-wrap"
     ><input
