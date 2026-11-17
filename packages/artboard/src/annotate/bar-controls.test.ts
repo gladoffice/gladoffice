@@ -61,14 +61,14 @@ async function open(over: Partial<ArtboardEditorContext> = {}) {
   })
   handle.setAi(true)
   flushSync()
-  await fireEvent.click($('[data-annotate-open]')!)
+  await fireEvent.click($('[data-command="toolbar.top.Annotate for AI"]')!)
   flushSync()
   return handle
 }
 const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)
 /** a pin placed with the layer at page point (x, y) */
 async function pin(x: number, y: number) {
-  await fireEvent.click($('[data-annotate-tool="pin"]')!, { detail: 1 })
+  await fireEvent.click($('[data-command="annotate.Pin"]')!, { detail: 1 })
   await fireEvent.pointerDown($('[data-annotate-layer]')!, {
     clientX: editor.pan.x + x * editor.zoom,
     clientY: editor.pan.y + y * editor.zoom,
@@ -79,21 +79,21 @@ async function pin(x: number, y: number) {
 
 it('Red, Blue and Green colour the next marks', async () => {
   const handle = await open()
-  const colour = (id: string) => $(`[data-annotate-color="${id}"]`)!
-  expect(colour('red').getAttribute('aria-checked')).toBe('true')
-  await fireEvent.click(colour('green'))
+  const colour = (command: 'annotate.Red' | 'annotate.Green') => $(`[data-command="${command}"]`)!
+  expect(colour('annotate.Red').getAttribute('aria-checked')).toBe('true')
+  await fireEvent.click(colour('annotate.Green'))
   flushSync()
   expect(annotate.color).toBe('green')
-  expect(colour('green').getAttribute('aria-checked')).toBe('true')
-  expect(colour('red').getAttribute('aria-checked')).toBe('false')
+  expect(colour('annotate.Green').getAttribute('aria-checked')).toBe('true')
+  expect(colour('annotate.Red').getAttribute('aria-checked')).toBe('false')
   await pin(100, 100)
-  await fireEvent.click(colour('red'))
+  await fireEvent.click(colour('annotate.Red'))
   flushSync()
-  expect(colour('red').getAttribute('aria-checked')).toBe('true')
+  expect(colour('annotate.Red').getAttribute('aria-checked')).toBe('true')
   await pin(200, 200)
   // a marker stroke takes the colour too
-  await fireEvent.click(colour('green'))
-  await fireEvent.click($('[data-annotate-tool="rect"]')!, { detail: 1 })
+  await fireEvent.click(colour('annotate.Green'))
+  await fireEvent.click($('[data-command="annotate.Rectangle"]')!, { detail: 1 })
   const layer = $('[data-annotate-layer]')!
   const at = (x: number, y: number) => ({
     clientX: editor.pan.x + x * editor.zoom,
@@ -112,7 +112,7 @@ it('Red, Blue and Green colour the next marks', async () => {
 it('Done leaves annotate mode and keeps the marks', async () => {
   const handle = await open()
   await pin(100, 100)
-  await fireEvent.click($('[data-annotate-done]')!)
+  await fireEvent.click($('[data-command="annotate.Done"]')!)
   flushSync()
   expect(annotate.active).toBe(false)
   expect($('[data-annotate-bar]')).toBeNull()
@@ -122,7 +122,7 @@ it('Done leaves annotate mode and keeps the marks', async () => {
 
 it('Clear removes the marks being drawn', async () => {
   const handle = await open()
-  const clear = () => $<HTMLButtonElement>('[data-annotate-clear]')!
+  const clear = () => $<HTMLButtonElement>('[data-command="annotate.Clear"]')!
   // nothing to clear yet
   expect(clear().disabled).toBe(true)
   await pin(100, 100)
@@ -147,9 +147,9 @@ it('Clear after Send removes the sent marks, which an AI can then no longer read
   expect(annotate.sent).not.toBeNull()
   expect($('[data-annotate-layer]')!.hasAttribute('data-faded')).toBe(true)
   // back in annotate mode, Clear takes the faded set away
-  await fireEvent.click($('[data-annotate-open]')!)
+  await fireEvent.click($('[data-command="toolbar.top.Annotate for AI"]')!)
   flushSync()
-  await fireEvent.click($('[data-annotate-clear]')!)
+  await fireEvent.click($('[data-command="annotate.Clear"]')!)
   flushSync()
   expect([annotate.set, annotate.sent, annotate.faded]).toEqual([null, null, false])
   expect($('[data-annotate-layer]')!.hasAttribute('data-faded')).toBe(false)

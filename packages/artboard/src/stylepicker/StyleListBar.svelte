@@ -57,23 +57,24 @@
       aria-pressed={anyStyle}
       onclick={onAny}
       data-any-style
+      data-command="stylepicker.list.Any style"
     >
       <Icon icon={RotateCcw} size={13} />{t('Any style')}
     </button>
     <span class="divider" aria-hidden="true"></span>
   {/if}
   {#if mode === 'similar'}
-    <button type="button" class="back" onclick={onBackSimilar}
+    <button type="button" class="back" data-command="stylepicker.list.Back" onclick={onBackSimilar}
       ><Icon icon={ArrowLeft} size={14} />{t('Back')}</button
     >
-    <p class="list-title">
+    <p class="list-title" data-list-title>
       {t('More like {name}', { name: similarName! })}
     </p>
   {:else if mode === 'session'}
-    <button type="button" class="back" onclick={onCloseSession}
+    <button type="button" class="back" data-command="stylepicker.list.Back" onclick={onCloseSession}
       ><Icon icon={ArrowLeft} size={14} />{t('Back')}</button
     >
-    <p class="list-title">
+    <p class="list-title" data-list-title>
       {sessionDone ? t('Styles for you') : t('Which do you like more?')}
     </p>
   {:else if mode === 'search' || mode === 'filtered'}

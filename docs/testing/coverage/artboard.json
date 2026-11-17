@@ -3113,8 +3113,7 @@
         "packages/artboard/src/components/toolbar/chart-options.test.ts › Chart elements: the axis titles",
         "packages/artboard/src/components/toolbar/chart-options.test.ts › a pie offers data labels"
       ],
-      "status": "partial",
-      "note": "axis titles, data labels and gridlines tested; the Legend options have no per-option data-command (Segmented in components/ui takes one command per option and there is no entry id per legend position)"
+      "status": "covered"
     },
     {
       "id": "toolbar.chart.Data labels",
@@ -7046,6 +7045,18 @@
       "note": "via annotate.close() (Esc on the bar); the Done click itself untested"
     },
     {
+      "id": "annotate.Send",
+      "label": "Send to AI",
+      "surface": "annotate",
+      "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
+      "manual": true,
+      "tests": [
+        "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes and leaves with Esc"
+      ],
+      "status": "covered",
+      "note": "manual: its label is conditional (Send to AI / Send to {name}), no source regex finds it"
+    },
+    {
       "id": "gallery.filters.Made with",
       "label": "Made with",
       "surface": "gallery",
@@ -7108,8 +7119,8 @@
       "status": "covered"
     },
     {
-      "id": "gallery.Search",
-      "label": "Search",
+      "id": "gallery.Retry",
+      "label": "Retry",
       "surface": "gallery",
       "defined": "packages/artboard/src/gallery/TemplateGallery.svelte",
       "tests": [

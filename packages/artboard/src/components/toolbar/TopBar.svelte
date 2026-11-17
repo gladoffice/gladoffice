@@ -130,6 +130,7 @@
         aria-label={t('Annotate for AI')}
         aria-pressed={annotate.active}
         data-annotate-open
+        data-command="toolbar.top.Annotate for AI"
         onclick={() => annotate.toggle()}
         class="annotate {annotate.active ? 'active' : ''}"
       >

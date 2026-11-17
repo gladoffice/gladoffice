@@ -90,6 +90,7 @@
   class="artboard-preview-handle"
   class:dragging={dragging === 'width'}
   data-preview-handle
+  data-command="responsive.preview.Preview width"
   style:left="{right + 6}px"
   style:top="{top}px"
   style:width="8px"
@@ -117,6 +118,7 @@
   class="artboard-preview-handle"
   class:dragging={dragging === 'height'}
   data-preview-height-handle
+  data-command="responsive.preview.Preview height"
   style:left="{left + (preview.width * editor.zoom - across) / 2}px"
   style:top="{bottom + 6}px"
   style:width="{across}px"
