@@ -33,7 +33,6 @@ import en from '../src/knowledge/i18n/en'
 import { headLinks } from '../src/knowledge/lib/head'
 import { INDEX_IDS, allowMissing, makeLinks, pathOf } from '../src/knowledge/lib/links'
 import { makeModel } from '../src/knowledge/lib/model'
-import { appNameHtml } from '../src/knowledge/lib/parts'
 import { knowledgeSitemap, sitemapLanguages } from '../src/knowledge/lib/sitemap'
 import { linkTargets, renderText, targetKind, TextError } from '../src/knowledge/lib/text'
 import { REPO } from '../src/lib/paths.mjs'
@@ -102,7 +101,9 @@ describe('knowledge site', () => {
     else expect([...missing].sort()).toEqual([])
   })
 
-  it('every app slug maps to an editor kind and a new link', () => {
+  it('every app slug maps to an editor kind and a new link', async () => {
+    // lib/parts reads .cache/knowledge.json when it loads: import it after beforeAll wrote it
+    const { appNameHtml } = await import('../src/knowledge/lib/parts')
     for (const slug of APP_SLUGS) {
       const { kind, card } = APP_TABLE[slug]
       expect(DATA.editors[kind], slug).toBeDefined()
