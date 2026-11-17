@@ -13,7 +13,7 @@ exactly as before (its unit tests, E2E and the visual-diff harness are unchanged
 
 - **`@gladoffice/ui/gallery-dialog.css`**: the dialog the frame sits in. `.gallery-dialog`
   is `min(1600px, 100vw − 32px)` wide and `min(1000px, 100vh − 48px)` high, padding 0, a
-  flex column when open, with the shell dialog's box (border, 14px radius, modal shadow,
+  flex column when open, with the shell dialog's box (border, `--radius-lg`, the dialog frame's radius, modal shadow,
   surface, overlay backdrop; tokens only). `.gallery-dialog-body` scrolls with a 20px
   padding; `.gallery-dialog-close` is the close button at the top end corner (12px, above
   the content). The template gallery's dialog (`#template-gallery`) takes these classes in

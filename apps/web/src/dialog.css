@@ -1,15 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* The shell dialogs' frame and the About dialog, shared by the app and the static site
-   pages, which show the same About dialog (docs/spec/shell.md, Top bar). */
+/* The shell dialogs and the About dialog, shared by the app and the static site pages,
+   which show the same About dialog (docs/spec/shell.md, Top bar). Their frame (border,
+   radius, padding, title bar, close button, actions) is the shared one,
+   @gladoffice/ui/dialog-frame.css (shell.md, UI consistency); this file keeps their size
+   and body layout. */
 .shell-dialog {
-  --shell-dialog-padding: 27px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-modal-strong);
-  padding: var(--shell-dialog-padding);
+  --shell-dialog-padding: 20px;
   max-width: min(480px, calc(100vw - 32px));
-  background: var(--surface);
-  color: var(--text);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overflow-wrap: anywhere;
@@ -38,6 +35,7 @@
 .kind-dialog {
   --accent: var(--file-color);
   --accent-dark: color-mix(in oklab, var(--file-color) 82%, var(--text));
+  --on-accent: var(--file-on, var(--surface));
 }
 /* Docs, Sheets and PDF: their File button's colour, not Home's text colour of the kind */
 .kind-dialog.docs {
@@ -49,33 +47,20 @@
 .kind-dialog.pdf {
   --file-color: var(--gladoffice-pdf-accent);
 }
-.kind-dialog .primary-button {
-  color: var(--file-on, var(--surface));
-}
-.shell-dialog::backdrop {
-  background: var(--color-bg-overlay);
-}
-.shell-dialog h2 {
-  font-size: 19px;
-}
+/* the body text: the title bar above and the actions below give the space around it */
 .shell-dialog p {
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.7;
-  margin: 15px 0 25px;
+  margin: 0;
 }
-.ai-dialog-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 15px;
+.shell-dialog p + p {
+  margin-top: 10px;
 }
 .about-dialog {
   width: 420px;
 }
 .shell-dialog p.about-version {
-  margin: 4px 0 0;
   color: var(--text);
   font-size: 14px;
   font-weight: 550;
@@ -97,7 +82,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 18px;
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
   font-size: 14px;

@@ -51,9 +51,10 @@
 .shell-dialog h2 {
   margin: 0;
   font-family: inherit;
-  font-weight: 650;
-  letter-spacing: -0.1px;
-  line-height: normal;
+  /* the dialog frame's title (@gladoffice/ui/dialog-frame.css) over a page's own headings */
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.3;
   text-wrap: wrap;
 }
 .about-links li + li {

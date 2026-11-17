@@ -89,7 +89,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
 <dialog
   id="about-dialog"
-  class="shell-dialog about-dialog"
+  class="shell-dialog gladoffice-dialog about-dialog"
   aria-labelledby="about-title"
   bind:this={dialog}
   onclose={() => (open = false)}
@@ -98,11 +98,14 @@
     if (pressedOutside && outside(event)) dialog?.close()
   }}
 >
-  <div class="ai-dialog-heading">
-    <h2 id="about-title">{text('aboutGladOffice')}</h2>
-    <button class="icon-button" aria-label={text('close')} onclick={() => dialog?.close()}
-      >{@html trustedHtml(icon('close'))}</button
-    >
+  <div class="gladoffice-dialog-header">
+    <h2 id="about-title" class="gladoffice-dialog-title">{text('aboutGladOffice')}</h2>
+    <button
+      type="button"
+      class="gladoffice-dialog-close"
+      aria-label={text('close')}
+      onclick={() => dialog?.close()}
+    ></button>
   </div>
   <p class="about-version" id="about-version">
     {versionLabel[0]}<bdi dir="ltr">{shown}</bdi>{versionLabel[1]}
