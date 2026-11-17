@@ -36,16 +36,17 @@ function reviewTab(view: View) {
   view.target.querySelector<HTMLButtonElement>('[data-ribbon-tab="review"]')!.click()
   flushSync()
 }
+/** a Review ribbon control by its coverage id (data-command `review.<key>`) */
 const command = (view: View, key: string) =>
-  view.target.querySelector<HTMLButtonElement>(`[data-review-command="${key}"]`)!
-function menuItem(view: View, opener: string, label: string) {
-  command(view, opener).click()
+  view.target.querySelector<HTMLButtonElement>(`[data-command="review.${key}"]`)!
+function menuItem(view: View, opener: string, value: string) {
+  view.target.querySelector<HTMLButtonElement>(`[data-opens="review.${opener}"]`)!.click()
   flushSync()
-  const item = [...view.target.querySelectorAll<HTMLButtonElement>('[data-rb-panel] button')].find(
-    (button) => button.textContent?.replace(' ✓', '').trim() === label,
-  )!
-  expect(item, label).toBeDefined()
-  item.click()
+  const item = view.target.querySelector<HTMLButtonElement>(
+    `[data-rb-panel] [data-command="review.${opener}"][data-value="${value}"]`,
+  )
+  expect(item, value).not.toBeNull()
+  item!.click()
   flushSync()
 }
 /** "Keep new gone end": " new" a tracked insertion, "gone " a tracked deletion. */
@@ -80,7 +81,7 @@ it('Docs Review Markup views show and hide tracked insertions and deletions', as
       ['Original', 'original', true, false],
       ['All Markup', 'all', true, true],
     ] as const) {
-      menuItem(view, 'ribbonRevDisplay', label)
+      menuItem(view, 'ribbonRevDisplay', mode)
       expect(view.controller.revisionDisplay).toBe(mode)
       expect(app.classList.contains(`rev-display-${mode}`)).toBe(mode !== 'all')
       expect(shown(view, '.doc-del'), label).toEqual([del])
@@ -114,7 +115,7 @@ it('Docs Review Next and Previous change select each change, switching a hiding 
   flushSync()
   expect(selected()).toBe(' new')
   // No Markup hides the deletion: going to it shows All Markup first, then selects it
-  menuItem(view, 'ribbonRevDisplay', 'No Markup')
+  menuItem(view, 'ribbonRevDisplay', 'none')
   editor.commands.setTextSelection(1)
   command(view, 'ribbonNextChange').click()
   flushSync()
@@ -148,24 +149,25 @@ async function commented() {
 }
 const savedComments = async (view: View) =>
   (await parseDocx((await view.controller.serializeDocument()).bytes)).comments
-const buttonIn = (root: ParentNode, label: string) =>
-  [...root.querySelectorAll<HTMLButtonElement>('button')].find(
-    (button) => button.textContent?.trim() === label,
+/** the Resolve / Reopen control of the comments pane (panel.comments-resolve) */
+const buttonIn = (root: ParentNode, value: 'resolve' | 'reopen') =>
+  root.querySelector<HTMLButtonElement>(
+    `[data-command="panel.comments-resolve"][data-value="${value}"]`,
   )!
 
 it('Docs Comments Reopen brings a resolved thread back as open, in the pane and the saved file', async () => {
   const { view, controller, pane } = await commented()
-  buttonIn(pane, 'Resolve').click()
+  buttonIn(pane, 'resolve').click()
   flushSync()
   expect(controller.comments.every((comment) => comment.done)).toBe(true)
   expect(pane.querySelector('.comment-thread')).toBeNull()
-  pane.querySelector<HTMLButtonElement>('.comments-resolved-toggle')!.click()
+  pane.querySelector<HTMLButtonElement>('[data-opens="panel.comments-resolved"]')!.click()
   flushSync()
-  buttonIn(pane, 'Reopen').click()
+  buttonIn(pane, 'reopen').click()
   flushSync()
   expect(controller.comments.map((comment) => !!comment.done)).toEqual([false, false, false])
-  expect(pane.querySelector('.comments-resolved-toggle')).toBeNull()
-  expect(buttonIn(pane, 'Resolve')).toBeDefined()
+  expect(pane.querySelector('[data-opens="panel.comments-resolved"]')).toBeNull()
+  expect(buttonIn(pane, 'resolve')).not.toBeNull()
   expect((await savedComments(view)).map((comment) => !!comment.done)).toEqual([
     false,
     false,
@@ -176,7 +178,7 @@ it('Docs Comments Reopen brings a resolved thread back as open, in the pane and 
 it('Docs Comments Delete reply removes only that reply, in the pane and the saved file', async () => {
   const { view, controller, pane, parent } = await commented()
   const reply = pane.querySelectorAll<HTMLElement>('.comment-reply')[0]
-  reply.querySelector<HTMLButtonElement>('.comment-card-del')!.click()
+  reply.querySelector<HTMLButtonElement>('[data-command="panel.comments-delete-reply"]')!.click()
   flushSync()
   expect(controller.comments.map((comment) => comment.text)).toEqual([
     'Parent note',

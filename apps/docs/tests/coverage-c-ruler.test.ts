@@ -3,6 +3,7 @@
 // paragraph and the section, and the saved file carries them (docs/testing/coverage.md).
 import { expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import { closeHistory } from '@tiptap/pm/history'
 import { unzipSync } from 'fflate'
 import { parseDocx, readSections } from '@gladoffice/docx-engine'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
@@ -20,12 +21,9 @@ async function openRuler() {
   flushSync()
   view.target.querySelector<HTMLButtonElement>('[data-ribbon-tab="view"]')!.click()
   flushSync()
-  const button = [...view.target.querySelectorAll<HTMLButtonElement>('.ribbon-body button')].find(
-    (item) => item.textContent?.trim() === 'Ruler',
-  )!
-  button.click()
+  view.target.querySelector<HTMLButtonElement>('[data-command="view.ribbonRuler"]')!.click()
   flushSync()
-  const ruler = view.target.querySelector<HTMLElement>('.ruler')!
+  const ruler = view.target.querySelector<HTMLElement>('[data-command="view.ruler-add-tab"]')!
   expect(ruler).not.toBeNull()
   vi.spyOn(ruler, 'getBoundingClientRect').mockReturnValue(
     DOMRect.fromRect({ x: LEFT, y: 10, width: PX, height: 24 }),
@@ -66,7 +64,7 @@ it('Docs ruler click adds a left tab stop to the paragraph and the saved file', 
 
 it('Docs ruler adds a stop of the type picked with the tab-type button', async () => {
   const { view, ruler } = await openRuler()
-  const type = ruler.querySelector<HTMLButtonElement>('.ruler-tab-type')!
+  const type = ruler.querySelector<HTMLButtonElement>('[data-command="view.ruler-tab-type"]')!
   flushSync(() => type.click())
   flushSync(() => type.click())
   expect(type.textContent).toBe('⌐')
@@ -93,7 +91,10 @@ it('Docs ruler drags a tab stop off the ruler to remove it, and undo brings it b
   mouse(ruler, 'click', xAt(view, 5760))
   await new Promise((resolve) => setTimeout(resolve, 0))
   expect(stops(view)).toHaveLength(2)
-  const stop = ruler.querySelector<HTMLElement>('.ruler-tab')!
+  // the removal is its own undo step however fast the gestures follow each other
+  const { editor } = view.controller
+  editor.view.dispatch(closeHistory(editor.state.tr))
+  const stop = ruler.querySelector<HTMLElement>('[data-command="view.ruler-tab-move"]')!
   expect(stop.getAttribute('aria-valuenow')).toBe('2880')
   mouse(stop, 'mousedown', xAt(view, 2880))
   mouse(document, 'mousemove', xAt(view, 2880), 90)
@@ -112,7 +113,7 @@ it('Docs ruler margin drag and keys change the section margins and the saved sec
   const { view, ruler } = await openRuler()
   const { marginLeft, marginRight } = section(view)
   const handle = (side: 'left' | 'right') =>
-    ruler.querySelector<HTMLElement>(`.ruler-margin-handle[data-side="${side}"]`)!
+    ruler.querySelector<HTMLElement>(`[data-command="view.ruler-margin"][data-side="${side}"]`)!
   const start = xAt(view, marginLeft)
   mouse(handle('left'), 'mousedown', start)
   mouse(document, 'mousemove', start + (720 * PX) / pageWidth(view))

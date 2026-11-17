@@ -17,20 +17,18 @@ it('Docs Set Default Paste opens AutoCorrect and its choice becomes the default 
   flushSync()
   view.target.querySelector<HTMLButtonElement>('[data-testid="ribbon-paste-menu"]')!.click()
   await tick()
-  const item = [...view.target.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
-    (button) => button.textContent?.trim() === translate('en', 'ribbonSetDefaultPaste'),
-  )!
-  item.click()
+  view.target.querySelector<HTMLButtonElement>('[data-command="home.set-default-paste"]')!.click()
   await vi.waitFor(() =>
     expect(view.target.querySelector('[role="dialog"]')?.textContent).toContain(
       translate('en', 'appAcTitle'),
     ),
   )
   const dialog = view.target.querySelector<HTMLElement>('[role="dialog"]')!
-  const merge = [...dialog.querySelectorAll('label')].find((label) =>
-    label.textContent?.includes(translate('en', 'appPasteMergeFormat')),
-  )!
-  merge.querySelector<HTMLInputElement>('input[type="radio"]')!.click()
+  dialog
+    .querySelector<HTMLInputElement>(
+      '[data-command="dialog.autocorrect-paste-default"][data-value="merge"]',
+    )!
+    .click()
   flushSync()
   expect(defaultPasteMode()).toBe('merge')
   setDefaultPasteMode('source')

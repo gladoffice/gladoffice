@@ -30,6 +30,7 @@
 </script>
 
 <Frame
+  command="dialog.set-numbering-value"
   title={t('ribbonSetNumberingValue')}
   class="list-value-dialog"
   {editor}

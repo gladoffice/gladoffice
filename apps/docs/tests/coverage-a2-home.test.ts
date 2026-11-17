@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import JSZip from 'jszip'
 import { parseDocx } from '@gladoffice/docx-engine'
-import { setModuleLang, translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
 import { MULTILEVEL_LIBRARY } from '../src/renderer/list-presets'
@@ -89,11 +89,10 @@ async function docs(text: string) {
   )
   editor.commands.setTextSelection({ from: 1, to: 1 + text.length })
   flushSync()
-  const button = (key: StringKey, scope: ParentNode = target) =>
-    [...scope.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) =>
-        b.getAttribute('aria-label') === translate('en', key) ||
-        b.textContent?.trim() === translate('en', key),
+  /** a control by its coverage id (data-command), and a value when one id has several */
+  const button = (command: string, value?: string, scope: ParentNode = target) =>
+    scope.querySelector<HTMLButtonElement>(
+      `[data-command="${command}"]${value === undefined ? '' : `[data-value="${value}"]`}`,
     )!
   const click = async (element: HTMLElement) => {
     element.click()
@@ -111,22 +110,22 @@ it('a2 Show/hide formatting marks puts the show-marks class on the document zoom
   const { target, button, click } = await docs('Marks')
   const zoom = () => target.querySelector('.doc-zoom')!
   expect(zoom().classList.contains('show-marks')).toBe(false)
-  await click(button('ribbonShowMarks'))
+  await click(button('home.show-marks'))
   expect(zoom().classList.contains('show-marks')).toBe(true)
-  expect(button('ribbonShowMarks').getAttribute('aria-pressed')).toBe('true')
-  await click(button('ribbonShowMarks'))
+  expect(button('home.show-marks').getAttribute('aria-pressed')).toBe('true')
+  await click(button('home.show-marks'))
   expect(zoom().classList.contains('show-marks')).toBe(false)
 })
 
 it.each([
-  ['ribbonCaseSentence', 'hELLO wORLD. aNOTHER one', 'Hello world. Another one'],
-  ['ribbonCaseLower', 'Hello WORLD', 'hello world'],
+  ['sentence', 'hELLO wORLD. aNOTHER one', 'Hello world. Another one'],
+  ['lower', 'Hello WORLD', 'hello world'],
 ] as const)(
   'a2 Change Case %s rewrites the selected text and undo restores it',
   async (key, text, expected) => {
-    const { editor, button, click } = await docs(text)
-    await click(button('ribbonChangeCase'))
-    await click(button(key))
+    const { target, editor, button, click } = await docs(text)
+    await click(target.querySelector<HTMLButtonElement>('[data-opens="home.case"]')!)
+    await click(button('home.case', key))
     expect(editor.state.doc.textContent).toBe(expected)
     editor.commands.undo()
     expect(editor.state.doc.textContent).toBe(text)
@@ -137,7 +136,7 @@ it('a2 Decrease Font Size steps the selection down one size through the ribbon b
   const { editor, button, click } = await docs('Smaller')
   editor.commands.setMark('docTextStyle', { sizeHalfPoints: 24 })
   flushSync()
-  await click(button('ribbonShrinkFont'))
+  await click(button('home.shrink-font'))
   expect(editor.getAttributes('docTextStyle').sizeHalfPoints).toBe(
     Math.round(stepFontSize(12, -1, 'en') * 2),
   )
@@ -145,9 +144,9 @@ it('a2 Decrease Font Size steps the selection down one size through the ribbon b
 })
 
 it('a2 Multilevel list gallery turns the paragraph into a list whose saved definition is the preset', async () => {
-  const { target, editor, click, save } = await docs('Multilevel item')
+  const { target, editor, button, click, save } = await docs('Multilevel item')
   await click(target.querySelector<HTMLButtonElement>('[data-paragraph-menu="multiLib"]')!)
-  await click(target.querySelector<HTMLButtonElement>('.list-gallery-card-multi')!)
+  await click(button('home.multiLib'))
   const item = editor.state.doc.firstChild!
   expect(item.type.name).toBe('docListItem')
   expect(item.attrs).toMatchObject({ kind: 'ordered', ilvl: 0 })
@@ -171,23 +170,17 @@ it('a2 Multilevel list gallery turns the paragraph into a list whose saved defin
 it('a2 Define New Multilevel List writes the edited level into the saved numbering', async () => {
   const { target, editor, button, click, save } = await docs('Defined item')
   await click(target.querySelector<HTMLButtonElement>('[data-paragraph-menu="multiLib"]')!)
-  await click(
-    [...target.querySelectorAll<HTMLButtonElement>('.list-gallery-define')].find(
-      (b) => b.textContent?.trim() === `${translate('en', 'ribbonDefineNewList')}…`,
-    )!,
-  )
+  await click(target.querySelector<HTMLButtonElement>('[data-opens="dialog.define-multilevel"]')!)
   const dialog = await vi.waitFor(() => {
     const found = document.querySelector<HTMLElement>('[role="dialog"]')
     expect(found).not.toBeNull()
     return found!
   })
-  const format = dialog.querySelector<HTMLInputElement>(
-    `input[aria-label="${translate('en', 'ribbonListFormatText')}"]`,
-  )!
+  const format = dialog.querySelector<HTMLInputElement>('[data-field="lvlText"]')!
   format.value = 'Part %1:'
   format.dispatchEvent(new Event('input', { bubbles: true }))
   flushSync()
-  await click(button('ribbonOk', dialog))
+  await click(button('dialog.define-multilevel', undefined, dialog))
   expect(document.querySelector('[role="dialog"]')).toBeNull()
   expect(editor.state.doc.firstChild!.type.name).toBe('docListItem')
   const { parsed, zip } = await save()

@@ -134,13 +134,14 @@
     {#if open}
       <div data-rb-panel="" class="spacing-menu paste-menu" role="menu">
         {#each modes as [mode, key] (mode)}
-          <button role="menuitem" onclick={() => paste(mode)}
+          <button role="menuitem" data-command={`home.paste-${mode}`} onclick={() => paste(mode)}
             ><Icon kind={mode} size={16} />{translate(lang, key)}</button
           >
         {/each}
         <div class="spacing-menu-sep"></div>
         <button
           role="menuitem"
+          data-command="home.paste-special"
           onclick={() => {
             onOpen(false)
             special = true
@@ -151,6 +152,7 @@
         {#if onPasteDefaults}
           <button
             role="menuitem"
+            data-command="home.set-default-paste"
             onclick={() => {
               onOpen(false)
               onPasteDefaults?.()
