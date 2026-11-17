@@ -98,6 +98,14 @@ visual reference; this spec is what the built site must do.
   smile). Hovering it or focusing it from the keyboard (`:focus-visible`) redraws the smile
   like the top bar's logo, from the same rule in `apps/web/src/topbar.css`
   (`.gladoffice-logo-link`), which `prefers-reduced-motion` turns off; the pointer is a hand.
+  The lockup is the top bar logo's, in `em` so every language and font size works, CJK
+  included (owner, 2026-11-17): the logo's name is 77 logo units to the em, so the mark box
+  is 1.247em, ends 0.312em before the name and has its centre 0.358em above the baseline, on
+  the middle of the name's letters as in the bar; its margins leave a box of no height, so
+  the mark never makes the sentence's line taller, and `white-space: nowrap` keeps the mark
+  with its name. Acceptance (`e2e/styles-site/knowledge.spec.ts`): `the intro's logo sits on
+  its name like the top bar's logo, scaled to the text` (the centres within 1 px, the ring and
+  the gap within 1 px of the bar's scaled by the name's size, the line height unchanged).
   The rest of the sentence stays plain text outside the link, wherever `{brand}` sits in a
   language. Acceptance (`apps/styles-site/tests/knowledge-brand.test.ts`): `the intro's logo
   and name are one link to home with the shared smile hook`, `the shared smile rule plays on
@@ -734,6 +742,11 @@ the page script is one cached file`.
   background and "Open GladOffice" is a pill in the text colour. The rules live with the bar
   (`apps/web/src/topbar.css`, class `site-nav-open` from `apps/web/src/topbar.ts`), so the
   app's static pages, the styles site and the Knowledge site all get them.
+- **Solid bar and menus** (owner bug, 2026-11-17). The language list, the Knowledge menu and
+  the phone's menu of site links are opaque `var(--surface)` panels with a border and
+  `--shadow-menu`, in light and dark, with or without today's theme sheet: the sheets are the
+  styles site's, so a Knowledge build served alone has none, and the bar then keeps the app's
+  colours (styles-site.md, Top bar, The bar and its menus are always solid; `bar.css`).
 
 ## Page list
 

@@ -29,13 +29,22 @@
 .glad-brand {
   color: inherit;
   text-decoration: none;
+  /* the mark never wraps away from its name */
+  white-space: nowrap;
 }
+/* the top bar logo's lockup (apps/web/src/logo.ts) in em, whatever the sentence's size or
+   font: its name is 77 logo units to the em, so the 96-unit mark box is 1.247em, ends 24
+   units (0.312em) before the name and has its centre, the ring's, 27.53 units (0.358em) above
+   the baseline, on the middle of the name's letters as in the bar. The margins leave a box of
+   no height at the mark's centre, so the mark never makes the line taller. */
 .glad-brand .gladoffice-logo-mark {
+  --mark: 1.247em;
   display: inline-block;
-  width: 1.4em;
-  height: 1.4em;
-  margin-inline-end: 12px;
-  vertical-align: middle;
+  width: var(--mark);
+  height: var(--mark);
+  margin-block: calc(var(--mark) / -2);
+  margin-inline-end: 0.312em;
+  vertical-align: 0.358em;
 }
 .glad-toggle {
   flex: none;
