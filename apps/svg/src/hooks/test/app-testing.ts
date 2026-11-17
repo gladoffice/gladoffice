@@ -3,11 +3,11 @@
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { vi } from 'vitest'
-import App from '../App.svelte'
-import { makeProject, rect } from '../bones/testing'
-import type { BoneNode } from '../bones/types'
-import { Editor, type EditorMode } from '../store/editor.svelte'
-import { enterMode } from '../store/mode'
+import App from '../../App.svelte'
+import { makeProject, rect } from '../../bones/testing'
+import type { BoneNode } from '../../bones/types'
+import { Editor, type EditorMode } from '../../store/editor.svelte'
+import { enterMode } from '../../store/mode'
 
 /**
  * The artboard is 800 × 600 and drawn at 800 × 600 client pixels from the page's corner, so a

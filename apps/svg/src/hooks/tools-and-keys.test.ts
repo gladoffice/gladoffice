@@ -5,7 +5,7 @@ import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SceneNode } from '../model/types'
-import { mountApp, stubCanvasLayout } from './app-testing'
+import { mountApp, stubCanvasLayout } from './test/app-testing'
 
 beforeEach(stubCanvasLayout)
 afterEach(() => {
