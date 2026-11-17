@@ -131,3 +131,53 @@ it('secondary text tokens reach 4.5:1 on every chrome surface in both themes', (
       for (const bg of surfaces)
         expect(ratio(set[fg]!, set[bg]!), `${theme} ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5)
 })
+
+it('the dialog frame carries zero specificity and the shared values', () => {
+  const css = read('../src/dialog-frame.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  const selectors = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim())
+  expect(selectors.length).toBeGreaterThan(8)
+  for (const selector of selectors)
+    for (const part of topLevel(selector))
+      expect(part.trim(), selector).toMatch(/^:where\(\.gladoffice-dialog[\w-]*\)/)
+  const rule = (selector: string) => {
+    const open = css.indexOf(`${selector} {`)
+    expect(open, selector).toBeGreaterThanOrEqual(0)
+    return css.slice(open, css.indexOf('}', open))
+  }
+  const frame = rule(':where(.gladoffice-dialog)')
+  for (const value of [
+    'padding: 20px',
+    'border: 1px solid var(--border)',
+    'border-radius: var(--radius-lg)',
+    'box-shadow: var(--shadow-modal-strong)',
+  ])
+    expect(frame).toContain(value)
+  expect(rule(':where(.gladoffice-dialog-title)')).toContain('font-size: var(--text-lg)')
+  expect(rule(':where(.gladoffice-dialog-close)')).toContain('width: 28px')
+  expect(rule(':where(.gladoffice-dialog-actions)')).toContain('justify-content: flex-end')
+  expect(rule(':where(.gladoffice-dialog-actions) :where(button)')).toContain('min-height: 32px')
+  expect(rule(':where(.gladoffice-dialog-actions) :where(.gladoffice-dialog-primary)')).toContain(
+    'background: var(--accent)',
+  )
+  expect(read('../package.json')).toContain('"./dialog-frame.css": "./src/dialog-frame.css"')
+  expect(read('../../../apps/web/src/main.ts')).toContain(
+    "import '@gladoffice/ui/dialog-frame.css'",
+  )
+})
+
+it('tooltips take one look and one timing', () => {
+  expect(tokens).toContain('--tooltip-font: 12px/1.45 var(--font-ui);')
+  expect(tokens).toContain('--tooltip-radius: var(--radius-md);')
+  expect(tokens).toContain('--tooltip-max-width: 280px;')
+  for (const path of ['../src/screentip.css', '../../../apps/web/src/home.css']) {
+    const css = read(path)
+    expect(css, path).toContain('font: var(--tooltip-font)')
+    expect(css, path).toContain('border-radius: var(--tooltip-radius)')
+    expect(css, path).toContain('var(--tooltip-max-width)')
+  }
+  const timing = read('../src/tooltip-timing.ts')
+  expect(timing).toContain('export const TOOLTIP_DELAY_MS = 500')
+  expect(timing).toContain('export const TOOLTIP_RESHOW_MS = 100')
+  expect(read('../src/screentip.ts')).toContain("from './tooltip-timing'")
+  expect(read('../src/screentip.ts')).not.toMatch(/const (INITIAL|RESHOW)_DELAY_MS = \d/)
+})
