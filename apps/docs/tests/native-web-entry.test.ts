@@ -464,11 +464,20 @@ it("Docs browser entry hands File › Export's HTML to the workspace control wit
   const view = await open()
   await editorReady()
   const original = await view.handle.save()
-  expect(view.handle.exportFormats!().map((format) => format.id)).toEqual(['pdf', 'images', 'html'])
+  expect(view.handle.exportFormats!().map((format) => format.id)).toEqual([
+    'pdf',
+    'images',
+    'html',
+    'epub',
+  ])
   const file = await view.handle.exportAs!('html')
   expect(file).toMatchObject({ name: 'Source.html', mimeType: 'text/html' })
   expect(new TextDecoder().decode(file.bytes)).toContain('Original document.')
   // handed back, not written: the shell decides where the export goes
+  expect(view.ctx.exportFile).not.toHaveBeenCalled()
+  // File › Export › EPUB with no dialog, the option group's settings passed through
+  const epub = await view.handle.exportAs!('epub', { settings: { toc: false } })
+  expect(epub).toMatchObject({ name: 'Source.epub', mimeType: 'application/epub+zip' })
   expect(view.ctx.exportFile).not.toHaveBeenCalled()
   await expect(view.handle.exportAs!('docx')).rejects.toMatchObject({ code: 'unsupported' })
   expect(await view.handle.save()).toEqual(original)
