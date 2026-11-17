@@ -45,7 +45,8 @@ describe('hit sizes', () => {
     const coarse = (source: string) => {
       const at = source.indexOf('@media (pointer: coarse)')
       expect(at).toBeGreaterThan(0)
-      return source.slice(at, source.indexOf('\n  }\n', at))
+      // a selector list wrapped over several lines reads as one
+      return source.slice(at, source.indexOf('\n  }\n', at)).replace(/\s+\)/g, ')')
     }
     for (const [source, selector] of [
       [editor, 'button)'],

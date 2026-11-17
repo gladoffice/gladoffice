@@ -259,14 +259,6 @@
   }
   .pe-library-search {
     width: 100%;
-    box-sizing: border-box;
-    height: 30px;
-    padding: 0 8px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-6, 6px);
-    background: var(--surface);
-    color: inherit;
-    font: inherit;
   }
   .pe-library-filters,
   .pe-library-colours,

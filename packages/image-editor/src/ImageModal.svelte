@@ -172,6 +172,10 @@
 
 <style>
   .pe-modal {
+    /* the Image kind colour, as in the editor (docs/spec/shell.md, UI consistency) */
+    --accent: var(--kind-image-accent, var(--color-btn-primary));
+    --accent-dark: var(--kind-image-accent-hover, var(--color-btn-primary-hover));
+    --on-accent: var(--kind-image-on-accent, var(--color-btn-primary-text));
     position: fixed;
     inset: 0;
     z-index: 1000;
@@ -229,11 +233,11 @@
   .pe-primary {
     padding: 0 14px;
     border: 0;
-    background: var(--color-btn-primary);
-    color: var(--color-btn-primary-text);
+    background: var(--accent);
+    color: var(--on-accent, var(--surface));
   }
   .pe-primary:hover:not(:disabled) {
-    background: var(--color-btn-primary-hover);
+    background: var(--accent-dark);
   }
   .pe-note {
     padding: 16px;

@@ -57,7 +57,8 @@ it('the form controls carry zero specificity and inherit the font', () => {
 })
 
 it('the File trigger outranks blanket button rules', () => {
-  const css = read('../src/file-menu.css')
+  // a selector wrapped before its `>` reads as one line
+  const css = read('../src/file-menu.css').replace(/\n\s*>/g, ' >')
   const doubled =
     '.gladoffice-file-menu.gladoffice-file-menu > .gladoffice-file-menu-trigger.gladoffice-file-menu-trigger'
   expect(css).toContain(`${doubled} {\n  background: var(--file-menu-background);`)
@@ -66,7 +67,9 @@ it('the File trigger outranks blanket button rules', () => {
   )
   // Image's blanket hover rule leaves the trigger alone, and Image sets its kind colour.
   const image = read('../../image-editor/src/ImageEditor.svelte')
-  expect(image).toContain('button:hover:not(:disabled, .gladoffice-file-menu-trigger)')
+  expect(image).toContain(
+    'button:hover:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-access-button)',
+  )
   expect(image).toContain('--accent: var(--kind-image-accent')
 })
 

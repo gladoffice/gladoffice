@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
+  import '@gladoffice/ui/form-controls.css'
   import { ChevronDown } from './vendor/lucide/icons'
   import Icon from './Icon.svelte'
   import type { PictureDoc } from './doc'
@@ -301,7 +302,7 @@
 {/snippet}
 
 <div
-  class="pe-root"
+  class="pe-root gladoffice-form"
   bind:this={ed.root}
   data-image-editor
   data-pe-starting={ed.starting && start ? '' : undefined}
@@ -493,6 +494,8 @@
           .pe-rail,
           .pe-layers,
           .pe-status,
+          .pe-start,
+          .pe-notices,
           .pe-popup
         )
         button
@@ -511,30 +514,42 @@
     border-radius: var(--radius-6, 6px);
     background: none;
   }
-  /* a popup's rows (src/editor/PopupMenus.svelte): they outrank the shared button rule above */
-  .pe-root :global(.pe-popup button) {
+  /* a popup's rows (src/editor/PopupMenus.svelte): they outrank the shared button rule above
+     and take the File menu's rows, 29 px (shell.md, UI consistency: Menus) */
+  .pe-root :global(.pe-popup :where(button)) {
     justify-content: flex-start;
     gap: 8px;
     width: 100%;
+    height: auto;
+    min-height: 29px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 5px;
     white-space: nowrap;
   }
-  /* never the shared File trigger: it keeps the kind colour on hover (shell.md, UI consistency) */
-  .pe-root :global(button:hover:not(:disabled, .gladoffice-file-menu-trigger)) {
+  /* never the shared File trigger or the quick-access buttons: they keep their own colours
+     (shell.md, UI consistency) */
+  .pe-root
+    :global(
+      button:hover:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-access-button)
+    ) {
     background: var(--bg-hover);
   }
-  .pe-root :global(button:disabled) {
+  .pe-root
+    :global(button:disabled:not(.gladoffice-file-menu-trigger, .gladoffice-quick-access-button)) {
     opacity: var(--disabled-opacity, 0.5);
   }
   .pe-root :global(.pe-text-button) {
     border-color: var(--border);
   }
+  /* primaries in the kind colour (shell.md, UI consistency: Primary buttons) */
   .pe-root :global(.pe-primary) {
     border: 0;
-    background: var(--color-btn-primary);
-    color: var(--color-btn-primary-text);
+    background: var(--accent);
+    color: var(--on-accent, var(--surface));
   }
   .pe-root :global(.pe-primary:hover:not(:disabled)) {
-    background: var(--color-btn-primary-hover);
+    background: var(--accent-dark);
   }
   .pe-body {
     flex: 1;
@@ -548,7 +563,7 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    background: var(--surface-sunken, var(--surface-subtle));
+    background: var(--canvas);
   }
   canvas {
     display: block;
@@ -576,7 +591,7 @@
     overflow: auto;
     padding: 12px;
     border: 1px solid var(--border);
-    border-radius: var(--radius-8, 8px);
+    border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow-menu);
   }
@@ -626,6 +641,8 @@
             .pe-rail,
             .pe-layers,
             .pe-status,
+            .pe-start,
+            .pe-notices,
             .pe-popup
           )
           button

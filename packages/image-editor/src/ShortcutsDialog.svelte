@@ -76,7 +76,8 @@
     max-height: 100%;
     overflow: auto;
     padding: 16px 20px 20px;
-    border-radius: var(--radius-12, 12px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     background: var(--surface);
     color: var(--color-text-primary);
     box-shadow: var(--shadow-modal-strong);

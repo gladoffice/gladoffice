@@ -5,6 +5,7 @@
      ./batch.ts, which the shell's Batch convert runs too (conversions.md 10). -->
 <script lang="ts">
   import type { OfficeFile } from '@gladoffice/platform'
+  import '@gladoffice/ui/form-controls.css'
   import { canEncode, QUALITY_START, PICTURE_FORMATS } from '../convert'
   import Icon from '../Icon.svelte'
   import type { ToolContext } from '../tools/context'
@@ -138,7 +139,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="pe-batch" {onkeydown} data-pe-batch>
+<div class="pe-batch gladoffice-form" {onkeydown} data-pe-batch>
   <h3>{ctx.t('batchConvert')}</h3>
   <input
     bind:this={input}
@@ -320,7 +321,6 @@
     min-width: 0;
     box-sizing: border-box;
     height: 28px;
-    font: inherit;
     cursor: pointer;
   }
   .pe-batch-sub {
@@ -359,11 +359,11 @@
   }
   .pe-primary {
     border: 0;
-    background: var(--color-btn-primary);
-    color: var(--color-btn-primary-text);
+    background: var(--accent);
+    color: var(--on-accent, var(--surface));
   }
   .pe-primary:hover:not(:disabled) {
-    background: var(--color-btn-primary-hover);
+    background: var(--accent-dark);
   }
   .pe-batch-files {
     margin: 0;
