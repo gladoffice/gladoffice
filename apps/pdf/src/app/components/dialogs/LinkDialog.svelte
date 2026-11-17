@@ -41,7 +41,14 @@
 <Modal title={t('dialogs.link.title')} testId="link-dialog" {onClose}>
   <div class="pdf-fields">
     <label class="choice">
-      <input type="radio" name="link" value="uri" bind:group={kind} class="radio" />
+      <input
+        type="radio"
+        name="link"
+        value="uri"
+        bind:group={kind}
+        class="radio"
+        data-command="dialog.link.uri"
+      />
       {t('dialogs.link.web')}
     </label>
     {#if kind === 'uri'}
@@ -52,13 +59,21 @@
           {@attach (input) => input.focus()}
           autofocus
           data-testid="link-url"
+          data-command="dialog.link.url"
           class={input}
           bind:value={uri}
         />
       </label>
     {/if}
     <label class="choice">
-      <input type="radio" name="link" value="page" bind:group={kind} class="radio" />
+      <input
+        type="radio"
+        name="link"
+        value="page"
+        bind:group={kind}
+        class="radio"
+        data-command="dialog.link.page"
+      />
       {t('dialogs.link.page')}
     </label>
     {#if kind === 'page'}
@@ -74,7 +89,7 @@
   </div>
   <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
-    <Button variant="primary" disabled={!ready} onclick={submit} testId="link-submit">
+    <Button variant="primary" disabled={!ready} onclick={submit} testId="link-submit" command="dialog.link">
       {t('dialogs.link.submit')}
     </Button>
   </div>

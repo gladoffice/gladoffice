@@ -111,7 +111,7 @@
               </p>
             {/if}
             {#each replies as r (r.index)}
-              <div class="reply">
+              <div class="reply" data-testid={`comment-${g.pageIndex}-${r.index}`}>
                 <div class="meta">
                   <span class="author">{r.author || t('comments.anonymous')}</span>
                   <span class="spacer"></span>
@@ -120,6 +120,7 @@
                     type="button"
                     title={t('comments.delete')}
                     class="delete-reply"
+                    data-command="comments.delete.reply"
                     onclick={(event) => {
                       event.stopPropagation();
                       void annotationActions.remove(g.pageIndex, r.index);
@@ -147,6 +148,7 @@
                 <button
                   type="button"
                   class="reply-submit"
+                  data-command="comments.reply.submit"
                   onclick={() => void submitReply(g.pageIndex, a)}
                   data-testid="reply-submit">{t('comments.reply')}</button
                 >
@@ -156,6 +158,7 @@
                 <button
                   type="button"
                   class="reply-link"
+                  data-command="comments.reply"
                   onclick={(event) => {
                     event.stopPropagation();
                     replyTo = a.name;
@@ -165,6 +168,7 @@
                 <button
                   type="button"
                   class="delete"
+                  data-command="comments.delete"
                   onclick={(event) => {
                     event.stopPropagation();
                     void annotationActions.remove(g.pageIndex, a.index);

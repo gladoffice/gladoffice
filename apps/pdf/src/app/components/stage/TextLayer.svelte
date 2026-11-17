@@ -234,6 +234,7 @@
       entries={[
         {
           label: t('view.copyImage'),
+          command: 'view-image-menu.copyImage',
           testId: 'image-copy',
           onSelect: () => {
             const image = annotationStore.getState().imageSelection;
@@ -242,6 +243,7 @@
         },
         {
           label: t('view.saveImageAs'),
+          command: 'view-image-menu.saveImageAs',
           testId: 'image-save-as',
           onSelect: () => {
             const image = annotationStore.getState().imageSelection;

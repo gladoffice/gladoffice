@@ -142,6 +142,7 @@
                     type="number"
                     step="0.5"
                     data-testid={`prop-${k}`}
+                    data-command={`properties-panel.image-geometry.${k}`}
                     class="number-input"
                     defaultValue={Math.round(image.bounds[key] * 100) / 100}
                     onblur={(event) => {

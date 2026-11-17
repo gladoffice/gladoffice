@@ -6,6 +6,7 @@ import { fireEvent, waitFor } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
+import { command } from './helpers/commands';
 import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
 import TextLayer from '@/app/components/stage/TextLayer.svelte';
 import AnnotLayer from '@/app/components/stage/AnnotLayer.svelte';
@@ -289,14 +290,12 @@ it('comments panel deletes a reply and a root comment with its replies, with und
   const roots = () => live().filter((a) => !a.inReplyTo);
   const replies = () => live().filter((a) => a.inReplyTo);
   expect(replies().map((a) => a.contents)).toEqual(['First reply', 'Second reply']);
-  const replyButtons = view.getByTestId('comment-0-0').querySelectorAll('.delete-reply');
-  expect(replyButtons).toHaveLength(2);
-  flushSync(() => fireEvent.click(replyButtons[0]!));
+  const first = replies().find((a) => a.contents === 'First reply')!;
+  const reply = view.getByTestId(`comment-0-${first.index}`);
+  flushSync(() => fireEvent.click(command('comments.delete.reply', reply)));
   await committed(5);
   expect(replies().map((a) => a.contents)).toEqual(['Second reply']);
-  flushSync(() =>
-    fireEvent.click(view.getByTestId('comment-0-0').querySelector<HTMLElement>('.delete')!),
-  );
+  flushSync(() => fireEvent.click(command('comments.delete', view.getByTestId('comment-0-0'))));
   await committed(6);
   expect(roots().map((a) => a.contents)).toEqual(['Other']);
   expect(replies()).toHaveLength(0);

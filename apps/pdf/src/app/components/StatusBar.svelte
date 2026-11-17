@@ -56,6 +56,7 @@
         aria-label={t('status.previousPage')}
         data-tip={t('status.previousPage')}
         data-testid="page-previous"
+        data-command="status.previousPage"
         class={iconButton}
         disabled={currentPage <= 0}
         onclick={() => viewStore.getState().goToPage(currentPage - 1)}
@@ -65,6 +66,7 @@
       <input
         aria-label={t('status.page')}
         data-testid="page-input"
+        data-command="status.page"
         class="page-input"
         value={pageInput}
         oninput={(e) => (pageInput = e.currentTarget.value)}
@@ -77,6 +79,7 @@
         aria-label={t('status.nextPage')}
         data-tip={t('status.nextPage')}
         data-testid="page-next"
+        data-command="status.nextPage"
         class={iconButton}
         disabled={currentPage >= pageCount - 1}
         onclick={() => viewStore.getState().goToPage(currentPage + 1)}
@@ -90,6 +93,7 @@
         class="status-signed"
         onclick={() => viewStore.getState().setLeftPanel('signatures')}
         data-testid="status-signed"
+        data-command="status.signed"
       >
         <Icon icon={ShieldCheck} size={13} />
         {t('status.signed')}
@@ -110,6 +114,7 @@
         aria-pressed={facing && canFace}
         disabled={!canFace}
         data-testid="view-facing-pages"
+        data-command="status.facingPages"
         class={toggleButton(facing && canFace)}
         onclick={() => viewStore.getState().setFacing(!facing)}
         ><Icon icon={Columns2} size={14} /></button
@@ -120,6 +125,7 @@
         data-tip={t('view.night')}
         aria-pressed={night}
         data-testid="view-night"
+        data-command="status.night"
         class={toggleButton(night)}
         onclick={() => viewStore.getState().setNight(!night)}><Icon icon={Moon} size={14} /></button
       >

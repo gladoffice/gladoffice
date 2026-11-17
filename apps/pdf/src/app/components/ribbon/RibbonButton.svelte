@@ -12,6 +12,7 @@
     hint,
     menu,
     testId,
+    command,
     expanded,
     popoverTarget,
     onkeydown,
@@ -25,6 +26,8 @@
     hint?: string;
     menu?: boolean;
     testId?: string;
+    /** The coverage id (docs/testing/coverage/pdf.json): tests select the control by it. */
+    command?: string;
     expanded?: boolean;
     popoverTarget?: string;
     onkeydown?: (event: KeyboardEvent) => void;
@@ -41,6 +44,7 @@
   aria-haspopup={menu ? 'menu' : undefined}
   aria-expanded={expanded}
   data-testid={testId}
+  data-command={command}
   data-tip={label}
   data-tip-detail={hint}
   class={['ribbon-button', size === 'large' && 'large', !disabled && (active ? 'active' : 'idle')]}
