@@ -2673,7 +2673,9 @@ Acceptance:
   blanket button rule reaches the File trigger or quick access` (Sheets) and `the PDF
   menus take the shared menu look with a neutral hover`. The Docs page follows only an
   explicit dark document theme or View › Dark Mode, never the UI theme (`Docs native theme
-  switching preserves authored content and serialized document parts`); the Sheets grid
+  switching preserves authored content and serialized document parts`; `absent
+  data-doc-theme keeps the page light in a dark UI theme` and `with no attributes at all a
+  dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.ts`); the Sheets grid
   paints its colours as they are over white paper while Univer's interface follows the
   theme (`the grid paints its colours as they are in a dark interface`,
   `apps/sheets/tests/light-canvas.test.ts`; `the grid shows white paper behind its
