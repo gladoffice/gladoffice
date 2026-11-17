@@ -269,6 +269,7 @@
       <button
         type="button"
         class="fr-close"
+        data-command="panel.closeFindReplace"
         aria-label={t('dlgClose')}
         onclick={() => chrome.actions.closeFindReplace()}>×</button
       >
@@ -294,6 +295,7 @@
         {t('dlgFrFindWhat')}
         <input
           bind:this={findInput}
+          data-command="find.query"
           list="fr-find-history"
           value={session.inputtingFindString}
           oninput={(event) => onQueryChange(event.currentTarget.value)}
@@ -312,6 +314,7 @@
         <label>
           {t('dlgFrReplaceWith')}
           <input
+            data-command="find.replace-with"
             list="fr-replace-history"
             value={session.replaceString ?? ''}
             oninput={(event) => {
@@ -380,22 +383,33 @@
     <div class="fr-status" role="status">{status}</div>
     <div class="dialog-actions fr-actions">
       <button type="button" disabled={findDisabled} onclick={onFindAll}>{t('dlgFrFindAll')}</button>
-      <button type="button" disabled={findDisabled} onclick={() => findStep('previous')}
-        >{t('dlgFrFindPrev')}</button
+      <button
+        type="button"
+        data-command="find.step-previous"
+        disabled={findDisabled}
+        onclick={() => findStep('previous')}>{t('dlgFrFindPrev')}</button
       >
-      <button type="button" disabled={findDisabled} onclick={() => findStep('next')}
-        >{t('dlgFrFindNext')}</button
+      <button
+        type="button"
+        data-command="find.step-next"
+        disabled={findDisabled}
+        onclick={() => findStep('next')}>{t('dlgFrFindNext')}</button
       >
       {#if replaceTab}
-        <button type="button" disabled={replaceDisabled} onclick={onReplace}
-          >{t('dlgFrReplace')}</button
+        <button
+          type="button"
+          data-command="find.onReplace"
+          disabled={replaceDisabled}
+          onclick={onReplace}>{t('dlgFrReplace')}</button
         >
         <button type="button" disabled={replaceAllDisabled} onclick={onReplaceAll}
           >{t('dlgFrReplaceAll')}</button
         >
       {/if}
-      <button type="button" onclick={() => chrome.actions.closeFindReplace()}
-        >{t('dlgClose')}</button
+      <button
+        type="button"
+        data-command="panel.closeFindReplace"
+        onclick={() => chrome.actions.closeFindReplace()}>{t('dlgClose')}</button
       >
     </div>
     {#if showResults && results}

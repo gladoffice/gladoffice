@@ -37,6 +37,7 @@
     </button>
     <button
       class="watch-close"
+      data-command="panel.closeWatch"
       data-tip={t('appClose')}
       aria-label={t('appClose')}
       onclick={() => chrome.actions.closeWatch()}>✕</button

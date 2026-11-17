@@ -147,6 +147,7 @@
   <header>
     <span>{t('appFormatHeader', { target: elementLabel(t, element, chart) })}</span>
     <button
+      data-command="panel.closeChartPanel"
       data-tip={t('appClose')}
       aria-label={t('appClose')}
       onclick={() => chrome.actions.closeChartPanel()}>✕</button

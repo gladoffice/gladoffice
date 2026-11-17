@@ -171,7 +171,7 @@
     {#if error}<div class="chart-editor-error">{error}</div>{/if}
   </div>
   <footer class="dialog-actions">
-    <button onclick={close}>{t('appCancel')}</button>
+    <button data-command="panel.closeChartPanel" onclick={close}>{t('appCancel')}</button>
     <button class="primary" disabled={!panel.supported || busy || rows.length === 0} onclick={apply}
       >{busy ? t('appReading') : t('appOk')}</button
     >

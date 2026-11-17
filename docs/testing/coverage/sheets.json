@@ -209,6 +209,15 @@
       "min": 5
     },
     {
+      "id": "panel-close",
+      "files": [
+        "apps/sheets/src/chrome/panels/*.svelte"
+      ],
+      "pattern": "data-command=\"panel\\.(close\\w+)\"",
+      "prefix": "panel.",
+      "min": 3
+    },
+    {
       "id": "find-panel",
       "files": [
         "apps/sheets/src/chrome/panels/FindReplacePanel.svelte"
@@ -425,15 +434,19 @@
         "apps/sheets/tests/ribbon-home-ai.test.ts › Home › AI assistant (toggle) launches the dock with the selection and no preset"
       ],
       "status": "covered",
-      "note": "Tested at the command layer: the Home model's ai-button run 'toggle' → createChromeActions.toggleAi → launchAi(); launchAi → binding.launch (compose with the captured selection) is the binding test. The click wiring in RibbonItem.svelte (run === 'toggle' ? toggleAi : runAiPreset) is mirrored, not clicked (coordinator rule: no label selectors). Toggle only opens the dock, it never closes it."
+      "note": "Covered for open, the specified behaviour (coordinator, 2026-11-17: the Home AI button opens the dock, as in Docs). Tested at the command layer: run 'toggle' → createChromeActions.toggleAi → launchAi(); launchAi → binding.launch is the binding test."
     },
     {
       "id": "context.appDeleteChart",
       "label": "appDeleteChart",
       "surface": "context-menu",
       "defined": "apps/sheets/src/renderer/workbook-visuals/chart-visual.tsx",
-      "status": "missing",
-      "note": "No test right-clicks a chart. A test should open the chart context menu, pick Delete Chart and assert the chart is gone from the sheet and from the saved drawing, and that undo brings it back."
+      "tests": [
+        "apps/sheets/tests/chart-context-menu.test.ts › Delete Chart removes the chart through the frame",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-delete removes the selected file chart, drops its pending edits and undoes"
+      ],
+      "status": "partial",
+      "note": "The menu item calls the frame onRemove; that remove edit ({remove: true}) and its journal/undo are covered through chart-delete. The one-line editable-frame wiring (onRemove -> onEdit(id, {remove: true})) is not rendered in a test."
     },
     {
       "id": "context.appDeleteDataLabels",
@@ -441,10 +454,12 @@
       "surface": "context-menu",
       "defined": "apps/sheets/src/renderer/workbook-visuals/chart-visual.tsx",
       "tests": [
-        "apps/sheets/tests/xlsx-drawing-add.options.test.ts"
+        "apps/sheets/tests/xlsx-drawing-add.options.test.ts",
+        "apps/sheets/tests/chart-context-menu.test.ts › Delete Data Labels on a labelled chart turns the labels off",
+        "apps/sheets/tests/chart-context-menu.test.ts › Add Data Labels shows values on a bar chart and category with percent on a pie",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-labels:none removes the labels"
       ],
-      "status": "partial",
-      "note": "Only the writer side is tested (dataLabels none writes no c:dLbls); no test runs the context-menu item (chartEditing.onEdit with dataLabels none/value/category-percent) and checks the chart state or saved file."
+      "status": "covered"
     },
     {
       "id": "context.appEditPicture",
@@ -471,8 +486,11 @@
       "label": "appFormatSelection",
       "surface": "context-menu",
       "defined": "apps/sheets/src/renderer/workbook-visuals/chart-visual.tsx",
-      "status": "missing",
-      "note": "No test right-clicks a chart. A test should pick Format Selection and assert the chart Format pane opens for that chart (requestChartDialog(editKey, format))."
+      "tests": [
+        "apps/sheets/tests/chart-context-menu.test.ts › Format Selection opens the Format pane for this chart and closes the menu",
+        "apps/sheets/tests/sheets-panels.test.ts › the chart Format pane edits the selected element and commits fields on blur"
+      ],
+      "status": "covered"
     },
     {
       "id": "context.appRemoveBackground",
@@ -489,18 +507,22 @@
       "label": "appSelectData",
       "surface": "context-menu",
       "defined": "apps/sheets/src/renderer/workbook-visuals/chart-visual.tsx",
-      "status": "missing",
-      "note": "No test right-clicks a chart. A test should pick Select Data and assert the Select Data panel opens seeded with that chart's series."
+      "tests": [
+        "apps/sheets/tests/chart-context-menu.test.ts › Select Data opens the Select Data panel for this chart",
+        "apps/sheets/tests/sheets-panels.test.ts › Select Data reorders, adds and removes series and applies them as one edit"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.advanced-filter",
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
-        "apps/sheets/tests/advanced-filter.test.ts › maps two conditions with the and flag and operator values"
+        "apps/sheets/tests/advanced-filter.test.ts › maps two conditions with the and flag and operator values",
+        "apps/sheets/tests/dialog-results.test.ts › OK applies the custom criteria to the auto-filter and hides the other rows",
+        "apps/sheets/tests/dialog-results.test.ts › reports a filter that is gone instead of applying"
       ],
-      "status": "partial",
-      "note": "Only the criteria model (buildCustomFilters) is tested; handleApplyAdvancedFilter (data-tools-actions.ts) applying the filter to the sheet is untested; the narrow E2E only opens and cancels the dialog."
+      "status": "covered"
     },
     {
       "id": "dialog.allow-edit-ranges",
@@ -508,17 +530,22 @@
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
         "apps/sheets/tests/chrome-a11y.test.ts › Allow Edit Ranges suggests a free name after an add",
-        "apps/sheets/tests/xlsx-protection.test.ts › replaces the existing set and removes it when emptied"
+        "apps/sheets/tests/xlsx-protection.test.ts › replaces the existing set and removes it when emptied",
+        "apps/sheets/tests/dialog-results-file.test.ts › OK replaces the sheet ranges and marks them for the save",
+        "apps/sheets/tests/dialog-results-file.test.ts › refuses to rewrite ranges that carry a password, and before the sheet is indexed"
       ],
-      "status": "partial",
-      "note": "The dialog runs against a stubbed applyProtectedRanges and the gateway XML writer is tested, but the app action (app/names-protection.ts applyProtectedRanges: journal and saved protectedRanges) is not run end to end."
+      "status": "covered"
     },
     {
       "id": "dialog.axis-size",
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
-      "status": "missing",
-      "note": "TextPromptDialog runs row-height:<pt> / col-width:<chars>; no test applies it. A test should run the dialog (or those commands) and assert the row height / column width in the model and the saved sheet XML."
+      "tests": [
+        "apps/sheets/tests/dialog-results.test.ts › row-height:<pt> sizes the selected rows in pixels, journals points and undoes",
+        "apps/sheets/tests/dialog-results.test.ts › col-width:<chars> sizes the selected columns and journals the width",
+        "apps/sheets/tests/dialog-results.test.ts › refuses a row height above 409.5 points and changes nothing"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.cells",
@@ -526,17 +553,22 @@
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
         "apps/sheets/tests/insert-delete-cells.test.ts › maps insert choices to the Univer commands",
-        "apps/sheets/tests/insert-delete-cells.test.ts › maps delete choices to the Univer commands"
+        "apps/sheets/tests/insert-delete-cells.test.ts › maps delete choices to the Univer commands",
+        "apps/sheets/tests/dialog-results.test.ts › delete shift-vertical pulls the cells below up, and undoes",
+        "apps/sheets/tests/dialog-results.test.ts › insert shift-horizontal pushes the cells right",
+        "apps/sheets/tests/dialog-results.test.ts › insert entire-row inserts a whole row above the selection"
       ],
-      "status": "partial",
-      "note": "The choice-to-command mapping is tested; no test applies a choice (applyCells -> runCellsChoice) and checks the cells shifted; the narrow E2E only cancels."
+      "status": "covered"
     },
     {
       "id": "dialog.chart-text",
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
-      "status": "missing",
-      "note": "TextPromptDialog runs chart-title:/chart-axis-cat:/chart-axis-val:<text>; no test runs them. A test should set a chart title and axis title and assert the chart state and saved chart XML (and that an empty axis title removes it)."
+      "tests": [
+        "apps/sheets/tests/ribbon-chart-design.test.ts › the chart text dialog result writes the title and axis titles"
+      ],
+      "status": "partial",
+      "note": "Title and axis titles are written to the saved chart XML (ribbon-chart-design.test.ts); removing an axis title with empty text is not asserted."
     },
     {
       "id": "dialog.consolidate",
@@ -563,10 +595,10 @@
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
-        "apps/sheets/tests/equation-escape.test.ts"
+        "apps/sheets/tests/equation-escape.test.ts",
+        "apps/sheets/tests/dialog-results-file.test.ts › Insert Equation adds a picture at the active cell for the save, and undo removes it"
       ],
-      "status": "missing",
-      "note": "Only the preview escaping is tested; no test inserts an equation (insertEquation -> visual-actions handleInsertEquation) and checks the picture is added and saved."
+      "status": "covered"
     },
     {
       "id": "dialog.format-cells",
@@ -603,10 +635,11 @@
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
-        "apps/sheets/tests/goto.test.ts › resolves a defined name to its reference, case-insensitively"
+        "apps/sheets/tests/goto.test.ts › resolves a defined name to its reference, case-insensitively",
+        "apps/sheets/tests/dialog-results.test.ts › goToReference selects the typed cell or range",
+        "apps/sheets/tests/dialog-results.test.ts › goToReference reports an unknown name and keeps the selection"
       ],
-      "status": "partial",
-      "note": "Reference resolution (resolveGoToRef) is tested; goToReference (data-tools-actions.ts) moving the selection is never run; modal-dialog.test.ts stubs it."
+      "status": "covered"
     },
     {
       "id": "dialog.header-footer",
@@ -622,10 +655,10 @@
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
-        "apps/sheets/tests/chrome-a11y.test.ts › the Insert Icons colours are named, not given as hex codes"
+        "apps/sheets/tests/chrome-a11y.test.ts › the Insert Icons colours are named, not given as hex codes",
+        "apps/sheets/tests/dialog-results-file.test.ts › Insert Icons adds the icon picture, named after the icon, at the active cell"
       ],
-      "status": "missing",
-      "note": "Only the swatch labels are tested; no test inserts an icon (insertIcon -> handleInsertIcon) and checks the picture lands on the sheet and in the save."
+      "status": "covered"
     },
     {
       "id": "dialog.insert-function",
@@ -640,18 +673,22 @@
       "id": "dialog.link",
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
-      "status": "missing",
-      "note": "TextPromptDialog runs link-set:<url> / link-remove; no test runs them. A test should set and remove a hyperlink on a cell and assert the model and saved hyperlinks."
+      "tests": [
+        "apps/sheets/tests/dialog-results.test.ts › link-set saves a hyperlink on the active cell and link-remove takes it off",
+        "apps/sheets/tests/dialog-results.test.ts › link-set refuses a script URL and saves nothing"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.name-manager",
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
-        "apps/sheets/tests/chrome-a11y.test.ts › Name Manager rows are selectable from the keyboard"
+        "apps/sheets/tests/chrome-a11y.test.ts › Name Manager rows are selectable from the keyboard",
+        "apps/sheets/tests/dialog-results-file.test.ts › Add, Edit and Delete change the workbook names and mark them for the save",
+        "apps/sheets/tests/dialog-results-file.test.ts › a sheet-scoped name is listed with its sheet and editing a gone name is refused"
       ],
-      "status": "partial",
-      "note": "The dialog runs against a stubbed definedNameAction; the app handler (handleDefinedNameAction: add/edit/delete a name in the workbook and save) is not tested through this path."
+      "status": "covered"
     },
     {
       "id": "dialog.pivot",
@@ -668,8 +705,12 @@
       "id": "dialog.pivot-edit",
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
-      "status": "missing",
-      "note": "editPivot -> pivot-actions handleEditPivotApply is never run (the narrow E2E opens Edit PivotTable and cancels). A test should change a saved pivot's fields through the dialog and assert the new layout in the model and saved pivot XML."
+      "tests": [
+        "apps/sheets/tests/pivot-dialog-panels.test.ts › OK lays the pivot out with the new fields and records the save update",
+        "apps/sheets/tests/pivot-dialog-panels.test.ts › outside a pivot the dialog gets no seed and Apply changes nothing",
+        "apps/sheets/tests/shared-agent-ops.test.ts › relays the pivot out through the Edit PivotTable path and undoes with the run"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.pivot-field-picker",
@@ -697,17 +738,20 @@
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
         "e2e/web/sheets-agent-ops.spec.ts › editor operations an AI run applies survive Save As and reopening",
-        "apps/sheets/tests/dedupe.test.ts › keeps the first occurrence and reports the removed count"
+        "apps/sheets/tests/dedupe.test.ts › keeps the first occurrence and reports the removed count",
+        "apps/sheets/tests/dialog-results.test.ts › remove-duplicates:<header> keeps the first of each row, as one undo step",
+        "apps/sheets/tests/dialog-results.test.ts › refuses a workbook that is still streaming and changes nothing"
       ],
-      "status": "partial",
-      "note": "removeDuplicateRows runs only through the AI op (remove_duplicates); the dialog's remove-duplicates:<header> command path (full-load gate, undo batch) is never run."
+      "status": "covered"
     },
     {
       "id": "dialog.sort",
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
-      "status": "missing",
-      "note": "The dialog runs sort-custom:<header>:<rules> -> Univer sheet.command.sort-range; only the command string parse is tested (ribbon-commands.test.ts). A test should sort a range by two keys and assert the row order and that undo restores it."
+      "tests": [
+        "apps/sheets/tests/dialog-results.test.ts › sort-custom sorts by two keys under a header row and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "dialog.subtotal",
@@ -723,10 +767,10 @@
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
-        "apps/sheets/tests/symbol-dialog.test.ts › appends to existing text"
+        "apps/sheets/tests/symbol-dialog.test.ts › appends to existing text",
+        "apps/sheets/tests/dialog-results.test.ts › Insert appends the symbol to the active cell and undoes"
       ],
-      "status": "partial",
-      "note": "appendSymbol is tested; handleInsertSymbol writing the cell (and undo) is not."
+      "status": "covered"
     },
     {
       "id": "dialog.zoom",
@@ -737,7 +781,7 @@
         "apps/sheets/tests/zoom-range.test.ts › clamps to Excel's 10-400 and rounds to whole percents"
       ],
       "status": "partial",
-      "note": "Opening the dialog and the clamp are tested; no test runs zoom:<percent> and checks the sheet zoom."
+      "note": "zoom:<percent> needs the rendered grid (sheets-ui SetZoomRatioOperation); the Zoom dialog radios/OK and the ribbon zoom menu options (MenuSelect) have no data-command yet. The narrow E2E now asserts the Zoom dialog opens (data-command=dialog.zoom)."
     },
     {
       "id": "editor-op.add_chart",
@@ -813,8 +857,7 @@
         "apps/sheets/tests/editor-ops-objects.test.ts › add_sparkline records each host cell source reference type and color for the live model and save",
         "apps/sheets/tests/editor-ops-objects.test.ts › add_sparkline undo removes the sparkline group from the live model and save"
       ],
-      "status": "partial",
-      "note": "BUG: Sparkline insertion has no undo step and leaves the group in the live/save model. Rendered sparkline installation is not exercised by the headless fixture."
+      "status": "covered"
     },
     {
       "id": "editor-op.add_table",
@@ -1028,8 +1071,7 @@
         "apps/sheets/tests/editor-ops-objects.test.ts › edit_shape updates text fill and anchor while preserving size in the live model and save",
         "apps/sheets/tests/editor-ops-objects.test.ts › edit_shape undo restores the prior text fill and anchor in the live model and save"
       ],
-      "status": "partial",
-      "note": "BUG: Shape edits add no undo step; undo removes the shape instead of restoring its prior text, fill and anchor."
+      "status": "covered"
     },
     {
       "id": "editor-op.fill_range",
@@ -1252,8 +1294,7 @@
         "apps/sheets/tests/editor-ops-data.test.ts › set_hyperlink writes URL and sheet links and null removes the live link and saved target",
         "apps/sheets/tests/editor-ops-data.test.ts › set_hyperlink undo restores the old target and link styling for the live cell and save"
       ],
-      "status": "partial",
-      "note": "BUG: Undo restores link styling but does not restore the removed target in the live/save hyperlink journal."
+      "status": "covered"
     },
     {
       "id": "editor-op.set_note",
@@ -1452,8 +1493,11 @@
       "id": "find.onReplace",
       "surface": "panel",
       "defined": "apps/sheets/src/chrome/panels/FindReplacePanel.svelte",
-      "status": "missing",
-      "note": "No test presses the single Replace button (service.replace()). A test should replace the current match only and assert that one cell changed and the others did not."
+      "tests": [
+        "e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Replace changes the current match only"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Replace changes the current match only"
     },
     {
       "id": "find.onReplaceAll",
@@ -1471,10 +1515,11 @@
       "defined": "apps/sheets/src/chrome/panels/FindReplacePanel.svelte",
       "tests": [
         "apps/sheets/tests/sheets-panels.test.ts › Find and Replace steps through matches, lists them and replaces from the Replace tab",
-        "apps/sheets/tests/lazy-find.test.ts › visits every same-row match in order and wraps (issue #220)"
+        "apps/sheets/tests/lazy-find.test.ts › visits every same-row match in order and wraps (issue #220)",
+        "e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Find Next and Find Previous step the selection through the matches"
       ],
       "status": "partial",
-      "note": "The panel test drives findStep by Enter against a stub service (moveToNextMatch called); the button itself and the selection landing on the next match in a real workbook are not asserted."
+      "note": "E2E written, not yet run: e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Find Next and Find Previous step the selection through the matches"
     },
     {
       "id": "find.step-previous",
@@ -1482,10 +1527,11 @@
       "defined": "apps/sheets/src/chrome/panels/FindReplacePanel.svelte",
       "tests": [
         "apps/sheets/tests/sheets-panels.test.ts › Find and Replace steps through matches, lists them and replaces from the Replace tab",
-        "apps/sheets/tests/lazy-find.test.ts › walks Previous through every same-row match in reverse (issue #220)"
+        "apps/sheets/tests/lazy-find.test.ts › walks Previous through every same-row match in reverse (issue #220)",
+        "e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Find Next and Find Previous step the selection through the matches"
       ],
       "status": "partial",
-      "note": "Shift+Enter reaches moveToPreviousMatch on a stub service; the button and the real selection move are not asserted."
+      "note": "E2E written, not yet run: e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Find Next and Find Previous step the selection through the matches"
     },
     {
       "id": "format-key.Backquote",
@@ -1590,20 +1636,21 @@
       "defined": "apps/sheets/src/renderer/excel-format-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/excel-format-shortcuts.test.ts › Ctrl+Shift+%s and Cmd+Shift+%s map to %s",
-        "apps/sheets/tests/excel-format-shortcuts.test.ts › accepts the Excel for Mac border variants Cmd+Opt+0 and Cmd+Opt+-"
+        "apps/sheets/tests/excel-format-shortcuts.test.ts › accepts the Excel for Mac border variants Cmd+Opt+0 and Cmd+Opt+-",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › border:none removes every border in the selection, and undo brings them back"
       ],
-      "status": "partial",
-      "note": "The key maps to border:none, but no test runs border:none and checks the borders are removed."
+      "status": "covered"
     },
     {
       "id": "key.activate-adjacent-sheet",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
       "tests": [
-        "e2e/web/sheets-focus.spec.ts › Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab"
+        "e2e/web/sheets-focus.spec.ts › Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+PgDn and Ctrl+PgUp step through the sheets"
       ],
       "status": "partial",
-      "note": "The command's effect is covered through sheet-step (Alt+PgDn runs this command), but its own Ctrl+PgUp/PgDn binding (in the app) is not tested."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+PgDn and Ctrl+PgUp step through the sheets"
     },
     {
       "id": "key.cell-editor-line-edge",
@@ -1631,34 +1678,42 @@
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/insert-delete-cells.test.ts › maps delete choices to the Univer commands",
-        "apps/sheets/tests/insert-delete-cells.test.ts › acts on whole rows without asking"
+        "apps/sheets/tests/insert-delete-cells.test.ts › acts on whole rows without asking",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+- deletes and Ctrl+Shift+= inserts whole rows at the selection"
       ],
       "status": "partial",
-      "note": "The decision and command mapping are tested; Ctrl+- itself and the resulting row/cell deletion are not."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+- deletes and Ctrl+Shift+= inserts whole rows at the selection"
     },
     {
       "id": "key.expand-selection-excel-jump",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-jump-nav.ts",
       "tests": [
-        "apps/sheets/tests/excel-jump-nav.test.ts › expanding DOWN from the anchor reveals the bottom edge, same column"
+        "apps/sheets/tests/excel-jump-nav.test.ts › expanding DOWN from the anchor reveals the bottom edge, same column",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
       "status": "partial",
-      "note": "Target computation (findNextGapRange, getExpandFocusCell) is tested; the registered command and Ctrl+Shift+Arrow are not run."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
     },
     {
       "id": "key.hide-selected-cols",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "A test should press Ctrl+0 on a column selection and assert the columns are hidden (and saved hidden=\"1\")."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
     },
     {
       "id": "key.hide-selected-rows",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "A test should press Ctrl+9 on a row selection and assert the rows are hidden."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
     },
     {
       "id": "key.insert-cells",
@@ -1666,79 +1721,103 @@
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/insert-delete-cells.test.ts › maps insert choices to the Univer commands",
-        "apps/sheets/tests/insert-delete-cells.test.ts › passes the selected line count to the insert-before commands"
+        "apps/sheets/tests/insert-delete-cells.test.ts › passes the selected line count to the insert-before commands",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+- deletes and Ctrl+Shift+= inserts whole rows at the selection"
       ],
       "status": "partial",
-      "note": "The decision and command mapping are tested; Ctrl+Shift+= itself and the resulting insertion are not."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+- deletes and Ctrl+Shift+= inserts whole rows at the selection"
     },
     {
       "id": "key.move-selection-excel-jump",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-jump-nav.ts",
       "tests": [
-        "apps/sheets/tests/excel-jump-nav.test.ts › walks block edge → next block start → isolated cell → sheet end"
+        "apps/sheets/tests/excel-jump-nav.test.ts › walks block edge → next block start → isolated cell → sheet end",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
       "status": "partial",
-      "note": "findNextGapRange is tested; the registered command and Ctrl+Arrow are not run."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
     },
     {
       "id": "key.select-row-home",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "A test should press Home on the grid and assert the active cell moves to column A (or the first unfrozen column) of the row."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
     },
     {
       "id": "key.select-sheet-end",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "A test should press Ctrl+End and assert the selection lands on the last used cell."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
     },
     {
       "id": "key.select-sheet-home",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/excel-shortcuts.test.ts › is the first cell below/right of the freeze"
+        "apps/sheets/tests/excel-shortcuts.test.ts › is the first cell below/right of the freeze",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
       "status": "partial",
-      "note": "The Ctrl+Home target (unfrozenOrigin) is tested; the command moving the selection is not run."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
     },
     {
       "id": "key.select-whole-column",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "A test should press Ctrl+Space and assert the whole column is selected."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
     },
     {
       "id": "key.select-whole-row",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "A test should press Shift+Space and assert the whole row is selected."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
     },
     {
       "id": "key.unhide-selected-cols",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "A test should press Ctrl+Shift+0 over hidden columns and assert they are shown again."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
     },
     {
       "id": "key.unhide-selected-rows",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "A test should press Ctrl+Shift+9 over hidden rows and assert they are shown again."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
     },
     {
       "id": "key.univer.BreakLineCommand",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "The mac Ctrl+Opt+Enter / Cmd+Opt+Enter binding is untested; a test should press it while editing and assert the cell text holds a line break."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Ctrl+Option+Enter and Cmd+Option+Enter break the line in the cell"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Ctrl+Option+Enter and Cmd+Option+Enter break the line in the cell (Mac platform emulated)"
     },
     {
       "id": "key.univer.RedoCommand",
@@ -1754,15 +1833,21 @@
       "id": "key.univer.ReferenceAbsoluteOperation",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "The mac Cmd+T binding (Excel for Mac F4) is untested; a test should press it in a formula and assert A1 becomes $A$1."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Cmd+T toggles a reference to absolute while typing a formula"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Cmd+T toggles a reference to absolute while typing a formula (Mac platform emulated)"
     },
     {
       "id": "key.univer.SetCellEditVisibleOperation",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/excel-shortcuts.ts",
-      "status": "missing",
-      "note": "The mac Ctrl+Enter binding is untested; a test should press it while editing and assert the edit commits and the active cell stays put."
+      "tests": [
+        "e2e/web/sheets-keys.nightly.spec.ts › Ctrl+Enter commits the edit and keeps the active cell"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Ctrl+Enter commits the edit and keeps the active cell (Mac platform emulated by an init script)"
     },
     {
       "id": "op.add_chart",
@@ -2490,10 +2575,10 @@
       "surface": "panel",
       "defined": "apps/sheets/src/chrome/panels/FindReplacePanel.svelte",
       "tests": [
-        "apps/sheets/tests/sheets-panels.test.ts › Find and Replace steps through matches, lists them and replaces from the Replace tab"
+        "apps/sheets/tests/sheets-panels.test.ts › Find and Replace steps through matches, lists them and replaces from the Replace tab",
+        "apps/sheets/tests/dialog-results-file.test.ts › jumping to a result activates its sheet and selects its cell"
       ],
-      "status": "partial",
-      "note": "Clicking a Find All row calls jumpToRange with the right sheet and range on a stub; the real action (chrome-actions.ts) activating the sheet and selecting the cell is not tested."
+      "status": "covered"
     },
     {
       "id": "panel.removeSlicer",
@@ -2531,10 +2616,10 @@
       "defined": "apps/sheets/src/chrome/panels/SlicerPanels.svelte",
       "tests": [
         "apps/sheets/tests/sheets-panels.test.ts › a slicer toggles members, selects all and is removed from its panel",
-        "apps/sheets/tests/pivot-slicer.test.ts › clearing the slicer (null selection) restores every member and the full layout"
+        "apps/sheets/tests/pivot-slicer.test.ts › clearing the slicer (null selection) restores every member and the full layout",
+        "apps/sheets/tests/pivot-dialog-panels.test.ts › a member toggle filters the pivot cells and Select all shows every member again"
       ],
-      "status": "partial",
-      "note": "Wiring and the engine are tested; handleSlicerSelectAll (pivot-actions.ts) re-rendering the pivot cells is not; the E2E presses Clear filter without checking the pivot."
+      "status": "covered"
     },
     {
       "id": "panel.setTimelineRange",
@@ -2542,10 +2627,10 @@
       "defined": "apps/sheets/src/chrome/panels/TimelinePanels.svelte",
       "tests": [
         "apps/sheets/tests/sheets-panels.test.ts › a timeline selects a month and Shift extends the range",
-        "apps/sheets/tests/pivot-timeline.test.ts › selects only members inside the inclusive month range"
+        "apps/sheets/tests/pivot-timeline.test.ts › selects only members inside the inclusive month range",
+        "apps/sheets/tests/pivot-dialog-panels.test.ts › a month range keeps only the members inside it in the pivot cells"
       ],
-      "status": "partial",
-      "note": "Wiring and the member filter are tested; handleTimelineRange applying the filter to the pivot cells is not (the E2E checks only the selected month class)."
+      "status": "covered"
     },
     {
       "id": "panel.toggleSlicerMember",
@@ -2554,10 +2639,10 @@
       "tests": [
         "apps/sheets/tests/sheets-panels.test.ts › a slicer toggles members, selects all and is removed from its panel",
         "apps/sheets/tests/pivot-slicer.test.ts › hides unselected members and drops their rows from layout and totals",
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone tables pivots slicers and timelines remain operable"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone tables pivots slicers and timelines remain operable",
+        "apps/sheets/tests/pivot-dialog-panels.test.ts › a member toggle filters the pivot cells and Select all shows every member again"
       ],
-      "status": "partial",
-      "note": "Wiring, the engine and the button state are tested; handleSlicerToggle changing the pivot's cells in the workbook is not asserted."
+      "status": "covered"
     },
     {
       "id": "quick-access.Redo",
@@ -2567,7 +2652,7 @@
         "e2e/web/quick-access.spec.ts › quick access sits right after File, undoes an edit and enables Save"
       ],
       "status": "partial",
-      "note": "Sheets' Redo button is only checked to become enabled after Undo; no test clicks it and checks the edit is back (Ctrl+Y is covered by sheets-focus.spec.ts)."
+      "note": "Redo is packages/ui QuickAccess.svelte, which has no data-command (outside HC's allowed edits); selecting it by label is now banned. Needs data-command on QuickAccess buttons, then an E2E: edit, Undo, Redo, value back."
     },
     {
       "id": "quick-access.Undo",
@@ -4595,10 +4680,10 @@
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
-        "apps/sheets/tests/chrome-registry.test.ts › F9 recalculates; Ctrl+1 on the grid opens Format Cells"
+        "apps/sheets/tests/chrome-registry.test.ts › F9 recalculates; Ctrl+1 on the grid opens Format Cells",
+        "apps/sheets/tests/dialog-results.test.ts › calculateNow recalculates formulas left stale by manual calculation"
       ],
-      "status": "partial",
-      "note": "F9 reaches calculate-now; calculateNow (calc-options.ts) forcing a recalculation is not tested (calculateSheet is)."
+      "status": "covered"
     },
     {
       "id": "shortcut.calculate-sheet",
@@ -4616,20 +4701,20 @@
       "defined": "apps/sheets/src/chrome/keyboard.ts",
       "tests": [
         "apps/sheets/tests/clear-selection-keyboard.test.ts › matches unmodified Delete and Backspace",
-        "apps/sheets/tests/clear-selection-keyboard.test.ts › intercepts grid-hosted contenteditable (Univer hidden editor)"
+        "apps/sheets/tests/clear-selection-keyboard.test.ts › intercepts grid-hosted contenteditable (Univer hidden editor)",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › clear-contents empties the values but keeps the formats, and undo restores them"
       ],
-      "status": "partial",
-      "note": "Delete/Backspace interception is tested; the clear-contents command (Univer clear-selection-content) emptying the whole selection is not."
+      "status": "covered"
     },
     {
       "id": "shortcut.filter-toggle",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › binds the Excel-for-Mac Cmd variants on mac only"
+        "apps/sheets/tests/global-shortcuts.test.ts › binds the Excel-for-Mac Cmd variants on mac only",
+        "apps/sheets/tests/ribbon-home-filter.test.ts › filter-toggle creates an auto-filter over the region around the selection, then removes it"
       ],
-      "status": "partial",
-      "note": "Only the key mapping is tested; no test checks that filter-toggle (Univer smart-toggle-filter) adds and removes the filter."
+      "status": "covered"
     },
     {
       "id": "shortcut.flash-fill",
@@ -4637,40 +4722,43 @@
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
-        "apps/sheets/tests/flash-fill.test.ts › learns a join with literal glue from one example"
+        "apps/sheets/tests/flash-fill.test.ts › learns a join with literal glue from one example",
+        "apps/sheets/tests/dialog-results.test.ts › flash-fill fills the column from one example and undoes"
       ],
-      "status": "partial",
-      "note": "The key and the pattern learner are tested; the flash-fill command filling the column (style-commands.ts) is not."
+      "status": "covered"
     },
     {
       "id": "shortcut.font-size-step:-1",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › font-size-step:-1 walks down the Excel ladder"
       ],
-      "status": "partial",
-      "note": "Only the key mapping is tested; the font-size-step command (stepFontSize then setFontSize) is never run (font-size:<n> is, in format-actions-parity.test.ts)."
+      "status": "covered"
     },
     {
       "id": "shortcut.font-size-step:1",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › font-size-step:1 walks up the Excel ladder"
       ],
-      "status": "partial",
-      "note": "Only the key mapping is tested; the font-size-step command is never run."
+      "status": "covered"
     },
     {
       "id": "shortcut.formula-bar-toggle",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/formula-bar-toggle.test.ts › clicks the formula bar fold arrow, found by its dropdown icon",
+        "apps/sheets/tests/formula-bar-toggle.test.ts › still finds the arrow when Univer changes its utility classes",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Alt+1 resets the zoom and Ctrl+Shift+U unfolds the formula bar"
       ],
       "status": "partial",
-      "note": "Only the key mapping is tested. The command clicks Univer's fold arrow found by utility classes (.univer-w-5.univer-cursor-pointer, chrome/commands.ts), so it can silently stop working on a Univer update; no test checks the formula bar expands."
+      "note": "The arrow is found by its icon component class (univerjs-icon-dropdown-icon), not utility classes (jsdom test). E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Alt+1 resets the zoom and Ctrl+Shift+U unfolds the formula bar"
     },
     {
       "id": "shortcut.insert-function-open",
@@ -4687,20 +4775,23 @@
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/dialog-results.test.ts › insert-now:date writes today as a date serial with a date format",
+        "apps/sheets/tests/dialog-results.test.ts › one Undo removes the date Ctrl+; inserted"
       ],
       "status": "partial",
-      "note": "Only the key mapping is tested; no test checks Ctrl+; writes today's date (value and date format) into the cell."
+      "note": "BUG: insert-now writes the value and the number format as two undo steps (ribbon-actions/style-commands.ts, no undo batch), so one Ctrl+Z leaves the date in the cell; the test is it.fails."
     },
     {
       "id": "shortcut.insert-now:time",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/dialog-results.test.ts › insert-now:time writes the time of day as a fraction with a time format"
       ],
       "status": "partial",
-      "note": "Only the key mapping is tested; no test checks Ctrl+Shift+; writes the current time."
+      "note": "BUG (same as insert-now:date): value and format are two undo steps."
     },
     {
       "id": "shortcut.insert-sheet",
@@ -4718,10 +4809,11 @@
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/dialog-results.test.ts › link-open (Ctrl+K) opens the link dialog",
+        "apps/sheets/tests/dialog-results.test.ts › link-set saves a hyperlink on the active cell and link-remove takes it off"
       ],
-      "status": "partial",
-      "note": "Ctrl+K resolves to link-open, but no test opens the link dialog (SIMPLE_DIALOGS in chrome/commands.ts) or applies a link."
+      "status": "covered"
     },
     {
       "id": "shortcut.name-manager-open",
@@ -4738,10 +4830,11 @@
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Shift+F2 opens the note editor on the active cell"
       ],
       "status": "partial",
-      "note": "Only the key mapping is tested; no test checks Shift+F2 opens the note popup (Univer add-note-popup)."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Shift+F2 opens the note editor on the active cell"
     },
     {
       "id": "shortcut.outline-group:rows",
@@ -4768,50 +4861,55 @@
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › Sheets Alt+PgUp and Alt+PgDn switch sheets in a browser and scroll a screen sideways in the app"
+        "apps/sheets/tests/global-shortcuts.test.ts › Sheets Alt+PgUp and Alt+PgDn switch sheets in a browser and scroll a screen sideways in the app",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
       "status": "partial",
-      "note": "Only the key mapping is tested; no test checks the active cell moves one screen left."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel (same caveat as page-col:1)"
     },
     {
       "id": "shortcut.page-col:1",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › Sheets Alt+PgUp and Alt+PgDn switch sheets in a browser and scroll a screen sideways in the app"
+        "apps/sheets/tests/global-shortcuts.test.ts › Sheets Alt+PgUp and Alt+PgDn switch sheets in a browser and scroll a screen sideways in the app",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
       "status": "partial",
-      "note": "Only the key mapping is tested; no test checks the active cell moves one screen right."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel (Alt+PageDown checked only when the viewport moves; the browser may take Alt+PgDn for sheet-step)"
     },
     {
       "id": "shortcut.page-row:-1",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
       "status": "partial",
-      "note": "Only the key mapping is tested; no test checks PageUp moves the active cell one screen up."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
     },
     {
       "id": "shortcut.page-row:1",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
       "status": "partial",
-      "note": "Only the key mapping is tested; no test checks PageDown moves the active cell one screen down."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
     },
     {
       "id": "shortcut.paste-special:value",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Shift+V pastes the copied values only"
       ],
       "status": "partial",
-      "note": "Only the key mapping is tested; no test checks Ctrl+Shift+V pastes values only."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Shift+V pastes the copied values only (real clipboard)"
     },
     {
       "id": "shortcut.print",
@@ -4848,10 +4946,10 @@
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/dialog-results.test.ts › strike toggles the strikethrough on the selection, saves it and undoes"
       ],
-      "status": "partial",
-      "note": "Only the key mapping is tested; no test runs strike and checks the strikethrough style in the model or saved file."
+      "status": "covered"
     },
     {
       "id": "shortcut.toggle-show-formulas",
@@ -4869,10 +4967,10 @@
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
-        "apps/sheets/tests/trace-arrows.test.ts › finds same-sheet dependents, including range hits"
+        "apps/sheets/tests/trace-arrows.test.ts › finds same-sheet dependents, including range hits",
+        "apps/sheets/tests/trace-commands.test.ts › trace-dependents draws an arrow to every formula that reads the cell"
       ],
-      "status": "partial",
-      "note": "The key and the dependent finder are tested; the command drawing the arrows is not."
+      "status": "covered"
     },
     {
       "id": "shortcut.trace-precedents",
@@ -4880,20 +4978,23 @@
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
-        "apps/sheets/tests/trace-arrows.test.ts › collects same-sheet cell and range references"
+        "apps/sheets/tests/trace-arrows.test.ts › collects same-sheet cell and range references",
+        "apps/sheets/tests/trace-commands.test.ts › trace-precedents boxes each referenced cell and draws an arrow from it to the formula",
+        "apps/sheets/tests/trace-commands.test.ts › a cell without a formula has no precedents, and Remove Arrows clears the traced layers"
       ],
-      "status": "partial",
-      "note": "The key and the reference collector are tested; the command drawing the arrows is not."
+      "status": "covered"
     },
     {
       "id": "shortcut.zoom-reset",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › Ctrl+Alt+1 zooms to 100 %, matched by key code"
+        "apps/sheets/tests/global-shortcuts.test.ts › Ctrl+Alt+1 zooms to 100 %, matched by key code",
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Alt+1 resets the zoom and Ctrl+Shift+U unfolds the formula bar",
+        "e2e/web/sheets-dialogs.nightly.spec.ts › Sheets ribbon Reset Zoom sets the sheet back to 100 %"
       ],
       "status": "partial",
-      "note": "Only the key mapping is tested; no test checks zoom-reset sets the sheet zoom to 100 %."
+      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Alt+1 resets the zoom and Ctrl+Shift+U unfolds the formula bar"
     },
     {
       "id": "status.toggleStatusBarFunc",
@@ -4915,7 +5016,7 @@
         "apps/sheets/tests/zoom-range.test.ts › steps by 10 and stops at the bounds"
       ],
       "status": "partial",
-      "note": "The button sends zoom-in and the step is tested; the handler setting worksheet.zoom (view-insert-commands.ts) is not."
+      "note": "The zoom handler (worksheet.zoom via sheets-ui) needs the rendered grid; the status bar buttons live in packages/ui ZoomGroup.svelte, which has no data-command (outside HC's allowed edits), so no E2E selects them. Needs data-command on ZoomGroup's zoom in/out buttons, then a nightly E2E like sheets-dialogs.nightly.spec.ts › Sheets ribbon Reset Zoom."
     },
     {
       "id": "status.zoom-out",
@@ -4926,7 +5027,7 @@
         "apps/sheets/tests/zoom-range.test.ts › steps by 10 and stops at the bounds"
       ],
       "status": "partial",
-      "note": "The button sends zoom-out and the step is tested; the handler setting worksheet.zoom is not."
+      "note": "Same as status.zoom-in: ZoomGroup (packages/ui) needs data-command first."
     },
     {
       "id": "widget.border-color",
@@ -5006,16 +5107,23 @@
       "surface": "context-menu",
       "defined": "apps/sheets/src/renderer/app/univer-mount.ts",
       "manual": true,
-      "status": "missing",
-      "note": "Univer's own cell context menu (contextMenu: true; upstream items: cut/copy/paste, paste special, insert/delete rows, columns and cells, clear, sort, filter, comments, hyperlink). No test right-clicks a cell and runs an item; phase 2: E2E for the most-used items (insert/delete row and column, paste values) asserting the cell model."
+      "tests": [
+        "e2e/web/sheets-menus.nightly.spec.ts › Sheets cell menu: Clear contents empties the selection and Insert row shifts it down"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-menus.nightly.spec.ts › Sheets cell menu: Clear contents empties the selection and Insert row shifts it down (two items of the cell menu: Clear contents, Insert row before; with undo)"
     },
     {
       "id": "univer.header-context-menu",
       "surface": "context-menu",
       "defined": "apps/sheets/src/renderer/menu-input-enter.ts",
       "manual": true,
-      "status": "missing",
-      "note": "Univer's row/column header menu (insert N rows/columns with the count box and Enter (menu-input-enter.ts), delete, hide/unhide, row height/column width). No test runs an item; phase 2: E2E insert 3 rows via the count box + Enter, hide/unhide a column."
+      "tests": [
+        "e2e/web/sheets-menus.nightly.spec.ts › Sheets row header menu: typing 3 in the insert box and Enter inserts three rows",
+        "e2e/web/sheets-menus.nightly.spec.ts › Sheets row header menu: Hide hides the row and Show brings it back"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-menus.nightly.spec.ts › Sheets row header menu: typing 3 in the insert box and Enter inserts three rows; e2e/web/sheets-menus.nightly.spec.ts › Sheets row header menu: Hide hides the row and Show brings it back"
     },
     {
       "id": "univer.sheet-tab-menu",
@@ -5024,18 +5132,54 @@
       "manual": true,
       "tests": [
         "apps/sheets/tests/sheet-rename-fix.test.ts › allows renaming the active sheet to a case variant of itself",
-        "apps/sheets/tests/duplicate-sheet-state.test.ts › gives the copy its source's file-side sheet state"
+        "apps/sheets/tests/duplicate-sheet-state.test.ts › gives the copy its source's file-side sheet state",
+        "e2e/web/sheets-menus.nightly.spec.ts › Sheets sheet tab menu: copy, rename and hide act on the sheet"
       ],
       "status": "partial",
-      "note": "Univer's sheet tab menu (insert, delete, rename, copy, hide/unhide, tab colour, move). Only the rename guard and the duplicate's file-side state are unit-tested; no test drives the menu and checks the workbook (and the saved file) after delete, hide, tab colour or move."
+      "note": "E2E written, not yet run: e2e/web/sheets-menus.nightly.spec.ts › Sheets sheet tab menu: copy, rename and hide act on the sheet (tab colour and delete not driven: Univer's colour presets and confirm dialog have no stable attribute)"
     },
     {
       "id": "univer.sheet-tab-add",
       "surface": "toolbar",
       "defined": "apps/sheets/src/renderer/app/univer-mount.ts",
       "manual": true,
-      "status": "missing",
-      "note": "The + button in Univer's sheet bar adds a sheet. No test clicks it and asserts the new sheet in the model and the saved file (Shift+F11 insert-sheet is the shortcut entry)."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › insert-sheet adds the next free SheetN, journals it and undoes",
+        "e2e/web/sheets-menus.nightly.spec.ts › Sheets + button adds a sheet and activates it"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-menus.nightly.spec.ts › Sheets + button adds a sheet and activates it (the saved file side of insert-sheet is covered by ribbon-loaded-structure.test.ts)"
+    },
+    {
+      "id": "panel.closeFindReplace",
+      "label": "Close",
+      "surface": "panel",
+      "defined": "apps/sheets/src/chrome/panels/FindReplacePanel.svelte",
+      "tests": [
+        "apps/sheets/tests/panel-close.test.ts › both Find and Replace close buttons end the find session and hide the panel"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.closeWatch",
+      "label": "Close",
+      "surface": "panel",
+      "defined": "apps/sheets/src/chrome/panels/WatchWindow.svelte",
+      "tests": [
+        "apps/sheets/tests/panel-close.test.ts › the Watch Window close button closes the Watch Window"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.closeChartPanel",
+      "label": "Close",
+      "surface": "panel",
+      "defined": "apps/sheets/src/chrome/panels/ChartFormatPane.svelte",
+      "tests": [
+        "apps/sheets/tests/panel-close.test.ts › the chart Format pane close button closes the pane",
+        "apps/sheets/tests/panel-close.test.ts › Select Data Cancel closes the Select Data dialog"
+      ],
+      "status": "covered"
     }
   ]
 }
