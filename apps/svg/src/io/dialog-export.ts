@@ -7,6 +7,7 @@
 import type { Project } from '../model/types'
 import type { SvgText } from './svg-serialization'
 import type { VideoExportResult, VideoFormat } from './video-export'
+import type { VideoQuality } from '@gladoffice/platform/export-settings'
 
 /** A file name's stem without characters a file system refuses; `untitled` when empty. */
 export function filenameStem(name: string, untitled: string): string {
@@ -51,6 +52,8 @@ interface MediaOptions {
   format: VideoFormat
   scale: number
   fps: number
+  /** the encoder quality (Batch convert's Settings); the dialog's is high */
+  quality?: VideoQuality
   /** the chosen ground; null or see-through is drawn as white */
   background: string | null
   signal?: AbortSignal

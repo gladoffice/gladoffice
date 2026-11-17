@@ -75,6 +75,7 @@ export async function exportSvgAs(
       format: format as 'mp4' | 'webm' | 'gif',
       scale,
       fps: chosen.fps!,
+      ...(chosen.videoQuality ? { quality: chosen.videoQuality } : {}),
       background: project.background,
       onProgress: (done, total) => options.onProgress?.({ done, total }),
       ...(text ? { text } : {}),
