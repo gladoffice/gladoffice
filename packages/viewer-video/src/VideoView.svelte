@@ -5,6 +5,7 @@
    * and below it play and pause, frame steps, the timeline with the part's markers, speed,
    * volume, full screen and the frame grab.
    */
+  import '@gladoffice/ui/form-controls.css'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import {
     Camera,
@@ -124,7 +125,8 @@
       }}
     ></div>
   </div>
-  <div class="vv-bar">
+  <!-- the seek and volume ranges and the speed select take the shared form look -->
+  <div class="vv-bar gladoffice-form">
     <div class="vv-timeline">
       {#if ui.cut && duration}
         <div
@@ -153,7 +155,7 @@
         title={paused ? t('play') : t('pause')}
         onclick={toggle}
       >
-        <Icon icon={paused ? Play : Pause} size={18} />
+        <Icon icon={paused ? Play : Pause} size={16} />
       </button>
       <button
         type="button"
@@ -162,7 +164,7 @@
         title={t('frameBack')}
         onclick={() => step(-1)}
       >
-        <Icon icon={StepBack} size={18} />
+        <Icon icon={StepBack} size={16} />
       </button>
       <button
         type="button"
@@ -171,7 +173,7 @@
         title={t('frameForward')}
         onclick={() => step(1)}
       >
-        <Icon icon={StepForward} size={18} />
+        <Icon icon={StepForward} size={16} />
       </button>
       <span class="vv-time" data-vv-time>{clock(current)} / {clock(duration)}</span>
       <span class="vv-gap"></span>
@@ -208,7 +210,7 @@
         disabled={!video.videoWidth}
         onclick={() => onFrame('save')}
       >
-        <Icon icon={Camera} size={18} />
+        <Icon icon={Camera} size={16} />
       </button>
       {#if canEdit}
         <button
@@ -219,7 +221,7 @@
           disabled={!video.videoWidth}
           onclick={() => onFrame('edit')}
         >
-          <Icon icon={ImagePlus} size={18} />
+          <Icon icon={ImagePlus} size={16} />
         </button>
       {/if}
       <select
@@ -238,7 +240,7 @@
         title={muted ? t('unmute') : t('mute')}
         onclick={() => (video.muted = !video.muted)}
       >
-        <Icon icon={muted || volume === 0 ? VolumeX : Volume2} size={18} />
+        <Icon icon={muted || volume === 0 ? VolumeX : Volume2} size={16} />
       </button>
       <input
         class="vv-volume"
@@ -260,7 +262,7 @@
         title={fullScreen ? t('exitFullScreen') : t('fullScreen')}
         onclick={toggleFullScreen}
       >
-        <Icon icon={fullScreen ? Minimize : Maximize} size={18} />
+        <Icon icon={fullScreen ? Minimize : Maximize} size={16} />
       </button>
     </div>
   </div>
@@ -354,12 +356,10 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  /* the shared select (@gladoffice/ui/form-controls.css): height, border, chevron */
   .vv-speed {
-    height: var(--control-height);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
+    font: inherit;
+    font-size: var(--text-sm);
     cursor: pointer;
   }
   .vv-volume {

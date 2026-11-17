@@ -3,7 +3,8 @@
   box-sizing: border-box;
 }
 
-.gladoffice-svg button {
+/* never the shared File button or Quick access (docs/spec/shell.md, UI consistency) */
+.gladoffice-svg button:where(:not(.gladoffice-file-menu-trigger, .gladoffice-quick-access-button)) {
   color: inherit;
   font: inherit;
 }
@@ -1372,14 +1373,15 @@
   font: inherit;
 }
 
-/* One focus ring for every control, in the editor's accent */
-.gladoffice-svg button:focus-visible,
-.gladoffice-svg input:focus-visible,
-.gladoffice-svg select:focus-visible,
-.gladoffice-svg textarea:focus-visible,
+/* Controls take the shared focus ring (tokens.css); other keyboard targets draw the same
+   one, a full-bleed surface draws it inset (docs/spec/shell.md, UI consistency) */
 .gladoffice-svg [tabindex]:focus-visible {
   outline: 2px solid var(--svg-accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
+}
+
+.gladoffice-svg .canvas-viewport:focus-visible {
+  outline-offset: -2px;
 }
 
 .gladoffice-svg .ui-icon {
@@ -2187,7 +2189,7 @@
 /* Timeline */
 .gladoffice-svg .timeline-dock:focus-visible {
   outline: 2px solid var(--svg-accent);
-  outline-offset: 1px;
+  outline-offset: -2px;
   box-shadow: none;
 }
 
@@ -2279,7 +2281,7 @@
 
 .gladoffice-svg .timeline-setting-input:focus-within {
   outline: 2px solid var(--svg-accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .gladoffice-svg .timeline-setting-input input {
@@ -3711,8 +3713,6 @@
     .timeline-setting-input input
   ):focus-visible {
   border-color: var(--svg-accent);
-  outline: 1px solid var(--svg-accent);
-  outline-offset: -1px;
 }
 
 .gladoffice-svg .timeline-setting-input:focus-within {

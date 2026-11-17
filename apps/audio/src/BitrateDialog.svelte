@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import '@gladoffice/ui/form-controls.css'
   import { onMount, untrack } from 'svelte'
 
   /**
@@ -41,7 +42,7 @@
 
 <div class="au-backdrop">
   <div
-    class="au-dialog"
+    class="au-dialog gladoffice-form"
     role="dialog"
     aria-modal="true"
     aria-labelledby="au-bitrate-title"
@@ -85,7 +86,8 @@
   .au-dialog {
     min-width: 280px;
     padding: 16px;
-    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--shadow-modal-strong);
@@ -108,7 +110,6 @@
     font-size: var(--text-sm);
   }
   .au-field select {
-    min-height: 24px;
     cursor: pointer;
   }
   .au-actions {
