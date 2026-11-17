@@ -75,6 +75,7 @@
         label={library.label}
         tooltip={library.tooltip}
         data="pe-library-button"
+        command="image.library"
         onclick={() => editor?.command('libraryInsert')}
       >
         {#snippet icon()}<path d="M18 22H4a2 2 0 0 1-2-2V6" /><path d="m22 13-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18" /><circle
@@ -103,7 +104,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    /* the SVG family's row gap; quick access keeps its place after File (shell.md, Quick access) */
+    gap: var(--space-3);
+    --file-row-gap: var(--space-3);
     border-bottom-color: transparent;
   }
 </style>

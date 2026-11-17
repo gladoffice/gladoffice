@@ -40,7 +40,8 @@ interface Host {
 
 type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
 type LayersPanelComponent = Component<{ ctx: ToolContext; onSelect: (index: number, target: 'pixels' | 'mask') => void }>
-export type MenuId = 'edit' | 'select' | 'image' | 'filter' | 'adjustment'
+/** the menus opened at an anchor (the menus beside File are the shared menu bar's: `barMenu`) */
+export type MenuId = 'adjustment'
 
 export class EditorState {
   readonly host: Host
@@ -201,6 +202,8 @@ export class EditorState {
   // ---- the rail's flyouts and the options bar's menus ----
   flyout = $state.raw<{ group: RailGroup; x: number; y: number } | null>(null)
   menu = $state.raw<{ id: MenuId; x: number; y: number } | null>(null)
+  /** the open menu of the menu bar beside File (HeadMenus.svelte), bound to the shared MenuBar */
+  barMenu = $state<string | null>(null)
   popup = $state<HTMLDivElement>()
   shortcutsOpen = $state(false)
   /** on a phone, the Layers and History column as a sheet over the canvas (Look › On a phone) */

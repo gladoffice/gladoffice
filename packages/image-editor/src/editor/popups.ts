@@ -7,16 +7,19 @@ import type { EditorState, MenuId } from './state.svelte'
 export function closePopups(ed: EditorState) {
   ed.flyout = null
   ed.menu = null
+  ed.barMenu = null
 }
 export function openFlyout(ed: EditorState, group: RailGroup, button: HTMLElement) {
   const r = button.closest('.pe-group')!.getBoundingClientRect()
   ed.menu = null
+  ed.barMenu = null
   ed.flyout = { group, x: r.right + 4, y: r.top }
 }
 export function openMenu(ed: EditorState, id: MenuId, button: HTMLElement) {
   if (ed.menu?.id === id) return void (ed.menu = null)
   const r = button.getBoundingClientRect()
   ed.flyout = null
+  ed.barMenu = null
   ed.menu = { id, x: r.left, y: r.bottom + 2 }
 }
 /** the arrow keys move through the popup's rows, Escape closes it */

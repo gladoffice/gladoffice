@@ -33,7 +33,7 @@ describe('Image size', () => {
     // the full Layers panel loads for the group
     await waitFor(() => expect($('[data-pe-full-layers]')).not.toBeNull(), { timeout: 10_000 })
     await fireEvent.click($('[data-pe-image-menu]')!)
-    expect($('[data-pe-command-imageSize]')!.textContent).toBe('Image size…Ctrl+Alt+I')
+    expect($('[data-pe-command-imageSize]')!.textContent!.trim()).toBe('Image size… Ctrl+Alt+I')
     await fireEvent.click($('[data-pe-command-imageSize]')!)
     await waitFor(() => expect($('[data-pe-size-width]')).not.toBeNull(), { timeout: 10_000 })
     const width = $<HTMLInputElement>('[data-pe-size-width]')!
@@ -88,7 +88,7 @@ describe('Image size', () => {
     const before = doc.history.steps.length
     const { $ } = mountEditor({ doc, packs: [size] })
     await fireEvent.click($('[data-pe-image-menu]')!)
-    expect($('[data-pe-command-canvasSize]')!.textContent).toBe('Canvas size…Ctrl+Alt+C')
+    expect($('[data-pe-command-canvasSize]')!.textContent!.trim()).toBe('Canvas size… Ctrl+Alt+C')
     await fireEvent.click($('[data-pe-command-canvasSize]')!)
     await waitFor(() => expect($('[data-pe-canvas-width]')).not.toBeNull(), { timeout: 10_000 })
     expect($<HTMLInputElement>('[data-pe-canvas-width]')!.value).toBe('4')
