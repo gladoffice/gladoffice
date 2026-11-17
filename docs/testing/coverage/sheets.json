@@ -751,8 +751,11 @@
       "id": "editor-op.add_defined_name",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run add_defined_name on the live fixture and assert the workbook defined name (and the save journal), then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name and delete_defined_name change the workbook names and mark the save",
+        "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name refuses a name that is a function name"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.add_image",
@@ -785,10 +788,10 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/op-executor-ui.test.ts › picks the lowest free SheetN, case-insensitively",
-        "apps/sheets/tests/shared-agent-ops.test.ts › protect_workbook records the structure lock for the save and undoes with the run"
+        "apps/sheets/tests/shared-agent-ops.test.ts › protect_workbook records the structure lock for the save and undoes with the run",
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › insert-sheet adds the next free SheetN, journals it and undoes"
       ],
-      "status": "partial",
-      "note": "Only the SheetN name picking and the refusal under a structure lock are tested; no test runs add_sheet (or the ribbon insert-sheet on a file) and asserts the new sheet, its rows/columns size, and undo."
+      "status": "covered"
     },
     {
       "id": "editor-op.add_sparkline",
@@ -892,29 +895,38 @@
       "id": "editor-op.delete_cols",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only the confirm gate (shared-agent-destructive.test.ts) and lazy-gate refusals are tested. A test should run delete_cols on the live fixture (or the ribbon delete-col-here on a file) and assert the columns shift left, then undo."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here removes the active column, journals it and undoes",
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here refuses a column a formula depends on entirely"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.delete_defined_name",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run delete_defined_name on the live fixture and assert the name is gone (and the save journal), then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name and delete_defined_name change the workbook names and mark the save"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.delete_rows",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only the confirm gate (shared-agent-destructive.test.ts, e2e agent-confirm-editors.spec.ts denies) is tested. A test should run delete_rows on the live fixture and assert the rows shift up, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › delete_rows removes several rows from the grid and the save"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.delete_sheet",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only the confirm gate is tested (shared-agent-destructive / shared-agent-binding). A test should run delete_sheet and assert the sheet is gone and journaled for the save, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › delete_sheet removes the sheet for the grid and the save, and undo restores it"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.delete_table",
@@ -951,8 +963,10 @@
       "id": "editor-op.duplicate_sheet",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only the chart-sheet refusal is tested (chart-sheet-actions.test.ts). A test should run duplicate_sheet with a name and assert the copy, its name and contents, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › duplicate_sheet copies cells under the given name and journals a duplicate"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.edit_pivot",
@@ -1035,36 +1049,47 @@
       "id": "editor-op.insert_cols",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only plan shapes and lazy-gate refusals are tested. A test should run insert_cols on the live fixture (or the ribbon insert-col-here on a file) and assert the columns shift right, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › insert_cols on another sheet than the active one lands on that sheet",
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › insert-col-here inserts left of the active column, journals it and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.insert_rows",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only planFromOps shape (op-executor-ui.test.ts) and lazy-gate refusals are tested. A test should run insert_rows on the live fixture and assert the rows shift down, then undo."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › insert-row-here inserts above the active row, journals the insert and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.merge_cells",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only planFromOps shape and lazy-gate refusals (tables, pivots) are tested. A test should run merge_cells (and the ribbon merge:center on a file) and assert the live merge and the journal, then undo."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › merge:center merges the selection, centres the anchor, journals and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.move_sheet",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run move_sheet and assert the new sheet order, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › move_sheet reorders the tabs for the grid and the save, and undo puts it back"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.protect_sheet",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only recordSheetProtection is tested (edit-journal.test.ts). A test should run protect_sheet (and the ribbon sheet-protect on a file) and assert the journal, the protectSheetGuard refusals and undo."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › sheet-protect protects the ACTIVE sheet for the save and a second click takes it back"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.protect_workbook",
@@ -1116,15 +1141,19 @@
       "id": "editor-op.set_col_width",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run set_col_width and assert the live column width (px), then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › set_col_width sets the pixel width for the grid and journals the size"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_cols_hidden",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run set_cols_hidden true/false and assert the live column visibility, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › set_cols_hidden hides and shows columns in the grid and the save"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_data_validation",
@@ -1151,8 +1180,11 @@
       "id": "editor-op.set_freeze",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only planFromOps shape (op-executor-ui.test.ts) is tested. A test should run set_freeze (rows/columns and 0/0 to unfreeze) and assert getFreeze() on the live sheet, then undo."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › freezes the panes for the grid and the save, and undoes",
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › unfreeze removes frozen panes for the grid and the save"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_hyperlink",
@@ -1172,29 +1204,37 @@
       "id": "editor-op.set_page_setup",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only recordPageSetup is tested (edit-journal.test.ts, xlsx-sheets.test.ts). A test should run set_page_setup and assert the journaled patch, including that scale clears fitToPage and a one-axis fit keeps the other axis."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › set_page_setup records every field the save writes, fit replacing scale"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_row_height",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run set_row_height and assert the live row height (points converted to px), then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › set_row_height converts points to pixels for the grid and journals the size"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_rows_hidden",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run set_rows_hidden true/false and assert the live row visibility, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › set_rows_hidden hides and shows rows in the grid and the save"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_sheet_hidden",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run set_sheet_hidden true/false and assert the sheet visibility, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-layout.test.ts › set_sheet_hidden hides and shows a sheet for the grid and the save"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_tab_color",
@@ -1250,8 +1290,10 @@
       "id": "editor-op.unmerge_cells",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only planFromOps shape and a lazy-gate refusal are tested. A test should merge then run unmerge_cells and assert the live merge is gone, then undo."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › merge:unmerge splits a merge and journals the unmerge"
+      ],
+      "status": "covered"
     },
     {
       "id": "file.Open",
@@ -3006,16 +3048,21 @@
       "label": "appDeleteCol",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "A test should run delete-col-here at a cell and check the column is gone (in memory, and as delete_cols for a file workbook) and that undo restores it."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here removes the active column, journals it and undoes",
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-col-here refuses a column a formula depends on entirely"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.delete-row-here",
       "label": "appDeleteRow",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "A test should run delete-row-here at a cell and check the row is gone (in memory, and as delete_rows for a file workbook) and that undo restores it."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › delete-row-here removes the active row, journals the delete and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.dv-open",
@@ -3185,24 +3232,30 @@
       "label": "appFreezeFirstCol",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "A test should run freeze-first-col and check the sheet freeze (xSplit 1) and the saved pane, in memory and as set_freeze for a file workbook."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › freezes the panes for the grid and the save, and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.freeze-here",
       "label": "appFreezeAtSelection",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "A test should run freeze-here at C3 and check the freeze at row 2 / column 2, in memory and as set_freeze for a file workbook."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › freezes the panes for the grid and the save, and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.freeze-top-row",
       "label": "appFreezeTopRow",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "chrome-registry.test.ts only checks that the View menu emits freeze-top-row. A test should run it and check ySplit 1 in the sheet and the saved pane."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › freezes the panes for the grid and the save, and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.goal-seek-open",
@@ -3286,8 +3339,10 @@
       "label": "appInsertCol",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "planFromOps in op-executor-ui.test.ts checks only the plan shape. A test should run insert-col-here and check the shifted cells, in memory and as insert_cols for a file workbook, and undo."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › insert-col-here inserts left of the active column, journals it and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-equation",
@@ -3407,8 +3462,10 @@
       "label": "appInsertRow",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "planFromOps in op-executor-ui.test.ts checks only the plan shape. A test should run insert-row-here and check the shifted cells, in memory and as insert_rows for a file workbook, and undo."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › insert-row-here inserts above the active row, journals the insert and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-screenshot",
@@ -3468,7 +3525,9 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/ribbon-workbook-parity.test.ts › applies and persists merge",
-        "apps/sheets/tests/ribbon-workbook-parity.test.ts › retains formula contents after Undo and Redo"
+        "apps/sheets/tests/ribbon-workbook-parity.test.ts › retains formula contents after Undo and Redo",
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › merge:center merges the selection, centres the anchor, journals and undoes",
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › merge:unmerge splits a merge and journals the unmerge"
       ],
       "status": "covered"
     },
@@ -3897,8 +3956,10 @@
       "id": "ribbon.sheet-protect",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs the command (protect_sheet is tested only as a DSL op in workbook-dsl.test.ts). A test should toggle sheet-protect on a file workbook and check the journalled protection, the saved sheetProtection, and the needs-file message for a new workbook."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › sheet-protect protects the ACTIVE sheet for the save and a second click takes it back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.slicer-open",
@@ -4147,8 +4208,10 @@
       "label": "appUnfreeze",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test runs unfreeze (cancelFreeze, or set_freeze 0/0 on a file workbook). A test should freeze, unfreeze and check the freeze state and saved pane."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › unfreeze removes frozen panes for the grid and the save"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.use-in-formula",
@@ -4199,8 +4262,10 @@
       "id": "ribbon.workbook-protect",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "setWorkbookStructureLock has no test. A test should toggle workbook-protect on a file workbook and check the journalled lock, the saved workbookProtection lockStructure, and the password-protected refusal."
+      "tests": [
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › workbook-protect locks the structure for the save and refuses a new sheet until unlocked"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.workbook-statistics",
@@ -4413,7 +4478,8 @@
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
-        "e2e/web/sheets.spec.ts › manual sheet insertion stays undoable before the first AI request"
+        "e2e/web/sheets.spec.ts › manual sheet insertion stays undoable before the first AI request",
+        "apps/sheets/tests/ribbon-loaded-structure.test.ts › insert-sheet adds the next free SheetN, journals it and undoes"
       ],
       "status": "covered"
     },

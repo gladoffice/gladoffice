@@ -47,7 +47,10 @@ export function workbookFixture(
   configure?: (univer: Univer) => void,
   canStart?: () => boolean,
   extra: Partial<SheetsAgentOptions> = {},
+  /** the unit id; the App's journal listener only records `file-<sha256>` units */
+  sha256?: string,
 ) {
+  const unitId = sha256 ? `file-${sha256}` : 'wb'
   // As in the App: grid writes of lazy loads never enter the undo history.
   installJournalSuppressionUndoFilter()
   const univer = new Univer({ logLevel: LogLevel.ERROR, locale: LocaleType.EN_US, locales: {} })
@@ -56,7 +59,7 @@ export function workbookFixture(
   univer.registerPlugin(UniverSheetsFormulaPlugin)
   configure?.(univer)
   const raw = univer.createUnit(UniverInstanceType.UNIVER_SHEET, {
-    id: 'wb',
+    id: unitId,
     name: 'Test',
     sheetOrder: ['data', 'total'],
     styles: {},
@@ -79,7 +82,7 @@ export function workbookFixture(
   })
   const workbook = univer.__getInjector().createInstance(FWorkbook, raw as Workbook)
   // As in the App, the open workbook is the focused unit (undo works on it).
-  univer.__getInjector().get(IUniverInstanceService).focusUnit('wb')
+  univer.__getInjector().get(IUniverInstanceService).focusUnit(unitId)
   const runtime = {
     univer,
     univerAPI: {
@@ -97,12 +100,14 @@ export function workbookFixture(
     tables: [],
     pivotTables: [],
     columnWidths: [],
+    sparklines: [],
   })
   const state = {
     generation: 1,
     file: {
       sessionId: 'file-session',
       name: 'Test.xlsx',
+      ...(sha256 ? { sha256 } : {}),
       sheets: [meta('data', 'Data'), meta('total', 'Total')],
       visuals: [],
       definedNames: [],
@@ -287,6 +292,7 @@ export function workbookFixture(
     workbook,
     state,
     refs,
+    executorContext,
     surface,
     begin,
     execute,
