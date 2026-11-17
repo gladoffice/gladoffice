@@ -327,6 +327,17 @@ prompt. Source: the stylepick stimuli manifest (`packages/stylepick/stimuli/mani
 version of commit a1d788958), which gives each picture's bytes and SHA-256; the import
 tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
 
+## SVG asset library (apps/svg/library)
+
+The SVG asset library (the `svg-library` release pack, served as `svg/library/` beside the
+template files; docs/spec/svg-asset-library.md) is original work drawn for GladOffice by Dot
+(GPT-6 Astra xhigh), with the redrawn masters of the cat, the construction worker and the
+casual man drawn by Fable 5.2. Nothing is traced or copied from a third party. The assets are
+imported unchanged, byte for byte, by `tools/svg-assets/import.mjs` into one JSON bundle per
+category and style (`bundles/<category>--<style>.json`); the import adds no change to a
+drawing. Licence CC0-1.0 (owner, 2026-11-17), declared in the library's `index.json` and its
+translation files.
+
 ## PDF editor assets (apps/pdf/assets)
 
 - `fonts/RareHan.ttf.gz`: GladOffice's Rare Han fallback (derived from Hanazono 2017 HanaMinB, OFL-1.1) with its name records changed to "GladOffice Rare Han", then gzip-compressed because the 30.7 MB program is over the 25 MiB per-file hosting limit. Glyphs, copyright and license records are unchanged; `scripts/build-cjk-font.py` reproduces it.

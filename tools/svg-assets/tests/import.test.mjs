@@ -204,7 +204,7 @@ test('the index holds exactly its fields, sorted', async () => {
   const out = newOut()
   await run({ approved: ids, from: [from], out, batch: 'P2' })
   const index = readIndex(out)
-  assert.deepEqual(Object.keys(index), ['version', 'assets'])
+  assert.deepEqual(Object.keys(index), ['version', 'license', 'assets'])
   assert.equal(index.version, 1)
   // by category, then style, then id
   assert.deepEqual(
@@ -245,6 +245,15 @@ test('the index holds exactly its fields, sorted', async () => {
     poses: Object.keys(meta.poses),
     batch: 'P2',
   })
+})
+
+test('the library index declares CC0-1.0', async () => {
+  // owner, 2026-11-17: the SVG asset library is CC0 1.0, like GladOffice's other pictures
+  const out = newOut()
+  await run({ approved: [DOG], from: [delivery({ [DOG]: fixture(DOG) })], out })
+  assert.equal(readIndex(out).license, 'CC0-1.0')
+  const pending = JSON.parse(readFileSync(join(out, 'translations', 'pending.json'), 'utf8'))
+  assert.match(pending.$comment, /^SPDX-License-Identifier: CC0-1\.0\./)
 })
 
 test('import reads metadata stored with entities', async () => {

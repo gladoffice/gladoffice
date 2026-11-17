@@ -22,8 +22,9 @@ const DEFAULT_OUT = join(REPO_ROOT, 'apps/svg/library')
  * style, the index, and the translations (the translated languages, zh-TW and pending).
  */
 export const MAX_LIBRARY_FILES = CATEGORIES.length * STYLES.length + 1 + TARGETS.length + 2
-const PENDING_COMMENT =
-  'SPDX-License-Identifier: Apache-2.0. Languages whose SVG library names and tags are not translated yet (docs/spec/svg-asset-library.md, 14); tools/model-library/translate.mjs merge takes a language off once it is complete.'
+/** the library's licence (owner, 2026-11-17), in its index and translations */
+const LICENSE = 'CC0-1.0'
+const PENDING_COMMENT = `SPDX-License-Identifier: ${LICENSE}. Languages whose SVG library names and tags are not translated yet (docs/spec/svg-asset-library.md, 14); tools/model-library/translate.mjs merge takes a language off once it is complete.`
 
 /** The ids of an approval file: one per line, blank lines and `#` comments skipped. */
 export function readApproved(text) {
@@ -116,7 +117,7 @@ function buildIndex(texts, batches) {
     const asset = readAsset(text)
     return indexEntry(asset, batches.get(asset.meta.id) ?? null)
   })
-  return { version: 1, assets: assets.sort(byOrder) }
+  return { version: 1, license: LICENSE, assets: assets.sort(byOrder) }
 }
 
 /**
@@ -189,7 +190,10 @@ export async function importAssets({
 
   const index = buildIndex(texts, batches)
   const pendingPath = join(translationsDir, 'pending.json')
-  const pendingFile = readJson(pendingPath, { $comment: PENDING_COMMENT, pending: [] })
+  const pendingFile = {
+    ...readJson(pendingPath, { pending: [] }),
+    $comment: PENDING_COMMENT,
+  }
   result.pending = pendingLanguages(index, previous, pendingFile.pending)
   if (dryRun) {
     log(`would write an index of ${index.assets.length} assets`)

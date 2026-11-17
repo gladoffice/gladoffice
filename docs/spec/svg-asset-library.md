@@ -77,8 +77,12 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   real organisation or person's likeness.
 - **Size:** at most 40 KB (40,960 bytes) per file; shaded-game style at most 80 KB;
   category `buildings` (scenes) at most 1.5 times that. Aim for half.
-- **Licence:** original work for GladOffice, Apache-2.0 like the repository; nothing traced or
-  copied, no third-party asset, font or code.
+- **Licence:** original work for GladOffice, dedicated to the public domain under CC0 1.0
+  Universal (`CC0-1.0`, owner, 2026-11-17), like GladOffice's other pictures (the code that
+  reads, checks and places the assets stays Apache-2.0); nothing traced or copied, no third-party
+  asset, font or code. The library declares it in its `index.json` (`license`) and in its
+  translation files (`license: "SPDX-License-Identifier: CC0-1.0"`, and the same SPDX line
+  opens `pending.json`'s `$comment`); `ASSET-MODIFICATIONS.md` records who drew it.
 
 ## 2. Metadata
 
@@ -911,7 +915,7 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   byte for byte (UTF-8). A category and style with no asset has no bundle. An asset's id
   never changes when it moves into a bundle: video templates and the coverage tests name
   assets by id.
-- **`index.json`**: `{ "version": 1, "assets": [ … ] }`, sorted by category, then style, then
+- **`index.json`**: `{ "version": 1, "license": "CC0-1.0", "assets": [ … ] }`, the assets sorted by category, then style, then
   id (each in code-point order). An entry is read from the file's metadata, in this order:
   `id`, `name`, `tags`, `category`, `style`, `view`, `rig`, `author`, `size`, `width`,
   `height` (the viewBox), `swatches` (their count), `poses` (the shipped pose ids) and
@@ -993,7 +997,7 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
 assets into their bundles and rebuilds the index`, `a new batch adds to the existing
 bundles`, `the library adds at most 50 files, whatever its size`, `import refuses an asset with checker
 errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
-holds exactly its fields, sorted`, `a dry run writes nothing`, `import reads metadata stored
+holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry run writes nothing`, `import reads metadata stored
 with entities` (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads

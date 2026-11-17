@@ -271,7 +271,8 @@ test("--svg-library exports, merges and checks the library's names and tags like
     assert.deepEqual(mergeFrom(out, { catalogue, dir }), { merged: ['fr'], problems: [] })
     const text = readFileSync(join(dir, 'fr.json'), 'utf8')
     assert.deepEqual(JSON.parse(text), {
-      license: 'SPDX-License-Identifier: MIT',
+      // the library's own licence, from its index (svg-asset-library.md, 1)
+      license: 'SPDX-License-Identifier: CC0-1.0',
       names: { 'cat-sitting': 'Chat assis', 'teacher-pointing': 'Enseignante' },
       source: {
         'cat-sitting': sourceHash('Sitting cat'),
