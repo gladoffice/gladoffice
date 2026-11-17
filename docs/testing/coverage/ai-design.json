@@ -853,8 +853,10 @@
       "id": "slides-op.applyTheme",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › applyTheme rewrites the colour scheme and fonts"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.deleteComment",
@@ -867,15 +869,19 @@
       "id": "slides-op.deleteElement",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/core-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › deleteElement removes the element from its slide"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.deleteSlide",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › deleteSlide removes the slide and keeps the order of the rest"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.distributeElements",
@@ -896,8 +902,10 @@
       "id": "slides-op.findReplace",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/text-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › findReplace replaces across the deck, on one slide only"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.flipElements",
@@ -1005,8 +1013,10 @@
       "id": "slides-op.setBackground",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › setBackground writes a solid and a gradient page background"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setChart",
@@ -1033,15 +1043,19 @@
       "id": "slides-op.setFill",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/core-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › setFill writes a solid, a translucent and a gradient fill"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setFont",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/text-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › setFont merges colour, weight and size onto every run"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setHidden",
@@ -1083,8 +1097,10 @@
       "id": "slides-op.setParagraphFormat",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/text-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › setParagraphFormat sets alignment, bullets and spacing"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setPictureOpacity",
@@ -1128,53 +1144,64 @@
       "id": "slides-op.setSlideLayout",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › setSlideLayout links the slide to another layout"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setSlideSize",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/slide-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › setSlideSize changes the page size of the whole deck"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setStroke",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/core-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-core.test.ts › setStroke sets the outline colour, width and dash"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setTableCell",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/table-ops.ts",
       "tests": [
-        "packages/cli/tests/merge.test.ts › fills a pptx template across text boxes, table cells and speaker notes"
+        "packages/cli/tests/slides-ops-tables.test.ts › setTableCell replaces one cell"
       ],
-      "status": "partial",
-      "note": "only to build a merge fixture: the merged cell text is checked, not the op itself (formatting fields untested)"
+      "status": "covered"
     },
     {
       "id": "slides-op.setTableCellAnchor",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/table-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-tables.test.ts › setTableCellAnchor sets the vertical alignment"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setTableColWidth",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/table-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-tables.test.ts › setTableColWidth and setTableRowHeight resize"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setTableRowHeight",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/table-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-tables.test.ts › setTableColWidth and setTableRowHeight resize"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.setTableStyle",
@@ -1230,15 +1257,19 @@
       "id": "slides-op.tableMerge",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/table-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-tables.test.ts › tableMerge merges right and down and splits again"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.tableStructure",
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/table-ops.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/cli/tests/slides-ops-tables.test.ts › tableStructure inserts and deletes rows and columns"
+      ],
+      "status": "covered"
     },
     {
       "id": "slides-op.ungroupElement",
