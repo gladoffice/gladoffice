@@ -53,6 +53,11 @@ export interface EditorHost {
   openNew?(file: { name: string; bytes: Uint8Array; mimeType: string }): void
   /** The document's tab name without the extension; undefined for a new drawing. */
   documentName?(): string | undefined
+  /**
+   * The shell's SVG assets in insert mode (the Assets button): the picked asset's file,
+   * or null when the picker closed; absent when the host has none.
+   */
+  pickAsset?(): Promise<{ name: string; bytes: Uint8Array } | null>
 }
 
 const detachedHost: EditorHost = {

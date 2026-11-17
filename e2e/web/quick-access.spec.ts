@@ -200,3 +200,37 @@ for (const [card, item] of Object.entries(cases) as [Card, (typeof cases)[Card]]
         .screenshot({ path: resolve(dir, `${card}-${theme}.png`) })
     }
   })
+
+test('svg: the library button sits right after quick access', async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await fallbackFileApis(page)
+  const root = await open(page, 'svg')
+  // File, Quick access, then the library button (shell.md, Editor families › Library button)
+  const order = await root
+    .locator('.gladoffice-file-row')
+    .first()
+    .evaluate((row) =>
+      [
+        ...row.querySelectorAll(
+          '.gladoffice-file-menu, .gladoffice-quick-access, [data-library-button]',
+        ),
+      ].map((n) => (n.hasAttribute('data-library-button') ? 'library' : n.className.split(' ')[0])),
+    )
+  expect(order).toEqual(['gladoffice-file-menu', 'gladoffice-quick-access', 'library'])
+  const button = root.locator('[data-library-button]')
+  await expect(button).toHaveText('Assets')
+  await expect(button).toHaveAttribute('title', 'Insert from SVG assets')
+  const group = await root.locator('.gladoffice-quick-access').boundingBox()
+  const box = (await button.boundingBox())!
+  expect(box.x).toBeGreaterThan(group!.x + group!.width - 1)
+  expect(box.x - (group!.x + group!.width)).toBeLessThan(16)
+  // it opens the SVG assets in insert mode: a chosen asset joins this drawing as one group
+  await button.click()
+  const dialog = page.locator('#svg-assets-dialog')
+  await expect(dialog).toBeVisible()
+  await dialog.locator('[data-svg-asset]').first().click()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await expect(root.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled()
+})

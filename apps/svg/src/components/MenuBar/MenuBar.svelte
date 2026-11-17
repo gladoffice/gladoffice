@@ -2,6 +2,7 @@
 <script lang="ts">
   import { on } from 'svelte/events'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import MenuBar, { type MenuBarEntry } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { getEditor } from '../../store/editor.svelte'
@@ -21,6 +22,7 @@
   } from '../../store/editor-actions'
   import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
   import { enterMode } from '../../store/mode'
+  import { insertAssetFromPicker } from '../../store/insert-asset'
   import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
   import { platformKeys } from '../../utils/platform-keys'
@@ -254,6 +256,23 @@
     onUndo={() => editor.document.undo()}
     onRedo={() => editor.document.redo()}
   />
+  {#if editor.host.pickAsset}
+    <!-- the library button: the SVG assets in insert mode (svg-editor.md, SVG assets) -->
+    <LibraryButton
+      label={t('menu.assets')}
+      tooltip={t('menu.assetsTip')}
+      data="library-button"
+      onclick={() => void insertAssetFromPicker(editor)}
+    >
+      {#snippet icon()}
+        <path d="M7 3.5l4 7H3z" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><circle
+          cx="7"
+          cy="17"
+          r="3.5"
+        /><path d="M13.5 14h7M13.5 17.5h7M13.5 21h4" />
+      {/snippet}
+    </LibraryButton>
+  {/if}
   <MenuBar {menus} label={t('app.applicationMenu')} bind:open={openMenu} />
   <div class="topbar-actions">
     <div class="mode-switch" role="radiogroup" aria-label={t('mode.switch')}>
