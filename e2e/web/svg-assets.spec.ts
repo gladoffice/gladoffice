@@ -56,7 +56,9 @@ async function insertBall(frame: FrameLocator) {
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
   await frame.locator('[data-svg-assets-toggle]').click()
   const picker = frame.locator('[data-svg-assets]')
-  await expect(picker.locator('[data-svg-assets-status]')).toContainText(`${pickerCount} `)
+  await expect(picker.locator('[data-svg-assets-status]')).toContainText(
+    `${pickerCount.toLocaleString('en')} `,
+  )
   await picker.locator('[data-svg-assets-search]').fill('bouncing ball')
   const tile = picker.locator(`[data-svg-asset="${BALL.id}"]`)
   await expect(picker.locator('[data-svg-asset]')).toHaveCount(1)
@@ -282,7 +284,9 @@ test.describe('the SVG assets are not templates', () => {
     await expect(count).toHaveAttribute('href', '#/new/svg?assets')
     await count.click()
     const dialog = page.getByRole('dialog', { name: 'SVG assets' })
-    await expect(dialog.locator('[data-svg-assets-status]')).toContainText(`${pickerCount} `)
+    await expect(dialog.locator('[data-svg-assets-status]')).toContainText(
+      `${pickerCount.toLocaleString('en')} `,
+    )
     await dialog.locator(`[data-svg-asset="${BALL.id}"]`).click()
     await editor(page, 'svg')
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText(BALL.name)

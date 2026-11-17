@@ -214,7 +214,7 @@ test('File › New from asset in the SVG Vector editor opens an asset in a new S
   const tiles = dialog.locator('[data-svg-asset]')
   // the grid shows a page at a time; the status line counts them all
   await expect(dialog.locator('[data-svg-assets-status]')).toContainText(
-    `${samples.length + libraryCount} `,
+    `${(samples.length + libraryCount).toLocaleString('en')} `,
   )
   // a tile shows the asset's thumbnail
   await expect(tiles.first().locator('img')).toHaveJSProperty('complete', true)
