@@ -442,11 +442,11 @@ async function savedDesignSize(page: Page, testInfo: TestInfo): Promise<[number,
   return [doc.width, doc.height]
 }
 
-test('the Design card opens a 1080 × 1080 design at once', async ({ page }, testInfo) => {
+test('the Design card opens an A4 portrait design at once', async ({ page }, testInfo) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'More design sizes' })).toHaveCount(0)
   await page.locator('.create-card.design').click()
-  expect(await savedDesignSize(page, testInfo)).toEqual([1080, 1080])
+  expect(await savedDesignSize(page, testInfo)).toEqual([794, 1123])
 })
 
 test('Home count buttons open their libraries and return with Back', async ({ page }) => {

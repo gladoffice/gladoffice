@@ -215,8 +215,8 @@ test('a design exports as PNG and JPG at its size, and copies as an image', asyn
   }
   const png = await exportAs('PNG')
   expect([...png.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
-  // IHDR width and height of a 1080 × 1080 design at 1×
-  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1080])
+  // IHDR width and height of a new (A4 portrait) design at 1×
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([794, 1123])
   const jpg = await exportAs('JPG')
   expect([...jpg.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
 
