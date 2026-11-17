@@ -462,6 +462,7 @@ export default {
   'Zoom level': 'Zoomniveau',
   'Fit width': 'Aanpassen aan breedte',
   'Could not load template': 'Het sjabloon kon niet worden geladen',
+  Retry: 'Opnieuw proberen',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} afbeeldingen konden niet worden gedownload. Controleer de verbinding en open de sjabloon opnieuw.',
   '{count} pages': '{count} pagina’s',

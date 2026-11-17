@@ -151,6 +151,7 @@
   disabled={!!editor.masterView}
   onclick={() => void use()}
   class="template-tile"
+  data-command="panel.templates.apply"
 >
   <div
     class="frame"

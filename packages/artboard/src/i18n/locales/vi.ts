@@ -459,6 +459,7 @@ export default {
   'Zoom level': 'Mức thu phóng',
   'Fit width': 'Vừa chiều rộng',
   'Could not load template': 'Không thể tải mẫu',
+  Retry: 'Thử lại',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Không tải được {count} ảnh. Kiểm tra kết nối và mở lại mẫu.',
   '{count} pages': '{count} trang',

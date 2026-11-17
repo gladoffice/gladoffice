@@ -398,7 +398,12 @@ export function buildCommands(): Command[] {
       label: 'Show or hide the page strip',
       group: 'Pages',
       keywords: 'thumbnails filmstrip',
-      run: () => ui.togglePages(isVideo(editor.doc)),
+      // a deck on a wide window has a slide rail instead (StatusBar, Editor.svelte)
+      run: () =>
+        ui.toggleStrip(
+          resolveKind(editor.doc) === 'deck' && window.innerWidth >= 640,
+          isVideo(editor.doc),
+        ),
     },
 
     // ── view

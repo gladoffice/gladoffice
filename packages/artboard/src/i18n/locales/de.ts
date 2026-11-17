@@ -461,6 +461,7 @@ export default {
   'Zoom level': 'Zoomstufe',
   'Fit width': 'An Breite anpassen',
   'Could not load template': 'Die Vorlage konnte nicht geladen werden',
+  Retry: 'Erneut versuchen',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} Bilder konnten nicht geladen werden. Prüfen Sie die Verbindung und öffnen Sie die Vorlage erneut.',
   '{count} pages': '{count} Seiten',

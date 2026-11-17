@@ -6,6 +6,7 @@ import { t } from '../../i18n'
 import { showContextMenu, toast, type MenuItem } from '../overlays.svelte'
 import { toggleText } from '../toolbar/textStyle'
 import {
+  addScene,
   clickFormatBackground,
   copyStyleAction,
   deletePageWithUndo,
@@ -328,11 +329,11 @@ export function pageItems(): MenuItem[] {
     'divider',
     {
       label: deck ? t('New slide') : scene ? t('Add scene') : t('Add page'),
+      // a slide takes the next layout; a scene keeps a video within 30 minutes (addScene)
       onClick: () =>
-        editor.addPage(
-          editor.pageIndex,
-          deck ? nextLayout(layoutsOf(editor.doc), editor.page.layout) : undefined,
-        ),
+        deck
+          ? editor.addPage(editor.pageIndex, nextLayout(layoutsOf(editor.doc), editor.page.layout))
+          : addScene(),
     },
     ...(deck
       ? [

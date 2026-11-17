@@ -83,7 +83,12 @@
 
 <Popover align="end" width={260}>
   {#snippet trigger(open)}
-    <IconBtn data-toolbar-link label={t('Link')} active={open || !!link}>
+    <IconBtn
+      data-toolbar-link
+      data-command="toolbar.link.Link"
+      label={t('Link')}
+      active={open || !!link}
+    >
       <Icon icon={Link2} size={15} />
     </IconBtn>
   {/snippet}
@@ -93,6 +98,7 @@
         <span class="caption">{t('Go to page')}</span>
         <select
           class="select"
+          data-command="toolbar.link.Link"
           value={target?.kind === 'page' ? pages[target.index].id : ''}
           onchange={(e) => {
             const page = e.currentTarget.value
@@ -134,6 +140,7 @@
         <div class="url-row">
           <input
             class="url"
+            data-command="toolbar.link.Apply"
             placeholder="example.com"
             value={url}
             oninput={(e) => {
@@ -144,7 +151,7 @@
               if (e.key === 'Enter') applyUrl()
             }}
           />
-          <button type="button" class="apply" onclick={applyUrl}>
+          <button type="button" class="apply" data-command="toolbar.link.Apply" onclick={applyUrl}>
             {t('Apply')}
           </button>
         </div>
@@ -154,6 +161,7 @@
         <button
           type="button"
           class="remove"
+          data-command="toolbar.link.Remove link"
           onclick={() => {
             url = ''
             setLink(undefined)

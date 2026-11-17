@@ -11,6 +11,7 @@
     label,
     ariaLabel,
     blurOnEnter = false,
+    command,
   }: {
     value: number
     onCommit: (v: number) => void
@@ -25,6 +26,8 @@
     /** Enter commits by leaving the field, so the next Ctrl+Z undoes the edit in the editor
      *  rather than the text in the field */
     blurOnEnter?: boolean
+    /** the coverage id, as `data-command` (docs/testing/coverage.md) */
+    command?: string
   } = $props()
 
   /** what the user is typing; null shows the value */
@@ -43,6 +46,7 @@
     type="text"
     inputmode="decimal"
     aria-label={ariaLabel}
+    data-command={command}
     value={text ?? String(Math.round(value * 100) / 100)}
     style:width="{width}px"
     oninput={(e) => (text = e.currentTarget.value)}

@@ -99,8 +99,8 @@
     <div class="section">{t('Colors')}</div>
     <Segmented
       options={[
-        { value: 'tint', label: t('Tint') },
-        { value: 'two', label: t('Two colors') },
+        { value: 'tint', label: t('Tint'), command: 'picker.texture.Tint' },
+        { value: 'two', label: t('Two colors'), command: 'picker.texture.Two colors' },
       ]}
       value={spec.colors ? 'two' : 'tint'}
       onChange={(v) => setColours(v === 'two')}
@@ -141,6 +141,7 @@
     <div class="sliders">
       <SliderRow
         label={t('Scale')}
+        command="picker.texture.Scale"
         display="{Math.round(spec.scale * 100)}%"
         value={Math.round(spec.scale * 100)}
         min={25}
@@ -150,6 +151,7 @@
       />
       <SliderRow
         label={t('Contrast')}
+        command="picker.texture.Contrast"
         display="{Math.round(spec.contrast * 100)}%"
         value={Math.round(spec.contrast * 100)}
         min={0}
@@ -158,6 +160,7 @@
       />
       <SliderRow
         label={t('Opacity')}
+        command="picker.texture.Opacity"
         display="{Math.round(spec.opacity * 100)}%"
         value={Math.round(spec.opacity * 100)}
         min={0}
@@ -170,6 +173,7 @@
       <button
         type="button"
         data-texture-shuffle
+        data-command="picker.texture.Shuffle"
         class="texture-shuffle"
         onclick={() => patch({ seed: (spec.seed + 1 + Math.floor(Math.random() * 9998)) % 10000 })}
       >
@@ -179,6 +183,7 @@
       <button
         type="button"
         data-texture-remove
+        data-command="picker.texture.Remove texture"
         title={t('Remove texture')}
         aria-label={t('Remove texture')}
         class="texture-remove"

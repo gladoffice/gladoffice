@@ -51,7 +51,7 @@
 <div class="status-bar">
   <button
     type="button"
-    onclick={() => (railed ? ui.toggleRail() : ui.togglePages(scenes))}
+    onclick={() => ui.toggleStrip(railed, scenes)}
     aria-pressed={!folded}
     title={scenes
       ? folded
@@ -90,6 +90,7 @@
       </IconBtn>
       <IconBtn
         label={ui.outline ? t('Normal') : t('Outline view')}
+        data-command={ui.outline ? 'panel.status.Normal' : 'panel.status.Outline view'}
         active={ui.outline}
         onclick={() => {
           ui.sorter = false
@@ -109,6 +110,7 @@
       </IconBtn>
       <IconBtn
         label={ui.sorter ? t('Normal') : t('Slide Sorter')}
+        data-command={ui.sorter ? 'panel.status.Normal' : 'panel.status.Slide Sorter'}
         active={ui.sorter}
         onclick={() => {
           ui.outline = false

@@ -559,6 +559,7 @@
         options={(['1', '2', '3'] as const).map((s) => ({
           value: s,
           label: `${s}x`,
+          command: 'dialog.export.quality',
           title: `${doc.width * Number(s)} × ${currentH * Number(s)}px`,
         }))}
         value={scale}
@@ -575,6 +576,7 @@
         class="sr-only"
         bind:checked={exactLayout}
         data-testid="export-exact-layout"
+        data-command="dialog.export.exact-layout"
       />
       <span aria-hidden="true" class="artboard-checkbox" class:on={exactLayout}>
         <Icon icon={Check} size={12} strokeWidth={3} />
@@ -585,7 +587,12 @@
   {#if format === 'png'}
     <label class="artboard-toggle-row spaced">
       <span class="artboard-option-label">{t('Transparent background')}</span>
-      <input type="checkbox" class="sr-only" bind:checked={transparent} />
+      <input
+        type="checkbox"
+        class="sr-only"
+        bind:checked={transparent}
+        data-command="dialog.export.transparent"
+      />
       <span aria-hidden="true" class="artboard-checkbox" class:on={transparent}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
@@ -597,8 +604,16 @@
       <span class="artboard-option-label">{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
       <Segmented
         options={[
-          { value: 'current', label: isVideo(doc) ? t('Current scene') : t('Current page') },
-          { value: 'all', label: t('All ({count})', { count: doc.pages.length }) },
+          {
+            value: 'current',
+            label: isVideo(doc) ? t('Current scene') : t('Current page'),
+            command: isVideo(doc) ? 'dialog.export.Current scene' : 'dialog.export.Current page',
+          },
+          {
+            value: 'all',
+            label: t('All ({count})', { count: doc.pages.length }),
+            command: 'dialog.export.pages-all',
+          },
         ]}
         value={range}
         onChange={(r) => (range = r)}

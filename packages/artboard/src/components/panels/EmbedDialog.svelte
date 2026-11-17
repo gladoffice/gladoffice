@@ -59,6 +59,7 @@
       <textarea
         class="embed-code"
         data-embed-code
+        data-command="dialog.embed.code"
         spellcheck="false"
         autofocus
         aria-invalid={error ? 'true' : undefined}
@@ -81,7 +82,9 @@
       )}
     </p>
     <div class="actions">
-      <button type="button" class="cancel" onclick={onClose}>{t('Cancel')}</button>
+      <button type="button" class="cancel" onclick={onClose} data-command="dialog.embed.Cancel"
+        >{t('Cancel')}</button
+      >
       <button type="submit" data-embed-insert class="embed-insert">{t('Insert')}</button>
     </div>
   </form>

@@ -52,7 +52,12 @@
             })
           : t('Frame {n} of {total}', { n: frames.done, total: frames.total })}
       </span>
-      <button type="button" onclick={onCancel} class="cancel">
+      <button
+        type="button"
+        onclick={onCancel}
+        class="cancel"
+        data-command="dialog.export-footer.Cancel"
+      >
         {t('Cancel')}
       </button>
     </div>
@@ -64,6 +69,7 @@
     aria-busy={exporting}
     onclick={onExport}
     class="export"
+    data-command="dialog.export.Export"
   >
     {exporting ? (progress ?? t('Exporting…')) : t('Export')}
   </button>
@@ -72,12 +78,23 @@
   <p role="alert" class="failure">
     {failure}
     {#if canCopyEditorError()}
-      <button type="button" class="report" onclick={onReport}>{t('Report on GitHub')}</button>
+      <button
+        type="button"
+        class="report"
+        onclick={onReport}
+        data-command="dialog.export-footer.Report on GitHub">{t('Report on GitHub')}</button
+      >
     {/if}
   </p>
 {/if}
 {#if copyImage}
-  <button type="button" disabled={exporting} onclick={onCopy} class="copy-image">
+  <button
+    type="button"
+    disabled={exporting}
+    onclick={onCopy}
+    class="copy-image"
+    data-command="dialog.export-footer.Copy this page as an image"
+  >
     <Icon icon={ClipboardCopy} size={14} />
     {t('Copy this page as an image')}
   </button>

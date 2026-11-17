@@ -66,7 +66,7 @@
 
 <Popover width={232}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Chart type')} active={open}>
+    <IconBtn label={t('Chart type')} data-command="toolbar.chart.Chart type" active={open}>
       <Icon icon={CHART_TYPE_UI[chart.type].icon} size={15} />
     </IconBtn>
   {/snippet}
@@ -95,6 +95,7 @@
         <Switch
           on={!!chart.threeD}
           label={t('3-D')}
+          command="toolbar.chart.3-D"
           onChange={(on) =>
             change((c) => {
               if (on) c.threeD = true
@@ -108,9 +109,9 @@
 {#if chart.type === 'column' || chart.type === 'bar'}
   <Segmented
     options={[
-      { value: 'clustered', label: t('Clustered') },
-      { value: 'stacked', label: t('Stacked') },
-      { value: 'percent', label: t('100% stacked') },
+      { value: 'clustered', label: t('Clustered'), command: 'toolbar.chart.Clustered' },
+      { value: 'stacked', label: t('Stacked'), command: 'toolbar.chart.Stacked' },
+      { value: 'percent', label: t('100% stacked'), command: 'toolbar.chart.100% stacked' },
     ]}
     value={chart.grouping ?? 'clustered'}
     onChange={(g) =>
@@ -127,6 +128,7 @@
   title={t('Edit data')}
   aria-label={t('Edit data')}
   data-chart-edit-data
+  data-command="toolbar.chart.Edit data"
   onclick={() => (ui.chartData = el.id)}
   class="edit-data"
 >
@@ -147,7 +149,7 @@
 {/if}
 <Popover width={280}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Chart elements')} active={open}>
+    <IconBtn label={t('Chart elements')} data-command="toolbar.chart.Chart elements" active={open}>
       <Icon icon={LayoutList} size={15} />
     </IconBtn>
   {/snippet}
@@ -158,6 +160,7 @@
         <input
           class="field-input"
           data-chart-title
+          data-command="toolbar.chart.Chart elements"
           value={chart.title ?? ''}
           onchange={(e) => {
             const v = e.currentTarget.value.trim()
@@ -174,6 +177,8 @@
             <span class="field-label">{t(label)}</span>
             <input
               class="field-input"
+              data-command="toolbar.chart.Chart elements"
+              data-axis-title={axis}
               value={chart.axisTitles?.[axis] ?? ''}
               onchange={(e) => {
                 const v = e.currentTarget.value.trim()
@@ -202,6 +207,7 @@
         <Switch
           on={!!chart.dataLabels}
           label={t('Data labels')}
+          command="toolbar.chart.Data labels"
           onChange={(on) =>
             change((c) => {
               if (on) c.dataLabels = true
@@ -215,6 +221,7 @@
           <Switch
             on={!!chart.gridlines}
             label={t('Gridlines')}
+            command="toolbar.chart.Gridlines"
             onChange={(on) =>
               change((c) => {
                 if (on) c.gridlines = true
@@ -228,7 +235,7 @@
 </Popover>
 <Popover width={340}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Chart styles')} active={open}>
+    <IconBtn label={t('Chart styles')} data-command="toolbar.chart.Chart styles" active={open}>
       <Icon icon={Paintbrush} size={15} />
     </IconBtn>
   {/snippet}
@@ -258,7 +265,7 @@
 </Popover>
 <Popover width={220}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Chart colors')} active={open}>
+    <IconBtn label={t('Chart colors')} data-command="toolbar.chart.Chart colors" active={open}>
       <Icon icon={Palette} size={15} />
     </IconBtn>
   {/snippet}
@@ -268,6 +275,7 @@
         <button
           type="button"
           data-chart-palette={palette}
+          data-command="toolbar.chart.Chart colors"
           aria-pressed={(chart.palette ?? 'office') === palette}
           onclick={() => {
             change((c) => {

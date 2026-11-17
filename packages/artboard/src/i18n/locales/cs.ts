@@ -460,6 +460,7 @@ export default {
   'Zoom level': 'Úroveň přiblížení',
   'Fit width': 'Přizpůsobit šířce',
   'Could not load template': 'Šablonu se nepodařilo načíst',
+  Retry: 'Zkusit znovu',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Nepodařilo se stáhnout obrázky: {count}. Zkontrolujte připojení a znovu otevřete šablonu.',
   '{count} pages': 'Stránek: {count}',

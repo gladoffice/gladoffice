@@ -462,6 +462,7 @@ export default {
   'Zoom level': 'Nível de zoom',
   'Fit width': 'Ajustar à largura',
   'Could not load template': 'Não foi possível carregar o modelo',
+  Retry: 'Tentar novamente',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Não foi possível baixar {count} imagens. Verifique a conexão e reabra o modelo.',
   '{count} pages': '{count} páginas',

@@ -462,6 +462,7 @@ export default {
   'Zoom level': 'Уровень масштаба',
   'Fit width': 'Вписать по ширине',
   'Could not load template': 'Не удалось загрузить шаблон',
+  Retry: 'Повторить',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Не удалось скачать изображения: {count}. Проверьте подключение и откройте шаблон заново.',
   '{count} pages': 'Страниц: {count}',

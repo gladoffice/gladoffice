@@ -462,6 +462,7 @@ export default {
   'Zoom level': 'Poziom powiększenia',
   'Fit width': 'Dopasuj do szerokości',
   'Could not load template': 'Nie można wczytać szablonu',
+  Retry: 'Spróbuj ponownie',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Nie udało się pobrać obrazów: {count}. Sprawdź połączenie i otwórz szablon ponownie.',
   '{count} pages': 'Strony: {count}',

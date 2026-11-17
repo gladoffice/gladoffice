@@ -11,6 +11,7 @@
     onChange,
     label,
     class: className = '',
+    command,
   }: {
     value: number
     min: number
@@ -20,6 +21,8 @@
     /** the slider's accessible name */
     label?: string
     class?: string
+    /** the coverage id, as `data-command` (docs/testing/coverage.md) */
+    command?: string
   } = $props()
 </script>
 
@@ -30,6 +33,7 @@
   {step}
   {value}
   aria-label={label}
+  data-command={command}
   onpointerdown={() => editor.beginGesture()}
   onpointerup={() => editor.endGesture()}
   oninput={(e) => {
