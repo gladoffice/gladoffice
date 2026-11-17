@@ -12,6 +12,7 @@
   import { showContextMenu, toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import CaptionStyle from './CaptionStyle.svelte'
+  import LaneLabel from './LaneLabel.svelte'
   import { importSubtitles, isSubtitleFile, subtitleFile } from './captions-io'
   import { drag } from './drag'
   import { timeline } from './state.svelte'
@@ -289,9 +290,7 @@
   }}
   ondrop={onDrop}
 >
-  <div class="lane-label" style:width="{label}px">
-    <Icon icon={Captions} size={13} class="lane-icon" />
-    <span class="lane-name">{t('Captions')}</span>
+  <LaneLabel icon={Captions} name={t('Captions')} width={label}>
     <button
       type="button"
       class="lane-btn"
@@ -350,7 +349,7 @@
         <CaptionStyle onChange={showStyle} />
       </div>
     {/if}
-  </div>
+  </LaneLabel>
   <div class="lane-track">
     {#each cues as cue (cue.id)}
       {@const on = selected === cue.id}
@@ -411,38 +410,6 @@
 <style>
   .caption-row {
     display: flex;
-  }
-
-  .lane-label {
-    position: sticky;
-    left: 0;
-    z-index: 3;
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.375rem;
-    border-right-style: solid;
-    border-right-width: 1px;
-    border-bottom-style: solid;
-    border-bottom-width: 1px;
-    border-color: var(--color-ink-100);
-    background-color: var(--color-surface);
-    padding-inline: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-600);
-  }
-
-  .lane-label :global(.lane-icon) {
-    flex-shrink: 0;
-    opacity: 70%;
-  }
-
-  .lane-name {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .lane-btn {
