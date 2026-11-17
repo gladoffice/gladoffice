@@ -138,7 +138,7 @@
       // the SVG Vector card's: its SVG assets (svg-editor.md, SVG assets); none with SVG off
       if (FEATURE_SVG)
         void import('@gladoffice/svg/samples')
-          .then(({ SAMPLES }) => (counts = { ...counts, svg: SAMPLES.length }))
+          .then(({ SVG_ASSET_COUNT }) => (counts = { ...counts, svg: SVG_ASSET_COUNT }))
           .catch(() => undefined)
       // the 3D card's: the sample scenes (scene3d.md, New from template); none with 3D off
       if (FEATURE_3D)

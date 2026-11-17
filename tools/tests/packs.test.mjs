@@ -87,7 +87,7 @@ describe('packing', () => {
     assert.equal(groupOf('apps/docs/src/renderer/fonts/Mono.ttf'), null)
     assert.equal(groupOf('packages/model-library/files/models/kenney-a.glb'), 'models')
     assert.equal(groupOf('packages/model-library/catalogue.json'), null)
-    assert.equal(groupOf('apps/svg/library/files/thumbs/a.webp'), 'svg-library')
+    assert.equal(groupOf('apps/svg/library/bundles/objects--flat-cut.json'), 'svg-library')
     assert.equal(groupOf('apps/svg/samples/files/a.svg'), null)
     const lock = readLock(root)
     const made = pack(root, lock, { outDir: temp(), tag: 'assets-20261018' })

@@ -212,7 +212,10 @@ test('File › New from asset in the SVG Vector editor opens an asset in a new S
   await svg.getByRole('menuitem', { name: /^New from asset/ }).click()
   const dialog = page.getByRole('dialog', { name: 'SVG assets' })
   const tiles = dialog.locator('[data-svg-asset]')
-  await expect(tiles).toHaveCount(samples.length + libraryCount)
+  // the grid shows a page at a time; the status line counts them all
+  await expect(dialog.locator('[data-svg-assets-status]')).toContainText(
+    `${samples.length + libraryCount} `,
+  )
   // a tile shows the asset's thumbnail
   await expect(tiles.first().locator('img')).toHaveJSProperty('complete', true)
   await tiles.first().click()

@@ -319,7 +319,7 @@ Alpha ships it on, with no Preview label. With it off:
   `@gladoffice/platform/unzip-capped` (at most 64 MB an entry, 256 MB in all, 1,000
   entries declared: fflate allocates what an entry declares; security review 2026-11-13,
   acceptance `a dotLottie whose entries declare more than the caps is refused before it is
-  unpacked`). The id is the file
+unpacked`). The id is the file
   name's letters, digits, `-` and `_`, else `animation`. The Export dialog's **dotLottie**
   tab sits after Lottie: the same Lottie warnings and JSON source preview, no Copy (a binary
   file), the file named `<tab>.lottie`, saved as `application/zip` (the type players and
@@ -725,9 +725,12 @@ format: [svg-asset-library.md](svg-asset-library.md).
   a new SVG tab, named `<name in the reader's language>.svg`, whose first save asks where.
   The new link `#/new/svg?assets` opens the same dialog over Home.
 - **Home:** the SVG Vector card's count reads "{n} assets" (`assetCount`) and is a link to
-  `#/new/svg?assets` (handled in-app on a plain click, `plainClick`); the count is the
-  manifest's length, read when Home loads its template counts (idle, not in the first
-  paint). With `FEATURE_SVG` off there is no SVG card.
+  `#/new/svg?assets` (handled in-app on a plain click, `plainClick`); the count is every
+  asset the picker offers, the samples plus the library (`SVG_ASSET_COUNT`: the manifest's
+  length plus the library index's, which the build reads into
+  `GLADOFFICE_SVG_LIBRARY_COUNT`, so every import and fetch shows on the next build or dev
+  server start; the samples alone in a checkout without the library pack), read when Home
+  loads its template counts (idle, not in the first paint). With `FEATURE_SVG` off there is no SVG card.
 - **Acceptance:** (`apps/svg/src/samples.test.ts`) `assets load with names and tags in the
 reader's language`, `search finds every word in the names or tags, in the reader's
 language or English`, `every asset says whether it moves, as its file does`, `an asset file
@@ -736,7 +739,8 @@ is fetched with a name in the reader's language`; (`packages/artboard`)
 selected placeholder`, `svg_asset_search finds assets by name and tag`,
   `svg_asset_insert places an asset as one undo step`, `svg_asset_insert puts an asset into
 an image element`; (`apps/web/tests`) `the template gallery has no svg category`,
-  `New from asset opens an asset in a new SVG tab`, `the svg card counts assets`; E2E
+  `New from asset opens an asset in a new SVG tab`, `the svg card counts assets`, `the svg
+card counts the library's assets at build time`; E2E
   (`e2e/web/svg-assets.spec.ts`) `an animated SVG asset plays in a design and exports a
 still`, `an animated SVG asset moves in a video export`, `the template gallery no longer
 lists the SVG assets`, `Home's SVG Vector card counts assets and opens them`.
@@ -749,6 +753,7 @@ Beta samples line (`feat/samples-svg`), and two pointers (`svg-cursor-arrow`,
 template gallery; they are now SVG assets, and the files keep the contract below, which is
 what the samples line delivers and what the hosts read. Their files are served beside the
 template files like the music and model libraries'.
+
 - **(a) Where the files go.** Everything is in `apps/svg/samples/`, in git:
   - `samples.json`, the manifest (c);
   - `files/<id>.svg`, one per sample (b);

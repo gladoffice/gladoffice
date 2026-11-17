@@ -26,8 +26,16 @@ const readJson = (relative) =>
 
 const SCALE_CHART = readJson('../scale-chart.json')
 
-const CATEGORIES = ['people', 'animals', 'objects', 'vehicles', 'buildings', 'nature', 'symbols']
-const STYLES = ['flat-cut', 'mono-line', 'rounded-cartoon', 'shaded-game']
+export const CATEGORIES = [
+  'people',
+  'animals',
+  'objects',
+  'vehicles',
+  'buildings',
+  'nature',
+  'symbols',
+]
+export const STYLES = ['flat-cut', 'mono-line', 'rounded-cartoon', 'shaded-game']
 const VIEWS = ['side', 'front', 'three-quarter', 'top', 'icon']
 const RIG_IDS = [...Object.keys(RIGS), 'parts', 'none']
 /** Padding (1): a drawing without a standard rig spans this share of its box on one axis. */

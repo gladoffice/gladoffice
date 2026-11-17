@@ -1,33 +1,27 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-// Imports approved SVG assets into the library folder (docs/spec/svg-asset-library.md,
+// Imports approved SVG assets into the library folder's bundles (docs/spec/svg-asset-library.md,
 // 14. Import into the library). Run by a developer, never at runtime.
 //   node tools/svg-assets/import.mjs --approved <file> --from <folder>... --batch <P2>
 //     [--out apps/svg/library] [--dry-run]
 // Delivered files are data: they are parsed and checked, never run. Exit code 1 when an
 // approved id was refused.
 
-import { spawnSync } from 'node:child_process'
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { TARGETS } from '../model-library/translate.mjs'
 import { collectFiles } from './check.mjs'
-import { checkAsset } from './lib/rules.mjs'
+import { CATEGORIES, STYLES, checkAsset } from './lib/rules.mjs'
 import { parseXml } from './lib/xml.mjs'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const DEFAULT_OUT = join(REPO_ROOT, 'apps/svg/library')
-const CLI = join(REPO_ROOT, 'packages/cli/bin/gladoffice')
-const THUMB_SIZE = 480
-const THUMB_BYTES = 32768
+/**
+ * The most files the library folder holds, whatever its size: a bundle per category and
+ * style, the index, and the translations (the translated languages, zh-TW and pending).
+ */
+export const MAX_LIBRARY_FILES = CATEGORIES.length * STYLES.length + 1 + TARGETS.length + 2
 const PENDING_COMMENT =
   'SPDX-License-Identifier: Apache-2.0. Languages whose SVG library names and tags are not translated yet (docs/spec/svg-asset-library.md, 14); tools/model-library/translate.mjs merge takes a language off once it is complete.'
 
@@ -37,20 +31,6 @@ export function readApproved(text) {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith('#'))
-}
-
-/**
- * The thumbnail through our own CLI (svg-editor.md, Samples (e)): 480 px on the longer
- * side, over white, at most 32 KB. Throws with the CLI's message when it fails.
- */
-function cliThumbnail(svgPath, thumbPath, { width, height }) {
-  const side = width >= height ? '--width' : '--height'
-  const args = [CLI, 'svg', 'export', svgPath, '--format', 'webp', side, String(THUMB_SIZE)]
-  args.push('--max-bytes', String(THUMB_BYTES), '--background', '#ffffff')
-  args.push('--out', thumbPath, '--force')
-  const run = spawnSync(process.execPath, args, { cwd: REPO_ROOT, encoding: 'utf8' })
-  if (run.status !== 0)
-    throw new Error((run.stderr || run.stdout || `exit code ${run.status}`).trim())
 }
 
 /** The metadata and viewBox size of an asset's text (entities decoded by the parser). */
@@ -96,13 +76,42 @@ function writeIfChanged(path, text) {
   return true
 }
 
-/** The index of every file in `files/` (`extra`: files a dry run would add). */
-function buildIndex(filesDir, batches, extra = new Map()) {
+/** A bundle's file name: one per category and style */
+const bundleName = ({ category, style }) => `${category}--${style}.json`
+
+/** Every asset's text in the bundles of `bundlesDir`, by id */
+function readBundles(bundlesDir) {
   const texts = new Map()
-  if (existsSync(filesDir))
-    for (const name of readdirSync(filesDir))
-      if (name.endsWith('.svg')) texts.set(name, readFileSync(join(filesDir, name), 'utf8'))
-  for (const [id, text] of extra) texts.set(`${id}.svg`, text)
+  if (existsSync(bundlesDir))
+    for (const name of readdirSync(bundlesDir).sort())
+      if (name.endsWith('.json'))
+        for (const [id, text] of Object.entries(readJson(join(bundlesDir, name), {}).assets ?? {}))
+          texts.set(id, text)
+  return texts
+}
+
+/**
+ * Writes the bundles of `texts` (id → text) into `bundlesDir`, ids in code-point order,
+ * and deletes a bundle left with no asset. Returns the names it wrote.
+ */
+function writeBundles(bundlesDir, texts) {
+  const groups = new Map()
+  for (const id of [...texts.keys()].sort(compare)) {
+    const name = bundleName(readAsset(texts.get(id)).meta)
+    if (!groups.has(name)) groups.set(name, {})
+    groups.get(name)[id] = texts.get(id)
+  }
+  const wrote = []
+  for (const [name, assets] of groups)
+    if (writeIfChanged(join(bundlesDir, name), json({ version: 1, assets }))) wrote.push(name)
+  if (existsSync(bundlesDir))
+    for (const name of readdirSync(bundlesDir))
+      if (name.endsWith('.json') && !groups.has(name)) rmSync(join(bundlesDir, name))
+  return wrote
+}
+
+/** The index of every asset in `texts` (id → text) */
+function buildIndex(texts, batches) {
   const assets = [...texts.values()].map((text) => {
     const asset = readAsset(text)
     return indexEntry(asset, batches.get(asset.meta.id) ?? null)
@@ -124,9 +133,8 @@ function pendingLanguages(index, before, pending) {
 }
 
 /**
- * Imports the approved ids. Returns `{ added, replaced, unchanged, refused, pending }`;
- * `refused` holds `{ id, reasons }`. `thumbnail(svgPath, thumbPath, { width, height })`
- * draws a thumbnail (the CLI by default).
+ * Imports the approved ids into their bundles, beside the assets already there. Returns
+ * `{ added, replaced, unchanged, refused, pending }`; `refused` holds `{ id, reasons }`.
  */
 export async function importAssets({
   approved,
@@ -134,11 +142,9 @@ export async function importAssets({
   out = DEFAULT_OUT,
   batch,
   dryRun = false,
-  thumbnail = cliThumbnail,
   log = console.log,
 }) {
-  const filesDir = join(out, 'files')
-  const thumbsDir = join(filesDir, 'thumbs')
+  const bundlesDir = join(out, 'bundles')
   const translationsDir = join(out, 'translations')
   const would = dryRun ? 'would ' : ''
   // the last folder wins
@@ -149,7 +155,7 @@ export async function importAssets({
   const previous = readJson(join(out, 'index.json'), { assets: [] })
   const batches = new Map(previous.assets.map((entry) => [entry.id, entry.batch]))
   const result = { added: [], replaced: [], unchanged: [], refused: [], pending: [] }
-  const extra = new Map()
+  const texts = readBundles(bundlesDir)
   const refuse = (id, reasons) => {
     result.refused.push({ id, reasons })
     log(`refused ${id}:\n  ${reasons.join('\n  ')}`)
@@ -170,30 +176,18 @@ export async function importAssets({
       )
       continue
     }
-    const target = join(filesDir, `${id}.svg`)
-    const thumb = join(thumbsDir, `${id}.webp`)
-    const exists = existsSync(target)
-    if (exists && readFileSync(target, 'utf8') === text && existsSync(thumb)) {
+    const exists = texts.has(id)
+    if (texts.get(id) === text) {
       result.unchanged.push(id)
       continue
     }
-    if (!dryRun) {
-      try {
-        mkdirSync(thumbsDir, { recursive: true })
-        const { width, height } = readAsset(text)
-        await thumbnail(source, thumb, { width, height })
-      } catch (error) {
-        refuse(id, [`thumbnail: ${error instanceof Error ? error.message : String(error)}`])
-        continue
-      }
-      copyFileSync(source, target)
-    } else extra.set(id, text)
+    texts.set(id, text)
     if (!batches.has(id)) batches.set(id, batch)
     ;(exists ? result.replaced : result.added).push(id)
     log(`${would}${exists ? 'replace' : 'add'} ${id} (${source})`)
   }
 
-  const index = buildIndex(filesDir, batches, extra)
+  const index = buildIndex(texts, batches)
   const pendingPath = join(translationsDir, 'pending.json')
   const pendingFile = readJson(pendingPath, { $comment: PENDING_COMMENT, pending: [] })
   result.pending = pendingLanguages(index, previous, pendingFile.pending)
@@ -201,7 +195,8 @@ export async function importAssets({
     log(`would write an index of ${index.assets.length} assets`)
     return result
   }
-  if (index.assets.length || existsSync(filesDir)) {
+  if (index.assets.length || existsSync(bundlesDir)) {
+    for (const name of writeBundles(bundlesDir, texts)) log(`wrote bundles/${name}`)
     if (writeIfChanged(join(out, 'index.json'), json(index)))
       log(`wrote index.json: ${index.assets.length} assets`)
     if (writeIfChanged(pendingPath, json({ ...pendingFile, pending: result.pending })))

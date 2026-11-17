@@ -25,7 +25,8 @@ rasterising it is Image. The internal name stays `svg` everywhere (kind, package
   (the icons used, ISC).
 - `samples/`: the SVG assets (`samples.json`, `files/`, `files/thumbs/`, `translations/`).
 - `library/` (git-ignored, the `svg-library` release pack, `bun run assets:fetch`): the
-  approved SVG asset library (`files/`, `files/thumbs/`, `index.json`, `translations/`),
+  approved SVG asset library (`bundles/<category>--<style>.json`, `index.json`,
+  `translations/`: at most 50 files, whatever its size),
   written only by `node tools/svg-assets/import.mjs` (svg-asset-library.md, 14).
 
 ## Tests
