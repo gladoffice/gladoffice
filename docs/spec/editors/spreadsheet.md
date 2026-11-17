@@ -117,6 +117,12 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     - An AI's or a batch's Save As (`agent: true`; agent-rpc.md, No editor dialog on an AI
       save; conversions.md 10.3) shows no warning and keeps the text format. Acceptance:
       `Save As CSV with agent asks nothing` (`apps/sheets/tests/web-bridge.test.ts`).
+    - A Save As CSV, TSV or JSON asked for while the workbook is still opening (the
+      editor has mounted, but its controller or the sheet is not there yet) answers "not
+      ready" (`EditorNotReadyError`), as a capture does, never "Unable to save the
+      workbook."; the hidden host of Batch convert then asks again (conversions.md 10.3).
+      Acceptance: `Save As CSV while the workbook is still opening answers not ready`
+      (`apps/sheets/tests/web-bridge.test.ts`).
     - The warning title, explanation, save choices and checkbox follow the UI
       language in all 21 languages, keeping the chosen CSV/TSV format name.
       Acceptance: `delimited-save labels follow every loaded language and keep the chosen format`.
