@@ -221,7 +221,7 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   larger than three or more parts, warn; a dark edge made by gradients alone is judged on the
   sheet). A clear value spread: a material's lightest and darkest tones differ by at least
   30 L* (`value-spread` warning), so the figure is not washed out. Each gradient stop names a
-  swatch tone. The package carries the style's golden asset to compare against. Characters 5–7 heads tall, heroic; creatures with
+  swatch tone. The package carries the style's golden asset to compare against. Characters heroic, 6–7 heads tall (owner, 2026-11-17); creatures with
   readable silhouettes. Do: one light direction for every part, shading drawn per part so
   it rotates with the part, rim light on the far side. Don't: blur, filters, glows,
   radial gradients, more than three tones per material, shading that crosses a joint.
