@@ -1,0 +1,64 @@
+{
+  "title": "Đổi ODS sang CSV miễn phí, bảng OpenDocument | GladOffice",
+  "description": "Xuất một trang tính OpenDocument (.ods) thành CSV trong trình duyệt, không cần LibreOffice. UTF-8, giá trị như hiển thị. Miễn phí, không tải lên.",
+  "h1": "Đổi ODS sang CSV",
+  "lead": "Lấy một trang tính `.ods`, như bảng dữ liệu công khai, lưu CSV cho cơ sở dữ liệu, tập lệnh hoặc chương trình khác.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao đổi ODS sang CSV",
+    "text": "Cơ quan công thường công bố bảng ODS vì là chuẩn mở. Công cụ dữ liệu, cơ sở dữ liệu và ngôn ngữ lập trình đọc CSV rộng rãi hơn nhiều."
+  },
+  "steps": [
+    {
+      "title": "Mở ODS",
+      "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.ods` vào cửa sổ. Lần đầu tải bộ chuyển đổi bảng tính khoảng 35 MB, hộp hiện tiến trình."
+    },
+    {
+      "title": "Chọn trang tính",
+      "text": "Bấm thẻ trang tính cần dùng. CSV chứa một trang tính."
+    },
+    {
+      "title": "Xuất CSV",
+      "text": "Chọn Tệp › Xuất CSV… rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi giá trị như trang tính hiển thị, gồm kết quả công thức."
+    },
+    {
+      "text": "Văn bản mọi ngôn ngữ, ghi UTF-8 có dấu thứ tự byte."
+    },
+    {
+      "text": "Xuống dòng, dấu phẩy trong ô được đặt trong dấu nháy để mỗi ô vẫn một trường."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ xuất trang tính hiện hành."
+    },
+    {
+      "text": "Kiểu, ô gộp, bình luận và biểu đồ không thuộc CSV."
+    },
+    {
+      "text": "Dòng kết thúc bằng kiểu Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "CSV có vài dòng ghi chú đầu. Bỏ thế nào?",
+      "a": "Xóa các hàng đó trước khi xuất. Quá trình xuất ghi từ hàng đầu trang tính."
+    },
+    {
+      "q": "Tôi có thể chọn chấm phẩy làm phân tách không?",
+      "a": "Không, Xuất CSV luôn dùng dấu phẩy. Tệp › Xuất TSV… dùng tab thay thế."
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xls-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/ods",
+    "formats/csv"
+  ]
+}

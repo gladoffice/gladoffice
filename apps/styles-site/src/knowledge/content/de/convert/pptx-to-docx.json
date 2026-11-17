@@ -1,0 +1,80 @@
+{
+  "title": "PowerPoint kostenlos in Word-Handzettel umwandeln | GladOffice",
+  "description": "PPTX als Word-Dokument mit Folienbildern neben Referentennotizen exportieren. Kostenlos im Browser, ohne Upload. Was der Handzettel enthält und was fehlt.",
+  "h1": "PPTX in Word-Handzettel umwandeln",
+  "lead": "Erstellen Sie aus einer Präsentation ein Word-Dokument: eine Tabelle mit jeder Folie als Bild und ihren Referentennotizen daneben.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum PowerPoint in Word umwandeln?",
+    "text": "Mit Handzetteln kann Ihr Publikum einem Vortrag folgen und Notizen machen. Eine Word-Datei lässt sich einfach drucken, kommentieren oder versenden. Vortragende nutzen sie auch zum Üben, mit den Notizen neben jeder Folie."
+  },
+  "steps": [
+    {
+      "title": "Ihre Präsentation öffnen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die `.pptx`-Datei, oder ziehen Sie sie in das Fenster."
+    },
+    {
+      "title": "Handzettel (Word) wählen",
+      "text": "Wählen Sie Datei › Design exportieren oder drücken Sie oben rechts **Exportieren** und wählen Sie **Handzettel (Word)**."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Drücken Sie **Exportieren** und wählen Sie den Speicherort für `<name>-handouts.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Folie in Reihenfolge als eine Zeile einer zweispaltigen Tabelle mit dünnen grauen Rahmen."
+    },
+    {
+      "text": "In der linken Spalte die Foliennummer („Folie 3“) über einem Bild der Folie, 960 Pixel breit und mit einer Breite von drei Zoll angezeigt."
+    },
+    {
+      "text": "In der rechten Spalte die Referentennotizen der Folie, ein Absatz pro Zeile."
+    },
+    {
+      "text": "Der Name der Präsentation als Überschrift oben."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Folien sind Bilder. Ihr Text lässt sich in Word nicht bearbeiten, durchsuchen oder kopieren."
+    },
+    {
+      "text": "Referentennotizen werden als reiner Text übernommen, ohne Fettdruck, Listen oder andere Formatierung."
+    },
+    {
+      "text": "Ausgeblendete Folien sind enthalten. Animationen und Videos erscheinen als Standbild."
+    },
+    {
+      "text": "Die ganze Präsentation wird exportiert: Sie können weder einen Folienbereich noch mehrere Folien pro Zeile wählen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Handzettel oder bearbeitbarer Text",
+      "paragraphs": [
+        "Dieser Export erstellt dieselbe Art von Handzettel wie PowerPoints „Handzettel in Microsoft Word erstellen“: Folienbilder, keinen bearbeitbaren Folientext. Für eine bearbeitbare Datei exportieren Sie die Präsentation als [PDF](convert/pptx-to-pdf) und wandeln Sie die PDF in der [App PDF](apps/pdf) in Word um, oder behalten Sie den Text in der Präsentation selbst.",
+        "Um stattdessen Handzettel mit mehreren Folien pro Blatt zu drucken, verwenden Sie Datei › Drucken… und wählen Sie Handzettel mit 1, 2, 3, 4, 6 oder 9 Folien pro Blatt."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Was passiert, wenn eine Folie keine Notizen hat?",
+      "a": "Ihre Zeile enthält weiterhin das Folienbild, und die Notizzelle bleibt leer. So ist auf dem Ausdruck Platz für handschriftliche Notizen."
+    },
+    {
+      "q": "Warum fragt der Export nach Schriften?",
+      "a": "Die Folienbilder werden mit den Schriften der Präsentation gezeichnet. Können einige nicht heruntergeladen werden, fragt die App, ob Sie es später erneut versuchen oder mit Ersatzschriften exportieren möchten."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-png",
+    "convert/pdf-to-docx",
+    "formats/pptx",
+    "formats/docx",
+    "apps/slides"
+  ]
+}

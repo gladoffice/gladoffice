@@ -1,0 +1,69 @@
+{
+  "title": "Đổi OGG sang MP3 miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi OGG chứa Vorbis hoặc Opus thành MP3 stereo 192 kbit/s trên thiết bị. Miễn phí, không tải lên hay tài khoản. Thay đổi và giải đáp.",
+  "h1": "Đổi OGG sang MP3",
+  "lead": "Chuyển Ogg Vorbis hoặc Ogg Opus thành MP3 mà mọi trình phát nhận.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao đổi OGG sang MP3",
+    "text": "Ogg đến từ trò chơi, phần mềm tự do, trình duyệt và ứng dụng giọng nói. Nhiều dàn âm thanh xe, trình phát cũ, một số chương trình không phát nhưng MP3 phát gần như mọi nơi."
+  },
+  "steps": [
+    {
+      "title": "Mở OGG",
+      "text": "Bấm **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn `.ogg`. Cả Ogg Vorbis và Ogg Opus mở nơi trình duyệt giải mã được."
+    },
+    {
+      "title": "Lưu dưới dạng MP3",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp rồi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ thời lượng âm thanh."
+    },
+    {
+      "text": "Tần số Ogg Vorbis 32, 44.1 hoặc 48 kHz. Ogg Opus luôn 48 kHz và giữ 48 kHz."
+    },
+    {
+      "text": "Các kênh stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Âm thanh giải mã rồi mã hóa lại MP3 192 kbit/s: bước mất dữ liệu thứ hai."
+    },
+    {
+      "text": "Chú thích Vorbis (tiêu đề, nghệ sĩ) không chép vào MP3."
+    },
+    {
+      "text": "Tệp mono thành MP3 stereo; tệp hơn hai kênh giữ hai kênh đầu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis hay Opus bên trong",
+      "paragraphs": [
+        "`.ogg` có thể chứa Vorbis hoặc Opus; ứng dụng Âm thanh đọc loại từ trang đầu và lấy đúng tần số. Không cần biết loại nào để chuyển."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao OGG không mở?",
+      "a": "Ứng dụng giải mã Ogg bằng trình duyệt. Nếu không giải mã được, thẻ báo \"Trình duyệt này không thể giải mã\" cùng tên tệp. Thử trình duyệt hiện hành khác."
+    },
+    {
+      "q": "MP3 có lớn hơn OGG không?",
+      "a": "Thường có. Ogg thường mã hóa ở tốc độ thấp hơn 192 kbit/s, tốc độ cố định của MP3."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-wav",
+    "convert/opus-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/m4a-to-mp3",
+    "formats/ogg",
+    "formats/mp3"
+  ]
+}

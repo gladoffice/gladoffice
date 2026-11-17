@@ -89,10 +89,14 @@ export function makeApps(data: AppData) {
     viewers: APP_SLUGS.filter(isViewer),
     isViewer,
     kindOf: (slug: AppSlug) => APP_TABLE[slug].kind,
-    /** the app's name: the shell's Home card title (`label_<card>`), or a name decided ahead */
-    nameOf: (slug: AppSlug): string => {
+    /**
+     * the app's name in a language: the shell's Home card title (`label_<card>`) in it, or an
+     * English name decided ahead; English where the language has none
+     */
+    nameOf: (slug: AppSlug, lang = 'en'): string => {
       const id = APP_TABLE[slug].card
-      return NAMES_AHEAD_OF_SHELL[id] ?? data.labels[id] ?? slug
+      const own = lang === 'en' ? NAMES_AHEAD_OF_SHELL[id] : data.labelsIn[lang]?.[id]
+      return own ?? data.labels[id] ?? slug
     },
     /** the app's new link, on the site's own origin (URLs, Buttons) */
     newLink: (slug: AppSlug) => `/#/new/${linkOf(slug)}`,

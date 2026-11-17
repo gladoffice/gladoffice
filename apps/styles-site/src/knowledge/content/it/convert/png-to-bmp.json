@@ -1,0 +1,61 @@
+{
+  "title": "Converti PNG in BMP gratis nel browser | GladOffice",
+  "description": "Converti PNG in bitmap BMP a 32 bit sul tuo dispositivo, per programmi e dispositivi che richiedono BMP. Senza perdita, trasparenza conservata. Gratis.",
+  "h1": "Converti PNG in BMP",
+  "lead": "Crea un BMP da un PNG quando un vecchio programma, una macchina o un dispositivo richiede una bitmap Windows. L'app Immagine la scrive senza perdita.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire PNG in BMP",
+    "text": "Alcuni vecchi programmi Windows e piccoli dispositivi con schermo proprio leggono BMP ma non PNG, perché BMP non richiede decompressione. La conversione conserva ogni pixel."
+  },
+  "steps": [
+    {
+      "title": "Apri il PNG",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.png`."
+    },
+    {
+      "title": "Salva come BMP",
+      "text": "Scegli File › Salva con nome…, seleziona **Immagine BMP (.bmp)** in **Tipo di file** e scegli dove salvarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni pixel esattamente: il BMP è non compresso e senza perdita."
+    },
+    {
+      "text": "La trasparenza, memorizzata nel canale alfa del BMP."
+    },
+    {
+      "text": "Le modifiche, con tutti i livelli visibili uniti in un'immagine."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il BMP non è compresso, con 4 byte per pixel, quindi è molto più grande del PNG: un'immagine 1920 × 1080 occupa circa 8 MB."
+    },
+    {
+      "text": "L'app Immagine scrive un solo tipo di BMP: 32 bit con intestazione versione 4. Non scrive BMP a 24 bit, a 8 bit o compressi."
+    },
+    {
+      "text": "Un PNG a 16 bit viene scritto a 8 bit per canale."
+    },
+    {
+      "text": "Il testo memorizzato nel PNG (titolo, autore, software) non viene copiato."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quando un programma mostra male le aree trasparenti",
+      "paragraphs": [
+        "Non tutti i programmi leggono il canale alfa di un BMP a 32 bit. Se lo ignorano, mostrano le aree trasparenti in un altro colore, spesso nero. In quel caso, dai all'immagine uno sfondo uniforme prima di salvare: ad esempio un nuovo livello riempito di un colore e spostato sotto l'immagine."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

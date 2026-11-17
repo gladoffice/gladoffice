@@ -1,0 +1,84 @@
+{
+  "title": "PowerPoint kostenlos und offline in PDF umwandeln | GladOffice",
+  "description": "Wandeln Sie PPTX-Folien im Browser in PDF um. Kostenlos, ohne Upload oder Konto. Eine Seite je Folie, auswählbarer Text und aktive Links.",
+  "h1": "PowerPoint in PDF umwandeln",
+  "lead": "Wandeln Sie eine PowerPoint-Präsentation in eine PDF um, die auf jedem Gerät gleich aussieht.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum PowerPoint in PDF umwandeln?",
+    "text": "Eine PDF öffnet sich auf jedem Gerät ohne PowerPoint und bewahrt Layout und Schriften Ihrer Folien. Sie ist das übliche Format zum Versenden einer Präsentation zum Lesen, Drucken oder Verteilen nach einem Vortrag, wenn der Empfänger sie nicht bearbeiten soll."
+  },
+  "steps": [
+    {
+      "title": "Ihre Präsentation öffnen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die `.pptx`. Sie öffnet sich im Editor, wo Sie sie noch ändern können."
+    },
+    {
+      "title": "PDF wählen",
+      "text": "Wählen Sie Datei › Design exportieren oder drücken Sie oben rechts **Exportieren** und wählen Sie **PDF**. Bei mehr als einer Folie steht Seiten auf **Alle**."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Drücken Sie **Exportieren** und wählen Sie den Speicherort der PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eine PDF-Seite pro Folie, in Reihenfolge und Proportionen der Präsentation. Eine 16:9-Folie wird wie in PowerPoint zu einer Seite mit 13,33 × 7,5 Zoll."
+    },
+    {
+      "text": "Text als echter, auswählbarer und durchsuchbarer Text in seiner eigenen Schrift, die als Untermenge in die PDF eingebettet wird."
+    },
+    {
+      "text": "Links auf Folienelementen bleiben anklickbar."
+    },
+    {
+      "text": "Bilder, Diagramme, Tabellen und Hintergründe, gezeichnet mit demselben Renderer wie im Editor."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jede Seite enthält unter dem Text ein Bild der Folie. Qualität 1x, 2x (Voreinstellung) oder 3x bestimmt dessen Auflösung und die Dateigröße."
+    },
+    {
+      "text": "Text in einer nicht einbettbaren Schrift sowie Text, der von einem späteren Element überdeckt wird, bleiben Teil des Bildes. Der Hinweis nach dem Export nennt diese Schriften."
+    },
+    {
+      "text": "Animationen, Übergänge und Videos werden nicht abgespielt. Jede Folie zeigt ihren abgeschlossenen Zustand."
+    },
+    {
+      "text": "Referentennotizen sind nicht in der PDF enthalten. Verwenden Sie zum Drucken Datei › Drucken… und wählen Sie Notizseiten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mehrere Präsentationen in einer PDF",
+      "paragraphs": [
+        "Die [App PDF](apps/pdf) kann aus mehreren Dateien gleichzeitig eine PDF erstellen. Wählen Sie Start › Erstellen › Kombinieren und fügen Sie Ihre `.pptx`-, `.ppt`- oder `.odp`-Präsentationen zusammen mit Word-Dateien, Bildern oder anderen PDFs hinzu. Jede Präsentation wird mit demselben Export wie oben umgewandelt."
+      ]
+    },
+    {
+      "h2": "Stattdessen als PDF drucken",
+      "paragraphs": [
+        "Datei › Drucken… druckt Folien, Notizseiten, die Gliederung oder Handzettel mit bis zu 9 Folien pro Blatt. Im Druckdialog erzeugt Als PDF speichern des Browsers eine PDF dieser Blätter, wobei Folien und Text als Vektoren erhalten bleiben."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich nur eine Folie exportieren?",
+      "a": "Ja. Gehen Sie zur Folie und stellen Sie Seiten im Exportdialog auf **Aktuelle Seite**."
+    },
+    {
+      "q": "Wie verkleinere ich die PDF?",
+      "a": "Wählen Sie vor dem Export Qualität **1x**. Die [App PDF](apps/pdf) bietet außerdem Komprimieren für eine bereits vorhandene PDF."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pdf",
+    "convert/pptx-to-png",
+    "convert/docx-to-pdf",
+    "convert/xlsx-to-pdf"
+  ]
+}

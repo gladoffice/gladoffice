@@ -1,0 +1,72 @@
+{
+  "title": "Konversi takarir VTT ke SRT gratis tanpa unggah | GladOffice",
+  "description": "Ubah takarir WebVTT .vtt ke SubRip .srt untuk editor video, pemutar media, dan TV. Gratis di browser, tanpa unggah. Pelajari yang dihapus dan alasannya.",
+  "h1": "Konversi VTT ke SRT",
+  "lead": "Ubah takarir WebVTT, misalnya dari video web atau rekaman, menjadi berkas SRT yang dapat dibaca editor video, pemutar media, dan TV. Setiap cue mempertahankan waktu dan teksnya.",
+  "app": "text",
+  "why": {
+    "h2": "Alasan mengonversi VTT ke SRT",
+    "text": "WebVTT adalah format takarir web, tetapi banyak editor video, pemutar desktop, TV, dan formulir unggahan memerlukan berkas SubRip `.srt`. SRT lebih sederhana dan dapat dibaca hampir di mana saja."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas VTT Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.vtt`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai SRT",
+      "text": "Pilih File › Simpan Sebagai…, lalu **Takarir SubRip (.srt)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "SRT ditulis sebagai berkas baru; tab tetap pada VTT Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap cue beserta waktu mulai dan akhirnya."
+    },
+    {
+      "text": "Teks, termasuk pergantian baris di dalam cue."
+    },
+    {
+      "text": "Miring, tebal, dan garis bawah: `<i>`, `<b>`, dan `<u>`."
+    },
+    {
+      "text": "`&amp;`, `&lt;`, `&gt;`, dan `&nbsp;`, ditulis sebagai karakter yang diwakilinya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cue diberi nomor 1, 2, 3 secara berurutan. Pengenal cue dari berkas VTT diganti dengan angka tersebut."
+    },
+    {
+      "text": "Waktu selalu memuat jam dan menggunakan koma sebelum milidetik: `01:02.000` menjadi `00:01:02,000`."
+    },
+    {
+      "text": "Pengaturan cue seperti `align:start` dan `line:0` dihapus, sehingga setiap takarir ditampilkan di posisi bawaan pemutar."
+    },
+    {
+      "text": "Tag pembicara seperti `<v Ann>` dihapus, beserta nama pembicaranya. Tag kelas dan waktu karaoke juga dihapus."
+    },
+    {
+      "text": "Header `WEBVTT` serta blok `NOTE`, `STYLE`, dan `REGION` dihapus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gaya yang tidak dapat ditampung SRT",
+      "paragraphs": [
+        "WebVTT dapat mengatur posisi cue, mewarnainya melalui CSS, dan menamai pembicara. SRT tidak memiliki semua ini, jadi berkas hasil konversi hanya mempertahankan kata, waktu, dan penekanan dasar. Jika pembicara penting, tambahkan namanya ke teks, misalnya `ANN: Hello`, sebelum konversi."
+      ]
+    }
+  ],
+  "related": [
+    "convert/srt-to-vtt",
+    "formats/vtt",
+    "formats/srt",
+    "formats/webm",
+    "apps/video",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "title": "Converta Excel XLSX em PDF grátis, texto real | GladOffice",
+  "description": "Exporte Excel em PDF no navegador. Respeita área, títulos, cabeçalhos e escala de impressão, com texto pesquisável e fontes incorporadas. Sem envio.",
+  "h1": "Converta Excel em PDF",
+  "lead": "Transforme uma planilha de uma pasta de trabalho `.xlsx` em PDF diagramado como seria impresso. O texto é real, selecionável e pesquisável.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por que converter planilha em PDF",
+    "text": "PDF tem a mesma aparência em qualquer tela e impressora e não pode ser alterado por acidente. Relatórios, faturas e listas de preços costumam ser enviados em PDF, para o leitor dispensar Excel e ver as páginas como você diagramou."
+  },
+  "steps": [
+    {
+      "title": "Abra sua pasta de trabalho",
+      "text": "Pressione **Abrir Planilha** nesta página e escolha Arquivo › Abrir… ou arraste o `.xlsx` para a janela; depois clique na aba desejada."
+    },
+    {
+      "title": "Configure as páginas",
+      "text": "Na aba Layout da Página, confira Orientação, Tamanho, Margens, Área de Impressão e Dimensionar para Ajustar. A configuração de página própria da pasta de trabalho é usada como está."
+    },
+    {
+      "title": "Exporte PDF",
+      "text": "Escolha Arquivo › Exportar PDF… e selecione onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Área de Impressão, títulos repetidos em todas as páginas, escala e ajuste à página, linhas de grade e cabeçalhos quando configurados para imprimir."
+    },
+    {
+      "text": "Cabeçalhos e rodapés com imagens, números e contagem de páginas, e cabeçalhos diferentes na primeira página e nas páginas pares."
+    },
+    {
+      "text": "Preenchimentos, bordas, gráficos e imagens exatamente como desenhados."
+    },
+    {
+      "text": "As larguras de colunas do Excel: texto longo nunca alarga a coluna, e texto sem quebra invade vizinhas vazias como na tela."
+    },
+    {
+      "text": "Texto real nas fontes usadas pela planilha, incorporadas para o PDF ter a mesma aparência em qualquer lugar, e pesquisável."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Só a planilha ativa é exportada."
+    },
+    {
+      "text": "No máximo 50,000 células entram em uma exportação. Uma planilha maior precisa de Área de Impressão menor, e o app informa."
+    },
+    {
+      "text": "Cada página é imagem de preenchimentos, linhas, gráficos e imagens com o texto sobreposto, então o arquivo é maior que um feito só de texto e linhas."
+    },
+    {
+      "text": "Texto girado ou vertical e texto dentro de gráficos continuam parte da imagem da página, então não podem ser selecionados."
+    },
+    {
+      "text": "Uma fonte que o GladOffice não consegue incorporar é substituída por uma variante semelhante de Liberation ou Carlito, e a mensagem de status a identifica."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Como as páginas são divididas",
+      "paragraphs": [
+        "Linhas nunca são divididas entre páginas. Colunas que não cabem na largura vão para páginas seguintes, primeiro para baixo e depois para os lados, como Excel imprime por padrão. Cada área de impressão inicia nova página.",
+        "Para uma planilha larga caber em menos páginas, defina Layout da Página › Dimensionar para Ajustar › Largura como 1 página ou mude Orientação para Paisagem."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Como coloco todas as planilhas de uma pasta de trabalho em um PDF?",
+      "a": "Exporte cada uma com Arquivo › Exportar PDF… e una os arquivos com Combinar no [app PDF](apps/pdf). O app PDF também pode receber `.xlsx` diretamente e convertê-lo da mesma forma."
+    },
+    {
+      "q": "Qual tamanho de papel o PDF usa?",
+      "a": "O definido na pasta de trabalho. Uma sem tamanho de papel usa A4 em retrato a 100 %. Altere com Layout da Página › Tamanho."
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

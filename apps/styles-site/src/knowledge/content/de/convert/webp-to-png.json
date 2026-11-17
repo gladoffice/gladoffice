@@ -1,0 +1,55 @@
+{
+  "title": "WebP kostenlos in PNG mit Transparenz umwandeln | GladOffice",
+  "description": "Wandeln Sie WebP lokal in PNG um und behalten Sie den transparenten Hintergrund. Verlustfreie Ausgabe, kostenlos, ohne Konto. Änderungen und Animation.",
+  "h1": "WebP in PNG umwandeln",
+  "lead": "Wandeln Sie eine WebP in eine PNG um, die ihren transparenten Hintergrund behält und keine weiteren Verluste hinzufügt.",
+  "app": "image",
+  "why": {
+    "h2": "Warum WebP in PNG umwandeln?",
+    "text": "Von Websites gespeicherte Logos, Symbole und Sticker liegen oft als WebP mit transparentem Hintergrund vor. PNG behält diese Transparenz und öffnet sich in fast jedem Programm, auch in älteren Bildeditoren und Office-Programmen, die kein WebP lesen."
+  },
+  "steps": [
+    {
+      "title": "Die WebP-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.webp`-Datei. Transparente Bereiche erscheinen auf einem Schachbrettmuster."
+    },
+    {
+      "title": "Als PNG speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparenz, einschließlich weicher, halbtransparenter Kanten."
+    },
+    {
+      "text": "Jeder Pixel exakt wie aus der WebP dekodiert. Eine verlustfreie WebP wird zu einer identischen PNG; eine verlustbehaftete behält ihr Aussehen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Von einer animierten WebP wird nur das erste Einzelbild geöffnet; die PNG ist deshalb ein Standbild."
+    },
+    {
+      "text": "Die PNG ist meist größer als die WebP, bei Fotos oft um ein Mehrfaches."
+    },
+    {
+      "text": "Metadaten der WebP (EXIF, XMP, Farbprofil) werden nicht übernommen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG oder JPG aus einer WebP",
+      "paragraphs": [
+        "Wählen Sie PNG für Grafiken, Screenshots und alles Transparente. Wählen Sie JPG für Fotos, wo es viel kleinere Dateien ergibt: siehe [WebP in JPG](convert/webp-to-jpg). JPG setzt transparente Bereiche auf Weiß."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "title": "Word-DOCX gratis naar PNG omzetten, één per pagina | GladOffice",
+  "description": "Sla elke Word-pagina in je browser op als scherpe PNG van 192 dpi. Eén pagina geeft een PNG, meerdere pagina's een ZIP. Zonder upload.",
+  "h1": "DOCX naar PNG omzetten",
+  "lead": "Maak van elke pagina van een Word-document een PNG-afbeelding voor dia's, websites, chats of een voorbeeld.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom DOCX naar PNG omzetten",
+    "text": "Een pagina-afbeelding laat precies zien hoe de pagina eruitziet in elke app die afbeeldingen toont: een chat, dia, socialemediabericht of webpagina. PNG houdt tekstranden scherp zonder de vervaging van JPEG."
+  },
+  "steps": [
+    {
+      "title": "Open je DOCX",
+      "text": "Druk op **Document openen** op deze pagina en open je `.docx` via Bestand › Openen… of door het naar het venster te slepen."
+    },
+    {
+      "title": "Exporteer de pagina's",
+      "text": "Kies Bestand › Pagina's exporteren als afbeeldingen…. De app deelt de pagina's in en tekent ze allemaal."
+    },
+    {
+      "title": "Sla het resultaat op",
+      "text": "Kies waar je het opslaat. Een document van één pagina geeft één `.png`; een langer document geeft een ZIP met de naam `<document>-pages.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pagina zoals ingedeeld in het paginavoorbeeld, met kopteksten, voetteksten, paginanummers, afbeeldingen en paginakleur."
+    },
+    {
+      "text": "Het eigen papierformaat en de afdrukstand van elke pagina, op 192 dpi: een A4-pagina wordt ongeveer 1587 × 2245 pixels."
+    },
+    {
+      "text": "Pagina's in volgorde, genummerd in de bestandsnamen: `<document>-01.png`, `<document>-02.png` enzovoort."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De tekst wordt deel van de afbeelding: je kunt hem niet selecteren, doorzoeken of bewerken."
+    },
+    {
+      "text": "Links zijn niet meer aanklikbaar."
+    },
+    {
+      "text": "Je kunt geen afzonderlijke pagina's of andere resolutie kiezen. Elke pagina wordt op 192 dpi geschreven."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere afbeeldingsformaten",
+      "paragraphs": [
+        "Voor JPG-pagina's of slechts enkele pagina's exporteer je eerst een PDF via Bestand › PDF exporteren. Open die daarna in de [app PDF](apps/pdf) en zet daar de gewenste pagina's om naar afbeeldingen. Zie [PDF naar JPG](convert/pdf-to-jpg)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Zijn de achtergronden transparant?",
+      "a": "Nee. Elke afbeelding toont de hele pagina, inclusief papierkleur. Die is wit tenzij het document een andere kleur instelt."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/pdf-to-jpg",
+    "convert/docx-to-html",
+    "formats/png",
+    "formats/docx"
+  ]
+}

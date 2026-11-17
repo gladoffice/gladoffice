@@ -1,0 +1,71 @@
+{
+  "title": "Convertir DOC a PDF gratis, archivos Word antiguos | GladOffice",
+  "description": "Crea un PDF desde un .doc de Word 97-2003 en tu navegador. Texto seleccionable, tamaños de página y encabezados conservados. Gratis, sin subir archivos.",
+  "h1": "Convertir DOC a PDF",
+  "lead": "Convierte un documento antiguo de Word 97-2003 en un PDF que se abra en cualquier sitio. El DOC se lee y el PDF se escribe dentro del navegador.",
+  "app": "doc",
+  "why": {
+    "h2": "Por qué convertir DOC a PDF",
+    "text": "Los DOC antiguos suelen proceder de archivos, formularios y cartas escritos antes de 2007. Un PDF fija sus páginas tal como están, se abre en cualquier dispositivo sin Word y es el formato que piden la mayoría de los portales e imprentas."
+  },
+  "steps": [
+    {
+      "title": "Abre el archivo .doc",
+      "text": "Pulsa **Abrir Documento** en esta página y elige Archivo › Abrir…, o suelta el archivo `.doc` en la ventana. El conversor lo transforma en un documento editable; la primera vez descarga unos 35 MB."
+    },
+    {
+      "title": "Revisa las páginas",
+      "text": "Revisa el documento o elige Vista › Vista previa de páginas, que muestra las páginas exactamente como estarán en el PDF. Corrige lo que se haya movido en la conversión."
+    },
+    {
+      "title": "Exporta PDF",
+      "text": "Elige Archivo › Exportar PDF y selecciona dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "El tamaño y la orientación del papel, incluso si varían entre secciones."
+    },
+    {
+      "text": "Márgenes, columnas, encabezados y pies con números de página, tablas, imágenes y bordes de página, tal como aparecen en la vista previa."
+    },
+    {
+      "text": "Texto real que puedes seleccionar, copiar y buscar."
+    },
+    {
+      "text": "Enlaces web y de correo en los que sigue siendo posible hacer clic."
+    }
+  ],
+  "changes": [
+    {
+      "text": "LibreOffice lee primero el DOC, por lo que los campos antiguos, objetos de dibujo o distribuciones poco habituales pueden verse algo distintos de Word."
+    },
+    {
+      "text": "Las fuentes que no están en tu dispositivo se dibujan con una similar y la aplicación indica sus nombres después de exportar."
+    },
+    {
+      "text": "Cada página lleva una imagen de 192 ppp bajo su texto, por lo que el PDF puede ser mayor que uno creado con Word."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Varios archivos DOC en un PDF",
+      "paragraphs": [
+        "Para unir varios documentos, abre la [aplicación PDF](apps/pdf) y elige Inicio › Combinar. Acepta archivos `.doc`, `.docx`, `.odt` y `.rtf` junto con PDF e imágenes, compone cada documento y crea un solo PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo exportar solo algunas páginas?",
+      "a": "Exportar PDF escribe todas las páginas. Para conservar solo algunas, abre el PDF en la [aplicación PDF](apps/pdf) y elimina o extrae las páginas allí."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/doc-to-docx",
+    "formats/doc"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Converta EPUB em PDF grátis no navegador, sem envio | GladOffice",
+  "description": "Converta e-books EPUB em PDF no seu dispositivo: páginas A5, texto selecionável, cada capítulo em uma nova página. Grátis, sem envio nem conta, offline.",
+  "h1": "Converta EPUB em PDF",
+  "lead": "Transforme um EPUB em PDF com páginas A5 fixas que são impressas e abertas da mesma forma em qualquer lugar. O texto continua real, selecionável e pesquisável.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por que converter EPUB em PDF",
+    "text": "Um EPUB se ajusta a cada tela, então não tem páginas fixas. Um PDF tem páginas fixas com a mesma aparência em qualquer visualizador e no papel, e abre em dispositivos sem leitor de e-books."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu EPUB",
+      "text": "Pressione **Abrir E-book** nesta página e selecione o arquivo `.epub` ou arraste-o para a janela do GladOffice."
+    },
+    {
+      "title": "Salve como PDF",
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Documento PDF (.pdf)**. As páginas são diagramadas uma após a outra; um livro longo demora um pouco."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "Salve o PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos os capítulos em ordem, cada um começando em uma nova página."
+    },
+    {
+      "text": "As palavras como texto real que você pode selecionar, copiar e pesquisar."
+    },
+    {
+      "text": "Títulos, parágrafos, listas, tabelas, negrito e itálico."
+    },
+    {
+      "text": "As imagens do livro."
+    },
+    {
+      "text": "Título, autores e idioma nas propriedades do documento PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "As páginas são A5 (148 × 210 mm), com texto preto sobre branco na fonte Carlito. As fontes e folhas de estilo próprias do livro não são usadas."
+    },
+    {
+      "text": "Um parágrafo ou imagem passa inteiro para a próxima página em vez de se dividir, a menos que seja mais alto que uma página."
+    },
+    {
+      "text": "Cada página é armazenada como imagem (cerca de 192 dpi, JPEG) com o texto sobreposto, então o PDF é maior que o EPUB."
+    },
+    {
+      "text": "O sumário não vira marcadores de PDF, e os links não são clicáveis no PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que o PDF é maior que o EPUB?",
+      "a": "Cada página também é armazenada como imagem para ter exatamente a aparência da diagramação. O [app PDF](apps/pdf) pode reduzir o arquivo com Compactar."
+    },
+    {
+      "q": "Converte livros EPUB com DRM?",
+      "a": "Não. Livros protegidos são recusados ao abrir, então não podem ser convertidos."
+    }
+  ],
+  "related": [
+    "convert/epub-to-docx",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/epub",
+    "formats/pdf"
+  ]
+}

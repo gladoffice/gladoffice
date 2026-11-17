@@ -1,0 +1,57 @@
+{
+  "title": "BMP gratis en verliesvrij naar PNG omzetten | GladOffice",
+  "description": "Zet BMP-bitmaps op je eigen apparaat om naar veel kleinere, verliesvrije PNG-bestanden. Gratis, zonder upload of account. Wat blijft en wat verandert.",
+  "h1": "BMP naar PNG omzetten",
+  "lead": "Verklein oude Windows-bitmaps tot PNG zonder een pixel te verliezen. De app Afbeelding opent de BMP en slaat die op als PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom BMP naar PNG omzetten",
+    "text": "BMP-bestanden worden meestal ongecomprimeerd opgeslagen en zijn daardoor groot. PNG is ook verliesvrij, comprimeert goed en wordt geaccepteerd door websites, e-mail en kantoorprogramma's. Omzetten maakt het bestand veel kleiner zonder de afbeelding te veranderen."
+  },
+  "steps": [
+    {
+      "title": "Open de BMP",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies Bestand › Openen… en selecteer het `.bmp`-bestand."
+    },
+    {
+      "title": "Sla het op",
+      "text": "Kies Bestand › Opslaan als… en selecteer **PNG-afbeelding (.png)** bij **Opslaan als type**. Gewoon Bestand › Opslaan zou opnieuw de BMP schrijven."
+    },
+    {
+      "title": "Kies de bestemming",
+      "text": "Kies een locatie en naam als je browser GladOffice bestanden laat schrijven. Anders wordt de PNG gedownload."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pixel, zonder verlies."
+    },
+    {
+      "text": "Transparantie als de BMP een alfakanaal heeft en je browser dat leest."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het bestand wordt meestal veel kleiner."
+    },
+    {
+      "text": "Afbeeldingen met meer dan 4096 pixels aan de langste zijde worden verkleind tot 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wie de BMP leest",
+      "paragraphs": [
+        "De app Afbeelding gebruikt de eigen BMP-decoder van je browser. Chrome, Edge, Firefox en Safari lezen allemaal de gangbare BMP-typen. Een zeldzame variant die de browser niet kan lezen, wordt niet geopend."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/bmp",
+    "formats/png",
+    "convert/png-to-bmp"
+  ]
+}

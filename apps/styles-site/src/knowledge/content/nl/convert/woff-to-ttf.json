@@ -1,0 +1,60 @@
+{
+  "title": "WOFF gratis naar TTF omzetten, zonder upload | GladOffice",
+  "description": "Pak WOFF uit naar de TTF of OTF erin, klaar voor installatie. Elke tabel krijgt de oorspronkelijke bytes terug. Gratis, zonder upload of account.",
+  "h1": "WOFF naar TTF omzetten",
+  "lead": "Haal het desktoplettertype terug uit een WOFF-weblettertype. De browser decomprimeert elke tabel en GladOffice bouwt het lettertype daaruit opnieuw op.",
+  "app": "font",
+  "why": {
+    "h2": "Waarom WOFF naar TTF omzetten",
+    "text": "WOFF is een verpakking voor het web: computers installeren het niet en ontwerpprogramma's laden het niet. Binnenin zit een gewoon TrueType- of OpenType-lettertype, met elke tabel gecomprimeerd door zlib."
+  },
+  "steps": [
+    {
+      "title": "Je WOFF openen",
+      "text": "Druk op **Lettertype openen** op deze pagina en kies het `.woff`-bestand. De eigen zlib van de browser pakt het uit en de weergave Info toont de namen en licentie van het lettertype."
+    },
+    {
+      "title": "Opslaan als TTF",
+      "text": "Kies Bestand › Opslaan als… en selecteer **TrueType-lettertype (.ttf)** of **OpenType-lettertype (.otf)** als dat de enige keuze is, voor een lettertype met CFF-contouren."
+    },
+    {
+      "title": "Het bestand opslaan",
+      "text": "Kies waar je wilt opslaan. Het tabblad blijft op de WOFF en het oorspronkelijke bestand verandert niet."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke lettertypetabel, gedecomprimeerd tot de oorspronkelijke bytes."
+    },
+    {
+      "text": "Het contourtype: TrueType geeft een TTF, CFF een OTF."
+    },
+    {
+      "text": "Glyphs, hinting, kerning, OpenType-functies, namen en licentietekst."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het WOFF-metadatablok en het blok met privégegevens worden weggelaten; ze maken geen deel uit van het lettertype."
+    },
+    {
+      "text": "De tabelcontrolesommen en de controlesomaanpassing in `head` worden opnieuw geschreven voor het herbouwde bestand."
+    },
+    {
+      "text": "Het bestand is groter, omdat de tabellen niet meer gecomprimeerd zijn."
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Waarom opent mijn WOFF niet?",
+      "a": "Als een tabel niet tot de in de WOFF opgegeven grootte decomprimeert, meldt de app \"Het lettertype is beschadigd en kan niet worden gelezen.\""
+    }
+  ]
+}

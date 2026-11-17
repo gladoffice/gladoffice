@@ -1,0 +1,78 @@
+{
+  "title": "XML na YAML za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień XML w YAML z atrybutami jako kluczami @name i powtarzanymi elementami jako listami. Za darmo, w przeglądarce, bez wysyłania. Reguły i straty.",
+  "h1": "Konwersja XML na YAML",
+  "lead": "Zamień XML w YAML, który łatwiej czytać i edytować. Elementy stają się kluczami.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować XML na YAML",
+    "text": "Starsze systemy eksportują ustawienia i dane jako XML, a nowsze narzędzia odczytują YAML. YAML pokazuje to samo drzewo za pomocą wcięć zamiast znaczników zamykających, więc jest krótszy i czytelniejszy."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik XML",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.xml` lub upuść go w oknie."
+    },
+    {
+      "title": "Zapisz jako YAML",
+      "text": "Wybierz Plik › Zapisz jako…, potem **YAML (.yaml)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "YAML jest zapisywany jako nowy plik; karta pozostaje przy XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Element główny jako klucz najwyższego poziomu i każdy element podrzędny pod swoim nadrzędnym według nazwy."
+    },
+    {
+      "text": "Atrybuty jako klucze zaczynające się od `@`, takie jak `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Powtarzane elementy, np. kilka elementów `<book>`, jako jedna lista."
+    },
+    {
+      "text": "Tekst i sekcje CDATA. Element zawierający tylko tekst staje się zwykłą wartością; obok atrybutów lub elementów podrzędnych jego tekst jest przechowywany pod `#text`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentarze, instrukcje przetwarzania i deklaracja XML są usuwane."
+    },
+    {
+      "text": "Każda wartość jest tekstem. Liczba taka jak `1` jest zapisywana w cudzysłowach jako `\"1\"`, aby czytniki YAML nie uznały jej za liczbę."
+    },
+    {
+      "text": "Spacje wokół tekstu są przycinane, a gdy element miesza tekst i elementy podrzędne, tekst jest łączony w jedną wartość `#text` i traci położenie między nimi."
+    },
+    {
+      "text": "Słowa takie jak `yes` i `no` są zapisywane bez cudzysłowów. Czytniki YAML 1.2 odczytują je jako tekst, ale czytniki YAML 1.1, takie jak PyYAML, jako prawdę i fałsz."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Przykład",
+      "paragraphs": [
+        "`<library><book id=\"1\">Alpha</book><book id=\"2\"><title>Beta</title></book></library>` staje się kluczem `library` z listą `book` o dwóch elementach. Pierwszy ma `\"@id\": \"1\"` i `\"#text\": Alpha`, drugi `\"@id\": \"2\"` i `title: Beta`."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Co się stanie, jeśli XML nie jest poprawnie zbudowany?",
+      "a": "Nic nie zostaje zapisane. Wiersz stanu pokazuje `Nie zapisano jako YAML:` z komunikatem parsera przeglądarki, który wskazuje wiersz i kolumnę."
+    },
+    {
+      "q": "Czy przestrzenie nazw są zachowywane?",
+      "a": "Prefiks pozostaje częścią nazwy, więc `<dc:title>` staje się kluczem `dc:title`. Deklaracje przestrzeni nazw, takie jak `xmlns:dc`, stają się kluczami `@`, jak inne atrybuty."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/yaml-to-json",
+    "formats/xml",
+    "formats/yaml"
+  ]
+}

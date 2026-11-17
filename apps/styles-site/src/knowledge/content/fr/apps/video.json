@@ -1,0 +1,104 @@
+{
+  "title": "Lire et convertir des vidéos MP4, WebM ou GIF | GladOffice",
+  "description": "Lisez MP4, WebM, MOV et M4V. Découpez un passage, enregistrez une image en PNG et convertissez en WebM, MP4 ou GIF animé. Gratuit, sans téléversement ni compte.",
+  "h1": "Lisez, découpez et convertissez des vidéos dans votre navigateur",
+  "lead": "Ouvrez une vidéo, parcourez-la image par image, marquez le passage voulu et enregistrez-le en WebM, MP4 ou GIF animé.",
+  "fan": [
+    "mov",
+    "webm",
+    "mp4",
+    "gif",
+    "m4v"
+  ],
+  "glance": [
+    {
+      "label": "Nouveau document",
+      "text": "Aucun. L’application Vidéo ouvre un fichier ; son lien vous demande d’en choisir un"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "play",
+      "title": "Lecture avec le lecteur du navigateur",
+      "text": "Lisez, mettez en pause, naviguez sur la chronologie, réglez la vitesse de 0.25× à 2×, le volume ou la sourdine, et regardez en plein écran."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Avance image par image",
+      "text": "**Photogramme précédent** et **Photogramme suivant** reculent ou avancent d’une image. Sa durée est mesurée pendant la lecture si le navigateur la fournit ; sinon, une image dure 1/30 s."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Découpez un passage",
+      "text": "**Définir le début** et **Définir la fin** marquent un passage à l’instant actuel, visible sur la chronologie. Enregistrer sous n’écrit ensuite que ce passage. **Effacer la sélection** revient à la vidéo entière."
+    },
+    {
+      "glyph": "camera",
+      "title": "Enregistrez une image en PNG",
+      "text": "**Enregistrer le photogramme en PNG** sauvegarde l’image affichée à la pleine résolution de la vidéo. Le nom se termine par l’instant, par exemple `clip-12_40s.png`."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Modifiez une image dans l’application Image",
+      "text": "Un second bouton ouvre l’image dans un nouvel onglet de l’[application Image](apps/image), pour la recadrer, ajouter du texte ou l’enregistrer en JPG."
+    },
+    {
+      "glyph": "film",
+      "title": "Convertissez en WebM ou MP4",
+      "text": "Fichier › Enregistrer sous… écrit la vidéo ou le passage marqué en WebM ou MP4."
+    },
+    {
+      "glyph": "images",
+      "title": "Créez un GIF animé",
+      "text": "Enregistrer sous **GIF animé** transforme le passage en GIF en boucle. Cela fonctionne dans tout navigateur capable de lire la vidéo."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Extrayez le son",
+      "text": "Fichier › Ouvrir avec › Audio ouvre le son dans l’[application Audio](apps/audio), où vous pouvez le modifier et l’enregistrer en MP3, WAV ou FLAC."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrement et exportation",
+      "list": [
+        {
+          "text": "WebM et MP4 conservent les dimensions de la vidéo."
+        },
+        {
+          "text": "Avec WebCodecs, si vous enregistrez toute la vidéo et que le nouveau format accepte son codec, l’image et le son sont copiés sans réencodage."
+        },
+        {
+          "text": "Sinon, MP4 est encodé en H.264 et WebM en VP9, AV1 ou VP8, selon le premier pris en charge par votre navigateur."
+        },
+        {
+          "text": "Le son est conservé si le nouveau format l’accepte ou si le navigateur peut le réencoder. Sinon, le fichier est écrit sans son."
+        },
+        {
+          "text": "La transparence d’un WebM n’est pas conservée."
+        },
+        {
+          "text": "Un GIF animé prend une image tous les 1/15 de seconde, soit 15 images par seconde maximum. Une vidéo de plus de 480 px de large est réduite à 480 px ; une plus petite garde sa taille. Chaque image reçoit une palette de 256 couleurs maximum ; les images identiques sont regroupées en une image plus longue et le GIF boucle indéfiniment. Un GIF n’a pas de son. Il n’y a pas de limite de durée : marquez un passage court pour limiter la taille."
+        }
+      ]
+    },
+    {
+      "h2": "Prise en charge des navigateurs",
+      "paragraphs": [
+        "L’application Vidéo utilise le lecteur du navigateur. Les codecs lisibles dépendent du navigateur et de l’appareil. Un fichier non décodable affiche « Cette vidéo ne peut pas être lue dans ce navigateur ». Un MOV de téléphone ou d’appareil photo peut utiliser un codec absent de votre navigateur.",
+        "WebM et MP4 sont écrits de deux façons. Avec WebCodecs, la conversion va aussi vite que votre appareil le permet. Sinon, le navigateur enregistre le passage pendant qu’une copie masquée le lit : l’enregistrement dure donc autant que le passage. Un format impossible à écrire par les deux méthodes est absent d’Enregistrer sous."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je ajouter texte, musique ou transitions à une vidéo ?",
+      "a": "Pas dans cette application. Elle lit et convertit un fichier sans le modifier : son menu Fichier contient Ouvrir, Ouvrir avec et Enregistrer sous, mais pas Enregistrer. Pour créer une vidéo avec textes, musique et transitions, utilisez [Vidéo](apps/movie), qui compose une nouvelle vidéo par scènes et peut inclure votre clip."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/image",
+    "apps/movie"
+  ]
+}

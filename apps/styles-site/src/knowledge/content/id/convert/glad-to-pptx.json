@@ -1,0 +1,82 @@
+{
+  "title": "Ekspor presentasi GladOffice ke PowerPoint PPTX | GladOffice",
+  "description": "Ekspor presentasi .glad sebagai PowerPoint yang bisa diedit, dengan catatan, transisi, dan animasi. Gratis, di browser, tanpa unggahan. Hal yang terbawa.",
+  "h1": "Ekspor presentasi sebagai PowerPoint",
+  "lead": "Presentasi baru di GladOffice disimpan sebagai `.glad`. Ekspor sebagai PPTX ketika seseorang perlu membukanya di PowerPoint, Keynote, atau Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa mengekspor ke PowerPoint",
+    "text": "PPTX biasanya diminta rekan kerja, klien, dan penyelenggara konferensi, serta dibuka hampir setiap program slide. Berkas `.glad` tetap menjadi salinan kerja dengan kesetiaan penuh."
+  },
+  "steps": [
+    {
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.glad`."
+    },
+    {
+      "title": "Ekspor PowerPoint",
+      "text": "Pilih File › Ekspor desain. Untuk presentasi, dialog terbuka pada **PowerPoint** (Slide yang bisa diedit)."
+    },
+    {
+      "title": "Simpan PPTX",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ukuran dan urutan slide, latar, serta kotak teks dengan font, ukuran, warna, dan gaya setiap rentang teks."
+    },
+    {
+      "text": "Gambar dengan pemotongan, pembalikan, dan rotasi; SVG dimasukkan sebagai gambar beserta SVG aslinya di sampingnya."
+    },
+    {
+      "text": "Bentuk pustaka, garis dengan kepala panah, grup, dan tautan."
+    },
+    {
+      "text": "Animasi masuk, transisi, Morph, dan catatan pembicara."
+    },
+    {
+      "text": "Warna dan font tema presentasi, sehingga tab Desain PowerPoint menampilkan tema yang sama."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ketebalan font selain reguler dan tebal menjadi salah satu dari keduanya, dan font tidak ditanam."
+    },
+    {
+      "text": "Animasi mesin ketik menjadi sapuan, hitungan naik menjadi pudar, dan efek saat ditunjuk serta gulir dihilangkan."
+    },
+    {
+      "text": "Bentuk pustaka di luar preset PowerPoint menjadi bentuk bebas, dan filter gambar selain kecerahan serta kontras diterapkan permanen ke gambar."
+    },
+    {
+      "text": "Apa pun yang tidak bisa ditulis ekspor dihitung dalam pemberitahuan, tidak pernah dihilangkan diam-diam."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Desain yang bukan presentasi",
+      "list": [
+        {
+          "text": "Desain yang bukan presentasi juga bisa diekspor sebagai PowerPoint, satu slide per halaman. Presentasi memiliki satu ukuran slide, sehingga setiap slide memakai ukuran halaman pertama dan halaman dengan tinggi berbeda disesuaikan dengannya."
+        },
+        {
+          "text": "Situs dan layar aplikasi tidak diekspor sebagai PowerPoint."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya memulai presentasi baru sebagai PPTX?",
+      "a": "Ya. Alamat `gladoffice.com/new/pptx` memulai presentasi baru yang penyimpanan pertamanya berupa `.pptx`."
+    }
+  ],
+  "related": [
+    "convert/ppsx-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-pdf",
+    "formats/glad",
+    "formats/pptx"
+  ]
+}

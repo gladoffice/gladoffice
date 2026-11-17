@@ -1,0 +1,78 @@
+{
+  "title": "Convertir Word DOCX en Markdown gratuitement | GladOffice",
+  "description": "Enregistrez un document Word en Markdown avec titres, listes, tableaux et blocs de code. Pour README, wikis, sites statiques et outils d’IA. Sans envoi.",
+  "h1": "Convertir DOCX en Markdown",
+  "lead": "Transformez un document Word en Markdown propre pour un README, un wiki ou un site statique.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir DOCX en Markdown",
+    "text": "Markdown est du texte brut lisible dans tout éditeur et adapté au suivi de versions. Les wikis, sites documentaires, générateurs de sites statiques et nombreux outils d’IA acceptent le Markdown, mais pas les fichiers Word."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier Word",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.docx` dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez au format Markdown",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type de fichier**, sélectionnez Markdown (.md). La boîte de dialogue avertit que seuls le texte et la structure de base sont conservés."
+    },
+    {
+      "title": "Lisez les remarques",
+      "text": "Après l’enregistrement, un avis répertorie ce que Markdown n’a pas pu conserver. Le Markdown est une copie ; l’onglet reste sur votre document Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les titres, caractères gras, italiques et liens."
+    },
+    {
+      "text": "Les listes à puces et numérotées avec leurs niveaux imbriqués."
+    },
+    {
+      "text": "Les tableaux, sous forme de tableaux Markdown avec une ligne d’en-tête."
+    },
+    {
+      "text": "Les paragraphes au style Citation de Word deviennent des blocs de citation, et les paragraphes de code consécutifs un seul bloc de code délimité."
+    },
+    {
+      "text": "Les équations hors texte sous forme de LaTeX entre des marques `$$`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Polices, couleurs, tailles, mise en page, en-têtes et pieds de page ne sont pas conservés : Markdown ne les prévoit pas."
+    },
+    {
+      "text": "Un tableau avec des cellules fusionnées ou plusieurs paragraphes par cellule devient un tableau Markdown simple : les cellules ne sont plus fusionnées et seul le premier paragraphe de chacune reste. L’avis après enregistrement identifie le tableau."
+    },
+    {
+      "text": "Une image impossible à intégrer dans le Markdown est remplacée par son texte alternatif et signalée dans les remarques."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Continuer à travailler en Markdown",
+      "paragraphs": [
+        "Enregistrer sous laisse votre document Word dans son onglet ; le fichier `.md` est une copie distincte. Pour continuer à travailler en Markdown, ouvrez cette copie avec Fichier › Ouvrir… : l’application Document la modifie comme un document mis en forme, et chaque enregistrement écrit du Markdown. Pour voir et modifier le code source, ouvrez-la dans [Code et texte](apps/text)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quelle variante de Markdown est utilisée ?",
+      "a": "Du Markdown avec tableaux et listes de tâches de style GitHub, lus par la plupart des éditeurs, wikis et hébergeurs de code."
+    },
+    {
+      "q": "Que deviennent mes images ?",
+      "a": "Une image que l’application peut écrire dans le fichier est intégrée sous forme de données. Sinon, elle est remplacée par son texte alternatif et répertoriée dans l’avis après enregistrement."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/docx-to-html",
+    "convert/docx-to-txt",
+    "formats/md",
+    "formats/docx"
+  ]
+}

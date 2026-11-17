@@ -1,0 +1,68 @@
+{
+  "title": "Convertir CSV a PDF gratis, tabla imprimible | GladOffice",
+  "description": "Convierte CSV en una tabla PDF imprimible en tu navegador. Añade cuadrícula, ajusta columnas a la página y repite la cabecera. Gratis, sin subir archivos.",
+  "h1": "Convertir CSV a PDF",
+  "lead": "Crea una tabla PDF clara e imprimible desde una exportación CSV. Unos ajustes de página convierten las filas sin formato en páginas fáciles de leer.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir CSV a PDF",
+    "text": "Un CSV contiene datos sin formato: como texto cuesta leerlo y al imprimirlo no tiene columnas ni saltos de página. Un PDF muestra los mismos datos como tabla en páginas fijas que cualquiera puede abrir, imprimir o adjuntar a un informe."
+  },
+  "steps": [
+    {
+      "title": "Abre el CSV",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el archivo `.csv` en la ventana."
+    },
+    {
+      "title": "Muestra la cuadrícula",
+      "text": "Un CSV no tiene bordes. En la pestaña Diseño de página, en Opciones de hoja › Líneas de cuadrícula, marca **Imprimir** para que las líneas de las celdas aparezcan en el PDF."
+    },
+    {
+      "title": "Ajusta las columnas",
+      "text": "Si la tabla es ancha, pon Orientación en Horizontal y Ajustar área de impresión › Ancho en 1 página. Para repetir la cabecera en cada página, elige Imprimir títulos › Repetir fila 1."
+    },
+    {
+      "title": "Exporta PDF",
+      "text": "Elige Archivo › Exportar PDF… y selecciona dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada valor tal como lo muestra la hoja, con los ceros iniciales y los identificadores largos intactos porque se leyeron como texto."
+    },
+    {
+      "text": "Texto en cualquier idioma, dibujado como texto PDF real que permite búsquedas y con las fuentes necesarias incrustadas, incluidos chino, japonés y coreano."
+    },
+    {
+      "text": "Filas completas: una fila nunca se divide entre dos páginas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sin ajustes de página, el PDF es A4 vertical al 100 %, sin cuadrícula, porque un CSV no incluye configuración de página."
+    },
+    {
+      "text": "Las columnas conservan el ancho de la hoja, por lo que el texto que lo supera se corta en la siguiente celda ocupada. Amplía esas columnas antes de exportar."
+    },
+    {
+      "text": "Imprimir y Exportar PDF procesan como máximo 50,000 celdas a la vez. Para una tabla mayor, define un área de impresión sobre una parte y exporta las partes una por una."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo crear el PDF solo con parte del CSV?",
+      "a": "Sí. Selecciona las celdas y elige Diseño de página › Área de impresión › Establecer área de impresión. Solo ese intervalo pasa al PDF."
+    },
+    {
+      "q": "¿Puedo combinar varios CSV en un PDF?",
+      "a": "Sí. En la [aplicación PDF](apps/pdf), elige Combinar y añade los CSV; cada uno se convierte con la misma exportación."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "formats/csv",
+    "formats/pdf"
+  ]
+}

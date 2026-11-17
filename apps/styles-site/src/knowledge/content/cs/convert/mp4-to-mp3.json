@@ -1,0 +1,77 @@
+{
+  "title": "MP4 na MP3 zdarma, bez nahrávání | GladOffice",
+  "description": "Získejte zvuk z videa MP4 a uložte ho jako MP3 na svém zařízení. Podle potřeby ho nejprve ořízněte. Stereo 192 kbit/s. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod MP4 na MP3",
+  "lead": "Uložte zvuk z videa, zaznamenané přednášky nebo klipu jako MP3.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět MP4 na MP3",
+    "text": "Z videa možná potřebujete jen zvuk: přednášku na poslech cestou, rozhovor k přepisu nebo píseň z vlastní nahrávky. MP3 hraje téměř na každém zařízení a je mnohem menší než video."
+  },
+  "steps": [
+    {
+      "title": "Importujte zvuk videa",
+      "text": "Na této stránce stiskněte **Otevřít Zvuk**, potom **Importovat zvuk** a vyberte `.mp4`. Jeho zvuk se změní na stopu s průběhem vlny."
+    },
+    {
+      "title": "Pokud chcete, ořízněte ho",
+      "text": "Vyberte úsek průběhu vlny a použijte **Oříznout**, abyste ponechali jen jej, nebo **Odstranit**, abyste ho odebrali."
+    },
+    {
+      "title": "Uložte jako MP3",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a zvolte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Celá délka zvuku nebo část, kterou jste ponechali."
+    },
+    {
+      "text": "Stereofonní zvuk jako stereo; monofonní stopa se zapíše do obou kanálů."
+    },
+    {
+      "text": "Vzorkovací frekvence 32, 44,1 nebo 48 kHz. Importovaný zvuk převezme 48 kHz nového dokumentu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Obraz se vynechá: MP3 obsahuje pouze zvuk."
+    },
+    {
+      "text": "MP3 se kóduje při konstantních 192 kbit/s. Zvuk videa už je komprimovaný, takže tato druhá komprese přidá trochu dalších ztrát."
+    },
+    {
+      "text": "Prostorový zvuk si zachová jen první dva kanály, přední levý a pravý. Řeč ve středovém kanálu filmu 5.1 se ztratí."
+    },
+    {
+      "text": "Název, interpret a obrázek obalu se do MP3 nezapisují."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Už video sledujete?",
+      "paragraphs": [
+        "Soubor `.mp4` otevřený v GladOffice hraje v [aplikaci Video](apps/video). Zvolte v ní Soubor › Otevřít v editoru › Zvuk a stejný soubor se otevře v aplikaci Zvuk s vlastní vzorkovací frekvencí. Odtud ho uložte jako MP3; při tomto způsobu otevření převezme MP3 název videosouboru. Funguje to i pro soubory `.mov` a `.m4v`, které Importovat zvuk neuvádí."
+      ]
+    },
+    {
+      "h2": "Zvuk dekóduje prohlížeč",
+      "paragraphs": [
+        "Aplikace Zvuk používá ke čtení zvuku videa vlastní dekodér prohlížeče. Soubor, jehož zvuk nedokáže dekódovat, zobrazí „Tento prohlížeč nedokáže dekódovat“ a název souboru. Kodér MP3 se dodává s GladOffice a funguje v každém prohlížeči s WebAssembly."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/mp3",
+    "apps/video"
+  ],
+  "faq": [
+    {
+      "q": "Stáhne to video z webu?",
+      "a": "Ne. Funguje to jen s videosoubory, které už máte na zařízení."
+    }
+  ]
+}

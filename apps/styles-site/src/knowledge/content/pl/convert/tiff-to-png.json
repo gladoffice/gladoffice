@@ -1,0 +1,64 @@
+{
+  "title": "TIFF na PNG za darmo, bezstratnie | GladOffice",
+  "description": "Konwertuj TIFF na bezstratny PNG lokalnie, z przezroczystością. Działa w każdej przeglądarce, używa największej strony. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja TIFF na PNG",
+  "lead": "Zamień TIFF w bezstratny PNG obsługiwany przez przeglądarki, programy biurowe i witryny. GladOffice sam odczytuje TIFF, więc działa w każdej przeglądarce.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować TIFF na PNG",
+    "text": "TIFF i PNG są bezstratne, ale to PNG wyświetlają przeglądarki, witryny i większość programów. Pliki PNG są zwykle mniejsze niż nieskompresowany TIFF i zachowują przezroczystość."
+  },
+  "steps": [
+    {
+      "title": "Otwórz TIFF",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.tif` lub `.tiff`. Moduł TIFF ładuje się za pierwszym razem."
+    },
+    {
+      "title": "Zapisz jako PNG",
+      "text": "Wybierz Plik › Zapisz jako…, wskaż **Obraz PNG (.png)** w polu **Zapisz jako typ** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy piksel największej strony TIFF, bez strat, przy 8 bitach na kanał."
+    },
+    {
+      "text": "Przezroczystość, jeśli TIFF ma kanał alfa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Konwertowana jest tylko największa strona wielostronicowego TIFF."
+    },
+    {
+      "text": "16-bitowy TIFF staje się 8-bitowym PNG, więc dodatkowa głębia tonalna przydatna do edycji zdjęć zostaje utracona."
+    },
+    {
+      "text": "Obrazy większe niż 4096 pikseli na dłuższym boku są zmniejszane do 4096."
+    },
+    {
+      "text": "Tagi TIFF, takie jak rozdzielczość (dpi), EXIF i profile kolorów, nie są kopiowane."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG czy JPG z TIFF",
+      "paragraphs": [
+        "PNG jest właściwy dla rysunków liniowych, skanów tekstu, zrzutów ekranu i wszystkiego z przezroczystością, ponieważ zachowuje każdy piksel. Dla kolorowych zdjęć i skanów zdjęć JPG jest wielokrotnie mniejszy: zobacz [TIFF na JPG](convert/tiff-to-jpg)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-jpg",
+    "convert/png-to-tiff",
+    "convert/psd-to-png",
+    "formats/tiff",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Czy PNG będzie mniejszy niż TIFF?",
+      "a": "Zwykle tak, jeśli TIFF był nieskompresowany, ponieważ PNG kompresuje bezstratnie. TIFF już skompresowany może dać podobny rozmiar."
+    }
+  ]
+}

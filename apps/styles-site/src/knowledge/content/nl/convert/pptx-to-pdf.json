@@ -1,0 +1,84 @@
+{
+  "title": "PowerPoint gratis naar PDF, zonder upload, offline | GladOffice",
+  "description": "Zet PPTX-dia's in je browser om naar PDF. Gratis, zonder upload of account. Eén PDF-pagina per dia, selecteerbare tekst en werkende links. Stappen en uitleg.",
+  "h1": "PowerPoint naar PDF omzetten",
+  "lead": "Zet een PowerPoint-presentatie om naar een PDF die er op elk apparaat hetzelfde uitziet.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom PowerPoint naar PDF omzetten",
+    "text": "Een PDF opent op elk apparaat zonder PowerPoint en behoudt de opmaak en lettertypen van je dia's. Het is de gebruikelijke manier om een presentatie te versturen om te lezen, af te drukken of na een lezing uit te delen, wanneer de lezer die niet moet bewerken."
+  },
+  "steps": [
+    {
+      "title": "Je presentatie openen",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de `.pptx`. Die opent in de editor, waar je nog wijzigingen kunt aanbrengen."
+    },
+    {
+      "title": "PDF kiezen",
+      "text": "Kies Bestand › Ontwerp exporteren of druk rechtsboven op **Exporteren** en selecteer **PDF**. Bij meer dan één dia staat Pagina's op **Alle**."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren** en kies waar je de PDF wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eén PDF-pagina per dia, in de volgorde en vorm van de presentatie. Een 16:9-dia wordt een pagina van 13.33 × 7.5 inch, net als in PowerPoint."
+    },
+    {
+      "text": "Tekst als echte, selecteerbare en doorzoekbare tekst in het eigen lettertype, waarvan een subset in de PDF wordt opgenomen."
+    },
+    {
+      "text": "Links op dia-elementen blijven klikbaar."
+    },
+    {
+      "text": "Afbeeldingen, grafieken, tabellen en achtergronden, getekend door dezelfde renderer als de editor."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elke pagina heeft onder de tekst een afbeelding van de dia. Kwaliteit 1x, 2x (standaard) of 3x bepaalt de resolutie daarvan en de bestandsgrootte."
+    },
+    {
+      "text": "Tekst in een lettertype dat niet kan worden ingesloten en tekst bedekt door een later element blijven deel van de afbeelding. De melding na de export vermeldt die lettertypen."
+    },
+    {
+      "text": "Animaties, overgangen en video spelen niet af. Elke dia wordt getoond zoals die er in de eindtoestand uitziet."
+    },
+    {
+      "text": "Sprekersnotities zitten niet in de PDF. Gebruik Bestand › Afdrukken… en kies Notitiepagina's om ze af te drukken."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Meerdere presentaties in één PDF",
+      "paragraphs": [
+        "De [PDF-app](apps/pdf) kan tegelijk van meerdere bestanden één PDF maken. Kies Start › Maken › Combineren en voeg je `.pptx`-, `.ppt`- of `.odp`-presentaties toe, samen met Word-bestanden, afbeeldingen of andere PDF's. Elke presentatie wordt omgezet met dezelfde export als hierboven."
+      ]
+    },
+    {
+      "h2": "In plaats daarvan afdrukken naar PDF",
+      "paragraphs": [
+        "Bestand › Afdrukken… drukt dia's, notitiepagina's, het overzicht of hand-outs met maximaal 9 dia's per vel af. In het afdrukdialoogvenster geeft Opslaan als PDF van de browser een PDF van die vellen, met dia's en tekst als vectoren."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik slechts één dia exporteren?",
+      "a": "Ja. Ga naar de dia en stel Pagina's in op **Huidige pagina** in het dialoogvenster Exporteren."
+    },
+    {
+      "q": "Hoe maak ik de PDF kleiner?",
+      "a": "Kies Kwaliteit **1x** voordat je exporteert. De [PDF-app](apps/pdf) heeft ook Comprimeren voor een PDF die je al hebt."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pdf",
+    "convert/pptx-to-png",
+    "convert/docx-to-pdf",
+    "convert/xlsx-to-pdf"
+  ]
+}

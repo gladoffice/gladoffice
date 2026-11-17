@@ -1,0 +1,75 @@
+{
+  "title": "SVG na JPG za darmo, na białym tle | GladOffice",
+  "description": "Konwertuj rysunki i logo SVG na JPG lokalnie. Przezroczyste obszary stają się białe, wybierasz jakość. Za darmo, bez wysyłania i konta. Rozmiar i czcionki.",
+  "h1": "Konwersja SVG na JPG",
+  "lead": "Zamień SVG w JPG dla formularzy, drukarni i programów wymagających zwykłego formatu zdjęć. Przeglądarka renderuje rysunek.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować SVG na JPG",
+    "text": "Niektóre formularze przesyłania plików, platformy handlowe i usługi druku przyjmują tylko JPG. JPG nie ma przezroczystości, więc rysunek otrzymuje jednolite tło, czego takie usługi często oczekują."
+  },
+  "steps": [
+    {
+      "title": "Otwórz SVG",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.svg`. Domyślnie otworzy się w edytorze grafiki wektorowej SVG."
+    },
+    {
+      "title": "Przełącz na aplikację Obraz",
+      "text": "Wybierz Plik › Otwórz w edytorze › Obraz. Rysunek zostanie wyrenderowany jako obraz."
+    },
+    {
+      "title": "Zapisz jako JPEG",
+      "text": "Wybierz Plik › Zapisz jako… i **Obraz JPEG (.jpg)** w polu **Zapisz jako typ**. Okno **Jakość** pokazuje suwak od 1 do 100, początkowo 90, oraz rozmiar wynikowego pliku. Naciśnij **OK**, a następnie wybierz miejsce zapisu. Zwykłe Plik › Zapisz zapisałoby PNG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wygląd rysunku w postaci renderowanej przez przeglądarkę."
+    },
+    {
+      "text": "Rozmiar określony przez szerokość i wysokość SVG, do 4096 pikseli na dłuższym boku."
+    },
+    {
+      "text": "Zmiany dodane w aplikacji Obraz, takie jak warstwa z kolorowym tłem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Przezroczyste obszary stają się białe."
+    },
+    {
+      "text": "JPG jest stratny przy każdej jakości. Przy ostrych krawędziach kształtów i tekstu mogą pojawić się delikatne artefakty; PNG zachowuje je czysto."
+    },
+    {
+      "text": "Obraz składa się z pikseli i rozmywa się przy powiększeniu."
+    },
+    {
+      "text": "Czcionki i obrazy wskazane przez łącza poza SVG nie są ładowane."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Logo i rysunki liniowe",
+      "paragraphs": [
+        "JPEG powstał do zdjęć. Jednolite kolory i ostre krawędzie, typowe dla logo i ikon SVG, lepiej się kompresują i wyglądają czyściej w PNG. Używaj JPG tylko wtedy, gdy wymaga go miejsce docelowe; w przeciwnym razie zobacz [SVG na PNG](convert/svg-to-png)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę wybrać kolor tła inny niż biały?",
+      "a": "Tak. Dodaj warstwę poleceniem **Nowa warstwa**, przesuń ją pod rysunek, wypełnij wybranym kolorem i zapisz jako JPEG."
+    },
+    {
+      "q": "Jaki rozmiar będzie miał JPG?",
+      "a": "Szerokość i wysokość określone w SVG, do 4096 pikseli na dłuższym boku. Obraz › Rozmiar obrazu… może je zmienić po otwarciu SVG, ale powiększone piksele są nieostre; aby uzyskać ostry większy JPG, najpierw zwiększ szerokość i wysokość w SVG."
+    }
+  ],
+  "related": [
+    "convert/svg-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/svg",
+    "formats/jpg"
+  ]
+}

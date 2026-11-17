@@ -1,0 +1,51 @@
+{
+  "title": "TXT na PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień zwykły tekst w PDF z prawdziwym, zaznaczalnym tekstem lokalnie. Możesz najpierw ustawić czcionkę i stronę. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja TXT na PDF",
+  "lead": "Otwórz zwykły plik `.txt` jako dokument, opcjonalnie ustaw czcionkę i rozmiar strony, a następnie wyeksportuj jako PDF, którego tekst można przeszukiwać i kopiować.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować TXT na PDF",
+    "text": "Plik tekstowy nie ma strony, czcionki ani marginesów: każdy program wyświetla go inaczej, a wiele formularzy i drukarni wymaga PDF. PDF utrwala strony, aby tekst wszędzie wyglądał tak samo podczas czytania i druku."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik tekstowy",
+      "text": "Upuść plik `.txt` w oknie GladOffice lub wybierz Plik › Otwórz… Otworzy się w aplikacji Kod i tekst."
+    },
+    {
+      "title": "Otwórz w aplikacji Dokument",
+      "text": "Wybierz Plik › Otwórz w edytorze › Dokument. Każdy wiersz staje się akapitem. Jeśli chcesz, wybierz teraz czcionkę, jej rozmiar lub układ strony."
+    },
+    {
+      "title": "Eksportuj jako PDF",
+      "text": "Wybierz **Plik › Eksportuj PDF** i wskaż miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Każdy wiersz**, w kolejności, wraz z pustymi wierszami."
+    },
+    {
+      "text": "**Prawdziwy tekst** w PDF: można go zaznaczać, przeszukiwać i kopiować."
+    },
+    {
+      "text": "**Dowolny zestaw znaków** pliku: odczytywane są UTF-8, UTF-16 i starsze kodowania."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Długie wiersze zawijają się** przy marginesie strony: plik tekstowy nie ma szerokości wiersza, strona ją ma."
+    },
+    {
+      "text": "**Strona i czcionka mają domyślne ustawienia aplikacji Dokument**, dopóki ich nie zmienisz."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/md-to-pdf",
+    "convert/docx-to-txt",
+    "formats/txt",
+    "formats/pdf"
+  ]
+}

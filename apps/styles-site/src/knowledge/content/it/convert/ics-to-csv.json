@@ -1,0 +1,72 @@
+{
+  "title": "Converti ICS in CSV gratis, una riga per evento | GladOffice",
+  "description": "Esporta eventi ICS in CSV: titolo, inizio, fine, tutto il giorno, luogo, descrizione e regola di ripetizione. Gratis, nel browser, senza caricamenti.",
+  "h1": "Converti ICS in CSV",
+  "lead": "Trasforma un calendario in una tabella con una riga per evento, pronta per un foglio di calcolo o uno script.",
+  "app": "calendar",
+  "why": {
+    "h2": "Perché convertire ICS in CSV",
+    "text": "Un ICS è fatto per programmi di calendario, non per contare ore, elencare le partite di una stagione o stampare un programma. Un CSV si apre in qualsiasi foglio di calcolo ed è facile da filtrare e ordinare."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo ICS",
+      "text": "Premi **Apri Calendario e contatti** su questa pagina, poi scegli il file `.ics`. Controlla gli eventi nella vista Elenco o Mese."
+    },
+    {
+      "title": "Salva come CSV",
+      "text": "Scegli File › Salva con nome, seleziona **CSV, valori separati da virgole (.csv)** e scegli dove salvare."
+    },
+    {
+      "title": "Apri il CSV",
+      "text": "Apri il file nell'[app Foglio di calcolo](apps/sheet) o in qualsiasi programma per fogli di calcolo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Una riga per evento con colonne Titolo, Inizio, Fine, Tutto il giorno, Luogo, Descrizione e Ripetizioni, sotto un'intestazione nella lingua dell'interfaccia."
+    },
+    {
+      "text": "Inizio e fine come `YYYY-MM-DD HH:mm` nel tuo fuso orario."
+    },
+    {
+      "text": "Eventi di tutto il giorno come date, con l'ultimo giorno coperto dall'evento come fine."
+    },
+    {
+      "text": "La regola di ripetizione in parole, ad esempio \"Ogni giorno, 5 volte\"."
+    },
+    {
+      "text": "Virgole, virgolette e interruzioni di riga nella descrizione, racchiuse tra virgolette secondo RFC 4180, in UTF-8 con indicatore dell'ordine dei byte affinché i fogli di calcolo leggano correttamente gli accenti."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un evento ricorrente occupa una riga: le singole date non vengono elencate una per una."
+    },
+    {
+      "text": "Un'occorrenza spostata di un evento ricorrente ha una propria riga."
+    },
+    {
+      "text": "Organizzatore, partecipanti, promemoria e nome del fuso orario dell'evento non vengono esportati."
+    },
+    {
+      "text": "Attività e voci di diario vengono saltate e una regola oraria o al minuto lascia Ripetizioni vuoto."
+    },
+    {
+      "text": "Un valore che un foglio di calcolo eseguirebbe come formula viene scritto come testo con un apostrofo iniziale."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso importare questo CSV in Google Calendar o Outlook?",
+      "a": "Le colonne non hanno la disposizione d'importazione richiesta da quei programmi. Per trasferire eventi tra calendari, importa lo stesso ICS, che tutti leggono."
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

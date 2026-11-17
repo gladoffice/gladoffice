@@ -1,0 +1,67 @@
+{
+  "title": "Convertir CSV a TSV gratis, comas a tabulaciones | GladOffice",
+  "description": "Convierte CSV con comas o punto y coma a TSV con tabulaciones en tu navegador. Campos entre comillas interpretados correctamente y salida UTF-8. Gratis.",
+  "h1": "Convertir CSV a TSV",
+  "lead": "Crea una copia de un CSV separada por tabulaciones para herramientas que las esperan o datos con muchas comas.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir CSV a TSV",
+    "text": "Las tabulaciones rara vez aparecen en los datos, por lo que TSV apenas necesita comillas. Esto facilita pegarlo en una hoja de cálculo, leerlo en un terminal y cargarlo en bases de datos y scripts que separan las líneas por tabulaciones."
+  },
+  "steps": [
+    {
+      "title": "Abre el CSV",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el archivo `.csv` en la ventana. Se detectan comas, punto y coma o tabulaciones, y se interpretan los campos entre comillas."
+    },
+    {
+      "title": "Comprueba las columnas",
+      "text": "Comprueba que cada campo esté en su propia columna. Una primera línea `sep=;` en el archivo fija el delimitador si la detección falla."
+    },
+    {
+      "title": "Exporta TSV",
+      "text": "Elige Archivo › Exportar TSV… y selecciona dónde guardar `<name>.tsv`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las filas y campos, en el mismo orden."
+    },
+    {
+      "text": "Las comas dentro de campos, que ya no necesitan comillas."
+    },
+    {
+      "text": "Texto en cualquier codificación, escrito como UTF-8 con marca de orden de bytes."
+    },
+    {
+      "text": "Los ceros iniciales y los identificadores largos, que se leyeron como texto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El delimitador pasa a ser una tabulación, tanto si el CSV usaba comas como punto y coma."
+    },
+    {
+      "text": "Un campo con una tabulación, una comilla o un salto de línea sigue entre comillas, como en CSV; algunos lectores TSV sencillos no esperan comillas."
+    },
+    {
+      "text": "Las filas terminan con finales de línea de Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo seguir trabajando en el TSV después?",
+      "a": "Sí. Abre el archivo `.tsv`; Guardar vuelve a escribir TSV."
+    },
+    {
+      "q": "¿Qué tamaño de CSV puedo convertir?",
+      "a": "Hasta 1,048,576 filas al abrir. El texto exportado puede tener hasta 64 millones de caracteres."
+    }
+  ],
+  "related": [
+    "convert/tsv-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/csv",
+    "formats/tsv"
+  ]
+}

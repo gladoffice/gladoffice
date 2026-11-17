@@ -1,0 +1,84 @@
+{
+  "title": "MP4 kostenlos in GIF umwandeln, ohne Upload | GladOffice",
+  "description": "Erstellen Sie aus einem MP4-Ausschnitt lokal ein GIF in Schleife. Bis 480 px breit, 15 Bilder pro Sekunde. Kostenlos, ohne Upload und Wasserzeichen.",
+  "h1": "MP4 in GIF umwandeln",
+  "lead": "Wählen Sie wenige Videosekunden und erstellen Sie ein GIF in Schleife für Chat, Dokument oder Fehlerbericht.",
+  "app": "video",
+  "why": {
+    "h2": "Warum GIF aus MP4 erstellen",
+    "text": "GIF spielt selbstständig ohne Player oder Ton. Fast jeder Chat, jedes Forum und jeder Dokumenteditor zeigt es als Bild. So lassen sich kurze Clips, Reaktionen oder wenige Bildschirmschritte teilen."
+  },
+  "steps": [
+    {
+      "title": "Video öffnen",
+      "text": "Klicken Sie hier auf **Video öffnen** und wählen Sie `.mp4`."
+    },
+    {
+      "title": "Moment finden",
+      "text": "Spielen Sie das Video oder nutzen Sie **Vorheriges Einzelbild** und **Nächstes Einzelbild**, um exakt am gewünschten Clipanfang zu stoppen."
+    },
+    {
+      "title": "Teil markieren",
+      "text": "Klicken Sie auf **Anfang setzen**, gehen Sie zum Clipende und klicken Sie auf **Ende setzen**. Der Teil erscheint auf der Zeitleiste."
+    },
+    {
+      "title": "Als GIF speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Animiertes GIF (.gif)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Der gesamte Teil mit einem Bild je 1/15 Sekunde."
+    },
+    {
+      "text": "Das Timing: GIF dauert genauso lange wie der Ausschnitt."
+    },
+    {
+      "text": "Das Seitenverhältnis. Videos bis 480 px Breite behalten ihre Größe."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Breitere Videos werden auf 480 px verkleinert: Aus 1920 × 1080 wird ein GIF mit 480 × 270."
+    },
+    {
+      "text": "30 oder 60 Bilder pro Sekunde werden zu 15 Bildern pro Sekunde."
+    },
+    {
+      "text": "Jedes Bild hat höchstens 256 Farben; weiche Verläufe können daher Streifen zeigen."
+    },
+    {
+      "text": "Kein Ton: GIF kann keinen enthalten."
+    },
+    {
+      "text": "GIF läuft endlos in Schleife."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF klein halten",
+      "paragraphs": [
+        "GIF komprimiert viel schwächer als MP4; die Video-App begrenzt die Dauer nicht. Jede Sekunde bringt bis zu 15 Bilder. Markieren Sie nur die nötigen Sekunden. Unveränderte Bilder werden einmal gespeichert, hilfreich bei Bildschirmaufnahmen und unbewegten Szenen."
+      ]
+    },
+    {
+      "h2": "Stattdessen ein Standbild?",
+      "paragraphs": [
+        "Klicken Sie auf **Einzelbild als PNG speichern**, um das angezeigte Bild in voller Videogröße zu speichern. Oder öffnen Sie es in der [Bild-App](apps/image), um es zuzuschneiden oder als JPG zu speichern."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann jeder Browser GIF erstellen?",
+      "a": "Ja, sofern er MP4 abspielen kann. Ein kleiner mit GladOffice gelieferter Encoder schreibt GIF, nicht der Browser. Animiertes GIF steht deshalb immer unter Speichern unter…."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-gif",
+    "convert/mp4-to-webm",
+    "formats/mp4",
+    "formats/gif"
+  ]
+}

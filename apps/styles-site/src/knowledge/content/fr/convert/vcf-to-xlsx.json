@@ -1,0 +1,59 @@
+{
+  "title": "Contacts VCF en Excel XLSX gratuit, sans envoi | GladOffice",
+  "description": "Exportez des contacts vCard en classeur Excel, une ligne par contact. Téléphones en texte pour garder zéros initiaux et signes plus. Gratuit, en navigateur.",
+  "h1": "Convertir VCF en Excel",
+  "lead": "Transformez un fichier de contacts en classeur Excel avec une ligne par contact et des en-têtes en gras. GladOffice écrit le classeur.",
+  "app": "calendar",
+  "why": {
+    "h2": "Pourquoi convertir VCF en Excel",
+    "text": "Un classeur permet d’examiner tout un carnet d’adresses d’un coup, de repérer les doublons, d’ajouter des colonnes et de partager la liste avec des personnes qui n’utilisent pas votre application de contacts."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre VCF",
+      "text": "Appuyez sur **Ouvrir Calendrier et contacts** sur cette page, puis choisissez le fichier `.vcf` exporté depuis votre téléphone ou application de contacts."
+    },
+    {
+      "title": "Enregistrez en XLSX",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Classeur Excel (.xlsx)** puis où l’enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Une feuille nommée Contacts dans la langue de votre interface, avec une ligne par fiche."
+    },
+    {
+      "text": "Les colonnes Nom, Organisation, Poste, Téléphones, E-mails, Adresses, Anniversaire et Note, avec la ligne d’en-tête en gras."
+    },
+    {
+      "text": "Les numéros de téléphone en texte, pour que les zéros initiaux et signes plus restent tels quels."
+    },
+    {
+      "text": "Les notes multilignes dans une seule cellule, et les caractères comme `<` et `&` dans les noms."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les téléphones, e-mails ou adresses multiples d’un contact partagent une cellule, séparés par des points-virgules, sans leur type."
+    },
+    {
+      "text": "Les photos et sites web des contacts ne figurent pas dans le classeur."
+    },
+    {
+      "text": "Les anniversaires restent du texte tel qu’écrit dans la fiche, pas des dates Excel."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Combien de contacts un fichier peut-il contenir ?",
+      "a": "GladOffice ne limite pas le nombre de fiches ; chacune devient une ligne."
+    }
+  ]
+}

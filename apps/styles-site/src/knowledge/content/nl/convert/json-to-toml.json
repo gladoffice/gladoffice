@@ -1,0 +1,79 @@
+{
+  "title": "JSON gratis naar TOML omzetten in je browser | GladOffice",
+  "description": "Maak TOML met tabellen en tabelarrays van JSON. Gratis, zonder upload. Wat er gebeurt met null, gehele kommagetallen en de volgorde van sleutels en tabellen.",
+  "h1": "JSON naar TOML omzetten",
+  "lead": "Zet een JSON-object om naar TOML voor instellingen zoals `pyproject.toml`, `Cargo.toml` of de configuratie van een statische site.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom JSON naar TOML omzetten",
+    "text": "Veel tools lezen instellingen alleen uit TOML. TOML is voor mensen makkelijker te bewerken: het ondersteunt opmerkingen, vereist geen sluitaccolades en groepeert instellingen onder koppen zoals `[server]`."
+  },
+  "steps": [
+    {
+      "title": "Open je JSON-bestand",
+      "text": "Druk op **Code en tekst openen** op deze pagina, kies Bestand › Openen… en selecteer het `.json`-bestand, of sleep het naar het venster."
+    },
+    {
+      "title": "Opslaan als TOML",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **TOML (.toml)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "De TOML wordt als nieuw bestand geschreven. Het tabblad blijft op je JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Geneste objecten als `[table]`-secties en lijsten objecten als `[[array of tables]]`."
+    },
+    {
+      "text": "Tekenreeksen, getallen, booleans en arrays, inclusief arrays van arrays."
+    },
+    {
+      "text": "Sleutels die geen gewone woorden zijn, zoals `\"a b\"`, worden tussen aanhalingstekens gezet."
+    },
+    {
+      "text": "De gegevens zelf: terugzetten naar JSON geeft dezelfde JSON, tenzij die `null` bevatte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TOML kent geen `null`: sleutels met waarde `null` worden weggelaten, net als `null`-items in arrays."
+    },
+    {
+      "text": "In elke tabel komen eenvoudige waarden eerst en subtabellen daarna. Sleutels kunnen dus van plaats veranderen."
+    },
+    {
+      "text": "Een getal zoals `1.0` wordt geschreven als geheel getal `1`, omdat JSON na het lezen geen onderscheid maakt tussen gehele kommagetallen en integers."
+    },
+    {
+      "text": "Datums in JSON zijn tekst en blijven tekenreeksen tussen aanhalingstekens. Ze worden geen TOML-datums."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke JSON geen TOML kan worden",
+      "paragraphs": [
+        "Een TOML-bestand heeft bovenaan altijd een tabel met sleutels. JSON met op het hoogste niveau een array of losse waarde kan niet als TOML worden geschreven. Er wordt niets opgeslagen en de statusregel toont `Niet opgeslagen als TOML: TOML heeft een object op het hoogste niveau nodig.` Plaats de array in een object, bijvoorbeeld `{\"items\": [...]}`, en probeer opnieuw."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik opmerkingen toevoegen aan de TOML?",
+      "a": "Ja. Open het opgeslagen `.toml`-bestand en voeg daar `#`-opmerkingen toe."
+    },
+    {
+      "q": "Wat gebeurt er als mijn JSON een fout bevat?",
+      "a": "Er wordt niets geschreven. De statusregel toont `Niet opgeslagen als TOML:` met de parsermelding."
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/toml",
+    "apps/text"
+  ]
+}

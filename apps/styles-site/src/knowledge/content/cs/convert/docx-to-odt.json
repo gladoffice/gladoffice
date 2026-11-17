@@ -1,0 +1,65 @@
+{
+  "title": "DOCX na ODT zdarma, Word na OpenDocument | GladOffice",
+  "description": "Uložte Word DOCX jako OpenDocument Text pro LibreOffice nebo požadavek ODF. V prohlížeči, bez nahrávání. Zdarma, bez účtu.",
+  "h1": "Převod DOCX na ODT",
+  "lead": "Uložte dokument Word v otevřeném formátu OpenDocument. LibreOffice sestavený pro WebAssembly zapíše ODT uvnitř prohlížeče.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět DOCX na ODT",
+    "text": "ODT je standard ISO a výchozí formát LibreOffice. Některé úřady vyžadují OpenDocument pro přijímané či publikované dokumenty a uživatelé LibreOffice získají nejvěrnější výsledek ve vlastním formátu."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor Word",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.docx` do okna."
+    },
+    {
+      "title": "Uložte jako Text OpenDocument",
+      "text": "Zvolte Soubor › Uložit jako…. V **Uložit jako typ** vyberte Text OpenDocument (.odt). Dialog uvádí, že tento formát zapisuje konvertor dokumentů."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Poprvé konvertor stáhne asi 35 MB a ukáže průběh. Karta potom upravuje nový `.odt` a Uložit zachovává tento formát."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text, styly, tabulky, obrázky, záhlaví a zápatí tak, jak je LibreOffice zapisuje do ODT."
+    },
+    {
+      "text": "Skutečný soubor OpenDocument: ZIP s `mimetype` nastaveným na `application/vnd.oasis.opendocument.text`, který se znovu otevře s textem."
+    },
+    {
+      "text": "Původní `.docx`, který se nezmění."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Část formátování se může změnit, jak uvádí dialog Uložit jako, a konvertor zatím nevypisuje, co se nepřeneslo."
+    },
+    {
+      "text": "Soubor Word s heslem pro otevření se uloží jako ODT bez hesla a aplikace to oznámí."
+    },
+    {
+      "text": "Makra z DOCM se do ODT nezapisují."
+    },
+    {
+      "text": "Historie zpět a konverzace s AI na kartě končí při Uložit jako, protože karta znovu otevře nový soubor."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Když Text OpenDocument není v nabídce",
+      "paragraphs": [
+        "Uložit jako nabízí ODT, DOC a RTF jen tehdy, když na stránce může běžet konvertor dokumentů. Pokud chybí, není součástí této kopie GladOffice nebo nemůže běžet v prohlížeči; DOCX, textové formáty a export PDF dál fungují."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/docx-to-rtf",
+    "convert/docx-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ]
+}

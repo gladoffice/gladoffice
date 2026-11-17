@@ -1,0 +1,65 @@
+{
+  "title": "DOCX na ODT za darmo, Word na OpenDocument | GladOffice",
+  "description": "Zapisz Word DOCX jako OpenDocument Text dla LibreOffice lub wymogu ODF. W przeglądarce, bez wysyłania. Za darmo, bez konta.",
+  "h1": "Konwersja DOCX na ODT",
+  "lead": "Zapisz Word w otwartym formacie OpenDocument. LibreOffice skompilowany do WebAssembly zapisuje ODT w przeglądarce.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować DOCX na ODT",
+    "text": "ODT to standard ISO i domyślny format LibreOffice. Niektóre urzędy wymagają OpenDocument dla odbieranych lub publikowanych dokumentów, a użytkownicy LibreOffice uzyskują najwierniejszy wynik w jego własnym formacie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik Word",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz Plik › Otwórz… lub upuść `.docx` na okno."
+    },
+    {
+      "title": "Zapisz jako Tekst OpenDocument",
+      "text": "Wybierz Plik › Zapisz jako… W polu **Zapisz jako typ** wskaż Tekst OpenDocument (.odt). Okno informuje, że format zapisuje konwerter dokumentów."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Za pierwszym razem konwerter pobiera około 35 MB i pokazuje postęp. Karta edytuje następnie nowy `.odt`, a Zapisz zachowuje ten format."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tekst, style, tabele, obrazy, nagłówki i stopki zgodnie z zapisem LibreOffice do ODT."
+    },
+    {
+      "text": "Prawdziwy plik OpenDocument: ZIP z `mimetype` równym `application/vnd.oasis.opendocument.text`, który otwiera się ponownie z tekstem."
+    },
+    {
+      "text": "Oryginalny `.docx`, który pozostaje bez zmian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Formatowanie może się częściowo zmienić, jak informuje Zapisz jako, a konwerter jeszcze nie wylicza nieprzeniesionych elementów."
+    },
+    {
+      "text": "Word z hasłem otwarcia zapisuje się jako ODT bez hasła, o czym aplikacja informuje."
+    },
+    {
+      "text": "Makra DOCM nie są zapisywane do ODT."
+    },
+    {
+      "text": "Historia cofania i rozmowa AI na karcie kończą się na Zapisz jako, ponieważ karta otwiera nowy plik."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gdy Tekst OpenDocument nie jest dostępny",
+      "paragraphs": [
+        "Zapisz jako pokazuje ODT, DOC i RTF tylko wtedy, gdy konwerter może działać na stronie. Ich brak oznacza, że konwertera nie ma w tej kopii GladOffice lub nie działa w przeglądarce; DOCX, formaty tekstowe i eksport PDF nadal działają."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/docx-to-rtf",
+    "convert/docx-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ]
+}

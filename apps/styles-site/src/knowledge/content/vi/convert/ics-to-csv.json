@@ -1,0 +1,72 @@
+{
+  "title": "Đổi ICS sang CSV miễn phí, mỗi sự kiện một hàng | GladOffice",
+  "description": "Xuất sự kiện lịch ICS thành CSV: tiêu đề, bắt đầu, kết thúc, cả ngày, địa điểm, mô tả và quy tắc lặp. Miễn phí trong trình duyệt, không tải lên.",
+  "h1": "Đổi ICS sang CSV",
+  "lead": "Chuyển tệp lịch thành bảng, mỗi sự kiện một hàng, sẵn cho bảng tính hoặc tập lệnh.",
+  "app": "calendar",
+  "why": {
+    "h2": "Vì sao đổi ICS sang CSV",
+    "text": "ICS dành cho chương trình lịch, không phải tính giờ, liệt kê lịch thi đấu một mùa hay in lịch trình. CSV mở trong mọi chương trình bảng tính, dễ lọc và sắp xếp."
+  },
+  "steps": [
+    {
+      "title": "Mở ICS",
+      "text": "Bấm **Mở Lịch và liên hệ** trên trang này rồi chọn `.ics`. Kiểm tra sự kiện ở chế độ Danh sách hoặc Tháng."
+    },
+    {
+      "title": "Lưu dưới dạng CSV",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **CSV, giá trị phân tách bằng dấu phẩy (.csv)** rồi chọn nơi lưu."
+    },
+    {
+      "title": "Mở CSV",
+      "text": "Mở trong [ứng dụng Bảng tính](apps/sheet) hoặc chương trình bảng tính bất kỳ."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi sự kiện một hàng với cột Tiêu đề, Bắt đầu, Kết thúc, Cả ngày, Địa điểm, Mô tả và Lặp lại, dưới hàng tiêu đề theo ngôn ngữ giao diện."
+    },
+    {
+      "text": "Bắt đầu và kết thúc dạng `YYYY-MM-DD HH:mm` theo múi giờ của bạn."
+    },
+    {
+      "text": "Sự kiện cả ngày dưới dạng ngày, kết thúc là ngày cuối sự kiện bao phủ."
+    },
+    {
+      "text": "Quy tắc lặp viết thành lời, như \"Mỗi ngày, 5 lần\"."
+    },
+    {
+      "text": "Dấu phẩy, nháy và xuống dòng trong mô tả được đặt trong dấu nháy theo RFC 4180, ghi UTF-8 có dấu thứ tự byte để bảng tính đọc đúng dấu tiếng."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sự kiện lặp chỉ một hàng: không liệt kê riêng từng ngày."
+    },
+    {
+      "text": "Lần diễn ra bị đổi lịch của sự kiện lặp có hàng riêng."
+    },
+    {
+      "text": "Không xuất người tổ chức, người tham dự, nhắc nhở và tên múi giờ riêng của sự kiện."
+    },
+    {
+      "text": "Bỏ công việc và mục nhật ký; quy tắc theo giờ hoặc phút để trống Lặp lại."
+    },
+    {
+      "text": "Giá trị mà bảng tính sẽ chạy như công thức được ghi dạng văn bản với dấu nháy đơn ở đầu."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể nhập CSV này vào Google Calendar hoặc Outlook không?",
+      "a": "Các cột không đúng bố trí nhập mà những chương trình đó cần. Muốn chuyển sự kiện giữa chương trình lịch, nhập chính ICS mà tất cả đều đọc."
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

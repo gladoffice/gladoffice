@@ -1,0 +1,77 @@
+{
+  "title": "Convertir AZW3 a EPUB gratis, sin subir archivos | GladOffice",
+  "description": "Convierte libros Kindle AZW3 y AZW sin DRM a EPUB en tu navegador. Conserva capítulos, índice, portada, imágenes y fuentes. Gratis, sin subir archivos.",
+  "h1": "Convertir AZW3 a EPUB",
+  "lead": "Convierte un libro Kindle AZW3 o AZW en un EPUB para cualquier otro lector de libros electrónicos.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por qué convertir AZW3 a EPUB",
+    "text": "AZW3 es un formato de Kindle. Si cambias a un lector Kobo, PocketBook o Tolino, o lees en Apple Books o una aplicación de biblioteca, necesitas EPUB. Los libros que hayas creado o conseguido sin DRM pueden acompañarte."
+  },
+  "steps": [
+    {
+      "title": "Elige tu AZW3",
+      "text": "Pulsa **Abrir Libro electrónico** en esta página y selecciona el archivo `.azw3` o `.azw`, o suéltalo en la ventana de GladOffice."
+    },
+    {
+      "title": "Guarda como EPUB",
+      "text": "Elige Archivo › Guardar como… y selecciona **Libro electrónico EPUB (.epub)**."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "Guarda el EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Los capítulos con su texto, estilos e imágenes."
+    },
+    {
+      "text": "Las fuentes incrustadas en el libro, que AZW3 puede contener y EPUB conserva."
+    },
+    {
+      "text": "El índice y los enlaces entre capítulos."
+    },
+    {
+      "text": "La portada y el título, los autores, el idioma, la editorial, la descripción y la fecha."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Los enlaces internos y referencias a imágenes de Kindle se convierten en rutas de archivo EPUB normales."
+    },
+    {
+      "text": "El EPUB es EPUB 3 con un `toc.ncx` de EPUB 2 y un archivo por capítulo."
+    },
+    {
+      "text": "Se eliminan los scripts, formularios, audio y vídeo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Libros que GladOffice no puede convertir",
+      "list": [
+        {
+          "text": "Libros con DRM, incluidos la mayoría de los de la tienda Kindle: «Este libro está protegido (DRM) y no se puede abrir»."
+        },
+        {
+          "text": "Libros KFX, el formato de los libros más recientes de la tienda Kindle: «Los libros KFX no son compatibles»."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Se conservan mis subrayados de Kindle?",
+      "a": "No. Kindle guarda los subrayados, no el archivo del libro. Los que hagas en la aplicación Libro electrónico de GladOffice permanecen en tu navegador y tampoco se escriben en los archivos convertidos."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

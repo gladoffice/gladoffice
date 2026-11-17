@@ -1,0 +1,67 @@
+{
+  "title": "免费将ODT转为DOCX，LibreOffice文档转Word | GladOffice",
+  "description": "在浏览器中将LibreOffice的OpenDocument文本文件转换为Word DOCX。无需上传、账号或安装LibreOffice。",
+  "h1": "ODT转DOCX",
+  "lead": "将LibreOffice或OpenOffice文档转换为Word文件，使用为WebAssembly构建的LibreOffice。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么将ODT转为DOCX",
+    "text": "ODT是LibreOffice Writer默认格式。Word能打开，但复杂版式可能位移，许多办公室、学校和上传表单也要求DOCX。"
+  },
+  "steps": [
+    {
+      "title": "打开.odt文件",
+      "text": "点击本页的**打开文档**，然后选择文件 › 打开…，或将`.odt`文件拖放到窗口中。文档转换器会启动，首次使用需下载约35 MB并显示进度。"
+    },
+    {
+      "title": "另存为Word文档",
+      "text": "选择文件 › 另存为…。在**保存类型**中选择Word文档(.docx)，然后选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "由LibreOffice写入DOCX的文本、样式、表格、图像、页眉和页脚。转换器与创建大多数ODT文件的LibreOffice相同。"
+    },
+    {
+      "text": "打开后所作的编辑。"
+    },
+    {
+      "text": "原始`.odt`，不会改变。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "一些框架和域类型等ODF独有功能可能被简化，因为Word格式没有精确对应。"
+    },
+    {
+      "text": "转换器目前不会列出未保留的内容。"
+    },
+    {
+      "text": "换行和分页可能移动，因为文档应用自行排版，也可能使用与电脑上不同的字体。"
+    },
+    {
+      "text": "不保留LibreOffice Basic宏。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "也可继续编辑ODT",
+      "paragraphs": [
+        "编辑不必先转换。点击保存时，文档应用会将打开的ODT写回ODT，因此你可以编辑LibreOffice文件，再以原格式返回。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-odt",
+    "convert/doc-to-docx",
+    "convert/odt-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ],
+  "faq": [
+    {
+      "q": "DOCX能在Word中正确打开吗？",
+      "a": "能。保存的是标准Word文件包，每次保存最后都会执行Office兼容性修复。转换后请检查复杂版式。"
+    }
+  ]
+}

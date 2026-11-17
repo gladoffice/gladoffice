@@ -1,0 +1,65 @@
+{
+  "title": "Converta WAV em OGG (Opus) grátis, sem envio | GladOffice",
+  "description": "Converta WAV em Ogg Opus no dispositivo: estéreo, 48 kHz, 160 kbit/s. Grátis, sem envio. Para jogos e páginas web. O que fica e o que muda.",
+  "h1": "Converta WAV em OGG",
+  "lead": "Comprima WAV em um pequeno Ogg Opus para jogo, página web ou app.",
+  "app": "audio",
+  "why": {
+    "h2": "Por que converter WAV em OGG",
+    "text": "Ogg Opus é aberto, livre de taxas de licença e soa bem em taxas de bits moderadas. Motores de jogos e projetos web usam Ogg para reduzir downloads, e WAV fica com cerca de um nono do tamanho."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo WAV",
+      "text": "Pressione **Abrir Áudio** nesta página, escolha Arquivo › Abrir… e selecione o `.wav`."
+    },
+    {
+      "title": "Edite se quiser",
+      "text": "Corte o som no início e no fim e use Efeitos › Normalizar para sons curtos tocarem no mesmo nível."
+    },
+    {
+      "title": "Salve como Ogg Opus",
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio Ogg Opus (.ogg)** em Salvar como tipo e salve. Se não aparecer na lista, o navegador não consegue codificar Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A duração completa, com as amostras iniciais do codificador registradas no cabeçalho para os reprodutores ignorá-las."
+    },
+    {
+      "text": "Som estéreo."
+    },
+    {
+      "text": "Suas edições e a mixagem de todas as faixas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opus tem perdas. O WAV é codificado a 160 kbit/s."
+    },
+    {
+      "text": "O som é reamostrado para 48 kHz."
+    },
+    {
+      "text": "WAV mono vira estéreo; WAV com mais de dois canais mantém os dois primeiros."
+    },
+    {
+      "text": "O som interno é Opus, não Vorbis: confira se o motor de jogos ou reprodutor reproduz Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sons curtos e loops",
+      "paragraphs": [
+        "Opus adiciona alguns milissegundos de amostras iniciais. O app Áudio grava sua contagem no cabeçalho, conforme o padrão Ogg Opus, e corta a última página no fim real, para que reprodutores que seguem o padrão toquem a duração exata."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/ogg-to-wav",
+    "formats/wav",
+    "formats/ogg"
+  ]
+}

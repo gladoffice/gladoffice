@@ -1,0 +1,60 @@
+{
+  "title": "Đổi XLS sang CSV miễn phí, tệp Excel cũ sang CSV | GladOffice",
+  "description": "Xuất một trang tính từ sổ Excel 97-2003 .xls cũ sang CSV trong trình duyệt. Giá trị như hiển thị, UTF-8 có dấu thứ tự byte. Miễn phí, không tải lên.",
+  "h1": "Đổi XLS sang CSV",
+  "lead": "Lấy dữ liệu từ sổ làm việc `.xls` cũ thành tệp CSV mà công cụ hiện nay nhập được.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi XLS sang CSV",
+    "text": "Phần mềm doanh nghiệp cũ, ngân hàng và hệ thống chính phủ thường vẫn xuất `.xls`. Cơ sở dữ liệu, tập lệnh và nhiều dịch vụ web không đọc định dạng này, nhưng đều đọc CSV."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp XLS",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xls` vào cửa sổ. Lần đầu sẽ tải bộ chuyển đổi bảng tính xuống (khoảng 35 MB)."
+    },
+    {
+      "title": "Chọn trang tính",
+      "text": "Nhấp thẻ trang tính bạn muốn xuất. CSV chứa một trang tính."
+    },
+    {
+      "title": "Xuất CSV",
+      "text": "Chọn Tệp › Xuất CSV… rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi giá trị của trang tính như đang hiển thị, có áp dụng định dạng số và ngày tháng."
+    },
+    {
+      "text": "Kết quả công thức, được ứng dụng Bảng tính tính lại."
+    },
+    {
+      "text": "Văn bản ở mọi ngôn ngữ: bất kể tệp cũ dùng trang mã nào, CSV là UTF-8 có dấu thứ tự byte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ trang tính đang hoạt động vào CSV; xuất các trang khác lần lượt."
+    },
+    {
+      "text": "Định dạng, ô hợp nhất, biểu đồ và macro không thuộc CSV."
+    },
+    {
+      "text": "Khi bộ chuyển đổi không chạy được, tệp vẫn mở qua bộ đọc đơn giản hơn; giữ giá trị và công thức, còn ngày tháng hiển thị theo định dạng tiêu chuẩn."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/ods-to-csv",
+    "formats/xls",
+    "formats/csv"
+  ],
+  "faq": [
+    {
+      "q": "Vì sao ngày tháng được ghi khác trong CSV?",
+      "a": "CSV chứa nội dung ô hiển thị. Trước tiên đổi định dạng ngày tháng của cột, chẳng hạn thành `yyyy-mm-dd`, rồi CSV sẽ theo định dạng đó."
+    }
+  ]
+}

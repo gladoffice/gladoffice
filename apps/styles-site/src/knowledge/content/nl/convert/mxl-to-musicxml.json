@@ -1,0 +1,85 @@
+{
+  "title": "MXL gratis naar MusicXML omzetten in je browser | GladOffice",
+  "description": "Zet een gecomprimeerde .mxl-partituur in je browser om naar een gewoon .musicxml-bestand. Lees wat verandert en hoe je de oorspronkelijke XML behoudt.",
+  "h1": "MXL naar MusicXML omzetten",
+  "lead": "Zet een gecomprimeerde `.mxl`-partituur om naar een ongecomprimeerd `.musicxml`-bestand. GladOffice leest de partituur, laat je die controleren of bewerken en schrijft die als MusicXML 4.0.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MXL naar MusicXML omzetten",
+    "text": "Sommige programma's en scripts lezen alleen ongecomprimeerde MusicXML. Je kunt een gewoon `.musicxml`-bestand ook openen in een teksteditor, regel voor regel vergelijken of in versiebeheer bewaren."
+  },
+  "steps": [
+    {
+      "title": "Het MXL-bestand openen",
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.mxl`-bestand. De app pakt het uit en leest de partituur die in `container.xml` staat vermeld."
+    },
+    {
+      "title": "Het rapport controleren",
+      "text": "Het **Conversierapport** vermeldt alles wat de app niet kon overnemen, zoals vingerzetting."
+    },
+    {
+      "title": "MusicXML exporteren",
+      "text": "Kies Bestand › Exporteren › MusicXML…. Het bestand wordt opgeslagen met de extensie `.musicxml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke noot, rust, stem, overbinding, antimetrische figuur en voorslag."
+    },
+    {
+      "text": "Herhalingen, eindes en sprongen, dynamiek, legatobogen, versieringen, tremolo, octaaflijnen, pedaaltekens, woorden en repetitietekens."
+    },
+    {
+      "text": "Liedteksten met hun coupletten, lettergrepen en verlengingslijnen."
+    },
+    {
+      "text": "De titel, componist en naam van elke partij."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het bestand wordt opnieuw geschreven als MusicXML 4.0, niet gekopieerd uit het archief."
+    },
+    {
+      "text": "Paginaopmaak, systeemeinden, stokrichtingen, waardestrepen, lettertypen, kleuren en sleutels uit het origineel worden niet teruggeschreven."
+    },
+    {
+      "text": "Een partij met meerdere notenbalken, zoals piano, komt terug als één partij per notenbalk."
+    },
+    {
+      "text": "Noten van zwarte toetsen worden als kruisen geschreven, dus bes wordt ais."
+    },
+    {
+      "text": "Vingerzetting, glissando en andere tekens die de app niet bewaart, worden weggelaten."
+    },
+    {
+      "text": "Afbeeldingen en andere extra bestanden in het archief worden niet bewaard."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Als je de XML precies zo nodig hebt",
+      "paragraphs": [
+        "Een `.mxl`-bestand is een ZIP-archief. Om de oorspronkelijke MusicXML zonder wijzigingen te krijgen, hernoem je een kopie naar `.zip`, open je die en haal je het partituurbestand eruit dat in `META-INF/container.xml` staat vermeld. De [Archief-app](apps/archive) kan ZIP-bestanden openen.",
+        "Gebruik GladOffice om om te zetten als je de partituur eerst wilt afspelen, controleren of bewerken, of als je een schoon MusicXML 4.0-bestand nodig hebt."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom is het MusicXML-bestand zoveel groter?",
+      "a": "MusicXML is uitvoerige XML en MXL is die XML gecomprimeerd in een ZIP-archief. Het ongecomprimeerde bestand is vaak meerdere keren groter."
+    },
+    {
+      "q": "Het MXL-bestand opent niet. Waarom?",
+      "a": "De app weigert archieven zonder `META-INF/container.xml`, archieven waarin de vermelde partituur ontbreekt en archieven die na uitpakken onveilig groot zouden zijn. Probeer de partituur opnieuw vanuit het oorspronkelijke programma te exporteren."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-pdf",
+    "convert/musicxml-to-mid",
+    "convert/musicxml-to-abc",
+    "formats/mxl",
+    "formats/musicxml"
+  ]
+}

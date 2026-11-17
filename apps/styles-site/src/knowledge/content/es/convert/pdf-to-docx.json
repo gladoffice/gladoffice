@@ -1,0 +1,92 @@
+{
+  "title": "Convertir PDF a Word gratis, sin subir archivos | GladOffice",
+  "description": "Convierte PDF a Word editable en tu dispositivo. Reconstruye tablas, listas, columnas e imágenes y reconoce páginas escaneadas. Gratis, sin subir archivos.",
+  "h1": "Convertir PDF a Word",
+  "lead": "Crea un `.docx` editable desde un PDF. La aplicación PDF reconstruye párrafos, tablas y listas.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por qué convertir PDF a Word",
+    "text": "Un PDF está hecho para leer e imprimir, no para reescribir. Si necesitas modificar un contrato, reutilizar un informe o actualizar un formulario antiguo, Word permite que el texto vuelva a fluir al editar."
+  },
+  "steps": [
+    {
+      "title": "Abre tu PDF",
+      "text": "Pulsa **Abrir PDF** en esta página y elige **Abrir PDF**, o suelta el `.pdf` en la ventana. Un PDF protegido pide primero su contraseña."
+    },
+    {
+      "title": "Convierte a Word",
+      "text": "Elige Convertir › A Word (también en Inicio › Exportar). Durante el proceso ves qué página se está convirtiendo y un botón Cancelar."
+    },
+    {
+      "title": "Guarda el archivo Word",
+      "text": "Elige dónde guardar `<name>.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Texto como párrafos reales, con tamaño de fuente, negrita, subrayado, tachado y resaltado."
+    },
+    {
+      "text": "Tablas con o sin bordes, incluidas celdas combinadas y sombreado."
+    },
+    {
+      "text": "Listas con viñetas y numeradas como listas Word reales de hasta tres niveles."
+    },
+    {
+      "text": "Páginas de dos o más columnas, en orden de lectura."
+    },
+    {
+      "text": "Imágenes, colocadas en el texto o flotando a su lado."
+    },
+    {
+      "text": "Notas al pie, encabezados y pies repetidos y enlaces web como notas, encabezados, pies e hipervínculos Word."
+    },
+    {
+      "text": "Texto árabe y hebreo en el orden correcto, y chino, japonés y coreano sin espacios adicionales."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El navegador no puede leer las fuentes de tu ordenador, así que el conversor presupone las habituales de Windows y macOS. Una fuente ausente en Word se sustituye por otra de los mismos anchos de letra si se conoce una."
+    },
+    {
+      "text": "Los saltos de línea y página pueden caer en otros lugares que en el PDF, porque Word recompone el texto."
+    },
+    {
+      "text": "Se eliminan los números impresos en las páginas; un pie «Página N de M» pasa a ser un campo de número de página."
+    },
+    {
+      "text": "Las páginas escaneadas se reconocen con OCR. El texto reconocido es editable, pero no conserva la tipografía original y sustituye las imágenes de esa página."
+    },
+    {
+      "text": "Los campos de formulario pasan a texto sencillo: se conservan los valores rellenados como texto y se omiten los campos vacíos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PDF escaneados",
+      "paragraphs": [
+        "A Word encuentra páginas con imagen pero sin texto y ejecuta OCR en una copia temporal antes de crear el archivo Word. Lee inglés y el idioma de la interfaz. Para otro idioma, ejecuta primero Convertir › Reconocer texto y elígelo allí; las páginas que ya tienen texto quedan como están.",
+        "Una página donde OCR no encuentre palabras conserva su imagen. Los datos OCR proceden del propio sitio de GladOffice y solo se cargan si una página los necesita."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo convertir un PDF protegido por contraseña?",
+      "a": "Sí, después de abrirlo con su contraseña. El Word no tiene contraseña."
+    },
+    {
+      "q": "¿Puedo convertir solo algunas páginas?",
+      "a": "A Word siempre convierte todo el PDF. Para unas pocas páginas, guárdalas antes como PDF nuevo con Páginas › Extraer y convierte ese archivo."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-pptx",
+    "convert/pdf-to-txt",
+    "convert/docx-to-pdf",
+    "formats/pdf",
+    "formats/docx"
+  ]
+}

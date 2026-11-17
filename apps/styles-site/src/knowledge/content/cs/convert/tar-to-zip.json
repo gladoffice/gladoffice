@@ -1,0 +1,63 @@
+{
+  "title": "TAR do ZIP zdarma, bez nahrávání a instalace | GladOffice",
+  "description": "Převeďte archivy TAR na ZIP v prohlížeči. Soubory, složky, dlouhé názvy a data zůstanou; ZIP je komprimovaný. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod TAR na ZIP",
+  "lead": "Převeďte archiv TAR z Linuxu či macOS na komprimovaný ZIP, který se snadno otevírá ve Windows a posílá.",
+  "app": "archive",
+  "why": {
+    "h2": "Proč převádět TAR na ZIP",
+    "text": "TAR pochází z Unixu a je běžný v Linuxu a macOS. ZIP očekává většina lidí ve Windows i většina nahrávacích formulářů. TAR navíc není komprimovaný, zatímco ZIP ano."
+  },
+  "steps": [
+    {
+      "title": "Vyberte TAR",
+      "text": "Na této stránce stiskněte **Otevřít Archiv** a vyberte soubor `.tar`, nebo ho přetáhněte do okna GladOffice."
+    },
+    {
+      "title": "Uložte jako ZIP",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Archiv ZIP (.zip)**."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Uložte ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny soubory a složky s cestami, bajt po bajtu."
+    },
+    {
+      "text": "Dlouhé cesty z hlaviček GNU a pax."
+    },
+    {
+      "text": "Datum změny každého souboru od roku 1980."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Soubory se komprimují metodou Deflate, takže ZIP je obvykle menší než TAR."
+    },
+    {
+      "text": "Unixová oprávnění, vlastníci a skupiny se nezachovají, takže spustitelný skript ztratí příznak spustitelnosti."
+    },
+    {
+      "text": "Symbolické odkazy, pevné odkazy a položky zařízení se vynechají."
+    },
+    {
+      "text": "Cesty se vyčistí: žádné absolutní cesty ani `..` a znaky nepovolené ve Windows se změní na `_`."
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "Existuje limit velikosti?",
+      "a": "Ano. Jeden soubor se může rozbalit na 500 MB a všechny dohromady na 2 GB. Soubor nad limitem se vypíše, ale nelze ho rozbalit, a potom nelze zapsat ZIP."
+    }
+  ]
+}

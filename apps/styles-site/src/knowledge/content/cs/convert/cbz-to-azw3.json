@@ -1,0 +1,65 @@
+{
+  "title": "Komiksy CBZ na AZW3 pro Kindle, bez nahrávání | GladOffice",
+  "description": "Převeďte komiksy a mangu CBZ na AZW3 v prohlížeči a zkopírujte je kabelem do Kindle. Stránka na obrázek, obálka zůstane. Zdarma, bez nahrávání.",
+  "h1": "Převod CBZ na AZW3 pro Kindle",
+  "lead": "Převeďte komiks CBZ na AZW3, který Kindle otevře po zkopírování kabelem. Každý obrázek se stane jednou stránkou.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět CBZ na AZW3",
+    "text": "Zařízení Kindle neotevírají komiksy CBZ ani EPUB zkopírované kabelem. AZW3 je formát Kindle, který čtou ze souboru zkopírovaného kabelem."
+  },
+  "steps": [
+    {
+      "title": "Vyberte CBZ",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.cbz`, nebo jej přetáhněte do okna GladOffice."
+    },
+    {
+      "title": "Uložte jako AZW3",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **E-kniha Kindle (.azw3)**."
+    },
+    {
+      "title": "Zkopírujte do Kindle",
+      "text": "Připojte Kindle k počítači přes USB a zkopírujte do něj `.azw3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny obrázky stránek v pořadí názvů souborů, jeden na stránku."
+    },
+    {
+      "text": "Stránky JPEG, PNG a GIF beze změn."
+    },
+    {
+      "text": "První stránka jako obálka, označená jako obálka v záhlavích."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Stránky WebP, AVIF a BMP se překreslí jako PNG, což je může zvětšit oproti originálům. Stránka, kterou nelze překreslit, se vynechá."
+    },
+    {
+      "text": "AZW3 není označen jako komiks s pevným rozložením: zapisuje se jako běžná kniha s jedním obrázkem na stránku."
+    },
+    {
+      "text": "Název knihy je název souboru CBZ a obsah uvádí každou stránku podle názvu souboru."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč některé stránky chybí?",
+      "a": "Použijí se jen obrázky s příponou malými písmeny. Stránka `PAGE01.JPG` se vynechá."
+    },
+    {
+      "q": "Mohu převést CBR pro Kindle?",
+      "a": "Ne. Komiksy CBR jsou archivy RAR, které GladOffice nečte."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

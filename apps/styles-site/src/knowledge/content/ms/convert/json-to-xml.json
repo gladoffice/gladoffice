@@ -1,0 +1,81 @@
+{
+  "title": "Penukar JSON kepada XML: percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar JSON kepada XML berinden dalam pelayar. Percuma, tanpa muat naik. Kunci menjadi elemen, @ menjadi atribut, tatasusunan berulang dan kunci yang ditolak.",
+  "h1": "Tukar JSON kepada XML",
+  "lead": "Tukar data JSON kepada fail XML untuk sistem, suapan atau import yang hanya membaca XML. Aturannya tetap dan diterangkan di bawah.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa menukar JSON kepada XML",
+    "text": "Banyak sistem perniagaan, format pejabat dan perkhidmatan web lama masih menerima XML. Penukaran membolehkan anda menyediakan data dalam JSON dan menyerahkannya dalam bentuk yang dijangkakan."
+  },
+  "steps": [
+    {
+      "title": "Buka fail JSON anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.json`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai XML",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **XML (.xml)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi simpanan",
+      "text": "XML ditulis sebagai fail baharu; tab kekal pada JSON anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap kunci sebagai elemen dengan nama itu, dengan objek bersarang sebagai elemen bersarang."
+    },
+    {
+      "text": "Kunci yang bermula dengan `@` sebagai atribut, dan kunci `#text` sebagai teks elemen."
+    },
+    {
+      "text": "Tatasusunan, sebagai elemen yang diulang sekali bagi setiap item."
+    },
+    {
+      "text": "Nombor dan boolean, ditulis sebagai teksnya."
+    },
+    {
+      "text": "Aksara seperti `&` dan `<`, dilepaskan sebagai `&amp;` dan `&lt;`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objek dengan satu kunci menjadi elemen akar, kecuali jika kunci itu mengandungi senarai. Bentuk lain dibungkus dalam elemen `<root>`."
+    },
+    {
+      "text": "Tatasusunan pada peringkat teratas menjadi elemen `<item>` dalam `<root>`. Tatasusunan dalam tatasusunan juga dibungkus dalam `<item>`."
+    },
+    {
+      "text": "`null` menjadi elemen kosong, seperti `<note/>`."
+    },
+    {
+      "text": "Jenis data hilang: XML menyimpan `3`, `true` dan `\"3\"` semuanya sebagai teks."
+    },
+    {
+      "text": "Fail bermula dengan `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` dan diindenkan dua ruang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kunci yang tidak boleh menjadi nama XML",
+      "paragraphs": [
+        "Nama elemen dan atribut XML tidak boleh mengandungi ruang, bermula dengan digit, sempang atau titik, atau bermula dengan `xml`. Kunci JSON seperti `first name` atau `2024` tidak boleh menjadi elemen, jadi tiada apa-apa disimpan dan baris status memaparkan, contohnya, `Tidak disimpan sebagai XML: “first name” tidak boleh dijadikan nama XML.` Namakan semula kunci sedemikian dalam JSON dahulu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah XML mengikut skema saya?",
+      "a": "Penukar tidak mengetahui apa-apa tentang skema. Ia menulis elemen mengikut urutan dan nama dalam JSON anda, jadi bentuk JSON mengikut jangkaan skema."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/json-to-toml",
+    "formats/json",
+    "formats/xml",
+    "apps/text"
+  ]
+}

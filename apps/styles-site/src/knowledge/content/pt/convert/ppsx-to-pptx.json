@@ -1,0 +1,75 @@
+{
+  "title": "Converta PPSX em PPTX grátis, edite no PowerPoint | GladOffice",
+  "description": "Transforme uma apresentação de slides PowerPoint (PPSX) em PPTX editável no navegador. Grátis, sem envio nem conta. Ou edite o PPSX mantendo seu tipo.",
+  "h1": "Converta PPSX em PPTX",
+  "lead": "Um PPSX inicia como exibição de slides no PowerPoint. Abra no GladOffice para editar e exporte um PPTX que abre no editor.",
+  "app": "slides",
+  "why": {
+    "h2": "Por que converter PPSX em PPTX",
+    "text": "Um PPSX abre diretamente na exibição de slides do PowerPoint, o que atrapalha ao reutilizar ou alterar slides. Um PPTX contém a mesma apresentação e abre para edição."
+  },
+  "steps": [
+    {
+      "title": "Abra o PPSX",
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o arquivo. Ele abre no editor, não como exibição de slides."
+    },
+    {
+      "title": "Exporte PowerPoint",
+      "text": "Escolha Arquivo › Exportar design. **PowerPoint** é o primeiro formato e já está selecionado."
+    },
+    {
+      "title": "Salve o PPTX",
+      "text": "Pressione **Exportar** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tamanho e ordem dos slides, fundos e caixas de texto com o estilo de cada trecho."
+    },
+    {
+      "text": "Imagens com recorte, inversões e rotação, formas e linhas com pontas de seta."
+    },
+    {
+      "text": "Links, animações de entrada, transições e notas do apresentador."
+    },
+    {
+      "text": "As cores e fontes do tema."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Exportar grava um novo pacote a partir dos slides, então formas de mestres e layouts viram formas comuns em cada slide."
+    },
+    {
+      "text": "Uma forma com texto vira um grupo de forma e caixa de texto."
+    },
+    {
+      "text": "Tudo que a exportação não consegue gravar é contado em um aviso, por exemplo, \"3 elementos não puderam ser exportados para PowerPoint\"."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Edite um PPSX mantendo a exibição de slides",
+      "paragraphs": [
+        "Se só quiser alterar a exibição, não precisa de PPTX. Edite os slides e pressione Salvar: o arquivo continua `.ppsx`, então ainda inicia como exibição de slides no PowerPoint, e slides não alterados mantêm seu conteúdo exato."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso só renomear .ppsx para .pptx?",
+      "a": "PowerPoint geralmente aceita, pois o conteúdo é o mesmo. O GladOffice não converte por renomeação: um arquivo salvo nele sempre mantém a extensão do seu formato."
+    },
+    {
+      "q": "Por que PPTX não aparece em Salvar Como para um PPSX?",
+      "a": "Salvar Como mantém o tipo próprio do arquivo PowerPoint, além de PPT e ODP pelo conversor. Um novo PPTX vem de Arquivo › Exportar design › PowerPoint."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "GLB na STL za darmo do druku 3D, bez wysyłania | GladOffice",
+  "description": "Zamień GLB lub glTF na binarny STL czytany przez slicer. Siatki scalone we właściwych miejscach. Za darmo, bez wysyłania i konta. Uważaj na skalę.",
+  "h1": "Konwersja GLB na STL",
+  "lead": "Uzyskaj STL do druku ze znalezionego lub własnego modelu GLB.",
+  "app": "model",
+  "why": {
+    "h2": "Po co konwertować GLB na STL",
+    "text": "Wiele modeli z internetu i aplikacji 3D ma format GLB. Slicery drukarek 3D czytają STL, prostą listę trójkątów, więc przed drukiem konwertujesz model."
+  },
+  "steps": [
+    {
+      "title": "Wybierz GLB",
+      "text": "Naciśnij **Otwórz Model 3D** na tej stronie i wybierz `.glb` lub samowystarczalny `.gltf`. Sprawdź wiersz rozmiaru: te liczby będą milimetrami w slicerze."
+    },
+    {
+      "title": "Zapisz jako STL",
+      "text": "Wybierz Plik › Zapisz jako…, **Model 3D STL (.stl)** w polu Zapisz jako typ i miejsce zapisu."
+    },
+    {
+      "title": "Przeskaluj w slicerze",
+      "text": "Otwórz STL w slicerze i przeskaluj, jeśli jest o wiele za mały lub za duży."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy trójkąt każdej siatki w miejscu wyznaczonym przez drzewo węzłów modelu."
+    },
+    {
+      "text": "Dokładny kształt: współrzędne są zapisywane bez zmian."
+    },
+    {
+      "text": "Normalna każdego trójkąta obliczona z jego narożników."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Materiały, tekstury i kolory są pomijane: STL zawiera tylko trójkąty."
+    },
+    {
+      "text": "Wszystkie siatki są scalane w jeden binarny STL; nazwy i części znikają."
+    },
+    {
+      "text": "glTF liczy w metrach, a slicery czytają STL w milimetrach, więc model 0.2 m staje się 0.2 mm. Powiększ go 1,000 razy w slicerze."
+    },
+    {
+      "text": "Animacje nie są zapisywane, linie i punkty są pomijane."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Przed drukiem",
+      "paragraphs": [
+        "Modele na ekran często nie są zamkniętymi bryłami: mają dziury, otwarte krawędzie lub ściany wyglądające poprawnie tylko z jednej strony. Model 3D nie sprawdza ani nie naprawia siatki. Slicer zwykle zgłasza takie problemy, a wiele slicerów umie je naprawić."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy zachowam kolory dla drukarki wielokolorowej?",
+      "a": "Nie. STL nie ma kolorów, a aplikacja zapisuje zwykły binarny STL. Formaty, np. 3MF, przechowują kolory, lecz Model 3D ich nie zapisuje."
+    },
+    {
+      "q": "Mój GLB wymaga dekodera. Co mogę zrobić?",
+      "a": "Jest skompresowany Draco, meshopt lub KTX2, których Model 3D nie czyta. Wyeksportuj ponownie bez kompresji z programu źródłowego."
+    },
+    {
+      "q": "Czy animowany model drukuje się w pozie?",
+      "a": "STL otrzymuje model widoczny w przeglądarce, czyli pozę bez animacji. Nie można wybrać innej klatki animacji."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/glb",
+    "formats/stl"
+  ]
+}

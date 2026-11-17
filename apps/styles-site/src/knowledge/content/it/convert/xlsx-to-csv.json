@@ -1,0 +1,86 @@
+{
+  "title": "Converti XLSX in CSV gratis nel browser | GladOffice",
+  "description": "Esporta un foglio Excel in CSV sul dispositivo. UTF-8 rileggibile da Excel, valori come visualizzati, senza caricamenti né account. Passaggi, limiti e risposte.",
+  "h1": "Converti XLSX in CSV",
+  "lead": "Trasforma un foglio di una cartella di lavoro Excel in un CSV importabile da database, strumenti per invii email e script.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire XLSX in CSV",
+    "text": "Molti sistemi importano dati solo come CSV: database, negozi online, liste di distribuzione, strumenti bancari e contabili e la maggior parte dei linguaggi di programmazione. CSV è testo semplice, quindi qualsiasi programma può leggerlo, ma contiene solo una tabella di valori."
+  },
+  "steps": [
+    {
+      "title": "Apri la cartella di lavoro",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… o trascina il file `.xlsx` nella finestra."
+    },
+    {
+      "title": "Scegli il foglio",
+      "text": "Fai clic sulla scheda del foglio desiderato. Un file CSV contiene un solo foglio e l'esportazione prende quello attivo."
+    },
+    {
+      "title": "Esporta CSV",
+      "text": "Scegli File › Esporta CSV… e seleziona dove salvare `<workbook name>.csv`. La cartella di lavoro resta aperta come `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni valore come appare nel foglio, con il formato numerico applicato: date, valute e percentuali si leggono come sullo schermo."
+    },
+    {
+      "text": "Il risultato di ogni formula, anche quando il foglio mostra le formule invece dei risultati."
+    },
+    {
+      "text": "Il testo in qualsiasi lingua: il file è UTF-8 con marcatore dell'ordine dei byte, così Excel lo legge correttamente."
+    },
+    {
+      "text": "Virgole, virgolette e interruzioni di riga all'interno di una cella: questi campi vengono racchiusi tra virgolette come fa Excel."
+    },
+    {
+      "text": "La cartella di lavoro stessa, che non viene modificata dall'esportazione."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Si esporta solo il foglio attivo. Con più fogli, il messaggio di stato indica il nome di quello scritto."
+    },
+    {
+      "text": "Le formule diventano i loro risultati e formattazione, celle unite, grafici e immagini vengono omessi."
+    },
+    {
+      "text": "Il delimitatore è sempre una virgola e le righe terminano con le interruzioni di riga Windows (CRLF)."
+    },
+    {
+      "text": "Un foglio il cui testo supera 64 milioni di caratteri è troppo grande per l'esportazione e l'app lo segnala."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Esporta CSV o Salva con nome",
+      "paragraphs": [
+        "File › Esporta CSV… scrive una copia e lascia aperto il `.xlsx`, così puoi continuare a modificare la cartella di lavoro. Non chiede prima conferma per le formule perse, perché la voce del menu indica già CSV.",
+        "Un file aperto come `.csv` è diverso: Salva scrive di nuovo CSV e l'app avvisa quando la cartella di lavoro contiene più che soli valori. Vedi [CSV in XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso ottenere un CSV con punti e virgola anziché virgole?",
+      "a": "Esporta CSV usa sempre le virgole. Nei programmi che si aspettano punti e virgola di solito puoi indicare il delimitatore all'importazione. Se vanno bene le tabulazioni, usa invece File › Esporta TSV…."
+    },
+    {
+      "q": "Perché date o numeri appaiono diversi nel CSV?",
+      "a": "Dovrebbero apparire come sullo schermo, perché l'esportazione scrive il testo visualizzato. Un valore mostrato come `1,234.50` viene scritto come `\"1,234.50\"`. Imposta prima un formato numerico semplice se l'altro programma richiede numeri grezzi."
+    },
+    {
+      "q": "Perché Esporta CSV non è ancora pronto per una cartella di lavoro grande?",
+      "a": "Una cartella di lavoro grande carica le righe in background. L'esportazione attende il caricamento completo e lo segnala se provi prima."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

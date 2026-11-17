@@ -1,0 +1,92 @@
+{
+  "title": "GladOffice-Webdesign als HTML und CSS exportieren | GladOffice",
+  "description": ".glad-Websites oder App-Designs als Ordner mit HTML, CSS, Schriften und Bildern oder als HTML-Datei exportieren. Responsiv, Layout ohne JavaScript. Kostenlos.",
+  "h1": "Ein Webdesign als HTML exportieren",
+  "lead": "Wandeln Sie eine in GladOffice gestaltete Website oder App in echtes HTML und CSS für jeden Webhoster um.",
+  "app": "site",
+  "why": {
+    "h2": "Warum ein Design als HTML exportieren",
+    "text": "Ein Webhoster liefert HTML aus, keine Designdateien. Der Export ergibt eine funktionierende Website, Landingpage oder einen anklickbaren Prototyp, den jeder im Browser öffnen kann."
+  },
+  "steps": [
+    {
+      "title": "Design öffnen",
+      "text": "Klicken Sie hier auf **Website & App öffnen**, wählen Sie Datei › Öffnen… und die `.glad`-Datei. Prüfen Sie andere Breiten mit Desktop, Tablet und Smartphone in der oberen Leiste."
+    },
+    {
+      "title": "HTML wählen",
+      "text": "Klicken Sie auf **Exportieren** und wählen Sie **HTML**. Wählen Sie **Website-Ordner (.zip)**, die Vorgabe für Websites und Apps, oder **Einzelne HTML-Datei**."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Klicken Sie auf **Exportieren** und wählen Sie den Speicherort. Entpacken Sie das ZIP und öffnen Sie `index.html`, um die Website zu sehen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle Seiten mit funktionierenden relativen Links untereinander."
+    },
+    {
+      "text": "Seiten mit automatischem Layout ordnen sich bei Tablet- und Smartphonebreite durch Flexbox und Media Queries neu an."
+    },
+    {
+      "text": "Schriften, Bilder und Clips werden mit ihren Lizenzen in den Ordner kopiert."
+    },
+    {
+      "text": "Einblenden beim Scrollen, Hover-Effekte und Animationen sowie helle und dunkle Farben."
+    },
+    {
+      "text": "Formularfelder als echte, beschriftete HTML-Eingaben, die ohne JavaScript funktionieren."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seiten ohne automatisches Layout werden per CSS an das Fenster skaliert, nicht neu angeordnet. **Seite responsiv machen** wandelt sie vorher um."
+    },
+    {
+      "text": "**Exaktes Layout** exportiert jede Seite pixelgenau statt responsiv."
+    },
+    {
+      "text": "Formulare haben weder Versand noch Validierung; diese verbinden Sie selbst."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Inhalt des Website-Ordners",
+      "paragraphs": [
+        "`index.html` und eine HTML-Datei pro weiterer Seite, `css/site.css` mit gemeinsamen Stilen und ein Stylesheet je Seite, `js/site.js` für Bewegung, `tokens.css` mit Designfarben und -schriften sowie `fonts/` und `assets/` nur mit verwendeten Dateien. Eine README beschreibt Seiten, Texte, Links, Farben und Schriften für Entwickler oder KI-Agenten, die daran weiterarbeiten."
+      ]
+    },
+    {
+      "h2": "Semantischer Code mit Ihrer eigenen KI",
+      "paragraphs": [
+        "Mit eingerichtetem KI-Anbieter bietet der HTML-Export **Semantischen Code erzeugen**. Dabei werden die Designbeschreibung und ein Bild der ersten Seite an Ihren Anbieter gesendet. Das erzeugte HTML öffnet sich in einem neuen Code-&-Text-Tab. Ohne Schlüssel erscheint die Schaltfläche nicht."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wird JavaScript für das Layout verwendet?",
+      "a": "Nein. Größe und Skalierung jeder Seite sind vom ersten Zeichnen an reines CSS. Das Skript spielt nur Bewegungen ab und liest die Skalierung aus."
+    },
+    {
+      "q": "Welche Sprache deklariert die Seite?",
+      "a": "Die ohne KI erkannte Sprache des Designtexts, damit Screenreader und Suchmaschinen ihn richtig lesen."
+    },
+    {
+      "q": "Kann ich auch andere Designs als Websites exportieren?",
+      "a": "Ja. Poster, Präsentationen und andere Designs exportieren ebenfalls HTML, standardmäßig als einzelne Datei."
+    },
+    {
+      "q": "Funktionieren eingebettete Videos und Karten im Export?",
+      "a": "Ja. In der exportierten Website laden sie von ihren eigenen Websites, wie übliche Webeinbettungen. Im Editor laden sie erst nach einem Klick auf Vorschau."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

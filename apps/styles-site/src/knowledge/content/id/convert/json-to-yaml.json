@@ -1,0 +1,79 @@
+{
+  "title": "Konverter JSON ke YAML gratis, tanpa unggahan | GladOffice",
+  "description": "Jadikan JSON sebagai YAML dengan kunci, urutan, dan nilai sama. Gratis, di browser, tanpa unggahan. Perubahan dan pembaca YAML yang mungkin membacanya berbeda.",
+  "h1": "Ubah JSON ke YAML",
+  "lead": "Jadikan JSON sebagai YAML untuk berkas konfigurasi, pipeline CI, atau manifes Kubernetes. Urutan kunci dipertahankan.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa mengubah JSON ke YAML",
+    "text": "Banyak alat menerima pengaturan sebagai YAML: di antaranya Docker Compose, Kubernetes, GitHub Actions, dan berkas OpenAPI. YAML lebih mudah dibaca daripada JSON, tidak memerlukan kurung kurawal atau tanda kutip pada sebagian besar teks, serta memungkinkan penambahan komentar."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas JSON Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai YAML",
+      "text": "Pilih File › Simpan Sebagai…, lalu **YAML (.yaml)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Tab lalu menampilkan berkas YAML baru."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap kunci dan nilai, dengan susunan bersarang yang sama."
+    },
+    {
+      "text": "Urutan kunci."
+    },
+    {
+      "text": "Angka, `true`, `false`, dan `null` sebagai nilai YAML dengan tipe sama."
+    },
+    {
+      "text": "Larik sebagai daftar `- ` dan objek sebagai blok berindentasi, dua spasi per tingkat."
+    },
+    {
+      "text": "Teks dengan pemisah baris, ditulis sebagai blok `|` agar setiap baris tetap terbaca."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Teks panjang dilipat ke beberapa baris. Nilainya sama."
+    },
+    {
+      "text": "Teks seperti `yes` dan tanggal seperti `2024-01-02` ditulis tanpa tanda kutip. Pembaca YAML 1.2 membacanya sebagai teks, tetapi pembaca YAML 1.1 seperti PyYAML membaca `yes` sebagai true dan tanggal sebagai tanggal."
+    },
+    {
+      "text": "Bilangan bulat lebih panjang dari 15 atau 16 digit kehilangan digit terakhirnya, karena JSON dibaca sebagai angka JavaScript."
+    },
+    {
+      "text": "Berkas ditulis sebagai UTF-8 dengan akhir baris LF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Komentar",
+      "paragraphs": [
+        "JSON tidak memiliki komentar, sehingga YAML awalnya juga tidak. Anda bisa menambahkan komentar `#` di aplikasi Kode & Teks tepat setelah konversi.",
+        "JSON yang sudah memuat komentar, seperti sebagian berkas pengaturan editor, bukan JSON valid dan tidak bisa dikonversi. Hapus komentar dahulu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apa yang terjadi jika JSON saya salah?",
+      "a": "Tidak ada yang ditulis. Baris status berbunyi `Tidak disimpan sebagai YAML:` diikuti pesan pengurai, sehingga Anda bisa menemukan dan memperbaiki kesalahan."
+    }
+  ],
+  "related": [
+    "convert/yaml-to-json",
+    "convert/json-to-toml",
+    "convert/json-to-xml",
+    "formats/json",
+    "formats/yaml",
+    "apps/text"
+  ]
+}

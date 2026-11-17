@@ -1,0 +1,65 @@
+{
+  "title": "Converti WAV in OGG (Opus) gratis | GladOffice",
+  "description": "Converti WAV in Ogg Opus sul dispositivo: stereo, 48 kHz, 160 kbit/s. Gratis, senza caricamenti. Per giochi e pagine web. Cosa resta e cosa cambia.",
+  "h1": "Converti WAV in OGG",
+  "lead": "Comprimi WAV in un piccolo Ogg Opus per un gioco, una pagina web o un'app.",
+  "app": "audio",
+  "why": {
+    "h2": "Perché convertire WAV in OGG",
+    "text": "Ogg Opus è aperto, senza costi di licenza e suona bene a bitrate moderati. Motori di gioco e progetti web usano Ogg per ridurre i download e un WAV diventa circa un nono delle dimensioni."
+  },
+  "steps": [
+    {
+      "title": "Apri il file WAV",
+      "text": "Premi **Apri Audio** su questa pagina, poi scegli File › Apri… e seleziona il file `.wav`."
+    },
+    {
+      "title": "Modificalo se vuoi",
+      "text": "Rifila l'audio all'inizio e alla fine e usa Effetti › Normalizza perché i suoni brevi suonino allo stesso livello."
+    },
+    {
+      "title": "Salva come Ogg Opus",
+      "text": "Scegli File › Salva con nome, seleziona **Audio Ogg Opus (.ogg)** in Tipo di file e salva. Se manca nell'elenco, il browser non codifica Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La durata completa, con i campioni iniziali dell'encoder registrati nell'intestazione perché i lettori li saltino."
+    },
+    {
+      "text": "Il suono stereo."
+    },
+    {
+      "text": "Le modifiche e il mix di tutte le tracce."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opus è con perdita. Il WAV viene codificato a 160 kbit/s."
+    },
+    {
+      "text": "L'audio viene ricampionato a 48 kHz."
+    },
+    {
+      "text": "Un WAV mono diventa stereo; un WAV con più di due canali conserva i primi due."
+    },
+    {
+      "text": "L'audio interno è Opus, non Vorbis: verifica che il motore di gioco o lettore riproduca Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Suoni brevi e cicli",
+      "paragraphs": [
+        "Opus aggiunge pochi millisecondi di campioni iniziali. L'app Audio ne scrive il numero nell'intestazione come richiesto dallo standard Ogg Opus e taglia l'ultima pagina alla fine reale, così i lettori conformi riproducono la durata esatta."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/ogg-to-wav",
+    "formats/wav",
+    "formats/ogg"
+  ]
+}

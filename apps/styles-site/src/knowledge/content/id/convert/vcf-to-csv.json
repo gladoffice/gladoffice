@@ -1,0 +1,69 @@
+{
+  "title": "Konversi VCF ke CSV gratis, kontak menjadi tabel | GladOffice",
+  "description": "Ekspor kontak vCard ke CSV: nama, organisasi, jabatan, telepon, surel, alamat, ulang tahun, dan catatan; satu baris per kontak. Gratis di browser.",
+  "h1": "Konversi VCF ke CSV",
+  "lead": "Ubah berkas vCard dari ponsel atau buku alamat menjadi tabel dengan satu baris per kontak.",
+  "app": "calendar",
+  "why": {
+    "h2": "Alasan mengonversi VCF ke CSV",
+    "text": "Berkas VCF dibuat untuk ponsel dan program kontak. CSV dapat dibuka di program spreadsheet apa pun, tempat Anda dapat membersihkan, mengurutkan, atau menggabungkan daftar kontak, maupun menggunakannya untuk pengiriman surat."
+  },
+  "steps": [
+    {
+      "title": "Buka VCF Anda",
+      "text": "Tekan **Buka Kalender & kontak** di halaman ini, lalu pilih berkas `.vcf`. Setiap kartu muncul dalam daftar; pilih satu untuk memeriksa detailnya."
+    },
+    {
+      "title": "Simpan sebagai CSV",
+      "text": "Pilih File › Simpan Sebagai…, pilih **CSV, Nilai Dipisahkan Koma (.csv)**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu baris per kontak dengan kolom Nama, Organisasi, Jabatan, Telepon, Surel, Alamat, Ulang Tahun, dan Catatan."
+    },
+    {
+      "text": "Setiap nomor telepon, surel, dan alamat. Beberapa nilai dengan jenis yang sama berbagi satu sel, dipisahkan titik koma."
+    },
+    {
+      "text": "Nama lengkap, atau nama yang dibentuk dari bagian-bagiannya jika kartu tidak memiliki nama lengkap."
+    },
+    {
+      "text": "Aksen dan aksara lain, termasuk teks quoted-printable vCard 2.1, dalam berkas UTF-8 dengan penanda urutan byte."
+    },
+    {
+      "text": "Nomor telepon yang dimulai dengan tanda plus, ditulis apa adanya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jenis telepon dan surel, seperti rumah, kantor, atau seluler, tidak diekspor."
+    },
+    {
+      "text": "Foto dan situs web tidak diekspor, meskipun aplikasi menampilkannya."
+    },
+    {
+      "text": "Alamat menjadi satu baris, dengan bagian-bagiannya digabung menggunakan koma."
+    },
+    {
+      "text": "Nilai yang akan dijalankan spreadsheet sebagai rumus ditulis sebagai teks dengan apostrof di awal."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengimpor CSV ini ke kontak Gmail atau Outlook?",
+      "a": "Kolomnya mengikuti susunan GladOffice sendiri, bukan tata letak impor layanan tersebut, dan telepon serta surel berbagi satu sel. Untuk memindahkan kontak antarprogram, impor berkas VCF itu sendiri, yang dapat dibaca layanan tersebut."
+    },
+    {
+      "q": "Versi vCard mana yang dapat saya konversi?",
+      "a": "vCard 2.1, 3.0, dan 4.0, yaitu versi yang ditulis ponsel dan program kontak."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-xlsx",
+    "convert/ics-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/vcf",
+    "formats/csv"
+  ]
+}

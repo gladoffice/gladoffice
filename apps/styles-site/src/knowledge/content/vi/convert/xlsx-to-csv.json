@@ -1,0 +1,86 @@
+{
+  "title": "Đổi XLSX sang CSV miễn phí, không tải lên | GladOffice",
+  "description": "Xuất trang tính Excel sang CSV trên thiết bị. UTF-8 mà Excel đọc lại được, giá trị như hiển thị, không tải lên hay tài khoản. Hướng dẫn, giới hạn, giải đáp.",
+  "h1": "Đổi XLSX sang CSV",
+  "lead": "Đổi một trang tính của sổ làm việc Excel thành CSV mà cơ sở dữ liệu, công cụ gửi thư và tập lệnh nhập được.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi XLSX sang CSV",
+    "text": "Nhiều hệ thống chỉ nhập dữ liệu dạng CSV: cơ sở dữ liệu, cửa hàng trực tuyến, danh sách gửi thư, công cụ ngân hàng, kế toán và hầu hết ngôn ngữ lập trình. CSV là văn bản thuần nên mọi chương trình đều đọc được, nhưng chỉ chứa một bảng giá trị và không có gì khác."
+  },
+  "steps": [
+    {
+      "title": "Mở sổ làm việc",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xlsx` vào cửa sổ."
+    },
+    {
+      "title": "Chọn trang tính",
+      "text": "Nhấp thẻ trang tính bạn muốn. Tệp CSV chứa một trang tính và thao tác xuất lấy trang đang hoạt động."
+    },
+    {
+      "title": "Xuất CSV",
+      "text": "Chọn Tệp › Xuất CSV… rồi chọn nơi lưu `<workbook name>.csv`. Sổ làm việc vẫn mở dưới dạng `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi giá trị như trang tính hiển thị, có áp dụng định dạng số: ngày tháng, tiền tệ và phần trăm đọc như trên màn hình."
+    },
+    {
+      "text": "Kết quả mọi công thức, kể cả khi trang tính hiển thị công thức thay vì kết quả."
+    },
+    {
+      "text": "Văn bản ở mọi ngôn ngữ: tệp là UTF-8 có dấu thứ tự byte để Excel đọc đúng."
+    },
+    {
+      "text": "Dấu phẩy, dấu nháy và ngắt dòng trong ô: trường như vậy được đặt dấu nháy theo cách Excel dùng."
+    },
+    {
+      "text": "Bản thân sổ làm việc không thay đổi khi xuất."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ xuất trang tính đang hoạt động. Nếu có nhiều trang, thông báo trạng thái nêu tên trang đã ghi."
+    },
+    {
+      "text": "Công thức thành kết quả; định dạng, ô hợp nhất, biểu đồ và ảnh bị bỏ."
+    },
+    {
+      "text": "Dấu phân cách luôn là dấu phẩy và hàng kết thúc bằng ký tự xuống dòng Windows (CRLF)."
+    },
+    {
+      "text": "Trang tính có văn bản vượt 64 triệu ký tự quá lớn để xuất và ứng dụng sẽ thông báo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Xuất CSV hay Lưu dưới dạng",
+      "paragraphs": [
+        "Tệp › Xuất CSV… ghi một bản sao và giữ `.xlsx` mở để bạn tiếp tục chỉnh sửa sổ làm việc. Thao tác không hỏi trước về mất công thức vì mục trình đơn đã ghi CSV.",
+        "Tệp bạn mở dưới dạng `.csv` thì khác: Lưu tiếp tục ghi CSV và ứng dụng cảnh báo khi sổ làm việc có thêm nội dung ngoài giá trị. Xem [CSV sang XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể lấy CSV dùng chấm phẩy thay dấu phẩy không?",
+      "a": "Xuất CSV luôn dùng dấu phẩy. Chương trình yêu cầu chấm phẩy thường cho chọn dấu phân cách khi nhập. Nếu tab phù hợp, dùng Tệp › Xuất TSV… thay thế."
+    },
+    {
+      "q": "Vì sao ngày tháng hoặc số trong CSV trông khác?",
+      "a": "Chúng phải giống trên màn hình vì thao tác xuất ghi văn bản đang hiển thị. Giá trị hiển thị là `1,234.50` được ghi thành `\"1,234.50\"`. Đặt định dạng số thông thường trước nếu chương trình khác cần số thô."
+    },
+    {
+      "q": "Vì sao Xuất CSV chưa sẵn sàng với sổ làm việc lớn?",
+      "a": "Sổ làm việc lớn tải các hàng ở chế độ nền. Thao tác xuất đợi toàn bộ sổ được tải và sẽ thông báo nếu bạn thử sớm hơn."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "title": "Convertir PNG a PDF gratis y sin pérdidas | GladOffice",
+  "description": "Convierte capturas, escaneos y diagramas PNG en un PDF en tu dispositivo, sin desenfoque JPEG. Una imagen por página, ajustada o en A4 o Carta. Gratis.",
+  "h1": "Convertir PNG a PDF",
+  "lead": "Reúne capturas, diagramas o páginas escaneadas PNG en un PDF. Las imágenes siguen sin pérdidas.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por qué convertir PNG a PDF",
+    "text": "PNG es habitual para capturas, diagramas y páginas guardadas por aplicaciones de escaneo. Enviar diez PNG resulta incómodo; un PDF los mantiene ordenados, se imprime bien y se acepta donde se suben documentos."
+  },
+  "steps": [
+    {
+      "title": "Abre Combinar",
+      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar. Se abre el cuadro Combinar archivos en un PDF. Quita el PDF abierto de la lista si no lo quieres en el nuevo."
+    },
+    {
+      "title": "Añade los PNG",
+      "text": "Pulsa **Añadir archivos…** o suelta los `.png` en el cuadro y arrastra las filas para ordenarlas."
+    },
+    {
+      "title": "Elige el tamaño de página",
+      "text": "En Imágenes, elige **Ajustar a la imagen**, **A4** o **Carta**, y un margen para A4 y Carta."
+    },
+    {
+      "title": "Crea y guarda",
+      "text": "Pulsa **Crear PDF**. El PDF se abre en una pestaña nueva; elige Archivo › Guardar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada píxel: la imagen se guarda desde sus píxeles sin compresión JPEG para mantener nítidos texto y líneas de capturas."
+    },
+    {
+      "text": "Las dimensiones completas en píxeles de cada imagen."
+    },
+    {
+      "text": "El orden de la lista, una página por imagen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Con **Ajustar a la imagen**, el tamaño de página usa 96 píxeles por pulgada. No se lee la resolución almacenada en el PNG."
+    },
+    {
+      "text": "Con **A4** o **Carta**, una imagen ancha recibe una página horizontal y se escala para caber dentro del margen."
+    },
+    {
+      "text": "Un PDF de imágenes grandes sin pérdidas puede ocupar mucho. Inicio › Comprimir remuestrea imágenes a 300, 150 o 96 ppp si necesitas reducirlo."
+    },
+    {
+      "text": "El texto de una captura forma parte de la imagen. Convertir › Reconocer texto añade una capa que permite búsquedas."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-png",
+    "convert/webp-to-pdf",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo añadir páginas PNG a un PDF existente?",
+      "a": "Sí. Abre el PDF, elige Páginas › Insertar, añade los PNG y elige dónde van. También puedes pulsar + entre dos miniaturas de página."
+    }
+  ]
+}

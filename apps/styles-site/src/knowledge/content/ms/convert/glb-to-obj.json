@@ -1,0 +1,74 @@
+{
+  "title": "Tukar GLB kepada OBJ percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar GLB atau glTF kepada Wavefront OBJ untuk program 3D lama pada peranti anda. Bentuk, UV dan nama dikekalkan. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar GLB kepada OBJ",
+  "lead": "Simpan model GLB sebagai OBJ untuk program atau alat 3D yang tidak membaca glTF.",
+  "app": "model",
+  "why": {
+    "h2": "Mengapa tukar GLB kepada OBJ",
+    "text": "OBJ ialah antara format pertukaran 3D tertua dan dibaca oleh hampir setiap program 3D, alat CAD serta banyak skrip. Sesetengahnya tidak membaca glTF atau GLB."
+  },
+  "steps": [
+    {
+      "title": "Pilih GLB anda",
+      "text": "Tekan **Buka Model 3D** pada halaman ini, kemudian pilih fail `.glb` atau `.gltf` kendiri dan semak rupanya."
+    },
+    {
+      "title": "Simpan sebagai OBJ",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Model 3D Wavefront OBJ (.obj)** di bawah Simpan sebagai jenis, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Geometri setiap jejaring, dipindahkan ke tempat yang ditetapkan oleh pepohon nod model."
+    },
+    {
+      "text": "Koordinat tekstur dan vektor normal."
+    },
+    {
+      "text": "Nama jejaring sebagai baris `o` dan nama bahan sebagai baris `usemtl`."
+    },
+    {
+      "text": "Warna bucu, ditulis selepas kedudukan setiap bucu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tiada fail `.mtl` atau tekstur ditulis, jadi warna, kekasaran dan imej bahan hilang. Hanya nama bahan kekal."
+    },
+    {
+      "text": "Pepohon nod diratakan: setiap jejaring menjadi objek pada tempatnya, tanpa induk."
+    },
+    {
+      "text": "Animasi, ikatan rangka, kamera dan lampu tidak disimpan."
+    },
+    {
+      "text": "Fail ialah teks, jadi geometrinya mengambil lebih banyak ruang daripada GLB binari."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mendapatkan semula tekstur",
+      "paragraphs": [
+        "OBJ mengekalkan koordinat tekstur dan nama bahan, jadi model sedia menerima tekstur. Dalam program 3D anda, cipta bahan dengan nama tersebut dan tetapkan semula imejnya. Aplikasi Model 3D tidak boleh menyimpan tekstur GLB sebagai fail berasingan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah skala dikekalkan?",
+      "a": "Nombor ditulis tanpa perubahan. glTF menggunakan meter dan OBJ tiada unit, jadi tetapkan unit kepada meter apabila mengimport OBJ."
+    },
+    {
+      "q": "Bolehkah saya menukar .gltf dengan fail .bin?",
+      "a": "Tidak. Aplikasi Model 3D membuka satu fail, dan `.gltf` sebegitu memerlukan fail `.bin`nya. Gunakan versi GLB atau `.gltf` dengan data terbenam."
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/glb",
+    "formats/obj"
+  ]
+}

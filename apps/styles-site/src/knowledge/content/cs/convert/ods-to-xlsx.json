@@ -1,0 +1,68 @@
+{
+  "title": "ODS na XLSX zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte tabulky OpenDocument (.ods) na Excel .xlsx v prohlížeči, načítání zajistí LibreOffice. Zdarma, bez nahrávání, instalace a účtu.",
+  "h1": "Převod ODS na XLSX",
+  "lead": "Převeďte tabulku LibreOffice Calc na sešit Excel pro někoho, kdo používá Excel. Soubor načítá LibreOffice sestavený pro web.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět ODS na XLSX",
+    "text": "ODS je výchozí formát LibreOffice a formát, ve kterém publikuje mnoho veřejných institucí. Excel ho otevře, ale formátování se může změnit a mnoho online formulářů a podnikových nástrojů přijímá pouze `.xlsx`. Převod předem vám dovolí zkontrolovat výsledek před odesláním."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor ODS",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.ods` do okna. Poprvé se stáhne tabulkový převodník (přibližně 35 MB)."
+    },
+    {
+      "title": "Zkontrolujte listy",
+      "text": "Projděte listy. Co vidíte, bude obsahem `.xlsx`."
+    },
+    {
+      "title": "Uložte jako XLSX",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte Sešit Excelu (.xlsx) a zvolte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny listy s hodnotami a vzorci."
+    },
+    {
+      "text": "Styly, sloučené buňky a šířky sloupců načtené LibreOffice, programem, který tento formát vytváří."
+    },
+    {
+      "text": "Všechny úpravy provedené před uložením `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Makra LibreOffice Basic se nezachovají, protože soubor `.xlsx` nemůže obsahovat makra."
+    },
+    {
+      "text": "Převodník zatím nevypisuje, co nedokázal přenést, proto po uložení zkontrolujte grafy a zvláštní formátování."
+    },
+    {
+      "text": "Kde převodník nemůže běžet, soubor se otevře jako nové `.xlsx` pouze s hodnotami, vzorci a formáty data."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zachování formátu ODS",
+      "paragraphs": [
+        "Můžete také upravit `.ods` a uložit ho jako `.ods`: příkaz Uložit zapíše formát zpět pomocí stejného převodníku. Po Uložit jako `.xlsx` karta pracuje s novým souborem a dál ukládá `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-ods",
+    "convert/ods-to-csv",
+    "convert/xls-to-xlsx",
+    "formats/ods",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Budou moje vzorce v Excelu dál počítat?",
+      "a": "Převodník zapíše vzorce do `.xlsx` a aplikace Tabulka je přepočítá. Vzorce používající funkce dostupné jen v LibreOffice mohou v Excelu zobrazit chybu."
+    }
+  ]
+}

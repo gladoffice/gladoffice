@@ -1,0 +1,63 @@
+{
+  "title": "Đổi TAR sang ZIP miễn phí, không tải lên hay cài đặt | GladOffice",
+  "description": "Đổi tệp lưu trữ TAR sang ZIP trong trình duyệt. Giữ tệp, thư mục, tên dài và ngày tháng; ZIP được nén. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi TAR sang ZIP",
+  "lead": "Đổi tệp lưu trữ TAR từ Linux hoặc macOS thành ZIP nén, dễ mở trên Windows và dễ gửi đi.",
+  "app": "archive",
+  "why": {
+    "h2": "Vì sao nên đổi TAR sang ZIP",
+    "text": "TAR có nguồn gốc từ Unix và phổ biến trên Linux, macOS. ZIP là định dạng phần lớn người dùng Windows và biểu mẫu tải lên mong đợi. TAR cũng không được nén, còn ZIP thì có."
+  },
+  "steps": [
+    {
+      "title": "Chọn TAR",
+      "text": "Nhấn **Mở Tệp nén** trên trang này, rồi chọn tệp `.tar` hoặc thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Lưu dưới dạng ZIP",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Tệp nén ZIP (.zip)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi tệp và thư mục cùng đường dẫn, nguyên vẹn từng byte."
+    },
+    {
+      "text": "Đường dẫn dài từ phần đầu GNU và pax."
+    },
+    {
+      "text": "Ngày sửa đổi của từng tệp, từ năm 1980 trở đi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Các tệp được nén bằng Deflate nên ZIP thường nhỏ hơn TAR."
+    },
+    {
+      "text": "Không giữ quyền Unix, chủ sở hữu và nhóm, nên tập lệnh thực thi mất cờ cho phép thực thi."
+    },
+    {
+      "text": "Bỏ qua liên kết tượng trưng, liên kết cứng và mục thiết bị."
+    },
+    {
+      "text": "Đường dẫn được làm sạch: không có đường dẫn tuyệt đối hay `..`, và ký tự Windows không cho phép được đổi thành `_`."
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "Có giới hạn dung lượng không?",
+      "a": "Có. Một tệp có thể giải nén tối đa 500 MB và tổng các tệp tối đa 2 GB. Tệp vượt giới hạn vẫn được liệt kê nhưng không giải nén được, khiến ZIP cũng không ghi được."
+    }
+  ]
+}

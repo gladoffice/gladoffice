@@ -1,0 +1,82 @@
+{
+  "title": "Word na PDF za darmo, offline i bez wysyłania | GladOffice",
+  "description": "Konwertuj DOCX, DOC, ODT i RTF na PDF w przeglądarce. Za darmo, bez wysyłania i konta. Rozmiary stron, nagłówki, tabele, linki i zaznaczalny tekst.",
+  "h1": "Konwersja Word na PDF",
+  "lead": "**Konwertuj dokumenty.** Zamień DOCX na PDF wyglądający tak samo na każdym urządzeniu, z zaznaczalnym tekstem i działającymi linkami.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co wysyłać PDF zamiast Word?",
+    "text": "Word może wyglądać inaczej na cudzym komputerze: brak czcionki, inna wersja Word lub aplikacja telefonu przesuwają wiersze i strony. PDF utrwala każdą stronę, więc CV, faktura lub umowa docierają w przygotowanej postaci. PDF otwiera się wszędzie bez Word, trudniej go przypadkiem zmienić i wymaga go wiele formularzy zgłoszeniowych, sądów i drukarni."
+  },
+  "steps": [
+    {
+      "title": "Otwórz dokument Word",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz **Plik › Otwórz…** lub upuść `.docx` na stronę. Otwiera się w układzie stron zgodnym z drukiem. Teraz wprowadź ostatnie zmiany."
+    },
+    {
+      "title": "Eksportuj jako PDF",
+      "text": "Wybierz **Plik › Eksportuj PDF**. GladOffice układa każdą stronę i zapisuje PDF; 40-stronicowy dokument zajmuje kilka sekund na nowszym komputerze."
+    },
+    {
+      "title": "Zapisz PDF",
+      "text": "Wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Rozmiar i orientacja strony** według sekcji: sekcja pozioma pozostaje pozioma w tym samym pliku."
+    },
+    {
+      "text": "**Marginesy, kolumny, kolor i obramowania strony** zgodnie z układem."
+    },
+    {
+      "text": "**Nagłówki, stopki i numery stron**, także odmienne dla pierwszej i parzystych stron."
+    },
+    {
+      "text": "**Tabele, obrazy, kształty i znaki wodne.**"
+    },
+    {
+      "text": "**Równania** rysowane pełną czcionką matematyczną."
+    },
+    {
+      "text": "**Prawdziwy tekst** do zaznaczania i wyszukiwania, w czcionkach dokumentu lub bliskich zamiennikach wskazanych w powiadomieniu eksportu."
+    },
+    {
+      "text": "**Linki internetowe i e-mailowe** pozostają klikalne."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Grafiki i kształty** są rysowane w obrazie strony 192 dpi pod prawdziwym tekstem: ostre na ekranie i wydruku, ale nieskalowalne w nieskończoność."
+    },
+    {
+      "text": "**Podział stron** może różnić się od Word: aplikacja Dokument sama układa dokument, więc długi plik z nietypowym układem może łamać wiersz lub stronę w innym miejscu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wiele dokumentów w jednym PDF",
+      "paragraphs": [
+        "Użyj **Połącz pliki** w [aplikacji PDF](apps/pdf): dodaj Word, PDF, obrazy, arkusze i slajdy, ustaw kolejność i utwórz jeden PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego PDF jest większy niż z Word?",
+      "a": "GladOffice rysuje każdą stronę jako obraz wysokiej rozdzielczości (192 dpi) z nałożonym prawdziwym tekstem. To zachowuje dokładny układ z ekranu w każdej przeglądarce, ale strona z dużą ilością grafiki zajmuje więcej niż czysto wektorowy PDF. Jeśli rozmiar jest ważny, otwórz PDF w [aplikacji PDF](apps/pdf) i użyj **Kompresuj**."
+    },
+    {
+      "q": "Czy czcionki będą wyglądać poprawnie?",
+      "a": "Dla popularnych czcionek Microsoft GladOffice używa bezpłatnych odpowiedników o tych samych szerokościach liter, np. Carlito dla Calibri, więc wiersze i strony łamią się w tych samych miejscach. Czcionkę bez kopii zastępuje podobna, a eksport informuje która. W Chrome i Edge możesz pozwolić GladOffice używać czcionek z komputera."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/xlsx-to-pdf",
+    "convert/pptx-to-pdf",
+    "convert/docx-to-epub",
+    "convert/md-to-pdf",
+    "apps/pdf"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "title": "Convertir TAR en ZIP gratuit, sans installation | GladOffice",
+  "description": "Convertissez des archives TAR en ZIP dans votre navigateur. Fichiers, dossiers, noms longs et dates conservés ; ZIP compressé. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir TAR en ZIP",
+  "lead": "Transformez une archive TAR de Linux ou macOS en ZIP compressé, facile à ouvrir sous Windows et à envoyer.",
+  "app": "archive",
+  "why": {
+    "h2": "Pourquoi convertir TAR en ZIP",
+    "text": "TAR vient d’Unix et est courant sous Linux et macOS. ZIP est le format attendu par la plupart des utilisateurs de Windows et des formulaires d’envoi. De plus, un TAR n’est pas compressé, alors qu’un ZIP l’est."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre TAR",
+      "text": "Appuyez sur **Ouvrir Archive** sur cette page, puis sélectionnez le fichier `.tar`, ou déposez-le dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Enregistrez en ZIP",
+      "text": "Choisissez Fichier › Enregistrer sous… puis **Archive ZIP (.zip)**."
+    },
+    {
+      "title": "Choisissez où l’enregistrer",
+      "text": "Enregistrez le ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tous les fichiers et dossiers avec leur chemin, octet pour octet."
+    },
+    {
+      "text": "Les chemins longs issus des en-têtes GNU et pax."
+    },
+    {
+      "text": "La date de modification de chaque fichier, à partir de 1980."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les fichiers sont compressés avec Deflate : le ZIP est donc généralement plus petit que le TAR."
+    },
+    {
+      "text": "Les permissions, propriétaires et groupes Unix ne sont pas conservés : un script exécutable perd donc son attribut d’exécution."
+    },
+    {
+      "text": "Les liens symboliques, liens physiques et entrées de périphériques sont omis."
+    },
+    {
+      "text": "Les chemins sont nettoyés : pas de chemins absolus ni de `..`, et les caractères interdits par Windows deviennent `_`."
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "Y a-t-il une limite de taille ?",
+      "a": "Oui. Un fichier peut atteindre 500 Mo après extraction, et l’ensemble des fichiers 2 Go. Un fichier dépassant la limite est répertorié, mais ne peut pas être extrait : le ZIP ne peut alors pas être écrit."
+    }
+  ]
+}

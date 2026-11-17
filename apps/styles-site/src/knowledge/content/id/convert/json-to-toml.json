@@ -1,0 +1,79 @@
+{
+  "title": "Konverter JSON ke TOML: gratis di browser | GladOffice",
+  "description": "Jadikan JSON sebagai TOML dengan tabel dan larik tabel. Gratis, tanpa unggahan. Perubahan null, float bernilai bulat, serta urutan kunci dan tabel.",
+  "h1": "Ubah JSON ke TOML",
+  "lead": "Jadikan objek JSON sebagai TOML untuk berkas pengaturan seperti `pyproject.toml`, `Cargo.toml`, atau konfigurasi situs statis.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa mengubah JSON ke TOML",
+    "text": "Banyak alat hanya membaca pengaturan dari TOML, dan TOML lebih mudah diedit manusia: mengizinkan komentar, tidak memerlukan kurung kurawal penutup, dan mengelompokkan pengaturan di bawah judul seperti `[server]`."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas JSON Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai TOML",
+      "text": "Pilih File › Simpan Sebagai…, lalu **TOML (.toml)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "TOML ditulis sebagai berkas baru; tab tetap menampilkan JSON Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Objek bersarang sebagai bagian `[table]`, dan daftar objek sebagai `[[array of tables]]`."
+    },
+    {
+      "text": "String, angka, boolean, dan larik, termasuk larik berisi larik."
+    },
+    {
+      "text": "Kunci yang bukan kata sederhana, seperti `\"a b\"`, diberi tanda kutip."
+    },
+    {
+      "text": "Datanya sendiri: konversi kembali ke JSON menghasilkan JSON yang sama, kecuali jika memuat `null`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TOML tidak memiliki `null`: kunci dengan nilai `null` dihilangkan, begitu juga butir `null` dalam larik."
+    },
+    {
+      "text": "Dalam setiap tabel, nilai sederhana berada di awal dan subtabel setelahnya, sehingga kunci bisa berubah posisi."
+    },
+    {
+      "text": "Angka seperti `1.0` ditulis sebagai bilangan bulat `1`, karena JSON tidak membedakan float bernilai bulat dari bilangan bulat setelah dibaca."
+    },
+    {
+      "text": "Tanggal dalam JSON berupa teks dan tetap menjadi string bertanda kutip. Tanggal tidak menjadi tanggal TOML."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON yang tidak bisa menjadi TOML",
+      "paragraphs": [
+        "Berkas TOML selalu berupa tabel kunci pada tingkat teratas. JSON yang tingkat teratasnya berupa larik atau nilai tunggal tidak bisa ditulis sebagai TOML, sehingga tidak ada yang disimpan dan baris status berbunyi `Tidak disimpan sebagai TOML: TOML memerlukan objek di tingkat teratas.` Bungkus larik dalam objek, misalnya `{\"items\": [...]}`, lalu konversi lagi."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya menambahkan komentar ke TOML?",
+      "a": "Ya. Buka berkas `.toml` tersimpan dan tambahkan komentar `#` di sana."
+    },
+    {
+      "q": "Apa yang terjadi jika JSON saya salah?",
+      "a": "Tidak ada yang ditulis. Baris status berbunyi `Tidak disimpan sebagai TOML:` beserta pesan pengurai."
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/toml",
+    "apps/text"
+  ]
+}

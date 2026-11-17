@@ -1,0 +1,63 @@
+{
+  "title": "Konversi XLSX ke XLS gratis untuk Excel versi lama | GladOffice",
+  "description": "Simpan Excel sebagai .xls Excel 97-2003 untuk perangkat lunak lama yang tidak membaca .xlsx. Berjalan di browser melalui LibreOffice. Gratis, tanpa unggah.",
+  "h1": "Konversi XLSX ke XLS",
+  "lead": "Simpan buku kerja dalam format Excel 97–2003 lama untuk program dan sistem yang hanya menerima `.xls`. LibreOffice yang dibangun untuk web menulis berkasnya.",
+  "app": "sheet",
+  "why": {
+    "h2": "Alasan mengonversi XLSX ke XLS",
+    "text": "Sebagian program akuntansi, formulir unggahan, dan mesin lama masih hanya membaca format biner `.xls` yang digunakan Excel sebelum 2007. Untuk kebutuhan lain, pertahankan `.xlsx`: format ini menampung lebih banyak baris dan fitur baru."
+  },
+  "steps": [
+    {
+      "title": "Buka buku kerja Anda",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih File › Buka… atau jatuhkan berkas `.xlsx` ke jendela."
+    },
+    {
+      "title": "Pilih XLS dalam Simpan Sebagai",
+      "text": "Pilih File › Simpan Sebagai…. Dalam daftar **Simpan sebagai jenis**, pilih Buku Kerja Excel 97–2003 (.xls)."
+    },
+    {
+      "title": "Simpan berkas",
+      "text": "Pilih lokasi penyimpanan. Saat pertama kali, konverter diunduh (sekitar 35 MB). Tab kemudian bekerja pada `.xls`, dan Simpan terus menulis `.xls`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap lembar dengan nilai dan rumusnya, dalam berkas Excel 97 asli yang dapat dibuka kembali."
+    },
+    {
+      "text": "Pemformatan sel, ditulis oleh LibreOffice ke format lama."
+    },
+    {
+      "text": "`.xlsx` asli, yang tidak berubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Lembar `.xls` menampung paling banyak 65,536 baris dan 256 kolom, sehingga data di luar batas itu tidak muat."
+    },
+    {
+      "text": "Fungsi yang ditambahkan dalam Excel 2007 dan sesudahnya, seperti larik dinamis, tidak berfungsi dalam versi Excel lama."
+    },
+    {
+      "text": "Sebagian pemformatan mungkin berubah; dialog Simpan Sebagai menyatakan bahwa konverter dokumen menulis format ini."
+    },
+    {
+      "text": "Konverter belum mencantumkan hal yang tidak dapat dibawa."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Mengapa XLS tidak ada dalam daftar Simpan Sebagai?",
+      "a": "Aplikasi hanya menawarkan `.xls` jika konverter dokumen dapat menulisnya pada halaman ini. Aplikasi menanyakan hal ini kepada konverter saat buku kerja dibuka, selama hingga 5 detik."
+    }
+  ]
+}

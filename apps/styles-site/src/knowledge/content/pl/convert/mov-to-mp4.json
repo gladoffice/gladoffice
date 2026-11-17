@@ -1,0 +1,74 @@
+{
+  "title": "MOV na MP4 za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień MOV z iPhone i Mac na MP4 na swoim urządzeniu. Przy zapisie całości obraz jest kopiowany bez przekodowania. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja MOV na MP4",
+  "lead": "Zapisz QuickTime MOV jako MP4 akceptowany przez więcej aplikacji i witryn.",
+  "app": "video",
+  "why": {
+    "h2": "Po co konwertować MOV na MP4",
+    "text": "iPhone i rejestrator ekranu Mac zapisują MOV. MP4 mieści te same rodzaje wideo, lecz więcej programów, telefonów i formularzy przyjmuje rozszerzenie `.mp4`."
+  },
+  "steps": [
+    {
+      "title": "Wybierz MOV",
+      "text": "Naciśnij **Otwórz Wideo** na tej stronie i wybierz `.mov`. Otworzy się i zagra w Wideo. Możesz też upuścić plik na okno GladOffice."
+    },
+    {
+      "title": "Zaznacz fragment, jeśli chcesz",
+      "text": "Aby zachować tylko część, naciśnij **Ustaw początek** i **Ustaw koniec** w odpowiednich momentach. Bez zaznaczenia zapisuje się całość."
+    },
+    {
+      "title": "Zapisz jako MP4",
+      "text": "Wybierz Plik › Zapisz jako…, **Wideo MP4 (.mp4)** w polu Zapisz jako typ i miejsce zapisu. Karta pozostaje przy MOV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rozmiar obrazu wideo."
+    },
+    {
+      "text": "Przy zapisie całości: obraz H.264 lub H.265 i dźwięk AAC skopiowane bez zmian i strat."
+    },
+    {
+      "text": "Ścieżka dźwiękowa skopiowana lub przekodowana do zgodności z MP4."
+    },
+    {
+      "text": "Długość wideo lub zaznaczonego fragmentu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fragment niezaczynający się dokładnie na klatce kluczowej jest kodowany ponownie jako H.264 z niewielką utratą jakości."
+    },
+    {
+      "text": "Bez WebCodecs wideo jest nagrywane podczas odtwarzania: zapis trwa tyle co wideo, a obraz jest ponownie kodowany."
+    },
+    {
+      "text": "MOV H.265 (HEVC) pozostaje H.265 w MP4, więc gra tylko tam, gdzie działa H.265."
+    },
+    {
+      "text": "MP4 jest dostępny tylko wtedy, gdy przeglądarka koduje H.264, nawet przy kopiowaniu obrazu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "MOV musi najpierw dać się odtworzyć",
+      "paragraphs": [
+        "Wideo konwertuje to, co odtwarza przeglądarka. MOV z nieobsługiwanym kodekiem, np. H.265 w niektórych przeglądarkach lub Apple ProRes, pokazuje „Ten film nie może być odtworzony w tej przeglądarce” i nie da się tam skonwertować. Spróbuj tego pliku w innej przeglądarce lub na urządzeniu, które go nagrało."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego MP4 nie ma na liście Zapisz jako?",
+      "a": "Przeglądarka nie ma kodera H.264 dostępnego stronie. Wideo sprawdza to przy otwarciu i wymienia tylko zapisywalne formaty. Spróbuj innej przeglądarki lub zapisz WebM."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "convert/mp4-to-mp3",
+    "formats/mov",
+    "formats/mp4"
+  ]
+}

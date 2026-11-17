@@ -1,0 +1,137 @@
+{
+  "title": "Berkas GLAD: format desain GladOffice | GladOffice",
+  "description": "Berkas .glad adalah desain, presentasi, situs, atau aplikasi GladOffice. Kenali isinya, buka gratis di browser, lalu ekspor PNG, PDF, PPTX, atau HTML.",
+  "h1": "GLAD",
+  "name": "Dokumen desain GladOffice",
+  "lead": "GLAD adalah format berkas aplikasi Desain, Presentasi, Situs Web & Aplikasi, serta Video GladOffice. Satu `.glad` memuat seluruh desain, presentasi, situs, rangkaian layar aplikasi, atau video.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.glad`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice+json`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Teks JSON, cuplikan keadaan dokumen"
+    },
+    {
+      "label": "Versi",
+      "value": "Skema 3"
+    },
+    {
+      "label": "Spesifikasi",
+      "value": "JSON Schema di [gladoffice.com/schema/glad.json](/schema/glad.json)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas GLAD",
+      "paragraphs": [
+        "`.glad` adalah format tanpa kehilangan data untuk aplikasi kanvas GladOffice. Format ini mempertahankan semua kemampuan editor: setiap halaman, elemen, gaya teks, animasi, transisi, catatan pembicara, dan pengaturan. PowerPoint, PNG, atau HTML adalah hasil ekspor; `.glad` adalah berkas yang terus Anda edit.",
+        "`kind` menyebut jenis dokumen dan menentukan aplikasi pembukanya: `deck` dibuka di [aplikasi Presentasi](apps/slides), sementara `design`, `site`, dan `app` dibuka di [aplikasi Desain](apps/design), dengan situs dan layar aplikasi sebagai [Situs Web & Aplikasi](apps/site)."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "`schema` (selalu 3), `name`, `width`, `height`, dan `kind`."
+        },
+        {
+          "text": "`pages`, masing-masing dengan latar, ukuran, dan elemen: teks, gambar, bentuk, garis, grup, tabel, bagan, video dan audio, sematan, serta kontrol formulir."
+        },
+        {
+          "text": "Gambar, video, dan audio disimpan dalam berkas sebagai data, bukan tautan ke situs lain. Font disebut menurut keluarganya, tidak disematkan."
+        }
+      ]
+    },
+    {
+      "h2": "Aman dibuka",
+      "paragraphs": [
+        "GladOffice menganggap setiap `.glad` tidak tepercaya. Saat membaca, warna, angka, nama font, dan sumber gambar diperiksa, sehingga berkas yang direkayasa tidak dapat menyisipkan markup atau memuat konten dari situs lain. Nilai yang gagal diperiksa memakai nilai bawaan."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "design",
+      "text": "Membuka desain dan mengekspor PNG, JPG, PDF, SVG, HTML, video, serta GIF animasi."
+    },
+    {
+      "app": "slides",
+      "text": "Membuka presentasi `.glad` dan mengekspor sebagai PowerPoint, PDF, gambar, video, atau HTML."
+    },
+    {
+      "app": "site",
+      "text": "Membuka situs dan layar aplikasi, lalu mengekspornya sebagai folder situs atau satu berkas HTML."
+    },
+    {
+      "app": "movie",
+      "text": "Membuka video `.glad` beserta adegan, linimasa, suara, dan takarir, lalu mengekspor MP4, WebM, GIF animasi, atau HTML."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Mempertahankan semuanya",
+      "Dibuka di",
+      "Cocok untuk"
+    ],
+    "rows": [
+      {
+        "label": "GLAD",
+        "cells": [
+          "Ya",
+          "GladOffice",
+          "Berkas kerja Anda"
+        ]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "Sebagian besar presentasi",
+          "PowerPoint dan sebagian besar aplikasi slide",
+          "Berbagi presentasi untuk diedit"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Tampilan, bukan kemampuan edit",
+          "Pembaca PDF apa pun",
+          "Pengiriman dan pencetakan"
+        ]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "Tampilan sebagai vektor",
+          "Browser dan editor vektor",
+          "Satu halaman sebagai gambar"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bisakah AI menulis berkas .glad?",
+      "a": "Bisa. GladOffice menyediakan JSON Schema dan panduan untuk alat AI di [gladoffice.com/agents.md](/agents.md). Berkas yang diterima skema dapat dibuka."
+    },
+    {
+      "q": "Bisakah saya mengganti ekstensi .glad menjadi .json?",
+      "a": "Anda dapat membacanya sebagai JSON, tetapi GladOffice tidak menyimpan desain dengan ekstensi lain, karena mengganti nama bukan konversi."
+    }
+  ],
+  "related": [
+    "formats/svg",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

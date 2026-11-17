@@ -1,0 +1,75 @@
+{
+  "title": "Tukar TOML kepada YAML percuma dalam pelayar | GladOffice",
+  "description": "Tukar tetapan TOML kepada YAML dengan jadual, tatasusunan dan nilai yang sama. Percuma dalam pelayar, tanpa muat naik. Hasil tarikh, komen dan nombor.",
+  "h1": "Tukar TOML kepada YAML",
+  "lead": "Tukar fail TOML kepada YAML untuk alat yang membaca tetapan YAML. Jadual menjadi peta bersarang.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa tukar TOML kepada YAML",
+    "text": "TOML dan YAML menyimpan tetapan, tetapi alat memilih satu. Projek Python dan Rust menggunakan TOML (`pyproject.toml`, `Cargo.toml`), manakala saluran CI, Docker Compose dan Kubernetes membaca YAML."
+  },
+  "steps": [
+    {
+      "title": "Buka fail TOML anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.toml`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai YAML",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **YAML (.yaml)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "YAML ditulis sebagai fail baharu; tab kekal pada TOML anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap kunci dan nilai. Bahagian `[table]` menjadi peta bersarang, dan jadual `[[array]]` menjadi senarai peta."
+    },
+    {
+      "text": "Urutan kunci."
+    },
+    {
+      "text": "Rentetan berbilang baris, ditulis sebagai blok `|`."
+    },
+    {
+      "text": "Tarikh dan masa dengan ofset masanya. Tarikh setempat seperti `1979-05-27` kekal seperti asal."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komen dibuang kerana fail dibaca sebagai data."
+    },
+    {
+      "text": "Masa mendapat milisaat: `07:32:00` menjadi `07:32:00.000`."
+    },
+    {
+      "text": "Nombor heksadesimal, oktal dan binari menjadi perpuluhan: `0xff` ditulis sebagai `255`. `inf` dan `nan` menjadi `.inf` dan `.nan`."
+    },
+    {
+      "text": "Tarikh ditulis tanpa tanda petik. Pembaca YAML 1.1 seperti PyYAML membacanya sebagai tarikh; pembaca YAML 1.2 mungkin membacanya sebagai teks."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apabila tiada apa ditulis",
+      "paragraphs": [
+        "Fail TOML yang tidak dapat dihuraikan tidak ditukar. Baris status menunjukkan `Tidak disimpan sebagai YAML:` dengan mesej penghurai dan barisnya supaya anda boleh membetulkan fail.",
+        "Nombor bulat melebihi kira-kira 9 kuadrilion (2^53) dianggap ralat sedemikian kerana tidak boleh disimpan tepat. Letakkan nilai itu dalam tanda petik sebagai teks dahulu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "Adakah YAML menggunakan inden dua ruang?",
+      "a": "Ya. Setiap aras diinden dua ruang, dan item senarai bermula dengan `- `."
+    }
+  ]
+}

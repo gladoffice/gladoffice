@@ -1,0 +1,79 @@
+{
+  "title": "Converti CSV in Excel XLSX, conservando gli zeri | GladOffice",
+  "description": "Trasforma un CSV in una cartella Excel nel browser. Rileva delimitatore e set di caratteri, conserva i codici con zeri iniziali, apre un milione di righe.",
+  "h1": "Converti CSV in XLSX",
+  "lead": "Apri un CSV come foglio, aggiungi formule, formattazione e grafici e salvalo come cartella di lavoro Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire CSV in XLSX",
+    "text": "Un CSV contiene solo valori. Quando aggiungi formule, larghezze delle colonne, colori, filtri, grafici o un secondo foglio, serve un formato di cartella di lavoro per conservarli. XLSX è il formato usato da Excel e dalla maggior parte dei fogli di calcolo."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo CSV",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… oppure trascina il file `.csv` nella finestra. Delimitatore e set di caratteri vengono rilevati automaticamente."
+    },
+    {
+      "title": "Scegli Salva con nome",
+      "text": "Scegli File › Salva con nome…. Nell'elenco **Tipo di file**, seleziona Cartella di lavoro di Excel (.xlsx)."
+    },
+    {
+      "title": "Salva la cartella di lavoro",
+      "text": "Scegli dove salvare. La scheda riapre il nuovo `.xlsx` e i salvataggi successivi vanno lì."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni riga fino a 1.048.576 e ogni colonna fino a 16.384, come in Excel."
+    },
+    {
+      "text": "Codici con zeri iniziali (`007`), valori con segno `+` e interi con oltre 15 cifre, che restano testo anziché diventare numeri."
+    },
+    {
+      "text": "Numeri semplici, inclusi decimali ed esponenti come `1.5e3`, che diventano numeri utilizzabili nei calcoli."
+    },
+    {
+      "text": "Testo in set di caratteri tradizionali cinesi, giapponesi, coreani e dell'Europa occidentale, letto in Unicode."
+    },
+    {
+      "text": "Campi tra virgolette contenenti virgole o interruzioni di riga."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le date vengono lette come testo, non come date, quindi mantengono esattamente la forma del file."
+    },
+    {
+      "text": "Le righe oltre 1.048.576 e le colonne oltre 16.384 non vengono aperte; l'app lo segnala all'apertura."
+    },
+    {
+      "text": "I formati numerici di altre impostazioni locali, come `1.234,5`, restano testo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quando salvi un CSV che ora contiene altro",
+      "paragraphs": [
+        "Se modifichi un `.csv` e premi Salva, l'app scrive di nuovo CSV. Quando il foglio contiene formule, formattazione o altri fogli, una finestra chiede prima: **Salva come CSV** conserva solo i valori, **Salva in .xlsx** salva una cartella di lavoro e la riapre nella scheda.",
+        "Se vuoi sempre CSV, seleziona **Non chiedere più** in quella finestra."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quanto può essere grande il CSV da convertire?",
+      "a": "Fino a 1.048.576 righe per foglio. Come riferimento, un CSV da 45 MB con un milione di righe ha mostrato le prime celle dopo 6–8 secondi in Chrome ed è stato salvato e riaperto."
+    },
+    {
+      "q": "Posso invece aggiungere un CSV a una cartella esistente?",
+      "a": "Sì. Nella cartella di lavoro, seleziona una cella e scegli Dati › Da testo/CSV. Importa fino a 50.000 celle nella selezione."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

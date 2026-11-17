@@ -1,0 +1,65 @@
+{
+  "title": "PPT na PPTX zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte staré PowerPoint 97-2003 PPT na PPTX v prohlížeči. Bez PowerPointu, nahrávání a účtu. Otevřete PPT a uložte jako PPTX. Postup a odpovědi.",
+  "h1": "Převod PPT na PPTX",
+  "lead": "Převeďte starou prezentaci PowerPoint 97-2003 do současného formátu. GladOffice otevře PPT vestavěným převodníkem a uloží ho jako PPTX.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převádět PPT na PPTX",
+    "text": "PPTX je formátem PowerPointu od roku 2007. Je to otevřený standard, který většina prezentačních aplikací dobře čte, a novější PowerPoint otevírá PPT jen v režimu kompatibility bez novějších funkcí."
+  },
+  "steps": [
+    {
+      "title": "Otevřete PPT",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte soubor. Kancelářský převodník ho změní na XML PowerPointu; poprvé se stáhne přibližně 35 MB."
+    },
+    {
+      "title": "Uložte jako PPTX",
+      "text": "Zvolte Soubor › Uložit jako…. V seznamu Uložit jako typ vyberte `.pptx`."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Vyberte složku a název končící `.pptx`. Karta potom upravuje nový soubor a další ukládání zachovává PPTX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Obsah, který převodník načte z PPT: jde o vlastní import PowerPointu v LibreOffice sestavený pro prohlížeč."
+    },
+    {
+      "text": "Každý neupravený snímek se zapíše do PPTX tak, jak ho vytvořil převodník, takže předlohy, rozvržení a objekty, které editor zatím neumí upravovat, zůstanou zachované."
+    },
+    {
+      "text": "Název souboru: `deck.ppt` se změní na `deck.pptx`."
+    },
+    {
+      "text": "Váš původní `.ppt` zůstane beze změny."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Převodník zatím nevypisuje, co nedokázal přenést, proto prezentaci po otevření projděte."
+    },
+    {
+      "text": "Pokud editor něco importuje přibližně, pruh nad snímky to oznámí a **Podrobnosti** to vypíší podle snímků."
+    },
+    {
+      "text": "Uložit jako před potvrzením zobrazí upozornění, že se formát převádí."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ponechání formátu PPT",
+      "paragraphs": [
+        "Kvůli úpravám nemusíte převádět. Pokud převodník na vašem zařízení umí PPT i zapisovat, prezentace zůstane PPT: karta má název `.ppt` a Uložit znovu zapíše `.ppt`. Kde umí PPT jen číst, otevře se prezentace jako nová kopie `.pptx` a první Uložit se zeptá na umístění."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pptx",
+    "convert/key-to-pptx",
+    "formats/ppt",
+    "formats/pptx"
+  ]
+}

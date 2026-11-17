@@ -1,0 +1,102 @@
+{
+  "title": "Éditeur PDF gratuit, hors ligne, sans téléversement | GladOffice",
+  "description": "Modifiez le texte PDF, remplissez et signez, fusionnez, scindez, compressez, lancez l’OCR et convertissez en Word, Excel ou PowerPoint dans le navigateur.",
+  "h1": "Modifiez, signez et convertissez les PDF sans les téléverser",
+  "lead": "**Éditeur PDF gratuit.** Modifiez le texte, remplissez et signez les formulaires, ajoutez des commentaires, fusionnez et scindez des fichiers, reconnaissez le texte numérisé et convertissez en Word, Excel ou PowerPoint.",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "Création de PDF à partir de",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Modifiez textes et images",
+      "text": "Cliquez dans un texte existant et modifiez-le sur place, en conservant la police du PDF si elle possède les lettres nécessaires. Déplacez et redimensionnez les images ou ajoutez du texte n’importe où."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Commentez et annotez",
+      "text": "Surlignage, soulignement, texte barré, commentaires épinglés, zones de texte, légendes, formes, flèches, stylo à main levée et tampons comme Approuvé ou Confidentiel."
+    },
+    {
+      "glyph": "signature",
+      "title": "Remplissez et signez",
+      "text": "Saisissez dans les champs de formulaire ou n’importe où sur une page qui n’en comporte pas. Dessinez ou tapez votre signature, puis placez-la. Ajoutez des signatures numériques avec votre identité numérique, certifiez un document et vérifiez les signatures existantes."
+    },
+    {
+      "glyph": "combine",
+      "title": "Fusionnez et scindez",
+      "text": "**Combiner** crée un PDF à partir de PDF, images (dont HEIC, AVIF, TIFF et PSD), Word, Excel, PowerPoint, HTML et Markdown dans l’ordre choisi. **Fractionner** divise un PDF en plusieurs fichiers ; **Extraire** enregistre les pages choisies dans un nouveau fichier."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Organisez les pages",
+      "text": "Insérez, supprimez, remplacez, pivotez, recadrez et inversez l’ordre des pages ; changez leur taille ; imprimez plusieurs pages par feuille ou découpez chaque page en grille."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Reconnaissez le texte numérisé (OCR)",
+      "text": "Rendez les scans recherchables et copiables. L’anglais est intégré ; les 20 autres langues d’interface sont téléchargées depuis le site GladOffice à leur première sélection."
+    },
+    {
+      "glyph": "stamp",
+      "title": "En-têtes, numéros et filigranes",
+      "text": "Ajoutez en-têtes, pieds de page, numéros de page, numérotation Bates, filigrane ou fond à toutes les pages ou à une plage."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Protégez et caviardez",
+      "text": "Définissez ou supprimez un mot de passe, retirez définitivement des textes ou zones sensibles et effacez les métadonnées cachées avant de partager."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Réduisez les fichiers",
+      "text": "**Compresser** réduit un PDF pour l’envoi par e-mail. **Par lots** applique les outils de page à plusieurs PDF à la fois."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Créez des formulaires",
+      "text": "Ajoutez champs de texte, cases à cocher, boutons radio, listes, boutons et champs de signature ; importez ou exportez les données ; aplatissez un formulaire rempli pour empêcher sa modification."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Parcourez les longs documents",
+      "text": "Modifiez signets, liens et pièces jointes ; recherchez dans tout le fichier ; lisez deux pages côte à côte ou sur fond sombre."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Extrayez",
+      "text": "Enregistrez toutes les images d’un PDF (hors petites icônes et doublons), ou tout son texte, en une étape."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Peut-il modifier un PDF numérisé ?",
+      "a": "Un scan est une image de page, sans texte modifiable au départ. GladOffice détecte les PDF numérisés et propose **Reconnaître le texte**, qui ajoute une couche de texte recherchable et copiable. La conversion d’un scan PDF en Word ou PowerPoint reconnaît automatiquement le texte."
+    },
+    {
+      "q": "Le caviardage est-il sûr ?",
+      "a": "Oui. Le caviardage retire du fichier les textes et images sous le rectangle noir au lieu de simplement les couvrir. Vérifiez-le en recherchant les mots retirés dans le PDF enregistré."
+    },
+    {
+      "q": "Peut-il ouvrir les PDF protégés par mot de passe ?",
+      "a": "Oui, après saisie du mot de passe. Celui-ci reste appliqué au fichier à l’enregistrement."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

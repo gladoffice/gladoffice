@@ -1,0 +1,79 @@
+{
+  "title": "Đổi GLB sang STL miễn phí để in 3D, không tải lên | GladOffice",
+  "description": "Chuyển GLB hoặc glTF thành STL nhị phân cho phần mềm cắt lớp trên thiết bị. Gộp mọi lưới đúng vị trí. Miễn phí, không tải lên. Chú ý tỷ lệ.",
+  "h1": "Đổi GLB sang STL",
+  "lead": "Tạo STL để in từ mô hình GLB bạn tìm thấy hoặc tự làm.",
+  "app": "model",
+  "why": {
+    "h2": "Vì sao đổi GLB sang STL",
+    "text": "Nhiều mô hình trực tuyến và từ ứng dụng 3D ở dạng GLB. Phần mềm cắt lớp cho máy in 3D đọc STL, danh sách tam giác đơn giản, nên cần chuyển mô hình trước khi in."
+  },
+  "steps": [
+    {
+      "title": "Chọn GLB",
+      "text": "Bấm **Mở Mô hình 3D** trên trang này, rồi chọn `.glb` hoặc `.gltf` tự chứa đầy đủ dữ liệu. Kiểm tra dòng kích thước: phần mềm cắt lớp sẽ hiểu các số đó là milimét."
+    },
+    {
+      "title": "Lưu dưới dạng STL",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Mô hình 3D STL (.stl)** trong Loại tệp rồi chọn nơi lưu."
+    },
+    {
+      "title": "Đổi tỷ lệ trong phần mềm cắt lớp",
+      "text": "Mở STL trong phần mềm cắt lớp rồi chỉnh tỷ lệ nếu quá nhỏ hoặc quá lớn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi tam giác của mọi lưới, đúng vị trí theo cây nút mô hình."
+    },
+    {
+      "text": "Hình dạng chính xác: tọa độ được ghi nguyên."
+    },
+    {
+      "text": "Pháp tuyến mỗi tam giác, tính từ các đỉnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Vật liệu, kết cấu và màu bị bỏ: STL chỉ chứa tam giác."
+    },
+    {
+      "text": "Mọi lưới gộp vào một STL nhị phân; mất tên và bộ phận."
+    },
+    {
+      "text": "glTF tính bằng mét, phần mềm cắt lớp đọc STL bằng milimét nên mô hình 0.2 m thành 0.2 mm. Phóng theo hệ số 1,000 trong phần mềm cắt lớp."
+    },
+    {
+      "text": "Không lưu hoạt ảnh; đường và điểm bị bỏ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Trước khi in",
+      "paragraphs": [
+        "Mô hình dành cho màn hình thường không phải khối kín: có lỗ, cạnh mở hoặc mặt chỉ đúng khi nhìn một phía. Ứng dụng Mô hình 3D không kiểm tra hay sửa lưới. Phần mềm cắt lớp thường báo các lỗi này, nhiều phần mềm có thể sửa."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể giữ màu cho máy in nhiều màu không?",
+      "a": "Không. STL không có màu, ứng dụng ghi STL nhị phân thông thường. Định dạng như 3MF chứa màu nhưng ứng dụng Mô hình 3D không ghi được."
+    },
+    {
+      "q": "GLB báo cần bộ giải mã. Tôi làm gì?",
+      "a": "Tệp nén bằng Draco, meshopt hoặc KTX2 mà ứng dụng Mô hình 3D không đọc. Xuất lại không nén từ chương trình tạo tệp."
+    },
+    {
+      "q": "Mô hình có hoạt ảnh sẽ in ở một tư thế chứ?",
+      "a": "STL lấy mô hình như trình xem hiển thị, tức tư thế không có hoạt ảnh. Không chọn được khung hoạt ảnh khác."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/glb",
+    "formats/stl"
+  ]
+}

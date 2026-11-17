@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "title": "Guida GladOffice: app, formati e conversioni | GladOffice",
+    "description": "Cosa fa ogni app GladOffice, cosa sono i formati più comuni, come aprirli e convertirli nel browser, senza caricare file.",
+    "h1": "App, formati di file e conversioni",
+    "lead": "Cosa fa ogni app GladOffice, quali file apre e salva, cos'è un formato di file e come convertirlo in un altro.",
+    "sections": [
+      {
+        "h2": "Come sono scritte queste pagine",
+        "paragraphs": [
+          "Ogni pagina descrive ciò che GladOffice fa oggi. Le funzioni previste sono indicate come **in arrivo**. L'elenco dei file aperti da ogni app proviene dall'app stessa, così le pagine e l'app concordano.",
+          "Puoi leggere come GladOffice gestisce i tuoi file nella [pagina sulla privacy](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "App GladOffice: documenti, PDF, immagini e musica | GladOffice",
+    "description": "Tutte le app GladOffice: dodici editor per documenti, diapositive, PDF, grafica, disegni, video, codice, musica, immagini e audio, e dieci visualizzatori.",
+    "h1": "App",
+    "lead": "Dodici editor e dieci visualizzatori, tutti nel browser. Apri una pagina per sapere cosa fa un'app, quali file apre e salva e cosa converte."
+  },
+  "formats": {
+    "title": "Formati di file: cosa sono e come aprirli | GladOffice",
+    "description": "Documenti, fogli di calcolo, presentazioni, immagini, audio, video, e-book, archivi e altro: cosa sono i formati e quale app GladOffice li apre.",
+    "h1": "Formati di file",
+    "lead": "Cos'è ogni formato di file, cosa contiene e quale app GladOffice lo apre nel browser."
+  },
+  "convert": {
+    "title": "Converti file gratis nel browser, senza upload | GladOffice",
+    "description": "Converti documenti, PDF, immagini, audio ed e-book sul tuo dispositivo. Ogni pagina spiega i passaggi, cosa viene mantenuto e cosa cambia.",
+    "h1": "Conversioni",
+    "lead": "Ogni pagina di conversione descrive i passaggi nell'app, cosa viene mantenuto e cosa cambia."
+  }
+}

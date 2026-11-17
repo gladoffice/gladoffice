@@ -1,0 +1,71 @@
+{
+  "title": "PDF gratis naar JPG, pagina's naar afbeeldingen | GladOffice",
+  "description": "Sla PDF-pagina's op je eigen apparaat op als JPG op 72, 150 of 300 dpi. Kies alle pagina's, één of een bereik; meerdere komen als ZIP. Gratis, zonder upload.",
+  "h1": "PDF naar JPG omzetten",
+  "lead": "Zet PDF-pagina's om naar JPG-afbeeldingen die je kunt plaatsen, in een chat versturen of in een dia zetten.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom PDF naar JPG omzetten",
+    "text": "Een JPG opent op elke telefoon, website en elk sociaal netwerk, terwijl veel daarvan geen PDF kunnen tonen. JPG-bestanden zijn ook klein, wat belangrijk is als je een pagina via een bericht of e-mail verstuurt."
+  },
+  "steps": [
+    {
+      "title": "Je PDF openen",
+      "text": "Druk op **PDF openen** op deze pagina, kies vervolgens **PDF openen** of sleep het `.pdf`-bestand op het venster."
+    },
+    {
+      "title": "Converteren › Naar afbeeldingen kiezen",
+      "text": "Het dialoogvenster Converteren naar afbeeldingen opent."
+    },
+    {
+      "title": "JPEG, een resolutie en de pagina's kiezen",
+      "text": "Kies **JPEG** en vervolgens 72, 150 of 300 dpi. Kies bij Pagina's Alle, Huidige pagina, Geselecteerd of een Bereik zoals `1-3, 5`."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren** en kies waar je wilt opslaan. Eén pagina wordt opgeslagen als `<name>-<page>.jpg`; meerdere pagina's worden als één ZIP-bestand opgeslagen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alles wat je op de pagina ziet: tekst, afbeeldingen, tekeningen, opmerkingen, stempels en ingevulde formuliervelden."
+    },
+    {
+      "text": "De verhoudingen van de pagina. Op 150 dpi wordt een A4-pagina ongeveer 1240 × 1754 pixels."
+    },
+    {
+      "text": "Je PDF, die niet verandert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tekst wordt pixels: je kunt die in de afbeelding niet meer selecteren, doorzoeken of bewerken."
+    },
+    {
+      "text": "JPEG heeft kwaliteitsverlies. De pagina's worden opgeslagen op kwaliteit 90, wat lichte vervaging rond kleine tekst kan geven. Kies PNG voor scherpe tekst."
+    },
+    {
+      "text": "Links en bladwijzers werken niet in een afbeelding."
+    },
+    {
+      "text": "Pagina's worden op wit getekend, omdat JPEG geen transparantie heeft."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke resolutie kiezen",
+      "paragraphs": [
+        "**72 dpi** geeft kleine bestanden voor een voorbeeld of miniatuur. **150 dpi**, de standaard, is scherp op de meeste schermen en geschikt voor chat en e-mail. **300 dpi** is voor afdrukken en inzoomen op kleine tekst; de bestanden hebben vier keer zoveel pixels als op 150 dpi.",
+        "Gebruik Converteren › Afbeeldingen extraheren om de foto's in een PDF in hun oorspronkelijke kwaliteit te krijgen. Het slaat elke afbeelding op zoals die is opgeslagen, met ongewijzigde JPEG-foto's."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-png",
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "Konwerter JSON na XML za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień JSON na XML z wcięciami w przeglądarce. Za darmo, bez wysyłania. Klucze jako elementy, @ jako atrybuty, tablice i odrzucane klucze.",
+  "h1": "Konwersja JSON na XML",
+  "lead": "Zamień dane JSON na XML dla systemu, kanału danych lub importu czytającego tylko XML. Reguły są stałe i opisane poniżej.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować JSON na XML",
+    "text": "Wiele systemów biznesowych, formatów biurowych i starszych usług sieciowych nadal przyjmuje XML. Konwersja pozwala przygotować dane w JSON i przekazać w oczekiwanej postaci."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik JSON",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, wybierz Plik › Otwórz… i `.json` lub upuść na okno."
+    },
+    {
+      "title": "Zapisz jako XML",
+      "text": "Wybierz Plik › Zapisz jako…, potem **XML (.xml)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "XML jest nowym plikiem; karta pozostaje przy JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy klucz jako element o tej nazwie, z zagnieżdżonymi obiektami jako zagnieżdżonymi elementami."
+    },
+    {
+      "text": "Klucze zaczynające się `@` jako atrybuty, a klucz `#text` jako tekst elementu."
+    },
+    {
+      "text": "Tablice jako element powtórzony raz na pozycję."
+    },
+    {
+      "text": "Liczby i wartości logiczne zapisane jako ich tekst."
+    },
+    {
+      "text": "Znaki takie jak `&` i `<` zapisane jako `&amp;` i `&lt;`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Obiekt z jednym kluczem staje się elementem głównym, chyba że klucz zawiera listę. Pozostałe dane są otaczane elementem `<root>`."
+    },
+    {
+      "text": "Tablica najwyższego poziomu staje się elementami `<item>` wewnątrz `<root>`. Tablica wewnątrz tablicy też jest otoczona `<item>`."
+    },
+    {
+      "text": "`null` staje się pustym elementem, np. `<note/>`."
+    },
+    {
+      "text": "Typy są tracone: XML zapisuje `3`, `true` i `\"3\"` jako tekst."
+    },
+    {
+      "text": "Plik zaczyna się od `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` i ma wcięcia po dwie spacje."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Klucze niedozwolone jako nazwy XML",
+      "paragraphs": [
+        "Nazwy elementów i atrybutów XML nie mogą zawierać spacji, zaczynać się cyfrą, łącznikiem, kropką ani `xml`. Klucz JSON, np. `first name` lub `2024`, nie może stać się elementem, więc nic się nie zapisuje, a stan pokazuje np. `Nie zapisano jako XML: „first name” nie może być nazwą XML.` Najpierw zmień takie klucze w JSON."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy XML odpowiada mojemu schematowi?",
+      "a": "Konwerter nie zna schematów. Zapisuje elementy w kolejności i z nazwami z JSON, więc ukształtuj JSON zgodnie ze schematem."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/json-to-toml",
+    "formats/json",
+    "formats/xml",
+    "apps/text"
+  ]
+}

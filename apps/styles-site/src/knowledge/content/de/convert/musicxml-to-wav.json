@@ -1,0 +1,83 @@
+{
+  "title": "MusicXML kostenlos in 16- oder 24-Bit-WAV umwandeln | GladOffice",
+  "description": "Rendern Sie MusicXML oder MXL im Browser als unkomprimiertes WAV, als Gesamtmix oder einzelne Parts für DAW und Video. Kostenlos, ohne Upload.",
+  "h1": "MusicXML in WAV umwandeln",
+  "lead": "Rendern Sie eine Partitur als unkomprimiertes Audio für Video, Audioworkstation oder CD. GladOffice spielt MusicXML mit eigenen Instrumenten und schreibt WAV mit 16 oder 24 Bit.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MusicXML in WAV umwandeln",
+    "text": "Videoeditoren und Audioworkstations arbeiten am besten mit unkomprimiertem WAV. Sie können später mischen, schneiden und codieren, ohne die Verluste durch Decodieren und erneutes Codieren von MP3."
+  },
+  "steps": [
+    {
+      "title": "Partitur öffnen",
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.musicxml` oder `.mxl`."
+    },
+    {
+      "title": "Mix einstellen",
+      "text": "Prüfen Sie im Reiter **Spuren** Instrument, Pegel, Panorama und Hall jedes Parts. Für einen einzelnen Part klicken Sie auf dessen **Solo**-Schaltfläche."
+    },
+    {
+      "title": "WAV exportieren",
+      "text": "Wählen Sie Datei › Exportieren › WAV (16 Bit)… oder WAV (24 Bit)…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die Aufführung mit Dynamik, Crescendo- und Decrescendo-Gabeln, Wiederholungen, Tempowechseln, Pedal und Verzierungen."
+    },
+    {
+      "text": "Jedes gerenderte Sample, auf 16 oder 24 Bit gerundet, ohne Kompression."
+    },
+    {
+      "text": "Der vollständige Ausklang bis zum Ende der letzten Note und des Halls."
+    },
+    {
+      "text": "Identisches Audio bei jedem Export, jedes Mal und auf jedem Gerät."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV ist Stereo mit 44,100 Hz."
+    },
+    {
+      "text": "Instrumente sind GladOffices Synthesizerstimmen, gewählt nach Instrument oder General-MIDI-Programm des Parts, sonst E-Piano."
+    },
+    {
+      "text": "Liedtext wird nicht gesungen."
+    },
+    {
+      "text": "Der Pegel wird nicht normalisiert; der weiche Master-Limiter begrenzt Spitzen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eine Datei pro Part",
+      "paragraphs": [
+        "Für einen Mix in einem anderen Programm exportieren Sie Parts einzeln: Solo aktivieren, WAV exportieren, dann den nächsten Part solo schalten. Jede Datei beginnt am Stückanfang. Bei Platzierung an Position null liegen sie synchron.",
+        "Parts behalten Panorama und Hall aus **Spuren**. Stellen Sie für trockene, mittige Parts vorher das Panorama auf die Mitte und den Hall auf null."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Soll ich 16 oder 24 Bit wählen?",
+      "a": "16 Bit ist CD-Qualität und öffnet überall. Wählen Sie 24 Bit für spätere Pegeländerungen oder weitere Bearbeitung."
+    },
+    {
+      "q": "Enthält ein Solo-Part noch den Hall der anderen?",
+      "a": "Nein. Sobald eine Spur solo ist, spielen nur Solospuren. Jede sendet ihren eigenen Klang an den Hall."
+    },
+    {
+      "q": "Ist die Klickspur enthalten?",
+      "a": "Nein. Metronom und Einzähler dienen nur dem Anhören in der App und fehlen im exportierten Audio."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-wav",
+    "convert/wav-to-mp3",
+    "formats/musicxml",
+    "formats/wav"
+  ]
+}

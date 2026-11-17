@@ -1,0 +1,75 @@
+{
+  "title": "MOV na GIF zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte záznam obrazovky Macu nebo MOV z iPhonu na GIF ve smyčce na svém zařízení. Označte úsek, uložte až 480 px široký. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod MOV na GIF",
+  "lead": "Převeďte záznam obrazovky nebo klip z telefonu na GIF, který můžete vložit do hlášení chyby, chatu nebo návodu.",
+  "app": "video",
+  "why": {
+    "h2": "Proč převádět MOV na GIF",
+    "text": "Záznam obrazovky na Macu i kamera iPhonu ukládají soubory MOV. Systémy pro sledování chyb, chatovací aplikace a dokumentační stránky zobrazují GIF přímo jako obrázek, bez přehrávače a zvuku, takže krátký GIF je nejjednodušší způsob, jak ukázat několik kroků na obrazovce."
+  },
+  "steps": [
+    {
+      "title": "Otevřete video",
+      "text": "Na této stránce stiskněte **Otevřít Video** a vyberte soubor `.mov`."
+    },
+    {
+      "title": "Označte potřebné sekundy",
+      "text": "Stiskněte **Nastavit začátek** tam, kde děj začíná, a **Nastavit konec** tam, kde končí. Vynech začátek a konec záznamu, kdy saháte po ovládacích prvcích."
+    },
+    {
+      "title": "Uložte jako GIF",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Animovaný GIF (.gif)** a zvolte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Označená část, jeden snímek každou 1/15 sekundy, se skutečným časováním."
+    },
+    {
+      "text": "Poměr stran záznamu včetně videa z iPhonu na výšku."
+    },
+    {
+      "text": "Nehybné úseky zůstávají úsporné: snímky, které se nemění, se uloží jednou jako jeden delší snímek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Záznamy obrazovky Retina jsou široké a GIF má nejvýše 480 px na šířku: záznam 2880 × 1800 se změní na 480 × 300, takže drobný text se obtížně čte. Pro čitelný text zaznamenejte menší oblast obrazovky."
+    },
+    {
+      "text": "Video z telefonu na výšku 1080 × 1920 se změní na 480 × 853."
+    },
+    {
+      "text": "Každý snímek se omezí na nejvýše 256 barev."
+    },
+    {
+      "text": "Zvuk se odstraní a GIF se opakuje donekonečna."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pokud se MOV neotevře",
+      "paragraphs": [
+        "Aplikace Video vytváří GIF z toho, co přehraje prohlížeč. Video z iPhonu v H.265 (HEVC) hraje pouze tam, kde ho podporuje prohlížeč i zařízení, a ProRes v prohlížeči hraje jen zřídka. Když karta zobrazí „Toto video nelze v tomto prohlížeči přehrát“, zkuste jiný prohlížeč nebo nastavte kameru iPhonu na Nejkompatibilnější pro záznam v H.264."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jak dlouhý může GIF být?",
+      "a": "Limit není, ale každá sekunda přidá až 15 snímků. Nech jen několik sekund, které ukážou podstatu."
+    },
+    {
+      "q": "Zachová GIF kliknutí myší a zvýraznění z mého záznamu?",
+      "a": "Ano, vše vykreslené ve snímcích videa bude i v GIF při 15 snímcích za sekundu. Velmi krátká bliknutí mohou padnout mezi dva snímky."
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mov",
+    "formats/gif"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Converta AZW3 em PDF grátis no navegador, sem envio | GladOffice",
+  "description": "Converta livros Kindle AZW3 e AZW sem DRM em PDF no dispositivo: páginas A5, texto selecionável e capítulos em novas páginas. Grátis, sem conta.",
+  "h1": "Converta AZW3 em PDF",
+  "lead": "Transforme um livro Kindle AZW3 ou AZW em PDF para ler, imprimir ou compartilhar em qualquer lugar.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por que converter AZW3 em PDF",
+    "text": "Fora de dispositivos e apps Kindle, poucos programas abrem AZW3. PDF abre em qualquer navegador, celular ou computador e mantém as mesmas páginas na impressão."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu AZW3",
+      "text": "Pressione **Abrir E-book** nesta página e escolha o `.azw3` ou `.azw`, ou arraste para a janela do GladOffice."
+    },
+    {
+      "title": "Salve como PDF",
+      "text": "Escolha Arquivo › Salvar Como… e **Documento PDF (.pdf)**."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "Salve o PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos os capítulos, cada um começando em uma nova página."
+    },
+    {
+      "text": "Palavras como texto selecionável e pesquisável."
+    },
+    {
+      "text": "Imagens, títulos, listas, tabelas, negrito e itálico."
+    },
+    {
+      "text": "Título, autores e idioma nas propriedades do PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fontes incorporadas ao AZW3 e seus estilos não são usados: o PDF é composto em Carlito, preto no branco, em páginas A5."
+    },
+    {
+      "text": "Cada página também é armazenada como imagem de cerca de 192 dpi, aumentando o arquivo."
+    },
+    {
+      "text": "O sumário do livro não vira marcadores PDF, e os links não são clicáveis."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso converter livros Kindle comprados?",
+      "a": "Geralmente não. Livros da loja Kindle têm DRM ou vêm em KFX, e o GladOffice recusa ambos: \"Este livro está protegido (DRM) e não pode ser aberto\" ou \"Livros KFX não são compatíveis\"."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/mobi-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/azw3",
+    "formats/pdf"
+  ]
+}

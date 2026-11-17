@@ -1,0 +1,69 @@
+{
+  "title": "WebP kostenlos im Browser in PDF umwandeln | GladOffice",
+  "description": "Erstellen Sie lokal aus WebP-Bildern eine PDF. Ein Bild je Seite, ohne weitere Komprimierung, passend oder auf A4/Letter. Kostenlos, ohne Upload.",
+  "h1": "WebP in PDF umwandeln",
+  "lead": "Fügen Sie WebP-Bilder, etwa von Webseiten gespeicherte Bilder, in eine PDF zum Drucken, Versenden oder Hochladen ein.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum WebP in PDF umwandeln?",
+    "text": "Viele Websites liefern ihre Bilder als WebP aus. Ein von einer Seite gespeichertes Bild endet deshalb oft auf `.webp`. Uploadformulare, Drucker und ältere Programme lehnen WebP häufig ab, akzeptieren aber PDF."
+  },
+  "steps": [
+    {
+      "title": "Kombinieren öffnen",
+      "text": "Drücken Sie auf dieser Seite **PDF öffnen** und wählen Sie dann Start › Kombinieren. Der Dialog „Dateien zu einer PDF kombinieren“ öffnet sich. Entfernen Sie die geöffnete PDF aus der Liste, wenn Sie sie nicht möchten."
+    },
+    {
+      "title": "Die WebP-Dateien hinzufügen",
+      "text": "Drücken Sie **Dateien hinzufügen…** oder ziehen Sie die `.webp`-Dateien in den Dialog. Bringen Sie die Zeilen durch Ziehen in die gewünschte Reihenfolge."
+    },
+    {
+      "title": "Das Seitenformat wählen",
+      "text": "Wählen Sie unter Bilder **An Bild anpassen**, **A4** oder **Letter**."
+    },
+    {
+      "title": "Erstellen und speichern",
+      "text": "Drücken Sie **PDF erstellen** und wählen Sie dann im neuen Tab Datei › Speichern."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Das Bild, wie Ihr Browser es anzeigt, in seinen vollständigen Pixelmaßen."
+    },
+    {
+      "text": "Die dekodierten Pixel werden ohne JPEG-Komprimierung in die PDF übernommen, sodass keine neuen Verluste entstehen."
+    },
+    {
+      "text": "Verlustfreie und verlustbehaftete WebP-Dateien funktionieren gleichermaßen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Eine animierte WebP ergibt eine unbewegte Seite: Der Browser liefert ein einzelnes Bild."
+    },
+    {
+      "text": "Eine verlustbehaftete WebP behält ihre vorhandene leichte Unschärfe; Umwandeln bringt keine Details zurück."
+    },
+    {
+      "text": "Bei **An Bild anpassen** wird das Seitenformat mit 96 Pixeln pro Zoll berechnet."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Welche Browser können WebP in PDF umwandeln?",
+      "a": "Aktuelle Versionen von Chrome, Edge, Firefox und Safari dekodieren alle WebP. Die Umwandlung funktioniert daher in jedem davon."
+    },
+    {
+      "q": "Kann ich WebP, JPG und PNG in einer PDF mischen?",
+      "a": "Ja. Der Dialog Kombinieren akzeptiert PNG-, JPEG-, GIF-, BMP- und WebP-Bilder zusammen mit PDFs und Office-Dateien."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/png-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/webp",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

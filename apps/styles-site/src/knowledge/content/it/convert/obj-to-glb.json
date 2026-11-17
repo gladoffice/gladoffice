@@ -1,0 +1,70 @@
+{
+  "title": "Converti OBJ in GLB gratis nel browser | GladOffice",
+  "description": "Riunisci un modello OBJ in un GLB per web, AR o motori di gioco sul tuo dispositivo. Forme, nomi e colori dei vertici conservati. Gratis, senza caricamenti.",
+  "h1": "Converti OBJ in GLB",
+  "lead": "Trasforma un Wavefront OBJ in un unico GLB caricabile da visualizzatori web e motori di gioco.",
+  "app": "model",
+  "why": {
+    "h2": "Perché convertire OBJ in GLB",
+    "text": "Un OBJ è testo e i suoi materiali sono in un `.mtl` separato con immagini accanto. Un GLB è un unico file binario compatto caricato direttamente da pagine web, visualizzatori AR e motori di gioco."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo OBJ",
+      "text": "Premi **Apri Modello 3D** su questa pagina, poi scegli il file `.obj`. Se indica un `.mtl`, il visualizzatore lo elenca sotto il modello come non caricato."
+    },
+    {
+      "title": "Salva come GLB",
+      "text": "Scegli File › Salva con nome, seleziona **Modello 3D glTF binario (.glb)** in Tipo di file e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni faccia, divisa in triangoli dove aveva più vertici."
+    },
+    {
+      "text": "Coordinate delle texture e normali."
+    },
+    {
+      "text": "Nomi degli oggetti e dei materiali."
+    },
+    {
+      "text": "Colori dei vertici, quando presenti nell'OBJ."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il `.mtl` non viene letto, quindi colori, lucentezza e texture non arrivano nel GLB. Ogni materiale è bianco semplice con il vecchio nome."
+    },
+    {
+      "text": "OBJ non ha unità e glTF legge i numeri come metri. I numeri non cambiano, quindi un modello creato in centimetri è 100 volte troppo grande."
+    },
+    {
+      "text": "Linee e punti nell'OBJ vengono scritti come linee e punti, non come superfici."
+    },
+    {
+      "text": "Disattiva **Fil di ferro** prima di salvare: quando è attivo, il GLB viene scritto come linee anziché superfici."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Conservare i materiali dell'OBJ",
+      "paragraphs": [
+        "L'app Modello 3D apre solo il file scelto, quindi non può importare il `.mtl` o le texture accanto all'OBJ. Se ti servono nel GLB, esportalo dal programma 3D d'origine oppure aggiungi lì i materiali dopo la conversione."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "convert/obj-to-stl",
+    "formats/obj",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Le parti del mio OBJ restano separate?",
+      "a": "Sì. Ogni oggetto dell'OBJ diventa una mesh distinta nel GLB, con il suo nome, e i gruppi di materiali restano parti separate di quella mesh."
+    }
+  ]
+}

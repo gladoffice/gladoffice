@@ -1,0 +1,53 @@
+{
+  "title": "WOFF gratis naar WOFF2, weblettertypen bijwerken | GladOffice",
+  "description": "Zet WOFF in je browser om naar WOFF2: tabellen worden uit zlib uitgepakt en met Brotli ingepakt. Gratis, zonder upload of account, werkt offline.",
+  "h1": "WOFF naar WOFF2 omzetten",
+  "lead": "Zet een ouder weblettertype over naar het formaat dat browsers tegenwoordig verkiezen. Het lettertype wordt uitgepakt en opnieuw ingepakt, met elke tabel ongewijzigd.",
+  "app": "font",
+  "why": {
+    "h2": "Waarom WOFF naar WOFF2 omzetten",
+    "text": "WOFF comprimeert elke tabel afzonderlijk met zlib. WOFF2 comprimeert het hele lettertype met Brotli en is het formaat dat actuele browsers en lettertypediensten gebruiken. Als een site nog alleen WOFF vermeldt, kunnen browsers door toevoeging van WOFF2 het nieuwere bestand gebruiken."
+  },
+  "steps": [
+    {
+      "title": "Je WOFF openen",
+      "text": "Druk op **Lettertype openen** op deze pagina en kies het `.woff`-bestand. Bekijk de weergave Tekens om te controleren of het lettertype de tekens bevat die je site nodig heeft."
+    },
+    {
+      "title": "Opslaan als WOFF2",
+      "text": "Kies Bestand › Opslaan als…, selecteer **Weblettertype (.woff2)** en kies waar je wilt opslaan. De WOFF2-schrijver wordt pas nu geladen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke lettertypetabel, ongewijzigd: de WOFF-tabellen worden gedecomprimeerd tot de oorspronkelijke bytes en ongewijzigd in de WOFF2 opgeslagen."
+    },
+    {
+      "text": "TrueType- of CFF-contouren, zoals het lettertype die had."
+    },
+    {
+      "text": "De lettertypenaam, zodat `@font-face`-regels die de familie benoemen blijven werken."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het WOFF-metadatablok en het blok met privégegevens worden niet overgenomen."
+    },
+    {
+      "text": "Hoeveel kleiner het bestand wordt, hangt van het lettertype af. De Brotli-compressor van GladOffice en de niet-getransformeerde contourtabellen pakken minder compact in dan de encoder van Google, dus de winst ten opzichte van WOFF kan klein zijn."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/otf-to-woff2",
+    "convert/woff-to-ttf",
+    "formats/woff",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Moet ik de WOFF op mijn site houden?",
+      "a": "Alleen voor zeer oude browsers. Vermeld de WOFF2 eerst in `@font-face`; browsers die die kunnen lezen, downloaden de WOFF nooit."
+    }
+  ]
+}

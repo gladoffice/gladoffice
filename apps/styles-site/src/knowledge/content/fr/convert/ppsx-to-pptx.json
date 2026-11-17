@@ -1,0 +1,75 @@
+{
+  "title": "PPSX en PPTX gratuit, diaporama PowerPoint éditable | GladOffice",
+  "description": "Transformez un diaporama PowerPoint PPSX en PPTX modifiable dans votre navigateur. Gratuit, sans compte. Ou modifiez le PPSX en gardant son mode diaporama.",
+  "h1": "Convertir PPSX en PPTX",
+  "lead": "Un PPSX démarre en diaporama dans PowerPoint. Ouvrez-le dans GladOffice pour le modifier, puis exportez un PPTX qui s’ouvre dans l’éditeur.",
+  "app": "slides",
+  "why": {
+    "h2": "Pourquoi convertir PPSX en PPTX",
+    "text": "Un PPSX lance directement le diaporama dans PowerPoint, ce qui gêne la réutilisation ou modification des diapositives. Un PPTX contient la même présentation et s’ouvre pour modification."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le PPSX",
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier. Il s’ouvre dans l’éditeur, pas en diaporama."
+    },
+    {
+      "title": "Exportez en PowerPoint",
+      "text": "Choisissez Fichier › Exporter le design. **PowerPoint** est le premier format, déjà sélectionné."
+    },
+    {
+      "title": "Enregistrez le PPTX",
+      "text": "Appuyez sur **Exporter** et choisissez l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La taille et l’ordre des diapositives, les fonds et les zones de texte avec le style de chaque segment."
+    },
+    {
+      "text": "Les images avec recadrage, symétries et rotation, les formes et lignes à pointes de flèche."
+    },
+    {
+      "text": "Les liens, animations d’entrée, transitions et notes du présentateur."
+    },
+    {
+      "text": "Les couleurs et polices du thème."
+    }
+  ],
+  "changes": [
+    {
+      "text": "L’export crée un nouveau paquet depuis les diapositives : les formes des masques et dispositions deviennent des formes ordinaires sur chaque diapositive."
+    },
+    {
+      "text": "Une forme contenant du texte devient un groupe composé d’une forme et d’une zone de texte."
+    },
+    {
+      "text": "Les éléments impossibles à exporter sont comptés dans un avis, par exemple « 3 éléments n’ont pas pu être exportés vers PowerPoint »."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Modifier un PPSX en gardant le diaporama",
+      "paragraphs": [
+        "Pour simplement modifier le diaporama, aucun PPTX n’est nécessaire. Modifiez puis appuyez sur Enregistrer : le fichier reste `.ppsx`, démarre toujours en diaporama dans PowerPoint, et les diapositives non touchées gardent exactement leur contenu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je simplement renommer .ppsx en .pptx ?",
+      "a": "PowerPoint l’accepte généralement, car le contenu est identique. GladOffice ne convertit pas par renommage : ses fichiers enregistrés gardent toujours l’extension de leur format."
+    },
+    {
+      "q": "Pourquoi PPTX manque-t-il dans Enregistrer sous pour un PPSX ?",
+      "a": "Enregistrer sous garde le type PowerPoint d’origine et propose PPT et ODP via le convertisseur. Pour créer un nouveau PPTX, utilisez Fichier › Exporter le design › PowerPoint."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

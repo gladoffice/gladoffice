@@ -1,0 +1,75 @@
+{
+  "title": "JSON kostenlos in CSV umwandeln, ohne Upload | GladOffice",
+  "description": "Wandeln Sie JSON-Datensätze in CSV mit allen Schlüsseln als Kopfzeile um. Verschachtelte Werte bleiben JSON-Text. Kostenlos lokal, ohne Upload und Konto.",
+  "h1": "JSON in CSV umwandeln",
+  "lead": "Wandeln Sie ein JSON-Array aus Objekten in CSV zum Import in Tabellen, Datenbanken und Mailingwerkzeuge um.",
+  "app": "text",
+  "why": {
+    "h2": "Warum JSON in CSV umwandeln",
+    "text": "APIs und Apps exportieren JSON; Tabellenkalkulationen, Datenbanken und viele Importformulare erwarten CSV. CSV ist eine flache Tabelle und eignet sich daher für JSON-Listen ähnlicher Datensätze."
+  },
+  "steps": [
+    {
+      "title": "JSON-Datei öffnen",
+      "text": "Klicken Sie hier auf **Code & Text öffnen**, wählen Sie Datei › Öffnen… und `.json`, oder ziehen Sie die Datei auf das Fenster."
+    },
+    {
+      "title": "Als CSV speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und **CSV, durch Trennzeichen getrennte Werte (.csv)** in der Dateitypliste."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "CSV wird als neue Datei geschrieben; der Tab bleibt beim JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eine Zeile pro Datensatz. Die Kopfzeile enthält alle vorkommenden Schlüssel in der Reihenfolge ihres ersten Auftretens."
+    },
+    {
+      "text": "Text mit Kommas, Anführungszeichen oder Zeilenumbrüchen, gemäß CSV in Anführungszeichen gesetzt."
+    },
+    {
+      "text": "Verschachtelte Objekte und Listen als JSON-Text wie `[\"x\"]` in ihrer Zelle."
+    },
+    {
+      "text": "Ein Array aus Arrays unverändert zeilenweise, ohne zusätzliche Kopfzeile."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fehlende Schlüssel und `null` werden zu leeren Zellen."
+    },
+    {
+      "text": "Zahlen, `true` und `false` werden Klartext, da CSV keine Typen kennt."
+    },
+    {
+      "text": "Ganze Zahlen mit mehr als 15 oder 16 Stellen verlieren die letzten Stellen, da JSON als JavaScript-Zahlen gelesen wird."
+    },
+    {
+      "text": "Die Datei ist UTF-8 ohne Byte-Reihenfolge-Markierung, mit Kommas und LF-Zeilenenden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welches JSON sich umwandeln lässt",
+      "paragraphs": [
+        "JSON muss eine Datensatzliste sein: ein Array aus Objekten, ein Array aus Arrays oder ein Objekt, dessen einzige Liste die Datensätze enthält, etwa `{ \"total\": 2, \"rows\": [ … ] }`. Die übrigen Objektwerte entfallen dann.",
+        "Andere Formen, etwa ein einzelnes Objekt oder eine Liste einfacher Werte, schreiben nichts. Die Statuszeile meldet dann `Nicht als CSV gespeichert: CSV benötigt eine Liste von Datensätzen (ein Array aus Objekten oder Arrays).`"
+      ]
+    },
+    {
+      "h2": "Über die App Tabelle",
+      "paragraphs": [
+        "Um Datensätze zuerst als Tabelle zu sehen, wählen Sie Datei › Öffnen mit › Tabelle. Die Liste öffnet sich als Blatt; Datei › CSV exportieren… schreibt CSV mit Byte-Reihenfolge-Markierung, die Excel für Akzente und andere Schriften benötigt. Die App Tabelle akzeptiert auch ein Objekt mit `rows`-Liste, wenn es weitere Listen enthält."
+      ]
+    }
+  ],
+  "related": [
+    "convert/csv-to-json",
+    "convert/json-to-xlsx",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/csv"
+  ]
+}

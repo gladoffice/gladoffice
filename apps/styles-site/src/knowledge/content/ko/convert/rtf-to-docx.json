@@ -1,0 +1,58 @@
+{
+  "title": "RTF를 DOCX로 무료 변환, 서식 있는 텍스트를 Word로 | GladOffice",
+  "description": "브라우저에서 WordPad, TextEdit 등의 Rich Text Format 파일을 Word DOCX로 변환하세요. 무료이며 업로드나 계정이 필요 없습니다.",
+  "h1": "RTF를 DOCX로 변환",
+  "lead": "Rich Text Format 파일을 Word 문서로 바꾸세요.",
+  "app": "doc",
+  "why": {
+    "h2": "RTF를 DOCX로 변환하는 이유",
+    "text": "많은 프로그램이 편지와 보고서를 RTF로 내보내고 WordPad와 TextEdit도 이 형식으로 저장합니다. RTF는 2008년 이후 바뀌지 않았고 이미지를 긴 16진수 텍스트로 저장하며 Word 기능을 더 적게 담습니다. DOCX는 보통 더 작고 대부분의 사람이 기대하는 형식입니다."
+  },
+  "steps": [
+    {
+      "title": ".rtf 파일 열기",
+      "text": "이 페이지의 **문서 열기**를 누른 다음 파일 › 열기…를 선택하거나 `.rtf` 파일을 창에 놓으세요. 문서 변환기로 열리며 처음에는 약 35 MB를 다운로드합니다."
+    },
+    {
+      "title": "Word 문서로 저장",
+      "text": "파일 › 다른 이름으로 저장…을 선택하세요. **파일 형식**에서 Word 문서 (.docx)를 고르고 저장할 위치를 선택하세요."
+    }
+  ],
+  "kept": [
+    {
+      "text": "LibreOffice가 RTF에서 읽은 글꼴, 크기, 굵게, 기울임꼴, 색상 및 문단 서식이 있는 텍스트."
+    },
+    {
+      "text": "표와 이미지. DOCX에서는 이미지를 이미지 파일로 저장하므로 보통 파일 크기가 훨씬 작아집니다."
+    },
+    {
+      "text": "변경되지 않는 원본 `.rtf`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "OLE 개체처럼 일부 프로그램이 RTF에 포함하는 개체는 이미지가 되거나 제외될 수 있습니다."
+    },
+    {
+      "text": "변환기는 옮기지 못한 내용을 아직 나열하지 않습니다."
+    },
+    {
+      "text": "다른 이름으로 저장한 뒤에는 탭이 DOCX를 편집하고 실행 취소 기록이 새로 시작됩니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WordPad 및 TextEdit의 RTF",
+      "paragraphs": [
+        "Windows의 WordPad와 macOS의 TextEdit는 서식 있는 텍스트를 RTF로 저장합니다. 이 파일들은 단순한 서식을 담으므로 보통 눈에 띄는 변화 없이 DOCX로 변환됩니다."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

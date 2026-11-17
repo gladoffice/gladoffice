@@ -1,0 +1,77 @@
+{
+  "title": "Convertir AZW3 en EPUB gratuitement, sans compte | GladOffice",
+  "description": "Convertissez les livres Kindle AZW3 et AZW sans DRM en EPUB dans votre navigateur. Chapitres, sommaire, couverture, images et polices conservés. Gratuit.",
+  "h1": "Convertir AZW3 en EPUB",
+  "lead": "Transformez un livre Kindle AZW3 ou AZW en EPUB pour une autre liseuse.",
+  "app": "ebook",
+  "why": {
+    "h2": "Pourquoi convertir AZW3 en EPUB",
+    "text": "AZW3 est un format Kindle. Pour passer à une liseuse Kobo, PocketBook ou Tolino, ou lire dans Apple Books ou une application de bibliothèque, il vous faut un EPUB. Vos propres livres et ceux obtenus sans DRM peuvent vous suivre."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre livre AZW3",
+      "text": "Appuyez sur **Ouvrir Livre numérique** sur cette page, puis choisissez le fichier `.azw3` ou `.azw`, ou déposez-le dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Enregistrez au format EPUB",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Livre numérique EPUB (.epub)**."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Enregistrez l’EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les chapitres avec leurs textes, styles et images."
+    },
+    {
+      "text": "Les polices intégrées au livre, prises en charge par AZW3 et conservées par EPUB."
+    },
+    {
+      "text": "La table des matières et les liens entre chapitres."
+    },
+    {
+      "text": "La couverture, le titre, les auteurs, la langue, l’éditeur, la description et la date."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les liens internes et références d’images Kindle deviennent des chemins de fichiers EPUB ordinaires."
+    },
+    {
+      "text": "L’EPUB est au format EPUB 3 avec un `toc.ncx` EPUB 2 et un fichier par chapitre."
+    },
+    {
+      "text": "Les scripts, formulaires, contenus audio et vidéos sont supprimés."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Livres que GladOffice ne peut pas convertir",
+      "list": [
+        {
+          "text": "Les livres avec DRM, dont la plupart des achats Kindle : « Ce livre est protégé (DRM) et ne peut pas être ouvert »."
+        },
+        {
+          "text": "Les livres KFX, format des achats Kindle récents : « Les livres KFX ne sont pas pris en charge »."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mes surlignages Kindle sont-ils transférés ?",
+      "a": "Non. Kindle conserve les surlignages séparément du fichier du livre. Ceux que vous créez dans l’application Livre numérique de GladOffice restent dans votre navigateur et ne sont pas non plus écrits dans les fichiers convertis."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

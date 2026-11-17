@@ -1,0 +1,56 @@
+{
+  "title": "PNG kostenlos in AVIF umwandeln, mit Transparenz | GladOffice",
+  "description": "Wandeln Sie PNG lokal in kleine AVIF-Dateien mit Transparenz um. In jedem Browser, mit wählbarer Qualität. Kostenlos, ohne Konto. Antworten.",
+  "h1": "PNG in AVIF umwandeln",
+  "lead": "Verkleinern Sie PNG-Grafiken und Screenshots mit AVIF und behalten Sie ihren transparenten Hintergrund.",
+  "app": "image",
+  "why": {
+    "h2": "Warum PNG in AVIF umwandeln?",
+    "text": "PNG-Dateien mit Fotos, Illustrationen und großen Screenshots benötigen viel Speicher. AVIF behält Transparenz bei und erzeugt meist viel kleinere Dateien, was Websites und Apps zugutekommt."
+  },
+  "steps": [
+    {
+      "title": "Die PNG öffnen",
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.png`-Datei."
+    },
+    {
+      "title": "Als AVIF speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **AVIF-Bild (.avif)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 60 sowie die resultierende Dateigröße. Drücken Sie **OK** und wählen Sie den Speicherort. Der Encoder wird beim ersten Speichern als AVIF geladen; ein großes Bild benötigt einige Sekunden."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparenz: Der Encoder erhält jeden Pixel mit seinem Alphawert."
+    },
+    {
+      "text": "Alle sichtbaren Ebenen, zu einem Bild zusammengefügt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AVIF ist bei der gewählten Qualität verlustbehaftet (anfangs 60). Scharfer Text und feine Linien können weicher werden."
+    },
+    {
+      "text": "Eine 16-Bit-PNG wird mit 8 Bit pro Kanal geschrieben."
+    },
+    {
+      "text": "In der PNG gespeicherter Text (Titel, Autor, Software) wird nicht übernommen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Grafiken, Screenshots und Fotos",
+      "paragraphs": [
+        "AVIF bringt bei Fotos und weichen Illustrationen die größte Ersparnis. Für pixelgenaue Screenshots, Symbole und Pixelgrafik ist verlustfreies PNG möglicherweise die bessere Wahl, da verlustbehaftetes AVIF nicht exakt ist.",
+        "Programme, die AVIF noch nicht lesen, können weiterhin die PNG verwenden. Bewahren Sie sie deshalb als Original auf."
+      ]
+    }
+  ],
+  "related": [
+    "convert/jpg-to-avif",
+    "convert/png-to-webp",
+    "convert/avif-to-png",
+    "formats/png",
+    "formats/avif"
+  ]
+}

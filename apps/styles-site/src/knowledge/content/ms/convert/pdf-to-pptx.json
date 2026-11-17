@@ -1,0 +1,74 @@
+{
+  "title": "Tukar PDF ke PowerPoint percuma, boleh edit | GladOffice",
+  "description": "Tukar setiap halaman PDF menjadi slaid PowerPoint boleh edit pada peranti anda. Kotak teks, jadual dan bentuk kekal boleh edit. Percuma, tanpa muat naik.",
+  "h1": "Tukar PDF ke PowerPoint",
+  "lead": "Hasilkan dek `.pptx` daripada PDF, satu slaid bagi setiap halaman, dengan teks yang boleh anda edit.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa menukar PDF ke PowerPoint",
+    "text": "Persembahan sering dikongsi sebagai PDF. Apabila anda perlu membentangkannya semula, mengemas kini angka atau menggunakan semula beberapa halaman dalam dek sendiri, anda memerlukannya kembali sebagai slaid."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF anda",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih **Buka PDF**, atau lepaskan fail `.pdf` pada tetingkap."
+    },
+    {
+      "title": "Tukar ke PowerPoint",
+      "text": "Pilih Tukar › Ke PowerPoint. Anda melihat halaman yang sedang ditukar dan boleh membatalkannya."
+    },
+    {
+      "title": "Simpan dek",
+      "text": "Pilih tempat untuk menyimpan `<name>.pptx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu slaid bagi setiap halaman, dan saiz slaid ialah saiz halaman. Halaman menegak menghasilkan slaid menegak."
+    },
+    {
+      "text": "Setiap blok teks menjadi kotak teks tersendiri di tempat asalnya pada halaman."
+    },
+    {
+      "text": "Jadual menjadi jadual PowerPoint sebenar, dengan sel digabungkan dan isian."
+    },
+    {
+      "text": "Bentuk berisi, termasuk yang membulat, menjadi bentuk PowerPoint di belakang teks."
+    },
+    {
+      "text": "Imej pada halaman."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman yang saiznya berbeza daripada halaman pertama diskalakan kepada saiz halaman pertama dan dipusatkan, kerana dek mempunyai satu saiz slaid."
+    },
+    {
+      "text": "Halaman imbasan dikenal pasti dengan OCR, dan teks menggantikan imej halaman. Halaman yang tiada perkataan ditemui oleh OCR kekal sebagai satu imej memenuhi slaid."
+    },
+    {
+      "text": "Fon dipadankan dengan fon Windows dan macOS yang biasa, jadi teks mungkin sedikit lebih lebar atau sempit daripada dalam PDF."
+    },
+    {
+      "text": "Animasi, peralihan dan nota pembentang tiada dalam PDF, jadi dek tidak memilikinya."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah ia berfungsi pada PDF imbasan?",
+      "a": "Ya. Ke PowerPoint menjalankan OCR pada salinan halaman imbasan dan meletakkan teks dalam kotak teks boleh edit. Ia membaca bahasa Inggeris dan bahasa antara muka; untuk bahasa lain, jalankan Tukar › Kenali teks dahulu."
+    },
+    {
+      "q": "Bolehkah saya menukar beberapa halaman sahaja?",
+      "a": "Ke PowerPoint menukar seluruh PDF. Simpan halaman yang anda perlukan sebagai PDF baharu melalui Halaman › Ekstrak dahulu, kemudian tukar fail itu."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

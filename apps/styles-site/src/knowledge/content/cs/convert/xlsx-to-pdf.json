@@ -1,0 +1,85 @@
+{
+  "title": "Excel XLSX do PDF zdarma, s označitelným textem | GladOffice",
+  "description": "Exportujte list Excelu do PDF v prohlížeči. Oblast tisku, názvy, záhlaví a měřítko se zachovají, prohledávatelný text a vložená písma. Bez nahrávání.",
+  "h1": "Převést Excel do PDF",
+  "lead": "Převeďte list sešitu `.xlsx` na PDF rozvržené jako pro tisk. Text v PDF je skutečný text, který můžete označovat a hledat.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převést tabulku do PDF",
+    "text": "PDF vypadá stejně na každé obrazovce i tiskárně a nelze ho omylem změnit. Zprávy, faktury a ceníky se obvykle posílají jako PDF, aby čtenář nepotřeboval Excel a viděl stránky podle vašeho rozvržení."
+  },
+  "steps": [
+    {
+      "title": "Otevřete sešit",
+      "text": "Na této stránce stiskněte **Otevřít Tabulku** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.xlsx` do okna a klikněte na kartu požadovaného listu."
+    },
+    {
+      "title": "Nastavte stránky",
+      "text": "Na kartě Rozložení stránky zkontrolujte Orientaci, Velikost, Okraje, Oblast tisku a Přizpůsobit měřítko. Použije se původní nastavení stránky sešitu beze změny."
+    },
+    {
+      "title": "Exportujte PDF",
+      "text": "Zvolte Soubor › Exportovat PDF… a vyberte, kam soubor uložit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Oblast tisku, názvy opakované na každé stránce, měřítko a přizpůsobení stránce, mřížka a záhlaví, pokud jsou nastavené pro tisk."
+    },
+    {
+      "text": "Záhlaví a zápatí s obrázky, čísly a počtem stránek a odlišnými záhlavími první a sudých stránek."
+    },
+    {
+      "text": "Výplně, okraje, grafy a obrázky přesně podle vykreslení."
+    },
+    {
+      "text": "Šířky sloupců Excelu: dlouhý text nikdy nerozšíří sloupec a nezalomený text přetéká do prázdných sousedních buněk jako na obrazovce."
+    },
+    {
+      "text": "Skutečný text v písmech listu vložených tak, aby PDF vypadalo všude stejně, a prohledávatelný."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Exportuje se pouze aktivní list."
+    },
+    {
+      "text": "Do jednoho exportu se vejde nejvýše 50 000 buněk. Větší list potřebuje menší Oblast tisku a aplikace to oznámí."
+    },
+    {
+      "text": "Každá stránka je obrázkem výplní, čar, grafů a obrázků s textem nad ním, takže soubor je větší než při použití samotného textu a čar."
+    },
+    {
+      "text": "Otočený či svislý text a text uvnitř grafů zůstává součástí obrázku stránky, takže ho nelze označovat."
+    },
+    {
+      "text": "Písmo, které GladOffice nedokáže vložit, se nahradí podobným řezem Liberation nebo Carlito a stavová zpráva ho uvede."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jak se rozdělují stránky",
+      "paragraphs": [
+        "Řádky se mezi stránky nikdy nerozdělují. Sloupce, které se nevejdou na šířku stránky, přejdou na další stránky, nejprve dolů a potom doprava, jak Excel tiskne ve výchozím nastavení. Každá oblast tisku začíná novou stránku.",
+        "Chcete-li široký list vměstnat na méně stránek, nastavte Rozložení stránky › Přizpůsobit měřítko › Šířka na 1 stránku nebo přepněte Orientaci na Na šířku."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jak dostanu všechny listy sešitu do jednoho PDF?",
+      "a": "Exportujte každý list přes Soubor › Exportovat PDF… a potom soubory spojte pomocí Sloučit soubory v [aplikaci PDF](apps/pdf). Aplikace PDF také přijímá soubory `.xlsx` přímo a převádí je stejným způsobem."
+    },
+    {
+      "q": "Jakou velikost papíru PDF používá?",
+      "a": "Tu nastavenou v sešitu. Sešit bez velikosti papíru používá A4 na výšku při 100 %. Změňte ji přes Rozložení stránky › Velikost."
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

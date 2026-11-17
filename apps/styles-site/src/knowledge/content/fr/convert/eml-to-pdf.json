@@ -1,0 +1,73 @@
+{
+  "title": "Convertir EML en PDF gratuitement, sans envoi | GladOffice",
+  "description": "Enregistrez un e-mail EML en PDF avec objet, en-têtes, noms des pièces jointes et texte recherchable. Créé sur votre appareil. Gratuit, sans envoi.",
+  "h1": "Convertir EML en PDF",
+  "lead": "Transformez un e-mail enregistré en PDF à classer, imprimer ou transmettre.",
+  "app": "email",
+  "why": {
+    "h2": "Pourquoi convertir EML en PDF",
+    "text": "Un EML exige un logiciel de messagerie, dont dépend son apparence. Un PDF s’ouvre sur tout appareil, s’imprime partout de la même façon et se classe avec vos autres documents."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre EML",
+      "text": "Appuyez sur **Ouvrir E-mail** sur cette page, puis choisissez le fichier `.eml`. Le message s’ouvre avec ses en-têtes, son corps et ses pièces jointes."
+    },
+    {
+      "title": "Enregistrez au format PDF",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Document PDF (.pdf)**. L’outil d’écriture PDF ne se charge qu’à ce moment-là."
+    },
+    {
+      "title": "Enregistrez aussi les pièces jointes",
+      "text": "Le PDF ne répertorie que les noms des pièces jointes. Appuyez sur **Enregistrer** à côté de chaque pièce à conserver avec lui."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L’objet comme titre, puis De, À, Cc et la date dans votre langue."
+    },
+    {
+      "text": "Les noms des pièces jointes, sur une ligne."
+    },
+    {
+      "text": "Le texte du message : le corps en texte brut ou, à défaut, le texte du corps HTML, avec ses paragraphes et sauts de ligne."
+    },
+    {
+      "text": "Du véritable texte en Noto Sans et ses polices de remplacement, recherchable et copiable."
+    }
+  ],
+  "changes": [
+    {
+      "text": "La mise en page HTML n’est pas conservée : couleurs, colonnes, tableaux et images du corps ne sont pas dessinés. Le PDF ne contient que le texte."
+    },
+    {
+      "text": "Les liens deviennent du texte brut : leurs mots restent, pas l’adresse web sous-jacente."
+    },
+    {
+      "text": "Les pièces jointes ne sont pas incorporées au PDF."
+    },
+    {
+      "text": "Les pages sont en A4 avec des marges fixes. Aucun choix de format de papier n’est proposé."
+    },
+    {
+      "text": "Les autres en-têtes, comme Reply-To et Message-ID, sont absents du PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Cela fonctionne-t-il pour le chinois, l’arabe ou d’autres écritures ?",
+      "a": "Oui. Le PDF utilise Noto Sans avec des polices de remplacement pour les autres écritures. Un caractère qu’aucune police ne sait dessiner est omis."
+    },
+    {
+      "q": "Puis-je réunir plusieurs e-mails dans un PDF ?",
+      "a": "Pas en une seule étape. Enregistrez chaque message en PDF, puis réunissez-les avec Accueil › Créer › Combiner dans l’[application PDF](apps/pdf)."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

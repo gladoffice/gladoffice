@@ -1,0 +1,81 @@
+{
+  "title": "XML do JSON zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeďte XML na JSON s atributy jako klíči @name a opakovanými prvky jako poli. Zdarma, bez nahrávání. Přesná pravidla mapování a vynechané části.",
+  "h1": "Převod XML na JSON",
+  "lead": "Převeďte XML, datový kanál nebo export na JSON pro skript či webovou aplikaci. Mapování dodržuje pevná pravidla uvedená níže.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převádět XML na JSON",
+    "text": "Mnoho starších systémů, datových kanálů a exportů vytváří XML, zatímco většina webových API a kódu JavaScriptu pracuje s JSON. Převod vás zbaví nutnosti procházet strom XML v kódu."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor XML",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text**, zvolte Soubor › Otevřít… a vyberte soubor `.xml`, nebo ho přetáhněte do okna."
+    },
+    {
+      "title": "Uložte jako JSON",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **JSON (.json)**."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "JSON se zapíše jako nový soubor; karta zůstane na vašem XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kořenový prvek jako jediný klíč objektu JSON."
+    },
+    {
+      "text": "Atributy jako klíče začínající `@`: `id=\"1\"` se změní na `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Podřízené prvky podle názvu. Prvky se stejným názvem se změní na pole."
+    },
+    {
+      "text": "Text jako prostý řetězec u prvku obsahujícího jen text nebo jako `#text` vedle atributů a podřízených prvků."
+    },
+    {
+      "text": "Oddíly CDATA jako součást textu prvku."
+    },
+    {
+      "text": "Předpony jmenných prostorů v názvech, například `dc:title`, a atributy `xmlns` jako klíče `@xmlns`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Každá hodnota je řetězec. `<count>3</count>` se změní na `\"3\"`, ne na číslo 3."
+    },
+    {
+      "text": "Komentáře, instrukce pro zpracování a deklarace typu dokumentu se vynechají."
+    },
+    {
+      "text": "Mezery a zalomení řádků kolem textu se oříznou."
+    },
+    {
+      "text": "Ve smíšeném obsahu, například odstavci s `<b>` uvnitř, se textové části spojí do jednoho `#text` a jejich pozice mezi podřízenými prvky se ztratí."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jeden prvek, nebo pole",
+      "paragraphs": [
+        "Prvek vyskytující se jednou se změní na objekt či řetězec. Když se stejný název pod jedním rodičem objeví dvakrát nebo vícekrát, vznikne pole. Dva soubory XML se stejnou strukturou tak mohou vytvořit jiný JSON: seznam s jedním `<book>` vytvoří objekt, se dvěma pole. Kód čtoucí JSON by měl přijmout obě varianty."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Co se stane, pokud XML není správně utvořené?",
+      "a": "Nic se nezapíše. Stavový řádek zobrazí `Neuloženo jako JSON:` a zprávu parseru prohlížeče s řádkem a sloupcem."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "title": "WAV na MP3 zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte WAV na MP3 na svém zařízení: stereo, 192 kbit/s, zachovaná vzorkovací frekvence. Zdarma, bez nahrávání a účtu. Postup, změny a odpovědi.",
+  "h1": "Převod WAV na MP3",
+  "lead": "Zmenšete velkou nahrávku WAV tak, aby šla poslat nebo zveřejnit online.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět WAV na MP3",
+    "text": "WAV ukládá každý vzorek bez komprese: přibližně 10 MB na minutu stereofonního zvuku v kvalitě CD. MP3 při 192 kbit/s má asi 1,4 MB za minutu a hraje téměř na každém zařízení, takže je obvyklou volbou pro sdílení, podcasty a weby."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor WAV",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.wav`."
+    },
+    {
+      "title": "Uložte jako MP3",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Celá délka zvuku bez přidaného ticha na začátku či konci: MP3 zaznamená zpoždění kodéru a výplň, aby je přehrávače ořízly."
+    },
+    {
+      "text": "Vzorkovací frekvence 32, 44,1 nebo 48 kHz."
+    },
+    {
+      "text": "Oba kanály stereofonního WAV."
+    },
+    {
+      "text": "Vaše úpravy: uložené MP3 je mix všech stop s jejich hlasitostí, ztlumením a sólem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 je ztrátové. Soubor se kóduje při konstantních 192 kbit/s a část detailů se nenávratně ztratí."
+    },
+    {
+      "text": "Jakákoli jiná vzorkovací frekvence, například 96 kHz, se převzorkuje na 48 kHz."
+    },
+    {
+      "text": "Monofonní WAV se změní na stereofonní MP3 se stejným zvukem v obou kanálech."
+    },
+    {
+      "text": "WAV s více než dvěma kanály zachová jen první dva."
+    },
+    {
+      "text": "Bitová hloubka 24bitového WAV nebo WAV s plovoucí desetinnou čárkou se nepřenese: MP3 vlastní bitovou hloubku nemá."
+    },
+    {
+      "text": "Tagy WAV, například název v bloku `LIST`, se do MP3 nezapisují."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kodér MP3",
+      "paragraphs": [
+        "Aplikace Zvuk používá vlastní malý kodér MP3 sestavený do WebAssembly a načtený z vlastního webu GladOffice při prvním ukládání MP3. Běží v pracovní úloze na pozadí, takže editor reaguje i při kódování dlouhého souboru. Funguje v každém současném prohlížeči."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/wav-to-flac",
+    "convert/wav-to-m4a",
+    "convert/flac-to-mp3",
+    "formats/wav",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Mohu spojit více souborů WAV do jednoho MP3?",
+      "a": "Ano. Otevřete první soubor, stiskněte Spojit a přidejte každý další za konec, potom uložte jako MP3."
+    }
+  ]
+}

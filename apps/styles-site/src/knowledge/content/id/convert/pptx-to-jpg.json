@@ -1,0 +1,60 @@
+{
+  "title": "Ubah slide PowerPoint ke JPG gratis tanpa unggahan | GladOffice",
+  "description": "Simpan slide PPTX sebagai JPG di browser. Berkas lebih kecil dari PNG, pada 1x, 2x, atau 3x ukuran slide. Gratis, tanpa unggahan atau akun. Langkah dan jawaban.",
+  "h1": "Ubah slide PowerPoint ke JPG",
+  "lead": "Jadikan slide sebagai JPG yang cukup kecil untuk dikirim lewat surel atau diposting.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa menyimpan slide sebagai JPG",
+    "text": "JPG kecil dan diterima setiap perangkat, situs, serta aplikasi. Cocok untuk slide berfoto, dan thumbnail untuk situs, daftar, atau pesan."
+  },
+  "steps": [
+    {
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih presentasi, kemudian klik slide yang diinginkan pada panel slide."
+    },
+    {
+      "title": "Pilih JPG",
+      "text": "Pilih File › Ekspor desain lalu pilih **JPG**. Atur Kualitas ke 1x, 2x, atau 3x dan Halaman ke **Halaman saat ini** atau **Semua**."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor**. Satu slide menghasilkan `.jpg`; semua slide menghasilkan satu ZIP berisi gambar `.jpg`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tampilan dan ukuran slide: slide 16:9 berukuran 1920 × 1080 px pada 1x dan 3840 × 2160 pada 2x."
+    },
+    {
+      "text": "Warna atau gambar latar milik slide sendiri."
+    },
+    {
+      "text": "Teks digambar dengan font slide, yang dibawa ekspor ke gambar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kompresi JPG lossy. Gambar ditulis pada kualitas 0.92, sehingga tepian teks halus bisa sedikit buram."
+    },
+    {
+      "text": "JPG tidak memiliki transparansi. Bagian slide yang tembus pandang diisi putih."
+    },
+    {
+      "text": "Dengan **Semua**, slide menjadi satu ZIP, `deck-jpg.zip`, berisi `deck-01.jpg`, `deck-02.jpg`, dan seterusnya."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-png",
+    "convert/pptx-to-pdf",
+    "convert/jpg-to-pdf",
+    "formats/jpg",
+    "formats/pptx"
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya memilih kualitas JPG?",
+      "a": "Belum. Kualitas tetap 0.92. Pengaturan Kualitas dalam dialog menetapkan ukuran gambar, 1x hingga 3x."
+    }
+  ]
+}

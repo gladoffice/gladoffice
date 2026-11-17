@@ -1,0 +1,59 @@
+{
+  "title": "VCF-contacten gratis naar Excel (XLSX) omzetten | GladOffice",
+  "description": "Exporteer vCard-contacten naar Excel met één rij per contact. Telefoonnummers blijven tekst, dus voorloopnullen en plustekens blijven. Gratis, in je browser.",
+  "h1": "VCF naar Excel omzetten",
+  "lead": "Zet een contactenbestand om naar een Excel-werkmap met één rij per contact en vette koppen. GladOffice schrijft de werkmap.",
+  "app": "calendar",
+  "why": {
+    "h2": "Waarom VCF naar Excel omzetten",
+    "text": "In een werkmap kun je een heel adresboek tegelijk bekijken, duplicaten vinden, kolommen toevoegen en de lijst delen met mensen die je contactprogramma niet gebruiken."
+  },
+  "steps": [
+    {
+      "title": "Je VCF openen",
+      "text": "Druk op **Agenda en contacten openen** op deze pagina en kies het `.vcf`-bestand dat uit je telefoon of contactprogramma is geëxporteerd."
+    },
+    {
+      "title": "Opslaan als XLSX",
+      "text": "Kies Bestand › Opslaan als…, selecteer **Excel-werkmap (.xlsx)** en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eén werkblad met de naam Contacten, in je interfacetaal, met één rij per kaart."
+    },
+    {
+      "text": "De kolommen Naam, Organisatie, Functie, Telefoons, E-mails, Adressen, Verjaardag en Notitie, met de koprij vetgedrukt."
+    },
+    {
+      "text": "Telefoonnummers als tekst, zodat voorloopnullen en plustekens blijven zoals geschreven."
+    },
+    {
+      "text": "Notities met meerdere regels in één cel en tekens zoals `<` en `&` in namen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Meerdere telefoons, e-mails of adressen van één contact delen een cel, gescheiden door puntkomma's, zonder hun typen."
+    },
+    {
+      "text": "Contactfoto's en websites zitten niet in de werkmap."
+    },
+    {
+      "text": "Verjaardagen zijn tekst zoals de kaart die schreef, geen Excel-datums."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Hoeveel contacten kan één bestand bevatten?",
+      "a": "GladOffice stelt geen limiet aan het aantal kaarten; elke kaart wordt een rij."
+    }
+  ]
+}

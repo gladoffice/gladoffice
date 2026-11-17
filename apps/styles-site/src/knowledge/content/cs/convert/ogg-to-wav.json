@@ -1,0 +1,64 @@
+{
+  "title": "OGG na WAV zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte Ogg Vorbis či Ogg Opus na nekomprimovaný WAV na svém zařízení, 16 či 24 bitů. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
+  "h1": "Převod OGG na WAV",
+  "lead": "Rozbalte soubor Ogg do WAV, který přijme každý audio a video editor.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět OGG na WAV",
+    "text": "Zvukové efekty a hudba z her, bezplatných zvukových knihoven a webových projektů často přicházejí jako Ogg. Mnoho editorů, samplerů a videoprogramů přijímá WAV, ale ne Ogg."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor OGG",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.ogg`."
+    },
+    {
+      "title": "Uložte jako WAV",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk WAV, 16bitový (.wav)** a uložte."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Zvuk tak, jak se dekóduje, bez dalších ztrát."
+    },
+    {
+      "text": "Vzorkovací frekvence souboru Ogg Vorbis; Ogg Opus se dekóduje při 48 kHz."
+    },
+    {
+      "text": "Všechny kanály: mono zůstane mono a prostorový soubor si ponechá všechny kanály."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV je mnohonásobně větší, přibližně 10 MB za minutu sterea při 44,1 kHz a 16 bitech."
+    },
+    {
+      "text": "Komentáře Vorbis (název, interpret) se nekopírují."
+    },
+    {
+      "text": "Detaily odstraněné kodérem Ogg se nevrátí."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis a Opus",
+      "paragraphs": [
+        "Aplikace Zvuk zjistí, jaký kodek soubor `.ogg` obsahuje, a otevře ho při správné frekvenci: Vorbis při vlastní frekvenci, například 44,1 kHz, Opus při 48 kHz. Oba se otevřou tam, kde je prohlížeč dekóduje; jinak karta zobrazí „Tento prohlížeč nedokáže dekódovat“ a název souboru."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-wav",
+    "formats/ogg",
+    "formats/wav"
+  ],
+  "faq": [
+    {
+      "q": "Mám vybrat 16 nebo 24 bitů?",
+      "a": "Pro zvuk dekódovaný z Ogg stačí 16 bitů. Vyberte 24 bitů, pokud je editor vyžaduje."
+    }
+  ]
+}

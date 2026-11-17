@@ -1,0 +1,59 @@
+{
+  "title": "Đổi danh bạ VCF sang Excel (XLSX) miễn phí | GladOffice",
+  "description": "Xuất liên hệ vCard sang sổ làm việc Excel, mỗi liên hệ một hàng. Số điện thoại giữ dạng văn bản nên không mất số không đầu và dấu cộng. Miễn phí.",
+  "h1": "Đổi VCF sang Excel",
+  "lead": "Đổi tệp danh bạ thành sổ làm việc Excel với mỗi liên hệ một hàng và tiêu đề đậm. GladOffice ghi sổ làm việc.",
+  "app": "calendar",
+  "why": {
+    "h2": "Vì sao nên đổi VCF sang Excel",
+    "text": "Trong sổ làm việc, bạn có thể xem toàn bộ sổ địa chỉ cùng lúc, tìm bản trùng, thêm cột và chia sẻ danh sách với người không dùng chương trình danh bạ của bạn."
+  },
+  "steps": [
+    {
+      "title": "Mở VCF",
+      "text": "Nhấn **Mở Lịch và liên hệ** trên trang này, rồi chọn tệp `.vcf` đã xuất từ điện thoại hoặc chương trình danh bạ."
+    },
+    {
+      "title": "Lưu dưới dạng XLSX",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Sổ làm việc Excel (.xlsx)** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Một trang tính có tên Danh bạ, bằng ngôn ngữ giao diện của bạn, với mỗi thẻ một hàng."
+    },
+    {
+      "text": "Các cột Tên, Tổ chức, Chức danh, Điện thoại, Email, Địa chỉ, Sinh nhật và Ghi chú, với hàng tiêu đề in đậm."
+    },
+    {
+      "text": "Số điện thoại ở dạng văn bản, nên số không ở đầu và dấu cộng giữ nguyên như đã ghi."
+    },
+    {
+      "text": "Ghi chú nhiều dòng trong một ô và ký tự như `<` và `&` trong tên."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nhiều số điện thoại, email hoặc địa chỉ của một liên hệ chung một ô, phân tách bằng dấu chấm phẩy, không kèm loại."
+    },
+    {
+      "text": "Ảnh liên hệ và trang web không có trong sổ làm việc."
+    },
+    {
+      "text": "Sinh nhật là văn bản theo cách thẻ ghi, không phải ngày tháng Excel."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Một tệp chứa được bao nhiêu liên hệ?",
+      "a": "GladOffice không đặt giới hạn số thẻ; mỗi thẻ thành một hàng."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "title": "Ubah PowerPoint ke HTML gratis, bisa luring | GladOffice",
+  "description": "Jadikan PPTX satu HTML yang memutar slide di browser apa pun, dengan animasi dan transisi. Gratis, tanpa unggahan atau akun. Langkah dan tombol.",
+  "h1": "Ubah PowerPoint ke HTML",
+  "lead": "Buat halaman web yang menayangkan presentasi Anda di browser apa pun, beserta animasi dan transisi, tanpa memerlukan perangkat lunak presentasi.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa menjadikan presentasi HTML",
+    "text": "HTML terbuka di setiap browser pada setiap perangkat. Anda bisa menaruhnya di situs, intranet, atau platform pembelajaran, atau mengirim sebagai satu berkas yang menayangkan dirinya sendiri."
+  },
+  "steps": [
+    {
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih presentasi."
+    },
+    {
+      "title": "Pilih HTML",
+      "text": "Pilih File › Ekspor desain lalu pilih **HTML** (Presentasi dengan animasi). Untuk presentasi, **Satu berkas HTML** dipilih; pilih **Folder situs (.zip)** jika menginginkan berkas terpisah."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan. Buka berkas di browser untuk mempresentasikan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap slide beserta animasi, kemunculan bertahap, dan transisi, serta suara yang diputar bersamanya."
+    },
+    {
+      "text": "Font, gambar, dan klip video, dibawa di dalam satu berkas, sehingga berfungsi luring dan di komputer lain."
+    },
+    {
+      "text": "Tautan ke slide lain dan ke situs."
+    },
+    {
+      "text": "Bahasa teks slide, dideklarasikan untuk pembaca layar dan mesin pencari."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Morph diputar sebagai efek pudar di luar tayangan milik editor."
+    },
+    {
+      "text": "Halaman menampilkan satu slide sekaligus pada latar hitam, diskalakan ke jendela, dengan bilah progres tipis."
+    },
+    {
+      "text": "Satu berkas dengan video bisa besar, karena semuanya berada di dalamnya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mempresentasikan berkas HTML",
+      "list": [
+        {
+          "text": "Slide berikutnya: Right arrow, Space, Page Down, Enter, atau klik di kanan halaman."
+        },
+        {
+          "text": "Slide sebelumnya: Left arrow, Page Up, Backspace, atau klik di kiri halaman."
+        },
+        {
+          "text": "Slide pertama dan terakhir: Home dan End. Layar penuh: F."
+        },
+        {
+          "text": "Di ponsel atau tablet, geser ke kiri atau kanan."
+        },
+        {
+          "text": "Tambahkan `#5` ke alamat untuk memulai pada slide 5."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apa perbedaan satu berkas dan folder situs?",
+      "a": "Satu berkas memuat semuanya dalam satu `.html`. Folder berupa ZIP dengan `index.html`, CSS, skrip, font, dan gambar sebagai berkas terpisah, yang lebih mudah diedit."
+    },
+    {
+      "q": "Apakah animasi menghormati pengurangan gerakan?",
+      "a": "Secara bawaan, ya. Halaman hasil ekspor membaca pengaturan gerakan penonton dan menampilkan lebih sedikit gerakan jika diminta."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

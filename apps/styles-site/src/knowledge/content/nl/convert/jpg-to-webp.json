@@ -1,0 +1,58 @@
+{
+  "title": "JPG gratis naar WebP voor snellere webpagina’s | GladOffice",
+  "description": "Zet JPG-foto's op je apparaat om naar WebP voor je website. Meestal kleiner bij vergelijkbaar uiterlijk, met instelbare kwaliteit. Gratis, zonder upload.",
+  "h1": "JPG naar WebP omzetten",
+  "lead": "Maak WebP-versies van je foto's voor een website of winkel.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom JPG naar WebP omzetten",
+    "text": "WebP maakt bij hetzelfde uiterlijk meestal een kleiner bestand dan JPG, zodat pagina's sneller laden. Alle actuele browsers tonen WebP en de meeste websitebouwers en contentsystemen accepteren het."
+  },
+  "steps": [
+    {
+      "title": "Open de JPG",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies Bestand › Openen… en selecteer het `.jpg`-bestand. Snijd het nu bij als de pagina een andere vorm nodig heeft."
+    },
+    {
+      "title": "Opslaan als WebP",
+      "text": "Kies Bestand › Opslaan als… en selecteer **WebP-afbeelding (.webp)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, met beginwaarde 90, en de resulterende bestandsgrootte. Druk op **OK** en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het uiterlijk van de foto met de gekozen kwaliteit."
+    },
+    {
+      "text": "Bijsnijden, retoucheren of tekst die je vóór het opslaan hebt toegevoegd."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP heeft kwaliteitsverlies: de foto wordt opnieuw gecomprimeerd en verliest dus wat extra detail."
+    },
+    {
+      "text": "De eigen WebP-encoder van je browser schrijft het bestand. Chrome, Edge en Firefox hebben er een. Safari niet: daar bevat het bestand PNG-gegevens met een `.webp`-naam. Gebruik dus een andere browser voor deze omzetting."
+    },
+    {
+      "text": "De EXIF-gegevens van de foto (opnamedatum, camera, locatie) worden niet gekopieerd en komen daardoor ook niet op je website."
+    },
+    {
+      "text": "Foto's met meer dan 4096 pixels aan de langste zijde worden bij het openen verkleind tot 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WebP of AVIF voor het web",
+      "paragraphs": [
+        "AVIF maakt meestal nog kleinere bestanden dan WebP en actuele browsers tonen het, maar opslaan duurt langer en minder programma's openen het. Zie [JPG naar AVIF](convert/jpg-to-avif). WebP is de veiligere keuze als ook andere programma's het bestand moeten openen."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-webp",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/webp",
+    "formats/jpg"
+  ]
+}

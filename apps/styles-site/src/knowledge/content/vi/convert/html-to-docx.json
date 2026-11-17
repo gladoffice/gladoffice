@@ -1,0 +1,70 @@
+{
+  "title": "Đổi HTML sang Word DOCX miễn phí, giữ bố trí | GladOffice",
+  "description": "Chuyển trang hoặc báo cáo HTML thành Word chỉnh sửa được trong trình duyệt. Tiêu đề, bảng và danh sách thành nội dung Word. Không tải lên hay tải ngoài.",
+  "h1": "Đổi HTML sang DOCX",
+  "lead": "Chuyển trang web đã lưu hoặc báo cáo HTML thành tài liệu Word để chỉnh sửa.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao đổi HTML sang DOCX",
+    "text": "Báo cáo, hóa đơn và câu trả lời AI thường ở dạng HTML. Muốn sửa trong Word, thêm bình luận hoặc giao cho người dùng Word, bạn cần DOCX."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp .html",
+      "text": "Bấm **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.html`, `.htm` vào cửa sổ. Mã và văn bản hiện mã nguồn và xem trước."
+    },
+    {
+      "title": "Xuất sang Word",
+      "text": "Chọn Tệp › Xuất sang Word… rồi chọn nơi lưu `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tiêu đề, đoạn, danh sách và bảng thành nội dung Word thật có thể sửa."
+    },
+    {
+      "text": "Thẻ nội dung, hàng số liệu nổi bật và nền trang được dựng lại thành nội dung Word."
+    },
+    {
+      "text": "Những gì Word không thể biểu đạt, như chuyển sắc, biểu tượng và hộp trang trí, thành ảnh đúng vị trí."
+    },
+    {
+      "text": "Ảnh được lưu trong trang dạng dữ liệu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Không tải gì từ internet nên thiếu ảnh, phông và biểu định kiểu trang liên kết tới ở trang khác."
+    },
+    {
+      "text": "Tập lệnh không chạy nên nội dung do tập lệnh tạo không có trong tài liệu."
+    },
+    {
+      "text": "Chuyển đổi một chiều: Word là tệp mới, HTML giữ nguyên."
+    },
+    {
+      "text": "Trang được dàn theo độ rộng A4 nên bố trí rộng được co vừa."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sửa trang như tài liệu",
+      "paragraphs": [
+        "Bạn cũng có thể mở bằng Tệp › Mở bằng › Tài liệu. [Ứng dụng Tài liệu](apps/doc) đọc cấu trúc văn bản (tiêu đề, danh sách, bảng, liên kết), bỏ định kiểu, tập lệnh và ảnh liên kết. Trang có bảng gộp ô không mở được cách này; hãy dùng Xuất sang Word."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chuyển trực tiếp từ trang web không?",
+      "a": "Không. Trước tiên lưu trang bằng trình duyệt thành HTML, rồi mở trong Mã và văn bản. GladOffice không tải trang từ internet."
+    }
+  ],
+  "related": [
+    "convert/docx-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/docx",
+    "apps/doc"
+  ]
+}

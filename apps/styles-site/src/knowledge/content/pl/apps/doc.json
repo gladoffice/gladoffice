@@ -1,0 +1,113 @@
+{
+  "title": "Darmowy edytor Word online, bez wysyłania | GladOffice",
+  "description": "Pisz i edytuj dokumenty Word w przeglądarce. Otwieraj DOCX, DOC, ODT, RTF, śledź zmiany, eksportuj PDF, HTML lub EPUB. Bez wysyłania i konta.",
+  "h1": "Pisz i edytuj dokumenty Word w przeglądarce",
+  "lead": "Otwieraj pliki DOCX, DOC, ODT i RTF, edytuj z komentarzami i śledzeniem zmian, eksportuj PDF, strony internetowe i e-booki.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "Zapisuje także jako",
+      "text": "`txt`, `md` i `html` przez Plik › Zapisz jako…; zachowują tylko tekst i podstawową strukturę"
+    },
+    {
+      "label": "Starsze formaty",
+      "text": "`doc`, `odt` i `rtf` korzystają z konwertera dokumentów, około 35 MB, pobieranego przy pierwszym otwarciu lub zapisie takiego pliku i zachowywanego do pracy offline"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Otwieranie i zapisywanie plików programie Word",
+      "text": "DOCX, DOCM, DOTX i DOTM otwierają się i zapisują we własnych formatach. Niezmieniane części pliku są zapisywane bez zmian, a każdy zapis kończy się naprawą zapewniającą zgodność z Office."
+    },
+    {
+      "glyph": "history",
+      "title": "Stary Word, OpenDocument i RTF",
+      "text": "Pliki DOC, ODT i RTF otwierają się i zapisują we własnym formacie. Plik › Zapisz jako… konwertuje między nimi a DOCX; DOC, ODT i RTF są na liście tylko wtedy, gdy konwerter może działać w przeglądarce."
+    },
+    {
+      "glyph": "download",
+      "title": "Eksport PDF, obrazów, stron internetowych i e-booków",
+      "text": "Plik › Eksportuj PDF tworzy PDF z prawdziwym, zaznaczalnym tekstem. Eksportuj strony jako obrazy… zapisuje PNG dla każdej strony, a Plik › Eksportuj tworzy stronę HTML, folder witryny lub książkę EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komentarze, śledzenie zmian i porównywanie",
+      "text": "Komentuj i odpowiadaj, rejestruj edycje za pomocą Śledź zmiany, a następnie akceptuj lub odrzucaj je pojedynczo lub wszystkie naraz. Porównaj pokazuje różnice względem innego dokumentu, akapit po akapicie."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Odwołania",
+      "text": "Wstaw spis treści na podstawie nagłówków, przypisy dolne i końcowe, podpisy, cytowania z bibliografią oraz indeks."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Układ strony",
+      "text": "Sekcje mogą mieć własny rozmiar i orientację papieru. Kolumny, nagłówki i stopki z numerami stron, kolor strony, obramowania i znaki wodne są pokazywane tak jak na wydruku."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Równania",
+      "text": "Wstawiaj i edytuj równania. Są rysowane czcionką Cambria Math, jeśli urządzenie ją ma, a w przeciwnym razie STIX Two Math, matematyczną czcionką udostępnianą przez GladOffice."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Pliki chronione hasłem",
+      "text": "Pliki DOCX, DOCM, DOTX i DOTM zaszyfrowane przez Word 2007 lub nowszy albo LibreOffice są odszyfrowywane w przeglądarce po wpisaniu hasła i zachowują je przy zapisie. Inne metody szyfrowania są odrzucane."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Makra są zachowywane, nigdy uruchamiane",
+      "text": "Makra w pliku DOCM lub DOTM są przechowywane jako dane i zapisywane ponownie, ale nigdy się nie uruchamiają. Zapis jako DOCX je usuwa, o czym wcześniej informuje okno Zapisz jako."
+    },
+    {
+      "glyph": "type",
+      "title": "Czcionki na każdym komputerze",
+      "text": "Czcionki GladOffice wyglądają tak samo wszędzie; dostępne są też czcionki zainstalowane na urządzeniu."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML i tekst jako dokumenty",
+      "text": "Otwórz plik Markdown, HTML lub zwykły tekst przez Plik › Otwórz w edytorze › Dokument, aby edytować go jak dokument Word. Polecenie Zapisz zachowuje format pliku; strona HTML jest zapisywana jako prosty, semantyczny HTML."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Pisanie i tłumaczenie z AI",
+      "text": "Po dodaniu dostawcy AI asystent pisze i tłumaczy w dokumencie. Zmiany AI można cofać tak samo jak własne."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otwieranie plików programie Word",
+      "paragraphs": [
+        "Aplikacja Dokument sama układa strony w przeglądarce. Podziały stron mogą wypadać inaczej niż w programie Word, najczęściej gdy na urządzeniu brakuje czcionki wskazanej przez dokument.",
+        "Brakujące Calibri, Cambria i inne czcionki Office są wyświetlane przy użyciu zamienników o tej samej szerokości."
+      ]
+    },
+    {
+      "h2": "Zapisywanie i eksport",
+      "paragraphs": [
+        "Plik › Eksportuj PDF i Drukuj zapisują strony dokładnie jak na podglądzie. Eksport 38-stronicowego dokumentu do PDF zajmuje około pięciu sekund na nieobciążonym komputerze."
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "paragraphs": [
+        "Przy otwieraniu bardzo dużego dokumentu włącza się Tryb czytania; naciśnij Esc, aby go edytować. W dużych dokumentach pisownia nie jest sprawdzana na bieżąco, dopóki nie włączysz jej przez Recenzja › Pisownia."
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

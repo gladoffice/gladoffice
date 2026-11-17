@@ -1,0 +1,61 @@
+{
+  "title": "Tukar JPG kepada AVIF percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar foto JPG kepada fail AVIF padat pada peranti anda, dalam sebarang pelayar. Kualiti pilihan anda, 8-bit, tanpa metadata. Percuma, tanpa akaun.",
+  "h1": "Tukar JPG kepada AVIF",
+  "lead": "Hasilkan versi AVIF foto anda untuk laman web pantas. GladOffice membawa pengekod AVIF sendiri, jadi ini berfungsi dalam sebarang pelayar.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa menukar JPG kepada AVIF",
+    "text": "AVIF biasanya menghasilkan fail lebih kecil daripada JPG dan WebP untuk penampilan sama, jadi halaman dengan banyak foto dimuatkan lebih cepat. Pelayar semasa memaparkan AVIF; banyak program desktop belum membukanya, jadi simpan JPG asal anda."
+  },
+  "steps": [
+    {
+      "title": "Buka JPG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.jpg`."
+    },
+    {
+      "title": "Simpan sebagai AVIF",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej AVIF (.avif)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** memaparkan peluncur dari 1 hingga 100, bermula pada 60, dengan saiz fail yang dihasilkan. Tekan **OK**, kemudian pilih lokasi simpanan. Simpanan AVIF pertama memuatkan pengekod; foto besar mengambil beberapa saat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Penampilan foto, pada kualiti AVIF yang anda pilih."
+    },
+    {
+      "text": "Sebarang suntingan anda, diratakan menjadi satu imej."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AVIF menggunakan mampatan dengan kehilangan data, jadi foto dimampatkan kali kedua."
+    },
+    {
+      "text": "Ia ditulis dengan 8 bit setiap saluran, kedalaman sama seperti JPG."
+    },
+    {
+      "text": "Data EXIF foto (tarikh diambil, kamera, lokasi) tidak disalin."
+    },
+    {
+      "text": "Menyimpan mengambil masa lebih lama daripada JPG atau WebP. Kerja berjalan di latar belakang, jadi halaman tidak membeku."
+    },
+    {
+      "text": "Dialog Kualiti mengukur setiap tetapan menggunakan pengekod sebenar, jadi saiz fail mungkin mengambil sedikit masa untuk muncul bagi foto besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Berfungsi dalam setiap pelayar",
+      "paragraphs": [
+        "GladOffice tidak bergantung pada pelayar untuk menulis AVIF. Ia menyertakan pengekod sendiri: binaan jSquash bagi libavif dan libaom, dikompil kepada WebAssembly dan disediakan dari laman GladOffice sendiri. Ia hanya dimuatkan apabila anda menyimpan AVIF buat kali pertama."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-avif",
+    "convert/jpg-to-webp",
+    "convert/avif-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

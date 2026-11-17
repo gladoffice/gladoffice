@@ -1,0 +1,85 @@
+{
+  "title": "MIDI do MusicXML zdarma v prohlížeči | GladOffice",
+  "description": "Převeďte MIDI na noty MusicXML pro MuseScore, Finale, Sibelius nebo Dorico. Noty se kvantizují a každá změna se zaznamená. Bez nahrávání.",
+  "h1": "Převést MIDI do MusicXML",
+  "lead": "Převeďte noty ze souboru MIDI na zapsanou partituru, kterou otevřou notační programy. Převod zaznamená každou notu, kterou musel posunout.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převést MIDI do MusicXML",
+    "text": "Soubor MIDI říká, které klávesy a kdy se stisknou, ale ne jak je hudba zapsaná. Notační programy importují MusicXML jako skutečnou partituru s již určenými délkami not, ligaturami, hlasy a předznamenáními."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor MIDI",
+      "text": "Na této stránce stiskněte **Otevřít Hudbu a noty**, zvolte Soubor › Otevřít… a vyberte soubor `.mid` nebo `.midi`. Noty se zobrazí v osnovách, jedna osnova pro každou stopu a kanál."
+    },
+    {
+      "title": "Přečtěte zprávu a upravte noty",
+      "text": "**Zpráva o převodu** vypíše podle stopy a taktu noty posunuté na mřížku a vše vynechané. Opravte noty v osnově nebo nastavte tóninu v **Nastavení skladby**, pokud ji soubor neobsahoval."
+    },
+    {
+      "title": "Exportujte MusicXML",
+      "text": "Zvolte Soubor › Export › MusicXML…. Otevřete `.musicxml` ve svém notačním programu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny výšky tónů. Importér nikdy nezmění výšku tónu ani nepřidá notu."
+    },
+    {
+      "text": "Události tempa, taktového označení a předznamenání a předtaktí, která soubor jasně označuje."
+    },
+    {
+      "text": "Noty, které začínají a končí společně, vytvoří jeden akord; překrývající se noty se rozdělí až do osmi hlasů."
+    },
+    {
+      "text": "Pravý pedál jako Ped. a značky uvolnění v přesných časech."
+    },
+    {
+      "text": "Názvy stop a rychlost úhozu každé noty jako její hlasitost přehrávání v MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Každá doba se kvantizuje na šestnáctiny nebo šestnáctinové trioly podle toho, co notám lépe odpovídá. Noty posunuté o více než dvaatřicetinu jsou ve zprávě označené."
+    },
+    {
+      "text": "Délky not se zapisují pomocí největších notových hodnot, podle potřeby spojených ligaturami přes doby a taktové čáry."
+    },
+    {
+      "text": "Soubor bez předznamenání se zapíše v C dur. Exportované MusicXML pojmenuje každou notu černé klávesy s křížkem, například ais místo b."
+    },
+    {
+      "text": "Velký buben, malý buben a hi-hat z bicího kanálu se zapíšou jako noty; ostatní bicí se nepřenesou."
+    },
+    {
+      "text": "Volba klíčů, trámců a směrů nožiček se ponechá notačnímu programu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kvantizace: co aplikace dělá s volným časováním",
+      "paragraphs": [
+        "Noty zahrané na klávesách málokdy padnou přesně na dobu. Pro každou čtvrťovou dobu importér změří vzdálenost not od mřížky šestnáctin a šestnáctinových triol a použije tu, která lépe odpovídá; při shodě zvolí pravidelné šestnáctiny. Potom na tuto mřížku posune začátek a konec každé noty.",
+        "Z importu MIDI nevznikne nic jemnějšího než šestnáctina nebo šestnáctinová triola. Rychlé běhy, například dvaatřicetiny, se sloučí na mřížku a nota, která by zanikla, dostane délku jednoho kroku mřížky; obojí se zaznamená ve zprávě."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč se part levé ruky zobrazuje ve více hlasech?",
+      "a": "Noty, které se překrývají, ale nezačínají a nekončí společně, nemohou sdílet nožičku, takže se rozdělí do samostatných hlasů. Takové překryvy často vznikají při hře legato."
+    },
+    {
+      "q": "Přenesou se nástroje?",
+      "a": "Každá stopa si zachová název a první nástroj, který se uvede v partu MusicXML. Pozdější změny programu se vynechají."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

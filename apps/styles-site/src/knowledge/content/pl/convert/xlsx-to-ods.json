@@ -1,0 +1,62 @@
+{
+  "title": "XLSX na ODS za darmo, OpenDocument | GladOffice",
+  "description": "Zapisz skoroszyt Excela jako OpenDocument (.ods) dla LibreOffice lub wymogu ODF. Działa w przeglądarce przez LibreOffice, bez wysyłania.",
+  "h1": "Konwersja XLSX na ODS",
+  "lead": "Zapisz skoroszyt Excela w otwartym formacie OpenDocument. LibreOffice przygotowany dla przeglądarki zapisuje plik `.ods`.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować XLSX na ODS",
+    "text": "ODS to format arkuszy OpenDocument, standard ISO i domyślny format LibreOffice Calc. Niektóre urzędy, szkoły i przetargi publiczne wymagają plików OpenDocument, a użytkownicy LibreOffice uzyskują najlepszy wynik w jego własnym formacie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz skoroszyt",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.xlsx` w oknie."
+    },
+    {
+      "title": "Wybierz ODS w Zapisz jako",
+      "text": "Wybierz Plik › Zapisz jako… Na liście **Zapisz jako typ** wskaż Arkusz kalkulacyjny OpenDocument (.ods). Okno zaznacza, że ten format zapisuje konwerter dokumentów."
+    },
+    {
+      "title": "Zapisz plik",
+      "text": "Wybierz miejsce zapisu. Za pierwszym razem pobiera się konwerter (około 35 MB). Karta pracuje potem na `.ods`, a Zapisz nadal zapisuje `.ods`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy arkusz, jego wartości i formuły."
+    },
+    {
+      "text": "Formatowanie komórek, przełożone przez LibreOffice na jego własny format."
+    },
+    {
+      "text": "Oryginalny `.xlsx`, pozostawiony bez zmian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Część formatowania może się zmienić: okno Zapisz jako ostrzega o tym przy każdym formacie zapisywanym przez konwerter."
+    },
+    {
+      "text": "Funkcje Excela nieobecne w LibreOffice, takie jak niektóre nowsze funkcje obliczeniowe, mogą nie zostać zachowane."
+    },
+    {
+      "text": "Konwerter nie podaje jeszcze listy elementów, których nie udało się przenieść."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gdy ODS nie ma na liście",
+      "paragraphs": [
+        "Aplikacja pokazuje `.ods` tylko wtedy, gdy konwerter potrafi go zapisać na tej stronie; sprawdza to podczas otwierania skoroszytu. Strona udostępniana bez konwertera lub przeglądarka, która nie może go uruchomić, pokazuje tylko `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xlsx-to-xls",
+    "convert/xlsx-to-pdf",
+    "formats/ods",
+    "formats/xlsx"
+  ]
+}

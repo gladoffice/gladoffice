@@ -1,0 +1,71 @@
+{
+  "title": "DOC na PDF zdarma, staré soubory Word bez nahrávání | GladOffice",
+  "description": "Vytvořte PDF ze starého Word 97–2003 .doc v prohlížeči. Skutečný označitelný text, velikost stránek a záhlaví zůstanou. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod DOC na PDF",
+  "lead": "Převeďte starý dokument Word 97–2003 na PDF, které se otevře všude. DOC se čte a PDF zapisuje uvnitř prohlížeče.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět DOC na PDF",
+    "text": "Staré DOC často pocházejí z archivů, formulářů a dopisů napsaných před rokem 2007. PDF zafixuje jejich stránky, otevře se na každém zařízení bez Word a požaduje jej většina portálů a tiskáren."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor .doc",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.doc` do okna. Konvertor jej změní na upravitelný dokument; poprvé stáhne asi 35 MB."
+    },
+    {
+      "title": "Zkontrolujte stránky",
+      "text": "Prohlédněte dokument nebo zvolte Zobrazení › Náhled stránky, který ukáže stránky přesně jako v PDF. Opravte vše, co se při převodu posunulo."
+    },
+    {
+      "title": "Exportujte PDF",
+      "text": "Zvolte Soubor › Exportovat PDF a vyberte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Velikost a orientace papíru, i když se oddíly liší."
+    },
+    {
+      "text": "Okraje, sloupce, záhlaví a zápatí s čísly stránek, tabulky, obrázky a ohraničení stránek podle rozložení v náhledu."
+    },
+    {
+      "text": "Skutečný text, který můžete označit, kopírovat a hledat."
+    },
+    {
+      "text": "Webové a e-mailové odkazy zůstanou klikatelné."
+    }
+  ],
+  "changes": [
+    {
+      "text": "DOC nejprve čte LibreOffice, takže stará pole, kreslené objekty či neobvyklá rozložení mohou vypadat trochu jinak než ve Word."
+    },
+    {
+      "text": "Písma, která nejsou na zařízení, se vykreslí podobným písmem a aplikace je po exportu uvede."
+    },
+    {
+      "text": "Každá stránka obsahuje pod textem obrázek 192 dpi, takže PDF může být větší než z Word."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Více DOC v jednom PDF",
+      "paragraphs": [
+        "Pro spojení dokumentů otevřete [aplikaci PDF](apps/pdf) a zvolte Domů › Sloučit soubory. Přijímá `.doc`, `.docx`, `.odt` a `.rtf` spolu s PDF a obrázky, rozvrhne každý dokument a vytvoří jedno PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu exportovat jen některé stránky?",
+      "a": "Exportovat PDF zapisuje všechny stránky. Chcete-li ponechat jen některé, otevřete PDF v [aplikaci PDF](apps/pdf) a stránky tam odstraňte či extrahujte."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/doc-to-docx",
+    "formats/doc"
+  ]
+}

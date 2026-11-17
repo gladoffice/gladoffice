@@ -1,0 +1,53 @@
+{
+  "title": "WOFF do WOFF2 zdarma, modernizace webových písem | GladOffice",
+  "description": "Převeďte webové písmo WOFF na WOFF2 v prohlížeči: tabulky se rozbalí ze zlib a znovu zabalí pomocí Brotli. Zdarma, bez nahrávání a účtu, i offline.",
+  "h1": "Převod WOFF na WOFF2",
+  "lead": "Převeďte starší webové písmo do formátu, který dnes prohlížeče upřednostňují. Písmo se rozbalí a znovu zabalí se všemi tabulkami beze změny.",
+  "app": "font",
+  "why": {
+    "h2": "Proč převádět WOFF na WOFF2",
+    "text": "WOFF komprimuje každou tabulku samostatně pomocí zlib. WOFF2 komprimuje celé písmo pomocí Brotli a používají ho současné prohlížeče a služby poskytující písma. Pokud web stále nabízí jen WOFF, přidání WOFF2 dovolí prohlížečům použít novější soubor."
+  },
+  "steps": [
+    {
+      "title": "Otevřete WOFF",
+      "text": "Na této stránce stiskněte **Otevřít Písmo** a vyberte soubor `.woff`. Projděte zobrazení Glyfy a ověřte, že písmo obsahuje znaky, které web potřebuje."
+    },
+    {
+      "title": "Uložte jako WOFF2",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **Webové písmo (.woff2)** a zvolte místo uložení. Zapisovač WOFF2 se načte až teď."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny tabulky písma beze změny: tabulky WOFF se dekomprimují na původní bajty a uloží se do WOFF2 tak, jak jsou."
+    },
+    {
+      "text": "Obrysy TrueType nebo CFF podle původního písma."
+    },
+    {
+      "text": "Název písma, takže pravidla `@font-face` odkazující na rodinu dál fungují."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Blok metadat a blok soukromých dat WOFF se nepřenášejí."
+    },
+    {
+      "text": "Míra zmenšení záleží na písmu. Kompresor Brotli v GladOffice a jeho netransformované tabulky obrysů komprimují méně účinně než kodér společnosti Google, takže úspora oproti WOFF může být malá."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/otf-to-woff2",
+    "convert/woff-to-ttf",
+    "formats/woff",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Mám na webu ponechat WOFF?",
+      "a": "Jen pro velmi staré prohlížeče. V `@font-face` uveďte WOFF2 jako první; prohlížeče, které ho čtou, WOFF nikdy nestáhnou."
+    }
+  ]
+}

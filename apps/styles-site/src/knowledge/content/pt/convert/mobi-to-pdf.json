@@ -1,0 +1,71 @@
+{
+  "title": "Converta MOBI em PDF grátis, sem envio, offline | GladOffice",
+  "description": "Converta e-books MOBI em PDF no navegador: páginas A5, texto selecionável, cada capítulo em nova página, pronto para imprimir. Grátis, sem envio nem conta.",
+  "h1": "Converta MOBI em PDF",
+  "lead": "Transforme um e-book MOBI em PDF com páginas A5 fixas para imprimir, compartilhar ou ler em qualquer dispositivo.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por que converter MOBI em PDF",
+    "text": "Um livro MOBI abre principalmente em Kindles e apps de e-books. Um PDF abre em qualquer navegador, celular e computador, e sempre é impresso com as mesmas páginas."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu MOBI",
+      "text": "Pressione **Abrir E-book** nesta página, selecione o arquivo `.mobi` ou arraste-o para a janela do GladOffice."
+    },
+    {
+      "title": "Salve como PDF",
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Documento PDF (.pdf)**."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "Salve o PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos os capítulos em ordem, cada um começando em nova página."
+    },
+    {
+      "text": "Texto real que você pode selecionar, copiar e pesquisar."
+    },
+    {
+      "text": "Imagens armazenadas no MOBI, títulos, listas, negrito e itálico."
+    },
+    {
+      "text": "Título, autores e idioma nas propriedades do documento PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "As páginas são A5, preto sobre branco na fonte Carlito, independentemente do que o MOBI definiu."
+    },
+    {
+      "text": "Se o MOBI também contém uma parte KF8 mais recente, essa parte é diagramada."
+    },
+    {
+      "text": "Cada página é armazenada como imagem de cerca de 192 dpi com o texto sobreposto, então o PDF é muito maior que o MOBI."
+    },
+    {
+      "text": "Sem marcadores de PDF nem links clicáveis."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso imprimir um livro MOBI?",
+      "a": "Converta primeiro em PDF e depois imprima o PDF. As páginas A5 imprimem bem em papel A5 ou duas por folha em A4 ou Carta."
+    },
+    {
+      "q": "Por que meu MOBI não abre?",
+      "a": "Livros comprados em lojas geralmente têm DRM, que o GladOffice não remove; eles mostram \"Este livro está protegido (DRM) e não pode ser aberto\"."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/azw3-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/mobi",
+    "formats/pdf"
+  ]
+}

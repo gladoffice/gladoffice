@@ -1,0 +1,68 @@
+{
+  "title": "免费在浏览器中将ODS转为XLSX，无需上传 | GladOffice",
+  "description": "在浏览器中将OpenDocument电子表格（.ods）转换为Excel .xlsx，由LibreOffice读取。免费，无需上传、安装或账号。",
+  "h1": "ODS转XLSX",
+  "lead": "将LibreOffice Calc电子表格转换为Excel工作簿，供Excel用户使用。文件由为网页构建的LibreOffice读取。",
+  "app": "sheet",
+  "why": {
+    "h2": "为什么将ODS转为XLSX",
+    "text": "ODS是LibreOffice默认格式，也是许多公共机构发布文件的格式。Excel能打开，但格式可能变化，许多在线表单和业务工具也只接受`.xlsx`。先转换可在发送前检查结果。"
+  },
+  "steps": [
+    {
+      "title": "打开ODS文件",
+      "text": "点击本页的**打开表格**，然后选择文件 › 打开…，或将`.ods`文件拖放到窗口中。首次使用需下载约35 MB的电子表格转换器。"
+    },
+    {
+      "title": "检查工作表",
+      "text": "浏览各张工作表。你看到的内容就是`.xlsx`将保留的内容。"
+    },
+    {
+      "title": "另存为XLSX",
+      "text": "选择文件 › 另存为…，选择Excel工作簿(.xlsx)，然后选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "所有工作表及其值和公式。"
+    },
+    {
+      "text": "由创建此格式的LibreOffice读取的样式、合并单元格和列宽。"
+    },
+    {
+      "text": "保存`.xlsx`前所作的所有编辑。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "不保留LibreOffice Basic宏，因为`.xlsx`不能存储宏。"
+    },
+    {
+      "text": "转换器目前不会列出未保留的内容，因此保存后请检查图表和特殊格式。"
+    },
+    {
+      "text": "转换器无法运行时，文件会作为新的`.xlsx`打开，只保留值、公式和日期格式。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "继续使用ODS",
+      "paragraphs": [
+        "你也可以编辑`.ods`并保存为`.ods`，保存通过同一转换器写回原格式。另存为`.xlsx`后，选项卡编辑新文件，并继续保存为`.xlsx`。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-ods",
+    "convert/ods-to-csv",
+    "convert/xls-to-xlsx",
+    "formats/ods",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "公式还能在Excel中计算吗？",
+      "a": "转换器将公式写入`.xlsx`，表格应用会重新计算。使用LibreOffice独有函数的公式可能在Excel中显示错误。"
+    }
+  ]
+}

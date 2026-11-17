@@ -1,0 +1,123 @@
+{
+  "title": "Vector SVG: vẽ và tạo đồ họa chuyển động | GladOffice",
+  "description": "Vẽ hình và đường vectơ, tạo chuyển động bằng khung hình chính, gắn xương nhân vật, xuất SVG, PNG, Lottie, MP4 hoặc GIF trong trình duyệt.",
+  "h1": "Vẽ và tạo chuyển động SVG trong trình duyệt",
+  "lead": "Vẽ bằng hình dạng, đường dẫn và văn bản, rồi tạo chuyển động trên dòng thời gian. Tệp lưu là `.svg` thông thường mà mọi trình duyệt hiển thị và phát được; trình chỉnh sửa Vector SVG mở lại cùng các khung hình chính.",
+  "fan": [
+    "png",
+    "gif",
+    "svg",
+    "json",
+    "mp4"
+  ],
+  "glance": [
+    {
+      "label": "Chế độ",
+      "text": "**Thiết kế** cho hình vẽ, **Hoạt ảnh** cho dòng thời gian"
+    },
+    {
+      "label": "Bản vẽ mới",
+      "text": "Bảng vẽ trắng 800 × 600 hoặc một trong khoảng 40 mẫu tại Tệp › Mới từ mẫu…"
+    },
+    {
+      "label": "Xuất",
+      "text": "SVG tĩnh và động, PNG, Lottie, dotLottie, video MP4 hoặc WebM, GIF động và chuỗi khung hình"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Hình dạng, đường dẫn và văn bản",
+      "text": "Vẽ hình chữ nhật, elip, đường thẳng, đa giác, đường bút và văn bản, rồi nhóm chúng. Sửa điểm trên đường bằng công cụ Nút, dưới dạng điểm góc, mượt hoặc đối xứng."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Kết hợp hình dạng",
+      "text": "Hợp nhất, Trừ, Giao nhau và Loại trừ biến hai hay nhiều hình thành một đường dẫn, từ menu Chỉnh sửa hoặc các nút cạnh Căn chỉnh."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Căn khớp và đường dẫn hướng",
+      "text": "Khi di chuyển hoặc đổi kích thước, cạnh và tâm căn khớp vào hình khác và bảng vẽ, kèm đường dẫn hướng. Giữ Ctrl (⌘ trên Mac) để đặt tự do. Xem › Căn khớp tắt tính năng này."
+    },
+    {
+      "glyph": "clock",
+      "title": "Hoạt ảnh bằng khung hình chính",
+      "text": "Trong Hoạt ảnh, thay đổi tại đầu phát ghi một khung hình chính. Vị trí, góc xoay, tỷ lệ, độ mờ đục, màu tô và viền, độ rộng viền, vẽ đường và chính hình dạng đường đều chuyển động được, mỗi mục có đường cong tốc độ riêng."
+    },
+    {
+      "glyph": "bone",
+      "title": "Xương cho nhân vật",
+      "text": "Dựng bộ xương bằng công cụ **Xương**, gắn các phần nhân vật vào xương, tạo dáng tay hoặc chân bằng cách kéo đích IK."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Lặp hoặc phát một lần",
+      "text": "Cài đặt **Lặp lại** quyết định hoạt ảnh của tệp đã lưu lặp mãi hay phát một lần rồi dừng ở khung cuối."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Nhập và xuất Lottie",
+      "text": "Xuất Lottie JSON hoặc tệp `.lottie` (dotLottie) cho ứng dụng và website, nhập hoạt ảnh Lottie qua Tệp › Nhập Lottie…."
+    },
+    {
+      "glyph": "film",
+      "title": "Video và GIF",
+      "text": "Hoạt ảnh xuất thành video MP4 hoặc WebM, GIF động hoặc ZIP gồm khung PNG, được vẽ từng khung từ đúng dòng thời gian bạn thấy."
+    },
+    {
+      "glyph": "type",
+      "title": "Văn bản đi cùng tệp",
+      "text": "Xuất SVG có thể nhúng phông cần dùng hoặc chuyển văn bản thành đường nét, để hiển thị giống nhau trên thiết bị thiếu phông."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Đặt ảnh",
+      "text": "Tệp › Chèn hình ảnh…, thả hoặc dán ảnh sẽ thêm PNG, JPEG, WebP, GIF hoặc SVG. Ảnh được giữ bên trong bản vẽ nên vẫn chỉ có một tệp."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Lưu ghi `.svg` thuần. Hoạt ảnh là CSS nên trình duyệt, trang web hoặc `<img>` phát được mà không cần mã lệnh. Mô hình riêng của trình chỉnh sửa, gồm khung hình chính, đường cong tốc độ, tên lớp và xương, đi kèm trong siêu dữ liệu tệp.",
+        "Nếu chương trình khác thay đổi bản vẽ, trình chỉnh sửa Vector SVG nhận ra hình vẽ không còn khớp mô hình. Khi đó nó đọc bản vẽ hiện tại và báo nếu phải bỏ hoạt ảnh dòng thời gian."
+      ]
+    },
+    {
+      "h2": "Kết hợp ứng dụng khác",
+      "paragraphs": [
+        "Có thể đặt bản vẽ SVG vào tài liệu [Thiết kế](apps/design) hoặc [Video](apps/movie) dưới dạng ảnh, hoạt ảnh vẫn phát ở đó. Nhấp phải và chọn **Chỉnh sửa trong trình chỉnh sửa vector SVG** để sửa trong tab riêng."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Một bảng vẽ mỗi tệp; nhiều bảng vẽ và xuất riêng vùng chọn đang được lên kế hoạch."
+        },
+        {
+          "text": "Chuyển sắc đặt bằng ô góc; tay nắm chuyển sắc trên khung vẽ đang được lên kế hoạch."
+        },
+        {
+          "text": "Kiểu tô gồm không tô, màu đơn hoặc chuyển sắc tuyến tính."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao SVG lại mở trong Mã và văn bản hoặc Hình ảnh?",
+      "a": "`.svg` mở trong ứng dụng bạn chọn lần trước cho SVG; lần đầu mở trong trình chỉnh sửa Vector SVG. Tệp › Mở bằng chuyển giữa trình chỉnh sửa Vector SVG, [Mã và văn bản](apps/text) cho mã nguồn và [Hình ảnh](apps/image) cho pixel."
+    },
+    {
+      "q": "Vì sao Video và GIF bị vô hiệu hóa trong Xuất?",
+      "a": "Chúng cần chuyển động. Bản vẽ không có khung hình chính báo \"Thêm hoạt ảnh để xuất video hoặc GIF.\" Hãy chuyển sang Hoạt ảnh và thay đổi gì đó ở thời điểm khác trên dòng thời gian trước."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/movie",
+    "apps/image"
+  ]
+}

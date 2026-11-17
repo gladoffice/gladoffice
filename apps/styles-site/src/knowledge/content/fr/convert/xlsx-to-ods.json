@@ -1,0 +1,62 @@
+{
+  "title": "Convertir XLSX en ODS gratuit, OpenDocument | GladOffice",
+  "description": "Enregistrez un classeur Excel en feuille OpenDocument .ods pour LibreOffice ou une exigence ODF. Via LibreOffice dans votre navigateur, sans envoi.",
+  "h1": "Convertir XLSX en ODS",
+  "lead": "Enregistrez un classeur Excel au format ouvert OpenDocument. LibreOffice, compilé pour le web, écrit le fichier `.ods`.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir XLSX en ODS",
+    "text": "ODS est le format de feuille de calcul OpenDocument, une norme ISO et le format par défaut de LibreOffice Calc. Certaines administrations, écoles et appels d’offres publics exigent des fichiers OpenDocument, et les utilisateurs de LibreOffice obtiennent le meilleur résultat avec son propre format."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre classeur",
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre."
+    },
+    {
+      "title": "Choisissez ODS dans Enregistrer sous",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans la liste **Type de fichier**, sélectionnez Feuille de calcul OpenDocument (.ods). La boîte de dialogue précise que le convertisseur de documents écrit ce format."
+    },
+    {
+      "title": "Enregistrez le fichier",
+      "text": "Choisissez où l’enregistrer. La première fois, le convertisseur est téléchargé (environ 35 Mo). L’onglet travaille ensuite sur le `.ods`, et Enregistrer continue d’écrire du `.ods`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les feuilles, leurs valeurs et formules."
+    },
+    {
+      "text": "La mise en forme des cellules, traduite par LibreOffice dans son propre format."
+    },
+    {
+      "text": "Le `.xlsx` d’origine, laissé tel quel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Certaines mises en forme peuvent changer : la boîte de dialogue Enregistrer sous le signale pour chaque format écrit par le convertisseur."
+    },
+    {
+      "text": "Les fonctions Excel absentes de LibreOffice, comme certaines fonctions récentes, peuvent ne pas être conservées."
+    },
+    {
+      "text": "Le convertisseur ne répertorie pas encore les éléments qu’il n’a pas pu conserver."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quand ODS est absent de la liste",
+      "paragraphs": [
+        "L’application ne propose `.ods` que si le convertisseur peut l’écrire sur cette page ; elle le vérifie à l’ouverture du classeur. Une page servie sans convertisseur, ou un navigateur incapable de l’exécuter, affiche uniquement `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xlsx-to-xls",
+    "convert/xlsx-to-pdf",
+    "formats/ods",
+    "formats/xlsx"
+  ]
+}

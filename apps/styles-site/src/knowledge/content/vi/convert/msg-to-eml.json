@@ -1,0 +1,62 @@
+{
+  "title": "Đổi MSG sang EML miễn phí, giữ đính kèm | GladOffice",
+  "description": "Chuyển Outlook MSG thành EML tiêu chuẩn cho Thunderbird, Apple Mail và chương trình khác. Giữ đính kèm, ảnh. Miễn phí trong trình duyệt.",
+  "h1": "Đổi MSG sang EML",
+  "lead": "Chuyển thư Outlook thành tệp email tiêu chuẩn mọi chương trình thư mở được. Thư được chuyển cùng đính kèm.",
+  "app": "email",
+  "why": {
+    "h2": "Vì sao đổi MSG sang EML",
+    "text": "MSG là định dạng nhị phân riêng Outlook, ít chương trình khác đọc. EML là chuẩn internet cho một thư: Thunderbird, Apple Mail và nhiều công cụ lưu trữ mở được, vẫn đọc được dạng văn bản."
+  },
+  "steps": [
+    {
+      "title": "Mở MSG",
+      "text": "Bấm **Mở Email** trên trang này rồi chọn `.msg`. Bộ đọc Outlook tải cùng tệp; thư mở với đầu thư, nội dung và đính kèm."
+    },
+    {
+      "title": "Lưu dưới dạng EML",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Thư email (.eml)** rồi chọn nơi lưu. Tệp mới mang tên MSG với `.eml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "From, To, Cc, Subject và ngày gửi thư."
+    },
+    {
+      "text": "Nội dung văn bản thuần và HTML dưới dạng các bản thay thế, đúng yêu cầu chương trình thư."
+    },
+    {
+      "text": "Mọi đính kèm nguyên từng byte cùng tên, loại."
+    },
+    {
+      "text": "Ảnh hiển thị trong nội dung HTML, liên kết bằng mã nội dung."
+    },
+    {
+      "text": "Email đính kèm thư, mỗi email thành `.eml` bên trong tệp mới."
+    },
+    {
+      "text": "Dấu tiếng và tên ngoài Latin, ghi UTF-8 với đầu thư và tên tệp mã hóa theo chuẩn."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ ghi năm trường đầu thư. Bcc, Reply-To, Message-ID và chuỗi trả lời không được chuyển theo."
+    },
+    {
+      "text": "Dữ liệu riêng Outlook như danh mục, cờ và ngày theo dõi không được giữ."
+    },
+    {
+      "text": "Nội dung chỉ lưu dạng RTF nén bị mất vì ứng dụng Email không đọc."
+    },
+    {
+      "text": "Ngày được ghi bằng GMT."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

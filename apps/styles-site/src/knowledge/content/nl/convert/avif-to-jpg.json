@@ -1,0 +1,62 @@
+{
+  "title": "AVIF gratis naar JPG omzetten, zonder upload | GladOffice",
+  "description": "Zet AVIF op je eigen apparaat om naar JPG die elk programma opent. Gratis, zonder account. Browserondersteuning en wat er met HDR en transparantie gebeurt.",
+  "h1": "AVIF naar JPG omzetten",
+  "lead": "AVIF is een nieuwer afbeeldingsformaat dat veel programma's nog niet openen. Zet het om naar JPG.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom AVIF naar JPG omzetten",
+    "text": "AVIF maakt zeer kleine bestanden, daarom gebruiken websites en sommige telefoons het. Veel fotoprogramma's, afdrukdiensten, kantoorprogramma's en uploadformulieren accepteren nog alleen JPG of PNG."
+  },
+  "steps": [
+    {
+      "title": "Open het AVIF-bestand",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies Bestand › Openen… en selecteer het `.avif`-bestand. Je browser decodeert het."
+    },
+    {
+      "title": "Opslaan als JPEG",
+      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, met beginwaarde 90, en de resulterende bestandsgrootte. Druk op **OK** en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De afbeelding zoals je browser die toont, geschreven met de gekozen JPEG-kwaliteit."
+    },
+    {
+      "text": "Bewerkingen vóór het opslaan, samengevoegd tot één afbeelding."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kleuren blijven behouden met 8 bits per kanaal. Een 10-bits, 12-bits of HDR-AVIF verliest zijn extra kleurdiepte en helderheidsbereik."
+    },
+    {
+      "text": "Transparante gebieden worden wit, want JPEG ondersteunt geen transparantie."
+    },
+    {
+      "text": "Van een geanimeerde AVIF wordt alleen het eerste frame geopend."
+    },
+    {
+      "text": "De JPG is meestal veel groter dan de AVIF, omdat AVIF veel beter comprimeert."
+    },
+    {
+      "text": "Metadata in de AVIF (EXIF, XMP) worden niet gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke browsers AVIF kunnen openen",
+      "paragraphs": [
+        "De app Afbeelding leest AVIF met de eigen decoder van je browser en levert zelf geen decoder mee. Actuele versies van Chrome, Edge, Firefox en Safari decoderen AVIF. In een oudere browser die dat niet kan, opent het bestand niet. Werk de browser bij of gebruik een andere.",
+        "AVIF schrijven werkt anders: GladOffice levert een eigen AVIF-encoder mee, dus opslaan als AVIF werkt in elke browser. Zie [JPG naar AVIF](convert/jpg-to-avif)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-png",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

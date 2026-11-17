@@ -1,0 +1,83 @@
+{
+  "title": "Tukar Markdown kepada EPUB percuma, tanpa Pandoc | GladOffice",
+  "description": "Tukar fail Markdown kepada e-buku EPUB dengan bab dan isi kandungan. Percuma dalam pelayar, tanpa Pandoc, muat naik atau akaun.",
+  "h1": "Tukar Markdown kepada EPUB",
+  "lead": "Tukar nota, manual atau cerita yang ditulis dalam Markdown kepada e-buku. Setiap tajuk peringkat teratas memulakan bab, dan tajuk menjadi isi kandungan.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa menghasilkan EPUB daripada Markdown",
+    "text": "EPUB mengalir semula supaya muat pada sebarang skrin dan dibuka dalam pembaca e-buku serta aplikasi bacaan, yang mengingati tempat bacaan anda dan membenarkan saiz teks diubah. Markdown sumber yang baik kerana tajuknya sudah menerangkan struktur buku."
+  },
+  "steps": [
+    {
+      "title": "Buka fail Markdown anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian buka fail `.md` melalui Fail › Buka…, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Semak tajuk",
+      "text": "Gunakan butang Rangka untuk melihat tajuk. Setiap tajuk `#` memulakan bab baharu."
+    },
+    {
+      "title": "Eksport sebagai EPUB",
+      "text": "Pilih Fail › Eksport sebagai EPUB."
+    },
+    {
+      "title": "Pilih lokasi simpanan",
+      "text": "Buku dinamakan mengikut fail Markdown. Fail `.md` anda kekal terbuka dan tidak berubah."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bab: setiap Tajuk 1 memulakan satu bab. Teks sebelum Tajuk 1 pertama menjadi bab tersendiri."
+    },
+    {
+      "text": "Isi kandungan dengan Tajuk 1 dan Tajuk 2."
+    },
+    {
+      "text": "Perenggan, penegasan, senarai, petikan, jadual dan blok kod sebagai teks buku."
+    },
+    {
+      "text": "Kulit buku, apabila fail bermula dengan imej sebelum sebarang teks."
+    },
+    {
+      "text": "Pautan ke halaman web dan alamat e-mel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya imej yang disimpan dalam Markdown sebagai alamat `data:` dimasukkan ke dalam buku. Imej yang dipautkan melalui laluan fail atau alamat web menjadi teks alternatifnya."
+    },
+    {
+      "text": "Tajuk ialah nama fail. Tiada pengarang ditetapkan."
+    },
+    {
+      "text": "Bahasa buku ditetapkan kepada bahasa antara muka GladOffice anda."
+    },
+    {
+      "text": "Pautan ke fail lain kehilangan alamatnya. Skrip, borang, video dan audio terbenam, serta elemen gaya dibuang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan EPUB",
+      "paragraphs": [
+        "Fail ialah buku EPUB 3 yang turut membawa isi kandungan EPUB 2, supaya pembaca lama juga menyenaraikan bab. Setiap bab ialah halaman berasingan dalam buku.",
+        "Untuk membacanya pada Kindle, buka EPUB dalam [aplikasi E-buku](apps/ebook) dan simpan sebagai AZW3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa Eksport sebagai EPUB tiada dalam menu Fail saya?",
+      "a": "Ia hanya muncul untuk fail Markdown (`.md` atau `.markdown`). Untuk fail `.txt` yang ditulis dalam Markdown, gunakan Fail › Simpan Sebagai… dengan nama `.md` dahulu."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

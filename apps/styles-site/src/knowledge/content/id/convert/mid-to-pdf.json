@@ -1,0 +1,83 @@
+{
+  "title": "Ubah MIDI ke partitur PDF gratis, tanpa unggahan | GladOffice",
+  "description": "Buat partitur siap cetak dari MIDI di browser. Not ditempatkan pada paranada, lalu ditata pada A4 atau Letter sebagai PDF vektor. Tanpa unggahan.",
+  "h1": "Ubah MIDI ke partitur PDF",
+  "lead": "Jadikan MIDI sebagai partitur yang bisa dicetak. GladOffice menulis not pada paranada, memungkinkan Anda mengoreksinya, lalu menatanya sebagai PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa membuat partitur dari MIDI",
+    "text": "Banyak lagu hanya tersedia sebagai berkas MIDI. Musisi tidak bisa membaca berkas MIDI, tetapi bisa membaca not yang sama pada partitur cetak."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MIDI",
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.mid` atau `.midi`. **Laporan konversi** mencantumkan not yang dipindahkan ke kisi."
+    },
+    {
+      "title": "Atur judul dan tangga nada",
+      "text": "Dalam **Pengaturan lagu**, ketik judul dan komponis, lalu periksa tangga nada. Judul awalnya memakai nama berkas, dan berkas tanpa tanda mula dibuka dalam C mayor."
+    },
+    {
+      "title": "Pilih yang akan dicetak",
+      "text": "Dalam menu File, centang atau hapus centang **Ekspor partitur menyertakan iringan**. Drum dalam MIDI adalah trek iringan."
+    },
+    {
+      "title": "Ekspor PDF",
+      "text": "Pilih File › Ekspor › Partitur PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap tinggi nada, ditulis menurut tanda mula."
+    },
+    {
+      "text": "Perubahan tanda birama, perubahan tangga nada, dan pedal sustain sebagai tanda Ped."
+    },
+    {
+      "text": "Satu paranada per trek, diberi nama sesuai trek."
+    },
+    {
+      "text": "Kick, snare, dan hi-hat, dicetak bersama pada satu paranada perkusi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ritme dikuantisasi ke not 1/16 atau triol 1/16 per ketukan, sehingga permainan cepat atau tidak tepat waktu ditulis dengan nilai lebih sederhana."
+    },
+    {
+      "text": "Tanda kunci dipilih berdasarkan not setiap paranada."
+    },
+    {
+      "text": "MIDI tidak memiliki slur, artikulasi, atau simbol akor, sehingga partitur tidak memilikinya sampai Anda menambahkan."
+    },
+    {
+      "text": "Tanda tempo hanya dicetak ketika **Tampilkan tempo pada partitur** aktif dalam Pengaturan lagu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tampilan PDF",
+      "paragraphs": [
+        "Halaman memakai A4, atau Letter di Amerika Serikat, Kanada, Meksiko, dan wilayah lain yang memakainya, dengan margin 15 mm. Halaman 1 dimulai dengan judul di tengah dan komponis di kanan, setiap halaman memiliki nomor di bagian bawah, dan satu sistem tidak pernah dipisah ke dua halaman.",
+        "Musik berupa vektor, sehingga dicetak tajam pada ukuran apa pun. Partitur dengan satu atau dua paranada dicetak lebih besar daripada partitur lengkap. Judul berupa teks asli yang bisa Anda cari dan salin."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa partitur terlihat ramai atau salah?",
+      "a": "MIDI merekam permainan, bukan penulisan. Not bertumpang tindih menjadi suara tambahan dan waktu dibulatkan ke kisi. Perbaiki not pada paranada sebelum mengekspor, dan periksa laporan konversi untuk not yang dipindahkan."
+    },
+    {
+      "q": "Bisakah saya mencetak melodinya saja?",
+      "a": "Ya. Hapus centang **Ekspor partitur menyertakan iringan** untuk tidak menyertakan drum. Untuk tidak menyertakan trek not, hapus di tab **Trek** sebelum mengekspor; urungkan akan mengembalikannya."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/mid",
+    "formats/pdf"
+  ]
+}

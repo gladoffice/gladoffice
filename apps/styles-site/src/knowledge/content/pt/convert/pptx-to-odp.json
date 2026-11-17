@@ -1,0 +1,54 @@
+{
+  "title": "PPTX em ODP grátis, PowerPoint para OpenDocument | GladOffice",
+  "description": "Converta apresentações PowerPoint PPTX em OpenDocument ODP no navegador para LibreOffice Impress. Sem instalação, envio nem conta. Etapas e mudanças.",
+  "h1": "Converta PPTX em ODP",
+  "lead": "Salve uma apresentação PowerPoint no formato OpenDocument usado pelo LibreOffice Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "Por que converter PPTX em ODP",
+    "text": "ODP é um padrão OASIS e ISO. Alguns órgãos públicos e escolas exigem arquivos OpenDocument, e usuários do LibreOffice trabalham nele por padrão."
+  },
+  "steps": [
+    {
+      "title": "Abra sua apresentação",
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o `.pptx`."
+    },
+    {
+      "title": "Salve como ODP",
+      "text": "Escolha Arquivo › Salvar Como… e selecione `.odp` na lista Salvar como tipo. A lista mostra um aviso de que a apresentação será convertida."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "O conversor grava o ODP mostrando o progresso. A partir daí, Salvar continua gravando `.odp`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A apresentação como o GladOffice a salva em XML PowerPoint, depois transformada em ODP pela exportação do próprio LibreOffice."
+    },
+    {
+      "text": "Seu arquivo `.pptx` original."
+    },
+    {
+      "text": "O nome do arquivo com a extensão `.odp`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.odp` só aparece quando o conversor pode gravá-lo no navegador. Ele consulta uma vez, por no máximo 5 segundos, enquanto a apresentação abre."
+    },
+    {
+      "text": "PowerPoint e OpenDocument descrevem slides de formas diferentes, e o conversor ainda não relata o que não foi preservado."
+    },
+    {
+      "text": "Na primeira vez, o conversor é baixado, cerca de 35 MB."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

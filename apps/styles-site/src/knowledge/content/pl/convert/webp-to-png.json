@@ -1,0 +1,55 @@
+{
+  "title": "WebP na PNG za darmo, zachowaj przezroczystość | GladOffice",
+  "description": "Konwertuj WebP na PNG lokalnie i zachowaj przezroczyste tło. Bezstratny wynik, za darmo, bez konta. Zmiany, animacja i odpowiedzi.",
+  "h1": "Konwersja WebP na PNG",
+  "lead": "Zamień WebP w PNG, który zachowuje przezroczyste tło i nic więcej nie traci.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować WebP na PNG",
+    "text": "Logo, ikony i naklejki zapisane z witryn często są WebP z przezroczystym tłem. PNG zachowuje tę przezroczystość i otwiera się w niemal każdym programie, w tym w starszych edytorach obrazów i programach biurowych nieodczytujących WebP."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik WebP",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.webp`. Przezroczyste obszary są widoczne na szachownicy."
+    },
+    {
+      "title": "Zapisz jako PNG",
+      "text": "Wybierz Plik › Zapisz jako…, wskaż **Obraz PNG (.png)** w polu **Zapisz jako typ** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Przezroczystość, w tym miękkie, półprzezroczyste krawędzie."
+    },
+    {
+      "text": "Każdy piksel dokładnie po zdekodowaniu WebP. Bezstratny WebP staje się identycznym PNG; stratny zachowuje obecny wygląd."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animowany WebP otwiera się tylko jako pierwsza klatka, więc PNG jest nieruchomym obrazem."
+    },
+    {
+      "text": "PNG jest zwykle większy niż WebP, w przypadku zdjęć często kilkukrotnie."
+    },
+    {
+      "text": "Metadane WebP (EXIF, XMP, profil kolorów) nie są kopiowane."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG czy JPG z WebP",
+      "paragraphs": [
+        "Wybierz PNG dla grafik, zrzutów ekranu i wszystkiego z przezroczystością. Wybierz JPG dla zdjęć, gdzie daje znacznie mniejszy plik: zobacz [WebP na JPG](convert/webp-to-jpg). JPG umieszcza przezroczyste obszary na białym tle."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

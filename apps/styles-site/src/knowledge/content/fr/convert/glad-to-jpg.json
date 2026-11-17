@@ -1,0 +1,64 @@
+{
+  "title": "Exporter une création GladOffice en JPG net et léger | GladOffice",
+  "description": "Enregistrez une création, un flyer ou une publication .glad en JPG à 1x, 2x ou 3x sa taille. Plus petit que le PNG et accepté partout. Gratuit, sans envoi.",
+  "h1": "Exporter une création en JPG",
+  "lead": "Enregistrez une création `.glad` en JPG, le petit format d’image accepté par tous les sites et appareils.",
+  "app": "design",
+  "why": {
+    "h2": "Pourquoi exporter une création en JPG",
+    "text": "Certains sites et formulaires n’acceptent que le JPG, et une création riche en photos est bien plus petite en JPG qu’en PNG. Ce format convient aux flyers, affiches et publications photographiques."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre création",
+      "text": "Appuyez sur **Ouvrir Design** sur cette page, choisissez Fichier › Ouvrir… et sélectionnez le fichier, puis allez à la page souhaitée."
+    },
+    {
+      "title": "Choisissez JPG",
+      "text": "Appuyez sur **Exporter**, puis choisissez **JPG**. Réglez Qualité sur 1x, 2x ou 3x, et Pages sur **Page actuelle** ou **Tout**."
+    },
+    {
+      "title": "Exportez",
+      "text": "Appuyez sur **Exporter** et choisissez l’emplacement. Une page produit un `.jpg` ; si Pages est réglé sur **Tout**, les pages sont regroupées dans un ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La couleur, le dégradé ou l’image d’arrière-plan de la page."
+    },
+    {
+      "text": "Les dimensions de la page multipliées par 1, 2 ou 3."
+    },
+    {
+      "text": "Le texte avec les polices de GladOffice et de l’appareil, dessiné dans l’image."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le JPG est avec perte : l’image est écrite à une qualité de 0.92, difficile à distinguer de l’original mais non identique."
+    },
+    {
+      "text": "Le JPG ne gère pas la transparence. Les zones laissées transparentes deviennent blanches."
+    },
+    {
+      "text": "Les animations apparaissent dans leur état final."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je régler la compression JPG ?",
+      "a": "Pas encore. La qualité est fixée à 0.92 ; les boutons Qualité choisissent les dimensions de l’image."
+    },
+    {
+      "q": "Comment réduire le fichier ?",
+      "a": "Choisissez Qualité 1x, qui écrit la page à ses dimensions propres. Vous pouvez aussi réduire la création avec Fichier › Redimensionner le design avant l’exportation."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

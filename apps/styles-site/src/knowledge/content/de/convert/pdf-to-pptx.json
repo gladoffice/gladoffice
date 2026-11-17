@@ -1,0 +1,74 @@
+{
+  "title": "PDF kostenlos in PowerPoint umwandeln, bearbeitbar | GladOffice",
+  "description": "Wandeln Sie lokal jede PDF-Seite in eine bearbeitbare PowerPoint-Folie um. Textfelder, Tabellen und Formen bleiben bearbeitbar. Kostenlos, ohne Upload.",
+  "h1": "PDF in PowerPoint umwandeln",
+  "lead": "Erstellen Sie aus einer PDF eine `.pptx`-Präsentation mit einer Folie pro Seite und bearbeitbarem Text.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum PDF in PowerPoint umwandeln?",
+    "text": "Präsentationen werden oft als PDFs geteilt. Wenn Sie sie erneut vorführen, eine Zahl aktualisieren oder einige Seiten in Ihrer eigenen Präsentation verwenden möchten, brauchen Sie sie wieder als Folien."
+  },
+  "steps": [
+    {
+      "title": "Ihre PDF öffnen",
+      "text": "Drücken Sie auf dieser Seite **PDF öffnen** und wählen Sie dann **PDF öffnen**, oder ziehen Sie die `.pdf`-Datei in das Fenster."
+    },
+    {
+      "title": "In PowerPoint umwandeln",
+      "text": "Wählen Sie Konvertieren › In PowerPoint. Sie sehen, welche Seite umgewandelt wird, und können abbrechen."
+    },
+    {
+      "title": "Die Präsentation speichern",
+      "text": "Wählen Sie den Speicherort für `<name>.pptx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eine Folie pro Seite, mit dem Seitenformat als Foliengröße. Eine Hochformatseite ergibt eine Hochformatfolie."
+    },
+    {
+      "text": "Jeder Textblock wird zu einem eigenen Textfeld an seiner ursprünglichen Position auf der Seite."
+    },
+    {
+      "text": "Tabellen werden zu echten PowerPoint-Tabellen mit verbundenen Zellen und Füllungen."
+    },
+    {
+      "text": "Gefüllte Formen, auch abgerundete, werden zu PowerPoint-Formen hinter dem Text."
+    },
+    {
+      "text": "Bilder auf der Seite."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seiten mit einer anderen Größe als die erste werden auf deren Größe skaliert und zentriert, da eine Präsentation nur eine Foliengröße hat."
+    },
+    {
+      "text": "Gescannte Seiten werden mit OCR erkannt, und der Text ersetzt das Seitenbild. Findet OCR keine Wörter, bleibt die Seite ein folienfüllendes Bild."
+    },
+    {
+      "text": "Schriften werden gängigen Windows- und macOS-Schriften zugeordnet, sodass Text etwas breiter oder schmaler laufen kann als in der PDF."
+    },
+    {
+      "text": "Animationen, Übergänge und Referentennotizen sind nicht in einer PDF enthalten, daher fehlen sie in der Präsentation."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funktioniert das mit einer gescannten PDF?",
+      "a": "Ja. In PowerPoint führt OCR auf einer Kopie der gescannten Seiten aus und setzt den Text in bearbeitbare Textfelder. Es liest Englisch und die Sprache der Oberfläche; für eine andere Sprache führen Sie zuerst Konvertieren › Text erkennen aus."
+    },
+    {
+      "q": "Kann ich nur einige Seiten umwandeln?",
+      "a": "In PowerPoint wandelt die ganze PDF um. Speichern Sie die benötigten Seiten zuerst mit Seiten › Extrahieren als neue PDF und wandeln Sie dann diese Datei um."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

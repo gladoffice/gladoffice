@@ -1,0 +1,82 @@
+{
+  "title": "Convertir Word DOCX en EPUB gratuit, livre numérique | GladOffice",
+  "description": "Transformez un document Word en livre EPUB avec chapitres, table des matières et couverture, dans votre navigateur. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir DOCX en EPUB",
+  "lead": "Créez un livre numérique à partir d’un manuscrit Word. Chaque Titre 1 ouvre un chapitre et la table des matières est construite à partir de vos titres.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir DOCX en EPUB",
+    "text": "EPUB est le format ouvert de livre numérique lu par Apple Books, Kobo, Google Play Books, les applications de bibliothèque et de nombreuses liseuses. Contrairement au PDF, son texte s’adapte à un téléphone ou petit écran à encre électronique, et le lecteur peut changer la taille des caractères."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre DOCX",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis ouvrez votre `.docx` avec Fichier › Ouvrir… ou en le déposant dans la fenêtre."
+    },
+    {
+      "title": "Marquez les chapitres",
+      "text": "Appliquez le style Titre 1 aux titres de chapitres et Titre 2 aux sections internes. Placez l’image de couverture tout en haut, avant le texte."
+    },
+    {
+      "title": "Exportez l’EPUB",
+      "text": "Choisissez Fichier › Exporter › **EPUB (.epub)** et sélectionnez l’emplacement."
+    },
+    {
+      "title": "Vérifiez dans un lecteur",
+      "text": "Ouvrez le `.epub` dans l’application [Livre numérique](apps/ebook) de GladOffice ou sur votre liseuse pour vérifier les chapitres et la table des matières."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un chapitre par Titre 1, chacun dans son propre fichier."
+    },
+    {
+      "text": "Une table des matières répertoriant les niveaux Titre 1 et Titre 2."
+    },
+    {
+      "text": "La première image comme couverture, si elle précède tout texte."
+    },
+    {
+      "text": "Les paragraphes, listes, tableaux, emphases, images et liens web."
+    },
+    {
+      "text": "La langue du livre, détectée dans le texte ; le titre correspond au nom du fichier."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les pages, en-têtes, pieds de page et numéros de page n’existent pas dans un livre à texte redistribuable : le lecteur crée les pages."
+    },
+    {
+      "text": "L’auteur n’est pas renseigné ; ajoutez-le dans un éditeur de livres numériques si votre librairie l’exige."
+    },
+    {
+      "text": "Les liens vers d’autres fichiers de votre ordinateur sont supprimés ; seuls les liens web, e-mail et internes au livre restent."
+    },
+    {
+      "text": "Sans Titre 1, le document entier devient un seul chapitre."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Contenu de l’EPUB",
+      "paragraphs": [
+        "Le fichier est un EPUB 3 avec un `toc.ncx` EPUB 2, afin que les anciens lecteurs trouvent aussi la table des matières. Il contient d’abord l’entrée `mimetype`, puis la couverture, une table des matières et un fichier par chapitre.",
+        "Pour un Kindle, ouvrez l’EPUB dans l’application [Livre numérique](apps/ebook) et enregistrez-le en AZW3 ; les Kindle ne lisent pas un EPUB copié par câble."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "L’EPUB passera-t-il les contrôles des librairies ?",
+      "a": "L’exportateur respecte la structure EPUB : entrée `mimetype`, conteneur, métadonnées du paquet, manifeste et ordre de lecture cohérents, navigation. Les librairies peuvent demander davantage, par exemple un auteur."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/md-to-docx",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

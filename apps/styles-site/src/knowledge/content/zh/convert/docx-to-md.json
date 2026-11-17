@@ -1,0 +1,78 @@
+{
+  "title": "免费在浏览器中将Word DOCX转为Markdown | GladOffice",
+  "description": "将Word文档保存为包含标题、列表、表格和代码块的Markdown文件，适合README、维基、静态网站和AI工具。无需上传。",
+  "h1": "DOCX转Markdown",
+  "lead": "将Word文档转换为用于README、维基或静态网站的简洁Markdown。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么将DOCX转为Markdown",
+    "text": "Markdown是纯文本，在任何编辑器中都易于阅读，也适合版本控制。维基、文档网站、静态网站生成器和许多AI工具接受Markdown，但不接受Word文件。"
+  },
+  "steps": [
+    {
+      "title": "打开Word文件",
+      "text": "点击本页的**打开文档**，然后选择文件 › 打开…，或将`.docx`文件拖放到窗口中。"
+    },
+    {
+      "title": "另存为Markdown",
+      "text": "选择文件 › 另存为…。在**保存类型**中选择Markdown (.md)。对话框会提示此格式只保留文本和基本结构。"
+    },
+    {
+      "title": "阅读说明",
+      "text": "保存后会显示Markdown无法容纳的内容清单。Markdown文件是副本，选项卡仍停留在Word文档上。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "标题、粗体、斜体和链接。"
+    },
+    {
+      "text": "项目符号和编号列表，以及嵌套关系。"
+    },
+    {
+      "text": "表格，转换为带标题行的Markdown表格。"
+    },
+    {
+      "text": "使用Word引用样式的段落转为块引用，连续代码段落转为同一个围栏代码块。"
+    },
+    {
+      "text": "独立公式转为`$$`标记之间的LaTeX。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "不保留字体、颜色、字号、页面版式、页眉和页脚，因为Markdown没有对应位置。"
+    },
+    {
+      "text": "带合并单元格，或单元格内含多个段落的表格会变为简单Markdown表格：单元格不再合并，每个单元格只保留第一段。保存后的提示会列出该表格。"
+    },
+    {
+      "text": "Markdown无法嵌入的图像会变为替代文本，说明中会注明。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "继续编辑Markdown",
+      "paragraphs": [
+        "另存为后，Word文档仍保留在原选项卡中，`.md`文件是单独的副本。要继续编辑Markdown，请通过文件 › 打开…打开该副本：文档应用会以带格式文档的方式编辑它，每次保存都写入Markdown。要查看和编辑源文本，请在[代码与文本](apps/text)中打开该副本。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "文件使用哪种Markdown？",
+      "a": "使用支持GitHub风格表格和任务列表的Markdown，大多数编辑器、维基和代码托管平台都能读取。"
+    },
+    {
+      "q": "图像会怎样处理？",
+      "a": "应用能够写入文件的图像会以数据形式嵌入；无法写入的图像会变为替代文本，并列在保存后的提示中。"
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/docx-to-html",
+    "convert/docx-to-txt",
+    "formats/md",
+    "formats/docx"
+  ]
+}

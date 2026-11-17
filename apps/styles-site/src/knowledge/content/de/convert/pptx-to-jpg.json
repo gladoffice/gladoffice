@@ -1,0 +1,60 @@
+{
+  "title": "PowerPoint-Folien kostenlos in JPG umwandeln | GladOffice",
+  "description": "Speichern Sie PPTX-Folien im Browser als JPG. Kleiner als PNG, in 1-, 2- oder 3-facher Foliengröße. Kostenlos, ohne Upload oder Konto.",
+  "h1": "PowerPoint-Folien in JPG umwandeln",
+  "lead": "Wandeln Sie Folien in JPG-Bilder um, die klein genug zum Mailen oder Posten sind.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum Folien als JPG speichern?",
+    "text": "JPG-Dateien sind klein, und jedes Gerät, jede Website und App akzeptiert sie. Sie eignen sich für Fotofolien und Miniaturbilder für Websites, Einträge oder Nachrichten."
+  },
+  "steps": [
+    {
+      "title": "Ihre Präsentation öffnen",
+      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation. Klicken Sie dann in der Folienleiste auf die gewünschte Folie."
+    },
+    {
+      "title": "JPG wählen",
+      "text": "Wählen Sie Datei › Design exportieren und **JPG**. Stellen Sie Qualität auf 1x, 2x oder 3x und Seiten auf **Aktuelle Seite** oder **Alle**."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Drücken Sie **Exportieren**. Eine Folie ergibt eine `.jpg`, alle Folien eine ZIP mit `.jpg`-Bildern."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Aussehen und Größe der Folie: Eine 16:9-Folie hat bei 1x 1920 × 1080 px und bei 2x 3840 × 2160."
+    },
+    {
+      "text": "Die eigene Hintergrundfarbe oder das Hintergrundbild der Folie."
+    },
+    {
+      "text": "Text in den Schriften der Folie, die der Export ins Bild übernimmt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG-Komprimierung ist verlustbehaftet. Das Bild wird mit Qualität 0,92 geschrieben, sodass feine Textkanten leicht unscharf werden können."
+    },
+    {
+      "text": "JPG unterstützt keine Transparenz. Alles, was die Folie durchsichtig lässt, wird mit Weiß gefüllt."
+    },
+    {
+      "text": "Bei **Alle** kommen die Folien als eine ZIP, `deck-jpg.zip`, mit `deck-01.jpg`, `deck-02.jpg` und so weiter."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-png",
+    "convert/pptx-to-pdf",
+    "convert/jpg-to-pdf",
+    "formats/jpg",
+    "formats/pptx"
+  ],
+  "faq": [
+    {
+      "q": "Kann ich die JPG-Qualität wählen?",
+      "a": "Noch nicht. Die Qualität ist fest auf 0,92 eingestellt. Die Einstellung Qualität im Dialog bestimmt die Bildgröße von 1x bis 3x."
+    }
+  ]
+}

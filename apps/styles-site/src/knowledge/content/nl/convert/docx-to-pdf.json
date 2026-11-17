@@ -1,0 +1,82 @@
+{
+  "title": "Word gratis naar PDF omzetten, zonder upload | GladOffice",
+  "description": "Zet DOCX, DOC, ODT of RTF om naar PDF in je browser. Gratis, zonder upload of account. Behoud paginaformaat, kopteksten, tabellen, links en selecteerbare tekst.",
+  "h1": "Word naar PDF omzetten",
+  "lead": "**Documenten omzetten.** Maak van DOCX een PDF die op elk apparaat hetzelfde oogt, met selecteerbare tekst en werkende links.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom een PDF sturen in plaats van een Word-bestand?",
+    "text": "Een Word-document kan er op andermans computer anders uitzien: een ontbrekend lettertype, andere Word-versie of telefoonapp verschuift regels en pagina's. Een PDF legt elke pagina vast, zodat een cv, factuur of contract precies aankomt zoals je het maakte. PDF's openen bovendien overal zonder Word, zijn moeilijker per ongeluk te wijzigen en worden gevraagd door veel aanvraagformulieren, rechtbanken en drukkerijen."
+  },
+  "steps": [
+    {
+      "title": "Open je Word-document",
+      "text": "Druk op **Document openen** op deze pagina, kies **Bestand › Openen…** of sleep het `.docx`-bestand naar de pagina. Het opent met de pagina-indeling zoals die wordt afgedrukt. Breng nu je laatste wijzigingen aan."
+    },
+    {
+      "title": "Exporteren als PDF",
+      "text": "Kies **Bestand › PDF exporteren**. GladOffice deelt elke pagina in en schrijft de PDF. Een document van 40 pagina's duurt op een recente computer enkele seconden."
+    },
+    {
+      "title": "Sla de PDF op",
+      "text": "Kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Paginagrootte en afdrukstand** per sectie: een liggende sectie blijft liggend in hetzelfde bestand."
+    },
+    {
+      "text": "**Marges, kolommen, paginakleur en randen**, zoals ingedeeld."
+    },
+    {
+      "text": "**Kopteksten, voetteksten en paginanummers**, inclusief afwijkende eerste en even pagina's."
+    },
+    {
+      "text": "**Tabellen, afbeeldingen, vormen en watermerken.**"
+    },
+    {
+      "text": "**Formules**, weergegeven met een volledig wiskundelettertype."
+    },
+    {
+      "text": "**Echte tekst**, selecteerbaar en doorzoekbaar, in de documentlettertypen of vergelijkbare vervangers (genoemd in de exportmelding)."
+    },
+    {
+      "text": "**Web- en e-maillinks** blijven aanklikbaar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Illustraties en vormen** worden onder de echte tekst in een pagina-afbeelding van 192 dpi getekend: scherp op scherm en papier, maar niet onbeperkt schaalbaar."
+    },
+    {
+      "text": "**Paginering** kan van Word verschillen: de app Document deelt het document zelf in. In een lang document met ongebruikelijke opmaak kan een regel- of pagina-einde daarom elders vallen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Meerdere documenten in één PDF",
+      "paragraphs": [
+        "Gebruik **Combineren** in de [app PDF](apps/pdf): voeg Word-bestanden, PDF's, afbeeldingen, spreadsheets en dia's toe, zet ze in volgorde en maak één PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom is de PDF groter dan die uit Word?",
+      "a": "GladOffice tekent elke pagina als afbeelding met hoge resolutie (192 dpi), met echte tekst erbovenop. Zo ziet de pagina er in elke browser precies uit als de schermindeling, maar een pagina met veel illustraties neemt meer ruimte in dan een volledig vector-PDF. Is grootte belangrijk, open de PDF dan in de [app PDF](apps/pdf) en gebruik **Comprimeren**."
+    },
+    {
+      "q": "Zien mijn lettertypen er goed uit?",
+      "a": "Voor gangbare Microsoft-lettertypen gebruikt GladOffice vrije lettertypen met dezelfde tekenbreedtes, bijvoorbeeld Carlito voor Calibri. Daardoor vallen regel- en pagina-einden op dezelfde plekken. Een lettertype waarvan geen kopie beschikbaar is, wordt door een vergelijkbaar lettertype vervangen. De export meldt welke. In Chrome en Edge kun je GladOffice de op je computer geïnstalleerde lettertypen laten gebruiken."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/xlsx-to-pdf",
+    "convert/pptx-to-pdf",
+    "convert/docx-to-epub",
+    "convert/md-to-pdf",
+    "apps/pdf"
+  ]
+}

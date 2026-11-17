@@ -1,0 +1,71 @@
+{
+  "title": "7z na ZIP zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeďte archivy 7z na ZIP na vlastním zařízení, bez 7-Zip. Soubory, složky a data zůstanou. Zdarma, bez nahrávání a účtu. Postup, omezení a odpovědi.",
+  "h1": "Převod 7z na ZIP",
+  "lead": "Převeďte archiv 7z na ZIP, který otevřou nástroje vestavěné do většiny počítačů.",
+  "app": "archive",
+  "why": {
+    "h2": "Proč převádět 7z na ZIP",
+    "text": "ZIP přijímá téměř každý systém, formulář pro nahrávání i e-mailová služba. 7z se komprimuje lépe, ale na mnoha počítačích k otevření stále potřebuje další program."
+  },
+  "steps": [
+    {
+      "title": "Vyberte 7z",
+      "text": "Stiskněte **Otevřít Archiv** na této stránce a vyberte `.7z`, nebo jej přetáhněte do okna GladOffice. Soubory se zobrazí jako strom."
+    },
+    {
+      "title": "Uložte jako ZIP",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Archiv ZIP (.zip)**."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Uložte ZIP. Převezme název 7z a původní 7z zůstane otevřený a beze změn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý soubor, bajt po bajtu."
+    },
+    {
+      "text": "Složky včetně prázdných a cesta každého souboru."
+    },
+    {
+      "text": "Datum změny každého souboru od roku 1980."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Soubory se komprimují jednotlivě pomocí Deflate místo společně s LZMA2, takže ZIP bývá větší než 7z."
+    },
+    {
+      "text": "Cesty se očistí: žádné absolutní cesty ani `..` a znaky `< > : \" | ? *` se změní na `_`."
+    },
+    {
+      "text": "Atributy souborů se nezachovají. Složky a soubory bez data dostanou datum převodu."
+    },
+    {
+      "text": "Převod se zastaví, pokud některý soubor nelze rozbalit: je komprimovaný PPMd, BZip2 či BCJ2 nebo překračuje velikostní limity."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Omezení",
+      "paragraphs": [
+        "Celý archiv se rozbaluje v prohlížeči. Jeden soubor může mít po rozbalení nejvýše 500 MB a všechny dohromady 2 GB. Šifrované archivy 7z se neotevřou, takže je nelze převést."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč převod selhal?",
+      "a": "Pro vytvoření ZIP je nutné rozbalit každý soubor. Soubor komprimovaný metodou, kterou GladOffice nepodporuje (PPMd, BZip2, BCJ2), nebo označený **Příliš velké k rozbalení** převod zastaví. Ostatní soubory můžete stále rozbalit."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/gz-to-zip",
+    "formats/7z",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

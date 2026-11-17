@@ -1,0 +1,74 @@
+{
+  "title": "Converta PDF em PowerPoint editável grátis | GladOffice",
+  "description": "Transforme cada página PDF em slide PowerPoint editável no dispositivo. Caixas de texto, tabelas e formas continuam editáveis. Grátis, no navegador, sem envio.",
+  "h1": "Converta PDF em PowerPoint",
+  "lead": "Crie uma apresentação `.pptx` de um PDF, um slide por página, com texto editável.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por que converter PDF em PowerPoint",
+    "text": "Apresentações costumam ser compartilhadas como PDF. Para apresentar novamente, atualizar um número ou reutilizar algumas páginas na sua própria apresentação, você precisa delas como slides."
+  },
+  "steps": [
+    {
+      "title": "Abra seu PDF",
+      "text": "Pressione **Abrir PDF** nesta página e escolha **Abrir PDF** ou arraste o arquivo `.pdf` para a janela."
+    },
+    {
+      "title": "Converta para PowerPoint",
+      "text": "Escolha Converter › Para PowerPoint. Você vê qual página está sendo convertida e pode cancelar."
+    },
+    {
+      "title": "Salve a apresentação",
+      "text": "Escolha onde salvar `<name>.pptx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Um slide por página, com o tamanho da página. Uma página em retrato gera um slide em retrato."
+    },
+    {
+      "text": "Cada bloco de texto vira uma caixa de texto própria na posição que tinha na página."
+    },
+    {
+      "text": "Tabelas viram tabelas PowerPoint reais, com células mescladas e preenchimentos."
+    },
+    {
+      "text": "Formas preenchidas, incluindo arredondadas, viram formas PowerPoint atrás do texto."
+    },
+    {
+      "text": "Imagens da página."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Páginas de tamanho diferente da primeira são dimensionadas para o tamanho dela e centralizadas, pois uma apresentação tem um único tamanho de slide."
+    },
+    {
+      "text": "Páginas digitalizadas são reconhecidas com OCR, e o texto substitui a imagem da página. Uma página em que o OCR não encontra palavras continua como imagem do slide inteiro."
+    },
+    {
+      "text": "As fontes são associadas a fontes comuns do Windows e macOS, então o texto pode ficar um pouco mais largo ou estreito que no PDF."
+    },
+    {
+      "text": "Animações, transições e notas do apresentador não existem em PDF, então a apresentação não terá nenhuma."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funciona com PDF digitalizado?",
+      "a": "Sim. Para PowerPoint executa OCR em uma cópia das páginas digitalizadas e coloca o texto em caixas editáveis. Lê inglês e o idioma da interface; para outro idioma, execute primeiro Converter › Reconhecer texto."
+    },
+    {
+      "q": "Posso converter só algumas páginas?",
+      "a": "Para PowerPoint converte o PDF inteiro. Salve primeiro as páginas desejadas como um novo PDF com Páginas › Extrair e converta esse arquivo."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

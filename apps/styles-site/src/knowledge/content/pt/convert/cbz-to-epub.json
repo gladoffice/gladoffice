@@ -1,0 +1,65 @@
+{
+  "title": "Converta CBZ em EPUB grátis, com layout fixo | GladOffice",
+  "description": "Converta CBZ em EPUB de layout fixo no navegador: uma página por imagem, imagens intactas, primeira página como capa. Grátis, sem envio nem conta.",
+  "h1": "Converta CBZ em EPUB",
+  "lead": "Transforme CBZ em EPUB de layout fixo para leitores e apps que leem EPUB, mas não CBZ. Cada imagem vira uma página.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por que converter CBZ em EPUB",
+    "text": "Muitos apps e leitores, como Apple Books, abrem EPUB, mas não CBZ. EPUB de layout fixo mantém cada página do quadrinho como imagem inteira, sem reorganizá-la."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu CBZ",
+      "text": "Pressione **Abrir E-book** nesta página e escolha o `.cbz`, ou arraste para a janela do GladOffice."
+    },
+    {
+      "title": "Salve como EPUB",
+      "text": "Escolha Arquivo › Salvar Como… e **E-book EPUB (.epub)**."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "Salve o EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as imagens de página, armazenadas no EPUB como o mesmo arquivo, sem recompressão."
+    },
+    {
+      "text": "Ordem das páginas por nome, com números tratados como números."
+    },
+    {
+      "text": "Primeira página como capa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "EPUB marcado como layout fixo (`rendition:layout` pre-paginado, sem páginas duplas), uma página XHTML por imagem."
+    },
+    {
+      "text": "O sumário lista cada página pelo nome de sua imagem."
+    },
+    {
+      "text": "O título é o nome do arquivo; série, número e criadores de `ComicInfo.xml` não são transferidos."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que faltam páginas?",
+      "a": "Só imagens com extensão minúscula são usadas: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` e `.avif`. Uma página chamada `PAGE01.JPG` é ignorada."
+    },
+    {
+      "q": "Posso converter CBR?",
+      "a": "Não. Quadrinhos CBR são pacotes RAR, que o GladOffice não lê."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "title": "Tukar AAC kepada MP3 percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar strim audio mentah .aac kepada MP3 pada peranti anda, stereo 192 kbit/s. Percuma, tanpa muat naik atau akaun. Perubahan dan jawapan.",
+  "h1": "Tukar AAC kepada MP3",
+  "lead": "Tukar fail `.aac` tanpa bekas daripada perakam, strim atau alat video kepada MP3 yang boleh dimainkan pada sebarang peranti.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa tukar AAC kepada MP3",
+    "text": "Fail `.aac` tanpa bekas ialah audio AAC sahaja. Sesetengah pemain, editor dan laman web tidak menerimanya, dan ruang untuk tag adalah terhad. Salinan MP3 boleh dimainkan hampir di mana-mana."
+  },
+  "steps": [
+    {
+      "title": "Buka fail AAC anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.aac`."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis, kemudian simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Keseluruhan tempoh audio."
+    },
+    {
+      "text": "Saluran stereo."
+    },
+    {
+      "text": "Suntingan anda, dicampurkan daripada semua trek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC dinyahkod dan dikod semula sebagai MP3 pada 192 kbit/s: langkah kedua yang menyebabkan kehilangan data."
+    },
+    {
+      "text": "MP3 menggunakan 32, 44.1 atau 48 kHz; kadar lain disampel semula kepada 48 kHz."
+    },
+    {
+      "text": "Strim mono menjadi MP3 stereo dengan bunyi yang sama pada kedua-dua saluran."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan fail AAC dalam bentuk asal",
+      "paragraphs": [
+        "Aplikasi Audio tidak menulis fail `.aac` tanpa bekas. Jika anda menyunting fail AAC dan menekan Simpan, fail itu menjadi WAV dengan nama yang sama dan fail asal tidak berubah. Untuk mengekalkan audio AAC, simpan sebagai **Audio M4A, AAC** dalam pelayar yang mengekod AAC."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah AAC lebih baik daripada MP3?",
+      "a": "Pada kadar bit yang sama, AAC biasanya berbunyi lebih baik. Tukar kepada MP3 apabila peranti atau program memerlukannya, bukan untuk meningkatkan kualiti."
+    },
+    {
+      "q": "Adakah tag dikekalkan?",
+      "a": "Tidak. MP3 yang ditulis oleh aplikasi Audio tidak mempunyai tag."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/opus-to-mp3",
+    "convert/wav-to-mp3",
+    "formats/aac",
+    "formats/mp3"
+  ]
+}

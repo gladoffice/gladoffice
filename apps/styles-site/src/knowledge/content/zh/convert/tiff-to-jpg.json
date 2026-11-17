@@ -1,0 +1,67 @@
+{
+  "title": "免费在浏览器中将TIFF转为JPG，无需上传 | GladOffice",
+  "description": "在自己的设备上用任何浏览器将TIFF扫描件和照片转为JPG。取最大页面，可选质量，透明区域填白。免费，无需注册账号。",
+  "h1": "将TIFF转为JPG",
+  "lead": "将大型TIFF扫描件和照片转为可通过邮件发送和上传的JPG文件。GladOffice自行读取TIFF。",
+  "app": "image",
+  "why": {
+    "h2": "为什么要将TIFF转为JPG",
+    "text": "扫描仪、相机和印刷流程保存TIFF，因为它能无损存储图像。文件体积大，且大多数浏览器、邮件服务和上传表单无法显示。同一图像的JPG体积小得多，可在各种地方打开。"
+  },
+  "steps": [
+    {
+      "title": "打开TIFF",
+      "text": "点击本页的**打开图片**，然后选择文件 › 打开…并选取`.tif`或`.tiff`文件。如果已将GladOffice安装为应用，也可以从电脑的文件管理器打开TIFF文件。"
+    },
+    {
+      "title": "另存为JPEG",
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**JPEG图片(.jpg)**。**质量**对话框提供1至100的滑块，初始值为90，并显示生成文件的大小。点击**确定**，再选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "TIFF最大页面的图像。"
+    },
+    {
+      "text": "可打开其他程序生成的未压缩和LZW压缩TIFF，包括ImageMagick写入的文件。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "包含多页的TIFF只打开最大页面。其他页面不会转换。"
+    },
+    {
+      "text": "大型扫描件打开时会缩小至长边4096像素。"
+    },
+    {
+      "text": "16位TIFF降为每通道8位。"
+    },
+    {
+      "text": "透明区域变为白色，JPG按所选质量进行有损压缩。"
+    },
+    {
+      "text": "不复制分辨率（dpi）、EXIF和色彩配置文件等TIFF标签。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "支持所有浏览器",
+      "paragraphs": [
+        "大多数浏览器无法显示TIFF，因此GladOffice使用自身的TIFF模块（UTIF.js）读取。该模块由GladOffice自己的网站提供，首次打开TIFF时加载，并在后台运行，因此大型扫描件不会使页面卡住。"
+      ]
+    },
+    {
+      "h2": "多页扫描文档",
+      "paragraphs": [
+        "图片应用仅打开多页TIFF中的一页。PDF应用的开始 › 合并文件也接受TIFF，并为每个文件生成一页PDF，但同样仅使用每个文件中最大的页面。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/png-to-tiff",
+    "convert/jpg-to-pdf",
+    "formats/tiff",
+    "formats/jpg"
+  ]
+}

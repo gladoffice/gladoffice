@@ -1,0 +1,85 @@
+{
+  "title": "Tukar MXL ke MusicXML percuma dalam pelayar | GladOffice",
+  "description": "Tukar skor .mxl termampat ke fail .musicxml biasa dalam pelayar. Lihat apa yang ditulis semula dan cara mendapatkan XML asal tanpa perubahan.",
+  "h1": "Tukar MXL ke MusicXML",
+  "lead": "Tukar skor `.mxl` termampat ke fail `.musicxml` tanpa mampatan. GladOffice membaca skor, membolehkan anda menyemak atau mengeditnya, dan menulisnya sebagai MusicXML 4.0.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menukar MXL ke MusicXML",
+    "text": "Sesetengah program dan skrip hanya membaca MusicXML tanpa mampatan. Fail `.musicxml` biasa juga boleh dibuka dalam editor teks, dibandingkan baris demi baris atau disimpan dalam kawalan versi."
+  },
+  "steps": [
+    {
+      "title": "Buka fail MXL",
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mxl`. Aplikasi menyahbungkusnya dan membaca skor yang dinamakan dalam `container.xml`."
+    },
+    {
+      "title": "Semak laporan",
+      "text": "**Laporan penukaran** menyenaraikan apa-apa yang tidak dapat dibawa oleh aplikasi, seperti penjarian."
+    },
+    {
+      "title": "Eksport MusicXML",
+      "text": "Pilih Fail › Eksport › MusicXML…. Fail disimpan dengan sambungan `.musicxml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap not, tanda rehat, suara, ikatan not, tuplet dan not hias."
+    },
+    {
+      "text": "Ulangan, akhiran dan lompatan, dinamik, slur, hiasan, tremolo, garis oktaf, tanda pedal, perkataan dan tanda latihan."
+    },
+    {
+      "text": "Lirik berserta rangkap, suku kata dan garis pemanjangannya."
+    },
+    {
+      "text": "Tajuk, penggubah dan nama setiap bahagian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fail ditulis semula sebagai MusicXML 4.0, bukan disalin keluar daripada arkib."
+    },
+    {
+      "text": "Tataletak halaman, pemisah sistem, arah tangkai not, palang not, fon, warna dan klef asal tidak ditulis semula."
+    },
+    {
+      "text": "Bahagian berbilang staf, seperti piano, kembali sebagai satu bahagian bagi setiap staf."
+    },
+    {
+      "text": "Not kekunci hitam ditulis sebagai syap, jadi B flet menjadi A syap."
+    },
+    {
+      "text": "Penjarian, glissando dan tanda lain yang tidak disimpan oleh aplikasi dibuang."
+    },
+    {
+      "text": "Imej dan fail tambahan lain dalam arkib tidak dikekalkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jika anda memerlukan XML tepat seperti asal",
+      "paragraphs": [
+        "Fail `.mxl` ialah arkib ZIP. Untuk mendapatkan MusicXML asal tanpa sebarang perubahan, namakan semula salinan kepada `.zip`, bukanya dan keluarkan fail skor yang dinamakan oleh `META-INF/container.xml`. [Aplikasi Arkib](apps/archive) boleh membuka fail ZIP.",
+        "Tukar dengan GladOffice apabila anda mahu memainkan, menyemak atau mengedit skor dahulu, atau apabila anda memerlukan fail MusicXML 4.0 yang bersih."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa fail MusicXML jauh lebih besar?",
+      "a": "MusicXML ialah XML yang panjang lebar, dan MXL ialah XML itu yang dimampatkan dalam arkib ZIP. Fail tanpa mampatan sering beberapa kali lebih besar."
+    },
+    {
+      "q": "Fail MXL tidak boleh dibuka. Mengapa?",
+      "a": "Aplikasi menolak arkib tanpa `META-INF/container.xml`, arkib yang kehilangan skor yang dinamakan, dan arkib yang akan dinyahbungkus kepada saiz tidak selamat. Cuba eksport skor daripada programnya semula."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-pdf",
+    "convert/musicxml-to-mid",
+    "convert/musicxml-to-abc",
+    "formats/mxl",
+    "formats/musicxml"
+  ]
+}

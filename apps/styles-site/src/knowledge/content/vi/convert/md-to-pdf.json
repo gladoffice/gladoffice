@@ -1,0 +1,76 @@
+{
+  "title": "Đổi Markdown sang PDF miễn phí, chữ thật | GladOffice",
+  "description": "Chuyển Markdown (.md) thành PDF phân trang có chữ chọn được, bảng và liên kết trên thiết bị. Miễn phí trong trình duyệt, không tải lên hay tài khoản.",
+  "h1": "Đổi Markdown sang PDF",
+  "lead": "Mở `.md` như tài liệu rồi xuất PDF có chữ thật tìm kiếm được.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi Markdown sang PDF",
+    "text": "Markdown là văn bản thuần với dấu đơn giản cho tiêu đề, danh sách và liên kết. Dễ viết nhưng người nhận thấy dấu thô. PDF hiện kết quả định dạng có trang, in như nhau mọi nơi."
+  },
+  "steps": [
+    {
+      "title": "Mở Markdown",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… và chọn `.md`. Markdown mở trong Mã và văn bản, hiển thị nguồn."
+    },
+    {
+      "title": "Sửa như tài liệu",
+      "text": "Bấm **Chỉnh sửa dưới dạng tài liệu** ở dải trên tệp hoặc chọn Tệp › Mở bằng › Tài liệu. Tệp mở lại trong ứng dụng Tài liệu."
+    },
+    {
+      "title": "Xuất PDF",
+      "text": "Chọn Tệp › Xuất PDF rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tiêu đề, chữ đậm, nghiêng, liên kết, danh sách dấu đầu dòng, đánh số, công việc, bảng và đường phân cách."
+    },
+    {
+      "text": "Công thức được vẽ như trên màn hình."
+    },
+    {
+      "text": "Chữ thật trong PDF: chọn, tìm và sao chép được."
+    },
+    {
+      "text": "Liên kết web (`http`, `https` và `mailto`) vẫn bấm được."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdown thành trang do ứng dụng Tài liệu dàn với phông và khoảng cách riêng, không giống giao diện trang web hay dịch vụ lưu mã."
+    },
+    {
+      "text": "Mỗi trang có ảnh 192 dpi của mọi thứ ngoài chữ nên lớn hơn PDF chỉ văn bản."
+    },
+    {
+      "text": "Tiêu đề không thành dấu trang PDF."
+    },
+    {
+      "text": "Công thức thuộc ảnh trang nên ký tự không tìm kiếm được."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cách khác để tạo PDF từ Markdown",
+      "paragraphs": [
+        "Trong [ứng dụng Mã và văn bản](apps/text), Tệp › In in bản xem trước Markdown đã dựng, có công thức và sơ đồ. Hộp in trình duyệt có thể lưu PDF.",
+        "[Ứng dụng PDF](apps/pdf) cũng nhận Markdown trong Trang đầu › Gộp tệp, tiện để ghép cùng tệp khác vào một PDF. Mỗi trang được vẽ thành ảnh nên chữ ở đó không chọn được."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Có thể luôn mở Markdown trong ứng dụng Tài liệu không?",
+      "a": "Có. Lựa chọn ở Tệp › Mở bằng được nhớ cho Markdown trên thiết bị này."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/html-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

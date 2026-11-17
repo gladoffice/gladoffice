@@ -1,0 +1,85 @@
+{
+  "title": "Converti MXL in MusicXML gratis nel browser | GladOffice",
+  "description": "Trasforma uno spartito compresso .mxl in .musicxml semplice nel browser. Cosa riscrive la conversione e come ottenere l'XML originale invariato.",
+  "h1": "Converti MXL in MusicXML",
+  "lead": "Trasforma uno spartito compresso `.mxl` in un `.musicxml` non compresso. GladOffice legge lo spartito, ti permette di controllarlo o modificarlo e lo scrive come MusicXML 4.0.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire MXL in MusicXML",
+    "text": "Alcuni programmi e script leggono solo MusicXML non compresso. Un semplice `.musicxml` può anche essere aperto in un editor testuale, confrontato riga per riga o tenuto sotto controllo di versione."
+  },
+  "steps": [
+    {
+      "title": "Apri il file MXL",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e seleziona il file `.mxl`. L'app lo decomprime e legge lo spartito indicato nel suo `container.xml`."
+    },
+    {
+      "title": "Controlla il rapporto",
+      "text": "Il **Rapporto di conversione** elenca ciò che l'app non ha potuto trasferire, come la diteggiatura."
+    },
+    {
+      "title": "Esporta MusicXML",
+      "text": "Scegli File › Esporta › MusicXML…. Il file viene salvato con estensione `.musicxml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni nota, pausa, voce, legatura di valore, gruppo irregolare e nota di abbellimento."
+    },
+    {
+      "text": "Ritornelli, volte e salti, dinamiche, legature di frase, abbellimenti, tremolo, linee d'ottava, segni del pedale, parole e lettere di prova."
+    },
+    {
+      "text": "Testi con strofe, sillabe e linee di prolungamento."
+    },
+    {
+      "text": "Titolo, compositore e nome di ogni parte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il file viene riscritto come MusicXML 4.0, non copiato dall'archivio."
+    },
+    {
+      "text": "Impaginazione, interruzioni di sistema, direzione dei gambi, travature, font, colori e chiavi originali non vengono riscritti."
+    },
+    {
+      "text": "Una parte con più pentagrammi, come il pianoforte, ritorna come una parte per pentagramma."
+    },
+    {
+      "text": "Le note dei tasti neri vengono scritte come diesis, quindi si bemolle diventa la diesis."
+    },
+    {
+      "text": "Diteggiatura, glissando e altri segni non contenuti dall'app vengono omessi."
+    },
+    {
+      "text": "Immagini e altri file aggiuntivi nell'archivio non vengono conservati."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Se ti serve l'XML esattamente com'è",
+      "paragraphs": [
+        "Un `.mxl` è un archivio ZIP. Per ottenere il MusicXML originale senza modifiche, rinomina una copia in `.zip`, aprila ed estrai lo spartito indicato da `META-INF/container.xml`. L'[app Archivio](apps/archive) può aprire ZIP.",
+        "Converti con GladOffice se vuoi prima riprodurre, controllare o modificare lo spartito oppure se ti serve un file MusicXML 4.0 pulito."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché il MusicXML è molto più grande?",
+      "a": "MusicXML è XML prolisso e MXL è quell'XML compresso in uno ZIP. Il file non compresso è spesso varie volte più grande."
+    },
+    {
+      "q": "Il MXL non si apre. Perché?",
+      "a": "L'app rifiuta archivi senza `META-INF/container.xml`, con spartito indicato mancante o che si decomprimerebbero a dimensioni non sicure. Prova a riesportare lo spartito dal suo programma."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-pdf",
+    "convert/musicxml-to-mid",
+    "convert/musicxml-to-abc",
+    "formats/mxl",
+    "formats/musicxml"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Tukar HEIC kepada PDF percuma, tanpa muat naik | GladOffice",
+  "description": "Masukkan foto HEIC iPhone ke dalam satu PDF pada peranti anda, satu foto setiap halaman, mengikut saiz foto atau A4 atau Letter. Percuma, tanpa muat naik.",
+  "h1": "Tukar HEIC kepada PDF",
+  "lead": "Tukar satu atau banyak foto iPhone kepada satu PDF, satu foto setiap halaman, tanpa menukarnya kepada JPG dahulu.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa tukar HEIC kepada PDF",
+    "text": "iPhone menyimpan foto sebagai HEIC, yang tidak diterima oleh banyak borang muat naik dan komputer Windows. Resit, halaman bertandatangan dan dokumen pengenalan yang difoto biasanya diminta sebagai satu PDF."
+  },
+  "steps": [
+    {
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF dibuka."
+    },
+    {
+      "title": "Tambah foto anda",
+      "text": "Tekan **Tambah fail…** atau seret dan lepaskan fail `.heic` atau `.heif` pada dialog, kemudian seret baris mengikut urutan yang dikehendaki. Di bawah Imej, pilih **Muatkan pada imej**, **A4** atau **Letter**."
+    },
+    {
+      "title": "Cipta dan simpan",
+      "text": "Tekan **Cipta PDF**. PDF baharu dibuka dalam tab baharu; pilih Fail › Simpan untuk menyimpannya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Resolusi penuh** setiap foto dan urutan baris, satu halaman setiap foto."
+    },
+    {
+      "text": "**Foto anda**: fail HEIC dibaca, tidak pernah diubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**HEIC memerlukan penyahkod pelayar anda.** GladOffice menggunakan penyahkod HEVC yang ada dalam pelayar atau sistem: Safari, serta Chrome atau Edge pada Windows dan macOS. Di tempat lain seperti Firefox atau Linux, foto tidak ditambah dan dialog menyatakan sebabnya."
+    },
+    {
+      "text": "**Foto disimpan sebagai piksel**, bukan data termampat HEIC, jadi PDF biasanya lebih besar daripada fail HEIC."
+    },
+    {
+      "text": "Dengan **Muatkan pada imej**, setiap halaman mengikut saiz foto pada 96 piksel seinci; foto iPhone selebar 4032 piksel menghasilkan halaman selebar 42 inci. Pilih A4 atau Letter untuk halaman boleh cetak."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "convert/heic-to-png",
+    "formats/heic",
+    "formats/pdf"
+  ]
+}

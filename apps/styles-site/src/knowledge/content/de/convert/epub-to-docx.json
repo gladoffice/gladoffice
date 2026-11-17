@@ -1,0 +1,64 @@
+{
+  "title": "EPUB kostenlos in Word DOCX umwandeln, ohne Upload | GladOffice",
+  "description": "Wandeln Sie EPUB im Browser in ein bearbeitbares Word-Dokument um. Jedes Kapitel wird zu Überschrift 1 mit Text, Listen, Tabellen und Bildern. Kostenlos.",
+  "h1": "EPUB in Word umwandeln",
+  "lead": "Wandeln Sie EPUB in bearbeitbares DOCX um oder öffnen Sie es direkt in der Dokument-App. Jedes Kapitel wird zu Überschrift 1, gefolgt von seinem Text und seinen Bildern.",
+  "app": "ebook",
+  "why": {
+    "h2": "Warum EPUB in Word umwandeln",
+    "text": "Ein E-Book ist zum Lesen gedacht, nicht zum Bearbeiten. Als Word-Dokument können Sie den Text in jeder Textverarbeitung korrigieren, zitieren, neu formatieren oder für eigene Arbeiten wiederverwenden."
+  },
+  "steps": [
+    {
+      "title": "EPUB auswählen",
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie die `.epub`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster."
+    },
+    {
+      "title": "Als Word speichern oder sofort bearbeiten",
+      "text": "Wählen Sie Datei › Speichern unter… und **Word-Dokument (.docx)**. Zum sofortigen Bearbeiten klicken Sie stattdessen auf **Als Dokument bearbeiten**: Das Buch öffnet sich als neues Dokument in der [Dokument-App](apps/doc)."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Speichern Sie die DOCX-Datei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedes Kapitel als Überschrift 1, mit dem Titel aus dem Inhaltsverzeichnis oder seiner ersten Überschrift."
+    },
+    {
+      "text": "Überschriften, Absätze, Listen und Tabellen innerhalb der Kapitel."
+    },
+    {
+      "text": "JPEG-, PNG- und GIF-Bilder; WebP und AVIF werden zu PNG, damit Word sie anzeigen kann."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Schriften, Farben, Abstände und Layout des Buchs bleiben nicht erhalten. Auf dem Weg zu Word durchläuft der Text Markdown und übernimmt die Standardformatvorlagen des Dokuments."
+    },
+    {
+      "text": "Eine weitere Überschrift 1 im Kapitel wird zu Überschrift 2, damit jedes Kapitel genau eine Überschrift 1 hat."
+    },
+    {
+      "text": "SVG-Bilder entfallen. Andere Bilder, die Word nicht annimmt, werden durch ihren Alternativtext ersetzt."
+    },
+    {
+      "text": "Das Cover erscheint nur, wenn es in einem Kapitel vorkommt. Eine Inhaltsverzeichnisseite gibt es nicht."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Werden EPUB-Bücher mit DRM umgewandelt?",
+      "a": "Nein. Geschützte Bücher werden beim Öffnen abgewiesen: „Dieses Buch ist geschützt (DRM) und kann nicht geöffnet werden“."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

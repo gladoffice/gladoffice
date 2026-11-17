@@ -1,0 +1,74 @@
+{
+  "title": "Projekt GladOffice na PDF z zaznaczalnym tekstem | GladOffice",
+  "description": "Zapisz projekt .glad, ulotkę, CV lub plakat jako PDF z zaznaczalnym tekstem i klikalnymi linkami, po stronie na stronę projektu. Za darmo, bez wysyłania.",
+  "h1": "Eksport projektu jako PDF",
+  "lead": "Zamień projekt `.glad` na PDF do druku, e-maila lub przesłania, ze wszystkimi stronami w jednym pliku i prawdziwym tekstem do zaznaczania.",
+  "app": "design",
+  "why": {
+    "h2": "Po co eksportować projekt jako PDF",
+    "text": "Drukarnie, portale pracy i formularze wymagają PDF. Mieści wiele stron w pliku, drukuje we właściwym rozmiarze i pozwala zaznaczać oraz wyszukiwać tekst."
+  },
+  "steps": [
+    {
+      "title": "Otwórz projekt",
+      "text": "Naciśnij **Otwórz Projekt** na tej stronie, wybierz Plik › Otwórz… i wskaż plik."
+    },
+    {
+      "title": "Wybierz PDF",
+      "text": "Naciśnij **Eksportuj** i wybierz **PDF**. Projekt wielostronicowy eksportuje **Wszystkie** strony, chyba że wybierzesz **Bieżąca strona**."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Ustaw Jakość, naciśnij **Eksportuj** i wybierz miejsce zapisu. Postęp jest pokazywany strona po stronie."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda strona we własnym rozmiarze i wysokości, przy 144 pikselach na cal. Post 1080 × 1080 staje się kwadratową stroną o boku 7.5 cala."
+    },
+    {
+      "text": "Tekst jako prawdziwy, zaznaczalny i przeszukiwalny tekst we własnej czcionce, której podzbiór trafia do pliku."
+    },
+    {
+      "text": "Linki elementów pozostają klikalne, np. adres e-mail w CV."
+    },
+    {
+      "text": "Tło strony oraz każdy obraz i kształt zgodnie z rysowaniem obszaru roboczego."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Każda strona ma obraz projektu pod tekstem; Jakość od 1x do 3x ustala jego rozdzielczość i rozmiar pliku."
+    },
+    {
+      "text": "Tekst w czcionce niemożliwej do osadzenia w PDF lub przykryty późniejszym elementem pozostaje w obrazie; powiadomienie wskazuje czcionkę."
+    },
+    {
+      "text": "Nie są dodawane znaczniki cięcia ani spady, a kolory pozostają RGB."
+    },
+    {
+      "text": "Animacje, filmy i osadzone odtwarzacze nie działają w PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Drukowanie w domu",
+      "paragraphs": [
+        "Plik › Drukuj… (Ctrl+P) drukuje projekt z własnym podglądem. Możesz drukować wszystkie strony, bieżącą lub zakres, np. `1-3, 5`, w kolorze, skali szarości lub czarno-biało."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy PDF nadaje się do drukarni?",
+      "a": "Strona ma dokładny rozmiar, ale bez spadów i znaczników cięcia oraz w RGB. Zapytaj drukarnię, czy to wystarczy, i wybierz Jakość 3x."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

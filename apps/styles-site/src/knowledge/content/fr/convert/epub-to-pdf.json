@@ -1,0 +1,74 @@
+{
+  "title": "Convertir EPUB en PDF gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez vos EPUB en PDF sur votre appareil : pages A5, texte sélectionnable, chapitres sur de nouvelles pages. Gratuit, sans compte, utilisable hors ligne.",
+  "h1": "Convertir EPUB en PDF",
+  "lead": "Transformez un EPUB en PDF à pages A5 fixes, identiques partout à l’ouverture et à l’impression. Le texte reste sélectionnable et recherchable.",
+  "app": "ebook",
+  "why": {
+    "h2": "Pourquoi convertir EPUB en PDF",
+    "text": "Un EPUB redistribue son texte selon l’écran et n’a donc pas de pages fixes. Le PDF possède des pages identiques dans tout lecteur et sur papier, et s’ouvre sur les appareils sans lecteur de livres numériques."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre EPUB",
+      "text": "Appuyez sur **Ouvrir Livre numérique** sur cette page, puis choisissez le fichier `.epub` ou déposez-le dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Enregistrez au format PDF",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Document PDF (.pdf)**. Les pages sont composées une à une ; un long livre prend un peu de temps."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Enregistrez le PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tous les chapitres dans l’ordre, chacun sur une nouvelle page."
+    },
+    {
+      "text": "Les mots sous forme de véritable texte sélectionnable, copiable et recherchable."
+    },
+    {
+      "text": "Les titres, paragraphes, listes, tableaux, caractères gras et italiques."
+    },
+    {
+      "text": "Les images du livre."
+    },
+    {
+      "text": "Le titre, les auteurs et la langue dans les propriétés du PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les pages sont en A5 (148 × 210 mm), texte noir sur blanc en Carlito. Les polices et feuilles de style du livre ne sont pas utilisées."
+    },
+    {
+      "text": "Un paragraphe ou une image passe en entier à la page suivante au lieu d’être coupé, sauf s’il dépasse la hauteur d’une page."
+    },
+    {
+      "text": "Chaque page est stockée comme une image JPEG d’environ 192 dpi surmontée du texte : le PDF est donc plus volumineux que l’EPUB."
+    },
+    {
+      "text": "La table des matières ne devient pas des signets PDF et les liens ne sont pas cliquables."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi le PDF est-il plus volumineux que l’EPUB ?",
+      "a": "Chaque page est aussi stockée comme image pour reproduire exactement sa mise en page. L’[application PDF](apps/pdf) peut réduire le fichier avec Compresser."
+    },
+    {
+      "q": "Les EPUB avec DRM sont-ils convertis ?",
+      "a": "Non. Les livres protégés sont refusés à l’ouverture et ne peuvent donc pas être convertis."
+    }
+  ],
+  "related": [
+    "convert/epub-to-docx",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/epub",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "免费在浏览器中将HEIC转为PDF，无需上传 | GladOffice",
+  "description": "在本机将iPhone HEIC照片放入一个PDF，每张照片一页，可按照片尺寸或适应A4、信纸纸张。免费，无需上传或注册账号。",
+  "h1": "HEIC转PDF",
+  "lead": "将一张或多张iPhone照片转换为单个PDF，每张一页，无需先转换为JPG。",
+  "app": "pdf",
+  "why": {
+    "h2": "为什么将HEIC转为PDF",
+    "text": "iPhone将照片保存为HEIC，许多上传表单和Windows电脑不接受这种格式。拍摄的收据、签字页和身份证件通常需要以单个PDF提交。"
+  },
+  "steps": [
+    {
+      "title": "打开合并文件",
+      "text": "点击本页的**打开PDF**，然后选择开始 › 合并文件。将打开将文件合并为PDF对话框。"
+    },
+    {
+      "title": "添加照片",
+      "text": "点击**添加文件…**或将`.heic`、`.heif`文件拖放到对话框中，再拖动各行调整顺序。在图片下选择**匹配图片大小**、**A4**或**信纸**。"
+    },
+    {
+      "title": "创建并保存",
+      "text": "点击**创建PDF**。新PDF会在新选项卡中打开，选择文件 › 保存以保留。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "每张照片的**完整分辨率**，以及列表顺序，每张照片一页。"
+    },
+    {
+      "text": "**你的照片**：只读取HEIC，绝不修改。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "**HEIC需要浏览器解码器。**GladOffice使用浏览器或系统的HEVC解码器，包括Safari，以及Windows和macOS上的Chrome或Edge。在Firefox或Linux等其他环境中，照片无法添加，对话框会说明原因。"
+    },
+    {
+      "text": "**照片以像素存储**，而非HEIC压缩数据，因此PDF通常比HEIC文件大。"
+    },
+    {
+      "text": "选择**匹配图片大小**时，每页按照片尺寸以每英寸96像素计算；宽4032像素的iPhone照片会生成宽42英寸的页面。需要可打印页面时请选择A4或信纸。"
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "convert/heic-to-png",
+    "formats/heic",
+    "formats/pdf"
+  ]
+}

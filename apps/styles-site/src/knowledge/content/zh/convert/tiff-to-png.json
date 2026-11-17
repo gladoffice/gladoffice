@@ -1,0 +1,64 @@
+{
+  "title": "免费将TIFF转为无损PNG，支持所有浏览器 | GladOffice",
+  "description": "在自己的设备上将TIFF转为无损PNG，保留透明度。支持所有浏览器，取最大页面。免费，无需上传或注册账号。",
+  "h1": "将TIFF转为PNG",
+  "lead": "将TIFF转为浏览器、办公程序和网站接受的无损PNG。GladOffice自行读取TIFF，因此支持任何浏览器。",
+  "app": "image",
+  "why": {
+    "h2": "为什么要将TIFF转为PNG",
+    "text": "TIFF和PNG都支持无损，但浏览器、网站和大多数程序显示的是PNG。PNG通常比未压缩TIFF小，并能保留透明度。"
+  },
+  "steps": [
+    {
+      "title": "打开TIFF",
+      "text": "点击本页的**打开图片**，然后选择文件 › 打开…并选取`.tif`或`.tiff`文件。首次会加载TIFF模块。"
+    },
+    {
+      "title": "另存为PNG",
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**PNG图片(.png)**，再选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "以每通道8位无损保留TIFF最大页面的每个像素。"
+    },
+    {
+      "text": "TIFF具有alpha通道时保留透明度。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "仅转换多页TIFF中最大的页面。"
+    },
+    {
+      "text": "16位TIFF变为8位PNG，因此会失去照片编辑所需的额外色调深度。"
+    },
+    {
+      "text": "长边超过4096像素的图像会缩小至4096。"
+    },
+    {
+      "text": "不复制分辨率（dpi）、EXIF和色彩配置文件等TIFF标签。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "TIFF转PNG还是JPG",
+      "paragraphs": [
+        "PNG适合线条图、文字扫描件、屏幕截图和任何透明内容，因为它保留每个像素。对于彩色照片和照片扫描件，JPG小很多，参见[TIFF转JPG](convert/tiff-to-jpg)。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-jpg",
+    "convert/png-to-tiff",
+    "convert/psd-to-png",
+    "formats/tiff",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "PNG会比TIFF小吗？",
+      "a": "如果TIFF未压缩，通常会更小，因为PNG采用无损压缩。已经压缩的TIFF转换后可能大小接近。"
+    }
+  ]
+}

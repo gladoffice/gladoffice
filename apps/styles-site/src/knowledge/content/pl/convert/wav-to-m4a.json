@@ -1,0 +1,61 @@
+{
+  "title": "WAV na M4A (AAC) za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj WAV na M4A z AAC przy 192 kbit/s lokalnie, w przeglądarkach kodujących AAC. Za darmo, bez wysyłania i konta. Co zostaje, a co się zmienia.",
+  "h1": "Konwersja WAV na M4A",
+  "lead": "Skompresuj WAV do małego pliku AAC w kontenerze M4A, formacie Apple Music i wielu telefonów. Kodowanie wykonuje przeglądarka.",
+  "app": "audio",
+  "why": {
+    "h2": "Po co konwertować WAV na M4A",
+    "text": "AAC brzmi lepiej niż MP3 przy tej samej przepływności, a M4A to typowy format urządzeń Apple. WAV staje się kilkukrotnie mniejszy jako M4A."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik WAV",
+      "text": "Naciśnij **Otwórz Audio** na tej stronie, wybierz Plik › Otwórz… i wskaż plik `.wav`."
+    },
+    {
+      "title": "Zapisz jako M4A",
+      "text": "Wybierz Plik › Zapisz jako…, **Audio M4A, AAC (.m4a)** w polu Zapisz jako typ i zapisz. Jeśli M4A nie ma na liście, przeglądarka nie koduje AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pełna długość, z listą edycji nakazującą odtwarzaczom pominięcie próbek rozruchowych kodera."
+    },
+    {
+      "text": "Częstotliwość próbkowania 44.1 lub 48 kHz."
+    },
+    {
+      "text": "Mono pozostaje mono, stereo pozostaje stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC jest stratny. WAV jest kodowany jako AAC-LC przy 192 kbit/s."
+    },
+    {
+      "text": "Inne częstotliwości próbkowania, takie jak 96 kHz lub 22.05 kHz, są zmieniane na 48 kHz."
+    },
+    {
+      "text": "WAV z więcej niż dwoma kanałami zachowuje tylko dwa pierwsze."
+    },
+    {
+      "text": "Głębia bitowa WAV nie jest przenoszona; AAC nie ma własnej."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Które przeglądarki zapisują M4A",
+      "paragraphs": [
+        "Aplikacja Audio prosi koder WebCodecs przeglądarki o AAC i sama zapisuje kontener M4A, z opisem ścieżki przed dźwiękiem, aby odtwarzanie zaczynało się od razu. Firefox nie ma kodera AAC i nie oferuje M4A. Tam, gdzie brakuje M4A, najbliższym wyborem jest MP3."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-m4a",
+    "convert/m4a-to-wav",
+    "formats/wav",
+    "formats/m4a"
+  ]
+}

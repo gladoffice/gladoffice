@@ -1,0 +1,64 @@
+{
+  "title": "Converti MOBI in AZW3 per Kindle gratis | GladOffice",
+  "description": "Converti vecchi e-book MOBI in AZW3, il formato Kindle più recente, nel browser. Capitoli, indice e copertina conservati. Gratis, senza caricamenti o account.",
+  "h1": "Converti MOBI in AZW3",
+  "lead": "Trasforma un vecchio libro MOBI in AZW3, il formato Kindle più recente, e copialo sul Kindle via cavo.",
+  "app": "ebook",
+  "why": {
+    "h2": "Perché convertire MOBI in AZW3",
+    "text": "MOBI è il vecchio formato Kindle con HTML semplice. AZW3 (KF8) è il formato usato da Kindle dal 2011 e supporta più stili."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo MOBI",
+      "text": "Premi **Apri E-book** su questa pagina, poi scegli il file `.mobi` oppure trascinalo nella finestra di GladOffice."
+    },
+    {
+      "title": "Salva come AZW3",
+      "text": "Scegli File › Salva con nome e seleziona **E-book Kindle (.azw3)**."
+    },
+    {
+      "title": "Copialo sul Kindle",
+      "text": "Collega il Kindle al computer via USB e copiaci il `.azw3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Capitoli, testo e immagini."
+    },
+    {
+      "text": "L'indice e i collegamenti tra capitoli."
+    },
+    {
+      "text": "Copertina, titolo, autori, editore, descrizione, data e lingua."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il libro viene ricostruito nel layout KF8: capitoli come parti separate con indici e testo in record compressi di 4096 byte."
+    },
+    {
+      "text": "Se il MOBI contiene già una parte KF8, viene convertita quella."
+    },
+    {
+      "text": "Le immagini diverse da JPEG, PNG, GIF e SVG, come BMP, vengono ridisegnate in PNG."
+    },
+    {
+      "text": "Le intestazioni identificano il file come libro, con tipo di documento `EBOK`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso convertire un MOBI con DRM?",
+      "a": "No. Un MOBI con tipo di crittografia diverso da 0 viene rifiutato all'apertura e GladOffice non rimuove DRM."
+    }
+  ],
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "title": "Đổi Markdown sang EPUB miễn phí, không cần Pandoc | GladOffice",
+  "description": "Chuyển Markdown thành sách EPUB có chương và mục lục. Miễn phí trong trình duyệt, không Pandoc, tải lên hay tài khoản.",
+  "h1": "Đổi Markdown sang EPUB",
+  "lead": "Chuyển ghi chú, hướng dẫn hoặc truyện Markdown thành sách điện tử. Mỗi tiêu đề cấp cao nhất bắt đầu chương, các tiêu đề thành mục lục.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao tạo EPUB từ Markdown",
+    "text": "EPUB tự dàn vừa mọi màn hình, mở trong máy và ứng dụng đọc sách có lưu vị trí, cho đổi cỡ chữ. Markdown là nguồn phù hợp vì tiêu đề đã mô tả cấu trúc sách."
+  },
+  "steps": [
+    {
+      "title": "Mở Markdown",
+      "text": "Bấm **Mở Mã và văn bản** trên trang này, rồi mở `.md` bằng Tệp › Mở… hoặc thả vào cửa sổ."
+    },
+    {
+      "title": "Kiểm tra tiêu đề",
+      "text": "Dùng nút Dàn ý để xem tiêu đề. Mọi tiêu đề `#` bắt đầu chương mới."
+    },
+    {
+      "title": "Xuất sang EPUB",
+      "text": "Chọn Tệp › Xuất sang EPUB."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Sách mang tên Markdown. `.md` vẫn mở và không đổi."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chương: mỗi Tiêu đề 1 bắt đầu một chương. Văn bản trước Tiêu đề 1 đầu tiên thành chương riêng."
+    },
+    {
+      "text": "Mục lục với Tiêu đề 1 và Tiêu đề 2."
+    },
+    {
+      "text": "Đoạn, nhấn mạnh, danh sách, trích dẫn, bảng và khối mã thành văn bản sách."
+    },
+    {
+      "text": "Bìa khi tệp bắt đầu bằng ảnh trước mọi chữ."
+    },
+    {
+      "text": "Liên kết tới trang web và email."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ ảnh lưu trong Markdown bằng địa chỉ `data:` vào sách. Ảnh liên kết bằng đường dẫn hoặc địa chỉ web thành văn bản thay thế."
+    },
+    {
+      "text": "Tiêu đề là tên tệp. Không đặt tác giả."
+    },
+    {
+      "text": "Ngôn ngữ sách đặt theo ngôn ngữ giao diện GladOffice."
+    },
+    {
+      "text": "Liên kết tới tệp khác mất địa chỉ. Tập lệnh, biểu mẫu, video, âm thanh nhúng và phần tử kiểu bị loại bỏ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "EPUB chứa những gì",
+      "paragraphs": [
+        "Tệp là EPUB 3 kèm mục lục EPUB 2 nên trình đọc cũ cũng liệt kê chương. Mỗi chương là trang riêng bên trong sách.",
+        "Muốn đọc trên Kindle, mở EPUB trong [ứng dụng Sách điện tử](apps/ebook) rồi lưu AZW3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao menu Tệp không có Xuất sang EPUB?",
+      "a": "Chỉ xuất hiện với Markdown (`.md` hoặc `.markdown`). Nếu `.txt` viết bằng Markdown, dùng Tệp › Lưu dưới dạng… với tên `.md` trước."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

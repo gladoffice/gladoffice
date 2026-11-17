@@ -1,0 +1,73 @@
+{
+  "title": "Đổi MusicXML sang MIDI miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển MusicXML hoặc MXL thành MIDI cho đàn phím, bộ phối nhạc hoặc DAW. Triển khai đoạn lặp, sắc thái, bàn đạp. Trên thiết bị, không tải lên.",
+  "h1": "Đổi MusicXML sang MIDI",
+  "lead": "Chuyển bản nhạc viết thành màn trình diễn MIDI. GladOffice triển khai đoạn lặp, sắc thái và hoa mỹ thành sự kiện MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi MusicXML sang MIDI",
+    "text": "Bộ phối nhạc, phần mềm âm thanh số, piano điện và ứng dụng luyện tập đọc MIDI, không đọc MusicXML. MIDI còn cho phát bản nhạc bằng tiếng nhạc cụ riêng."
+  },
+  "steps": [
+    {
+      "title": "Mở bản nhạc",
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.musicxml` hoặc `.mxl`. Với MusicXML mang tên `.xml`, dùng Tệp › Nhập…."
+    },
+    {
+      "title": "Nghe toàn bộ",
+      "text": "Bấm **Phát** để nghe nội dung MIDI sẽ có."
+    },
+    {
+      "title": "Xuất MIDI",
+      "text": "Chọn Tệp › Xuất › MIDI…. Báo cáo ngắn liệt kê nội dung MIDI không chứa được."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi nốt đúng thời điểm cùng tốc độ, số chỉ nhịp và giọng, gồm đổi tốc độ, rit. và accel. dần theo bước, dấu ngân."
+    },
+    {
+      "text": "Đoạn lặp, khung thay đổi, D.C. và D.S. được triển khai theo thứ tự phát."
+    },
+    {
+      "text": "Sắc thái, dấu nhấn thành lực nhấn nốt; bàn đạp ngân thành bộ điều khiển 64."
+    },
+    {
+      "text": "Láy rền, láy vòng và vê nốt thành các nốt được chơi; pizzicato đổi rãnh sang tiếng Dây gảy cho những nốt đó."
+    },
+    {
+      "text": "Mỗi phần một rãnh MIDI với chương trình General MIDI cho nhạc cụ; trống vào kênh 10."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Dấu luyến, nối, bè, cách nhấn, từ diễn cảm và ký âm khác chỉ còn màn trình diễn; mất hình thức viết."
+    },
+    {
+      "text": "Ký hiệu hợp âm và lời ca không ghi vào MIDI."
+    },
+    {
+      "text": "MIDI có 16 kênh, một dành cho trống nên bản nhạc hơn 15 phần có cao độ không xuất MIDI được."
+    },
+    {
+      "text": "Tệp MIDI loại 1 ở 480 nhịp đếm mỗi nốt đen."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao MIDI nghe khác trong chương trình khác?",
+      "a": "MIDI chỉ lưu số nhạc cụ, mỗi chương trình có âm thanh riêng. Tiếng tổng hợp GladOffice không nằm trong tệp."
+    },
+    {
+      "q": "Xuất báo quá nhiều rãnh. Tôi làm gì?",
+      "a": "MIDI có 15 kênh cho nhạc cụ có cao độ. Xóa hoặc gộp phần ở thẻ **Rãnh** đến khi còn tối đa 15, hoặc xuất riêng từng nhóm phần."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-mp3",
+    "convert/abc-to-mid",
+    "formats/musicxml",
+    "formats/mid"
+  ]
+}

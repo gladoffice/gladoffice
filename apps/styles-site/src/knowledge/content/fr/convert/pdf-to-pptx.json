@@ -1,0 +1,74 @@
+{
+  "title": "Convertir PDF en PowerPoint modifiable gratuitement | GladOffice",
+  "description": "Transformez chaque page PDF en diapositive PowerPoint modifiable sur votre appareil. Textes, tableaux et formes restent modifiables. Gratuit, sans envoi.",
+  "h1": "Convertir PDF en PowerPoint",
+  "lead": "Créez une présentation `.pptx` depuis un PDF, une diapositive par page, avec du texte modifiable.",
+  "app": "pdf",
+  "why": {
+    "h2": "Pourquoi convertir PDF en PowerPoint",
+    "text": "Les présentations sont souvent partagées en PDF. Pour les présenter de nouveau, actualiser un chiffre ou réutiliser des pages dans votre présentation, il vous faut retrouver des diapositives."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre PDF",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir un PDF** ou déposez le `.pdf` dans la fenêtre."
+    },
+    {
+      "title": "Convertissez en PowerPoint",
+      "text": "Choisissez Convertir › Vers PowerPoint. La page en cours de conversion s’affiche et vous pouvez annuler."
+    },
+    {
+      "title": "Enregistrez la présentation",
+      "text": "Choisissez l’emplacement de `<name>.pptx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Une diapositive par page, aux dimensions de celle-ci. Une page portrait donne une diapositive portrait."
+    },
+    {
+      "text": "Chaque bloc de texte devient sa propre zone de texte, à son emplacement d’origine."
+    },
+    {
+      "text": "Les tableaux deviennent de véritables tableaux PowerPoint avec cellules fusionnées et remplissages."
+    },
+    {
+      "text": "Les formes remplies, y compris arrondies, deviennent des formes PowerPoint derrière le texte."
+    },
+    {
+      "text": "Les images de la page."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les pages de taille différente sont ajustées et centrées aux dimensions de la première, car une présentation n’a qu’une taille de diapositive."
+    },
+    {
+      "text": "Les pages numérisées passent par OCR et le texte remplace leur image. Une page où aucun mot n’est reconnu reste une image pleine diapositive."
+    },
+    {
+      "text": "Les polices sont rapprochées des polices Windows et macOS courantes : le texte peut être légèrement plus large ou plus étroit que dans le PDF."
+    },
+    {
+      "text": "Un PDF n’a ni animations, transitions ni notes du présentateur : la présentation n’en aura donc pas."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Cela fonctionne-t-il sur un PDF numérisé ?",
+      "a": "Oui. Vers PowerPoint effectue l’OCR sur une copie des pages numérisées et place le texte dans des zones modifiables. Il lit l’anglais et la langue de l’interface ; pour une autre langue, lancez d’abord Convertir › Reconnaître le texte."
+    },
+    {
+      "q": "Puis-je ne convertir que quelques pages ?",
+      "a": "Vers PowerPoint convertit tout le PDF. Extrayez d’abord les pages voulues dans un nouveau PDF avec Pages › Extraire, puis convertissez-le."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "title": "Convertir WebM a GIF gratis, sin subir archivos | GladOffice",
+  "description": "Convierte grabaciones WebM de pantalla o navegador en GIF en bucle en tu dispositivo. 15 fotogramas por segundo y hasta 480 px. Gratis y sin cuenta.",
+  "h1": "Convertir WebM a GIF",
+  "lead": "Convierte una grabación WebM en un GIF que se muestre integrado donde se pueda mostrar una imagen.",
+  "app": "video",
+  "why": {
+    "h2": "Por qué convertir WebM a GIF",
+    "text": "Los grabadores de pantalla web y el grabador propio del navegador guardan WebM. Muchos gestores de incidencias, chats y editores de documentos muestran un GIF integrado, pero no WebM."
+  },
+  "steps": [
+    {
+      "title": "Abre tu vídeo",
+      "text": "Pulsa **Abrir Vídeo** en esta página y elige tu `.webm`."
+    },
+    {
+      "title": "Deja que mida la grabación",
+      "text": "Un WebM de un grabador suele carecer de duración en su cabecera. Vídeo la calcula antes de reproducir para que funcionen línea de tiempo y marcadores."
+    },
+    {
+      "title": "Marca la parte",
+      "text": "Pulsa **Fijar inicio** y **Fijar fin** alrededor de los segundos que quieras en el GIF."
+    },
+    {
+      "title": "Guarda como GIF",
+      "text": "Elige Archivo › Guardar como…, selecciona **GIF animado (.gif)** en Guardar como tipo y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La parte marcada, un fotograma cada 1/15 de segundo."
+    },
+    {
+      "text": "Los tiempos reales incluso si varía la frecuencia de fotogramas: se toman por tiempo, no se cuentan."
+    },
+    {
+      "text": "Las dimensiones de imagen, hasta 480 px de ancho."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las zonas transparentes de un WebM con canal alfa no conservan transparencia; el GIF no tiene color transparente."
+    },
+    {
+      "text": "Una grabación de más de 480 px de ancho se reduce: 1280 × 720 pasa a 480 × 270."
+    },
+    {
+      "text": "Cada fotograma tiene como máximo 256 colores."
+    },
+    {
+      "text": "Se elimina el sonido y el GIF se repite indefinidamente."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF o MP4",
+      "paragraphs": [
+        "Un GIF es mayor que el mismo clip como vídeo y no tiene sonido. Si el destino acepta vídeo, [WebM a MP4](convert/webm-to-mp4) produce un archivo menor. Elige GIF para bucles cortos y silenciosos que deban mostrarse como imagen."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "formats/webm",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "¿Funciona en cualquier navegador?",
+      "a": "Sí, en cualquiera que reproduzca WebM. GIF animado no necesita un codificador de vídeo del navegador, así que siempre está en Guardar como."
+    }
+  ]
+}

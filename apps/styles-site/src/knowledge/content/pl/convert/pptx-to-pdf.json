@@ -1,0 +1,84 @@
+{
+  "title": "PowerPoint na PDF za darmo, offline | GladOffice",
+  "description": "Konwertuj slajdy PPTX na PDF w przeglądarce. Za darmo, bez wysyłania i konta. Strona na slajd, zaznaczalny tekst i aktywne łącza. Instrukcja i odpowiedzi.",
+  "h1": "Konwersja PowerPoint na PDF",
+  "lead": "Zamień prezentację PowerPoint w PDF wyglądający tak samo na każdym urządzeniu.",
+  "app": "slides",
+  "why": {
+    "h2": "Po co konwertować PowerPoint na PDF",
+    "text": "PDF otwiera się na każdym urządzeniu bez PowerPoint i zachowuje układ oraz czcionki slajdów. To typowy sposób wysłania prezentacji do czytania, druku lub rozdania po wystąpieniu, gdy odbiorca nie powinien jej edytować."
+  },
+  "steps": [
+    {
+      "title": "Otwórz prezentację",
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.pptx`. Otworzy się w edytorze, gdzie nadal możesz go zmieniać."
+    },
+    {
+      "title": "Wybierz PDF",
+      "text": "Wybierz Plik › Eksportuj projekt lub naciśnij **Eksportuj** w prawym górnym rogu i wskaż **PDF**. Przy więcej niż jednym slajdzie Strony są ustawione na **Wszystkie**."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Naciśnij **Eksportuj** i wybierz miejsce zapisu PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedna strona PDF na slajd, w kolejności i proporcjach prezentacji. Slajd 16:9 staje się stroną 13.33 × 7.5 cala, tak jak w PowerPoint."
+    },
+    {
+      "text": "Tekst jako prawdziwy tekst, który można zaznaczać i przeszukiwać, we własnej czcionce, której podzbiór jest osadzony w PDF."
+    },
+    {
+      "text": "Łącza ustawione na elementach slajdów pozostają aktywne."
+    },
+    {
+      "text": "Obrazy, wykresy, tabele i tła, rysowane tym samym mechanizmem co w edytorze."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Każda strona ma pod tekstem obraz slajdu. Jakość 1x, 2x (domyślna) lub 3x ustala jego rozdzielczość i rozmiar pliku."
+    },
+    {
+      "text": "Tekst w czcionce, której nie można osadzić, i tekst przykryty późniejszym elementem pozostają częścią obrazu. Komunikat po eksporcie wymienia te czcionki."
+    },
+    {
+      "text": "Animacje, przejścia i wideo nie są odtwarzane. Każdy slajd pokazuje stan końcowy."
+    },
+    {
+      "text": "Notatki prelegenta nie trafiają do PDF. Aby je wydrukować, użyj Plik › Drukuj… i wybierz strony notatek."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kilka prezentacji w jednym PDF",
+      "paragraphs": [
+        "[Aplikacja PDF](apps/pdf) może utworzyć jeden PDF z kilku plików naraz. Wybierz Narzędzia główne › Utwórz › Połącz pliki i dodaj prezentacje `.pptx`, `.ppt` lub `.odp` wraz z plikami Word, obrazami lub innymi PDF. Każda prezentacja jest konwertowana tym samym eksportem co powyżej."
+      ]
+    },
+    {
+      "h2": "Drukowanie do PDF zamiast eksportu",
+      "paragraphs": [
+        "Plik › Drukuj… drukuje slajdy, strony notatek, konspekt lub materiały informacyjne z maksymalnie 9 slajdami na arkusz. W oknie drukowania przeglądarkowe Zapisz jako PDF daje PDF tych arkuszy, ze slajdami i tekstem zachowanymi jako wektory."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę wyeksportować tylko jeden slajd?",
+      "a": "Tak. Przejdź do slajdu i w oknie Eksportuj ustaw Strony na **Bieżąca strona**."
+    },
+    {
+      "q": "Jak zmniejszyć PDF?",
+      "a": "Przed eksportem wybierz Jakość **1x**. [Aplikacja PDF](apps/pdf) ma też funkcję Kompresuj dla istniejącego PDF."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pdf",
+    "convert/pptx-to-png",
+    "convert/docx-to-pdf",
+    "convert/xlsx-to-pdf"
+  ]
+}

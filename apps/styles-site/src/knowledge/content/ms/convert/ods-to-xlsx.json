@@ -1,0 +1,68 @@
+{
+  "title": "Tukar ODS ke XLSX percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar hamparan OpenDocument (.ods) ke Excel .xlsx dalam pelayar, dengan LibreOffice membacanya. Percuma, tanpa muat naik, pemasangan atau akaun.",
+  "h1": "Tukar ODS ke XLSX",
+  "lead": "Tukar hamparan LibreOffice Calc menjadi buku kerja Excel untuk pengguna Excel. Fail dibaca oleh LibreOffice yang dibina untuk web.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa menukar ODS ke XLSX",
+    "text": "ODS ialah format lalai LibreOffice dan format yang diterbitkan oleh banyak badan awam. Excel membukanya, tetapi pemformatan boleh berubah, dan banyak borang dalam talian serta alat perniagaan hanya menerima `.xlsx`. Menukar dahulu membolehkan anda menyemak hasil sebelum menghantarnya."
+  },
+  "steps": [
+    {
+      "title": "Buka fail ODS",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.ods` pada tetingkap. Kali pertama, penukar hamparan dimuat turun (sekitar 35 MB)."
+    },
+    {
+      "title": "Semak helaian",
+      "text": "Periksa helaian. Apa yang anda lihat ialah kandungan `.xlsx` nanti."
+    },
+    {
+      "title": "Simpan sebagai XLSX",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih Buku Kerja Excel (.xlsx) dan pilih tempat untuk menyimpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap helaian dengan nilai dan formulanya."
+    },
+    {
+      "text": "Gaya, sel digabungkan dan lebar lajur, dibaca oleh LibreOffice, program yang menghasilkan format itu."
+    },
+    {
+      "text": "Sebarang suntingan sebelum anda menyimpan `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Makro LibreOffice Basic tidak dikekalkan kerana fail `.xlsx` tidak boleh menyimpan makro."
+    },
+    {
+      "text": "Penukar belum menyenaraikan apa yang tidak dapat dibawa bersama, jadi semak carta dan pemformatan khas selepas menyimpan."
+    },
+    {
+      "text": "Jika penukar tidak dapat berjalan, fail dibuka sebagai `.xlsx` baharu dengan nilai, formula dan format tarikh sahaja."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mengekalkan format ODS",
+      "paragraphs": [
+        "Anda juga boleh mengedit `.ods` dan menyimpannya sebagai `.ods`: Simpan menulis semula format melalui penukar yang sama. Selepas Simpan Sebagai `.xlsx`, tab mengendalikan fail baharu dan terus menyimpan `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-ods",
+    "convert/ods-to-csv",
+    "convert/xls-to-xlsx",
+    "formats/ods",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Adakah formula saya masih dikira dalam Excel?",
+      "a": "Penukar menulis formula ke `.xlsx`, dan aplikasi Hamparan mengiranya semula. Formula yang menggunakan fungsi khusus LibreOffice mungkin menunjukkan ralat dalam Excel."
+    }
+  ]
+}

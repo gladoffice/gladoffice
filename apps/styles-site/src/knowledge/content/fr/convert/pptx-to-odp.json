@@ -1,0 +1,54 @@
+{
+  "title": "Convertir PPTX en ODP, PowerPoint vers OpenDocument | GladOffice",
+  "description": "Convertissez vos PPTX PowerPoint en OpenDocument ODP pour LibreOffice Impress, dans votre navigateur. Sans installation, envoi ni compte. Étapes et changements.",
+  "h1": "Convertir PPTX en ODP",
+  "lead": "Enregistrez une présentation PowerPoint dans le format OpenDocument de LibreOffice Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "Pourquoi convertir PPTX en ODP",
+    "text": "ODP est une norme OASIS et ISO. Certains organismes publics et écoles exigent OpenDocument, et les utilisateurs de LibreOffice travaillent par défaut dans ce format."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre présentation",
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.pptx`."
+    },
+    {
+      "title": "Enregistrez au format ODP",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis `.odp` dans la liste Type de fichier. La liste avertit que la présentation sera convertie."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Le convertisseur écrit l’ODP en affichant sa progression. Les enregistrements suivants continuent d’écrire `.odp`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La présentation enregistrée en XML PowerPoint par GladOffice, puis transformée en ODP par l’export LibreOffice."
+    },
+    {
+      "text": "Votre fichier `.pptx` original."
+    },
+    {
+      "text": "Le nom du fichier, avec l’extension `.odp`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.odp` n’apparaît que si le convertisseur peut l’écrire dans votre navigateur. La vérification a lieu une fois à l’ouverture, pendant au plus 5 secondes."
+    },
+    {
+      "text": "PowerPoint et OpenDocument décrivent les diapositives différemment, et le convertisseur ne signale pas encore les éléments non conservés."
+    },
+    {
+      "text": "La première fois, le convertisseur télécharge environ 35 MB."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

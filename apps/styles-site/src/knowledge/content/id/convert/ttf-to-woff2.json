@@ -1,0 +1,68 @@
+{
+  "title": "Konversi TTF ke WOFF2 gratis di browser | GladOffice",
+  "description": "Ubah font TrueType ke font web WOFF2 di perangkat Anda. Semua tabel font tetap utuh, berkas dikompresi dengan Brotli. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi TTF ke WOFF2",
+  "lead": "Buat font web dari font TrueType untuk `@font-face` situs web Anda.",
+  "app": "font",
+  "why": {
+    "h2": "Alasan mengonversi TTF ke WOFF2",
+    "text": "Berkas TTF tidak dikompresi. WOFF2 mengemas font yang sama dengan Brotli, sehingga halaman yang menggunakannya dimuat lebih cepat, dan setiap browser modern dapat membacanya. Karena itulah layanan font menyajikan WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Buka TTF Anda",
+      "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.ttf`. Font dibuka dalam tampilan Info dengan keluarga, gaya, dan jumlah glifnya."
+    },
+    {
+      "title": "Periksa lisensi",
+      "text": "Baca baris Lisensi pada tampilan Info. Beberapa lisensi font desktop tidak mengizinkan penggunaan di situs web."
+    },
+    {
+      "title": "Simpan sebagai WOFF2",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Font Web (.woff2)**, lalu pilih lokasi penyimpanan. Berkas baru menggunakan nama font dengan `.woff2`; tab tetap pada TTF Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap tabel font, persis hingga setiap byte: garis bentuk, hinting, kerning, fitur OpenType, nama, dan lisensi."
+    },
+    {
+      "text": "Data font variabel: sumbu dan variasinya tetap berfungsi dalam WOFF2."
+    },
+    {
+      "text": "Berkas menggunakan WOFF2 standar, yang dapat dibaca browser."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Berkas lebih kecil, tetapi pengurangannya tidak sebesar encoder Google: kompresor Brotli milik GladOffice tidak menggunakan pemodelan konteks maupun kamus bawaan."
+    },
+    {
+      "text": "Tabel `glyf` dan `loca` disimpan tanpa transformasi glif WOFF2, yang digunakan encoder lain untuk menghemat lebih banyak ruang."
+    },
+    {
+      "text": "Tidak ada pembuatan subset: setiap glif tetap dalam berkas, sehingga font besar tetap besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gunakan WOFF2 di situs web Anda",
+      "paragraphs": [
+        "Letakkan berkas `.woff2` di sebelah stylesheet dan arahkan aturan `@font-face` ke berkas itu dengan `format(\"woff2\")`. Anda tidak lagi memerlukan TTF cadangan untuk browser modern."
+      ]
+    }
+  ],
+  "related": [
+    "convert/otf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/ttf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengonversi koleksi font TTC?",
+      "a": "Tidak. Aplikasi Font hanya membuka font tunggal dan menampilkan \"Koleksi font tidak didukung.\""
+    }
+  ]
+}

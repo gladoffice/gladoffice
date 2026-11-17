@@ -1,0 +1,71 @@
+{
+  "title": "PNG kostenlos in PSD mit Ebenen umwandeln | GladOffice",
+  "description": "Erstellen Sie lokal aus PNG eine Photoshop-PSD mit Ebenen. Fügen Sie Bilder als Ebenen hinzu und behalten Sie Transparenz. Kostenlos, ohne Upload oder Konto.",
+  "h1": "PNG in PSD umwandeln",
+  "lead": "Erstellen Sie eine Photoshop-Datei aus einem oder mehreren PNG-Bildern, jedes auf einer eigenen Ebene.",
+  "app": "image",
+  "why": {
+    "h2": "Warum PNG in PSD umwandeln?",
+    "text": "Designer und Druckereien verlangen oft eine PSD, damit sie Teile eines Bildes verschieben, ausblenden und bearbeiten können. PSD bewahrt getrennte Ebenen; PNG ist ein flaches Bild. Legen Sie Ihre PNG-Bestandteile auf Ebenen, um eine bearbeitbare Datei zu liefern."
+  },
+  "steps": [
+    {
+      "title": "Die PNG öffnen",
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.png`-Datei. Sie öffnet sich als eine Ebene namens **Hintergrund**."
+    },
+    {
+      "title": "Weitere Bilder als Ebenen hinzufügen",
+      "text": "Verwenden Sie zum Kombinieren von Bildern **Bild als Ebene hinzufügen** in der Ebenenliste. Jedes Bild wird zu einer eigenen Ebene, zentriert und passend verkleinert. Benennen Sie die Ebenen um, ordnen Sie sie neu und passen Sie ihre Deckkraft nach Bedarf an."
+    },
+    {
+      "title": "Als PSD speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **Photoshop-Bild mit Ebenen (.psd)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Ebene mit Name, Sichtbarkeit, Deckkraft und Pixeln."
+    },
+    {
+      "text": "Mischmodi, Ebenenmasken und Gruppen, die Sie in der App Bild hinzufügen."
+    },
+    {
+      "text": "Die Transparenz jeder Ebene."
+    },
+    {
+      "text": "Eine zusammengefügte Kopie des ganzen Bildes für Programme, die nur diese lesen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Eine einzelne PNG ergibt eine PSD mit einer Ebene; die PSD wird nicht automatisch in Teile aufgeteilt."
+    },
+    {
+      "text": "Die PSD hat 8 Bit pro Kanal in RGB; eine 16-Bit-PNG wird auf 8 Bit reduziert."
+    },
+    {
+      "text": "Bilder mit mehr als 4096 Pixeln an der längeren Seite werden beim Öffnen auf 4096 verkleinert."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Die PSD anderswo öffnen",
+      "paragraphs": [
+        "Die PSD wird mit ag-psd, einer Open-Source-PSD-Bibliothek, geschrieben; die App Bild liest sie mit ihren Ebenen wieder ein. Jede Ebene bedeckt das ganze Bild bei Versatz 0, sodass die Ebenen in jedem Programm, das PSD-Ebenen liest, an ihrem Platz bleiben."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "Teilt die App Bild mein Bild in Ebenen auf?",
+      "a": "Nein. Eine flache PNG bleibt eine Ebene. Vor dem Speichern können Sie einen ausgewählten Bereich mit **Ebene durch Kopie** auf eine eigene Ebene kopieren."
+    }
+  ]
+}

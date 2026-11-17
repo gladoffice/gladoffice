@@ -1,0 +1,71 @@
+{
+  "title": "FB2 gratis naar EPUB omzetten, zonder upload | GladOffice",
+  "description": "Zet FictionBook (FB2) op je apparaat om naar EPUB. Secties worden hoofdstukken, noten en beelden blijven, Cyrillische codetabellen worden verwerkt. Gratis.",
+  "h1": "FB2 naar EPUB omzetten",
+  "lead": "Maak van een FictionBook-bestand een EPUB die Apple Books, Kobo en de meeste leesapps openen.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom FB2 naar EPUB omzetten",
+    "text": "FB2 is gangbaar voor Russische en Oost-Europese boeken, maar veel readers en apps daarbuiten openen het niet. EPUB is de standaard die ze bijna allemaal lezen."
+  },
+  "steps": [
+    {
+      "title": "Kies je FB2",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.fb2`-bestand, of sleep het naar het GladOffice-venster. Een `.fb2.zip` moet eerst worden uitgepakt. Dat kan met de [app Archief](apps/archive)."
+    },
+    {
+      "title": "Opslaan als EPUB",
+      "text": "Kies Bestand › Opslaan als… en selecteer **EPUB-e-book (.epub)**."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de EPUB op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke sectie op het hoogste niveau als eigen hoofdstuk, met titels, motto's, gedichten en citaten."
+    },
+    {
+      "text": "De noten als eigen hoofdstuk en de links ernaartoe."
+    },
+    {
+      "text": "De in FB2 opgeslagen afbeeldingen, geschreven als afzonderlijke afbeeldingsbestanden."
+    },
+    {
+      "text": "Omslag, titel, auteurs, taal en datum en de annotatie als boekbeschrijving."
+    },
+    {
+      "text": "De inhoudsopgave."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tekst in een Cyrillische of andere codetabel wordt geschreven als UTF-8, dat elke EPUB-reader verwacht."
+    },
+    {
+      "text": "FB2 heeft geen eigen opmaak, dus de EPUB krijgt de eenvoudige standaardstijlen van de reader voor titels, motto's en gedichten."
+    },
+    {
+      "text": "Genres, vertalers en documentgeschiedenis worden niet overgenomen."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mijn FB2 toont elders vreemde letters. Wordt de EPUB wel goed?",
+      "a": "Ja, zolang de FB2 op de eerste regel aangeeft welke codetabel wordt gebruikt, zoals FB2-bestanden normaal doen. GladOffice leest die codetabel en schrijft de EPUB in UTF-8."
+    },
+    {
+      "q": "Kan ik .fbz- of .fb2.zip-bestanden openen?",
+      "a": "Niet rechtstreeks. Open een `.fb2.zip` in de [app Archief](apps/archive) en dubbelklik op de `.fb2` erin. Die opent in de app E-book, waar je als EPUB kunt opslaan. Een `.fbz` is ook een ZIP, maar GladOffice opent die extensie niet. Hernoem eerst een kopie zodat die eindigt op `.zip`."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-pdf",
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "formats/fb2",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

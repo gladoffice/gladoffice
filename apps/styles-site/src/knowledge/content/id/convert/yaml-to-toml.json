@@ -1,0 +1,75 @@
+{
+  "title": "Konversi YAML ke TOML gratis di browser tanpa unggah | GladOffice",
+  "description": "Ubah YAML ke tabel TOML di browser. Gratis, tanpa unggah. Penanganan jangkar, nilai null, tanggal, komentar, dan berkas multidokumen.",
+  "h1": "Konversi YAML ke TOML",
+  "lead": "Pindahkan pengaturan dari berkas YAML ke TOML, misalnya saat alat mengubah format konfigurasinya. Pemetaan menjadi tabel TOML.",
+  "app": "text",
+  "why": {
+    "h2": "Alasan mengonversi YAML ke TOML",
+    "text": "Sebagian alat menerima kedua format, dan sebagian proyek beralih dari YAML ke TOML karena TOML memiliki lebih sedikit hal tak terduga: indentasi tidak mengubah arti, dan setiap nilai memiliki tipe yang eksplisit."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas YAML Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.yaml` atau `.yml`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai TOML",
+      "text": "Pilih File › Simpan Sebagai…, lalu **TOML (.toml)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "TOML ditulis sebagai berkas baru; tab tetap pada YAML Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pemetaan sebagai bagian `[table]` dan daftar pemetaan sebagai `[[array of tables]]`."
+    },
+    {
+      "text": "String, angka, boolean, dan daftar."
+    },
+    {
+      "text": "Jangkar dan alias, diuraikan: setiap alias menjadi salinan lengkap nilai yang dijangkarkan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentar hilang. Tambahkan kembali dengan `#` dalam berkas TOML."
+    },
+    {
+      "text": "Kunci dengan nilai `null` atau `~` tidak disertakan karena TOML tidak memiliki null."
+    },
+    {
+      "text": "Tanggal dalam YAML dibaca sebagai teks, sehingga menjadi string dalam tanda kutip, bukan tanggal TOML."
+    },
+    {
+      "text": "Dalam setiap tabel, nilai biasa diletakkan terlebih dahulu dan subtabel setelahnya, sehingga kunci dapat berpindah tempat."
+    },
+    {
+      "text": "Berkas dengan beberapa dokumen yang dipisahkan `---` tidak dikonversi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "YAML yang tidak dapat menjadi TOML",
+      "paragraphs": [
+        "TOML memerlukan tabel di tingkat teratas. Berkas YAML dengan daftar di tingkat teratas, seperti `- one` dan `- two`, tidak dapat ditulis sebagai TOML: tidak ada yang disimpan, dan baris status menampilkan `Tidak disimpan sebagai TOML: TOML memerlukan objek di tingkat teratas.`"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Apa yang terjadi jika YAML saya mengandung kesalahan?",
+      "a": "Tidak ada yang ditulis. Baris status menampilkan `Tidak disimpan sebagai TOML:` dengan pesan pengurai dan barisnya."
+    }
+  ]
+}

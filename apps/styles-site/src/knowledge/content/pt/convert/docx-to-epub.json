@@ -1,0 +1,82 @@
+{
+  "title": "Converta Word DOCX em EPUB grátis, crie um e-book | GladOffice",
+  "description": "Transforme um documento Word em e-book EPUB com capítulos, sumário e capa no navegador. Grátis, sem envio nem conta.",
+  "h1": "Converta DOCX em EPUB",
+  "lead": "Crie um e-book a partir de um manuscrito Word. Cada Título 1 inicia um capítulo, e o sumário é criado a partir dos títulos.",
+  "app": "doc",
+  "why": {
+    "h2": "Por que converter DOCX em EPUB",
+    "text": "EPUB é o formato aberto de e-books lido por Apple Books, Kobo, Google Play Books, apps de bibliotecas e muitos leitores digitais. Ao contrário do PDF, o texto se ajusta a um celular ou a uma pequena tela de tinta eletrônica, e os leitores podem mudar o tamanho da fonte."
+  },
+  "steps": [
+    {
+      "title": "Abra seu DOCX",
+      "text": "Pressione **Abrir Documento** nesta página e abra seu `.docx` com Arquivo › Abrir… ou arrastando-o para a janela."
+    },
+    {
+      "title": "Marque os capítulos",
+      "text": "Aplique o estilo Título 1 ao título de cada capítulo e Título 2 às seções dentro dos capítulos. Coloque a imagem da capa bem no início, antes de qualquer texto."
+    },
+    {
+      "title": "Exporte o EPUB",
+      "text": "Escolha Arquivo › Exportar › **EPUB (.epub)** e selecione onde salvar."
+    },
+    {
+      "title": "Confira em um leitor",
+      "text": "Abra o `.epub` no app [E-book](apps/ebook) do GladOffice ou no seu leitor digital para conferir os capítulos e o sumário."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Um capítulo para cada Título 1, cada um no seu próprio arquivo."
+    },
+    {
+      "text": "Um sumário que lista Título 1 e Título 2."
+    },
+    {
+      "text": "A primeira imagem como capa, quando aparece antes de qualquer texto."
+    },
+    {
+      "text": "Parágrafos, listas, tabelas, ênfase, imagens e links da web."
+    },
+    {
+      "text": "O idioma do livro, detectado no texto; o título é o nome do arquivo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Páginas, cabeçalhos, rodapés e números de página não existem em um livro de texto fluido; o leitor define as páginas."
+    },
+    {
+      "text": "O autor não é preenchido; adicione-o em um editor de e-books se a loja exigir."
+    },
+    {
+      "text": "Links para outros arquivos no computador são removidos; só ficam os links da web, de e-mail e internos do livro."
+    },
+    {
+      "text": "Sem nenhum Título 1, todo o documento vira um único capítulo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que o EPUB contém",
+      "paragraphs": [
+        "O arquivo é EPUB 3 com um `toc.ncx` de EPUB 2, para que leitores mais antigos também encontrem o sumário. Ele tem a entrada `mimetype` primeiro, a capa, uma página de sumário e um arquivo por capítulo.",
+        "Para um Kindle, abra o EPUB no app [E-book](apps/ebook) e salve como AZW3; dispositivos Kindle não leem um EPUB copiado por cabo."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "O EPUB passará nas verificações das lojas?",
+      "a": "O gravador segue as regras estruturais do EPUB: a entrada `mimetype`, o contêiner, metadados do pacote, um manifesto e uma ordem de leitura coerentes, e a navegação. As lojas podem pedir mais, como um autor."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/md-to-docx",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

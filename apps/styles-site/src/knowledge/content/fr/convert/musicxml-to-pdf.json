@@ -1,0 +1,82 @@
+{
+  "title": "Convertir MusicXML en partition PDF gratuitement | GladOffice",
+  "description": "Imprimez une partition MusicXML ou MXL en PDF sans installer de logiciel de notation. Pages A4 ou Lettre US composées dans votre navigateur. Sans envoi.",
+  "h1": "Convertir MusicXML en PDF",
+  "lead": "Créez un PDF imprimable depuis une partition MusicXML ou MXL sans installer de logiciel de notation. GladOffice recompose la partition et écrit des pages vectorielles.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir MusicXML en PDF",
+    "text": "Les partitions circulent souvent en MusicXML, mais il faut un PDF pour les imprimer ou les envoyer à un musicien. Sans logiciel de notation installé, vous ne pouvez pas ouvrir MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez la partition",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.musicxml` ou `.mxl`. Pour un MusicXML nommé `.xml`, utilisez Fichier › Importer…."
+    },
+    {
+      "title": "Vérifiez la partition",
+      "text": "Parcourez la partition et consultez le **Rapport de conversion** pour les omissions. Vous pouvez corriger notes, titre et compositeur avant l’impression."
+    },
+    {
+      "title": "Exportez le PDF",
+      "text": "Choisissez Fichier › Exporter › Partition PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les notes, silences, voix, liaisons de prolongation, divisions irrégulières et petites notes de chaque partie."
+    },
+    {
+      "text": "Les signes de reprise, premières et deuxièmes fins, segno, coda et D.C. ou D.S., imprimés tels qu’écrits."
+    },
+    {
+      "text": "Les nuances, soufflets, liaisons de phrasé, articulations, ornements, pédales, repères de répétition et indications d’expression."
+    },
+    {
+      "text": "Les symboles d’accords au-dessus de la portée et les paroles en dessous, avec traits d’union et prolongements."
+    },
+    {
+      "text": "Le titre et le compositeur du fichier, en haut de la page 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "La mise en page est recréée : sauts de page et de système, espacements, polices et couleurs d’origine ne sont pas utilisés."
+    },
+    {
+      "text": "Les clefs sont choisies selon les notes de chaque portée, et hampes et ligatures sont dessinées par l’application."
+    },
+    {
+      "text": "Les notes suivent la tonalité : une orthographe enharmonique comme sol bémol dans une tonalité à dièses s’imprime fa dièse."
+    },
+    {
+      "text": "Doigtés, glissandos et certains ornements rares sont omis, avec leur emplacement indiqué dans le rapport."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Taille des pages et portées",
+      "paragraphs": [
+        "Les pages sont en A4, ou Lettre US si la région du navigateur l’utilise, avec marges de 15 mm et numéro en pied de page. Un système n’est jamais coupé entre deux pages.",
+        "Une mélodie, grille mélodique ou partie de piano d’une ou deux portées utilise une portée d’environ 5.3 mm. Les partitions plus grandes utilisent environ 3.7 mm, proche d’un conducteur imprimé : une pièce de six portées et 114 mesures tient ainsi sur six pages Lettre US."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je imprimer une seule partie d’un conducteur ?",
+      "a": "Supprimez les autres pistes dans **Pistes**, exportez le PDF, puis annulez pour les rétablir."
+    },
+    {
+      "q": "Peut-on rechercher le texte dans le PDF ?",
+      "a": "Titre, compositeur, noms des portées et autres mots sont du véritable texte recherchable et copiable. Les symboles musicaux sont des formes vectorielles : le PDF n’a donc besoin d’aucune police musicale."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

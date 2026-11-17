@@ -1,0 +1,84 @@
+{
+  "title": "IPYNB do HTML zdarma, bez Jupyteru a nahrávání | GladOffice",
+  "description": "Převeďte zápisník Jupyter na jednu stránku HTML pro libovolný prohlížeč, včetně grafů a tabulek. Bez Jupyteru, Pythonu, nahrávání a účtu.",
+  "h1": "Převod IPYNB na HTML",
+  "lead": "Převeďte zápisník Jupyter na webovou stránku, kterou může otevřít kdokoli. Grafy jsou uložené uvnitř stránky, takže posíláte jediný soubor.",
+  "app": "notebook",
+  "why": {
+    "h2": "Proč převést zápisník do HTML",
+    "text": "Ke čtení souboru `.ipynb` potřebuje příjemce Jupyter nebo jiný program pro zápisníky. Stránka HTML se otevře v každém prohlížeči na počítači i telefonu a zobrazí text, kód i výsledky ve stejném pořadí."
+  },
+  "steps": [
+    {
+      "title": "Vyberte zápisník",
+      "text": "Na této stránce stiskněte **Otevřít Zápisník** a vyberte soubor `.ipynb`. Můžete ho také kdykoli přetáhnout do okna GladOffice."
+    },
+    {
+      "title": "Uložte jako webovou stránku",
+      "text": "Zvolte Soubor › Uložit jako… a v seznamu Uložit jako typ vyberte **Webová stránka (.html)**."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Stránka dostane název zápisníku. Samotný zápisník se nezmění a jeho karta zůstane otevřená."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny buňky v původním pořadí s označeními `In [n]:` a `Out[n]:`."
+    },
+    {
+      "text": "Buňky Markdown jako formátovaný text s připojenými obrázky."
+    },
+    {
+      "text": "Zvýraznění syntaxe kódu v zápisnících Python, JavaScript a TypeScript."
+    },
+    {
+      "text": "Výstupy PNG, JPEG, GIF a SVG uložené uvnitř stránky."
+    },
+    {
+      "text": "Výstupy HTML, například datové tabulky, vyčištěné a vložené do stránky."
+    },
+    {
+      "text": "Výpisy chyb se zásobníkem volání a barvami terminálu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Interaktivní widgety a výstupy JavaScriptu nefungují. Zobrazí se jen jejich prostý text, pokud existuje."
+    },
+    {
+      "text": "Stránka nespouští skripty a nic nenačítá z jiných webů. Obrázky, na které buňky Markdown odkazují na webu, se vynechají."
+    },
+    {
+      "text": "Vzorce LaTeX se zobrazí jako zdrojový text."
+    },
+    {
+      "text": "Stránka má vlastní světlý vzhled, nezávislý na motivu GladOffice. Na úzké obrazovce se označení přesunou nad kód."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jeden soubor, který lze bezpečně poslat",
+      "paragraphs": [
+        "Stránka nese obrázky jako data uvnitř souboru HTML, takže vedle ní nemusíte uchovávat složku obrázků. Obsahuje také zásady zabezpečení obsahu zakazující skripty a externí požadavky. Příjemce uvidí výsledky, aniž by cokoli spouštěl."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Zobrazí HTML výstupy, pokud zápisník nikdy neběžel?",
+      "a": "Ne. Převodník nespouští kód, takže buňka bez uložených výstupů žádné na stránce nemá. Pokud výsledky potřebujete, nejprve zápisník spusťte a uložte v Jupyteru."
+    },
+    {
+      "q": "Mohu v HTML skrýt kód?",
+      "a": "Zatím ne. Stránka vždy zobrazuje buňky kódu i s jejich výstupy."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-pdf",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/html",
+    "apps/notebook"
+  ]
+}

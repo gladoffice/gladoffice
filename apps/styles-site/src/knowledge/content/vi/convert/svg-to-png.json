@@ -1,0 +1,75 @@
+{
+  "title": "Đổi SVG sang PNG miễn phí, giữ độ trong suốt | GladOffice",
+  "description": "Đổi đồ họa vectơ SVG thành ảnh PNG trên thiết bị, có nền trong suốt. Miễn phí, không tài khoản. Kích thước nhận được, phông chữ, hướng dẫn và giải đáp.",
+  "h1": "Đổi SVG sang PNG",
+  "lead": "Đổi logo, biểu tượng hoặc hình vẽ SVG thành PNG cho tài liệu, trang chiếu và trang web không nhận SVG. Trình duyệt kết xuất hình vẽ.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao nên đổi SVG sang PNG",
+    "text": "SVG là định dạng vectơ: hình được mô tả bằng văn bản, sắc nét ở mọi kích thước. Nhiều biểu mẫu tải lên, mạng xã hội, chương trình email và chương trình văn phòng cũ chỉ nhận ảnh bằng pixel như PNG. PNG cũng giữ nền trong suốt của SVG."
+  },
+  "steps": [
+    {
+      "title": "Mở SVG",
+      "text": "Nhấn **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.svg`. Theo mặc định, SVG mở trong trình chỉnh sửa Vector SVG để chỉnh sửa dưới dạng hình vẽ."
+    },
+    {
+      "title": "Chuyển sang ứng dụng Hình ảnh",
+      "text": "Chọn Tệp › Mở bằng › Ảnh. Hình vẽ được kết xuất thành ảnh, và GladOffice ghi nhớ lựa chọn này cho tệp SVG."
+    },
+    {
+      "title": "Lưu dưới dạng PNG",
+      "text": "Chọn Tệp › Lưu hoặc Tệp › Lưu dưới dạng… với **Hình ảnh PNG (.png)**. SVG mở trong ứng dụng Hình ảnh được lưu thành PNG, cùng tên với phần mở rộng `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Độ trong suốt: vùng hình vẽ không che phủ vẫn trong suốt."
+    },
+    {
+      "text": "Diện mạo hình vẽ theo cách trình duyệt kết xuất: hình, màu sắc, dải chuyển màu và ảnh nhúng."
+    },
+    {
+      "text": "Kích thước được khai báo bằng chiều rộng và chiều cao trong SVG, tối đa 4096 pixel ở cạnh dài hơn."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG được tạo từ pixel. Ảnh sắc nét ở kích thước gốc và nhòe khi phóng lớn, khác SVG."
+    },
+    {
+      "text": "SVG không khai báo kích thước có thể xuất ra ở kích thước trình duyệt chọn; ứng dụng Hình ảnh dùng 512 pixel nếu trình duyệt không cung cấp."
+    },
+    {
+      "text": "Không giữ hoạt hình và phần tương tác của SVG; bạn nhận một ảnh tĩnh."
+    },
+    {
+      "text": "Không tải phông chữ và ảnh mà SVG liên kết ra ngoài tệp, nên văn bản dùng phông đã cài trên thiết bị."
+    },
+    {
+      "text": "PNG có kích thước riêng của SVG. Ảnh › Kích thước ảnh… có thể tăng kích thước sau khi SVG mở, nhưng thao tác phóng lớn pixel chứ không phải hình vẽ, nên cạnh bị mềm nét."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tạo PNG lớn hơn",
+      "paragraphs": [
+        "PNG lớn đúng bằng chiều rộng và chiều cao ghi trong SVG. Để có ảnh lớn hơn mà vẫn sắc nét, trước tiên đổi hai giá trị đó trong ứng dụng Mã và văn bản (giữ nguyên `viewBox`), lưu rồi mở SVG bằng ứng dụng Hình ảnh."
+      ]
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Vì sao văn bản trong PNG dùng phông khác?",
+      "a": "Khi kết xuất SVG thành ảnh, trình duyệt không tải phông được liên kết từ ngoài tệp. Văn bản dùng phông thay thế đã cài trên thiết bị, trừ khi phông được nhúng trong SVG hoặc văn bản được đổi thành đường nét."
+    }
+  ]
+}

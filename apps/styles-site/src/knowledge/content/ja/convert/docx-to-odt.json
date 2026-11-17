@@ -1,0 +1,65 @@
+{
+  "title": "DOCXをODTに無料変換、WordからOpenDocumentへ | GladOffice",
+  "description": "WordのDOCXをLibreOffice用やODF指定の提出先向けにOpenDocumentテキストで保存します。ブラウザー内で無料処理し、アップロードやアカウントは不要です。",
+  "h1": "DOCXをODTに変換",
+  "lead": "Word文書をオープンなOpenDocument形式で保存します。WebAssembly版LibreOfficeがブラウザー内でODTを書き出します。",
+  "app": "doc",
+  "why": {
+    "h2": "DOCXをODTに変換する理由",
+    "text": "ODTはISO標準で、LibreOfficeの既定形式です。一部の行政機関は受領・公開する文書にOpenDocumentを求めます。LibreOfficeでは独自の標準形式を使うと、最も忠実な結果を得られます。"
+  },
+  "steps": [
+    {
+      "title": "Wordを開く",
+      "text": "このページの**ドキュメントを開く**を押し、「ファイル › 開く…」を選ぶか`.docx`をウィンドウにドロップします。"
+    },
+    {
+      "title": "OpenDocumentテキストで保存する",
+      "text": "「ファイル › 名前を付けて保存…」の**ファイルの種類**で「OpenDocumentテキスト(.odt)」を選びます。ダイアログには文書変換機能がこの形式を書き出すことを表示します。"
+    },
+    {
+      "title": "保存先を選ぶ",
+      "text": "初回は約35MBの変換機能をダウンロードし、進行状況を表示します。その後、新しい`.odt`をタブで編集し、「保存」でも同じ形式を保ちます。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "テキスト、スタイル、表、画像、ヘッダー、フッターを、LibreOfficeがODTに書き出す形で保持します。"
+    },
+    {
+      "text": "`mimetype`が`application/vnd.oasis.opendocument.text`のZIPという、再び開いてテキストを読める本物のOpenDocumentを作ります。"
+    },
+    {
+      "text": "元の`.docx`は変更しません。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "「名前を付けて保存」に表示されるとおり、一部の書式は変わることがあります。変換機能は引き継がれなかった内容をまだ一覧表示しません。"
+    },
+    {
+      "text": "開くためのパスワードがあるWord文書は、パスワードなしのODTで保存し、その旨を通知します。"
+    },
+    {
+      "text": "DOCMのマクロはODTに書き込みません。"
+    },
+    {
+      "text": "新しいファイルをタブで開き直すため、「名前を付けて保存」で元に戻す履歴とタブのAI会話が終わります。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "OpenDocumentテキストが表示されない場合",
+      "paragraphs": [
+        "「名前を付けて保存」にODT、DOC、RTFが出るのは、そのページで文書変換機能が動く場合だけです。表示されなければ、このGladOfficeに変換機能が含まれないか、ブラウザーで動作できません。DOCX、テキスト形式、PDF書き出しは引き続き使えます。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/docx-to-rtf",
+    "convert/docx-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ]
+}

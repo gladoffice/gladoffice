@@ -1,0 +1,61 @@
+{
+  "title": "Tukar PNG ke BMP percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar PNG ke BMP 32-bit pada peranti anda untuk program dan peranti yang memerlukan BMP. Tanpa kehilangan data, ketelusan dikekalkan. Percuma, tanpa akaun.",
+  "h1": "Tukar PNG ke BMP",
+  "lead": "Hasilkan BMP daripada PNG apabila program lama, mesin atau peranti meminta peta bit Windows. Aplikasi Imej menulisnya tanpa kehilangan data.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa menukar PNG ke BMP",
+    "text": "Sesetengah program Windows lama dan peranti kecil dengan skrin sendiri membaca BMP tetapi bukan PNG, kerana BMP tidak memerlukan penyahmampatan. Penukaran mengekalkan setiap piksel."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.png`."
+    },
+    {
+      "title": "Simpan sebagai BMP",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej BMP (.bmp)** dalam **Simpan sebagai jenis**, dan pilih tempat untuk menyimpannya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel secara tepat: BMP tidak dimampatkan dan tidak kehilangan data."
+    },
+    {
+      "text": "Ketelusan, disimpan dalam saluran alfa BMP."
+    },
+    {
+      "text": "Suntingan anda, dengan semua lapisan kelihatan diratakan menjadi satu imej."
+    }
+  ],
+  "changes": [
+    {
+      "text": "BMP tidak dimampatkan, 4 bait setiap piksel, jadi ia jauh lebih besar daripada PNG: imej 1920 × 1080 sekitar 8 MB."
+    },
+    {
+      "text": "Aplikasi Imej menulis satu jenis BMP: 32-bit dengan pengepala versi 4. Ia tidak menulis BMP 24-bit, 8-bit atau termampat."
+    },
+    {
+      "text": "PNG 16-bit ditulis dengan 8 bit bagi setiap saluran."
+    },
+    {
+      "text": "Teks yang disimpan dalam PNG (tajuk, pengarang, perisian) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apabila program memaparkan kawasan lut sinar secara salah",
+      "paragraphs": [
+        "Bukan setiap program membaca saluran alfa BMP 32-bit. Program yang mengabaikannya memaparkan kawasan lut sinar dalam warna lain, selalunya hitam. Jika itu berlaku, beri imej latar berwarna padu sebelum menyimpan: contohnya lapisan baharu yang diisi warna dan dialih ke bawah imej."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

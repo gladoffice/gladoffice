@@ -1,0 +1,69 @@
+{
+  "title": "Tukar XLS kepada XLSX percuma, gaya dikekalkan | GladOffice",
+  "description": "Tukar Excel 97-2003 .xls kepada .xlsx dalam pelayar. Gaya, sel bercantum dan lebar lajur kekal. Percuma, tanpa muat naik, boleh digunakan di luar talian.",
+  "h1": "Tukar XLS kepada XLSX",
+  "lead": "Bawa buku kerja Excel 97–2003 lama ke format semasa. Penukaran menggunakan LibreOffice yang dibina untuk web.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar XLS kepada XLSX",
+    "text": "Format `.xls` terhad kepada 65,536 baris dan 256 lajur, tanpa ruang untuk ciri Excel baharu. XLSX menyimpan sejuta baris, ialah standard terbuka, dan dibaca dengan lebih baik dan boleh dipercayai oleh program lain serta perkhidmatan dalam talian."
+  },
+  "steps": [
+    {
+      "title": "Buka fail XLS",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.xls` pada tetingkap. Pada kali pertama, aplikasi memuat turun penukar hamparan (kira-kira 35 MB) dan menunjukkan kemajuannya."
+    },
+    {
+      "title": "Pilih Simpan Sebagai",
+      "text": "Pilih Fail › Simpan Sebagai…. Dalam senarai **Simpan sebagai jenis**, pilih Buku Kerja Excel (.xlsx)."
+    },
+    {
+      "title": "Simpan fail baharu",
+      "text": "Pilih tempat simpanan. Tab dibuka semula pada `.xlsx`, dan simpanan seterusnya mengekalkan format itu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap helaian dengan nilai dan formulanya."
+    },
+    {
+      "text": "Gaya sel seperti teks tebal dan isian, sel bercantum dan lebar lajur, kerana LibreOffice membaca fail."
+    },
+    {
+      "text": "Suntingan anda: anda boleh mengubah buku kerja sebelum menyimpannya sebagai `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Makro VBA dalam `.xls` tidak dikekalkan kerana `.xlsx` tidak boleh menyimpan makro."
+    },
+    {
+      "text": "Penukar belum menyenaraikan apa yang tidak dapat dibawa, jadi semak carta dan pemformatan luar biasa selepas penukaran."
+    },
+    {
+      "text": "Jika penukar tidak boleh berjalan, fail dibuka sebagai `.xlsx` baharu dengan nilai, formula dan format tarikh sahaja, tanpa gayanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tentang penukar",
+      "paragraphs": [
+        "Format Office lama melalui LibreOffice yang dikompil kepada WebAssembly, disediakan dari laman GladOffice sendiri dan dijalankan dalam bingkai tersembunyi pelayar. Ia dimuat turun ketika pertama kali diperlukan, disimpan oleh pelayar dan berfungsi di luar talian selepas itu. Pemasangan luar talian penuh memuat turunnya lebih awal.",
+        "Kotak di atas helaian menunjukkan muat turun dan penukaran. Tekan Batal untuk menghentikannya."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xls-to-csv",
+    "convert/xlsx-to-xls",
+    "convert/ods-to-xlsx",
+    "convert/xlsb-to-xlsx",
+    "formats/xls"
+  ],
+  "faq": [
+    {
+      "q": "Adakah fail dibuka dalam Excel semasa selepas penukaran?",
+      "a": "Ya. Setiap buku kerja yang disimpan melalui semakan keserasian yang membetulkan apa yang akan ditolak atau dibaiki Excel."
+    }
+  ]
+}

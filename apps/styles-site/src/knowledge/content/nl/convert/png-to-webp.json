@@ -1,0 +1,69 @@
+{
+  "title": "PNG gratis naar WebP, met transparantie | GladOffice",
+  "description": "Zet PNG op je eigen apparaat om naar kleinere WebP-bestanden. Transparantie blijft, met verlies op de gekozen kwaliteit. Gratis, zonder account.",
+  "h1": "PNG naar WebP omzetten",
+  "lead": "Verklein PNG-afbeeldingen voor het web en behoud hun transparante achtergrond.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom PNG naar WebP omzetten",
+    "text": "PNG-bestanden van foto's en grote illustraties zijn zwaar. WebP behoudt transparantie zoals PNG maar maakt meestal een veel kleiner bestand, zodat een pagina met veel afbeeldingen sneller laadt."
+  },
+  "steps": [
+    {
+      "title": "De PNG openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.png`-bestand."
+    },
+    {
+      "title": "Opslaan als WebP",
+      "text": "Kies Bestand › Opslaan als… en selecteer **WebP-afbeelding (.webp)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, beginnend op 90, met de grootte van het resulterende bestand. Druk op **OK** en kies vervolgens waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparantie: transparante en halftransparante pixels blijven transparant."
+    },
+    {
+      "text": "Alle zichtbare lagen, samengevoegd tot één afbeelding."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De WebP wordt met verlies geschreven op de gekozen kwaliteit, niet verliesvrij. Kleine tekst en dunne lijnen kunnen iets zachter worden."
+    },
+    {
+      "text": "De eigen WebP-encoder van je browser schrijft het bestand. Chrome, Edge en Firefox hebben er een. Safari heeft er geen: daar bevat het bestand PNG-gegevens met een `.webp`-naam, dus gebruik een andere browser voor deze omzetting."
+    },
+    {
+      "text": "Een 16-bits PNG wordt opgeslagen met 8 bits per kanaal, het maximum voor WebP."
+    },
+    {
+      "text": "Tekst opgeslagen in de PNG (titel, auteur, software) wordt niet gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De Afbeelding-app schrijft WebP met verlies",
+      "paragraphs": [
+        "WebP heeft een verliesvrije modus, maar de Afbeelding-app schrijft WebP met verlies. Bewaar de PNG voor schermafbeeldingen van tekst en pixelkunst die exact moeten blijven."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom is mijn WebP groter dan de PNG?",
+      "a": "Dat kan gebeuren bij kleine, vlakke afbeeldingen zoals pictogrammen met weinig kleuren, die PNG al goed opslaat. Bewaar in dat geval de PNG."
+    },
+    {
+      "q": "Kan ik de afbeelding vóór het omzetten kleiner maken in pixels?",
+      "a": "Ja. Kies Afbeelding › Afbeeldingsgrootte…, stel de breedte en hoogte in pixels of als percentage in en sla daarna op als WebP. Je kunt ook bijsnijden."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-webp",
+    "convert/webp-to-png",
+    "convert/png-to-avif",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/webp"
+  ]
+}

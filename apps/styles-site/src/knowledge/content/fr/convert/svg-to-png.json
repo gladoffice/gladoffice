@@ -1,0 +1,75 @@
+{
+  "title": "Convertir SVG en PNG gratuit, avec transparence | GladOffice",
+  "description": "Convertissez des dessins vectoriels SVG en PNG sur votre appareil, avec fond transparent. Gratuit, sans compte. Dimensions, polices, étapes et réponses.",
+  "h1": "Convertir SVG en PNG",
+  "lead": "Transformez un logo, une icône ou un dessin SVG en PNG pour les documents, présentations et sites qui n’acceptent pas SVG. Votre navigateur effectue le rendu du dessin.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir SVG en PNG",
+    "text": "SVG est un format vectoriel : des formes décrites en texte, nettes à toute taille. De nombreux formulaires d’envoi, réseaux sociaux, messageries et anciens logiciels bureautiques n’acceptent que les images faites de pixels, comme PNG. PNG garde aussi le fond transparent du SVG."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le SVG",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.svg`. Un SVG s’ouvre par défaut dans l’éditeur SVG vectoriel pour être modifié comme dessin."
+    },
+    {
+      "title": "Passez à l’application Image",
+      "text": "Choisissez Fichier › Ouvrir avec › Image. Le dessin est rendu sous forme d’image, et GladOffice mémorise ce choix pour les SVG."
+    },
+    {
+      "title": "Enregistrez en PNG",
+      "text": "Choisissez Fichier › Enregistrer, ou Fichier › Enregistrer sous… avec **Image PNG (.png)**. Un SVG ouvert dans l’application Image s’enregistre en PNG, sous le même nom avec `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La transparence : les zones non couvertes par le dessin restent transparentes."
+    },
+    {
+      "text": "L’aspect du dessin tel que votre navigateur le rend : formes, couleurs, dégradés et images incorporées."
+    },
+    {
+      "text": "Les dimensions indiquées par la largeur et la hauteur du SVG, jusqu’à 4096 pixels sur le côté le plus long."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le PNG est fait de pixels. Il est net à sa taille d’origine et flou à l’agrandissement, contrairement au SVG."
+    },
+    {
+      "text": "Un SVG sans dimensions explicites peut être rendu à une taille choisie par le navigateur ; l’application Image utilise 512 pixels si le navigateur n’en fournit aucune."
+    },
+    {
+      "text": "Les animations et parties interactives du SVG ne sont pas conservées ; vous obtenez une seule image fixe."
+    },
+    {
+      "text": "Les polices et images liées à l’extérieur du fichier SVG ne sont pas chargées : le texte utilise donc les polices installées sur votre appareil."
+    },
+    {
+      "text": "Le PNG a les dimensions du SVG. Image › Taille de l’image… permet de l’agrandir après l’ouverture du SVG, mais cela agrandit les pixels, pas le dessin : les contours perdent donc leur netteté."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Obtenir un PNG plus grand",
+      "paragraphs": [
+        "Le PNG utilise la largeur et la hauteur inscrites dans le SVG. Pour une image plus grande qui reste nette, modifiez d’abord ces deux valeurs dans l’application Code et texte (laissez `viewBox` tel quel), enregistrez, puis ouvrez le SVG avec l’application Image."
+      ]
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi le texte de mon PNG utilise-t-il une autre police ?",
+      "a": "Un navigateur qui rend un SVG comme image ne charge pas les polices liées à l’extérieur du fichier. Le texte utilise des polices installées sur votre appareil, sauf si la police est incorporée au SVG ou si le texte est converti en tracés."
+    }
+  ]
+}

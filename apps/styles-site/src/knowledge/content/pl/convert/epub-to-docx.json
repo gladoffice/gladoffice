@@ -1,0 +1,64 @@
+{
+  "title": "EPUB na Word (DOCX) za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj EPUB na edytowalny Word w przeglądarce. Każdy rozdział staje się Nagłówkiem 1 z tekstem, listami, tabelami i obrazami. Za darmo.",
+  "h1": "Konwersja EPUB na Word",
+  "lead": "Zamień EPUB na edytowalny DOCX lub otwórz od razu w aplikacji Dokument. Każdy rozdział staje się Nagłówkiem 1 z tekstem i obrazami.",
+  "app": "ebook",
+  "why": {
+    "h2": "Po co konwertować EPUB na Word",
+    "text": "E-book jest do czytania, nie edycji. W Word możesz poprawiać tekst, cytować, zmieniać formatowanie lub wykorzystywać we własnej pracy w dowolnym edytorze tekstu."
+  },
+  "steps": [
+    {
+      "title": "Wybierz EPUB",
+      "text": "Naciśnij **Otwórz E-book** na tej stronie, wybierz `.epub` lub upuść go na okno GladOffice."
+    },
+    {
+      "title": "Zapisz jako Word lub edytuj teraz",
+      "text": "Wybierz Plik › Zapisz jako… i **Dokument programu Word (.docx)**. Aby od razu edytować, naciśnij **Edytuj jako dokument**: książka otworzy się jako nowy dokument w [aplikacji Dokument](apps/doc)."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Zapisz DOCX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy rozdział jako Nagłówek 1, z tytułem ze spisu treści lub pierwszego nagłówka."
+    },
+    {
+      "text": "Nagłówki, akapity, listy i tabele wewnątrz rozdziałów."
+    },
+    {
+      "text": "Obrazy JPEG, PNG i GIF; WebP i AVIF zamienione na PNG, aby Word mógł je wyświetlić."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Czcionki, kolory, odstępy i układ książki nie są zachowywane. Tekst przechodzi przez Markdown w drodze do Word, więc otrzymuje domyślne style dokumentu."
+    },
+    {
+      "text": "Drugi Nagłówek 1 w rozdziale staje się Nagłówkiem 2, aby każdy rozdział miał jeden Nagłówek 1."
+    },
+    {
+      "text": "Obrazy SVG są pomijane, a inne obrazy nieobsługiwane przez Word zastępuje tekst alternatywny."
+    },
+    {
+      "text": "Okładka pojawia się tylko wtedy, gdy pokazuje ją rozdział; nie ma strony spisu treści."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy konwertuje EPUB z DRM?",
+      "a": "Nie. Chronione książki są odrzucane przy otwarciu komunikatem „Ta książka jest chroniona (DRM) i nie można jej otworzyć”."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

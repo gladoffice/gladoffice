@@ -1,0 +1,75 @@
+{
+  "title": "Đổi YAML sang JSON miễn phí, không tải lên | GladOffice",
+  "description": "Đổi YAML sang JSON, phân giải điểm neo và giữ thứ tự khóa. Miễn phí, trong trình duyệt, không tải lên. Cách xử lý chú thích, ngày tháng và tệp nhiều tài liệu.",
+  "h1": "Đổi YAML sang JSON",
+  "lead": "Đổi tệp cấu hình hoặc dữ liệu YAML thành JSON cho API, tập lệnh hoặc công cụ chỉ đọc JSON.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao nên đổi YAML sang JSON",
+    "text": "Mọi ngôn ngữ lập trình và hầu hết công cụ web đọc JSON không cần thư viện bổ sung. Chuyển đổi cũng cho thấy chính xác ý nghĩa của tệp YAML: giá trị nào là số, giá trị nào là văn bản và mỗi bí danh đại diện cho gì."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp YAML",
+      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.yaml` hoặc `.yml`, hoặc thả tệp vào cửa sổ."
+    },
+    {
+      "title": "Lưu dưới dạng JSON",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **JSON (.json)** trong danh sách Loại tệp."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "JSON được ghi thành tệp mới; thẻ vẫn ở YAML của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi ánh xạ, danh sách và giá trị cùng thứ tự các khóa."
+    },
+    {
+      "text": "Số, `true`, `false` và `null` (cũng được viết là `~`). Số thập lục phân và bát phân thành giá trị thập phân."
+    },
+    {
+      "text": "Điểm neo và bí danh: mỗi `*alias` được thay bằng bản sao đầy đủ của nội dung `&anchor` chứa."
+    },
+    {
+      "text": "JSON thụt lề hai dấu cách."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mất chú thích vì JSON không có chú thích."
+    },
+    {
+      "text": "Ngày tháng như `2024-01-02` vẫn là văn bản. `yes`, `no`, `on` và `off` cũng là văn bản, không phải đúng hay sai, theo định nghĩa YAML 1.2."
+    },
+    {
+      "text": "`.inf` và `.nan` thành `null` vì JSON không chứa được chúng."
+    },
+    {
+      "text": "Tệp có nhiều tài liệu phân tách bằng `---` không được chuyển đổi. Dòng trạng thái nêu điều đó và dòng có vấn đề."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nhiều tài liệu trong một tệp",
+      "paragraphs": [
+        "Tệp kê khai Kubernetes thường chứa nhiều tài liệu phân tách bằng dòng `---`. JSON có một giá trị mỗi tệp, nên chuyển đổi từ chối tệp như vậy thay vì chỉ giữ một tài liệu. Sao chép mỗi tài liệu vào tệp riêng rồi chuyển đổi từng tệp. Một `---` duy nhất ở đầu tệp thì được chấp nhận."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-yaml",
+    "convert/yaml-to-toml",
+    "convert/toml-to-json",
+    "formats/yaml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Nếu YAML có lỗi thì sao?",
+      "a": "Không ghi gì cả. Dòng trạng thái hiển thị `Không lưu được dưới dạng JSON:` cùng thông báo của bộ phân tích và dòng nơi nó dừng."
+    }
+  ]
+}

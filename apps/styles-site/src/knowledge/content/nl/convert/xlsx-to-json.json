@@ -1,0 +1,78 @@
+{
+  "title": "Excel XLSX gratis naar JSON omzetten in je browser | GladOffice",
+  "description": "Sla een Excel-werkblad op als JSON-array van records met de eerste rij als sleutels. Formuleresultaten en echte getallen, zonder upload of account.",
+  "h1": "XLSX naar JSON omzetten",
+  "lead": "Zet een werkblad van een Excel-werkmap om naar een JSON-array met één object per rij, klaar voor een webapp of script.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom XLSX naar JSON omzetten",
+    "text": "Lijsten in Excel belanden vaak in code: productlijsten, vertalingen, testgegevens, instellingen. Programma's lezen JSON direct, maar om een `.xlsx`-bestand te lezen is een spreadsheetbibliotheek nodig."
+  },
+  "steps": [
+    {
+      "title": "Je werkmap openen",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.xlsx`-bestand op het venster en klik op het tabblad van het gewenste werkblad. JSON bevat één werkblad, het actieve."
+    },
+    {
+      "title": "Opslaan als JSON",
+      "text": "Kies Bestand › Opslaan als… en selecteer **JSON (.json)** in de lijst **Opslaan als type**."
+    },
+    {
+      "title": "Bevestigen en opslaan",
+      "text": "Als de werkmap formules, opmaak of andere werkbladen bevat, vraagt een dialoogvenster eerst om bevestiging: druk op **Opslaan als JSON**. Kies vervolgens waar je wilt opslaan. De JSON wordt als nieuw bestand geschreven; het tabblad blijft op je werkmap."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eén object per rij van het gebruikte bereik, met de tekst van de eerste rij als sleutels."
+    },
+    {
+      "text": "Het resultaat van elke formule, ook als het werkblad formules toont in plaats van resultaten."
+    },
+    {
+      "text": "Getallen als JSON-getallen en WAAR en ONWAAR als `true` en `false`."
+    },
+    {
+      "text": "Tekst in elke taal, geschreven als UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen het actieve werkblad wordt opgeslagen. Opmaak, samengevoegde cellen, grafieken, afbeeldingen en de formules zelf worden weggelaten."
+    },
+    {
+      "text": "Getallen worden opgeslagen als hun waarde, niet zoals de cel ze toont: `95.5%` wordt `0.955` en `1,200` wordt `1200`."
+    },
+    {
+      "text": "Een datum is een getal in een spreadsheet en wordt dus opgeslagen als dat getal, de dagentelling die Excel gebruikt."
+    },
+    {
+      "text": "Lege cellen worden uit hun object weggelaten en een lege rij wordt `{}`. Een lege kop krijgt de kolomletter als naam, een herhaalde kop krijgt een nummer (`Name 2`)."
+    },
+    {
+      "text": "Een werkblad waarvan de JSON meer dan 64 miljoen tekens zou bevatten, wordt niet opgeslagen en de app meldt dat het te groot is."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom is Opslaan als JSON nog niet beschikbaar bij een grote werkmap?",
+      "a": "Een grote werkmap laadt de rijen op de achtergrond. Opslaan als JSON wacht totdat de hele werkmap is geladen en meldt dat als je het eerder probeert."
+    },
+    {
+      "q": "Kan ik de JSON als tabel bewerken en opnieuw opslaan?",
+      "a": "Ja. Open het `.json`-bestand via Bestand › Openen met › Spreadsheet; het opent als werkblad en Opslaan schrijft opnieuw JSON."
+    },
+    {
+      "q": "Wat betekent het dialoogvenster vóór het opslaan?",
+      "a": "Het waarschuwt dat JSON alleen de waarden van het huidige werkblad bewaart. **Opslaan als .xlsx** bewaart in plaats daarvan de werkmap en **Niet opnieuw vragen** schakelt de waarschuwing uit."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

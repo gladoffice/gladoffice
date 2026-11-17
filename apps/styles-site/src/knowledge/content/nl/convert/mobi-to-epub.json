@@ -1,0 +1,79 @@
+{
+  "title": "MOBI gratis naar EPUB omzetten, zonder upload | GladOffice",
+  "description": "Zet MOBI op je apparaat om naar EPUB voor Kobo, Apple Books en andere readers. Hoofdstukken, inhoud, omslag en beelden blijven. Gratis, zonder account.",
+  "h1": "MOBI naar EPUB omzetten",
+  "lead": "Maak van een oud Kindle-MOBI-boek een EPUB die bijna elke andere e-reader en leesapp opent.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom MOBI naar EPUB omzetten",
+    "text": "MOBI wordt vooral door Kindles gelezen. Kobo- en PocketBook-readers, Apple Books, Google Play Books en de meeste bibliotheekapps verwachten EPUB, de open e-bookstandaard."
+  },
+  "steps": [
+    {
+      "title": "Kies je MOBI",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.mobi`-bestand, of sleep het naar het GladOffice-venster. Controleer vóór het omzetten of het goed leesbaar is."
+    },
+    {
+      "title": "Opslaan als EPUB",
+      "text": "Kies Bestand › Opslaan als… en selecteer **EPUB-e-book (.epub)**."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de EPUB op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De hoofdstukken met tekst, afbeeldingen en stijlen."
+    },
+    {
+      "text": "De inhoudsopgave als zowel EPUB 3-inhoudspagina als EPUB 2-`toc.ncx` voor oudere readers."
+    },
+    {
+      "text": "Links tussen hoofdstukken en naar webpagina's."
+    },
+    {
+      "text": "De omslag, zo gedeclareerd dat EPUB 2- en EPUB 3-readers die vinden."
+    },
+    {
+      "text": "Titel, auteurs, taal, identificatie, uitgever, beschrijving en datum."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een MOBI die ook een nieuwer KF8-deel bevat, wordt vanuit dat deel omgezet omdat dat de nieuwere indeling bevat."
+    },
+    {
+      "text": "Elke boeksectie wordt een eigen hoofdstukbestand in de EPUB."
+    },
+    {
+      "text": "Scripts, formulieren, audio en video worden verwijderd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat voor EPUB je krijgt",
+      "paragraphs": [
+        "GladOffice schrijft EPUB 3 met een eigen schrijver: eerst het ongecomprimeerde `mimetype`-bestand, de container, het pakket met boekgegevens, een inhoudspagina en een bestand per hoofdstuk. Bestandslijst, leesvolgorde en inhoudspagina van het pakket komen overeen en elk hoofdstuk staat vermeld."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom opent mijn MOBI-bestand niet?",
+      "a": "De meeste in winkels gekochte MOBI-boeken hebben DRM, dat GladOffice niet verwijdert. Ze tonen ‘Dit boek is beveiligd (DRM) en kan niet worden geopend’. Een beschadigd bestand toont ‘Dit boek kon niet worden gelezen’."
+    },
+    {
+      "q": "Blijven internetafbeeldingen behouden?",
+      "a": "Nee. GladOffice haalt nooit iets op waarnaar een boek op het web verwijst. Afbeeldingen in de MOBI blijven behouden; online gekoppelde afbeeldingen worden weggelaten."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/fb2-to-epub",
+    "convert/mobi-to-azw3",
+    "convert/mobi-to-pdf",
+    "formats/mobi",
+    "formats/epub"
+  ]
+}

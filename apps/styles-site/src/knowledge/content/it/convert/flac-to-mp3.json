@@ -1,0 +1,69 @@
+{
+  "title": "Converti FLAC in MP3 gratis nel browser | GladOffice",
+  "description": "Converti FLAC senza perdita in MP3 sul tuo dispositivo a 192 kbit/s stereo. Gratis, senza caricamenti. Cosa succede a frequenze elevate, tag e copertine.",
+  "h1": "Converti FLAC in MP3",
+  "lead": "Crea una piccola copia di un FLAC senza perdita per un telefono, un'autoradio o un lettore che non accetta FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Perché convertire FLAC in MP3",
+    "text": "FLAC conserva ogni campione ma richiede varie volte lo spazio di un MP3. Alcune autoradio, vecchi lettori e siti web non accettano FLAC. Una copia MP3 si riproduce ovunque e occupa meno spazio sul telefono, mentre il FLAC resta il tuo originale."
+  },
+  "steps": [
+    {
+      "title": "Apri il file FLAC",
+      "text": "Premi **Apri Audio** su questa pagina, poi scegli File › Apri… e seleziona il file `.flac`."
+    },
+    {
+      "title": "Modificalo se vuoi",
+      "text": "Rifila il silenzio iniziale o finale oppure usa Effetti › Uniforma loudness per riprodurre più tracce allo stesso livello."
+    },
+    {
+      "title": "Salva come MP3",
+      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo di file e salva."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La durata completa, con ritardo e riempimento dell'encoder MP3 registrati affinché i lettori li eliminino."
+    },
+    {
+      "text": "Una frequenza di campionamento di 44,1 o 48 kHz, quella della maggior parte dei file musicali FLAC."
+    },
+    {
+      "text": "Entrambi i canali stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "L'MP3 usa compressione con perdita a 192 kbit/s costanti. Il FLAC resta senza perdita."
+    },
+    {
+      "text": "I FLAC ad alta risoluzione a 88,2, 96 o 192 kHz vengono ricampionati a 48 kHz."
+    },
+    {
+      "text": "L'audio a 24 bit viene codificato come qualsiasi altro: MP3 non ha una profondità in bit da conservare."
+    },
+    {
+      "text": "I tag (titolo, artista, album, numero traccia) e l'immagine di copertina non vengono copiati nell'MP3."
+    },
+    {
+      "text": "Di un FLAC surround si conservano solo i primi due canali."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "La tua libreria musicale",
+      "paragraphs": [
+        "Poiché tag e copertina non vengono trasferiti, un'app di libreria musicale elencherà il nuovo MP3 per nome file. Aggiungi di nuovo titolo, artista e copertina nell'app oppure conserva un nome file che identifichi il brano."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/flac",
+    "formats/mp3"
+  ]
+}

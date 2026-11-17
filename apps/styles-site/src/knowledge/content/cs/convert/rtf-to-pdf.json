@@ -1,0 +1,71 @@
+{
+  "title": "RTF do PDF zdarma, Rich Text do PDF v prohlížeči | GladOffice",
+  "description": "Vytvořte PDF z Rich Text Format z WordPad, TextEdit či nástroje pro zprávy. Běží v prohlížeči, zachovává písma a tabulky, bez nahrávání.",
+  "h1": "Převod RTF na PDF",
+  "lead": "Převeďte soubor Rich Text Format na PDF s pevnými stránkami. RTF se čte a PDF zapisuje uvnitř prohlížeče.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět RTF na PDF",
+    "text": "RTF často pochází z WordPad, TextEdit nebo programů exportujících dopisy, faktury a zprávy. Každý program zobrazuje RTF trochu jinak a telefony ho často neotevřou. PDF vypadá všude stejně a je připravené k odeslání či tisku."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor .rtf",
+      "text": "Na této stránce stiskněte **Otevřít Dokument** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.rtf` do okna. Otevře se přes převodník dokumentů, který při prvním použití stáhne přibližně 35 MB."
+    },
+    {
+      "title": "Zkontrolujte stránku",
+      "text": "Na kartě Rozložení zkontrolujte **Velikost**, **Okraje** a **Orientaci**, aby PDF dostalo požadovaný papír, například A4 nebo Letter."
+    },
+    {
+      "title": "Exportujte PDF",
+      "text": "Zvolte Soubor › Exportovat PDF a vyberte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Písma, velikosti, tučný řez, kurzíva, barvy a rozestupy odstavců tak, jak je LibreOffice čte z RTF."
+    },
+    {
+      "text": "Tabulky a obrázky umístěné podle náhledu stránky."
+    },
+    {
+      "text": "Skutečný označitelný text, každé písmo vložené jednou a omezené na použité znaky."
+    },
+    {
+      "text": "Webové a e-mailové odkazy."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O zalomení řádků a stránek rozhoduje aplikace Dokument, takže se mohou lišit od programu, který RTF zapsal."
+    },
+    {
+      "text": "Vložené objekty OLE v RTF se mohou zobrazit jako obrázek nebo vůbec."
+    },
+    {
+      "text": "Písma chybějící na zařízení se vykreslí podobným písmem a aplikace je po exportu uvede."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Další způsoby",
+      "paragraphs": [
+        "Pro spojení více RTF nebo RTF s PDF a obrázky použijte [aplikaci PDF](apps/pdf) a Domů › Sloučit soubory. Chcete-li si ponechat i upravitelnou kopii ve formátu Wordu, viz [RTF do DOCX](convert/rtf-to-docx)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-docx",
+    "formats/rtf"
+  ],
+  "faq": [
+    {
+      "q": "Mohu text před vytvořením PDF upravit?",
+      "a": "Ano. RTF se otevře jako upravitelný dokument. Exportovat PDF použije aktuální stav; Uložit zapíše RTF zpět, pokud chcete úpravy zachovat i tam."
+    }
+  ]
+}

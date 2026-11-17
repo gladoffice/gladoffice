@@ -1,0 +1,74 @@
+{
+  "title": "Convertir PDF a PNG gratis, imágenes nítidas | GladOffice",
+  "description": "Guarda páginas PDF como PNG sin pérdidas con texto nítido a 72, 150 o 300 ppp. Elige las páginas; varias vienen en ZIP. Gratis, sin subir archivos.",
+  "h1": "Convertir PDF a PNG",
+  "lead": "Convierte páginas PDF en PNG con texto y líneas nítidos para documentación, diapositivas o diseño.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por qué convertir PDF a PNG",
+    "text": "PNG no tiene pérdidas: texto, líneas finas y diagramas siguen nítidos, sin desenfoque en los bordes. Por eso es mejor que JPG para páginas de texto, gráficos, planos y capturas de pantalla."
+  },
+  "steps": [
+    {
+      "title": "Abre tu PDF",
+      "text": "Pulsa **Abrir PDF** en esta página y elige **Abrir PDF** o suelta el `.pdf` en la ventana."
+    },
+    {
+      "title": "Elige Convertir › A imágenes",
+      "text": "Se abre el cuadro Convertir a imágenes con **PNG** ya seleccionado."
+    },
+    {
+      "title": "Elige resolución y páginas",
+      "text": "Elige 72, 150 o 300 ppp. En Páginas, elige Todas, Página actual, Seleccionadas o un Intervalo como `2-4`."
+    },
+    {
+      "title": "Exporta",
+      "text": "Pulsa **Exportar** y elige dónde guardarlo. Una página se guarda como `<name>-<page>.png`; varias como `<name>-images.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada píxel exactamente como se dibuja: PNG no añade desenfoque por compresión."
+    },
+    {
+      "text": "Texto, imágenes, dibujos, comentarios, sellos y campos de formulario rellenados, tal como se imprime la página."
+    },
+    {
+      "text": "Las proporciones de página a la resolución elegida. Una página Carta a 300 ppp tiene 2550 × 3300 píxeles."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Los PNG de páginas completas son mayores que los JPG, sobre todo en páginas con fotos."
+    },
+    {
+      "text": "El fondo de página es blanco, no transparente, incluso donde el PDF no tiene relleno."
+    },
+    {
+      "text": "El texto de la imagen ya no puede seleccionarse ni buscarse."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Imágenes de página o imágenes interiores",
+      "paragraphs": [
+        "A imágenes dibuja páginas completas. Si solo quieres las fotos y gráficos colocados en el PDF, elige Convertir › Extraer imágenes. Guarda cada imagen en su propio formato (JPEG intactos, otras como PNG), permite omitir iconos diminutos y conserva una copia de las imágenes repetidas. También puedes elegir **Convertir todo a PNG** allí.",
+        "Para copiar una sola imagen, elige Seleccionar, haz clic en ella y elige **Copiar imagen** o **Guardar imagen como…** en su menú."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "¿Qué resolución elijo para imprimir?",
+      "a": "Elige 300 ppp. 150 ppp, la predeterminada, basta para pantallas y 72 ppp produce vistas previas pequeñas."
+    }
+  ]
+}

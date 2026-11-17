@@ -1,0 +1,51 @@
+{
+  "title": "HEIC na PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Umieść zdjęcia HEIC z iPhone w jednym PDF na swoim urządzeniu, po zdjęciu na stronę, w rozmiarze zdjęcia lub A4/Letter. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja HEIC na PDF",
+  "lead": "Zamień jedno lub wiele zdjęć iPhone na pojedynczy PDF, po zdjęciu na stronę, bez wcześniejszej konwersji do JPG.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować HEIC na PDF",
+    "text": "iPhone zapisuje HEIC, którego wiele formularzy i komputerów Windows nie przyjmuje. Sfotografowane paragony, podpisane strony i dokumenty tożsamości są zwykle wymagane jako jeden PDF."
+  },
+  "steps": [
+    {
+      "title": "Otwórz Połącz pliki",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, wybierz Narzędzia główne › Połącz pliki. Otworzy się okno Połącz pliki w PDF."
+    },
+    {
+      "title": "Dodaj zdjęcia",
+      "text": "Naciśnij **Dodaj pliki…** lub upuść `.heic` albo `.heif` w oknie, potem przeciągnij wiersze do wybranej kolejności. W sekcji Obrazy wybierz **Dopasuj do obrazu**, **A4** lub **Letter**."
+    },
+    {
+      "title": "Utwórz i zapisz",
+      "text": "Naciśnij **Utwórz PDF**. Nowy PDF otworzy się na nowej karcie; wybierz Plik › Zapisz, aby go zachować."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Pełna rozdzielczość** każdego zdjęcia i kolejność wierszy, po stronie na zdjęcie."
+    },
+    {
+      "text": "**Twoje zdjęcia**: HEIC są tylko odczytywane, nigdy zmieniane."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**HEIC potrzebuje dekodera przeglądarki.** GladOffice używa dekodera HEVC przeglądarki lub systemu: Safari oraz Chrome lub Edge na Windows i macOS. Gdzie indziej, np. Firefox lub Linux, zdjęcie nie jest dodawane, a okno podaje powód."
+    },
+    {
+      "text": "**Zdjęcie jest zapisane jako piksele**, nie skompresowane dane HEIC, więc PDF zwykle jest większy niż pliki HEIC."
+    },
+    {
+      "text": "Przy **Dopasuj do obrazu** strona ma rozmiar zdjęcia przy 96 pikselach na cal; zdjęcie iPhone szerokie na 4032 piksele daje stronę szeroką na 42 cale. Do druku wybierz A4 lub Letter."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "convert/heic-to-png",
+    "formats/heic",
+    "formats/pdf"
+  ]
+}

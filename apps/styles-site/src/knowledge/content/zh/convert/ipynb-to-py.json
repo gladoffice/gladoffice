@@ -1,0 +1,74 @@
+{
+  "title": "免费将IPYNB笔记本转为Python脚本PY | GladOffice",
+  "description": "将Jupyter笔记本代码提取为一个.py文件，带# %%单元格标记，Markdown转为注释。在浏览器中处理，无需Jupyter或上传。",
+  "h1": "IPYNB转Python脚本",
+  "lead": "将Jupyter笔记本转换为可运行、审查和纳入版本控制的`.py`文件。每个单元格仍有标记，编辑器可逐个运行。",
+  "app": "notebook",
+  "why": {
+    "h2": "为什么将笔记本转为脚本",
+    "text": "脚本只需Python即可运行，无需Jupyter，也更便于比较和审查。`.ipynb`是包含已保存输出和图像的JSON，因此更改难以阅读。"
+  },
+  "steps": [
+    {
+      "title": "选择笔记本",
+      "text": "点击本页的**打开笔记本**，选择`.ipynb`文件，或将它拖放到GladOffice窗口中。"
+    },
+    {
+      "title": "另存为Python脚本",
+      "text": "选择文件 › 另存为，然后在保存类型列表中选择**Python脚本(.py)**。"
+    },
+    {
+      "title": "打开脚本",
+      "text": "`.py`文件沿用笔记本名称。在[代码与文本应用](apps/text)或自己的编辑器中打开。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "所有代码单元格的源代码，顺序不变。"
+    },
+    {
+      "text": "单元格边界，每个代码单元格前添加`# %%`行。"
+    },
+    {
+      "text": "Markdown单元格，写为`# %% [markdown]`行下的`#`注释。"
+    },
+    {
+      "text": "原始单元格，写为`# %% [raw]`行下的注释。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "不写入输出，不包含打印结果、表格或图表。"
+    },
+    {
+      "text": "移除执行计数。"
+    },
+    {
+      "text": "省略Markdown单元格附加的图像。"
+    },
+    {
+      "text": "`%matplotlib inline`等Jupyter魔法命令，以及`!pip install`等Shell命令行保留原样。普通Python无法运行它们，请在运行脚本前移除或修改。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "# %%单元格格式",
+      "paragraphs": [
+        "以`# %%`开头的行标记单元格起始位置。Python将其视为注释，因此脚本仍按从上到下的顺序运行。VS Code、Spyder等编辑器会在每个标记处显示运行单元格控件，Jupytext可将此类文件重新转换为笔记本。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "支持R或Julia笔记本吗？",
+      "a": "文件始终命名为`.py`，使用`# %%`标记。各单元格代码按原样复制，因此R或Julia笔记本需要将文件扩展名改为`.r`或`.jl`。"
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
+}

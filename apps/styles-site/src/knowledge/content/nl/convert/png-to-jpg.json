@@ -1,0 +1,73 @@
+{
+  "title": "PNG gratis naar JPG omzetten, zonder upload | GladOffice",
+  "description": "Zet PNG op je eigen apparaat om naar kleinere JPG-bestanden. Transparante delen worden wit; je kiest de kwaliteit. Gratis, zonder upload of account.",
+  "h1": "PNG naar JPG omzetten",
+  "lead": "Maak een kleinere JPG van een PNG-schermafbeelding, scan of foto.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom PNG naar JPG omzetten",
+    "text": "PNG behoudt elke pixel exact, waardoor foto's en scans groot worden. JPG comprimeert foto's veel sterker en sommige formulieren en uploadpagina's accepteren alleen JPG. Bewaar PNG voor schermafbeeldingen met tekst, logo's en alles met transparante delen."
+  },
+  "steps": [
+    {
+      "title": "De PNG openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.png`-bestand. Je kunt het bijsnijden of delen overschilderen voordat je omzet."
+    },
+    {
+      "title": "Opslaan als JPEG",
+      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, beginnend op 90, met de grootte van het resulterende bestand. Druk op **OK** en kies vervolgens waar je wilt opslaan."
+    },
+    {
+      "title": "Verder werken aan de JPG",
+      "text": "Het tabblad toont nu het nieuwe `.jpg`-bestand en de volgende keer dat je Opslaan gebruikt, wordt daarheen geschreven."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De kleuren van elke ondoorzichtige pixel, afgezien van de kleine veranderingen door JPEG-compressie."
+    },
+    {
+      "text": "Alles wat je in de Afbeelding-app hebt gewijzigd voordat je opsloeg: bijsnijden, schilderwerk, tekst, andere lagen. Zichtbare lagen worden samengevoegd tot die ene JPG-afbeelding."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transparante en halftransparante gebieden worden met wit gevuld, omdat JPEG geen transparantie heeft."
+    },
+    {
+      "text": "JPEG-compressie heeft op elke kwaliteit verlies. Scherpe randen van tekst en lijnen kunnen lichte blokjes of halo's vertonen, meer bij een lagere kwaliteit."
+    },
+    {
+      "text": "Een PNG met 16 bits per kanaal wordt met 8 opgeslagen, het maximum voor JPEG."
+    },
+    {
+      "text": "Tekst opgeslagen in de PNG (titel, auteur, software) wordt niet naar de JPG gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wanneer PNG de betere keuze is",
+      "paragraphs": [
+        "Een schermafbeelding van tekst, een grafiek of logo is als PNG vaak kleiner dan als JPG en blijft perfect scherp. Een afbeelding met een transparante achtergrond verliest haar transparantie in JPG. Bewaar daarvoor de PNG of probeer WebP, dat kleiner is en transparantie behoudt: zie [PNG naar WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik het bestand in plaats daarvan hernoemen van .png naar .jpg?",
+      "a": "Hernoemen zet de afbeelding niet om. GladOffice slaat geen afbeelding op onder de extensie van een ander formaat; kies het formaat bij **Opslaan als type**."
+    },
+    {
+      "q": "Kan ik de afbeelding ook kleiner maken in pixels?",
+      "a": "Ja. Kies Afbeelding › Afbeeldingsgrootte… voordat je opslaat en stel een nieuwe breedte en hoogte in pixels of als percentage in. Je kunt ook bijsnijden."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-png",
+    "convert/png-to-webp",
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/png",
+    "formats/jpg"
+  ]
+}

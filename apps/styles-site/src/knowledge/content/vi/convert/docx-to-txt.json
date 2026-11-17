@@ -1,0 +1,74 @@
+{
+  "title": "Đổi Word DOCX sang văn bản TXT miễn phí, UTF-8 | GladOffice",
+  "description": "Lưu chữ trong Word thành .txt UTF-8: mỗi đoạn một dòng, ô bảng ngăn bằng tab, bỏ nội dung đã xóa. Ngay trong trình duyệt.",
+  "h1": "Đổi DOCX sang TXT",
+  "lead": "Chỉ lấy chữ từ Word. Ứng dụng Tài liệu ghi tệp văn bản thuần UTF-8.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi DOCX sang TXT",
+    "text": "Văn bản thuần mở trong mọi trình soạn thảo và hệ thống, được nhiều biểu mẫu, cơ sở dữ liệu, tập lệnh, công cụ phụ đề và đếm từ nhận. Không mang định dạng ẩn hoặc siêu dữ liệu."
+  },
+  "steps": [
+    {
+      "title": "Mở DOCX",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi mở `.docx` bằng Tệp › Mở… hoặc thả vào cửa sổ."
+    },
+    {
+      "title": "Lưu dưới dạng Văn bản thuần",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Văn bản thuần (.txt). Hộp cảnh báo chỉ giữ văn bản và cấu trúc cơ bản."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Chọn nơi lưu. Tệp văn bản được ghi thành bản sao; thẻ vẫn ở tài liệu Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chữ của mọi đoạn, tiêu đề và mục danh sách, mỗi mục một dòng."
+    },
+    {
+      "text": "Bảng, mỗi hàng một dòng với ô ngăn bằng tab để dán vào bảng tính."
+    },
+    {
+      "text": "Xuống dòng trong đoạn."
+    },
+    {
+      "text": "Mọi hệ chữ và ngôn ngữ, mã hóa bằng UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mất toàn bộ định dạng, ảnh, đầu trang và chân trang."
+    },
+    {
+      "text": "Nội dung xóa được theo dõi bị bỏ nên văn bản đọc như đã chấp nhận mọi thay đổi."
+    },
+    {
+      "text": "Dấu đầu dòng và số thứ tự không được ghi thành ký tự."
+    },
+    {
+      "text": "Dòng kết thúc bằng LF của Linux và macOS; Notepad trên Windows hiện nay đọc được."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Văn bản có chút cấu trúc",
+      "paragraphs": [
+        "Muốn giữ tiêu đề, danh sách và liên kết thành dấu dễ đọc, lưu Markdown; xem [DOCX sang Markdown](convert/docx-to-md). Nếu cần giữ phông, chữ đậm nhưng tệp phải đơn giản, xem [DOCX sang RTF](convert/docx-to-rtf)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "TXT dùng bảng mã nào?",
+      "a": "UTF-8 không có dấu thứ tự byte, hỗ trợ mọi ngôn ngữ. Muốn lưu bằng bảng mã khác, mở TXT trong [Mã và văn bản](apps/text) rồi chọn ở Lưu với bảng mã."
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/docx-to-rtf",
+    "convert/docx-to-html",
+    "formats/txt",
+    "formats/docx"
+  ]
+}

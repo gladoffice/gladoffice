@@ -1,0 +1,72 @@
+{
+  "title": "Convertir ICS en CSV, une ligne par événement | GladOffice",
+  "description": "Exportez un calendrier ICS en CSV : titre, début, fin, journée entière, lieu, description et récurrence. Gratuit, dans votre navigateur, sans envoi.",
+  "h1": "Convertir ICS en CSV",
+  "lead": "Transformez un calendrier en tableau avec une ligne par événement, prêt pour un tableur ou un script.",
+  "app": "calendar",
+  "why": {
+    "h2": "Pourquoi convertir ICS en CSV",
+    "text": "Un ICS est conçu pour les calendriers, pas pour compter des heures, répertorier les matchs d’une saison ou imprimer un planning. Un CSV s’ouvre dans tout tableur et se filtre ou se trie facilement."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre ICS",
+      "text": "Appuyez sur **Ouvrir Calendrier et contacts** sur cette page, puis choisissez le `.ics`. Vérifiez les événements dans la vue Liste ou Mois."
+    },
+    {
+      "title": "Enregistrez au format CSV",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **CSV, valeurs séparées par des virgules (.csv)**, puis l’emplacement."
+    },
+    {
+      "title": "Ouvrez le CSV",
+      "text": "Ouvrez le fichier dans l’[application Feuille de calcul](apps/sheet) ou tout autre tableur."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Une ligne par événement avec les colonnes Titre, Début, Fin, Journée entière, Lieu, Description et Récurrence, sous des en-têtes dans la langue de l’interface."
+    },
+    {
+      "text": "Le début et la fin sous forme `YYYY-MM-DD HH:mm` dans votre fuseau horaire."
+    },
+    {
+      "text": "Les événements sur toute la journée sous forme de dates, avec leur dernier jour comme date de fin."
+    },
+    {
+      "text": "La règle de récurrence en mots, par exemple « Chaque jour, 5 fois »."
+    },
+    {
+      "text": "Les virgules, guillemets et sauts de ligne des descriptions, entourés de guillemets selon RFC 4180, en UTF-8 avec marque d’ordre des octets pour que les tableurs lisent les accents."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un événement récurrent occupe une seule ligne : ses dates ne sont pas détaillées une à une."
+    },
+    {
+      "text": "Une occurrence déplacée d’un événement récurrent possède sa propre ligne."
+    },
+    {
+      "text": "L’organisateur, les participants, rappels et le nom du fuseau horaire de l’événement ne sont pas exportés."
+    },
+    {
+      "text": "Les tâches et entrées de journal sont ignorées ; une règle horaire ou à la minute laisse Récurrence vide."
+    },
+    {
+      "text": "Une valeur qu’un tableur exécuterait comme formule est écrite comme texte précédé d’une apostrophe."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je importer ce CSV dans Google Calendar ou Outlook ?",
+      "a": "Les colonnes ne correspondent pas au format d’import demandé par ces logiciels. Pour transférer les événements entre calendriers, importez directement le fichier ICS, qu’ils lisent tous."
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

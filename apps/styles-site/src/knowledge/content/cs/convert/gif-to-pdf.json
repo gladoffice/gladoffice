@@ -1,0 +1,65 @@
+{
+  "title": "GIF na PDF zdarma, bez nahrávání | GladOffice",
+  "description": "Vložte GIF, grafy a staré skeny do PDF na vlastním zařízení. Stránka na GIF; animovaný GIF vytvoří jednu statickou stránku. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod GIF na PDF",
+  "lead": "Převeďte GIF, například jednoduché grafy, loga či staré skeny, na PDF.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převádět GIF na PDF",
+    "text": "GIF je jeden z nejstarších webových formátů obrázků a starší skenery, faxové programy a weby jej stále vytvářejí. PDF se snadněji tiskne, přikládá a archivuje s dalšími dokumenty."
+  },
+  "steps": [
+    {
+      "title": "Otevřete Sloučit soubory",
+      "text": "Stiskněte **Otevřít PDF** na této stránce a zvolte Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechcete, odeberte je ze seznamu."
+    },
+    {
+      "title": "Přidejte soubory GIF",
+      "text": "Stiskněte **Přidat soubory…** nebo přetáhněte `.gif` do dialogu a pak je seřaďte."
+    },
+    {
+      "title": "Vytvořte a uložte",
+      "text": "V části Obrázky vyberte velikost stránky, stiskněte **Vytvořit PDF** a na nové kartě zvolte Soubor › Uložit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pixely a barvy obrázku bez komprese JPEG, takže jednolité barvy i ostré hrany zůstanou čisté."
+    },
+    {
+      "text": "Plné pixelové rozměry každého GIF."
+    },
+    {
+      "text": "Pořadí souborů, každý na vlastní stránce."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animovaný GIF vytvoří jednu statickou stránku; ostatní snímky se nezahrnou."
+    },
+    {
+      "text": "Malý GIF vytvoří s **Přizpůsobit obrázku** malou stránku, protože se počítá 96 pixelů na palec. Pro přizpůsobení papíru vyberte A4 nebo Letter."
+    },
+    {
+      "text": "Zvětšení malého GIF na A4 či Letter zvětší pixely, takže tisk může vypadat kostičkovaně."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu dát každý snímek GIF na vlastní stránku?",
+      "a": "Ne v jednom kroku: do PDF jde jen první snímek. [Aplikace Obrázek](apps/image) otevře každý snímek animovaného GIF jako vrstvu a Soubor › Exportovat vrstvy jako obrázky je uloží jako PNG do ZIP. Rozbalte ZIP a přidejte PNG do PDF."
+    },
+    {
+      "q": "Mohu přidat GIF do existujícího PDF?",
+      "a": "Ano. Otevřete PDF, zvolte Stránky › Vložit, přidejte GIF a vyberte místo stránky."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/webp-to-pdf",
+    "convert/bmp-to-pdf",
+    "formats/gif",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

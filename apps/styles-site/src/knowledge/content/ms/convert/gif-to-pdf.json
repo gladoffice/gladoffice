@@ -1,0 +1,65 @@
+{
+  "title": "Tukar GIF kepada PDF percuma, tanpa muat naik | GladOffice",
+  "description": "Masukkan GIF, carta dan imbasan lama ke dalam PDF pada peranti anda. Satu halaman setiap GIF; GIF beranimasi menjadi halaman pegun. Percuma, tanpa muat naik.",
+  "h1": "Tukar GIF kepada PDF",
+  "lead": "Tukar fail GIF seperti carta ringkas, logo atau halaman imbasan lama kepada PDF.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa tukar GIF kepada PDF",
+    "text": "GIF ialah antara format imej tertua di web, dan pengimbas lama, perisian faks serta laman web masih menghasilkannya. PDF lebih mudah dicetak, dilampirkan dan difailkan bersama dokumen lain."
+  },
+  "steps": [
+    {
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF dibuka. Buang PDF yang terbuka daripada senarai jika anda tidak mahukannya."
+    },
+    {
+      "title": "Tambah fail GIF",
+      "text": "Tekan **Tambah fail…** atau seret dan lepaskan fail `.gif` pada dialog, kemudian susun mengikut urutan."
+    },
+    {
+      "title": "Cipta dan simpan",
+      "text": "Pilih saiz halaman di bawah Imej, tekan **Cipta PDF**, kemudian pilih Fail › Simpan dalam tab baharu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Piksel dan warna imej, tanpa mampatan JPEG, supaya warna rata dan tepi tajam kekal bersih."
+    },
+    {
+      "text": "Saiz piksel penuh setiap GIF."
+    },
+    {
+      "text": "Urutan fail, satu halaman setiap satu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "GIF beranimasi menjadi satu halaman pegun; bingkai lain tidak disertakan."
+    },
+    {
+      "text": "GIF kecil menghasilkan halaman kecil dengan **Muatkan pada imej**, kerana halaman dikira pada 96 piksel seinci. Pilih A4 atau Letter untuk menskalakannya pada kertas."
+    },
+    {
+      "text": "Membesarkan GIF kecil kepada A4 atau Letter membesarkan pikselnya, jadi mungkin kelihatan berpetak apabila dicetak."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya meletakkan setiap bingkai GIF pada halaman sendiri?",
+      "a": "Bukan dalam satu langkah: hanya bingkai pertama dimasukkan ke PDF. [Aplikasi Imej](apps/image) membuka setiap bingkai GIF beranimasi sebagai lapisan; Fail › Eksport lapisan sebagai imej… menyimpannya sebagai PNG dalam ZIP. Ekstrak ZIP dan tambah PNG tersebut ke PDF."
+    },
+    {
+      "q": "Bolehkah saya menambah GIF ke PDF sedia ada?",
+      "a": "Ya. Buka PDF, pilih Halaman › Sisip, tambah GIF dan pilih tempat halaman itu."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/webp-to-pdf",
+    "convert/bmp-to-pdf",
+    "formats/gif",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

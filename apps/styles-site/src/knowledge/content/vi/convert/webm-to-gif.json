@@ -1,0 +1,75 @@
+{
+  "title": "Đổi WebM sang GIF miễn phí, không tải lên | GladOffice",
+  "description": "Đổi bản ghi màn hình hoặc trình duyệt WebM thành GIF lặp lại trên thiết bị. 15 khung hình mỗi giây, rộng tối đa 480 px. Miễn phí, không tải lên.",
+  "h1": "Đổi WebM sang GIF",
+  "lead": "Đổi bản ghi WebM thành GIF hiển thị trực tiếp ở mọi nơi hiển thị được ảnh.",
+  "app": "video",
+  "why": {
+    "h2": "Vì sao nên đổi WebM sang GIF",
+    "text": "Công cụ ghi màn hình trên web và bộ ghi của chính trình duyệt lưu WebM. Nhiều hệ thống theo dõi lỗi, ứng dụng trò chuyện và trình chỉnh sửa tài liệu hiển thị GIF trực tiếp nhưng không hiển thị WebM."
+  },
+  "steps": [
+    {
+      "title": "Mở video",
+      "text": "Nhấn **Mở Video** trên trang này và chọn tệp `.webm`."
+    },
+    {
+      "title": "Để ứng dụng đo thời lượng bản ghi",
+      "text": "WebM từ công cụ ghi thường không có thời lượng trong phần đầu. Ứng dụng Video xác định thời lượng trước khi phát để dòng thời gian và các dấu mốc hoạt động."
+    },
+    {
+      "title": "Đánh dấu đoạn cần dùng",
+      "text": "Nhấn **Đặt điểm bắt đầu** và **Đặt điểm kết thúc** quanh các giây bạn muốn đưa vào GIF."
+    },
+    {
+      "title": "Lưu dưới dạng GIF",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **GIF động (.gif)** dưới Loại tệp rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Đoạn bạn đã đánh dấu, một khung hình mỗi 1/15 giây."
+    },
+    {
+      "text": "Thời gian thực, ngay cả khi tốc độ khung hình bản ghi thay đổi: khung hình được lấy theo thời gian, không theo số đếm."
+    },
+    {
+      "text": "Kích thước ảnh, rộng tối đa 480 px."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Vùng trong suốt của WebM có kênh alpha không được giữ trong suốt; GIF không có màu trong suốt."
+    },
+    {
+      "text": "Bản ghi rộng hơn 480 px được thu nhỏ: 1280 × 720 thành 480 × 270."
+    },
+    {
+      "text": "Mỗi khung hình có tối đa 256 màu."
+    },
+    {
+      "text": "Bỏ âm thanh và GIF lặp lại mãi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF hay MP4",
+      "paragraphs": [
+        "GIF lớn hơn cùng đoạn ở dạng video và không có âm thanh. Khi nơi chia sẻ nhận video, [WebM sang MP4](convert/webm-to-mp4) cho tệp nhỏ hơn. Chọn GIF cho vòng lặp ngắn, không tiếng, bắt buộc hiển thị như ảnh."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "formats/webm",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Có hoạt động trong mọi trình duyệt không?",
+      "a": "Có, trong mọi trình duyệt phát được WebM. GIF động không cần bộ mã hóa video của trình duyệt nên luôn có trong Lưu dưới dạng."
+    }
+  ]
+}

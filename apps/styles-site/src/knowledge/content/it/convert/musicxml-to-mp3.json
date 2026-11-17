@@ -1,0 +1,70 @@
+{
+  "title": "Converti MusicXML in MP3 gratis, ascolta lo spartito | GladOffice",
+  "description": "Ascolta MusicXML o MXL e salvalo in MP3. Dinamiche, ritornelli e pedale eseguiti dagli strumenti nel browser. Gratis, senza caricamenti o account.",
+  "h1": "Converti MusicXML in MP3",
+  "lead": "Ascolta uno spartito prima che qualcuno lo suoni. GladOffice esegue un MusicXML o MXL con i propri strumenti e salva l'esecuzione in MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire MusicXML in MP3",
+    "text": "Un MP3 permette a chiunque di ascoltare lo spartito: coristi che imparano la parte, un gruppo che controlla un arrangiamento o un insegnante che condivide un esercizio. Non serve un programma di notazione per ascoltare."
+  },
+  "steps": [
+    {
+      "title": "Apri lo spartito",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e seleziona il file `.musicxml` o `.mxl`."
+    },
+    {
+      "title": "Ascolta e imposta il suono",
+      "text": "Premi **Riproduci**. Nella scheda **Tracce**, scegli un altro strumento per una parte oppure cambiane livello, panorama o riverbero."
+    },
+    {
+      "title": "Esporta l'MP3",
+      "text": "Scegli File › Esporta › MP3…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dinamiche da pppp a ffff, accenti come sfz e fp e forcelle di crescendo e diminuendo, come variazioni di volume."
+    },
+    {
+      "text": "Ritornelli, volte e salti, eseguiti in ordine; cambi di tempo, rit., accel. e corone."
+    },
+    {
+      "text": "Pedale di risonanza, trilli, gruppetti, tremoli, accordi arpeggiati e pizzicato."
+    },
+    {
+      "text": "Lo strumento di ogni parte quando il file indica un programma General MIDI; le parti di percussioni ricevono le voci di batteria corrispondenti."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Una parte senza strumento riconoscibile dall'app suona al pianoforte elettrico. Cambialo nella scheda **Tracce**."
+    },
+    {
+      "text": "Le parti sono disposte come un gruppo: violini a sinistra, viole a destra, violoncelli e contrabbassi vicino al centro, ciascuno con un po' di riverbero."
+    },
+    {
+      "text": "I testi non vengono cantati. La voce coro canta solo vocali."
+    },
+    {
+      "text": "L'MP3 è stereo a 192 kbit/s e 44.100 Hz."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso creare una traccia di esercizio per una parte?",
+      "a": "Sì. Metti quella parte in solo oppure alzane il livello e abbassa gli altri nella scheda **Tracce**, poi esporta. Il rendering segue silenziamento, solo e livelli."
+    },
+    {
+      "q": "Posso cambiare il tempo prima di esportare?",
+      "a": "Sì. Imposta il tempo nel campo BPM dei controlli di riproduzione oppure aggiungi un cambio di tempo a una battuta in **Impostazioni del brano**; l'MP3 lo segue."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-wav",
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-mid",
+    "formats/musicxml",
+    "formats/mp3"
+  ]
+}

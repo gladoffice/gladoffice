@@ -1,0 +1,62 @@
+{
+  "title": "Convertir PowerPoint en GIF animé gratuitement | GladOffice",
+  "description": "Transformez des PPTX en GIF animé en boucle dans votre navigateur, avec animations et transitions. Taille et cadence au choix. Gratuit, sans compte.",
+  "h1": "Convertir PowerPoint en GIF animé",
+  "lead": "Créez un GIF en boucle de vos diapositives et leurs animations, lisible partout où une image peut apparaître.",
+  "app": "slides",
+  "why": {
+    "h2": "Pourquoi créer un GIF de diapositives",
+    "text": "Un GIF animé se lit seul dans les e-mails, conversations, documents et pages qui n’acceptent pas la vidéo, et boucle indéfiniment. Il convient à une courte séquence de quelques diapositives."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre présentation",
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier. Pour un GIF court, allez à une diapositive ou masquez celles à exclure."
+    },
+    {
+      "title": "Choisissez GIF animé",
+      "text": "Choisissez Fichier › Exporter le design, puis **GIF animé**. Réglez la résolution sur 360, 480 ou 720, la cadence sur 10 ou 15 images/s, les secondes par diapositive et Pages."
+    },
+    {
+      "title": "Exportez",
+      "text": "Appuyez sur **Exporter** et choisissez l’emplacement du `.gif`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les animations et transitions, jouées comme dans le diaporama."
+    },
+    {
+      "text": "Les proportions de la diapositive à la résolution choisie pour son petit côté."
+    },
+    {
+      "text": "Une boucle sans fin, comme habituellement pour les GIF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un GIF a au plus 256 couleurs par image : photos et dégradés présentent donc des bandes."
+    },
+    {
+      "text": "Aucun son : GIF ne peut pas contenir d’audio."
+    },
+    {
+      "text": "Les GIF deviennent vite volumineux. La boîte de dialogue avertit au-delà d’environ 15 MB et propose plutôt une vidéo."
+    },
+    {
+      "text": "Les images identiques sont fusionnées en une image plus longue, ce qui allège les diapositives fixes."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-png",
+    "convert/pptx-to-html",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Comment garder le GIF léger ?",
+      "a": "Utilisez 360 ou 480 et 10 images/s, n’exportez que les diapositives nécessaires et gardez une courte durée par diapositive."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "title": "Convertir OBJ en GLB gratuitement, sans envoi | GladOffice",
+  "description": "Regroupez un OBJ en GLB pour le web, la réalité augmentée ou un moteur de jeu, sur votre appareil. Formes, noms et couleurs des sommets gardés. Gratuit.",
+  "h1": "Convertir OBJ en GLB",
+  "lead": "Transformez un Wavefront OBJ en un seul GLB chargé par les lecteurs web et moteurs de jeu.",
+  "app": "model",
+  "why": {
+    "h2": "Pourquoi convertir OBJ en GLB",
+    "text": "Un OBJ est textuel, avec ses matériaux dans un `.mtl` séparé et des images à côté. Un GLB est un fichier binaire compact unique, chargé directement par les pages web, lecteurs de réalité augmentée et moteurs de jeu."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre OBJ",
+      "text": "Appuyez sur **Ouvrir Modèle 3D** sur cette page, puis choisissez le `.obj`. S’il référence un `.mtl`, le lecteur le signale sous le modèle comme non chargé."
+    },
+    {
+      "title": "Enregistrez au format GLB",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Modèle 3D glTF binaire (.glb)** dans Type de fichier, puis l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les faces, divisées en triangles si elles possèdent davantage de sommets."
+    },
+    {
+      "text": "Les coordonnées de texture et les normales."
+    },
+    {
+      "text": "Les noms des objets et matériaux."
+    },
+    {
+      "text": "Les couleurs des sommets, si l’OBJ en contient."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le `.mtl` n’est pas lu : couleurs, brillance et textures n’atteignent pas le GLB. Chaque matériau devient blanc uni sous son ancien nom."
+    },
+    {
+      "text": "OBJ n’a pas d’unité, tandis que glTF interprète les nombres en mètres. Les nombres restent identiques : un modèle conçu en centimètres est donc 100 fois trop grand."
+    },
+    {
+      "text": "Les lignes et points de l’OBJ restent des lignes et points, pas des surfaces."
+    },
+    {
+      "text": "Désactivez **Fil de fer** avant d’enregistrer : sinon, le GLB est écrit en lignes plutôt qu’en surfaces."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Conserver les matériaux de l’OBJ",
+      "paragraphs": [
+        "Modèle 3D ouvre uniquement le fichier choisi : il ne peut importer le `.mtl` ni les textures à côté de l’OBJ. Pour les inclure dans le GLB, exportez depuis le logiciel 3D d’origine ou ajoutez-y les matériaux après conversion."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "convert/obj-to-stl",
+    "formats/obj",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Les parties de mon OBJ restent-elles séparées ?",
+      "a": "Oui. Chaque objet devient son propre maillage nommé dans le GLB, et ses groupes de matériaux restent des parties distinctes de ce maillage."
+    }
+  ]
+}
