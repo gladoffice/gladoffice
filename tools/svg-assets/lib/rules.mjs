@@ -489,7 +489,10 @@ export function checkAsset(text, file = 'asset.svg') {
           'style',
           `mono-line strokes are all in the outline swatch (also: ${lineSwatches.join(', ')})`,
         )
-      const fills = [...fillSwatches].filter((s) => s !== 'outline')
+      // A paper (background) under-fill on limb segments does not count (owner, 2026-11-17).
+      const fills = [...fillSwatches].filter(
+        (s) => s !== 'outline' && s !== 'light' && s !== 'paper',
+      )
       if (fills.length > 2)
         error(
           'style',

@@ -191,6 +191,12 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
 - **`mono-line` — mono-line.** One stroke weight for the whole drawing (8 in a 1000
   box; 6 for a busy scene), round caps and joins, all lines in the `outline` swatch; fill
   little or none: at most two flat fill swatches as colour patches behind the lines.
+  **Paper under-fill on limbs** (owner, 2026-11-17, from the mono-line masters): each limb
+  segment of a rigged character may have a stroke-less fill in the paper (background)
+  swatch (`light` or `paper`) under its two open side lines, inset by half the line
+  width with round ends on the pivots, plus the hidden outline-coloured disc under each
+  joint; it hides the segment behind it when a joint bends and does not count toward the
+  two fill swatches. Other areas keep little or no fill.
   Do: continuous confident lines, open ends, the same weight for big and small things.
   Don't: two weights, hatching, a fill under every shape, gradients. **Limb roots**
   (Astra A/B, 2026-11-17): arms and legs start under the jacket's or the hem's outline
@@ -450,6 +456,16 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
   arm 0.85–1.2. Measured from the rig's bone lengths and the drawn hand against the hip,
   knee and shoulder heights; the stylised fantasy classes (`character-small`,
   `character-large`) are exempt. Legs: `leg-fit` above.
+- **Hands and shoulders** (owner, 2026-11-17, the "looks long-armed" review; warnings,
+  fantasy classes exempt): a hand (wrist to fingertips, as drawn) is about 0.75–0.85 × the
+  head's height in realistic figures, the palm in proportion (`hand-size`: 0.4–0.95 as
+  measured, 0.25–0.95 in shaded-game, whose helmets and hoods enlarge the measured head,
+  0.2–0.7 in rounded-cartoon); at rest the hands hang close to the body, in a front view
+  within 0.15 of the head's width of the body (`hand-hang`); in a front view the
+  shoulders are about 2–2.5 head widths for adults (`shoulder-width`: 1.8–2.6, children
+  1.4–2.3, rounded-cartoon 1.1–2.0). Calibration: the two A/B presenters the owner called
+  long-armed warn (splayed hands, one with wide shoulders); the redrawn presenter and the
+  golden masters pass.
 - **Limbs taper** (Astra A/B, 2026-11-17): wider at the root, narrower toward the hand and
   foot, with a calf and a forearm shape; never equal-width tubes. The taper is inside the
   segments; at each joint the two widths match (within 15 %). [review]
@@ -850,6 +866,7 @@ document opened from an asset (section 11):
 - `a long prop held in a hand warns unless it points down in setup and the walk poses`
 - `shaded-game warns on a flat value spread`
 - `arms hang with the elbow at the waist, the wrist at the crotch and the fingertips at mid-thigh`
+- `hands that hang away from the body or shoulders too wide warn in a front view`
 - `a move between subpaths draws nothing, and Z draws the closing edge`
 - `the joint-recipe references pass with no joint or held-prop problem`
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`

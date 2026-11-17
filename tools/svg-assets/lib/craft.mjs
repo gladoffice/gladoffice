@@ -14,6 +14,17 @@ import { descendants } from './xml.mjs'
 const ARM_TOLERANCE = 0.08
 const ARM_RATIO = [0.85, 1.2]
 const ELBOW_AT = 0.65
+/** Hand length ÷ head height (realistic 0.75–0.85; drawn hands measure smaller), cartoon. */
+const HAND_RANGE = [0.4, 0.95]
+const HAND_CARTOON = [0.2, 0.7]
+/** Shaded-game heads carry helmets, hoods and hats, which inflate the measured head. */
+const HAND_SHADED = [0.25, 0.95]
+/** A hanging hand's gap from the body, as a share of the head's width (front views). */
+const HAND_GAP = 0.15
+/** Shoulder width in head widths (front views). */
+const SHOULDERS = [1.8, 2.6]
+const SHOULDERS_CHILD = [1.4, 2.3]
+const SHOULDERS_CARTOON = [1.1, 2.0]
 const CROTCH_BELOW = 0.08
 /** Shaded-game: the least L* between a material's lightest and darkest tone. */
 const VALUE_SPREAD = 30
@@ -388,6 +399,88 @@ export function checkCraft({ m, shapes, error, warn }) {
           'arm-length',
           `arm ${side}, hanging at rest: ${off.join('; ')} (tolerance ${tol.toFixed(0)} units)`,
         )
+    }
+  }
+
+  // Hands and shoulders (owner, 2026-11-17, the "looks long-armed" review): hand size against
+  // the head, hands hanging close to the body and shoulder width in a front view.
+  if (m.rig === 'humanoid-v1' && !/^character-/.test(m.size?.class ?? '')) {
+    const boneShapes = (re) => shapes.filter((x) => x.bone && re.test(x.bone) && x.points.length)
+    const extent = (list) => {
+      const ps = list.flatMap((x) => x.points)
+      return ps.length
+        ? {
+            x0: Math.min(...ps.map((q) => q[0])),
+            x1: Math.max(...ps.map((q) => q[0])),
+            y0: Math.min(...ps.map((q) => q[1])),
+            y1: Math.max(...ps.map((q) => q[1])),
+          }
+        : null
+    }
+    const head = extent(boneShapes(/^head$/))
+    if (head) {
+      const headH = head.y1 - head.y0
+      const headW = head.x1 - head.x0
+      const [lo, hi] =
+        m.style === 'rounded-cartoon'
+          ? HAND_CARTOON
+          : m.style === 'shaded-game'
+            ? HAND_SHADED
+            : HAND_RANGE
+      for (const side of ['l', 'r']) {
+        const hand = m.bones?.[`hand-${side}`]
+        const list = boneShapes(new RegExp(`^hand-${side}$`))
+        if (!isPoint(hand?.pivot) || !isPoint(hand?.tip) || !list.length) continue
+        const dx = hand.tip[0] - hand.pivot[0]
+        const dy = hand.tip[1] - hand.pivot[1]
+        const len = Math.hypot(dx, dy) || 1
+        const along = list.flatMap((x) =>
+          x.points.map((q) => ((q[0] - hand.pivot[0]) * dx + (q[1] - hand.pivot[1]) * dy) / len),
+        )
+        const handLength = Math.max(...along) - Math.max(0, Math.min(...along))
+        const ratio = handLength / headH
+        if (ratio < lo || ratio > hi)
+          warn(
+            'hand-size',
+            `hand-${side} is ${ratio.toFixed(2)} × the head's height (wrist to fingertips); ${m.style} hands are ${lo}–${hi} (about 0.75–0.85 in realistic styles)`,
+          )
+      }
+      if (m.view === 'front') {
+        const body = extent(boneShapes(/^(chest|spine|hips|thigh-[lr])$/))
+        for (const side of ['l', 'r']) {
+          const hand = extent(boneShapes(new RegExp(`^hand-${side}$`)))
+          if (!hand || !body) continue
+          // In a front view the character's right hand is on the viewer's left.
+          const gap = side === 'r' ? body.x0 - hand.x1 : hand.x0 - body.x1
+          if (gap > HAND_GAP * headW)
+            warn(
+              'hand-hang',
+              `hand-${side} hangs ${gap.toFixed(0)} units away from the body at rest; hands hang close to the body (within ${(HAND_GAP * headW).toFixed(0)} units, ${HAND_GAP} of the head's width)`,
+            )
+        }
+        const shoulderY = m.bones?.['upper-arm-r']?.pivot?.[1]
+        if (typeof shoulderY === 'number') {
+          const band = boneShapes(/^(chest|upper-arm-[lr])$/)
+            .flatMap((x) => x.points)
+            .filter((q) => Math.abs(q[1] - shoulderY) < 0.3 * headH)
+          if (band.length) {
+            const width = Math.max(...band.map((q) => q[0])) - Math.min(...band.map((q) => q[0]))
+            const child = /^person-(child|toddler)$/.test(m.size?.class ?? '')
+            const [a, b] =
+              m.style === 'rounded-cartoon'
+                ? SHOULDERS_CARTOON
+                : child
+                  ? SHOULDERS_CHILD
+                  : SHOULDERS
+            const r = width / headW
+            if (r < a || r > b)
+              warn(
+                'shoulder-width',
+                `the shoulders are ${r.toFixed(2)} head widths wide; ${child ? 'a child' : m.style} is ${a}–${b} (adults about 2–2.5)`,
+              )
+          }
+        }
+      }
     }
   }
 

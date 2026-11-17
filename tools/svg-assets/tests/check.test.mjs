@@ -660,3 +660,16 @@ test('arms hang with the elbow at the waist, the wrist at the crotch and the fin
     ),
   )
 })
+
+test('hands that hang away from the body or shoulders too wide warn in a front view', () => {
+  // The A/B presenter the owner judged long-armed (2026-11-17): splayed hands, wide shoulders.
+  const file = 'people-presenter-mono-line.svg'
+  const text = readFileSync(new URL(`./fixtures/long-armed/${file}`, import.meta.url), 'utf8')
+  const r = checkAsset(text, file)
+  assert.deepEqual(r.errors, [])
+  assert.ok(r.warnings.some((w) => w.rule === 'hand-hang'))
+  assert.ok(r.warnings.some((w) => w.rule === 'shoulder-width'))
+  // The side-view person has no front-view hand or shoulder warning.
+  const person = checkAsset(PERSON, PERSON_FILE)
+  assert.ok(!person.warnings.some((w) => w.rule === 'hand-hang' || w.rule === 'shoulder-width'))
+})
