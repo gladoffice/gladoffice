@@ -270,7 +270,7 @@ button,
 input,
 select,
 textarea {
-  font: inherit;
+  font-family: inherit;
 }
 
 button {
@@ -3426,7 +3426,7 @@ textarea:focus {
 
 .fn-row {
   display: grid;
-  grid-template-columns: 110px 1fr;
+  grid-template-columns: 110px minmax(0, 1fr);
   gap: 8px;
   padding: 5px 8px;
   border: none;

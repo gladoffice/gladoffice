@@ -11,7 +11,7 @@ it('the Sheets chrome uses the shared UI font and its controls inherit it', () =
   expect(styles).toMatch(/:root \{[^}]*font-family: var\(--font-ui\);/)
   expect(styles).not.toMatch(/font-family:\s*'Segoe UI',\s*-apple-system/)
   expect(styles).not.toMatch(/system-ui,\s*sans-serif/)
-  expect(styles).toMatch(/\nbutton,\s*input,\s*select,\s*textarea \{\s*font: inherit;/)
+  expect(styles).toMatch(/\nbutton,\s*input,\s*select,\s*textarea \{\s*font-family: inherit;/)
 })
 
 it('the Sheets chrome draws no focus ring of its own', () => {

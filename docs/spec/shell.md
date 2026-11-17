@@ -2620,7 +2620,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   Save file prompt, the unsaved-changes Close question) take that tab's kind colour, the colour of its Home card; the others
   keep the shell accent.
 - **Form controls** (`packages/ui/src/form-controls.css`, opted into with the
-  `gladoffice-form` class on a container): `font: inherit`; text, number and search fields
+  `gladoffice-form` class on a container): the UI font (`font-family: inherit`) at 13 px
+  (`--text-md`); text, number and search fields
   and closed selects 28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
   on `--surface`; a closed `<select>` has `appearance: none` and a chevron drawn in its
   text colour; number fields show no spin buttons; a range has a CSS track and a thumb in

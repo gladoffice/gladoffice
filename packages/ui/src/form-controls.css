@@ -11,7 +11,10 @@
 }
 
 :where(.gladoffice-form) :where(button, input, select, textarea) {
-  font: inherit;
+  /* the UI font at the controls' size, never the browser's Arial (a framed editor's dialog
+     text may be larger; the page's own rules win in the shell) */
+  font-family: inherit;
+  font-size: var(--text-md);
   color: inherit;
 }
 

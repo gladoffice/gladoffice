@@ -46,7 +46,7 @@ it('the form controls carry zero specificity and inherit the font', () => {
       expect(part.trim(), selector).toMatch(
         /^:where\(\.gladoffice-form\)(\s+:where\(|\s*$|\s*\{|$)/,
       )
-  expect(css).toMatch(/font: inherit/)
+  expect(css).toMatch(/font-family: inherit;\s*font-size: var\(--text-md\)/)
   expect(css).toMatch(/select:not\(\[multiple\], \[size\]\)\)\s*\{[^}]*appearance: none/)
   expect(css).toContain('::-webkit-inner-spin-button')
   expect(css).toContain('::-webkit-slider-thumb')
