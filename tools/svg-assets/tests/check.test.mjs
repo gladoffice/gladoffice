@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { formatReport, verdict } from '../check.mjs'
-import { applyMatrix } from '../lib/geometry.mjs'
+import { applyMatrix, shapePoints } from '../lib/geometry.mjs'
 import { poseMatrices, poseValues, posedSvg } from '../lib/pose.mjs'
 import { RIGS, checkAsset } from '../lib/rules.mjs'
 
@@ -453,11 +453,43 @@ test('a long prop held in a hand warns', () => {
   assert.ok(!checkAsset(knife, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
 })
 
-test('a character-large humanoid fills the box instead of 2 mm per unit', () => {
+test('a character-large or character-small humanoid fills the box instead of 2 mm per unit', () => {
   // The fixture person is 784 units tall: a giant must fill the box (at least 800).
   const giant = withMeta((m) => (m.size = { class: 'character-large', height: 3900 }))
   const scale = checkAsset(giant, PERSON_FILE).errors.filter((e) => e.rule === 'scale')
   assert.equal(scale.length, 1)
   assert.match(scale[0].message, /fills the box/)
   assert.doesNotMatch(scale[0].message, /2 mm per unit/)
+  // A goblin of 1,050 mm drawn 784 units tall passes (at least 600).
+  const goblin = withMeta((m) => (m.size = { class: 'character-small', height: 1050 }))
+  assert.ok(!checkAsset(goblin, PERSON_FILE).errors.some((e) => e.rule === 'scale'))
+})
+
+test('a move between subpaths draws nothing, and Z draws the closing edge', () => {
+  const path = (d) => shapePoints({ name: 'path', attrs: new Map([['d', d]]) })
+  const two = path('M 0 0 L 10 0 M 20 0 L 30 0')
+  assert.deepEqual(two.starts, [2])
+  const closed = path('M 0 0 L 10 0 L 10 10 Z')
+  assert.deepEqual(closed.at(-1), [0, 0])
+  // Two side lines as one path with two subpaths do not ring a joint between them.
+  const sides = withMeta((m) => m).replace(
+    '</svg>',
+    '<g data-gladoffice-bone="shin-r"><path d="M 508 700 L 508 770 M 548 700 L 548 770" fill="none" stroke="#183E37" stroke-width="4" data-gladoffice-swatch="primary.deep"/></g></svg>',
+  )
+  const r = checkAsset(sides, PERSON_FILE)
+  assert.ok(
+    ![...r.errors, ...r.warnings].some((p) => p.rule === 'joint' && p.message.includes('shin-r')),
+  )
+})
+
+test('the joint-recipe references pass with no joint or held-prop problem', () => {
+  for (const file of [
+    'animals-cat-tabby-rounded-cartoon.svg',
+    'people-goblin-scout-shaded-game.svg',
+  ]) {
+    const text = readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8')
+    const r = checkAsset(text, file)
+    assert.deepEqual(r.errors, [], file)
+    assert.ok(!r.warnings.some((w) => w.rule === 'joint' || w.rule === 'held-prop'), file)
+  }
 })

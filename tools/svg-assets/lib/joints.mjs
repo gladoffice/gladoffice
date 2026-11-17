@@ -65,7 +65,9 @@ function visibleRing(pivot, shapes) {
     if (!s.stroked || !s.bone || s.points.length < 2) return
     const cover = shapes.slice(index + 1).filter((o) => o.filled && o.points.length > 2)
     const pts = s.points
+    const jumps = new Set(pts.starts ?? [])
     for (let i = 0; i < pts.length - 1; i++) {
+      if (jumps.has(i + 1)) continue // a move between subpaths draws nothing
       const [ax, ay] = pts[i]
       const [bx, by] = pts[i + 1]
       const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3))

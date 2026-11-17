@@ -218,10 +218,13 @@ scenes, ~150), `nature` (~120), `symbols` (decorations and symbols, ~120).
 
 **Scale.** A humanoid on the standard rig is drawn at **2 mm per viewBox unit** in a
 1000 × 1000 box with the ground at 940, so every person in the library has the same scale
-(an adult of 1,720 mm stands 860 units tall). A humanoid of the class `character-large` (a giant, a mech: taller than the
-1,880 mm the box holds at that scale) instead fills the box (at least 800 units tall) and
-states its real height in `size`; hosts place it in scale from that (P2 packaging,
-2026-11-16). **Padding** (one rule, the checker's
+(an adult of 1,720 mm stands 860 units tall). **Stylised scale for fantasy characters** (owner, 2026-11-17): a humanoid
+of the class `character-large` (a giant, a mech: taller than the 1,880 mm the box holds at
+2 mm per unit) or `character-small` (a goblin, a gnome, a sprite: at 2 mm per unit at most
+650 units, small in its frame) is drawn to fill the box instead — at least 800 units tall
+(large) or 600 (small), feet on 940 — and states its real height in `size`; hosts place it
+in scale from that. Its proportions may be stylised (big head, long arms) within the
+style's head range plus the child allowance. **Padding** (one rule, the checker's
 `padding` error; P1 review, 2026-11-16): an asset without a standard rig is framed tightly,
 its drawing spanning at least 80 % of the box on at least one axis (the box is fitted to
 the subject; the other axis may keep room, a pin's shadow or a car's road line); assets on a
@@ -362,6 +365,25 @@ front view.
   by a filled shape drawn later) ring each limb joint within 12–40 units of its pivot:
   300° or more is an error (`joint`), 270° or more a warning; the two side lines of a
   well-drawn joint show about 120–180°. The pose sheet stays the final judge.
+- **Joint recipe** (owner, 2026-11-17, from Fable's redraw of the P1 cat and goblin, which
+  pass clean where the earlier drawings failed):
+  - every limb segment is a fill without a stroke plus its outline as **two open side
+    lines**, each its own `<path>`; no closed outline goes round a joint;
+  - **draw the child before the parent** (paw, shin, thigh; hand, forearm, upper arm), so
+    the parent's fill covers the child's rounded end tucked under it;
+  - a **hidden outline-coloured disc** (filled, no stroke) under knees, elbows and tail
+    joints: at rest the two segments' fills and side lines cover it; bent, it shows only on
+    the outside of the bend and joins the side lines into one contour, so a turn past 60°
+    leaves no gap. It is never visible as a disc;
+  - **limb roots hidden** inside the body or clothing (a thigh's top end a round of the
+    body colour centred on the hip, under the hem; a shoulder the sleeve's rounded top);
+  - **shading continuous across a joint**: each segment's gradient runs across the bone,
+    highlight, core shadow and rim bands keep their width and place at the joint, and a
+    material change (a hem, a boot top, a bracer) sits mid-segment, never at the joint;
+  - the references are the redrawn cat and goblin in the checker's fixtures
+    (`tools/svg-assets/tests/fixtures/`);
+  - highlights and rim light are **filled shapes, not strokes**: a stroked highlight near a
+    joint is outline the checker counts toward the ring (section 9).
 - Left and right limbs have the same lengths within 12 %; pivots of a pair coincide in a
   side view within 40 units (the far hip and shoulder may sit a little behind).
 
@@ -713,7 +735,9 @@ document opened from an asset (section 11):
 - `a gradient-filled shape may have an outline stroke`
 - `a drawing that spans less than 80 % of its box on both axes fails`
 - `a long prop held in a hand warns`
-- `a character-large humanoid fills the box instead of 2 mm per unit`
+- `a move between subpaths draws nothing, and Z draws the closing edge`
+- `the joint-recipe references pass with no joint or held-prop problem`
+- `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`
