@@ -78,10 +78,6 @@ interface DocsFormatOptions {
   onDiagnostics?(diagnostics: MarkdownDiagnostic[]): void
 }
 import '@gladoffice/ui/tokens.css'
-// the shared form controls and MenuSelect look, loaded with the tokens so they add no request
-// (docs/spec/shell.md, UI consistency)
-import '@gladoffice/ui/form-controls.css'
-import '@gladoffice/ui/menu-select.css'
 import '@gladoffice/ui/screentip.css'
 import '@gladoffice/ui/color-picker.css'
 import '@gladoffice/ui/dropdown.css'

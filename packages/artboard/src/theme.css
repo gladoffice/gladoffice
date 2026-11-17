@@ -10,17 +10,7 @@
 
 .gladoffice-artboard {
   /* the one UI font (docs/spec/shell.md, UI consistency) */
-  --font-sans: var(
-    --font-ui,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Noto Sans',
-    'Helvetica Neue',
-    Arial,
-    sans-serif
-  );
+  --font-sans: var(--font-ui, system-ui, sans-serif);
 
   /* The accent scale. These defaults are the shell's brand blue, for the template galleries
      outside an editor; an editor sets data-kind and takes its kind's scale below

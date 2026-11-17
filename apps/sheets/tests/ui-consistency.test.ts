@@ -31,7 +31,7 @@ it('the Sheets dialogs give their native controls the shared form look', () => {
   expect(read('../src/chrome/dialogs/Dialog.svelte')).toContain(
     'class="format-cells-dialog gladoffice-form {className}"',
   )
-  expect(read('../src/web/index.ts')).toContain("import '@gladoffice/ui/form-controls.css'")
+  expect(read('../src/renderer/styles.css')).toContain("@import '@gladoffice/ui/form-controls.css';")
 })
 
 it('no blanket button rule reaches the File trigger or quick access', () => {

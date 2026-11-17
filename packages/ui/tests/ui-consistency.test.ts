@@ -54,16 +54,14 @@ it('the form controls carry zero specificity and inherit the font', () => {
   expect(css).toMatch(/input\[type='radio'\]\)\s*\{[^}]*appearance: none/)
   expect(css).toContain('accent-color: var(--accent)')
   expect(read('../package.json')).toContain('"./form-controls.css": "./src/form-controls.css"')
-  // loaded beside the tokens wherever they are, so the stylesheet adds no request
-  for (const entry of [
-    '../../../apps/web/src/main.ts',
-    '../../../apps/docs/src/web/mount.ts',
-    '../../../apps/sheets/src/web/index.ts',
-    '../../../apps/pdf/src/web/index.ts',
-  ])
-    expect(read(entry), entry).toMatch(
-      /import '@gladoffice\/ui\/tokens\.css';?\n(?:\/\/.*\n)*import '@gladoffice\/ui\/form-controls\.css';?\nimport '@gladoffice\/ui\/menu-select\.css'/,
-    )
+  // the shell loads both for itself and every editor mounted in the page; Sheets, the one framed
+  // editor with these controls, inlines form-controls.css (no request of their own)
+  expect(read('../../../apps/web/src/main.ts')).toMatch(
+    /import '@gladoffice\/ui\/form-controls\.css'\nimport '@gladoffice\/ui\/menu-select\.css'/,
+  )
+  expect(read('../../../apps/sheets/src/renderer/styles.css')).toContain(
+    "@import '@gladoffice/ui/form-controls.css';",
+  )
 })
 
 it('the File trigger outranks blanket button rules', () => {

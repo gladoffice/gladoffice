@@ -1,4 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
+/* the shared form controls for the dialogs (docs/spec/shell.md, UI consistency), inlined here so
+   they add no request to the frame's first open */
+@import '@gladoffice/ui/form-controls.css';
 /* Per-app accent (excel-green family) + sheets-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */

@@ -36,10 +36,6 @@ import { installScreenTips } from '@gladoffice/ui/screentip';
 import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 import '@gladoffice/ui/screentip.css';
 import '@gladoffice/ui/tokens.css';
-// the shared form controls and MenuSelect look, loaded with the tokens so they add no request
-// (docs/spec/shell.md, UI consistency)
-import '@gladoffice/ui/form-controls.css';
-import '@gladoffice/ui/menu-select.css';
 import '@/app/styles.css';
 import './theme.css';
 import { linkHost } from '@/app/editor/link-host';
