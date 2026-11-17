@@ -942,6 +942,22 @@ describe('design ops refuse what the editor would not make', () => {
     }
   })
 
+  it('addElement and updateElement reject radius on a shape and point to rounded-rect', async () => {
+    for (const ops of [
+      [{ op: 'updateElement', id: 'a', set: { radius: 24 } }],
+      [{ op: 'addElement', page: 0, element: { type: 'shape', shapeId: 'rect', radius: 24 } }],
+    ]) {
+      const { result } = await apply('radius', ops)
+      expect(result.isError, JSON.stringify(ops)).toBe(true)
+      expect(result.output).toMatch(/a shape element takes no radius.*shapeId \\"rounded-rect/)
+    }
+    // a picture keeps its corner radius
+    const { result } = await apply('radius-img', [
+      { op: 'updateElement', id: 'img', set: { radius: 24 } },
+    ])
+    expect(result.isError).toBeFalsy()
+  })
+
   it('chart ops set the chart style fields within their ranges and remove them with null', async () => {
     const style = { lineWidth: 4.5, barRadius: 0.5, gridColor: '#cccccc', fontSize: 24 }
     const added = await apply('chart-style', [

@@ -6,6 +6,8 @@ import type { ImageElement } from '../types'
 import { roundedRectRadius } from '../data/adjust'
 import { isShapeId, shapeGeometry } from '../data/shapes'
 import { scalePath } from './pathCommands'
+// a corner radius is a picture's, never a shape's: the message the ops and validator give
+export { RADIUS_HINT } from '../template-rules/composite-rules.mjs'
 
 /**
  * The Crop to shape menu, in its order: the shapes a picture is usually cut to (the
