@@ -980,7 +980,7 @@
       "files": [
         "packages/artboard/src/gallery/TemplateGallery.svelte"
       ],
-      "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
+      "pattern": "\\bdata-command'?(?:=|: )[\"']gallery\\.([^'\"]+)[\"']",
       "prefix": "gallery.",
       "min": 1
     },
