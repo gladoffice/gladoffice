@@ -450,14 +450,21 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
   per-asset value on a `-r` bone moves to the `-l` side in the mirror). The checker warns
   (`held-prop`) when the prop points away from down (outside 60–120°, more than 30° from
   straight down) in the setup pose or a shipped walk pose or its mirror.
-- **Arm proportions** (owner, 2026-11-17; checker `arm-length`, warning): hanging at rest,
-  the elbow is at about the waist (65 % of the way from the shoulder to the hip joint), the
-  wrist at about the crotch (8 % of the leg below the hip joint), the fingertips (the hand as
-  drawn) at mid-thigh, each within 8 % of the leg (hip joint to ground); forearm ÷ upper
-  arm 0.7–1.2 (the owner's "about equal" and the anatomical upper arm 1.2–1.4 × the
-  forearm of GUIDE-v2 both fit). Measured from the rig's bone lengths and the drawn hand against the hip,
-  knee and shoulder heights; the stylised fantasy classes (`character-small`,
-  `character-large`) are exempt. Legs: `leg-fit` above.
+- **Proportion landmarks** (GUIDE-v2, 2026-11-17; warnings for the pilot rounds, then
+  errors; `lib/proportions.mjs`): in the setup pose with the arms hanging, the shoulder,
+  elbow, wrist, crotch (the hip pivot minus 0.03 H), knee and fingertip heights, as
+  fractions of the standing height H (ground to crown, without hats or props on `x-`
+  bones), lie within ±0.03 H (±0.04 in rounded-cartoon) of the style's row of GUIDE-v2's
+  proportion table: realistic for flat-cut and mono-line, heroic (6–7 heads) for
+  shaded-game unless the head is a fifth of H or more (stocky, 5–6 heads), cartoon for
+  rounded-cartoon (`landmarks`); the wrist is level with the crotch within ±0.03 H
+  (`wrist-crotch`); upper arm + forearm is 0.92–1.08 × the shoulder-to-crotch height
+  (`arm-frame`); in no shipped pose is an upper arm within 10° of horizontal with the
+  elbow bent under 30° (`stiff-arm`). Children skip the row check; the fantasy classes are
+  exempt. Owner verdict behind it (2026-11-17): arms that "look too long" are usually
+  short legs and low shoulders (the A/B presenters: crotch 0.43–0.45 H against 0.48,
+  shoulder 0.76 against 0.80), so the frame is checked, not only the arm. These replace the
+  earlier `arm-length` warning.
 - **Hands and shoulders** (owner, 2026-11-17, the "looks long-armed" review; warnings,
   fantasy classes exempt): a hand (wrist to fingertips, as drawn) is about 0.75–0.85 × the
   head's height in realistic figures, the palm in proportion (`hand-size`: 0.4–0.95 as
@@ -867,7 +874,8 @@ document opened from an asset (section 11):
 - `a drawing that spans less than 80 % of its box on both axes fails`
 - `a long prop held in a hand warns unless it points down in setup and the walk poses`
 - `shaded-game warns on a flat value spread`
-- `arms hang with the elbow at the waist, the wrist at the crotch and the fingertips at mid-thigh`
+- `landmarks: the long-armed presenter has short legs, not long arms`
+- `a straight horizontal arm in a shipped pose warns stiff-arm`
 - `hands that hang away from the body or shoulders too wide warn in a front view`
 - `a move between subpaths draws nothing, and Z draws the closing edge`
 - `the joint-recipe references pass with no joint or held-prop problem`

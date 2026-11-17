@@ -10,10 +10,6 @@ import { SWEEP, poseMatrices, poseValues } from './pose.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 import { descendants } from './xml.mjs'
 
-/** arm-length: the tolerance as a share of the leg (hip to ground), and forearm ÷ upper arm. */
-const ARM_TOLERANCE = 0.08
-const ARM_RATIO = [0.7, 1.2]
-const ELBOW_AT = 0.65
 /** Hand length ÷ head height (realistic 0.75–0.85; drawn hands measure smaller), cartoon. */
 const HAND_RANGE = [0.4, 0.95]
 const HAND_CARTOON = [0.2, 0.7]
@@ -25,7 +21,6 @@ const HAND_GAP = 0.15
 const SHOULDERS = [1.8, 2.6]
 const SHOULDERS_CHILD = [1.4, 2.3]
 const SHOULDERS_CARTOON = [1.1, 2.0]
-const CROTCH_BELOW = 0.08
 /** Shaded-game: the least L* between a material's lightest and darkest tone. */
 const VALUE_SPREAD = 30
 /** How far a foot's lowest point may sit from the ground (setup and contact poses). */
@@ -345,59 +340,6 @@ export function checkCraft({ m, shapes, error, warn }) {
         warn(
           'value-spread',
           `${s.id}'s tones span ${spread.toFixed(0)} L*; shaded-game needs at least ${VALUE_SPREAD} between the light and the shade of a material`,
-        )
-    }
-  }
-
-  // arm-length (owner, 2026-11-17): hanging at rest, the elbow is at about the waist, the wrist
-  // at about the crotch (hip height) and the fingertips at mid-thigh; upper arm ≈ forearm.
-  // Fantasy classes (character-small, character-large) are stylised and exempt.
-  if (m.rig === 'humanoid-v1' && !/^character-/.test(m.size?.class ?? '')) {
-    const P = (id) => (isPoint(m.bones?.[id]?.pivot) ? m.bones[id].pivot : null)
-    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
-    const hips = P('hips')
-    for (const side of ['l', 'r']) {
-      const shoulder = P(`upper-arm-${side}`)
-      const elbow = P(`forearm-${side}`)
-      const wrist = P(`hand-${side}`)
-      const tip = m.bones?.[`hand-${side}`]?.tip
-      const hip = P(`thigh-${side}`)
-      const knee = P(`shin-${side}`)
-      if (!shoulder || !elbow || !wrist || !isPoint(tip) || !hip || !knee || !hips) continue
-      const upper = dist(shoulder, elbow)
-      const fore = dist(elbow, wrist)
-      const hand = dist(wrist, tip)
-      const leg = Math.max(1, (m.ground ?? hip[1]) - hip[1])
-      const tol = ARM_TOLERANCE * leg
-      const elbowY = shoulder[1] + upper
-      const wristY = elbowY + fore
-      // The fingertips as drawn: the hand's lowest painted point, else the bone's tip.
-      const handShapes = shapes.filter((x) => x.bone === `hand-${side}` && x.points.length)
-      const tipY = handShapes.length
-        ? Math.max(...handShapes.flatMap((x) => x.points.map((q) => q[1] + x.pad)))
-        : wristY + hand
-      const midThigh = (hip[1] + knee[1]) / 2
-      // The waist (elbow height) is about 65 % of the way from the shoulder to the hip joint;
-      // the crotch (wrist height) a little below the hip joint (standard figure proportions).
-      const waistY = shoulder[1] + ELBOW_AT * (hip[1] - shoulder[1])
-      const crotchY = hip[1] + CROTCH_BELOW * leg
-      const off = []
-      const say = (what, y, target, name) => {
-        if (Math.abs(y - target) > tol)
-          off.push(
-            `the ${what} hangs ${Math.abs(y - target).toFixed(0)} units ${y > target ? 'below' : 'above'} ${name}`,
-          )
-      }
-      say('elbow', elbowY, waistY, 'the waist')
-      say('wrist', wristY, crotchY, 'the crotch')
-      say('fingertips', tipY, midThigh, 'mid-thigh')
-      const ratio = fore / upper
-      if (ratio < ARM_RATIO[0] || ratio > ARM_RATIO[1])
-        off.push(`forearm ÷ upper arm is ${ratio.toFixed(2)} (about 1)`)
-      if (off.length)
-        warn(
-          'arm-length',
-          `arm ${side}, hanging at rest: ${off.join('; ')} (tolerance ${tol.toFixed(0)} units)`,
         )
     }
   }

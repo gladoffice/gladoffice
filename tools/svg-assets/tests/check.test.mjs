@@ -645,20 +645,22 @@ test('a joint hidden at rest but open at the range extremes warns (rom-sweep)', 
   assert.match(posedSvg(PERSON, r.meta, 'sweep', r.shapes), /bone="shin-r" transform="matrix/)
 })
 
-test('arms hang with the elbow at the waist, the wrist at the crotch and the fingertips at mid-thigh', () => {
-  const long = withMeta((m) => {
-    for (const side of ['l', 'r']) {
-      // Lengthen the forearm by 160 units: the wrist drops well below the crotch.
-      m.bones[`hand-${side}`].pivot[1] += 160
-      m.bones[`hand-${side}`].tip[1] += 160
-    }
-  })
-  const r = checkAsset(long, PERSON_FILE)
-  assert.ok(
-    r.warnings.some(
-      (w) => w.rule === 'arm-length' && /wrist hangs \d+ units below the crotch/.test(w.message),
-    ),
-  )
+test('landmarks: the long-armed presenter has short legs, not long arms', () => {
+  // GUIDE-v2: the presenters' arms were about right; the crotch and fingertips sat low.
+  const file = 'people-presenter-mono-line.svg'
+  const text = readFileSync(new URL(`./fixtures/long-armed/${file}`, import.meta.url), 'utf8')
+  const r = checkAsset(text, file)
+  const landmarks = r.warnings.find((w) => w.rule === 'landmarks')
+  assert.ok(landmarks, 'landmarks warns')
+  assert.match(landmarks.message, /fingertip/)
+  assert.ok(!r.warnings.some((w) => w.rule === 'arm-frame'), 'the arm itself fits its frame')
+})
+
+test('a straight horizontal arm in a shipped pose warns stiff-arm', () => {
+  const stiff = withMeta((m) => (m.poses['walk-passing'] = { 'upper-arm-r': -79, 'forearm-r': 0 }))
+  const r = checkAsset(stiff, PERSON_FILE)
+  assert.ok(r.warnings.some((w) => w.rule === 'stiff-arm' && w.message.includes('walk-passing')))
+  assert.ok(!checkAsset(PERSON, PERSON_FILE).warnings.some((w) => w.rule === 'stiff-arm'))
 })
 
 test('hands that hang away from the body or shoulders too wide warn in a front view', () => {
