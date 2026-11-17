@@ -49,9 +49,13 @@
     {
       "glyph": "scaling",
       "title": "Resize to any size",
-      "text": "File › Resize design turns a page into another size, for example a square post into a story.",
+      "text": "A new design opens at A4 portrait, and while its page is empty it also offers A4 landscape, Square and **More**. File › Resize design turns a page into another size, for example an A4 flyer into a square post. Its list shows each size once, paper sizes first, with a Portrait / Landscape switch. The rulers measure the page in real inches: an A4 page is 8.27 in wide.",
       "src": [
-        "docs/spec/editors.md › Presentation › Resize by kind",
+        "docs/spec/editors/presentation.md › Resize by kind, Size presets, New-document sizes",
+        "docs/spec/shell.md › Design card (opens an A4 portrait design)",
+        "packages/artboard/src/data/presets.ts",
+        "packages/artboard/src/components/canvas/SizeChooser.svelte",
+        "docs/spec/editors/design.md › PDF and print page size (canvas rulers; A4 design ruler 8.27 in)",
         "packages/artboard/src/components/toolbar/TopBar.svelte 'Resize design'"
       ]
     },
@@ -76,8 +80,9 @@
     {
       "glyph": "images",
       "title": "Image library, icons and QR codes",
-      "text": "Replace an image from the built-in image library, add icons, or add a QR code for a link or text.",
+      "text": "Replace an image from the built-in image library, add icons and SVG assets, or add a QR code for a link or text.",
       "src": [
+        "docs/spec/svg-editor.md › SVG assets (Design, Slides, Website & App and Video: the Uploads panel's SVG assets button)",
         "docs/spec/editors.md › Library pictures",
         "docs/spec/editors.md › Icons",
         "packages/artboard/src/i18n/en.ts 'Add a QR code'"
