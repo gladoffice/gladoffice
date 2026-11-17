@@ -88,7 +88,7 @@
 
 <dialog
   id="save-dialog"
-  class="shell-dialog"
+  class="shell-dialog {kindClass(dialogs.saveReady?.kind)}"
   bind:this={saveDialog}
   onclose={() => dialogs.saveReady?.cancel()}
 >

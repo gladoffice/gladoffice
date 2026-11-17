@@ -2616,8 +2616,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   colours with a doubled class so a single-class blanket rule cannot win.
 - **Primary buttons** in dialogs (OK, Apply, Export, Convert, Save) are filled with the
   kind colour (`--accent`, text `--on-accent` or `--surface`), never black, blue or green
-  of their own. The shell's dialogs that serve one tab (Save as type, the unsaved-changes
-  Close question) take that tab's kind colour, the colour of its Home card; the others
+  of their own. The shell's dialogs that serve one tab (Save as type, the "ready to save"
+  Save file prompt, the unsaved-changes Close question) take that tab's kind colour, the colour of its Home card; the others
   keep the shell accent.
 - **Form controls** (`packages/ui/src/form-controls.css`, opted into with the
   `gladoffice-form` class on a container): `font: inherit`; text, number and search fields
@@ -2657,8 +2657,10 @@ Acceptance:
   in both themes` (`packages/ui/tests/ui-consistency.test.ts`).
 - `the File button is the kind colour at rest and on hover in <theme>`
   (`e2e/web/file-button-colour.spec.ts`), every editor and viewer: at rest its kind's
-  `--kind-<k>-accent`, hovered `--kind-<k>-accent-hover` (Docs, Sheets and PDF: their own
-  `--accent` and `--accent-dark`).
+  `--kind-<k>-accent`, hovered and with its menu open `--kind-<k>-accent-hover` (Docs, Sheets
+  and PDF: their own `--accent` and `--accent-dark`), the label at least 4.5:1 in each state.
+- `every kind's Save as type, Save file and Close dialogs fill the primary button with its kind
+  colour` (`apps/web/tests/components/save-format-labels.test.ts`).
 - `the shared menu carries zero specificity inside a gladoffice-form container`
   (`packages/ui/tests/menu-select-css.test.ts`); `Save as type is the shared menu: a pick sets
   the type; Save is the kind colour` (`apps/web/tests/components/save-format-labels.test.ts`).
