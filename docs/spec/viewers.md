@@ -133,6 +133,15 @@ function mountViewer(
   makes a new video document ([video.md](video.md), 2).
 - A file that cannot be read gets the tab's failure panel through
   `EditorContext.onOpenFailed` with the viewer's reason in the UI language.
+  Bytes that do not match the format and from which nothing is read are such a file, never
+  an empty view: an `.eml` with no header field, an `.ics` that holds no event and never
+  ends its `VCALENDAR`, an `.obj` with no OBJ statement. A well-formed file that is
+  merely empty (an empty `.eml`, a calendar with no events, an OBJ of comments) still opens
+  empty. Tests: `bytes with no header field are not a message`
+  (`packages/viewer-email/tests/viewer.test.ts`), `a calendar that never ends and holds no
+  event reports the failure` (`packages/viewer-calendar/tests/viewer.test.ts`), `an OBJ with
+  no OBJ statement is unreadable` (`packages/scene3d-core/tests/io.test.ts`), and `a corrupt
+  eml, ics or obj file shows the failure panel` (`e2e/web/viewers.spec.ts`).
 
 Acceptance (`packages/viewer-kit/tests/viewer-kit.test.ts`):
 
