@@ -1205,7 +1205,8 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/editor-ops-layout.test.ts › set_page_setup records every field the save writes, fit replacing scale"
+        "apps/sheets/tests/editor-ops-layout.test.ts › set_page_setup records every field the save writes, fit replacing scale",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
       ],
       "status": "covered"
     },
@@ -3723,10 +3724,9 @@
       "tests": [
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:fit-width and fit-height engage fit-to-page, keep the other axis",
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:scale turns fit-to-page off",
-        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › BUG: Undo takes back"
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
       ],
-      "status": "partial",
-      "note": "BUG: set_page_setup (op-executor/execute-op.ts) records the page-setup journal without an undo step, so Ctrl+Z does not take the change back (spec: every op is one undo step, sheets-agent.md Editor operations); Undo test kept as it.fails."
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:margins",
@@ -3735,10 +3735,9 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:margins journals each preset",
-        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › BUG: Undo takes back"
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
       ],
-      "status": "partial",
-      "note": "BUG: set_page_setup (op-executor/execute-op.ts) records the page-setup journal without an undo step, so Ctrl+Z does not take the change back (spec: every op is one undo step, sheets-agent.md Editor operations); Undo test kept as it.fails."
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:orientation:landscape",
@@ -3758,10 +3757,9 @@
       "tests": [
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:orientation:portrait and landscape journal the orientation",
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:orientation acts on the ACTIVE sheet only",
-        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › BUG: Undo takes back"
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
       ],
-      "status": "partial",
-      "note": "BUG: set_page_setup (op-executor/execute-op.ts) records the page-setup journal without an undo step, so Ctrl+Z does not take the change back (spec: every op is one undo step, sheets-agent.md Editor operations); Undo test kept as it.fails."
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:paper",
@@ -3770,10 +3768,9 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:paper journals the paper code and refuses codes out of range",
-        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › BUG: Undo takes back"
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
       ],
-      "status": "partial",
-      "note": "BUG: set_page_setup (op-executor/execute-op.ts) records the page-setup journal without an undo step, so Ctrl+Z does not take the change back (spec: every op is one undo step, sheets-agent.md Editor operations); Undo test kept as it.fails."
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-area:clear",
@@ -3782,10 +3779,9 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-area:clear journals no print area for the save",
-        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › BUG: Undo takes back"
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
       ],
-      "status": "partial",
-      "note": "BUG: set_page_setup (op-executor/execute-op.ts) records the page-setup journal without an undo step, so Ctrl+Z does not take the change back (spec: every op is one undo step, sheets-agent.md Editor operations); Undo test kept as it.fails."
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-area:set",
@@ -3795,10 +3791,9 @@
       "tests": [
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-area:set journals the selection as the print area",
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › refuses page setup on a workbook that is not a file",
-        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › BUG: Undo takes back"
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
       ],
-      "status": "partial",
-      "note": "BUG: set_page_setup (op-executor/execute-op.ts) records the page-setup journal without an undo step, so Ctrl+Z does not take the change back (spec: every op is one undo step, sheets-agent.md Editor operations); Undo test kept as it.fails."
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-gridlines",
@@ -3806,10 +3801,9 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-gridlines journals on and off for the save",
-        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › BUG: Undo takes back"
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
       ],
-      "status": "partial",
-      "note": "BUG: set_page_setup (op-executor/execute-op.ts) records the page-setup journal without an undo step, so Ctrl+Z does not take the change back (spec: every op is one undo step, sheets-agent.md Editor operations); Undo test kept as it.fails."
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-headings",
@@ -3817,10 +3811,9 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:print-headings journals on and off for the save",
-        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › BUG: Undo takes back"
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › Undo takes back"
       ],
-      "status": "partial",
-      "note": "BUG: set_page_setup (op-executor/execute-op.ts) records the page-setup journal without an undo step, so Ctrl+Z does not take the change back (spec: every op is one undo step, sheets-agent.md Editor operations); Undo test kept as it.fails."
+      "status": "covered"
     },
     {
       "id": "ribbon.page-layout:print-titles:clear",

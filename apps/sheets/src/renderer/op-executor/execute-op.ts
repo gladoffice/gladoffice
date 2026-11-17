@@ -372,7 +372,8 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     workbook.deleteDefinedName(op.name)
   } else if (op.op === 'set_page_setup') {
     sheetById(op.sheetId)
-    const prior = state.editJournal.pageSetup.get(op.sheetId) ?? {}
+    const hadPrior = state.editJournal.pageSetup.has(op.sheetId)
+    const prior = { ...(state.editJournal.pageSetup.get(op.sheetId) ?? {}) }
     const patch: PageSetupJournalState = {}
     if (op.orientation !== undefined) patch.orientation = op.orientation
     if (op.paperSize !== undefined) patch.paperSize = op.paperSize
@@ -396,6 +397,17 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       patch.fitToPage = patch.fitToWidth > 0 || patch.fitToHeight > 0
     }
     recordPageSetup(state.editJournal, op.sheetId, patch)
+    // One undo step, as every op (sheets-agent.md, Undo): restore the sheet's journal state.
+    const after = state.editJournal.pageSetup.get(op.sheetId)
+    const restorePageSetup = (value: PageSetupJournalState | undefined) => () => {
+      if (value === undefined) state.editJournal.pageSetup.delete(op.sheetId)
+      else state.editJournal.pageSetup.set(op.sheetId, { ...value })
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, {
+      undo: restorePageSetup(hadPrior ? prior : undefined),
+      redo: restorePageSetup(after),
+    })
   } else if (op.op === 'set_freeze') {
     // Journaled by the set-frozen mutation listener.
     const target = sheetById(op.sheetId)

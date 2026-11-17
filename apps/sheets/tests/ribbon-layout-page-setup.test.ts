@@ -4,8 +4,7 @@
 // handlePageLayoutCommand; the print fields run as set_page_setup ops through the shared
 // executor (runOps), breaks and print titles journal directly. The page-setup journal is
 // what the save writes (toSavePageSetupStates), so each test checks it. Every op is one
-// undo step (docs/spec/sheets-agent.md, Editor operations), but set_page_setup changes only
-// the journal and takes none: the Undo tests are kept failing (it.fails) until it does.
+// undo step (docs/spec/sheets-agent.md, Undo), set_page_setup included.
 import { afterEach, describe, expect, it } from 'vitest'
 import { toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { t } from '../src/renderer/i18n/locale'
@@ -283,10 +282,10 @@ describe('Page Layout page breaks on an opened file', () => {
   })
 })
 
-// BUG: set_page_setup records the journal without an undo step, so Undo leaves the page
-// setup (and the save) as the command set it.
+// set_page_setup takes one undo step (sheets-agent.md, Undo), so Undo takes the setting back
+// for the save.
 describe('Undo after a Page Layout print setting', () => {
-  it.fails.each([
+  it.each([
     ['page-layout:orientation:landscape', 'orientation'],
     ['page-layout:margins:narrow', 'margins'],
     ['page-layout:paper:9', 'paperSize'],
@@ -295,7 +294,7 @@ describe('Undo after a Page Layout print setting', () => {
     ['page-layout:print-headings:1', 'printHeadings'],
     ['page-layout:print-area:set', 'printArea'],
     ['page-layout:print-area:clear', 'printArea'],
-  ])('BUG: Undo takes back %s for the save', async (command, field) => {
+  ])('Undo takes back %s for the save', async (command, field) => {
     const f = fixture()
     f.select('B2:C3')
     await f.run(command)
