@@ -1458,11 +1458,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › diagonal wipe moves a slanted edge",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.iris",
@@ -1470,11 +1470,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › iris opens a centred circle",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.blinds",
@@ -1482,11 +1482,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › blinds open eight horizontal slats",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.drop",
@@ -1525,11 +1525,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › focus in sharpens from a bright blur",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.blur-in",
@@ -1567,11 +1567,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › polaroid develops",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.film-develop",
@@ -1599,11 +1599,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › light sweep settles from over-exposed",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.shape-morph",
@@ -1665,11 +1665,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › text blur clears word by word",
         "packages/artboard/src/animation/batch1b.test.ts › the player mounts the pieces with each step and restores them when it ends",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.text-pop",
@@ -2011,11 +2011,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › float bobs up and down",
         "packages/artboard/src/export/html/html.test.ts › a twelve-second loop plays once with no pause toggle",
         "packages/artboard/src/export/html/html.test.ts › a document whose motion all ends exports no pause toggle"
       ],
-      "status": "partial",
-      "note": "Its own frames are not sampled; the listed tests check a side effect (export, end state or planner)."
+      "status": "covered"
     },
     {
       "id": "effect.rotate-loop",
@@ -2053,11 +2053,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › Ken Burns pushes the picture in its frame",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade",
         "packages/artboard/src/animation/engine-fixes.test.ts › an entrance's clip wins over a loop's until it ends, then the loop's takes over"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.fall-loop",
@@ -2127,11 +2127,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › cutout drop falls in with a shadow",
         "packages/artboard/src/animation/batch1.test.ts › springs and handmade entrances end at rest",
         "packages/pptx-artboard/tests/motion.test.ts › new effects are written as their nearest PowerPoint preset and listed"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.ink-roll",
@@ -2149,11 +2149,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › plays its own generated mask from empty to full",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.hatch-in",
@@ -2161,11 +2161,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › plays its own generated mask from empty to full",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.scribble-in",
@@ -2173,11 +2173,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › plays its own generated mask from empty to full",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.ink-bleed",
@@ -2205,11 +2205,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › layer stack lowers a lifted",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.fold-up",
@@ -2217,11 +2217,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › fold up stands the element up",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.grid-slide",
@@ -2260,11 +2260,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › fan reveal sweeps a fan",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.blueprint-build",
@@ -2272,11 +2272,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › blueprint build draws a grid",
         "packages/artboard/src/animation/batch1b.test.ts › every new effect ends at rest",
         "packages/artboard/src/animation/batch1b.test.ts › the reduced form of every new effect is a 200 ms fade"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.glass-focus",
@@ -2750,11 +2750,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › callout draw uncovers the box",
         "packages/artboard/src/animation/gallery.test.ts › the gallery effects fade under reduced motion and are listed in the PowerPoint notice",
         "packages/artboard/src/animation/gallery.test.ts › explode spreads the parts, then draws the callouts"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.inscribe",
@@ -3063,11 +3063,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/effect-frames.test.ts › plays its own generated mask from empty to full",
         "packages/artboard/src/animation/signatures.test.ts › the signature effects fade under reduced motion",
         "packages/artboard/src/animation/signatures.test.ts › are registered with their kind, reduced form, PowerPoint mapping and video notes"
       ],
-      "status": "partial",
-      "note": "Only the shared sweeps check it (ends at rest, reduced-motion fade, registration); no test samples its own motion."
+      "status": "covered"
     },
     {
       "id": "effect.pixel-resolve",
@@ -3372,11 +3372,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › zoom through grows a circle",
         "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.page-curl",
@@ -3384,12 +3384,12 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › page curl peels the old page back",
         "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
         "e2e/web/animate-panel.spec.ts › the transitions picker previews and applies a transition",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.curtains",
@@ -3397,11 +3397,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › curtains part from the middle",
         "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.ripple",
@@ -3409,12 +3409,12 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › ripple opens a centred circle",
         "packages/pptx-artboard/tests/review.test.ts › a transition of a fractional duration is written in whole ms",
         "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.gallery",
@@ -3422,11 +3422,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › gallery slides a small page in turned",
         "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.conveyor",
@@ -3434,11 +3434,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › conveyor slides in tilted back",
         "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.cube",
@@ -3446,11 +3446,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › cube turns the page in about its left edge",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes",
         "packages/artboard/src/export/video/fields.test.ts › 3-D turns are drawn flat and named"
       ],
-      "status": "partial",
-      "note": "Only a shared sweep (ends at rest / plays) or a group test names it; no test checks its own frames."
+      "status": "covered"
     },
     {
       "id": "transition.press",
@@ -3458,11 +3458,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › press lands slightly large",
         "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.pop-up-page",
@@ -3470,11 +3470,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › pop-up page stands up from its foot",
         "packages/pptx-artboard/tests/motion.test.ts › native PowerPoint transitions are written with a fallback and read back",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.brush-wipe",
@@ -3482,12 +3482,12 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › brush wipe drags a ragged edge",
         "packages/artboard/src/animation/batch1.test.ts › the new transitions end at rest",
         "packages/pptx-artboard/tests/motion.test.ts › new transitions are written as their nearest PowerPoint transition and listed",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only a shared sweep (ends at rest / plays) or a group test names it; no test checks its own frames."
+      "status": "covered"
     },
     {
       "id": "transition.ink-wipe",
@@ -3495,11 +3495,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › ink wipe spreads a blot",
         "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.torn-paper",
@@ -3507,11 +3507,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › torn paper tears across",
         "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.plate-slide",
@@ -3519,12 +3519,12 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › plate slide registers two colour plates",
         "packages/artboard/src/animation/batch1.test.ts › the new transitions end at rest",
         "packages/pptx-artboard/tests/motion.test.ts › new transitions are written as their nearest PowerPoint transition and listed",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only a shared sweep (ends at rest / plays) or a group test names it; no test checks its own frames."
+      "status": "covered"
     },
     {
       "id": "transition.eraser-wipe",
@@ -3552,11 +3552,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › seam opens a hairline",
         "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.shutter",
@@ -3564,11 +3564,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › shutter opens a turning hexagon",
         "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.pixel-dissolve",
@@ -3576,12 +3576,13 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › pixel dissolve fills a 16 × 9 grid",
         "packages/artboard/src/animation/batch2.test.ts › 3-D transitions turn in perspective about their edge; exports carry them when used",
         "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only a shared sweep (ends at rest / plays) or a group test names it; no test checks its own frames."
+      "status": "covered",
+      "note": "BUG fixed: the last frame blended cell lists of different lengths into NaN (frame.ts frameAt now switches lists it cannot blend)."
     },
     {
       "id": "transition.scroll-roll",
@@ -3589,11 +3590,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › scroll roll unrolls the page",
         "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only the PowerPoint export/round trip and the all-transitions sweep (it moves) check it; no test samples its own frames in the show."
+      "status": "covered"
     },
     {
       "id": "transition.whip-pan",
@@ -3601,12 +3602,12 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › whip pan arrives fast",
         "packages/artboard/src/animation/batch2.test.ts › 3-D transitions turn in perspective about their edge; exports carry them when used",
         "packages/pptx-artboard/tests/motion.test.ts › the signature transitions export as their nearest PowerPoint transition and are listed",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only a shared sweep (ends at rest / plays) or a group test names it; no test checks its own frames."
+      "status": "covered"
     },
     {
       "id": "transition.shared-axis",
@@ -3666,12 +3667,12 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › blinds open six slats of the page",
         "packages/artboard/src/animation/humour.test.ts › the checkerboard fills one colour of cells, then the other",
         "packages/artboard/src/animation/humour.test.ts › the kitsch transitions play, never by random, and travel only when used",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only a shared sweep (ends at rest / plays) or a group test names it; no test checks its own frames."
+      "status": "covered"
     },
     {
       "id": "transition.newsflash",
@@ -3679,12 +3680,12 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › newsflash spins in from a dot",
         "packages/artboard/src/animation/humour.test.ts › the kitsch transitions play, never by random, and travel only when used",
         "packages/pptx-artboard/tests/motion.test.ts › the kitsch transitions play and export as their nearest PowerPoint transition",
         "packages/artboard/src/export/video/fields.test.ts › every transition is drawn from its keyframes"
       ],
-      "status": "partial",
-      "note": "Only a shared sweep (ends at rest / plays) or a group test names it; no test checks its own frames."
+      "status": "covered"
     },
     {
       "id": "sound.applause",
@@ -3956,11 +3957,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/effects.ts (motionPaths)",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › Line right moves a quarter",
         "e2e/web/slides-animations.spec.ts › a motion path from the gallery saves as a PowerPoint path",
         "packages/artboard/src/animation/golden.test.ts › a motion path follows its path eased over the whole run"
       ],
-      "status": "partial",
-      "note": "The path effect is covered (golden) and the diagonal preset is picked in E2E; this preset's geometry is not checked."
+      "status": "covered"
     },
     {
       "id": "path.down",
@@ -3968,11 +3969,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/effects.ts (motionPaths)",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › Line down moves a quarter",
         "e2e/web/slides-animations.spec.ts › a motion path from the gallery saves as a PowerPoint path",
         "packages/artboard/src/animation/golden.test.ts › a motion path follows its path eased over the whole run"
       ],
-      "status": "partial",
-      "note": "The path effect is covered (golden) and the diagonal preset is picked in E2E; this preset's geometry is not checked."
+      "status": "covered"
     },
     {
       "id": "path.diagonal",
@@ -3991,11 +3992,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/effects.ts (motionPaths)",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › Circle goes round and ends where it started",
         "e2e/web/slides-animations.spec.ts › a motion path from the gallery saves as a PowerPoint path",
         "packages/artboard/src/animation/golden.test.ts › a motion path follows its path eased over the whole run"
       ],
-      "status": "partial",
-      "note": "The path effect is covered (golden) and the diagonal preset is picked in E2E; this preset's geometry is not checked."
+      "status": "covered"
     },
     {
       "id": "path.zigzag",
@@ -4003,11 +4004,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/animation/effects.ts (motionPaths)",
       "tests": [
+        "packages/artboard/src/animation/transition-frames.test.ts › Zigzag goes right in teeth",
         "e2e/web/slides-animations.spec.ts › a motion path from the gallery saves as a PowerPoint path",
         "packages/artboard/src/animation/golden.test.ts › a motion path follows its path eased over the whole run"
       ],
-      "status": "partial",
-      "note": "The path effect is covered (golden) and the diagonal preset is picked in E2E; this preset's geometry is not checked."
+      "status": "covered"
     },
     {
       "id": "animate.add-animation",
@@ -4025,8 +4026,10 @@
       "label": "Remove animation",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Remove animation deletes the effect"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -4069,11 +4072,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
       "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Starts sets the trigger of the edited effect",
         "packages/artboard/src/components/panels/AnimatePanel.test.ts › the picker lists only effects that allow the chosen trigger"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "Checks the list the trigger filters; not that the chosen trigger is written to the effect (On click / With the page / Loop)."
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "animate.sequence",
@@ -4103,8 +4106,10 @@
       "label": "Duration",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/EffectTiming.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Duration and Delay write the edited effect"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -4112,8 +4117,10 @@
       "label": "Delay",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/EffectTiming.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Duration and Delay write the edited effect"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -4122,20 +4129,22 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/EffectTiming.svelte",
       "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Preview plays the edited effect on the element's node",
         "e2e/web/animate-panel.spec.ts › search, preview, apply, change a parameter and undo",
         "packages/artboard/src/components/panels/AnimatePanel.test.ts › closing the pane stops its canvas preview and leaves no style behind"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "The preview runs and is cleaned up; what it plays on the canvas is not compared with the sampler."
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "animate.preview-page",
       "label": "Preview page / Preview scene",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Preview page plays every animated element"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -4143,8 +4152,10 @@
       "label": "Step name (selects the element)",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/AnimatePanel.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › the steps select theirs"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -4201,11 +4212,11 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/AutoAnimate.svelte",
       "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Auto-animate all pages animates every slide",
         "packages/artboard/src/components/panels/AnimatePanel.test.ts › auto-animate in a video says the scene"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "Only the video toast (new total length) is checked; no test checks every page of a deck got animations."
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "animate.transition-pick",
@@ -4224,8 +4235,10 @@
       "label": "None (transition)",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/PageTransition.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › the page transition None removes it"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -4256,8 +4269,10 @@
       "label": "Advance after (seconds)",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/PageTransition.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Advance after writes the time"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -4277,19 +4292,21 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/PageTransition.svelte",
       "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › Rehearse timings starts the show, and Keep writes",
         "packages/artboard/src/components/dialogs/PresentMode.test.ts › leaving a rehearsal with the browser"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "Leaving a rehearsal and discarding is tested; Keep writing the rehearsed times to the slides (advanceAfter) is not."
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "animate.camera-pick",
       "label": "Camera",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/PageCamera.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › the camera: a move, its options, and None"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -4297,8 +4314,10 @@
       "label": "None (camera)",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/PageCamera.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › the camera: a move, its options, and None"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -4306,8 +4325,10 @@
       "label": "Camera parameters",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/PageCamera.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › the camera: a move, its options, and None"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -4327,8 +4348,10 @@
       "label": "Show effects anyway",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/animate/PrintNote.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/artboard/src/components/panels/AnimatePanel-actions.test.ts › a print design shows its note until Show effects anyway"
+      ],
+      "status": "covered",
       "manual": true
     }
   ]
