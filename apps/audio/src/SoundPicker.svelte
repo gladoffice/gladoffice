@@ -1,0 +1,204 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { onMount } from 'svelte'
+  import { Play } from 'lucide'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { SFX, type SfxId } from '@gladoffice/music-core/sfx-ids'
+  import { soundLabelsIn } from '@gladoffice/artboard/sound/label-names'
+  import type { AudioController } from './controller.svelte'
+
+  /**
+   * The Sound effects popover (docs/spec/audio.md, Sound effects): the built-in sounds, each
+   * with a preview and its length. Loaded when it first opens.
+   */
+  let {
+    controller,
+    onclose,
+  }: {
+    controller: AudioController
+    /** closes the popover, the focus back on Sound effects */
+    onclose: () => void
+  } = $props()
+
+  const c = $derived(controller)
+  let root = $state<HTMLDivElement>()
+  /** the sounds' names in the UI language, from the artboard dictionary */
+  let names = $state.raw<Record<SfxId, string>>()
+
+  $effect(() => {
+    const lang = c.lang
+    let live = true
+    void soundLabelsIn(lang).then((found) => {
+      if (live) names = found
+    })
+    return () => {
+      live = false
+    }
+  })
+
+  const sounds = $derived.by(() => {
+    const found = names
+    if (!found) return []
+    const seconds = new Intl.NumberFormat(c.lang, {
+      style: 'unit',
+      unit: 'second',
+      unitDisplay: 'narrow',
+      maximumFractionDigits: 2,
+    })
+    return SFX.map((s) => ({
+      id: s.id as SfxId,
+      label: found[s.id],
+      length: seconds.format(s.seconds),
+    })).sort((a, b) => a.label.localeCompare(b.label, c.lang))
+  })
+
+  // the first sound takes the keyboard once the list is there
+  let focused = false
+  $effect(() => {
+    if (focused || !sounds.length) return
+    focused = true
+    root?.querySelector<HTMLElement>('[data-sfx-insert]')?.focus()
+  })
+
+  // a click outside closes it
+  onMount(() => {
+    const away = (event: PointerEvent) => {
+      if (!root?.contains(event.target as Node)) onclose()
+    }
+    const timer = setTimeout(() => window.addEventListener('pointerdown', away))
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('pointerdown', away)
+    }
+  })
+
+  function keydown(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    event.stopPropagation()
+    onclose()
+  }
+
+  function insert(id: SfxId, label: string) {
+    onclose()
+    void c.insertSound(id, label)
+  }
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div
+  class="au-pop"
+  role="dialog"
+  aria-modal="false"
+  aria-label={c.t('soundEffects')}
+  tabindex="-1"
+  bind:this={root}
+  onkeydown={keydown}
+>
+  <ul class="au-sounds">
+    {#each sounds as s (s.id)}
+      <li class="au-sound" data-sfx={s.id}>
+        <button
+          type="button"
+          class="au-sound-play"
+          aria-label={c.t('playSound', { name: s.label })}
+          title={c.t('playSound', { name: s.label })}
+          onclick={() => void c.previewSound(s.id)}><Icon icon={Play} size={12} /></button
+        >
+        <button
+          type="button"
+          class="au-sound-insert"
+          data-sfx-insert
+          onclick={() => insert(s.id, s.label)}
+          ><span class="au-sound-name" data-sfx-name>{s.label}</span><span class="au-sound-length"
+            >{s.length}</span
+          ></button
+        >
+      </li>
+    {/each}
+  </ul>
+</div>
+
+<style>
+  .au-pop {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    max-height: min(26rem, calc(100dvh - 8rem));
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-menu);
+  }
+  .au-sounds {
+    min-height: 0;
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+  .au-sound {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .au-sound-play,
+  .au-sound-insert {
+    min-height: 28px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .au-sound-play {
+    display: grid;
+    flex-shrink: 0;
+    width: 28px;
+    place-items: center;
+    color: var(--text-muted);
+  }
+  .au-sound-insert {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    text-align: start;
+  }
+  .au-sound-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .au-sound-length {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .au-sound-play:hover,
+  .au-sound-play:focus-visible,
+  .au-sound-insert:hover,
+  .au-sound-insert:focus-visible {
+    background: var(--bg-hover);
+  }
+  @media (pointer: coarse) {
+    .au-sound-play,
+    .au-sound-insert {
+      min-height: 44px;
+    }
+    .au-sound-play {
+      width: 44px;
+    }
+  }
+</style>

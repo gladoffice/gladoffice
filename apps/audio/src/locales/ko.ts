@@ -17,6 +17,8 @@ export default {
   recordingLevel: '마이크 레벨',
   addTrack: '트랙 추가',
   importAudio: '오디오 가져오기',
+  soundEffects: '효과음',
+  playSound: '{name} 재생',
   zoomIn: '확대',
   zoomOut: '축소',
   play: '재생',

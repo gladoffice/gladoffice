@@ -44,6 +44,9 @@
   let effectsButton: HTMLButtonElement
   let menu = $state<HTMLDivElement>()
   let dialog = $state<Effect>()
+  /** the Sound effects popover: the built-in sounds (docs/spec/audio.md, Sound effects) */
+  let soundsOpen = $state(false)
+  let soundsButton: HTMLButtonElement
   let fitted = false
 
   const tracks = $derived((void c.version, c.doc.tracks))
@@ -196,6 +199,12 @@
     if ((button.disabled || !button.isConnected) && lost) root?.focus()
   }
 
+  /** the Sound effects popover closes, the focus back on its button */
+  function closeSounds() {
+    soundsOpen = false
+    soundsButton?.focus()
+  }
+
   function openEffect(entry: Effect) {
     effectsOpen = false
     c.message = ''
@@ -345,6 +354,22 @@
     <button type="button" class="au-button" disabled={c.busy} onclick={() => void c.importAudio()}
       >{t('importAudio')}</button
     >
+    <div class="au-menu-wrap">
+      <button
+        type="button"
+        class="au-button"
+        aria-haspopup="dialog"
+        aria-expanded={soundsOpen}
+        disabled={c.busy}
+        bind:this={soundsButton}
+        onclick={() => (soundsOpen = !soundsOpen)}>{t('soundEffects')}</button
+      >
+      {#if soundsOpen}
+        {#await import('./SoundPicker.svelte') then picker}
+          <picker.default controller={c} onclose={closeSounds} />
+        {/await}
+      {/if}
+    </div>
     <span class="au-sep"></span>
     <button type="button" class="au-button" onclick={() => zoomBy(2)}>{t('zoomOut')}</button>
     <button type="button" class="au-button" onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button>

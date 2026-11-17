@@ -17,6 +17,8 @@ export default {
   recordingLevel: 'Úroveň mikrofonu',
   addTrack: 'Přidat stopu',
   importAudio: 'Importovat zvuk',
+  soundEffects: 'Zvukové efekty',
+  playSound: 'Přehrát {name}',
   zoomIn: 'Přiblížit',
   zoomOut: 'Oddálit',
   play: 'Přehrát',
