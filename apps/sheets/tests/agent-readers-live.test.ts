@@ -137,8 +137,7 @@ it('read_sheet_features reports live filters protection rules notes names and fr
   expect(readSheetFeatures(f.refs, 'missing')).toBe('Unknown sheet: missing')
 })
 
-// BUG: The feature reader omits live tables, including their names, ranges and columns.
-it.fails('read_sheet_features reports the live table name range and columns', async () => {
+it('read_sheet_features reports the live table name range and columns', async () => {
   const f = fixture()
   f.sheet()
     .getRange('A1:B3')

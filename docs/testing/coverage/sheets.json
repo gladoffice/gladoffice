@@ -365,8 +365,7 @@
         "apps/sheets/tests/agent-readers-live.test.ts › read_sheet_features reports live filters protection rules notes names and freeze on the requested sheet",
         "apps/sheets/tests/agent-readers-live.test.ts › read_sheet_features reports the live table name range and columns"
       ],
-      "status": "partial",
-      "note": "BUG: The real feature reader omits live tables, including names, ranges and columns."
+      "status": "covered"
     },
     {
       "id": "agent-tool.select_range",
