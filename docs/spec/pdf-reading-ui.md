@@ -134,6 +134,32 @@ replace the last captured visible position.
 - `PDF reading storage bounds file identities and flushes the latest capture on disposal`
 - `PDF Save As reading restore preserves custom zoom and fractional scroll from fresh frame defaults`
 
+## Edit-mode keys and text commands
+
+In edit mode the editor's own keys are Undo (Ctrl+Z), Redo (Ctrl+Y, Ctrl+Shift+Z),
+Save (Ctrl+S), Duplicate (Ctrl+D), Select all (Ctrl+A), Merge (Ctrl+M), Delete and
+Escape. Ctrl+F opens the same Find bar as outside edit mode. The PDF editor has no
+shortcut overlay and no find-next key of its own, so Ctrl+G, F3, F1 and ? stay the
+browser's: edit mode does not claim them. Any save the user starts (Ctrl+S, the shell's
+Save, quick access) first ends the text edit in progress, as a click elsewhere would,
+so the saved file has the wrap that ending the edit applies. A background save leaves
+the caret where it is.
+
+Page Up, Page Down, Home, End and Ctrl+Home/End move through the document in edit mode
+just as they do outside it (the viewer's page keys; the editor has none of its own).
+While the caret is in a text run they stay with the text.
+
+Change case: UPPERCASE and lowercase convert every letter; Title Case capitalises each
+word and lowercases the rest of it; Sentence case lowercases the text and capitalises
+the first letter of each sentence, like the Docs editor. One choice is one undo step
+for the whole selection.
+
+- `edit mode leaves Ctrl+G, F3, F1 and ? to the browser and Ctrl+F opens the Find bar`
+- `Sentence case rewrites every selected run in one undo step and saves the text`
+- `a user save ends the text edit in progress before the bytes are taken`
+- `Page Down and Ctrl+End move to the next and the last page in edit mode`
+- `Page Down with the caret in a text run stays with the text in edit mode`
+
 ## Long documents: page thumbnails
 
 A page thumbnail holds a live render only while it is within 300 CSS pixels of

@@ -1,6 +1,6 @@
 {
   "area": "pdf",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "ribbon-buttons",
@@ -92,7 +92,7 @@
       ],
       "pattern": "case '(\\w)':",
       "prefix": "edit-shortcut.mod-",
-      "min": 8
+      "min": 6
     },
     {
       "id": "bookmarks-panel",
@@ -261,9 +261,12 @@
       "label": "Bold",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "Bold calls onChangeFontFamily(flipBold(family)) -> SetFontFamilyCommand with the bold variant; no test toggles Bold and checks the run font or saved font."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Bold switches the run to the bold face",
+        "apps/pdf/tests/engine/text/cov-text-base14-family.test.ts › a non-embedded Helvetica run reads as Helvetica, so Bold and Italic are available"
+      ],
+      "status": "covered",
+      "note": "Fixed: EditTab passed the font id (\"base14:Helvetica\") to flipBold, so Bold was never enabled; now flips familyOf(id). Bold only applies to standard (base-14) faces."
     },
     {
       "id": "ribbon.edit.font.italic",
@@ -271,73 +274,84 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/app/text/fontCapability.test.ts › flips a base-14 family in place"
+        "apps/pdf/tests/app/text/fontCapability.test.ts › flips a base-14 family in place",
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Italic switches the run to the oblique face",
+        "apps/pdf/tests/engine/text/cov-text-base14-family.test.ts › a non-embedded Helvetica run reads as Helvetica, so Bold and Italic are available"
       ],
-      "status": "partial",
-      "note": "Only italicCapability (which family Italic would pick) is unit-tested; nothing runs toggleItalic and checks the run font, saved bytes or undo."
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.font.fill",
       "label": "Fill",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "selection-actions changeFill -> SetColourCommand; no test asserts the run colour, saved fill or undo."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Fill recolours the selected run"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.font.outline",
       "label": "Outline",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "changeOutline -> SetTextOutlineCommand; untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Outline strokes the selected run"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.align.left",
       "label": "Align left",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "edit-actions alignLines('left') -> AlignParagraphLinesCommand; untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Align left brings right-aligned lines back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.align.center",
       "label": "Center",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "alignLines('center') -> AlignParagraphLinesCommand; untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Center lines up the line centres of the selected paragraph"
+      ],
+      "status": "covered",
+      "note": "Persistence is checked on the command (text-command.AlignParagraphLines)."
     },
     {
       "id": "ribbon.edit.align.right",
       "label": "Align right",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "alignLines('right') -> AlignParagraphLinesCommand; untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Align right lines up the right edges of the selected paragraph",
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Align left brings right-aligned lines back"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.paragraph.merge",
       "label": "Merge",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "edit-actions mergeRuns -> MergeRunsCommand; untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Merge joins the selected runs into one paragraph"
+      ],
+      "status": "covered",
+      "note": "Merge is a model grouping (nothing to persist by itself); the merged paragraph edit is saved in text-command.MergeRuns."
     },
     {
       "id": "ribbon.edit.paragraph.ungroup",
       "label": "Ungroup",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "edit-actions ungroupParagraph -> UngroupParagraphCommand; untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Ungroup splits the selected paragraph into its lines"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.case.menu",
@@ -353,9 +367,12 @@
       "label": "Add text",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "Toggles the addText tool; the click that inserts 'New text' (EditOverlay.svelte:58, InsertTextCommand) is never exercised. editTab.test only checks the button is enabled."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Add text arms the add-text tool",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › Add text: a click on the page inserts \"New text\" there",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › a click on the page outside the add-text tool inserts nothing"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.image.insert",
@@ -363,10 +380,12 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments"
+        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › Image inserts the picked file centred on the current page, selected, saved and undoable",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › Image does nothing when the picker is closed"
       ],
-      "status": "partial",
-      "note": "InsertImageCommand is covered (agent insert asserts matrix and undo), but edit-actions insertImage (file pick, decode, centring on the current page, selecting the new image) is untested."
+      "status": "covered",
+      "note": "The file picker and the browser decode are mocked (imagePicking); the centring, the selection, the saved bytes and undo are real."
     },
     {
       "id": "ribbon.edit.image.replace",
@@ -375,10 +394,10 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/engine/text/ReplaceImageCommand.test.ts › PDF image replacement changes pixels and affine placement in one undo step",
-        "apps/pdf/tests/engine/text/ReplaceImageCommand.test.ts › revert restores the original object, matrix and bounds"
+        "apps/pdf/tests/engine/text/ReplaceImageCommand.test.ts › revert restores the original object, matrix and bounds",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › Replace swaps the selected picture in place, saved and undoable"
       ],
-      "status": "partial",
-      "note": "ReplaceImageCommand is unit-tested; the button path (file pick -> selection-actions replaceSelectedImage) is not."
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.image.extract",
@@ -417,9 +436,11 @@
       "label": "Bring forward",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "ChangeZOrderCommand mode 'forward' is never tested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › restacks the selected picture in the saved file, undo restores it",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › brings two selected pictures forward as one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.arrange.back",
@@ -437,9 +458,10 @@
       "label": "Send backward",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "ChangeZOrderCommand mode 'backward' is never tested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › restacks the selected picture in the saved file, undo restores it"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.arrange.align",
@@ -455,9 +477,11 @@
       "label": "Delete",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "selection-actions deleteSelection -> DeleteObjectCommand / DeleteImageCommand; nothing deletes a selected run or image and checks the page, saved bytes or undo (editTab.test only checks the button is disabled with no document)."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › deletes the selected run and picture in one undo step, from the page and the saved file",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › locks the selection in one undo step, then Delete leaves it alone"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.forms.importData",
@@ -1241,72 +1265,85 @@
       "label": "UPPERCASE",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "onChangeCase('upper') -> EditTextCommand; the case transform and composite undo are untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › UPPERCASE rewrites every selected run in one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.case.lower",
       "label": "lowercase",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "onChangeCase('lower'); untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › lowercase rewrites every selected run in one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.case.title",
       "label": "Title Case",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "onChangeCase('title') (Unicode-aware regex); untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Title Case rewrites every selected run in one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.case.sentence",
       "label": "Sentence case",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "onChangeCase('sentence'); untested. Note it only upper-cases sentence starts and never lower-cases the rest (toolbar-controller.ts:298), so ALL-CAPS text is unchanged."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Sentence case rewrites every selected run in one undo step"
+      ],
+      "status": "covered",
+      "note": "Fixed: Sentence case now lowercases before capitalising sentence starts (toolbar-controller.ts), like the Docs editor; spec in docs/spec/pdf-reading-ui.md (Edit-mode keys and text commands)."
     },
     {
       "id": "ribbon-menu.edit.image.rotateCw",
       "label": "Rotate right",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "TransformImageObjectCommand 'rotate-cw'; no test."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › turns the selected picture in the saved file, undo restores it",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › turns the picture about its centre, saves it and undoes exactly"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.image.rotateCcw",
       "label": "Rotate left",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "TransformImageObjectCommand 'rotate-ccw'; no test."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › turns the selected picture in the saved file, undo restores it",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › turns the picture about its centre, saves it and undoes exactly"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.image.flipH",
       "label": "Flip horizontal",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "TransformImageObjectCommand 'flip-h'; no test."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › turns the selected picture in the saved file, undo restores it",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › turns the picture about its centre, saves it and undoes exactly"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.image.flipV",
       "label": "Flip vertical",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "TransformImageObjectCommand 'flip-v'; no test."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › turns the selected picture in the saved file, undo restores it",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › turns the picture about its centre, saves it and undoes exactly"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.arrange.alignLeft",
@@ -1314,28 +1351,30 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
-        "apps/pdf/tests/app/toolbar-align.test.ts › aligns left in one undo step, moving runs by an offset and pictures to new bounds"
+        "apps/pdf/tests/app/toolbar-align.test.ts › aligns left in one undo step, moving runs by an offset and pictures to new bounds",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
       ],
-      "status": "partial",
-      "note": "Checks the dispatched move commands on a mocked store; the moves are never applied to a document (MoveTextRun/SetImageTransform effects, saved bytes and undo unchecked)."
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.arrange.alignCenter",
       "label": "Align centres",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "onAlign('center-h') is never tested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.arrange.alignRight",
       "label": "Align right edges",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "onAlign('right') is never tested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.arrange.alignTop",
@@ -1343,19 +1382,20 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
-        "apps/pdf/tests/app/toolbar-align.test.ts › aligns to the top edge (PDF y runs up), keeps locked objects in place"
+        "apps/pdf/tests/app/toolbar-align.test.ts › aligns to the top edge (PDF y runs up), keeps locked objects in place",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
       ],
-      "status": "partial",
-      "note": "Mocked store: checks the dispatched move (and locked objects skipped), never applies it."
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.arrange.alignMiddle",
       "label": "Align middles",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "onAlign('middle-v') is never tested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.arrange.alignBottom",
@@ -1363,10 +1403,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
-        "apps/pdf/tests/app/toolbar-align.test.ts › needs two objects to align and three to distribute"
+        "apps/pdf/tests/app/toolbar-align.test.ts › needs two objects to align and three to distribute",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › lines up a run and two pictures in one undo step, saved and undone"
       ],
-      "status": "partial",
-      "note": "Mocked store: checks the dispatched move for two runs only, never applies it."
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.arrange.distributeH",
@@ -1374,19 +1414,21 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
-        "apps/pdf/tests/app/toolbar-align.test.ts › distributes the middle objects evenly between the outer two, in one undo step"
+        "apps/pdf/tests/app/toolbar-align.test.ts › distributes the middle objects evenly between the outer two, in one undo step",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › spaces three objects evenly, keeps the outer two, saved and undone"
       ],
-      "status": "partial",
-      "note": "Mocked store: checks the computed moves, never applies them or checks undo."
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.edit.arrange.distributeV",
       "label": "Distribute vertically",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Only the 'needs three objects' no-op case is checked (needs two objects to align and three to distribute); a real vertical distribution is never asserted."
+      "tests": [
+        "apps/pdf/tests/app/toolbar-align.test.ts › needs two objects to align and three to distribute",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › spaces three objects evenly, keeps the outer two, saved and undone"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.home.zoomIn",
@@ -2049,19 +2091,24 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/editor/components/ImageHandle.svelte",
       "tests": [
-        "apps/pdf/tests/engine/linked-picture.test.ts › PDF replaces the linked picture as one undoable change"
+        "apps/pdf/tests/engine/linked-picture.test.ts › PDF replaces the linked picture as one undoable change",
+        "apps/pdf/tests/app/cov-edit-object-image-menu.test.ts › Edit picture in a new tab opens the picture in a linked tab whose Save replaces it in one undo step",
+        "apps/pdf/tests/app/cov-edit-object-image-menu.test.ts › Edit picture in a new tab does nothing without a host for linked tabs"
       ],
-      "status": "partial",
-      "note": "openLinkedPicture is tested directly (replace, undo, gone); the ImageToolsHost 'tab' branch (encoding the picture, only shown when linkHost.openLinked exists) is not exercised."
+      "status": "covered",
+      "note": "ImageToolsHost 'tab' branch through Dialogs; the browser canvas and PNG decode are stubbed, the replacement, saved bytes and undo are real."
     },
     {
       "id": "view-image-menu.copyImage",
       "label": "Copy image",
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/stage/TextLayer.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "convertActions.copyImage (PNG to navigator.clipboard.write) is never tested; pdf-images only checks the menu item is visible."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-image-menu.test.ts › Copy image writes the picture as a PNG of its own pixels to the clipboard",
+        "apps/pdf/tests/app/cov-edit-object-image-menu.test.ts › Copy image of a missing object reports an error instead of copying"
+      ],
+      "status": "partial",
+      "note": "convertActions.copyImage is tested directly (PNG pixels, toast, no history); the TextLayer menu item calling it with the selected image's page and object index is not clicked in a test."
     },
     {
       "id": "view-image-menu.saveImageAs",
@@ -2118,60 +2165,50 @@
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-edit-history.test.ts › PDF manual text after Undo discards the previous document redo branch"
+        "apps/pdf/tests/app/pdf-agent-edit-history.test.ts › PDF manual text after Undo discards the previous document redo branch",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+Y redoes the undone edit in edit mode"
       ],
-      "status": "partial",
-      "note": "Ctrl+Y is only checked as a no-op after the redo branch is discarded; no test shows Ctrl+Y redoing in edit mode."
+      "status": "covered"
     },
     {
       "id": "edit-shortcut.mod-s",
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
       "tests": [
-        "apps/pdf/tests/app/mount.test.ts › PDF root installs editing shortcuts only while editing and removes them on disposal"
+        "apps/pdf/tests/app/mount.test.ts › PDF root installs editing shortcuts only while editing and removes them on disposal",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+S ends the text edit in progress before it asks for the save",
+        "apps/pdf/tests/app/cov-edit-text-save.test.ts › a user save ends the text edit in progress before the bytes are taken",
+        "apps/pdf/tests/app/cov-edit-text-save.test.ts › a background save leaves the caret in the run being edited"
       ],
-      "status": "partial",
-      "note": "Asserts the save request fires only while editing; the blur-to-commit of an in-progress edit is not checked. In the web build editor-runtime.ts captures Ctrl+S (capture phase, stopImmediatePropagation) so this handler never runs there."
+      "status": "covered",
+      "note": "Fixed: the web shell takes Ctrl+S before the editor, so web/index.ts save() now blurs the focused run editor (user saves only) before serializing."
     },
     {
       "id": "edit-shortcut.mod-d",
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "duplicateFirstSelected -> DuplicateRunCommand; untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+D duplicates the selected run, selects the copy"
+      ],
+      "status": "covered"
     },
     {
       "id": "edit-shortcut.mod-a",
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Select all (readAllPages + selectMany) untested."
-    },
-    {
-      "id": "edit-shortcut.mod-f",
-      "surface": "shortcut",
-      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Editor handler is a no-op (editor-hotkeys.ts:64 onOpenFind: () => {}); Ctrl+F still works in edit mode only because keyboardShortcuts.ts:100 runs first. No test presses Ctrl+F while editing."
-    },
-    {
-      "id": "edit-shortcut.mod-g",
-      "surface": "shortcut",
-      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Dead: preventDefault then onFindNext no-op (editorKeyboardShortcuts.ts:110-113, editor-hotkeys.ts:65); Ctrl+G does nothing in edit mode and blocks the browser default."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+A selects every run of every page"
+      ],
+      "status": "covered"
     },
     {
       "id": "edit-shortcut.mod-m",
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
-      "tests": [],
-      "status": "missing",
-      "note": "Merge selection (Ctrl+M -> mergeRuns) untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+M merges the selected runs into one paragraph"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.Add",
@@ -2502,9 +2539,12 @@
       "id": "text-command.AlignParagraphLines",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › AlignParagraphLines right lines up the right edges",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › AlignParagraphLines center-h lines up the line centres",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › AlignParagraphLines left lines up the left edges"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.ChangeZOrder",
@@ -2513,10 +2553,13 @@
       "tests": [
         "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › bring-to-front moves the object to the top AND triggers re-render + regen",
         "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › revert restores the original index and re-renders again",
-        "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › send-to-back moves a NON-CONTIGUOUS member group whose bottom sits at index 0"
+        "apps/pdf/tests/engine/text/ChangeZOrderCommand.test.ts › send-to-back moves a NON-CONTIGUOUS member group whose bottom sits at index 0",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › forward lifts the picture one step, above the next one only, and is saved and undone",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › backward lowers the picture one step, below the previous one only, and is saved and undone",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › forward on the top object and backward on the bottom one change nothing",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › a text run moves forward past a picture in the saved content stream"
       ],
-      "status": "partial",
-      "note": "to-front/to-back and revert tested on a fake page; modes 'forward' and 'backward' and the saved content stream are not."
+      "status": "covered"
     },
     {
       "id": "text-command.DeleteImage",
@@ -2541,9 +2584,10 @@
       "id": "text-command.DuplicateRun",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › DuplicateRun stamps a copy 12 pt right and down"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.EditText",
@@ -2581,25 +2625,31 @@
       "id": "text-command.MergeRuns",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › MergeRuns joins the selected runs into one paragraph, Undo splits them again"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.MoveTextRun",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "Only constructed with a mocked dispatch in toolbar-align.test (fields read, never applied); dragging a run is never asserted to move it."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › MoveTextRun moves the run, Undo moves it back",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › Ctrl+drag of a text run moves it by the drag distance"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.ReflowWrap",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › ReflowWrap rewraps a line to a narrower width",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › Wrap: on rewraps an edited run that outgrew its box when the edit ends"
+      ],
+      "status": "covered",
+      "note": "ReflowWrap only breaks between text objects: a line drawn as one TJ (most LibreOffice output) cannot rewrap; the test uses one object per word."
     },
     {
       "id": "text-command.ReplaceImage",
@@ -2616,9 +2666,10 @@
       "id": "text-command.SetColour",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "Runs inside pdf-agent-content (pdf_text_insert color) but the colour is never asserted."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetColour recolours the run, Undo restores black"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.SetFontFamily",
@@ -2626,58 +2677,69 @@
       "defined": "apps/pdf/src/engine/text/commands/",
       "tests": [
         "apps/pdf/tests/app/text/fontEmbedding.test.ts › the PDF editor embeds a subset of a GladOffice or device font, never the whole file",
-        "e2e/web/pdf-edit.spec.ts › pdf font picker sets a GladOffice font and embeds a subset of it"
+        "e2e/web/pdf-edit.spec.ts › pdf font picker sets a GladOffice font and embeds a subset of it",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetFontFamily sets the family, Undo puts the document font back",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetFontFamily to a standard family persists in the saved PDF"
       ],
-      "status": "partial",
-      "note": "Apply checked (fontId, embedded subset in saved bytes); undo/revert never checked."
+      "status": "covered"
     },
     {
       "id": "text-command.SetFontSize",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "Runs inside pdf-agent-content (pdf_text_insert fontSize) but the size is never asserted."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetFontSize scales the run about its baseline"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.SetImageTransform",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "Only constructed with a mocked dispatch in toolbar-align.test; image-handle.test checks the gesture callback, not the command. No test applies it and checks the image matrix, saved bytes or undo."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › moves and resizes a picture to the given box, saves it, and undo restores the matrix",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › keeps a rotated picture rotated when it is resized"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.SetLock",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › locks and unlocks a picture and a run for the session only"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.SetTextOutline",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetTextOutline strokes the glyphs",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › SetTextOutline with no colour clears an outline"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.TransformImageObject",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › turns the picture about its centre, saves it and undoes exactly",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › rotating a wide picture swaps its box about the same centre"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.UngroupParagraph",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › UngroupParagraph splits a paragraph into one run per line",
+        "apps/pdf/tests/engine/text/cov-text-commands.test.ts › after UngroupParagraph a line edits on its own"
+      ],
+      "status": "covered"
     },
     {
       "id": "ai.pdf_images_list",
@@ -3395,9 +3457,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "changeFontSize -> SetFontSizeCommand; untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Size sets the font size of every selected run in one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.paragraph.wrap",
@@ -3405,9 +3468,12 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "editorStore.setWidthMode toggle (and the ReflowWrapCommand it leads to) untested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-ribbon.test.ts › Wrap toggles the editor between growing and wrapping text boxes",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › Wrap: on rewraps an edited run that outgrew its box when the edit ends",
+        "apps/pdf/tests/app/cov-edit-text-overlay.test.ts › Wrap: off leaves an edited run that outgrew its box as it is"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.object.lock",
@@ -3415,9 +3481,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "onToggleLock -> SetLockCommand; untested (toolbar-align only feeds pre-locked fixtures)."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › locks the selection in one undo step, then Delete leaves it alone, and Unlock frees it"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.imageTools.crop",
@@ -3681,9 +3748,13 @@
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts (text or image)",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "Ctrl+C on a text selection (navigator.clipboard.writeText) or a selected image (copyImage) is never tested."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › copies the selected page text to the clipboard",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › copies the selected image with the Select tool",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › leaves Ctrl+C alone with nothing selected or in a text field"
+      ],
+      "status": "covered",
+      "note": "The image path checks copyImage is called with the selection (mocked); the PNG copy itself is convertActions' own test."
     },
     {
       "id": "shortcut.delete-field",
@@ -3750,34 +3821,16 @@
       "status": "covered"
     },
     {
-      "id": "edit-shortcut.help",
-      "surface": "shortcut",
-      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts (? / F1)",
-      "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "Dead: ? and F1 preventDefault then call onToggleHelp, bound to () => {} (editor-hotkeys.ts:63); F1/? do nothing in edit mode."
-    },
-    {
-      "id": "edit-shortcut.find-next",
-      "surface": "shortcut",
-      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts (F3)",
-      "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "Dead: F3 preventDefault then onFindNext no-op (editorKeyboardShortcuts.ts:133-136, editor-hotkeys.ts:65); also swallows the browser find-next."
-    },
-    {
       "id": "edit-shortcut.escape",
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/editor/editor-hotkeys.ts",
       "manual": true,
       "tests": [
         "apps/pdf/tests/app/mount.test.ts › PDF root installs editing shortcuts only while editing and removes them on disposal",
-        "apps/pdf/tests/app/editor-shortcuts-dialog.test.ts › editor shortcuts still handle Escape and Delete on the page"
+        "apps/pdf/tests/app/editor-shortcuts-dialog.test.ts › editor shortcuts still handle Escape and Delete on the page",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Escape clears the selection, a second Escape leaves edit mode"
       ],
-      "status": "partial",
-      "note": "Checks Escape leaves addText for edit and that onEscape is called; clearing the selection and exiting edit mode are not checked."
+      "status": "covered"
     },
     {
       "id": "edit-shortcut.delete",
@@ -3785,46 +3838,55 @@
       "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/app/editor-shortcuts-dialog.test.ts › editor shortcuts still handle Escape and Delete on the page"
+        "apps/pdf/tests/app/editor-shortcuts-dialog.test.ts › editor shortcuts still handle Escape and Delete on the page",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Delete removes the selected run, Ctrl+Z restores it, and the saved PDF lacks it",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Delete with nothing selected, or with the caret in a run, deletes nothing"
       ],
-      "status": "partial",
-      "note": "Only checks onDelete is called with a mocked store; nothing checks the run/image is removed or undo restores it."
+      "status": "covered",
+      "note": "Text runs; image delete is E2's."
     },
     {
       "id": "edit-shortcut.page-navigation",
       "surface": "shortcut",
-      "defined": "apps/pdf/src/app/editor/hooks/editorKeyboardShortcuts.ts",
+      "defined": "apps/pdf/src/app/view/keyboard-navigation.ts",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "Editor PageUp/PageDown/Ctrl+Home/End (onPageNav) untested; pdf-keyboard-routing covers the non-editing navigator only."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Page Down and Ctrl+End move to the next and the last page in edit mode",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Page Down with the caret in a text run stays with the text in edit mode"
+      ],
+      "status": "covered"
     },
     {
       "id": "edit-clipboard.copy",
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/editor/editor-clipboard.ts",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test of editor-clipboard.ts."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+C copies the selected runs through the clipboard sink"
+      ],
+      "status": "covered"
     },
     {
       "id": "edit-clipboard.cut",
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/editor/editor-clipboard.ts",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test; cut deletes the selection only after the native cut is observed, unverified."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+X deletes the selected run once the browser has cut the text",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+X keeps the run when the browser did not cut"
+      ],
+      "status": "covered"
     },
     {
       "id": "edit-clipboard.paste",
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/editor/editor-clipboard.ts",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test of paste (InsertTextCommand at the page anchor, Ctrl+Shift+V plain)."
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+V pastes text as a new selected run on the current page",
+        "apps/pdf/tests/app/cov-edit-text-keys.test.ts › Ctrl+Shift+V pastes plain text, trimmed"
+      ],
+      "status": "covered"
     },
     {
       "id": "pages-panel.select",
@@ -4145,9 +4207,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/PropertiesPanel.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "the panel has no metadata fields: its only edit is the selected image's X/Y/width/height inputs, which dispatch SetImageTransformCommand on blur; no test changes them, and no test anywhere references SetImageTransformCommand"
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › editing X, Y, width and height moves and sizes the picture, each one undo step"
+      ],
+      "status": "covered"
     },
     {
       "id": "signatures-panel.validate",

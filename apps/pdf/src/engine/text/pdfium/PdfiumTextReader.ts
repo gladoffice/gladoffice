@@ -13,6 +13,7 @@ import { primeFontGlyphMap } from '@/engine/text/charcode/CmapResolver';
 import type { Affine, GroupingMode, PageRect, RGBA } from '@/engine/text/types';
 import { readUtf16 } from '@/engine/text/pdfiumShim';
 import { registerEmbeddedFace } from '@/engine/text/util/embeddedFace';
+import { isStandardFontName } from '@/engine/text/util/fontFamily';
 
 /** PDFium page-object type constants - mirrors `public/fpdf_edit.h`. */
 const FPDF_PAGEOBJ_TEXT = 1;
@@ -614,6 +615,10 @@ function readFontFamily(
   // still names the face, and that name is what decides the fallback's
   // serif/sans class - calling it "Unknown" silently substituted Helvetica
   // into serif documents.
+  // A non-embedded standard font (/BaseFont /Helvetica) reads back with PDFium's
+  // substitute face as its family ("Chrom Sans OTF"); the base-14 name is the one
+  // the bold/italic toggles and the fallback class need.
+  if (baseRaw != null && isStandardFontName(baseRaw)) return { family: baseRaw, subset: false };
   const nameRaw = familyRaw ?? baseRaw;
   if (nameRaw == null) return { family: 'Unknown', subset: false };
   const tagged = SUBSET_TAG_RE.test(nameRaw);
