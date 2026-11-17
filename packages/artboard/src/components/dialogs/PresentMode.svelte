@@ -21,6 +21,7 @@
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { provideEmbedLive } from '../../embed/preview.svelte'
+  import { CalcLive, fieldKey, provideCalcLive } from '../../calc/live.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
@@ -39,6 +40,9 @@
   type Nav = 'forward' | 'back'
   // an embed loads in the show when it is clicked (docs/spec/editors.md, Embeds)
   provideEmbedLive('show')
+  // the values typed into number inputs: this show's own, from the defaults
+  // (docs/spec/editors/presentation.md, Interactive slides)
+  provideCalcLive(new CalcLive(() => editor.doc))
 
   /** a custom show plays only its slides, in its order, from its first */
   const order = untrack(() => showOrder(editor.doc, ui.customShow))
@@ -221,6 +225,8 @@
       if (!document.fullscreenElement) exit()
     }
     const onKey = (e: KeyboardEvent) => {
+      // a key typed into a number input on the slide is the input's
+      if (fieldKey(e)) return
       if (menu || grid) {
         if (e.key === 'Escape') {
           menu = null
@@ -350,6 +356,8 @@
     // a blanked screen comes back on a click; the pen and the laser never turn pages
     if (tools.screen !== 'none') return void (tools.screen = 'none')
     if (tools.tool !== 'arrow') return
+    // a click into a number input on the slide is the input's
+    if ((e.target as Element).closest?.('[data-show-input]')) return
     const linked = (e.target as HTMLElement).closest?.('[data-link-page],[data-link-url]')
     const target = linked?.getAttribute('data-link-page')
     const url = linked?.getAttribute('data-link-url')

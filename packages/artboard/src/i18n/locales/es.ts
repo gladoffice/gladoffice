@@ -2802,4 +2802,28 @@ export default {
   'Upload video': 'Subir vídeo',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'No se pudieron descargar algunas fuentes: {fonts}. Se exportó con fuentes de sustitución.',
+  // ── interactive slides (English until translated)
+  Interactive: 'Interactivo',
+  'Calculated result': 'Resultado calculado',
+  'Name|number input': 'Nombre',
+  'Min|number input': 'Mín.',
+  'Max|number input': 'Máx.',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    'Un nombre empieza por una letra o _ y solo contiene letras, dígitos y _',
+  'Another number input is already named “{name}”': 'Otro campo numérico ya se llama «{name}»',
+  Formula: 'Fórmula',
+  'The formula is empty': 'La fórmula está vacía',
+  'The formula is too long': 'La fórmula es demasiado larga',
+  'Unknown name “{name}”': 'Nombre desconocido «{name}»',
+  'Unknown function “{name}”': 'Función desconocida «{name}»',
+  '{name}() has the wrong number of arguments': '{name}() tiene un número incorrecto de argumentos',
+  'The result is not a number': 'El resultado no es un número',
+  'The formula has a mistake near character {n}':
+    'La fórmula contiene un error cerca del carácter {n}',
+  'The formula has a mistake': 'La fórmula contiene un error',
+  'Inputs: {names}': 'Entradas: {names}',
+  'No number inputs yet': 'Aún no hay campos numéricos',
+  Decimals: 'Decimales',
+  Prefix: 'Prefijo',
+  Suffix: 'Sufijo',
 } satisfies Record<MessageKey, string>

@@ -356,7 +356,9 @@ export function bindShortcuts(
     // ── a selected text box or table, as PowerPoint: Enter or F2 edits it, and typing
     // replaces a text box's text
     const only = editor.selection.length === 1 ? editor.selectedElements[0] : undefined
-    if (only && !only.locked && ((only.type === 'text' && !only.field) || only.type === 'table')) {
+    // a calculated result's text is its formula's value, never typed
+    const editable = only?.type === 'text' && !only.field && !only.calc
+    if (only && !only.locked && (editable || only.type === 'table')) {
       const target =
         only.type === 'text'
           ? only.id

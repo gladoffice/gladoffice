@@ -281,3 +281,113 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `a deck shows a slide rail and speaker notes, and notes survive save`
   - `a deck exports as PowerPoint`
   - `export uses 6350 EMU per px`
+
+## Interactive slides (Alpha, owner decision, 2026-11-17)
+
+During Present the audience (or the speaker) types a number into an input box on a slide,
+and every calculated result that uses it recalculates at once: a price calculator, a
+loan, a savings plan, a quick what-if.
+
+- **Two elements, one place to add them.** In a deck, the Elements panel has an
+  **Interactive** group with **Number input** and **Calculated result**. Website & App
+  get the same **Calculated result** at the end of their Form controls group; their
+  existing Number input is the input. Nothing else adds them (no ribbon, menu or toolbar
+  button); they select, move, resize, rotate, group, duplicate, delete, undo and redo like
+  every element.
+- **Number input** is the form-control element (`type: 'form'`, `control: 'number'`,
+  [website-app.md](website-app.md), Form controls), enabled in decks for this kind only.
+  Its toolbar edits the **name** (`fieldName`: a letter or `_`, then letters, digits or
+  `_`; unique among the document's number inputs; a bad or taken name is refused with a
+  message and the old one kept), the **label**, the **default value** (`value`, a number;
+  empty counts as 0), the **step** (positive, default 1) and optional **min** and
+  **max** (`min`, `max`; the stepper stops there and a typed value is clamped to them in
+  the calculation). A new input is named `input1`, `input2`, … (the first free one), with
+  the default 0 (also the Website & App Number input). A duplicated or pasted number input
+  takes the next free name. On a deck it starts with a 24 px font.
+- **Calculated result** is a text box with a formula (`TextElement.calc`:
+  `{ formula, decimals, prefix, suffix }`). It has a text box's font, size, weight,
+  colour, alignment and effects; its text is not typed (double-click does not open text
+  editing) but always the formula's value: the prefix, the number with `decimals` digits
+  after the point (0–10, default 2) and its thousands grouped with commas, then the
+  suffix (`¥`, `%`, ` kg`, …). The result's `text` is kept equal to the value over the
+  inputs' defaults in the same undo step as any change to an input or a formula, so every
+  still picture of the document (canvas, rail, thumbnails, PNG, JPG, SVG, PDF, print,
+  PPTX) shows it without computing anything. A new result's formula is the name of the
+  document's first number input, or empty.
+  - **Formulas:** numbers, the names of the document's number inputs (on any slide: names
+    are scoped per document), `+ - * /` (also typed as `− × ÷`), `%` (remainder),
+    parentheses, the comparisons `< <= > >= == !=` (1 or 0), and the functions
+    `round(x)` / `round(x, digits)`, `min(…)`, `max(…)`, `sum(…)`, `abs(x)` and
+    `if(condition, then, else)`; at most 200 characters. Formulas are parsed by the
+    shared safe expression evaluator `@gladoffice/platform/expression` (moved from the 3D
+    recipes, which keep using it); nothing is ever executed (no `eval`, no `Function`).
+    It loads only when the document has a result (or one is inserted).
+  - **Errors:** an empty formula, a syntax mistake, an unknown name or function, a wrong
+    argument count or a value that is not a finite number (a division by zero) makes the
+    box show a dash (`—`), and the result toolbar shows a clear message under the
+    formula field, naming the problem ("Unknown name “qty”", "The formula has a mistake
+    near character 7", "The result is not a number").
+- **Editing** shows every input with its default and every result computed from the
+  defaults, live on the canvas as the toolbar changes them.
+- **Present, the presenter view and the audience window:** inputs take typing and their
+  stepper; every result on the slide updates on each input event. The typed values belong
+  to the show: they start at the defaults whenever a show starts, carry across slides (a
+  summary slide can use inputs from earlier slides), and the presenter view and the
+  audience window share them (typing in either updates both). The next-slide preview uses
+  the same values. While an input has the focus the show's keys (arrows, Space, Page
+  keys, B, W, numbers, Home, End, …) do not fire; Escape leaves the input, and the next
+  Escape ends the show as usual. A click or tap on an input never advances the slide. With the pen on, the ink layer covers the slide and takes the press, as for every other element; Escape in real full screen is the browser's own and ends the full screen.
+- **Exports:**
+  - PNG, JPG, SVG, PDF and print draw the inputs with their defaults and the results'
+    stored text: still pictures of the defaults.
+  - PPTX writes a number input as a text box with its fill, border, label and default
+    value, and a result as its text box (the stored text); nothing is counted as left out.
+  - HTML (deck, website, app, design; the zip folder and the single file; Present's
+    frame for websites and apps) keeps them live: inputs are native
+    `<input type="number">` with their `name`, `value`, `step`, `min` and `max`, and each
+    result carries its parsed formula as JSON with its format and the defaults of the
+    names it uses (`data-calc`), so a website's page computes without the other pages.
+    One small constant inline script (the same text in every export, so the folder
+    export moves it to `js/site.js` with the others) walks those trees on every input
+    event and writes `textContent`: no `eval`, no `Function`, no HTML sinks, no remote
+    loads, nothing that fails the export's CSP or Trusted Types. A page with no result has
+    no such script. With JavaScript off the results show their defaults. In the exported
+    deck, while an input has the focus the player's keys (arrows, Space, Page keys, Enter,
+    Home, End, …) do not turn the slide, Escape leaves the input, and a click or tap on an
+    input or its label never advances.
+- **AI, CLI and MCP:** the design agent ops add and edit both elements (docs/spec/ai.md,
+  Interactive elements), each change one undo step like every op.
+- **Acceptance** (unit):
+  - `packages/platform/tests/expression.test.ts`: `formulas add, multiply, divide and
+group with parentheses`, `formulas call round, min, max, sum, abs and if`, `typed
+minus, times and divide signs count as operators`, `a formula never runs code`,
+    `errors carry a code and the place or name`.
+  - `packages/artboard/src/calc/calc.test.ts`: `a result shows its formula over the
+inputs' defaults`, `a result rounds to its decimals, groups thousands and adds its
+prefix and suffix`, `a broken formula shows a dash and names the problem`, `results
+follow an input's default in the same undo step`, `a typed value is clamped to the
+input's min and max`, `input names are unique in a document`, `number inputs and
+results save and reopen with their settings`.
+  - `packages/artboard/src/components/panels/interactive.test.ts`: `deck Elements has an
+Interactive group with Number input and Calculated result`, `website and app Form
+controls add a Calculated result`, `design Elements has no interactive items`,
+    `inserting an interactive element is one undo step`, `the number input toolbar edits
+name, label, default, step, min and max and refuses a taken name`, `the result
+toolbar edits the formula, decimals, prefix and suffix and shows the formula's error`,
+    `a result's text does not open for typing`.
+  - `packages/artboard/src/components/show/calc-live.test.ts`: `in the show an input
+takes typing and its results update at once`, `values start at the defaults when a
+show starts`, `show keys do not fire while an input has the focus`, `a click on an
+input does not advance the slide`, `the presenter view and the audience window share
+the typed values`.
+  - exports (`packages/artboard/src/export/html/calc.test.ts`,
+    `packages/pptx-artboard` tests): `PNG, PDF and SVG draw the defaults`, `PPTX writes a
+number input as a text box with its value and a result as its text`, `the HTML export
+keeps results live with one constant inline script`, `the live script uses no eval,
+Function or HTML sink and loads nothing`, `a website page computes with the defaults of
+inputs on other pages`, `a page without a result has no calc script`, `the exported deck's
+keys do not fire while an input has the focus`.
+  - E2E (Chromium, `e2e/web/interactive-slides.spec.ts`): `inserts a number input and a
+calculated result in a deck`, `typing in Present updates the result`, `PDF and PPTX
+exports show the defaults`, `the HTML export updates the result as you type`,
+    `undo and redo insert and edit interactive elements`.

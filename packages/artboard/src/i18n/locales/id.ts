@@ -2784,4 +2784,27 @@ export default {
   'Upload video': 'Unggah video',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'Beberapa font tidak dapat diunduh: {fonts}. Diekspor dengan font pengganti.',
+  // ── interactive slides (English until translated)
+  Interactive: 'Interaktif',
+  'Calculated result': 'Hasil perhitungan',
+  'Name|number input': 'Nama',
+  'Min|number input': 'Min',
+  'Max|number input': 'Maks',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    'Nama diawali huruf atau _ dan hanya berisi huruf, angka, dan _',
+  'Another number input is already named “{name}”': 'Input angka lain sudah bernama “{name}”',
+  Formula: 'Rumus',
+  'The formula is empty': 'Rumus kosong',
+  'The formula is too long': 'Rumus terlalu panjang',
+  'Unknown name “{name}”': 'Nama “{name}” tidak dikenal',
+  'Unknown function “{name}”': 'Fungsi “{name}” tidak dikenal',
+  '{name}() has the wrong number of arguments': 'Jumlah argumen {name}() salah',
+  'The result is not a number': 'Hasil bukan angka',
+  'The formula has a mistake near character {n}': 'Ada kesalahan dalam rumus di dekat karakter {n}',
+  'The formula has a mistake': 'Ada kesalahan dalam rumus',
+  'Inputs: {names}': 'Input: {names}',
+  'No number inputs yet': 'Belum ada input angka',
+  Decimals: 'Tempat desimal',
+  Prefix: 'Awalan',
+  Suffix: 'Akhiran',
 } satisfies Record<MessageKey, string>

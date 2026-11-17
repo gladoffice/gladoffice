@@ -2716,4 +2716,27 @@ export default {
   'Upload video': 'อัปโหลดวิดีโอ',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'ดาวน์โหลดแบบอักษรบางรายการไม่ได้: {fonts} ส่งออกด้วยแบบอักษรทดแทนแล้ว',
+  // ── interactive slides (English until translated)
+  Interactive: 'แบบโต้ตอบ',
+  'Calculated result': 'ผลลัพธ์จากการคำนวณ',
+  'Name|number input': 'ชื่อ',
+  'Min|number input': 'ค่าต่ำสุด',
+  'Max|number input': 'ค่าสูงสุด',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    'ชื่อต้องขึ้นต้นด้วยตัวอักษรหรือ _ และมีได้เฉพาะตัวอักษร ตัวเลข และ _',
+  'Another number input is already named “{name}”': 'ช่องป้อนตัวเลขอื่นใช้ชื่อ “{name}” แล้ว',
+  Formula: 'สูตร',
+  'The formula is empty': 'สูตรว่างเปล่า',
+  'The formula is too long': 'สูตรยาวเกินไป',
+  'Unknown name “{name}”': 'ไม่รู้จักชื่อ “{name}”',
+  'Unknown function “{name}”': 'ไม่รู้จักฟังก์ชัน “{name}”',
+  '{name}() has the wrong number of arguments': 'จำนวนอาร์กิวเมนต์ของ {name}() ไม่ถูกต้อง',
+  'The result is not a number': 'ผลลัพธ์ไม่ใช่ตัวเลข',
+  'The formula has a mistake near character {n}': 'สูตรมีข้อผิดพลาดใกล้อักขระที่ {n}',
+  'The formula has a mistake': 'สูตรมีข้อผิดพลาด',
+  'Inputs: {names}': 'อินพุต: {names}',
+  'No number inputs yet': 'ยังไม่มีช่องป้อนตัวเลข',
+  Decimals: 'ตำแหน่งทศนิยม',
+  Prefix: 'คำนำหน้า',
+  Suffix: 'คำต่อท้าย',
 } satisfies Record<MessageKey, string>
