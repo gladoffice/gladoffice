@@ -200,6 +200,7 @@ export default {
   libraryOpen: '从图片库新建',
   libraryInsert: '从图片库插入',
   libraryButton: '图片库',
+  menuBar: '图片菜单',
   librarySearch: '搜索图片',
   libraryKind: '类型',
   libraryOrientation: '方向',

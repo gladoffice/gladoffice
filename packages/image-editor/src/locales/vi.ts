@@ -200,6 +200,7 @@ export default {
   libraryOpen: 'Mới từ thư viện ảnh',
   libraryInsert: 'Chèn từ thư viện ảnh',
   libraryButton: 'Thư viện ảnh',
+  menuBar: 'Menu ảnh',
   librarySearch: 'Tìm ảnh',
   libraryKind: 'Loại',
   libraryOrientation: 'Hướng',

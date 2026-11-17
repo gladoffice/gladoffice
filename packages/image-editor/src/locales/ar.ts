@@ -201,6 +201,7 @@ export default {
   libraryOpen: 'جديد من مكتبة الصور',
   libraryInsert: 'إدراج من مكتبة الصور',
   libraryButton: 'مكتبة الصور',
+  menuBar: 'قوائم الصور',
   librarySearch: 'البحث عن الصور',
   libraryKind: 'النوع',
   libraryOrientation: 'الاتجاه',

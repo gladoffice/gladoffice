@@ -204,6 +204,7 @@ export default {
   libraryOpen: 'Neu aus der Bildbibliothek',
   libraryInsert: 'Aus der Bildbibliothek einfügen',
   libraryButton: 'Bildbibliothek',
+  menuBar: 'Bildmenüs',
   librarySearch: 'Bilder suchen',
   libraryKind: 'Art',
   libraryOrientation: 'Ausrichtung',

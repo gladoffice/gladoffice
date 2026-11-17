@@ -202,6 +202,7 @@ export default {
   libraryOpen: 'Nouveau à partir de la bibliothèque d’images',
   libraryInsert: 'Insérer depuis la bibliothèque d’images',
   libraryButton: 'Bibliothèque d’images',
+  menuBar: 'Menus d’image',
   librarySearch: 'Rechercher des images',
   libraryKind: 'Type',
   libraryOrientation: 'Orientation',

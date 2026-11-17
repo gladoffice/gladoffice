@@ -203,6 +203,7 @@ export default {
   libraryOpen: 'Nieuw uit de afbeeldingenbibliotheek',
   libraryInsert: 'Invoegen uit de afbeeldingenbibliotheek',
   libraryButton: 'Afbeeldingenbibliotheek',
+  menuBar: 'Afbeeldingsmenu’s',
   librarySearch: 'Afbeeldingen zoeken',
   libraryKind: 'Soort',
   libraryOrientation: 'Afdrukstand',

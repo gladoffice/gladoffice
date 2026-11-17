@@ -200,6 +200,7 @@ export default {
   libraryOpen: 'สร้างใหม่จากคลังรูปภาพ',
   libraryInsert: 'แทรกจากคลังรูปภาพ',
   libraryButton: 'คลังรูปภาพ',
+  menuBar: 'เมนูรูปภาพ',
   librarySearch: 'ค้นหารูปภาพ',
   libraryKind: 'ชนิด',
   libraryOrientation: 'การวางแนว',

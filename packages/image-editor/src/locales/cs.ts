@@ -201,6 +201,7 @@ export default {
   libraryOpen: 'Nový z knihovny obrázků',
   libraryInsert: 'Vložit z knihovny obrázků',
   libraryButton: 'Knihovna obrázků',
+  menuBar: 'Nabídky obrázků',
   librarySearch: 'Hledat obrázky',
   libraryKind: 'Druh',
   libraryOrientation: 'Orientace',

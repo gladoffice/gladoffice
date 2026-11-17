@@ -203,6 +203,7 @@ export default {
   libraryOpen: 'Nowy z biblioteki obrazów',
   libraryInsert: 'Wstaw z biblioteki obrazów',
   libraryButton: 'Biblioteka obrazów',
+  menuBar: 'Menu obrazu',
   librarySearch: 'Szukaj obrazów',
   libraryKind: 'Rodzaj',
   libraryOrientation: 'Orientacja',

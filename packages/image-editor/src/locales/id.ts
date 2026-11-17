@@ -202,6 +202,7 @@ export default {
   libraryOpen: 'Baru dari pustaka gambar',
   libraryInsert: 'Sisipkan dari pustaka gambar',
   libraryButton: 'Pustaka gambar',
+  menuBar: 'Menu gambar',
   librarySearch: 'Cari gambar',
   libraryKind: 'Jenis',
   libraryOrientation: 'Orientasi',

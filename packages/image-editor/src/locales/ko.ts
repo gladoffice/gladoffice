@@ -200,6 +200,7 @@ export default {
   libraryOpen: '이미지 라이브러리에서 새로 만들기',
   libraryInsert: '이미지 라이브러리에서 삽입',
   libraryButton: '이미지 라이브러리',
+  menuBar: '이미지 메뉴',
   librarySearch: '이미지 검색',
   libraryKind: '종류',
   libraryOrientation: '방향',
