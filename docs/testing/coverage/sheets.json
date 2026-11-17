@@ -331,10 +331,10 @@
       "surface": "ai-tool",
       "defined": "apps/sheets/src/renderer/ai/tools/definitions.ts",
       "tests": [
-        "apps/sheets/tests/workbook-skill-tools.test.ts › lists only cells with explicit formats"
+        "apps/sheets/tests/workbook-skill-tools.test.ts › lists only cells with explicit formats",
+        "apps/sheets/tests/agent-readers-live.test.ts › read_formats reads explicit live styles and number formats on the requested sheet and omits plain cells"
       ],
-      "status": "partial",
-      "note": "Only the tool formatting over a mocked readFormats; the real reader (ai/workbook-readers.ts readFormats) that reads Univer cell styles is never run."
+      "status": "covered"
     },
     {
       "id": "agent-tool.read_range",
@@ -352,10 +352,12 @@
       "surface": "ai-tool",
       "defined": "apps/sheets/src/renderer/ai/tools/definitions.ts",
       "tests": [
-        "apps/sheets/tests/workbook-skill-tools.test.ts › returns the feature report and forwards the sheetId"
+        "apps/sheets/tests/workbook-skill-tools.test.ts › returns the feature report and forwards the sheetId",
+        "apps/sheets/tests/agent-readers-live.test.ts › read_sheet_features reports live filters protection rules notes names and freeze on the requested sheet",
+        "apps/sheets/tests/agent-readers-live.test.ts › read_sheet_features reports the live table name range and columns"
       ],
       "status": "partial",
-      "note": "Only the tool wrapper over a mocked readSheetFeatures; the real report (ai/workbook-readers.ts: filters, protection, CF, DV, tables) is never run."
+      "note": "BUG: The real feature reader omits live tables, including names, ranges and columns."
     },
     {
       "id": "agent-tool.select_range",
@@ -741,15 +743,19 @@
       "id": "editor-op.add_chart",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "No test lands a chart: shared-agent-cancel.test.ts covers only cancel/replace/read-only/dispose. A test should run add_chart on the live fixture, assert state.editJournal.visualAdds holds the chart with its data range and title, and that undo removes it."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › add_chart reads live source values into series references and the chart save payload with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.add_conditional_format",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiConditionalFormat (univer-sync/ai-apply.ts) has no test. A test should run add_conditional_format (number, colorScale, dataBar, text rules) and assert getConditionalFormattingRules() on the sheet, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › add_conditional_format installs a"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.add_defined_name",
@@ -783,8 +789,10 @@
       "id": "editor-op.add_shape",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "insertAiShapeVisual has no test. A test should run add_shape and assert visualAdds holds the shape with its text and anchor, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › add_shape adds text fill and anchor to the live visual model and save and undo removes it"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.add_sheet",
@@ -801,8 +809,12 @@
       "id": "editor-op.add_sparkline",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run add_sparkline and assert state.editJournal.sparklineAdds (cells, source refs, type, colour) and the installed sparklines, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › add_sparkline records each host cell source reference type and color for the live model and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › add_sparkline undo removes the sparkline group from the live model and save"
+      ],
+      "status": "partial",
+      "note": "BUG: Sparkline insertion has no undo step and leaves the group in the live/save model. Rendered sparkline installation is not exercised by the headless fixture."
     },
     {
       "id": "editor-op.add_table",
@@ -818,15 +830,24 @@
       "id": "editor-op.add_table_column",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiTableColumnAdd has no test. A test should add a table, run add_table_column and assert the table range/columns in the journal, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › add_table_column changes table bounds columns and cells in the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
+      ],
+      "status": "partial",
+      "note": "BUG: The live table column keeps its generated name instead of the requested name; undo restores cells but retains changed table bounds and columns in the save journal."
     },
     {
       "id": "editor-op.add_table_row",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiTableRowAdd has no test. A test should add a table, run add_table_row and assert the grown table range and shifted rows, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
+      ],
+      "status": "partial",
+      "note": "BUG: Undo restores cells but retains the enlarged table bounds in the save journal."
     },
     {
       "id": "editor-op.calculate",
@@ -841,18 +862,20 @@
       "id": "editor-op.clear_conditional_formats",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should put rules on a sheet, run clear_conditional_formats and assert getConditionalFormattingRules() is empty, then undo restores them."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats removes every rule from grid and save and undo restores them"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.clear_filter",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-table-filter.test.ts › a failed plan drops the table it added, so the name and range are free again"
+        "apps/sheets/tests/shared-agent-table-filter.test.ts › a failed plan drops the table it added, so the name and range are free again",
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_filter removes a loaded filter from grid and save and undo restores its criteria"
       ],
-      "status": "partial",
-      "note": "Only implied: an add_table after clear_filter succeeds. No assertion that sheet.getFilter() is null after clear_filter, nor that undo restores the filter."
+      "status": "covered"
     },
     {
       "id": "editor-op.clear_range",
@@ -861,10 +884,11 @@
       "tests": [
         "apps/sheets/tests/fill-range.test.ts › expands small clear_range per cell but passes large ones through",
         "apps/sheets/tests/fill-range.test.ts › plans fill_range and large clear_range as labeled bulk entries",
-        "apps/sheets/tests/shared-agent-destructive.test.ts › Sheets marks deleting a sheet, many rows or a large range for the dock to confirm"
+        "apps/sheets/tests/shared-agent-destructive.test.ts › Sheets marks deleting a sheet, many rows or a large range for the dock to confirm",
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_range clears values and formulas in the live grid and save and undo restores them",
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_range executes a bulk clear and undo restores the last row and saved formula"
       ],
-      "status": "partial",
-      "note": "Planning and the confirm gate only; executeClearRange (op-executor/range-fill.ts) on the live grid is never run and its cleared cells and undo are not asserted."
+      "status": "covered"
     },
     {
       "id": "editor-op.convert_to_values",
@@ -936,32 +960,46 @@
       "id": "editor-op.delete_table",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should add_table then delete_table and assert state.editJournal.tableAdds is empty; also that a file table is refused."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_table removes a session table from the live sheet and save but keeps its cells",
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_table undo restores the table definition and cells for the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_table refuses a table from the file and leaves its live and saved state intact"
+      ],
+      "status": "partial",
+      "note": "BUG: Deletion removes the save entry but leaves the live table; undo does not restore the deleted table save entry."
     },
     {
       "id": "editor-op.delete_table_column",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiTableColumnDelete has no test. A test should run delete_table_column and assert the table range and removed column, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
+      ],
+      "status": "partial",
+      "note": "BUG: Undo restores cells but retains the changed table bounds/columns in the save journal."
     },
     {
       "id": "editor-op.delete_table_row",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/table-row-delete-precheck.test.ts › actually removes"
+        "apps/sheets/tests/table-row-delete-precheck.test.ts › actually removes",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
       ],
       "status": "partial",
-      "note": "Only the sheet row applyAiTableRowDelete passes to deleteRows (stubbed) and the formula precheck; no test asserts the table range shrinks on the live workbook or undo."
+      "note": "BUG: Undo restores cells but retains the changed table bounds/columns in the save journal."
     },
     {
       "id": "editor-op.delete_visual",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should add a visual, run delete_visual by id and by chart path, and assert it leaves visualAdds/visuals, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_visual by id removes a session shape from the live model and save and undo restores it",
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_visual by chart path marks the file drawing removed and undo restores it"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.duplicate_sheet",
@@ -986,8 +1024,12 @@
       "id": "editor-op.edit_shape",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiShapeEdit has no test. A test should add a shape, run edit_shape (text, fill, size) and assert the visual, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › edit_shape updates text fill and anchor while preserving size in the live model and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › edit_shape undo restores the prior text fill and anchor in the live model and save"
+      ],
+      "status": "partial",
+      "note": "BUG: Shape edits add no undo step; undo removes the shape instead of restoring its prior text, fill and anchor."
     },
     {
       "id": "editor-op.fill_range",
@@ -995,10 +1037,10 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/fill-range.test.ts › passes fill_range through as a single range-level primitive",
-        "apps/sheets/tests/shared-agent-destructive.test.ts › Sheets marks overwriting many cells that have content and leaves them unchanged"
+        "apps/sheets/tests/shared-agent-destructive.test.ts › Sheets marks overwriting many cells that have content and leaves them unchanged",
+        "apps/sheets/tests/editor-ops-data.test.ts › fill_range tiles values and styles and shifts relative formulas in the grid and save with undo"
       ],
-      "status": "partial",
-      "note": "Expansion and the confirm gate only; executeFillRange (op-executor/range-fill.ts) on the live grid is never run, so shifted formulas, values and undo are not asserted."
+      "status": "covered"
     },
     {
       "id": "editor-op.find_replace",
@@ -1006,10 +1048,10 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/bulk-range-ops.test.ts › still expands small ranges into per-cell edits",
-        "apps/sheets/tests/bulk-range-ops.test.ts › replaces all occurrences, case-insensitive by default"
+        "apps/sheets/tests/bulk-range-ops.test.ts › replaces all occurrences, case-insensitive by default",
+        "apps/sheets/tests/editor-ops-data.test.ts › find_replace replaces repeated text in a"
       ],
-      "status": "partial",
-      "note": "Expansion and replaceOccurrences only; executeFindReplace (op-executor/range-rewrite.ts) on the live workbook is never run."
+      "status": "covered"
     },
     {
       "id": "editor-op.goal_seek",
@@ -1109,8 +1151,13 @@
       "id": "editor-op.refresh_pivot",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "refreshPivotTables has no test. A test should change a pivot source, run refresh_pivot and assert the relaid pivot output and cache refresh in the journal."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › refresh_pivot recomputes changed source values in the live output and save and undo restores them",
+        "apps/sheets/tests/editor-ops-objects.test.ts › refresh_pivot grows output for a new category and records the relaid range for saving",
+        "apps/sheets/tests/editor-ops-objects.test.ts › refresh_pivot undo restores the prior pivot bounds definition and cache save bookkeeping"
+      ],
+      "status": "partial",
+      "note": "BUG: Undo restores pivot cells but retains the grown definition/output bounds and cache refresh bookkeeping."
     },
     {
       "id": "editor-op.remove_duplicates",
@@ -1163,22 +1210,29 @@
       "id": "editor-op.set_data_validation",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiDataValidation has no test; lazy-gate tests only refuse while indexing. A test should run set_data_validation (list, numberBetween, null to remove) and assert the sheet rule, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › set_data_validation installs"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_filter",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only the refusal over a table is tested (shared-agent-table-filter.test.ts). A test should run set_filter and assert sheet.getFilter() covers the range, replacing an existing filter, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › set_filter creates and replaces the live and saved filter and undo restores the previous range",
+        "apps/sheets/tests/editor-ops-objects.test.ts › set_filter refuses a range overlapping a live table without changing either save payload"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_filter_criteria",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only refusals are tested (table-owned filter, auto-filter over a new table). A test should run set_filter_criteria and assert getColumnFilterCriteria and hidden rows, then values:null clears it."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › set_filter_criteria hides excluded rows and null clears criteria in grid and save with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_freeze",
@@ -1194,15 +1248,22 @@
       "id": "editor-op.set_hyperlink",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiHyperlink has no test. A test should run set_hyperlink (URL, sheet location, null to remove) and assert the cell link and the hyperlink journal, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › set_hyperlink writes URL and sheet links and null removes the live link and saved target",
+        "apps/sheets/tests/editor-ops-data.test.ts › set_hyperlink undo restores the old target and link styling for the live cell and save"
+      ],
+      "status": "partial",
+      "note": "BUG: Undo restores link styling but does not restore the removed target in the live/save hyperlink journal."
     },
     {
       "id": "editor-op.set_note",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run set_note (text, then null) and assert the note on the cell and the journal, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › set_note adds updates and removes the cell note in the grid and save",
+        "apps/sheets/tests/editor-ops-data.test.ts › set_note undo restores the previous note in the grid and save"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_page_setup",
@@ -1266,10 +1327,10 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/lazy-plan.test.ts › expands sort_range against live cells into CAS-protected changes",
-        "apps/sheets/tests/lazy-plan.test.ts › keeps a large sort_range range-level instead of expanding per cell"
+        "apps/sheets/tests/lazy-plan.test.ts › keeps a large sort_range range-level instead of expanding per cell",
+        "apps/sheets/tests/editor-ops-data.test.ts › sort_range orders rows with a header in a"
       ],
-      "status": "partial",
-      "note": "Planning only; neither the applied per-cell sort nor executeSortRange (op-executor/range-rewrite.ts) for large ranges is run on the live workbook."
+      "status": "covered"
     },
     {
       "id": "editor-op.subtotal",
@@ -1832,10 +1893,10 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "apps/sheets/tests/workbook-dsl.test.ts › expands clear_range into clear_cell primitives",
-        "apps/sheets/tests/workbook-transactions.test.ts › clears every cell in a clear_range"
+        "apps/sheets/tests/workbook-transactions.test.ts › clears every cell in a clear_range",
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › clear_cell removes a saved value and formula while keeping neighboring cells"
       ],
-      "status": "partial",
-      "note": "Only exercised as the primitive clear_range expands into (in-memory planner); no sheet_apply test sends a clear_cell op and checks the saved cell is empty."
+      "status": "covered"
     },
     {
       "id": "op.clear_conditional_formats",
@@ -2133,10 +2194,10 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › manages defined names, protection and sheet tabs"
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › manages defined names, protection and sheet tabs",
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protect_sheet changes only the named Archive sheet and false removes saved protection"
       ],
-      "status": "partial",
-      "note": "The test only checks that some part holds <sheetProtection> and the plan label; it does not check it is on the Archive sheet, nor that protected:false removes it."
+      "status": "covered"
     },
     {
       "id": "op.protect_workbook",
@@ -2389,10 +2450,10 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "apps/sheets/tests/workbook-transactions.test.ts › rejects overlapping merges and unmerges intersecting ranges"
+        "apps/sheets/tests/workbook-transactions.test.ts › rejects overlapping merges and unmerges intersecting ranges",
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › unmerge_cells removes the selected saved merge and keeps another merge and its anchor values"
       ],
-      "status": "partial",
-      "note": "Only the in-memory planner drops the merge; no sheet_apply test checks that the <mergeCell> leaves the saved file (the CLI writes unmerges in its own case in xlsx-dsl.ts)."
+      "status": "covered"
     },
     {
       "id": "panel.addWatchSelection",
