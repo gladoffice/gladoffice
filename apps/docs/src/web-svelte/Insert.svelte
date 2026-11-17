@@ -571,6 +571,7 @@
                   },
                 }}
                 busy={assetBusy}
+                compact
                 onpick={(asset) => void pickSvgAsset(asset)}
               />
             {:else}

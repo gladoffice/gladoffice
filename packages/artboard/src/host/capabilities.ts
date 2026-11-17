@@ -144,6 +144,7 @@ export interface SvgAssetPickerModule {
       >
     }
     busy?: string | null
+    compact?: boolean
     onpick: (asset: SvgAsset) => void
   }>
 }

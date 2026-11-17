@@ -295,6 +295,7 @@
               },
             }}
             busy={placingAsset}
+            compact
             onpick={(asset) => void placeAsset(asset, placeSvgAsset)}
           />
         {:catch}
