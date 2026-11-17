@@ -556,11 +556,12 @@ test('the language menu opens the same page in another language', async ({ page 
   await deutsch.click()
   await expect(page).toHaveURL(/\/de\/formats\/epub$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
-  // a fallback page: the English body, the English canonical
-  await expect(page.locator('main')).toHaveAttribute('lang', 'en')
+  // a translated page: its own body and canonical (a fallback page's English body and
+  // canonical are unit-tested, knowledge.test.ts)
+  await expect(page.locator('main')).not.toHaveAttribute('lang', 'en')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://gladoffice.com/formats/epub',
+    'https://gladoffice.com/de/formats/epub',
   )
   // About opens in place
   await page.locator('#about-button').click()
