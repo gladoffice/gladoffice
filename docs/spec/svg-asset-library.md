@@ -827,6 +827,69 @@ document opened from an asset (section 11):
   freeform per shape, in draw order, with its colours, gradient and alpha: its export
   flattens every group (pptx-mapping.md, Groups), so the parts are not PowerPoint groups.
 
+## 14. Import into the library (owner, 2026-11-17)
+
+The approved assets (P1, P2, the redraws and later batches) become part of the SVG assets
+source that the SVG Vector editor and Design, Slides, Website & App, Video and Docs already
+open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
+
+- **Approval first.** Only assets the owner approved, listed in an approval file (one id
+  per line), are imported. Each must pass the checker with no errors.
+- **The library folder** `apps/svg/library/` (git-ignored; its content is the release pack
+  `svg-library`, fetched by `bun run assets:fetch` like the template pictures,
+  architecture.md, Large files outside git): `files/<id>.svg` (the asset as approved,
+  unchanged), `files/thumbs/<id>.webp` (480 px on the longer side, at most 32 KB, made with
+  `gladoffice svg export --format webp`, as the samples' thumbnails, svg-editor.md, Samples
+  (e)), `index.json` and `translations/<lang>.json` plus `translations/pending.json`.
+- **`index.json`**: `{ "version": 1, "assets": [ … ] }`, sorted by category, then style, then
+  id. An entry is read from the file's metadata: `id`, `name`, `tags`, `category`, `style`,
+  `view`, `rig`, `author`, `size`, `width`, `height` (the viewBox), `swatches` (their count),
+  `poses` (the shipped pose ids) and `batch` (P1, P2, …). No other field.
+- **The import tool** `node tools/svg-assets/import.mjs --approved <file> --from <folder>…
+[--out apps/svg/library] [--batch P2]`: for each approved id, finds `<id>.svg` in the
+  folders (the last folder wins, so a fixed or redrawn file overrides the delivery), runs the
+  checker (refuses an asset with errors and says why), copies the file, writes the
+  thumbnail, rebuilds `index.json` from every file in `files/`, and adds the new ids to
+  `translations/pending.json`. Running it twice changes nothing. A dry run (`--dry-run`)
+  prints what it would do. Delivered files are data: the tool parses them and never runs
+  anything from their folders.
+- **Translations**: names and tags in the 19 translated interface languages, exactly as the
+  samples' (svg-editor.md, Samples (d): `names` by id, `source` hashes, `tags` by English
+  tag); zh-TW generated from zh by `tools/zh-tw.mjs`, never translated. The translators are
+  Codex `gpt-6.1-sol` at xhigh effort (Sonnet only if Codex refuses), through the model
+  library's tool (`node tools/model-library/translate.mjs export|merge|check --svg-library
+[<dir>]`), with the same checks.
+- **Served** beside the samples: every build copies the library folder into the template
+  files' `svg/library/` (`https://tmpl0.gladoffice.com/svg/library/…` with the template site,
+  else `dist/templates/svg/library/`); dev servers and unit tests read
+  `apps/svg/library/`. A build without the pack has an empty library (no error).
+- **The source** (`@gladoffice/svg/samples`): `loadSvgAssets(lang)` returns the samples and
+  then the library's assets, each `SvgAsset` with the optional `category`, `style` and
+  `rig` (library assets only) and `library: true`; the index and the language's
+  translations are fetched (`fetch`, not bundled) on the first call and cached for the
+  session; a missing or failing index gives the samples alone. `searchSvgAssets` is
+  unchanged (every query word in the names or tags, the reader's language or English).
+- **The picker** (`AssetPicker.svelte`, every host): above the grid, two compact selects,
+  **Style** (All, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game) and **Category**
+  (All and the seven categories), shown only when library assets are present, filtering
+  together with the search field; the tile shows the name and the tags as today. Nothing
+  else changes: choosing an asset fetches it and the host places it as today (an asset in
+  this format is inserted natively, section 13; the SVG Vector editor opens it rigged,
+  section 11). New strings: the two labels and the eleven option names, in every language.
+- **Lazy**: the picker module, the index, the translations and every thumbnail load only
+  when a host opens the source; the first-open budgets of every editor are unchanged
+  (`tools/check-web-build.mjs`).
+- **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
+  the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import copies approved
+assets, writes thumbnails and rebuilds the index`, `import refuses an asset with checker
+errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
+holds exactly its fields, sorted`, `loadSvgAssets adds the library after the samples with
+category, style and rig`, `a missing library index gives the samples alone`, `library
+names and tags come from the language's translations, English where missing`, `the picker
+filters by style and category together with the search`, `the style and category selects
+show only when library assets are present`, `the library index loads only when the source
+opens` (check-web-build), `a library asset inserts natively and opens rigged` (E2E).
+
 ## Acceptance
 
 `tools/svg-assets/tests/check.test.mjs` (`node --test`):
