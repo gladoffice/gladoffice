@@ -14,7 +14,10 @@ import {
 } from './print'
 
 const deck = (n: number) => {
-  const doc = createDocument({ width: 1920, height: 1080, name: 'Deck' })
+  const doc = {
+    ...createDocument({ width: 1920, height: 1080, name: 'Deck' }),
+    kind: 'deck' as const,
+  }
   while (doc.pages.length < n) doc.pages.push(createPage())
   return doc
 }
@@ -74,6 +77,13 @@ describe('sheet sizes and paper', () => {
       width: 11,
       height: 8.5,
     })
+  })
+  it("a design's full-page print sheet is its paper size", () => {
+    // a design is CSS px, 96 to the inch (editors/design.md, PDF and print page size)
+    const a4 = { ...createDocument({ width: 794, height: 1123 }), kind: 'design' as const }
+    expect(sheetSize(a4, PRINT_DEFAULTS)).toEqual({ width: 8.271, height: 11.698 })
+    const letter = createDocument({ width: 816, height: 1056 })
+    expect(sheetSize(letter, PRINT_DEFAULTS)).toEqual({ width: 8.5, height: 11 })
   })
   it('Letter in the Americas, A4 elsewhere', () => {
     expect(defaultPaper('en-US')).toBe('letter')

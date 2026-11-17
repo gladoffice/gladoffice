@@ -85,7 +85,7 @@
     {
       "h2": "Guardar y exportar",
       "paragraphs": [
-        "Cada página se convierte en una página PDF, a 144 píxeles por pulgada. El texto es real y seleccionable, con su propia fuente si se puede incrustar; de lo contrario, forma parte de la imagen de la página y un aviso indica la fuente. Los enlaces siguen siendo pulsables.",
+        "Cada página se convierte en una página PDF, a 96 píxeles por pulgada, para que un diseño A4 o US Letter dé una página con las dimensiones reales de A4 o Letter. El texto es real y seleccionable, con su propia fuente si se puede incrustar; de lo contrario, forma parte de la imagen de la página y un aviso indica la fuente. Los enlaces siguen siendo pulsables.",
         "Las exportaciones HTML y SVG incrustan los archivos de fuente necesarios."
       ]
     }

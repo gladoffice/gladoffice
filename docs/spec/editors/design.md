@@ -107,6 +107,25 @@ shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`). An expo
   that fails keeps the Export dialog open and says so in it ("Export failed: …" with
   the reason) until the next try or another format is picked. Acceptance: `a failed
 export shows its error in the dialog` (`panels.test.ts`).
+- **PDF and print page size** (owner, 2026-11-17). A page's size in inches is its px over
+  the document's px to the inch (`pxPerInch`, `utils/pages.ts`): a deck's px are
+  PowerPoint's (6350 EMU, 144 to the inch), so a 1920 × 1080 slide is PowerPoint's
+  13.333 × 7.5 in and matches the deck's own PPTX; every other kind (design, website, app,
+  video) is drawn in CSS px, 96 to the inch, so the paper presets export at their real
+  size (A4 794 × 1123 px = 595.28 × 841.89 pt, US Letter 816 × 1056 px = 612 × 792 pt;
+  A3, A5, A6, Legal and Tabloid likewise). The PDF export (`exportPdf`) and the printed
+  full-page sheets (`sheetSize`) use the same rule. A PDF page side is at most 200 in
+  (14,400 pt, the PDF limit): a longer page (a long website page) scales down as a whole.
+  The page picture's density is set in dots per PDF inch, not per page px: the Export
+  dialog's 1×, 2× and 3× are 144, 288 and 432 dpi on every kind, as the deck's always
+  were, so a page picture is never coarser than before; the canvas stays within the
+  browser's limits (32,767 px a side, 268 MP). The CLI and MCP export no PDF of a design
+  (`convert` lists no .glad → pdf route, `render` writes PNGs), so the app is the one
+  place this rule lives. Acceptance (`pdf.test.ts`, `print.test.ts`): `an A4 design
+exports at A4: 595.28 × 841.89 pt`, `a US Letter design exports at 612 × 792 pt`,
+  `a deck's PDF page is its PowerPoint slide size`, `no PDF page side passes 200 in`,
+  `the page picture is never coarser than 288 dpi at 2×`, `a design's full-page print
+sheet is its paper size`; (`convert.test.ts`) `the CLI offers no design PDF of its own`.
 - **Export shows its progress at once** (owner rule, 2026-11-12; shell.md, Long actions
   give immediate, visible progress). Export marks its button busy ("Exporting…",
   `aria-busy`) and waits for that frame to paint (`nextPaint`,
@@ -363,7 +382,7 @@ recording behind for the next document`. Its CSS is scoped under `.gladoffice-ar
 - **Acceptance:**
   - `a template opens as a design and saves as .glad`
   - `a design exports as PNG and JPG at its size, and copies as an image` (E2E)
-  - `sizes every PDF page to that page's own height, at 144 px to the inch`
+  - `sizes every PDF page to that page's own height, at the document's px to the inch`
   - `fonts load only from our origin`
   - `AI design generation produces a schema-valid document (mocked provider)`
 

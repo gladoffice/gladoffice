@@ -85,7 +85,7 @@
     {
       "h2": "Opslaan en exporteren",
       "paragraphs": [
-        "Elke pagina wordt één PDF-pagina, geschaald op 144 pixels per inch. Tekst is echte, selecteerbare tekst in het eigen lettertype als dit kan worden ingesloten; anders is het onderdeel van de pagina-afbeelding en noemt de melding het lettertype. Koppelingen blijven klikbaar.",
+        "Elke pagina wordt één PDF-pagina, geschaald op 96 pixels per inch, zodat een ontwerp in A4 of US Letter een pagina met de werkelijke afmetingen van A4 of Letter oplevert. Tekst is echte, selecteerbare tekst in het eigen lettertype als dit kan worden ingesloten; anders is het onderdeel van de pagina-afbeelding en noemt de melding het lettertype. Koppelingen blijven klikbaar.",
         "HTML- en SVG-exports sluiten de benodigde lettertypebestanden in."
       ]
     }

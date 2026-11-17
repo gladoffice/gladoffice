@@ -1,9 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../types'
+import { resolveKind } from '../export/html/kind'
 
-/** page px an inch: a page px is 6350 EMU (PowerPoint's), an inch 914400 */
+/** a deck's page px an inch: a slide px is 6350 EMU (PowerPoint's), an inch 914400 */
 export const PX_PER_INCH = 144
+
+/** CSS px an inch: designs, websites, apps and videos are drawn in CSS px */
+const CSS_PX_PER_INCH = 96
+
+/**
+ * A document's page px to the inch, for the PDF export and printed sheets (docs/spec/
+ * editors/design.md, PDF and print page size): a deck's are PowerPoint's (144), so its
+ * pages match its PPTX; every other kind's the CSS inch (96), so A4 exports as A4.
+ */
+export function pxPerInch(
+  doc: Pick<ArtboardDocument, 'kind' | 'pages' | 'width' | 'height'>,
+): number {
+  return resolveKind(doc as ArtboardDocument) === 'deck' ? PX_PER_INCH : CSS_PX_PER_INCH
+}
 
 /** a page's height: its own override, else the document's */
 export function pageHeight(doc: { height: number }, page: Page | undefined): number {
