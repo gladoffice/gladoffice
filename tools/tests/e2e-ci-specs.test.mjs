@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The specs each CI browser run leaves out (e2e/web/ci-specs.ts; docs/testing/ci.md).
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   NEEDS_BASELINES,
   NEEDS_PICTURES,
   NEEDS_SERVERS,
+  NIGHTLY,
   SLOW,
   ignoredSpecs,
 } from '../../e2e/web/ci-specs.ts'
@@ -35,10 +36,10 @@ test('every spec that loads the render harness is a server spec', () => {
 })
 
 test('a push run leaves out the picture, server, baseline and slow specs, the full run the server and baseline specs', () => {
-  assert.deepEqual(
-    ignoredSpecs('push'),
-    globs([...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW]),
-  )
+  assert.deepEqual(ignoredSpecs('push'), [
+    ...globs([...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW]),
+    ...NIGHTLY,
+  ])
   assert.deepEqual(ignoredSpecs('full'), globs([...NEEDS_SERVERS, ...NEEDS_BASELINES]))
   // local runs and the full tier's own jobs, which name their spec files
   assert.deepEqual(ignoredSpecs(undefined), [])
@@ -151,4 +152,25 @@ test('no work runs twice across the push tier, and nothing slow is left in it', 
   assert.equal(workflow('full.yml').match(/cross-platform|e2e-nightly/g), null)
   assert.ok(!existsSync(new URL('.github/workflows/cross-platform.yml', repo)))
   assert.ok(!existsSync(new URL('.github/workflows/e2e-nightly.yml', repo)))
+})
+
+test('*.nightly.spec.ts files run in the full tier only, never on push', () => {
+  assert.deepEqual(NIGHTLY, ['**/*.nightly.spec.ts'])
+  assert.ok(ignoredSpecs('push').includes('**/*.nightly.spec.ts'))
+  assert.ok(!ignoredSpecs('full').some((glob) => glob.includes('nightly')))
+  // Playwright's own matching: every nightly spec matches the push glob, no other spec does
+  const specs = globSync('e2e/web/**/*.spec.ts', { cwd: new URL(repo).pathname })
+  const nightly = globSync('e2e/web/**/*.nightly.spec.ts', { cwd: new URL(repo).pathname })
+  assert.ok(nightly.length > 0)
+  for (const spec of specs)
+    assert.equal(
+      spec.endsWith('.nightly.spec.ts'),
+      nightly.includes(spec),
+      `${spec} is in the push set only if it is not a nightly spec`,
+    )
+})
+
+test('the push tier checks the feature coverage map', () => {
+  const checks = job(workflow('ci.yml'), 'checks')
+  assert.match(checks, /^\s+run: bun run check:coverage-map$/m)
 })
