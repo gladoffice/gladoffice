@@ -147,6 +147,18 @@ change. Before this, every thumbnail passed kept its bitmap: 186 live canvases
 - `PDF thumbnail releases its render when it leaves the viewport and renders again on return`
 - `PDF page thumbnails keep live renders near the viewport on a 320-page document`
 
+## Pages panel context menu
+
+Right-clicking a thumbnail acts on the selected pages when that thumbnail is one of
+them, else on that page alone; Insert before/after are relative to it. Right-clicking
+empty panel space acts like the ribbon: on the selected pages, else the current page,
+with Insert before/after relative to the current page. Duplicate with no pages does
+nothing and adds no undo entry.
+
+- `PDF Pages panel menu on empty space rotates, duplicates and deletes the selection or current page`
+- `PDF Pages panel menu on empty space inserts relative to the current page`
+- `PDF page duplicate with no pages leaves the document and history unchanged`
+
 ## Canceled stage pointer gestures
 
 A `pointercancel` abandons the stage's active rectangle or hand-pan gesture. It

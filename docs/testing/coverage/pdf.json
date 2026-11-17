@@ -520,9 +520,11 @@
       "label": "Hand",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "nothing asserts that the Hand tool becomes active or pans the page (pdf-mobile.spec only clicks tool-hand)"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF ribbon Hand makes the hand tool active and dragging the page pans the stage",
+        "apps/pdf/tests/app/pdf-stage-pointer-cancel.test.ts › PDF stage pointer cancellation ends hand panning and permits a fresh gesture"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.home.select",
@@ -791,10 +793,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Pages tab Bookmarks and Attachments buttons show their panels",
         "apps/pdf/tests/app/stores.test.ts › toggles the left panel"
       ],
-      "status": "partial",
-      "note": "only the generic left-panel store is asserted (setLeftPanel('pages'), toggleLeftPanel('bookmarks')); the ribbon's setLeftPanel('bookmarks') showing the Bookmarks panel is not"
+      "status": "covered"
     },
     {
       "id": "ribbon.layout.links",
@@ -802,10 +804,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF Links tool draws a rectangle that opens the link dialog and saves the link",
         "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF link dialog validates its URL and writes the chosen link rectangle"
       ],
-      "status": "partial",
-      "note": "dialog.link writes a link for a given rectangle; drawing the rectangle with the Links tool to open that dialog is only exercised as a cancelled gesture (pdf-mobile.spec)"
+      "status": "covered"
     },
     {
       "id": "ribbon.layout.attachments",
@@ -813,10 +815,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Pages tab Bookmarks and Attachments buttons show their panels",
         "apps/pdf/tests/app/stores.test.ts › toggles the left panel"
       ],
-      "status": "partial",
-      "note": "only the generic left-panel store is asserted; setLeftPanel('attachments') showing the Attachments panel is not"
+      "status": "covered"
     },
     {
       "id": "ribbon.layout.batch",
@@ -1469,10 +1471,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
         "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); a -1 quarter turn through pageActions.rotate is never asserted"
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.rotate180",
@@ -1480,10 +1482,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
         "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); a 2-quarter-turn call is never asserted"
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.rotateAllRight",
@@ -1491,10 +1493,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
         "apps/pdf/tests/app/runDocumentOp.test.ts › rotates through the pipeline with undo/redo"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); the all-pages target (allPages()) is never asserted"
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.rotateAllLeft",
@@ -1502,10 +1504,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
         "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); neither -1 nor the all-pages target is asserted"
+      "status": "covered"
     },
     {
       "id": "forms-fill.previous",
@@ -1729,11 +1731,14 @@
       "surface": "dialog",
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-compress.test.ts › PDF Compress shrinks a real file, keeps pages, text, metadata and notes, and undo restores it",
+        "apps/pdf/tests/app/cov-pages-compress.test.ts › PDF Compress presets resample to their resolution and the options remove metadata and flatten notes",
+        "apps/pdf/tests/app/cov-pages-compress.test.ts › PDF Compress dialog applies the chosen preset and option and reports both sizes",
         "apps/pdf/tests/app/pdf-agent-compress.test.ts › PDF compress keeps the original when the result is not smaller",
         "apps/pdf/tests/engine/compress.test.ts › resamples oversized images and shrinks the file"
       ],
-      "status": "partial",
-      "note": "compressPdf is only asserted with a mocked compressor that grows the file (keep-original path); the engine test shrinks images directly; no test asserts a real smaller result through compressPdf, the remove-metadata/flatten options, or the dialog (opened and dismissed only in narrow-pdf-dialogs)"
+      "status": "covered",
+      "note": "jsdom has no canvas JPEG encoder, so the unit tests exercise the Flate re-encode path; the JPEG path needs a browser"
     },
     {
       "id": "dialog.headerFooter",
@@ -1938,10 +1943,9 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel thumbnail menu rotates left 90° and 180° and undo restores the rotation"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); the Pages pane -1 entry is never asserted"
+      "status": "covered"
     },
     {
       "id": "pages-menu.rotate180",
@@ -1949,10 +1953,9 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel thumbnail menu rotates left 90° and 180° and undo restores the rotation"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); the Pages pane 180° entry is never asserted"
+      "status": "covered"
     },
     {
       "id": "pages-menu.insertBefore",
@@ -1960,9 +1963,10 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/app/runDocumentOp.test.ts › reorders, inserts and deletes"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space inserts relative to the current page"
       ],
-      "status": "covered"
+      "status": "covered",
+      "note": "extra entry: the empty-space anchor was page 0; now the current page. Merge with existing tests"
     },
     {
       "id": "pages-menu.insertAfter",
@@ -1970,9 +1974,10 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/app/runDocumentOp.test.ts › reorders, inserts and deletes"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space inserts relative to the current page"
       ],
-      "status": "covered"
+      "status": "covered",
+      "note": "extra entry: the empty-space anchor was page 1; now after the current page. Merge with existing tests"
     },
     {
       "id": "pages-menu.insertFile",
@@ -1989,10 +1994,11 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/app/runDocumentOp.test.ts › reorders, inserts and deletes"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space rotates, duplicates and deletes the selection or current page",
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF page duplicate with no pages leaves the document and history unchanged"
       ],
       "status": "covered",
-      "note": "with the menu opened on the empty pane (menuPage null) menuTargets() is [] and duplicate reads sorted[-1] (undefined + 1 = NaN): untested and likely broken"
+      "note": "extra entry (not in the todo list) for the duplicate fix; merge with any existing tests for it"
     },
     {
       "id": "pages-menu.extract",
@@ -2009,10 +2015,11 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/app/runDocumentOp.test.ts › reorders, inserts and deletes",
-        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF delete dialog validates ranges, follows current pages and deletes with undo"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel thumbnail menu deletes the selected pages, saves them gone and undo brings them back",
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space rotates, duplicates and deletes the selection or current page"
       ],
-      "status": "covered"
+      "status": "covered",
+      "note": "fixed: the menu on empty pane space targeted no pages (Rotate/Delete did nothing, Duplicate inserted at NaN); it now targets the selection, else the current page (docs/spec/pdf-reading-ui.md, Pages panel context menu)"
     },
     {
       "id": "image-menu.cutout",
@@ -2171,50 +2178,60 @@
       "label": "Add bookmark for the current page",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test adds a bookmark from the panel (pdf-heading-panel only checks the toolbar layout); bookmarkActions.write is only reached through the agent"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.Rename",
       "label": "Rename",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "pdf-heading-panel only cancels a rename with Escape and asserts nothing changed; a committed rename is never asserted"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.SetTarget",
       "label": "Point to the current page",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.Indent",
       "label": "Indent (make child of the previous bookmark)",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.Outdent",
       "label": "Outdent",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.Delete",
       "label": "Delete",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "attachments.Add",
@@ -2253,9 +2270,10 @@
       "label": "Previous page",
       "surface": "status-bar",
       "defined": "apps/pdf/src/app/components/StatusBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "only Next page is clicked (svelte-view-controls); goToPage(currentPage - 1) from the status bar is never asserted"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF status bar Previous page steps back and stops at the first page"
+      ],
+      "status": "covered"
     },
     {
       "id": "status.page",
@@ -3685,19 +3703,20 @@
       "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
       "manual": true,
       "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF Escape closes Find, then deselects, clears the text and image selection, then returns to Hand",
         "e2e/web/pdf-images.spec.ts › PDF Select chooses an image and saves it with Save image as"
       ],
-      "status": "partial",
-      "note": "only the image-selection branch is asserted (e2e); closing Find, deselecting an annotation, clearing a text selection and falling back to the Hand tool are not (the Find bar Escape tests hit FindBar's own handler)"
+      "status": "covered"
     },
     {
       "id": "shortcut.hand",
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts (h)",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "the H key route and setTool('hand') are never asserted"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF H key chooses the hand tool except while typing in a field"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.select",
