@@ -71,7 +71,7 @@
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={reset}>{t('dialogs.crop.reset')}</Button>
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!valid} onclick={apply} testId="crop-submit">

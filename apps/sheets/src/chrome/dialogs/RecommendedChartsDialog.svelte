@@ -43,8 +43,8 @@
   label={t('dlgRecoTitle')}
   className="recommended-charts-dialog"
   onClose={chrome.closeDialog}
+  title={t('dlgRecoTitle')}
 >
-  <header>{t('dlgRecoTitle')}</header>
   <section class="dialog-body">
     <p class="dialog-note">{t('dlgRecoNote')}</p>
     <div class="recommended-charts-grid">
@@ -63,7 +63,7 @@
       {/each}
     </div>
   </section>
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgClose')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgClose')}</button>
   </div>
 </Dialog>

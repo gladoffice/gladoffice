@@ -233,11 +233,15 @@ it('Docs Svelte root enables insertion dialogs before a formatting dialog has op
   input.value = 'https://example.test'
   input.dispatchEvent(new Event('input', { bubbles: true }))
   flushSync()
-  expect(target.querySelector<HTMLButtonElement>('.modal .btn-primary')?.disabled).toBe(false)
+  expect(
+    target.querySelector<HTMLButtonElement>('.modal .gladoffice-dialog-primary')?.disabled,
+  ).toBe(false)
   controller.setShowLinkModal(false)
   controller.setShowTableModal(true)
   flushSync()
-  expect(target.querySelector<HTMLButtonElement>('.modal .btn-primary')?.disabled).toBe(false)
+  expect(
+    target.querySelector<HTMLButtonElement>('.modal .gladoffice-dialog-primary')?.disabled,
+  ).toBe(false)
 })
 it('Docs Svelte root scopes zoom wheel events to the owning document', async () => {
   const first = await ui()

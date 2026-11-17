@@ -32,7 +32,7 @@ test('Docs File commands and browser shortcuts reach print, export and preferenc
   await frame.getByRole('menuitem', { name: 'Preferences', exact: true }).click()
   const preferences = frame.getByRole('dialog', { name: 'Preferences' })
   await preferences.getByRole('combobox').selectOption('mm')
-  await preferences.getByRole('button', { name: 'Close', exact: true }).click()
+  await preferences.getByRole('button', { name: 'Close', exact: true }).last().click()
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: 'Preferences', exact: true }).click()
   await expect(preferences.getByRole('combobox')).toHaveValue('mm')
@@ -107,7 +107,7 @@ test.describe('during document hydration', () => {
       await expect(frame.locator('.editor-scroll .tiptap')).toContainText(
         'Document command content',
       )
-      await preferences.getByRole('button', { name: 'Close', exact: true }).click()
+      await preferences.getByRole('button', { name: 'Close', exact: true }).last().click()
       await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
       await frame.locator('.gladoffice-file-menu-trigger').click()
       await expect(frame.getByRole('menuitem', { name: /^Print/ })).toBeEnabled()

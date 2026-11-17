@@ -381,7 +381,7 @@
       </div>
     </div>
     <div class="fr-status" role="status">{status}</div>
-    <div class="dialog-actions fr-actions">
+    <div class="fr-actions">
       <button type="button" disabled={findDisabled} onclick={onFindAll}>{t('dlgFrFindAll')}</button>
       <button
         type="button"

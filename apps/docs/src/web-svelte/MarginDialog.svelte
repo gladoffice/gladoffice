@@ -49,7 +49,7 @@
   }
 </script>
 
-<Dialog label={t('ribbonMarginDialogTitle')} {onClose} {returnFocus}>
+<Dialog {lang} label={t('ribbonMarginDialogTitle')} {onClose} {returnFocus}>
   {#each rows as row}
     <div class="modal-row margin-row">
       {#each row as [side, key]}
@@ -88,9 +88,9 @@
     </label>
   </div>
   {#if tooLarge}<div class="modal-error" role="alert">{t('ribbonMarginTooLarge')}</div>{/if}
-  <div class="modal-actions">
-    <button class="btn-ghost" onclick={onClose}>{t('appCancel')}</button>
-    <button class="btn-primary" disabled={!canEdit || tooLarge} onclick={submit}
+  <div class="gladoffice-dialog-actions">
+    <button onclick={onClose}>{t('appCancel')}</button>
+    <button class="gladoffice-dialog-primary" disabled={!canEdit || tooLarge} onclick={submit}
       >{t('appOk')}</button
     >
   </div>

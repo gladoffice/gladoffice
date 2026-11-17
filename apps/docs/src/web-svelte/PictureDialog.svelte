@@ -1,15 +1,18 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import type { Lang } from '@gladoffice/i18n'
   import Dialog from './Dialog.svelte'
   let {
     label,
+    lang,
     onClose,
     returnFocus,
     children,
     crop = false,
   }: {
     label: string
+    lang: Lang
     onClose(): void
     returnFocus?: HTMLElement | null
     children: Snippet
@@ -17,7 +20,7 @@
   } = $props()
 </script>
 
-<Dialog {label} {onClose} {returnFocus} class={`picture-dialog${crop ? ' crop-modal' : ''}`}>
+<Dialog {label} {lang} {onClose} {returnFocus} class={`picture-dialog${crop ? ' crop-modal' : ''}`}>
   <div class="picture-content">{@render children()}</div>
 </Dialog>
 

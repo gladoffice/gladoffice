@@ -22,18 +22,18 @@
 
 <Dialog
   label={t('appDelimitedSaveTitle', { format })}
+  title={t('appDelimitedSaveTitle', { format })}
   className="recovery-dialog"
   onClose={chrome.closeDialog}
 >
   <section class="dialog-body">
-    <div class="recovery-heading"><h2>{t('appDelimitedSaveTitle', { format })}</h2></div>
     <p class="recovery-body">{t('appDelimitedSaveBody', { format })}</p>
     <label><input type="checkbox" bind:checked={remember} /> {t('appDelimitedSaveDontAsk')}</label>
   </section>
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('appDialogCancel')}</button>
-    <button class="secondary" onclick={() => choose('xlsx')}>{t('appDelimitedSaveXlsx')}</button>
-    <button class="primary-action" data-autofocus onclick={() => choose('keep')}>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('appDialogCancel')}</button>
+    <button onclick={() => choose('xlsx')}>{t('appDelimitedSaveXlsx')}</button>
+    <button class="gladoffice-dialog-primary" data-autofocus onclick={() => choose('keep')}>
       {t('appDelimitedSaveKeep', { format })}
     </button>
   </div>

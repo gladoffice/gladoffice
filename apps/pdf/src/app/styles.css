@@ -3,9 +3,10 @@
    component and app rule wins over them) and the full-height frame. Components bring their
    own scoped styles; colours come from src/web/theme.css and the suite tokens. */
 @import './base.css';
-/* the shared form controls (docs/spec/shell.md, UI consistency), inlined so they add no
-   request to the frame's first open */
+/* the shared form controls and dialog frame (docs/spec/shell.md, UI consistency), inlined so
+   they add no request to the frame's first open */
 @import '@gladoffice/ui/form-controls.css';
+@import '@gladoffice/ui/dialog-frame.css';
 
 html,
 body,

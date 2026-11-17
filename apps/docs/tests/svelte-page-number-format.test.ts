@@ -32,7 +32,7 @@ function dialog() {
     target,
     props,
     onApply,
-    apply: () => target.querySelector<HTMLButtonElement>('.btn-primary')!.click(),
+    apply: () => target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click(),
   }
 }
 it('Docs page-number format exposes every existing number format', () => {

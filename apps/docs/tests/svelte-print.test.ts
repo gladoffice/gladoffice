@@ -196,7 +196,9 @@ it('Docs Svelte print scopes pages and releases pending jobs on disposal', async
   )
   ui.button('appPrintTitle').click()
   await tick()
-  expect(ui.target.querySelector<HTMLButtonElement>('button.primary')!.disabled).toBe(true)
+  expect(
+    ui.target.querySelector<HTMLButtonElement>('button.gladoffice-dialog-primary')!.disabled,
+  ).toBe(true)
   expect(other.querySelector('.pv-print-skip')).toBeNull()
   expect(ui.root.querySelectorAll('.pv-print-skip')).toHaveLength(2)
   await ui.dispose()

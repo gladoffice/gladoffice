@@ -43,7 +43,7 @@ test('Docs Insert saves Drop Cap symbols bookmarks references and equations', as
   await bookmarks.getByRole('textbox').fill('InsertAnchor')
   await bookmarks.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(bookmarks.locator('.bookmark-name')).toHaveText('InsertAnchor')
-  await bookmarks.getByRole('button', { name: 'Close', exact: true }).click()
+  await bookmarks.getByRole('button', { name: 'Close', exact: true }).last().click()
   await button('Cross-reference').click()
   await frame.getByRole('dialog').getByRole('button', { name: 'InsertAnchor', exact: true }).click()
   await button('Equation').click()

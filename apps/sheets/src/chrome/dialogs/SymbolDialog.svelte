@@ -168,8 +168,7 @@
   const active = $derived(SYMBOL_CATEGORIES[categoryIndex])
 </script>
 
-<Dialog label={t('dlgSymbolTitle')} onClose={chrome.closeDialog}>
-  <header>{t('dlgSymbolTitle')}</header>
+<Dialog label={t('dlgSymbolTitle')} onClose={chrome.closeDialog} title={t('dlgSymbolTitle')}>
   <div class="dialog-tabs" role="tablist">
     {#each SYMBOL_CATEGORIES as candidate, index (candidate.labelKey)}
       <button
@@ -192,7 +191,7 @@
     </div>
     <p class="dialog-note">{t('dlgSymbolNote')}</p>
   </section>
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgClose')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgClose')}</button>
   </div>
 </Dialog>

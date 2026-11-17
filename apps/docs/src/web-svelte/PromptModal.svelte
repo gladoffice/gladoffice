@@ -76,7 +76,7 @@
   }
 </script>
 
-<Dialog label={title} onClose={close} returnFocus={returnFocus ?? opener}>
+<Dialog {lang} label={title} onClose={close} returnFocus={returnFocus ?? opener}>
   <label>
     {#if inputLabel}{inputLabel}{/if}
     {#if multiline}
@@ -100,9 +100,9 @@
       />
     {/if}
   </label>
-  <div class="modal-actions">
-    <button type="button" class="btn-ghost" onclick={close}>{translate(lang, cancelKey)}</button>
-    <button type="button" class="btn-primary" disabled={!allowed} onclick={submit}
+  <div class="gladoffice-dialog-actions">
+    <button type="button" onclick={close}>{translate(lang, cancelKey)}</button>
+    <button type="button" class="gladoffice-dialog-primary" disabled={!allowed} onclick={submit}
       >{translate(lang, okKey)}</button
     >
   </div>

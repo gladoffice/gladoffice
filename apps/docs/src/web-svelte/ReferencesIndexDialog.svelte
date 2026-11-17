@@ -29,7 +29,7 @@
   }
 </script>
 
-<Dialog label={t('ribbonMarkEntryTitle')} {onClose} {returnFocus}>
+<Dialog {lang} label={t('ribbonMarkEntryTitle')} {onClose} {returnFocus}>
   <label
     ><input
       bind:this={input}
@@ -45,9 +45,9 @@
       }}
     /></label
   >
-  <div class="modal-actions">
-    <button class="btn-ghost" onclick={onClose}>{t('appCancel')}</button><button
-      class="btn-primary"
+  <div class="gladoffice-dialog-actions">
+    <button onclick={onClose}>{t('appCancel')}</button><button
+      class="gladoffice-dialog-primary"
       disabled={disabled || !term.trim()}
       onclick={submit}>{t('appOk')}</button
     >

@@ -20,7 +20,7 @@
   {#if pages && pages.length >= pageCount}
     <p class="warning">{t('dialogs.delete.keepOne')}</p>
   {/if}
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="danger"

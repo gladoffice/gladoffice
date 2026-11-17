@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/shell.md, UI consistency: the Sheets chrome's UI font, focus ring, dialog
 // primary buttons, dialog form controls and the File trigger.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -21,15 +21,55 @@ it('the Sheets chrome draws no focus ring of its own', () => {
   expect(own).toEqual([])
 })
 
-it('the Sheets dialogs fill their primary button with the kind colour', () => {
-  const primary = styles.match(/\.dialog-actions button\.primary,[^{]*\{([^}]*)\}/)
-  expect(primary![1]).toContain('background: var(--accent);')
+it('the Sheets dialogs take the shared dialog frame and no local rule fights it', () => {
+  expect(read('../src/renderer/styles.css')).toMatch(
+    /^[^{]*@import '@gladoffice\/ui\/dialog-frame\.css';/,
+  )
+  const wrapper = read('../src/chrome/dialogs/Dialog.svelte')
+  expect(wrapper).toContain(
+    'class="format-cells-dialog gladoffice-dialog gladoffice-form {className}"',
+  )
+  for (const name of ['header', 'title', 'close'])
+    expect(wrapper).toContain(`gladoffice-dialog-${name}"`)
+  expect(wrapper).toMatch(/<h2 class="gladoffice-dialog-title">\{title\}<\/h2>/)
+  // the card, its title and its footer state none of the frame's values
+  expect(styles.match(/\n\.format-cells-dialog \{([^}]*)\}/)![1]).not.toMatch(
+    /radius|padding|border|shadow|background/,
+  )
+  expect(styles).not.toMatch(/\.format-cells-dialog header/)
+  expect(styles).not.toMatch(/\.dialog-actions(?!-)/)
   expect(styles).not.toContain('--color-btn-primary')
+})
+
+it('every Sheets dialog has a title bar and a footer with the primary last', () => {
+  const dir = new URL('../src/chrome/', import.meta.url)
+  const files = [
+    ...readdirSync(new URL('dialogs/', dir)).map((name) => `dialogs/${name}`),
+    'panels/SelectDataDialog.svelte',
+  ].filter((name) => name.endsWith('Dialog.svelte') && !name.endsWith('LazyDialog.svelte'))
+  expect(files.length).toBeGreaterThanOrEqual(23)
+  for (const name of files) {
+    const source = readFileSync(new URL(name, dir), 'utf8')
+    if (name.endsWith('/Dialog.svelte')) continue
+    // the title bar is the wrapper's: a dialog passes `title`, and draws no header of its own
+    expect(source, name).toMatch(/<Dialog\b[^]*?(\btitle=\{|\{title\})/)
+    expect(source, name).not.toMatch(/<header>|<h2/)
+    expect(source, name).not.toMatch(/class="dialog-actions"/)
+    for (const m of source.matchAll(
+      /<(div|footer) class="gladoffice-dialog-actions">(.*?)<\/\1>/gs,
+    )) {
+      const buttons = [...m[2]!.matchAll(/<button\b[^>]*>/g)].map((b) => b[0])
+      const last = buttons.at(-1) ?? ''
+      // a dialog that only closes has no primary; any primary is the last button
+      expect(buttons.slice(0, -1).join(''), name).not.toContain('gladoffice-dialog-primary')
+      if (/primary/.test(m[2]!)) expect(last, name).toContain('gladoffice-dialog-primary')
+    }
+  }
 })
 
 it('the Sheets dialogs give their native controls the shared form look', () => {
   expect(read('../src/chrome/dialogs/Dialog.svelte')).toContain(
-    'class="format-cells-dialog gladoffice-form {className}"',
+    'gladoffice-dialog gladoffice-form {className}"',
   )
   expect(read('../src/renderer/styles.css')).toContain(
     "@import '@gladoffice/ui/form-controls.css';",
@@ -52,7 +92,10 @@ it('the grid shows white paper behind its transparent cells in a dark interface'
   )
 })
 
-it('the Sheets dialog primary buttons read on the kind colour in both themes', () => {
-  const primary = styles.match(/\.dialog-actions button\.primary,[^{]*\{([^}]*)\}/)
-  expect(primary![1]).toContain('color: var(--surface);')
+it('the Sheets dialog primary buttons take the frame, which fills them with the kind colour', () => {
+  const frame = read('../../../packages/ui/src/dialog-frame.css')
+  expect(frame).toMatch(
+    /gladoffice-dialog-primary\)\s*\{[^}]*background: var\(--accent\);[^}]*color: var\(--on-accent, var\(--surface\)\);/,
+  )
+  expect(styles).not.toMatch(/gladoffice-dialog-primary|primary-action/)
 })

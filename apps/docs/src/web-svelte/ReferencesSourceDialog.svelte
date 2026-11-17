@@ -38,7 +38,7 @@
   }
 </script>
 
-<Dialog label={t('ribbonSourceCreateTitle')} {onClose} {returnFocus}>
+<Dialog {lang} label={t('ribbonSourceCreateTitle')} {onClose} {returnFocus}>
   <label
     >{t('ribbonSourceType')}<select
       aria-label={t('ribbonSourceType')}
@@ -88,9 +88,9 @@
         placeholder="https://…"
       /></label
     >{/if}
-  <div class="modal-actions">
-    <button class="btn-ghost" onclick={onClose}>{t('ribbonCancel')}</button><button
-      class="btn-primary"
+  <div class="gladoffice-dialog-actions">
+    <button onclick={onClose}>{t('ribbonCancel')}</button><button
+      class="gladoffice-dialog-primary"
       disabled={disabled || !values.title.trim()}
       onclick={submit}>{t('ribbonAdd')}</button
     >

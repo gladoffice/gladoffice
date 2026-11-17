@@ -40,8 +40,8 @@
       apply()
     }
   }}
+  title={t('dlgZoomTitle')}
 >
-  <header>{t('dlgZoomTitle')}</header>
   <section class="dialog-body">
     <fieldset class="zoom-choices">
       <legend>{t('dlgZoomMagnification')}</legend>
@@ -99,11 +99,9 @@
       </p>
     {/if}
   </section>
-  <div class="dialog-actions">
-    <button class="secondary" data-command="dialog.zoom.cancel" onclick={chrome.closeDialog}
-      >{t('dlgCancel')}</button
-    >
-    <button class="primary-action" data-command="dialog.zoom.ok" onclick={apply}
+  <div class="gladoffice-dialog-actions">
+    <button data-command="dialog.zoom.cancel" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+    <button class="gladoffice-dialog-primary" data-command="dialog.zoom.ok" onclick={apply}
       >{t('dlgOk')}</button
     >
   </div>

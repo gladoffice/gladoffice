@@ -33,7 +33,7 @@
 
 /* A dialog's layout (shared by the dialogs, which copied these rules before):
    its fields in a column, two fields side by side from 480px, a field's caption and
-   hint, and the action buttons at the end. */
+   hint (the action buttons are the shared dialog frame's `gladoffice-dialog-actions`). */
 .pdf-fields {
   display: flex;
   flex-direction: column;
@@ -62,12 +62,4 @@
   display: block;
   font-size: 11px;
   color: var(--text-tertiary);
-}
-
-.pdf-actions {
-  margin-top: 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.5rem;
 }

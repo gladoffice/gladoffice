@@ -19,14 +19,14 @@
   ] as const
 </script>
 
-<Dialog label={t('appWordCountTitle')} {onClose}>
+<Dialog {lang} label={t('appWordCountTitle')} {onClose}>
   <table class="stats-table">
     <tbody>
       {#each rows as [label, field] (field)}<tr><td>{t(label)}</td><td>{stats[field]}</td></tr
         >{/each}
     </tbody>
   </table>
-  <div class="modal-actions">
-    <button class="btn-primary" onclick={onClose}>{t('appClose')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button class="gladoffice-dialog-primary" onclick={onClose}>{t('appClose')}</button>
   </div>
 </Dialog>

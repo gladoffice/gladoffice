@@ -21,8 +21,7 @@
   }
 </script>
 
-<Dialog label={title} className="slicer-picker" onClose={chrome.closeDialog}>
-  <header>{title}</header>
+<Dialog label={title} className="slicer-picker" onClose={chrome.closeDialog} {title}>
   <p class="dialog-note">
     {t(filter === 'slicer' ? 'dlgSlicerPickNote' : 'dlgTimelinePickNote')}
   </p>
@@ -32,7 +31,7 @@
     {/each}
   </div>
   {#if error}<p class="dialog-note dialog-error" role="alert">{error}</p>{/if}
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
   </div>
 </Dialog>

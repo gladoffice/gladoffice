@@ -20,7 +20,7 @@ test('PDF XFA open notice does not warn about rewriting an untouched byte-preser
   const frame = await openPdf(page, path)
   const notice = frame.getByRole('dialog', { name: 'XFA form', exact: true })
   await expect(notice).toContainText('AcroForm fields only')
-  await notice.getByRole('button', { name: 'Close', exact: true }).click()
+  await notice.getByRole('button', { name: 'Close', exact: true }).last().click()
   const saved = await saveDownload(page, info, 'unchanged.pdf')
   expect(new Uint8Array(saved.bytes)).toEqual(bytes)
   await expect(frame.getByRole('dialog', { name: 'Save this XFA form?' })).toHaveCount(0)
@@ -35,6 +35,7 @@ test('PDF XFA user-save cancellation preserves the draft and a later accepted Sa
   await frame
     .getByRole('dialog', { name: 'XFA form', exact: true })
     .getByRole('button', { name: 'Close', exact: true })
+    .last()
     .click()
   await frame.getByTestId('fill-0-0').fill('Ada')
   await frame.getByTestId('fill-0-0').press('Enter')

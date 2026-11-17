@@ -118,7 +118,13 @@
   }
 </script>
 
-<PictureDialog label={t('ribbonCrop')} onClose={cancel} returnFocus={props.returnFocus} crop>
+<PictureDialog
+  label={t('ribbonCrop')}
+  lang={props.lang}
+  onClose={cancel}
+  returnFocus={props.returnFocus}
+  crop
+>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div onkeydown={keydown}>
     <div class="picture-preview">
@@ -193,9 +199,11 @@
       {/if}
     </div>
     <div class="picture-hint">{t('ribbonCropHint')}</div>
-    <div class="modal-actions">
+    <div class="gladoffice-dialog-actions">
       <button onclick={cancel}>{t('ribbonCancel')}</button>
-      <button class="primary" onclick={apply} {disabled}>{t('ribbonApply')}</button>
+      <button class="gladoffice-dialog-primary" onclick={apply} {disabled}
+        >{t('ribbonApply')}</button
+      >
     </div>
   </div>
 </PictureDialog>

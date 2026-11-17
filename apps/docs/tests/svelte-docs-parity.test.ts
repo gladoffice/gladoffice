@@ -260,7 +260,7 @@ it('Docs page-number format retains its draft and captured section across langua
   flushSync()
   expect(view.controller.activeSection).toBe(1)
   expect(input.disabled).toBe(false)
-  click(dialog.querySelector<HTMLButtonElement>('.btn-primary')!)
+  click(dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!)
   const sections = readSections(await parseDocx((await view.controller.serializeDocument()).bytes))
   expect(sections.map((section) => [section.pageNumberFmt, section.pageNumberStart])).toEqual([
     ['lowerRoman', 11],
@@ -286,7 +286,9 @@ it.each(['a replaced document', 'read mode'] as const)(
     flushSync()
     const currentDialog = view.target.querySelector<HTMLElement>('[role="dialog"]')
     if (currentDialog)
-      expect(currentDialog.querySelector<HTMLButtonElement>('.btn-primary')!.disabled).toBe(true)
+      expect(
+        currentDialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.disabled,
+      ).toBe(true)
     apply()
     flushSync()
     const sections = readSections(

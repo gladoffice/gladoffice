@@ -54,7 +54,7 @@ async function mount(partial: Partial<Props>) {
   // Each hash takes ~1 s alone but far longer while the whole suite runs in
   // parallel, so this file allows 60 s per test and polls for nearly that.
   const submit = async (done: () => boolean) => {
-    await click(host.querySelector('.btn-primary')!)
+    await click(host.querySelector('.gladoffice-dialog-primary')!)
     const start = Date.now()
     while (!done() && Date.now() - start < 55_000) {
       await new Promise((r) => setTimeout(r, 10))

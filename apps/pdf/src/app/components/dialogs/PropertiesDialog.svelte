@@ -104,7 +104,7 @@
         <dd>{security.signatures}</dd>
       </dl>
     </div>
-    <div class="pdf-actions">
+    <div class="gladoffice-dialog-actions">
       <Button onclick={onClose}>{t('common.cancel')}</Button>
       <Button variant="primary" onclick={submit} testId="prop-submit">
         {t('common.ok')}

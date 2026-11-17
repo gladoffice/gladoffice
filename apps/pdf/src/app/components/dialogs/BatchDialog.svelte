@@ -253,8 +253,13 @@
       </p>
     {/if}
   </div>
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
+    {#if result}
+      <Button disabled={exporting} onclick={download} testId="batch-download">
+        {t('batch.download')}
+      </Button>
+    {/if}
     {#if running}
       <Button onclick={() => abort?.abort()}>{t('common.cancel')}</Button>
     {:else}
@@ -265,11 +270,6 @@
         testId="batch-run"
       >
         {t('batch.run')}
-      </Button>
-    {/if}
-    {#if result}
-      <Button disabled={exporting} onclick={download} testId="batch-download">
-        {t('batch.download')}
       </Button>
     {/if}
   </div>

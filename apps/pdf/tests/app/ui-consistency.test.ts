@@ -49,11 +49,58 @@ it('the PDF editor draws no focus ring of its own but the inset one on the page 
   expect(stage).toContain('outline-offset: -2px');
 });
 
-it('the Page size and N-up dialogs fill their primary button with the kind colour', () => {
-  const css = read('web-svelte/PageToolsDialog.svelte');
-  expect(css).toMatch(/button\.primary \{[^}]*background: var\(--accent\);/);
-  expect(css).not.toContain('--color-btn-primary');
-  expect(read('web-svelte/XfaWarning.svelte')).not.toContain('--color-btn-primary');
+it('the PDF dialogs take the shared dialog frame and no local rule fights it', () => {
+  expect(read('app/styles.css')).toMatch(/^[^{]*@import '@gladoffice\/ui\/dialog-frame\.css';/);
+  // the wrapper's card, title bar and close button are the frame's
+  const modal = read('app/components/dialogs/Modal.svelte');
+  expect(modal).toContain("'gladoffice-dialog'");
+  expect(modal).toContain('class="gladoffice-dialog-header"');
+  expect(modal).toContain('class="gladoffice-dialog-title"');
+  expect(modal).toContain('class="gladoffice-dialog-close"');
+  const modalCss = modal.slice(modal.indexOf('<style>'));
+  for (const value of ['border-radius', 'padding:', 'box-shadow', 'background', 'border-style'])
+    expect(modalCss.replace(/\.sr-only \{[^}]*\}/, ''), value).not.toContain(value);
+  // the dialogs that bypass the wrapper take it too, with a close button
+  for (const path of [
+    'web-svelte/PageToolsDialog.svelte',
+    'web-svelte/XfaWarning.svelte',
+    'web-svelte/CjkRegionMenu.svelte',
+    'web-svelte/ImageTools.svelte',
+  ]) {
+    const source = read(path);
+    expect(source, path).toMatch(/class="[^"]*\bgladoffice-dialog\b/);
+    expect(source, path).toContain('class="gladoffice-dialog-close"');
+    expect(source, path).toContain('class="gladoffice-dialog-actions"');
+    expect(source, path).toContain('class="gladoffice-dialog-primary"');
+    expect(source.slice(source.indexOf('<style>')), path).not.toMatch(
+      /box-shadow: var\(--shadow-modal|button\.primary|\.confirm|--color-btn-primary/,
+    );
+  }
+  expect(read('app/components/dialogs/form.css')).not.toContain('.pdf-actions');
+  expect(read('app/components/dialogs/Button.svelte')).toContain('gladoffice-dialog-primary');
+});
+
+it('every PDF dialog footer is the shared actions row with the primary last', () => {
+  let rows = 0;
+  for (const [path, source] of styles(src)) {
+    if (!path.endsWith('.svelte')) continue;
+    const raw = read(path);
+    expect(raw, path).not.toContain('pdf-actions');
+    for (const m of raw.matchAll(
+      /<(div|footer)\b[^>]*class="[^"]*gladoffice-dialog-actions[^"]*"[^>]*>(.*?)<\/\1>/gs,
+    )) {
+      rows++;
+      // a primary is the last button of its branch: a later button follows an {:else} or {/if}
+      const body = m[2]!;
+      for (const primary of body.matchAll(/variant="primary"|gladoffice-dialog-primary/g)) {
+        const rest = body.slice(primary.index);
+        const next = rest.search(/<(Button|button)\b/);
+        if (next >= 0) expect(rest.slice(0, next), path).toMatch(/\{:else|\{\/if\}/);
+      }
+    }
+    void source;
+  }
+  expect(rows).toBeGreaterThanOrEqual(30);
 });
 
 it('the PDF menus take the shared menu look with a neutral hover', () => {
@@ -99,6 +146,10 @@ it('the PDF File button and primary buttons read 4.5:1 at rest, hover and open i
     expect(contrast(surface[1]!, fill)).toBeGreaterThanOrEqual(4.5);
   for (const dialog of ['web-svelte/PageToolsDialog.svelte', 'web-svelte/XfaWarning.svelte'])
     expect(read(dialog)).not.toContain('--pdf-on-accent');
+  // the frame paints the primary with --accent on --on-accent (else --surface)
+  expect(readFileSync(resolve('../../packages/ui/src/dialog-frame.css'), 'utf8')).toMatch(
+    /gladoffice-dialog-primary\)\s*\{[^}]*background: var\(--accent\);[^}]*var\(--surface\)/,
+  );
 });
 
 it('the PDF ribbon selects take the shared form look and the label spacer holds no glyph', () => {
