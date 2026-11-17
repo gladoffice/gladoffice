@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import type { ComponentProps } from 'svelte'
+  import GalleryFilterSelect from '@gladoffice/ui/svelte/GalleryFilterSelect.svelte'
+  import GalleryFilterToggle from '@gladoffice/ui/svelte/GalleryFilterToggle.svelte'
   import { t } from '../i18n'
   import { TEMPLATE_FACETS } from './facets'
   import ChoiceFilter from './ChoiceFilter.svelte'
@@ -82,28 +84,22 @@
   <SizeFilter options={sizeChoices} bind:value={() => size, (value) => set({ size: value })} />
   {#each facetFilters as { id, filter, options } (id)}
     {#if filter.control === 'select'}
-      <select
-        value={choice(id)}
-        onchange={(event) => setChoice(id, event.currentTarget.value)}
-        aria-label={t(filter.label)}
-        title={t(filter.label)}
-        class="filter-select"
-      >
-        {#each options as option (option.value)}
-          <option value={option.value}>{option.raw ? option.label : t(option.label)}</option>
-        {/each}
-      </select>
+      <GalleryFilterSelect
+        bind:value={() => choice(id), (value) => setChoice(id, value)}
+        options={options.map((option) => ({
+          value: option.value,
+          label: option.raw ? option.label : t(option.label),
+        }))}
+        label={t(filter.label)}
+      />
     {:else if filter.control === 'toggle'}
-      <label class="filter-toggle">
-        <input
-          type="checkbox"
-          checked={choice(id) !== filter.any}
-          onchange={(event) =>
-            setChoice(id, event.currentTarget.checked ? options[0]!.value : filter.any)}
-          class="check"
-        />
-        {t(options[0]!.label)}
-      </label>
+      <GalleryFilterToggle
+        bind:checked={
+          () => choice(id) !== filter.any,
+          (on) => setChoice(id, on ? options[0]!.value : filter.any)
+        }
+        label={t(options[0]!.label)}
+      />
     {/if}
   {/each}
   {#if scopeAuthors.length > 1}
@@ -200,48 +196,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-  }
-
-  .filter-select {
-    max-width: 100%;
-    min-width: 0;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.75rem;
-    padding-block: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    color: var(--color-ink-700);
-    outline-style: none;
-  }
-
-  .filter-select:focus {
-    border-color: var(--color-brand-400);
-  }
-
-  .filter-toggle {
-    display: flex;
-    cursor: pointer;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.75rem;
-    padding-block: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    color: var(--color-ink-700);
-  }
-
-  .check {
-    accent-color: var(--color-brand-600);
   }
 
   .author-groups {

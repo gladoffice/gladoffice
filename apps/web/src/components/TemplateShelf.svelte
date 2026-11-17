@@ -14,6 +14,7 @@
   import type { Snippet } from 'svelte'
   import { untrack } from 'svelte'
   import '@gladoffice/artboard/styles.css'
+  import '@gladoffice/ui/gallery-dialog.css'
   import {
     GALLERY_DEFAULTS,
     TemplateStrip,
@@ -324,7 +325,7 @@
 
 <dialog
   id="template-gallery"
-  class="shell-dialog template-dialog"
+  class="shell-dialog gallery-dialog"
   aria-label={t('templateGallery')}
   bind:this={dialog}
   onclose={() => {
@@ -335,12 +336,12 @@
 >
   <!-- the gallery's own heading names it -->
   <button
-    class="icon-button template-dialog-close"
+    class="icon-button gallery-dialog-close"
     aria-label={t('close')}
     onclick={() => dialog?.close()}>{@html trustedHtml(icon('close'))}</button
   >
   {#if galleryOpen}
-    <div class="gladoffice-artboard template-gallery-body">
+    <div class="gladoffice-artboard gallery-dialog-body template-gallery-body">
       {#await dialogs then module}
         {#if module}
           <module.TemplateGallery
