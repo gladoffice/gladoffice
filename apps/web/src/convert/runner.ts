@@ -13,6 +13,11 @@ import { currentLang, t } from '../i18n/runtime.svelte'
 import { pageEditors } from '../page-editors'
 import { PDF_PICTURE_START } from '../convert-plan'
 import type { targetsFor } from '@gladoffice/platform/conversions'
+import {
+  exportSettingsFor,
+  type ExportOptionGroup,
+  type ExportSettings,
+} from '@gladoffice/platform/export-settings'
 
 /** one kind and target `targetsFor` gives for a file */
 type ConversionChoice = ReturnType<typeof targetsFor>[number]
@@ -33,6 +38,8 @@ interface ConvertSettings {
   pdf?: { pageSize: 'fit' | 'a4' | 'letter'; margin: number }
   /** sound → MP3 or Ogg, kbit/s */
   bitrate?: number
+  /** a former dialog export's options, per option group (conversions.md 10.7) */
+  export?: Partial<Record<ExportOptionGroup, ExportSettings>>
 }
 
 interface ConvertedFile extends BatchFile {
@@ -52,6 +59,8 @@ interface ConvertOptions {
   signal?: AbortSignal
   /** the file being converted (from 1) of how many, painted before it is read */
   progress?: (current: number, total: number, name: string) => void
+  /** the running file's export progress (pages or frames), when the export reports it */
+  fileProgress?: (done: number, total?: number) => void
   settings?: ConvertSettings
   /** the hidden host's limits (default 3 minutes to open, 2 without progress) */
   mountTimeoutMs?: number
@@ -88,15 +97,27 @@ export async function convertFiles(
       })
       continue
     }
+    // a video in a browser without WebCodecs' encoder: skipped before its editor opens
+    if (choice.target.needs === 'video-encoder' && typeof VideoEncoder === 'undefined') {
+      result.skipped.push({ name: job.file.name, reason: t('convertReasonNoVideo') })
+      continue
+    }
     try {
       const out = await convertOne(job.file, choice, settings, options, batch)
+      const { ext } = choice.target
+      // several pages as pictures, or a folder, come as a zip: `deck-jpg.zip`
+      const zipped = out.mimeType === 'application/zip' && ext !== 'zip'
       result.files.push({
-        name: batch.uniqueName(stemOf(job.file.name), choice.target.ext, taken),
+        name: zipped
+          ? batch.uniqueName(`${stemOf(job.file.name)}-${ext}`, 'zip', taken)
+          : batch.uniqueName(stemOf(job.file.name), ext, taken),
         bytes: out.bytes,
         mimeType: out.mimeType,
         ...(out.notes?.length ? { notes: out.notes } : {}),
       })
     } catch (error) {
+      // Cancel aborted the running file: nothing to report, nothing is exported
+      if (signal?.aborted) break
       result.skipped.push({ name: job.file.name, reason: reasonFor(error, choice) })
     }
   }
@@ -181,6 +202,8 @@ async function convertOne(
     kind,
     {
       lang: currentLang(),
+      // Cancel disposes the host at once, even in the middle of a long export
+      ...(options.signal ? { signal: options.signal } : {}),
       ...(pageEditor ? { pageEditor } : {}),
       ...(options.mountTimeoutMs !== undefined ? { mountTimeoutMs: options.mountTimeoutMs } : {}),
       ...(options.idleMs !== undefined ? { idleMs: options.idleMs } : {}),
@@ -202,7 +225,15 @@ async function convertOne(
     } else {
       // asked straight away: the host waits while the editor is not ready or busy, and an
       // export it does not offer comes back `unsupported`
-      out = await editor.exportAs(target.id)
+      // a former dialog export takes its group's chosen values (10.7), the rest their starts
+      const { fileProgress } = options
+      const given =
+        target.options && exportSettingsFor(target.options, settings.export?.[target.options])
+      out = await (given
+        ? editor.exportAs(target.id, fileProgress, given)
+        : fileProgress
+          ? editor.exportAs(target.id, fileProgress)
+          : editor.exportAs(target.id))
     }
     const notes = [...editor.notes, ...(out.notices ?? [])]
     return { bytes: out.bytes, mimeType: out.mimeType, ...(notes.length ? { notes } : {}) }
