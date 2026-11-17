@@ -286,12 +286,10 @@ for (const width of [1280, 768, 390])
               }
             })
           const focusEffect = await effects()
-          if (kind === 'docs') {
-            // the browser's own focus ring (Chromium: auto 1px; WebKit: 3px auto)
-            expect(focusEffect.outline).toMatch(/\bauto\b/)
-            expect(focusEffect.outlineOffset).toBe('0px')
-            expect(focusEffect.filter).toBe('none')
-          }
+          // the suite's one focus ring: 2 px of the kind colour, offset 2 (shell.md, UI consistency)
+          expect(focusEffect.outline).toMatch(/\bsolid 2px\b/)
+          expect(focusEffect.outlineOffset).toBe('2px')
+          expect(focusEffect.filter).toBe('none')
           await page.keyboard.press('ArrowUp')
           await expect(menu.locator('button:not(:disabled), a[href]').last()).toBeFocused()
           await page.keyboard.press('Tab')
