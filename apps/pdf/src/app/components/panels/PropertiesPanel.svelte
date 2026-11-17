@@ -145,8 +145,15 @@
                     class="number-input"
                     defaultValue={Math.round(image.bounds[key] * 100) / 100}
                     onblur={(event) => {
-                      const n = Number(event.currentTarget.value);
-                      if (Number.isFinite(n) && Math.abs(n - image.bounds[key]) > 1e-3)
+                      const field = event.currentTarget;
+                      const n = field.value.trim() === '' ? NaN : Number(field.value);
+                      const size = key === 'width' || key === 'height';
+                      // empty, non-numeric or a non-positive size: show the value again
+                      if (!Number.isFinite(n) || (size && n <= 0)) {
+                        field.value = String(Math.round(image.bounds[key] * 100) / 100);
+                        return;
+                      }
+                      if (Math.abs(n - image.bounds[key]) > 1e-3)
                         editorStore.dispatch(
                           new SetImageTransformCommand({
                             pageIndex,

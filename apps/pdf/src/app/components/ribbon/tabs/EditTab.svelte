@@ -47,7 +47,7 @@
   import { selectionActions } from '@/app/editor/selection-actions';
   import { editActions } from '@/app/editor/edit-actions';
   import { toCssHex } from '@/engine/text/model/Color';
-  import { flipBold } from '@/engine/text/util/fontFamily';
+  import { familyOf, flipBold } from '@/engine/text/util/fontFamily';
   import { viewStore } from '@/app/stores/viewStore';
 
   const FONT_SIZES = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72];
@@ -76,7 +76,8 @@
   const tool = $derived(view.current.tool);
   const setTool = viewStore.getState().setTool;
   const ts = $derived(c.state);
-  const boldTarget = $derived(ts.fontFamily ? flipBold(ts.fontFamily, !ts.bold) : null);
+  // The toolbar's family is the run's font id ("base14:Helvetica"); flip its family name.
+  const boldTarget = $derived(ts.fontFamily ? flipBold(familyOf(ts.fontFamily), !ts.bold) : null);
   const noRuns = $derived(!c.hasRunSelection);
   const noImages = $derived(!c.hasImageSelection);
 </script>

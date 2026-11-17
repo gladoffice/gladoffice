@@ -11,7 +11,9 @@ afterEach(() => {
 
 function listen() {
   const calls = { escape: vi.fn(), remove: vi.fn(), undo: vi.fn() };
-  const store = { selection: { value: { runIds: ['run'], imageIds: [] } } } as unknown as EditorStore;
+  const store = {
+    selection: { value: { runIds: ['run'], imageIds: [] } },
+  } as unknown as EditorStore;
   stop = listenEditorKeyboardShortcuts({
     store,
     onUndo: calls.undo,
@@ -20,9 +22,6 @@ function listen() {
     onDelete: calls.remove,
     onDuplicate: () => {},
     onSelectAll: () => {},
-    onToggleHelp: () => {},
-    onOpenFind: () => {},
-    onFindNext: () => {},
     onEscape: calls.escape,
     onMergeSelection: () => {},
   });

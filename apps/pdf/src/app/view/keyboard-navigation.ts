@@ -40,12 +40,16 @@ export function navigationAction(
   event: KeyboardEvent,
   context: NavigationContext,
 ): NavigationAction | null {
+  const edgeKey = event.key === 'Home' || event.key === 'End';
+  // Edit mode keeps the page keys (Page Up/Down, Home/End, Ctrl+Home/End); a caret in a
+  // text run is an editable target, so they stay with the text there.
+  const pageKey = edgeKey || event.key === 'PageUp' || event.key === 'PageDown';
+  const mod = event.ctrlKey || event.metaKey;
   if (
     !context.pageCount ||
-    context.editing ||
+    (context.editing && !pageKey) ||
     hasKeyboardOwner(event, context.dialogOpen) ||
-    event.ctrlKey ||
-    event.metaKey ||
+    (mod && !(context.editing && edgeKey)) ||
     event.altKey
   )
     return null;

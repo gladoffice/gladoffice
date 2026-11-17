@@ -3,13 +3,7 @@
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 // Modified by GladOffice.
 import type { EditorStore } from '@/engine/text/store/EditorStore';
-import {
-  findVisiblePageIndex,
-  isFocusInContentEditable,
-  isFocusInFormField,
-  pageElements,
-} from '@/engine/text/util/dom';
-import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view';
+import { isFocusInContentEditable, isFocusInFormField } from '@/engine/text/util/dom';
 
 interface KeyboardShortcutCallbacks {
   store: EditorStore;
@@ -19,9 +13,6 @@ interface KeyboardShortcutCallbacks {
   onDelete: () => void;
   onDuplicate: () => void;
   onSelectAll: () => void;
-  onToggleHelp: () => void;
-  onOpenFind: () => void;
-  onFindNext: (reverse: boolean) => void;
   onEscape: () => void;
   onMergeSelection: () => void;
 }
@@ -50,9 +41,6 @@ export function listenEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
     onDelete,
     onDuplicate,
     onSelectAll,
-    onToggleHelp,
-    onOpenFind,
-    onFindNext,
     onEscape,
     onMergeSelection,
   } = cbs;
@@ -102,15 +90,9 @@ export function listenEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
         e.preventDefault();
         onSelectAll();
         return;
-      // c / x / v are deliberately NOT handled here.
-      case 'f':
-        e.preventDefault();
-        onOpenFind();
-        return;
-      case 'g':
-        e.preventDefault();
-        onFindNext(e.shiftKey);
-        return;
+      // c / x / v are deliberately NOT handled here, and neither are f (the viewer's
+      // Find bar takes it) and g: the PDF editor has no find-next of its own, so the
+      // browser keeps it (docs/spec/pdf-reading-ui.md, Edit-mode keys).
       case 'm':
         if (store.selection.value.runIds.length < 2) return;
         e.preventDefault();
@@ -124,17 +106,7 @@ export function listenEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
 
   function onPlainKey(e: KeyboardEvent) {
     if (e.ctrlKey || e.metaKey || e.altKey || ownedElsewhere(e)) return;
-    if (e.key === '?' || e.key === 'F1') {
-      if (isFocusInContentEditable()) return;
-      e.preventDefault();
-      onToggleHelp();
-      return;
-    }
-    if (e.key === 'F3') {
-      e.preventDefault();
-      onFindNext(e.shiftKey);
-      return;
-    }
+    // ? / F1 (no shortcut overlay) and F3 (no find-next) stay the browser's.
     if (e.key === 'Escape') {
       if (isFocusInContentEditable()) return;
       e.preventDefault();
@@ -151,33 +123,10 @@ export function listenEditorKeyboardShortcuts(cbs: KeyboardShortcutCallbacks) {
     }
   }
 
-  function onPageNav(e: KeyboardEvent) {
-    if (isFocusInContentEditable() || ownedElsewhere(e)) return;
-    const isHome = e.key === 'Home' && (e.ctrlKey || e.metaKey);
-    const isEnd = e.key === 'End' && (e.ctrlKey || e.metaKey);
-    if (e.key !== 'PageDown' && e.key !== 'PageUp' && !isHome && !isEnd) {
-      return;
-    }
-    if (store.getState().pageCount === 0) return;
-    const pages = pageElements();
-    if (pages.length === 0) return;
-    const current = findVisiblePageIndex();
-    let target = current;
-    if (e.key === 'PageDown') target = Math.min(pages.length - 1, current + 1);
-    else if (e.key === 'PageUp') target = Math.max(0, current - 1);
-    else if (isHome) target = 0;
-    else if (isEnd) target = pages.length - 1;
-    if (target === current) return;
-    e.preventDefault();
-    scrollIntoViewGently(pages[target], { block: 'start' });
-  }
-
   window.addEventListener('keydown', onMetaKey);
   window.addEventListener('keydown', onPlainKey);
-  window.addEventListener('keydown', onPageNav);
   return () => {
     window.removeEventListener('keydown', onMetaKey);
     window.removeEventListener('keydown', onPlainKey);
-    window.removeEventListener('keydown', onPageNav);
   };
 }

@@ -15,29 +15,3 @@ export function isFocusInFormField(): boolean {
   const tag = el.tagName;
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
-
-// Find the page index whose midpoint is closest to the viewport's vertical
-// centre.
-export function findVisiblePageIndex(): number {
-  const pages = pageElements();
-  if (pages.length === 0) return 0;
-  const midY = window.innerHeight / 2;
-  let best = 0;
-  let bestDist = Number.POSITIVE_INFINITY;
-  pages.forEach((el, i) => {
-    const rect = el.getBoundingClientRect();
-    const dist = Math.abs(rect.top + rect.height / 2 - midY);
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = i;
-    }
-  });
-  return best;
-}
-
-/** All real page surfaces in DOM order, skipping placeholders/error tiles. */
-export function pageElements(): HTMLElement[] {
-  return Array.from(
-    document.querySelectorAll<HTMLElement>('[data-testid^="pdf-editor-page-"]'),
-  ).filter((el) => /^pdf-editor-page-\d+$/.test(el.dataset.testid ?? ''));
-}
