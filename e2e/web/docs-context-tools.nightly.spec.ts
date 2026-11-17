@@ -7,7 +7,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx, IMAGE_PARAGRAPH_XML } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
-import { clickRibbonButton } from './docs-ribbon-helpers'
 
 test.setTimeout(120_000)
 
@@ -77,15 +76,15 @@ test('Docs context Paragraph… opens the Paragraph dialog and its OK formats th
   )
   const paragraph = content.getByText('Centre this paragraph', { exact: true })
   await paragraph.click({ button: 'right' })
-  await frame.locator('.ctx-menu').getByRole('menuitem', { name: 'Paragraph…' }).click()
-  const dialog = frame.getByRole('dialog', { name: 'Paragraph', exact: true })
+  await frame.locator('[data-command="context.paragraph"]').click()
+  const dialog = frame.locator('[role="dialog"]:has([data-command="dialog.paragraph"])')
   await expect(dialog).toBeVisible()
-  await dialog.getByRole('combobox', { name: 'Alignment', exact: true }).click()
-  await dialog.locator('.gs-dd-item[data-value="center"]').click()
-  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
+  await dialog.locator('[data-field="align"]').click()
+  await dialog.locator('[role="option"][data-value="center"]').click()
+  await dialog.locator('[data-command="dialog.paragraph"]').click()
   await expect(dialog).toHaveCount(0)
   await expect(content.locator('p').first()).toHaveCSS('text-align', 'center')
-  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(content.locator('p').first()).not.toHaveCSS('text-align', 'center')
 })
 
@@ -100,8 +99,8 @@ test('Docs context Hyperlink… links the selected text through the Hyperlink di
   const text = content.getByText('Visit the site today', { exact: true })
   await text.dblclick()
   await text.click({ button: 'right' })
-  await frame.locator('.ctx-menu').getByRole('menuitem', { name: 'Hyperlink…' }).click()
-  const address = frame.locator('.modal input[placeholder="https://…"]')
+  await frame.locator('[data-command="context.link"]').click()
+  const address = frame.locator('[data-field="link-address"]')
   await expect(address).toBeVisible()
   await address.fill('https://example.test/coverage')
   await address.press('Enter')
@@ -122,9 +121,9 @@ test('Docs context Update Field refreshes a stale field result and undo restores
   const field = content.locator('[data-instr-field]')
   await expect(field).toHaveText('stale.docx')
   await field.click({ button: 'right' })
-  await frame.locator('.ctx-menu').getByRole('menuitem', { name: 'Update Field' }).click()
+  await frame.locator('[data-command="context.updateField"]').click()
   await expect(field).toHaveText('Context field.docx')
-  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(field).toHaveText('stale.docx')
 })
 
@@ -132,7 +131,7 @@ test('Docs context Save Image As saves the picture bytes', async ({ page }, test
   const { frame, picture, base64 } = await openPicture(page)
   await picture.click({ button: 'right' })
   const next = page.waitForEvent('download')
-  await frame.locator('.ctx-menu').getByRole('menuitem', { name: 'Save Image As…' }).click()
+  await frame.locator('[data-command="context.saveImage"]').click()
   const download = await next
   const path = testInfo.outputPath('context-picture.png')
   await download.saveAs(path)
@@ -145,10 +144,7 @@ test('Docs context Edit image in a new tab opens the picture in a linked Picture
   const { frame, picture } = await openPicture(page)
   await picture.click()
   await picture.click({ button: 'right' })
-  await frame
-    .locator('.ctx-menu')
-    .getByRole('menuitem', { name: 'Edit image in a new tab', exact: true })
-    .click()
+  await frame.locator('[data-command="context.editPictureInTab"]').click()
   const root = await editor(page, 'image')
   await expect(root.locator('[data-pe-canvas]')).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('.png')
@@ -165,7 +161,7 @@ test('Docs Replace Image puts the picked picture in place, saves it and undo res
   await picture.click()
   const tab = frame.getByTestId('docs-picture-format')
   const chooser = page.waitForEvent('filechooser')
-  await tab.getByRole('button', { name: 'Replace Image', exact: true }).click()
+  await tab.locator('[data-command="picture.ribbonReplacePicture"]').click()
   await (
     await chooser
   ).setFiles({ name: 'red.png', mimeType: 'image/png', buffer: Buffer.from(RED_PNG, 'base64') })
@@ -173,7 +169,7 @@ test('Docs Replace Image puts the picked picture in place, saves it and undo res
   const saved = await saveDownload(page, testInfo, 'replaced-picture.docx')
   const image = (await parseDocx(saved.bytes)).blocks.find((block) => block.type === 'image')!
   expect(image.imageDataUrl).toBe(`data:image/png;base64,${RED_PNG}`)
-  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(picture).toHaveAttribute('src', before!)
 })
 
@@ -191,15 +187,12 @@ test('Docs Table Layout View Gridlines draws dashed cell outlines and turns them
   )
   const cell = content.locator('table td').first()
   await content.getByText('G1', { exact: true }).click()
-  await frame
-    .locator('.ribbon-tabs')
-    .getByRole('tab', { name: 'Table Layout', exact: true })
-    .click()
+  await frame.locator('[data-ribbon-tab="tableLayout"]').click()
   const style = () => cell.evaluate((el) => getComputedStyle(el).outlineStyle)
   const before = await style()
-  await clickRibbonButton(frame, 'View Gridlines')
+  await frame.locator('[data-command="table-layout.ribbonViewGridlines"]').click()
   await expect.poll(style).toBe('dashed')
-  await clickRibbonButton(frame, 'View Gridlines')
+  await frame.locator('[data-command="table-layout.ribbonViewGridlines"]').click()
   await expect.poll(style).toBe(before)
   expect(before).not.toBe('dashed')
 })

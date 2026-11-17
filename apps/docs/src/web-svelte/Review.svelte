@@ -61,6 +61,7 @@
     class:active
     class="rb-big"
     data-review-command={label}
+    data-command={`review.${label}`}
     {disabled}
     data-tip={tip}
     aria-pressed={active}
@@ -84,6 +85,7 @@
     class:active
     class="rb-big"
     data-review-command={label}
+    data-opens={`review.${label}`}
     {disabled}
     data-tip={tip}
     aria-expanded={props.dropdown === id}
@@ -105,6 +107,7 @@
     {#if props.aiAvailable}
       <button
         class="rb-big gladoffice-ai"
+        data-command="review.editor"
         disabled={!loaded || props.readOnly || props.isProtected}
         data-tip={`${t('ribbonEditorTip')} — ${t('ribbonAiCreditNote')}`}
         onclick={() => rewrite('docs.proofread', 'docs.proofread-selection')}
@@ -150,6 +153,7 @@
           disabled={!loaded || props.readOnly || props.isProtected}
           data-tip={`${t('ribbonTranslateTip')} — ${t('ribbonAiCreditNote')}`}
           aria-expanded={props.dropdown === 'translate'}
+          data-opens="review.translate"
           aria-haspopup="menu"
           onclick={() => {
             if (props.aiAvailable && loaded && !props.readOnly && !props.isProtected)
@@ -178,6 +182,8 @@
           <div data-rb-panel="" class="layout-menu">
             {#each TRANSLATE_LANGS as { code } (code)}
               <button
+                data-command="review.translate"
+                data-value={code}
                 disabled={!loaded || props.readOnly || props.isProtected}
                 onclick={() => {
                   close()
@@ -213,11 +219,13 @@
       {#if props.dropdown === 'deleteComment'}
         <div data-rb-panel="" class="layout-menu">
           <button
+            data-command="review.ribbonDeleteComment"
             disabled={!commentWritable || !props.commentAtCaret}
             onclick={() => command(commentWritable && props.commentAtCaret, props.onDeleteComment)}
             >{t('ribbonDeleteComment')}</button
           >
           <button
+            data-command="review.delete-resolved-comments"
             disabled={!commentWritable || props.resolvedCommentCount === 0}
             onclick={() =>
               command(commentWritable && props.resolvedCommentCount > 0, () =>
@@ -225,6 +233,7 @@
               )}>{t('ribbonDeleteResolvedComments')}</button
           >
           <button
+            data-command="review.delete-all-comments"
             disabled={!commentWritable || props.commentCount === 0}
             onclick={() =>
               command(commentWritable && props.commentCount > 0, () =>
@@ -258,6 +267,7 @@
     {#if props.aiAvailable}
       <button
         class="rb-big gladoffice-ai"
+        data-command="review.ai-comments"
         disabled={!commentWritable || props.openCommentCount === 0}
         data-tip={`${t('ribbonAiCommentsTip', { count: props.openCommentCount })} — ${t('ribbonAiCreditNote')}`}
         onclick={() => {
@@ -311,6 +321,8 @@
         <div data-rb-panel="" class="layout-menu">
           {#each modes as [mode, label] (mode)}
             <button
+              data-command="review.ribbonRevDisplay"
+              data-value={mode}
               disabled={!loaded}
               onclick={() => command(loaded, () => props.onRevisionDisplay(mode))}
               >{t(label)}{props.revisionDisplay === mode ? ' ✓' : ''}</button
@@ -334,6 +346,7 @@
           <div data-rb-panel="" class="layout-menu">
             {#each [false, true] as all (all)}
               <button
+                data-command={`review.${kind}-${all ? 'all' : 'one'}`}
                 disabled={!revisionWritable || props.revisionCount === 0}
                 onclick={() =>
                   command(revisionWritable && props.revisionCount > 0, () =>
@@ -371,6 +384,7 @@
     {#if props.aiAvailable}
       <button
         class="rb-big gladoffice-ai"
+        data-command="review.ai-revisions"
         disabled={!loaded || props.revisionCount === 0}
         data-tip={`${t('ribbonAiRevisionsTip', { count: props.revisionCount })} — ${t('ribbonAiCreditNote')}`}
         onclick={() => {

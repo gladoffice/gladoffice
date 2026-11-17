@@ -4,7 +4,6 @@
 import { expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { strFromU8, unzipSync } from 'fflate'
-import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { parseDocx, readSections } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
@@ -51,30 +50,27 @@ async function open(options: { page?: boolean; sections?: 1 | 2; footer?: boolea
   flushSync()
   return view
 }
-const en = (key: StringKey) => translate('en', key)
 function click(node: HTMLElement) {
   node.click()
   flushSync()
 }
-function button(root: ParentNode, key: StringKey) {
-  const label = en(key)
-  const found = [...root.querySelectorAll<HTMLButtonElement>('button')].find(
-    (node) =>
-      node.textContent?.trim() === label ||
-      node.getAttribute('aria-label') === label ||
-      node.dataset.tip === label,
+/** a control by its coverage id (data-command) and value, or a menu opener (data-opens) */
+function button(root: ParentNode, command: string, value?: string, attribute = 'data-command') {
+  const found = root.querySelector<HTMLButtonElement>(
+    `[${attribute}="${command}"]${value === undefined ? '' : `[data-value="${value}"]`}`,
   )
-  expect(found, `Missing ${key}`).toBeDefined()
+  expect(found, `Missing ${command} ${value ?? ''}`).not.toBeNull()
   return found!
 }
+const opener = (root: ParentNode, id: string) => button(root, id, undefined, 'data-opens')
 function tools(view: View) {
   return view.target.querySelector<HTMLElement>('.hf-ribbon-body')!
 }
 /** Insert › Header › Edit Header: the header strip of the caret's section opens */
 async function editHeader(view: View) {
   click(view.target.querySelector<HTMLElement>('[data-ribbon-tab="insert"]')!)
-  click(button(view.target, 'ribbonHeader'))
-  click(button(view.target, 'ribbonHfEditHeader'))
+  click(opener(view.target, 'insert.header'))
+  click(button(view.target, 'insert.header-footer-edit', 'header'))
   await vi.waitFor(() => expect(view.controller.hfEditing?.kind).toBe('header'))
   await vi.waitFor(() => expect(tools(view)).not.toBeNull())
 }
@@ -90,11 +86,11 @@ async function saved(view: View) {
 it('Header & Footer › Different Odd & Even Pages turns on evenAndOddHeaders in the saved DOCX', async () => {
   const view = await open()
   await editHeader(view)
-  click(button(tools(view), 'ribbonDiffOddEven'))
+  click(button(tools(view), 'hf.evenOddHf'))
   expect(view.controller.evenOddHf).toBe(true)
   expect((await saved(view)).xml('word/settings.xml')).toContain('<w:evenAndOddHeaders')
   await editHeader(view)
-  click(button(tools(view), 'ribbonDiffOddEven'))
+  click(button(tools(view), 'hf.evenOddHf'))
   expect(view.controller.evenOddHf).toBe(false)
   expect((await saved(view)).xml('word/settings.xml')).not.toContain('<w:evenAndOddHeaders')
 })
@@ -102,8 +98,8 @@ it('Header & Footer › Different Odd & Even Pages turns on evenAndOddHeaders in
 it('Header & Footer › Header › Remove Header empties the saved header and keeps the body', async () => {
   const view = await open()
   await editHeader(view)
-  click(button(tools(view), 'ribbonHeader'))
-  click(button(tools(view), 'ribbonHfRemoveHeader'))
+  click(opener(tools(view), 'hf.header'))
+  click(button(tools(view), 'hf.remove', 'header'))
   const { parsed } = await saved(view)
   expect(parsed.headerText ?? '').toBe('')
   expect(parsed.blocks.some((block) => block.runs?.some((run) => run.text === 'Body text'))).toBe(
@@ -118,8 +114,8 @@ it('Header & Footer › Page Number positions put an aligned PAGE field in the s
   ] as const) {
     const view = await open()
     await editHeader(view)
-    click(button(tools(view), 'ribbonPageNumber'))
-    click(button(tools(view), key))
+    click(opener(tools(view), 'hf.pageNumber'))
+    click(button(tools(view), 'hf.pageNumber', key))
     const { parsed, xml } = await saved(view)
     expect(kind === 'header' ? parsed.headerHasPageNumber : parsed.footerHasPageNumber).toBe(true)
     const part = Object.values(unzipSync((await view.controller.serializeDocument()).bytes))
@@ -135,8 +131,8 @@ it('Header & Footer › Remove Page Numbers drops the PAGE field and keeps the t
   const view = await open({ page: true, footer: true })
   expect((await saved(view)).parsed.headerHasPageNumber).toBe(true)
   await editHeader(view)
-  click(button(tools(view), 'ribbonPageNumber'))
-  click(button(tools(view), 'ribbonPnRemove'))
+  click(opener(tools(view), 'hf.pageNumber'))
+  click(button(tools(view), 'hf.removePageNumbers'))
   const { parsed } = await saved(view)
   expect(parsed.headerHasPageNumber).toBe(false)
   expect(parsed.headerText).toContain('Kept header')
@@ -147,8 +143,8 @@ it('Header & Footer › Link to Previous relinks a later section and unlinks it 
   const view = await open({ sections: 2, footer: true })
   const editFooter = async () => {
     click(view.target.querySelector<HTMLElement>('[data-ribbon-tab="insert"]')!)
-    click(button(view.target, 'ribbonFooter'))
-    click(button(view.target, 'ribbonHfEditFooter'))
+    click(opener(view.target, 'insert.footer'))
+    click(button(view.target, 'insert.header-footer-edit', 'footer'))
     await vi.waitFor(() =>
       expect(view.controller.hfEditing).toMatchObject({ kind: 'footer', section: 1 }),
     )
@@ -160,7 +156,7 @@ it('Header & Footer › Link to Previous relinks a later section and unlinks it 
   // saving commits and closes an open strip, so each toggle opens the footer first
   const toggleLink = async () => {
     await editFooter()
-    const link = button(tools(view), 'ribbonHfLinkPrev')
+    const link = button(tools(view), 'hf.linkToPrevious')
     expect(link.disabled).toBe(false)
     click(link)
   }
@@ -178,8 +174,8 @@ it('Header & Footer › Link to Previous relinks a later section and unlinks it 
 it('Insert › Page Number positions save a PAGE field at that place', async () => {
   const view = await open()
   click(view.target.querySelector<HTMLElement>('[data-ribbon-tab="insert"]')!)
-  click(button(view.target, 'ribbonPageNumber'))
-  click(button(view.target, 'ribbonPnBottomRight'))
+  click(opener(view.target, 'insert.pagenum'))
+  click(button(view.target, 'insert.pagenum', 'ribbonPnBottomRight'))
   const bytes = (await view.controller.serializeDocument()).bytes
   const parsed = await parseDocx(bytes)
   expect(parsed.footerHasPageNumber).toBe(true)
@@ -193,10 +189,10 @@ it('Insert › Page Number positions save a PAGE field at that place', async () 
 it('Insert › Header › Remove Header empties the saved header', async () => {
   const view = await open({ footer: true })
   click(view.target.querySelector<HTMLElement>('[data-ribbon-tab="insert"]')!)
-  click(button(view.target, 'ribbonFooter'))
-  click(button(view.target, 'ribbonHfRemoveFooter'))
-  click(button(view.target, 'ribbonHeader'))
-  click(button(view.target, 'ribbonHfRemoveHeader'))
+  click(opener(view.target, 'insert.footer'))
+  click(button(view.target, 'insert.header-footer-remove', 'footer'))
+  click(opener(view.target, 'insert.header'))
+  click(button(view.target, 'insert.header-footer-remove', 'header'))
   const { parsed } = await saved(view)
   expect(parsed.headerText ?? '').toBe('')
   expect(parsed.footerText ?? '').toBe('')

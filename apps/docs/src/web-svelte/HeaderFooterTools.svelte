@@ -65,6 +65,7 @@
             data-tip={t(kind === 'header' ? 'ribbonHeaderTip' : 'ribbonFooterTip')}
             aria-haspopup="true"
             aria-expanded={dropdown === `hf-${kind}`}
+            data-opens={`hf.${kind}`}
             onclick={() => toggle(`hf-${kind}`)}
           >
             <span class="rb-big-icon"
@@ -78,11 +79,15 @@
             <div data-rb-panel="" class="layout-menu">
               <button
                 disabled={!canEdit}
+                data-command="hf.edit"
+                data-value={kind}
                 onclick={() => act({ type: 'edit', kind: kind === 'header' ? 'header' : 'footer' })}
                 >{t(kind === 'header' ? 'ribbonHfEditHeader' : 'ribbonHfEditFooter')}</button
               >
               <button
                 disabled={!canEdit}
+                data-command="hf.remove"
+                data-value={kind}
                 onclick={() =>
                   act({ type: 'remove', kind: kind === 'header' ? 'header' : 'footer' })}
                 >{t(kind === 'header' ? 'ribbonHfRemoveHeader' : 'ribbonHfRemoveFooter')}</button
@@ -98,6 +103,7 @@
           data-tip={t('ribbonPageNumber')}
           aria-haspopup="true"
           aria-expanded={dropdown === 'hf-pagenum'}
+          data-opens="hf.pageNumber"
           onclick={() => toggle('hf-pagenum')}
         >
           <span class="rb-big-icon"><Icon name="pageNumber" size={28} /><Icon name="caret" /></span
@@ -107,19 +113,29 @@
           <div data-rb-panel="" class="layout-menu">
             {#each positions as [label, kind, align]}<button
                 disabled={!canEdit}
+                data-command="hf.pageNumber"
+                data-value={label}
                 onclick={() => act({ type: 'pageNumber', kind, align })}>{t(label)}</button
               >{/each}
-            <button disabled={!canEdit} onclick={() => act({ type: 'pageNumberHere' })}
-              >{t('ribbonHfPnCurrent')}</button
+            <button
+              disabled={!canEdit}
+              data-command="hf.pageNumberHere"
+              onclick={() => act({ type: 'pageNumberHere' })}>{t('ribbonHfPnCurrent')}</button
             >
-            <button disabled={!canEdit} onclick={() => act({ type: 'numPages' })}
-              >{t('ribbonHfNumPages')}</button
+            <button
+              disabled={!canEdit}
+              data-command="hf.numPages"
+              onclick={() => act({ type: 'numPages' })}>{t('ribbonHfNumPages')}</button
             >
-            <button disabled={!canEdit} onclick={() => act({ type: 'pageNumberFormat' })}
-              >{t('ribbonPnFormat')}</button
+            <button
+              disabled={!canEdit}
+              data-command="hf.pageNumberFormat"
+              onclick={() => act({ type: 'pageNumberFormat' })}>{t('ribbonPnFormat')}</button
             >
-            <button disabled={!canEdit} onclick={() => act({ type: 'removePageNumbers' })}
-              >{t('ribbonPnRemove')}</button
+            <button
+              disabled={!canEdit}
+              data-command="hf.removePageNumbers"
+              onclick={() => act({ type: 'removePageNumbers' })}>{t('ribbonPnRemove')}</button
             >
           </div>
         {/if}
@@ -144,11 +160,17 @@
           >
         </button>
         {#if dropdown === 'hf-datetime'}<div data-rb-panel="" class="layout-menu">
-            <button disabled={!canEdit} onclick={() => act({ type: 'field', instr: 'DATE' })}
-              >{t('ribbonHfDate')}</button
+            <button
+              disabled={!canEdit}
+              data-command="hf.field"
+              data-value="DATE"
+              onclick={() => act({ type: 'field', instr: 'DATE' })}>{t('ribbonHfDate')}</button
             >
-            <button disabled={!canEdit} onclick={() => act({ type: 'field', instr: 'TIME' })}
-              >{t('ribbonHfTime')}</button
+            <button
+              disabled={!canEdit}
+              data-command="hf.field"
+              data-value="TIME"
+              onclick={() => act({ type: 'field', instr: 'TIME' })}>{t('ribbonHfTime')}</button
             >
           </div>{/if}
       </div>
@@ -162,6 +184,7 @@
         class="rb-big"
         disabled={!canEdit}
         data-tip={t(other === 'header' ? 'ribbonHfGoToHeader' : 'ribbonHfGoToFooter')}
+        data-command="hf.goto"
         onclick={() => act({ type: 'goto', kind: other })}
       >
         <span class="rb-big-icon"><Icon name={other} size={28} /></span><span
@@ -175,6 +198,7 @@
           disabled={!canEdit || info.linked === null}
           data-tip={t('ribbonHfLinkPrevTip')}
           aria-pressed={!!info.linked}
+          data-command="hf.linkToPrevious"
           onclick={() => act({ type: 'linkToPrevious', on: !info.linked })}
           ><Icon name={info.linked ? 'checked' : 'checkbox'} />{t('ribbonHfLinkPrev')}</button
         >
@@ -192,6 +216,7 @@
           disabled={!canEdit}
           data-tip={t('ribbonDiffFirstPageTip')}
           aria-pressed={info.titlePg}
+          data-command="hf.titlePg"
           onclick={() => act({ type: 'titlePg', on: !info.titlePg })}
           ><Icon name={info.titlePg ? 'checked' : 'checkbox'} />{t('ribbonDiffFirstPage')}</button
         >
@@ -201,6 +226,7 @@
           disabled={!canEdit}
           data-tip={t('ribbonDiffOddEvenTip')}
           aria-pressed={info.evenOddHf}
+          data-command="hf.evenOddHf"
           onclick={() => act({ type: 'evenOddHf', on: !info.evenOddHf })}
           ><Icon name={info.evenOddHf ? 'checked' : 'checkbox'} />{t('ribbonDiffOddEven')}</button
         >
@@ -240,6 +266,7 @@
       <button
         class="rb-big hf-close"
         data-tip={t('ribbonHfCloseTip')}
+        data-command="hf.close"
         onclick={() => act({ type: 'close' })}
         ><span class="rb-big-icon"><Icon name="close" size={28} /></span><span
           >{t('ribbonHfClose')}</span

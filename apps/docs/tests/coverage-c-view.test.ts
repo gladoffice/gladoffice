@@ -8,14 +8,13 @@ import { DARK_PAGE_KEY } from '../src/renderer/dark-page-pref'
 
 type View = Awaited<ReturnType<typeof nativeRetirementDocs>>
 
-function viewButton(view: View, label: string) {
+/** a View ribbon control by its coverage id (data-command) */
+function viewButton(view: View, command: string) {
   view.target.querySelector<HTMLButtonElement>('[data-ribbon-tab="view"]')!.click()
   flushSync()
-  const button = [...view.target.querySelectorAll<HTMLButtonElement>('.ribbon-body button')].find(
-    (item) => item.textContent?.trim() === label,
-  )!
-  expect(button, label).toBeDefined()
-  return button
+  const button = view.target.querySelector<HTMLButtonElement>(`[data-command="${command}"]`)
+  expect(button, command).not.toBeNull()
+  return button!
 }
 
 it('Docs View Dark Mode darkens the page, keeps the document and remembers the choice', async () => {
@@ -27,14 +26,14 @@ it('Docs View Dark Mode darkens the page, keeps the document and remembers the c
   const workspace = () => view.target.querySelector('.workspace')!
   expect(workspace().classList.contains('page-dark')).toBe(false)
   expect(localStorage.getItem(DARK_PAGE_KEY)).toBeNull()
-  viewButton(view, 'Dark Mode').click()
+  viewButton(view, 'view.ribbonDarkMode').click()
   flushSync()
   expect(view.controller.darkPage).toBe(true)
   expect(workspace().classList.contains('page-dark')).toBe(true)
-  expect(viewButton(view, 'Dark Mode').getAttribute('aria-pressed')).toBe('true')
+  expect(viewButton(view, 'view.ribbonDarkMode').getAttribute('aria-pressed')).toBe('true')
   expect(localStorage.getItem(DARK_PAGE_KEY)).toBe('1')
   expect(editor.state.doc).toBe(before)
-  viewButton(view, 'Dark Mode').click()
+  viewButton(view, 'view.ribbonDarkMode').click()
   flushSync()
   expect(workspace().classList.contains('page-dark')).toBe(false)
   // an explicit off is remembered too, so a dark UI theme does not bring it back
@@ -44,7 +43,7 @@ it('Docs View Dark Mode darkens the page, keeps the document and remembers the c
 
 it('Docs View New Tab asks the host to open a copy of the open document', async () => {
   const view = await nativeRetirementDocs()
-  viewButton(view, 'New Tab').click()
+  viewButton(view, 'view.ribbonNewTab').click()
   flushSync()
   await Promise.resolve()
   expect(view.host.openCopy).toHaveBeenCalledOnce()

@@ -31,6 +31,7 @@
 </script>
 
 <Frame
+  command="dialog.adjust-list-indents"
   title={t('ribbonAdjustListIndents')}
   class="list-indents-dialog"
   {editor}

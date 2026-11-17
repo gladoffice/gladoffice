@@ -34,13 +34,13 @@ test('a Markdown file edited with the Docs Markdown tools saves as Markdown', as
   await expect(content.locator('h1')).toHaveText('Title')
   // First item → a task, then checked
   await content.getByText('First item', { exact: true }).click()
-  await frame.locator('.markdown-toolbar [data-md-command="task-list"]').click()
-  await frame.locator('.markdown-toolbar [data-md-command="task-toggle"]').click()
+  await frame.locator('[data-md-toolbar] [data-command="md.task-list"]').click()
+  await frame.locator('[data-md-toolbar] [data-command="md.task-toggle"]').click()
   await expect(content).toContainText('☑ First item')
   // Last line → moved above the task through the block menu
   await content.getByText('Last line', { exact: true }).click()
   await frame.locator('[data-md-actions]').click()
-  await frame.locator('[data-md-block-menu] [data-md-command="move-up"]').click()
+  await frame.locator('[data-md-block-menu] [data-command="md.move-up"]').click()
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
 
   const next = page.waitForEvent('download')

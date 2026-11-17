@@ -112,6 +112,7 @@
         class="rb-big"
         disabled={pictureDisabled}
         data-tip={t('ribbonRemoveBg')}
+        data-command="picture.ribbonRemoveBg"
         onclick={() => open('cutout')}
       >
         <span class="rb-big-icon"><Icon kind="RemoveBg" size={28} /></span><span
@@ -122,6 +123,7 @@
         class="rb-big"
         disabled={pictureDisabled}
         data-tip={t('ribbonCropTip')}
+        data-command="picture.ribbonCrop"
         onclick={() => open('crop')}
       >
         <span class="rb-big-icon"><Icon kind="Crop" size={28} /></span><span>{t('ribbonCrop')}</span
@@ -131,6 +133,7 @@
         class="rb-big"
         disabled={pictureDisabled}
         data-tip={t('ribbonReplacePictureTip')}
+        data-command="picture.ribbonReplacePicture"
         onclick={replace}
       >
         <span class="rb-big-icon"><Icon kind="ReplacePicture" size={28} /></span><span

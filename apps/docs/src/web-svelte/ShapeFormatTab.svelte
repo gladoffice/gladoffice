@@ -190,6 +190,7 @@
                 {disabled}
                 aria-label={t('ribbonFontColor')}
                 data-tip={t('ribbonFontColor')}
+                data-command="shape.ribbonFontColor"
                 data-shape-palette="color"
                 aria-haspopup="true"
                 aria-expanded={menu?.kind === 'color'}

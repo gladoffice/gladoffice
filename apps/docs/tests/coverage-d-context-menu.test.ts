@@ -59,7 +59,7 @@ function render(editor: Editor, extra: Partial<EditorContextMenuProps> = {}) {
 }
 
 const item = (target: HTMLElement, id: string) => {
-  const found = target.querySelector<HTMLButtonElement>(`[data-menu-id="${id}"]`)
+  const found = target.querySelector<HTMLButtonElement>(`[data-command="context.${id}"]`)
   if (!found) throw new Error(`Missing context-menu item ${id}`)
   return found
 }
@@ -116,5 +116,5 @@ it('context editPictureInTab calls the host linked-tab command on a picture', ()
   expect(onEditPictureInTab).toHaveBeenCalledOnce()
   expect(view.close).toHaveBeenCalledOnce()
   const without = render(editor, { menu: { x: 5, y: 5, imageSrc: src } })
-  expect(without.target.querySelector('[data-menu-id="editPictureInTab"]')).toBeNull()
+  expect(without.target.querySelector('[data-command="context.editPictureInTab"]')).toBeNull()
 })

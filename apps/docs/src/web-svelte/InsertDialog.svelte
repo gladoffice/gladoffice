@@ -333,6 +333,7 @@
     <label
       >{t('ribbonLinkAddress')}<input
         bind:value={linkUrl}
+        data-field="link-address"
         placeholder="https://…"
         onkeydown={(event) => enter(event)}
       /></label
@@ -433,6 +434,7 @@
     >
     {#if kind === 'link' || kind === 'table' || kind === 'chart'}<button
         class="btn-primary"
+        data-command={`dialog.insert-${kind}`}
         disabled={!writable || (kind === 'link' && !linkUrl.trim())}
         onclick={insert}
         >{t(

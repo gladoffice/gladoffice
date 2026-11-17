@@ -156,6 +156,7 @@
         disabled={!ribbon.info}
         aria-pressed={tableGridlines}
         data-tip={t('ribbonViewGridlinesTip')}
+        data-command="table-layout.ribbonViewGridlines"
         onclick={() => {
           if (ribbon.actions.valid(ribbon.actions.capture(), false)) onToggleTableGridlines()
         }}><Icon kind="Gridlines" size={17} /><span>{t('ribbonViewGridlines')}</span></button
@@ -227,6 +228,7 @@
       <button
         disabled={!ribbon.editable || !ribbon.info?.canSplit}
         data-tip={t('ribbonSplitTableTip')}
+        data-command="table-layout.ribbonSplitTable"
         onclick={() => ribbon.actions.run(splitTableAtSelection())}
         ><Icon kind="SplitTable" size={18} />{t('ribbonSplitTable')}</button
       >

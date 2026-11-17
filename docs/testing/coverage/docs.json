@@ -105,6 +105,14 @@
       "min": 3
     },
     {
+      "id": "a1-data-command",
+      "files": [
+        "apps/docs/src/web-svelte/*.svelte"
+      ],
+      "pattern": "data-command=\"([\\w.-]+)\"",
+      "min": 80
+    },
+    {
       "id": "a2-home-command-ids",
       "files": [
         "apps/docs/src/renderer/home-commands.ts"
@@ -1714,8 +1722,7 @@
         "e2e/web/docs-clipboard.spec.ts › Docs Paste Special preserves HTML formatting and undo"
       ],
       "status": "covered",
-      "note": "Opens the Paste Special dialog; each flavor is its own dialog.paste-special-* entry.",
-      "manual": true
+      "note": "Opens the Paste Special dialog; each flavor is its own dialog.paste-special-* entry."
     },
     {
       "id": "home.set-default-paste",
@@ -1727,8 +1734,7 @@
         "apps/docs/tests/svelte-clipboard.test.ts › Docs Svelte Clipboard preserves the default paste choice and opens its preferences"
       ],
       "status": "covered",
-      "note": "Opens AutoCorrect; the paste mode chosen there becomes the default.",
-      "manual": true
+      "note": "Opens AutoCorrect; the paste mode chosen there becomes the default."
     },
     {
       "id": "home.cut",
@@ -1962,8 +1968,7 @@
         "e2e/web/docs-preferences.spec.ts › Docs AutoCorrect browser saves rules and paste defaults across reopening",
         "apps/docs/tests/paste-options.test.ts › the armed mode follows the setting and a one-shot force wins once"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "dialog.autocorrect-restore",
@@ -2231,7 +2236,6 @@
         "apps/docs/tests/font-sizes.test.ts › walks the list inside it"
       ],
       "status": "covered",
-      "manual": true,
       "note": "Button calls props.stepFontSize(1) -> Ribbon createFontStepper + stepFontSize(base, 1, lang)."
     },
     {
@@ -2244,8 +2248,7 @@
         "apps/docs/tests/svelte-font-group.test.ts › delegates size steps to the persistent controller and preserves explicit size commits",
         "apps/docs/tests/font-sizes.test.ts › moves one point at a time below the list down to 1"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "home.case",
@@ -2557,7 +2560,6 @@
         "e2e/web/docs-format-dialogs.spec.ts › Docs Paragraph dialog applies both tabs and restores them with one undo"
       ],
       "status": "covered",
-      "manual": true,
       "note": "Indents and Spacing / Line and Page Breaks tabs; no Tabs… or Set As Default button exists."
     },
     {
@@ -2777,8 +2779,7 @@
       "tests": [
         "apps/docs/tests/coverage-b-insert.test.ts › Simple Text Box inserts an empty text box that saves as a wps text box"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "insert.wordArt",
@@ -2894,8 +2895,7 @@
         "apps/docs/tests/coverage-b-insert.test.ts › Insert › Comment starts a comment on the selection that saves into the DOCX",
         "apps/docs/tests/insert-tab-comment.test.ts › starts a new comment when an anchor is available"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "insert.header-footer-edit",
@@ -2907,8 +2907,7 @@
         "apps/docs/tests/svelte-docs-parity.test.ts › Docs Header Footer page-number format targets the edited header section"
       ],
       "status": "covered",
-      "note": "variants: Edit Header / Edit Footer",
-      "manual": true
+      "note": "variants: Edit Header / Edit Footer"
     },
     {
       "id": "insert.header-footer-remove",
@@ -2920,8 +2919,7 @@
         "apps/docs/tests/svelte-insert.test.ts › routes fields headers and comments with live permissions"
       ],
       "status": "covered",
-      "note": "Remove Header / Remove Footer",
-      "manual": true
+      "note": "Remove Header / Remove Footer"
     },
     {
       "id": "insert.pagenum",
@@ -2944,8 +2942,7 @@
         "apps/docs/tests/svelte-insert.test.ts › removes page fields while retaining header and footer text",
         "e2e/web/docs-insert.spec.ts › Docs Insert removes page numbers without removing header and footer text"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "insert.symbol",
@@ -3004,8 +3001,7 @@
         "apps/docs/tests/coverage-b-page-design.test.ts › Design › Themes › Import DESIGN.md sets the saved theme and heading sizes in one undo step",
         "apps/docs/tests/design-designmd.test.ts › Import DESIGN.md sets the theme colours, fonts and heading sizes"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "design.themefonts",
@@ -3101,8 +3097,7 @@
         "apps/docs/tests/coverage-b-page-design.test.ts › Layout › Margins › Last Custom Setting applies the stored custom margins",
         "apps/docs/tests/svelte-design-layout.test.ts › Svelte Layout validates and persists custom margins and restores both launchers"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "dialog.margins",
@@ -3187,8 +3182,7 @@
         "apps/docs/tests/svelte-design-layout.test.ts › Svelte Layout preserves all break commands and image arrangement options"
       ],
       "status": "covered",
-      "note": "Next Page / Continuous / Even Page / Odd Page",
-      "manual": true
+      "note": "Next Page / Continuous / Even Page / Odd Page"
     },
     {
       "id": "layout.indent",
@@ -3644,6 +3638,30 @@
       "manual": true
     },
     {
+      "id": "dialog.insert-link",
+      "label": "Insert / Apply",
+      "surface": "dialog",
+      "defined": "apps/docs/src/web-svelte/InsertDialog.svelte",
+      "manual": true,
+      "tests": [
+        "apps/docs/tests/svelte-insert.test.ts › Link preserves formatting and tooltip while editing or removing"
+      ],
+      "status": "covered",
+      "note": "The Hyperlink dialog OK (data-command dialog.insert-${kind})."
+    },
+    {
+      "id": "dialog.insert-chart",
+      "label": "Insert",
+      "surface": "dialog",
+      "defined": "apps/docs/src/web-svelte/InsertDialog.svelte",
+      "manual": true,
+      "tests": [
+        "apps/docs/tests/svelte-insert.test.ts › Chart handles all kinds categories series and numeric values"
+      ],
+      "status": "covered",
+      "note": "The Chart dialog OK (data-command dialog.insert-${kind})."
+    },
+    {
       "id": "review.editor",
       "label": "Editor",
       "surface": "ribbon",
@@ -3654,8 +3672,7 @@
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Review preserves selection and whole-document AI consent"
       ],
       "status": "covered",
-      "note": "AI proofread: docs.proofread-selection with a selection, docs.proofread (after the whole-document consent prompt) without",
-      "manual": true
+      "note": "AI proofread: docs.proofread-selection with a selection, docs.proofread (after the whole-document consent prompt) without"
     },
     {
       "id": "review.ribbonSpellcheckBtn",
@@ -3681,8 +3698,7 @@
         "apps/docs/tests/svelte-ribbon.test.ts › hides AI without a provider and cancels stale actions after removal in every tab"
       ],
       "status": "covered",
-      "note": "gallery of 21 target languages (docs.translate:<code> / docs.translate-selection:<code>); the dock test runs French through a mocked provider",
-      "manual": true
+      "note": "gallery of 21 target languages (docs.translate:<code> / docs.translate-selection:<code>); the dock test runs French through a mocked provider"
     },
     {
       "id": "review.ribbonNewComment",
@@ -3718,8 +3734,7 @@
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Review dispatches comment commands and revision menus",
         "apps/docs/tests/comment-navigation.test.ts › deletes all resolved threads, then everything"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "review.delete-all-comments",
@@ -3730,8 +3745,7 @@
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Review dispatches comment commands and revision menus",
         "apps/docs/tests/comment-navigation.test.ts › deletes all resolved threads, then everything"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "review.ribbonPrevComment",
@@ -3776,8 +3790,7 @@
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Review keeps revision summaries readable and gates comment targets"
       ],
       "status": "covered",
-      "note": "docs.comments preset: the launch, its instruction and the document reach the (mocked) provider; what the agent then does is AI-ops coverage",
-      "manual": true
+      "note": "docs.comments preset: the launch, its instruction and the document reach the (mocked) provider; what the agent then does is AI-ops coverage"
     },
     {
       "id": "review.ribbonTrackChanges",
@@ -3888,8 +3901,7 @@
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Review keeps revision summaries readable and gates comment targets"
       ],
       "status": "covered",
-      "note": "docs.revisions preset: the launch, its instruction and the document reach the (mocked) provider",
-      "manual": true
+      "note": "docs.revisions preset: the launch, its instruction and the document reach the (mocked) provider"
     },
     {
       "id": "review.ribbonCompare",
@@ -3925,8 +3937,7 @@
         "e2e/web/docs-review.spec.ts › Docs Review comments and tracked changes persist through save and reopen",
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Comments creates replies and preserves drafts across all UI languages"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "panel.comments-edit",
@@ -3938,8 +3949,7 @@
         "apps/docs/tests/comment-edit.test.ts › replaces only the text, keeping author, date and thread structure",
         "apps/docs/tests/comment-edit.test.ts › opens a prefilled composer from the pencil and submits the new text"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "panel.comments-resolve",
@@ -3952,8 +3962,7 @@
         "apps/docs/tests/comment-edit.test.ts › resolving a thread mid-edit commits the draft instead of dropping it"
       ],
       "status": "covered",
-      "note": "one button: Resolve and Reopen (done flag on the whole thread), both checked through the saved file",
-      "manual": true
+      "note": "one button: Resolve and Reopen (done flag on the whole thread), both checked through the saved file"
     },
     {
       "id": "panel.comments-delete",
@@ -3988,8 +3997,7 @@
         "apps/docs/tests/svelte-review.test.ts › Docs Svelte Comments reveals focused resolved threads and follows document anchors"
       ],
       "status": "covered",
-      "note": "clicking a card flashes its anchor in the document",
-      "manual": true
+      "note": "clicking a card flashes its anchor in the document"
     },
     {
       "id": "dialog.protect",
@@ -4641,8 +4649,7 @@
       "tests": [
         "apps/docs/tests/coverage-c-ruler.test.ts › Docs ruler click adds a left tab stop to the paragraph and the saved file"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "view.ruler-tab-type",
@@ -4653,8 +4660,7 @@
         "apps/docs/tests/coverage-c-ruler.test.ts › Docs ruler adds a stop of the type picked with the tab-type button",
         "apps/docs/tests/ruler-tab-cycle.test.ts › cycles L/C/R/Decimal/Bar like Word, then wraps"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "view.ruler-tab-move",
@@ -4667,8 +4673,7 @@
         "apps/docs/tests/ruler-keyboard.test.ts › arrow keys nudge and Delete removes the focused stop"
       ],
       "status": "covered",
-      "note": "drag or arrow keys on a tab stop",
-      "manual": true
+      "note": "drag or arrow keys on a tab stop"
     },
     {
       "id": "view.ruler-tab-remove",
@@ -4708,8 +4713,7 @@
         "apps/docs/tests/ruler-indent.test.ts › mouse drag commits once on release, snapped unless Option is held",
         "apps/docs/tests/ruler-indent.test.ts › arrow keys nudge markers on the 1/16 inch grid, Shift by half an inch"
       ],
-      "status": "covered",
-      "manual": true
+      "status": "covered"
     },
     {
       "id": "view.image-viewer.zoomIn",
@@ -4800,6 +4804,17 @@
       "status": "covered",
       "note": "Ctrl/Cmd+click a link in the preview opens it; a plain click does nothing",
       "manual": true
+    },
+    {
+      "id": "panel.comments-new",
+      "label": "Comment",
+      "surface": "panel",
+      "defined": "apps/docs/src/web-svelte/CommentsPanel.svelte",
+      "tests": [
+        "apps/docs/tests/coverage-b-insert.test.ts › Insert › Comment starts a comment on the selection that saves into the DOCX"
+      ],
+      "status": "covered",
+      "note": "The comments pane composer submit that posts a new comment (started by Review/Insert New Comment)."
     },
     {
       "id": "context.viewImage",
@@ -7484,8 +7499,7 @@
         "apps/docs/tests/svelte-markdown-tools.test.ts › Markdown block grips follow the hovered block rather than the selection"
       ],
       "status": "covered",
-      "note": "The hover gutter \"+\" runs add-below on the hovered block.",
-      "manual": true
+      "note": "The hover gutter \"+\" runs add-below on the hovered block."
     },
     {
       "id": "md.drag-block",
@@ -7498,8 +7512,7 @@
         "apps/docs/tests/svelte-markdown-tools.test.ts › Markdown pending block moves reject content edits and permission loss"
       ],
       "status": "covered",
-      "note": "Both drag handles: the hover-gutter grip (data-md-drag) and the toolbar ⋮⋮ handle (data-md-actions).",
-      "manual": true
+      "note": "Both drag handles: the hover-gutter grip (data-md-drag) and the toolbar ⋮⋮ handle (data-md-actions)."
     },
     {
       "id": "md.key-slash-enter",
@@ -7512,8 +7525,7 @@
         "apps/docs/tests/coverage-e2-markdown-tools.test.ts › Markdown slash menu option click applies the entry"
       ],
       "status": "covered",
-      "note": "Enter in the slash menu runs the highlighted entry (ArrowUp/Down move the highlight, Escape closes; navigation only). Clicking an option is the same chooseSlash path.",
-      "manual": true
+      "note": "Enter in the slash menu runs the highlighted entry (ArrowUp/Down move the highlight, Escape closes; navigation only). Clicking an option is the same chooseSlash path."
     },
     {
       "id": "md.key-code-enter",

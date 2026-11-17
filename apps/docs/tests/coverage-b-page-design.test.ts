@@ -29,24 +29,21 @@ function click(node: HTMLElement) {
 function tab(view: View, name: string) {
   click(view.target.querySelector<HTMLElement>(`[data-ribbon-tab="${name}"]`)!)
 }
-/** opens a page ribbon menu and picks the item whose bold caption (or text) is `label` */
-function pick(view: View, menu: string, label: string) {
+/** opens a page ribbon menu and picks the item with that coverage id (data-command) and value */
+function pick(view: View, menu: string, command: string, value?: string) {
   click(view.target.querySelector<HTMLElement>(`[data-page-menu="${menu}"]`)!)
-  const item = [...view.target.querySelectorAll<HTMLButtonElement>('[data-rb-panel] button')].find(
-    (button) => (button.querySelector('b')?.textContent ?? button.textContent)?.trim() === label,
+  const item = view.target.querySelector<HTMLButtonElement>(
+    `[data-rb-panel] [data-command="${command}"]${value === undefined ? '' : `[data-value="${value}"]`}`,
   )
-  expect(item, `${menu} › ${label}`).toBeDefined()
+  expect(item, `${command} ${value ?? ''}`).not.toBeNull()
   expect(item!.disabled).toBe(false)
   click(item!)
 }
 const en = (key: StringKey) => translate('en', key)
+/** what the Quick Access Undo button runs (Docs.svelte onUndo) */
 function undo(view: View) {
-  const label = en('appUndo')
-  click(
-    [...view.target.querySelectorAll<HTMLButtonElement>('button')].find(
-      (button) => button.getAttribute('aria-label') === label || button.dataset.tip === label,
-    )!,
-  )
+  view.controller.editor.chain().focus().undo().run()
+  flushSync()
 }
 async function saved(view: View) {
   const { bytes } = await view.controller.serializeDocument()
@@ -55,17 +52,17 @@ async function saved(view: View) {
 const xmlOf = (files: Record<string, Uint8Array>, path: string) => strFromU8(files[path]!)
 
 it.each([
-  ['ribbonBreakNextPage', 'nextPage'],
-  ['ribbonBreakContinuous', 'continuous'],
-  ['ribbonBreakEvenPage', 'evenPage'],
-  ['ribbonBreakOddPage', 'oddPage'],
+  ['next page', 'nextPage'],
+  ['continuous', 'continuous'],
+  ['even page', 'evenPage'],
+  ['odd page', 'oddPage'],
 ] as const)(
   'Layout › Breaks › %s adds a section of that kind to the document and the DOCX',
-  async (key, kind) => {
+  async (_name, kind) => {
     const view = await open()
     view.controller.editor.commands.setTextSelection(6)
     tab(view, 'layout')
-    pick(view, 'sectbreak', en(key))
+    pick(view, 'sectbreak', 'layout.section-break', kind)
     // the break paragraph carries a copy of the section's sectPr in the document
     let breaks = 0
     view.controller.editor.state.doc.forEach((node) => {
@@ -87,7 +84,7 @@ it('Layout › Margins presets set the section margins in the saved DOCX', async
   for (const preset of MARGIN_PRESETS.filter((p) => !p.mirror).slice(0, 3)) {
     const view = await open()
     tab(view, 'layout')
-    pick(view, 'margins', en(preset.nameKey))
+    pick(view, 'margins', 'layout.margins', preset.key)
     const { parsed } = await saved(view)
     expect(readSectionSettings(parsed)).toMatchObject({
       marginTop: preset.top,
@@ -102,7 +99,7 @@ it('Layout › Margins › Mirrored sets mirror margins in the saved DOCX', asyn
   const mirrored = MARGIN_PRESETS.find((p) => p.mirror)!
   const view = await open()
   tab(view, 'layout')
-  pick(view, 'margins', en(mirrored.nameKey))
+  pick(view, 'margins', 'layout.margins', mirrored.key)
   const { parsed } = await saved(view)
   expect(parsed.mirrorMargins).toBe(true)
   expect(readSectionSettings(parsed)).toMatchObject({ marginLeft: mirrored.left })
@@ -113,7 +110,7 @@ it('Layout › Margins › Last Custom Setting applies the stored custom margins
   localStorage.setItem(LAST_CUSTOM_MARGINS_KEY, JSON.stringify(custom))
   const view = await open()
   tab(view, 'layout')
-  pick(view, 'margins', en('ribbonMarginLastCustom'))
+  pick(view, 'margins', 'layout.margin-last-custom')
   const { parsed } = await saved(view)
   expect(readSectionSettings(parsed)).toMatchObject({
     marginTop: 720,
@@ -126,7 +123,7 @@ it('Layout › Size presets set the page size in the saved DOCX', async () => {
   for (const paper of PAPER_SIZES.filter((p) => p.key !== 'letter').slice(0, 2)) {
     const view = await open()
     tab(view, 'layout')
-    pick(view, 'paper', paper.name)
+    pick(view, 'paper', 'layout.paper', paper.key)
     const { parsed } = await saved(view)
     expect(readSectionSettings(parsed)).toMatchObject({ pageWidth: paper.w, pageHeight: paper.h })
   }
@@ -137,8 +134,8 @@ it('Design › Fonts and Colors set the saved theme, each one undo step', async 
   const colors = THEME_COLOR_PRESETS.find((p) => p.nameKey === 'ribbonColorGreen')!
   const view = await open()
   tab(view, 'design')
-  pick(view, 'themefonts', en(fonts.nameKey))
-  pick(view, 'themecolors', en(colors.nameKey))
+  pick(view, 'themefonts', 'design.themefonts', fonts.nameKey)
+  pick(view, 'themecolors', 'design.themecolors', colors.nameKey)
   let { parsed } = await saved(view)
   expect(parsed.themeFonts).toMatchObject({ major: fonts.fonts.major, minor: fonts.fonts.minor })
   expect(parsed.themeColors).toMatchObject({ accent1: colors.colors.accent1 })
@@ -151,9 +148,9 @@ it('Design › Fonts and Colors set the saved theme, each one undo step', async 
 it('Design › Watermark presets set and Remove Watermark clears the saved watermark', async () => {
   const view = await open()
   tab(view, 'design')
-  pick(view, 'watermark', en('ribbonWatermarkDraft'))
+  pick(view, 'watermark', 'design.watermark', 'ribbonWatermarkDraft')
   expect((await saved(view)).parsed.watermarkText).toBe(en('ribbonWatermarkDraft'))
-  pick(view, 'watermark', en('ribbonWatermarkRemove'))
+  pick(view, 'watermark', 'design.watermark', 'remove')
   expect((await saved(view)).parsed.watermarkText ?? null).toBeNull()
 })
 
@@ -176,7 +173,7 @@ it('Design › Themes › Import DESIGN.md sets the saved theme and heading size
   click(view.target.querySelector<HTMLElement>('[data-page-menu="theme"]')!)
   const input = view.target.querySelector<HTMLInputElement>('[data-designmd-file]')!
   const pickerOpened = vi.spyOn(input, 'click').mockImplementation(() => {})
-  click(view.target.querySelector<HTMLElement>('[data-import-designmd]')!)
+  click(view.target.querySelector<HTMLElement>('[data-command="design.import-design-md"]')!)
   expect(pickerOpened).toHaveBeenCalledOnce()
   Object.defineProperty(input, 'files', {
     configurable: true,

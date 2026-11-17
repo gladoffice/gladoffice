@@ -18,10 +18,13 @@
     class: className,
     okDisabled = false,
     lang,
+    command,
     children,
   }: ListDialogProps & {
     onApply: () => void
     title: string
+    /** the coverage id of the dialog's OK (data-command, docs/testing/coverage.md) */
+    command: string
     class: string
     okDisabled?: boolean
     lang: Lang
@@ -89,7 +92,7 @@
     {@render children(allowed, valid, submit)}
     <div class="modal-actions">
       <button type="button" onclick={close}>{translate(lang, 'ribbonCancel')}</button>
-      <button type="submit" class="primary" disabled={!allowed || okDisabled}
+      <button type="submit" class="primary" data-command={command} disabled={!allowed || okDisabled}
         >{translate(lang, 'ribbonOk')}</button
       >
     </div>
