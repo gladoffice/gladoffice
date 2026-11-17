@@ -629,8 +629,8 @@
     background: var(--active-bg);
   }
   svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -639,6 +639,11 @@
   }
   svg.filled {
     fill: currentColor;
+  }
+  /* the page-turn arrows beside the page keep their size; toolbar icons are 16 px */
+  .eb-turn svg {
+    width: 18px;
+    height: 18px;
   }
   .eb-choice {
     padding: var(--space-1) var(--space-2);

@@ -205,7 +205,8 @@ on import.
   ruler and the waveforms are images with their names ("Time ruler", "Waveform of …");
   the horizontal scrollbar is not a tab stop (the keys scroll the view).
 - Sizes: buttons and track icons at least 28 px (the volume slider gives way, not the
-  icons), number fields 24 px high; on touch (`pointer: coarse`) every button, icon, menu
+  icons), number fields 24 px high in the track headers; the effect and bitrate dialogs
+  take the shared form controls (28 px; shell.md, UI consistency); on touch (`pointer: coarse`) every button, icon, menu
   entry and number field 44 px. Under 600 px wide a track's header sits above its
   waveform, which takes the whole width.
 - Playing reports `EditorContext.onPlaying` so the tab shows its speaker.

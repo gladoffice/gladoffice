@@ -106,11 +106,6 @@
   background: var(--code-active-line);
   color: var(--accent-dark);
 }
-.code-tool:focus-visible,
-.code-syntax:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
 .code-syntax {
   margin-inline-start: auto;
   height: var(--control-height);

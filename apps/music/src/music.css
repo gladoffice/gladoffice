@@ -144,12 +144,11 @@
 .music-primary:hover {
   background: var(--accent-dark);
 }
-.music-tool:focus-visible,
-.music-primary:focus-visible,
-.music-select:focus-visible,
+/* controls take the shared focus ring (packages/ui/src/tokens.css); the score fills its
+   area, so it draws the same ring inset (docs/spec/shell.md, UI consistency) */
 .music-score:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 .music-scrubber {
   width: 140px;
