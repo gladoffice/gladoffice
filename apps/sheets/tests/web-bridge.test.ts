@@ -746,6 +746,26 @@ describe('delimited saves', () => {
     bridge.dispose()
   })
 
+  it('Save As CSV while the workbook is still opening answers not ready', async () => {
+    // before the controller connects, its idle actions answer nothing; once it has
+    // connected but the sheet has not started, the text request is null
+    const hooks = {
+      prepare: vi.fn(async () => undefined as unknown as boolean),
+      choose: vi.fn(async () => 'keep' as const),
+      request: vi.fn(() => null),
+      fullLoad: vi.fn(async () => {}),
+    }
+    const { bridge } = await mount({ file: book('Data.xlsx'), delimited: hooks })
+    for (const agent of [true, false])
+      await expect(bridge.save({ format: 'csv', agent })).rejects.toMatchObject({
+        name: 'EditorNotReadyError',
+      })
+    // the sheet is there: the same save goes through
+    hooks.request.mockReturnValue({ fileName: 'Data.csv', content: 'a,b\r\n' } as never)
+    expect((await bridge.save({ format: 'csv', agent: true })).name).toBe('Data.csv')
+    bridge.dispose()
+  })
+
   it('delimited recovery captures preserve workbook features as xlsx', async () => {
     const hooks = delimited(true)
     const { bridge } = await mount({ file: book('Data.tsv'), delimited: hooks })

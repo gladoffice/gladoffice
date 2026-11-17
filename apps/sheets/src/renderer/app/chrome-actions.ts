@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
+import { EditorNotReadyError } from '@gladoffice/platform'
 import type { ChromeActions } from '../../chrome/types'
 import { afterFullLoad } from '../after-full-load'
 import { delimitedSaveWouldLose } from '../delimited-save'
@@ -177,7 +178,8 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     prepareDelimitedSave: async () => {
       if (!(await commitActiveEditor())) throw new DOMException('', 'AbortError')
       const workbook = univerRef.current?.univerAPI.getActiveWorkbook()
-      if (!workbook) throw new Error(t('appSaveFailed'))
+      // the sheet has not started yet: not ready, never a failed save (spreadsheet.md)
+      if (!workbook) throw new EditorNotReadyError('The workbook is still opening.')
       const worksheets = workbook.getSheets()
       const state = lazyWorkbookRef.current
       const journal = state?.editJournal
