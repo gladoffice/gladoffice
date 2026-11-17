@@ -23,7 +23,13 @@ function render(props: Record<string, unknown>) {
 
 it('the library button shows its icon, short label and tooltip', () => {
   const onclick = vi.fn()
-  const button = render({ label: 'Assets', tooltip: 'Insert from SVG assets', onclick })
+  const button = render({
+    label: 'Assets',
+    tooltip: 'Insert from SVG assets',
+    onclick,
+    command: 'svg.library',
+  })
+  expect(button.dataset.command).toBe('svg.library')
   expect(button.tagName).toBe('BUTTON')
   expect(button.getAttribute('type')).toBe('button')
   expect(button.getAttribute('aria-label')).toBe('Insert from SVG assets')

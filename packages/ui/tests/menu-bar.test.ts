@@ -78,7 +78,7 @@ it('menu rows show shortcuts, checks and separators', () => {
       id: 'view',
       label: 'View',
       entries: () => [
-        { label: 'Design', checked: true, run: () => {} },
+        { label: 'Design', checked: true, attrs: { 'data-mode': 'design' }, run: () => {} },
         { label: 'Animate', checked: false, shortcut: '⇧A', run: () => {} },
         'separator',
         { label: 'Snap', checkbox: true, checked: true, run: () => {} },
@@ -103,6 +103,7 @@ it('menu rows show shortcuts, checks and separators', () => {
   // a row carries its command for tests that look for it wherever it is
   expect(rows[3]!.dataset.command).toBe('view.delete')
   expect(rows[0]!.hasAttribute('data-command')).toBe(false)
+  expect(rows[0]!.dataset.mode).toBe('design')
   expect(panel()!.querySelectorAll('[role="separator"]')).toHaveLength(1)
 
   // the arrow keys move through the enabled rows

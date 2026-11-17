@@ -13,6 +13,7 @@
     onclick,
     disabled = false,
     data,
+    command,
   }: {
     /** the short label beside the icon */
     label: string
@@ -26,9 +27,14 @@
     disabled?: boolean
     /** a data attribute name put on the button, as `data-<name>` */
     data?: string
+    /** the button's `data-command`, by which tests find it */
+    command?: string
   } = $props()
 
-  const hook = $derived(data ? { [`data-${data}`]: '' } : {})
+  const hook = $derived({
+    ...(data ? { [`data-${data}`]: '' } : {}),
+    ...(command ? { 'data-command': command } : {}),
+  })
 </script>
 
 {#snippet body()}
@@ -37,8 +43,13 @@
 {/snippet}
 
 {#if href}
-  <a class="gladoffice-library-button" {href} aria-label={tooltip} title={tooltip} {onclick} {...hook}
-    >{@render body()}</a
+  <a
+    class="gladoffice-library-button"
+    {href}
+    aria-label={tooltip}
+    title={tooltip}
+    {onclick}
+    {...hook}>{@render body()}</a
   >
 {:else}
   <button
