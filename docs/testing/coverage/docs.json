@@ -1,6 +1,6 @@
 {
   "area": "docs",
-  "strict": false,
+  "strict": true,
   "sources": [
     {
       "id": "a1-document-commands",
@@ -4931,10 +4931,11 @@
       "defined": "apps/docs/src/renderer/context-menu-model.ts:162",
       "tests": [
         "apps/docs/tests/coverage-d-context-menu.test.ts › calls the host dialog once and closes the menu",
-        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Paragraph… opens the Paragraph dialog and its OK formats the paragraph"
+        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Paragraph… opens the Paragraph dialog and its OK formats the paragraph",
+        "apps/docs/tests/format-dialog-target.test.ts › Paragraph dialog batches alignment, spacing and outline into one isolated undo step"
       ],
-      "status": "partial",
-      "note": "Routing to onParagraphDialog is unit-tested; the dialog opening and its OK centring the paragraph are checked by the nightly E2E. E2E written, not yet run (docs runs no E2E in phase 2)."
+      "status": "covered",
+      "note": "Routing to onParagraphDialog (setShowParaDialog(true), the same opener as Alt+Cmd+M) is unit-tested; the dialog OK effect is covered by dialog.paragraph. The nightly E2E checks the whole path."
     },
     {
       "id": "context.insertAbove",
@@ -5148,10 +5149,11 @@
       "defined": "apps/docs/src/renderer/context-menu-model.ts:277",
       "tests": [
         "apps/docs/tests/coverage-d-context-menu.test.ts › context updateField calls the host field update once on a field",
-        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Update Field refreshes a stale field result and undo restores it"
+        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Update Field refreshes a stale field result and undo restores it",
+        "apps/docs/tests/coverage-a1-shortcuts.test.ts › Docs F9 key updates stale field results and Alt+F9 shows every field code"
       ],
-      "status": "partial",
-      "note": "Routing to onUpdateFields is unit-tested; the host's updateFields (document-sections.svelte.ts) refreshing a stale result is checked by the nightly E2E. E2E written, not yet run (docs runs no E2E in phase 2)."
+      "status": "covered",
+      "note": "Routing to onUpdateFields is unit-tested; onUpdateFields is vm.updateFields = sect.updateFields (DocsDialogs.svelte), the same function F9 calls, whose effect (a stale DATE result refreshed) the a1 shortcut test checks. The nightly E2E checks the whole path."
     },
     {
       "id": "context.toggleField",
