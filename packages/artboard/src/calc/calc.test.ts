@@ -13,6 +13,8 @@ import {
   resultText,
 } from './model'
 import { calcPayload, calcText, formulaProblem, syncResults } from './evaluate'
+import { calcModule, loadCalc } from './load'
+import { editor } from '../store/editorStore.svelte'
 
 const input = (fieldName: string, value: string, more: object = {}) =>
   createFormControl('number', { fieldName, value, label: fieldName, ...more })
@@ -69,6 +71,36 @@ describe('calculated results (docs/spec/editors/presentation.md, Interactive sli
       if (code === 'not-finite') expect(calcPayload(doc, total(doc).calc!)).not.toBeNull()
       else expect(calcPayload(doc, total(doc).calc!)).toBeNull()
     }
+  })
+
+  it("results follow an input's default in the same undo step", async () => {
+    // a document opened before the evaluator loads catches up without an undo step
+    expect(calcModule()).toBeUndefined()
+    editor.loadDoc(deck())
+    expect(total(editor.doc).text).toBe('')
+    await loadCalc()
+    expect(total(editor.doc).text).toBe('33.75')
+    expect(editor.past).toHaveLength(0)
+    expect(editor.dirty).toBe(false)
+    // an input's default and the results follow in one step
+    const qty = editor.doc.pages[0]!.elements[1]!
+    editor.updateElements([qty.id], { value: '4' })
+    expect(total(editor.doc).text).toBe('45.00')
+    expect(editor.past).toHaveLength(1)
+    editor.undo()
+    expect(total(editor.doc).text).toBe('33.75')
+    editor.redo()
+    expect(total(editor.doc).text).toBe('45.00')
+    // and so does a formula
+    editor.setPageIndex(1)
+    editor.updateElements([total(editor.doc).id], (el) => {
+      if (el.type === 'text' && el.calc) el.calc.formula = 'qty * 2'
+    })
+    expect(total(editor.doc).text).toBe('8.00')
+    expect(editor.past).toHaveLength(2)
+    // a document opened once it has loaded is in step at once
+    editor.loadDoc(deck())
+    expect(total(editor.doc).text).toBe('33.75')
   })
 
   it("a typed value is clamped to the input's min and max", () => {

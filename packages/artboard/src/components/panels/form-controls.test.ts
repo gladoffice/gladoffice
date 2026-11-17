@@ -120,7 +120,8 @@ it('the form toolbar edits labels, initial settings and styles on the canvas', a
   }
   insert('number')
   field('Label', 'Guests')
-  field('Field name', 'guests')
+  // a number input's name is a formula's word (presentation.md, Interactive slides)
+  field('Name', 'guests')
   field('Initial value', '3')
   field('Placeholder', 'How many?')
   field('Step', '0.5')

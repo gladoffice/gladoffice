@@ -40,8 +40,8 @@ export type ResultElement = TextElement & { calc: TextCalc }
 export const isNumberInput = (el: CanvasElement): el is NumberInput =>
   el.type === 'form' && el.control === 'number'
 
-export const isResult = (el: CanvasElement): el is ResultElement =>
-  el.type === 'text' && el.calc !== undefined
+export const isResult = (el: CanvasElement | undefined): el is ResultElement =>
+  el?.type === 'text' && el.calc !== undefined
 
 /** whether any page has a calculated result (the evaluator then loads) */
 export function hasResults(doc: Pick<ArtboardDocument, 'pages'>): boolean {
@@ -88,6 +88,20 @@ export function freeInputName(doc: Pick<ArtboardDocument, 'pages'>, taken: Itera
   let n = 1
   while (used.has(`input${n}`)) n++
   return `input${n}`
+}
+
+/** copies (duplicated or pasted): each number input takes the next free name; radios keep theirs */
+export function renameInputCopies<T extends CanvasElement>(
+  doc: Pick<ArtboardDocument, 'pages'>,
+  els: T[],
+): T[] {
+  const taken: string[] = []
+  const rename = (el: CanvasElement) => {
+    if (isNumberInput(el)) taken.push((el.fieldName = freeInputName(doc, taken)))
+    else if (el.type === 'group') el.children.forEach(rename)
+  }
+  els.forEach(rename)
+  return els
 }
 
 /**

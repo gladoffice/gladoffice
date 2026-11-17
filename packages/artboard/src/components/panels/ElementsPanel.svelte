@@ -10,8 +10,10 @@
   import type { LineElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { createFormControl, createLine, createShape } from '../../utils/factory'
-  import { designScale, insertElements, shapeSize } from '../actions'
+  import { createFormControl, createLine, createShape, createText } from '../../utils/factory'
+  import { designScale, insertElements, shapeSize, textBoxWidth } from '../actions'
+  import { freeInputName, inputValues, newCalc } from '../../calc/model'
+  import { loadCalc } from '../../calc/load'
   import { armsShapes } from '../canvas/drawShape'
   import { resolveKind } from '../../export/html/kind'
   import { isVideo } from '../../video/model'
@@ -154,9 +156,36 @@
     ['button', 'Button'],
   ] as const
   const addForm = (control: FormControlElement['control'], label: string) => {
-    const el = createFormControl(control, { label: t(label) })
+    // a number input is named input1, input2, … and starts at 0 (presentation.md, Interactive slides)
+    const number = control === 'number' ? { fieldName: freeInputName(editor.doc), value: '0' } : {}
+    // a deck's input is read across the room: 24 px, its box sized to fit
+    const big = control === 'number' && resolveKind(editor.doc) === 'deck'
+    const el = createFormControl(control, {
+      label: t(label),
+      ...number,
+      ...(big ? { fontSize: 24, width: 320, height: 114 } : {}),
+    })
     el.width = Math.min(el.width, editor.doc.width * 0.8)
     insertElements([el])
+  }
+
+  /** a calculated result: a text box over the first input, its value already written */
+  const addResult = async () => {
+    const { calcText } = await loadCalc()
+    const { doc } = editor
+    const calc = newCalc(doc)
+    const deck = resolveKind(doc) === 'deck'
+    const fontSize = deck ? Math.round(48 * designScale()) : 24
+    insertElements([
+      createText({
+        text: calcText(calc, inputValues(doc)),
+        calc,
+        fontSize,
+        fontWeight: 700,
+        width: deck ? textBoxWidth(480) : Math.min(280, Math.round(doc.width * 0.8)),
+        height: Math.round(fontSize * 1.25),
+      }),
+    ])
   }
 </script>
 
@@ -179,6 +208,29 @@
           onclick={() => addForm(control, label)}>{t(label)}</button
         >
       {/each}
+      <button
+        type="button"
+        class="zoom-btn"
+        data-insert-interactive="result"
+        onclick={() => void addResult()}>{t('Calculated result')}</button
+      >
+    </div>
+  {:else if resolveKind(editor.doc) === 'deck'}
+    <!-- a number input and a result the show recalculates (presentation.md, Interactive slides) -->
+    {@render sectionLabel(t('Interactive'))}
+    <div class="pairs" data-insert-interactive-group>
+      <button
+        type="button"
+        class="zoom-btn"
+        data-insert-interactive="number"
+        onclick={() => addForm('number', 'Number input')}>{t('Number input')}</button
+      >
+      <button
+        type="button"
+        class="zoom-btn"
+        data-insert-interactive="result"
+        onclick={() => void addResult()}>{t('Calculated result')}</button
+      >
     </div>
   {/if}
   {@render sectionLabel(t('Video and audio'))}
