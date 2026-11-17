@@ -2644,8 +2644,9 @@ Acceptance:
   `the UI font is one token` (`packages/ui/tests/ui-consistency.test.ts`).
 - `the File button is the kind colour at rest and on hover in <theme>`
   (`e2e/web/file-button-colour.spec.ts`), every editor and viewer.
-- `the document canvas stays light in dark mode` (`e2e/web/document-canvas-light.spec.ts`):
-  the Docs page, a Sheets cell, a Slides and a Design page and the PDF page.
+- `the document canvas stays light in dark mode: <kind>`: Docs, Sheets and PDF in
+  `e2e/web/document-canvas-light.spec.ts`, Slides and Design in
+  `e2e/web/artboard-canvas-light.spec.ts`.
 - `artboard dark chrome uses the neutral greys` (`packages/artboard` unit test).
 
 ## Stored data from older versions
