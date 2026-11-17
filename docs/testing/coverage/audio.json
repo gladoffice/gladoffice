@@ -17,7 +17,7 @@
       "files": [
         "apps/audio/src/AudioEditor.svelte"
       ],
-      "pattern": "\\{ key: '(\\w+)', run:",
+      "pattern": "\\{\\s*key: '(\\w+)',\\s*run:",
       "prefix": "toolbar.",
       "min": 8
     },
