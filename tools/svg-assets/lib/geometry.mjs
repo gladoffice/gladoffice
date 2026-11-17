@@ -39,6 +39,7 @@ function pathPoints(d) {
   const tokens =
     String(d).match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? []
   const points = []
+  const starts = []
   let i = 0
   let cmd = ''
   let x = 0
@@ -84,6 +85,8 @@ function pathPoints(d) {
         y = oy + num()
         startX = x
         startY = y
+        // a move starts a new subpath: nothing is drawn from the previous point
+        if (points.length) starts.push(points.length)
         points.push([x, y])
         cmd = rel ? 'l' : 'L'
         lastCtrl = lastQuad = null
@@ -174,6 +177,7 @@ function pathPoints(d) {
       case 'Z':
         x = startX
         y = startY
+        points.push([x, y]) // the closing edge is drawn
         lastCtrl = lastQuad = null
         cmd = ''
         break
@@ -181,6 +185,8 @@ function pathPoints(d) {
         throw new Error(`unknown path command ${cmd}`)
     }
   }
+  // Indices where a subpath starts (no line drawn into them), for outline measures.
+  points.starts = starts
   return points
 }
 

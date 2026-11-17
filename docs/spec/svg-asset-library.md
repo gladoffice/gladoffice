@@ -218,10 +218,13 @@ scenes, ~150), `nature` (~120), `symbols` (decorations and symbols, ~120).
 
 **Scale.** A humanoid on the standard rig is drawn at **2 mm per viewBox unit** in a
 1000 × 1000 box with the ground at 940, so every person in the library has the same scale
-(an adult of 1,720 mm stands 860 units tall). A humanoid of the class `character-large` (a giant, a mech: taller than the
-1,880 mm the box holds at that scale) instead fills the box (at least 800 units tall) and
-states its real height in `size`; hosts place it in scale from that (P2 packaging,
-2026-11-16). **Padding** (one rule, the checker's
+(an adult of 1,720 mm stands 860 units tall). **Stylised scale for fantasy characters** (owner, 2026-11-17): a humanoid
+of the class `character-large` (a giant, a mech: taller than the 1,880 mm the box holds at
+2 mm per unit) or `character-small` (a goblin, a gnome, a sprite: at 2 mm per unit at most
+650 units, small in its frame) is drawn to fill the box instead — at least 800 units tall
+(large) or 600 (small), feet on 940 — and states its real height in `size`; hosts place it
+in scale from that. Its proportions may be stylised (big head, long arms) within the
+style's head range plus the child allowance. **Padding** (one rule, the checker's
 `padding` error; P1 review, 2026-11-16): an asset without a standard rig is framed tightly,
 its drawing spanning at least 80 % of the box on at least one axis (the box is fitted to
 the subject; the other axis may keep room, a pin's shadow or a car's road line); assets on a
@@ -362,6 +365,25 @@ front view.
   by a filled shape drawn later) ring each limb joint within 12–40 units of its pivot:
   300° or more is an error (`joint`), 270° or more a warning; the two side lines of a
   well-drawn joint show about 120–180°. The pose sheet stays the final judge.
+- **Joint recipe** (owner, 2026-11-17, from Fable's redraw of the P1 cat and goblin, which
+  pass clean where the earlier drawings failed):
+  - every limb segment is a fill without a stroke plus its outline as **two open side
+    lines**, each its own `<path>`; no closed outline goes round a joint;
+  - **draw the child before the parent** (paw, shin, thigh; hand, forearm, upper arm), so
+    the parent's fill covers the child's rounded end tucked under it;
+  - a **hidden outline-coloured disc** (filled, no stroke) under knees, elbows and tail
+    joints: at rest the two segments' fills and side lines cover it; bent, it shows only on
+    the outside of the bend and joins the side lines into one contour, so a turn past 60°
+    leaves no gap. It is never visible as a disc;
+  - **limb roots hidden** inside the body or clothing (a thigh's top end a round of the
+    body colour centred on the hip, under the hem; a shoulder the sleeve's rounded top);
+  - **shading continuous across a joint**: each segment's gradient runs across the bone,
+    highlight, core shadow and rim bands keep their width and place at the joint, and a
+    material change (a hem, a boot top, a bracer) sits mid-segment, never at the joint;
+  - the references are the redrawn cat and goblin in the checker's fixtures
+    (`tools/svg-assets/tests/fixtures/`);
+  - highlights and rim light are **filled shapes, not strokes**: a stroked highlight near a
+    joint is outline the checker counts toward the ring (section 9).
 - Left and right limbs have the same lengths within 12 %; pivots of a pair coincide in a
   side view within 40 units (the far hip and shoulder may sit a little behind).
 
@@ -435,6 +457,81 @@ figure) goes more than 3 units below it; fix the drawing or give the pose an ove
 - quadruped-v1: `trot-reach` (near front and far hind legs forward), `trot-passing`,
   `sit`.
 
+Each standard pose lists its **contact** feet (`contact` in the rig file): the feet or
+paws on the ground in that pose. humanoid-v1: `walk-contact`, `walk-down`, `wave` and `sit`
+both feet, `walk-passing` and `walk-up` the support foot `foot-r`; quadruped-v1:
+`trot-reach` and `sit` all four paws, `trot-passing` the two stance paws `paw-front-r` and
+`paw-hind-l`. After the preview's grounding, each contact foot's lowest point is within 3
+units of the ground (checker `contact`); an asset meets it with pose values for its own
+leg lengths, as Fable's cat does for `trot-reach`.
+
+The built-in pose **`sweep`** is not shippable (an asset may not list it); `--pose sweep`
+writes it and the `rom-sweep` check uses it. It holds one extreme of the range of motion
+below, both sides at once: humanoid thigh −60, shin +100, foot −30, upper arm −120,
+forearm −90, hand +30, spine −10, head −30; quadruped upper legs −30, lower legs +62, paws
+−30, neck −40, tail links +30.
+
+### Construction (asset-craft study, 2026-11-17)
+
+Rules for **making** a rig-ready asset, from the asset-craft study (Fable's redraws, the
+P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows each one.
+
+- **Every foot on the ground** (C13): in the setup pose each foot's or paw's lowest point
+  is within 3 units of `ground`, not only the lowest of them (`foot-ground`, error).
+- **Legs fit the hips** (P5, humanoid): thigh + shin + ankle-to-sole equals the hip pivot's
+  height above the ground within 3 % (`leg-fit`, warning). Draw limbs straight, or bent at
+  most 10°, and only the rig's way (C12, P6): the knee forward and the elbow back
+  (`bend-side`: an error for humanoid side and three-quarter views; a warning for
+  quadrupeds, whose hind stifle points forward and front elbow back, because cartoon dogs
+  bend the hind leg the other way and ship overrides). The sole is flat between heel and
+  toe (C14, review).
+- **Quadruped foot types** (P6): decide the foot first. Dogs, cats and foxes are
+  digitigrade: `paw-hind` starts at the hock (the "backward knee" is the ankle) and is the
+  long foot segment plus the paw; `paw-front` starts at the wrist. Horses, cows and deer
+  are ungulate: the paw bone is pastern plus hoof. Bears and people are plantigrade, with a
+  flat sole. Cartoon animals may stand on flat feet: rig the design, not the anatomy.
+- **The pivot is inside both pieces** (C3, C6, J4): a disc of radius 0.4 × the joint's
+  half-width round each pivot (the half-width measured across the child's bone at the
+  pivot, the smaller of the child's and the parent's) is inside the child's fill and inside
+  the fill of its drawn ancestors (`joint-disc`; 12 points round the disc). An error at the
+  shoulder, elbow, hip and knee (a quadruped's upper and lower leg joints), a warning at
+  the wrist, ankle, paw and tail. The waist, neck and head are reviewed on the pose sheet
+  instead (nearly every P1 drawing overlaps them loosely; the torso pieces overlap at the
+  waist, C6). Bones with no filled shape (mono-line) are skipped.
+- **Child before parent** (C9): within a limb the child's groups come before the parent's
+  (`limb-order`, warning), as the joint recipe above says.
+- **Gradients belong to one part** (J7): a gradient is used by the shapes of one bone only,
+  so its shading turns with that part (`gradient-scope`, error).
+- **Held props** (C16): the prop's pivot, the grip, is inside the hand's fill
+  (`prop-grip`, warning).
+- **Tone ramps** (section 3): a swatch's `shade` and `deep` tones are darker than its base
+  and `light` is lighter, in CIE L* (`tone-ramp`, warning).
+- **Far limbs are darker** (C11): in side and three-quarter views the far limbs (`-l`) use
+  the `shade` tone, a mean fill lightness at least 8 CIE L* below the near limbs' (`-r`;
+  area-weighted, a gradient counted at its stops' mean) (`far-tone`, warning).
+- **Materials away from joints** (J6): a cuff, hem, boot top, glove edge or colour band
+  starts at least 0.2 × the segment's length from either pivot (review).
+- **Range of motion** (P2, J11): every joint survives these extremes with no gap and no
+  ring (relative to setup, degrees). The `sweep` pose holds one extreme of each; posed, the
+  `joint` ring and `joint-disc` rules run again on the posed geometry and report as
+  warnings naming the pose (`rom-sweep`).
+
+  | Humanoid joint       | Range       | Quadruped joint       | Range      |
+  | -------------------- | ----------- | --------------------- | ---------- |
+  | hip (thigh)          | −90 to +30  | shoulder, hip (upper) | ±30        |
+  | knee (shin)          | 0 to +110   | elbow, knee (lower)   | 0 to +62   |
+  | ankle (foot)         | −36 to +20  | wrist, hock (paw)     | −30 to +26 |
+  | shoulder (upper arm) | −150 to +45 | body                  | −28 (sit)  |
+  | elbow (forearm)      | −90 to 0    | neck                  | ±40        |
+  | wrist (hand)         | ±35         | tail, each link       | ±30        |
+  | spine, chest         | ±10         |                       |            |
+  | neck, head           | ±30         |                       |            |
+
+- Later, for review: joint width, round ends, the side-view draw order, the sole against
+  the motion engine, seam bands, gradient axes, the value plan, subpaths near a joint, the
+  smallest detail, balance and hidden shapes stay with the pose sheet until the checker
+  measures them.
+
 ## 7. Where the files live, and how the editors use them
 
 - **Files:** assets are delivered in batches, checked, and kept in a release pack
@@ -486,10 +583,25 @@ one decimal, the ground line, the scale class and range, a humanoid's drawn heig
 2 mm per unit, the style's stroke rules (mono-line one width, flat-cut no outline on
 filled shapes beyond three widths, no gradients outside shaded-game), padding (section 5),
 exposed joint caps (section 6, 300° or more), parts below the ground in a shipped pose
-(section 6, Poses).
+(section 6, Poses); from the asset-craft study (section 6, Construction): a foot or paw
+off the ground in the setup pose (`foot-ground`), a humanoid limb drawn bent the wrong way
+(`bend-side`), an uncovered shoulder, elbow, hip or knee (`joint-disc`), a gradient shared
+by two bones (`gradient-scope`).
 
 Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
-file over half its size limit, a joint ring of 270–299°.
+file over half its size limit, a joint ring of 270–299°; from the asset-craft study: a
+contact foot off the ground in a shipped pose (`contact`), a quadruped leg bent the other
+way (`bend-side`), leg length against hip height (`leg-fit`), a limb's child drawn after
+its parent (`limb-order`), an uncovered wrist, ankle, paw or tail joint
+(`joint-disc`), a grip outside the hand (`prop-grip`), a tone that does not ramp
+(`tone-ramp`), far limbs not darker (`far-tone`), a ring or open joint in the `sweep`
+pose (`rom-sweep`).
+
+Severities were set on the P1 delivery, the fixtures and Fable's references
+(calibration of 2026-11-17): a rule that failed a good
+drawing became a warning. `contact` fails every P1 character with the standard pose
+values, so it warns until the assets ship their own contact values; `joint-disc` failed
+good drawings only at the wrist, ankle, paw and trunk joints.
 
 ## 10. Motion library
 
@@ -742,10 +854,23 @@ document opened from an asset (section 11):
 - `a gradient-filled shape may have an outline stroke`
 - `a drawing that spans less than 80 % of its box on both axes fails`
 - `a long prop held in a hand warns`
-- `a character-large humanoid fills the box instead of 2 mm per unit`
+- `a move between subpaths draws nothing, and Z draws the closing edge`
+- `the joint-recipe references pass with no joint or held-prop problem`
+- `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`
+- `a foot that floats above the ground in the setup pose fails (foot-ground)`
+- `every standard pose lists its contact feet, and a contact foot off the ground warns (contact)`
+- `a knee drawn bent backwards fails, a knee bent forward passes (bend-side)`
+- `a leg longer than the hip is high warns (leg-fit)`
+- `a limb child drawn after its parent warns (limb-order)`
+- `a knee whose parent stops short of the pivot fails (joint-disc)`
+- `a gradient shared by two bones fails (gradient-scope)`
+- `a held prop whose grip is outside the hand warns (prop-grip)`
+- `a shade tone lighter than its base warns, in perceived lightness (tone-ramp)`
+- `far limbs no darker than the near ones warn in a side view (far-tone)`
+- `a joint hidden at rest but open at the range extremes warns (rom-sweep)`
 
 The importer (`apps/svg/src/library/asset-import.test.ts`):
 
