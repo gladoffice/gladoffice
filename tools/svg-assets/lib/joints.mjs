@@ -6,14 +6,14 @@
 import { applyMatrix } from './geometry.mjs'
 import { poseMatrices, poseValues } from './pose.mjs'
 
-const LIMB =
+export const LIMB =
   /^(upper-arm|forearm|hand|thigh|shin|foot|upper-front|lower-front|paw-front|upper-hind|lower-hind|paw-hind)-[lr]$/
-const FOOT = /^(foot|paw-front|paw-hind)-[lr]$/
+export const FOOT = /^(foot|paw-front|paw-hind)-[lr]$/
 /** Joint rings are measured in this annulus round each limb joint's pivot (viewBox units). */
 const RING_INNER = 12
 const RING_OUTER = 40
 /** Visible outline round a joint, in degrees: an error from here, a warning from RING_WARN. */
-const RING_ERROR = 300
+export const RING_ERROR = 300
 const RING_WARN = 270
 
 /** How far a non-foot part may dip below the ground in a pose (anti-aliasing slack). */
@@ -22,7 +22,7 @@ const SLACK = 3
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
 
 /** The lowest y of a shape drawn with matrix `m` (its stroke included). */
-function lowest(shape, m) {
+export function lowest(shape, m) {
   let low = -Infinity
   for (const [x, y] of shape.points) low = Math.max(low, applyMatrix(m, x, y)[1])
   return low + shape.pad
@@ -43,7 +43,7 @@ export function groundShift(meta, matrices, shapes) {
 }
 
 /** Even-odd point-in-polygon on a shape's sampled outline. */
-function inside(points, x, y) {
+export function inside(points, x, y) {
   let c = false
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
     const [xi, yi] = points[i]
@@ -59,13 +59,15 @@ function inside(points, x, y) {
  * closed outlined shape whose round end shows at the joint rings it (the mannequin look);
  * the two side lines of a well-tucked joint cover about 120–180°.
  */
-function visibleRing(pivot, shapes) {
+export function visibleRing(pivot, shapes) {
   const bins = new Set()
   shapes.forEach((s, index) => {
     if (!s.stroked || !s.bone || s.points.length < 2) return
     const cover = shapes.slice(index + 1).filter((o) => o.filled && o.points.length > 2)
     const pts = s.points
+    const jumps = new Set(pts.starts ?? [])
     for (let i = 0; i < pts.length - 1; i++) {
+      if (jumps.has(i + 1)) continue // a move between subpaths draws nothing
       const [ax, ay] = pts[i]
       const [bx, by] = pts[i + 1]
       const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3))
