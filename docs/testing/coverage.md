@@ -97,9 +97,11 @@ The guard runs in the push tier's checks.
 
 <!-- coverage-counts:begin -->
 
-| Area    | Commands | Covered | Partial | Missing | Exempt |
-| ------- | -------: | ------: | ------: | ------: | -----: |
-| viewers |      168 |      82 |      16 |      68 |      2 |
-| **All** |  **168** |  **82** |  **16** |  **68** |  **2** |
+| Area      | Commands | Covered | Partial | Missing | Exempt |
+| --------- | -------: | ------: | ------: | ------: | -----: |
+| ai-design |      154 |     109 |       2 |      43 |      0 |
+| cli       |      159 |     141 |       4 |       2 |     12 |
+| viewers   |      168 |      82 |      16 |      68 |      2 |
+| **All**   |  **481** | **332** |  **22** | **113** | **14** |
 
 <!-- coverage-counts:end -->
