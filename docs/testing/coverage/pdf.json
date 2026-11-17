@@ -465,10 +465,11 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens"
+        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Import data applies XFDF values from the picked file",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Import data with a cancelled picker changes nothing"
       ],
-      "status": "partial",
-      "note": "Only the engine importXfdf(doc, xml) is asserted; formActions.importXfdf (file picker, recalculation, applied-count toast, undo of the import) is never run."
+      "status": "covered"
     },
     {
       "id": "ribbon.forms.exportData",
@@ -519,9 +520,11 @@
       "label": "Hand",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "nothing asserts that the Hand tool becomes active or pans the page (pdf-mobile.spec only clicks tool-hand)"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF ribbon Hand makes the hand tool active and dragging the page pans the stage",
+        "apps/pdf/tests/app/pdf-stage-pointer-cancel.test.ts › PDF stage pointer cancellation ends hand panning and permits a fresh gesture"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.home.select",
@@ -651,10 +654,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/app/form-completion.test.ts › PDF Previous and Next field wrap through document order and focus a virtualized target"
+        "apps/pdf/tests/app/form-completion.test.ts › PDF Previous and Next field wrap through document order and focus a virtualized target",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Home > Fill moves to the first field of a form and picks the Text box tool"
       ],
-      "status": "partial",
-      "note": "formActions.nextField is asserted (as forms-fill.next); the fallback on a PDF without fields (switch to the Text box tool) and the home-fill button itself are never tested."
+      "status": "covered"
     },
     {
       "id": "ribbon.home.sign",
@@ -790,10 +793,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Pages tab Bookmarks and Attachments buttons show their panels",
         "apps/pdf/tests/app/stores.test.ts › toggles the left panel"
       ],
-      "status": "partial",
-      "note": "only the generic left-panel store is asserted (setLeftPanel('pages'), toggleLeftPanel('bookmarks')); the ribbon's setLeftPanel('bookmarks') showing the Bookmarks panel is not"
+      "status": "covered"
     },
     {
       "id": "ribbon.layout.links",
@@ -801,10 +804,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF Links tool draws a rectangle that opens the link dialog and saves the link",
         "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF link dialog validates its URL and writes the chosen link rectangle"
       ],
-      "status": "partial",
-      "note": "dialog.link writes a link for a given rectangle; drawing the rectangle with the Links tool to open that dialog is only exercised as a cancelled gesture (pdf-mobile.spec)"
+      "status": "covered"
     },
     {
       "id": "ribbon.layout.attachments",
@@ -812,10 +815,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Pages tab Bookmarks and Attachments buttons show their panels",
         "apps/pdf/tests/app/stores.test.ts › toggles the left panel"
       ],
-      "status": "partial",
-      "note": "only the generic left-panel store is asserted; setLeftPanel('attachments') showing the Attachments panel is not"
+      "status": "covered"
     },
     {
       "id": "ribbon.layout.batch",
@@ -906,9 +909,10 @@
       "label": "Colour",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test sets the highlight colour and checks the colour of a new highlight; page-layers only checks the selection preview uses the default colour."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon highlight colour and opacity reach a new highlight"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.compare.title",
@@ -942,18 +946,21 @@
       "label": "Stroke",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "setStyle({strokeColor}) is never followed by a check of a new shape/markup colour."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.review.fill",
       "label": "Fill",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "setStyle({fillColor}) is never followed by a check of a new shape interiorColor or text-box fill (ribbon.test only checks the ColorButton swatch)."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle",
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon no fill clears the default fill"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.field-text",
@@ -981,10 +988,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back"
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › radio button tool places 14pt radios that join one group"
       ],
-      "status": "partial",
-      "note": "Only engine createField for a radio; the tool placement (default rect, joining an existing radio group with ChoiceN export values) is untested."
+      "status": "covered"
     },
     {
       "id": "tool.field-combo",
@@ -993,10 +1000,10 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent creates form fields through the form commands",
-        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back"
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › combo box, list box and button tools place default-size fields"
       ],
-      "status": "partial",
-      "note": "formActions.create with a combo box is asserted via the agent op; the tool placement with default Option 1-3 is untested."
+      "status": "covered"
     },
     {
       "id": "tool.field-list",
@@ -1004,10 +1011,11 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back"
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › combo box, list box and button tools place default-size fields",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › a dragged field tool uses the dragged rectangle"
       ],
-      "status": "partial",
-      "note": "Only engine createField for a list box; tool placement through formActions.create is untested."
+      "status": "covered"
     },
     {
       "id": "tool.field-button",
@@ -1015,10 +1023,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back"
+        "apps/pdf/tests/engine/forms.test.ts › creates every field type, saves and reads back",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › combo box, list box and button tools place default-size fields"
       ],
-      "status": "partial",
-      "note": "Only engine createField for a push button; tool placement (value \"Button\") is untested."
+      "status": "covered"
     },
     {
       "id": "tool.field-signature",
@@ -1027,10 +1035,10 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent creates form fields through the form commands",
-        "apps/pdf/tests/engine/sign.test.ts › adds an unsigned signature field the forms engine can read"
+        "apps/pdf/tests/engine/sign.test.ts › adds an unsigned signature field the forms engine can read",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › signature field tool places an unsigned SignatureN field"
       ],
-      "status": "partial",
-      "note": "formActions.createSignatureField is asserted via the agent op with an explicit name; tool placement (default rect, default SignatureN name) is untested."
+      "status": "covered"
     },
     {
       "id": "tool.sign",
@@ -1081,19 +1089,20 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent markup picks one occurrence",
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › underline, strikeout and squiggly tools mark the dragged text"
       ],
-      "status": "partial",
-      "note": "Underline annotations are asserted only via the agent markup op and engine; the tool is never selected, so the TextLayer drag path with strokeColor is not run for it."
+      "status": "covered"
     },
     {
       "id": "tool.strikeout",
       "label": "Strikeout",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test creates and asserts a StrikeOut annotation (the agent test only uses strikeout in a refused call)."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-tools.test.ts › underline, strikeout and squiggly tools mark the dragged text"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.squiggly",
@@ -1101,10 +1110,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent marks exactly the captured selection"
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent marks exactly the captured selection",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › underline, strikeout and squiggly tools mark the dragged text"
       ],
-      "status": "partial",
-      "note": "Squiggly is asserted only via the agent selection op; the ribbon tool path is not run."
+      "status": "covered"
     },
     {
       "id": "tool.note",
@@ -1123,19 +1132,20 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › text box tool places a default-size box with the style fill"
       ],
-      "status": "partial",
-      "note": "FreeText creation is asserted via agent/engine; the DrawLayer text-box gesture (default size, style fill, opening the editor) is untested."
+      "status": "covered"
     },
     {
       "id": "tool.callout",
       "label": "Callout",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test creates a FreeText with callout points."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-tools.test.ts › callout tool draws a text box with a leader line"
+      ],
+      "status": "covered"
     },
     {
       "id": "tool.rect",
@@ -1154,10 +1164,11 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › ellipse, line and arrow tools draw their shapes",
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon no fill clears the default fill"
       ],
-      "status": "partial",
-      "note": "Only engine createAnnotation(CIRCLE); the ellipse tool gesture is untested."
+      "status": "covered"
     },
     {
       "id": "tool.line",
@@ -1165,10 +1176,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › ellipse, line and arrow tools draw their shapes"
       ],
-      "status": "partial",
-      "note": "Only engine createAnnotation(LINE); the line tool gesture is untested."
+      "status": "covered"
     },
     {
       "id": "tool.arrow",
@@ -1177,10 +1188,10 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › ellipse, line and arrow tools draw their shapes"
       ],
-      "status": "partial",
-      "note": "Arrow LINE is created via the agent op (subtype only checked, not the ClosedArrow ending); the arrow tool gesture is untested."
+      "status": "covered"
     },
     {
       "id": "tool.polygon",
@@ -1198,10 +1209,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save"
+        "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › polyline tool collects clicks and finishes on Enter or a double click"
       ],
-      "status": "partial",
-      "note": "Only engine createAnnotation(POLYLINE); the polyline tool (points + Enter to finish) is untested."
+      "status": "covered"
     },
     {
       "id": "tool.ink",
@@ -1219,9 +1230,11 @@
       "label": "Eraser",
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test; the eraser only deletes Ink annotations on pointerdown (AnnotLayer.svelte:148-150) and silently does nothing on other annotations."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-tools.test.ts › the eraser deletes a clicked pencil stroke and leaves other annotations alone"
+      ],
+      "status": "covered",
+      "note": "Ink-only by design: spec line added to docs/spec/parity/pdf.md (Annotate row); test pins that other annotations are untouched."
     },
     {
       "id": "ribbon-menu.edit.case.upper",
@@ -1435,10 +1448,11 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
-        "apps/pdf/tests/app/stamp-size.test.ts › requested image stamp sizes stay within the page"
+        "apps/pdf/tests/app/stamp-size.test.ts › requested image stamp sizes stay within the page",
+        "apps/pdf/tests/app/cov-review-stamps.test.ts › Custom stamp from image decodes the picked file"
       ],
       "status": "partial",
-      "note": "Image-stamp sizing and placement are covered (via check marks); pickStampImage (decode, JPEG embedding, file-name label) is never run."
+      "note": "pickStampImage wiring (picker, decode call, JPEG bytes kept in the stamp, file-name label, cancel) and image-stamp placement are asserted; decodeImageForEmbed itself is mocked (jsdom cannot decode images) and a real JPEG passthrough embed is not placed."
     },
     {
       "id": "ribbon-menu.rotateRight",
@@ -1457,10 +1471,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
         "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); a -1 quarter turn through pageActions.rotate is never asserted"
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.rotate180",
@@ -1468,10 +1482,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
         "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); a 2-quarter-turn call is never asserted"
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.rotateAllRight",
@@ -1479,10 +1493,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
         "apps/pdf/tests/app/runDocumentOp.test.ts › rotates through the pipeline with undo/redo"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); the all-pages target (allPages()) is never asserted"
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.rotateAllLeft",
@@ -1490,10 +1504,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/document/pageActions.ts",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF ribbon Rotate menu turns the selection left and 180° and every page right or left",
         "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); neither -1 nor the all-pages target is asserted"
+      "status": "covered"
     },
     {
       "id": "forms-fill.previous",
@@ -1501,10 +1515,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/FormsTab.svelte",
       "tests": [
-        "apps/pdf/tests/app/field-navigation.test.ts › PDF Previous and Next field wrap through document order with logical-field progress"
+        "apps/pdf/tests/app/field-navigation.test.ts › PDF Previous and Next field wrap through document order with logical-field progress",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Previous field walks back through the form"
       ],
-      "status": "partial",
-      "note": "Only the pure ordering helper with direction -1 is tested; formActions.previousField (focus, page scroll) and the forms-previous button are never run."
+      "status": "covered"
     },
     {
       "id": "forms-fill.next",
@@ -1717,11 +1731,14 @@
       "surface": "dialog",
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
+        "apps/pdf/tests/app/cov-pages-compress.test.ts › PDF Compress shrinks a real file, keeps pages, text, metadata and notes, and undo restores it",
+        "apps/pdf/tests/app/cov-pages-compress.test.ts › PDF Compress presets resample to their resolution and the options remove metadata and flatten notes",
+        "apps/pdf/tests/app/cov-pages-compress.test.ts › PDF Compress dialog applies the chosen preset and option and reports both sizes",
         "apps/pdf/tests/app/pdf-agent-compress.test.ts › PDF compress keeps the original when the result is not smaller",
         "apps/pdf/tests/engine/compress.test.ts › resamples oversized images and shrinks the file"
       ],
-      "status": "partial",
-      "note": "compressPdf is only asserted with a mocked compressor that grows the file (keep-original path); the engine test shrinks images directly; no test asserts a real smaller result through compressPdf, the remove-metadata/flatten options, or the dialog (opened and dismissed only in narrow-pdf-dialogs)"
+      "status": "covered",
+      "note": "jsdom has no canvas JPEG encoder, so the unit tests exercise the Flate re-encode path; the JPEG path needs a browser"
     },
     {
       "id": "dialog.headerFooter",
@@ -1926,10 +1943,9 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel thumbnail menu rotates left 90° and 180° and undo restores the rotation"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); the Pages pane -1 entry is never asserted"
+      "status": "covered"
     },
     {
       "id": "pages-menu.rotate180",
@@ -1937,10 +1953,9 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/engine/pages.test.ts › rotates pages relatively"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel thumbnail menu rotates left 90° and 180° and undo restores the rotation"
       ],
-      "status": "partial",
-      "note": "pageActions.rotate is asserted only with +1 on explicit pages (and engine rotatePages with +1/-3); the Pages pane 180° entry is never asserted"
+      "status": "covered"
     },
     {
       "id": "pages-menu.insertBefore",
@@ -1948,9 +1963,10 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/app/runDocumentOp.test.ts › reorders, inserts and deletes"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space inserts relative to the current page"
       ],
-      "status": "covered"
+      "status": "covered",
+      "note": "extra entry: the empty-space anchor was page 0; now the current page. Merge with existing tests"
     },
     {
       "id": "pages-menu.insertAfter",
@@ -1958,9 +1974,10 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/app/runDocumentOp.test.ts › reorders, inserts and deletes"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space inserts relative to the current page"
       ],
-      "status": "covered"
+      "status": "covered",
+      "note": "extra entry: the empty-space anchor was page 1; now after the current page. Merge with existing tests"
     },
     {
       "id": "pages-menu.insertFile",
@@ -1977,10 +1994,11 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/app/runDocumentOp.test.ts › reorders, inserts and deletes"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space rotates, duplicates and deletes the selection or current page",
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF page duplicate with no pages leaves the document and history unchanged"
       ],
       "status": "covered",
-      "note": "with the menu opened on the empty pane (menuPage null) menuTargets() is [] and duplicate reads sorted[-1] (undefined + 1 = NaN): untested and likely broken"
+      "note": "extra entry (not in the todo list) for the duplicate fix; merge with any existing tests for it"
     },
     {
       "id": "pages-menu.extract",
@@ -1997,10 +2015,11 @@
       "surface": "context-menu",
       "defined": "apps/pdf/src/app/components/panels/PagesPanel.svelte",
       "tests": [
-        "apps/pdf/tests/app/runDocumentOp.test.ts › reorders, inserts and deletes",
-        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF delete dialog validates ranges, follows current pages and deletes with undo"
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel thumbnail menu deletes the selected pages, saves them gone and undo brings them back",
+        "apps/pdf/tests/app/cov-pages-panel-menu.test.ts › PDF Pages panel menu on empty space rotates, duplicates and deletes the selection or current page"
       ],
-      "status": "covered"
+      "status": "covered",
+      "note": "fixed: the menu on empty pane space targeted no pages (Rotate/Delete did nothing, Duplicate inserted at NaN); it now targets the selection, else the current page (docs/spec/pdf-reading-ui.md, Pages panel context menu)"
     },
     {
       "id": "image-menu.cutout",
@@ -2159,50 +2178,60 @@
       "label": "Add bookmark for the current page",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "no test adds a bookmark from the panel (pdf-heading-panel only checks the toolbar layout); bookmarkActions.write is only reached through the agent"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.Rename",
       "label": "Rename",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "pdf-heading-panel only cancels a rename with Escape and asserts nothing changed; a committed rename is never asserted"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.SetTarget",
       "label": "Point to the current page",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.Indent",
       "label": "Indent (make child of the previous bookmark)",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.Outdent",
       "label": "Outdent",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "bookmarks.Delete",
       "label": "Delete",
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/BookmarksPanel.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-bookmarks.test.ts › PDF Bookmarks panel adds, renames, retargets, indents, outdents and deletes in the saved outline with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "attachments.Add",
@@ -2241,9 +2270,10 @@
       "label": "Previous page",
       "surface": "status-bar",
       "defined": "apps/pdf/src/app/components/StatusBar.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "only Next page is clicked (svelte-view-controls); goToPage(currentPage - 1) from the status bar is never asserted"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF status bar Previous page steps back and stops at the first page"
+      ],
+      "status": "covered"
     },
     {
       "id": "status.page",
@@ -2676,10 +2706,10 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent adds and replies to notes as one undoable run"
+        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent adds and replies to notes as one undoable run",
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_notes_reply links the reply to the named note"
       ],
-      "status": "partial",
-      "note": "Asserts the reply text exists among the page annotations and is undone; never checks that it is a reply (IRT link) to the named note."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_fields_set",
@@ -2757,10 +2787,10 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent output opens a background tab and leaves the source unchanged",
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_nup output has one sheet per N pages with each page in its cell"
       ],
-      "status": "partial",
-      "note": "The output tab is only checked to be a PDF with more than 0 pages; the sheet count and page placement of the N-up layout are not asserted."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_pages_split_grid",
@@ -2768,10 +2798,10 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent output opens a background tab and leaves the source unchanged",
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_split_grid output has one page per cell with the cell size"
       ],
-      "status": "partial",
-      "note": "The output tab is only checked to be a PDF with more than 0 pages; the number of cells/pages and their boxes are not asserted."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_read_selection",
@@ -2808,10 +2838,10 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_list returns the size and rotation of the asked pages in order"
       ],
-      "status": "missing",
-      "note": "Only argument preparation (page numbers -> indices) is tested; no test executes pdf_pages_list on the surface or checks its returned page sizes/rotations (agent-surface.ts:451-466)."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_text_replace",
@@ -2830,10 +2860,10 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF agent redacts a batch of targets in one history entry",
-        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF agent redaction refuses a signed source with a message"
+        "apps/pdf/tests/app/pdf-agent-text.test.ts › PDF agent redaction refuses a signed source with a message",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_redact_text removes the text and undoing the run brings it back"
       ],
-      "status": "partial",
-      "note": "Removed text is asserted, but no test undoes a pdf_redact_text run and checks the text comes back; the single page+find form only runs on the signed-refusal path."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_text_insert",
@@ -2858,10 +2888,10 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments"
+        "apps/pdf/tests/app/pdf-agent-content.test.ts › PDF agent inserts and replaces pictures from attachments",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_image_replace swaps the pixels and keeps the placement"
       ],
-      "status": "partial",
-      "note": "Only mutated:true and the undo are checked; the replaced pixels (shade 200) or the kept placement are never read back."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_page_numbers_add",
@@ -2886,10 +2916,11 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-decorations.test.ts › PDF agent adds a background colour beneath the page content"
+        "apps/pdf/tests/app/pdf-agent-decorations.test.ts › PDF agent adds a background colour beneath the page content",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_background_add paints the colour beneath the content and undo clears it",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_background_add with an attached picture fills the page with its pixels"
       ],
-      "status": "partial",
-      "note": "Only the arguments passed to decorationActions.background (spy) and that page text survives are asserted; the painted fill in the saved PDF and the state after undo are not; the picture (attachment) mode is only tested to fail."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_text_search",
@@ -2914,17 +2945,19 @@
       "id": "ai.pdf_metadata_read",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
-      "tests": [],
-      "status": "missing",
-      "note": "Defined and offered (document-executor.ts:75, :237) but never executed by any test."
+      "tests": [
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_metadata_read returns the document properties without custom entries"
+      ],
+      "status": "covered"
     },
     {
       "id": "ai.pdf_decorations_list",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
-      "tests": [],
-      "status": "missing",
-      "note": "Defined and offered (document-executor.ts:96, :238) but never executed; the decoration-remove test reads group ids directly with readDecorationGroups."
+      "tests": [
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_decorations_list returns each saved group with its kind and one-based pages"
+      ],
+      "status": "covered"
     },
     {
       "id": "ai.pdf_decoration_remove",
@@ -2940,18 +2973,20 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent does not expose or fill password fields"
+        "apps/pdf/tests/app/pdf-agent-document.test.ts › PDF agent does not expose or fill password fields",
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_fields_list lists each field of the asked pages with its index, name, type and value"
       ],
-      "status": "partial",
-      "note": "Only checks the reply is ok and leaves out the password value; the listed fields (names, labels, types, indices) are never asserted."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_notes_list",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
-      "tests": [],
-      "status": "missing",
-      "note": "Defined and offered (document-executor.ts:160, :327) but never executed; the Process notes and Review summary presets rely on it."
+      "tests": [
+        "apps/pdf/tests/app/cov-agent-read.test.ts › PDF agent pdf_notes_list returns the notes of the asked pages with names and reply links",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Process notes run lists the review notes and changes nothing without asking"
+      ],
+      "status": "covered"
     },
     {
       "id": "ai.pdf_bookmarks_list",
@@ -2986,10 +3021,10 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent removes metadata and compresses through the Protect and Compress commands",
-        "apps/pdf/tests/app/pdf-agent-compress.test.ts › PDF compress keeps the original when the result is not smaller"
+        "apps/pdf/tests/app/pdf-agent-compress.test.ts › PDF compress keeps the original when the result is not smaller",
+        "apps/pdf/tests/app/cov-agent-edits.test.ts › PDF agent pdf_compress makes a PDF with an oversized picture smaller and undo restores it"
       ],
-      "status": "partial",
-      "note": "History entry, undo, removeMetadata, progress and the not-smaller guard are asserted; no test asserts that a real compression made the file smaller (the size check is only exercised with a mocked growing compressor)."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_ocr",
@@ -3158,40 +3193,40 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-surface.test.ts › PDF agent tool results carry short summaries of what they did",
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page deletion retains a page"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page deletion retains a page",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_delete removes exactly the named pages and undo brings them back"
       ],
-      "status": "partial",
-      "note": "Executed only in the summaries test, which asserts the summary text \"Deleted pages 1, 9\"; the page count/order after deletion and the undo are never asserted. The confirm notice (assess) is tested separately."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_pages_insert_blank",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_insert_blank adds blank pages of the asked size and undo removes them"
       ],
-      "status": "missing",
-      "note": "Only argument preparation is tested; no test executes it on the surface and checks the inserted pages, size or undo."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_pages_duplicate",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_duplicate copies pages after the last one and undo removes the copies"
       ],
-      "status": "missing",
-      "note": "Only argument preparation is tested; never executed on the surface."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_pages_reorder",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_reorder puts pages in the given order and undo restores it"
       ],
-      "status": "missing",
-      "note": "Only preparation and invalid-input refusal (surface test) are tested; a valid reorder is never executed and its page order never checked."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_pages_reverse",
@@ -3208,10 +3243,10 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for"
+        "apps/pdf/tests/app/pdf-page-agent-operations.test.ts › PDF page numbers normalize once for",
+        "apps/pdf/tests/app/cov-agent-pages.test.ts › PDF agent pdf_pages_resize scales every page to the paper and undo restores the sizes"
       ],
-      "status": "missing",
-      "note": "Only argument preparation is tested; never executed on the surface and page boxes never checked."
+      "status": "covered"
     },
     {
       "id": "ai.pdf_signature_place",
@@ -3253,10 +3288,12 @@
       "surface": "ai-preset",
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click"
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Key points run reads the pages and leaves the PDF unchanged",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Key points run on a selection reads only the captured text"
       ],
-      "status": "partial",
-      "note": "E2E asserts the click sends the trusted prompt with the PDF tools; no test asserts the run leaves the PDF unchanged or covers the selection mode."
+      "status": "covered"
     },
     {
       "id": "ai-preset.review-summary",
@@ -3276,10 +3313,11 @@
       "surface": "ai-preset",
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click"
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Process notes run lists the review notes and changes nothing without asking"
       ],
-      "status": "partial",
-      "note": "Only that the click sends the prompt; no run reads notes (pdf_notes_list is never executed) or checks that nothing is changed without asking."
+      "status": "covered"
     },
     {
       "id": "ai-preset.fill-form",
@@ -3288,10 +3326,11 @@
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-entry.test.ts › PDF Fill form is offered only when the PDF has a form",
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click"
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
+        "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Fill form run lists the fields and fills only the given value, undone with the run"
       ],
-      "status": "partial",
-      "note": "Only the gating (refused / disabled without a form, offered with one) is tested; the prompt is never sent and no run fills fields from this preset."
+      "status": "covered"
     },
     {
       "id": "ai-preset.explain",
@@ -3421,9 +3460,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "Clearing the default fill is never followed by a check that new shapes have no interior colour."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon no fill clears the default fill"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.review.strokeWidth",
@@ -3431,9 +3471,10 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test sets the ribbon stroke width and checks a new annotation width."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.review.opacity",
@@ -3441,9 +3482,11 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test sets the ribbon opacity and checks a new annotation opacity."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon stroke, fill, width and opacity reach a new rectangle",
+        "apps/pdf/tests/app/cov-review-style.test.ts › ribbon highlight colour and opacity reach a new highlight"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon-menu.review.stamps",
@@ -3453,10 +3496,11 @@
       "manual": true,
       "tests": [
         "apps/pdf/tests/engine/annots.test.ts › creates every supported subtype and reads it back after a save",
-        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation"
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "apps/pdf/tests/app/cov-review-stamps.test.ts › every built-in stamp chosen from the Review menu"
       ],
-      "status": "partial",
-      "note": "Text stamps are asserted via engine and the agent op; choosing a built-in stamp and clicking the page (DrawLayer text-stamp branch) is never asserted; stamp-placement.test only checks menu labels."
+      "status": "covered",
+      "note": "All 10 built-in stamps chosen from the menu and placed (Name, centre, size, appearance, saved bytes, undo). The sign-dialog certify preset is not in this list and was not touched."
     },
     {
       "id": "ribbon-menu.home.zoomStep",
@@ -3647,10 +3691,10 @@
       "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields"
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields",
+        "apps/pdf/tests/app/cov-forms-fill.test.ts › Delete removes the selected field on the Forms tab only"
       ],
-      "status": "partial",
-      "note": "formActions.remove is asserted via the agent op; the Delete/Backspace key on the Forms tab with a selected field is never pressed."
+      "status": "covered"
     },
     {
       "id": "shortcut.delete-annotation",
@@ -3668,19 +3712,20 @@
       "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts",
       "manual": true,
       "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF Escape closes Find, then deselects, clears the text and image selection, then returns to Hand",
         "e2e/web/pdf-images.spec.ts › PDF Select chooses an image and saves it with Save image as"
       ],
-      "status": "partial",
-      "note": "only the image-selection branch is asserted (e2e); closing Find, deselecting an annotation, clearing a text selection and falling back to the Hand tool are not (the Find bar Escape tests hit FindBar's own handler)"
+      "status": "covered"
     },
     {
       "id": "shortcut.hand",
       "surface": "shortcut",
       "defined": "apps/pdf/src/app/hooks/keyboardShortcuts.ts (h)",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "the H key route and setTool('hand') are never asserted"
+      "tests": [
+        "apps/pdf/tests/app/cov-pages-navigation.test.ts › PDF H key chooses the hand tool except while typing in a field"
+      ],
+      "status": "covered"
     },
     {
       "id": "shortcut.select",
@@ -3852,10 +3897,10 @@
       "defined": "apps/pdf/src/app/components/panels/CommentsPanel.svelte",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation"
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "apps/pdf/tests/app/cov-review-tools.test.ts › comments panel deletes a reply and a root comment"
       ],
-      "status": "partial",
-      "note": "annotationActions.remove is asserted via the agent op; the sidebar delete buttons (root and reply) are never clicked; inline comment editing in the sidebar is covered by svelte-side-panels."
+      "status": "covered"
     },
     {
       "id": "comment-margin.reply",
@@ -3896,10 +3941,10 @@
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/engine/annots.test.ts › updates, replies, deletes (with replies) and flattens"
+        "apps/pdf/tests/engine/annots.test.ts › updates, replies, deletes (with replies) and flattens",
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
       ],
-      "status": "partial",
-      "note": "Only engine updateAnnotation({color}); the properties stroke picker is never driven."
+      "status": "covered"
     },
     {
       "id": "annot-props.fill",
@@ -3907,9 +3952,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test updates interiorColor of an existing annotation."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
     },
     {
       "id": "annot-props.clearFill",
@@ -3917,9 +3963,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test clears interiorColor (null) on an existing annotation."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
     },
     {
       "id": "annot-props.width",
@@ -3927,9 +3974,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test updates strokeWidth of an existing annotation."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
     },
     {
       "id": "annot-props.opacity",
@@ -3937,9 +3985,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "Engine test passes opacity 0.8 to updateAnnotation but never asserts it."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change stroke, fill, no fill, width and opacity"
+      ],
+      "status": "covered"
     },
     {
       "id": "annot-props.fontSize",
@@ -3947,9 +3996,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/AnnotationProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test updates fontSize of a FreeText annotation."
+      "tests": [
+        "apps/pdf/tests/app/cov-review-style.test.ts › annotation properties change a text box font size"
+      ],
+      "status": "covered"
     },
     {
       "id": "annot-props.delete",
@@ -3984,10 +4034,10 @@
       "manual": true,
       "tests": [
         "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
-        "apps/pdf/tests/app/signed-field-tooltip.test.ts › formActions.update refuses a tooltip change on a signed PDF"
+        "apps/pdf/tests/app/signed-field-tooltip.test.ts › formActions.update refuses a tooltip change on a signed PDF",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
       ],
-      "status": "partial",
-      "note": "Engine updateField(alternateName) and the signed-PDF refusal are tested; a successful tooltip edit through formActions.update is never asserted (agent test sends tooltip but does not check it)."
+      "status": "covered"
     },
     {
       "id": "field-props.value",
@@ -4006,8 +4056,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties replace a choice field options list"
+      ],
+      "status": "covered"
     },
     {
       "id": "field-props.flags",
@@ -4025,9 +4077,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "maxLen is only set at createField; no update is tested."
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
+      ],
+      "status": "covered"
     },
     {
       "id": "field-props.fontSize",
@@ -4036,10 +4089,10 @@
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens"
+        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
       ],
-      "status": "partial",
-      "note": "Only engine updateField({fontSize}); the panel/formActions.update path is not tested."
+      "status": "covered"
     },
     {
       "id": "field-props.textColor",
@@ -4047,9 +4100,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test updates a field textColor."
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set a tooltip, max length, font size and text colour"
+      ],
+      "status": "covered"
     },
     {
       "id": "field-props.border",
@@ -4057,9 +4111,10 @@
       "surface": "panel",
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
-      "tests": [],
-      "status": "missing",
-      "note": "No test sets or clears a field borderColor."
+      "tests": [
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set and clear the border and background colours"
+      ],
+      "status": "covered"
     },
     {
       "id": "field-props.background",
@@ -4068,10 +4123,10 @@
       "defined": "apps/pdf/src/app/components/panels/FieldProperties.svelte",
       "manual": true,
       "tests": [
-        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens"
+        "apps/pdf/tests/engine/forms.test.ts › fills, updates, resets, imports/exports XFDF and flattens",
+        "apps/pdf/tests/app/cov-forms-fields.test.ts › field properties set and clear the border and background colours"
       ],
-      "status": "partial",
-      "note": "Engine updateField({backgroundColor}) only; clearing to none and the panel path are untested."
+      "status": "covered"
     },
     {
       "id": "field-props.delete",

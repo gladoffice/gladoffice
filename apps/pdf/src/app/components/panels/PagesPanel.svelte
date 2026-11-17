@@ -3,7 +3,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { uiStore } from '@/app/stores/uiStore';
-  import { pageActions } from '@/app/document/pageActions';
+  import { pageActions, targetPages } from '@/app/document/pageActions';
   import { t, watch } from '@/web-svelte/reactive';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
@@ -23,7 +23,9 @@
   let dropAt = $state<number | null>(null);
   let menuPage = $state<number | null>(null);
   const draggedPages = (index: number) => (selectedPages.includes(index) ? selectedPages : [index]);
-  const menuTargets = () => (menuPage === null ? [] : draggedPages(menuPage));
+  // Empty panel space acts like the ribbon: the selection, else the current page.
+  const menuTargets = () => (menuPage === null ? targetPages() : draggedPages(menuPage));
+  const menuAnchor = () => menuPage ?? viewStore.getState().currentPage;
   const isFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
   /** Insert mode of the Add files dialog at a gap between thumbnails (zero-based). */
   const insertAt = (gap: number) =>
@@ -153,15 +155,15 @@
     'separator',
     {
       label: t('layout.menu.insertBefore'),
-      onSelect: () => void pageActions.insertBlank(menuPage ?? 0),
+      onSelect: () => void pageActions.insertBlank(menuAnchor()),
     },
     {
       label: t('layout.menu.insertAfter'),
-      onSelect: () => void pageActions.insertBlank((menuPage ?? 0) + 1),
+      onSelect: () => void pageActions.insertBlank(menuAnchor() + 1),
     },
     {
       label: t('layout.menu.insertFile'),
-      onSelect: () => insertAt((menuPage ?? viewStore.getState().currentPage) + 1),
+      onSelect: () => insertAt(menuAnchor() + 1),
     },
     {
       label: t('layout.menu.duplicate'),

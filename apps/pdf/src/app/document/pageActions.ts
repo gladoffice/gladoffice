@@ -32,7 +32,7 @@ import { captureCopySource } from './exportActions';
 import { readDocument, runBytesOp, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
 
 /** The pages an operation applies to: the explicit selection, else the current page. */
-function targetPages(): number[] {
+export function targetPages(): number[] {
   const { selectedPages, currentPage } = viewStore.getState();
   return selectedPages.length ? selectedPages : [currentPage];
 }
@@ -173,6 +173,7 @@ export const pageActions = {
   },
 
   duplicate(indices: number[], guard: SourcePageGuard = {}) {
+    if (!indices.length) return Promise.resolve(false);
     return runDocumentOp(
       'duplicate',
       async (doc) => {
