@@ -39,6 +39,16 @@
   --accent: var(--file-color);
   --accent-dark: color-mix(in oklab, var(--file-color) 82%, var(--text));
 }
+/* Docs, Sheets and PDF: their File button's colour, not Home's text colour of the kind */
+.kind-dialog.docs {
+  --file-color: var(--gladoffice-docs-accent);
+}
+.kind-dialog.sheets {
+  --file-color: var(--gladoffice-sheets-accent);
+}
+.kind-dialog.pdf {
+  --file-color: var(--gladoffice-pdf-accent);
+}
 .kind-dialog .primary-button {
   color: var(--file-on, var(--surface));
 }

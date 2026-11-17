@@ -11,6 +11,11 @@
   --gladoffice-docs: #3f63d8;
   --gladoffice-sheets: #21826b;
   --gladoffice-pdf: #bd5a65;
+  /* the File button colours of Docs, Sheets and PDF (their own --accent), for the shell's
+     dialogs that serve their tabs (docs/spec/shell.md, UI consistency) */
+  --gladoffice-docs-accent: #185abd;
+  --gladoffice-sheets-accent: #217346;
+  --gladoffice-pdf-accent: #c43e1c;
   --gladoffice-docs-tile: #3276cd;
   --gladoffice-sheets-tile: #4fa16b;
   --gladoffice-pdf-tile: #ef4444;
@@ -30,6 +35,9 @@
   --gladoffice-docs: #9cb1ff;
   --gladoffice-sheets: #88cbb4;
   --gladoffice-pdf: #e49ca8;
+  --gladoffice-docs-accent: #4a9eff;
+  --gladoffice-sheets-accent: #34a853;
+  --gladoffice-pdf-accent: #e8663f;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
@@ -41,6 +49,9 @@
     --gladoffice-docs: #9cb1ff;
     --gladoffice-sheets: #88cbb4;
     --gladoffice-pdf: #e49ca8;
+    --gladoffice-docs-accent: #4a9eff;
+    --gladoffice-sheets-accent: #34a853;
+    --gladoffice-pdf-accent: #e8663f;
   }
 }
 * {

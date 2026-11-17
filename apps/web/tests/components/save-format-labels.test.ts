@@ -169,6 +169,11 @@ it("every kind's Save as type, Save file and Close dialogs fill the primary butt
   const home = css('home.css')
   // the kind's class gives the colour; .kind-dialog turns it into the dialog's accent
   expect(css('dialog.css')).toMatch(/\.kind-dialog \{\s*--accent: var\(--file-color\);/)
+  // Docs, Sheets and PDF take their File button's colour, not Home's text colour of the kind
+  for (const kind of ['docs', 'sheets', 'pdf'])
+    expect(css('dialog.css'), kind).toContain(
+      `.kind-dialog.${kind} {\n  --file-color: var(--gladoffice-${kind}-accent);`,
+    )
   const classes = (id: string) => [...target.querySelector(`#${id}`)!.classList]
   for (const kind of Object.keys(kindRegistry)) {
     expect(home, kind).toMatch(new RegExp(`^\\.${kind} \\{[^}]*--file-color: var\\(`, 'm'))
