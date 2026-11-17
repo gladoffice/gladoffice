@@ -11,6 +11,8 @@ test('a new design opens A4 portrait and More opens Resize with design sizes', a
   await expect(frame.getByText('794 × 1123 px')).toBeVisible()
   const chooser = frame.locator('[data-new-sizes]')
   await expect(chooser.locator('[data-size]')).toHaveCount(3)
+  // the new page shows whole, so its size chooser is in view
+  await expect(chooser).toBeInViewport()
   await expect(chooser.locator('[data-size="a4-portrait"]')).toHaveAttribute('aria-pressed', 'true')
   await chooser.locator('[data-size="a4-landscape"]').click()
   await expect(frame.getByText('1123 × 794 px')).toBeVisible()

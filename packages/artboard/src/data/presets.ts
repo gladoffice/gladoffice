@@ -134,16 +134,14 @@ const SIZE_PRESETS: SizePreset[] = [
       [1440, 1080, 4, 3],
       [2560, 1080, 21, 9],
     ] as const
-  ).map(
-    ([width, height, a, b]): SizePreset => ({
-      id: `video-${a}-${b}`,
-      name: '{size} video',
-      width,
-      height,
-      category: 'video',
-      size: [a, b, ':'],
-    }),
-  ),
+  ).map(([width, height, a, b]): SizePreset => ({
+    id: `video-${a}-${b}`,
+    name: '{size} video',
+    width,
+    height,
+    category: 'video',
+    size: [a, b, ':'],
+  })),
 ]
 
 /**
@@ -181,7 +179,7 @@ export function turned(
 export function sizeParam(p: SizePreset, orientation: Orientation): string {
   if (!p.size) return ''
   const [a, b, separator] = p.size
-  const flip = (p.width > p.height) !== (orientation === 'landscape') && p.width !== p.height
+  const flip = p.width > p.height !== (orientation === 'landscape') && p.width !== p.height
   return flip ? `${b}${separator}${a}` : `${a}${separator}${b}`
 }
 
@@ -210,4 +208,20 @@ export const NEW_SIZES: Record<'design' | 'video', NewSize[]> = {
     { id: '9:16', label: '9:16', shape: 'Portrait', width: 1080, height: 1920 },
     { id: '1:1', label: '1:1', shape: 'Square', width: 1080, height: 1080 },
   ],
+}
+
+/**
+ * Whether a document's empty first page offers the new-document sizes: a design or a video
+ * with one page and nothing on it. The page then shows whole, so the chooser is in view.
+ */
+export function offersNewSizes(doc: {
+  kind?: string
+  pages: readonly { elements: readonly unknown[] }[]
+}): boolean {
+  const kind = doc.kind ?? 'design'
+  return (
+    (kind === 'design' || kind === 'video') &&
+    doc.pages.length === 1 &&
+    doc.pages[0]!.elements.length === 0
+  )
 }

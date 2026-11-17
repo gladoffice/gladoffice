@@ -20,6 +20,7 @@
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
+  import { offersNewSizes } from '../../data/presets'
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
   import { provideEmbedLive } from '../../embed/preview.svelte'
@@ -217,7 +218,8 @@
       // a preview width keeps its own fit (the stored height is the desktop's)
       if (preview.active) return
       if (sameDeck) editor.showPage()
-      else editor.fit()
+      // a new design's or video's empty page shows whole, its size chooser in view
+      else editor.fit(offersNewSizes(editor.doc) ? 'page' : 'auto')
     })
   })
 
@@ -837,7 +839,12 @@
       // the clipboard can only be read now, before the first await
       const html = data?.getData('text/html') ?? ''
       const text = data?.getData('text/plain') ?? ''
-      const route = pasteRoute({ typing: isEditableTarget(e.target), types: data?.types ?? [], html, text })
+      const route = pasteRoute({
+        typing: isEditableTarget(e.target),
+        types: data?.types ?? [],
+        html,
+        text,
+      })
       if (route === 'text') return
       if (route === 'own' && editor.paste()) {
         e.preventDefault()
@@ -1051,7 +1058,7 @@
               {t('Right-click or press Ctrl+K for every command')}
             </p>
           </div>
-          {#if (video || resolveKind(editor.doc) === 'design') && editor.doc.pages.length === 1}
+          {#if offersNewSizes(editor.doc)}
             <!-- a new design's or video's size, one click away (presentation.md, New-document sizes) -->
             {#await import('./SizeChooser.svelte') then chooser}
               <!-- its presses are its own, not the canvas's marquee or pan -->

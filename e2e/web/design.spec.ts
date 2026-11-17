@@ -152,7 +152,8 @@ test('resized copies open as new unsaved designs', async ({ page }, testInfo) =>
   const frame = await designReady(page)
   await frame.getByRole('button', { name: 'Resize', exact: true }).click()
   await frame.getByRole('button', { name: 'Create resized copies' }).click()
-  await frame.getByRole('button', { name: /^Instagram Story\b.*1080 × 1920px/ }).click()
+  // the new design is A4 portrait, so the 16:9 size lists turned, as 1080 × 1920
+  await frame.locator('[data-preset="presentation-16-9"]').click()
   await frame.getByRole('button', { name: /Create copies \(1\)/ }).click()
   await expect(page.locator('.tab.design')).toHaveCount(2)
   const copy = page.locator('.tab.design[aria-selected="true"]')

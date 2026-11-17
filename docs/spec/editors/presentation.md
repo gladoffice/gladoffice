@@ -66,10 +66,13 @@ every size and the chosen one`.
   (`components/canvas/SizeChooser.svelte`, loaded only then): a design offers A4 portrait
   (chosen in a new design, which opens at 794 × 1123), A4 landscape and Square
   (1080 × 1080); a video 16:9, 9:16 and 1:1 ([video.md](../video.md), 1). Both end in a
-  **More** button that opens the Resize dialog, with its sizes for that kind. Website &
-  App and Slides have no chooser. Acceptance (`components/canvas/SizeChooser.test.ts`):
+  **More** button that opens the Resize dialog, with its sizes for that kind. While the
+  chooser shows, the page comes up whole (Fit width & height, not the long-page width fit
+  an A4 page gets in a wide canvas), so the chooser is in view. Website & App and Slides
+  have no chooser. Acceptance (`components/canvas/SizeChooser.test.ts`):
   `a new design offers A4 portrait, A4 landscape and Square with A4 portrait chosen`,
-  `More opens the Resize dialog`; (`e2e/web/new-sizes.spec.ts`) `a new design opens A4
+  `More opens the Resize dialog`; (`data/presets.test.ts`) `a new design or video offers
+its sizes while its one page is empty`; (`e2e/web/new-sizes.spec.ts`) `a new design opens A4
 portrait and More opens Resize with design sizes`, `a new video's More opens Resize with
 video sizes`.
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)

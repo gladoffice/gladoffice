@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { NEW_SIZES, canResize, resizePresets, sizeParam, startOrientation, turned } from './presets'
+import {
+  NEW_SIZES,
+  canResize,
+  offersNewSizes,
+  resizePresets,
+  sizeParam,
+  startOrientation,
+  turned,
+} from './presets'
 
 const KINDS = ['design', 'deck', 'video'] as const
 /** a size's key in either orientation */
@@ -98,5 +106,16 @@ describe('Size presets (docs/spec/editors/presentation.md)', () => {
       '1080×1080',
     ])
     expect(NEW_SIZES.video.map((s) => s.id)).toEqual(['16:9', '9:16', '1:1'])
+  })
+
+  it('a new design or video offers its sizes while its one page is empty', () => {
+    const page = (n: number) => ({ elements: Array.from({ length: n }, () => ({})) })
+    const doc = (kind: string | undefined, pages: number[]) => ({ kind, pages: pages.map(page) })
+    expect(offersNewSizes(doc('design', [0]))).toBe(true)
+    expect(offersNewSizes(doc(undefined, [0]))).toBe(true)
+    expect(offersNewSizes(doc('video', [0]))).toBe(true)
+    expect(offersNewSizes(doc('design', [1]))).toBe(false)
+    expect(offersNewSizes(doc('design', [0, 0]))).toBe(false)
+    for (const kind of ['deck', 'site', 'app']) expect(offersNewSizes(doc(kind, [0]))).toBe(false)
   })
 })
