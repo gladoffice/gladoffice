@@ -119,6 +119,26 @@ describe('Export video dialog', () => {
     expect(target.querySelector('[role="dialog"]')).toBeNull()
   })
 
+  it('Ground shadow asks the export for the shadow on the ground, and only when ticked', async () => {
+    const exportVideo = vi.fn(async (_s: RenderSource, _p: FramePlayer, r: VideoRequest) =>
+      video(r),
+    )
+    const first = setup(exportVideo)
+    await first.settle()
+    first.el<HTMLButtonElement>('video-start').click()
+    await first.settle()
+    expect(exportVideo.mock.calls[0]![2]).not.toHaveProperty('ground')
+    const { el, settle } = setup(exportVideo)
+    await settle()
+    const ground = el<HTMLInputElement>('video-ground')
+    expect(ground.checked).toBe(false)
+    ground.click()
+    flushSync()
+    el<HTMLButtonElement>('video-start').click()
+    await settle()
+    expect(exportVideo.mock.calls[1]![2]).toMatchObject({ ground: true })
+  })
+
   it('an odd custom size is exported with even sides', async () => {
     const exportVideo = vi.fn(async (_s: RenderSource, _p: FramePlayer, r: VideoRequest) =>
       video(r),
