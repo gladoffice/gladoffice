@@ -29,6 +29,11 @@
   border-bottom-width: 1px;
   border-bottom-style: solid;
 }
+/* the line's colour when an editor chooses none: the border token, never currentColor
+   (near-black in light); :where() keeps it below every editor's own rule */
+:where(.gladoffice-file-row) {
+  border-bottom-color: var(--border);
+}
 /* block-level, so a wrapper element adds no line box around File */
 .gladoffice-file-row .gladoffice-file-menu {
   display: flex;

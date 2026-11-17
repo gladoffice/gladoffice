@@ -2883,7 +2883,9 @@ toolbar is the reference. That row carries the shared `gladoffice-file-row` clas
 `file-menu.css`, which owns its geometry and which no editor overrides:
 
 - 40 px tall (`--toolbar-height`), including a 1 px bottom line whose colour each editor
-  chooses (transparent where it shows none);
+  chooses (transparent where it shows none); an editor that chooses none gets the
+  `--border` token, never the text colour (`a File row without its own colour draws its
+line in the border token`, `packages/ui/tests/file-menu.test.ts`);
 - 8 px inline padding (`--space-3`) and 5.5 px block padding, so the row's 28 px
   controls (`--control-height`) are centred in the 39 px above the line;
 - File is first in the row: its box starts 8 px from the editor's inline-start edge
