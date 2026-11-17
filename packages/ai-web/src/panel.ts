@@ -99,6 +99,12 @@ export interface AiPanelOptions {
   lang?: string
   /** The editor whose instructions the Instructions section shows first (the active tab's). */
   editor?: string
+  /**
+   * The host's shared form CSS (`@gladoffice/ui/form-controls.css`), added inside the
+   * panel's shadow root so its controls look like every other form (docs/spec/shell.md,
+   * UI consistency).
+   */
+  formStyles?: string
 }
 
 export async function mountAiPanel(
@@ -117,16 +123,18 @@ export async function mountAiPanel(
   const root = host.attachShadow({ mode: 'open' })
   // Static trusted markup only; dynamic strings always use textContent.
   root.innerHTML = trustedHtml(`<style>
-    :host {display:block; font:14px/1.5 system-ui,sans-serif; color:var(--text,CanvasText); background:var(--surface,Canvas); height:100%; min-width:0}
+    :host {display:block; font:14px/1.5 var(--font-ui,system-ui),sans-serif; color:var(--text,CanvasText); background:var(--surface,Canvas); height:100%; min-width:0}
     * {box-sizing:border-box} form {padding:16px} h2 {font-size:18px;margin:0 0 12px} label {display:block;margin:10px 0}
-    select,input,button {font:inherit;color:inherit} input:not([type=checkbox]):not([type=radio]),select {display:block;width:100%;padding:8px;margin-top:4px;border:1px solid var(--border,ButtonBorder);border-radius:6px;background:var(--surface,Canvas)}
-    button {padding:8px 12px;border-radius:6px;border:1px solid var(--border,ButtonBorder);background:var(--hover,ButtonFace);cursor:pointer} button:disabled {opacity:.6;cursor:wait}
+    :where(button,input,select,textarea,summary):focus-visible {outline:2px solid var(--accent,Highlight);outline-offset:2px}
+    select,input,button {font:inherit;color:inherit} input:not([type=checkbox]):not([type=radio]),select {display:block;width:100%;margin-top:4px}
+    button {padding:8px 12px;border-radius:var(--radius-md,6px);border:1px solid var(--border,ButtonBorder);background:var(--hover,ButtonFace);cursor:pointer} button:disabled {opacity:.6;cursor:wait}
+    button[type=submit] {border-color:var(--accent,ButtonBorder);background:var(--accent,ButtonFace);color:var(--surface,ButtonText)}
     .buttons {display:flex;gap:8px;flex-wrap:wrap} .muted {font-size:12px;color:var(--text-secondary,GrayText)} [role=status] {white-space:pre-wrap;margin:10px 0}
     details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
     fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden] {display:none}
-    textarea {display:block;width:100%;padding:8px;margin-top:4px;border:1px solid var(--border,ButtonBorder);border-radius:6px;background:var(--surface,Canvas);font:inherit;color:inherit;resize:vertical}
+    textarea {display:block;width:100%;margin-top:4px;resize:vertical}
   </style>
-  <details open><summary>${h('settingsSummary')}</summary><form id="settings">
+  <details open><summary>${h('settingsSummary')}</summary><form id="settings" class="gladoffice-form">
     <h2>${h('byokTitle')}</h2>
     <p class="muted">${h('byokNote')}</p>
     <label>${h('provider')}<select id="provider"></select></label>
@@ -150,6 +158,12 @@ export async function mountAiPanel(
       <p id="instructions-status" role="status"></p>
     </fieldset>
   </form></details>`)
+  if (options.formStyles) {
+    // first, so the panel's own rules below win over the shared zero-specificity ones
+    const shared = document.createElement('style')
+    shared.textContent = options.formStyles
+    root.prepend(shared)
+  }
   const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
   const provider = get<HTMLSelectElement>('provider')
   const endpoint = get<HTMLInputElement>('endpoint')

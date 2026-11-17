@@ -110,7 +110,8 @@
     max-width: 520px;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 1rem;
+    border: 1px solid var(--ab-border);
+    border-radius: var(--radius-lg, 10px);
     background-color: var(--color-surface);
     box-shadow: 0 25px 50px -12px var(--ab-black-25);
   }

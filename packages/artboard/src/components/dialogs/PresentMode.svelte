@@ -758,9 +758,9 @@
     position: fixed;
     z-index: 10;
     min-width: 13rem;
-    border-radius: 0.75rem;
+    border-radius: 8px;
     background-color: color-mix(in oklab, var(--color-scrim) 95%, transparent);
-    padding-block: 0.25rem;
+    padding: 4px;
     font-size: 0.875rem;
     line-height: calc(1.25 / 0.875);
     color: var(--color-on-scrim);
@@ -770,8 +770,10 @@
   .menu-item {
     display: block;
     width: 100%;
-    padding-inline: 1rem;
-    padding-block: 0.375rem;
+    border-radius: 5px;
+    padding: 7px 10px;
+    font-size: 13px;
+    line-height: normal;
     text-align: left;
   }
 

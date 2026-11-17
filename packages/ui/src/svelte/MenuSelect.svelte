@@ -116,6 +116,7 @@
           type="button"
           role="option"
           aria-selected={on}
+          data-value={option.value}
           class:on
           onclick={(event) => {
             open = false

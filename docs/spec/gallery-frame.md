@@ -43,8 +43,10 @@ exactly as before (its unit tests, E2E and the visual-diff harness are unchanged
   how many results choosing that category would give. All shows the total. Counts are in the
   interface language's number format (32,019), as the status line.
 - **Filter controls:** `@gladoffice/ui/svelte/GalleryFilterSelect.svelte` (a labelled
-  select) and `GalleryFilterToggle.svelte` (a checkbox chip) carry the look of the
-  template gallery's select and toggle filters; the gallery's filter row uses them too.
+  select, for short lists) and `GalleryFilterToggle.svelte` (a checkbox chip) carry the look
+  of the template gallery's select and toggle filters. The gallery's filter row uses the
+  toggle; its select filters are long lists (every catalogue language), so they are the
+  shared `MenuSelect` with the same chip look (shell.md, UI consistency, Long lists are menus).
 - **Strings:** the frame has no dictionary; every host passes its translated strings
   (heading, Categories, All, search placeholder, Clear, status).
 - **Look:** the template gallery's colours, sizes and spacing. Colours are the artboard

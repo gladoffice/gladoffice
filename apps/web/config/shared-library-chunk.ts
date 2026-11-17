@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { artboardShared, editorHelpers, sharedHelpers, uiShapes } from './shared-helpers'
+import {
+  artboardShared,
+  editorHelpers,
+  sharedHelpers,
+  shellEditorShared,
+  uiShapes,
+} from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
 
 /** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
@@ -22,6 +28,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // React's core, which only the editors written in React load: on its own, it stays out
   // of the shared chunks Docs opens with (quality.md, Budgets)
   if (reactCore.test(path)) return 'react'
+  // the shared MenuSelect with the renamed-kinds table (config/shared-helpers.ts)
+  if (shellEditorShared.test(path)) return 'renamed-kinds'
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
   // the File menu, the quick-access group beside it with its icons and the icon component

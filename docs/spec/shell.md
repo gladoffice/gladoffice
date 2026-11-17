@@ -2625,6 +2625,114 @@ over Home's create cards, the Other viewers page and Batch convert, `<kind> open
 without a focus ring and Tab shows one` over the viewers, `PDF keys work right after opening
 without a focus ring` and `PDF Tab back into the page stage shows its ring`.
 
+## UI consistency (owner decisions, 2026-11-17)
+
+Phase 1 of the UI consistency work, from the audit of 2026-11-17 (measured data and
+screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alpha.
+
+- **Three editor families.** Office: Docs, Sheets and PDF (ribbon). Artboard: Design,
+  Slides, Website & App and Video (context toolbar, labelled rail). Everything else
+  (Image, Audio, Music, Code & Text, the viewers) follows the SVG editor's top toolbar.
+  All three share the tokens of `packages/ui/src/tokens.css`, the File row and the rules
+  below.
+- **One UI font.** Every editor's chrome, the shell bar, the File row and tooltips use
+  `var(--font-ui)`; no editor names its own stack ('Segoe UI' first, Inter first or Arial
+  first). Form controls take `font: inherit`, so none falls back to the browser's Arial.
+  Document content keeps its own fonts.
+- **Neutral greys.** Dark chrome is the suite's neutral grey (`--surface` #1e1e1e,
+  `--surface-subtle` #2a2a2a, `--border` #3a3a3a), never a blue-grey slate. The artboard
+  editor's theme (`packages/artboard/src/theme.css`) points its surface and ink scale at
+  the shared tokens in both themes; light borders likewise.
+- **The document canvas is always light.** The Docs page, Sheets cells, Slides, Design,
+  Website & App and Video pages and the PDF page look the same in both themes, like Word:
+  only the interface around them goes dark. Document content never reads chrome tokens.
+- **One focus ring.** A control focused from the keyboard shows a 2 px solid
+  `var(--accent)` outline, offset 2 px: one shared `:focus-visible` rule in the base layer
+  of `tokens.css`, which components do not redefine. Each editor and viewer sets
+  `--accent` (and `--accent-dark`) to its kind colour on its root. A full-bleed surface
+  that takes the keys (the PDF page stage, the Audio editor) draws the same ring inset.
+- **The File button is the kind colour** at rest and on hover, in both themes, in every
+  editor and viewer. No editor's blanket `button` or `button:hover` rule may reach the
+  shared File trigger or the quick-access buttons; `file-menu.css` states the trigger's
+  colours with a doubled class so a single-class blanket rule cannot win.
+- **Primary buttons** in dialogs (OK, Apply, Export, Convert, Save) are filled with the
+  kind colour (`--accent`, text `--on-accent` or `--surface`), never black, blue or green
+  of their own. The shell's dialogs that serve one tab (Save as type, the "ready to save"
+  Save file prompt, the unsaved-changes Close question) take that tab's kind colour, the colour of its Home card; the others
+  keep the shell accent.
+- **Form controls** (`packages/ui/src/form-controls.css`, opted into with the
+  `gladoffice-form` class on a container): the UI font (`font-family: inherit`) at 13 px
+  (`--text-md`); text, number and search fields
+  and closed selects 28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
+  on `--surface`; a closed `<select>` has `appearance: none` and a chevron drawn in its
+  text colour; number fields show no spin buttons; a range has a CSS track and a thumb in
+  `--accent`; a radio is drawn in CSS; a checkbox stays native with
+  `accent-color: var(--accent)`. Every rule has zero specificity, so a component's own
+  styles win. Following the owner's native-controls rule (2026-11-17), only controls
+  confirmed or very likely to look different across Chromium, WebKit and WebKitGTK are
+  restyled; the rest stay native.
+- **Long lists are menus.** A native select whose list is long (the Batch convert
+  formats, the Save As and Export formats, the template filters) is cut off by the desktop
+  app's webview, so it is the shared `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`).
+  Inside a `gladoffice-form` container `@gladoffice/ui/menu-select.css` gives its trigger the
+  closed select's look and its list the menu look below; where the browser has anchor
+  positioning the list is fixed to its trigger, so no dialog or scrolling page cuts it off.
+  The short native selects (Resize, Page size, bitrates) stay native, in the shared form look.
+  The AI settings panel lives in a shadow root: the shell passes the page's
+  `form-controls.css` rules in as text, so its fields look like every other form.
+- **Menus** (dropdowns, context menus, popovers): radius 8, padding 4, 29 px rows
+  (`7px 10px`, radius 5), `--shadow-menu`, 1 px `--border`, so the edge shows in dark too;
+  hover is the neutral `--hover`, never a tint of the accent.
+- **Dialogs**: `--radius-lg` and a 1 px `--border`.
+- **Secondary text** (`--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-dim` and
+  their `--color-text-*` names) reaches 4.5:1 on every chrome surface up to the hover fills in
+  both themes (light #606366 and #646970, dark #acacac; the UI sweep of 2026-11-17 measured
+  3.0-3.3:1), and no editor uses a grey of its own for text.
+- **Selected rows** (active layer, current history step, checked tool) fill with
+  `--bg-selected`, a token visibly darker than `--hover` in both themes.
+
+Acceptance:
+
+- `the shared focus ring is 2px of the accent, offset 2`, `the form controls carry zero
+  specificity and inherit the font`, `the File trigger outranks blanket button rules` and
+  `the UI font is one token` and `secondary text tokens reach 4.5:1 on every chrome surface
+  in both themes` (`packages/ui/tests/ui-consistency.test.ts`).
+- `the File button is the kind colour at rest and on hover in <theme>`
+  (`e2e/web/file-button-colour.spec.ts`), every editor and viewer: at rest its kind's
+  `--kind-<k>-accent`, hovered and with its menu open `--kind-<k>-accent-hover` (Docs, Sheets
+  and PDF: their own `--accent` and `--accent-dark`), the label at least 4.5:1 in each state.
+- `every kind's Save as type, Save file and Close dialogs fill the primary button with its kind
+  colour` (`apps/web/tests/components/save-format-labels.test.ts`).
+- `the shared menu carries zero specificity inside a gladoffice-form container`
+  (`packages/ui/tests/menu-select-css.test.ts`); `Save as type is the shared menu: a pick sets
+  the type; Save is the kind colour` (`apps/web/tests/components/save-format-labels.test.ts`).
+- `the document canvas stays light in dark mode: <kind>`: Docs, Sheets and PDF in
+  `e2e/web/document-canvas-light.spec.ts`; Slides and Design in
+  `e2e/web/artboard-canvas-light.spec.ts` (the page's pixels are the same in both themes).
+- `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
+  the artboard theme points at the shared tokens, which the island loads with it (the
+  audience window copies the island's styles). The island does not load form-controls.css
+  (it would cost Slides' first-open CSS budget), so `.artboard-select` states the closed
+  select's look itself (`the panels' selects take the suite's closed select`).
+- The Office family (`apps/docs/tests/ui-consistency.test.ts`,
+  `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
+  `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring
+  of its own` (Docs keeps the ring inset on its full-width navigation rows and draws it on
+  the visible part of its custom check boxes; PDF draws it inset on the page stage and the
+  sidebar's resize bar), `the <editor> dialogs fill their primary button with the kind
+  colour`, `the Sheets dialogs give their native controls the shared form look`, `no
+  blanket button rule reaches the File trigger or quick access` (Sheets) and `the PDF
+  menus take the shared menu look with a neutral hover`. The Docs page follows only an
+  explicit dark document theme or View › Dark Mode, never the UI theme (`Docs native theme
+  switching preserves authored content and serialized document parts`; `absent
+  data-doc-theme keeps the page light in a dark UI theme` and `with no attributes at all a
+  dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.ts`); the Sheets grid
+  paints its colours as they are over white paper while Univer's interface follows the
+  theme (`the grid paints its colours as they are in a dark interface`,
+  `apps/sheets/tests/light-canvas.test.ts`; `the grid shows white paper behind its
+  transparent cells in a dark interface`). Univer draws the formula bar's text field
+  through the same colour service, so it shows light as well.
+
 ## Stored data from older versions
 
 The Image editor's kind id was `picture` until 2026-11-14 (image-editor.md). A browser keeps

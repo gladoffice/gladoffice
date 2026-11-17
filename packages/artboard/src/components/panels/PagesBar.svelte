@@ -507,7 +507,7 @@
       >
         <Icon icon={Plus} size={16} />
       </button>
-      <div class="add-scene-spacer">+</div>
+      <div class="add-scene-spacer" aria-hidden="true">&nbsp;</div>
     </div>
   {/if}
 </div>
@@ -804,7 +804,6 @@
     margin-top: 0.25rem;
     text-align: center;
     font-size: 10px;
-    color: transparent;
     -webkit-user-select: none;
     user-select: none;
   }

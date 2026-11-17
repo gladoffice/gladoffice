@@ -19,6 +19,7 @@
   } from '@gladoffice/platform/export-settings'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+  import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
   import { gladExportKind } from '../file-kind'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
@@ -168,6 +169,9 @@
     const target = kind?.targets.find((entry) => entry.ext === ext)
     return saveFormatLabel(kind?.kind, target?.id ?? ext, ext)
   }
+  /** a format menu's entries (a long list: the shared MenuSelect, shell.md › UI consistency) */
+  const formatOptions = (menu: readonly string[], listed?: readonly Listed[]) =>
+    menu.map((ext) => ({ value: ext, label: targetLabel(ext, listed) }))
   const categoryName = (category: ConversionCategory) =>
     category === 'images' ? t('convertPictures') : t(`label_${category}`)
 
@@ -301,7 +305,7 @@
 </script>
 
 <div class="convert-panel" data-file-drop ondragover={dragover} ondrop={drop} role="presentation">
-  <section class="convert-page" aria-labelledby="convert-page-title">
+  <section class="convert-page gladoffice-form" aria-labelledby="convert-page-title">
     <a class="convert-back" href="#/home" onclick={home}>{t('backToHome')}</a>
     <h1 id="convert-page-title">{t('label_convert')}</h1>
     <details
@@ -378,39 +382,33 @@
       >
       {#if mode === 'all'}
         {#if allMenu.length}
-          <label class="convert-field"
-            ><span>{t('convertTo')}</span>
-            <select
-              value={allTarget}
-              onchange={(event) => (allChoice = event.currentTarget.value)}
-              data-convert-all-target
-            >
-              {#each allMenu as ext (ext)}
-                <option value={ext}>{targetLabel(ext)}</option>
-              {/each}
-            </select></label
-          >
+          <div class="convert-field">
+            <span aria-hidden="true">{t('convertTo')}</span>
+            <span class="convert-menu" data-convert-all-target data-value={allTarget}>
+              <MenuSelect
+                label={t('convertTo')}
+                value={allTarget}
+                options={() => formatOptions(allMenu)}
+                onPick={(ext) => (allChoice = ext)}>{targetLabel(allTarget)}</MenuSelect
+              >
+            </span>
+          </div>
         {/if}
       {:else}
         {#each typeMenus as { category, menu, target } (category)}
-          <label class="convert-field"
-            ><span>{categoryName(category)}</span>
-            <select
-              value={target}
-              onchange={(event) =>
-                (typeChoices = { ...typeChoices, [category]: event.currentTarget.value })}
-              data-convert-target={category}
-            >
-              {#each menu as ext (ext)}
-                <option value={ext}
-                  >{targetLabel(
-                    ext,
-                    files.filter((listed) => listed.category === category),
-                  )}</option
-                >
-              {/each}
-            </select></label
-          >
+          {@const own = files.filter((listed) => listed.category === category)}
+          <div class="convert-field">
+            <span aria-hidden="true">{categoryName(category)}</span>
+            <span class="convert-menu" data-convert-target={category} data-value={target}>
+              <MenuSelect
+                label={categoryName(category)}
+                value={target}
+                options={() => formatOptions(menu, own)}
+                onPick={(ext) => (typeChoices = { ...typeChoices, [category]: ext })}
+                >{targetLabel(target, own)}</MenuSelect
+              >
+            </span>
+          </div>
         {/each}
       {/if}
     </fieldset>
@@ -642,6 +640,9 @@
 <style>
   /* the Other viewers page's look (ViewersPage.svelte) and the picture batch dialog's fields */
   .convert-panel {
+    /* Batch convert's solid kind colour, green (shell.md, Kind colours and UI consistency) */
+    --accent: var(--kind-convert-accent);
+    --accent-dark: var(--kind-convert-accent-hover);
     height: 100%;
     overflow: auto;
   }
@@ -659,11 +660,11 @@
     font-size: 14px;
   }
   .convert-back {
-    color: var(--text-secondary);
+    color: var(--accent);
     font-size: 13px;
   }
   .convert-back:hover {
-    color: var(--text);
+    color: var(--accent-dark);
   }
   h1 {
     margin: 0 0 8px;
@@ -687,11 +688,6 @@
   .convert-button:hover:not(:disabled) {
     border-color: var(--border-hover);
     background: var(--bg-hover-subtle);
-  }
-  .convert-button:focus-visible,
-  .convert-remove:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
   .convert-files {
     align-self: stretch;
@@ -759,22 +755,28 @@
     cursor: pointer;
   }
   .convert-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     flex-wrap: wrap;
     max-width: 100%;
   }
   .convert-field > span:first-child {
     min-width: 96px;
   }
+  /* the controls' look: @gladoffice/ui form-controls.css and menu-select.css */
   select {
     min-width: 0;
     max-width: 100%;
-    height: 32px;
-    font: inherit;
     cursor: pointer;
+  }
+  .convert-menu {
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
   }
   input[type='number'] {
     width: 5em;
-    font: inherit;
   }
   input[type='radio'],
   input[type='range'],
@@ -796,10 +798,6 @@
   .convert-settings summary {
     font-weight: 600;
     cursor: pointer;
-  }
-  .convert-settings summary:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
   .convert-settings > fieldset {
     gap: 12px;

@@ -86,18 +86,14 @@
     max-width: 360px;
     flex-direction: column;
     gap: 0.5rem;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
+    border-radius: 8px;
+    border: 1px solid var(--ab-border);
     background-color: var(--color-surface);
     padding: 0.5rem;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     color: var(--color-ink-700);
-    box-shadow:
-      0 10px 15px -3px var(--ab-black-10),
-      0 4px 6px -4px var(--ab-black-10);
+    box-shadow: var(--ab-shadow-menu);
   }
 
   .clip-split {

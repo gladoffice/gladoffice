@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Persisted "View ▸ Dark Mode" choice for the Word-style dark page
- * (editor/dark-page.ts). Absent = follow the UI theme; once the user flips it
+ * (editor/dark-page.ts). Absent = a white page in both UI themes; once the user flips it
  * explicitly the choice sticks across documents, windows and restarts, and a
  * theme change no longer drops it — an explicit "off" cannot come back on its
  * own. */

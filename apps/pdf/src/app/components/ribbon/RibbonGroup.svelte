@@ -56,7 +56,7 @@
     >
       {@render children()}
     </div>
-    <div class="label-spacer" aria-hidden="true">.</div>
+    <div class="label-spacer" aria-hidden="true"></div>
   {:else}
     <div class="controls">{@render children()}</div>
     <div class="group-label" title={label}>
@@ -115,12 +115,11 @@
     display: flex;
   }
 
+  /* the height of a group label (11px at line-height 1), with no glyph of its own */
   .label-spacer {
+    box-sizing: content-box;
+    height: 11px;
     padding-bottom: 0.125rem;
-    text-align: center;
-    font-size: 11px;
-    line-height: 1;
-    color: transparent;
   }
 
   .controls {

@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import JSZip from 'jszip'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, pickMenu } from './helpers'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -73,7 +73,7 @@ test('Docs Ctrl+Shift+S asks for the type and writes the chosen one', async ({ p
   await page.keyboard.press('Control+Shift+s')
   const chooser = page.locator('#save-format-dialog')
   await expect(chooser).toBeVisible()
-  await chooser.locator('[data-command="dialog.save-format.type"]').selectOption('md')
+  await pickMenu(chooser.locator('[data-command="dialog.save-format.type"]'), 'md')
   await chooser.locator('[data-command="dialog.save-format"]').click()
   const download = await next
   expect(download.suggestedFilename()).toBe('Keys.md')

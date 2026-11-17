@@ -107,6 +107,7 @@ import { installMultiRowAutofit } from '../autofit-multi-row'
 import { registerExcelJumpNav } from '../excel-jump-nav'
 import { registerExcelShortcuts } from '../excel-shortcuts'
 import { installFormatPainter } from '../format-painter'
+import { installLightCanvas } from '../light-canvas'
 import { installCopyMaterialize } from '../copy-materialize'
 import { installStatusBarFileStats } from '../statusbar-file-stats'
 import { installStatusBarStatsFilter } from '../status-bar-stats'
@@ -254,6 +255,8 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // must precede the first render: the filter render module registers at
   // lifecycle Rendered, and Excel draws no outline around a filtered range
   installFilterRangeOutlineSuppression(runtime)
+  // the grid stays light in a dark interface (shell.md, UI consistency)
+  installLightCanvas(runtime)
   loadSnapshotIntoUniver(runtime, initialWorkbook, 'new-workbook', 'Untitled')
   univerRef.current = runtime
   // The hidden spare can have a canvas/editor before Univer finishes booting.
@@ -524,7 +527,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // A canvas extension highlights the active row and column without
   // allocating per-selection float DOM or covering interactive visuals.
   crossHighlightRef.current = installCrossHighlight(runtime, {
-    theme: () => (isDarkTheme() ? 'dark' : 'light'),
+    theme: () => 'light',
   })
   const scrollDisposable = runtime.univerAPI.addEvent(runtime.univerAPI.Event.Scroll, (params) => {
     setAiSelectionAskAnchor(null)

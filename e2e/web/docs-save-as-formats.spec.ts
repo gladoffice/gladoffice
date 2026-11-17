@@ -12,6 +12,8 @@ import {
   editor,
   fallbackFileApis,
   fileMenuItem,
+  menuEntries,
+  pickMenu,
   saveDownload,
 } from './helpers'
 
@@ -144,24 +146,26 @@ test('the Save as type chooser cancels cleanly and names what a format loses', a
   await frame.getByRole('menuitem', { name: /^Save As…/ }).click()
   const chooser = page.locator('#save-format-dialog')
   await expect(chooser).toBeVisible()
-  await expect(chooser.locator('select')).toHaveValue('docx')
+  await expect(chooser.locator('.save-format-field')).toHaveAttribute('data-value', 'docx')
   await expect(chooser.locator('.save-format-notice')).toHaveText('')
-  await chooser.locator('select').selectOption('txt')
+  await pickMenu(chooser, 'txt')
   await expect(chooser.locator('.save-format-notice')).toContainText('formatting')
   // doc, odt and rtf are listed only when the converter can write them here
   const converted = (await converterAvailable(page))
     ? ['Word 97–2003 Document (.doc)', 'OpenDocument Text (.odt)', 'Rich Text Format (.rtf)']
     : []
-  await expect(chooser.locator('select option')).toHaveText([
-    'Word Document (.docx)',
-    'Word Macro-Enabled Document (.docm)',
-    'Word Template (.dotx)',
-    'Word Macro-Enabled Template (.dotm)',
-    ...converted,
-    'Plain Text (.txt)',
-    'Markdown (.md)',
-    'Web Page (.html)',
-  ])
+  await expect
+    .poll(async () => (await menuEntries(chooser)).map((entry) => entry.label))
+    .toEqual([
+      'Word Document (.docx)',
+      'Word Macro-Enabled Document (.docm)',
+      'Word Template (.dotx)',
+      'Word Macro-Enabled Template (.dotm)',
+      ...converted,
+      'Plain Text (.txt)',
+      'Markdown (.md)',
+      'Web Page (.html)',
+    ])
   await chooser.getByRole('button', { name: 'Cancel' }).click()
   await expect(chooser).toBeHidden()
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Formats.docx')

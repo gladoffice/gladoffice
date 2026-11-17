@@ -112,8 +112,8 @@
     background: var(--surface);
   }
   .pe-anchor button[aria-checked='true'] {
-    background: var(--color-btn-primary);
-    border-color: var(--color-btn-primary);
+    background: var(--accent);
+    border-color: var(--accent);
   }
   .pe-size-buttons {
     display: flex;

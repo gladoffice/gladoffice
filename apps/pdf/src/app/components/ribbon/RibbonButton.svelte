@@ -75,13 +75,8 @@
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
-    outline-style: none;
     -webkit-user-select: none;
     user-select: none;
-  }
-
-  .ribbon-button:focus-visible {
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   .large {

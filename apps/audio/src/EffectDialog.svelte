@@ -79,7 +79,7 @@
 <!-- a modeless dialog floats over the tracks and leaves the waveform free -->
 <div class={modeless ? 'au-float' : 'au-backdrop'}>
   <div
-    class="au-dialog"
+    class="au-dialog gladoffice-form"
     role="dialog"
     aria-modal={modeless ? 'false' : 'true'}
     aria-labelledby="au-effect-title"
@@ -172,7 +172,8 @@
     min-width: 300px;
     max-width: 420px;
     padding: 16px;
-    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--shadow-modal-strong);
@@ -192,7 +193,6 @@
   }
   .au-field input {
     width: 88px;
-    min-height: 24px;
   }
   .au-note {
     margin: 0;

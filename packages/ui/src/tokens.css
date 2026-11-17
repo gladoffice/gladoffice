@@ -56,6 +56,30 @@ html {
   :where(button:disabled, [aria-disabled='true'])[aria-busy='true'] {
     cursor: wait !important;
   }
+  /* One focus ring for every control (docs/spec/shell.md, UI consistency): 2 px of the
+     kind colour, offset 2. Each editor sets --accent on its root; components do not
+     redefine the ring, and a full-bleed surface draws the same ring inset. */
+  :where(
+    button,
+    a[href],
+    input,
+    select,
+    textarea,
+    summary,
+    [role='button'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='option'],
+    [role='tab'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='slider']
+  ):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 /* A disabled control looks disabled: label, icon and pictures dimmed together against the
@@ -114,9 +138,11 @@ html {
   --border-hover: #d3d7dd;
   --text: #242424;
   --text-primary: #232425;
+  /* secondary text, all 4.5:1 or more on every chrome surface up to --bg-hover-strong in
+     both themes (docs/spec/shell.md, UI consistency) */
   --text-secondary: #606366;
-  --text-tertiary: #909499;
-  --text-muted: #878e96;
+  --text-tertiary: #646970;
+  --text-muted: #646970;
   --text-dim: #605e5c;
   --hover: #f5f5f5;
   --pressed: #edebe9;
@@ -125,6 +151,8 @@ html {
   --bg-hover-subtle: #f0f2f5;
   --bg-hover-strong: #e8eaee;
   --bg-content: #fafafa;
+  /* a selected row (active layer, current step, checked tool): darker than --hover */
+  --bg-selected: #e4e4e4;
   --icon-muted: #b9bfc7;
   --danger: #d13438;
   --danger-bg: #fdf3f3;
@@ -163,9 +191,8 @@ html {
   --shadow-menu: 0 8px 24px rgb(0 0 0 / 18%);
 
   /* AI panel (canonical names from the former per-app copies) */
-  --gs-font-sans:
-    'Arial', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
-    sans-serif;
+  /* tooltips and the AI panel: the one UI font (shell.md, UI consistency) */
+  --gs-font-sans: var(--font-ui);
   --color-btn-primary: #232425;
   --color-btn-primary-hover: #393a3b;
   --color-btn-primary-text: #ffffff;
@@ -176,7 +203,7 @@ html {
   --color-brand-secondary: #0284c7;
   --color-text-primary: #232425;
   --color-text-secondary: #606366;
-  --color-text-tertiary: #909499;
+  --color-text-tertiary: #646970;
   --color-bg-page: #ffffff;
   --color-bg-subtle: #f5f5f5;
   --color-border-default: #eaeaea;
@@ -317,7 +344,7 @@ html {
   --music-select-edge: #1971c2;
   --music-cursor: #e8590c;
   --music-loop: #2f9e44;
-  --music-bar-number: #868e96;
+  --music-bar-number: #646970;
   --music-issue: rgb(224 49 49 / 55%);
   --music-chord-hover: rgb(25 113 194 / 12%);
   /* Design's tile: amber, a white palette and four coloured dots (owner, 2026-10-20) */
@@ -353,10 +380,10 @@ html {
   --border-hover: #555;
   --text: #e4e4e4;
   --text-primary: #e4e4e4;
-  --text-secondary: #a0a0a0;
-  --text-tertiary: #a0a0a0;
-  --text-muted: #8a8a8a;
-  --text-dim: #a0a0a0;
+  --text-secondary: #acacac;
+  --text-tertiary: #acacac;
+  --text-muted: #acacac;
+  --text-dim: #acacac;
   --hover: #333;
   --pressed: #3c3c3c;
   --active-bg: #454545;
@@ -364,6 +391,7 @@ html {
   --bg-hover-subtle: #333;
   --bg-hover-strong: #444;
   --bg-content: #1a1a1a;
+  --bg-selected: #484848;
   --icon-muted: #666;
   --danger: #d13438;
   --danger-bg: #3a2020;
@@ -400,8 +428,8 @@ html {
   --color-ai-action-text: #18191d;
   --color-brand-secondary: #38bdf8;
   --color-text-primary: #e4e4e4;
-  --color-text-secondary: #a0a0a0;
-  --color-text-tertiary: #8a8a8a;
+  --color-text-secondary: #acacac;
+  --color-text-tertiary: #acacac;
   --color-bg-page: #1e1e1e;
   --color-bg-subtle: #2a2a2a;
   --color-border-default: #3a3a3a;
@@ -502,10 +530,10 @@ html {
     --border-hover: #555;
     --text: #e4e4e4;
     --text-primary: #e4e4e4;
-    --text-secondary: #a0a0a0;
-    --text-tertiary: #a0a0a0;
-    --text-muted: #8a8a8a;
-    --text-dim: #a0a0a0;
+    --text-secondary: #acacac;
+    --text-tertiary: #acacac;
+    --text-muted: #acacac;
+    --text-dim: #acacac;
     --hover: #333;
     --pressed: #3c3c3c;
     --active-bg: #454545;
@@ -513,6 +541,7 @@ html {
     --bg-hover-subtle: #333;
     --bg-hover-strong: #444;
     --bg-content: #1a1a1a;
+    --bg-selected: #484848;
     --icon-muted: #666;
     --danger: #d13438;
     --danger-bg: #3a2020;
@@ -549,8 +578,8 @@ html {
     --color-ai-action-text: #18191d;
     --color-brand-secondary: #38bdf8;
     --color-text-primary: #e4e4e4;
-    --color-text-secondary: #a0a0a0;
-    --color-text-tertiary: #8a8a8a;
+    --color-text-secondary: #acacac;
+    --color-text-tertiary: #acacac;
     --color-bg-page: #1e1e1e;
     --color-bg-subtle: #2a2a2a;
     --color-border-default: #3a3a3a;

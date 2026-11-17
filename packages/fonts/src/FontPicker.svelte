@@ -547,6 +547,10 @@
     color: var(--text-tertiary);
     font-size: var(--text-sm);
   }
+  /* the selected fill (--active-bg) leaves tertiary text under 4.5:1: full text colour */
+  .row[aria-selected='true'] .face {
+    color: var(--text);
+  }
   .name {
     overflow: hidden;
     white-space: nowrap;
@@ -557,8 +561,9 @@
     color: var(--text-tertiary);
     font-style: italic;
   }
+  /* a border colour is no text colour: the action row reads 4.5:1 in both themes */
   .action {
-    color: var(--color-border-brand);
+    color: var(--text-secondary);
     font-size: var(--text-md);
   }
   .end {

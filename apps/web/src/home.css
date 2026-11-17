@@ -242,10 +242,6 @@ a.create-card {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-a.create-card:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 3px;
-}
 /* files dragged over the PDF card (docs/spec/shell.md, Home › PDF card drop) */
 a.create-card.drop-target {
   border-color: var(--file-color);
@@ -306,10 +302,6 @@ a.create-card.drop-target {
   color: var(--text);
   font: inherit;
   font-size: 13px;
-}
-.recent-sort:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 1px;
 }
 .file-icon {
   display: grid;
@@ -499,10 +491,6 @@ a.card-templates {
 }
 .card-templates:active {
   scale: 1.03;
-}
-.card-templates:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
   .card-templates {

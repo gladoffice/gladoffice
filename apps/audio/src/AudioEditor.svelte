@@ -278,7 +278,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
 <div
-  class="au-editor"
+  class="au-editor gladoffice-form"
   tabindex="0"
   role="application"
   aria-label={title}
@@ -556,25 +556,27 @@
     display: grid;
     min-width: 180px;
     padding: 4px;
+    /* a menu as the File menu draws it (docs/spec/shell.md, UI consistency): the 1 px
+       border keeps the edge visible in dark, 29 px rows */
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: 8px;
     background: var(--surface);
     box-shadow: var(--shadow-menu);
   }
   .au-menu button {
-    padding: 6px 10px;
+    padding: 7px 10px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 5px;
     background: none;
     color: var(--text);
     text-align: start;
-    font: inherit;
-    font-size: var(--text-sm);
+    font: 400 var(--text-md) / normal var(--font-ui);
     cursor: pointer;
   }
   .au-menu button:hover,
   .au-menu button:focus-visible {
-    background: var(--bg-hover);
+    background: var(--hover);
+    outline: none;
   }
   .au-meter {
     width: 80px;
