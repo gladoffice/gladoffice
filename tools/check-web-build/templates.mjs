@@ -6,6 +6,11 @@ import { resolve } from 'node:path'
 import { brotliCompress, constants, gzipSync } from 'node:zlib'
 import { promisify } from 'node:util'
 import { categoryFileBudget } from '../../packages/templates/scripts/catalog-files.mjs'
+import {
+  TEMPLATE_FOLDER,
+  TEMPLATE_SHARDS,
+  templateShards,
+} from '../../packages/templates/scripts/shards.mjs'
 
 /** quality.md (Budgets): stylepick's picker data per language and its entry, gzip */
 export const PICKER_BROWSE_GZIP = 80 * 1024
@@ -78,6 +83,28 @@ export function templateDataSizes(files) {
 }
 
 export const brotli11 = promisify(brotliCompress)
+
+/**
+ * docs/spec/architecture.md, Templates, Template shards: the templates are exactly the fixed
+ * set of shards, so a new template adds no file. `paths` are the template files' paths
+ * (the template site's, or `dist/templates/`'s), `/`-separated.
+ */
+export function templateShardErrors(paths) {
+  const errors = []
+  const names = new Set(templateShards().map((shard) => `${TEMPLATE_FOLDER}${shard}.json`))
+  let count = 0
+  for (const path of paths)
+    if (!path.includes('/') && path.endsWith('.json'))
+      errors.push(`${path}: templates belong in their shards (${TEMPLATE_FOLDER}<xxx>.json)`)
+    else if (path.startsWith(TEMPLATE_FOLDER))
+      if (names.has(path)) count++
+      else errors.push(`${path}: not one of the template shards`)
+  if (count !== TEMPLATE_SHARDS)
+    errors.push(
+      `${count.toLocaleString('en')} template shards, not ${TEMPLATE_SHARDS.toLocaleString('en')}`,
+    )
+  return errors
+}
 
 /** The category data files below `root` with their Brotli (quality 11) and gzip sizes. */
 export async function measureTemplateData(root) {

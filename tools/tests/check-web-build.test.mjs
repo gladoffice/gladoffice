@@ -40,10 +40,12 @@ import {
   styleSiteOwnFolders,
   templateDataErrors,
   templateDataSizes,
+  templateShardErrors,
   musicLibraryErrors,
 } from '../check-web-build.mjs'
 import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
+import { TEMPLATE_SHARDS, templateShardFile } from '../../packages/templates/scripts/shards.mjs'
 
 const report = (initialModules, bytes = 20 * 1024) => ({
   initialJavaScriptBrotli: bytes,
@@ -927,6 +929,31 @@ test("each category's template data stays within its Brotli budget", () => {
     /lexicon\.th\.1\.json .* 128 KiB/,
   )
   assert.match(templateDataErrors([]).join(), /Missing the template catalogue/)
+})
+
+test('template files outside the fixed shards fail the build check', () => {
+  // docs/spec/architecture.md, Templates, Template shards: a fixed set, whatever the count
+  const shards = Array.from(
+    { length: TEMPLATE_SHARDS },
+    (_, n) => `template/${n.toString(16).padStart(3, '0')}.json`,
+  )
+  const rest = ['catalog/poster.json', 'translations/fr/a3.json', 'stylepick/files.txt']
+  assert.equal(templateShardFile('poster-x'), 'template/741.json')
+  assert.deepEqual(templateShardErrors([...shards, ...rest]), [])
+  // a template file of its own at the root, as before the shards
+  assert.match(
+    templateShardErrors([...shards, ...rest, 'poster-x.json']).join(),
+    /poster-x\.json: templates belong in their shards/,
+  )
+  // a missing shard, and a shard outside the set
+  assert.match(
+    templateShardErrors([...shards.slice(1), ...rest]).join(),
+    /4,095 template shards, not 4,096/,
+  )
+  assert.match(
+    templateShardErrors([...shards, 'template/1000.json']).join(),
+    /template\/1000\.json: not one of the template shards/,
+  )
 })
 
 test('the sizes of All are the sums of its categories', () => {

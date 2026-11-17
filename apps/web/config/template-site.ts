@@ -9,9 +9,14 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { resolve } from 'node:path'
+import {
+  TEMPLATE_FOLDER,
+  templateShardOf,
+  templateShards,
+} from '@gladoffice/templates/shards'
 
 /**
- * The template site (docs/spec/architecture.md, Templates): every template JSON and
+ * The template site (docs/spec/architecture.md, Templates): the template shards and
  * its pictures (or, with picture sites, without them), served from a subdomain of our own domain so the main site stays
  * under the host's file limit. Public data: any page may read it (CORS), and the
  * main site's COEP accepts it, and so do pages of other sites and no-cors loads such as a
@@ -30,36 +35,47 @@ export function templateSiteBase(url: string): string {
   return new URL(url).href.replace(/\/*$/, '/')
 }
 
-/** An `i18n.<lang>.source` member: one line of 8-hex hashes of name, description and tags. */
-const I18N_SOURCE =
-  /"source":\s*\{"(?:name|description|tags)":"[0-9a-f]{8}"(?:,"(?:name|description|tags)":"[0-9a-f]{8}")*\}/
-
-/** The same member with the comma that joins it to its neighbour (before it, or after it). */
-const I18N_SOURCE_MEMBER = new RegExp(`,\\s*${I18N_SOURCE.source}|${I18N_SOURCE.source},\\s*`, 'g')
-
 /**
- * A template file as a reader gets it: without the source hashes of its `i18n` entries,
- * which are for translators (docs/spec/template-semantics.md, Translations, Source
- * hashes). The members are cut out of the text, every other byte kept, when that is proved
- * to leave exactly the template without them; else it is written again with its own indent.
+ * A template as a reader gets it: without the source hashes of its `i18n` entries, which
+ * are for translators (docs/spec/template-semantics.md, Translations, Source hashes).
  */
-function servedTemplate(text: string): string {
-  if (!I18N_SOURCE.test(text)) return text
+function servedTemplate(text: string): unknown {
   const json = JSON.parse(text) as { i18n?: Record<string, { source?: unknown }> }
   for (const entry of Object.values(json.i18n ?? {})) delete entry.source
-  const want = JSON.stringify(json)
-  const cut = text.replace(I18N_SOURCE_MEMBER, '')
-  try {
-    if (JSON.stringify(JSON.parse(cut)) === want) return cut
-  } catch {
-    // a cut that broke the JSON: written again below
-  }
-  const indent = /^\{\r?\n( +)"/.exec(text)?.[1]?.length ?? 0
-  return JSON.stringify(json, null, indent) + (text.endsWith('\n') ? '\n' : '')
+  return json
 }
 
 /**
- * Writes `<id>.json` for every template, `img/<name>` for every picture and
+ * Writes every template into its shard, `template/<xxx>.json` (docs/spec/architecture.md,
+ * Templates, Template shards): every one of the fixed set, an empty one as `{}`, so a new
+ * template adds no file. One shard at a time, so the build never holds the whole library.
+ * Returns the number of files.
+ */
+function writeTemplateShards(templates: string, outDir: string): number {
+  const ids = new Map<string, string[]>()
+  for (const name of readdirSync(templates))
+    if (name.endsWith('.json')) {
+      const id = name.slice(0, -'.json'.length)
+      const shard = templateShardOf(id)
+      if (!ids.has(shard)) ids.set(shard, [])
+      ids.get(shard)!.push(id)
+    }
+  mkdirSync(resolve(outDir, TEMPLATE_FOLDER), { recursive: true })
+  const shards = templateShards()
+  for (const shard of shards) {
+    const entries = (ids.get(shard) ?? [])
+      .sort()
+      .map((id) => [id, servedTemplate(readFileSync(resolve(templates, `${id}.json`), 'utf8'))])
+    writeFileSync(
+      resolve(outDir, TEMPLATE_FOLDER, `${shard}.json`),
+      JSON.stringify(Object.fromEntries(entries)),
+    )
+  }
+  return shards.length
+}
+
+/**
+ * Writes the template shards (`template/<xxx>.json`), `img/<name>` for every picture and
  * `img/thumb/<name>` for every thumbnail (unless
  * `pictures` is false: a picture site serves them; docs/spec/architecture.md, Pictures
  * site) and the translation shards (`translations/<lang>/<xx>.json`, built by the
@@ -73,13 +89,7 @@ export function writeTemplateFiles(
 ): number {
   rmSync(outDir, { recursive: true, force: true })
   mkdirSync(outDir, { recursive: true })
-  let files = 0
-  for (const name of readdirSync(resolve(templatesPackage, 'templates')))
-    if (name.endsWith('.json')) {
-      const text = readFileSync(resolve(templatesPackage, 'templates', name), 'utf8')
-      writeFileSync(resolve(outDir, name), servedTemplate(text))
-      files++
-    }
+  let files = writeTemplateShards(resolve(templatesPackage, 'templates'), outDir)
   if (pictures) {
     // the pictures, and their thumbnails in img/thumb/ (architecture.md, Pictures site)
     const img = resolve(templatesPackage, 'assets', 'img')

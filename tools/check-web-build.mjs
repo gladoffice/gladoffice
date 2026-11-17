@@ -25,6 +25,7 @@ import {
   pictureLibraryErrors,
   templateDataErrors,
   templateDataSizes,
+  templateShardErrors,
 } from './check-web-build/templates.mjs'
 import {
   IMAGE_EDITOR_BROTLI,
@@ -87,6 +88,7 @@ export {
   ENGINE_GZIP,
   templateDataErrors,
   templateDataSizes,
+  templateShardErrors,
   pickerErrors,
   PICTURE_INDEX_GZIP,
   pictureLibraryErrors,
@@ -426,6 +428,23 @@ async function main() {
     for (let n = 0; n < count; n++)
       if (!existsSync(resolve(templateRoot, 'search', `lexicon.${lang}.${n}.json`)))
         errors.push(`Missing template search/lexicon.${lang}.${n}.json`)
+  // the templates in their fixed shards (architecture.md, Templates, Template shards)
+  const shardFolder = resolve(templateRoot, 'template')
+  const shardPaths = existsSync(shardFolder)
+    ? readdirSync(shardFolder).map((name) => `template/${name}`)
+    : []
+  errors.push(
+    ...templateShardErrors([
+      ...readdirSync(templateRoot, { withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => entry.name),
+      ...shardPaths,
+    ]),
+  )
+  const shardSizes = shardPaths.map((path) => statSync(resolve(templateRoot, path)).size)
+  console.log(
+    `template shards: ${shardPaths.length}, largest ${(Math.max(0, ...shardSizes) / 1024).toFixed(0)} KiB, ${(shardSizes.reduce((a, b) => a + b, 0) / 1024 / 1024).toFixed(0)} MiB together.`,
+  )
   const templateData = await measureTemplateData(templateRoot)
   errors.push(...templateDataErrors(templateData))
   const sizes = templateDataSizes(templateData)
