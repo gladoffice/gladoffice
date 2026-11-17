@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
 /* AI panel text size (Settings → General). The chat log and composer are
    scaled as a block so the per-app px type scale keeps its proportions;
    the factor comes from applyAiPanelPrefs() via --ai-font-zoom. */

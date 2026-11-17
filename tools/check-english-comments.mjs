@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Repository-wide English-only guard: no Chinese may appear in tracked code
 // comments or documentation prose. Catch violations in the change that
 // introduces them.

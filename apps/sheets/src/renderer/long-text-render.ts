@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Plain (non-wrapped, unrotated) text cells are drawn with one `fillText` of
  * the whole string, clipped to the overflow box. Chromium shapes the entire

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Univer UI locale wiring. createUniver boots with en-US (the packs
  * are needed synchronously); once the runtime exists, the app language picks

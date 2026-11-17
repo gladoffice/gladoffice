@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Formula-bar auto-height — WPS/Excel grow the fx bar when the selected
  * cell's formula wraps; Univer keeps a fixed 28px row and clips mid-line.

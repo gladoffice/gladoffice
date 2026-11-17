@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Document theme engine (Page Layout > Themes / Colors / Fonts).
  *

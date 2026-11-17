@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Width contract of the Century Gothic alias (fonts.css): Word renders the
  * Office-bundled font, the per-case size-adjusted Liberation Sans faces must

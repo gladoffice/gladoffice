@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Visibility and placement rules for the floating "delete this visual" button
  * on pictures, shapes and charts.

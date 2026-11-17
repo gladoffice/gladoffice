@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** Word's Preferences ▸ General ▸ "Show measurements in units of": one
  * preference every length field (ruler, margins, indents, sizes) follows.
  * Storage stays in twips; only presentation changes. Font size, line and

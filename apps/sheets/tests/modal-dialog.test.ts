@@ -1,5 +1,6 @@
-// @vitest-environment jsdom
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+// @vitest-environment jsdom
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

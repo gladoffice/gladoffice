@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { canonicalFunctionName, extractFunctionNames } from '../src/renderer/formula-functions'

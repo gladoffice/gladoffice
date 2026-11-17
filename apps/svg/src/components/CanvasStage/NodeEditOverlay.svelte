@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <!--
   @component
   Anchors, handles and the path outline of every edited path, drawn in world

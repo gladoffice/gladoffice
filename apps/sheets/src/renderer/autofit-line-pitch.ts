@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel autofits a wrapped row to `lines x font row height`, where the font
  * row height is the single-line default row height of that font and size

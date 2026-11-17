@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Univer's rich-text layout has no bidi: glyphs are painted one by one at
  * x positions accumulated in logical order, and its ArabicHandler stores each
