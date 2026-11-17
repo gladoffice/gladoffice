@@ -59,7 +59,7 @@
   oncontextmenu={(event) => {
     event.preventDefault();
     menuPage = null;
-    menu.open({ x: event.clientX, y: event.clientY });
+    menu.openAtPointer(event);
   }}
   ondragleave={(event) => {
     if (!list.contains(event.relatedTarget as Node)) dropAt = null;
@@ -88,7 +88,7 @@
         event.preventDefault();
         event.stopPropagation();
         menuPage = i;
-        menu.open({ x: event.clientX, y: event.clientY });
+        menu.openAtPointer(event);
       }}
     >
       <PageThumb

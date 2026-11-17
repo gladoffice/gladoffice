@@ -28,7 +28,11 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
 
 - **Editor:** CodeMirror 6, with syntax modes for common languages (the list and
   `Dockerfile`/`Makefile` by name: [viewers.md](../viewers.md), More formats; each loaded on
-  use), search, line numbers, soft wrap and the theme tokens.
+  use), search, line numbers, soft wrap and the theme tokens. The Find and Go to Line
+  panels' fields and buttons take the tokens too (`apps/code/src/theme.ts`), never
+  CodeMirror's stock white fields and grey gradients, so they read in both themes.
+  Acceptance: `the Find bar's fields and buttons follow the theme in light and dark`
+  (`e2e/web/code.spec.ts`).
 - **Toolbar and status bar:** the shared File menu (Open, Save, Save As, Print), toggle
   buttons for Find, Wrap lines, Check spelling (off by default) and Preview (icons only
   on phones), an Outline of a Markdown file's headings that jumps to one, and a syntax

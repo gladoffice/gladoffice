@@ -2,7 +2,7 @@
 // Shell behaviours the parity audit found without a test (docs/spec/parity/shell-design.md).
 import { expect, test, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
-import { closeActive, editor, fallbackFileApis } from './helpers'
+import { closeActive, dropFile, editor, fallbackFileApis } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -241,3 +241,74 @@ test('the template strip arrives without moving the recent files', async ({ page
   // the strip's text has the platform's line heights: a few pixels, never the strip
   expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(12)
 })
+
+test('the active tab scrolls into view in a full strip without moving the page', async ({
+  page,
+}, testInfo) => {
+  // docs/spec/shell.md, Tabs › The active tab stays in view
+  await page.setViewportSize({ width: 800, height: 700 })
+  const paths: string[] = []
+  for (let i = 1; i <= 14; i++) {
+    const path = testInfo.outputPath(`many tabs ${String(i).padStart(2, '0')}.txt`)
+    await writeFile(path, `tab ${i}`)
+    paths.push(path)
+  }
+  await pickFiles(page, paths)
+  await expect(page.locator('.tab')).toHaveCount(14)
+  const strip = page.locator('.tab-strip')
+  expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+  const inView = () =>
+    page.locator('.tab[aria-selected="true"]').evaluate((tab) => {
+      const box = tab.getBoundingClientRect()
+      const area = tab.parentElement!.getBoundingClientRect()
+      return box.left >= area.left - 1 && box.right <= area.right + 1
+    })
+  const pageStill = () =>
+    page.evaluate(
+      () => window.scrollX === 0 && window.scrollY === 0 && document.body.scrollLeft === 0,
+    )
+  await expect.poll(inView).toBe(true)
+  // switching to a tab scrolled out of sight brings it back
+  await strip.evaluate((el) => (el.scrollLeft = el.scrollWidth))
+  await home(page)
+  await page
+    .locator('#recent-list')
+    .getByRole('button')
+    .filter({ hasText: 'many tabs 01.txt' })
+    .click()
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('many tabs 01')
+  await expect.poll(inView).toBe(true)
+  expect(await pageStill()).toBe(true)
+  // so does opening one more
+  await strip.evaluate((el) => (el.scrollLeft = 0))
+  await dropFile(page, 'many tabs 15.txt', Buffer.from('tab 15'), 'text/plain')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('many tabs 15')
+  await expect.poll(inView).toBe(true)
+  expect(await pageStill()).toBe(true)
+})
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the failure panel's links use the accent colour in ${theme}`, async ({ page }) => {
+    // docs/spec/quality.md, Bug reports › The addresses look like the app's links
+    await page.evaluate((t) => localStorage.setItem('gladoffice-theme', t), theme)
+    await page.reload()
+    await dropFile(
+      page,
+      'broken.docx',
+      Buffer.from('not a word file at all'),
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )
+    const links = page.locator('.error-report a')
+    await expect(links).toHaveCount(2)
+    const colours = await links.evaluateAll((all) => {
+      const probe = document.createElement('span')
+      probe.style.color = 'var(--accent)'
+      all[0]!.parentElement!.append(probe)
+      const accent = getComputedStyle(probe).color
+      probe.remove()
+      return { accent, links: all.map((a) => getComputedStyle(a).color) }
+    })
+    expect(colours.accent).not.toBe('rgb(0, 0, 238)')
+    expect(colours.links).toEqual([colours.accent, colours.accent])
+  })
+}

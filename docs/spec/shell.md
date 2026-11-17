@@ -401,6 +401,11 @@ border reaches 3:1 against the track in both themes`
 moves the focused tab and the order survives a reload`. Test:
     `moving a tab reorders the strip but not the panels`
     (`apps/web/tests/workspace-tabs.test.ts`).
+  - **The active tab stays in view.** When the strip holds more tabs than fit, opening
+    a tab or switching to one scrolls the strip, and only the strip, so the active tab
+    is wholly visible; the page and the editor do not move (UI audit, 2026-11-17).
+    Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab scrolls into view in a
+full strip without moving the page`.
   - **Playing.** While a tab's document makes sound in the page, the tab shows a small
     speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
     stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the
@@ -1786,6 +1791,11 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   asks where, as for a template.
 - **No brand names in the interface.** Word, Excel and PowerPoint are only aliases in
   the address; no label, title or message shows them.
+- **Viewers.** Each viewer has a link too (`ebook`, `archive`, `font`, `email`, `calendar`,
+  `notebook`, `player`, `model`, `paged`, `cad`; `newTypes` in `kindRegistry`). A viewer
+  makes no document: its link asks for a file of its formats, or, when the browser allows no
+  picker because the link came without a click, shows the Other viewers page (viewers.md,
+  The viewer frame).
 - **PDF.** There is no blank PDF; `/new/pdf` opens the PDF editor as its New button on
   Home does, at its start state (open or create).
 - **A library piece** (owner, 2026-10-31). `#/new/music?piece=<id>` opens a copy of the
@@ -1817,7 +1827,7 @@ offline too` (`apps/web/tests/service-worker-cache.test.ts`), `the manifest has 
   (`apps/web/tests/manifest.test.ts`); acceptance (`e2e/web/new-links.spec.ts`): `/new/doc
 opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   `/new/md saves as .md`, `/new/music opens a new song`, `an unknown /new type opens Home`,
-  `/new opens Home`.
+  `/new opens Home`, `a viewer's new link without a click opens the Other viewers page`.
 
 ## Batch convert page (owner, 2026-11-16, Alpha)
 
@@ -2361,6 +2371,11 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
 - Acceptance: `header menus open over the notice strip at 390 × 844` and
   `… at 320 × 640` (`e2e/web/narrow.spec.ts`): with a notice shown, every item of the
   Language menu lies wholly inside the window and takes the click.
+- **Editor toasts wrap.** The editors' shared toast (`@gladoffice/ui/svelte/ToastHost.svelte`,
+  Docs and Sheets) wraps a long message onto more lines instead of cutting it off, and
+  stays inside the window with 16 px to spare on each side (a 390 px phone included).
+  Test: `a long toast wraps and stays inside the window`
+  (`packages/ui/tests/toast-host.test.ts`).
 - **Platform errors in the UI language.** A failure from `@gladoffice/platform` carries a
   stable `code` and the `params` its text needs: a wrong extension carries the
   `extension` to use, a failed read or write the browser's own `detail`. The shell shows
@@ -2612,17 +2627,22 @@ takes it before it reports `mounted`, not a round trip later (`apps/web/src/edit
 `apps/web/tests/editor-runtime-focus.test.ts` `a focus asked while the editor loads is taken
 as it mounts, before mounted`).
 A focus the shell hands over shows no focus ring: it is not the user's keyboard focus. The
-hand-over in an island's frame focuses with `focusVisible: false` (`apps/web/src/focus-guard.ts`);
-an editor mounted in the page follows the shell's own focus, which a pointer press leaves
-without a ring. A new frame takes a script's first focus as keyboard focus in Chromium and
+hand-over focuses with `focusVisible: false`, in an island's frame and to an editor or viewer
+mounted in the page alike (`focusWithoutRing` in `apps/web/src/focus-guard.ts`, around the
+editor's `EditorHandle.focus`). A browser shows a script's focus as keyboard focus when no
+pointer press came first: a file dropped on Home opened the Audio, Music and SVG editors and
+the E-book, Comic, Hex, CAD and 3D model viewers with their focus ring round the whole editor
+or canvas (2026-11-17). A new frame takes a script's first focus as keyboard focus in Chromium and
 WebKit, so the PDF editor's page stage, which keeps the browser's own ring, showed it around
 the whole document on open (2026-11-17). The editor still holds the focus, so its shortcuts
 work at once, and a focus the user moves with Tab shows its ring as before; the Audio editor,
 whose whole editor takes the keys, showed none and now draws an inset ring in its accent.
-Acceptance: `a focus handed over shows no focus ring` (`apps/web/tests/focus-guard.test.ts`);
+Acceptance: `a focus handed over shows no focus ring` and `a focus handed over to an editor in
+the page shows no focus ring` (`apps/web/tests/focus-guard.test.ts`);
 E2E `e2e/web/focus-on-open.spec.ts`: `<card> opens without a focus ring and Tab shows one`
 over Home's create cards, the Other viewers page and Batch convert, `<kind> opens a file
-without a focus ring and Tab shows one` over the viewers, `PDF keys work right after opening
+without a focus ring and Tab shows one` over the viewers, `<file> dropped opens without a focus
+ring and Tab shows one` over the editors and viewers mounted in the page, `PDF keys work right after opening
 without a focus ring` and `PDF Tab back into the page stage shows its ring`.
 
 ## UI consistency (owner decisions, 2026-11-17)
@@ -3027,7 +3047,9 @@ toolbar is the reference. That row carries the shared `gladoffice-file-row` clas
 `file-menu.css`, which owns its geometry and which no editor overrides:
 
 - 40 px tall (`--toolbar-height`), including a 1 px bottom line whose colour each editor
-  chooses (transparent where it shows none);
+  chooses (transparent where it shows none); an editor that chooses none gets the
+  `--border` token, never the text colour (`a File row without its own colour draws its
+line in the border token`, `packages/ui/tests/file-menu.test.ts`);
 - 8 px inline padding (`--space-3`) and 5.5 px block padding, so the row's 28 px
   controls (`--control-height`) are centred in the 39 px above the line;
 - File is first in the row: its box starts 8 px from the editor's inline-start edge
