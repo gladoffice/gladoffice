@@ -134,7 +134,7 @@
         class="artboard-search-input"
       />
     </label>
-    <div class="choices">
+    <div class="choices gladoffice-form">
       <select bind:value={choice.library} aria-label={t('Icon set')} class="artboard-select">
         <option value="lucide">{t('Lucide')}</option>
         <option value="phosphor">{t('Phosphor')}</option>

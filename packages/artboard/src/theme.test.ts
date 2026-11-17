@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { contrastRatio } from './utils/color'
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 const theme = read('./theme.css')
@@ -102,5 +103,46 @@ describe('the artboard theme', () => {
     const root = block(theme, '\n.gladoffice-artboard[data-kind] {')
     expect(root['--accent']).toBe('var(--color-brand-600)')
     expect(root['--accent-dark']).toBe('var(--color-brand-700)')
+  })
+
+  // UI sweep 2026-11-17: captions, counters, the Commands label, "Saved", the segments
+  it('secondary text reaches 4.5:1 on the panels and the segment track in both themes', () => {
+    for (const [name, own] of Object.entries(artboard)) {
+      const tokens = name === 'dark' ? { ...artboard.light, ...own } : own
+      const colour = (token: string) => parse(tokens[token]!).colour
+      for (const [text, backgrounds] of [
+        ['--color-ink-400', ['--color-surface', '--color-ink-50']],
+        // the segments' labels sit on the ink-100 track
+        ['--color-ink-500', ['--color-surface', '--color-ink-50', '--color-ink-100']],
+      ] as const)
+        for (const bg of backgrounds)
+          expect(
+            contrastRatio(colour(text), colour(bg)),
+            `${name}: ${text} on ${bg}`,
+          ).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+})
+
+describe('the artboard panels (UI sweep 2026-11-17)', () => {
+  const panel = (path: string) => read(`./components/panels/${path}`)
+
+  it("the panels' selects take the suite's closed select", () => {
+    // the shared look (@gladoffice/ui/form-controls.css) through the gladoffice-form class
+    expect(panel('TemplatesPanel.svelte')).toMatch(/class="filters gladoffice-form"/)
+    expect(panel('IconsSection.svelte')).toMatch(/class="choices gladoffice-form"/)
+    const css = read('./editor.css')
+    const open = css.indexOf('.gladoffice-artboard .artboard-select {')
+    const rule = css.slice(open, css.indexOf('}', open))
+    expect(rule).not.toMatch(/border|background|padding|outline|appearance/)
+    expect(css).not.toContain('.artboard-select:focus')
+  })
+
+  it('decorative glyphs carry no text', () => {
+    // the status bar's separator dot, and the spacer under the add-scene button
+    expect(panel('StatusBar.svelte')).toContain('<span class="dot" aria-hidden="true">·</span>')
+    expect(panel('PagesBar.svelte')).toContain(
+      '<div class="add-scene-spacer" aria-hidden="true">&nbsp;</div>',
+    )
   })
 })
