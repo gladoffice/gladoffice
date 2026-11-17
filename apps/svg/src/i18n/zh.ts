@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': '动画模式',
   'menu.view.snap': '吸附',
   'menu.help.shortcuts': '键盘快捷键',
+  'menu.assets': '素材',
+  'menu.assetsTip': '从SVG素材库插入',
 
   'mode.switch': '编辑器模式',
   'mode.design': '设计',
@@ -350,6 +352,7 @@ export default {
   'toast.openFailed': '无法打开该文件。',
   'toast.importLottieFailed': '无法导入该Lottie文件。',
   'toast.placeImageFailed': '无法置入该图片。',
+  'toast.insertAssetFailed': '无法插入该素材。',
 
   'io.importedLottieName': '导入的Lottie',
 

@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': 'Chế độ hoạt ảnh',
   'menu.view.snap': 'Căn khớp',
   'menu.help.shortcuts': 'Phím tắt',
+  'menu.assets': 'Tài nguyên',
+  'menu.assetsTip': 'Chèn từ tài nguyên SVG',
 
   'mode.switch': 'Chế độ trình chỉnh sửa',
   'mode.design': 'Thiết kế',
@@ -357,6 +359,7 @@ export default {
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',
   'toast.placeImageFailed': 'Không thể chèn hình ảnh đó.',
+  'toast.insertAssetFailed': 'Không thể chèn tài nguyên đó.',
 
   'io.importedLottieName': 'Lottie đã nhập',
 

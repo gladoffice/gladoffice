@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': 'Animatiemodus',
   'menu.view.snap': 'Magnetisch uitlijnen',
   'menu.help.shortcuts': 'Sneltoetsen',
+  'menu.assets': 'Assets',
+  'menu.assetsTip': 'Invoegen vanuit SVG-assets',
 
   'mode.switch': 'Editormodus',
   'mode.design': 'Ontwerp',
@@ -358,6 +360,7 @@ export default {
   'toast.openFailed': 'Dat bestand kan niet worden geopend.',
   'toast.importLottieFailed': 'Dat Lottie-bestand kan niet worden geïmporteerd.',
   'toast.placeImageFailed': 'Die afbeelding kan niet worden geplaatst.',
+  'toast.insertAssetFailed': 'Die asset kan niet worden ingevoegd.',
 
   'io.importedLottieName': 'Geïmporteerde Lottie',
 

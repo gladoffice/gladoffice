@@ -16,6 +16,8 @@
     checkbox?: boolean
     /** the row's `data-command`, by which tests find the command wherever its row is */
     command?: string
+    /** more attributes for the row (an editor's own test hooks, `data-…`) */
+    attrs?: Record<string, string>
     run(): void
   }
 
@@ -33,6 +35,10 @@
     extra?: Snippet<[close: () => void]>
     /** data attribute names put on the menu's button, as `data-<name>` */
     data?: string
+    /** the button's `data-command`, by which tests find the menu */
+    command?: string
+    /** more attributes for the open menu's panel (an editor's own test hooks, `data-…`) */
+    panelAttrs?: Record<string, string>
   }
 </script>
 
@@ -126,6 +132,7 @@
         aria-expanded={open === menu.id}
         bind:this={buttons[menu.id]}
         {...menu.data ? { [`data-${menu.data}`]: '' } : {}}
+        data-command={menu.command}
         onclick={() => (open = open === menu.id ? null : menu.id)}
         onkeydown={(event) => buttonKey(event, menu.id)}
         onpointerenter={() => {
@@ -135,7 +142,13 @@
       >
       {#if open === menu.id}
         <!-- svelte-ignore a11y_interactive_supports_focus -->
-        <div class="gladoffice-menu" role="menu" aria-label={menu.label} onkeydown={rowKey}>
+        <div
+          class="gladoffice-menu"
+          role="menu"
+          aria-label={menu.label}
+          onkeydown={rowKey}
+          {...menu.panelAttrs}
+        >
           {#each menu.entries?.() ?? [] as entry, index (entry === 'separator' ? `separator-${index}` : `${index}-${entry.label}`)}
             {#if entry === 'separator'}
               <div role="separator"></div>
@@ -149,6 +162,7 @@
                     : 'menuitemradio'}
                 aria-checked={entry.checked}
                 data-command={entry.command}
+                {...entry.attrs}
                 class={entry.danger ? 'is-danger' : undefined}
                 disabled={entry.disabled}
                 onclick={() => {

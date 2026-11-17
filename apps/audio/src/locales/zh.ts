@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: '音频工具',
+  edit: '编辑',
+  more: '更多',
   cut: '剪切',
   copy: '复制',
   paste: '粘贴',

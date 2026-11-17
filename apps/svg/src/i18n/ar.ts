@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': 'وضع التحريك',
   'menu.view.snap': 'الالتصاق',
   'menu.help.shortcuts': 'اختصارات لوحة المفاتيح',
+  'menu.assets': 'موارد',
+  'menu.assetsTip': 'إدراج من موارد SVG',
 
   'mode.switch': 'وضع المحرر',
   'mode.design': 'تصميم',
@@ -351,6 +353,7 @@ export default {
   'toast.openFailed': 'تعذّر فتح هذا الملف.',
   'toast.importLottieFailed': 'تعذّر استيراد ملف Lottie هذا.',
   'toast.placeImageFailed': 'تعذّر إدراج تلك الصورة.',
+  'toast.insertAssetFailed': 'تعذّر إدراج ذلك المورد.',
 
   'io.importedLottieName': 'Lottie مستورد',
 

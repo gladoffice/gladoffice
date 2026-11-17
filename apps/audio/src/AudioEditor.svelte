@@ -288,7 +288,7 @@
     label: t(edit.key),
     shortcut: 'shortcut' in edit ? keys(edit.shortcut) : undefined,
     disabled: edit.off,
-    command: `audio.edit.${edit.key}`,
+    command: `toolbar.${edit.key}`,
     run: edit.run,
   })
   /** Edit: every edit command, with its shortcut; the clipboard ones first */
@@ -302,11 +302,12 @@
     EFFECTS.map((entry) => ({
       label: t(entry.id),
       disabled: c.busy,
-      command: `audio.effects.${entry.id}`,
+      command: `effect.${entry.id}`,
       run: () => openEffect(entry),
     }))
   const record = () => ({
     label: c.recording ? t('stopRecording') : t('record'),
+    command: 'toolbar.record',
     run: () => void c.toggleRecord(),
   })
   const zooms = [
@@ -332,14 +333,24 @@
       id: 'tracks',
       content: trackTools,
       items: () => [
-        { label: t('addTrack'), run: () => c.addTrack() },
-        { label: t('importAudio'), disabled: c.busy, run: () => void c.importAudio() },
+        { label: t('addTrack'), command: 'toolbar.addTrack', run: () => c.addTrack() },
+        {
+          label: t('importAudio'),
+          command: 'toolbar.importAudio',
+          disabled: c.busy,
+          run: () => void c.importAudio(),
+        },
       ],
     },
     {
       id: 'zoom',
       content: zoomTools,
-      items: () => zooms.map((zoom) => ({ label: t(zoom.key), run: zoom.run })),
+      items: () =>
+        zooms.map((zoom) => ({
+          label: t(zoom.key),
+          command: `toolbar.${zoom.key}`,
+          run: zoom.run,
+        })),
     },
   ]
 </script>
@@ -365,17 +376,37 @@
       label={t('toolbar')}
       bind:open={menuOpen}
       menus={[
-        { id: 'edit', label: t('edit'), entries: editEntries, data: 'au-edit' },
-        { id: 'effects', label: t('effects'), entries: effectEntries, data: 'au-effects' },
+        {
+          id: 'edit',
+          label: t('edit'),
+          entries: editEntries,
+          data: 'au-edit',
+          command: 'menu.edit',
+        },
+        {
+          id: 'effects',
+          label: t('effects'),
+          entries: effectEntries,
+          data: 'au-effects',
+          command: 'menu.effects',
+        },
       ]}
     />
   </div>
 {/snippet}
 
-{#snippet tool(label: string, title: string, icon: IconNode, run: () => void, disabled = false)}
+{#snippet tool(
+  command: string,
+  label: string,
+  title: string,
+  icon: IconNode,
+  run: () => void,
+  disabled = false,
+)}
   <button
     type="button"
     class="gladoffice-tool-button"
+    data-command={command}
     aria-label={label}
     {title}
     {disabled}
@@ -386,6 +417,7 @@
 {#snippet editTools()}
   {#each editIcons as edit (edit.key)}
     {@render tool(
+      `toolbar.${edit.key}`,
       t(edit.key),
       tip(edit.key, 'shortcut' in edit ? edit.shortcut : undefined),
       edit.icon,
@@ -399,6 +431,7 @@
   <button
     type="button"
     class="gladoffice-tool-button au-record"
+    data-command={record().command}
     aria-label={record().label}
     title={record().label}
     aria-pressed={c.recording}
@@ -411,13 +444,20 @@
 {/snippet}
 
 {#snippet trackTools()}
-  {@render tool(t('addTrack'), t('addTrack'), ListPlus, () => c.addTrack())}
-  {@render tool(t('importAudio'), t('importAudio'), Import, () => void c.importAudio(), c.busy)}
+  {@render tool('toolbar.addTrack', t('addTrack'), t('addTrack'), ListPlus, () => c.addTrack())}
+  {@render tool(
+    'toolbar.importAudio',
+    t('importAudio'),
+    t('importAudio'),
+    Import,
+    () => void c.importAudio(),
+    c.busy,
+  )}
 {/snippet}
 
 {#snippet zoomTools()}
   {#each zooms as zoom (zoom.key)}
-    {@render tool(t(zoom.key), t(zoom.key), zoom.icon, zoom.run)}
+    {@render tool(`toolbar.${zoom.key}`, t(zoom.key), t(zoom.key), zoom.icon, zoom.run)}
   {/each}
 {/snippet}
 
