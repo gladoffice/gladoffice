@@ -3,6 +3,7 @@
      editor → Formats): a slider 1–100 with the file size it makes, shown before the file is
      written. Loaded on the first such Save As. -->
 <script lang="ts">
+  import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
 
   let {
@@ -64,34 +65,29 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-quality" {onkeydown} data-pe-quality>
-  <h3>{ctx.t('quality')}</h3>
+  <DialogHeader title={ctx.t('quality')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+  <div class="pe-quality-body">
   <label
     ><input type="range" min="1" max="100" bind:value={quality} data-pe-quality-slider /><span class="pe-num">{quality}</span></label
   >
   <span class="pe-quality-size" data-pe-quality-size>{bytes === null ? '…' : ctx.t('fileSize', { size: size(bytes) })}</span>
-  <div class="pe-quality-buttons">
-    <button type="button" class="pe-text-button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
-    <button type="button" class="pe-text-button pe-primary" onclick={() => (ok(), close())} data-pe-quality-ok>{ctx.t('ok')}</button>
+  </div>
+  <div class="gladoffice-dialog-actions">
+    <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
+    <button type="button" class="gladoffice-dialog-primary" onclick={() => (ok(), close())} data-pe-quality-ok>{ctx.t('ok')}</button>
   </div>
 </div>
 
 <style>
   .pe-quality {
+    min-width: 220px;
+  }
+  .pe-quality-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    min-width: 220px;
   }
   .pe-quality input {
     flex: 1;
-  }
-  .pe-quality-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 4px;
-  }
-  h3 {
-    margin: 0;
-    font-size: 13px;
   }
 </style>

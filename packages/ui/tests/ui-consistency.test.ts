@@ -75,8 +75,9 @@ it('the File trigger outranks blanket button rules', () => {
   )
   // Image's blanket hover rule leaves the trigger alone, and Image sets its kind colour.
   const image = read('../../image-editor/src/ImageEditor.svelte')
-  expect(image).toContain(
-    'button:hover:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-access-button)',
+  // (and a dialog's primary, which takes the shared dialog frame's hover)
+  expect(image).toMatch(
+    /button:hover:not\(\s*:disabled,\s*\.gladoffice-file-menu-trigger,\s*\.gladoffice-quick-access-button,\s*\.gladoffice-dialog-primary\s*\)/,
   )
   expect(image).toContain('--accent: var(--kind-image-accent')
 })

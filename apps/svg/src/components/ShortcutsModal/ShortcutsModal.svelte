@@ -6,7 +6,6 @@
   const editor = getEditor()
   const { t } = editor
 
-  import Icon from '../Icon.svelte'
 
   let { onClose }: { onClose(): void } = $props()
 
@@ -114,27 +113,28 @@
 >
   <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
   <section
-    class="shortcuts-modal"
+    class="shortcuts-modal gladoffice-dialog"
     role="dialog"
     aria-modal="true"
     aria-labelledby="shortcuts-modal-title"
   >
-    <header>
-      <div>
-        <h1 id="shortcuts-modal-title">{t('shortcuts.title')}</h1>
+    <header class="gladoffice-dialog-header">
+      <div class="shortcuts-modal-heading">
+        <h2 id="shortcuts-modal-title" class="gladoffice-dialog-title">{t('shortcuts.title')}</h2>
         <p>{t('shortcuts.description')}</p>
       </div>
       <button
         type="button"
+        class="gladoffice-dialog-close"
         aria-label={t('shortcuts.close')}
         title={t('shortcuts.close')}
         onclick={onClose}
-        {@attach (button) => button.focus()}><Icon name="close" /></button
-      >
+        {@attach (button) => button.focus()}
+      ></button>
     </header>
     <div class="shortcuts-table-wrap">
       {#each GROUPS as group, index (group.labelKey)}
-        <h2 id="{uid}-group-{index}">{t(group.labelKey)}</h2>
+        <h3 id="{uid}-group-{index}">{t(group.labelKey)}</h3>
         <table aria-labelledby="{uid}-group-{index}">
           <thead>
             <tr><th>{t('shortcuts.shortcut')}</th><th>{t('shortcuts.action')}</th></tr>

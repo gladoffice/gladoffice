@@ -286,7 +286,6 @@ export default {
   'export.title': 'ส่งออก',
   'export.description': 'สร้างไฟล์แบบสแตนด์อโลนจากโปรเจกต์ปัจจุบัน',
   'export.close': 'ปิดกล่องโต้ตอบการส่งออก',
-  'export.closeButton': 'ปิด',
   'export.format': 'รูปแบบการส่งออก',
   'export.animatedSvg': 'SVG แบบเคลื่อนไหว',
   'export.staticSvg': 'SVG แบบคงที่',

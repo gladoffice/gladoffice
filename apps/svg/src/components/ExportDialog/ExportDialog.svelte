@@ -394,24 +394,24 @@
 >
   <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
   <section
-    class="export-dialog"
+    class="export-dialog gladoffice-dialog"
     bind:this={dialogElement}
     role="dialog"
     aria-modal="true"
     aria-labelledby="export-dialog-title"
   >
-    <header class="export-dialog-header">
-      <div>
-        <h1 id="export-dialog-title">{t('export.title')}</h1>
+    <header class="gladoffice-dialog-header">
+      <div class="export-dialog-heading">
+        <h2 id="export-dialog-title" class="gladoffice-dialog-title">{t('export.title')}</h2>
         <p>{t('export.description')}</p>
       </div>
       <button
-        class="export-dialog-close"
+        class="gladoffice-dialog-close"
         type="button"
         aria-label={t('export.close')}
         onclick={onClose}
-        {@attach (button) => button.focus()}>{t('export.closeButton')}</button
-      >
+        {@attach (button) => button.focus()}
+      ></button>
     </header>
 
     <div class="export-dialog-tabs" role="tablist" aria-label={t('export.format')}>
@@ -555,7 +555,7 @@
       </div>
     </div>
 
-    <footer class="export-dialog-footer">
+    <footer class="export-dialog-footer gladoffice-dialog-actions">
       {#if progress}
         <!-- "Preparing…" until the exporter has loaded and planned the frames -->
         <span class="export-dialog-status" role="status"
@@ -567,18 +567,13 @@
             : t('export.preparing')}</span
         >
         <div>
-          <button
-            class="export-action-secondary"
-            type="button"
-            onclick={() => cancelExport?.abort()}>{t('export.cancel')}</button
-          >
+          <button type="button" onclick={() => cancelExport?.abort()}>{t('export.cancel')}</button>
         </div>
       {:else}
         <span class="export-dialog-status" role="status">{status}</span>
         <div>
           {#if format !== 'png' && format !== 'dotlottie' && !media}
             <button
-              class="export-action-secondary"
               type="button"
               onclick={() => {
                 void finalContents()
@@ -593,7 +588,7 @@
             >
           {/if}
           <button
-            class="export-action-primary"
+            class="gladoffice-dialog-primary"
             type="button"
             disabled={busy}
             onclick={() => void save()}>{t('export.download')}</button

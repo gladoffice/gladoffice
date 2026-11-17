@@ -288,7 +288,6 @@ export default {
   'export.title': 'Ekspor',
   'export.description': 'Buat file mandiri dari proyek saat ini.',
   'export.close': 'Tutup dialog ekspor',
-  'export.closeButton': 'Tutup',
   'export.format': 'Format ekspor',
   'export.animatedSvg': 'SVG animasi',
   'export.staticSvg': 'SVG statis',

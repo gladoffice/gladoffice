@@ -41,7 +41,7 @@
 
 <div class="au-backdrop">
   <div
-    class="au-dialog gladoffice-form"
+    class="au-dialog gladoffice-dialog gladoffice-form"
     role="dialog"
     aria-modal="true"
     aria-labelledby="au-bitrate-title"
@@ -49,13 +49,22 @@
     onkeydown={keydown}
   >
     <form
-      class="au-form"
       onsubmit={(event) => {
         event.preventDefault()
         done(chosen)
       }}
     >
-      <h2 id="au-bitrate-title">{title}</h2>
+      <div class="gladoffice-dialog-header">
+        <h2 class="gladoffice-dialog-title" id="au-bitrate-title">{title}</h2>
+        <!-- the ×: Cancel by another name, for the pointer; this editor has no "Close" string, and a name of Cancel would repeat the real Cancel button's, so the keyboard and screen readers use that and Escape -->
+        <button
+          type="button"
+          class="gladoffice-dialog-close"
+          aria-hidden="true"
+          tabindex="-1"
+          onclick={() => done(null)}
+        ></button>
+      </div>
       <label class="au-field"
         >{label}
         <select bind:this={select} bind:value={chosen}>
@@ -64,10 +73,9 @@
           {/each}
         </select></label
       >
-      <div class="au-actions">
-        <span class="au-spacer"></span>
-        <button type="submit" class="au-button au-primary" data-au-bitrate-save>{save}</button>
-        <button type="button" class="au-button" onclick={() => done(null)}>{cancel}</button>
+      <div class="gladoffice-dialog-actions">
+        <button type="button" onclick={() => done(null)}>{cancel}</button>
+        <button type="submit" class="gladoffice-dialog-primary" data-au-bitrate-save>{save}</button>
       </div>
     </form>
   </div>
@@ -84,22 +92,6 @@
   }
   .au-dialog {
     min-width: 280px;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-modal-strong);
-    display: grid;
-    gap: 8px;
-  }
-  .au-form {
-    display: grid;
-    gap: 8px;
-  }
-  h2 {
-    margin: 0 0 4px;
-    font-size: var(--text-md);
   }
   .au-field {
     display: flex;
@@ -110,14 +102,6 @@
   }
   .au-field select {
     cursor: pointer;
-  }
-  .au-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .au-spacer {
-    flex: 1;
   }
   @media (pointer: coarse) {
     .au-field select {

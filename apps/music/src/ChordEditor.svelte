@@ -32,6 +32,7 @@
   let error = $state<MusicMessage | null>(null)
   const suggestions = $derived(diatonicChords(parseKey(keyName) ?? parseKey('C major')!))
   let input: HTMLInputElement
+  const titleId = $props.id()
 
   $effect(() => {
     input.focus()
@@ -49,7 +50,7 @@
      platform); the score's shortcuts never see the keys typed here -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
-  class="music-popover"
+  class="music-popover gladoffice-dialog"
   popover="auto"
   role="dialog"
   tabindex="-1"
@@ -65,17 +66,28 @@
       commit(value)
     }}
   >
-    <label class="music-field wide">
-      <span>{t('chordAt', { bar, beat })}</span>
+    <div class="gladoffice-dialog-header">
+      <h2 class="gladoffice-dialog-title" id={titleId}>{t('chordAt', { bar, beat })}</h2>
+      <!-- the ×: Cancel by another name, for the pointer; this editor has no "Close" string, and a name of Cancel would repeat the real Cancel button's, so the keyboard and screen readers use that and Escape -->
+      <button
+        type="button"
+        class="gladoffice-dialog-close"
+        aria-hidden="true"
+        tabindex="-1"
+        onclick={onClose}
+      ></button>
+    </div>
+    <div class="music-field wide">
       <input
         bind:this={input}
         type="text"
         bind:value
         autocomplete="off"
         spellcheck="false"
+        aria-labelledby={titleId}
         aria-invalid={!!error}
       />
-    </label>
+    </div>
     {#if error}<p class="music-error" role="alert">{t(error.key, error.params)}</p>{/if}
     <div class="music-suggestions" role="group" aria-label={t('diatonicChords')}>
       {#each suggestions as symbol (symbol)}
@@ -84,12 +96,10 @@
         >
       {/each}
     </div>
-    <div class="music-popover-actions">
-      <button type="button" class="music-tool" onclick={() => commit(null)}
-        >{t('removeChord')}</button
-      >
-      <button type="button" class="music-tool" onclick={onClose}>{t('cancel')}</button>
-      <button type="submit" class="music-primary">{t('apply')}</button>
+    <div class="gladoffice-dialog-actions">
+      <button type="button" onclick={() => commit(null)}>{t('removeChord')}</button>
+      <button type="button" onclick={onClose}>{t('cancel')}</button>
+      <button type="submit" class="gladoffice-dialog-primary">{t('apply')}</button>
     </div>
   </form>
 </div>
