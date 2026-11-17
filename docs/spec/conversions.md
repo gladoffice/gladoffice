@@ -852,7 +852,8 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   (and DOCX → EPUB) headlessly, so Code & Text's targets need nothing new. Every other target
   here draws pages (the artboard renderer, PDFium, the SVG editor's player) or encodes video
   in a browser and stays app-only: the CLI's refusal for them points to the app's Batch
-  convert (`#/convert?to=<ext>`).
+  convert (`#/convert?to=<ext>`) (`packages/cli/tests/conversion-matrix.test.ts`: `an app-only
+  dialog export points to the app's Batch convert`).
 
 Acceptance:
 
