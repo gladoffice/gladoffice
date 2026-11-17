@@ -33,13 +33,20 @@
   })
 </script>
 
-<button type="button" class="ca-btn" data-cad-fit onclick={() => view.fit()}>
+<button
+  type="button"
+  class="ca-btn"
+  data-cad-fit
+  data-command="cad.toolbar.fit"
+  onclick={() => view.fit()}
+>
   <Icon icon={Maximize} size={16} />{t('fit')}
 </button>
 <button
   type="button"
   class="ca-btn"
   data-cad-zoom-out
+  data-command="cad.toolbar.zoom-out"
   aria-label={t('zoomOut')}
   title={t('zoomOut')}
   onclick={() => view.zoomBy(1 / ZOOM_STEP)}
@@ -50,6 +57,7 @@
   type="button"
   class="ca-btn"
   data-cad-zoom-in
+  data-command="cad.toolbar.zoom-in"
   aria-label={t('zoomIn')}
   title={t('zoomIn')}
   onclick={() => view.zoomBy(ZOOM_STEP)}
@@ -62,6 +70,7 @@
     type="button"
     class="ca-btn"
     data-cad-layers
+    data-command="cad.toolbar.layers"
     aria-expanded={open}
     aria-haspopup="true"
     onclick={() => (open = !open)}
@@ -75,6 +84,7 @@
           <input
             type="checkbox"
             data-cad-layer={index}
+            data-command="cad.toolbar.layer"
             checked={view.visible[index]}
             onchange={(event) => view.setLayer(index, event.currentTarget.checked)}
           />
@@ -84,7 +94,13 @@
     </div>
   {/if}
 </span>
-<button type="button" class="ca-btn" data-cad-ground onclick={() => view.toggleGround()}>
+<button
+  type="button"
+  class="ca-btn"
+  data-cad-ground
+  data-command="cad.toolbar.ground"
+  onclick={() => view.toggleGround()}
+>
   <Icon icon={view.ground === 'dark' ? Sun : Moon} size={16} />{t(
     view.ground === 'dark' ? 'lightGround' : 'darkGround',
   )}

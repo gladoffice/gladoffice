@@ -2,15 +2,16 @@
 # Modified by GladOffice.
 name: CI
 
-# Test gate for every PR and push: changed-file formatting, lint, typecheck across
-# all workspaces, and the full unit-test suite (engine packages and app tests; the
-# sheets suite also runs the Rust spreadsheet-engine tests and loads its WASM build).
-# Packaging/signing is handled by separate release automation — this workflow never
-# builds installers.
+# The push tier's checks and unit tests (docs/testing/ci.md), on every push to main and
+# every pull request, in three parallel jobs: `checks` (formatting, licences, every check:*
+# guard, lint, committed fixtures, dead code), `typecheck` and `test` (the unit tests, the
+# Rust tests they include and the sheets compatibility gate). The web build and the
+# browser round trips are web.yml; the slower rest is the full tier (full.yml). Packaging
+# is the release workflow's: this one never builds installers.
 
 on:
   push:
-    branches: [main, 'dev_*', 'release_*']
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -23,56 +24,35 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      # the WASM for knip, which follows imports into its generated module; every pack for
+      # check:core-env (the hosted fonts' manifest) and the rest
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: all
 
-      - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 22
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
-
-      - name: Setup Rust
-        # SHA-pinned (third-party action); the ref no longer selects the
-        # toolchain, so it is passed explicitly.
-        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
-        with:
-          toolchain: stable
-          targets: wasm32-unknown-unknown
-
-      - name: Cache cargo (spreadsheet engine)
-        uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
-        with:
-          workspaces: |
-            apps/sheets/native/xlsx-engine
-            packages/xlsx-wasm/rust
-            tools/mp3-wasm
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-      # template pictures and hosted fonts live in release packs, not git (packs.json); the
-      # cache keeps the packs, so a fresh checkout extracts every file from them
-      - name: Packed files cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache/packs
-          key: build-packs-${{ hashFiles('packs.json') }}
-          restore-keys: build-packs-
-          # one entry for every OS (docs/spec/quality.md, CI)
-          enableCrossOsArchive: true
-      - name: Fetch template pictures and hosted fonts
-        run: node tools/packs/packs.mjs fetch --cache .cache/packs
+      # For PRs the checkout is the PR merge commit, so its first parent is the exact main
+      # revision the merge was built against. The event's base.sha can lag behind a
+      # fast-moving main, which pulls unrelated main-side files into the changed-file set
+      # and fails the checks on files the PR never touched.
+      - name: Base of the changed files
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE=$(git rev-parse HEAD^1)
+          fi
+          echo "FORMAT_BASE_REF=$BASE" >> "$GITHUB_ENV"
 
       - name: Check dependency licenses
         run: bun run licenses
@@ -84,17 +64,7 @@ jobs:
           manifest-path: apps/sheets/native/xlsx-engine/Cargo.toml
 
       - name: Check formatting
-        env:
-          FORMAT_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
-        # For PRs the checkout is the PR merge commit, so its first parent is the
-        # exact main revision the merge was built against. The event's base.sha can
-        # lag behind a fast-moving main, which pulls unrelated main-side files into
-        # the changed-file set and fails the check on files the PR never touched.
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            FORMAT_BASE_REF=$(git rev-parse HEAD^1)
-          fi
-          bun run format:check
+        run: bun run format:check
 
       - name: Check theme colors
         run: bun run check:theme-colors
@@ -110,47 +80,19 @@ jobs:
         run: bun run check:file-size
 
       # One copy of each job: jscpd's duplicated share of code and of CSS stays under
-      # its limits (docs/spec/quality.md, Code; about 2.5 minutes).
+      # its limits (docs/spec/quality.md, Code).
       - name: Check for duplicated code
         run: bun run check:duplicates
 
       # skills/*/SKILL.md ship to users' agent directories; a body change
       # without a metadata.version bump would never be offered as an update.
       - name: Check skill versions
-        env:
-          FORMAT_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            FORMAT_BASE_REF=$(git rev-parse HEAD^1)
-          fi
-          bun run check:skill-version
-
-      # Added lines only: Han text outside locale tables, review-tool tags,
-      # feedback-ledger ids, sample-corpus ids, internal PR numbers, personal
-      # paths/e-mails, credentials, NUL bytes (tools/check-public-hygiene.mjs).
-      - name: Check public-repo hygiene
-        env:
-          FORMAT_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            FORMAT_BASE_REF=$(git rev-parse HEAD^1)
-          fi
-          if [ -f tools/check-public-hygiene.mjs ]; then
-            node tools/check-public-hygiene.mjs
-          else
-            echo "public-hygiene gate not present in this checkout; skipped"
-          fi
+        run: bun run check:skill-version
 
       # Template pictures and hosted fonts go to release packs; other pictures and
       # fonts only into the folders that hold the app's own (tools/check-binaries.mjs).
       - name: Check no pictures or fonts are added
-        env:
-          FORMAT_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            FORMAT_BASE_REF=$(git rev-parse HEAD^1)
-          fi
-          bun run check:binaries
+        run: bun run check:binaries
 
       # Keep tracked code comments and contributor-facing documentation
       # English-only; functional CJK strings and AI prompt examples are allowed.
@@ -173,33 +115,24 @@ jobs:
       - name: Check package cycles
         run: bun run check:cycles
 
+      # ESLint's content-keyed cache: a run lints only the files that changed since the
+      # cache's run; a new eslint config or dependency starts it afresh
+      - name: Lint cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/eslint
+          key: eslint-${{ hashFiles('bun.lock', 'eslint.config.*') }}-${{ github.sha }}
+          restore-keys: eslint-${{ hashFiles('bun.lock', 'eslint.config.*') }}-
       - name: Lint
         run: bun run lint
-
-      # every workspace (typecheck:all), and cutout, which only `typecheck` lists
-      - name: Typecheck
-        run: bun run typecheck:all && bun run --filter @gladoffice/cutout typecheck
-
-      - name: Regenerate test fixtures
-        run: bun run fixtures
 
       # Generation is byte-deterministic (zip entry mtimes are pinned in
       # tests/helpers/build-docx.ts); a diff here means the generator and the
       # committed fixtures have drifted apart.
       - name: Check committed fixtures match the generator
-        run: git diff --exit-code -- fixtures/generated
-
-      # pptx-engine's OOXML schema gate validates saved decks with xmllint
-      # (tools/ooxml-validate); the runner image is not guaranteed to have it.
-      - name: Install xmllint
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
-
-      # The sheets suite and the CLI load the engine's WASM build, which is not tracked.
-      - name: Install matching WASM bindings generator
-        run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
-
-      - name: Build spreadsheet engine
-        run: bun run build:wasm
+        run: |
+          bun run fixtures
+          git diff --exit-code -- fixtures/generated
 
       # Unused files, exports, types and dependencies (knip.ts; quality.md → Code). After the
       # fixtures and the WASM build, which code and tests import.
@@ -209,20 +142,60 @@ jobs:
           # knip runs out of the default 4 GB heap on a full checkout
           NODE_OPTIONS: --max-old-space-size=8192
 
-      - name: Test Music MP3 wrapper and fetch its locked notice sources
+  # its own job: one workspace after another, about 12 minutes locally (docs/testing/ci.md)
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # the WASM's generated module and the hosted fonts' manifest, which the code imports
+      - name: Setup with the hosted fonts
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: fonts
+      # every workspace and the tools (typecheck:all lists cutout too)
+      - name: Typecheck
+        run: bun run typecheck:all
+
+  # test:all in four shards (tools/ci/test-shard.mjs splits its commands by their measured
+  # durations): about 20 minutes on one 20-thread machine, so one job would take longer than
+  # the push tier's 25 (docs/testing/ci.md)
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # the shard that compiles the most Rust keeps the shared cargo cache
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          save-cargo: ${{ matrix.shard == 1 && 'true' || 'false' }}
+          packs: all
+
+      # pptx-engine's OOXML schema gate validates saved decks with xmllint
+      # (tools/ooxml-validate); the runner image is not guaranteed to have it.
+      - name: Install xmllint
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
+
+      - name: Test Music MP3 wrapper
+        if: matrix.shard == 1
         run: cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml -j 2 -- --test-threads=2
 
-      # Generated, not committed: the CLI suite reads them.
-      - name: Generate sheets fixtures
-        run: bun run --filter @gladoffice/sheets fixtures
-
-      # every workspace and the web tools (test:all), and cutout, which only `test` lists
-      - name: Test
-        run: bun run test:all && bun run --filter @gladoffice/cutout test
+      # every command of test:all (every workspace, cutout and the web unit tests) in one shard
+      - name: Unit tests, shard ${{ matrix.shard }} of 4
+        run: node tools/ci/test-shard.mjs ${{ matrix.shard }}/4
 
       # Preservation gate: a no-op-adjacent edit through the OOXML gateway must
       # leave every untouched package entry byte-identical (fails closed otherwise).
+      # The sheets fixtures come from the setup.
       - name: Sheets compatibility gate
-        run: |
-          bun run --filter @gladoffice/sheets fixtures
-          bun run --filter @gladoffice/sheets compat
+        if: matrix.shard == 1
+        run: bun run --filter @gladoffice/sheets compat

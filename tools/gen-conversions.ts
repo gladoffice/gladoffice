@@ -236,7 +236,7 @@ function merge(sources: string[], lists: Lists): ConversionTarget[] {
         const key = keyOf(offer)
         let draft = drafts.get(key)
         if (!draft) {
-          const { id, extensions, notice } = offer.format
+          const { id, extensions } = offer.format
           draft = {
             target: {
               id,

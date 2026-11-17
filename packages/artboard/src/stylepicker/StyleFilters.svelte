@@ -31,6 +31,7 @@
 </script>
 
 {#snippet facetSelect(
+  facet: string,
   label: string,
   value: string | undefined,
   options: { id: string; name: string }[],
@@ -40,6 +41,7 @@
     {label}
     <select
       class="facet-select"
+      data-facet={facet}
       value={value ?? ''}
       onchange={(e) => set(e.currentTarget.value || undefined)}
     >
@@ -60,6 +62,7 @@
     <button
       type="button"
       class="all-styles"
+      data-command="stylepicker.filters.All styles"
       class:chosen={!filter.category}
       aria-pressed={!filter.category}
       onclick={() => (filter = { ...filter, category: undefined })}>{t('All styles')}</button
@@ -70,6 +73,10 @@
           <button
             type="button"
             class="expand"
+            data-expand={group.id}
+            data-command={expanded === group.id
+              ? 'stylepicker.filters.Collapse'
+              : 'stylepicker.filters.Expand'}
             aria-label={expanded === group.id ? t('Collapse') : t('Expand')}
             aria-expanded={expanded === group.id}
             onclick={() => (expanded = expanded === group.id ? null : group.id)}
@@ -79,6 +86,7 @@
           <button
             type="button"
             class="category"
+            data-category={group.id}
             class:chosen={filter.category === group.id}
             aria-pressed={filter.category === group.id}
             onclick={() => {
@@ -94,6 +102,7 @@
               <button
                 type="button"
                 class="subcategory"
+                data-category={id}
                 class:chosen={filter.category === id}
                 aria-pressed={filter.category === id}
                 onclick={() => (filter = { ...filter, category: id })}>{child.name}</button
@@ -107,20 +116,29 @@
 
   {#if defs}
     <div class="style-facets" data-style-facets>
-      {@render facetSelect(t('Era'), filter.era, defs.era, (v) => (filter = { ...filter, era: v }))}
       {@render facetSelect(
+        'era',
+        t('Era'),
+        filter.era,
+        defs.era,
+        (v) => (filter = { ...filter, era: v }),
+      )}
+      {@render facetSelect(
+        'region',
         t('Region'),
         filter.region?.id,
         defs.regions,
         (v) => (filter = { ...filter, region: defs.regions.find((r) => r.id === v) }),
       )}
       {@render facetSelect(
+        'use',
         t('Use'),
         filter.use,
         defs.uses,
         (v) => (filter = { ...filter, use: v }),
       )}
       {@render facetSelect(
+        'complexity',
         t('Complexity'),
         filter.complexity === undefined ? undefined : String(filter.complexity),
         Array.from({ length: defs.complexity[1] - defs.complexity[0] + 1 }, (_, i) => {
@@ -155,8 +173,11 @@
         </label>
       {/each}
       {#if filtering}
-        <button type="button" class="clear-filters" onclick={() => (filter = {})}
-          >{t('Clear filters')}</button
+        <button
+          type="button"
+          class="clear-filters"
+          data-command="stylepicker.filters.Clear filters"
+          onclick={() => (filter = {})}>{t('Clear filters')}</button
         >
       {/if}
     </div>

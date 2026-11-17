@@ -62,6 +62,7 @@
           class={BUTTON}
           title={t('Remove image')}
           aria-label={t('Remove image')}
+          data-command="toolbar.background.Remove image"
           onclick={() => editor.setPageBackgroundImage(undefined)}
         >
           <Icon icon={Trash2} size={14} />
@@ -74,6 +75,7 @@
       accept={PICTURE_TYPES}
       aria-label={t('Background image')}
       data-background-file
+      data-command="toolbar.background.Background image"
       class="file"
       onchange={(e) => {
         void pick(e.currentTarget.files?.[0])
@@ -85,14 +87,15 @@
   {#if image}
     <Segmented
       options={[
-        { value: 'stretch', label: t('Stretch') },
-        { value: 'tile', label: t('Tile') },
+        { value: 'stretch', label: t('Stretch'), command: 'toolbar.background.Stretch' },
+        { value: 'tile', label: t('Tile'), command: 'toolbar.background.Tile' },
       ]}
       value={image.mode}
       onChange={(m) => void setMode(m)}
     />
     <SliderRow
       label={t('Transparency')}
+      command="toolbar.background.Transparency"
       display="{Math.round((image.transparency ?? 0) * 100)}%"
       value={Math.round((image.transparency ?? 0) * 100)}
       min={0}

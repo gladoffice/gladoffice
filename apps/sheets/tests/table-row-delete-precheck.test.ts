@@ -62,6 +62,8 @@ function applyRow(row: number, count = 1): number {
   const runtime = {
     univerAPI: {
       getActiveWorkbook: () => ({
+        // no undo history in this stub: the undo step is skipped
+        getId: () => undefined,
         getSheetBySheetId: () => ({
           deleteRows: (rowIndex: number) => calls.push(rowIndex),
         }),

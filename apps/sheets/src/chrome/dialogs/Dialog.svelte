@@ -30,7 +30,7 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_redundant_roles, a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<!-- svelte-ignore a11y_no_redundant_roles -->
 <dialog
   class="format-cells-dialog {className}"
   role="dialog"

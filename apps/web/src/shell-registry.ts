@@ -465,6 +465,8 @@ export const homeCardRegistry = [
   {
     id: 'design',
     kind: 'design',
+    // a new design opens A4 portrait (docs/spec/editors/presentation.md, New-document sizes)
+    blank: { kind: 'design', width: 794, height: 1123 },
     exports: ['.png', '.jpg', '.pdf', '.svg'],
     newTypes: [['design']],
   },

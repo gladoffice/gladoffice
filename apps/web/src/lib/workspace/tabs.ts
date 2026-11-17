@@ -327,6 +327,8 @@ export const closeOtherTabs = (tab: Tab): Promise<void> =>
 /** The tab menu's Close tabs to the right (in the strip's order). */
 export const closeTabsToTheRight = (tab: Tab): Promise<void> =>
   closeTabs(workspace.tabs.slice(workspace.tabs.indexOf(tab) + 1))
+/** The tab menu's Close all tabs (in the strip's order, this one included); Home shows after. */
+export const closeAllTabs = (): Promise<void> => closeTabs([...workspace.tabs])
 
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {

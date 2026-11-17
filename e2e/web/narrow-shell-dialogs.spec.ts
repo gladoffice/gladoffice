@@ -132,7 +132,7 @@ test('Shell phone new designs and save formats remain usable', async ({ page }, 
   const saved = await next
   const path = info.outputPath('phone.glad')
   await saved.saveAs(path)
-  expect(JSON.parse(await readFile(path, 'utf8'))).toMatchObject({ width: 1080, height: 1080 })
+  expect(JSON.parse(await readFile(path, 'utf8'))).toMatchObject({ width: 794, height: 1123 })
   await clickReachable(page.locator('.brand'))
   await clickReachable(page.locator('.create-card.docs'))
   const docs = await editor(page, 'docs')

@@ -21,6 +21,7 @@ import {
   type AudioOpModules,
   type AudioOpsResult,
 } from '@gladoffice/audio-core/ops'
+import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { decodeAudio, decodeFailure } from './decode'
@@ -82,6 +83,8 @@ export class AudioController {
   noiseProfile = $state.raw<Channels | undefined>(undefined)
   clipboard = $state.raw<Clipboard | undefined>(undefined)
   player = new Player()
+  /** plays a sound effect's preview, apart from the transport */
+  #audition = new Player()
   #recording: Recording | undefined
   #clock: ReturnType<typeof setInterval> | undefined
   #frame = 0
@@ -392,6 +395,29 @@ export class AudioController {
     if (channels) this.#newTrack(file.name.replace(/\.[^.]+$/, ''), channels, this.selection.start)
   }
 
+  /** a built-in sound effect, rendered at the document's rate, played once on its own */
+  async previewSound(id: SfxId): Promise<void> {
+    const { renderSfx } = await import('@gladoffice/music-core/sfx')
+    this.#audition.play([renderSfx(id, this.rate)], this.rate, 0)
+  }
+
+  /**
+   * A built-in sound effect as a clip at the playhead on the selected track, one undo step
+   * (docs/spec/audio.md, Sound effects); with no track, a new one named `name`.
+   */
+  async insertSound(id: SfxId, name: string): Promise<boolean> {
+    const at = this.playing ? this.player.position() : this.selection.start
+    const result = await this.apply([
+      {
+        op: 'insertSound',
+        sound: id,
+        at: at / this.rate,
+        ...(this.doc.tracks.length ? {} : { name }),
+      },
+    ])
+    return !('failure' in result)
+  }
+
   removeTrack(id: string): void {
     this.#run([{ op: 'removeTrack', track: id }])
   }
@@ -678,5 +704,6 @@ export class AudioController {
     this.stop()
     void this.#recording?.stop()
     this.player.dispose()
+    this.#audition.dispose()
   }
 }

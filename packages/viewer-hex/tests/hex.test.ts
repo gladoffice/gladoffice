@@ -48,7 +48,13 @@ describe('dump', () => {
   test('rows show offset, hex bytes and ASCII', () => {
     const bytes = new Uint8Array([
       ...new TextEncoder().encode('Hello, hex!'),
-      0x00, 0x01, 0x7f, 0x80, 0xff, 0x20, 0x41,
+      0x00,
+      0x01,
+      0x7f,
+      0x80,
+      0xff,
+      0x20,
+      0x41,
     ])
     expect(row(bytes, 0)).toEqual({
       offset: '00000000',
@@ -117,5 +123,60 @@ describe('viewer', () => {
     expect(handle.saveFormats?.()).toEqual([])
     // a save without a format hands back the file untouched
     expect((await handle.save()).bytes).toBe(original)
+  })
+  test('the keys move the dump by a row, a screen and to either end', async () => {
+    // jsdom lays nothing out: the scroll area is 200 px tall and holds its 1,000 rows
+    const rows = 1000
+    const sized = (name: 'clientHeight' | 'scrollHeight', value: number) =>
+      Object.defineProperty(HTMLElement.prototype, name, {
+        configurable: true,
+        get(this: HTMLElement) {
+          return this.classList.contains('hex-scroll') ? value : 0
+        },
+      })
+    sized('clientHeight', 200)
+    sized('scrollHeight', rows * ROW_HEIGHT)
+    try {
+      const bytes = new Uint8Array(rows * 16).map((_, i) => i & 0xff)
+      await open(bytes)
+      const scroller = container.querySelector<HTMLElement>('.hex-scroll')!
+      const press = async (key: string) => {
+        scroller.dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+        )
+        await tick()
+      }
+      const firstOffset = () => container.querySelector('.hex-offset')!.textContent
+      await press('ArrowDown')
+      expect(scroller.scrollTop).toBe(ROW_HEIGHT)
+      await press('ArrowUp')
+      expect(scroller.scrollTop).toBe(0)
+      // a screen is the rows that fit less one: (200 / 20 - 1) rows
+      await press('PageDown')
+      expect(scroller.scrollTop).toBe(9 * ROW_HEIGHT)
+      await press('PageUp')
+      expect(scroller.scrollTop).toBe(0)
+      await press('End')
+      expect(scroller.scrollTop).toBe(rows * ROW_HEIGHT)
+      // the rows drawn follow: the last row is on screen
+      expect(container.textContent).toContain(row(bytes, rows - 1).offset)
+      expect(firstOffset()).not.toBe(row(bytes, 0).offset)
+      await press('Home')
+      expect(scroller.scrollTop).toBe(0)
+      expect(firstOffset()).toBe(row(bytes, 0).offset)
+      // a modified key is left to the browser
+      const ctrl = new KeyboardEvent('keydown', {
+        key: 'End',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      })
+      scroller.dispatchEvent(ctrl)
+      expect(ctrl.defaultPrevented).toBe(false)
+      expect(scroller.scrollTop).toBe(0)
+    } finally {
+      delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
+      delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight
+    }
   })
 })

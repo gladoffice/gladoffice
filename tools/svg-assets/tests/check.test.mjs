@@ -685,3 +685,27 @@ test('shaded-outline warns on a hard contour of dark strokes', () => {
   const bare = text.replace(/ stroke="#[0-9A-Fa-f]{6}"/g, '')
   assert.ok(!checkAsset(bare, file).warnings.some((w) => w.rule === 'shaded-outline'))
 })
+
+test('cartoon-outline warns when rounded-cartoon parts lose their dark outline', () => {
+  // The approved cat master is fully outlined; without its strokes the outline is gone.
+  const file = 'animals-cat-tabby-rounded-cartoon.svg'
+  const text = readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8')
+  assert.ok(!checkAsset(text, file).warnings.some((w) => w.rule === 'cartoon-outline'))
+  const bare = text.replace(/ stroke="#[0-9A-Fa-f]{6}"/g, '')
+  assert.ok(checkAsset(bare, file).warnings.some((w) => w.rule === 'cartoon-outline'))
+  // A flat ground shadow without a line is not a missing outline.
+  const shadow = text.replace(
+    /(<metadata>.*?<\/metadata>)/s,
+    '$1<ellipse cx="500" cy="930" rx="300" ry="10" fill="#183E37" opacity="0.2" data-gladoffice-swatch="outline"/>',
+  )
+  assert.ok(!checkAsset(shadow, file).warnings.some((w) => w.rule === 'cartoon-outline'))
+})
+
+test('rounded-cartoon hands are 0.45–0.60 head heights from wrist to fingertip', () => {
+  // Dot's P3 receptionist before and after its hand fix (owner, 2026-11-17).
+  const file = 'people-receptionist-rounded-cartoon.svg'
+  const read = (dir) =>
+    readFileSync(new URL(`./fixtures/hands/${dir}/${file}`, import.meta.url), 'utf8')
+  assert.ok(checkAsset(read('short'), file).warnings.some((w) => w.rule === 'hand-size'))
+  assert.ok(!checkAsset(read('fixed'), file).warnings.some((w) => w.rule === 'hand-size'))
+})

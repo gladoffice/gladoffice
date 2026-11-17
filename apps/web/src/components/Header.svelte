@@ -16,6 +16,7 @@
     closeOtherTabs,
     closeTab,
     closeTabsToTheRight,
+    closeAllTabs,
     duplicateTab,
     moveTab,
     renameTab,
@@ -156,6 +157,7 @@
         disabled: index === workspace.tabs.length - 1,
         run: () => void closeTabsToTheRight(tab),
       },
+      { label: t('closeAllTabs'), run: () => void closeAllTabs() },
     ]
   }
 

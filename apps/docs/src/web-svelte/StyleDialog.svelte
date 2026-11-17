@@ -10,12 +10,12 @@
   import { styleLabel, type StyleMap } from '../renderer/style-gallery'
   import {
     ALIGNS,
-    LINE_SPACINGS,
     styleIdFor,
     upsertFromForm,
     type Align,
     type StyleFormValues,
   } from '../renderer/style-form'
+  import { LINE_SPACINGS } from '../renderer/paragraph-group'
   import Dialog from './Dialog.svelte'
   import FontField from './FontField.svelte'
 

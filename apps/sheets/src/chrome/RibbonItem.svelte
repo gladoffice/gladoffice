@@ -25,6 +25,11 @@
     label === undefined ? '' : typeof label === 'function' ? label(c) : c.t(label)
   const run = (command: Command, event?: MouseEvent): void =>
     chrome.run(typeof command === 'string' ? command : command(c, event))
+  /** The button's coverage id (`ribbon.<command>`), which tests select it by. */
+  const dataCommand = (command: Command): string | undefined => {
+    const value = typeof command === 'string' ? command : command(c)
+    return value ? `ribbon.${value}` : undefined
+  }
   /** The colour palette's labels and anchoring class, shared by the three colour tools. */
   const palette = $derived({
     themeColors: c.t('appThemeColors'),
@@ -77,6 +82,7 @@
       disabled={item.disabled?.(c) === true}
       data-tip={item.detail === undefined ? text(item.tip ?? item.label) : text(item.label)}
       data-tip-detail={item.detail === undefined ? undefined : text(item.detail)}
+      data-command={dataCommand(item.command)}
       onclick={(event) => run(item.command, event)}
     >
       <span class="tool-icon-row"
@@ -119,6 +125,7 @@
       class="styles-row as-button"
       data-tip={text(item.tip)}
       data-tip-kbd={item.kbd ? platformShortcuts(item.kbd, chrome.lang) : undefined}
+      data-command={dataCommand(item.command)}
       onclick={(event) => run(item.command, event)}
     >
       <Glyph symbol={item.glyph} />{text(item.label)}{#if item.caret}{@html trustedHtml(
@@ -148,6 +155,7 @@
       data-tip-kbd={item.kbd ? platformShortcuts(item.kbd, chrome.lang) : undefined}
       aria-label={item.named ? text(item.label) : undefined}
       aria-pressed={item.active ? item.active(c) : undefined}
+      data-command={dataCommand(item.command)}
       onclick={(event) => run(item.command, event)}
     >
       {#if item.markup}{@html trustedHtml(

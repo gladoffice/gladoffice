@@ -499,6 +499,7 @@
         type="button"
         class="code-tool"
         title={`${t('find')} (${platformShortcuts('⌘F', normalizeLang(lang))})`}
+        data-command="toolbar.find"
         onclick={find}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -510,6 +511,7 @@
         type="button"
         class="code-tool"
         title={t('wrap')}
+        data-command="toolbar.wrap"
         aria-pressed={wrap}
         onclick={() => (wrap = !wrap)}
       >
@@ -522,6 +524,7 @@
         type="button"
         class="code-tool"
         title={t('checkSpelling')}
+        data-command="toolbar.checkSpelling"
         aria-pressed={spelling}
         onclick={() => (spelling = !spelling)}
       >
@@ -537,6 +540,7 @@
           type="button"
           class="code-tool code-outline-button"
           title={t('outline')}
+          data-command="toolbar.outline"
           aria-haspopup="menu"
           aria-expanded={outlineOpen}
           onclick={() => (outlineOpen = !outlineOpen)}
@@ -550,6 +554,7 @@
           type="button"
           class="code-tool"
           title={t('preview')}
+          data-command="toolbar.preview"
           aria-pressed={showPreview}
           onclick={() => (showPreview = !showPreview)}
         >
@@ -574,10 +579,15 @@
         {/each}
       </div>
     {/if}
-    <select class="code-syntax" aria-label={t('syntax')} bind:value={syntax}>
-      <option value="plain">{t('plainText')}</option>
+    <select
+      class="code-syntax"
+      data-command="toolbar.syntax"
+      aria-label={t('syntax')}
+      bind:value={syntax}
+    >
+      <option value="plain" data-command="toolbar.syntax.plain">{t('plainText')}</option>
       {#each Object.entries(syntaxNames) as [id, label] (id)}
-        <option value={id}>{label}</option>
+        <option value={id} data-command={`toolbar.syntax.${id}`}>{label}</option>
       {/each}
     </select>
   </div>

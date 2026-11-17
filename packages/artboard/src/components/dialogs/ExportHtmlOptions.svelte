@@ -28,10 +28,10 @@
     <span class="artboard-option-label">{t('Export as')}</span>
     <Segmented
       options={[
-        { value: 'deck', label: t('Slides') },
-        { value: 'site', label: t('Website') },
-        { value: 'app', label: t('App') },
-        { value: 'design', label: t('Pages') },
+        { value: 'deck', label: t('Slides'), command: 'dialog.export-html.Slides' },
+        { value: 'site', label: t('Website'), command: 'dialog.export-html.Website' },
+        { value: 'app', label: t('App'), command: 'dialog.export-html.App' },
+        { value: 'design', label: t('Pages'), command: 'dialog.export-html.Pages' },
       ]}
       value={kind}
       onChange={(k) => (kind = k)}
@@ -103,5 +103,4 @@
       background-color: var(--color-brand-50);
     }
   }
-
 </style>

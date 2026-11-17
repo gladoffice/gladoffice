@@ -15,8 +15,6 @@
     panel.style.left = `${Math.max(0, Math.min(at.x, window.innerWidth - panel.offsetWidth))}px`;
     panel.style.top = `${Math.max(0, Math.min(at.y, window.innerHeight - panel.offsetHeight))}px`;
   }
-
-  export type { ActionMenuEntry } from './action-menu-entry';
 </script>
 
 <script lang="ts">
@@ -138,6 +136,7 @@
             disabled={entry.disabled}
             aria-disabled={entry.disabled || undefined}
             data-testid={entry.testId}
+            data-command={entry.command}
             onpointermove={(event) => {
               if (!entry.disabled) event.currentTarget.focus();
             }}

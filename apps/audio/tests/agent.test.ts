@@ -170,6 +170,38 @@ describe('audio agent', () => {
     expect(await savedSeconds(h)).toBe(2)
   })
 
+  it("audio_apply inserts a built-in sound by id through the editor's undo", async () => {
+    const { renderSfx } = await import('@gladoffice/music-core/sfx')
+    const pop = renderSfx('pop', RATE).length / RATE
+    const h = await open()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const result = await call(agent, 'audio_apply', {
+      ops: [{ op: 'insertSound', sound: 'pop', at: 1 }],
+    })
+    expect(result.isError, result.output).toBeFalsy()
+    expect(result.mutated).toBe(true)
+    expect(await savedSeconds(h)).toBeCloseTo(2 + pop, 3)
+    // the guide names the op and the sounds' ids
+    const guide = await call(agent, 'guide', { topic: 'edit' })
+    expect(guide.output).toContain('insertSound')
+    expect(guide.output).toContain('drum-roll')
+    // inserting a sound is never a deletion to ask about
+    expect(
+      await agent.assess!({
+        runId: 'r1',
+        call: {
+          id: 'a',
+          name: 'audio_apply',
+          input: { ops: [{ op: 'insertSound', sound: 'pop' }] },
+        },
+      }),
+    ).toEqual({ ok: true, value: null })
+    await agent.endRun({ runId: 'r1' })
+    expect(h.undo!()).toBe(true)
+    expect(await savedSeconds(h)).toBe(2)
+  })
+
   it('deleting most of a track asks first', async () => {
     const h = await open()
     const agent = h.agent!

@@ -593,7 +593,10 @@ export function artboardPlayer(
       start += s.delay
       const run: Run = { s, at: at + start, nodes: nodes(s), anims: [] }
       runs.push(run)
-      if (!later) top(s) ? tops.push(run) : mount(run)
+      if (!later) {
+        if (top(s)) tops.push(run)
+        else mount(run)
+      }
       end = Math.max(end, start + s.duration)
     }
     tops.forEach(mount)

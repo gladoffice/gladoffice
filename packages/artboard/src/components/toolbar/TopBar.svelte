@@ -130,6 +130,7 @@
         aria-label={t('Annotate for AI')}
         aria-pressed={annotate.active}
         data-annotate-open
+        data-command="toolbar.top.Annotate for AI"
         onclick={() => annotate.toggle()}
         class="annotate {annotate.active ? 'active' : ''}"
       >
@@ -141,6 +142,9 @@
       <button
         type="button"
         title={isVideo(editor.doc) ? t('Resize video') : t('Resize design')}
+        data-command={isVideo(editor.doc)
+          ? 'toolbar.top.Resize video'
+          : 'toolbar.top.Resize design'}
         onclick={() => (ui.dialog = 'resize')}
         class="resize-btn"
       >
@@ -165,7 +169,13 @@
       <!-- Slide Show › Start: from the beginning, from here, or a custom show -->
       <Popover align="end" width={220}>
         {#snippet trigger(open)}
-          <IconBtn small data-show-menu-button label={t('Slide show options')} active={open}>
+          <IconBtn
+            small
+            data-show-menu-button
+            data-command="toolbar.top.Slide show options"
+            label={t('Slide show options')}
+            active={open}
+          >
             <Icon icon={ChevronDown} size={14} />
           </IconBtn>
         {/snippet}
@@ -174,6 +184,7 @@
             <button
               type="button"
               class="show-item"
+              data-command="toolbar.top.From beginning"
               onclick={() => {
                 close()
                 startShow('beginning')
@@ -182,6 +193,7 @@
             <button
               type="button"
               class="show-item"
+              data-command="toolbar.top.From current slide"
               onclick={() => {
                 close()
                 startShow('current')

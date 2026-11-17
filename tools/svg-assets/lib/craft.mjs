@@ -12,7 +12,7 @@ import { descendants } from './xml.mjs'
 
 /** Hand length ÷ head height (realistic 0.75–0.85; drawn hands measure smaller), cartoon. */
 const HAND_RANGE = [0.4, 0.95]
-const HAND_CARTOON = [0.2, 0.7]
+const HAND_CARTOON = [0.45, 0.6]
 /** Shaded-game heads carry helmets, hoods and hats, which inflate the measured head. */
 const HAND_SHADED = [0.25, 0.95]
 /** A hanging hand's gap from the body, as a share of the head's width (front views). */
@@ -26,6 +26,12 @@ const CONTOUR_DARK = 30
 const CONTOUR_STROKES = 4
 const CONTOUR_UNDERLAYS = 3
 const CONTOUR_MARGIN = 12
+/** cartoon-outline: a dark stroke (L*), the least covered share per part and overall, and the
+ * fewest edge samples a part needs to be judged. */
+const OUTLINE_DARK = 35
+const OUTLINE_PART = 0.5
+const OUTLINE_ALL = 0.9
+const OUTLINE_MIN_EDGE = 20
 /** Shaded-game: the least L* between a material's lightest and darkest tone. */
 const VALUE_SPREAD = 30
 /** How far a foot's lowest point may sit from the ground (setup and contact poses). */
@@ -470,6 +476,17 @@ export function checkCraft({ m, shapes, error, warn }) {
       )
   }
 
+  // cartoon-outline (owner, 2026-11-17: an elephant and three people with missing lines):
+  // rounded-cartoon draws a thick dark outline along the silhouette and the part edges.
+  if (m.style === 'rounded-cartoon') {
+    const result = cartoonOutline(shapes)
+    if (result && (result.worst.share < OUTLINE_PART || result.all < OUTLINE_ALL))
+      warn(
+        'cartoon-outline',
+        `the dark outline covers ${(result.all * 100).toFixed(0)} % of the visible part edges (${result.worst.bone}: ${(result.worst.share * 100).toFixed(0)} %); rounded-cartoon outlines the silhouette and every part edge in the outline swatch (14–18 for the silhouette, 8–10 inside), not hidden under later fills`,
+      )
+  }
+
   // far-tone (C11): in a side view the far limbs are darker than the near ones.
   if (rig && sideView(m)) {
     const stops = gradientLightness(shapes)
@@ -536,4 +553,77 @@ function gradientLightness(shapes) {
     if (ls.length) out.set(el.attrs.get('id'), ls.reduce((a, b) => a + b, 0) / ls.length)
   }
   return out
+}
+
+/** Densified outline points (about every `step` units) of a closed shape. */
+function densify(points, step) {
+  const out = []
+  for (let i = 0; i < points.length; i++) {
+    const [ax, ay] = points[i]
+    const [bx, by] = points[(i + 1) % points.length]
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step))
+    for (let k = 0; k < n; k++) out.push([ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n])
+  }
+  return out
+}
+
+/**
+ * How much of each part's visible edge carries a visible dark stroke (cartoon-outline): the
+ * edge is a part's fill boundary inside no other fill of the part and not hidden by a fill
+ * drawn later; a stroke point counts when no later fill hides it. Null without fills.
+ */
+function cartoonOutline(shapes) {
+  const paintOf = (el, name) => {
+    for (let p = el; p; p = p.parent) if (p.attrs?.has(name)) return p.attrs.get(name)
+    return undefined
+  }
+  const list = shapes.filter((x) => x.points.length > 2)
+  const order = new Map(list.map((x, i) => [x, i]))
+  // Cast shadows on the ground carry no outline: shapes in a shadow or ground swatch, and flat
+  // ellipses lying on the drawing's lowest edge (owner's sheet, 2026-11-17).
+  const bottom = Math.max(...list.flatMap((x) => x.points.map((q) => q[1])))
+  const isShadow = (x) => {
+    const family = (x.swatch ?? '').split('.')[0]
+    if (family === 'shadow' || family === 'ground') return true
+    if (x.el.name !== 'ellipse') return false
+    const rx = Number(x.el.attrs.get('rx') ?? 0)
+    const ry = Number(x.el.attrs.get('ry') ?? 0)
+    const low = Math.max(...x.points.map((q) => q[1]))
+    return rx > 0 && ry < 0.25 * rx && low >= bottom - 40
+  }
+  const fills = list.filter((x) => x.filled && !isShadow(x))
+  if (!fills.length) return null
+  const visible = []
+  for (const x of list) {
+    if (!x.stroked) continue
+    const colour = paintOf(x.el, 'stroke')
+    if (!/^#[0-9a-f]{6}$/i.test(colour ?? '') || lightness(colour) >= OUTLINE_DARK) continue
+    const width = Number(paintOf(x.el, 'stroke-width') ?? 1)
+    const later = fills.filter((o) => order.get(o) > order.get(x))
+    for (const [px, py] of densify(x.points, 4))
+      if (!later.some((o) => inside(o.points, px, py))) visible.push([px, py, width])
+  }
+  const groups = new Map()
+  for (const f of fills) groups.set(f.bone ?? '-', [...(groups.get(f.bone ?? '-') ?? []), f])
+  let total = 0
+  let covered = 0
+  let worst = { bone: '-', share: 1 }
+  for (const [bone, part] of groups) {
+    let tot = 0
+    let cov = 0
+    for (const f of part) {
+      const later = fills.filter((o) => order.get(o) > order.get(f) && !part.includes(o))
+      for (const [px, py] of densify(f.points, 6)) {
+        if (part.some((o) => o !== f && inside(o.points, px, py))) continue
+        if (later.some((o) => inside(o.points, px, py))) continue
+        tot++
+        if (visible.some(([vx, vy, w]) => Math.hypot(vx - px, vy - py) <= w / 2 + 5)) cov++
+      }
+    }
+    if (tot < OUTLINE_MIN_EDGE) continue
+    total += tot
+    covered += cov
+    if (cov / tot < worst.share) worst = { bone, share: cov / tot }
+  }
+  return total ? { all: covered / total, worst } : null
 }

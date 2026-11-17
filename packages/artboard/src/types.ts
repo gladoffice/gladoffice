@@ -1767,10 +1767,3 @@ export interface Template extends TemplateMeta {
   /** a video template's film look and motion blur (docs/spec/motion/film-post.md) */
   film?: FilmSettings
 }
-
-export type SizePreset = {
-  name: string
-  width: number
-  height: number
-  category: string
-}

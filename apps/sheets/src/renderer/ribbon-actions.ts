@@ -31,7 +31,7 @@ import {
   handleImportCsv,
 } from './data-tools-actions'
 import { setWorkbookStructureLock } from './protection-actions'
-import { runStreamedErrorCheck } from './error-checking'
+import { pickNextError, runStreamedErrorCheck } from './error-checking'
 import { isSheetRemoved, journalSize } from './edit-journal'
 import { t } from './i18n/locale'
 import type { ChromeDialog } from '../chrome/types'
@@ -85,8 +85,6 @@ export interface RibbonCommandContext {
 
 /// OOXML error literals (Formulas › Error Checking scans display values).
 const ERROR_VALUE_PATTERN = /^#(DIV\/0!|N\/A|NAME\?|NULL!|NUM!|REF!|VALUE!|SPILL!|CALC!)/
-/// Row-major ordinal for "next error after the active cell" (> max columns).
-const COLUMN_LIMIT = 20_000
 
 export function handleRibbonCommand(ctx: RibbonCommandContext, command: string): void {
   const runtime = ctx.univerRef.current
@@ -407,11 +405,16 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         return
       }
       // Step to the first error after the active cell, wrapping around, so
-      // repeated clicks cycle through all of them.
+      // repeated clicks cycle through all of them (the streamed path's pick).
       const active = workbook.getActiveRange()
-      const afterActive = active ? active.getRow() * COLUMN_LIMIT + active.getColumn() : -1
-      const next =
-        errors.find((error) => error.row * COLUMN_LIMIT + error.column > afterActive) ?? errors[0]
+      const sheetId = worksheet.getSheetId()
+      const next = pickNextError(
+        errors.map((error) => ({ ...error, sheetId })),
+        new Map([[sheetId, 0]]),
+        sheetId,
+        active ? active.getRow() : -1,
+        active ? active.getColumn() : -1,
+      )
       if (!next) return
       worksheet.getRange(next.row, next.column, 1, 1).activate()
       // Programmatic selection emits no SelectionChanged; refresh the echo.

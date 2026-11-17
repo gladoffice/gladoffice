@@ -39,6 +39,7 @@ import {
   formatIconUse,
   glyphUse,
   iconSheet,
+  pointIcons,
 } from '../src/knowledge/lib/format-icon'
 import en from '../src/knowledge/i18n/en'
 import { headLinks } from '../src/knowledge/lib/head'
@@ -425,12 +426,12 @@ describe('knowledge site', () => {
     expect(fr).toContain('<loc>https://gladoffice.com/fr/formats/epub</loc>')
     expect(fr).not.toContain('<loc>https://gladoffice.com/fr/conversions/heic-to-jpg</loc>')
     expect(fr).not.toContain('<loc>https://gladoffice.com/fr/knowledge</loc>')
-    expect(fr).toContain('hreflang="x-default" href="https://gladoffice.com/formats/epub"')
     const enMap = knowledgeSitemap('en', 'https://gladoffice.com/', content)
     expect(enMap).toContain('<loc>https://gladoffice.com/knowledge</loc>')
     expect(enMap).toContain('<loc>https://gladoffice.com/conversions/heic-to-jpg</loc>')
-    // the English entry of a page names only its translated alternates
     expect(enMap).not.toContain('https://gladoffice.com/fr/conversions/heic-to-jpg')
+    // the alternates are in each page's head, not repeated in the sitemaps (Search engines)
+    for (const map of [fr, enMap]) expect(map).not.toMatch(/xhtml|hreflang/)
   })
 
   it('conversion pages live under /conversions and nothing links to /convert', () => {
@@ -480,7 +481,7 @@ describe('knowledge site', () => {
     expect(formatIcon({ ext: 'docx', size: 24 })).not.toBe(formatIcon({ ext: 'docx', size: 48 }))
   })
 
-  it('each icon is drawn once per page and every reference has its symbol', () => {
+  it("each icon is drawn once in the site's icon file and every reference has its symbol", () => {
     const body = [
       formatIconUse({ ext: 'epub', size: 64 }),
       formatIconUse({ ext: 'epub', size: 96 }),
@@ -491,6 +492,11 @@ describe('knowledge site', () => {
       glyphUse('check', 20),
     ].join('')
     const sheet = iconSheet(body)
+    // a file of its own (Icons): a standalone SVG, nothing for a page's layout
+    expect(sheet).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"><defs>/)
+    expect(pointIcons(body, '/_knowledge/icons.0123456789.svg')).toBe(
+      body.replaceAll('<use href="#ki-', '<use href="/_knowledge/icons.0123456789.svg#ki-'),
+    )
     const ids = [...sheet.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1])
     expect(ids).toEqual(['ki-fl-epub', 'ki-fsb-jpeg', 'ki-fs-pdf', 'ki-t-pdf', 'ki-g-check'])
     // the symbol is the inline icon's drawing, its label letters each outlined once
@@ -508,21 +514,38 @@ describe('knowledge site', () => {
     expect(sheet).toContain('<use href="#ki-l-E"')
     expect(() => iconSheet('<use href="#ki-g-no-such-glyph"/>')).toThrow()
     expect(iconSheet('<p>no icons</p>')).toBe('')
-    // the built pages: every reference has one symbol, and no symbol is unused
+    // the built site: pages refer to the one icon file, which has a symbol for every
+    // reference and no unused one; each icon reserves its size before the file arrives
     const out = join(REPO, 'dist-knowledge')
     if (!existsSync(out)) return
-    for (const file of [
-      'apps/pdf.html',
-      'formats/epub.html',
-      'conversions/heic-to-jpg.html',
-      'conversions.html',
-    ]) {
-      const html = readFileSync(join(out, file), 'utf8')
-      const refs = new Set([...html.matchAll(/<use href="#(ki-[^"]+)"/g)].map((m) => m[1]))
-      // symbols, and the shapes and letters they share
-      const defined = [...html.matchAll(/<(?:symbol|path|g) id="(ki-[^"]+)"/g)].map((m) => m[1])
-      expect(new Set(defined).size, file).toBe(defined.length)
-      expect(new Set(defined), file).toEqual(refs)
+    const files = readdirSync(join(out, '_knowledge')).filter((f) => /^icons\.[0-9a-f]{10}\.svg$/.test(f))
+    expect(files).toHaveLength(1)
+    const file = `/_knowledge/${files[0]}`
+    const iconFile = readFileSync(join(out, file), 'utf8')
+    const symbols = new Set([...iconFile.matchAll(/<symbol id="(ki-[^"]+)"/g)].map((m) => m[1]))
+    const refs = new Set<string>()
+    const pages: string[] = []
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir, { withFileTypes: true }))
+        if (name.isDirectory() && name.name !== '_knowledge') walk(join(dir, name.name))
+        else if (name.name.endsWith('.html')) pages.push(join(dir, name.name))
+    }
+    walk(out)
+    for (const page of pages) {
+      const html = readFileSync(page, 'utf8')
+      expect(html, page).not.toMatch(/<symbol |href="#ki-/)
+      for (const m of html.matchAll(/<use href="([^"#]*)#(ki-[^"]+)"/g)) {
+        expect(m[1], page).toBe(file)
+        refs.add(m[2]!)
+      }
+    }
+    expect(symbols).toEqual(refs)
+    const defined = [...iconFile.matchAll(/<(?:symbol|path|g) id="(ki-[^"]+)"/g)].map((m) => m[1])
+    expect(new Set(defined).size).toBe(defined.length)
+    for (const page of ['apps/pdf.html', 'formats/pdf.html', 'conversions/heic-to-jpg.html', 'conversions.html']) {
+      const html = readFileSync(join(out, page), 'utf8')
+      for (const [svg] of html.matchAll(/<svg [^>]*><use href="\/_knowledge\/icons[^>]*><\/svg>/g))
+        expect(svg, page).toMatch(/ width="\d+" height="\d+"/)
     }
   })
 
@@ -566,6 +589,22 @@ describe('knowledge site', () => {
     const src = /<script src="(\/_knowledge\/site\.[0-9a-f]{10}\.js)" defer><\/script>/.exec(html)?.[1]
     expect(src).toBeDefined()
     expect(existsSync(join(out, src!.slice(1)))).toBe(true)
+  })
+
+  it('the map script is the shared core followed by the Knowledge part', async () => {
+    const { MAP_CORE, MAP_SCRIPT, mapScript } = await import(
+      '../src/knowledge/lib/chrome-files.mjs'
+    )
+    const { createRequire } = await import('node:module')
+    const core = readFileSync(createRequire(import.meta.url).resolve(MAP_CORE), 'utf8')
+    const own = readFileSync(join(REPO, 'apps', 'styles-site', MAP_SCRIPT), 'utf8')
+    const script = mapScript(core, own)
+    // one classic script: the core's function without `export`, then the site's part using it
+    expect(script).not.toMatch(/^export /m)
+    expect(script.indexOf('function mountConvertMap(')).toBeLessThan(
+      script.indexOf('mountConvertMap({'),
+    )
+    expect(() => new Function(script)).not.toThrow()
   })
 
   it('a knowledge page stays under its weight budget', () => {

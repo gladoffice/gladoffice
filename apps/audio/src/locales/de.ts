@@ -17,6 +17,8 @@ export default {
   recordingLevel: 'Mikrofonpegel',
   addTrack: 'Spur hinzufügen',
   importAudio: 'Audio importieren',
+  soundEffects: 'Soundeffekte',
+  playSound: '{name} abspielen',
   zoomIn: 'Vergrößern',
   zoomOut: 'Verkleinern',
   play: 'Wiedergabe',

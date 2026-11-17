@@ -269,6 +269,9 @@ Alpha ships it on, with no Preview label. With it off:
   angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
   centre of the shape's own box, as long as the box's extent in that direction; without
   a box (the artboard background) it turns the current line about its middle.
+- **Gradient stops:** **+ Stop** adds a stop at 50 % in the current colour and selects it,
+  so the Stop field and the colour controls then edit the new stop; **Remove** takes the
+  selected stop away while more than two are left.
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.
@@ -319,7 +322,7 @@ Alpha ships it on, with no Preview label. With it off:
   `@gladoffice/platform/unzip-capped` (at most 64 MB an entry, 256 MB in all, 1,000
   entries declared: fflate allocates what an entry declares; security review 2026-11-13,
   acceptance `a dotLottie whose entries declare more than the caps is refused before it is
-  unpacked`). The id is the file
+unpacked`). The id is the file
   name's letters, digits, `-` and `_`, else `animation`. The Export dialog's **dotLottie**
   tab sits after Lottie: the same Lottie warnings and JSON source preview, no Copy (a binary
   file), the file named `<tab>.lottie`, saved as `application/zip` (the type players and
@@ -747,6 +750,7 @@ Beta samples line (`feat/samples-svg`), and two pointers (`svg-cursor-arrow`,
 template gallery; they are now SVG assets, and the files keep the contract below, which is
 what the samples line delivers and what the hosts read. Their files are served beside the
 template files like the music and model libraries'.
+
 - **(a) Where the files go.** Everything is in `apps/svg/samples/`, in git:
   - `samples.json`, the manifest (c);
   - `files/<id>.svg`, one per sample (b);
@@ -1042,6 +1046,7 @@ converts text to outlines or keeps font names`
 - `weight is Regular or Bold and alignment is Left, Center or Right`
 - `the gradient angle sets from and to across the shape's box`
 - `a gradient angle preset turns the line`
+- `the Fill picker sets a colour by hex or swatch, a gradient with stops, or none`
 - `the canvas shows no focus ring after a press`
 - `the Node tool wears the spline pointer and point types are labelled`
 - `distribute shows disabled with two layers`

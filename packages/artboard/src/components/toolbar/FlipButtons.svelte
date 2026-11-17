@@ -14,9 +14,17 @@
     })
 </script>
 
-<IconBtn label={t('Flip horizontally')} onclick={() => flip('flipH')}>
+<IconBtn
+  label={t('Flip horizontally')}
+  data-command="toolbar.flip.Flip horizontally"
+  onclick={() => flip('flipH')}
+>
   <Icon icon={FlipHorizontal2} size={15} />
 </IconBtn>
-<IconBtn label={t('Flip vertically')} onclick={() => flip('flipV')}>
+<IconBtn
+  label={t('Flip vertically')}
+  data-command="toolbar.flip.Flip vertically"
+  onclick={() => flip('flipV')}
+>
   <Icon icon={FlipVertical2} size={15} />
 </IconBtn>

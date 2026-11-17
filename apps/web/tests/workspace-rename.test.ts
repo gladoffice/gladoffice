@@ -150,7 +150,7 @@ it('Duplicate opens an unsaved copy named as a copy beside the tab', async () =>
 })
 
 it('Close tabs to the right closes only those and stops at a Cancel', async () => {
-  const [a, b, c, d] = (['docs', 'sheets', 'code', 'pdf'] as const).map((kind) =>
+  const [a, , c, d] = (['docs', 'sheets', 'code', 'pdf'] as const).map((kind) =>
     workspace.createTab(kind, undefined, undefined, false),
   )
   c!.dirty = true
@@ -159,4 +159,83 @@ it('Close tabs to the right closes only those and stops at a Cancel', async () =
   expect(workspace.workspace.tabs).toEqual([a, c, d])
   await workspace.closeOtherTabs(c!)
   expect(workspace.workspace.tabs).toEqual([c])
+})
+
+it('Close all tabs closes every tab, stops at a Cancel and then shows Home', async () => {
+  const [, b, c] = (['docs', 'sheets', 'code'] as const).map((kind) =>
+    workspace.createTab(kind, undefined, undefined, false),
+  )
+  b!.dirty = true
+  f.askClose.mockResolvedValueOnce('cancel')
+  await workspace.closeAllTabs()
+  expect(workspace.workspace.tabs).toEqual([b, c])
+  b!.dirty = false
+  await workspace.closeAllTabs()
+  expect(workspace.workspace.tabs).toEqual([])
+  expect(workspace.workspace.active).toBe('home')
+})
+
+it('Close other tabs keeps only the tab it was chosen on and stops at a Cancel', async () => {
+  const [a, b, c, d] = (['docs', 'sheets', 'code', 'pdf'] as const).map((kind) =>
+    workspace.createTab(kind, undefined, undefined, false),
+  )
+  c!.dirty = true
+  f.askClose.mockResolvedValueOnce('cancel')
+  await workspace.closeOtherTabs(b!)
+  // a closed, c asked and was kept, so d was never reached
+  expect(workspace.workspace.tabs).toEqual([b, c, d])
+  expect(f.askClose).toHaveBeenCalledTimes(1)
+  f.askClose.mockResolvedValueOnce('discard')
+  await workspace.closeOtherTabs(b!)
+  expect(workspace.workspace.tabs).toEqual([b])
+  expect(a!.closed && c!.closed && d!.closed).toBe(true)
+})
+
+it('Save in the close question saves the document, then closes the tab', async () => {
+  const tab = await mounted()
+  tab.dirty = true
+  f.askClose.mockResolvedValueOnce('save')
+  await workspace.closeTab(tab)
+  expect(f.askClose).toHaveBeenCalledWith('Report.docx')
+  expect(f.files.save).toHaveBeenCalledTimes(1)
+  expect(f.files.save.mock.calls[0]![0]).toMatchObject({ name: 'Report.docx' })
+  expect(workspace.workspace.tabs).not.toContain(tab)
+  expect(tab.closed).toBe(true)
+})
+
+it('a save the close question started that fails keeps the tab open and unsaved', async () => {
+  const tab = await mounted()
+  tab.dirty = true
+  f.askClose.mockResolvedValueOnce('save')
+  f.files.save.mockRejectedValueOnce(new Error('disk full'))
+  await workspace.closeTab(tab)
+  expect(f.files.save).toHaveBeenCalledTimes(1)
+  expect(workspace.workspace.tabs).toContain(tab)
+  expect(tab.dirty).toBe(true)
+})
+
+// Files the system hands over (docs/spec/shell.md, Open with and the installed app's file
+// handler): each opens in a tab like a picked file; a failure says why.
+it('files the system hands over open in their editors', async () => {
+  const openHandles = vi.fn(async () => [
+    { ...source, id: 'notes', name: 'Notes.md', mimeType: 'text/markdown' },
+    { ...source, id: 'sheet', name: 'Budget.xlsx', mimeType: 'application/xlsx' },
+  ])
+  Object.assign(f.files, { openHandles })
+  const handles = [
+    { kind: 'file', name: 'Notes.md' },
+    { kind: 'file', name: 'Budget.xlsx' },
+  ]
+  await workspace.openFromSystem(handles as never)
+  expect(openHandles).toHaveBeenCalledWith(handles)
+  expect(workspace.workspace.tabs.map((tab) => [tab.title, tab.kind])).toEqual([
+    ['Notes.md', 'code'],
+    ['Budget.xlsx', 'sheets'],
+  ])
+  expect(workspace.workspace.active).toBe(workspace.workspace.tabs[1]!.id)
+
+  openHandles.mockRejectedValueOnce(new Error('gone'))
+  await workspace.openFromSystem(handles as never)
+  expect(workspace.workspace.tabs).toHaveLength(2)
+  expect(f.notify.mock.lastCall![1]).toBe(true)
 })

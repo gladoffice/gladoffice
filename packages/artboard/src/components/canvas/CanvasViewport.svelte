@@ -16,10 +16,11 @@
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
   import { isJsonFile } from '../../media/artwork'
-  import { isPicture, lottieOf, pictureOf } from './dropFiles'
+  import { isPicture, lottieOf, panelItemElement, pictureOf, type PanelItem } from './dropFiles'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
+  import { offersNewSizes } from '../../data/presets'
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
   import { provideEmbedLive } from '../../embed/preview.svelte'
@@ -217,7 +218,8 @@
       // a preview width keeps its own fit (the stored height is the desktop's)
       if (preview.active) return
       if (sameDeck) editor.showPage()
-      else editor.fit()
+      // a new design's or video's empty page shows whole, its size chooser in view
+      else editor.fit(offersNewSizes(editor.doc) ? 'page' : 'auto')
     })
   })
 
@@ -378,7 +380,7 @@
           if (Math.abs(pdx) > Math.abs(pdy)) pdy = 0
           else pdx = 0
         }
-        if (snapCandidates && startBox && !ev.metaKey) {
+        if (snapCandidates && startBox && !deepKey(ev)) {
           const moved = { ...startBox, x: startBox.x + pdx, y: startBox.y + pdy }
           const snap = snapRect(moved, snapCandidates, SNAP_THRESHOLD / editor.zoom)
           pdx += snap.dx
@@ -739,27 +741,13 @@
     const payload = e.dataTransfer?.getData(DRAG_MIME)
     if (payload) {
       try {
-        const data = JSON.parse(payload)
-        if (data.kind === 'shape') {
-          editor.addElements([
-            withDefaultShape(
-              createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 }),
-            ),
-          ])
-        } else if (data.kind === 'text') {
-          editor.addElements([createText({ ...data.props, x: point.x - 150, y: point.y - 20 })])
-        } else if (data.kind === 'image' && placeholderId) {
+        const data = JSON.parse(payload) as PanelItem
+        if (data.kind === 'image' && placeholderId) {
           editor.setImageSource([placeholderId], data.src, data.aspect)
           editor.select([placeholderId])
-        } else if (data.kind === 'image') {
-          editor.addElements([
-            createImage({
-              src: data.src,
-              naturalAspect: data.aspect,
-              x: point.x - 200,
-              y: point.y - 150,
-            }),
-          ])
+        } else {
+          const el = panelItemElement(data, point)
+          if (el) editor.addElements([withDefaultShape(el)])
         }
         return
       } catch {
@@ -837,7 +825,12 @@
       // the clipboard can only be read now, before the first await
       const html = data?.getData('text/html') ?? ''
       const text = data?.getData('text/plain') ?? ''
-      const route = pasteRoute({ typing: isEditableTarget(e.target), types: data?.types ?? [], html, text })
+      const route = pasteRoute({
+        typing: isEditableTarget(e.target),
+        types: data?.types ?? [],
+        html,
+        text,
+      })
       if (route === 'text') return
       if (route === 'own' && editor.paste()) {
         e.preventDefault()
@@ -958,7 +951,7 @@
   {@attach guardMiddlePaste}
   role="application"
   tabindex="-1"
-  data-file-drop
+  data-file-drop data-command="canvas.marquee"
   class="artboard-viewport"
   style:cursor={viewportCursor({
     panning,
@@ -1051,9 +1044,9 @@
               {t('Right-click or press Ctrl+K for every command')}
             </p>
           </div>
-          {#if video && editor.doc.pages.length === 1}
-            <!-- a new video's size, one click away (loaded only in a video) -->
-            {#await import('../video/SizeChooser.svelte') then chooser}
+          {#if offersNewSizes(editor.doc)}
+            <!-- a new design's or video's size, one click away (presentation.md, New-document sizes) -->
+            {#await import('./SizeChooser.svelte') then chooser}
               <!-- its presses are its own, not the canvas's marquee or pan -->
               <div
                 class="artboard-empty-action"

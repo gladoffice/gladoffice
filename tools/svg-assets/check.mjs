@@ -85,7 +85,7 @@ function main(argv) {
   if (json)
     console.log(
       JSON.stringify(
-        results.map(({ meta, shapes, ...r }) => ({ ...r, verdict: verdict(r) })),
+        results.map(({ meta: _meta, shapes: _shapes, ...r }) => ({ ...r, verdict: verdict(r) })),
         null,
         2,
       ),

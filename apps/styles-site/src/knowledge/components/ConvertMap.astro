@@ -1,13 +1,14 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // A conversion map (docs/spec/knowledge-site.md, Conversion diagrams): the formats of the given
-// groups in a dashed box per kind; the shared script (lib/convert-map.client.js, one cached
-// file) makes a format a choice that highlights and links what it converts to. Hidden until that
+// groups in a dashed box per kind; the shared script (the shared core and
+// lib/convert-map.client.js, one cached file) makes a format a choice that highlights and links what it converts to. Hidden until that
 // script runs. /conversions draws every conversion under its own heading; a format or an app
 // page draws its own inside its Conversions section (`nested`).
 import type { KnowledgeLang } from '../lib/content'
-import SCRIPT from '../lib/convert-map.client.js?raw'
-import { cachedScriptPath } from '../lib/chrome-files.mjs'
+import CORE from '@gladoffice/ui/convert-map-core?raw'
+import OWN from '../lib/convert-map.client.js?raw'
+import { cachedScriptPath, mapScript } from '../lib/chrome-files.mjs'
 import { formatIconUse } from '../lib/format-icon'
 import type { MapPair } from '../lib/model'
 import { conversionName } from '../lib/parts'
@@ -110,4 +111,4 @@ const openOnly = new Set(groups.flatMap((g) => g.formats.map((f) => f.ext)).filt
   <p class="cmap-live" role="status" aria-live="polite"></p>
   <script type="application/json" set:html={json} />
 </Tag>
-<script is:inline src={cachedScriptPath('cmap', SCRIPT)} defer></script>
+<script is:inline src={cachedScriptPath('cmap', mapScript(CORE, OWN))} defer></script>

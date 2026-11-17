@@ -8,7 +8,6 @@ import { defaultParagraphStyleId, type StyleMap } from './style-gallery'
 
 export type Align = NonNullable<StyleParaProps['align']>
 export const ALIGNS: Align[] = ['left', 'center', 'right', 'justify']
-export const LINE_SPACINGS = [1, 1.15, 1.5, 2, 2.5, 3]
 
 /** The formatting the dialog edits; `undefined` = the style does not set it */
 export interface StyleFormValues {

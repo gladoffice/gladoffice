@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { debianVersion } from './deb-version.mjs'
 import { gzipSync } from 'node:zlib'
 import { RELEASE_ASSETS } from './release-assets.mjs'
 
@@ -79,6 +80,10 @@ export function buildRepository(deb, tag, out, { key, debUrl, copyDeb = false } 
   const field = (name) => control.match(new RegExp(`^${name}: (.+)$`, 'm'))?.[1]
   const [name, version] = [field('Package'), field('Version')]
   if (!name || !version) throw new Error(`${deb} has no Package or Version`)
+  // the package's Debian version of the tag (deb-version.mjs): 1.0.0~alpha.1 for v1.0.0-alpha.1
+  const expected = debianVersion(tag.replace(/^v/, ''))
+  if (version !== expected)
+    throw new Error(`${deb} is version ${version}; the tag ${tag} packages as ${expected}`)
   const filename = `pool/${COMPONENT}/${name[0]}/${name}/${name}_${version}_${ARCHITECTURE}.deb`
   const bytes = readFileSync(deb)
 

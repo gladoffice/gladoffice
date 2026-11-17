@@ -16,6 +16,7 @@
     onPattern,
     texture = null,
     onTexture,
+    command,
   }: {
     value: Fill
     onChange: (fill: Fill) => void
@@ -28,6 +29,8 @@
     /** a procedural texture fill (ColorPicker) */
     texture?: BackgroundImage | null
     onTexture?: (image: BackgroundImage | null, transient?: boolean) => void
+    /** the coverage id, as `data-command` (docs/testing/coverage.md) */
+    command?: string
   } = $props()
 </script>
 
@@ -37,6 +40,7 @@
       type="button"
       title={t(label)}
       aria-label={t(label)}
+      data-command={command}
       class="swatch"
       class:open
       style:background={fillToCss(value)}

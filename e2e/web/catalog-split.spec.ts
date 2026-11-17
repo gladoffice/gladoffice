@@ -276,7 +276,7 @@ test('a failed category load can be retried', async ({ browser, baseURL }) => {
       .click()
     await expect(gallery(page).getByRole('alert')).toContainText('Could not load template')
     await page.unroute('**/catalog/poster.json')
-    await gallery(page).getByRole('button', { name: 'Search', exact: true }).click()
+    await gallery(page).locator('[data-command="gallery.Retry"]').click()
     await expect(gallery(page).getByTestId('template-card').first()).toBeVisible()
   } finally {
     await context.close()

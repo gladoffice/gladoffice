@@ -127,24 +127,41 @@ describe('kind colours', () => {
     expect(block(shellCss, '.viewers {')['--file-tile']).toBe('var(--text-secondary)')
   })
 
-  it('Batch convert is a rainbow with a green fallback in both themes', () => {
-    const stops = (tokens: Record<string, string>) =>
-      [1, 2, 3, 4, 5, 6].map((i) => tokens[`--kind-convert-${i}`])
-    expect(stops(light)).toEqual(['#e53935', '#f57c00', '#f4b400', '#43a047', '#1e88e5', '#8e24aa'])
-    expect(stops(dark)).toEqual(['#ef5350', '#fb8c00', '#f9b300', '#43a047', '#1e88e5', '#ab47bc'])
-    // one gradient through the six stops, red first, violet last
-    expect(
-      light['--kind-convert-tile']!.replace(/\s+/g, ' ').replace('( ', '(').replace(' )', ')'),
-    ).toBe(
-      'linear-gradient(135deg, var(--kind-convert-1), var(--kind-convert-2), var(--kind-convert-3), var(--kind-convert-4), var(--kind-convert-5), var(--kind-convert-6))',
+  it('Batch convert is split diagonally into the logo red and blue, with a blue fallback in both themes', () => {
+    // the logo's own coral and sky (the brand tokens), the same in both themes
+    expect([light['--brand-coral'], light['--brand-sky']]).toEqual(['#ff5a5f', '#0ea5e9'])
+    expect(dark['--brand-coral']).toBeUndefined()
+    expect(dark['--brand-sky']).toBeUndefined()
+    // a hard split, red in the top-left triangle and blue in the bottom-right, not a blend
+    expect(light['--kind-convert-tile']).toBe(
+      'linear-gradient(135deg, var(--brand-coral) 50%, var(--brand-sky) 50%)',
     )
-    // the solid fallback is the gradient's middle, green
-    expect(light['--kind-convert']).toBe('var(--kind-convert-4)')
-    // the tile's end stops stand out from the surface in each theme
-    for (const { name, tokens, surfaces } of themes)
-      for (const stop of [stops(tokens)[0]!, stops(tokens)[5]!])
+    for (const tokens of [dark, systemDark]) expect(tokens['--kind-convert-tile']).toBeUndefined()
+    // no rainbow stops are left
+    for (const tokens of [light, dark, systemDark])
+      expect(Object.keys(tokens).filter((name) => /^--kind-convert-\d$/.test(name))).toEqual([])
+    // the solid fallback is the logo blue in both themes
+    expect(light['--kind-convert']).toBe('var(--brand-sky)')
+    for (const tokens of [dark, systemDark]) expect(tokens['--kind-convert']).toBeUndefined()
+    // the white arcs read on both halves (owner decision 2026-10-20 allows a tile below 3:1)
+    for (const half of ['#ff5a5f', '#0ea5e9'])
+      expect(contrast('#ffffff', half), half).toBeGreaterThanOrEqual(2.7)
+    // both halves stand out from the surface in each theme
+    for (const { name, surfaces } of themes)
+      for (const half of ['#ff5a5f', '#0ea5e9'])
         for (const surface of surfaces)
-          expect(contrast(stop, surface), `${name} ${stop}`).toBeGreaterThanOrEqual(3)
+          expect(contrast(half, surface), `${name} ${half}`).toBeGreaterThanOrEqual(2.5)
+    // the accent is the logo blue's family and reads as text in each theme
+    expect([light, dark, systemDark].map((t) => t['--kind-convert-accent'])).toEqual([
+      '#0369a1',
+      '#38bdf8',
+      '#38bdf8',
+    ])
+    for (const { name, tokens, surfaces } of themes)
+      for (const surface of surfaces)
+        expect(contrast(tokens['--kind-convert-accent']!, surface), name).toBeGreaterThanOrEqual(
+          4.5,
+        )
     expect(block(shellCss, '.convert {')).toEqual({
       '--file-color': 'var(--kind-convert-accent)',
       '--file-tile': 'var(--kind-convert)',

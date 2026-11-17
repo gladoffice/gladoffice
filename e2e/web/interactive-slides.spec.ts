@@ -121,6 +121,53 @@ test('typing in Present updates the result', async ({ page }) => {
   await expect(frame.locator('[data-show-input] input[name="qty"]')).toHaveValue('2')
 })
 
+test('Present asks for the Escape lock in full screen and releases it when the show ends', async ({
+  page,
+  browserName,
+}) => {
+  // Keyboard Lock is Chromium's (docs/spec/editors/presentation.md, Escape in full screen).
+  // A headless browser may grant the lock without holding the key back, so holding Escape
+  // to leave full screen is covered by the unit tests only.
+  test.skip(browserName !== 'chromium', 'Keyboard Lock is Chromium only')
+  await page.addInitScript(() => {
+    // only the top page may lock keys; the editor's frame asks through it
+    const kb = (
+      navigator as {
+        keyboard?: { lock: (keys?: string[]) => Promise<void>; unlock: () => void }
+      }
+    ).keyboard
+    if (window !== window.top || !kb) return
+    const calls: string[] = []
+    ;(window as { __escLock?: string[] }).__escLock = calls
+    const lock = kb.lock.bind(kb)
+    const unlock = kb.unlock.bind(kb)
+    kb.lock = (keys?: string[]) => {
+      calls.push(`lock:${(keys ?? []).join(',')}`)
+      return lock(keys)
+    }
+    kb.unlock = () => {
+      calls.push('unlock')
+      return unlock()
+    }
+  })
+  await page.goto('/')
+  const calls = () => page.evaluate(() => (window as { __escLock?: string[] }).__escLock ?? [])
+  const frame = await openCalculator(page)
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  await expect.poll(calls).toEqual(['lock:Escape'])
+  // a short Escape in an input only leaves the input: the show stays full screen
+  const qty = frame.locator('[data-show-input] input[name="qty"]')
+  await qty.focus()
+  await qty.press('Escape')
+  await expect(qty).not.toBeFocused()
+  await expect(frame.locator('[data-show-ink]')).toBeVisible()
+  expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(true)
+  // a short Escape with no input focused ends the show and releases the lock
+  await page.keyboard.press('Escape')
+  await expect(frame.locator('[data-show-ink]')).toHaveCount(0)
+  await expect.poll(calls).toEqual(['lock:Escape', 'unlock'])
+})
+
 test('PDF and PPTX exports show the defaults', async ({ page }, testInfo) => {
   const frame = await openCalculator(page)
   const pdf = await exportAs(page, frame, 'Export as PDF')
@@ -133,7 +180,9 @@ test('PDF and PPTX exports show the defaults', async ({ page }, testInfo) => {
   const pptx = await exportAs(page, frame, 'Export as PowerPoint')
   const pptxPath = testInfo.outputPath('calculator.pptx')
   await pptx.saveAs(pptxPath)
-  const slide = strFromU8(unzipSync(new Uint8Array(readFileSync(pptxPath)))['ppt/slides/slide1.xml']!)
+  const slide = strFromU8(
+    unzipSync(new Uint8Array(readFileSync(pptxPath)))['ppt/slides/slide1.xml']!,
+  )
   expect(slide).toContain('$20.00')
   expect(slide).toContain('Price')
   expect(slide).toContain('>10<')

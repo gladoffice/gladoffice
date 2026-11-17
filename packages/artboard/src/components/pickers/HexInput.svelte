@@ -12,6 +12,7 @@
 <input
   value="#{text}"
   spellcheck="false"
+  data-command="picker.hex-alpha.Color"
   oninput={(e) => {
     text = clean(e.currentTarget.value)
     // drop typed characters that are not hex digits

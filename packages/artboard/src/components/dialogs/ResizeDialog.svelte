@@ -4,7 +4,14 @@
   import { Check } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { resizePresets } from '../../data/presets'
+  import {
+    resizePresets,
+    sizeParam,
+    startOrientation,
+    turned,
+    type Orientation,
+    type SizePreset,
+  } from '../../data/presets'
   import { resolveKind } from '../../export/html/kind'
   import { resizedCopy } from '../../utils/resize'
   import { getEditorConfig } from '../config'
@@ -29,7 +36,9 @@
   let w = $state(0)
   let h = $state(0)
   let scaleContent = $state(true)
-  let presetName = $state<string | null>(null)
+  let presetId = $state<string | null>(null)
+  /** every size shows in this orientation (presentation.md, Size presets) */
+  let orientation = $state<Orientation>('portrait')
   let picked = $state.raw(new Set<string>())
   let busy = $state(false)
 
@@ -42,11 +51,24 @@
     untrack(() => {
       w = editor.doc.width
       h = editor.doc.height
-      presetName = null
+      presetId = null
+      orientation = startOrientation(w, h)
       scaleContent = true
       picked = new Set()
     })
   })
+
+  /** a preset's name in the chosen orientation ("16:9 presentation", "A4") */
+  const label = (p: SizePreset) => t(p.name, { size: sizeParam(p, orientation) })
+
+  const turn = (o: Orientation) => {
+    orientation = o
+    const chosen = presets.find((p) => p.id === presetId)
+    if (!chosen) return
+    const size = turned(chosen, o)
+    w = size.width
+    h = size.height
+  }
 
   const applyThis = () => {
     editor.resizeDoc(Math.round(w), Math.round(h), scaleContent)
@@ -60,11 +82,10 @@
     busy = true
     try {
       const source = editor.doc
-      const targets = presets.filter((p) => picked.has(p.name))
+      const targets = presets.filter((p) => picked.has(p.id))
       for (const p of targets) {
-        await onCreateDocument(
-          resizedCopy(source, p.width, p.height, `${source.name} — ${t(p.name)}`),
-        )
+        const { width, height } = turned(p, orientation)
+        await onCreateDocument(resizedCopy(source, width, height, `${source.name} — ${label(p)}`))
       }
       toast(
         targets.length === 1
@@ -77,10 +98,10 @@
     }
   }
 
-  const toggle = (name: string) => {
+  const toggle = (id: string) => {
     const next = new Set(picked)
-    if (next.has(name)) next.delete(name)
-    else next.add(name)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
     picked = next
   }
 </script>
@@ -90,8 +111,16 @@
     <div class="field">
       <Segmented
         options={[
-          { value: 'this', label: t('Resize this design') },
-          { value: 'copies', label: t('Create resized copies') },
+          {
+            value: 'this',
+            label: t('Resize this design'),
+            command: 'dialog.resize.Resize this design',
+          },
+          {
+            value: 'copies',
+            label: t('Create resized copies'),
+            command: 'dialog.resize.Create resized copies',
+          },
         ]}
         value={mode}
         onChange={(m) => (mode = m)}
@@ -107,18 +136,31 @@
     </p>
   {/if}
 
+  <div class="field">
+    <Segmented
+      options={[
+        { value: 'portrait', label: t('Portrait') },
+        { value: 'landscape', label: t('Landscape') },
+      ]}
+      value={orientation}
+      onChange={turn}
+    />
+  </div>
+
   <div class="artboard-scroll presets">
-    {#each presets as p (p.name)}
-      {@const selected = mode === 'this' ? presetName === p.name : picked.has(p.name)}
-      {@const k = 18 / Math.max(p.width, p.height)}
+    {#each presets as p (p.id)}
+      {@const selected = mode === 'this' ? presetId === p.id : picked.has(p.id)}
+      {@const size = turned(p, orientation)}
+      {@const k = 18 / Math.max(size.width, size.height)}
       <button
         type="button"
-        title="{t(p.name)} — {p.width} × {p.height}px"
+        title="{label(p)} — {size.width} × {size.height} px{p.hint ? ` — ${t(p.hint)}` : ''}"
+        data-preset={p.id}
         onclick={() => {
-          if (mode === 'copies') return toggle(p.name)
-          w = p.width
-          h = p.height
-          presetName = p.name
+          if (mode === 'copies') return toggle(p.id)
+          w = size.width
+          h = size.height
+          presetId = p.id
         }}
         class="preset"
         class:selected
@@ -127,13 +169,14 @@
         <span class="swatch-box">
           <span
             class="swatch"
-            style:width="{Math.max(4, p.width * k)}px"
-            style:height="{Math.max(3, p.height * k)}px"
+            style:width="{Math.max(4, size.width * k)}px"
+            style:height="{Math.max(3, size.height * k)}px"
           ></span>
         </span>
         <span class="preset-text">
-          <span class="preset-name">{t(p.name)}</span>
-          <span class="preset-size">{p.width} × {p.height}px</span>
+          <span class="preset-name">{label(p)}</span>
+          <span class="preset-size">{size.width} × {size.height} px</span>
+          {#if p.hint}<span class="preset-hint">{t(p.hint)}</span>{/if}
         </span>
         {#if mode === 'copies' && selected}
           <Icon icon={Check} size={14} class="picked" />
@@ -146,37 +189,46 @@
     <div class="size-row">
       <NumberField
         label={t('W')}
+        command="dialog.resize.W"
         value={w}
         min={50}
         max={8000}
         suffix="px"
         onCommit={(v) => {
           w = v
-          presetName = null
+          presetId = null
         }}
       />
       <NumberField
         label={t('H')}
+        command="dialog.resize.H"
         value={h}
         min={50}
         max={8000}
         suffix="px"
         onCommit={(v) => {
           h = v
-          presetName = null
+          presetId = null
         }}
       />
     </div>
 
     <label class="scale-option">
-      <input type="checkbox" class="sr-only" bind:checked={scaleContent} />
+      <input
+        type="checkbox"
+        class="sr-only"
+        bind:checked={scaleContent}
+        data-command="dialog.resize.Re-lay-out elements to fit"
+      />
       <span aria-hidden="true" class="artboard-checkbox" class:on={scaleContent}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
       <span class="scale-label">{t('Re-lay-out elements to fit (no stretching)')}</span>
     </label>
 
-    <button type="button" onclick={applyThis} class="primary">{t('Resize')}</button>
+    <button type="button" onclick={applyThis} class="primary" data-command="dialog.resize.Resize"
+      >{t('Resize')}</button
+    >
   {:else}
     <button
       type="button"
@@ -284,6 +336,15 @@
     display: block;
     font-size: 11px;
     color: var(--color-ink-400);
+  }
+
+  .preset-hint {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--color-ink-500);
   }
 
   .size-row {

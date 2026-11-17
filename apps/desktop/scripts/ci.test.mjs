@@ -6,16 +6,14 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
+// the desktop check builds and the platforms' own browser engines run in the full tier
+// (docs/testing/ci.md)
 const workflow = readFileSync(
-  new URL('../../../.github/workflows/cross-platform.yml', import.meta.url),
+  new URL('../../../.github/workflows/full.yml', import.meta.url),
   'utf8',
 )
-// the platforms' own browser engines run nightly (docs/spec/quality.md, CI)
-const nightly = readFileSync(
-  new URL('../../../.github/workflows/e2e-nightly.yml', import.meta.url),
-  'utf8',
-)
-const desktop = workflow.split(/^ {2}desktop:\s*$/m)[1] ?? ''
+// the desktop job, up to the next job
+const desktop = workflow.split(/^ {2}desktop:\s*$/m)[1]?.split(/^ {2}\S/m)[0] ?? ''
 // The workflow's job/step indentation is part of this small source-contract test;
 // YAML syntax is also checked by the repository's formatting gate.
 const steps = desktop.split(/^ {6}- /m).slice(1)
@@ -46,8 +44,9 @@ test('desktop CI runs script regressions and full locked native tests before bun
     native,
     /run: cargo test --locked --manifest-path apps\/desktop\/src-tauri\/Cargo.toml\s*$/,
   )
-  assert.ok(position('bun install --frozen-lockfile --ignore-scripts') < position('node --test '))
+  assert.ok(position('./.github/actions/web-setup') < position('node --test '))
   assert.ok(position('node --test ') < position('cargo test --locked'))
+  assert.ok(position('./.github/actions/wasm') < position('cargo test --locked'))
   assert.ok(position('cargo test --locked') < position('bunx tauri build'))
   for (const gate of [scripts, native]) assert.doesNotMatch(gate, /continue-on-error:|if:/)
 })
@@ -57,11 +56,8 @@ test('desktop CI limits native preflight to Linux and runs it before heavy build
   assert.match(preflight, /if: runner\.os == 'Linux'/)
   assert.match(preflight, /run: node apps\/desktop\/scripts\/preflight.mjs/)
   assert.ok(position('Tauri system libraries') < position('Linux desktop preflight'))
-  assert.ok(
-    position('bun install --frozen-lockfile --ignore-scripts') <
-      position('Linux desktop preflight'),
-  )
-  assert.ok(position('Linux desktop preflight') < position('cargo install wasm-bindgen-cli'))
+  assert.ok(position('./.github/actions/web-setup') < position('Linux desktop preflight'))
+  assert.ok(position('Linux desktop preflight') < position('./.github/actions/wasm'))
   assert.doesNotMatch(preflight, /continue-on-error:|\|\| true/)
 })
 
@@ -74,6 +70,12 @@ test('desktop CI inspects actual generated debs before upload and fails on missi
     /packages=\(apps\/desktop\/src-tauri\/target\/release\/bundle\/deb\/\*\.deb\)/,
   )
   assert.match(inspection, /node apps\/desktop\/scripts\/verify-deb.mjs "\$package"/)
+  // the release's post-step first: the apt question and the Debian version (deb-version.mjs)
+  assert.ok(
+    inspection.indexOf('deb-apt-source.mjs "$package"') <
+      inspection.indexOf('verify-deb.mjs "$package"'),
+  )
+  assert.ok(inspection.includes('deb-apt-source.mjs "$package"'))
   assert.ok(position('bunx tauri build') < position('Verify generated Linux packages'))
   assert.ok(position('Verify generated Linux packages') < position('actions/upload-artifact@'))
   assert.doesNotMatch(inspection, /continue-on-error:|\|\| true/)
@@ -106,10 +108,10 @@ test('desktop CI preserves Linux Windows and both macOS package targets', () => 
 })
 
 test('desktop CI preserves browser engines and does not add release or signing actions', () => {
-  assert.match(nightly, /\{ os: macos-latest, name: macos, browser: chromium \}/)
-  assert.match(nightly, /\{ os: macos-latest, name: macos, browser: webkit \}/)
-  assert.match(nightly, /\{ os: windows-latest, name: windows, browser: chromium \}/)
-  assert.match(workflow, /permissions:\s+contents: read/)
+  assert.match(workflow, /\{ os: macos-latest, name: macos, browser: chromium \}/)
+  assert.match(workflow, /\{ os: macos-latest, name: macos, browser: webkit \}/)
+  assert.match(workflow, /\{ os: windows-latest, name: windows, browser: chromium \}/)
+  assert.match(workflow, /^permissions:\s+contents: read\s*$/m)
   assert.doesNotMatch(
     workflow,
     /secrets\.|contents: write|gh release|npm publish|TAURI_SIGNING|APPLE_CERTIFICATE|CSC_LINK/,
@@ -134,6 +136,8 @@ for (const scenario of ['missing', 'all accepted', 'verifier rejects']) {
           join(scripts, 'verify-deb.mjs'),
           `import { appendFileSync } from 'node:fs'\nappendFileSync('visited.jsonl', JSON.stringify(process.argv[2]) + '\\n')\nif (process.argv[2].includes('reject')) process.exit(23)\n`,
         )
+        // the post-step is a no-op here: only the wiring is under test
+        writeFileSync(join(scripts, 'deb-apt-source.mjs'), '')
         const bundle = join(directory, 'apps/desktop/src-tauri/target/release/bundle/deb')
         mkdirSync(bundle, { recursive: true })
         if (scenario !== 'missing') {

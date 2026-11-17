@@ -106,7 +106,12 @@
 
   <Popover width={264}>
     {#snippet trigger(open)}
-      <button type="button" title={t('Image filters')} class="{GHOST_BTN} {open ? 'open' : ''}">
+      <button
+        type="button"
+        title={t('Image filters')}
+        data-command="toolbar.image.Filters"
+        class="{GHOST_BTN} {open ? 'open' : ''}"
+      >
         <Icon icon={SlidersHorizontal} size={14} />
         {t('Filters')}
       </button>
@@ -116,6 +121,7 @@
         {#each FILTER_ROWS as f (f.key)}
           <SliderRow
             label={t(f.label)}
+            command="toolbar.image.Filters"
             display="{img.filters[f.key]}{f.suffix ?? ''}"
             value={img.filters[f.key]}
             min={f.min}
@@ -127,6 +133,7 @@
         <button
           type="button"
           title={t('Reset all filters')}
+          data-command="toolbar.image.Reset"
           class="reset-filters"
           onclick={() => update((el) => (el.filters = { ...NEUTRAL_FILTERS }))}
         >
@@ -138,6 +145,7 @@
 
   <NumberField
     label={t('Radius')}
+    command="toolbar.image.Radius"
     value={typeof img.radius === 'number' ? img.radius : 0}
     min={0}
     max={200}
@@ -191,6 +199,7 @@
           title={img.src ? t('Replace image') : t('Upload image')}
           class="{GHOST_BTN} {open ? 'open' : ''}"
           data-replace-picture
+          data-command={img.src ? 'toolbar.image.Replace image' : 'toolbar.image.Upload image'}
         >
           <Icon icon={ImagePlus} size={14} />
           {img.src ? t('Replace') : t('Upload image')}
@@ -201,6 +210,7 @@
           <button
             type="button"
             class="menu-btn"
+            data-command="toolbar.image.Upload image"
             onclick={() => {
               close()
               fileInput?.click()
@@ -223,6 +233,7 @@
       type="button"
       title={img.src ? t('Replace image') : t('Upload image')}
       class={GHOST_BTN}
+      data-command={img.src ? 'toolbar.image.Replace image' : 'toolbar.image.Upload image'}
       onclick={() => fileInput?.click()}
     >
       <Icon icon={ImagePlus} size={14} />
@@ -233,6 +244,7 @@
     bind:this={fileInput}
     type="file"
     accept="image/*"
+    data-command="toolbar.image.Upload image"
     class="file-input"
     onchange={(e) => {
       const file = e.currentTarget.files?.[0]

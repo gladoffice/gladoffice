@@ -8,7 +8,7 @@
     "noImplicitAny": false,
     "allowImportingTsExtensions": true
   },
-  "include": ["tools/*.mjs", "tools/check-web-build/*.mjs"],
+  "include": ["tools/*.mjs", "tools/check-web-build/*.mjs", "tools/ci/*.mjs"],
   "exclude": [
     "tools/check-core-env.mjs",
     "tools/check-file-size.mjs",

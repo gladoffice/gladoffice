@@ -30,6 +30,7 @@
     <button
       type="button"
       data-testid="scanned-bar-ocr"
+      data-command="scanned-bar.ocr"
       class="scanned-bar-ocr"
       onclick={() => uiStore.getState().openDialog('ocr')}>{t('ocrBar.action')}</button
     >
@@ -37,6 +38,7 @@
       type="button"
       aria-label={t('common.close')}
       data-testid="scanned-bar-close"
+      data-command="scanned-bar.close"
       class="scanned-bar-close"
       onclick={() => (closedFor = docState.current.sourceGeneration)}
       ><Icon icon={X} size={14} /></button

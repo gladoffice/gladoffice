@@ -17,6 +17,8 @@ export default {
   recordingLevel: 'עוצמת המיקרופון',
   addTrack: 'הוספת רצועה',
   importAudio: 'ייבוא אודיו',
+  soundEffects: 'אפקטים קוליים',
+  playSound: 'השמעת {name}',
   zoomIn: 'הגדלה',
   zoomOut: 'הקטנה',
   play: 'הפעלה',

@@ -253,11 +253,42 @@ it('Svelte Table Layout retains structure, selection and dialog commands', () =>
   click(button(view.target, translate('en', 'ribbonSplitTable')))
   expect(editor.state.doc.child(0).childCount).toBe(1)
   flushSync(() => editor.commands.undo())
-  for (const name of ['ribbonDeleteColumn', 'ribbonDeleteRow', 'ribbonDeleteTable'] as const) {
+  const texts = (node: typeof editor.state.doc) =>
+    Array.from({ length: node.childCount }, (_, i) => node.child(i).textContent)
+  for (const [name, check] of [
+    [
+      'ribbonDeleteColumn',
+      () => {
+        const table = editor.state.doc.child(0)
+        expect(table.childCount).toBe(3)
+        expect(TableMap.get(table).width).toBe(2)
+        expect(texts(table)).toEqual(['0002', '1012', '2022'])
+      },
+    ],
+    [
+      'ribbonDeleteRow',
+      () => {
+        const table = editor.state.doc.child(0)
+        expect(TableMap.get(table).width).toBe(3)
+        expect(texts(table)).toEqual(['000102', '202122'])
+      },
+    ],
+    [
+      'ribbonDeleteTable',
+      () => {
+        expect(editor.state.doc.childCount).toBe(2)
+        expect(editor.state.doc.child(0).textContent).toBe('Gap')
+        expect(editor.state.doc.child(1).type.name).toBe('docTable')
+      },
+    ],
+  ] as const) {
+    const before = editor.state.doc.toJSON()
+    select(editor, 4)
     menu(view.target, 'tableDelete')
     click(option(view.target, translate('en', name)))
-    expect(editor.state.doc.child(0).toJSON()).not.toEqual(editor.state.doc.lastChild!.toJSON())
+    check()
     flushSync(() => editor.commands.undo())
+    expect(editor.state.doc.toJSON()).toEqual(before)
   }
   for (const name of [
     'ribbonSelectCell',

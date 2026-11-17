@@ -30,6 +30,13 @@ Autosave never writes to the user's physical document and never overwrites the l
 
 Browser storage is origin-local, quota-limited and can be evicted or cleared. Private browsing may prevent persistence. GladOffice does not request persistent storage permission silently. A user-visible storage error means the app must keep the editor open and offer Save As/download. These local copies are convenience recovery, not a backup guarantee. No API keys are stored by this package automatically; AI code must apply the user's explicit key-storage choice.
 
+## Conversions and format categories
+
+`./conversions` reads the generated conversion table (docs/spec/conversions.md, 10.1).
+`./format-categories` says which category a file format is in, the categories' order, other
+spellings (`canonical`) and a conversion map's boxes (`mapGroups`); the Knowledge site and
+Batch convert's formats map share it (10.8).
+
 ## Dialogs
 
 Dialog methods return the browser's actual confirm decision and complete only after alert dismissal.

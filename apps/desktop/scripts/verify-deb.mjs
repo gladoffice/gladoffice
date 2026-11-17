@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { readSources } from './preflight.mjs'
+import { debianVersion } from './deb-version.mjs'
 import { readNativeNoticeDirectory } from './native-notices.mjs'
 
 function dpkg(args) {
@@ -204,10 +205,11 @@ export function verifyDeb(
     ['Package', 'Version', 'Architecture'].map((field) => [field, dpkg(['--field', path, field])]),
   )
   check('package', metadata.Package === 'gladoffice', metadata.Package)
+  // the package carries Debian's form of the app's version (deb-version.mjs)
   check(
     'version',
-    metadata.Version === config.version,
-    `${metadata.Version}; expected ${config.version}`,
+    metadata.Version === debianVersion(config.version),
+    `${metadata.Version}; expected ${debianVersion(config.version)}`,
   )
   check(
     'architecture',

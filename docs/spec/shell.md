@@ -222,19 +222,25 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | DjVu & XPS    | `#E0ACE3`   | `#8F5194`     | `#7A3D7F`    | `#E0ACE3`    | `#EFC7F0`   |
   | CAD drawing   | `#FEACA1`   | `#A84C43`     | `#913831`    | `#FEACA1`    | `#FFC8BF`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
-  | Batch convert | rainbow     | `#2E7D32`     | `#1B5E20`    | `#81C784`    | `#A5D6A7`   |
+  | Batch convert | red / blue  | `#0369A1`     | `#075985`    | `#38BDF8`    | `#7DD3FC`   |
 
-  **Batch convert is a rainbow** (owner, 2026-11-17): its tile is a 135° linear gradient
-  red → orange → yellow → green → blue → violet (`--kind-convert-1` … `-6` and
-  `--kind-convert-tile`), light `#E53935 #F57C00 #F4B400 #43A047 #1E88E5 #8E24AA`, dark
-  `#EF5350 #FB8C00 #F9B300 #43A047 #1E88E5 #AB47BC` (the end stops reach 3:1 on the surface
-  in both themes), with the white glyph like every editor tile. Where one solid colour is
-  needed (the card's hover border, text, the accent) it takes the gradient's middle, green:
-  `--kind-convert` `#43A047` and the accents in the table. Its glyph is our own (icons.ts,
+  **Batch convert is the logo's red and blue** (owner, 2026-11-17): its tile is split
+  diagonally into two triangles, a hard split and no blend, the logo's coral `#FF5A5F` in
+  the top-left triangle and its sky `#0EA5E9` in the bottom-right one
+  (`--kind-convert-tile`: `linear-gradient(135deg, var(--brand-coral) 50%,
+  var(--brand-sky) 50%)`). The tile takes the logo kit's own values (`--brand-coral`, `--brand-sky`) in both
+  themes, not the lighter dark-theme ring and smile, so the white glyph stays legible on both
+  halves (white reads 3.0:1 on the coral and 2.8:1 on the sky; owner decision 2026-10-20
+  allows a tile below 3:1), and both halves stand out from the dark surface. Where one solid
+  colour is needed (the card's hover border, the accent) it takes the logo blue:
+  `--kind-convert` is `--brand-sky` in both themes, and the accents in the table are the
+  sky's family, a shade darker in light (`#0369A1`) and the logo's dark-theme ring
+  (`#38BDF8`) in dark, so they read as text. Its glyph is our own (icons.ts,
   `convertArcs`): two semicircular arcs with a gap at each side, the upper one going over and
   pointing forward (down on the right), the lower one coming back (up on the left), each
   with its own arrowhead, so it does not read as a browser reload. Other viewers stays
-  neutral. Test: `Batch convert is a rainbow with a green fallback in both themes`
+  neutral. Test: `Batch convert is split diagonally into the logo red and blue, with a blue
+  fallback in both themes`
   (`apps/web/tests/kind-colours.test.ts`).
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -444,13 +450,15 @@ extension at the end` (`apps/web/tests/doc-name.test.ts`); `renaming a tab updat
 name, the editor and the next save`, `a rename the browser cannot do on disk makes the
 next save ask where`, `an unsaved document is named on its first save`, `an editor's
 title report does not undo a rename`, `Duplicate opens an unsaved copy named as a copy
-beside the tab`, `Close tabs to the right closes only those and stops at a Cancel`
+beside the tab`, `Close tabs to the right closes only those and stops at a Cancel`,
+    `Close all tabs closes every tab, stops at a Cancel and then shows Home`
     (`apps/web/tests/workspace-rename.test.ts`); `a file with a handle is moved where the
 browser can and otherwise saved anew`, `a file without a handle only changes its recent
 name` (`packages/platform/tests/platform.test.ts`). Acceptance (Chromium,
     `e2e/web/tab-names.spec.ts`): `a double click renames the tab and the page title`,
     `Escape and an empty name keep the old name`, `the tab menu renames, duplicates and
 closes`, `File › Rename renames the tab`, `Close tabs to the right closes only those`,
+    `Close all tabs closes every tab and shows Home`,
     `the artboard top bar has no name field`.
 
   - **Page title and tooltip** (owner decision, 2026-11-10). The browser's title is
@@ -465,17 +473,20 @@ closes`, `File › Rename renames the tab`, `Close tabs to the right closes only
 title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc-name.test.ts`).
   - **Tab menu** (owner decisions, 2026-11-10). A right click on a tab, or the context
     menu key or Shift+F10 on a focused tab, opens its menu, in the shared File menu's
-    look: Rename, Duplicate, Close, Close other tabs, Close tabs to the right. From the
+    look: Rename, Duplicate, Close, Close other tabs, Close tabs to the right, Close all
+    tabs (owner, 2026-11-17). From the
     keyboard it opens under the tab; arrows, Home and End move in it, Enter chooses, and
     Escape closes it and gives the tab its focus back. The list is built so more items
     can be added.
     - Duplicate opens a copy of the document as it is now in a new tab beside it, named
       "_name_ (copy)" (`copyName`), unsaved and with no file behind it: its first save
       asks where.
-    - Close, Close other tabs and Close tabs to the right close one tab after another
-      through the same unsaved-changes question as the tab's close button; Cancel stops
-      there. Close other tabs is disabled for the only tab, Close tabs to the right for
-      the last one.
+    - Close, Close other tabs, Close tabs to the right and Close all tabs close one tab
+      after another through the same path as the tab's close button (its unsaved-changes
+      question, linked tabs and long actions); Cancel stops there. Close other tabs is
+      disabled for the only tab, Close tabs to the right for the last one. Close all tabs
+      closes every tab in the strip's order, the right-clicked one included, and once
+      none is left the app shows Home.
 - **Language menu.**
   - The app and static site top bars share FontPixel's header-menu motion (owner,
     2026-10-26): opacity 0 → 1 and scale 0.8 → 1, from top center, over 200 ms with
@@ -843,9 +854,11 @@ editors count their templates`, `Home count buttons open their libraries and ret
     (`apps/web/tests/template-counts.test.ts`), `a Home template count opens the gallery on its
 editor's entry with the same count` (`e2e/web/template-groups.spec.ts`), `Home template count buttons open their
 categories without creating a document` (`apps/web/tests/components/home.test.ts`).
-  - **Design card.** The Design card opens a 1080 × 1080 design at once. It has no
-    size menu (owner, 2026-10-26): a design changes size with Resize in the editor.
-    Acceptance: `the Design card opens a 1080 × 1080 design at once`
+  - **Design card.** The Design card opens an A4 portrait (794 × 1123) design at once
+    (owner, 2026-11-17). It has no size menu (owner, 2026-10-26): the new design's empty
+    page offers A4 portrait, A4 landscape, Square and More (Resize)
+    ([presentation.md](editors/presentation.md), New-document sizes).
+    Acceptance: `the Design card opens an A4 portrait design at once`
     (`e2e/web/shell.spec.ts`).
 - **Templates.** A strip of templates for the current language, with
   category filters. The strip's link reads "See all {n} templates ({m} styles)"
@@ -1783,8 +1796,9 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 
 - **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
   `description_convert` "Convert many files at once: documents, sheets, pictures, sound and
-  more"), a link to `#/convert`. Its colour is a **rainbow** and its icon two arcs that convert
-  back and forth (owner, 2026-11-17; Kind colours below). No format
+  more"), a link to `#/convert`. Its colour is the **logo's red and blue, split
+  diagonally**, and its icon two arcs that convert back and forth (owner, 2026-11-17; Kind
+  colours below). No format
   bubbles, no template count; Hide and Move like the other cards; a layout saved before it
   existed gets it after Other viewers. Other viewers and Batch convert are the two **page
   cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,

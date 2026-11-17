@@ -490,6 +490,7 @@
         class="rb-icon"
         disabled={!writable}
         aria-label={t('ribbonGrowFont')}
+        data-command="home.grow-font"
         data-tip={t('ribbonGrowFont')}
         onclick={() => step(1)}><Icon name="grow" /></button
       >
@@ -498,6 +499,7 @@
         class="rb-icon"
         disabled={!writable}
         aria-label={t('ribbonShrinkFont')}
+        data-command="home.shrink-font"
         data-tip={t('ribbonShrinkFont')}
         onclick={() => step(-1)}><Icon name="shrink" /></button
       >
@@ -510,6 +512,7 @@
           aria-label={t('ribbonChangeCase')}
           data-tip={t('ribbonChangeCase')}
           aria-expanded={menu === 'case'}
+          data-opens="home.case"
           onclick={() => toggleMenu('case')}
           ><Icon name="case" /><span class="rb-caret-inline"
             ><ReviewIcon kind="Caret" size={10} /></span
@@ -520,6 +523,8 @@
           <div data-rb-panel="" class="spacing-menu case-menu">
             {#each [...cases, ...(['zh', 'zh-TW', 'ja'].includes(props.lang) ? widthCases : [])] as [mode, label]}<button
                 type="button"
+                data-command="home.case"
+                data-value={mode}
                 onclick={() => changeCase(mode, context)}>{t(label)}</button
               >{/each}
           </div>
@@ -530,6 +535,7 @@
         class="rb-icon"
         disabled={!writable}
         aria-label={t('ribbonClearFormatting')}
+        data-command="home.clear-formatting"
         data-tip={t('ribbonClearFormatting')}
         onclick={() => execute('clear-formatting')}><Icon name="clear" /></button
       >
@@ -544,6 +550,7 @@
           aria-label={t(label as StringKey)}
           aria-pressed={props.fs[mark as 'bold' | 'italic' | 'underline' | 'strike']}
           data-tip={t(label as StringKey)}
+          data-command={`home.${mark}`}
           onclick={() => execute(mark)}
           >{#if mark === 'bold'}<b>B</b>{:else if mark === 'italic'}<i>I</i
             >{:else if mark === 'underline'}<u>U</u>{:else}<s>ab</s>{/if}</button
@@ -559,6 +566,7 @@
           aria-label={t(label)}
           aria-pressed={props.fs.vertAlign === kind}
           data-tip={t(label)}
+          data-command={`home.${kind}`}
           onclick={() => execute(kind)}><Icon name={kind as 'subscript' | 'superscript'} /></button
         >
       {/each}

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
 import { dropFile, editor, openFile, repoRoot, saveDownload } from './helpers'
 import { resolve } from 'node:path'
@@ -59,7 +60,9 @@ async function fileMenu(frame: FrameLocator, item: RegExp) {
   await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
   await clickReachable(frame.getByRole('menuitem', { name: item }))
 }
-async function cancel(frame: FrameLocator) {
+async function cancel(frame: FrameLocator, kind: string) {
+  // the dialog that opened is the one asked for (Dialogs.svelte marks the open kind)
+  await expect(frame.locator(`[data-command="dialog.${kind}"]`)).toBeAttached()
   const dialog = frame.getByRole('dialog')
   await expect(dialog).toBeVisible()
   const search = dialog.locator('.fn-filter-row input')
@@ -71,6 +74,7 @@ async function cancel(frame: FrameLocator) {
       ? 'Cancel'
       : 'Close',
   )
+  await expect(frame.locator(`[data-command="dialog.${kind}"]`)).toHaveCount(0)
 }
 
 test('Sheets phone Format Cells keeps every tab usable and applies a number format', async ({
@@ -118,21 +122,21 @@ test('Sheets phone insertion dialogs cancel without changing the workbook', asyn
     frame,
     "return api.getActiveWorkbook().getActiveSheet().getRange('A1:C4').getValues()",
   )
-  for (const [group, action] of [
-    ['Links', /^Link/],
-    ['Text', /^Header & Footer/],
-    ['Symbols', 'Equation'],
-    ['Symbols', 'Symbol'],
-    ['Illustrations', 'Icons'],
+  for (const [group, action, kind] of [
+    ['Links', /^Link/, 'link'],
+    ['Text', /^Header & Footer/, 'header-footer'],
+    ['Symbols', 'Equation', 'equation'],
+    ['Symbols', 'Symbol', 'symbol'],
+    ['Illustrations', 'Icons', 'icons'],
   ] as const) {
     await test.step(String(action), async () => {
       await ribbon(frame, 'Insert', group, action)
-      await cancel(frame)
+      await cancel(frame, kind)
     })
   }
   for (const option of [/Insert Cells/, /Delete Cells/] as const) {
     await ribbon(frame, 'Home', 'Cells', option)
-    await cancel(frame)
+    await cancel(frame, 'cells')
   }
   expect(
     await workbook(
@@ -151,35 +155,35 @@ test('Sheets phone data and formula dialogs keep their fields and actions reacha
     frame,
     "return api.getActiveWorkbook().getActiveSheet().getRange('A1:C4').getValues()",
   )
-  for (const [tab, group, action] of [
-    ['Data', 'Data Tools', /^Remove Duplicates/],
-    ['Data', 'Data Tools', /^Consolidate/],
-    ['Data', 'Sort & Filter', 'Advanced'],
-    ['Data', 'Outline', /^Subtotal/],
-    ['Formulas', 'Function Library', /^Insert Function/],
-    ['Formulas', 'Defined Names', /^Name Manager/],
-    ['Review', 'Protection', /^Allow Edit Ranges/],
-    ['Home', 'Editing', 'Go To'],
+  for (const [tab, group, action, kind] of [
+    ['Data', 'Data Tools', /^Remove Duplicates/, 'remove-duplicates'],
+    ['Data', 'Data Tools', /^Consolidate/, 'consolidate'],
+    ['Data', 'Sort & Filter', 'Advanced', 'advanced-filter'],
+    ['Data', 'Outline', /^Subtotal/, 'subtotal'],
+    ['Formulas', 'Function Library', /^Insert Function/, 'insert-function'],
+    ['Formulas', 'Defined Names', /^Name Manager/, 'name-manager'],
+    ['Review', 'Protection', /^Allow Edit Ranges/, 'allow-edit-ranges'],
+    ['Home', 'Editing', 'Go To', 'goto'],
   ] as const) {
     await test.step(String(action), async () => {
       await ribbon(frame, tab, group, action)
-      await cancel(frame)
+      await cancel(frame, kind)
     })
   }
   // the status bar's percentage is edited in place; the dialog is on the View tab
   await ribbon(frame, 'View', 'Zoom', 'Zoom')
   await clickReachable(frame.getByRole('option', { name: /^Custom…/ }))
-  await cancel(frame)
+  await cancel(frame, 'zoom')
   await ribbon(frame, 'Data', 'Sort & Filter', /^Sort$/)
   await clickReachable(frame.getByRole('option', { name: /Custom Sort/ }))
-  await cancel(frame)
+  await cancel(frame, 'sort')
   await ribbon(frame, 'Data', 'Forecast', /What-If Analysis/)
   await clickReachable(frame.getByRole('option', { name: /Goal Seek/ }))
-  await cancel(frame)
+  await cancel(frame, 'goal-seek')
   for (const option of [/^Row Height/, /^Column Width/]) {
     await ribbon(frame, 'Home', 'Cells', 'Format')
     await clickReachable(frame.getByRole('option', { name: option }))
-    await cancel(frame)
+    await cancel(frame, 'axis-size')
   }
   expect(
     await workbook(
@@ -240,6 +244,11 @@ test('Sheets phone tables pivots slicers and timelines remain operable', async (
   await expect(pivot).toBeHidden()
   // Pivot filter panels use the saved OOXML definitions; reopen the real export.
   const saved = await saveDownload(page, test.info(), 'phone-pivot.xlsx', 'xlsx')
+  // Insert › Table above made a real Excel table over the selection A1:C4
+  const zip = await JSZip.loadAsync(saved.bytes)
+  const tablePart = Object.keys(zip.files).find((name) => /^xl\/tables\/table\d+\.xml$/.test(name))
+  expect(tablePart).toBeTruthy()
+  expect(await zip.file(tablePart!)!.async('string')).toMatch(/ref="A1:C4"/)
   await dropFile(
     page,
     'Phone pivot.xlsx',
@@ -280,7 +289,7 @@ test('Sheets phone tables pivots slicers and timelines remain operable', async (
   await expect(slicer).toBeHidden()
   await select(frame, 'F2')
   await ribbon(frame, 'Insert', 'Tables', /^Edit PivotTable/)
-  await cancel(frame)
+  await cancel(frame, 'pivot-edit')
   await expectMobileShell(page, frame)
 })
 
@@ -443,5 +452,19 @@ test('Sheets phone full workbook prompt can be cancelled before loading and filt
     .toMatch(/fully loaded/i)
   await ribbon(frame, 'Data', 'Sort & Filter', /^Filter/)
   await expect(dialog).toBeHidden()
+  // the loaded workbook now has an auto-filter over the selection
+  await expect
+    .poll(() =>
+      workbook(
+        frame,
+        'const filter = api.getActiveWorkbook().getActiveSheet().getFilter(); return filter ? filter.getRange().getA1Notation() : null',
+      ),
+    )
+    .toMatch(/^A1:B\d+$/)
+  // and a second press takes it off again
+  await ribbon(frame, 'Data', 'Sort & Filter', /^Filter/)
+  await expect
+    .poll(() => workbook(frame, 'return api.getActiveWorkbook().getActiveSheet().getFilter()'))
+    .toBeNull()
   await expectMobileShell(page, frame)
 })

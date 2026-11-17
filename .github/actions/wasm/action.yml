@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0
+# The spreadsheet engine's WASM and the locked crate sources the web build's notices read
+# (docs/testing/ci.md, Caches): the Rust toolchain; the generated WASM
+# (packages/xlsx-wasm/generated) cached on the hash of its Rust sources, so a run compiles
+# it only when they change; the wasm-bindgen-cli 0.2.114 binary cached on its version; the
+# cargo registry and targets in one shared rust-cache entry per system, saved from `main`
+# by the job that compiles the most (save-cargo).
+name: Spreadsheet engine WASM
+description: Rust, the cached or freshly built spreadsheet engine WASM, and the crate sources for the notices
+inputs:
+  targets:
+    description: Rust targets to install besides the host
+    default: wasm32-unknown-unknown
+  save-cargo:
+    description: "'true' for the job whose cargo cache is kept (it saves only on main)"
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Rust and its targets
+      uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
+      with:
+        toolchain: stable
+        targets: ${{ inputs.targets }}
+    - name: Cargo cache
+      uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+      with:
+        shared-key: gladoffice
+        save-if: ${{ inputs.save-cargo == 'true' && github.ref == 'refs/heads/main' }}
+        # the wasm-bindgen binary has its own cache below
+        cache-bin: 'false'
+        workspaces: |
+          apps/sheets/native/xlsx-engine
+          packages/xlsx-wasm/rust
+          tools/mp3-wasm
+    - name: Built WASM cache
+      id: wasm
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: packages/xlsx-wasm/generated
+        key: xlsx-wasm-${{ runner.os }}-${{ hashFiles('packages/xlsx-wasm/rust/**', 'packages/xlsx-wasm/vendor/**', 'apps/sheets/native/xlsx-engine/**', 'packages/xlsx-wasm/scripts/build.mjs', '!packages/xlsx-wasm/rust/target/**', '!apps/sheets/native/xlsx-engine/target/**') }}
+    - name: WASM bindings generator cache
+      if: steps.wasm.outputs.cache-hit != 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cargo/bin/wasm-bindgen*
+        key: wasm-bindgen-cli-0.2.114-${{ runner.os }}
+    - name: Install matching WASM bindings generator
+      if: steps.wasm.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        if [ "$(wasm-bindgen --version 2>/dev/null)" != "wasm-bindgen 0.2.114" ]; then
+          cargo install wasm-bindgen-cli --version 0.2.114 --locked
+        fi
+    - name: Build spreadsheet engine
+      if: steps.wasm.outputs.cache-hit != 'true'
+      shell: bash
+      run: bun run build:wasm
+    # the web build's notices read the exact locked crate sources (tools/gen-web-notices.mjs)
+    - name: Locked crate sources for the notices
+      shell: bash
+      run: |
+        cargo fetch --locked --manifest-path packages/xlsx-wasm/rust/Cargo.toml
+        cargo fetch --locked --manifest-path tools/mp3-wasm/Cargo.toml

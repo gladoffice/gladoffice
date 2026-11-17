@@ -305,7 +305,8 @@
                   button
                     .closest('ol')
                     ?.querySelectorAll<HTMLButtonElement>('[draggable="true"]')
-                    [to]?.focus(),
+                    .item(to)
+                    ?.focus(),
                 );
               }}><Icon icon={GripVertical} size={16} /></button
             >

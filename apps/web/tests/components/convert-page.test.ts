@@ -298,3 +298,249 @@ it("Settings starts at each group's defaults and passes the chosen values to the
   expect(field<HTMLSelectElement>('video.fps').value).toBe('30')
   expect(field<HTMLSelectElement>('video.videoQuality').value).toBe('high')
 })
+
+// the formats map (10.8)
+async function openMap(target: HTMLElement): Promise<HTMLElement> {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query }))
+  const details = target.querySelector<HTMLDetailsElement>('[data-convert-map]')!
+  details.open = true
+  details.dispatchEvent(new Event('toggle'))
+  await vi.waitFor(() => {
+    flushSync()
+    expect(details.querySelector('.cmap')).not.toBeNull()
+  })
+  return details
+}
+const chip = (map: HTMLElement, ext: string) =>
+  map.querySelector<HTMLButtonElement>(`.cmap-node[data-ext="${ext}"] button`)!
+
+it('the formats map is collapsed and loads only when opened', async () => {
+  const target = show()
+  const details = target.querySelector<HTMLDetailsElement>('[data-convert-map]')!
+  expect(details.open).toBe(false)
+  expect(details.querySelector('summary')!.textContent).toBe('Which formats are supported?')
+  expect(details.querySelector('.cmap')).toBeNull()
+  const map = await openMap(target)
+  // the common categories show, the rest are behind More categories
+  const more = map.querySelector<HTMLDetailsElement>('[data-convert-map-more]')!
+  expect(more.open).toBe(false)
+  expect(chip(map, 'docx').closest('[data-convert-map-more]')).toBeNull()
+  expect(chip(map, 'mp3').closest('[data-convert-map-more]')).toBe(more)
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  expect(chip(map, 'docx').getAttribute('aria-pressed')).toBe('true')
+  expect(map.querySelector('.cmap-node[data-ext="pdf"]')!.classList.contains('is-to')).toBe(true)
+  expect(map.querySelector('[role="status"]')!.textContent).toMatch(/^DOCX converts to: .*PDF/)
+  fireEvent.keyDown(window, { key: 'Escape' })
+  flushSync()
+  expect(map.querySelectorAll('.is-src, .is-to')).toHaveLength(0)
+  vi.unstubAllGlobals()
+})
+
+it("clicking a highlighted target sets the converter's target in either mode", async () => {
+  const target = show()
+  await add(target, 'a.docx', 'b.png')
+  const map = await openMap(target)
+  // only the listed files' formats and their targets
+  expect(map.querySelector('.cmap-node[data-ext="mp3"]')).toBeNull()
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  fireEvent.click(chip(map, 'odt'))
+  flushSync()
+  expect(target.querySelector<HTMLSelectElement>('[data-convert-target="docs"]')!.value).toBe('odt')
+  fireEvent.click(target.querySelector('[data-convert-mode="all"]')!)
+  flushSync()
+  fireEvent.click(chip(map, 'png'))
+  flushSync()
+  fireEvent.click(chip(map, 'webp'))
+  flushSync()
+  expect(target.querySelector<HTMLSelectElement>('[data-convert-all-target]')!.value).toBe('webp')
+  vi.unstubAllGlobals()
+})
+
+it('choosing a format opens the folded categories that hold its targets until reset', async () => {
+  const target = show()
+  const map = await openMap(target)
+  const more = map.querySelector<HTMLDetailsElement>('[data-convert-map-more]')!
+  // DOCX converts to EPUB, an e-book behind More categories
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  expect(more.open).toBe(true)
+  expect(map.querySelector('.cmap-node[data-ext="epub"]')!.classList.contains('is-to')).toBe(true)
+  fireEvent.keyDown(window, { key: 'Escape' })
+  flushSync()
+  expect(more.open).toBe(false)
+  // opened by hand, it stays open after a reset
+  more.open = true
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  fireEvent.click(map.querySelector('.cmap-box h3')!)
+  flushSync()
+  expect(map.querySelectorAll('.is-src')).toHaveLength(0)
+  expect(more.open).toBe(true)
+  vi.unstubAllGlobals()
+})
+
+/** choose a target for one category of the listed files */
+function chooser(target: HTMLElement) {
+  return (category: string, ext: string) => {
+    const menu = target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
+    menu.value = ext
+    fireEvent.change(menu)
+    flushSync()
+  }
+}
+function setValue(target: HTMLElement, selector: string, value: string, type = 'input'): void {
+  const field = target.querySelector<HTMLInputElement | HTMLSelectElement>(selector)!
+  field.value = value
+  fireEvent[type === 'change' ? 'change' : 'input'](field)
+  flushSync()
+}
+async function runSettings(target: HTMLElement) {
+  fireEvent.click(target.querySelector('[data-convert-run]')!)
+  await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
+  return vi.mocked(engine.convertFiles).mock.calls.at(-1)![1].settings
+}
+
+it('a changed picture quality and a resize by percent reach the run', async () => {
+  const target = show()
+  await add(target, 'photo.png', 'song.wav')
+  const choose = chooser(target)
+  choose('images', 'webp')
+  choose('audio', 'mp3')
+  setValue(target, '[data-convert-quality]', '70')
+  setValue(target, '[data-convert-resize]', 'percent', 'change')
+  setValue(target, '[data-convert-percent]', '25')
+  // and a changed MP3 bitrate
+  setValue(target, '[data-convert-bitrate]', '320', 'change')
+  expect(await runSettings(target)).toEqual({
+    quality: 70,
+    resize: { mode: 'percent', percent: 25 },
+    bitrate: 320,
+  })
+})
+
+it('a resize to fit a width and height reaches the run, kept inside its limits', async () => {
+  const target = show()
+  await add(target, 'photo.png')
+  setValue(target, '[data-convert-all-target]', 'jpg', 'change')
+  setValue(target, '[data-convert-resize]', 'fit', 'change')
+  expect(target.querySelector('[data-convert-percent]')).toBeNull()
+  setValue(target, '[data-convert-width]', '800')
+  setValue(target, '[data-convert-height]', '99999')
+  const settings = await runSettings(target)
+  expect(settings).toMatchObject({ resize: { mode: 'fit', width: 800, height: 16384 } })
+})
+
+it('changed video settings reach the run', async () => {
+  const target = show()
+  await add(target, 'deck.pptx')
+  setValue(target, '[data-convert-all-target]', 'mp4', 'change')
+  target.querySelector<HTMLDetailsElement>('[data-convert-settings]')!.open = true
+  flushSync()
+  const setting = (name: string, value: string) =>
+    setValue(target, `[data-convert-setting="${name}"]`, value, 'change')
+  setting('video.resolution', '720')
+  setting('video.fps', '60')
+  setting('video.videoQuality', 'very-high')
+  expect(await runSettings(target)).toMatchObject({
+    export: { video: { resolution: 720, fps: 60, videoQuality: 'very-high' } },
+  })
+})
+
+it('a changed GIF frame rate and page-image scale reach the run', async () => {
+  const target = show()
+  await add(target, 'deck.pptx', 'scan.pdf')
+  const choose = chooser(target)
+  choose('slides', 'gif')
+  choose('pdf', 'jpg')
+  target.querySelector<HTMLDetailsElement>('[data-convert-settings]')!.open = true
+  flushSync()
+  const setting = (name: string, value: string) =>
+    setValue(target, `[data-convert-setting="${name}"]`, value, 'change')
+  setting('gif.fps', '10')
+  setting('images.scale', '3')
+  expect(await runSettings(target)).toMatchObject({
+    export: { gif: { fps: 10 }, images: { scale: 3 } },
+  })
+})
+
+it('removing a listed file leaves it out of the run', async () => {
+  const target = show()
+  await add(target, 'a.docx', 'b.docx')
+  setValue(target, '[data-convert-all-target]', 'pdf', 'change')
+  fireEvent.click(within(target).getByRole('button', { name: 'Remove a.docx' }))
+  flushSync()
+  expect(rows(target).map((row) => row[0])).toEqual(['b.docx'])
+  fireEvent.click(target.querySelector('[data-convert-run]')!)
+  await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
+  const jobs = vi.mocked(engine.convertFiles).mock.calls[0]![0]
+  expect(jobs.map((job) => job.file.name)).toEqual(['b.docx'])
+})
+
+it('files dropped on the page join the list', async () => {
+  const target = show()
+  const panel = target.querySelector<HTMLElement>('.convert-panel')!
+  const files = [new File([new Uint8Array([0])], 'dropped.docx')]
+  const dataTransfer = { types: ['Files'], files, dropEffect: 'none' }
+  const over = new Event('dragover', { bubbles: true, cancelable: true })
+  Object.defineProperty(over, 'dataTransfer', { value: dataTransfer })
+  panel.dispatchEvent(over)
+  expect(over.defaultPrevented).toBe(true)
+  const drop = new Event('drop', { bubbles: true, cancelable: true })
+  Object.defineProperty(drop, 'dataTransfer', { value: dataTransfer })
+  panel.dispatchEvent(drop)
+  expect(drop.defaultPrevented).toBe(true)
+  await vi.waitFor(() => expect(rows(target).map((row) => row[0])).toEqual(['dropped.docx']))
+})
+
+it('Back to Home leaves the page for Home', async () => {
+  const { activate } = await import('../../src/lib/workspace.svelte')
+  const target = show()
+  fireEvent.click(within(target).getByRole('link', { name: 'Back to Home' }))
+  expect(ui.page).toBeUndefined()
+  expect(activate).toHaveBeenCalledWith('home')
+})
+
+it('the mode switch turns one format for all into a format per type and back', async () => {
+  const target = show()
+  await add(target, 'report.docx', 'photo.png')
+  const mode = (name: string) =>
+    target.querySelector<HTMLInputElement>(`[data-convert-mode="${name}"]`)!
+  fireEvent.click(mode('per-type'))
+  flushSync()
+  expect(target.querySelector('[data-convert-all-target]')).toBeNull()
+  chooser(target)('docs', 'pdf')
+  chooser(target)('images', 'webp')
+  fireEvent.click(target.querySelector('[data-convert-run]')!)
+  await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
+  const jobs = vi.mocked(engine.convertFiles).mock.calls[0]![0]
+  expect(jobs.map((job) => [job.file.name, job.choice!.target.ext])).toEqual([
+    ['report.docx', 'pdf'],
+    ['photo.png', 'webp'],
+  ])
+  fireEvent.click(mode('all'))
+  flushSync()
+  expect(target.querySelector('[data-convert-target="docs"]')).toBeNull()
+  expect(target.querySelector('[data-convert-all-target]')).not.toBeNull()
+})
+
+it('a changed PDF margin reaches the run', async () => {
+  const target = show()
+  await add(target, 'photo.png')
+  setValue(target, '[data-convert-all-target]', 'pdf', 'change')
+  setValue(target, '[data-convert-page-size]', 'letter', 'change')
+  setValue(target, '[data-convert-margin]', '25')
+  expect(await runSettings(target)).toMatchObject({ pdf: { pageSize: 'letter', margin: 25 } })
+})
+
+it('Add files asks for files with the page’s file picker', async () => {
+  const target = show()
+  const input = target.querySelector<HTMLInputElement>('[data-convert-input]')!
+  const click = vi.spyOn(input, 'click').mockImplementation(() => {})
+  fireEvent.click(target.querySelector('[data-convert-add]')!)
+  expect(click).toHaveBeenCalledTimes(1)
+  // the picked files join the list
+  await add(target, 'picked.docx')
+  expect(rows(target).map((row) => row[0])).toEqual(['picked.docx'])
+})

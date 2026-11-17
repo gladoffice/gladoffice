@@ -63,26 +63,37 @@
 
 <TableStylePopover {table} {change} />
 <ToolbarDivider />
-<IconBtn label={t('Insert row above')} onclick={() => change((t) => insertRow(t, at.row, 'above'))}>
+<IconBtn
+  label={t('Insert row above')}
+  data-command="toolbar.table.Insert row above"
+  onclick={() => change((t) => insertRow(t, at.row, 'above'))}
+>
   <Icon icon={BetweenHorizontalStart} size={15} />
 </IconBtn>
-<IconBtn label={t('Insert row below')} onclick={() => change((t) => insertRow(t, at.row, 'below'))}>
+<IconBtn
+  label={t('Insert row below')}
+  data-command="toolbar.table.Insert row below"
+  onclick={() => change((t) => insertRow(t, at.row, 'below'))}
+>
   <Icon icon={BetweenHorizontalEnd} size={15} />
 </IconBtn>
 <IconBtn
   label={t('Insert column left')}
+  data-command="toolbar.table.Insert column left"
   onclick={() => change((t) => insertColumn(t, at.col, 'left'))}
 >
   <Icon icon={BetweenVerticalStart} size={15} />
 </IconBtn>
 <IconBtn
   label={t('Insert column right')}
+  data-command="toolbar.table.Insert column right"
   onclick={() => change((t) => insertColumn(t, at.col, 'right'))}
 >
   <Icon icon={BetweenVerticalEnd} size={15} />
 </IconBtn>
 <IconBtn
   label={t('Delete row')}
+  data-command="toolbar.table.Delete row"
   disabled={table.rows.length <= 1}
   onclick={() => change((t) => deleteRow(t, at.row))}
 >
@@ -90,6 +101,7 @@
 </IconBtn>
 <IconBtn
   label={t('Delete column')}
+  data-command="toolbar.table.Delete column"
   disabled={table.columns.length <= 1}
   onclick={() => change((t) => deleteColumn(t, at.col))}
 >
@@ -98,18 +110,21 @@
 <ToolbarDivider />
 <IconBtn
   label={t('Merge with the cell to the right')}
+  data-command="toolbar.table.Merge with the cell to the right"
   onclick={() => change((t) => mergeCells(t, at.row, at.col, 'right'))}
 >
   <Icon icon={TableCellsMerge} size={15} />
 </IconBtn>
 <IconBtn
   label={t('Merge with the cell below')}
+  data-command="toolbar.table.Merge with the cell below"
   onclick={() => change((t) => mergeCells(t, at.row, at.col, 'down'))}
 >
   <Icon icon={TableCellsMerge} size={15} class="merge-down" />
 </IconBtn>
 <IconBtn
   label={t('Split cell')}
+  data-command="toolbar.table.Split cell"
   disabled={!merged}
   onclick={() => change((t) => splitCell(t, at.row, at.col))}
 >
@@ -133,10 +148,18 @@
   <Icon icon={VALIGN[valign]} size={15} />
 </IconBtn>
 <ToolbarDivider />
-<IconBtn label={t('All borders')} onclick={() => allBorders(Math.max(1, table.borderWidth))}>
+<IconBtn
+  label={t('All borders')}
+  data-command="toolbar.table.All borders"
+  onclick={() => allBorders(Math.max(1, table.borderWidth))}
+>
   <Icon icon={Grid3x3} size={15} />
 </IconBtn>
-<IconBtn label={t('No borders')} onclick={() => allBorders(0)}>
+<IconBtn
+  label={t('No borders')}
+  data-command="toolbar.table.No borders"
+  onclick={() => allBorders(0)}
+>
   <Icon icon={SquareDashed} size={15} />
 </IconBtn>
 <ColorPickerPopover

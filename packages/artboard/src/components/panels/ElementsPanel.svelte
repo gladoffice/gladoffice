@@ -250,6 +250,7 @@
     <button
       type="button"
       data-insert-embed
+      data-command="panel.elements.Embed"
       onclick={() => (embedDialog = true)}
       class="insert-embed"
     >
@@ -272,6 +273,7 @@
       <button
         type="button"
         data-screen-recording
+        data-command="panel.elements.Screen recording"
         disabled={!!ui.recording}
         onclick={() => void recordScreen()}
         class="insert-embed"
@@ -316,6 +318,7 @@
     <button
       type="button"
       data-insert-equation
+      data-command="panel.elements.Equation"
       class="zoom-btn insert-equation"
       onclick={() => {
         editor.clearSelection()
@@ -327,19 +330,24 @@
     <!-- Insert › Zoom: pictures of slides or sections the show zooms into -->
     {@render sectionLabel(t('Zoom'))}
     <div class="insert-zoom" data-insert-zoom>
-      <button type="button" class="zoom-btn" onclick={() => (ui.dialog = 'zoom-slide')}
-        >{t('Slide Zoom')}</button
+      <button
+        type="button"
+        class="zoom-btn"
+        data-command="panel.elements.Slide Zoom"
+        onclick={() => (ui.dialog = 'zoom-slide')}>{t('Slide Zoom')}</button
       >
       <button
         type="button"
         class="zoom-btn"
         disabled={!editor.doc.sections?.length}
+        data-command="panel.elements.Section Zoom"
         onclick={() => (ui.dialog = 'zoom-section')}>{t('Section Zoom')}</button
       >
       <button
         type="button"
         class="zoom-btn"
         disabled={!editor.doc.sections?.length}
+        data-command="panel.elements.Summary Zoom"
         onclick={() => void insertSummaryZoom()}>{t('Summary Zoom')}</button
       >
     </div>
@@ -394,6 +402,7 @@
       type="button"
       data-open-table-dialog
       class="open-table-dialog"
+      data-command="panel.elements.More rows and columns…"
       onclick={() => (tableDialog = true)}>{t('More rows and columns…')}</button
     >
     <InsertTableDialog

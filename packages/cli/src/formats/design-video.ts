@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { captionHints } from '@gladoffice/artboard/agent/video-captions'
 import { pictureHeaderSize } from '@gladoffice/artboard/agent/critic'
 import { clipsPastSource } from '@gladoffice/artboard/agent/video-clips'
-import { resizePresets } from '@gladoffice/artboard/data/presets'
+import { resizePresets, sizeParam, turned } from '@gladoffice/artboard/data/presets'
 import { isVideo, sceneLength, videoLength } from '@gladoffice/artboard/video/model'
 import { sceneBlocks } from '@gladoffice/artboard/video/rows'
 import { documentSounds } from '@gladoffice/artboard/sound/sounds'
@@ -21,15 +21,27 @@ import type { IssueDraft } from '../check'
 import { CliError, EXIT } from '../result'
 import { musicLibraryDir } from '../resources'
 
-/** a video's size: one of the presets by its aspect (16:9, 9:16, 1:1, 4:5, 4:3, 21:9), or WxH */
+/**
+ * a video's size: one of the presets by its aspect in either orientation (16:9, 9:16, 1:1,
+ * 4:5, 5:4, 4:3, 3:4, 21:9, 9:21), or WxH
+ */
 export function videoSize(spec: string): string {
   if (/^\d+x\d+$/i.test(spec)) return spec
   const presets = resizePresets('video')
-  const hit = presets.find((p) => p.name === `Video ${spec}`)
-  if (hit) return `${hit.width}x${hit.height}`
+  for (const orientation of ['landscape', 'portrait'] as const) {
+    const hit = presets.find((p) => sizeParam(p, orientation) === spec)
+    if (hit) {
+      const { width, height } = turned(hit, orientation)
+      return `${width}x${height}`
+    }
+  }
+  const named = presets.flatMap((p) => {
+    const both = [sizeParam(p, 'landscape'), sizeParam(p, 'portrait')]
+    return both[0] === both[1] ? [both[0]] : both
+  })
   throw new CliError(
     EXIT.usage,
-    `--blank for a video is WxH or one of ${presets.map((p) => p.name.slice(6)).join(', ')}`,
+    `--blank for a video is WxH or one of ${named.join(', ')}`,
     undefined,
     { reason: 'invalid_argument', suggestion: 'for example --kind video --blank 9:16' },
   )

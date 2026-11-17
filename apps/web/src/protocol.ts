@@ -158,7 +158,6 @@ export type EditorToShell =
         | 'save'
         | 'save-as'
         | 'open'
-        | 'home'
         | 'palette'
         | 'music-library'
         | 'rename'

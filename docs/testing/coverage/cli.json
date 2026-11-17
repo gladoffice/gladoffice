@@ -1,0 +1,1708 @@
+{
+  "area": "cli",
+  "strict": true,
+  "sources": [
+    {
+      "id": "mcp-tools",
+      "files": [
+        "packages/cli/src/mcp/tools-office.ts",
+        "packages/cli/src/mcp/tools-design.ts",
+        "packages/cli/src/mcp/tools-media.ts",
+        "packages/cli/src/mcp/tools.ts",
+        "packages/cli/src/mcp/deck.ts"
+      ],
+      "pattern": "^    name: '([a-z0-9_]+)',$",
+      "flags": "m",
+      "prefix": "mcp.",
+      "min": 50
+    },
+    {
+      "id": "mcp-viewer-tools",
+      "files": [
+        "packages/cli/src/commands/viewers.ts"
+      ],
+      "pattern": "tool: '([a-z_]+)'",
+      "prefix": "mcp.",
+      "min": 8
+    },
+    {
+      "id": "mcp-live-tools",
+      "files": [
+        "packages/cli/src/mcp/live.ts"
+      ],
+      "pattern": "^    '(live_[a-z_]+)',$",
+      "flags": "m",
+      "prefix": "mcp.",
+      "min": 2
+    },
+    {
+      "id": "commands",
+      "files": [
+        "packages/cli/src/commands/*.ts"
+      ],
+      "pattern": "^  name: '([a-z0-9-]+)',$",
+      "flags": "m",
+      "prefix": "cli.",
+      "min": 20
+    },
+    {
+      "id": "viewer-commands",
+      "files": [
+        "packages/cli/src/commands/viewers.ts"
+      ],
+      "pattern": "command: '([a-z]+)'",
+      "prefix": "cli.",
+      "min": 8
+    },
+    {
+      "id": "design-verbs",
+      "files": [
+        "packages/cli/src/commands/design-run.ts"
+      ],
+      "pattern": "^    case '([a-z-]+)':",
+      "flags": "m",
+      "prefix": "cli.design.",
+      "min": 2
+    },
+    {
+      "id": "music-verbs",
+      "files": [
+        "packages/cli/src/commands/music-run.ts"
+      ],
+      "pattern": "^    case '([a-z-]+)':",
+      "flags": "m",
+      "prefix": "cli.music.",
+      "min": 2
+    },
+    {
+      "id": "svg-verbs",
+      "files": [
+        "packages/cli/src/commands/svg-run.ts"
+      ],
+      "pattern": "^    case '([a-z-]+)':",
+      "flags": "m",
+      "prefix": "cli.svg.",
+      "min": 2
+    },
+    {
+      "id": "audio-verbs",
+      "files": [
+        "packages/cli/src/commands/audio-run.ts"
+      ],
+      "pattern": "^    case '([a-z-]+)':",
+      "flags": "m",
+      "prefix": "cli.audio.",
+      "min": 2
+    },
+    {
+      "id": "docs-verbs",
+      "files": [
+        "packages/cli/src/commands/docs-run.ts"
+      ],
+      "pattern": "^    case '([a-z-]+)':",
+      "flags": "m",
+      "prefix": "cli.docs.",
+      "min": 2
+    },
+    {
+      "id": "model3d-verbs",
+      "files": [
+        "packages/cli/src/commands/model3d-run.ts"
+      ],
+      "pattern": "^    case '([a-z-]+)':",
+      "flags": "m",
+      "prefix": "cli.model3d.",
+      "min": 2
+    },
+    {
+      "id": "sheet-verbs",
+      "files": [
+        "packages/cli/src/commands/sheet-run.ts"
+      ],
+      "pattern": "^    case '([a-z-]+)':",
+      "flags": "m",
+      "prefix": "cli.sheet.",
+      "min": 2
+    },
+    {
+      "id": "slides-verbs",
+      "files": [
+        "packages/cli/src/commands/slides-run.ts"
+      ],
+      "pattern": "^    case '([a-z-]+)':",
+      "flags": "m",
+      "prefix": "cli.slides.",
+      "min": 2
+    },
+    {
+      "id": "text-verbs",
+      "files": [
+        "packages/cli/src/commands/text-run.ts"
+      ],
+      "pattern": "verb === '([a-z]+)'",
+      "prefix": "cli.text.",
+      "min": 2
+    },
+    {
+      "id": "image-verbs",
+      "files": [
+        "packages/cli/src/commands/image-run.ts"
+      ],
+      "pattern": "verb === '([a-z]+)'",
+      "prefix": "cli.image.",
+      "min": 2
+    },
+    {
+      "id": "live-verbs",
+      "files": [
+        "packages/cli/src/commands/live.ts"
+      ],
+      "pattern": "^  \\[\\s*'([a-z]+)',\\s*'",
+      "flags": "m",
+      "prefix": "cli.live.",
+      "min": 2
+    },
+    {
+      "id": "skill-verbs",
+      "files": [
+        "packages/cli/src/commands/skill.ts"
+      ],
+      "pattern": "^      case '([a-z]+)':",
+      "flags": "m",
+      "prefix": "cli.skill.",
+      "min": 2
+    },
+    {
+      "id": "mcp-verbs",
+      "files": [
+        "packages/cli/src/commands/mcp.ts"
+      ],
+      "pattern": "(?<=^const SUBCOMMANDS = \\[[^\\]\\n]*)'([a-z]+)'",
+      "flags": "m",
+      "prefix": "cli.mcp.",
+      "min": 2
+    }
+  ],
+  "commands": [
+    {
+      "id": "cli.archive",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › archive_list lists a zip and a tar.gz"
+      ],
+      "status": "covered",
+      "note": "through mcp.archive_list, which runs this command"
+    },
+    {
+      "id": "cli.audio",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/audio.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.audio.<verb>"
+    },
+    {
+      "id": "cli.audio.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/audio-run.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_apply trims and normalizes a WAV"
+      ],
+      "status": "covered",
+      "note": "through mcp.audio_apply, which runs this command"
+    },
+    {
+      "id": "cli.audio.check",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/audio-run.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_apply trims and normalizes a WAV"
+      ],
+      "status": "covered",
+      "note": "through mcp.audio_check, which runs this command"
+    },
+    {
+      "id": "cli.audio.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/audio-run.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_read describes a WAV"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.audio.render",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/audio-run.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_render writes FLAC and MP3"
+      ],
+      "status": "covered",
+      "note": "through mcp.audio_render, which runs this command"
+    },
+    {
+      "id": "cli.bridge-host",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/bridge-host.ts",
+      "tests": [
+        "packages/cli/tests/bridge-host.test.ts › bridge host relays sessions between sockets and native frames",
+        "packages/cli/tests/bridge-host.test.ts › bridge host chunks long messages both ways through the real process"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.cad",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › cad_read gives the layers and texts of a DXF"
+      ],
+      "status": "covered",
+      "note": "through mcp.cad_read, which runs this command"
+    },
+    {
+      "id": "cli.calendar",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › calendar_read gives events and contacts"
+      ],
+      "status": "covered",
+      "note": "through mcp.calendar_read, which runs this command"
+    },
+    {
+      "id": "cli.convert",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/convert.ts",
+      "tests": [
+        "packages/cli/tests/cli.test.ts › converts csv to xlsx and refuses to overwrite without --force",
+        "packages/cli/tests/convert-batch.test.ts › convert takes several paths and globs into an out folder",
+        "packages/cli/tests/conversion-matrix.test.ts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.create",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/create.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place",
+        "packages/cli/tests/slides-spec.test.ts › builds one slide per page, embeds local images and reports dropped elements",
+        "packages/cli/tests/designmd.test.ts › create --design-md starts in the theme"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.design",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.design.<verb>"
+    },
+    {
+      "id": "cli.design.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design-run.ts",
+      "tests": [
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result",
+        "packages/cli/tests/design.test.ts › rejects a batch atomically with the failing index, reason and suggestion"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.design.apply-template",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design-run.ts",
+      "tests": [
+        "packages/cli/tests/design-content.test.ts › apply-template keeps a design's content"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.design.check",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design-run.ts",
+      "tests": [
+        "packages/cli/tests/design-review.test.ts › design check with a brief lists facts not in the brief",
+        "packages/cli/tests/design-video.test.ts › design check reports a video's motion findings"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.design.create",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design-run.ts",
+      "tests": [
+        "packages/cli/tests/design-content.test.ts › apply-template keeps a design's content",
+        "packages/cli/tests/cli.test.ts › info describes a .gladmusic song and a .glad design"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.design.pictures",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design-run.ts",
+      "tests": [
+        "packages/cli/tests/design-pictures.test.ts › lists library pictures with their paths",
+        "packages/cli/tests/design-pictures.test.ts › --aspect ranks pictures that fit the frame first",
+        "packages/cli/tests/design-pictures.test.ts › refuses a bad aspect, limit, orientation or kind"
+      ],
+      "status": "covered",
+      "note": "skipped without the picture library (bun run assets:fetch)"
+    },
+    {
+      "id": "cli.design.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design-run.ts",
+      "tests": [
+        "packages/cli/tests/design-video.test.ts › design read shows scene lengths, element times, motions with absolute starts",
+        "packages/cli/tests/design.test.ts › the CLI applies design ops and re-reads the result"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.design.search",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design-run.ts",
+      "tests": [
+        "packages/cli/tests/design-content.test.ts › design search lists templates with their page roles",
+        "packages/cli/tests/catalog-search.test.ts › CLI search reads the shared lexicon"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.design.write",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design-run.ts",
+      "tests": [
+        "packages/cli/tests/design-content.test.ts › design write fills a template with content by role",
+        "packages/cli/tests/design-content.test.ts › design write lays a website out with a website template"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.docs",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/docs.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.docs.<verb>"
+    },
+    {
+      "id": "cli.docs.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/docs-run.ts",
+      "tests": [
+        "packages/cli/tests/docx.test.ts › reads blocks and applies ops plus restricted-HTML tools to an existing document",
+        "packages/cli/tests/batch-modes.test.ts › best effort: applies ops 0 and 2"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.docs.check",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/docs-run.ts",
+      "tests": [
+        "packages/cli/tests/check.test.ts › finds unevaluated TOC fields, heading skips, placeholders and broken anchors"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.docs.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/docs-run.ts",
+      "tests": [
+        "packages/cli/tests/docx.test.ts › reads blocks and applies ops plus restricted-HTML tools to an existing document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.ebook",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › ebook_read gives the contents and a chapter of an EPUB"
+      ],
+      "status": "covered",
+      "note": "through mcp.ebook_read, which runs this command"
+    },
+    {
+      "id": "cli.email",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › email_read gives headers, body and the attachment list"
+      ],
+      "status": "covered",
+      "note": "through mcp.email_read, which runs this command"
+    },
+    {
+      "id": "cli.font",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › font_info gives the names and the glyph count"
+      ],
+      "status": "covered",
+      "note": "through mcp.font_info, which runs this command"
+    },
+    {
+      "id": "cli.guide",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/guide.ts",
+      "tests": [
+        "packages/cli/tests/guide.test.ts › prints the sheets guide from the schema, one group, or one op with its schema",
+        "packages/cli/tests/guide.test.ts › prints fingerprints for all domains",
+        "packages/cli/tests/guide.test.ts › guide design design returns the full design guide"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.guide.style",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/guide-run.ts",
+      "tests": [
+        "packages/cli/tests/guide-style.test.ts › guide style prints an AI prompt from the local data",
+        "packages/cli/tests/guide-style.test.ts › guide style --kind designmd prints the style as a DESIGN.md"
+      ],
+      "status": "covered",
+      "note": "the CLI side of mcp.style_prompt",
+      "manual": true
+    },
+    {
+      "id": "cli.help",
+      "surface": "command",
+      "defined": "packages/cli/src/cli.ts",
+      "tests": [
+        "packages/cli/tests/cli.test.ts › prints help and usage errors with the documented exit codes",
+        "packages/cli/tests/help-sync.test.ts"
+      ],
+      "status": "covered",
+      "note": "--help, help <command> and --version",
+      "manual": true
+    },
+    {
+      "id": "cli.image",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/image.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.image.<verb>"
+    },
+    {
+      "id": "cli.image.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/image-run.ts",
+      "tests": [
+        "packages/cli/tests/image.test.ts › image apply crops and adjusts a PNG on disk",
+        "packages/cli/tests/image.test.ts › image apply edits and applies a layer mask of a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.image.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/image-run.ts",
+      "tests": [
+        "packages/cli/tests/image.test.ts › image read prints the layers of a PSD"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.info",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/info.ts",
+      "tests": [
+        "packages/cli/tests/cli.test.ts › info describes docx, pptx, csv and markdown without any app process",
+        "packages/cli/tests/cli.test.ts › info describes a .gladmusic song and a .glad design"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.live",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/live.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.live.<verb>"
+    },
+    {
+      "id": "cli.live.call",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › runs a tab tool, calls any control tool and reports refusals with the control code"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.live.export",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › live open sends the file's bytes and live export writes the export"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.live.inspect",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › live tools lists the control tools and live inspect asks the tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.live.open",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › live open sends the file's bytes and live export writes the export"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.live.run",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › runs a tab tool, calls any control tool and reports refusals with the control code"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.live.save",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › live save writes the bytes and marks the tab saved"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.live.status",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › lists apps and tabs without asking, and says when no app runs"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.live.tabs",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › lists apps and tabs without asking, and says when no app runs"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.live.tools",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › live tools lists the control tools and live inspect asks the tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.mcp",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/mcp.ts",
+      "tests": [
+        "packages/cli/tests/startup.test.ts › the stdio MCP server runs a tool call and answers with its result",
+        "packages/cli/tests/mcp-http.test.ts › edits an uploaded file and hands the result back as a download and a resource"
+      ],
+      "status": "covered",
+      "note": "the stdio server through the built CLI; --http through mcp-http.test.ts; install/uninstall/list are cli.mcp.*"
+    },
+    {
+      "id": "cli.mcp.install",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/mcp.ts",
+      "tests": [
+        "packages/cli/tests/mcp-install.test.ts › merges into an existing JSON config, keeping other servers, and is idempotent",
+        "packages/cli/tests/mcp-install.test.ts › appends a TOML table for Codex"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.mcp.list",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/mcp.ts",
+      "tests": [
+        "packages/cli/tests/mcp-install.test.ts › shows every agent, detected or not, and whether gladoffice is registered"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.mcp.uninstall",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/mcp.ts",
+      "tests": [
+        "packages/cli/tests/mcp-install.test.ts › removes only the gladoffice key and leaves the rest of the file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.merge",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/merge.ts",
+      "tests": [
+        "packages/cli/tests/merge.test.ts › fills a docx template, keeps table cells and reports split and unknown placeholders",
+        "packages/cli/tests/merge.test.ts › fills a pptx template across text boxes, table cells and speaker notes",
+        "packages/cli/tests/merge.test.ts › fills an xlsx template, typing whole-cell numbers as numbers"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.model3d",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/model3d.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.model3d.<verb>"
+    },
+    {
+      "id": "cli.model3d.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/model3d-run.ts",
+      "tests": [
+        "packages/cli/tests/model3d.test.ts › model3d apply writes the batch and rejects a bad op"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "cli.model3d.check",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/model3d-run.ts",
+      "tests": [
+        "packages/cli/tests/model3d.test.ts › model3d check lists the findings in the shared check envelope"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "cli.model3d.create",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/model3d-run.ts",
+      "tests": [
+        "packages/cli/tests/model3d.test.ts › model3d_create writes a GLB that model3d_read reads back"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "cli.model3d.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/model3d-run.ts",
+      "tests": [
+        "packages/cli/tests/model3d.test.ts › model3d_create writes a GLB that model3d_read reads back"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "cli.model3d.search",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/model3d-run.ts",
+      "tests": [
+        "packages/cli/tests/model3d.test.ts › model3d search finds library models and apply adds one"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "cli.music",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/music.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.music.<verb>"
+    },
+    {
+      "id": "cli.music.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/music-run.ts",
+      "tests": [
+        "packages/cli/tests/music.test.ts › music apply runs every op group in one atomic batch"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.music.check",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/music-run.ts",
+      "tests": [
+        "packages/cli/tests/music.test.ts › music check lists the checker findings"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.music.create",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/music-run.ts",
+      "tests": [
+        "packages/cli/tests/music.test.ts › music create builds a song from ABC notation",
+        "packages/cli/tests/music.test.ts › music create writes the starter song, which renders to sound"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.music.harmonize",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/music-run.ts",
+      "tests": [
+        "packages/cli/tests/music.test.ts › music harmonize suggests chords with alternatives and writes nothing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.music.open",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/music-run.ts",
+      "tests": [
+        "packages/cli/tests/music.test.ts › music open copies a library piece into a new file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.music.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/music-run.ts",
+      "tests": [
+        "packages/cli/tests/music.test.ts › music read gives the summary and the score text the in-app AI reads"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.music.render",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/music-run.ts",
+      "tests": [
+        "packages/cli/tests/music.test.ts › music render writes a non-silent WAV and an MP3",
+        "packages/cli/tests/music.test.ts › music render writes FLAC, a PDF score and an SVG score"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.music.search",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/music-run.ts",
+      "tests": [
+        "packages/cli/tests/music.test.ts › music search finds library pieces by words and facets",
+        "packages/cli/tests/music.test.ts › music search sorts the real catalogue and rejects an unknown sort"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.notebook",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › notebook_read gives the cells"
+      ],
+      "status": "covered",
+      "note": "through mcp.notebook_read, which runs this command"
+    },
+    {
+      "id": "cli.paged",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › paged_read gives the pages and a page's text of a DjVu and an XPS file"
+      ],
+      "status": "covered",
+      "note": "through mcp.paged_read, which runs this command"
+    },
+    {
+      "id": "cli.pdf",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/pdf.ts",
+      "tests": [
+        "packages/cli/tests/pdf-read.test.ts › returns page count, metadata and per-page text with page sizes",
+        "packages/cli/tests/pdf-read.test.ts › narrows to one page or a range and refuses both together"
+      ],
+      "status": "covered",
+      "note": "one verb (pdf read)"
+    },
+    {
+      "id": "cli.render",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/render.ts",
+      "tests": [
+        "packages/cli/tests/render.test.ts › rasterizes a PDF directly, one PNG per page",
+        "packages/cli/tests/render.test.ts › render draws a deck and a design with the editor renderer in a local browser",
+        "packages/cli/tests/render.test.ts › builds a contact sheet of every page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.setup",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/setup.ts",
+      "tests": [
+        "packages/cli/tests/setup.test.ts › setup registers the native host, the MCP server and the skill for everything found",
+        "packages/cli/tests/setup.test.ts › setup remove takes away only what this connector wrote"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.sheet",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/sheet.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.sheet.<verb>"
+    },
+    {
+      "id": "cli.sheet.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/sheet-run.ts",
+      "tests": [
+        "packages/cli/tests/batch-modes.test.ts › best effort: drops the bad op and writes the other two",
+        "packages/cli/tests/xlsx.test.ts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.sheet.check",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/sheet-run.ts",
+      "tests": [
+        "packages/cli/tests/check.test.ts › finds formula errors, missing sheets, broken names, ### columns and placeholders"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.sheet.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/sheet-run.ts",
+      "tests": [
+        "packages/cli/tests/errors.test.ts › reports sheet errors with the sheet list",
+        "packages/cli/tests/xlsx.test.ts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.skill",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/skill.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.skill.<verb>"
+    },
+    {
+      "id": "cli.skill.install",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/skill.ts",
+      "tests": [
+        "packages/cli/tests/skill-command.test.ts › install writes the skill, records it in the app ledger and is idempotent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.skill.list",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/skill.ts",
+      "tests": [
+        "packages/cli/tests/skill-command.test.ts › list shows every agent with detection and install state"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.skill.path",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/skill.ts",
+      "tests": [
+        "packages/cli/tests/skill-command.test.ts › path prints the bundled SKILL.md"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.slides",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/slides.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.slides.<verb>"
+    },
+    {
+      "id": "cli.slides.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/slides-run.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place",
+        "packages/cli/tests/batch-modes.test.ts › best effort: applies ops 0 and 2, answers partial"
+      ],
+      "status": "covered",
+      "note": "the command (batch modes, output); each op has its own slides-op.* entry in ai-design.json"
+    },
+    {
+      "id": "cli.slides.audit",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/slides-run.ts",
+      "tests": [
+        "packages/cli/tests/audit.test.ts › flags elements fully off the slide and stretched pictures",
+        "packages/cli/tests/slides-spec.test.ts › reports text taller than its box with durable ids and passes a clean deck"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.slides.check",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/slides-run.ts",
+      "tests": [
+        "packages/cli/tests/slides-spec.test.ts › validates an outline: errors exit 1 with the findings, warnings pass",
+        "packages/cli/tests/slides-spec.test.ts › check exits 1 when the page file disagrees with its outline entry"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.slides.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/slides-run.ts",
+      "tests": [
+        "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place",
+        "packages/cli/tests/slides-read-units.test.ts › keeps the default EMU output unchanged"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.slides.replace",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/slides-run.ts",
+      "tests": [
+        "packages/cli/tests/slides-spec.test.ts › rebuilds one slide from its spec and leaves the others alone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.svg",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/svg.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.svg.<verb>"
+    },
+    {
+      "id": "cli.svg.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/svg-run.ts",
+      "tests": [
+        "packages/cli/tests/svg.test.ts › the CLI and the app apply the same ops to the same result",
+        "packages/cli/tests/svg.test.ts › a plain SVG from another tool is imported, edited and saved"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.svg.create",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/svg-run.ts",
+      "tests": [
+        "packages/cli/tests/svg.test.ts › svg create writes a blank drawing that the editor opens"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.svg.export",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/svg-run.ts",
+      "tests": [
+        "packages/cli/tests/svg-export.test.ts › svg export writes Lottie and dotLottie with the export warnings",
+        "packages/cli/tests/svg-export.test.ts › svg export steps the WebP quality down to fit --max-bytes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.svg.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/svg-run.ts",
+      "tests": [
+        "packages/cli/tests/svg.test.ts › a plain SVG from another tool is imported, edited and saved"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.text",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/text.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "the verbs are mapped as cli.text.<verb>"
+    },
+    {
+      "id": "cli.text.apply",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/text-run.ts",
+      "tests": [
+        "packages/cli/tests/text.test.ts › replaces line ranges, inserts and replaces exact text, keeping CRLF and the BOM",
+        "packages/cli/tests/text.test.ts › applies a unified diff, also when the hunk moved"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.text.read",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/text-run.ts",
+      "tests": [
+        "packages/cli/tests/text.test.ts › reads numbered lines with the file conventions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.apply_template",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › finds a template, checks it unedited, applies it and writes content into it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.archive_list",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › archive_list lists a zip and a tar.gz"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.audio_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_apply trims and normalizes a WAV"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.audio_check",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_apply trims and normalizes a WAV"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.audio_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_read describes a WAV"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.audio_render",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_render writes FLAC and MP3",
+        "packages/cli/tests/audio.test.ts › audio_render writes MP3 at the bitrate asked"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.cad_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › cad_read gives the layers and texts of a DXF"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.calendar_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › calendar_read gives events and contacts"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.convert",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-coverage.test.ts › convert takes files and an out folder",
+        "packages/cli/tests/mcp.test.ts › the convert tool converts a batch",
+        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.create_docx",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report",
+        "packages/cli/tests/mcp-http.test.ts › creates a document without an out path and returns the file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.create_music",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-music.test.ts › mcp music workflow: write, harmonize, check, hear, engrave and exchange a song"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.create_pptx",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back",
+        "packages/cli/tests/mcp-coverage.test.ts › create_pptx refuses a bad op and writes no deck"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.create_xlsx",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a workbook, edits values, formulas and formats, checks it and round-trips CSV"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.deck_build",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/deck.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › builds a staged deck page by page and audits it",
+        "packages/cli/tests/mcp.test.ts › walks the deck stages in order and refuses to skip one"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.deck_page",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/deck.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › builds a staged deck page by page and audits it",
+        "packages/cli/tests/mcp.test.ts › walks the deck stages in order and refuses to skip one"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.deck_replace",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/deck.ts",
+      "tests": [
+        "packages/cli/tests/mcp.test.ts › walks the deck stages in order and refuses to skip one"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.deck_start",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/deck.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › builds a staged deck page by page and audits it",
+        "packages/cli/tests/mcp.test.ts › walks the deck stages in order and refuses to skip one"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.design_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a design, edits and checks it",
+        "packages/cli/tests/mcp-workflows-office.test.ts › a library picture path goes into a deck with addPicture and into a design as an image src"
+      ],
+      "status": "covered",
+      "note": "the tool (routing, inline ops, output); each op has its own op.* entry in ai-design.json"
+    },
+    {
+      "id": "mcp.design_check",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a design, edits and checks it",
+        "packages/cli/tests/mcp-workflows-office.test.ts › finds a template, checks it unedited, applies it and writes content into it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.design_create",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a design, edits and checks it",
+        "packages/cli/tests/mcp-workflows-office.test.ts › finds a template, checks it unedited, applies it and writes content into it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.design_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a design, edits and checks it",
+        "packages/cli/tests/mcp-workflows-office.test.ts › finds a template, checks it unedited, applies it and writes content into it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.docs_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report",
+        "packages/cli/tests/mcp.test.ts › applies inline ops to a document without any file from the client"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.docs_check",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.docs_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.ebook_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › ebook_read gives the contents and a chapter of an EPUB"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.email_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › email_read gives headers, body and the attachment list"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.font_info",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › font_info gives the names and the glyph count"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.guide",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools.ts",
+      "tests": [
+        "packages/cli/tests/mcp-wording.test.ts › every guide of every domain, group and op over MCP names MCP tools and real ops",
+        "packages/cli/tests/mcp.test.ts › serves the guides as plain text tools and as resources"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.image_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser"
+      ],
+      "status": "covered",
+      "note": "a browser-only op is refused with the file untouched; a flip over MCP is checked pixel by pixel"
+    },
+    {
+      "id": "mcp.image_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser"
+      ],
+      "status": "covered",
+      "note": "reads a PNG over MCP and checks its size in the answer"
+    },
+    {
+      "id": "mcp.info",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp.test.ts › runs a read-only command and returns the JSON envelope",
+        "packages/cli/tests/mcp-http.test.ts › reads an uploaded file through its URL"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.live_connect",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › MCP live tools connect on request and mirror the live catalog",
+        "packages/cli/tests/live.test.ts › live_connect retries once when the page is still loading",
+        "packages/cli/tests/mcp-coverage.test.ts › live_file_open, live_document_save_as, live_document_export and a plain control tool"
+      ],
+      "status": "covered",
+      "note": "the mirrored live_<tool> tools it adds are the app control tools (shell area); mcp-coverage.test.ts guards that each is called"
+    },
+    {
+      "id": "mcp.live_pages",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/live.ts",
+      "tests": [
+        "packages/cli/tests/live.test.ts › MCP live tools connect on request and mirror the live catalog",
+        "packages/cli/tests/mcp-coverage.test.ts › live_pages and live_connect say clearly that no app is running"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.merge",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-coverage.test.ts › merge fills placeholders, reports unused keys and refuses a missing key under strict"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.model3d_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-model3d.test.ts › mcp scene tools: create, read, apply, check and guide over the protocol"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "mcp.model3d_check",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-model3d.test.ts › mcp scene tools: create, read, apply, check and guide over the protocol"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "mcp.model3d_create",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-model3d.test.ts › mcp scene tools: create, read, apply, check and guide over the protocol"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "mcp.model3d_library_search",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-model3d.test.ts › mcp scene tools: create, read, apply, check and guide over the protocol"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "mcp.model3d_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-model3d.test.ts › mcp scene tools: create, read, apply, check and guide over the protocol"
+      ],
+      "status": "covered",
+      "note": "behind the 3D feature switch (off in Alpha)"
+    },
+    {
+      "id": "mcp.music_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-music.test.ts › mcp music workflow: write, harmonize, check, hear, engrave and exchange a song"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.music_check",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-music.test.ts › mcp music workflow: write, harmonize, check, hear, engrave and exchange a song"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.music_harmonize",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-music.test.ts › mcp music workflow: write, harmonize, check, hear, engrave and exchange a song"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.music_library_open",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-music.test.ts › mcp music library: a classical piece names its composer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.music_library_search",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp.test.ts › music_library_search sorts the real catalogue through MCP",
+        "packages/cli/tests/mcp-workflows-music.test.ts › mcp music library: a classical piece names its composer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.music_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-music.test.ts › mcp music workflow: write, harmonize, check, hear, engrave and exchange a song"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.music_render",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/mcp-coverage.test.ts › music_render writes WAV, MP3, FLAC, PDF, SVG and PNG with their own headers",
+        "packages/cli/tests/mcp-workflows-music.test.ts › mcp music workflow: write, harmonize, check, hear, engrave and exchange a song"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.notebook_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › notebook_read gives the cells"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.paged_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/commands/viewers.ts",
+      "tests": [
+        "packages/cli/tests/viewers.test.ts › paged_read gives the pages and a page's text of a DjVu and an XPS file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.pdf_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp.test.ts › reads one PDF page headless through pdf_read"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.picture_search",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › picture search lists library pictures with existing local paths",
+        "packages/cli/tests/mcp-workflows-office.test.ts › picture_search with a kind lists textures and decorations"
+      ],
+      "status": "covered",
+      "note": "listed only with the picture library (bun run assets:fetch)"
+    },
+    {
+      "id": "mcp.render",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-coverage.test.ts › render a PDF: one PNG per page at the page size",
+        "packages/cli/tests/render.test.ts › mcp render attaches only the contact sheet when there is one"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.resources",
+      "surface": "mcp-resource",
+      "defined": "packages/cli/src/resources.ts",
+      "tests": [
+        "packages/cli/tests/mcp.test.ts › serves the guides as plain text tools and as resources"
+      ],
+      "status": "covered",
+      "note": "gladoffice://guide/* resources",
+      "manual": true
+    },
+    {
+      "id": "mcp.sheet_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a workbook, edits values, formulas and formats, checks it and round-trips CSV"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.sheet_check",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a workbook, edits values, formulas and formats, checks it and round-trips CSV"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.sheet_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a workbook, edits values, formulas and formats, checks it and round-trips CSV"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.slides_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back",
+        "packages/cli/tests/mcp.test.ts › spells out the lost ops ahead of a partial batch envelope"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.slides_audit",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back",
+        "packages/cli/tests/mcp-workflows-office.test.ts › builds a staged deck page by page and audits it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.slides_check",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-coverage.test.ts › slides_check checks an outline and a page; slides_replace rebuilds one slide"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.slides_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back",
+        "packages/cli/tests/mcp-workflows-office.test.ts › builds a staged deck page by page and audits it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.slides_replace",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-coverage.test.ts › slides_check checks an outline and a page; slides_replace rebuilds one slide"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.style_prompt",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/catalog-parity.ts › MCP style_prompt returns Markdown from the shared local data"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.svg_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/svg.test.ts › svg_apply rigs a two-bone leg with IK and keys it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.svg_create",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/svg.test.ts › svg_apply rigs a two-bone leg with IK and keys it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.svg_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/svg.test.ts › svg_apply rigs a two-bone leg with IK and keys it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.template_search",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › finds a template, checks it unedited, applies it and writes content into it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.text_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/mcp-coverage.test.ts › text_read numbers the lines; text_apply edits them atomically"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.text_read",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/mcp-coverage.test.ts › text_read numbers the lines; text_apply edits them atomically"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.write_content",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-design.ts",
+      "tests": [
+        "packages/cli/tests/mcp-workflows-office.test.ts › finds a template, checks it unedited, applies it and writes content into it"
+      ],
+      "status": "covered"
+    }
+  ]
+}
