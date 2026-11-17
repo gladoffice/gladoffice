@@ -6,7 +6,7 @@
   import { previewSound } from '../../sound/player'
   import { SFX, SOUND_LABELS, isSfxId, sfxInfo } from '../../sound/sounds'
   import type { EffectSound } from '../../types'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
 
   /**
    * The Sound row of the Animate panel (docs/spec/sound-effects.md, UI): None, the built-in

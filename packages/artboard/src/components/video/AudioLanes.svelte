@@ -6,7 +6,7 @@
   import { removeAudioClip, setAudioClip } from '../../video/ops'
   import { snapBar, snapTime } from '../../video/retime'
   import { clipStack, type AudioLane } from '../../video/rows'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import ClipWave from './ClipWave.svelte'
   import { drag } from './drag'
   import { timeline } from './state.svelte'

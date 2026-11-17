@@ -5,7 +5,7 @@
   import { editor } from '../store/editorStore.svelte'
   import { designScale, insertElements } from '../components/actions'
   import { toast } from '../components/overlays.svelte'
-  import Icon from '../components/ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { pageHeight } from '../utils/pages'
   import { model3dHost } from './host'
 

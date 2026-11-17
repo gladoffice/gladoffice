@@ -10,7 +10,7 @@
   import { snapBar, snapTime } from '../../video/retime'
   import { getEditorConfig } from '../config'
   import { showContextMenu, toast } from '../overlays.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import CaptionStyle from './CaptionStyle.svelte'
   import { importSubtitles, isSubtitleFile, subtitleFile } from './captions-io'
   import { drag } from './drag'

@@ -29,7 +29,7 @@
     type MusicTrim,
   } from '../../media/backgroundMusic'
   import { errorToast } from '../overlays.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
 

@@ -26,7 +26,7 @@
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { showSession, showSounds, showTimeline } from '../show/stage'
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import { choiceDialog } from '../overlays.svelte'
 

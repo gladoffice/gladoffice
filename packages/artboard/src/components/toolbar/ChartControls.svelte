@@ -17,7 +17,7 @@
     switchRowColumn,
   } from '../../chart/data'
   import { CHART_TYPE_UI } from '../../chart/types-ui'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import Segmented from '../ui/Segmented.svelte'

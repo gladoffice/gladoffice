@@ -6,7 +6,7 @@
   import { t } from '../../i18n'
   import { locale } from '../../i18n/locale.svelte'
   import { editor } from '../../store/editorStore.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
 
   let { value, onChange }: { value: string; onChange: (family: string) => void } = $props()
