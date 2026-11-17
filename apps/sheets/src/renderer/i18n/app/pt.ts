@@ -1300,4 +1300,6 @@ export const pt = {
   appEditPictureInTab: 'Editar imagem em uma nova guia',
   appOpenInNewTab: 'Abrir em uma nova guia',
   appPicture: 'Imagem',
+  appClipboardAccess: 'Permita que o GladOffice acesse sua área de transferência.',
+  appAdvancedOptions: 'Opções avançadas',
 } satisfies Record<keyof typeof zh, string>

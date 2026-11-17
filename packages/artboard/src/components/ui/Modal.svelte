@@ -96,14 +96,15 @@
 
   /* the browser's dialog box, reset to the panel the editor draws; the old 16px margin of
      the scrim around it stays as the room to the window's edge */
+  /* a dialog (docs/spec/shell.md, UI consistency: Dialogs) */
   .artboard-modal {
-    border-radius: 1rem;
+    border-radius: var(--radius-lg, 10px);
     background-color: var(--color-surface);
     box-shadow: 0 25px 50px -12px var(--ab-black-25);
     outline-style: none;
     max-width: calc(100vw - 32px);
     margin: auto;
-    border: 0;
+    border: 1px solid var(--ab-border);
     color: inherit;
   }
   .artboard-modal::backdrop {

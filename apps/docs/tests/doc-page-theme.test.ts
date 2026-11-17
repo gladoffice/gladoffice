@@ -47,17 +47,19 @@ describe('native document page theme', () => {
     expect(view.controller.editor.state.doc).toBe(before)
   })
 
-  it('absent data-doc-theme follows the UI theme attribute', async () => {
+  // The page stays white like Word whatever the UI theme (docs/spec/shell.md, UI consistency):
+  // only an explicit data-doc-theme pin or View › Dark Mode darkens it.
+  it('absent data-doc-theme keeps the page light in a dark UI theme', async () => {
     setAttrs(null, 'dark')
     const view = await nativeRoot()
-    expect(view.controller.docThemeDark).toBe(true)
-    expect(view.controller.darkPage).toBe(true)
+    expect(view.controller.docThemeDark).toBe(false)
+    expect(view.controller.darkPage).toBe(false)
     setAttrs(null, 'light')
-    await vi.waitFor(() => expect(view.controller.docThemeDark).toBe(false))
+    expect(view.controller.docThemeDark).toBe(false)
     expect(view.controller.darkPage).toBe(false)
   })
 
-  it('with no attributes at all it follows the live OS preference', async () => {
+  it('with no attributes at all a dark OS preference keeps the page light', async () => {
     setAttrs(null, null)
     const media = Object.assign(new EventTarget(), {
       matches: true,
@@ -65,11 +67,7 @@ describe('native document page theme', () => {
     })
     vi.stubGlobal('matchMedia', () => media)
     const view = await nativeRoot()
-    expect(view.controller.docThemeDark).toBe(true)
-    expect(view.controller.darkPage).toBe(true)
-    media.matches = false
-    media.dispatchEvent(new Event('change'))
-    await vi.waitFor(() => expect(view.controller.docThemeDark).toBe(false))
+    expect(view.controller.docThemeDark).toBe(false)
     expect(view.controller.darkPage).toBe(false)
   })
 })

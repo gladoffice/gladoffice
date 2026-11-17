@@ -7,6 +7,16 @@ import { fireEvent, within } from '@testing-library/dom'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+// the shell's theme reads a media query when it loads (before the imports below run)
+vi.hoisted(() => {
+  window.matchMedia ??= ((query: string) =>
+    ({
+      matches: false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    }) as unknown as MediaQueryList) as typeof window.matchMedia
+})
 const calls = vi.hoisted(() => ({
   opened: [] as { asset: { id: string }; kind: string }[],
   fail: false,

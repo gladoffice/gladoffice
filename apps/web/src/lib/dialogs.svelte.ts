@@ -6,8 +6,9 @@ export type CloseAnswer = 'cancel' | 'discard' | 'save'
 
 /** The shell dialogs; their components show whichever request is pending. */
 export const dialogs = $state<{
-  close?: { name: string; answer(value: CloseAnswer): void }
-  saveReady?: { name: string; start(): void; cancel(): void }
+  /** `kind`: the tab's kind, whose colour fills the primary button */
+  close?: { name: string; kind?: string; answer(value: CloseAnswer): void }
+  saveReady?: { name: string; kind?: string; start(): void; cancel(): void }
   confirm?: { title: string; message: string; confirm: string; answer(value: boolean): void }
   bridge?: { name: string; answer(allowed: boolean): void }
   saveFormat?: {
@@ -84,10 +85,11 @@ export function askSaveFormat(
   })
 }
 
-export function askClose(name: string): Promise<CloseAnswer> {
+export function askClose(name: string, kind?: string): Promise<CloseAnswer> {
   return new Promise((resolve) => {
     dialogs.close = {
       name,
+      ...(kind ? { kind } : {}),
       answer(value) {
         dialogs.close = undefined
         resolve(value)
@@ -104,8 +106,10 @@ export function askSaveGesture(
   file: OfficeFile,
   options: SaveOptions,
   signal?: AbortSignal,
+  /** the saving tab's kind, whose colour fills Save file */
+  kind?: string,
 ): Promise<OfficeFile> {
-  return askGesture(file.name, () => platform.files.save(file, options), signal)
+  return askGesture(file.name, () => platform.files.save(file, options), signal, kind)
 }
 
 /**
@@ -117,6 +121,7 @@ export function askGesture<T>(
   name: string,
   run: () => Promise<T>,
   signal?: AbortSignal,
+  kind?: string,
 ): Promise<T> {
   dialogs.saveReady?.cancel()
   return new Promise((resolve, reject) => {
@@ -136,6 +141,6 @@ export function askGesture<T>(
     }
     if (signal?.aborted) return cancel()
     signal?.addEventListener('abort', cancel, { once: true })
-    dialogs.saveReady = { name, start, cancel }
+    dialogs.saveReady = { name, ...(kind ? { kind } : {}), start, cancel }
   })
 }

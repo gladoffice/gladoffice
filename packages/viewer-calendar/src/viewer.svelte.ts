@@ -15,11 +15,13 @@ import ContactsView from './ContactsView.svelte'
 export async function openCalendar(file: OfficeFile, context: EditorContext): Promise<Viewer> {
   const source = fileText(file.bytes)
   const isCalendar = /^BEGIN:VCALENDAR/im.test(source)
-  if (!isCalendar && !/^BEGIN:VCARD/im.test(source)) {
+  const events = isCalendar ? parseIcs(source).events : []
+  // a calendar that holds no event and never ends is not one (viewers.md, The viewer frame)
+  const broken = isCalendar && !events.length && !/^END:VCALENDAR/im.test(source)
+  if (broken || (!isCalendar && !/^BEGIN:VCARD/im.test(source))) {
     const code = uiLang(context.lang)
     throw new Error(text(await stringsFor(code), code, 'notCalendar'))
   }
-  const events = isCalendar ? parseIcs(source).events : []
   const contacts = isCalendar ? [] : parseVcf(source)
 
   const state = $state({ lang: context.lang, strings: en as Strings })

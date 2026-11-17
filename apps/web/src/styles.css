@@ -6,22 +6,22 @@
   --accent-soft: #e8f0fb;
   --gladoffice-home: #f8fafc;
   --gladoffice-shadow: 0 5px 22px rgb(29 44 86 / 5%);
-  --gladoffice-focus: #3276cd;
   /* Docs, Sheets and PDF; the other kinds' colours are shared tokens
      (packages/ui/src/tokens.css, Kind colours) */
   --gladoffice-docs: #3f63d8;
   --gladoffice-sheets: #21826b;
   --gladoffice-pdf: #bd5a65;
+  /* the File button colours of Docs, Sheets and PDF (their own --accent), for the shell's
+     dialogs that serve their tabs (docs/spec/shell.md, UI consistency) */
+  --gladoffice-docs-accent: #185abd;
+  --gladoffice-sheets-accent: #217346;
+  --gladoffice-pdf-accent: #c43e1c;
   --gladoffice-docs-tile: #3276cd;
   --gladoffice-sheets-tile: #4fa16b;
   --gladoffice-pdf-tile: #ef4444;
   --gladoffice-tile-glyph: #ffffff;
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  /* the one UI font (docs/spec/shell.md, UI consistency) */
+  font-family: var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -30,40 +30,28 @@
   --accent: #6ea8f0;
   --accent-dark: #8ab8f5;
   --accent-soft: #1e3a5f;
-  --gladoffice-home: #191c23;
+  --gladoffice-home: #1a1a1a;
   --gladoffice-shadow: 0 5px 22px rgb(0 0 0 / 15%);
-  --gladoffice-focus: #6ea8f0;
   --gladoffice-docs: #9cb1ff;
   --gladoffice-sheets: #88cbb4;
   --gladoffice-pdf: #e49ca8;
+  --gladoffice-docs-accent: #4a9eff;
+  --gladoffice-sheets-accent: #34a853;
+  --gladoffice-pdf-accent: #e8663f;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
     --accent: #6ea8f0;
     --accent-dark: #8ab8f5;
     --accent-soft: #1e3a5f;
-    --gladoffice-home: #191c23;
+    --gladoffice-home: #1a1a1a;
     --gladoffice-shadow: 0 5px 22px rgb(0 0 0 / 15%);
-    --gladoffice-focus: #6ea8f0;
     --gladoffice-docs: #9cb1ff;
     --gladoffice-sheets: #88cbb4;
     --gladoffice-pdf: #e49ca8;
-  }
-}
-/* Home only: the shared secondary-text tokens fall below 4.5:1 on its
-   backgrounds in light mode. Set on the element so load order cannot undo it. */
-#home-panel {
-  --text-tertiary: #6b7078;
-  --text-muted: #6b7078;
-}
-[data-theme='dark'] #home-panel {
-  --text-tertiary: #a0a0a0;
-  --text-muted: #8a8a8a;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']):not([data-theme='dark']) #home-panel {
-    --text-tertiary: #a0a0a0;
-    --text-muted: #8a8a8a;
+    --gladoffice-docs-accent: #4a9eff;
+    --gladoffice-sheets-accent: #34a853;
+    --gladoffice-pdf-accent: #e8663f;
   }
 }
 * {
@@ -75,7 +63,9 @@ body {
   background: var(--gladoffice-home);
 }
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 button {
@@ -85,11 +75,6 @@ button {
 button,
 input {
   -webkit-tap-highlight-color: transparent;
-}
-button:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 3px;
 }
 [hidden] {
   display: none !important;

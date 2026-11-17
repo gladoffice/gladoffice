@@ -79,10 +79,6 @@
   color: var(--text);
   font-weight: 600;
 }
-.site-footer a:focus-visible {
-  outline: 2px solid var(--color-border-brand);
-  outline-offset: 2px;
-}
 /* touch screens: every link a 44 px target */
 @media (pointer: coarse) {
   .site-footer-brand,

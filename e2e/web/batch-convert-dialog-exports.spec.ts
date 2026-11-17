@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { unzipSync } from 'fflate'
-import { fallbackFileApis, featureSvg, featureSvgOff, repoRoot } from './helpers'
+import { fallbackFileApis, featureSvg, featureSvgOff, pickMenu, repoRoot } from './helpers'
 
 test.setTimeout(300_000)
 
@@ -80,7 +80,7 @@ async function convert(
     ])
   await expect(page.locator('[data-convert-files] li')).toHaveCount(1)
   await page.locator('[data-convert-mode="all"]').check()
-  await page.locator('[data-convert-all-target]').selectOption(ext)
+  await pickMenu(page.locator('[data-convert-all-target]'), ext)
   // the smallest settings keep the videos and GIFs short
   if (await page.locator('[data-convert-settings]').count()) {
     await openSettings(page)
@@ -213,16 +213,16 @@ test("Batch convert's Settings shows the defaults of the chosen targets", async 
   await expect(page.locator('[data-convert-files] li')).toHaveCount(files.length)
   await expect(page.locator('[data-convert-mode="per-type"]')).toBeChecked()
   // no target with options yet: no Settings
-  await page.locator('[data-convert-target="docs"]').selectOption('pdf')
-  await page.locator('[data-convert-target="slides"]').selectOption('pdf')
-  await page.locator('[data-convert-target="pdf"]').selectOption('docx')
-  if (featureSvg) await page.locator('[data-convert-target="images"]').selectOption('png')
+  await pickMenu(page.locator('[data-convert-target="docs"]'), 'pdf')
+  await pickMenu(page.locator('[data-convert-target="slides"]'), 'pdf')
+  await pickMenu(page.locator('[data-convert-target="pdf"]'), 'docx')
+  if (featureSvg) await pickMenu(page.locator('[data-convert-target="images"]'), 'png')
   await expect(page.locator('[data-convert-settings]')).toHaveCount(0)
 
-  await page.locator('[data-convert-target="docs"]').selectOption('epub')
-  await page.locator('[data-convert-target="slides"]').selectOption('mp4')
-  await page.locator('[data-convert-target="pdf"]').selectOption('jpg')
-  if (featureSvg) await page.locator('[data-convert-target="images"]').selectOption('gif')
+  await pickMenu(page.locator('[data-convert-target="docs"]'), 'epub')
+  await pickMenu(page.locator('[data-convert-target="slides"]'), 'mp4')
+  await pickMenu(page.locator('[data-convert-target="pdf"]'), 'jpg')
+  if (featureSvg) await pickMenu(page.locator('[data-convert-target="images"]'), 'gif')
   // collapsed until opened
   const settings = page.locator('[data-convert-settings]')
   await expect(settings).not.toHaveAttribute('open')

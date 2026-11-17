@@ -37,7 +37,9 @@ it('every editor mounts the shared File menu', () => {
     '../../artboard/src/editor.css',
     '../../../apps/svg/src/styles/global.css',
   ]) {
-    expect(read(path), path).not.toMatch(/\.gladoffice-file-menu[^'"\n]*\s*\{/)
+    // an exclusion (`:not(.gladoffice-file-menu-trigger)`) keeps a blanket rule off File
+    const css = read(path).replace(/:not\([^)]*\)/g, '')
+    expect(css, path).not.toMatch(/\.gladoffice-file-menu[^'"\n]*\s*\{/)
   }
   expect(read('../src/FileMenu.svelte')).toContain('popover="manual"')
 })
@@ -216,4 +218,15 @@ it("the File menu's focus rings outrank an editor's keyboard focus rule", () => 
     }
   }
   expect(weak).toEqual([])
+})
+
+it('a File row without its own colour draws its line in the border token', () => {
+  // docs/spec/shell.md, The File row: currentColor drew a near-black line (Audio, light)
+  const css = read('../src/file-menu.css')
+  const fallback = css.match(/:where\(\.gladoffice-file-row\)\s*\{([^}]*)\}/)?.[1] ?? ''
+  expect(fallback).toContain('border-bottom-color: var(--border)')
+  // the shared geometry rule leaves the colour to the editors
+  const rule = css.match(/\.gladoffice-file-row\.gladoffice-file-row\s*\{([^}]*)\}/)?.[1] ?? ''
+  expect(rule).not.toContain('border-bottom-color')
+  expect(rule).not.toMatch(/border-bottom\s*:/)
 })

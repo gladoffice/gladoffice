@@ -46,3 +46,14 @@ export const artboardShared = /\/packages\/artboard\/src\/(?:host\/capabilities|
  * (docs/spec/quality.md, Budgets). Only these two modules: what they import stays where it is.
  */
 export const uiShapes = /\/packages\/ui\/src\/shape-(?:clip|library)\.ts$/
+
+/**
+ * The shared MenuSelect (`@gladoffice/ui/svelte/MenuSelect.svelte`, about 1.4 KB Brotli) and its
+ * option helpers (`svelte/menu.ts`, which imports nothing; otherwise the chunk would pull in
+ * the chunk of Sheets' ribbon parts that holds them) with the renamed-kinds table: the shell lists its Save As formats with it and Sheets opens with
+ * it, and both load the renamed-kinds chunk already, as do Docs, PDF, Slides, Design, Code
+ * and Music; the Image, Audio, SVG and viewer openings load neither (docs/spec/shell.md, UI
+ * consistency: long lists are menus). One chunk instead of a request more for Sheets.
+ */
+export const shellEditorShared =
+  /\/apps\/web\/src\/renamed-kinds\.ts$|\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/

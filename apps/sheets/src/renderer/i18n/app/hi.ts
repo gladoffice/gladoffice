@@ -1261,4 +1261,6 @@ export const hi = {
   appEditPictureInTab: 'इमेज को नए टैब में संपादित करें',
   appOpenInNewTab: 'नए टैब में खोलें',
   appPicture: 'इमेज',
+  appClipboardAccess: 'कृपया GladOffice को अपने क्लिपबोर्ड तक पहुँचने की अनुमति दें।',
+  appAdvancedOptions: 'उन्नत विकल्प',
 } satisfies Record<keyof typeof zh, string>

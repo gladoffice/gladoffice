@@ -479,8 +479,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 - Chrome colours come from `packages/ui/src/tokens.css` and follow the theme live; the
   editor's accent is the SVG kind colour (`--kind-svg-accent*`), as Image uses its own.
   Bar heights, control sizes, radii and type sizes are the suite's shared tokens. All
-  editor CSS is scoped to the editor's root and never overrides suite tokens. Artwork, the
-  artboard and exports are document content and are the same in both themes.
+  editor CSS is scoped to the editor's root and overrides no suite token but `--accent`
+  and `--accent-dark`, set to the kind colour as in every editor (shell.md, UI
+  consistency); controls take the shared focus ring. Artwork, the artboard and exports
+  are document content and are the same in both themes.
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
   editor's own entries) above the editor, exactly as in Image and Code & Text
   (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme

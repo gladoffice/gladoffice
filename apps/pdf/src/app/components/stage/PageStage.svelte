@@ -442,6 +442,13 @@
     background-color: color-mix(in oklab, var(--border-strong) 70%, transparent);
   }
 
+  /* The page stage is full-bleed, so the shared focus ring is drawn inset (shell.md, UI
+     consistency). */
+  .stage:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
   .grab {
     cursor: grab;
   }

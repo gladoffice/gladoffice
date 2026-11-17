@@ -63,17 +63,26 @@ Per kind:
   it is inside a horizontal scroller (a control parked far off screen, a closed menu's row,
   is not counted).
 
+## Click-through findings
+
+The same spec ends with the findings of the UI consistency click-through, each on its own
+page (rules in shell.md, quality.md, viewers.md, spreadsheet.md and pdf.md):
+
+- `the <kind> File row's line is the border token or none in <theme>` (Audio, Docs, Sheets;
+  light and dark): never `currentColor`.
+- `the failure panel of a corrupt eml, ics and obj links in the accent colour in <theme>`.
+- `a long editor toast wraps inside a phone-wide window`.
+- `the active tab stays in view at phone width`.
+- `Sheets names neither Univer nor "Manager named" in Name Manager and Advanced options`.
+- `the scanned PDF bar wraps Recognize text below its message at phone width`.
+
 ## Open on next (2026-11-17)
 
-Marked `test.fixme` (or listed in `knownLowContrast`) until fixed:
+Marked `test.fixme` until fixed:
 
-- `feat/ui-consistency-1`: Image's File button takes the shell blue; File's keyboard focus
-  shows the browser's ring instead of the kind colour, in every editor and viewer.
 - `feat/toolbar-family-svg`: Image puts its menus before Quick access; Image, SVG and Audio
   have no library button after Quick access yet.
-- Found by ui-consistency, not yet fixed: the shell's Save As type dialog keeps the shell blue
-  for its Save button in every kind; PDF's File label on its dark hover colour is 4.08:1; low
-  contrast chrome text in the artboard top bar (Commands, its shortcut, Saved: 3.36:1 light,
-  4.18:1 dark), the Website & App template filter segments (4.39:1), the Docs style gallery
-  labels in dark (3.67:1), the PDF page numbers in dark (4.35:1), the SVG paint opacity
-  readout (3.05:1) and its inactive Animate tab in dark (3.72:1).
+
+`feat/ui-consistency-1` fixed the rest (Image's File colour, File's keyboard ring in the kind
+colour, the Save As type dialog's Save button, PDF's dark File hover, the low-contrast chrome
+text), so `knownLowContrast` is empty.

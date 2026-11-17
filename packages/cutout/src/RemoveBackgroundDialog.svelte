@@ -368,7 +368,8 @@
     flex-direction: column;
     gap: 12px;
     padding: 20px;
-    border-radius: var(--radius-16, 16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     background: var(--surface);
     color: var(--color-text-primary);
     box-shadow: var(--shadow-modal-strong);
@@ -481,7 +482,7 @@
   progress {
     width: 100%;
     height: 6px;
-    accent-color: var(--color-btn-primary);
+    accent-color: var(--accent, var(--color-btn-primary));
   }
   .cutout-note {
     margin: 0;
@@ -534,13 +535,14 @@
   .cutout-secondary:hover {
     background: var(--bg-hover);
   }
+  /* the primary in the host editor's kind colour (docs/spec/shell.md, UI consistency) */
   .cutout-primary {
     border: 0;
-    background: var(--color-btn-primary);
-    color: var(--color-btn-primary-text);
+    background: var(--accent, var(--color-btn-primary));
+    color: var(--on-accent, var(--surface));
   }
   .cutout-primary:hover:not(:disabled) {
-    background: var(--color-btn-primary-hover);
+    background: var(--accent-dark, var(--color-btn-primary-hover));
   }
   @media (max-width: 520px) {
     .cutout-panes {

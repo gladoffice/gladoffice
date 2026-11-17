@@ -17,8 +17,9 @@ function block(css: string, selector: string): Record<string, string> {
   const open = css.indexOf('{', start)
   const body = css.slice(open + 1, css.indexOf('}', open))
   const props: Record<string, string> = {}
+  // a shared token's var() reads as its fallback, that token's own value (theme.test.ts)
   for (const [, name, value] of body.matchAll(/(--[\w-]+):\s*([^;]+);/g))
-    props[name!] = value!.trim()
+    props[name!] = value!.trim().replace(/^var\(--[\w-]+, (#[0-9a-f]+)\)$/i, '$1')
   return props
 }
 
@@ -42,7 +43,7 @@ const dark = block(tokensCss, "[data-theme='dark'] {")
 const systemDark = block(tokensCss, ":root:not([data-theme='light']):not([data-theme='dark']) {")
 const themes = [
   { name: 'light', tokens: light, surfaces: [light['--surface']!, '#f8fafc'] },
-  { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#191c23'] },
+  { name: 'dark', tokens: { ...light, ...dark }, surfaces: [dark['--surface']!, '#1a1a1a'] },
 ]
 /** the viewers' soft tiles, dark glyphs and accents (viewers, owner 2026-11-12); hex shows unknown files (conversions.md) */
 const viewers = {
@@ -248,8 +249,19 @@ describe('kind colours', () => {
 })
 
 describe('the artboard accent per kind', () => {
-  const lightBase = block(artboardCss, '.gladoffice-artboard {')
-  const darkBase = block(artboardCss, ".gladoffice-artboard[data-theme='dark'] {")
+  // the island loads tokens.css with the theme: a `var(--token)` is that token in the theme
+  const resolved = (props: Record<string, string>, tokens: Record<string, string>) =>
+    Object.fromEntries(
+      Object.entries(props).map(([name, value]) => {
+        const token = /^var\((--[\w-]+)\)$/.exec(value)?.[1]
+        return [name, token && tokens[token] ? tokens[token] : value]
+      }),
+    )
+  const lightBase = resolved(block(artboardCss, '.gladoffice-artboard {'), light)
+  const darkBase = resolved(block(artboardCss, ".gladoffice-artboard[data-theme='dark'] {"), {
+    ...light,
+    ...dark,
+  })
   const scales = [
     { kind: 'default', token: undefined, light: lightBase, dark: darkBase },
     ...(

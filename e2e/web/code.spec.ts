@@ -319,3 +319,37 @@ test('a WebP picture in Markdown exports to Word as a JPEG', async ({ page }) =>
   expect(media[0]).toMatch(/\.jpg$/)
   expect(await zip.file('word/document.xml')!.async('string')).toContain('<w:drawing>')
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the Find bar's fields and buttons follow the theme in ${theme}`, async ({ page }) => {
+    // docs/spec/editors/code-text.md, Editor: never CodeMirror's stock white fields
+    await page.evaluate((t) => localStorage.setItem('gladoffice-theme', t), theme)
+    await page.reload()
+    await dropFile(page, 'find.txt', Buffer.from('alpha beta\n'), 'text/plain')
+    const code = await editor(page, 'code')
+    await code.getByRole('button', { name: 'Find', exact: true }).click()
+    const panel = code.locator('.cm-search')
+    await expect(panel).toBeVisible()
+    const looks = await panel.evaluate((root) => {
+      const token = (value: string) => {
+        const probe = document.createElement('span')
+        probe.style.color = value
+        root.append(probe)
+        const color = getComputedStyle(probe).color
+        probe.remove()
+        return color
+      }
+      const field = getComputedStyle(root.querySelector('.cm-textfield')!)
+      const button = getComputedStyle(root.querySelector('.cm-button')!)
+      return {
+        surface: token('var(--surface)'),
+        text: token('var(--text)'),
+        border: token('var(--border)'),
+        field: [field.backgroundColor, field.color, field.borderTopColor],
+        button: [button.backgroundColor, button.color, button.borderTopColor, button.backgroundImage],
+      }
+    })
+    expect(looks.field).toEqual([looks.surface, looks.text, looks.border])
+    expect(looks.button).toEqual([looks.surface, looks.text, looks.border, 'none'])
+  })
+}

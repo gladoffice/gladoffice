@@ -257,9 +257,13 @@
             <!-- inside .ribbon-group-content like any control, so the AI gate,
                  which hides groups left without one, keeps it -->
             <div class="ribbon-group-content">
+              <!-- a group of AI controls only folds into an AI control, hidden by the gate too -->
               <button
                 type="button"
                 class="ribbon-tool ribbon-group-fold"
+                class:gladoffice-ai={group.items.every(
+                  (item) => item.kind === 'ai-button' || item.ai,
+                )}
                 aria-haspopup="true"
                 aria-expanded={openGroup === index}
                 onclick={(event) => toggleGroup(index, event.currentTarget)}

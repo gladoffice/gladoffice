@@ -457,27 +457,27 @@
     }
   }
 
+  /* a menu (docs/spec/shell.md, UI consistency: Menus) */
   .show-menu {
     display: flex;
     flex-direction: column;
-    padding: 0.25rem;
+    padding: 4px;
     color: var(--color-ink-700);
   }
 
   .show-item {
     display: block;
     width: 100%;
-    border-radius: 0.375rem;
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
+    border-radius: 5px;
+    padding: 7px 10px;
     text-align: left;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
+    font-size: 13px;
+    line-height: normal;
   }
 
   @media (hover: hover) {
     .show-item:hover {
-      background-color: var(--color-ink-50);
+      background-color: var(--ab-hover);
     }
   }
 

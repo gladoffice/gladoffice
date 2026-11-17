@@ -102,13 +102,13 @@ test("a target click sets the converter's target", async ({ page }) => {
   // A format per type (two categories): DOCX → ODT sets the documents' menu
   await chip(map, 'docx').click()
   await chip(map, 'odt').click()
-  await expect(page.locator('[data-convert-target="docs"]')).toHaveValue('odt')
+  await expect(page.locator('[data-convert-target="docs"]')).toHaveAttribute('data-value', 'odt')
   // One format for all: PNG → JPG sets the one menu
   await page.locator('[data-convert-mode="all"]').check()
   await chip(map, 'docx').click()
   await chip(map, 'png').click()
   await chip(map, 'jpg').click()
-  await expect(page.locator('[data-convert-all-target]')).toHaveValue('jpg')
+  await expect(page.locator('[data-convert-all-target]')).toHaveAttribute('data-value', 'jpg')
 })
 
 test("the map shows only the added files' formats", async ({ page }) => {

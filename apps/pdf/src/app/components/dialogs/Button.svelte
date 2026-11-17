@@ -46,11 +46,6 @@
     font-size: 13px;
     font-weight: 500;
     overflow-wrap: break-word;
-    outline-style: none;
-  }
-
-  .button:focus-visible {
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   .primary {

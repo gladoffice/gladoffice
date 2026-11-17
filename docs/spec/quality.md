@@ -1346,6 +1346,10 @@ the message>`, at most 80 characters. Body (English Markdown, not a UI string): 
   and the Export dialog's failure line, Music's status line for a failed playback, import,
   export or example song, and Code & Text's status line for a failed Word export (Music
   and Code & Text showed these in a browser alert before, which cannot hold a button).
+- **The addresses look like the app's links.** The two addresses (GitHub Issues and the
+  email) take the accent colour (`--accent`), visited or not, in both themes, never the
+  browser's default blue and purple (UI audit, 2026-11-17). Acceptance: `the failure
+panel's links use the accent colour in both themes` (`e2e/web/shell-basics.spec.ts`).
 - **One shared action.** Editors call `copyEditorError` in `@gladoffice/platform/error-report`,
   which hands the error to the host's handler: the shell page's for Code & Text and Music,
   the editor frame's (`apps/web/src/editor-runtime.ts`) for the others, which builds the

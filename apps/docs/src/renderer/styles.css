@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
-/* Modified by GladOffice. */
+/* the dialogs' shared form controls (shell.md, UI consistency), inlined: no extra request */
+@import '@gladoffice/ui/form-controls.css';
 /* Per-app accent (word-blue family) + docs-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
@@ -257,8 +258,8 @@
   box-sizing: border-box;
 }
 
-/* UI CJK fonts per language (documentElement.lang is set at bootstrap and on switch);
- * the zh expansion must keep the historical stack byte-identical */
+/* CJK fonts per language for the chart axis labels drawn on the page
+ * (documentElement.lang is set at bootstrap and on switch); the chrome uses --font-ui */
 :root {
   --ui-cjk: 'PingFang SC', 'Microsoft YaHei';
 }
@@ -283,12 +284,8 @@ body,
 }
 
 body {
-  font-family:
-    'Segoe UI',
-    -apple-system,
-    BlinkMacSystemFont,
-    var(--ui-cjk),
-    sans-serif;
+  /* the suite's one UI font (docs/spec/shell.md, UI consistency); the page keeps its own */
+  font-family: var(--font-ui);
   color: var(--text);
   background: var(--chrome-bg);
   font-size: 13px;
@@ -305,7 +302,8 @@ body {
   height: 100%;
 }
 
-button {
+/* form controls never fall back to the browser's own font (shell.md, UI consistency) */
+:where(button, input, select, textarea) {
   font-family: inherit;
 }
 
@@ -1513,13 +1511,13 @@ button {
 .equation-preview-hint {
   font-size: 12px;
   color: var(--text-dim);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
 }
 
 .equation-preview-error {
   font-size: 12px;
   color: var(--danger);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-ui);
 }
 
 .equation-inline-toggle {
@@ -1929,6 +1927,12 @@ th.cell-rev-del {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* dim text on a selected fill (--active-bg) falls under 4.5:1 in dark: full text colour */
+.style-card.active .style-card-label,
+.list-define-levels button.selected .list-define-level-no {
+  color: var(--text);
 }
 
 /* the preview carries the style's own face/weight/color; the card only sizes it */
@@ -3556,11 +3560,6 @@ th.cell-rev-del {
   background: var(--docs-accent-ghost);
 }
 
-.ruler-tab:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
 /* default tab stop guide (no interaction) */
 .ruler-tab-default {
   position: absolute;
@@ -3633,11 +3632,6 @@ th.cell-rev-del {
   background: var(--docs-ruler-btn-ink);
 }
 
-.ruler-ind:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
 .ruler-margin-handle {
   position: absolute;
   top: 0;
@@ -3646,11 +3640,6 @@ th.cell-rev-del {
   transform: translateX(-50%);
   cursor: col-resize;
   z-index: 2;
-}
-
-.ruler-margin-handle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
 }
 
 .ruler-drag-guide {
@@ -6337,7 +6326,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   padding: 1px 8px;
   margin-right: 10px;
   background: var(--surface);
-  font-family: 'Segoe UI', var(--ui-cjk), sans-serif;
+  font-family: var(--font-ui);
 }
 
 .doc-protected-preview {
@@ -6848,7 +6837,7 @@ body.docs-crop-active
   padding: 9vh 24px 40px;
   text-align: center;
   background: var(--surface);
-  font-family: 'Segoe UI', var(--ui-cjk), sans-serif;
+  font-family: var(--font-ui);
 }
 
 .editor-scroll.start-screen-host {
@@ -7028,11 +7017,6 @@ body.docs-crop-active
 .ai-ask-pop-close:hover {
   background: var(--hover);
   color: var(--text);
-}
-
-.ai-ask-pop-close:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .ai-ask-pop-title {
@@ -7218,12 +7202,6 @@ body.docs-crop-active
   color: var(--accent);
 }
 
-.status-icon-btn:focus-visible,
-.status-zoom-percent:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
 .status-zoom {
   display: flex;
   align-items: center;
@@ -7292,7 +7270,7 @@ body.docs-crop-active
   margin-bottom: 12px;
 }
 
-.modal input {
+.modal input:where(:not([type='checkbox'], [type='radio'])) {
   display: block;
   width: 100%;
   margin-top: 4px;
@@ -7315,13 +7293,13 @@ body.docs-crop-active
   height: 34px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
-  padding: 0 6px;
+  padding-inline-start: 6px;
   font-size: 13px;
-  outline: none;
-  background: var(--surface);
+  background-color: var(--surface);
 }
 
-/* Modal footer buttons: secondary = bg-subtle, primary = black (#232425) */
+/* Modal footer buttons: secondary = bg-subtle, primary = the kind colour (shell.md, UI
+   consistency) */
 .modal-actions button {
   display: inline-flex;
   align-items: center;
@@ -7348,23 +7326,18 @@ body.docs-crop-active
   transform: scale(0.98);
 }
 
-.modal-actions button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--docs-focus-ring);
-}
-
 .modal-actions button.primary,
 .modal-actions .btn-primary {
-  border-color: var(--color-btn-primary);
-  background: var(--color-btn-primary);
-  color: var(--color-btn-primary-text);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
 }
 
 .modal-actions button.primary:hover:not(:disabled),
 .modal-actions .btn-primary:hover:not(:disabled) {
-  border-color: var(--color-btn-primary-hover);
-  background: var(--color-btn-primary-hover);
-  color: var(--color-btn-primary-text);
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+  color: var(--surface);
 }
 
 /* ---- keyboard shortcuts sheet ---- */
@@ -7576,10 +7549,9 @@ body.docs-crop-active
   height: 34px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
-  padding: 0 6px;
+  padding-inline-start: 6px;
   font-size: 13px;
-  outline: none;
-  background: var(--surface);
+  background-color: var(--surface);
 }
 
 .modal select:focus {
@@ -7721,14 +7693,9 @@ body.docs-crop-active
 }
 
 .protect-dialog .protect-check input:focus-visible + .ctl {
-  box-shadow: 0 0 0 3px var(--docs-focus-ring);
-}
-
-.protect-dialog .protect-check input[type='radio']:checked:focus-visible + .ctl {
-  /* the checked dot and the focus ring are both box-shadows: they must be combined */
-  box-shadow:
-    inset 0 0 0 4.5px var(--color-btn-primary),
-    0 0 0 3px var(--docs-focus-ring);
+  /* the shared focus ring, drawn on the visible control */
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .protect-dialog .protect-check input:disabled + .ctl {
@@ -7808,11 +7775,6 @@ body.docs-crop-active
 .pwd-eye:hover:not(:disabled) {
   background: var(--color-bg-subtle);
   color: var(--color-text-primary);
-}
-
-.pwd-eye:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--docs-focus-ring);
 }
 
 /* ---- print dialog (Word-style: page preview + range options) ---- */
@@ -7928,11 +7890,7 @@ body.docs-crop-active
 }
 
 .print-options .print-radio input {
-  display: inline-block;
-  width: auto;
-  height: auto;
   margin: 0;
-  accent-color: var(--accent);
 }
 
 .print-options .print-range-input {
@@ -9303,7 +9261,8 @@ ruby.doc-ruby rt {
 .pgnum-row select,
 .pgnum-row input {
   width: 180px;
-  padding: 4px 6px;
+  padding-block: 4px;
+  padding-inline-start: 6px;
 }
 
 .pgnum-hint {
@@ -10159,7 +10118,9 @@ tr > .page-gap-cut {
 }
 
 .table-properties-segment input:focus-visible + span {
-  box-shadow: 0 0 0 3px var(--docs-focus-ring);
+  /* the shared focus ring, drawn on the visible segment */
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .table-properties-grid {
@@ -10620,12 +10581,9 @@ tr > .page-gap-cut {
   margin: 0;
 }
 
-.zoom-dialog-radio input,
 .zoom-dialog-percent input {
   display: inline-block;
   margin: 0;
-  width: auto;
-  height: auto;
 }
 
 .zoom-dialog-percent input {
@@ -10659,10 +10617,8 @@ tr > .page-gap-cut {
   color: var(--text-dim);
 }
 
-.table-dialog-radios input,
 .table-dialog-check input {
   margin: 0;
-  width: auto;
 }
 
 .table-properties-inline {
