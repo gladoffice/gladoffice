@@ -1,0 +1,53 @@
+{
+  "title": "Convertir WOFF en WOFF2 gratuit, polices web | GladOffice",
+  "description": "Transformez une police web WOFF en WOFF2 dans votre navigateur : tables décompressées de zlib puis recompressées en Brotli. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir WOFF en WOFF2",
+  "lead": "Passez une ancienne police web au format privilégié par les navigateurs actuels. La police est décompressée puis recompressée, chaque table restant inchangée.",
+  "app": "font",
+  "why": {
+    "h2": "Pourquoi convertir WOFF en WOFF2",
+    "text": "WOFF compresse chaque table séparément avec zlib. WOFF2 compresse toute la police avec Brotli ; c’est le format utilisé par les navigateurs actuels et services de polices. Si un site ne propose encore qu’un WOFF, ajouter le WOFF2 permet aux navigateurs de choisir le nouveau fichier."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre WOFF",
+      "text": "Appuyez sur **Ouvrir Police** sur cette page, puis choisissez le fichier `.woff`. Parcourez la vue Glyphes pour vérifier que la police contient les caractères nécessaires à votre site."
+    },
+    {
+      "title": "Enregistrez en WOFF2",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Police web (.woff2)** puis où l’enregistrer. Le module d’écriture WOFF2 ne se charge qu’à ce moment."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les tables de la police, inchangées : les tables du WOFF sont décompressées pour retrouver leurs octets d’origine et stockées telles quelles dans le WOFF2."
+    },
+    {
+      "text": "Les contours TrueType ou CFF, tels que la police les contenait."
+    },
+    {
+      "text": "Le nom de la police, pour que les règles `@font-face` qui nomment la famille continuent de fonctionner."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le bloc de métadonnées WOFF et le bloc de données privées ne sont pas conservés."
+    },
+    {
+      "text": "La réduction de taille dépend de la police. Le compresseur Brotli de GladOffice et ses tables de contours non transformées compressent moins efficacement que l’encodeur de Google : le gain par rapport au WOFF peut donc être faible."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/otf-to-woff2",
+    "convert/woff-to-ttf",
+    "formats/woff",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Dois-je garder le WOFF sur mon site ?",
+      "a": "Seulement pour les très anciens navigateurs. Placez le WOFF2 en premier dans `@font-face` ; les navigateurs qui le lisent ne téléchargent jamais le WOFF."
+    }
+  ]
+}

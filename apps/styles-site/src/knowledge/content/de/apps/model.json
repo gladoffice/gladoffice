@@ -1,0 +1,115 @@
+{
+  "title": "GLB, glTF, OBJ und STL kostenlos in 3D ansehen | GladOffice",
+  "description": "Sieh GLB, glTF, OBJ und STL im Browser: Umlaufansicht, Drahtgitter, Größe und Dreiecke. Wandle GLB, OBJ und STL ineinander um. Kostenlos, ohne Upload.",
+  "h1": "3D-Modelle im Browser ansehen und konvertieren",
+  "lead": "Öffne eine GLB-, glTF-, OBJ- oder STL-Datei, drehe sie, prüfe Größe und Dreiecke und speichere sie als GLB, OBJ oder STL.",
+  "fan": [
+    "obj",
+    "gltf",
+    "glb",
+    "stl"
+  ],
+  "glance": [
+    {
+      "label": "glTF-Dateien",
+      "text": "Nur eigenständige: Eine `.gltf`, deren `.bin` oder Bilder in anderen Dateien liegen, öffnet sich ohne diese oder gar nicht"
+    },
+    {
+      "label": "Nicht enthalten",
+      "text": "Draco-, KTX2- und meshopt-Decoder; ein Modell, das einen benötigt, weist darauf hin"
+    },
+    {
+      "label": "Benötigt",
+      "text": "WebGL in deinem Browser"
+    },
+    {
+      "label": "Neues Dokument",
+      "text": "Keines. Die App 3D-Modell öffnet eine Datei; ihr Link fordert dich zur Dateiauswahl auf"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "rotate-3d",
+      "title": "Drehen, verschieben und zoomen",
+      "text": "Ziehe zum Drehen des Modells, verschiebe und zoome mit Maus oder Berührung. Auf der Tastatur verschieben die Pfeile die Ansicht. Umschalt, Strg oder ⌘ mit den Pfeilen dreht sie, + und - zoomen."
+    },
+    {
+      "glyph": "rotate-ccw",
+      "title": "Ansicht zurücksetzen",
+      "text": "**Ansicht zurücksetzen** bringt das gesamte Modell aus dem ursprünglichen Winkel zurück ins Bild."
+    },
+    {
+      "glyph": "box",
+      "title": "Drahtgitter",
+      "text": "**Drahtgitter** zeigt die Dreiecke des Netzes, damit du seine Dichte beurteilen kannst."
+    },
+    {
+      "glyph": "grid-3x3",
+      "title": "Raster und Achsen",
+      "text": "Beim Öffnen ist das Bodenraster ein- und die Achsen sind ausgeschaltet. Beides lässt sich in der Dateizeile umschalten. Hintergrund und Raster folgen dem hellen oder dunklen Design."
+    },
+    {
+      "glyph": "ruler",
+      "title": "Größe, Dreiecke und Eckpunkte",
+      "text": "Unter dem Modell siehst du Breite, Höhe und Tiefe in den Dateieinheiten sowie die Anzahl der Dreiecke und Eckpunkte (unterschiedliche Positionen)."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Zwischen GLB, OBJ und STL konvertieren",
+      "text": "Datei › Speichern unter schreibt das Modell als GLB, OBJ oder STL. Jeder Exporter wird erst bei Nutzung geladen."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Nichts außerhalb der Datei wird abgerufen",
+      "text": "Dateien, die ein Modell außerhalb seiner selbst benennt, werden niemals heruntergeladen. Externe Bilder und die `.mtl`-Materialdatei eines OBJ werden unter dem Modell als nicht geladen aufgeführt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "3D-Modelldateien öffnen",
+      "list": [
+        {
+          "text": "**GLB** und eigenständiges **glTF**: Netze, Materialien, eingebettete Texturen und Eckpunktfarben, mit neutraler Beleuchtung dargestellt."
+        },
+        {
+          "text": "**OBJ**: Geometrie, Objekt- und Materialnamen sowie vorhandene Eckpunktfarben. Farben und Texturen aus der `.mtl`-Datei werden nicht gelesen. Das Modell erscheint daher mit einem schlichten Material."
+        },
+        {
+          "text": "**STL**, binär oder Text: Dreiecke in neutralem, beidseitig beleuchtetem Grau oder in den Dateifarben, wenn ein binäres STL diese enthält."
+        }
+      ]
+    },
+    {
+      "h2": "Speichern und exportieren",
+      "list": [
+        {
+          "text": "**GLB**: Netze, Materialien, Texturen, Eckpunktfarben und Knotenbaum. Animationen werden nicht gespeichert. Schalte zuerst **Drahtgitter** aus: Solange es aktiv ist, wird das GLB als Linien geschrieben."
+        },
+        {
+          "text": "**OBJ**: Geometrie, Texturkoordinaten, Normalen, Objektnamen und Eckpunktfarben mit an ihren Platz verschobenen Positionen. Es wird keine `.mtl`-Datei geschrieben, daher gehen Materialien und Texturen verloren."
+        },
+        {
+          "text": "**STL**: Eine binäre STL-Datei mit allen zusammengeführten Dreiecken des Modells, sonst nichts: keine Farben, Texturen oder Einheiten."
+        },
+        {
+          "text": "Die App 3D-Modell skaliert Modelle niemals um. Die Zahlen werden so geschrieben, wie sie gelesen wurden. STL- und OBJ-Dateien haben keine Einheit. STL-Dateien für den 3D-Druck verwenden meist Millimeter, glTF dagegen Meter. Ein als GLB gespeichertes STL kann daher in einem anderen Programm 1,000-mal zu groß wirken. Skaliere es dort."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Spielt der Betrachter Animationen ab?",
+      "a": "Nein. Ein animiertes Modell erscheint unbewegt in der in der Datei gespeicherten Pose."
+    },
+    {
+      "q": "Kann ich das Modell bearbeiten?",
+      "a": "Nein. Die App 3D-Modell zeigt an und konvertiert. Ihr Dateimenü hat Öffnen und Speichern unter, aber kein Speichern."
+    }
+  ],
+  "related": [
+    "apps/video",
+    "apps/image",
+    "apps/design"
+  ]
+}

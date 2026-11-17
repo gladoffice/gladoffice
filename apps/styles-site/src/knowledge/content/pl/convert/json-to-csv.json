@@ -1,0 +1,75 @@
+{
+  "title": "JSON na CSV za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień listę rekordów JSON na CSV z nagłówkami wszystkich kluczy. Zagnieżdżone wartości jako tekst JSON. Za darmo, na urządzeniu, bez wysyłania i konta.",
+  "h1": "Konwersja JSON na CSV",
+  "lead": "Zamień tablicę obiektów JSON na CSV importowany przez arkusze, bazy danych i narzędzia mailingowe.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować JSON na CSV",
+    "text": "API i aplikacje eksportują JSON, lecz arkusze, bazy i wiele formularzy importu oczekują CSV. CSV to jedna płaska tabela, więc pasuje do listy podobnych rekordów JSON."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik JSON",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, wybierz Plik › Otwórz… i `.json` lub upuść na okno."
+    },
+    {
+      "title": "Zapisz jako CSV",
+      "text": "Wybierz Plik › Zapisz jako…, potem **CSV, wartości rozdzielane przecinkami (.csv)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "CSV jest nowym plikiem; karta pozostaje przy JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wiersz na rekord. Nagłówek zawiera każdy klucz z dowolnego rekordu w kolejności pierwszego wystąpienia."
+    },
+    {
+      "text": "Tekst z przecinkami, cudzysłowami lub podziałami wierszy zapisany w cudzysłowach zgodnie z CSV."
+    },
+    {
+      "text": "Zagnieżdżone obiekty i listy zapisane w komórce jako tekst JSON, np. `[\"x\"]`."
+    },
+    {
+      "text": "Tablica tablic zapisana bez zmian, wiersz po wierszu, bez dodanego nagłówka."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Brakujący klucz i wartość `null` stają się pustą komórką."
+    },
+    {
+      "text": "Liczby, `true` i `false` stają się zwykłym tekstem, ponieważ CSV nie ma typów."
+    },
+    {
+      "text": "Liczby całkowite dłuższe niż 15 lub 16 cyfr tracą końcowe cyfry, ponieważ JSON jest czytany jako liczby JavaScript."
+    },
+    {
+      "text": "Plik to UTF-8 bez znacznika kolejności bajtów, z przecinkami i końcami wierszy LF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jaki JSON można konwertować",
+      "paragraphs": [
+        "JSON musi być listą rekordów: tablicą obiektów, tablicą tablic lub obiektem, którego jedyną listą są rekordy, np. `{ \"total\": 2, \"rows\": [ … ] }`. Pozostałe wartości tego obiektu są wtedy pomijane.",
+        "Inne dane, np. pojedynczy obiekt lub lista prostych wartości, niczego nie zapisują. Wiersz stanu pokazuje wtedy `Nie zapisano jako CSV: CSV wymaga listy rekordów (tablicy obiektów lub tablic).`"
+      ]
+    },
+    {
+      "h2": "Przez aplikację Arkusz kalkulacyjny",
+      "paragraphs": [
+        "Aby najpierw zobaczyć rekordy jako tabelę, wybierz Plik › Otwórz za pomocą › Arkusz kalkulacyjny. Lista otwiera się jako arkusz, a Plik › Eksportuj CSV… zapisuje CSV ze znacznikiem kolejności bajtów, potrzebnym Excel do poprawnego wyświetlania znaków diakrytycznych i innych systemów pisma. Arkusz kalkulacyjny przyjmuje też obiekt z listą `rows`, nawet jeśli zawiera inne listy."
+      ]
+    }
+  ],
+  "related": [
+    "convert/csv-to-json",
+    "convert/json-to-xlsx",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/csv"
+  ]
+}

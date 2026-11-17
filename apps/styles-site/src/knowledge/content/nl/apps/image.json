@@ -1,0 +1,167 @@
+{
+  "title": "Gratis afbeeldingeditor met lagen in je browser | GladOffice",
+  "description": "Bewerk foto's met lagen, selecties, penselen, retoucheertools en curven. Opent PSD, HEIC, TIFF en AVIF. Gratis, zonder upload of account, werkt offline.",
+  "h1": "Bewerk foto's en afbeeldingen met lagen in je browser",
+  "lead": "Open een foto, schermafbeelding of Photoshop-bestand, bewerk het met lagen, selecties, penselen en retoucheertools en sla het op als PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP of ICO.",
+  "fan": [
+    "webp",
+    "png",
+    "jpg",
+    "psd",
+    "heic"
+  ],
+  "glance": [
+    {
+      "label": "Opgeslagen als PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` en RAW-camerabestanden (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) openen; Opslaan schrijft een PNG naast het origineel."
+    },
+    {
+      "label": "Kwaliteit",
+      "text": "Opslaan als JPEG, WebP of AVIF vraagt om een kwaliteit van 1 tot 100 en toont de resulterende bestandsgrootte. De beginwaarde is 90, of 60 voor AVIF."
+    },
+    {
+      "label": "Grootste afbeelding",
+      "text": "4096 px aan de lange zijde. Een grotere afbeelding wordt bij openen verkleind."
+    },
+    {
+      "label": "Nieuwe afbeelding",
+      "text": "Wit, 1200 × 800 px."
+    },
+    {
+      "label": "Ook in andere apps",
+      "text": "**Afbeelding bewerken** bij een afbeelding in de apps Document, Spreadsheet, Presentatie, Ontwerp, Website & app en PDF opent dezelfde editor."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Lagen, maskers en overvloeimodi",
+      "text": "Voeg lagen toe, dupliceer, herschik, verberg en voeg ze samen, elk met eigen dekking. Lagen kunnen maskers, 16 overvloeimodi, groepen en aanpassingslagen hebben."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Selecties",
+      "text": "Rechthoek, ellips, lasso, veelhoeklasso, magnetische lasso, selecteren op kleur en snelle selectie, en Selecteren › Onderwerp selecteren. Het gereedschap Pen tekent een pad dat een selectie, opvulling of lijn wordt. Shift voegt toe aan een selectie, Alt trekt af."
+    },
+    {
+      "glyph": "brush",
+      "title": "Penselen en schildergereedschap",
+      "text": "Penseel, gum, vinger, emmertje, verloop, vormen, vervagen, verscherpen, tegenhouden en doordrukken. Pendruk verandert de penseelgrootte."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retoucheren en objecten verwijderen",
+      "text": "Kloonstempel, retoucheerpenseel, snel retoucheerpenseel, Repareren en Vullen met behoud van inhoud. Teken om iets heen en het wordt ingevuld vanuit de rest van de afbeelding."
+    },
+    {
+      "glyph": "crop",
+      "title": "Bijsnijden, transformeren en vervormen",
+      "text": "Snijd bij met een vrije of vaste verhouding en zet recht tot 45°. Spiegel, draai 90°, schaal of sleep de vier hoeken om het perspectief te wijzigen. Netvervorming buigt de afbeelding met een raster van punten; Filter › Uitvloeien duwt, draait, trekt samen en blaast op."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Kleuraanpassingen",
+      "text": "Het menu Afbeelding heeft Helderheid/contrast, Kleurtoon/verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Drempel, Verloop toewijzen, Kleuren omkeren en Minder verzadiging, met een livevoorbeeld. De meeste werken ook als aanpassingslaag die je later kunt wijzigen. Het menu Filter voegt Gaussiaans vervagen, Onscherp masker, Ruis toevoegen, Ruis verminderen en Pixeleren toe."
+    },
+    {
+      "glyph": "scissors",
+      "title": "De achtergrond verwijderen",
+      "text": "Afbeelding › Achtergrond verwijderen knipt het onderwerp uit op je apparaat. De kleuren behouden hun volledige resolutie."
+    },
+    {
+      "glyph": "type",
+      "title": "Tekst",
+      "text": "Klik om te typen met elk lettertype uit de lijst, in elke grootte en kleur, vet of niet, horizontaal of van boven naar beneden, met lijn en schaduw. De tekst wordt een eigen laag."
+    },
+    {
+      "glyph": "file-image",
+      "title": "Photoshop-bestanden met lagen",
+      "text": "Een PSD opent met lagen, groepen, maskers en overvloeimodi en wordt op dezelfde manier terug opgeslagen, inclusief de samengevoegde afbeelding."
+    },
+    {
+      "glyph": "images",
+      "title": "Afbeeldingsbibliotheek",
+      "text": "Bestand › Openen vanuit afbeeldingsbibliotheek doorzoekt de GladOffice-afbeeldingsbibliotheek op onderwerp, stijl of kleur en opent een afbeelding in een nieuw tabblad. Afbeelding › Invoegen vanuit afbeeldingsbibliotheek voegt er een toe als nieuwe laag."
+    },
+    {
+      "glyph": "history",
+      "title": "Geschiedenispaneel",
+      "text": "Elke wijziging is een benoemde stap; de laatste 100 worden bewaard. Klik op een stap om ernaar terug te keren."
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Afbeeldingsgrootte en kwaliteit",
+      "text": "Afbeelding › Afbeeldingsgrootte… stelt breedte en hoogte in pixels of procenten in, met Verhoudingen behouden, en wijzigt alle lagen in één stap."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opslaan en exporteren",
+      "list": [
+        {
+          "text": "[PNG](formats/png) behoudt transparantie zonder verlies."
+        },
+        {
+          "text": "[JPEG](formats/jpg) wordt op een witte achtergrond geschreven omdat JPEG geen transparantie heeft, met de gekozen kwaliteit uit Opslaan als."
+        },
+        {
+          "text": "[AVIF](formats/avif) wordt in elke browser geschreven met de eigen encoder van GladOffice, [WebP](formats/webp) met die van de browser."
+        },
+        {
+          "text": "Elk formaat behalve [PSD](formats/psd) bewaart de afbeelding zoals je die ziet, met samengevoegde lagen."
+        },
+        {
+          "text": "[GIF](formats/gif) maakt van elke zichtbare laag een frame in een herhalende animatie, van onder naar boven, telkens 100 ms. Bestand › Frames exporteren… slaat elke laag op als PNG in één ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) wordt ongecomprimeerd geschreven, dus de bestanden zijn groot."
+        },
+        {
+          "text": "[ICO](formats/ico) bevat de afbeelding op 16, 32, 48 en 256 px, telkens passend in een vierkant. [BMP](formats/bmp) is 32-bits en ongecomprimeerd. TGA is 32-bits, of 24-bits zonder transparantie, met run-length-codering."
+        }
+      ]
+    },
+    {
+      "h2": "Browserondersteuning",
+      "list": [
+        {
+          "text": "HEIC opent in Safari en in Chrome of Edge op Windows of macOS. Firefox en de meeste Linux-browsers kunnen het niet openen."
+        },
+        {
+          "text": "WebP wordt geschreven met de eigen encoder van de browser, die Chrome, Edge en Firefox hebben. Safari heeft die niet, dus daar krijgt het bestand PNG-gegevens onder de `.webp`-naam."
+        },
+        {
+          "text": "JPEG XL opent alleen waar de browser het decodeert, momenteel Safari."
+        }
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "De editor werkt met 8 bits per kleurkanaal. Een 16-bits PNG, TIFF of PSD opent als 8-bits."
+        },
+        {
+          "text": "Een gewijzigde afbeelding wordt alleen met pixels opgeslagen. Cameragegevens, locatie en kleurprofielen worden niet geschreven. Een ongewijzigde afbeelding wordt als het oorspronkelijke bestand opgeslagen."
+        },
+        {
+          "text": "Een geanimeerde WebP, PNG of AVIF opent als het eerste frame. Een geanimeerde GIF opent met alle frames, maar de frametijden blijven niet behouden."
+        },
+        {
+          "text": "Een RAW-camerabestand opent als de voorbeeldafbeelding die de camera erin heeft opgeslagen, niet als de volledige RAW-gegevens; de editor meldt dit."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Ondersteuning voor het openen van OpenEXR- en Radiance HDR-afbeeldingen komt binnenkort.",
+      "coming": true
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/svg"
+  ]
+}

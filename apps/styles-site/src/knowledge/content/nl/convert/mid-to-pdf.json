@@ -1,0 +1,83 @@
+{
+  "title": "MIDI gratis naar PDF-bladmuziek omzetten | GladOffice",
+  "description": "Maak afdrukbare bladmuziek van MIDI in je browser. Noten komen op notenbalken en daarna op A4 of Letter als vector-PDF. Zonder upload.",
+  "h1": "MIDI naar PDF-bladmuziek omzetten",
+  "lead": "Maak van MIDI een afdrukbare partituur. GladOffice schrijft de noten op balken, laat je corrigeren en deelt ze in als PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom bladmuziek van MIDI maken",
+    "text": "Veel stukken zijn alleen als MIDI beschikbaar. Een musicus kan geen MIDI-bestand lezen, maar wel dezelfde noten op een gedrukte partituur."
+  },
+  "steps": [
+    {
+      "title": "Open het MIDI-bestand",
+      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. Het **Omzettingsrapport** vermeldt noten die naar het raster zijn verplaatst."
+    },
+    {
+      "title": "Stel titel en toonsoort in",
+      "text": "Vul bij **Stukinstellingen** titel en componist in en controleer de toonsoort. De titel begint als bestandsnaam en een bestand zonder voortekening opent in C-majeur."
+    },
+    {
+      "title": "Kies wat je afdrukt",
+      "text": "Vink in het menu Bestand **Partituurexports bevatten begeleiding** aan of uit. De drums van een MIDI-bestand zijn begeleidingssporen."
+    },
+    {
+      "title": "Exporteer de PDF",
+      "text": "Kies Bestand › Exporteren › PDF-partituur…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke toonhoogte, benoemd volgens de voortekening."
+    },
+    {
+      "text": "Maatsoort- en toonsoortwisselingen en sustainpedaal als Ped.-tekens."
+    },
+    {
+      "text": "Eén notenbalk per spoor met de spoornaam."
+    },
+    {
+      "text": "Basdrum, snare en hi-hat samen op één slagwerkbalk."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ritmes worden per tel gekwantiseerd naar zestienden of zestiendentriolen. Snel of vrij spel wordt daardoor in eenvoudigere waarden geschreven."
+    },
+    {
+      "text": "Sleutels worden op basis van de noten van elke balk gekozen."
+    },
+    {
+      "text": "MIDI heeft geen legatobogen, articulaties of akkoordsymbolen, dus de partituur heeft die pas nadat je ze toevoegt."
+    },
+    {
+      "text": "De tempoaanduiding wordt alleen afgedrukt als **Tempo op de partituur tonen** bij Stukinstellingen aanstaat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Hoe de PDF eruitziet",
+      "paragraphs": [
+        "De pagina's zijn A4 of Letter in de Verenigde Staten, Canada, Mexico en andere regio's die dat gebruiken, met marges van 15 mm. Pagina 1 begint met de titel in het midden en de componist rechts. Elke pagina heeft onderaan een nummer en een systeem wordt nooit over twee pagina's verdeeld.",
+        "De muziek is vector en drukt dus op elke grootte scherp af. Een partituur met één of twee balken wordt groter afgedrukt dan een volledige partituur. De titel is echte tekst die je kunt doorzoeken en kopiëren."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom ziet de bladmuziek er druk of onjuist uit?",
+      "a": "MIDI legt spel vast, geen notatie. Overlappende noten worden extra stemmen en timing wordt naar het raster afgerond. Corrigeer de noten vóór het exporteren op de balk en controleer het omzettingsrapport op verplaatste noten."
+    },
+    {
+      "q": "Kan ik alleen de melodie afdrukken?",
+      "a": "Ja. Vink **Partituurexports bevatten begeleiding** uit om drums weg te laten. Verwijder voor het weglaten van een notenspoor dat spoor vóór het exporteren in **Sporen**. Ongedaan maken brengt het terug."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/mid",
+    "formats/pdf"
+  ]
+}

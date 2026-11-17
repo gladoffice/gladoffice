@@ -1,0 +1,73 @@
+{
+  "title": "EML na PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Zapisz EML jako PDF z tematem, nagłówkami, nazwami załączników i tekstem. Na swoim urządzeniu, z przeszukiwalnym tekstem. Za darmo, bez wysyłania.",
+  "h1": "Konwersja EML na PDF",
+  "lead": "Zamień zapisany e-mail na PDF do archiwizacji, drukowania lub przekazania.",
+  "app": "email",
+  "why": {
+    "h2": "Po co konwertować EML na PDF",
+    "text": "EML wymaga programu pocztowego, od którego zależy wygląd. PDF otwiera się na każdym urządzeniu, drukuje wszędzie tak samo i może być przechowywany z innymi dokumentami."
+  },
+  "steps": [
+    {
+      "title": "Otwórz EML",
+      "text": "Naciśnij **Otwórz Pocztę** na tej stronie i wybierz `.eml`. Wiadomość otworzy się z nagłówkami, treścią i załącznikami."
+    },
+    {
+      "title": "Zapisz jako PDF",
+      "text": "Wybierz Plik › Zapisz jako i **Dokument PDF (.pdf)**. Moduł zapisu PDF wczytuje się dopiero teraz."
+    },
+    {
+      "title": "Zapisz też załączniki",
+      "text": "PDF wymienia tylko nazwy załączników. Naciśnij **Zapisz** obok każdego załącznika, który chcesz zachować razem z nim."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Temat jako tytuł, potem Od, Do, DW i data w Twoim języku."
+    },
+    {
+      "text": "Nazwy załączników w jednym wierszu."
+    },
+    {
+      "text": "Tekst wiadomości: treść tekstowa lub tekst treści HTML, gdy brak zwykłego tekstu, z akapitami i podziałami wierszy."
+    },
+    {
+      "text": "Prawdziwy tekst w Noto Sans i czcionkach zastępczych innych systemów pisma, do wyszukiwania i kopiowania."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Układ HTML nie jest zachowany: kolory, kolumny, tabele i obrazy treści nie są rysowane. PDF zawiera tylko tekst."
+    },
+    {
+      "text": "Linki stają się zwykłym tekstem: słowa linku pozostają, ukryty pod nim adres nie."
+    },
+    {
+      "text": "Załączniki nie są umieszczane wewnątrz PDF."
+    },
+    {
+      "text": "Strony są A4 ze stałymi marginesami. Nie ma wyboru rozmiaru papieru."
+    },
+    {
+      "text": "Inne nagłówki, np. Reply-To i Message-ID, nie trafiają do PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy działa dla chińskiego, arabskiego i innych systemów pisma?",
+      "a": "Tak. PDF używa Noto Sans z czcionkami zastępczymi dla innych systemów pisma. Znak, którego żadna czcionka nie narysuje, jest pomijany."
+    },
+    {
+      "q": "Czy mogę zamienić kilka e-maili w jeden PDF?",
+      "a": "Nie w jednym kroku. Zapisz każdą wiadomość jako PDF, potem połącz przez Narzędzia główne › Utwórz › Połącz pliki w [aplikacji PDF](apps/pdf)."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

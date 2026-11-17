@@ -1,0 +1,78 @@
+{
+  "title": "Excel XLSX na tabulku HTML zdarma, bez nahrávání | GladOffice",
+  "description": "Exportuj Excel jako webovou stránku s tabulkou pro každý list: zobrazené hodnoty, sloučené buňky, písma, výplně a okraje. Bez skriptů. Zdarma v prohlížeči.",
+  "h1": "Převod XLSX na HTML",
+  "lead": "Převeď sešit Excel na jednu stránku HTML s nadpisem a tabulkou pro každý list. Stránka nemá skripty a nic nenačítá z jiných webů.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět XLSX na HTML",
+    "text": "Webová stránka se otevře v každém prohlížeči na každém telefonu bez Excelu. Tabulku můžeš dát na web, připojit k e-mailu nebo uchovat jako kopii dat jen pro čtení."
+  },
+  "steps": [
+    {
+      "title": "Otevři sešit",
+      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna."
+    },
+    {
+      "title": "Exportuj HTML",
+      "text": "Zvol Soubor › Exportovat HTML… a vyber, kam uložit `<workbook name>.html`. Sešit zůstane otevřený jako `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny viditelné listy, každý pod nadpisem se svým názvem, v pořadí sešitu."
+    },
+    {
+      "text": "Hodnoty podle zobrazení v listu s použitými číselnými formáty a výsledky vzorců místo vzorců."
+    },
+    {
+      "text": "Sloučené buňky, šířky sloupců a mřížka."
+    },
+    {
+      "text": "Tučné písmo, kurzíva, podtržení, velikost a barva písma, barvy výplně, zarovnání, zalamovaný text a ohraničení buněk."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Skryté listy a listy grafů se vynechají stejně jako obrázky a grafy."
+    },
+    {
+      "text": "Tabulka je pevná: na stránce nefungují vzorce, řazení ani filtrování."
+    },
+    {
+      "text": "Stránka uvádí názvy písem buněk, ale neobsahuje je, takže prohlížeč bez daného písma zobrazí jiné."
+    },
+    {
+      "text": "List s více než 50 000 buňkami v použité oblasti nelze exportovat a aplikace oznámí, že je příliš velký."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Stránka, kterou lze bezpečně sdílet",
+      "paragraphs": [
+        "Stránka je jediný soubor `.html` se styly uvnitř. Neobsahuje skripty ani adresy jiných webů, takže se otevře offline a při prohlížení nic nenačítá. Text jako `<b>` v buňce se zobrazí jako text, nevyhodnotí se jako HTML."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu exportovat jen jeden list?",
+      "a": "Export přebírá všechny viditelné listy. Skryté listy se vynechají, takže list skrytý před exportem nebude na stránce."
+    },
+    {
+      "q": "Proč Exportovat HTML není připravené u velkého sešitu?",
+      "a": "Velký sešit načítá řádky na pozadí. Export čeká na načtení celého sešitu a při dřívějším pokusu to oznámí."
+    },
+    {
+      "q": "Funguje stránka na telefonu?",
+      "a": "Ano. Stránka nastavuje mobilní zobrazovací oblast a list širší než obrazovka se posouvá vodorovně uvnitř vlastního oddílu."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

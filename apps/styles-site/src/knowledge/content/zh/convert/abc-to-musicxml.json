@@ -1,0 +1,78 @@
+{
+  "title": "免费将ABC记谱转为MusicXML，无需上传 | GladOffice",
+  "description": "将ABC曲调转换为MuseScore、Finale、Sibelius或Dorico使用的MusicXML。保留音符、和弦符号、歌词和反复。在浏览器中运行。",
+  "h1": "ABC转MusicXML",
+  "lead": "将ABC记谱的曲调导入制谱程序。GladOffice读取ABC曲调，写出MusicXML 4.0乐谱，并报告所有无法保留的内容。",
+  "app": "music",
+  "why": {
+    "h2": "为什么将ABC转为MusicXML",
+    "text": "许多民间曲调以ABC文本分享，但MuseScore、Finale、Sibelius和Dorico等制谱程序无法打开ABC文件。它们都能导入MusicXML。"
+  },
+  "steps": [
+    {
+      "title": "打开ABC文件",
+      "text": "点击本页的**打开音乐与乐谱**，然后选择文件 › 打开…，选取`.abc`文件。会打开文件中的第一首曲子。"
+    },
+    {
+      "title": "阅读报告",
+      "text": "**转换报告**按声部和小节列出近似处理或省略的内容。"
+    },
+    {
+      "title": "导出MusicXML",
+      "text": "选择文件 › 导出 › MusicXML…。在制谱程序中打开`.musicxml`文件。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "音符、方括号中的和弦、延音线、连奏线、三连音及其他连音，以及装饰音。"
+    },
+    {
+      "text": "反复记号、第一和第二结尾，以及反始记号、尾声记号、D.C.、D.S.和Fine。"
+    },
+    {
+      "text": "和弦符号作为MusicXML和声保留，`w:`行中的歌词及其各段、连字符和延长音节也会保留。"
+    },
+    {
+      "text": "力度、渐强渐弱符号、奏法、延长记号、颤音、波音和回音。"
+    },
+    {
+      "text": "标题、作曲者、速度、拍号、调号及曲中的变化。"
+    },
+    {
+      "text": "每个`V:`声部成为独立的MusicXML分谱，使用`%%MIDI program`指定的乐器。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "包含多首曲子的文件只转换第一首。"
+    },
+    {
+      "text": "`P:`中的段落会按`AABB`等播放顺序展开写入，不保留段落标签。"
+    },
+    {
+      "text": "D多利亚等调式使用对应大调或小调的调号表示，音符保持不变。"
+    },
+    {
+      "text": "黑键音在MusicXML中以升号表示，因此降B会写成升A。制谱程序可以重新拼写等音。"
+    },
+    {
+      "text": "和弦符号放在整数拍位置，符号文本按原样保留。"
+    },
+    {
+      "text": "排版指令、谱号词、`O:`和`R:`等信息字段、指法、滚奏（`~`）和弓法标记会被省略。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "我的文件是包含多首曲子的曲集，如何全部转换？",
+      "a": "App只打开第一首。请将每首曲子分别放入单独文件，再逐一转换。"
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

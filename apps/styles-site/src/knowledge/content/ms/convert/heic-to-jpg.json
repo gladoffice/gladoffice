@@ -1,0 +1,67 @@
+{
+  "title": "Tukar HEIC kepada JPG percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar foto HEIC iPhone kepada JPG pada peranti anda. Percuma, tanpa muat naik atau akaun. Resolusi penuh dikekalkan. Langkah, sokongan pelayar dan jawapan.",
+  "h1": "Tukar HEIC kepada JPG",
+  "lead": "**Tukar imej.** Tukar foto iPhone kepada JPG yang boleh dibuka di mana-mana: Windows, laman web, e-mel dan aplikasi lama.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar HEIC?",
+    "text": "Sejak iOS 11 pada 2017, iPhone dan iPad menyimpan foto sebagai HEIC (High Efficiency Image Container) secara lalai. Ia menyimpan foto pada kira-kira separuh saiz JPG dengan kualiti sama. Kekurangannya ialah keserasian: banyak laman web menolak muat naik HEIC, Windows tidak boleh memaparkannya tanpa sambungan tambahan dan perisian foto serta pejabat lama tidak mengenalinya."
+  },
+  "steps": [
+    {
+      "title": "Buka foto HEIC anda",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih **Fail › Buka**, atau seret dan lepaskan fail `.heic` pada halaman. Anda boleh memutar, memangkas atau merapikannya dahulu jika mahu."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih **Fail › Simpan Sebagai…** dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, berserta saiz fail yang dihasilkan; tekan **OK**. **Simpan** sahaja pada foto HEIC menulis PNG, jadi gunakan Simpan Sebagai."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Pelayar meminta folder (atau memuat turun fail)."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Lebar dan tinggi**: resolusi penuh foto."
+    },
+    {
+      "text": "**Orientasi**: putaran dan pembalikan yang disimpan dalam HEIC digunakan, supaya foto tegak dengan betul di mana-mana."
+    },
+    {
+      "text": "**Fail asal anda**: HEIC tidak berubah; Simpan Sebagai menulis fail baharu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Kualiti**: JPEG menggunakan mampatan dengan kehilangan data. Dialog Kualiti bermula pada 90, apabila kehilangan sukar dilihat; rendahkan untuk fail lebih kecil."
+    },
+    {
+      "text": "**Gerakan Live Photo, tangkapan berturut-turut dan kedalaman** tidak dikekalkan. Hanya imej pegun utama ditukar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pelayar yang boleh membuka HEIC",
+      "paragraphs": [
+        "Untuk mengelakkan kod berpatent dan LGPL, GladOffice menyahkod HEIC dengan penyahkod yang sudah ada dalam pelayar atau sistem anda. Safari membuka HEIC. Chrome dan Edge pada Windows dan macOS menyahkodnya melalui sokongan HEVC sistem. Firefox dan kebanyakan sistem Linux tidak boleh.",
+        "Apabila pelayar tidak dapat menyahkod foto, GladOffice memaklumkannya: \"Buka imej dalam Safari, atau dalam Chrome atau Edge pada Windows atau macOS.\""
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bagaimana saya menghentikan iPhone daripada mengambil foto HEIC?",
+      "a": "Pada iPhone, buka Seting › Kamera › Format dan pilih **Paling Serasi**. Foto baharu kemudian menjadi JPG."
+    }
+  ],
+  "related": [
+    "convert/heic-to-png",
+    "convert/jpg-to-pdf",
+    "convert/webp-to-jpg",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "convert/psd-to-png"
+  ]
+}

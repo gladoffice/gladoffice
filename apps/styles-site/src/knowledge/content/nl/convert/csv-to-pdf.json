@@ -1,0 +1,68 @@
+{
+  "title": "CSV gratis naar een afdrukbare PDF-tabel omzetten | GladOffice",
+  "description": "Maak in je browser een afdrukbare PDF-tabel van CSV. Voeg rasterlijnen toe, pas kolommen aan de pagina aan en herhaal de koprij. Gratis, zonder upload.",
+  "h1": "CSV naar PDF omzetten",
+  "lead": "Maak een overzichtelijke, afdrukbare PDF-tabel van een CSV-export. Enkele pagina-instellingen veranderen ruwe rijen in goed leesbare pagina's.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom CSV naar PDF omzetten",
+    "text": "Een CSV-bestand bevat ruwe gegevens: als tekst is het lastig leesbaar en afgedrukt heeft het geen kolommen of pagina-einden. Een PDF toont dezelfde gegevens als tabel op vaste pagina's die iedereen kan openen, afdrukken of bij een rapport voegen."
+  },
+  "steps": [
+    {
+      "title": "Open de CSV",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies Bestand › Openen… of sleep het `.csv`-bestand naar het venster."
+    },
+    {
+      "title": "Toon het raster",
+      "text": "Een CSV heeft geen randen. Vink op het tabblad Pagina-indeling bij Werkbladopties › Rasterlijnen **Afdrukken** aan om de cellijnen in de PDF weer te geven."
+    },
+    {
+      "title": "Pas de kolommen aan",
+      "text": "Stel Afdrukstand in op Liggend en Aanpassen aan pagina › Breedte op 1 pagina als de tabel breed is. Kies Afdruktitels › Rij 1 herhalen om de koprij op elke pagina te herhalen."
+    },
+    {
+      "title": "PDF exporteren",
+      "text": "Kies Bestand › PDF exporteren… en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke waarde zoals het blad die toont, met voorloopnullen en lange ID's intact omdat ze als tekst zijn gelezen."
+    },
+    {
+      "text": "Tekst in elke taal als echte, doorzoekbare PDF-tekst met de benodigde lettertypen ingebed, ook Chinees, Japans en Koreaans."
+    },
+    {
+      "text": "Hele rijen: een rij wordt nooit over twee pagina's verdeeld."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zonder pagina-instellingen is de PDF staand A4 op 100 %, zonder rasterlijnen, omdat CSV geen pagina-instellingen bevat."
+    },
+    {
+      "text": "Kolommen behouden de breedte van het blad. Tekst die langer is dan de kolom wordt daarom afgekapt bij de volgende gevulde cel. Maak die kolommen vóór het exporteren breder."
+    },
+    {
+      "text": "Afdrukken en PDF exporteren verwerken maximaal 50,000 cellen tegelijk. Stel voor een grotere tabel een Afdrukbereik op een deel in en exporteer de delen één voor één."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een PDF maken van slechts een deel van de CSV?",
+      "a": "Ja. Selecteer de cellen en kies Pagina-indeling › Afdrukbereik › Afdrukbereik instellen. Alleen dat bereik komt in de PDF."
+    },
+    {
+      "q": "Kan ik meerdere CSV-bestanden combineren in één PDF?",
+      "a": "Ja. Kies in de [app PDF](apps/pdf) Bestanden combineren en voeg de CSV-bestanden toe. Elk bestand wordt met dezelfde export omgezet."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "formats/csv",
+    "formats/pdf"
+  ]
+}

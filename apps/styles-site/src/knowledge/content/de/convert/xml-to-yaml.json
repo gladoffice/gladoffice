@@ -1,0 +1,78 @@
+{
+  "title": "XML kostenlos im Browser in YAML umwandeln | GladOffice",
+  "description": "Wandle XML in YAML um: Attribute als @name-Schlüssel, wiederholte Elemente als Listen. Kostenlos im Browser, ohne Upload. Zuordnungsregeln und Verluste.",
+  "h1": "XML in YAML umwandeln",
+  "lead": "Wandle XML in leichter lesbares und bearbeitbares YAML um. Elemente werden zu Schlüsseln.",
+  "app": "text",
+  "why": {
+    "h2": "Warum XML in YAML umwandeln?",
+    "text": "Ältere Systeme exportieren Einstellungen und Daten als XML, neuere Werkzeuge lesen YAML. YAML zeigt denselben Baum mit Einrückung statt schließenden Tags, ist also kürzer und leichter lesbar."
+  },
+  "steps": [
+    {
+      "title": "Deine XML-Datei öffnen",
+      "text": "Drücke auf dieser Seite **Code & Text öffnen**, wähle Datei › Öffnen… und die `.xml`-Datei, oder ziehe sie in das Fenster."
+    },
+    {
+      "title": "Als YAML speichern",
+      "text": "Wähle Datei › Speichern unter… und dann **YAML (.yaml)** in der Liste Dateityp."
+    },
+    {
+      "title": "Den Speicherort wählen",
+      "text": "Die YAML wird als neue Datei geschrieben; der Tab bleibt bei deiner XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Das Wurzelelement als oberster Schlüssel und jedes Kindelement mit Namen unter seinem Elternelement."
+    },
+    {
+      "text": "Attribute als mit `@` beginnende Schlüssel, etwa `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Wiederholte Elemente, etwa mehrere `<book>`-Elemente, als eine Liste."
+    },
+    {
+      "text": "Text und CDATA-Abschnitte. Ein reines Textelement wird zu einem einfachen Wert; neben Attributen oder Kindern bleibt sein Text unter `#text` erhalten."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kommentare, Verarbeitungsanweisungen und die XML-Deklaration entfallen."
+    },
+    {
+      "text": "Jeder Wert ist Text. Eine Zahl wie `1` wird als `\"1\"` in Anführungszeichen geschrieben, damit YAML-Leser sie nicht als Zahl verstehen."
+    },
+    {
+      "text": "Leerzeichen um Text werden entfernt. Mischt ein Element Text und Kindelemente, wird sein Text zu einem `#text`-Wert verbunden, und seine Position zwischen den Kindern geht verloren."
+    },
+    {
+      "text": "Wörter wie `yes` und `no` werden ohne Anführungszeichen geschrieben. YAML-1.2-Leser lesen sie als Text, YAML-1.1-Leser wie PyYAML dagegen als wahr und falsch."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ein Beispiel",
+      "paragraphs": [
+        "`<library><book id=\"1\">Alpha</book><book id=\"2\"><title>Beta</title></book></library>` wird zu einem `library`-Schlüssel mit einer `book`-Liste aus zwei Einträgen. Der erste hat `\"@id\": \"1\"` und `\"#text\": Alpha`, der zweite `\"@id\": \"2\"` und `title: Beta`."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Was passiert, wenn die XML nicht wohlgeformt ist?",
+      "a": "Es wird nichts geschrieben. Die Statuszeile zeigt `Nicht als YAML gespeichert:` mit der Parsermeldung des Browsers, die Zeile und Spalte nennt."
+    },
+    {
+      "q": "Bleiben Namensräume erhalten?",
+      "a": "Das Präfix bleibt Teil des Namens: Aus `<dc:title>` wird der Schlüssel `dc:title`. Namensraumdeklarationen wie `xmlns:dc` werden wie andere Attribute zu `@`-Schlüsseln."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/yaml-to-json",
+    "formats/xml",
+    "formats/yaml"
+  ]
+}

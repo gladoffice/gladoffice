@@ -1,0 +1,102 @@
+{
+  "title": "Editor PDF gratis sin conexión ni subir archivos | GladOffice",
+  "description": "Edita texto PDF, rellena y firma formularios, une, divide, comprime, reconoce texto escaneado y convierte a Word, Excel o PowerPoint. En tu navegador.",
+  "h1": "Edita, firma y convierte PDF sin subirlos",
+  "lead": "**Editor PDF gratis.** Cambia texto, rellena y firma formularios, añade comentarios, une y divide archivos, reconoce texto escaneado y convierte a Word, Excel o PowerPoint.",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "Crea PDF a partir de",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Edita texto e imágenes",
+      "text": "Pulsa el texto existente y modifícalo en su lugar, conservando la fuente del PDF si incluye las letras necesarias. Mueve y cambia el tamaño de imágenes o añade texto donde quieras."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Comenta y anota",
+      "text": "Resaltado, subrayado, tachado, comentarios anclados, cuadros de texto, llamadas, formas, flechas, lápiz a mano alzada y sellos como Aprobado o Confidencial."
+    },
+    {
+      "glyph": "signature",
+      "title": "Rellena y firma",
+      "text": "Escribe en los campos del formulario o en cualquier lugar de una página que no los tenga. Dibuja o escribe tu firma y colócala. Añade firmas digitales con tu propio ID digital, certifica un documento y comprueba firmas existentes."
+    },
+    {
+      "glyph": "combine",
+      "title": "Une y divide",
+      "text": "**Combinar archivos** crea un PDF a partir de PDF, imágenes (incluidos HEIC, AVIF, TIFF y PSD), Word, Excel, PowerPoint, HTML y Markdown en el orden que elijas. **Dividir** separa un PDF en varios archivos; **Extraer** guarda las páginas elegidas en uno nuevo."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Organiza páginas",
+      "text": "Inserta, elimina, sustituye, gira, recorta e invierte páginas; cambia su tamaño; imprime varias por hoja (N-up) o divide cada página en una cuadrícula."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Reconoce texto escaneado (OCR)",
+      "text": "Permite buscar y copiar en escaneos. El inglés viene integrado; los otros 20 idiomas de la interfaz se descargan del sitio de GladOffice la primera vez que los eliges."
+    },
+    {
+      "glyph": "stamp",
+      "title": "Encabezados, números y marcas de agua",
+      "text": "Añade encabezados y pies, números de página, numeración Bates, una marca de agua o un fondo a todas las páginas o a un intervalo."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Protege y censura",
+      "text": "Establece o quita una contraseña, elimina permanentemente texto o zonas sensibles y borra metadatos ocultos antes de compartir."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Reduce archivos",
+      "text": "**Comprimir** reduce un PDF para enviarlo por correo. **Lote** aplica herramientas de página a muchos PDF a la vez."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Crea formularios",
+      "text": "Añade campos de texto, casillas, botones de opción, listas, botones y campos de firma; importa o exporta datos; aplana un formulario rellenado para que no pueda cambiarse."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Recorre documentos largos",
+      "text": "Edita marcadores, enlaces y adjuntos; busca en todo el archivo; lee dos páginas en paralelo o con fondo de página oscuro."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Extrae",
+      "text": "Guarda todas las imágenes de un PDF (omitiendo iconos pequeños y duplicados) o todo su texto en un paso."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puede editar un PDF escaneado?",
+      "a": "Un escaneo es una imagen de una página, así que al principio no hay texto que editar. GladOffice detecta los PDF escaneados y ofrece **Reconocer texto**, que añade una capa de texto buscable y copiable. Al convertir un PDF escaneado a Word o PowerPoint, el texto se reconoce automáticamente."
+    },
+    {
+      "q": "¿Es segura la censura?",
+      "a": "Sí. La censura elimina del propio archivo el texto y las imágenes bajo el cuadro negro, no solo los tapa. Puedes comprobarlo buscando las palabras eliminadas en el PDF guardado."
+    },
+    {
+      "q": "¿Abre PDF protegidos con contraseña?",
+      "a": "Sí, después de introducir la contraseña. El archivo conserva la contraseña al guardar."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

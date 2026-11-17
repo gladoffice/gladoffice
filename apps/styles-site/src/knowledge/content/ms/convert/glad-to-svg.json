@@ -1,0 +1,70 @@
+{
+  "title": "Eksport reka bentuk GladOffice kepada SVG | GladOffice",
+  "description": "Simpan reka bentuk .glad sebagai SVG: bentuk sebagai laluan, teks sebenar dan fon terbenam. Tajam pada sebarang saiz, boleh sunting. Percuma, tanpa muat naik.",
+  "h1": "Eksport reka bentuk sebagai SVG",
+  "lead": "Simpan reka bentuk sebagai SVG yang kekal tajam pada sebarang saiz dan dibuka dalam pelayar serta editor vektor, dengan teks kekal sebagai teks.",
+  "app": "design",
+  "why": {
+    "h2": "Mengapa eksport reka bentuk sebagai SVG",
+    "text": "SVG ialah format vektor web. Logo, ikon atau rajah SVG boleh diskalakan tanpa kabur, digayakan oleh laman web dan disunting lagi dalam editor vektor."
+  },
+  "steps": [
+    {
+      "title": "Buka reka bentuk anda",
+      "text": "Tekan **Buka Reka Bentuk** pada halaman ini, kemudian pilih Fail › Buka dan pilih fail, lalu pergi ke halaman yang dikehendaki."
+    },
+    {
+      "title": "Pilih SVG",
+      "text": "Tekan **Eksport** dan pilih **SVG** (Vektor boleh sunting). Tetapkan Halaman kepada **Halaman semasa** atau **Semua**."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport** dan pilih tempat simpanan. Satu halaman menghasilkan `.svg`; beberapa halaman menghasilkan ZIP fail SVG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bentuk sebagai laluan sebenar dengan isian, kecerunan, garis luar dan bayangnya."
+    },
+    {
+      "text": "Teks sebagai teks SVG sebenar dengan fail fon yang diperlukan terbenam, supaya kelihatan sama pada komputer lain."
+    },
+    {
+      "text": "Imej yang dipangkas seperti pada halaman, jadual dan carta."
+    },
+    {
+      "text": "Kawalan borang, dilukis dengan label dan keadaan awalnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elemen video dan audio ditinggalkan; pemain terbenam menjadi pemegang tempat."
+    },
+    {
+      "text": "Animasi tidak dieksport; halaman pegun."
+    },
+    {
+      "text": "Fon yang tidak dapat dibenamkan dinamakan dalam notis selepas eksport; peranti lain mungkin memaparkan fon berbeza."
+    },
+    {
+      "text": "Halaman dalam ZIP dinamakan mengikut nombor dan nama halaman, contohnya `01-cover.svg`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa fail SVG saya besar?",
+      "a": "Ia membawa fail fon yang diperlukan oleh teks dan imejnya, jadi berdiri sendiri. Reka bentuk dengan foto lebih sesuai sebagai PNG atau JPG."
+    },
+    {
+      "q": "Adakah SVG mengekalkan penapis imej dan bucu bulat saya?",
+      "a": "Ya. Penapis imej ditulis sebagai nombor dalam SVG; imej mengekalkan bucu dan pemangkasannya."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

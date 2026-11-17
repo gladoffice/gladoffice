@@ -1,0 +1,51 @@
+{
+  "title": "HEIC na PDF zdarma, bez nahrávání | GladOffice",
+  "description": "Vlož fotografie HEIC z iPhone do PDF na vlastním zařízení, jednu na stránku podle obrázku či A4 nebo Letter. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod HEIC na PDF",
+  "lead": "Převeď jednu či více fotografií z iPhone na jediné PDF, jednu na stránku, bez předchozího převodu na JPG.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převádět HEIC na PDF",
+    "text": "iPhone ukládá HEIC, který mnoho formulářů a počítačů Windows nepřijímá. Vyfotografované účtenky, podepsané stránky a doklady se obvykle požadují jako jedno PDF."
+  },
+  "steps": [
+    {
+      "title": "Otevři Sloučit soubory",
+      "text": "Stiskni **Otevřít PDF** na této stránce a zvol Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF."
+    },
+    {
+      "title": "Přidej fotografie",
+      "text": "Stiskni **Přidat soubory…** nebo přetáhni `.heic` či `.heif` do dialogu a seřaď řádky tažením. V části Obrázky vyber **Přizpůsobit obrázku**, **A4** nebo **Letter**."
+    },
+    {
+      "title": "Vytvoř a ulož",
+      "text": "Stiskni **Vytvořit PDF**. Nové PDF se otevře na nové kartě; ulož je přes Soubor › Uložit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Plné rozlišení** každé fotografie a pořadí řádků, jedna stránka na fotografii."
+    },
+    {
+      "text": "**Tvé fotografie**: HEIC se pouze čtou, nikdy nemění."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**HEIC potřebuje dekodér prohlížeče.** GladOffice používá dekodér HEVC prohlížeče či systému: Safari a Chrome nebo Edge na Windows a macOS. Jinde, například ve Firefox či Linux, se fotografie nepřidá a dialog uvede důvod."
+    },
+    {
+      "text": "**Fotografie se ukládá jako pixely**, ne jako komprimovaná data HEIC, takže PDF bývá větší než soubory HEIC."
+    },
+    {
+      "text": "Při **Přizpůsobit obrázku** odpovídá stránka fotografii při 96 pixelech na palec; fotografie z iPhone široká 4032 pixelů vytvoří stránku širokou 42 palců. Pro tisk vyber A4 nebo Letter."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "convert/heic-to-png",
+    "formats/heic",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Converti EPUB in Word (DOCX) gratis | GladOffice",
+  "description": "Converti un e-book EPUB in un documento Word modificabile nel browser. Ogni capitolo diventa un Titolo 1 con testo, elenchi, tabelle e immagini. Gratis.",
+  "h1": "Converti EPUB in Word",
+  "lead": "Trasforma un EPUB in un DOCX modificabile oppure aprilo direttamente nell'app Documento. Ogni capitolo diventa un Titolo 1 seguito da testo e immagini.",
+  "app": "ebook",
+  "why": {
+    "h2": "Perché convertire EPUB in Word",
+    "text": "Un e-book è fatto per leggere, non per modificare. Come documento Word puoi correggere il testo, citarlo, riformattarlo o riutilizzarlo nel tuo lavoro, in qualsiasi elaboratore di testo."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo EPUB",
+      "text": "Premi **Apri E-book** su questa pagina, poi scegli il file `.epub` oppure trascinalo nella finestra di GladOffice."
+    },
+    {
+      "title": "Salva come Word oppure modificalo ora",
+      "text": "Scegli File › Salva con nome e seleziona **Documento Word (.docx)**. Per modificarlo subito, premi invece **Modifica come documento**: il libro si apre come nuovo documento nell'[app Documento](apps/doc)."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Salva il DOCX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni capitolo come Titolo 1, con titolo ricavato dall'indice o dalla prima intestazione."
+    },
+    {
+      "text": "Titoli, paragrafi, elenchi e tabelle all'interno dei capitoli."
+    },
+    {
+      "text": "Immagini JPEG, PNG e GIF; le immagini WebP e AVIF diventano PNG per essere visualizzate in Word."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Font, colori, spaziatura e impaginazione del libro non vengono conservati. Il testo passa attraverso Markdown prima di arrivare in Word, quindi adotta gli stili predefiniti del documento."
+    },
+    {
+      "text": "Un secondo Titolo 1 all'interno di un capitolo diventa Titolo 2, così ogni capitolo ha un solo Titolo 1."
+    },
+    {
+      "text": "Le immagini SVG vengono omesse e le altre immagini non accettate da Word sono sostituite dal testo alternativo."
+    },
+    {
+      "text": "La copertina compare solo se un capitolo la mostra e non c'è una pagina d'indice."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Converte libri EPUB con DRM?",
+      "a": "No. I libri protetti vengono rifiutati all'apertura con il messaggio \"Questo libro è protetto (DRM) e non può essere aperto\"."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

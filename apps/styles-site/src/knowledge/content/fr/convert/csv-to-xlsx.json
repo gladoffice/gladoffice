@@ -1,0 +1,79 @@
+{
+  "title": "CSV en Excel XLSX gratuit, zéros initiaux gardés | GladOffice",
+  "description": "Transformez un CSV en classeur Excel dans votre navigateur. Séparateur et encodage détectés, codes avec zéros initiaux conservés, un million de lignes.",
+  "h1": "Convertir CSV en XLSX",
+  "lead": "Ouvrez un CSV comme feuille, ajoutez des formules, une mise en forme et des graphiques, puis enregistrez un classeur Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir CSV en XLSX",
+    "text": "Un CSV ne contient que des valeurs. Pour conserver des formules, largeurs de colonnes, couleurs, filtres, graphiques ou une deuxième feuille, il faut un format de classeur. XLSX est utilisé par Excel et la plupart des tableurs."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre CSV",
+      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.csv` dans la fenêtre. Le séparateur et le jeu de caractères sont détectés automatiquement."
+    },
+    {
+      "title": "Choisissez Enregistrer sous",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans la liste **Type**, sélectionnez Classeur Excel (.xlsx)."
+    },
+    {
+      "title": "Enregistrez le classeur",
+      "text": "Choisissez l’emplacement. L’onglet rouvre le nouveau `.xlsx`, qui reçoit les enregistrements suivants."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jusqu’à 1,048,576 lignes et 16,384 colonnes, comme dans Excel."
+    },
+    {
+      "text": "Les codes avec des zéros initiaux (`007`), les valeurs précédées de `+` et les entiers de plus de 15 chiffres restent du texte au lieu de devenir des nombres."
+    },
+    {
+      "text": "Les nombres ordinaires, y compris décimaux et exposants comme `1.5e3`, deviennent des nombres utilisables dans les calculs."
+    },
+    {
+      "text": "Le texte en anciens jeux de caractères chinois, japonais, coréens et d’Europe occidentale est converti en Unicode."
+    },
+    {
+      "text": "Les champs entre guillemets contenant des virgules ou des sauts de ligne."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les dates sont lues comme du texte, pas comme des dates, et conservent donc exactement leur forme d’origine."
+    },
+    {
+      "text": "Les lignes au-delà de 1,048,576 et colonnes au-delà de 16,384 ne sont pas ouvertes ; l’application le signale à l’ouverture."
+    },
+    {
+      "text": "Les nombres d’autres conventions régionales, comme `1.234,5`, restent du texte."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrer un CSV enrichi",
+      "paragraphs": [
+        "Si vous modifiez un `.csv` et appuyez sur Enregistrer, l’application écrit de nouveau un CSV. Si la feuille contient des formules, une mise en forme ou d’autres feuilles, une boîte de dialogue demande d’abord votre choix : **Enregistrer en CSV** ne garde que les valeurs ; **Enregistrer en .xlsx** crée un classeur et le rouvre dans l’onglet.",
+        "Si vous voulez toujours du CSV, cochez **Ne plus demander** dans cette boîte de dialogue."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quelle taille de CSV puis-je convertir ?",
+      "a": "Jusqu’à 1,048,576 lignes par feuille. À titre indicatif, un CSV de 45 MB contenant un million de lignes a affiché ses premières cellules après 6 à 8 secondes dans Chrome, puis a pu être enregistré et rouvert."
+    },
+    {
+      "q": "Puis-je plutôt ajouter un CSV à un classeur existant ?",
+      "a": "Oui. Dans le classeur, sélectionnez une cellule et choisissez Données › À partir d’un fichier texte/CSV. Cette commande importe au plus 50,000 cellules à l’emplacement sélectionné."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

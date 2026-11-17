@@ -1,0 +1,73 @@
+{
+  "title": "PNG kostenlos im Browser in JPG umwandeln | GladOffice",
+  "description": "Wandle PNG auf deinem Gerät in kleinere JPGs um. Transparente Bereiche werden weiß, die Qualität wählst du. Kostenlos, ohne Upload oder Konto. Anleitung.",
+  "h1": "PNG in JPG umwandeln",
+  "lead": "Erstelle eine kleinere JPG aus einem PNG-Screenshot, Scan oder Foto.",
+  "app": "image",
+  "why": {
+    "h2": "Warum PNG in JPG umwandeln?",
+    "text": "PNG erhält jeden Pixel exakt, wodurch Fotos und Scans groß werden. JPG komprimiert Fotos viel stärker, und manche Formulare und Uploadseiten akzeptieren nur JPG. Behalte PNG für Screenshots mit Text, Logos und alles mit transparenten Bereichen."
+  },
+  "steps": [
+    {
+      "title": "Die PNG öffnen",
+      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.png`-Datei. Vor dem Umwandeln kannst du sie zuschneiden oder Bereiche übermalen."
+    },
+    {
+      "title": "Als JPEG speichern",
+      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücke **OK** und wähle den Speicherort."
+    },
+    {
+      "title": "An der JPG weiterarbeiten",
+      "text": "Der Tab zeigt jetzt die neue `.jpg`-Datei, und das nächste Speichern schreibt in diese Datei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die Farben aller deckenden Pixel, abgesehen von kleinen Änderungen durch die JPEG-Komprimierung."
+    },
+    {
+      "text": "Alles, was du vor dem Speichern in der App Bild geändert hast: Zuschnitt, Malen, Text und andere Ebenen. Sichtbare Ebenen werden zu einem JPG-Bild zusammengefügt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transparente und halbtransparente Bereiche werden mit Weiß gefüllt, da JPEG keine Transparenz unterstützt."
+    },
+    {
+      "text": "JPEG-Komprimierung ist bei jeder Qualität verlustbehaftet. An scharfen Text- und Linienkanten können leichte Blöcke oder Säume entstehen, stärker bei niedriger Qualität."
+    },
+    {
+      "text": "Eine PNG mit 16 Bit pro Kanal wird mit 8 Bit gespeichert, mehr unterstützt JPEG nicht."
+    },
+    {
+      "text": "In der PNG gespeicherter Text (Titel, Autor, Software) wird nicht in die JPG übernommen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wann PNG die bessere Wahl ist",
+      "paragraphs": [
+        "Ein Screenshot mit Text, ein Diagramm oder ein Logo ist als PNG oft kleiner als als JPG und bleibt vollständig scharf. Ein Bild mit transparentem Hintergrund verliert in JPG seine Transparenz. Behalte dafür die PNG oder probiere WebP, das kleiner ist und Transparenz bewahrt: siehe [PNG in WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich die Datei stattdessen von .png in .jpg umbenennen?",
+      "a": "Umbenennen wandelt das Bild nicht um. GladOffice speichert ein Bild nicht unter der Erweiterung eines anderen Formats; wähle das Format stattdessen unter **Dateityp**."
+    },
+    {
+      "q": "Kann ich auch die Pixelmaße verkleinern?",
+      "a": "Ja. Wähle vor dem Speichern Bild › Bildgröße… und lege eine neue Breite und Höhe in Pixeln oder als Prozentwert fest. Du kannst das Bild auch zuschneiden."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-png",
+    "convert/png-to-webp",
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/png",
+    "formats/jpg"
+  ]
+}

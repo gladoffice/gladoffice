@@ -1,0 +1,77 @@
+{
+  "title": "Convertir WAV a MP3 gratis, sin subir archivos | GladOffice",
+  "description": "Convierte WAV a MP3 en tu dispositivo: estéreo, 192 kbit/s y frecuencia conservada. Gratis, sin subir archivos ni cuenta. Pasos, cambios y respuestas.",
+  "h1": "Convertir WAV a MP3",
+  "lead": "Reduce una grabación WAV grande para poder enviarla o publicarla.",
+  "app": "audio",
+  "why": {
+    "h2": "Por qué convertir WAV a MP3",
+    "text": "WAV guarda cada muestra sin compresión: unos 10 MB por minuto de sonido estéreo con calidad CD. MP3 a 192 kbit/s ocupa unos 1.4 MB por minuto y se reproduce en casi cualquier dispositivo, por lo que es habitual para compartir, pódcast y webs."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo WAV",
+      "text": "Pulsa **Abrir Audio** en esta página, elige Archivo › Abrir… y selecciona el `.wav`."
+    },
+    {
+      "title": "Guarda como MP3",
+      "text": "Elige Archivo › Guardar como, selecciona **Audio MP3 (.mp3)** en Tipo y guarda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La duración completa, sin silencio añadido al principio ni al final: el MP3 registra retardo y relleno del codificador para que el reproductor los recorte."
+    },
+    {
+      "text": "Una frecuencia de muestreo de 32, 44.1 o 48 kHz."
+    },
+    {
+      "text": "Ambos canales de un WAV estéreo."
+    },
+    {
+      "text": "Tus ediciones: el MP3 guardado es la mezcla de todas las pistas con su volumen, Silencio y Solo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 tiene pérdidas. Se codifica a 192 kbit/s constantes y parte del detalle se pierde definitivamente."
+    },
+    {
+      "text": "Cualquier otra frecuencia, como 96 kHz, se remuestrea a 48 kHz."
+    },
+    {
+      "text": "Un WAV mono pasa a MP3 estéreo con el mismo sonido en ambos canales."
+    },
+    {
+      "text": "Un WAV de más de dos canales conserva solo los dos primeros."
+    },
+    {
+      "text": "La profundidad de un WAV de 24 bits o coma flotante no se conserva: MP3 no tiene profundidad de bits propia."
+    },
+    {
+      "text": "Las etiquetas WAV, como un título en un bloque `LIST`, no se escriben en MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "El codificador MP3",
+      "paragraphs": [
+        "Audio usa su propio codificador MP3 pequeño, compilado para WebAssembly y cargado desde el sitio de GladOffice la primera vez que guardas MP3. Se ejecuta en segundo plano para que el editor siga respondiendo mientras se codifica un archivo largo. Funciona en todos los navegadores actuales."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/wav-to-flac",
+    "convert/wav-to-m4a",
+    "convert/flac-to-mp3",
+    "formats/wav",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo unir varios WAV en un MP3?",
+      "a": "Sí. Abre el primero, pulsa Unir para añadir cada siguiente al final y guarda como MP3."
+    }
+  ]
+}

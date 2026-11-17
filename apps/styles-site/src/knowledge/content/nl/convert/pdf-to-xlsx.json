@@ -1,0 +1,73 @@
+{
+  "title": "PDF gratis naar Excel omzetten, zonder upload | GladOffice",
+  "description": "Zet PDF-tabellen op je eigen apparaat om naar Excel-cellen. Getallen, percentages en bedragen worden echte getallen. Gratis, in je browser, zonder upload.",
+  "h1": "PDF naar Excel omzetten",
+  "lead": "Haal tabellen uit een PDF en zet ze in een `.xlsx`-werkmap waarin je kunt sorteren en rekenen.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom PDF naar Excel omzetten",
+    "text": "Bankafschriften, prijslijsten en rapporten komen vaak als PDF. Hun tabellen handmatig overnemen is traag en foutgevoelig. In een spreadsheet kun je de getallen sorteren, filteren en optellen."
+  },
+  "steps": [
+    {
+      "title": "Je PDF openen",
+      "text": "Druk op **PDF openen** op deze pagina, kies vervolgens **PDF openen** of sleep het `.pdf`-bestand op het venster."
+    },
+    {
+      "title": "Omzetten naar Excel",
+      "text": "Kies Omzetten › Naar Excel. Je ziet welke pagina wordt omgezet en kunt annuleren."
+    },
+    {
+      "title": "De werkmap opslaan",
+      "text": "Kies waar je `<name>.xlsx` wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabellen worden celrasters met samengevoegde cellen, randen en celvullingen."
+    },
+    {
+      "text": "Getallen, percentages en bedragen met een valutateken worden echte getallen met een bijpassende getalnotatie, zodat formules ermee werken."
+    },
+    {
+      "text": "Codes met voorloopnullen, telefoonnummers en datums blijven tekst, precies zoals afgedrukt."
+    },
+    {
+      "text": "Tekst buiten de tabellen, in kolom A, in paginavolgorde."
+    },
+    {
+      "text": "Herhaalde paginakop- en voetteksten, als afdrukkop- en voettekst van elk werkblad."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elke pagina wordt een eigen werkblad, met de naam Pagina 1, Pagina 2 enzovoort."
+    },
+    {
+      "text": "Een afschrift waarvan de tabel over meerdere pagina's doorloopt met dezelfde kolommen komt op één werkblad, zonder de herhaalde koprij."
+    },
+    {
+      "text": "Gescande pagina's worden niet herkend: zo'n pagina krijgt een notitie van één regel in plaats van cellen. Voer eerst Omzetten › Tekst herkennen uit."
+    },
+    {
+      "text": "Afbeeldingen, grafieken en tekeningen worden weggelaten en totalen zijn gewone getallen, geen formules."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Hoe tabellen worden gevonden",
+      "paragraphs": [
+        "Een PDF bevat geen tabellen, alleen tekst en lijnen op posities op de pagina. De converter vindt een tabel aan de getekende randen of, als er geen randen zijn, aan tekst die in kolommen is uitgelijnd. Hij mist liever een tabel dan gewone tekst in cellen op te knippen, dus een losjes opgemaakte tabel kan als tekstregels in kolom A blijven staan.",
+        "Als een PDF helemaal geen tabel bevat, staat de tekst ervan in kolom A van de werkmap."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

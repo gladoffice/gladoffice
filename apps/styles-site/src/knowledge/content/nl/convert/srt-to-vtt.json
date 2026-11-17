@@ -1,0 +1,82 @@
+{
+  "title": "SRT gratis naar VTT-ondertitels, zonder upload | GladOffice",
+  "description": "Zet SubRip .srt-ondertitels om naar WebVTT .vtt voor HTML5-videospelers. Gratis, in je browser, zonder upload. Tijden, cursief en regeleinden blijven behouden.",
+  "h1": "SRT naar VTT omzetten",
+  "lead": "Zet SubRip-ondertitels om naar WebVTT, het ondertitelformaat dat webbrowsers met het HTML-element `<track>` afspelen. De timing en tekst blijven hetzelfde.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom SRT naar VTT omzetten",
+    "text": "SRT is het meestgebruikte ondertitelbestand, maar browsers spelen het niet af op een webpagina. Het HTML-element `<track>` leest WebVTT, dus een video op een website heeft ondertitels als `.vtt` nodig."
+  },
+  "steps": [
+    {
+      "title": "Je SRT-bestand openen",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.srt`-bestand of sleep het op het venster."
+    },
+    {
+      "title": "Opslaan als VTT",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **WebVTT-ondertitels (.vtt)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "De VTT wordt als nieuw bestand geschreven; het tabblad blijft op je SRT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elk ondertitelblok met zijn begin- en eindtijd, tot op de milliseconde."
+    },
+    {
+      "text": "De tekst, inclusief regeleinden binnen een ondertitelblok."
+    },
+    {
+      "text": "Cursief, vet en onderstrepen: `<i>`, `<b>` en `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het bestand begint met de regel `WEBVTT` die WebVTT vereist."
+    },
+    {
+      "text": "Tijden gebruiken een punt vóór de milliseconden: `00:00:01,000` wordt `00:00:01.000`."
+    },
+    {
+      "text": "Ondertitelnummers worden weggelaten. Ze zijn optioneel in WebVTT."
+    },
+    {
+      "text": "`<font color>` en andere tags worden verwijderd, waardoor kleuren verloren gaan. De tekst erin blijft."
+    },
+    {
+      "text": "Positiecodes zoals `{\\an8}` worden niet omgezet en blijven in de tekst. Verwijder ze of stel handmatig een `line:`-positie voor het ondertitelblok in."
+    },
+    {
+      "text": "Het bestand wordt als UTF-8 geschreven, ongeacht de codering van de SRT."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Oude SRT-bestanden met andere coderingen",
+      "paragraphs": [
+        "Veel SRT-bestanden zijn opgeslagen in een oudere codering zoals Windows-1252, GB18030 of Big5. De Code & tekst-app detecteert de codering bij het openen en toont die in de statusbalk. Als de letters verkeerd lijken, gebruik je de coderingskiezer in de statusbalk om het bestand vóór het omzetten met de juiste codering te heropenen. Het VTT-bestand is altijd UTF-8, zoals browsers verwachten."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Hoe gebruik ik het VTT-bestand op een webpagina?",
+      "a": "Voeg een element `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` toe binnen je `<video>`-element. De browser toont de ondertitelblokken op hun tijden."
+    },
+    {
+      "q": "Wat als mijn SRT-bestand een ongeldig ondertitelblok bevat?",
+      "a": "Een blok zonder geldige tijdregel wordt overgeslagen. De andere ondertitelblokken worden omgezet."
+    }
+  ],
+  "related": [
+    "convert/vtt-to-srt",
+    "formats/srt",
+    "formats/vtt",
+    "formats/mp4",
+    "apps/video",
+    "apps/text"
+  ]
+}

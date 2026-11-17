@@ -1,0 +1,81 @@
+{
+  "title": "Tukar XML kepada JSON percuma dalam pelayar | GladOffice",
+  "description": "Tukar XML kepada JSON dengan atribut sebagai kunci @name dan unsur berulang sebagai tatasusunan. Percuma, tanpa muat naik. Peraturan pemetaan dan pembuangan.",
+  "h1": "Tukar XML kepada JSON",
+  "lead": "Tukar fail XML, suapan atau eksport kepada JSON untuk skrip atau aplikasi web. Pemetaan mengikuti peraturan tetap yang ditunjukkan di bawah.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa tukar XML kepada JSON",
+    "text": "Banyak sistem lama, suapan dan eksport menghasilkan XML, manakala kebanyakan API web dan kod JavaScript menggunakan JSON. Penukaran mengelakkan anda perlu menelusuri pepohon XML dalam kod."
+  },
+  "steps": [
+    {
+      "title": "Buka fail XML anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.xml`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai JSON",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **JSON (.json)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "JSON ditulis sebagai fail baharu; tab kekal pada XML anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Unsur akar, sebagai satu-satunya kunci objek JSON."
+    },
+    {
+      "text": "Atribut, sebagai kunci yang bermula dengan `@`: `id=\"1\"` menjadi `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Unsur anak mengikut nama. Unsur dengan nama sama menjadi tatasusunan."
+    },
+    {
+      "text": "Teks, sebagai rentetan biasa bagi unsur yang hanya mengandungi teks, atau sebagai `#text` di sebelah atribut dan anak."
+    },
+    {
+      "text": "Bahagian CDATA, sebagai sebahagian teks unsur."
+    },
+    {
+      "text": "Awalan ruang nama dalam nama, seperti `dc:title`, dan atribut `xmlns` sebagai kunci `@xmlns`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap nilai ialah rentetan. `<count>3</count>` menjadi `\"3\"`, bukan nombor 3."
+    },
+    {
+      "text": "Komen, arahan pemprosesan dan pengisytiharan jenis dokumen dibuang."
+    },
+    {
+      "text": "Ruang dan pemisah baris di sekeliling teks dipangkas."
+    },
+    {
+      "text": "Dalam kandungan bercampur, seperti perenggan dengan `<b>` di dalamnya, bahagian teks digabungkan menjadi satu `#text` dan kedudukannya antara unsur anak hilang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Satu unsur atau tatasusunan",
+      "paragraphs": [
+        "Unsur yang muncul sekali menjadi objek atau rentetan. Apabila nama sama muncul dua kali atau lebih di bawah satu induk, ia menjadi tatasusunan. Jadi dua fail XML dengan struktur sama boleh menghasilkan JSON berbeza: senarai dengan satu `<book>` memberikan objek, senarai dengan dua memberikan tatasusunan. Kod yang membaca JSON patut menerima kedua-duanya."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Apa berlaku jika XML tidak terbentuk dengan baik?",
+      "a": "Tiada apa ditulis. Baris status menunjukkan `Tidak disimpan sebagai JSON:` dengan mesej penghurai pelayar yang menamakan baris dan lajur."
+    }
+  ]
+}

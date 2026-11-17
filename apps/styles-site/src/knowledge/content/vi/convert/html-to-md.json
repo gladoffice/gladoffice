@@ -1,0 +1,83 @@
+{
+  "title": "Đổi HTML sang Markdown miễn phí, không tải ngoài | GladOffice",
+  "description": "Chuyển HTML thành Markdown gọn: giữ tiêu đề, danh sách, liên kết, bảng; bỏ kiểu và tập lệnh. Miễn phí trong trình duyệt, không tải tài nguyên ngoài.",
+  "h1": "Đổi HTML sang Markdown",
+  "lead": "Chuyển trang web đã lưu hoặc bản xuất HTML thành Markdown cho ghi chú, tài liệu hoặc trang tĩnh. Tập lệnh không chạy, tài nguyên được trang nêu không được tải.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi HTML sang Markdown",
+    "text": "HTML xuất từ trang web, wiki và hệ thống nội dung đầy mã đánh dấu. Markdown giữ chữ và cấu trúc ở dạng dễ đọc, sửa tay, được công cụ tài liệu và trình tạo trang tĩnh nhận."
+  },
+  "steps": [
+    {
+      "title": "Mở HTML",
+      "text": "Thả `.html` vào cửa sổ GladOffice hoặc chọn Tệp › Mở…. Tệp mở trong Mã & Văn bản, hiển thị nguồn."
+    },
+    {
+      "title": "Mở trong ứng dụng Tài liệu",
+      "text": "Chọn Tệp › Mở bằng › Tài liệu. Trang mở lại thành tài liệu."
+    },
+    {
+      "title": "Lưu thành Markdown",
+      "text": "Chọn Tệp › Lưu thành…, rồi **Markdown (.md)** trong Lưu dưới dạng."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Markdown được ghi thành tệp mới; thẻ vẫn ở HTML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tiêu đề, đoạn, chữ đậm, nghiêng và mã nội dòng."
+    },
+    {
+      "text": "Danh sách, trích dẫn, khối mã và bảng."
+    },
+    {
+      "text": "Liên kết cùng địa chỉ."
+    },
+    {
+      "text": "Ảnh lưu trong trang bằng địa chỉ `data:`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bỏ định kiểu: phần tử `<style>`, biểu định kiểu liên kết, thuộc tính `style` và `class`."
+    },
+    {
+      "text": "Tập lệnh, khung, biểu mẫu, nút, video, âm thanh, khung vẽ và SVG nội dòng bị loại bỏ."
+    },
+    {
+      "text": "Ảnh liên kết bằng đường dẫn hoặc địa chỉ web thành văn bản thay thế. Không tải gì xuống."
+    },
+    {
+      "text": "Bố trí CSS như cột, thẻ nội dung và màu thành văn bản thuần theo thứ tự đọc."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bảng có ô gộp",
+      "paragraphs": [
+        "Bảng Markdown không có ô gộp. Trang dùng `colspan` hoặc `rowspan` trong bảng không mở trong ứng dụng Tài liệu nên không chuyển cách này được. Bỏ ô gộp trong Mã & Văn bản trước, hoặc tách bảng thành các bảng đơn giản hơn."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chuyển trang web bằng địa chỉ không?",
+      "a": "Không. Lưu trang thành `.html` trong trình duyệt trước rồi mở tệp đó."
+    },
+    {
+      "q": "Vì sao HTML không mở trong ứng dụng Tài liệu?",
+      "a": "Lý do phổ biến nhất là bảng có ô gộp mà Markdown không chứa được. Trang quá lớn hoặc lồng quá sâu cũng bị từ chối."
+    }
+  ],
+  "related": [
+    "convert/md-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/md",
+    "apps/doc",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "title": "Đổi MP4 sang MP3 miễn phí trong trình duyệt | GladOffice",
+  "description": "Lấy tiếng MP4 lưu thành MP3 trên thiết bị, cắt trước nếu muốn. Stereo 192 kbit/s. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi MP4 sang MP3",
+  "lead": "Lưu tiếng video, bài nói đã ghi hoặc đoạn phim thành MP3.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao đổi MP4 sang MP3",
+    "text": "Bạn có thể chỉ cần tiếng: bài giảng nghe trên đường, phỏng vấn để chép lời hoặc bài hát từ bản thu của mình. MP3 phát gần như mọi thiết bị và nhỏ hơn video nhiều."
+  },
+  "steps": [
+    {
+      "title": "Nhập tiếng video",
+      "text": "Bấm **Mở Âm thanh** trên trang này, rồi bấm **Nhập âm thanh** và chọn `.mp4`. Tiếng thành rãnh có dạng sóng."
+    },
+    {
+      "title": "Cắt nếu muốn",
+      "text": "Chọn đoạn trên dạng sóng rồi dùng **Cắt giữ** để chỉ giữ đoạn đó, hoặc **Xóa** để bỏ."
+    },
+    {
+      "title": "Lưu thành MP3",
+      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh MP3 (.mp3)** trong Lưu dưới dạng rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ thời lượng tiếng hoặc đoạn đã giữ."
+    },
+    {
+      "text": "Stereo giữ stereo; rãnh mono ghi vào cả hai kênh."
+    },
+    {
+      "text": "Tần số lấy mẫu 32, 44.1 hoặc 48 kHz. Âm thanh nhập lấy tần số 48 kHz của tài liệu mới."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bỏ hình: MP3 chỉ chứa tiếng."
+    },
+    {
+      "text": "MP3 mã hóa cố định 192 kbit/s. Tiếng trong video đã nén nên lần nén thứ hai mất thêm một chút."
+    },
+    {
+      "text": "Âm thanh vòm chỉ giữ hai kênh đầu, trước trái và phải. Lời nói ở kênh giữa phim 5.1 bị mất."
+    },
+    {
+      "text": "Tiêu đề, nghệ sĩ và ảnh bìa không ghi vào MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Đang xem video?",
+      "paragraphs": [
+        "`.mp4` mở trong GladOffice phát ở [ứng dụng Video](apps/video). Chọn Tệp › Mở bằng › Âm thanh tại đó, cùng tệp mở trong Âm thanh với tần số lấy mẫu riêng. Lưu MP3 từ đó; mở cách này MP3 lấy tên video. Cũng dùng được với `.mov`, `.m4v` mà Nhập âm thanh không liệt kê."
+      ]
+    },
+    {
+      "h2": "Trình duyệt giải mã tiếng",
+      "paragraphs": [
+        "Ứng dụng Âm thanh dùng bộ giải mã trình duyệt để đọc tiếng video. Tệp có tiếng không giải mã được báo \"Trình duyệt này không thể giải mã\" cùng tên tệp. Bộ mã hóa MP3 đi kèm GladOffice, chạy trong mọi trình duyệt có WebAssembly."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/mp3",
+    "apps/video"
+  ],
+  "faq": [
+    {
+      "q": "Tính năng có tải video từ trang web không?",
+      "a": "Không. Chỉ xử lý tệp video đã có trên thiết bị."
+    }
+  ]
+}

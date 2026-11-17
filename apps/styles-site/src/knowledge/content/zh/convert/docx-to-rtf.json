@@ -1,0 +1,67 @@
+{
+  "title": "免费在线将Word DOCX转为RTF富文本 | GladOffice",
+  "description": "将Word DOCX保存为富文本格式，供旧程序、WordPad或只接受RTF的系统使用。在浏览器中处理，无需上传或账号。",
+  "h1": "DOCX转RTF",
+  "lead": "将Word文档保存为几乎所有文字处理软件和许多旧系统都接受的富文本格式。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么将DOCX转为RTF",
+    "text": "一些旧程序、文档管理系统以及医疗或法律软件支持导入RTF，但不支持DOCX。WordPad和TextEdit可以打开RTF，其纯文本结构也便于其他软件读取。"
+  },
+  "steps": [
+    {
+      "title": "打开Word文件",
+      "text": "点击本页的**打开文档**，然后选择文件 › 打开…，或将`.docx`文件拖放到窗口中。"
+    },
+    {
+      "title": "另存为富文本格式",
+      "text": "选择文件 › 另存为…。在**保存类型**中选择富文本格式（.rtf），然后选择保存位置。首次使用时，文档转换器会下载约35 MB。只有转换器能在浏览器中运行时，列表才会显示RTF。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "由LibreOffice写入RTF的文本及其字体、字号、强调、颜色、段落格式和表格。"
+    },
+    {
+      "text": "图像，以十六进制文本写入文件。"
+    },
+    {
+      "text": "以`{\\rtf`开头的标准RTF文件，重新打开后文本仍在。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "文档含图像时，RTF通常比DOCX大数倍，因为RTF不压缩图像。"
+    },
+    {
+      "text": "RTF无法描述的较新Word功能会被简化或省略，转换器目前不会列出这些内容。"
+    },
+    {
+      "text": "受密码保护的Word文件保存为RTF后不再带密码。"
+    },
+    {
+      "text": "不保存宏，因为RTF无法存储宏。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF还是纯文本",
+      "paragraphs": [
+        "如果其他程序只需要文字，[DOCX转TXT](convert/docx-to-txt)可生成更小的文件，也不需要转换器。需要保留字体、粗体和表格时请选择RTF。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "转换后点击保存还会写入RTF吗？",
+      "a": "会。另存为后，选项卡编辑RTF文件，每次保存都通过转换器再次写入RTF。"
+    }
+  ],
+  "related": [
+    "convert/rtf-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-txt",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Đổi AZW3 sang PDF miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi sách Kindle AZW3, AZW không DRM sang PDF trên thiết bị: trang A5, văn bản chọn được, chương bắt đầu trang mới. Miễn phí, không tài khoản.",
+  "h1": "Đổi AZW3 sang PDF",
+  "lead": "Chuyển sách Kindle AZW3 hoặc AZW thành PDF để đọc, in hoặc chia sẻ ở mọi nơi.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi AZW3 sang PDF",
+    "text": "Ngoài thiết bị và ứng dụng Kindle, ít chương trình mở AZW3. PDF mở trong mọi trình duyệt, trên mọi điện thoại hay máy tính, và giữ nguyên trang khi in."
+  },
+  "steps": [
+    {
+      "title": "Chọn AZW3",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.azw3` hoặc `.azw`, hoặc thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Lưu thành PDF",
+      "text": "Chọn Tệp › Lưu thành và chọn **Tài liệu PDF (.pdf)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi chương, mỗi chương bắt đầu trên trang mới."
+    },
+    {
+      "text": "Chữ dưới dạng văn bản có thể chọn và tìm kiếm."
+    },
+    {
+      "text": "Ảnh, tiêu đề, danh sách, bảng, chữ đậm và nghiêng."
+    },
+    {
+      "text": "Tiêu đề, tác giả và ngôn ngữ trong thuộc tính PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Phông nhúng và kiểu riêng của AZW3 không được dùng: PDF dùng Carlito, chữ đen nền trắng, trang A5."
+    },
+    {
+      "text": "Mỗi trang còn được lưu thành ảnh khoảng 192 dpi, làm tệp lớn hơn."
+    },
+    {
+      "text": "Mục lục sách không trở thành dấu trang PDF và liên kết không bấm được."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chuyển sách Kindle đã mua không?",
+      "a": "Thường không. Sách Kindle Store có DRM hoặc ở dạng KFX; GladOffice từ chối cả hai: \"Sách này được bảo vệ (DRM) và không thể mở\" hoặc \"Không hỗ trợ sách KFX\"."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/mobi-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/azw3",
+    "formats/pdf"
+  ]
+}

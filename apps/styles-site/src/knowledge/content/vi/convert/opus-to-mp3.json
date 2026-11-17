@@ -1,0 +1,71 @@
+{
+  "title": "Đổi OPUS sang MP3 miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi tin nhắn và bản ghi .opus thành MP3 trên thiết bị. Miễn phí, không tải lên hay tài khoản. Tần số 48 kHz, mono và dung lượng thay đổi ra sao.",
+  "h1": "Đổi OPUS sang MP3",
+  "lead": "Chuyển tin nhắn giọng nói hoặc bản ghi `.opus` thành MP3 phát trên mọi máy tính, điện thoại hay dàn âm thanh xe.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao đổi OPUS sang MP3",
+    "text": "Tin nhắn giọng nói và một số máy ghi lưu `.opus`. Nhiều trình phát, chương trình email, thiết bị cũ không phát Opus nhưng MP3 phát gần như mọi nơi."
+  },
+  "steps": [
+    {
+      "title": "Mở OPUS",
+      "text": "Bấm **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn `.opus`."
+    },
+    {
+      "title": "Chỉnh sửa nếu muốn",
+      "text": "Cắt khoảng dừng bằng Hiệu ứng › Xóa khoảng lặng hoặc làm giọng rõ hơn bằng Hiệu ứng › Giảm nhiễu."
+    },
+    {
+      "title": "Lưu thành MP3",
+      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh MP3 (.mp3)** trong Lưu dưới dạng rồi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ thời lượng tin nhắn."
+    },
+    {
+      "text": "Tần số 48 kHz mà Opus luôn giải mã."
+    },
+    {
+      "text": "Chỉnh sửa như xóa khoảng lặng."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Âm thanh giải mã rồi mã hóa lại MP3 192 kbit/s: bước mất dữ liệu thứ hai."
+    },
+    {
+      "text": "Tin nhắn mono thành MP3 stereo với tiếng giống nhau ở hai kênh."
+    },
+    {
+      "text": "Tin nhắn thoại thường có tốc độ bit thấp nên MP3 192 kbit/s thường lớn gấp nhiều lần `.opus`."
+    },
+    {
+      "text": "Thẻ trong phần đầu `OpusTags` không được chép."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nếu tệp không mở",
+      "paragraphs": [
+        "Ứng dụng Âm thanh giải mã Opus bằng trình duyệt. Nếu không được, thẻ báo \"Trình duyệt này không thể giải mã\" cùng tên tệp; thử trình duyệt hiện hành khác. `.opus` là tệp Ogg nên cũng áp dụng với `.ogg` chứa Opus."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/aac-to-mp3",
+    "formats/opus",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chuyển nhiều tin nhắn thành một MP3 không?",
+      "a": "Có. Mở tin đầu, bấm Nối để thêm từng tin tiếp theo vào cuối rồi lưu MP3."
+    }
+  ]
+}

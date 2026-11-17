@@ -1,0 +1,67 @@
+{
+  "title": "ODT를 DOCX로 무료 변환, LibreOffice 문서를 Word로 | GladOffice",
+  "description": "브라우저에서 LibreOffice의 OpenDocument 텍스트 파일을 Word DOCX로 변환하세요. 업로드, 계정, LibreOffice 설치가 필요 없습니다.",
+  "h1": "ODT를 DOCX로 변환",
+  "lead": "LibreOffice나 OpenOffice 문서를 Word 파일로 바꾸세요. WebAssembly용 LibreOffice로 변환합니다.",
+  "app": "doc",
+  "why": {
+    "h2": "ODT를 DOCX로 변환하는 이유",
+    "text": "ODT는 LibreOffice Writer의 기본 형식입니다. Word도 ODT를 열지만 복잡한 레이아웃은 달라질 수 있으며 많은 사무실, 학교, 업로드 양식은 DOCX를 요구합니다."
+  },
+  "steps": [
+    {
+      "title": ".odt 파일 열기",
+      "text": "이 페이지에서 **문서 열기**를 누른 뒤 파일 › 열기…를 선택하거나 `.odt` 파일을 창에 놓으세요. 문서 변환기가 시작되며 처음에는 약 35 MB를 다운로드하고 진행 상황을 표시합니다."
+    },
+    {
+      "title": "Word 문서로 저장",
+      "text": "파일 › 다른 이름으로 저장…을 선택하세요. **파일 형식**에서 Word 문서(.docx)를 고른 뒤 저장 위치를 선택하세요."
+    }
+  ],
+  "kept": [
+    {
+      "text": "LibreOffice가 DOCX로 쓰는 텍스트, 스타일, 표, 이미지, 머리글, 바닥글. 변환기는 대부분의 ODT 파일을 만든 것과 같은 LibreOffice입니다."
+    },
+    {
+      "text": "연 뒤 편집한 내용."
+    },
+    {
+      "text": "변경하지 않는 원본 `.odt`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "일부 프레임과 필드 유형처럼 ODF에만 있는 기능은 Word 형식에 정확히 대응하는 것이 없어 단순화될 수 있습니다."
+    },
+    {
+      "text": "변환기는 유지되지 않은 항목을 아직 나열하지 않습니다."
+    },
+    {
+      "text": "문서 앱이 직접 페이지를 배치하고 컴퓨터와 다른 글꼴을 사용할 수 있으므로 줄바꿈과 페이지 나누기 위치가 달라질 수 있습니다."
+    },
+    {
+      "text": "LibreOffice Basic 매크로는 가져오지 않습니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "원하면 ODT로 계속 편집하기",
+      "paragraphs": [
+        "편집하기 위해 반드시 변환할 필요는 없습니다. 문서 앱은 연 ODT에서 저장을 누르면 다시 ODT로 저장하므로 LibreOffice 파일로 작업하고 원래 형식으로 돌려줄 수 있습니다."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-odt",
+    "convert/doc-to-docx",
+    "convert/odt-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ],
+  "faq": [
+    {
+      "q": "DOCX가 Word에서 올바르게 열리나요?",
+      "a": "예. 저장한 파일은 일반 Word 패키지이며 저장할 때마다 마지막에 Office 호환성을 위한 복구 단계를 수행합니다. 변환 후 복잡한 레이아웃은 확인하세요."
+    }
+  ]
+}

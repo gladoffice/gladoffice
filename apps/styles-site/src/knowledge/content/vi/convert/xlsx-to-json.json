@@ -1,0 +1,78 @@
+{
+  "title": "Đổi Excel XLSX sang JSON miễn phí trong trình duyệt | GladOffice",
+  "description": "Lưu trang tính Excel thành mảng bản ghi JSON lấy hàng đầu làm khóa. Kết quả công thức và số đúng kiểu, không tải lên hay tài khoản. Hướng dẫn và giới hạn.",
+  "h1": "Đổi XLSX sang JSON",
+  "lead": "Đổi một trang tính của sổ Excel thành mảng JSON với mỗi hàng một đối tượng, sẵn sàng cho ứng dụng web hoặc tập lệnh.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi XLSX sang JSON",
+    "text": "Danh sách lưu trong Excel thường được đưa vào mã: danh sách sản phẩm, bản dịch, dữ liệu thử nghiệm, thiết lập. Chương trình đọc JSON trực tiếp, nhưng tệp `.xlsx` cần thư viện bảng tính để đọc."
+  },
+  "steps": [
+    {
+      "title": "Mở sổ làm việc",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xlsx` vào cửa sổ, sau đó nhấp thẻ trang tính mong muốn. JSON chứa một trang tính, là trang đang hoạt động."
+    },
+    {
+      "title": "Lưu thành JSON",
+      "text": "Chọn Tệp › Lưu thành… rồi chọn **JSON (.json)** trong danh sách **Lưu dưới dạng**."
+    },
+    {
+      "title": "Xác nhận và lưu",
+      "text": "Nếu sổ làm việc có công thức, định dạng hoặc trang tính khác, hộp thoại hỏi trước: nhấn **Lưu thành JSON**. Sau đó chọn nơi lưu. JSON được ghi thành tệp mới; thẻ vẫn ở sổ làm việc."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi hàng trong vùng đã dùng thành một đối tượng, với khóa là văn bản của hàng đầu tiên."
+    },
+    {
+      "text": "Kết quả mọi công thức, kể cả khi trang tính hiển thị công thức thay vì kết quả."
+    },
+    {
+      "text": "Số thành số JSON và TRUE, FALSE thành `true`, `false`."
+    },
+    {
+      "text": "Văn bản ở mọi ngôn ngữ, được ghi bằng UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ lưu trang tính đang hoạt động. Bỏ định dạng, ô hợp nhất, biểu đồ, ảnh và bản thân công thức."
+    },
+    {
+      "text": "Số được lưu theo giá trị, không theo cách ô hiển thị: `95.5%` thành `0.955`, và `1,200` thành `1200`."
+    },
+    {
+      "text": "Ngày tháng là số trong bảng tính nên được lưu thành số đó, số đếm ngày mà Excel dùng."
+    },
+    {
+      "text": "Ô trống bị bỏ khỏi đối tượng, còn hàng trống thành `{}`. Tiêu đề trống được đặt tên bằng chữ cái cột, tiêu đề lặp được đánh số (`Name 2`)."
+    },
+    {
+      "text": "Trang tính có JSON vượt 64 triệu ký tự không được lưu và ứng dụng báo quá lớn."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao Lưu thành JSON chưa sẵn sàng với sổ làm việc lớn?",
+      "a": "Sổ làm việc lớn tải các hàng ở chế độ nền. Lưu thành JSON đợi toàn bộ sổ được tải và sẽ thông báo nếu bạn thử sớm hơn."
+    },
+    {
+      "q": "Tôi có thể sửa JSON như bảng rồi lưu lại không?",
+      "a": "Có. Mở tệp `.json` bằng Tệp › Mở bằng › Bảng tính; tệp mở thành trang tính và Lưu tiếp tục ghi JSON."
+    },
+    {
+      "q": "Hộp thoại trước khi lưu có nghĩa gì?",
+      "a": "Hộp thoại cảnh báo JSON chỉ giữ giá trị của trang tính hiện tại. **Lưu thành .xlsx** giữ sổ làm việc thay thế, còn **Không hỏi lại** tắt cảnh báo."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "免费将TAR.GZ、TGZ和GZ转为ZIP，无需上传 | GladOffice",
+  "description": "在浏览器中将.tar.gz、.tgz和.gz文件转换为ZIP。保留TAR中的所有文件、文件夹及日期。免费，无需上传或安装。",
+  "h1": "TAR.GZ和GZ转ZIP",
+  "lead": "将`.tar.gz`或`.tgz`压缩包，或单个`.gz`文件转换为任何电脑都能打开的ZIP。",
+  "app": "archive",
+  "why": {
+    "h2": "为什么将TAR.GZ转为ZIP",
+    "text": "`.tar.gz`是分享源代码和Linux软件的常见格式。许多Windows用户和上传表单则需要ZIP。"
+  },
+  "steps": [
+    {
+      "title": "选择文件",
+      "text": "点击本页的**打开压缩包**，选择`.tar.gz`、`.tgz`或`.gz`文件，或将它拖放到GladOffice窗口中。如果内部包含TAR，会列出其中的文件和文件夹。"
+    },
+    {
+      "title": "另存为ZIP",
+      "text": "选择文件 › 另存为，然后选择**ZIP压缩包（.zip）**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "保存ZIP。只替换最后一个扩展名，因此`photos.tar.gz`会命名为`photos.tar.zip`。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "对于`.tar.gz`或`.tgz`：TAR中的所有文件和文件夹，包含路径和内容。"
+    },
+    {
+      "text": "TAR中自1980年起的修改日期。"
+    },
+    {
+      "text": "对于单个`.gz`：内部的一个文件，使用gzip文件头中存储的名称，或去掉`.gz`后的文件名。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "不保留TAR中的Unix权限、所有者和链接。"
+    },
+    {
+      "text": "单个`.gz`文件使用转换日期，不采用gzip文件头中的日期。"
+    },
+    {
+      "text": "各文件分别使用Deflate压缩，不再像`.tar.gz`那样一次压缩整个TAR。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "限制",
+      "list": [
+        {
+          "text": "解压后超过2 GB的`.tar.gz`或`.tgz`会被拒绝，显示“此压缩包过大，无法打开。”"
+        },
+        {
+          "text": "单个`.gz`文件解压后超过500 MB时，会列出但无法解压或转换。"
+        },
+        {
+          "text": "不支持打开`.tar.bz2`和`.tar.xz`。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "我的.gz只包含一个文件，还需要ZIP吗？",
+      "a": "通常不需要。打开`.gz`并点击**解压**即可取得文件本身，也可双击，在对应App中打开。"
+    },
+    {
+      "q": "GladOffice能识别其他名称的.gz内的TAR吗？",
+      "a": "能。不论文件叫什么，只要解压后的数据是TAR，就会作为压缩包列出其中所有文件。"
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/7z-to-zip",
+    "formats/gz",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

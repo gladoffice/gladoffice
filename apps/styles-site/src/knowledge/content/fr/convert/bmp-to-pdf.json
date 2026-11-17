@@ -1,0 +1,61 @@
+{
+  "title": "Convertir BMP en PDF gratuitement, sans envoi | GladOffice",
+  "description": "Transformez les BMP de Paint, d’anciens scanners ou d’outils Windows en PDF sur votre appareil. Une page par image, sans perte JPEG. Gratuit, sans compte.",
+  "h1": "Convertir BMP en PDF",
+  "lead": "Réunissez des images BMP dans un PDF facile à envoyer et à imprimer.",
+  "app": "pdf",
+  "why": {
+    "h2": "Pourquoi convertir BMP en PDF",
+    "text": "BMP est le format d’image matricielle Windows utilisé par Paint, les anciens scanners et de nombreux outils Windows. Les BMP sont généralement non compressés, donc volumineux, et beaucoup de sites et téléphones ne les acceptent pas. Le PDF est accepté presque partout."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez Combiner des fichiers",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner des fichiers. La boîte de dialogue Combiner des fichiers en PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le souhaitez pas."
+    },
+    {
+      "title": "Ajoutez les fichiers BMP",
+      "text": "Appuyez sur **Ajouter des fichiers…** ou déposez les fichiers `.bmp` dans la boîte de dialogue, puis classez-les."
+    },
+    {
+      "title": "Créez et enregistrez",
+      "text": "Sous Images, choisissez **Adapter à l’image**, **A4** ou **Lettre US**, appuyez sur **Créer un PDF**, puis choisissez Fichier › Enregistrer dans le nouvel onglet."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque pixel de l’image : elle est stockée sans compression JPEG, donc sans perte."
+    },
+    {
+      "text": "Les dimensions complètes de chaque image en pixels."
+    },
+    {
+      "text": "Une page par BMP, dans l’ordre de la liste."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Avec **Adapter à l’image**, la taille de page est calculée à 96 pixels par pouce. La résolution d’impression enregistrée dans le BMP n’est pas lue."
+    },
+    {
+      "text": "Votre navigateur décode le BMP. Une variante inhabituelle qu’il ne peut pas lire interrompt la conversion avec un message indiquant le fichier concerné."
+    },
+    {
+      "text": "Une page numérisée en BMP ne contient pas de texte. Convertir › Reconnaître le texte permet d’y effectuer des recherches."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Le PDF sera-t-il plus petit que mes BMP ?",
+      "a": "Cela dépend de l’image. Pour réduire le fichier, utilisez Accueil › Compresser après avoir créé le PDF ; cette commande rééchantillonne les images à 300, 150 ou 96 dpi."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/jpg-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/bmp",
+    "formats/pdf",
+    "apps/pdf"
+  ]
+}

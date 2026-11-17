@@ -1,0 +1,69 @@
+{
+  "title": "PNG kostenlos in WebP umwandeln, mit Transparenz | GladOffice",
+  "description": "Wandle PNG-Grafiken auf deinem Gerät in kleinere WebP-Dateien um. Mit Transparenz, verlustbehaftet bei wählbarer Qualität. Kostenlos, ohne Konto. Anleitung.",
+  "h1": "PNG in WebP umwandeln",
+  "lead": "Verkleinere PNG-Bilder fürs Web und behalte ihren transparenten Hintergrund.",
+  "app": "image",
+  "why": {
+    "h2": "Warum PNG in WebP umwandeln?",
+    "text": "PNG-Dateien mit Fotos und großen Grafiken benötigen viel Speicher. WebP bewahrt wie PNG Transparenz, erzeugt aber meist eine viel kleinere Datei, sodass eine Seite mit vielen Bildern schneller lädt."
+  },
+  "steps": [
+    {
+      "title": "Die PNG öffnen",
+      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.png`-Datei."
+    },
+    {
+      "title": "Als WebP speichern",
+      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **WebP-Bild (.webp)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücke **OK** und wähle den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparenz: Transparente und halbtransparente Pixel bleiben transparent."
+    },
+    {
+      "text": "Alle sichtbaren Ebenen, zu einem Bild zusammengefügt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP wird bei der gewählten Qualität verlustbehaftet geschrieben, nicht verlustfrei. Feiner Text und dünne Linien können etwas weicher werden."
+    },
+    {
+      "text": "Der WebP-Encoder deines Browsers schreibt die Datei. Chrome, Edge und Firefox haben einen. Safari hat keinen: Dort enthält die Datei PNG-Daten mit einem `.webp`-Namen. Verwende deshalb für diese Umwandlung einen anderen Browser."
+    },
+    {
+      "text": "Eine 16-Bit-PNG wird mit 8 Bit pro Kanal gespeichert, mehr unterstützt WebP nicht."
+    },
+    {
+      "text": "In der PNG gespeicherter Text (Titel, Autor, Software) wird nicht übernommen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Die App Bild schreibt verlustbehaftetes WebP",
+      "paragraphs": [
+        "WebP bietet einen verlustfreien Modus, doch die App Bild schreibt verlustbehaftetes WebP. Behalte PNG für Text-Screenshots und Pixelgrafik, die exakt bleiben müssen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum ist meine WebP größer als die PNG?",
+      "a": "Das kann bei kleinen, flächigen Grafiken passieren, etwa Symbolen mit wenigen Farben, die PNG bereits gut speichert. Behalte in diesem Fall die PNG."
+    },
+    {
+      "q": "Kann ich vor dem Umwandeln die Pixelmaße verkleinern?",
+      "a": "Ja. Wähle Bild › Bildgröße… und stelle Breite und Höhe in Pixeln oder als Prozentwert ein. Speichere dann als WebP. Du kannst das Bild auch zuschneiden."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-webp",
+    "convert/webp-to-png",
+    "convert/png-to-avif",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/webp"
+  ]
+}

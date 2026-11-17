@@ -1,0 +1,79 @@
+{
+  "title": "MusicXML kostenlos in ABC-Notation umwandeln | GladOffice",
+  "description": "Wandle MusicXML oder MXL in ABC-Text zum Einfügen, Bearbeiten und Teilen um. Stimmen, Akkorde, Liedtext und Wiederholungen bleiben. Im Browser.",
+  "h1": "MusicXML in ABC umwandeln",
+  "lead": "Wandle eine Partitur in ABC um, das Klartext-Musikformat für Volksmusik. GladOffice schreibt ABC 2.1 und meldet, was ABC nicht aufnehmen kann.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MusicXML in ABC umwandeln",
+    "text": "ABC ist Klartext: Es passt in E-Mails, Forenbeiträge und Liedersammlungen und lässt sich in jedem Texteditor ändern. Viele Volksmusiker und Musikseiten teilen so Stücke."
+  },
+  "steps": [
+    {
+      "title": "Partitur öffnen",
+      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.musicxml` oder `.mxl`. Für MusicXML mit der Endung `.xml` nutze Datei › Importieren…."
+    },
+    {
+      "title": "Partitur prüfen",
+      "text": "Lies den **Umwandlungsbericht** und korrigiere bei Bedarf Noten auf dem System."
+    },
+    {
+      "title": "ABC exportieren",
+      "text": "Wähle Datei › Exportieren › ABC…. Ein zweiter Bericht listet auf, was ABC nicht aufnehmen kann."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noten, Pausen, Akkorde, Halte- und Bindebögen, N-tolen und Vorschläge jeder Stimme."
+    },
+    {
+      "text": "Jeder Part oder jedes Klaviersystem als ABC-Stimme mit Namen und `%%MIDI program` für das Instrument. Weitere Stimmen auf einem System werden Überlagerungen (`&`)."
+    },
+    {
+      "text": "Wiederholungszeichen, erste und zweite Klammern, Segno, Coda, D.C., D.S. und Fine."
+    },
+    {
+      "text": "Akkordsymbole, Dynamik, Crescendo- und Decrescendo-Gabeln, Artikulationen, Verzierungen, Pedalzeichen und Ausdrucksangaben."
+    },
+    {
+      "text": "Liedtext als `w:`-Zeilen, eine je Strophe."
+    },
+    {
+      "text": "Titel, Komponist, Taktart, Tonart und Tempo sowie Änderungen in der Partitur."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Notenschreibweise folgt der Tonart. Eine enharmonische Schreibweise wie Ges in einer Kreuztonart wird daher zu Fis."
+    },
+    {
+      "text": "Anschlagstärken, Tremolo, Oktavlinien und Liedtext einer zweiten Stimme auf demselben System entfallen; der Bericht listet sie auf."
+    },
+    {
+      "text": "Ein allmählicher Tempowechsel wird zu einem Tempowechsel an seinem Ende."
+    },
+    {
+      "text": "Fingersätze, Glissando und einige seltenere Verzierungen entfallen beim Einlesen."
+    },
+    {
+      "text": "Zeilenumbrüche werden neu gesetzt: vier Takte pro Zeile, Stimme für Stimme. Layout und Schriften bleiben nicht erhalten."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Können andere ABC-Programme das Ergebnis lesen?",
+      "a": "Die Datei entspricht ABC 2.1 mit einem Stück unter `X:1`. Programme mit mehreren Stimmen (`V:`) lesen mehrteilige Partituren; einfachere Player eventuell nur die erste Stimme."
+    },
+    {
+      "q": "Wie behalte ich nur die Melodie?",
+      "a": "Lösche im Reiter **Spuren** die anderen Spuren, exportiere ABC und stelle sie mit Rückgängig wieder her."
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

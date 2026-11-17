@@ -1,0 +1,72 @@
+{
+  "title": "Converti sottotitoli VTT in SRT gratis | GladOffice",
+  "description": "Trasforma sottotitoli WebVTT .vtt in SubRip .srt per editor video, lettori e TV. Gratis, nel browser, senza caricamenti. Cosa viene omesso e perché.",
+  "h1": "Converti VTT in SRT",
+  "lead": "Trasforma sottotitoli WebVTT, ad esempio da un video web o una registrazione, in SRT leggibile da editor video, lettori e TV. I segmenti mantengono tempi e testo.",
+  "app": "text",
+  "why": {
+    "h2": "Perché convertire VTT in SRT",
+    "text": "WebVTT è il formato di sottotitoli del web, ma molti editor video, lettori desktop, TV e moduli di caricamento richiedono SubRip `.srt`. SRT è il più semplice dei due ed è letto quasi ovunque."
+  },
+  "steps": [
+    {
+      "title": "Apri il file VTT",
+      "text": "Premi **Apri Codice e testo** su questa pagina, poi scegli File › Apri… e seleziona il file `.vtt` oppure trascinalo nella finestra."
+    },
+    {
+      "title": "Salva come SRT",
+      "text": "Scegli File › Salva con nome…, poi **Sottotitoli SubRip (.srt)** nell'elenco Tipo file."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "L'SRT viene scritto come nuovo file; la scheda resta sul VTT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni segmento con i tempi iniziali e finali."
+    },
+    {
+      "text": "Il testo, incluse interruzioni di riga nel segmento."
+    },
+    {
+      "text": "Corsivo, grassetto e sottolineatura: `<i>`, `<b>` e `<u>`."
+    },
+    {
+      "text": "`&amp;`, `&lt;`, `&gt;` e `&nbsp;`, scritti come i caratteri che rappresentano."
+    }
+  ],
+  "changes": [
+    {
+      "text": "I segmenti sono numerati 1, 2, 3 in ordine. Gli identificatori VTT vengono sostituiti da questi numeri."
+    },
+    {
+      "text": "I tempi hanno sempre le ore e una virgola prima dei millisecondi: `01:02.000` diventa `00:01:02,000`."
+    },
+    {
+      "text": "Impostazioni come `align:start` e `line:0` vengono rimosse, quindi ogni sottotitolo appare nella posizione predefinita del lettore."
+    },
+    {
+      "text": "Tag del parlante come `<v Ann>` vengono rimossi insieme al nome. Vengono rimossi anche tag di classe e temporizzazione karaoke."
+    },
+    {
+      "text": "L'intestazione `WEBVTT` e i blocchi `NOTE`, `STYLE` e `REGION` vengono rimossi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Stili che SRT non può contenere",
+      "paragraphs": [
+        "WebVTT può posizionare un segmento, colorarlo tramite CSS e nominare il parlante. SRT non può, quindi il file convertito conserva solo parole, tempi ed enfasi di base. Se il parlante conta, aggiungi il nome al testo, ad esempio `ANN: Hello`, prima di convertire."
+      ]
+    }
+  ],
+  "related": [
+    "convert/srt-to-vtt",
+    "formats/vtt",
+    "formats/srt",
+    "formats/webm",
+    "apps/video",
+    "apps/text"
+  ]
+}

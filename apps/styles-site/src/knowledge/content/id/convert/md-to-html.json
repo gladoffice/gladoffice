@@ -1,0 +1,79 @@
+{
+  "title": "Ubah Markdown ke HTML gratis, tanpa unggahan | GladOffice",
+  "description": "Jadikan Markdown halaman HTML mandiri sederhana dengan judul, daftar, tabel, dan tautan. Gratis, di browser, tanpa unggahan atau akun.",
+  "h1": "Ubah Markdown ke HTML",
+  "lead": "Jadikan `.md` sebagai halaman HTML yang bisa kamu buka di browser apa pun atau tempel ke situs. Halaman memuat struktur bersih tanpa gaya.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah Markdown ke HTML",
+    "text": "Markdown mudah ditulis, tetapi browser, alat surel, dan sebagian besar sistem konten menerima HTML. Konversi menghasilkan judul, daftar, tautan, dan tabel yang sama sebagai elemen HTML."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas Markdown kamu",
+      "text": "Jatuhkan berkas `.md` ke jendela GladOffice, atau pilih Berkas › Buka…. Berkas terbuka di aplikasi Kode & Teks, yang menampilkan sumbernya."
+    },
+    {
+      "title": "Beralih ke aplikasi Dokumen",
+      "text": "Tekan **Edit sebagai dokumen** pada bilah di atas teks. Berkas dibuka ulang di aplikasi Dokumen."
+    },
+    {
+      "title": "Simpan sebagai halaman web",
+      "text": "Pilih Berkas › Simpan Sebagai…, lalu **Halaman Web (.html)** dalam daftar Simpan sebagai tipe. Daftar memperingatkan bahwa format ini hanya mempertahankan teks dan struktur dasar."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "HTML ditulis sebagai berkas baru; tab tetap menampilkan Markdown kamu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Judul bagian, paragraf, huruf tebal, miring, dan kode sebaris."
+    },
+    {
+      "text": "Daftar berpoin, bernomor, dan tugas."
+    },
+    {
+      "text": "Tabel, kutipan, dan blok kode."
+    },
+    {
+      "text": "Tautan, beserta alamatnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman tidak memiliki lembar gaya. Tampil dengan font bawaan browser, siap untuk CSS milikmu."
+    },
+    {
+      "text": "Judul halaman adalah nama berkas tanpa `.md`."
+    },
+    {
+      "text": "Metadata awal di bagian atas berkas (blok di antara baris `---`) tidak ditulis."
+    },
+    {
+      "text": "Yang tidak bisa dimuat aplikasi Dokumen dalam HTML dihilangkan atau disederhanakan menjadi teks, dan catatan setelah penyimpanan mencantumkannya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara lain berbagi Markdown",
+      "paragraphs": [
+        "Untuk mempertahankan tampilan pratinjau, cetak menjadi PDF: di aplikasi Kode & Teks, pilih Berkas › Cetak. Untuk Word, pakai Berkas › Ekspor sebagai Word ([Markdown ke DOCX](convert/md-to-docx)). Untuk buku elektronik, pakai Berkas › Ekspor sebagai EPUB ([Markdown ke EPUB](convert/md-to-epub))."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa beralih ke aplikasi Dokumen?",
+      "a": "Aplikasi Kode & Teks mengedit sumber Markdown dan tidak menulis HTML darinya. Aplikasi Dokumen membaca Markdown sebagai dokumen dan menyimpannya dalam format lain, termasuk HTML."
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}

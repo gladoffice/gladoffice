@@ -1,0 +1,74 @@
+{
+  "title": "Ubah IPYNB ke PY: notebook ke skrip Python gratis | GladOffice",
+  "description": "Ambil kode notebook Jupyter sebagai satu .py dengan penanda sel # %% dan Markdown sebagai komentar. Di browser, tanpa Jupyter atau unggahan.",
+  "h1": "Ubah IPYNB ke skrip Python",
+  "lead": "Jadikan notebook Jupyter sebagai berkas `.py` yang bisa kamu jalankan, tinjau, dan simpan dalam kontrol versi. Setiap sel tetap ditandai, sehingga editor masih bisa menjalankannya per sel.",
+  "app": "notebook",
+  "why": {
+    "h2": "Mengapa mengubah notebook ke skrip",
+    "text": "Skrip berjalan dengan Python biasa, tanpa Jupyter. Skrip juga lebih mudah dibandingkan dan ditinjau: `.ipynb` berupa JSON dengan keluaran dan gambar tersimpan, sehingga perubahannya sulit dibaca."
+  },
+  "steps": [
+    {
+      "title": "Pilih notebook kamu",
+      "text": "Tekan **Buka Notebook** di halaman ini, lalu pilih berkas `.ipynb`, atau jatuhkan ke jendela GladOffice."
+    },
+    {
+      "title": "Simpan sebagai skrip Python",
+      "text": "Pilih Berkas › Simpan Sebagai, lalu **Skrip Python (.py)** dalam daftar Simpan sebagai tipe."
+    },
+    {
+      "title": "Buka skrip",
+      "text": "Berkas `.py` diberi nama sesuai notebook. Buka di [aplikasi Kode & Teks](apps/text) atau di editormu sendiri."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Sumber setiap sel kode, secara berurutan."
+    },
+    {
+      "text": "Batas sel, sebagai baris `# %%` sebelum setiap sel kode."
+    },
+    {
+      "text": "Sel Markdown, sebagai komentar `#` di bawah baris `# %% [markdown]`."
+    },
+    {
+      "text": "Sel mentah, sebagai komentar di bawah baris `# %% [raw]`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Keluaran tidak ditulis: tidak ada hasil cetak, tabel, atau grafik."
+    },
+    {
+      "text": "Hitungan eksekusi dihilangkan."
+    },
+    {
+      "text": "Gambar terlampir pada sel Markdown tidak disertakan."
+    },
+    {
+      "text": "Magic Jupyter seperti `%matplotlib inline` dan baris shell seperti `!pip install` tetap apa adanya. Python biasa tidak bisa menjalankannya, jadi hapus atau ubah sebelum menjalankan skrip."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Format sel # %%",
+      "paragraphs": [
+        "Baris yang dimulai dengan `# %%` menandai awal sel. Python memperlakukannya sebagai komentar, sehingga skrip berjalan dari atas ke bawah seperti biasa. VS Code, Spyder, dan editor lain menampilkan kontrol Jalankan Sel pada setiap penanda, dan Jupytext bisa mengubah berkas seperti ini kembali menjadi notebook."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah ini berfungsi untuk notebook R atau Julia?",
+      "a": "Berkas selalu diberi nama `.py`, dengan penanda `# %%`. Kode setiap sel disalin apa adanya, jadi untuk notebook R atau Julia, ganti ekstensi berkas menjadi `.r` atau `.jl`."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
+}

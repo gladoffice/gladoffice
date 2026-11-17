@@ -1,0 +1,67 @@
+{
+  "title": "Markdown sang Word DOCX miễn phí, có phương trình | GladOffice",
+  "description": "Chuyển Markdown thành Word trong trình duyệt. Giữ tiêu đề, bảng, mã, công thức LaTeX và sơ đồ Mermaid. Không tải lên.",
+  "h1": "Đổi Markdown sang DOCX",
+  "lead": "Chuyển Markdown thành Word có tiêu đề, bảng và phương trình thật.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao đổi Markdown sang DOCX",
+    "text": "Markdown viết nhanh, là định dạng README, ghi chú và nhiều câu trả lời AI. Người đọc ngoài nhóm phần mềm, người rà soát theo dõi thay đổi và nhiều biểu mẫu nộp bài cần Word."
+  },
+  "steps": [
+    {
+      "title": "Mở Markdown",
+      "text": "Bấm **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.md` vào cửa sổ. Bạn cũng có thể dán Markdown vào tài liệu mới."
+    },
+    {
+      "title": "Xuất thành Word",
+      "text": "Chọn Tệp › Xuất thành Word… rồi chọn nơi lưu `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tiêu đề thành tiêu đề Word, cấp 1 đến 6."
+    },
+    {
+      "text": "Danh sách dấu đầu dòng, đánh số và công việc; khối trích dẫn theo kiểu Trích dẫn của Word; bảng."
+    },
+    {
+      "text": "Khối mã dùng phông đơn cách trên nền tô màu."
+    },
+    {
+      "text": "Công thức LaTeX nội dòng và riêng dòng thành phương trình Word chỉnh sửa được."
+    },
+    {
+      "text": "Sơ đồ Mermaid, WaveDrom thành ảnh vẽ như bản xem trước."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ảnh liên kết bằng địa chỉ thành văn bản thay thế; chỉ ảnh lưu dạng dữ liệu trong tệp được nhúng. Không tải tài nguyên ngoài."
+    },
+    {
+      "text": "Công thức bộ chuyển đổi không đọc được giữ nguồn LaTeX dạng chữ."
+    },
+    {
+      "text": "Ô danh sách công việc thành ký tự ☐ và ☑, không phải ô bấm được."
+    },
+    {
+      "text": "Sơ đồ không vẽ được vẫn là khối mã."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sửa như tài liệu trước",
+      "paragraphs": [
+        "Muốn đổi bố trí trước khi lưu Word, mở Markdown bằng Tệp › Mở bằng › Tài liệu. [Ứng dụng Tài liệu](apps/doc) hiện tài liệu có định dạng; Tệp › Lưu thành… › Tài liệu Word (.docx) ghi DOCX, còn Lưu trên thẻ Markdown vẫn ghi Markdown."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

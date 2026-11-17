@@ -1,0 +1,135 @@
+{
+  "title": "Tệp GLADMUSIC: định dạng bài nhạc GladOffice | GladOffice",
+  "description": ".gladmusic là bài nhạc GladOffice: nốt, hợp âm, rãnh, nhạc cụ, bản phối trong JSON đọc được. Tìm hiểu nội dung, cách mở và chuyển đổi.",
+  "h1": "GLADMUSIC",
+  "name": "Bản nhạc GladOffice",
+  "lead": "`.gladmusic` là tệp ứng dụng Âm nhạc & Bản nhạc lưu. Chứa toàn bài, từ nốt, ký hiệu hợp âm đến mọi cài đặt nhạc cụ, nên phát giống nhau ở mọi nơi.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.gladmusic`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.gladoffice.music+json`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Văn bản JSON UTF-8 với JSON Schema được công bố"
+    },
+    {
+      "label": "Phiên bản",
+      "value": "Lược đồ 1 đến 4; mỗi tệp dùng bản thấp nhất chứa được nó"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp .gladmusic chứa gì",
+      "list": [
+        {
+          "text": "Tiêu đề, nhà soạn nhạc, nhịp độ, điệu tính và số chỉ nhịp."
+        },
+        {
+          "text": "Các phần gồm ô nhịp và thứ tự phát, để điệp khúc viết một lần nhưng phát nhiều lần."
+        },
+        {
+          "text": "Rãnh nốt cùng các nốt, rãnh đệm (âm nền, hợp âm rải, bè trầm, trống) phát theo ký hiệu hợp âm."
+        },
+        {
+          "text": "Nhạc cụ từng rãnh với mọi tham số âm thanh, mức âm, vị trí stereo, vang, tắt tiếng, phát riêng, cùng vang và nén tổng."
+        },
+        {
+          "text": "Giá trị khởi tạo cho mọi giá trị âm thanh ngẫu nhiên, để cùng tệp kết xuất cùng âm thanh trên mọi thiết bị."
+        },
+        {
+          "text": "Ký hiệu như cường độ, dấu luyến, nốt hoa mỹ, pedal và lời với tối đa tám khổ."
+        }
+      ]
+    },
+    {
+      "h2": "Vì sao có định dạng riêng",
+      "paragraphs": [
+        "MusicXML, MIDI và ABC chỉ chứa một phần bài nhạc GladOffice. Không định dạng nào lưu ký hiệu hợp âm điều khiển ban nhạc đệm, cài đặt bộ tổng hợp hay bản phối. `.gladmusic` giữ tất cả; ứng dụng xuất các định dạng khác khi bạn cần.",
+        "JSON ghi các khóa theo thứ tự cố định, mỗi nốt một dòng, để so sánh hai phiên bản bài nhạc rõ ràng bằng công cụ so sánh văn bản. Kiểm tra nghiêm ngặt từ chối tệp có khóa lạ hoặc giá trị không hợp lệ và nêu vị trí lỗi."
+      ]
+    },
+    {
+      "h2": "Chương trình khác",
+      "paragraphs": [
+        "Các bản nhạc thư viện là `.gladmusic`, tệp bản nhạc có giấy phép CC0. Dòng lệnh GladOffice và máy chủ MCP đọc, sửa, kiểm tra, kết xuất `.gladmusic` cho tác nhân AI trên máy tính của bạn, dùng cùng mã với ứng dụng."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Mở, phát, sửa, lưu bài nhạc, xuất MusicXML, MIDI, ABC, âm thanh hoặc bản nhạc PDF."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Định dạng",
+      "Nốt",
+      "Hợp âm điều khiển ban nhạc",
+      "Cài đặt nhạc cụ và bản phối"
+    ],
+    "rows": [
+      {
+        "label": "GLADMUSIC",
+        "cells": [
+          "Có",
+          "Có",
+          "Có"
+        ]
+      },
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Có",
+          "Không",
+          "Không"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": [
+          "Có, như khi trình diễn",
+          "Không",
+          "Chỉ số chương trình"
+        ]
+      },
+      {
+        "label": "ABC",
+        "cells": [
+          "Có",
+          "Không",
+          "Chỉ số chương trình"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": ".gladmusic có giống .glad không?",
+      "a": "Không. `.glad` là tệp của ứng dụng Thiết kế và Bản trình bày. `.gladmusic` chỉ thuộc ứng dụng Âm nhạc & Bản nhạc."
+    },
+    {
+      "q": "Tôi có thể sửa .gladmusic bằng trình soạn văn bản không?",
+      "a": "Có, đó là JSON. Ứng dụng kiểm tra nghiêm ngặt khi mở và nêu vị trí mọi lỗi, nên hãy tuân theo lược đồ đã công bố."
+    },
+    {
+      "q": "GladOffice cũ có mở tệp của tôi không?",
+      "a": "Ứng dụng lưu theo lược đồ thấp nhất chứa được bài nhạc. Tệp cần lược đồ mới hơn bị ứng dụng cũ từ chối bằng thông báo không hỗ trợ phiên bản, thay vì mở sai."
+    }
+  ],
+  "related": [
+    "formats/musicxml",
+    "formats/mid",
+    "formats/abc",
+    "formats/glad"
+  ]
+}

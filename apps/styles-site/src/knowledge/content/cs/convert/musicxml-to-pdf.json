@@ -1,0 +1,82 @@
+{
+  "title": "MusicXML na noty PDF zdarma, bez nahrávání | GladOffice",
+  "description": "Vytiskni partituru MusicXML či MXL jako PDF bez instalace notačního programu. V prohlížeči se rozvrhne na stránky A4 či Letter. Bez nahrávání.",
+  "h1": "Převést MusicXML do PDF",
+  "lead": "Vytvoř tisknutelné PDF z partitury MusicXML nebo MXL bez instalace notačního programu. GladOffice partituru znovu rozvrhne a zapíše vektorové stránky.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převést MusicXML do PDF",
+    "text": "Partitury se často sdílejí jako MusicXML, ale k tisku nebo odeslání hráči potřebuješ PDF. Bez instalovaného notačního programu MusicXML vůbec neotevřeš."
+  },
+  "steps": [
+    {
+      "title": "Otevři partituru",
+      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.musicxml` nebo `.mxl`. Pro soubor MusicXML s příponou `.xml` použij Soubor › Importovat…."
+    },
+    {
+      "title": "Zkontroluj partituru",
+      "text": "Projdi partituru a přečti si **Zprávu o převodu**, kde najdeš vynechané prvky. Před tiskem můžeš opravit noty, název nebo skladatele."
+    },
+    {
+      "title": "Exportuj PDF",
+      "text": "Zvol Soubor › Exportovat › Partitura PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noty, pomlky, hlasy, ligatury, nepravidelná dělení a přírazy každého partu."
+    },
+    {
+      "text": "Značky repetic, první a druhé volty, segno, coda a D.C. nebo D.S., vytištěné podle zápisu."
+    },
+    {
+      "text": "Dynamika, vidlice, frázovací obloučky, artikulace, ozdoby, pedálové a orientační značky a výrazová označení."
+    },
+    {
+      "text": "Akordové značky nad osnovou a texty pod ní se spojovníky a prodlužovacími čárami."
+    },
+    {
+      "text": "Název a skladatel ze souboru nahoře na stránce 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Rozvržení je nové: zalomení stránek a systémů, rozestupy, písma a barvy souboru se nepoužijí."
+    },
+    {
+      "text": "Klíče se vybírají podle not každé osnovy a nožičky i trámce kreslí aplikace."
+    },
+    {
+      "text": "Noty se pojmenují podle tóniny, takže enharmonický zápis, například ges v tónině s křížky, se vytiskne jako fis."
+    },
+    {
+      "text": "Prstoklad, glissando a některé vzácnější ozdoby se vynechají a zpráva uvede kde."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Velikost stránky a osnovy",
+      "paragraphs": [
+        "Stránky jsou A4, nebo Letter tam, kde jej používá oblast prohlížeče, s okraji 15 mm a číslem stránky dole. Systém osnov se nikdy nedělí mezi dvě stránky.",
+        "Melodie, melodický zápis s akordy nebo klavírní part s jednou či dvěma osnovami dostane osnovu přibližně 5,3 mm vysokou. Větší partitury používají asi 3,7 mm, podobně jako tištěná úplná partitura, takže skladba se šesti osnovami a 114 takty se vejde na šest stránek Letter."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu vytisknout jeden part z celé partitury?",
+      "a": "Odstraň ostatní stopy na kartě **Stopy**, exportuj PDF a potom je obnov příkazem Zpět."
+    },
+    {
+      "q": "Lze text v PDF prohledávat?",
+      "a": "Název, skladatel, názvy osnov a další slova jsou skutečný text, který můžeš hledat a kopírovat. Hudební symboly jsou vektorové tvary, takže PDF nepotřebuje notové písmo."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

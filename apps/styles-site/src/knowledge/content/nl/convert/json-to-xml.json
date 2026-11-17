@@ -1,0 +1,81 @@
+{
+  "title": "JSON gratis naar XML omzetten, zonder upload | GladOffice",
+  "description": "Maak ingesprongen XML van JSON in je browser. Gratis, zonder upload. Sleutels als elementen, @ als attributen, herhaalde arrays en ongeldige namen uitgelegd.",
+  "h1": "JSON naar XML omzetten",
+  "lead": "Maak van JSON-gegevens een XML-bestand voor een systeem, feed of import die alleen XML leest. De vaste regels staan hieronder beschreven.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom JSON naar XML omzetten",
+    "text": "Veel bedrijfssystemen, kantoorformaten en oudere webdiensten gebruiken nog XML. Met omzetting kun je de gegevens in JSON voorbereiden en in de verwachte vorm aanleveren."
+  },
+  "steps": [
+    {
+      "title": "Open je JSON-bestand",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies Bestand › Openen… en selecteer het `.json`-bestand, of sleep het naar het venster."
+    },
+    {
+      "title": "Opslaan als XML",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **XML (.xml)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "De XML wordt als nieuw bestand geschreven. Het tabblad blijft op je JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke sleutel als element met die naam, met geneste objecten als geneste elementen."
+    },
+    {
+      "text": "Sleutels die beginnen met `@` als attributen en een `#text`-sleutel als elementtekst."
+    },
+    {
+      "text": "Arrays als een element dat voor elk item wordt herhaald."
+    },
+    {
+      "text": "Getallen en booleans, geschreven als tekst."
+    },
+    {
+      "text": "Tekens zoals `&` en `<`, geëscapet als `&amp;` en `&lt;`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een object met één sleutel wordt het hoofdelement, tenzij die sleutel een lijst bevat. Al het andere wordt omhuld door een `<root>`-element."
+    },
+    {
+      "text": "Een array op het hoogste niveau wordt `<item>`-elementen binnen `<root>`. Een array binnen een array wordt ook in `<item>` geplaatst."
+    },
+    {
+      "text": "`null` wordt een leeg element, zoals `<note/>`."
+    },
+    {
+      "text": "Typen gaan verloren: XML bewaart `3`, `true` en `\"3\"` allemaal als tekst."
+    },
+    {
+      "text": "Het bestand begint met `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` en wordt met twee spaties ingesprongen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sleutels die geen XML-namen kunnen zijn",
+      "paragraphs": [
+        "XML-element- en attribuutnamen mogen geen spaties bevatten, niet beginnen met een cijfer, koppelteken of punt en niet beginnen met `xml`. Een JSON-sleutel zoals `first name` of `2024` kan geen element worden. Er wordt niets opgeslagen en de statusregel toont bijvoorbeeld `Niet opgeslagen als XML: “first name” kan geen XML-naam zijn.` Hernoem zulke sleutels eerst in de JSON."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Volgt de XML mijn schema?",
+      "a": "De converter kent geen schema's. Hij schrijft de elementen in de volgorde en met de namen uit je JSON. Geef de JSON dus de structuur die het schema verwacht."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/json-to-toml",
+    "formats/json",
+    "formats/xml",
+    "apps/text"
+  ]
+}

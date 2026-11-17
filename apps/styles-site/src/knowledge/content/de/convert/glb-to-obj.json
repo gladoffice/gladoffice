@@ -1,0 +1,74 @@
+{
+  "title": "GLB kostenlos in OBJ umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle GLB oder glTF auf deinem Gerät in Wavefront OBJ für ältere 3D-Programme um. Formen, UVs und Namen bleiben erhalten. Kostenlos, ohne Upload und Konto.",
+  "h1": "GLB in OBJ umwandeln",
+  "lead": "Speichere GLB als OBJ für ein 3D-Programm oder Werkzeug, das kein glTF liest.",
+  "app": "model",
+  "why": {
+    "h2": "Warum GLB in OBJ umwandeln",
+    "text": "OBJ ist eines der ältesten 3D-Austauschformate. Fast alle 3D-Programme, CAD-Werkzeuge und viele Skripte lesen es. Manche davon lesen kein glTF oder GLB."
+  },
+  "steps": [
+    {
+      "title": "GLB auswählen",
+      "text": "Klicke hier auf **3D-Modell öffnen**, wähle die `.glb` oder eine eigenständige `.gltf` aus und prüfe die Darstellung."
+    },
+    {
+      "title": "Als OBJ speichern",
+      "text": "Wähle Datei › Speichern unter, unter Dateityp **Wavefront-OBJ-3D-Modell (.obj)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Geometrie jedes Netzes, an die im Knotenbaum vorgegebene Position versetzt."
+    },
+    {
+      "text": "Texturkoordinaten und Normalen."
+    },
+    {
+      "text": "Netznamen als `o`-Zeilen und Materialnamen als `usemtl`-Zeilen."
+    },
+    {
+      "text": "Scheitelpunktfarben, nach jeder Scheitelpunktposition geschrieben."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Keine `.mtl`-Datei und keine Texturen werden geschrieben. Farben, Rauheit und Bilder der Materialien gehen verloren; nur ihre Namen bleiben."
+    },
+    {
+      "text": "Der Knotenbaum wird aufgelöst: Jedes Netz wird zu einem Objekt an seiner Position, ohne übergeordnete Objekte."
+    },
+    {
+      "text": "Animationen, Skinning, Kameras und Lichtquellen werden nicht gespeichert."
+    },
+    {
+      "text": "Die Datei ist Text; die Geometrie braucht mehr Platz als im binären GLB."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Texturen wiederherstellen",
+      "paragraphs": [
+        "OBJ behält Texturkoordinaten und Materialnamen und ist damit für Texturen vorbereitet. Erstelle im 3D-Programm Materialien mit diesen Namen und weise die Bilder erneut zu. Die 3D-Modell-App kann GLB-Texturen nicht als separate Dateien speichern."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bleibt der Maßstab erhalten?",
+      "a": "Zahlen werden unverändert geschrieben. glTF zählt in Metern, OBJ hat keine Einheit. Stelle beim OBJ-Import deshalb Meter ein."
+    },
+    {
+      "q": "Kann ich eine .gltf mit .bin-Datei umwandeln?",
+      "a": "Nein. Die 3D-Modell-App öffnet eine Datei; eine solche `.gltf` braucht zusätzlich ihre `.bin`. Nutze GLB oder eine `.gltf` mit eingebetteten Daten."
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/glb",
+    "formats/obj"
+  ]
+}

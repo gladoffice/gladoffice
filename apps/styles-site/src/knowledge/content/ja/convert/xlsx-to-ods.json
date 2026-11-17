@@ -1,0 +1,62 @@
+{
+  "title": "XLSXをODSに無料変換、OpenDocumentで保存 | GladOffice",
+  "description": "ExcelブックをLibreOfficeやODF要件向けにOpenDocumentスプレッドシート（.ods）で保存。ブラウザー内のLibreOfficeで動作し、アップロード不要です。",
+  "h1": "XLSXをODSに変換",
+  "lead": "Excelブックを公開形式のOpenDocumentで保存します。ウェブ向けのLibreOfficeが`.ods`を書き出します。",
+  "app": "sheet",
+  "why": {
+    "h2": "XLSXをODSに変換する理由",
+    "text": "ODSはISO標準のOpenDocumentスプレッドシート形式で、LibreOffice Calcの既定です。一部の政府、学校、公共入札ではOpenDocumentが必要で、LibreOffice利用者には自身の形式が最も適しています。"
+  },
+  "steps": [
+    {
+      "title": "ブックを開く",
+      "text": "このページの**スプレッドシートを開く**を押し、ファイル › 開く…を選ぶか、`.xlsx`をウィンドウにドロップします。"
+    },
+    {
+      "title": "名前を付けて保存でODSを選ぶ",
+      "text": "ファイル › 名前を付けて保存…を選び、**ファイルの種類**でOpenDocumentスプレッドシート（.ods）を選びます。文書変換機能が書き出す形式であることがダイアログに表示されます。"
+    },
+    {
+      "title": "ファイルを保存する",
+      "text": "保存先を選びます。初回は変換機能（約35MB）をダウンロードします。その後タブは`.ods`を扱い、以降も`.ods`で保存します。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "全シートとその値・数式。"
+    },
+    {
+      "text": "LibreOfficeが自身の形式に変換したセル書式。"
+    },
+    {
+      "text": "元の`.xlsx`はそのまま残ります。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "一部の書式が変わる場合があります。変換機能が書き出すすべての形式で、名前を付けて保存にその注意が表示されます。"
+    },
+    {
+      "text": "新しい関数など、LibreOfficeにないExcel機能は残らない場合があります。"
+    },
+    {
+      "text": "変換機能は引き継げなかった内容をまだ一覧表示しません。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "一覧にODSがない場合",
+      "paragraphs": [
+        "このページで変換機能が書き出せる場合だけ`.ods`を一覧に表示し、ブックを開く間に確認します。変換機能なしで配信されたページや動作できないブラウザーでは、`.xlsx`だけを表示します。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xlsx-to-xls",
+    "convert/xlsx-to-pdf",
+    "formats/ods",
+    "formats/xlsx"
+  ]
+}

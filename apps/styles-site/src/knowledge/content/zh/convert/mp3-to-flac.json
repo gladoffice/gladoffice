@@ -1,0 +1,64 @@
+{
+  "title": "免费在浏览器中将MP3转为FLAC，无需上传 | GladOffice",
+  "description": "在本机将MP3转换为FLAC。免费，无需上传或账号。了解由MP3生成的FLAC能做什么、不能做什么，以及何时适合转换。",
+  "h1": "MP3转FLAC",
+  "lead": "为MP3创建FLAC副本，供只接受FLAC的程序或音乐库使用。",
+  "app": "audio",
+  "why": {
+    "h2": "为什么将MP3转为FLAC",
+    "text": "一些播放器、音乐服务器和音频程序只接受无损文件。如果需要多次编辑和保存，FLAC也能避免进一步损失，但不会使MP3音质变好。"
+  },
+  "steps": [
+    {
+      "title": "打开MP3文件",
+      "text": "点击本页的**打开音频**，然后选择文件 › 打开…，选取`.mp3`文件。"
+    },
+    {
+      "title": "另存为FLAC",
+      "text": "选择文件 › 另存为，在保存类型中选择**FLAC音频，16位（.flac）**，然后保存。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "精确保留MP3解码后的声音，不再产生损失。"
+    },
+    {
+      "text": "MP3的采样率。"
+    },
+    {
+      "text": "MP3的通道数，单声道仍为单声道。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "FLAC为16位，体积是MP3的数倍。"
+    },
+    {
+      "text": "无法恢复MP3编码器已丢弃的细节。"
+    },
+    {
+      "text": "不复制ID3标签和封面，FLAC只有`STREAMINFO`块。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "何时适合转换",
+      "paragraphs": [
+        "程序要求FLAC，或需要作为多次编辑的工作副本时，可转换为FLAC。每次编辑后重新保存MP3都会产生少量损失，保存FLAC则不会。要小体积文件或用于分享，请保留MP3。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "程序能看出FLAC来自MP3吗？",
+      "a": "通常能。频谱视图一般能显示MP3编码器截掉的高频。"
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/flac-to-mp3",
+    "convert/wav-to-flac",
+    "formats/mp3",
+    "formats/flac"
+  ]
+}

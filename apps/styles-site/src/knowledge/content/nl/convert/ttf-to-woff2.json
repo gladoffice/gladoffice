@@ -1,0 +1,68 @@
+{
+  "title": "TTF gratis naar WOFF2 omzetten in je browser | GladOffice",
+  "description": "Zet een TrueType-lettertype op je eigen apparaat om naar WOFF2 voor het web. Alle tabellen blijven, met Brotli-compressie. Gratis, zonder upload of account.",
+  "h1": "TTF naar WOFF2 omzetten",
+  "lead": "Maak een weblettertype van een TrueType-lettertype voor de `@font-face` van je website.",
+  "app": "font",
+  "why": {
+    "h2": "Waarom TTF naar WOFF2 omzetten",
+    "text": "Een TTF-bestand is niet gecomprimeerd. WOFF2 pakt hetzelfde lettertype in met Brotli, zodat pagina's die het gebruiken sneller laden, en elke actuele browser leest het. Daarom leveren lettertypediensten WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Je TTF openen",
+      "text": "Druk op **Lettertype openen** op deze pagina en kies het `.ttf`-bestand. Het opent in de weergave Info met de familie, stijl en het aantal glyphs."
+    },
+    {
+      "title": "De licentie controleren",
+      "text": "Lees de rij Licentie in de weergave Info. Sommige licenties voor desktoplettertypen staan gebruik op een website niet toe."
+    },
+    {
+      "title": "Opslaan als WOFF2",
+      "text": "Kies Bestand › Opslaan als, selecteer **Weblettertype (.woff2)** en kies waar je wilt opslaan. Het nieuwe bestand krijgt de lettertypenaam met `.woff2`; het tabblad blijft op je TTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke tabel van het lettertype, byte voor byte: contouren, hinting, kerning, OpenType-functies, namen en licentie."
+    },
+    {
+      "text": "Variabele lettertypegegevens: de assen en variaties werken nog in de WOFF2."
+    },
+    {
+      "text": "Het bestand is standaard-WOFF2, dat browsers lezen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het bestand is kleiner, maar minder dan met de encoder van Google: de eigen Brotli-compressor van GladOffice gebruikt geen contextmodellering en geen ingebouwd woordenboek."
+    },
+    {
+      "text": "De tabellen `glyf` en `loca` worden opgeslagen zonder de WOFF2-glyphtransformatie die andere encoders gebruiken om meer ruimte te besparen."
+    },
+    {
+      "text": "Geen subset: elke glyph blijft in het bestand, dus een groot lettertype blijft groot."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De WOFF2 op je website gebruiken",
+      "paragraphs": [
+        "Zet het `.woff2`-bestand naast je stylesheet en laat een `@font-face`-regel ernaar verwijzen met `format(\"woff2\")`. Voor actuele browsers heb je geen TTF-terugvalbestand meer nodig."
+      ]
+    }
+  ],
+  "related": [
+    "convert/otf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/ttf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een TTC-lettertypeverzameling omzetten?",
+      "a": "Nee. De Lettertype-app opent alleen afzonderlijke lettertypen en meldt \"Lettertypeverzamelingen worden niet ondersteund.\""
+    }
+  ]
+}

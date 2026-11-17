@@ -1,0 +1,92 @@
+{
+  "title": "Eksport reka bentuk GladOffice kepada HTML dan CSS | GladOffice",
+  "description": "Eksport reka bentuk laman atau aplikasi .glad sebagai folder HTML, CSS, fon dan imej atau satu fail HTML. Responsif, tanpa JavaScript untuk susun atur. Percuma.",
+  "h1": "Eksport reka bentuk laman sebagai HTML",
+  "lead": "Tukar laman web atau aplikasi yang anda reka dalam GladOffice kepada HTML dan CSS sebenar untuk sebarang hos web.",
+  "app": "site",
+  "why": {
+    "h2": "Mengapa eksport reka bentuk sebagai HTML",
+    "text": "Hos web menyajikan HTML, bukan fail reka bentuk. Eksport memberikan laman berfungsi, halaman pendaratan atau prototaip boleh klik yang boleh dibuka oleh sesiapa sahaja dalam pelayar."
+  },
+  "steps": [
+    {
+      "title": "Buka reka bentuk anda",
+      "text": "Tekan **Buka Laman Web & Aplikasi** pada halaman ini, kemudian pilih Fail › Buka dan pilih fail `.glad`. Semak pada lebar lain dengan suis Desktop, Tablet dan Telefon pada bar atas."
+    },
+    {
+      "title": "Pilih HTML",
+      "text": "Tekan **Eksport** dan pilih **HTML**. Pilih **Folder laman web (.zip)**, pilihan lalai untuk laman dan aplikasi, atau **Fail HTML tunggal**."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport** dan pilih tempat simpanan. Ekstrak ZIP dan buka `index.html` untuk melihat laman."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap halaman, dengan pautan antaranya berfungsi sebagai pautan relatif."
+    },
+    {
+      "text": "Halaman dengan susun atur automatik mengalir semula menggunakan flexbox dan pertanyaan media pada lebar tablet dan telefon."
+    },
+    {
+      "text": "Fon, imej dan klip, disalin ke folder dengan lesen dikekalkan."
+    },
+    {
+      "text": "Kesan muncul semasa skrol, kesan tuding dan animasi, serta warna cerah dan gelap."
+    },
+    {
+      "text": "Kawalan borang sebagai input HTML sebenar berlabel yang berfungsi tanpa JavaScript."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman tanpa susun atur automatik diskalakan mengikut tetingkap dengan CSS, bukan dialirkan semula. **Jadikan halaman responsif** menukarnya dahulu."
+    },
+    {
+      "text": "**Tataletak tepat** mengeksport setiap halaman piksel demi piksel dan bukannya responsif."
+    },
+    {
+      "text": "Borang tiada penghantaran atau pengesahan; anda menyambungkannya sendiri."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan folder laman web",
+      "paragraphs": [
+        "`index.html` dan satu HTML setiap halaman lain, `css/site.css` dengan gaya dikongsi dan helaian gaya setiap halaman, `js/site.js` untuk gerakan, `tokens.css` dengan warna dan fon reka bentuk, serta `fonts/` dan `assets/` yang hanya mengandungi fail yang digunakan halaman. README menerangkan halaman, teks, pautan, warna dan fon untuk pembangun atau ejen AI yang meneruskan kerja."
+      ]
+    },
+    {
+      "h2": "Kod semantik dengan AI anda sendiri",
+      "paragraphs": [
+        "Jika anda telah menambah penyedia AI, eksport HTML mempunyai **Jana kod semantik**. Ia menghantar perihalan reka bentuk dan imej halaman pertama kepada penyedia anda dan membuka HTML yang ditulis dalam tab Kod & Teks baharu. Tanpa kunci, butang tidak muncul."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah JavaScript digunakan untuk susun atur?",
+      "a": "Tidak. Saiz dan skala setiap halaman menggunakan CSS sahaja sejak paparan pertama. Skrip hanya memainkan gerakan dan membaca semula skala."
+    },
+    {
+      "q": "Bahasa apakah yang diisytiharkan oleh halaman?",
+      "a": "Bahasa teks reka bentuk, dikesan tanpa AI, supaya pembaca skrin dan enjin carian membacanya dengan betul."
+    },
+    {
+      "q": "Bolehkah saya mengeksport reka bentuk yang bukan laman web?",
+      "a": "Ya. Poster, persembahan dan reka bentuk lain juga mengeksport HTML, sebagai fail tunggal secara lalai."
+    },
+    {
+      "q": "Adakah video dan peta terbenam berfungsi dalam eksport?",
+      "a": "Ya. Dalam laman yang dieksport, ia dimuatkan daripada laman masing-masing seperti benaman lain di web. Dalam editor, ia hanya dimuatkan selepas anda menekan Pratonton."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

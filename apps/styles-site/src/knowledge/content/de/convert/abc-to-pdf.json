@@ -1,0 +1,92 @@
+{
+  "title": "ABC-Notation kostenlos als PDF-Noten exportieren | GladOffice",
+  "description": "Drucke ABC-Stücke als PDF-Noten mit Akkordsymbolen, Liedtext und Wiederholungen. A4- oder Letter-Seiten, direkt im Browser. Kostenlos, ohne Upload.",
+  "h1": "ABC in PDF umwandeln",
+  "lead": "Wandle ein Stück in ABC-Notation in druckbare Noten um. GladOffice liest das Stück, setzt es auf Notensysteme und schreibt Vektor-PDF-Seiten.",
+  "app": "music",
+  "why": {
+    "h2": "Warum ABC in PDF umwandeln",
+    "text": "ABC ist schnell eingegeben und leicht geteilt, doch die meisten Musiker lesen Notenschrift. Eine PDF-Datei wird überall gleich gedruckt und lässt sich auf jedem Handy oder Tablet öffnen."
+  },
+  "steps": [
+    {
+      "title": "ABC-Datei öffnen",
+      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle dann Datei › Öffnen… und die `.abc`-Datei. Das erste Stück der Datei wird geöffnet."
+    },
+    {
+      "title": "Partitur prüfen",
+      "text": "Lies im **Umwandlungsbericht** nach, was fehlt, und korrigiere bei Bedarf Noten, Titel oder Komponisten."
+    },
+    {
+      "title": "PDF exportieren",
+      "text": "Wähle Datei › Exportieren › PDF-Partitur…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noten, Akkorde in Klammern, Halte- und Bindebögen, Triolen und andere N-tolen sowie Vorschläge."
+    },
+    {
+      "text": "Wiederholungszeichen und erste und zweite Klammern wie notiert sowie Segno, Coda, D.C., D.S. und Fine."
+    },
+    {
+      "text": "Akkordsymbole wie `\"Am\"` über dem Notensystem und Liedtext aus `w:`-Zeilen darunter, mit mehreren Strophen."
+    },
+    {
+      "text": "Dynamik, Crescendo- und Decrescendo-Gabeln, Staccato, Akzente, Fermaten, Triller, Mordente und Doppelschläge."
+    },
+    {
+      "text": "Titel aus `T:` und Komponist aus `C:` oben auf Seite 1."
+    },
+    {
+      "text": "Jede `V:`-Stimme auf einem eigenen Notensystem, benannt nach `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bei Dateien mit mehreren Stücken wird nur das erste gedruckt."
+    },
+    {
+      "text": "Ein Modus wie D-Dorisch oder G-Mixolydisch erhält die Vorzeichen der entsprechenden Dur- oder Molltonart. Die Noten bleiben unverändert."
+    },
+    {
+      "text": "Teile aus `P:` werden nacheinander in notierter Reihenfolge gedruckt, jeweils mit eingerahmtem Namen. Die Abspielreihenfolge der Kopfzeile, etwa `AABB`, gilt für die Wiedergabe, nicht für den Druck."
+    },
+    {
+      "text": "Formatierungsanweisungen (`%%…`), Schlüsselangaben und Zeilenumbrüche werden ignoriert. Die App setzt die Musik nach den natürlichen Taktbreiten."
+    },
+    {
+      "text": "Informationsfelder wie `O:`, `R:` und `N:` werden nicht gedruckt. Fingersätze, Roll-Verzierungen (`~`) und Bogenstrichzeichen entfallen. Der Bericht nennt beides."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Seiten- und Notensystemgröße",
+      "paragraphs": [
+        "Die Seiten sind A4 oder Letter, wenn die Browserregion es verwendet, mit 15 mm Rändern und Seitenzahl unten. Eine Akkolade wird nie auf zwei Seiten verteilt.",
+        "Ein Stück mit ein oder zwei Notensystemen erhält etwa 5.3 mm große Systeme, gut lesbar am Notenständer. Partituren mit mehr Stimmen verwenden kleinere Systeme von etwa 3.7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meine Datei ist eine Liedersammlung. Kann ich alle Stücke drucken?",
+      "a": "Die App öffnet nur das erste Stück. Lege jedes Stück in einer eigenen Datei ab, exportiere jeweils ein PDF und verbinde sie mit einem PDF-Zusammenführungswerkzeug."
+    },
+    {
+      "q": "Kann ich eine Akkordbegleitung mitdrucken?",
+      "a": "Ja. Füge im Reiter **Spuren** eine Pad- oder Basslinienspur hinzu. Sie spielt nach den Akkordsymbolen und wird heller gedruckt, solange Datei › Exportieren › **Partiturexporte enthalten Begleitung** aktiviert ist. Deaktiviere es, um nur die Melodie zu drucken."
+    },
+    {
+      "q": "Ist der Text im PDF durchsuchbar?",
+      "a": "Titel, Komponist, Systemnamen und andere Wörter sind echter, durchsuchbarer und kopierbarer Text. Musiksymbole werden als Vektorformen gezeichnet; das PDF benötigt keine Musikschrift."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

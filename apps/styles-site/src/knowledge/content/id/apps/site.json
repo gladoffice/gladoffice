@@ -1,0 +1,103 @@
+{
+  "title": "Alat desain situs dan aplikasi, ekspor HTML gratis | GladOffice",
+  "description": "Desain situs, halaman arahan, dan layar aplikasi ponsel di kanvas, lalu ekspor HTML dan CSS responsif. Gratis di browser, tanpa unggah atau akun.",
+  "h1": "Desain situs atau aplikasi dan ekspor sebagai HTML",
+  "lead": "Tata halaman di kanvas, periksa pada lebar desktop, tablet, dan ponsel, lalu ekspor folder HTML dan CSS yang dapat kamu pasang di hosting web apa pun.",
+  "fan": [
+    "png",
+    "glad",
+    "html",
+    "css",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Mengekspor",
+      "text": "HTML sebagai folder situs (`.zip`) atau satu berkas HTML; juga PNG, JPG, PDF, dan SVG"
+    },
+    {
+      "label": "Kanvas",
+      "text": "Situs baru dimulai pada 1440 × 1024 px; layar aplikasi tersedia dalam ukuran ponsel dan tablet"
+    },
+    {
+      "label": "Templat",
+      "text": "Templat situs dan layar aplikasi ponsel siap pakai; kartu Situs Web & Aplikasi di Beranda menampilkan jumlahnya"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Pratinjau pada setiap lebar",
+      "text": "Bilah atas beralih antara Sesuaikan layar, Desktop, Laptop, Tablet, dan Ponsel; pegangan di tepi halaman dapat diseret untuk mengatur lebar dari 320 hingga 1920 px."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Tata letak otomatis dan breakpoint",
+      "text": "Grup dengan tata letak otomatis mengalir ulang seperti web. Ubah elemen pada lebar tablet atau ponsel, dan hanya lebar itu yang berubah."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Jadikan halaman responsif",
+      "text": "Satu perintah mengubah halaman tetap menjadi tata letak otomatis. Jika konversi akan menggeser desain, halaman tetap seperti semula dan pesan menjelaskannya."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Menu yang dilipat di ponsel",
+      "text": "**Lipat menjadi menu** mengubah deretan tautan menjadi tombol menu pada lebar kecil; **Tetap saat digulir** menjaga header atau footer di tempatnya."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Kontrol formulir",
+      "text": "Tambahkan input teks, email, dan angka, area teks, kotak centang, tombol radio, daftar pilihan, serta tombol. Semuanya diekspor sebagai elemen formulir HTML asli beserta label."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Warna terang dan gelap",
+      "text": "Situs atau aplikasi hasil ekspor mengikuti pengaturan terang atau gelap pengunjung dan memiliki tombol pengalih kecil."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Tampilkan situs sesuai cara kerjanya",
+      "text": "Presentasikan menampilkan halaman hasil ekspor dalam layar penuh: halaman dapat digulir, memutar efek, dan mengikuti tautan antarhalaman. Aplikasi ditampilkan sebagai prototipe yang dapat diklik."
+    },
+    {
+      "glyph": "file-code",
+      "title": "HTML dan CSS yang rapi",
+      "text": "Halaman responsif diekspor dengan flexbox dan media query. Tombol menjadi tautan atau elemen `<button>`, dan bentuk sederhana menjadi CSS, bukan gambar."
+    },
+    {
+      "glyph": "globe",
+      "title": "Video, peta, dan postingan sematan",
+      "text": "Tempel kode sematan video, peta, atau postingan. Konten hanya dimuat dari situsnya saat kamu menekan Pratinjau, serta di situs hasil ekspor."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengekspor",
+      "paragraphs": [
+        "Folder situs berupa ZIP berisi `index.html`, halaman lain, CSS dan JavaScript bersama, token desain, serta font dan gambar yang digunakan halaman. Tautan antarberkas bersifat relatif, sehingga situs berfungsi setelah diekstrak. README menjelaskan halaman kepada pengembang atau agen AI.",
+        "Berkas HTML tunggal memuat semua gaya, skrip, font, dan gambar dalam satu berkas. Setiap halaman menjadi bagian, dan tautan antarhalaman menjadi tautan di dalam berkas.",
+        "Ukuran halaman hasil ekspor diatur dengan CSS sejak penggambaran pertama, sehingga tidak melompat saat skrip berjalan. Halaman dengan tata letak otomatis mengalir ulang; yang tanpa itu diskalakan mengikuti jendela. Centang **Tata letak persis** untuk mengekspor setiap halaman piksel demi piksel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah formulir mengirim data ke suatu tempat?",
+      "a": "Tidak. Kontrol formulir diekspor sebagai input asli yang dapat diisi pengunjung, tetapi GladOffice tidak menambahkan pengiriman, validasi, atau skrip formulir. Kamu atau pengembang menghubungkannya nanti."
+    },
+    {
+      "q": "Bisakah aku mendesain layar aplikasi ponsel?",
+      "a": "Bisa. Mulai dari templat aplikasi ponsel. Pengalih lebar menawarkan Ponsel kecil, Ponsel, Ponsel besar, dan Tablet."
+    },
+    {
+      "q": "Bisakah aku mengedit HTML setelah ekspor?",
+      "a": "Bisa. Hasil ekspor berupa HTML dan CSS biasa. Kamu dapat membuka `.html` di [aplikasi Kode & Teks](apps/text)."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/text",
+    "apps/svg"
+  ]
+}

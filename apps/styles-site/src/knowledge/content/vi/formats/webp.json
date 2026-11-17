@@ -1,0 +1,116 @@
+{
+  "title": "Tệp WebP: định dạng, cách mở và chuyển đổi | GladOffice",
+  "description": "WebP là định dạng ảnh web của Google, nhỏ hơn JPG và PNG, có độ trong suốt. Tìm hiểu cấu trúc, sửa hoặc chuyển đổi WebP trong trình duyệt.",
+  "h1": "WebP",
+  "name": "Ảnh WebP",
+  "lead": "WebP là định dạng ảnh dành cho trang web. Nó thường nhỏ hơn JPG hoặc PNG ở chất lượng tương đương và giữ được độ trong suốt, hoạt ảnh.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.webp`"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`image/webp`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "Google"
+    },
+    {
+      "label": "Phát hành lần đầu",
+      "value": "2010"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Ảnh raster nén mất dữ liệu hoặc không mất dữ liệu trong vỏ chứa RIFF"
+    },
+    {
+      "label": "Tiêu chuẩn",
+      "value": "RFC 9649"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp WebP là gì",
+      "paragraphs": [
+        "WebP có hai chế độ. WebP mất dữ liệu dựa trên codec video VP8, thay JPG cho ảnh chụp. WebP không mất dữ liệu thay PNG cho đồ họa. Cả hai có thể mang kênh alpha, và WebP có thể chứa hoạt ảnh như GIF.",
+        "Nhiều trang web cung cấp ảnh WebP để tải nhanh hơn. Khi lưu ảnh đó, bạn nhận tệp `.webp` mà một số chương trình cũ và biểu mẫu tải lên không chấp nhận."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Phần đầu RIFF với bốn chữ `WEBP`."
+        },
+        {
+          "text": "Khối `VP8 ` cho dữ liệu mất dữ liệu hoặc khối `VP8L` cho dữ liệu không mất dữ liệu, ở 8 bit mỗi kênh."
+        },
+        {
+          "text": "Ở dạng mở rộng (`VP8X`): alpha, khung hoạt ảnh, hồ sơ màu và siêu dữ liệu EXIF hoặc XMP."
+        }
+      ]
+    },
+    {
+      "h2": "Ứng dụng Ảnh xử lý WebP như thế nào",
+      "paragraphs": [
+        "Ứng dụng Ảnh mở WebP bằng bộ giải mã của trình duyệt và lưu WebP có độ trong suốt theo chất lượng chọn trong Lưu thành (ban đầu là 90). WebP động mở ở khung đầu. Khi lưu ảnh đã sửa, siêu dữ liệu EXIF, XMP và hồ sơ màu không được ghi.",
+        "WebP được lưu bằng bộ mã hóa của trình duyệt, có trong Chrome, Edge và Firefox; kết quả có thể khác đôi chút giữa các trình duyệt. Safari không có bộ mã hóa WebP nên ảnh lưu thành WebP ở đó chứa dữ liệu PNG dưới tên `.webp`. Hãy lưu WebP bằng trình duyệt khác."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Mở, sửa WebP và lưu với độ trong suốt ở chất lượng đã chọn. Lưu WebP thành PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP hoặc ICO."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Định dạng",
+      "Nén",
+      "Độ trong suốt",
+      "Hoạt ảnh"
+    ],
+    "rows": [
+      {
+        "label": "WebP",
+        "cells": [
+          "Mất dữ liệu hoặc không mất dữ liệu",
+          "Có",
+          "Có"
+        ]
+      },
+      {
+        "label": "JPG",
+        "cells": [
+          "Mất dữ liệu",
+          "Không",
+          "Không"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Không mất dữ liệu",
+          "Có",
+          "Chỉ dưới dạng APNG"
+        ]
+      },
+      {
+        "label": "AVIF",
+        "cells": [
+          "Mất dữ liệu hoặc không mất dữ liệu",
+          "Có",
+          "Có"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/jpg",
+    "formats/png",
+    "formats/avif"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "title": "PDF do Excelu zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeď tabulky z PDF na buňky Excelu na svém zařízení. Čísla, procenta a měny se změní na skutečná čísla. Zdarma v prohlížeči, bez nahrávání.",
+  "h1": "Převést PDF do Excelu",
+  "lead": "Získej tabulky z PDF do sešitu `.xlsx`, ve kterém můžeš řadit a počítat.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převést PDF do Excelu",
+    "text": "Bankovní výpisy, ceníky a zprávy často přicházejí jako PDF. Ruční kopírování tabulek je pomalé a náchylné k chybám. V tabulce můžeš čísla řadit, filtrovat a sčítat."
+  },
+  "steps": [
+    {
+      "title": "Otevři PDF",
+      "text": "Na této stránce stiskni **Otevřít PDF** a potom zvol **Otevřít PDF**, nebo přetáhni soubor `.pdf` do okna."
+    },
+    {
+      "title": "Převeď do Excelu",
+      "text": "Zvol Převést › Do Excelu. Uvidíš zpracovávanou stránku a převod můžeš zrušit."
+    },
+    {
+      "title": "Ulož sešit",
+      "text": "Vyber, kam uložit `<name>.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabulky se změní na mřížky buněk se sloučenými buňkami, ohraničením a výplněmi."
+    },
+    {
+      "text": "Čísla, procenta a částky se symbolem měny se změní na skutečná čísla s odpovídajícím číselným formátem, takže s nimi fungují vzorce."
+    },
+    {
+      "text": "Kódy s úvodními nulami, telefonní čísla a data zůstanou textem přesně podle tisku."
+    },
+    {
+      "text": "Text mimo tabulky ve sloupci A v pořadí stránek."
+    },
+    {
+      "text": "Opakovaná záhlaví a zápatí stránek jako tiskové záhlaví a zápatí každého listu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Každá stránka se změní na vlastní list pojmenovaný Stránka 1, Stránka 2 a tak dále."
+    },
+    {
+      "text": "Výpis, jehož tabulka pokračuje přes více stránek se stejnými sloupci, se vloží do jednoho listu bez opakovaného záhlaví."
+    },
+    {
+      "text": "Naskenované stránky se nerozpoznávají: místo buněk dostane taková stránka jednořádkovou poznámku. Nejprve spusť Převést › Rozpoznat text."
+    },
+    {
+      "text": "Obrázky, grafy a kresby se vynechají a součty jsou prostá čísla, ne vzorce."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jak se hledají tabulky",
+      "paragraphs": [
+        "PDF nemá tabulky, pouze text a čáry na pozicích na stránce. Převodník najde tabulku podle nakreslených okrajů nebo podle textu zarovnaného do sloupců, pokud okraje chybí. Raději tabulku přehlédne, než aby běžný text rozsekal na buňky, takže volně rozvržená tabulka může zůstat jako řádky textu ve sloupci A.",
+        "Pokud PDF vůbec nemá tabulku, sešit obsahuje jeho text ve sloupci A."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

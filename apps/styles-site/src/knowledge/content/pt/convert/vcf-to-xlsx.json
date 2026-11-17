@@ -1,0 +1,59 @@
+{
+  "title": "Converta contatos VCF em Excel (XLSX) grátis | GladOffice",
+  "description": "Exporte contatos vCard em Excel com uma linha por contato. Telefones continuam texto, mantendo zeros iniciais e sinais de mais. Grátis, no navegador.",
+  "h1": "Converta VCF em Excel",
+  "lead": "Transforme um arquivo de contatos em pasta de trabalho Excel com uma linha por contato e cabeçalhos em negrito. O GladOffice grava a pasta de trabalho.",
+  "app": "calendar",
+  "why": {
+    "h2": "Por que converter VCF em Excel",
+    "text": "Em uma pasta de trabalho, você pode revisar um catálogo de endereços inteiro, encontrar duplicatas, adicionar colunas e compartilhar a lista com quem não usa seu programa de contatos."
+  },
+  "steps": [
+    {
+      "title": "Abra seu VCF",
+      "text": "Pressione **Abrir Calendário e contatos** nesta página e escolha o `.vcf` exportado do celular ou programa de contatos."
+    },
+    {
+      "title": "Salve como XLSX",
+      "text": "Escolha Arquivo › Salvar como, selecione **Pasta de Trabalho do Excel (.xlsx)** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Uma planilha chamada Contatos, no idioma da interface, com uma linha por cartão."
+    },
+    {
+      "text": "As colunas Nome, Organização, Cargo, Telefones, E-mails, Endereços, Aniversário e Nota, com cabeçalho em negrito."
+    },
+    {
+      "text": "Telefones como texto, para que zeros iniciais e sinais de mais fiquem como escritos."
+    },
+    {
+      "text": "Notas de várias linhas em uma célula e caracteres como `<` e `&` nos nomes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Vários telefones, e-mails ou endereços de um contato compartilham uma célula, separados por ponto e vírgula, sem seus tipos."
+    },
+    {
+      "text": "Fotos e sites dos contatos não entram na pasta de trabalho."
+    },
+    {
+      "text": "Aniversários são texto como escritos no cartão, não datas Excel."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Quantos contatos um arquivo pode conter?",
+      "a": "O GladOffice não limita o número de cartões; cada cartão vira uma linha."
+    }
+  ]
+}

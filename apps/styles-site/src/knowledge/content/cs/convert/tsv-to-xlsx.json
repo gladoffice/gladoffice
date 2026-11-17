@@ -1,0 +1,71 @@
+{
+  "title": "TSV do XLSX zdarma, tabulátory do Excelu | GladOffice",
+  "description": "Převeď TSV oddělené tabulátory na sešit Excel v prohlížeči. Tabulátory vždy oddělí sloupce, identifikátory zachovají úvodní nuly. Zdarma, bez nahrávání.",
+  "h1": "Převod TSV na XLSX",
+  "lead": "Otevři export oddělený tabulátory jako list, naformátuj ho a ulož jako sešit Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět TSV na XLSX",
+    "text": "Databáze, analytické nástroje a laboratorní přístroje často exportují TSV. Jako sešit mohou data obsahovat vzorce, formátování, filtry, grafy i další listy a kolegové ho otevřou v Excelu dvojklikem."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor TSV",
+      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.tsv` do okna."
+    },
+    {
+      "title": "Ulož jako XLSX",
+      "text": "Zvol Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyber Sešit Excel (.xlsx) a potom zvol místo uložení."
+    },
+    {
+      "title": "Pokračuj v sešitu",
+      "text": "Karta se znovu otevře na `.xlsx`, takže formátování a vzorce přidané od této chvíle zůstanou zachované."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý sloupec přesně podle tabulátorů, i když pole obsahují čárky či středníky, protože `.tsv` vždy používá tabulátor."
+    },
+    {
+      "text": "Prostá čísla jako čísla, se kterými můžeš počítat."
+    },
+    {
+      "text": "Identifikátory vzorků, kódy a telefonní čísla s úvodními nulami nebo více než 15 číslicemi zachované jako text."
+    },
+    {
+      "text": "Až 1 048 576 řádků a 16 384 sloupců."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Data se čtou jako text a zachovají přesnou původní podobu."
+    },
+    {
+      "text": "Čísla zapsaná s desetinnou čárkou, například `3,14`, zůstanou textem."
+    },
+    {
+      "text": "Řádky nad 1 048 576 se neotevřou a aplikace to oznámí."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Co když stisknu Uložit místo Uložit jako?",
+      "a": "Uložit znovu zapíše `.tsv`. Pokud list obsahuje vzorce nebo formátování, dialog nejprve nabídne **Uložit jako .xlsx**, což dělá totéž jako Uložit jako."
+    },
+    {
+      "q": "Můj soubor je oddělený tabulátory, ale končí .txt. Co mám dělat?",
+      "a": "Přejmenuj ho na `.tsv` a otevři; jinak se `.txt` otevře jako prostý text v [aplikaci Kód a text](apps/text). Nebo v otevřeném sešitu zvol Data › Z textu/CSV, což přijímá i soubory `.txt`."
+    },
+    {
+      "q": "Můžu přidat TSV do existujícího sešitu?",
+      "a": "Ano. Otevři sešit, vyber buňku a zvol Data › Z textu/CSV. Importuje až 50 000 buněk."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/xlsx"
+  ]
+}

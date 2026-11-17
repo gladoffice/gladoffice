@@ -1,0 +1,67 @@
+{
+  "title": "Convertir M4A en WAV gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez un M4A en WAV non compressé sur votre appareil, à sa fréquence d’origine, en 16 ou 24 bits. Gratuit, sans envoi. Apple Lossless reste sans perte.",
+  "h1": "Convertir M4A en WAV",
+  "lead": "Transformez un M4A d’iPhone ou de bibliothèque musicale en WAV accepté par tout éditeur.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir M4A en WAV",
+    "text": "Les éditeurs audio et vidéo, échantillonneurs et outils de transcription demandent souvent du WAV. La conversion évite aussi d’autres pertes pendant les retouches, car le WAV n’est pas réencodé avec perte à chaque enregistrement."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre M4A",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.m4a`."
+    },
+    {
+      "title": "Enregistrez au format WAV",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio WAV, 16 bits (.wav)** dans Type, puis enregistrez. Choisissez **Audio WAV, 24 bits (.wav)** pour un Apple Lossless 24 bits."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le son tel qu’il est décodé, sans suppression supplémentaire."
+    },
+    {
+      "text": "La fréquence d’échantillonnage indiquée dans le fichier."
+    },
+    {
+      "text": "Le mono reste mono et la stéréo reste stéréo."
+    },
+    {
+      "text": "Un M4A Apple Lossless (ALAC), si votre navigateur le décode, reste sans perte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le WAV est bien plus volumineux : environ 10 MB par minute de son stéréo à 44.1 kHz et 16 bits."
+    },
+    {
+      "text": "Titre, artiste, pochette et chapitres ne sont pas copiés."
+    },
+    {
+      "text": "Les détails supprimés par le M4A AAC ne reviennent pas."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mémos vocaux et transcription",
+      "paragraphs": [
+        "Les enregistrements Dictaphone de l’iPhone sont en M4A. De nombreux outils de transcription et de parole acceptent le WAV. Audio conserve un mémo mono en mono, pour un WAV aussi petit que possible. Vous pouvez aussi couper les silences avec Effets › Supprimer les silences avant d’enregistrer."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je convertir un M4A dans Firefox ?",
+      "a": "Oui. La conversion depuis M4A exige seulement son décodage, assuré pour l’AAC par les navigateurs actuels. Seul l’enregistrement en M4A exige un encodeur AAC, absent de Firefox."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/flac-to-wav",
+    "formats/m4a",
+    "formats/wav"
+  ]
+}

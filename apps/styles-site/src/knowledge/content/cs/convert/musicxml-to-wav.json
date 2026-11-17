@@ -1,0 +1,83 @@
+{
+  "title": "MusicXML do WAV zdarma, 16 či 24bitové audio | GladOffice",
+  "description": "Vykresli MusicXML či MXL do nekomprimovaného WAV v prohlížeči, celý mix nebo jednotlivé party pro DAW či video. Zdarma a bez nahrávání.",
+  "h1": "Převést MusicXML do WAV",
+  "lead": "Vykresli partituru do nekomprimovaného audia pro video, digitální zvukovou pracovní stanici nebo CD. GladOffice provede soubor MusicXML vlastními nástroji a zapíše 16bitový nebo 24bitový WAV.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převést MusicXML do WAV",
+    "text": "Video editory a zvukové pracovní stanice nejlépe pracují s nekomprimovaným WAV. Později ho můžeš mixovat, stříhat a kódovat bez ztrát způsobených dekódováním a opětovným kódováním MP3."
+  },
+  "steps": [
+    {
+      "title": "Otevři partituru",
+      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.musicxml` nebo `.mxl`."
+    },
+    {
+      "title": "Nastav mix",
+      "text": "Na kartě **Stopy** zkontroluj nástroj, úroveň, panoramu a dozvuk každého partu. Chceš-li vykreslit pouze jeden part, stiskni jeho tlačítko **Sólo**."
+    },
+    {
+      "title": "Exportuj WAV",
+      "text": "Zvol Soubor › Exportovat › WAV (16bitový)… nebo WAV (24bitový)…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Provedení partitury: dynamika, vidlice, repetice, změny tempa, pedál a ozdoby."
+    },
+    {
+      "text": "Každý vzorek vykreslení, zaokrouhlený na 16 nebo 24 bitů, bez komprese."
+    },
+    {
+      "text": "Úplné doznění, dokud neutichne poslední nota i dozvuk."
+    },
+    {
+      "text": "Stejné audio při každém exportu: soubor se vykreslí totožně pokaždé a na každém zařízení."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV je stereofonní při 44 100 Hz."
+    },
+    {
+      "text": "Nástroje jsou hlasy syntezátoru GladOffice zvolené podle nástroje partu nebo programu General MIDI, jinak elektrické piano."
+    },
+    {
+      "text": "Texty se nezpívají."
+    },
+    {
+      "text": "Úroveň se nenormalizuje; měkký omezovač na hlavním výstupu drží špičky v rozsahu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jeden soubor pro každý part",
+      "paragraphs": [
+        "Pro mix v jiném programu exportuj každý part samostatně: zapni u něj sólo, exportuj WAV a potom zapni sólo u dalšího. Každý soubor začíná na začátku skladby, takže se party srovnají, když je všechny umístíš na nulu.",
+        "Party si zachovají panoramu a dozvuk z karty **Stopy**. Pokud chceš suché party ve středu, nejprve nastav panoramu doprostřed a dozvuk na nulu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mám zvolit 16 nebo 24 bitů?",
+      "a": "16 bitů je kvalita CD a otevře se všude. 24 bitů zvol, pokud budeš měnit úrovně nebo zvuk dál zpracovávat."
+    },
+    {
+      "q": "Obsahuje part v sólu i dozvuk ostatních?",
+      "a": "Ne. Jakmile má některá stopa zapnuté sólo, hrají jen stopy v sólu a každá posílá do dozvuku svůj vlastní zvuk."
+    },
+    {
+      "q": "Je zahrnutá stopa metronomu?",
+      "a": "Ne. Metronom a odpočítávání slouží k poslechu v aplikaci a v exportovaném audiu nejsou."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-wav",
+    "convert/wav-to-mp3",
+    "formats/musicxml",
+    "formats/wav"
+  ]
+}

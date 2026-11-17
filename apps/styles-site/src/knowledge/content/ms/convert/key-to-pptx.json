@@ -1,0 +1,77 @@
+{
+  "title": "Tukar Keynote kepada PowerPoint percuma, tanpa Mac | GladOffice",
+  "description": "Tukar fail KEY Apple Keynote kepada PowerPoint PPTX pada Windows, Linux atau Chromebook dalam pelayar. Tanpa Mac, muat naik atau akaun. Langkah dan batasan.",
+  "h1": "Tukar Keynote kepada PowerPoint",
+  "lead": "Buka fail Apple Keynote pada komputer bukan Mac dan simpan sebagai persembahan PowerPoint.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa menukar Keynote kepada PowerPoint",
+    "text": "Keynote hanya berjalan pada peranti Apple, dan format `.key` tidak diterbitkan. Jika seseorang menghantar persembahan Keynote dan anda menggunakan Windows atau Linux, PPTX ialah versi yang boleh anda buka, sunting dan bentangkan."
+  },
+  "steps": [
+    {
+      "title": "Buka fail Keynote",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka dan pilih `.key`. Penukar pejabat membacanya dan membuka salinan PowerPoint yang dinamakan mengikut fail, berakhir dengan `.pptx`."
+    },
+    {
+      "title": "Semak slaid",
+      "text": "Lihat seluruh persembahan. Jalur di atas slaid menyenaraikan perkara yang diimport secara anggaran oleh penyunting."
+    },
+    {
+      "title": "Simpan sebagai PPTX",
+      "text": "Tekan Simpan (Ctrl+S). Simpanan pertama meminta lokasi, dan menulis `.pptx`. Fail `.key` tidak pernah diubah."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Perkara yang dibaca oleh import Keynote penukar: penukar ialah LibreOffice yang dibina untuk pelayar, dan modul persembahannya merangkumi penapis Keynote."
+    },
+    {
+      "text": "Fail `.key` asal anda, tidak disentuh."
+    },
+    {
+      "text": "Semua yang anda sunting selepas itu disimpan sebagai XML PowerPoint standard yang boleh dibuka oleh Keynote, PowerPoint dan Impress."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Format Keynote tidak terbuka kepada umum, jadi import merupakan pembinaan semula. Bandingkan hasil dengan yang asal jika boleh."
+    },
+    {
+      "text": "GladOffice tidak boleh menyimpan kembali kepada `.key`."
+    },
+    {
+      "text": "Fon yang hanya ada pada peranti Apple dipaparkan dengan fon serupa dan dinamakan dalam butiran import."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jika anda mempunyai Mac",
+      "paragraphs": [
+        "Keynote sendiri mengeksport PowerPoint melalui Fail › Eksport Ke › PowerPoint. Itulah penukaran paling setia, kerana Keynote memahami formatnya sendiri. GladOffice untuk apabila anda tiada peranti Apple di sisi."
+      ]
+    },
+    {
+      "h2": "Pages dan Numbers",
+      "list": [
+        {
+          "text": "Fail Apple Pages dan Numbers belum boleh dibuka; sokongan akan datang dalam keluaran Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bagaimana jika fail tidak boleh dibuka?",
+      "a": "Jika penukar tidak tersedia di sini, atau tidak boleh membaca fail itu, aplikasi memaklumkannya. Jalan penyelesaian ialah mengeksport daripada Keynote pada Mac."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
+}

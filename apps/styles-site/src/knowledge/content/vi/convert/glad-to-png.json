@@ -1,0 +1,71 @@
+{
+  "title": "Xuất thiết kế GladOffice thành PNG có độ trong suốt | GladOffice",
+  "description": "Lưu thiết kế .glad, áp phích hoặc bài đăng thành PNG ở 1x, 2x, 3x, nền trong suốt nếu cần. Miễn phí trong trình duyệt, không tải lên.",
+  "h1": "Xuất thiết kế thành PNG",
+  "lead": "Chuyển thiết kế `.glad` thành PNG cho web, trò chuyện hoặc in. Bạn chọn kích thước và giữ nền hay không.",
+  "app": "design",
+  "why": {
+    "h2": "Vì sao xuất thiết kế thành PNG",
+    "text": "Mạng xã hội, trò chuyện và tài liệu nhận ảnh, không phải tệp thiết kế. PNG giữ chữ, viền sắc nét không có lỗi nén, hỗ trợ nền trong suốt mà logo và nhãn dán cần."
+  },
+  "steps": [
+    {
+      "title": "Mở thiết kế",
+      "text": "Bấm **Mở Thiết kế** trên trang này, rồi chọn Tệp › Mở, chọn `.glad` và đến trang mong muốn."
+    },
+    {
+      "title": "Chọn PNG",
+      "text": "Bấm **Xuất** ở góc trên phải rồi chọn **PNG**. Đặt Chất lượng thành 1x, 2x hoặc 3x; nút hiện kích thước pixel. Chọn **Nền trong suốt** để bỏ nền trang."
+    },
+    {
+      "title": "Xuất",
+      "text": "Bấm **Xuất** rồi chọn nơi lưu. Khi Trang là **Tất cả**, mọi trang vào một ZIP chứa PNG đánh số."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Trang đúng như khung vẽ hiển thị: xuất dùng cùng bộ dựng."
+    },
+    {
+      "text": "Kích thước trang nhân 1, 2 hoặc 3. Bài đăng 1080 × 1080 ở 2x là 2160 × 2160 px."
+    },
+    {
+      "text": "Độ trong suốt ở nơi trang không có nền riêng, hoặc toàn bộ nền khi chọn **Nền trong suốt**."
+    },
+    {
+      "text": "Chữ dùng phông GladOffice và phông trên thiết bị, được vẽ vào ảnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG không có hoạt ảnh; trang hiện trạng thái kết thúc. Dùng Video hoặc GIF động cho chuyển động."
+    },
+    {
+      "text": "Chữ thành pixel, không sửa tiếp được. Giữ `.glad` để chỉnh sửa."
+    },
+    {
+      "text": "Nhiều trang được đưa vào một ZIP chứa PNG đánh số như `poster-01.png`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sao chép thay vì lưu",
+      "paragraphs": [
+        "**Sao chép trang này thành ảnh** trong hộp Xuất đưa trang vào bộ nhớ tạm dạng PNG. Dán vào trò chuyện, email hoặc tài liệu mà không cần lưu tệp trước."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể xuất kích thước khác thiết kế không?",
+      "a": "Đổi kích thước thiết kế trước bằng Tệp › Đổi kích thước thiết kế rồi xuất. Chất lượng chỉ nhân kích thước."
+    }
+  ],
+  "related": [
+    "convert/glad-to-jpg",
+    "convert/glad-to-pdf",
+    "convert/glad-to-svg",
+    "formats/glad",
+    "formats/png"
+  ]
+}

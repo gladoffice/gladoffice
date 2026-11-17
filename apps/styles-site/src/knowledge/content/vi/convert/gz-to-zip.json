@@ -1,0 +1,81 @@
+{
+  "title": "Đổi TAR.GZ, TGZ và GZ sang ZIP miễn phí | GladOffice",
+  "description": "Đổi .tar.gz, .tgz và .gz sang ZIP trong trình duyệt. Giữ mọi tệp, thư mục và ngày của TAR. Miễn phí, không tải lên hay cài đặt.",
+  "h1": "Đổi TAR.GZ và GZ sang ZIP",
+  "lead": "Chuyển kho `.tar.gz`, `.tgz` hoặc tệp `.gz` đơn thành ZIP mở được trên mọi máy tính.",
+  "app": "archive",
+  "why": {
+    "h2": "Vì sao đổi TAR.GZ sang ZIP",
+    "text": "`.tar.gz` là cách thông thường để chia sẻ mã nguồn và phần mềm Linux. Nhiều người dùng Windows và biểu mẫu tải lên lại cần ZIP."
+  },
+  "steps": [
+    {
+      "title": "Chọn tệp",
+      "text": "Bấm **Mở Tệp lưu trữ** trên trang này, rồi chọn `.tar.gz`, `.tgz` hoặc `.gz`, hoặc thả vào cửa sổ GladOffice. Nếu có TAR bên trong, các tệp và thư mục của nó được liệt kê."
+    },
+    {
+      "title": "Lưu thành ZIP",
+      "text": "Chọn Tệp › Lưu thành và chọn **Tệp lưu trữ ZIP (.zip)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu ZIP. Chỉ đuôi cuối bị thay nên `photos.tar.gz` thành `photos.tar.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Với `.tar.gz` hoặc `.tgz`: mọi tệp và thư mục TAR cùng đường dẫn, nội dung."
+    },
+    {
+      "text": "Ngày sửa đổi của TAR, từ năm 1980 trở đi."
+    },
+    {
+      "text": "Với `.gz` đơn: tệp bên trong mang tên lưu trong phần đầu gzip, hoặc tên tệp bỏ `.gz`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Không giữ quyền Unix, chủ sở hữu và liên kết trong TAR."
+    },
+    {
+      "text": "Tệp `.gz` đơn nhận ngày chuyển đổi; không dùng ngày trong phần đầu gzip."
+    },
+    {
+      "text": "Mỗi tệp nén riêng bằng Deflate thay vì nén cả TAR cùng lúc như `.tar.gz`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "`.tar.gz` hoặc `.tgz` giải nén vượt 2 GB bị từ chối: \"Kho lưu trữ này quá lớn để mở.\""
+        },
+        {
+          "text": "Tệp `.gz` đơn giải nén vượt 500 MB được liệt kê nhưng không giải nén hoặc chuyển đổi được."
+        },
+        {
+          "text": "Không mở `.tar.bz2` và `.tar.xz`."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tệp .gz của tôi chỉ chứa một tệp. Tôi có cần ZIP không?",
+      "a": "Thường không. Mở `.gz` và bấm **Giải nén** để lấy tệp, hoặc bấm đúp để mở trong ứng dụng tương ứng."
+    },
+    {
+      "q": "GladOffice có nhận TAR bên trong .gz mang tên khác không?",
+      "a": "Có. Bất kể tên gì, nếu dữ liệu giải nén là TAR, nó được liệt kê thành kho lưu trữ cùng mọi tệp."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/7z-to-zip",
+    "formats/gz",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

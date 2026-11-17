@@ -1,0 +1,79 @@
+{
+  "title": "Tukar MusicXML ke notasi ABC percuma | GladOffice",
+  "description": "Tukar skor MusicXML atau MXL menjadi teks notasi ABC untuk ditampal, diedit dan dikongsi. Suara, kord, lirik dan ulangan dikekalkan. Berjalan dalam pelayar.",
+  "h1": "Tukar MusicXML ke ABC",
+  "lead": "Tukar skor daripada program notasi menjadi notasi ABC, format muzik teks biasa untuk melodi rakyat. GladOffice menulis ABC 2.1 dan melaporkan apa-apa yang tidak boleh disimpan oleh ABC.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menukar MusicXML ke ABC",
+    "text": "ABC ialah teks biasa: ia muat dalam e-mel, siaran forum atau koleksi melodi, dan anda boleh mengeditnya dalam sebarang editor teks. Ramai pemuzik rakyat dan laman melodi berkongsi muzik dengan cara ini."
+  },
+  "steps": [
+    {
+      "title": "Buka skor",
+      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.musicxml` atau `.mxl`. Untuk fail MusicXML bernama `.xml`, gunakan Fail › Import…."
+    },
+    {
+      "title": "Semak skor",
+      "text": "Baca **Laporan penukaran** dan betulkan apa yang perlu pada staf."
+    },
+    {
+      "title": "Eksport ABC",
+      "text": "Pilih Fail › Eksport › ABC…. Laporan kedua menyenaraikan apa-apa yang tidak boleh disimpan oleh ABC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, tanda rehat, kord, ikatan not, slur, tuplet dan not hias setiap bahagian."
+    },
+    {
+      "text": "Setiap bahagian, atau setiap staf bahagian piano, sebagai suara ABC dengan namanya dan baris `%%MIDI program` untuk instrumennya. Suara tambahan pada staf menjadi tindihan (`&`)."
+    },
+    {
+      "text": "Tanda ulang, akhiran pertama dan kedua, serta segno, coda, D.C., D.S. dan Fine."
+    },
+    {
+      "text": "Simbol kord, dinamik, tanda kembangan dinamik, artikulasi, hiasan, tanda pedal dan perkataan ekspresi."
+    },
+    {
+      "text": "Lirik sebagai baris `w:`, satu bagi setiap rangkap."
+    },
+    {
+      "text": "Tajuk, penggubah, meter, tonaliti dan tempo, serta perubahan dalam skor."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nama not ditentukan mengikut tonaliti, jadi ejaan enharmonik seperti G flet dalam tonaliti syap menjadi F syap."
+    },
+    {
+      "text": "Halaju not, tremolo, garis oktaf dan lirik suara kedua pada staf yang sama hilang, dan disenaraikan dalam laporan."
+    },
+    {
+      "text": "Perubahan tempo beransur-ansur menjadi perubahan tempo pada penghujungnya."
+    },
+    {
+      "text": "Penjarian, glissando dan sesetengah hiasan yang jarang digunakan dibuang semasa skor dibaca."
+    },
+    {
+      "text": "Pemisah baris dibuat semula: bar ditulis empat sebaris, suara demi suara. Tataletak dan fon fail tidak dikekalkan."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah program ABC lain membaca hasilnya?",
+      "a": "Fail mengikut standard ABC 2.1, dengan satu melodi bernombor `X:1`. Program yang menyokong beberapa suara (`V:`) membaca skor berbilang bahagian; pemain lebih ringkas mungkin hanya membaca suara pertama."
+    },
+    {
+      "q": "Bagaimana mengekalkan melodi sahaja?",
+      "a": "Padam trek lain dalam tab **Trek**, eksport ABC, kemudian buat asal untuk mengembalikannya."
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

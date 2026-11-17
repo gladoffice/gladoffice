@@ -1,0 +1,60 @@
+{
+  "title": "Đổi JPG sang PNG miễn phí, không mất thêm dữ liệu | GladOffice",
+  "description": "Đổi JPG thành PNG không mất dữ liệu trên thiết bị để các lần sửa sau không hao hụt thêm. Miễn phí, không tải lên hay tài khoản. Các bước và thay đổi.",
+  "h1": "Đổi JPG sang PNG",
+  "lead": "Lưu JPG thành PNG để chỉnh sửa tiếp không thêm nén mất dữ liệu.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi JPG sang PNG",
+    "text": "Mỗi lần JPG được sửa và lưu, ảnh bị nén lại, mất thêm chút chi tiết. PNG không mất dữ liệu nên có thể sửa và lưu tùy ý. PNG còn có độ trong suốt cần cho logo hoặc ảnh tách nền trong."
+  },
+  "steps": [
+    {
+      "title": "Mở JPG",
+      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.jpg` hoặc `.jpeg`."
+    },
+    {
+      "title": "Xóa nền nếu cần độ trong suốt",
+      "text": "JPG không có vùng trong suốt. Muốn có, xóa vùng hoặc dùng **Xóa nền** trước khi lưu."
+    },
+    {
+      "title": "Lưu thành PNG",
+      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh PNG (.png)** trong **Lưu dưới dạng** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi pixel đúng như JPG giải mã, không mất thêm."
+    },
+    {
+      "text": "Độ trong suốt thêm trong ứng dụng Ảnh, như nền bị tẩy hoặc xóa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG thường lớn gấp nhiều lần JPG. Chuyển đổi không khôi phục chi tiết mà nén JPG đã bỏ."
+    },
+    {
+      "text": "Ảnh cạnh dài vượt 4096 pixel bị thu xuống 4096 khi mở."
+    },
+    {
+      "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) không được chép vào PNG."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Chọn PNG hay giữ JPG",
+      "paragraphs": [
+        "Chuyển khi còn sửa ảnh, cần độ trong suốt hoặc chương trình yêu cầu PNG. Nếu chỉ chia sẻ hay tải ảnh lên, JPG nhỏ hơn và trông như nhau.",
+        "Ảnh cần vừa nhỏ vừa trong suốt có thể dùng WebP: xem [PNG sang WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/heic-to-png",
+    "formats/jpg",
+    "formats/png"
+  ]
+}

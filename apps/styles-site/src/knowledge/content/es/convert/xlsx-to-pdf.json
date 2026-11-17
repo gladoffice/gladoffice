@@ -1,0 +1,85 @@
+{
+  "title": "Convertir Excel XLSX a PDF con texto seleccionable | GladOffice",
+  "description": "Exporta Excel a PDF en tu navegador. Respeta área de impresión, títulos, encabezados y escala; texto real buscable y fuentes incrustadas. Sin subir archivos.",
+  "h1": "Convertir Excel a PDF",
+  "lead": "Convierte una hoja `.xlsx` en PDF compuesto como se imprimiría. Su texto es real, seleccionable y buscable.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir una hoja a PDF",
+    "text": "Un PDF se ve igual en cualquier pantalla e impresora y no puede cambiarse por accidente. Informes, facturas y listas de precios suelen enviarse como PDF para que el lector no necesite Excel y vea las páginas tal como las compusiste."
+  },
+  "steps": [
+    {
+      "title": "Abre tu libro",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el `.xlsx` en la ventana; después haz clic en la hoja deseada."
+    },
+    {
+      "title": "Configura las páginas",
+      "text": "En Diseño de página, comprueba Orientación, Tamaño, Márgenes, Área de impresión y Ajustar escala. Se usa la configuración propia del libro tal como está."
+    },
+    {
+      "title": "Exporta PDF",
+      "text": "Elige Archivo › Exportar PDF… y selecciona dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "El área de impresión, títulos repetidos en cada página, escala y ajuste a página, cuadrícula y encabezados si están configurados para imprimirse."
+    },
+    {
+      "text": "Encabezados y pies con imágenes, números y total de páginas, y encabezados distintos para primera página y pares."
+    },
+    {
+      "text": "Rellenos, bordes, gráficos e imágenes exactamente como se dibujan."
+    },
+    {
+      "text": "Los anchos de columna de Excel: el texto largo nunca ensancha una columna y el texto sin ajustar se extiende por las celdas vecinas vacías como en pantalla."
+    },
+    {
+      "text": "Texto real con las fuentes de la hoja, incrustadas para que el PDF se vea igual en todas partes, y que permite búsquedas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Solo se exporta la hoja activa."
+    },
+    {
+      "text": "Una exportación admite como máximo 50,000 celdas. Una hoja mayor necesita un área de impresión menor y la aplicación lo indica."
+    },
+    {
+      "text": "Cada página es una imagen de rellenos, líneas, gráficos e imágenes con texto superpuesto, por lo que ocupa más que un PDF de solo texto y líneas."
+    },
+    {
+      "text": "El texto girado o vertical y el de los gráficos permanecen en la imagen de página y no pueden seleccionarse."
+    },
+    {
+      "text": "Una fuente que GladOffice no pueda incrustar se sustituye por una similar de Liberation o Carlito, y el mensaje de estado la identifica."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cómo se dividen las páginas",
+      "paragraphs": [
+        "Las filas nunca se dividen entre páginas. Las columnas que no caben a lo ancho pasan a páginas adicionales, primero hacia abajo y después a lo ancho, como imprime Excel de forma predeterminada. Cada área de impresión inicia una página nueva.",
+        "Para que una hoja ancha ocupe menos páginas, pon Diseño de página › Ajustar escala › Ancho en 1 página, o cambia Orientación a Horizontal."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Cómo pongo todas las hojas de un libro en un PDF?",
+      "a": "Exporta cada hoja con Archivo › Exportar PDF… y une los archivos con Combinar archivos en [PDF](apps/pdf). PDF también acepta `.xlsx` directamente y los convierte del mismo modo."
+    },
+    {
+      "q": "¿Qué tamaño de papel usa el PDF?",
+      "a": "El establecido en el libro. Sin tamaño de papel se usa A4 vertical al 100 %. Cámbialo en Diseño de página › Tamaño."
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

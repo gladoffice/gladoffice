@@ -1,0 +1,77 @@
+{
+  "title": "Convertir WAV en MP3 gratuit, sans envoi | GladOffice",
+  "description": "Convertissez WAV en MP3 sur votre appareil : stéréo, 192 kbit/s, fréquence d’échantillonnage conservée. Gratuit, sans envoi ni compte. Étapes et réponses.",
+  "h1": "Convertir WAV en MP3",
+  "lead": "Réduisez un gros enregistrement WAV pour pouvoir l’envoyer ou le publier en ligne.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir WAV en MP3",
+    "text": "Un WAV stocke chaque échantillon sans compression : environ 10 Mo par minute de son stéréo de qualité CD. Un MP3 à 192 kbit/s représente environ 1.4 Mo par minute et se lit sur presque tous les appareils : c’est donc le choix habituel pour le partage, les podcasts et les sites web."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier WAV",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.wav`."
+    },
+    {
+      "title": "Enregistrez en MP3",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio MP3 (.mp3)** dans Type, puis enregistrez."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toute la durée du son, sans silence ajouté au début ou à la fin : le MP3 indique le retard et le remplissage de l’encodeur pour que les lecteurs les retirent."
+    },
+    {
+      "text": "Une fréquence d’échantillonnage de 32, 44.1 ou 48 kHz."
+    },
+    {
+      "text": "Les deux canaux d’un WAV stéréo."
+    },
+    {
+      "text": "Vos modifications : le MP3 enregistré est le mixage de toutes les pistes avec leur volume, sourdine et solo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 est avec perte. Le fichier est encodé à un débit constant de 192 kbit/s et certains détails sont définitivement perdus."
+    },
+    {
+      "text": "Toute autre fréquence d’échantillonnage, comme 96 kHz, est rééchantillonnée à 48 kHz."
+    },
+    {
+      "text": "Un WAV mono devient un MP3 stéréo avec le même son dans les deux canaux."
+    },
+    {
+      "text": "Un WAV de plus de deux canaux ne conserve que les deux premiers."
+    },
+    {
+      "text": "La profondeur de bits d’un WAV de 24 bits ou à virgule flottante n’est pas conservée : MP3 n’en a pas en propre."
+    },
+    {
+      "text": "Les métadonnées du WAV, comme un titre dans un bloc `LIST`, ne sont pas écrites dans le MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "L’encodeur MP3",
+      "paragraphs": [
+        "L’application Audio utilise son propre petit encodeur MP3, compilé en WebAssembly et chargé depuis le site de GladOffice au premier enregistrement d’un MP3. Il s’exécute dans un processus d’arrière-plan pour que l’éditeur reste réactif pendant l’encodage d’un long fichier. Il fonctionne dans tous les navigateurs actuels."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/wav-to-flac",
+    "convert/wav-to-m4a",
+    "convert/flac-to-mp3",
+    "formats/wav",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Puis-je réunir plusieurs WAV en un seul MP3 ?",
+      "a": "Oui. Ouvrez le premier fichier, appuyez sur Joindre pour ajouter chaque fichier suivant à la fin, puis enregistrez en MP3."
+    }
+  ]
+}

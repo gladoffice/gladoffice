@@ -1,0 +1,83 @@
+{
+  "title": "Converti HTML in Markdown gratis, senza download | GladOffice",
+  "description": "Trasforma HTML in Markdown pulito: titoli, elenchi, link e tabelle conservati, stili e script rimossi. Gratis, nel browser, senza recuperare risorse.",
+  "h1": "Converti HTML in Markdown",
+  "lead": "Trasforma una pagina web salvata o un'esportazione HTML in Markdown per note, documentazione o un sito statico. Gli script non vengono mai eseguiti e nessuna risorsa citata dalla pagina viene recuperata.",
+  "app": "doc",
+  "why": {
+    "h2": "Perché convertire HTML in Markdown",
+    "text": "Le esportazioni HTML di pagine web, wiki e sistemi di contenuti sono ricche di marcatura. Markdown conserva testo e struttura in una forma leggibile e modificabile a mano, accettata dagli strumenti di documentazione e dai generatori di siti statici."
+  },
+  "steps": [
+    {
+      "title": "Apri il file HTML",
+      "text": "Trascina il file `.html` nella finestra di GladOffice oppure scegli File › Apri…. Si apre nell'app Codice e testo, che mostra il sorgente."
+    },
+    {
+      "title": "Aprilo nell'app Documento",
+      "text": "Scegli File › Apri con › Documento. La pagina si riapre come documento."
+    },
+    {
+      "title": "Salva come Markdown",
+      "text": "Scegli File › Salva con nome…, poi **Markdown (.md)** nell'elenco Tipo file."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Il Markdown viene scritto come nuovo file; la scheda resta sull'HTML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Titoli, paragrafi, grassetto, corsivo e codice in linea."
+    },
+    {
+      "text": "Elenchi, citazioni, blocchi di codice e tabelle."
+    },
+    {
+      "text": "Collegamenti, con i loro indirizzi."
+    },
+    {
+      "text": "Immagini memorizzate nella pagina come indirizzi `data:`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gli stili vengono rimossi: elementi `<style>`, fogli di stile collegati, attributi `style` e `class`."
+    },
+    {
+      "text": "Script, frame, moduli, pulsanti, video, audio, canvas e SVG in linea vengono rimossi."
+    },
+    {
+      "text": "Un'immagine collegata tramite percorso o indirizzo web diventa il suo testo alternativo. Non viene scaricato nulla."
+    },
+    {
+      "text": "Il layout creato con CSS, come colonne, schede e colori, diventa testo semplice nell'ordine di lettura."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tabelle con celle unite",
+      "paragraphs": [
+        "Le tabelle Markdown non hanno celle unite. Una pagina le cui tabelle usano `colspan` o `rowspan` non si apre nell'app Documento, quindi non può essere convertita così. Rimuovi prima le celle unite nell'app Codice e testo oppure dividi la tabella in tabelle più semplici."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso convertire una pagina web dal suo indirizzo?",
+      "a": "No. Salva prima la pagina come file `.html` nel browser, poi apri quel file."
+    },
+    {
+      "q": "Perché il mio HTML non si apre nell'app Documento?",
+      "a": "La causa più comune è una tabella con celle unite, che Markdown non può contenere. Viene rifiutata anche una pagina molto grande o con annidamento molto profondo."
+    }
+  ],
+  "related": [
+    "convert/md-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/md",
+    "apps/doc",
+    "apps/text"
+  ]
+}

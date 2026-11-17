@@ -1,0 +1,84 @@
+{
+  "title": "HTML gratis naar PDF omzetten, veilig in je browser | GladOffice",
+  "description": "Maak op je apparaat een A4- of Letter-PDF van opgeslagen HTML. Scripts draaien nooit en niets wordt van het web gehaald. Gratis, zonder upload of account.",
+  "h1": "HTML naar PDF omzetten",
+  "lead": "Maak van een `.html`-bestand een PDF met pagina's op A4 of Letter. De pagina wordt getekend zonder scripts, zodat niets draait en niets wordt opgehaald.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom HTML naar PDF omzetten",
+    "text": "Een HTML-bestand is voor de weergave afhankelijk van een browser en past zich aan het venster aan. PDF legt de indeling vast op papierformaat, zodat je een bon of rapport kunt archiveren, afdrukken of sturen naar iemand die geen webpagina moet openen."
+  },
+  "steps": [
+    {
+      "title": "Open Bestanden combineren",
+      "text": "Druk op **PDF openen** op deze pagina en kies Start › Bestanden combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Verwijder de geopende PDF uit de lijst als je die niet wilt meenemen."
+    },
+    {
+      "title": "Voeg het HTML-bestand toe",
+      "text": "Druk op **Bestanden toevoegen…** of sleep het `.html`- of `.htm`-bestand naar het dialoogvenster."
+    },
+    {
+      "title": "Kies het papier",
+      "text": "Kies bij HTML en Markdown **A4** of **Letter**."
+    },
+    {
+      "title": "Maken en opslaan",
+      "text": "Druk op **PDF maken**. De PDF opent in een nieuw tabblad. Kies Bestand › Opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het uiterlijk zoals je browser de pagina indeelt: tekst, koppen, lijsten, tabellen, kleuren, randen en afstanden uit de eigen `style`-attributen en `<style>`-elementen van het bestand."
+    },
+    {
+      "text": "PNG- en JPEG-afbeeldingen die als gegevens in het bestand zijn ingebed."
+    },
+    {
+      "text": "Door CSS gevraagde pagina-einden en regels, afbeeldingen en tabelrijen die heel blijven in plaats van over twee pagina's te worden gesneden."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elke PDF-pagina is een afbeelding van de ingedeelde HTML, getekend op 144 dpi. Tekst is niet selecteerbaar of doorzoekbaar totdat je Converteren › Tekst herkennen uitvoert."
+    },
+    {
+      "text": "Links zijn niet aanklikbaar in de PDF."
+    },
+    {
+      "text": "Scripts draaien nooit. Gekoppelde stijlbladen, weblettertypen en afbeeldingen vanaf een pad of webadres worden weggelaten. Een opgeslagen webpagina kan dus eenvoudiger ogen dan online."
+    },
+    {
+      "text": "Formulieren, video's, frames en gepositioneerde indelingen worden weggelaten of in de normale stroom geplaatst."
+    },
+    {
+      "text": "Het bestand mag maximaal 5 MB zijn en het resultaat maximaal 100 pagina's, met een marge van een halve inch."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere manieren om HTML naar PDF om te zetten",
+      "paragraphs": [
+        "Open voor een PDF met selecteerbare tekst het HTML-bestand in de [app Code & tekst](apps/text) en kies Bestand › Afdrukken. Het afdrukdialoogvenster van je browser kan het dan als PDF opslaan. Het voorbeeld toont de pagina zonder scripts en zonder iets van andere sites te laden.",
+        "Wil je de inhoud eerst bewerken, open het bestand dan in de [app Document](apps/doc) via Bestand › Openen met › Document. Dat maakt er een bewerkbaar document van zonder de eigen webpagina-indeling. Bestand › PDF exporteren schrijft daarna een PDF met echte tekst."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een webpagina via haar adres omzetten?",
+      "a": "Nee. Sla de pagina eerst als `.html`-bestand op in je browser en zet daarna het bestand om. GladOffice downloadt geen webpagina's."
+    },
+    {
+      "q": "Kan ik meerdere HTML-bestanden combineren in één PDF?",
+      "a": "Ja. Voeg ze allemaal toe aan Bestanden combineren, eventueel met PDF's of afbeeldingen, en zet ze in de juiste volgorde."
+    }
+  ],
+  "related": [
+    "convert/md-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/pdf-to-txt",
+    "formats/html",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

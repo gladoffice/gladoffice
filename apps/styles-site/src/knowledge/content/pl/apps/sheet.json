@@ -1,0 +1,140 @@
+{
+  "title": "Darmowy edytor arkuszy Excel i CSV, offline | GladOffice",
+  "description": "Otwieraj, edytuj i zapisuj XLSX, XLS, ODS i CSV w przeglądarce. Formuły, wykresy, tabele przestawne i PDF. Bez wysyłania, bez konta, offline.",
+  "h1": "Edytuj arkusze Excel, ODS i CSV w przeglądarce",
+  "lead": "Pracuj z formułami, wykresami, tabelami i tabelami przestawnymi, potem zapisz ten sam plik lub wyeksportuj PDF, CSV lub TSV.",
+  "fan": [
+    "csv",
+    "xls",
+    "xlsx",
+    "ods",
+    "tsv"
+  ],
+  "glance": [
+    {
+      "label": "Eksportuje",
+      "text": "PDF, CSV i TSV aktywnego arkusza oraz strona internetowa ze wszystkimi arkuszami z menu Plik (Eksportuj PDF…, Eksportuj CSV…, Eksportuj TSV…, Eksportuj HTML…). Drukuj… drukuje strony arkusza."
+    },
+    {
+      "label": "Starsze formaty",
+      "text": "`.xls` i `.ods` otwierają się i zapisują przez konwerter dokumentów, około 35 MB, pobierany przy pierwszym użyciu lub pełnej instalacji offline."
+    },
+    {
+      "label": "Rozmiar arkusza",
+      "text": "Do 1,048,576 wierszy i 16,384 kolumn na arkusz, jak w Excel. Plik skoroszytu może mieć do 128 MiB."
+    },
+    {
+      "label": "Pierwsze pobranie",
+      "text": "Około 13 MB przy pierwszym otwarciu arkusza. Następnie otwiera się z pamięci podręcznej przeglądarki."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Przeliczane formuły",
+      "text": "Wpisuj formuły jak w Excel, także tablice dynamiczne, np. FILTER, SORT i UNIQUE. Karta Formuły zawiera Wstaw funkcję, Autosumowanie, Menedżer nazw, Śledź poprzedniki, Śledź zależności i Okno czujki."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Wykresy i wykresy przebiegu w czasie",
+      "text": "Wstawiaj wykresy kolumnowe, słupkowe, liniowe, warstwowe, kołowe, punktowe, radarowe, pierścieniowe i kombi albo Polecane wykresy z zaznaczenia. Wykresy przebiegu w czasie rysują mały wykres liniowy, kolumnowy lub zysków/strat w komórce."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabele i tabele przestawne",
+      "text": "Formatuj zakres jako tabelę Excel, twórz tabelę lub wykres przestawny z zaznaczenia i filtruj fragmentatorami oraz osiami czasu."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Formatowanie jak w Excel",
+      "text": "Formaty liczb, style komórek, obramowania, wypełnienia, scalone komórki, Malarz formatów i Formatowanie warunkowe. Formatuj komórki ma karty jak Excel: Liczby, Wyrównanie, Czcionka, Obramowanie, Wypełnienie i Ochrona."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Sortowanie, filtrowanie i czyszczenie danych",
+      "text": "Karta Dane zawiera Sortuj, Sortowanie niestandardowe, Filtr, Usuń duplikaty, Tekst jako kolumny, Wypełnianie błyskawiczne, Sprawdzanie poprawności danych, Konsoliduj, Suma częściowa i Szukaj wyniku."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Duże pliki CSV",
+      "text": "CSV otwiera tyle wierszy, ile mieści arkusz. Zestaw znaków i separator są wykrywane automatycznie, a kody z początkowymi zerami pozostają tekstem."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON i HTML",
+      "text": "Lista rekordów `.json` otwiera się jako arkusz przez Plik › Otwórz za pomocą, a Zapisz zapisuje ją jako JSON. Zapisz jako oferuje JSON aktywnego arkusza, a Eksportuj HTML… tworzy jedną stronę z tabelą dla każdego arkusza. Zobacz [XLSX na JSON](convert/xlsx-to-json) i [XLSX na HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Drukowanie i eksport PDF",
+      "text": "Ustaw obszar wydruku, tytuły wydruku, marginesy, papier i Skaluj do rozmiaru na karcie Układ strony. PDF zawiera prawdziwy, zaznaczalny tekst w czcionkach arkusza."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Ochrona arkuszy i skoroszytów",
+      "text": "Chroń arkusz, Chroń skoroszyt i Zezwalaj na edycję zakresów są na karcie Recenzja wraz z notatkami i komentarzami."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Makra są zachowywane",
+      "text": "Skoroszyt `.xlsm` otwiera się i zapisuje jako `.xlsm` z makrami bez zmian. GladOffice nigdy ich nie uruchamia."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Sprawdź z AI, Analizuj z AI i Przetłumacz",
+      "text": "Po dodaniu dostawcy AI opcje Sprawdź z AI i Analizuj z AI pojawiają się na karcie Narzędzia główne, a Przetłumacz na karcie Recenzja."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Obrazy z innych witryn",
+      "text": "Formuła `IMAGE()` wskazująca inną witrynę pokazuje symbol zastępczy. Skoroszyt nigdy nie nakazuje aplikacji pobierać czegoś z innej witryny."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zapisywanie i eksport",
+      "paragraphs": [
+        "Przy zapisie `.xlsx` zmiany trafiają do oryginalnego pliku. Części, których aplikacja nie zmienia, np. nieedytowalne wykresy, pozostają bez zmian. Zapis kończy się kontrolą zgodności, naprawiającą to, co Excel odrzuciłby lub naprawił.",
+        "Plik `.xls` lub `.ods` zachowuje format: Zapisz zapisuje go jako `.xls` lub `.ods`. `.csv` i `.tsv` też zachowują format. Jeśli skoroszyt zawiera więcej niż wartości, aplikacja najpierw pyta, czy zachować format tekstowy, czy zapisać jako `.xlsx`."
+      ]
+    },
+    {
+      "h2": "Ograniczenia",
+      "list": [
+        {
+          "text": "`.xlsb` otwiera się jako nowa kopia `.xlsx` tylko z wartościami, formułami i formatami dat. Pozostałe formatowanie nie jest przenoszone."
+        },
+        {
+          "text": "Tam, gdzie konwerter dokumentów nie działa, `.xls` lub `.ods` otwiera się jako nowa kopia `.xlsx` tylko z wartościami, formułami i formatami dat."
+        },
+        {
+          "text": "Drukuj i Eksportuj PDF obejmują do 50,000 komórek naraz; dla większych arkuszy ustaw Obszar wydruku."
+        },
+        {
+          "text": "Pliki Apple Numbers pojawią się w wydaniu Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy formuły po zapisaniu nadal działają w Excel?",
+      "a": "Tak. Formuły są przechowywane tak jak zapisuje je Excel, a formuły tablic dynamicznych są oznaczane, aby Excel je rozlewał."
+    },
+    {
+      "q": "Czy mogę wyeksportować wszystkie arkusze do jednego PDF?",
+      "a": "Wyeksportuj każdy arkusz, potem połącz pliki opcją Połącz pliki w [aplikacji PDF](apps/pdf)."
+    },
+    {
+      "q": "Czy mogę zobaczyć CSV jako zwykły tekst?",
+      "a": "Tak. `.csv` lub `.tsv` domyślnie otwiera się w aplikacji Arkusz kalkulacyjny. Wybierz Plik › Otwórz za pomocą i [Kod i tekst](apps/text), aby edytować surowy tekst."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/slides",
+    "apps/pdf",
+    "apps/text"
+  ]
+}

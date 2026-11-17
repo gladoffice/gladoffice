@@ -1,0 +1,62 @@
+{
+  "title": "Đổi ICS sang Excel (XLSX) miễn phí trong trình duyệt | GladOffice",
+  "description": "Xuất lịch ICS thành sổ Excel: một trang tính, tiêu đề đậm, mỗi sự kiện một hàng, giờ theo múi giờ bạn. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi ICS sang Excel",
+  "lead": "Chuyển tệp lịch thành sổ Excel với mỗi sự kiện một hàng. GladOffice ghi sổ bằng bộ ghi nhỏ riêng.",
+  "app": "calendar",
+  "why": {
+    "h2": "Vì sao đổi ICS sang Excel",
+    "text": "Sổ làm việc là cách dễ nhất để chia sẻ lịch trình với người không dùng cùng lịch, thêm cột riêng hoặc in danh sách ngày."
+  },
+  "steps": [
+    {
+      "title": "Mở ICS",
+      "text": "Bấm **Mở Lịch & Danh bạ** trên trang này rồi chọn `.ics`. Bấm sự kiện để xem chi tiết."
+    },
+    {
+      "title": "Lưu thành XLSX",
+      "text": "Chọn Tệp › Lưu thành, chọn **Sổ làm việc Excel (.xlsx)** rồi chọn nơi lưu. Bộ ghi sổ chỉ tải lúc này."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Một trang tính tên Sự kiện theo ngôn ngữ giao diện, mỗi sự kiện một hàng."
+    },
+    {
+      "text": "Các cột Tiêu đề, Bắt đầu, Kết thúc, Cả ngày, Địa điểm, Mô tả và Lặp lại, hàng tiêu đề in đậm."
+    },
+    {
+      "text": "Độ rộng cột theo nội dung, đến mức tối đa cố định."
+    },
+    {
+      "text": "Giờ theo múi giờ của bạn, sự kiện cả ngày dạng ngày, quy tắc lặp viết thành lời."
+    },
+    {
+      "text": "Mô tả nhiều dòng giữ trong một ô."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mọi ô là văn bản. Ngày giờ ghi dạng chữ `YYYY-MM-DD HH:mm`, không phải ngày Excel nên phải chuyển trước khi dùng công thức ngày."
+    },
+    {
+      "text": "Sự kiện lặp là một hàng cùng quy tắc, không phải mỗi ngày một hàng."
+    },
+    {
+      "text": "Không xuất người tổ chức, người tham dự, nhắc nhở và công việc."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể sắp sự kiện theo ngày trong Excel không?",
+      "a": "Có. Ngày là chữ dạng `YYYY-MM-DD HH:mm`, sắp như văn bản vẫn đúng thứ tự ngày. Muốn tính ngày, chuyển cột thành ngày trước."
+    }
+  ],
+  "related": [
+    "convert/ics-to-csv",
+    "convert/vcf-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/ics",
+    "formats/xlsx"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "免费在浏览器中将WebP转为PDF，无需上传 | GladOffice",
+  "description": "在自己的设备上将网站保存的WebP图像转为PDF。每页一张图像，不额外压缩，可适应图像或采用A4、Letter。免费，无需上传。",
+  "h1": "将WebP转为PDF",
+  "lead": "将从网页保存等来源的WebP图像放入PDF，便于打印、发送或上传。",
+  "app": "pdf",
+  "why": {
+    "h2": "为什么要将WebP转为PDF",
+    "text": "许多网站以WebP提供图像，因此从页面保存的图像常以`.webp`结尾。上传表单、打印机和旧程序往往拒绝WebP，却接受PDF。"
+  },
+  "steps": [
+    {
+      "title": "打开合并文件",
+      "text": "点击本页的**打开PDF**，再选择开始 › 合并文件。将打开“将文件合并为PDF”对话框。如果不需要当前打开的PDF，请将其从列表移除。"
+    },
+    {
+      "title": "添加WebP文件",
+      "text": "点击**添加文件…**，或将`.webp`文件拖到对话框中。拖动各行调整顺序。"
+    },
+    {
+      "title": "选择页面大小",
+      "text": "在图像下选择**适应图像**、**A4**或**Letter**。"
+    },
+    {
+      "title": "创建并保存",
+      "text": "点击**创建PDF**，然后在新标签页中选择文件 › 保存。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "按浏览器显示的外观保留图像，使用完整像素尺寸。"
+    },
+    {
+      "text": "解码后的像素写入PDF，不进行JPEG压缩，因此不增加新的损失。"
+    },
+    {
+      "text": "无损和有损WebP都可使用。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP动画生成一张静态页面：浏览器只提供单帧。"
+    },
+    {
+      "text": "有损WebP原有的轻微模糊会保留；转换无法恢复细节。"
+    },
+    {
+      "text": "选择**适应图像**时，页面尺寸按每英寸96像素计算。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "哪些浏览器能将WebP转为PDF？",
+      "a": "当前版本的Chrome、Edge、Firefox和Safari均能解码WebP，因此都支持此转换。"
+    },
+    {
+      "q": "可以在一个PDF中混合WebP、JPG和PNG吗？",
+      "a": "可以。合并文件对话框可同时接受PNG、JPEG、GIF、BMP和WebP图像，以及PDF和Office文件。"
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/png-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/webp",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

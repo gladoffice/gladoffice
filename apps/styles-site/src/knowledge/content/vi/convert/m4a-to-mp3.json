@@ -1,0 +1,77 @@
+{
+  "title": "Đổi M4A sang MP3 miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi M4A từ iPhone, iTunes hoặc Ghi âm sang MP3 192 kbit/s trên thiết bị. Miễn phí, không tải lên hay tài khoản. Thay đổi và giải đáp.",
+  "h1": "Đổi M4A sang MP3",
+  "lead": "Chuyển M4A từ iPhone, máy ghi âm hoặc thư viện nhạc thành MP3 phát được mọi nơi.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao đổi M4A sang MP3",
+    "text": "Thiết bị Apple lưu nhạc và Ghi âm dạng M4A. Một số trình phát cũ, dàn âm thanh xe, trang web và chương trình nhận MP3 nhưng không nhận M4A nên bản MP3 dễ chia sẻ hơn."
+  },
+  "steps": [
+    {
+      "title": "Mở M4A",
+      "text": "Bấm **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn `.m4a`."
+    },
+    {
+      "title": "Chỉnh sửa nếu muốn",
+      "text": "Cắt đầu, cuối bản thu hoặc dùng Hiệu ứng › Giảm nhiễu cho tạp âm nền."
+    },
+    {
+      "title": "Lưu thành MP3",
+      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh MP3 (.mp3)** trong Lưu dưới dạng rồi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ thời lượng âm thanh."
+    },
+    {
+      "text": "Tần số lấy mẫu 44.1 hoặc 48 kHz."
+    },
+    {
+      "text": "Các kênh stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "M4A AAC được giải mã và mã hóa lại thành MP3 192 kbit/s: bước mất dữ liệu thứ hai làm mất thêm ít chi tiết."
+    },
+    {
+      "text": "Bản thu mono như ghi âm giọng nói thành MP3 stereo có âm thanh giống nhau ở hai kênh."
+    },
+    {
+      "text": "Tiêu đề, nghệ sĩ và ảnh bìa không được sao chép."
+    },
+    {
+      "text": "Không giữ chương trong M4A sách nói."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "M4A nào mở được",
+      "paragraphs": [
+        "Ứng dụng Âm thanh mở M4A bằng bộ giải mã trình duyệt. M4A chứa AAC mở trong trình duyệt hiện nay. Tệp mua có bảo vệ sao chép (`.m4p`) không mở được.",
+        "Nếu tệp không mở, thẻ báo \"Trình duyệt này không thể giải mã\" cùng tên tệp."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MP3 hay M4A có chất lượng tốt hơn?",
+      "a": "Ở cùng tốc độ bit, AAC trong M4A thường nghe hay hơn. Đổi M4A sang MP3 không cải thiện gì; chỉ làm khi thiết bị hoặc trang cần MP3."
+    },
+    {
+      "q": "MP3 có tốc độ bit bao nhiêu?",
+      "a": "192 kbit/s cố định, stereo. Cao hơn nhiều bản ghi giọng nói nên MP3 có thể lớn hơn M4A."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-wav",
+    "convert/mp3-to-m4a",
+    "convert/aac-to-mp3",
+    "convert/mp4-to-mp3",
+    "formats/m4a",
+    "formats/mp3"
+  ]
+}

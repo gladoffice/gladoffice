@@ -1,0 +1,65 @@
+{
+  "title": "WAV kostenlos in OGG (Opus) umwandeln | GladOffice",
+  "description": "Wandle WAV auf deinem Gerät in Ogg Opus um: Stereo, 48 kHz, 160 kbit/s. Kostenlos, ohne Upload. Für Spiele und Webseiten. Was bleibt und was sich ändert.",
+  "h1": "WAV in OGG umwandeln",
+  "lead": "Komprimiere eine WAV zu einer kleinen Ogg-Opus-Datei für ein Spiel, eine Webseite oder eine App.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum WAV in OGG umwandeln?",
+    "text": "Ogg Opus ist offen, lizenzgebührenfrei und klingt bei moderaten Bitraten gut. Spiele-Engines und Webprojekte verwenden Ogg, um Downloads klein zu halten; eine WAV schrumpft auf etwa ein Neuntel ihrer Größe."
+  },
+  "steps": [
+    {
+      "title": "Deine WAV-Datei öffnen",
+      "text": "Drücke auf dieser Seite **Audio öffnen**, wähle Datei › Öffnen… und die `.wav`-Datei."
+    },
+    {
+      "title": "Bei Bedarf bearbeiten",
+      "text": "Trimme die Aufnahme auf ihren Anfang und ihr Ende und verwende Effekte › Normalisieren, damit kurze Klänge mit gleichem Pegel spielen."
+    },
+    {
+      "title": "Als Ogg Opus speichern",
+      "text": "Wähle Datei › Speichern unter, unter Dateityp **Ogg-Opus-Audio (.ogg)** und speichere. Fehlt es in der Liste, kann dein Browser kein Opus kodieren."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die volle Länge, mit den im Header vermerkten Anlaufsamples des Encoders, damit Player sie überspringen."
+    },
+    {
+      "text": "Stereoton."
+    },
+    {
+      "text": "Deine Bearbeitungen und die Mischung aller Spuren."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opus ist verlustbehaftet. Die WAV wird mit 160 kbit/s kodiert."
+    },
+    {
+      "text": "Der Ton wird auf 48 kHz umgerechnet."
+    },
+    {
+      "text": "Eine Mono-WAV wird Stereo; eine WAV mit mehr als zwei Kanälen behält die ersten beiden."
+    },
+    {
+      "text": "Der enthaltene Ton ist Opus, nicht Vorbis: Prüfe, ob deine Spiele-Engine oder dein Player Ogg Opus abspielt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kurze Klänge und Schleifen",
+      "paragraphs": [
+        "Opus fügt einige Millisekunden Anlaufsamples hinzu. Die App Audio schreibt deren Anzahl gemäß Ogg-Opus-Standard in den Dateiheader und kürzt die letzte Seite am tatsächlichen Ende. Standardkonforme Player spielen deshalb die exakte Länge ab."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/ogg-to-wav",
+    "formats/wav",
+    "formats/ogg"
+  ]
+}

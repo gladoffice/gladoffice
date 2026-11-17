@@ -1,0 +1,79 @@
+{
+  "title": "Markdown kostenlos in HTML umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle Markdown in eine eigenständige HTML-Seite mit Überschriften, Listen, Tabellen und Links um. Kostenlos im Browser, ohne Upload und Konto.",
+  "h1": "Markdown in HTML umwandeln",
+  "lead": "Wandle `.md` in eine HTML-Seite zum Öffnen in jedem Browser oder Einfügen in Websites um. Die Seite enthält eine klare Struktur ohne Gestaltung.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum Markdown in HTML umwandeln",
+    "text": "Markdown lässt sich leicht schreiben, doch Browser, E-Mail-Werkzeuge und die meisten Inhaltssysteme nehmen HTML. Die Umwandlung erzeugt dieselben Überschriften, Listen, Links und Tabellen als HTML-Elemente."
+  },
+  "steps": [
+    {
+      "title": "Markdown-Datei öffnen",
+      "text": "Ziehe `.md` auf das GladOffice-Fenster oder wähle Datei › Öffnen…. Code & Text öffnet die Datei und zeigt den Quelltext."
+    },
+    {
+      "title": "Zur Dokument-App wechseln",
+      "text": "Klicke in der Leiste über dem Text auf **Als Dokument bearbeiten**. Die Datei öffnet sich erneut in der Dokument-App."
+    },
+    {
+      "title": "Als Webseite speichern",
+      "text": "Wähle Datei › Speichern unter… und **Webseite (.html)** in der Dateitypliste. Sie warnt, dass nur Text und Grundstruktur erhalten bleiben."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "HTML wird als neue Datei geschrieben; der Tab bleibt beim Markdown."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Überschriften, Absätze, Fett- und Kursivschrift sowie Inlinecode."
+    },
+    {
+      "text": "Aufzählungen, nummerierte Listen und Aufgabenlisten."
+    },
+    {
+      "text": "Tabellen, Zitate und Codeblöcke."
+    },
+    {
+      "text": "Links mit ihren Adressen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Seite hat kein Stylesheet. Sie zeigt die Standardschriften des Browsers und ist bereit für dein CSS."
+    },
+    {
+      "text": "Der Seitentitel ist der Dateiname ohne `.md`."
+    },
+    {
+      "text": "Frontmatter am Dateianfang, der Block zwischen `---`-Zeilen, wird nicht geschrieben."
+    },
+    {
+      "text": "Was die Dokument-App nicht in HTML erhalten kann, entfällt oder wird auf Text reduziert. Ein Hinweis nach dem Speichern listet es auf."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere Wege, Markdown zu teilen",
+      "paragraphs": [
+        "Für das Aussehen der Vorschau drucke in Code & Text über Datei › Drucken als PDF. Für Word nutze Datei › Als Word exportieren ([Markdown in DOCX](convert/md-to-docx)), für E-Books Datei › Als EPUB exportieren ([Markdown in EPUB](convert/md-to-epub))."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum der Wechsel zur Dokument-App?",
+      "a": "Code & Text bearbeitet den Markdown-Quelltext und schreibt daraus kein HTML. Die Dokument-App liest Markdown als Dokument und speichert es in anderen Formaten, darunter HTML."
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}

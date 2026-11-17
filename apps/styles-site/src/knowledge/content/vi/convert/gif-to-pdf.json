@@ -1,0 +1,65 @@
+{
+  "title": "Đổi GIF sang PDF miễn phí trong trình duyệt | GladOffice",
+  "description": "Đưa ảnh, biểu đồ và bản quét GIF cũ vào PDF trên thiết bị. Mỗi GIF một trang; GIF động thành trang tĩnh. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi GIF sang PDF",
+  "lead": "Chuyển GIF, như biểu đồ đơn giản, logo hoặc trang quét cũ, thành PDF.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao đổi GIF sang PDF",
+    "text": "GIF là một trong các định dạng ảnh web lâu đời nhất, vẫn được máy quét cũ, phần mềm fax và trang web tạo. PDF dễ in, đính kèm và lưu cùng tài liệu khác hơn."
+  },
+  "steps": [
+    {
+      "title": "Mở Kết hợp tệp",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Kết hợp tệp. Hộp Kết hợp tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào."
+    },
+    {
+      "title": "Thêm GIF",
+      "text": "Bấm **Thêm tệp…** hoặc thả `.gif` vào hộp, rồi sắp thứ tự."
+    },
+    {
+      "title": "Tạo và lưu",
+      "text": "Chọn khổ trang trong mục Ảnh, bấm **Tạo PDF**, rồi chọn Tệp › Lưu ở thẻ mới."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pixel và màu của ảnh không qua nén JPEG, nên mảng màu phẳng và viền sắc vẫn sạch."
+    },
+    {
+      "text": "Toàn bộ kích thước pixel của mỗi GIF."
+    },
+    {
+      "text": "Thứ tự tệp, mỗi tệp một trang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "GIF động thành một trang tĩnh; không đưa các khung khác vào."
+    },
+    {
+      "text": "GIF nhỏ tạo trang nhỏ với **Vừa ảnh**, vì trang tính theo 96 pixel mỗi inch. Chọn A4 hoặc Letter để co giãn lên giấy."
+    },
+    {
+      "text": "Phóng GIF nhỏ lên A4 hoặc Letter làm pixel lớn hơn nên bản in có thể bị vỡ hạt."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Có thể đưa mỗi khung GIF lên trang riêng không?",
+      "a": "Không trong một bước: chỉ khung đầu vào PDF. [Ứng dụng Ảnh](apps/image) mở mỗi khung GIF động thành một lớp; Tệp › Xuất khung hình… lưu chúng thành PNG trong ZIP. Giải nén ZIP rồi thêm PNG vào PDF."
+    },
+    {
+      "q": "Tôi có thể thêm GIF vào PDF có sẵn không?",
+      "a": "Có. Mở PDF, chọn Trang › Chèn, thêm GIF rồi chọn vị trí trang."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/webp-to-pdf",
+    "convert/bmp-to-pdf",
+    "formats/gif",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

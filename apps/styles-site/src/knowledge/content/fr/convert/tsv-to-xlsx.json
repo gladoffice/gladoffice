@@ -1,0 +1,71 @@
+{
+  "title": "Convertir TSV en XLSX gratuit, vers Excel | GladOffice",
+  "description": "Transformez un TSV en classeur Excel dans votre navigateur. Les tabulations séparent toujours les colonnes, les identifiants gardent leurs zéros initiaux.",
+  "h1": "Convertir TSV en XLSX",
+  "lead": "Ouvrez un export séparé par des tabulations comme feuille, mettez-le en forme et enregistrez-le comme classeur Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir TSV en XLSX",
+    "text": "Les bases de données, outils d’analyse et instruments de laboratoire exportent souvent du TSV. Dans un classeur, les données peuvent comporter des formules, une mise en forme, des filtres, des graphiques et d’autres feuilles, et vos collègues l’ouvrent dans Excel d’un double-clic."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier TSV",
+      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.tsv` dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez en XLSX",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans la liste **Type**, sélectionnez Classeur Excel (.xlsx), puis choisissez où l’enregistrer."
+    },
+    {
+      "title": "Continuez dans le classeur",
+      "text": "L’onglet se rouvre sur le `.xlsx` : les mises en forme et formules ajoutées désormais sont conservées."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque colonne délimitée exactement par les tabulations, même si les champs contiennent des virgules ou points-virgules, car un `.tsv` utilise toujours la tabulation."
+    },
+    {
+      "text": "Les nombres simples sous forme de nombres utilisables dans les calculs."
+    },
+    {
+      "text": "Les identifiants d’échantillons, codes et numéros de téléphone avec zéros initiaux ou plus de 15 chiffres, conservés comme texte."
+    },
+    {
+      "text": "Jusqu’à 1,048,576 lignes et 16,384 colonnes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les dates sont lues comme texte et gardent leur forme exacte."
+    },
+    {
+      "text": "Les nombres à virgule décimale, comme `3,14`, restent du texte."
+    },
+    {
+      "text": "Les lignes au-delà de 1,048,576 ne sont pas ouvertes, et l’application vous le signale."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Que se passe-t-il si j’appuie sur Enregistrer au lieu d’Enregistrer sous ?",
+      "a": "Enregistrer réécrit le `.tsv`. Si la feuille contient des formules ou une mise en forme, une boîte de dialogue propose d’abord **Enregistrer en .xlsx**, ce qui revient à Enregistrer sous."
+    },
+    {
+      "q": "Mon fichier est séparé par des tabulations mais se termine par .txt. Que faire ?",
+      "a": "Renommez-le en `.tsv` et ouvrez-le ; sinon, un `.txt` s’ouvre comme texte brut dans [Code et texte](apps/text). Ou, dans un classeur ouvert, choisissez Données › À partir d’un fichier texte/CSV, qui accepte aussi les `.txt`."
+    },
+    {
+      "q": "Puis-je ajouter le TSV à un classeur existant ?",
+      "a": "Oui. Ouvrez le classeur, sélectionnez une cellule et choisissez Données › À partir d’un fichier texte/CSV. L’import est limité à 50,000 cellules."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/xlsx"
+  ]
+}

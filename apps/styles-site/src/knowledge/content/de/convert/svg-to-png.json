@@ -1,0 +1,75 @@
+{
+  "title": "SVG kostenlos in PNG mit Transparenz umwandeln | GladOffice",
+  "description": "Wandle SVG-Vektorgrafiken auf deinem Gerät in PNG mit transparentem Hintergrund um. Kostenlos, ohne Konto. Bildgröße, Schriften, Anleitung und Antworten.",
+  "h1": "SVG in PNG umwandeln",
+  "lead": "Wandle ein SVG-Logo, -Symbol oder eine Zeichnung in PNG für Dokumente, Folien und Websites um, die kein SVG akzeptieren. Dein Browser rendert die Zeichnung.",
+  "app": "image",
+  "why": {
+    "h2": "Warum SVG in PNG umwandeln?",
+    "text": "SVG ist ein Vektorformat: als Text beschriebene Formen, die in jeder Größe scharf bleiben. Viele Uploadformulare, soziale Netzwerke, E-Mail-Programme und ältere Office-Programme akzeptieren nur Pixelbilder wie PNG. PNG behält außerdem den transparenten Hintergrund der SVG."
+  },
+  "steps": [
+    {
+      "title": "Die SVG öffnen",
+      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.svg`-Datei. SVG öffnet sich standardmäßig im SVG-Vektoreditor, um sie als Zeichnung zu bearbeiten."
+    },
+    {
+      "title": "Zur App Bild wechseln",
+      "text": "Wähle Datei › Öffnen mit › Bild. Die Zeichnung wird als Bild gerendert, und GladOffice merkt sich die Auswahl für SVG-Dateien."
+    },
+    {
+      "title": "Als PNG speichern",
+      "text": "Wähle Datei › Speichern oder Datei › Speichern unter… mit **PNG-Bild (.png)**. Eine in der App Bild geöffnete SVG wird unter demselben Namen mit `.png` als PNG gespeichert."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparenz: Von der Zeichnung nicht bedeckte Bereiche bleiben transparent."
+    },
+    {
+      "text": "Das Aussehen der Zeichnung, wie dein Browser sie rendert: Formen, Farben, Verläufe und eingebettete Bilder."
+    },
+    {
+      "text": "Die in der SVG angegebene Breite und Höhe, bis zu 4096 Pixel an der längeren Seite."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die PNG besteht aus Pixeln. Sie sieht in ihrer eigenen Größe scharf und beim Vergrößern unscharf aus, anders als die SVG."
+    },
+    {
+      "text": "Eine SVG ohne angegebene Größe kann eine vom Browser gewählte Größe erhalten; gibt der Browser keine vor, verwendet die App Bild 512 Pixel."
+    },
+    {
+      "text": "Animationen und interaktive SVG-Inhalte bleiben nicht erhalten; du erhältst ein Standbild."
+    },
+    {
+      "text": "Außerhalb der Datei verlinkte Schriften und Bilder werden nicht geladen, daher verwendet Text auf deinem Gerät installierte Schriften."
+    },
+    {
+      "text": "Die PNG hat die eigene Größe der SVG. Bild › Bildgröße… kann sie nach dem Öffnen vergrößern, vergrößert dabei aber Pixel statt der Zeichnung, sodass Kanten weich werden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eine größere PNG erhalten",
+      "paragraphs": [
+        "Die PNG ist so groß wie die in der SVG eingetragene Breite und Höhe. Ändere für ein größeres, weiterhin scharfes Bild zuerst diese beiden Werte in der App Code & Text (lasse die `viewBox` unverändert), speichere und öffne die SVG anschließend mit der App Bild."
+      ]
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Warum verwendet der Text meiner PNG eine andere Schrift?",
+      "a": "Ein Browser, der SVG als Bild rendert, lädt keine extern verlinkten Schriften. Text fällt auf auf deinem Gerät installierte Schriften zurück, sofern die Schrift nicht in die SVG eingebettet oder der Text in Pfade umgewandelt ist."
+    }
+  ]
+}

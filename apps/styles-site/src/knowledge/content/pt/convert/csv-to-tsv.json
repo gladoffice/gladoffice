@@ -1,0 +1,67 @@
+{
+  "title": "Converta CSV em TSV grátis, vírgulas em tabulações | GladOffice",
+  "description": "Transforme CSV com vírgula ou ponto e vírgula em TSV no navegador. Campos entre aspas interpretados corretamente, saída UTF-8. Grátis, sem envio nem conta.",
+  "h1": "Converta CSV em TSV",
+  "lead": "Crie uma cópia de CSV separada por tabulações para ferramentas que as exigem ou dados cheios de vírgulas.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por que converter CSV em TSV",
+    "text": "Tabulações raramente aparecem nos dados, então TSV quase dispensa aspas. Isso facilita colar em planilhas, ler no terminal e carregar em bancos e scripts que separam linhas por tabulações."
+  },
+  "steps": [
+    {
+      "title": "Abra o CSV",
+      "text": "Pressione **Abrir Planilha** nesta página, escolha Arquivo › Abrir… ou arraste o `.csv` para a janela. Vírgulas, pontos e vírgulas ou tabulações são detectados, e campos entre aspas são interpretados."
+    },
+    {
+      "title": "Confira as colunas",
+      "text": "Verifique se cada campo está em sua coluna. Uma primeira linha `sep=;` fixa o delimitador se a detecção estiver errada."
+    },
+    {
+      "title": "Exporte TSV",
+      "text": "Escolha Arquivo › Exportar TSV… e onde salvar `<name>.tsv`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as linhas e campos, na mesma ordem."
+    },
+    {
+      "text": "Vírgulas dentro de campos, que deixam de exigir aspas."
+    },
+    {
+      "text": "Texto de qualquer conjunto de caracteres, gravado em UTF-8 com marca de ordem de bytes."
+    },
+    {
+      "text": "Zeros iniciais e identificadores longos, lidos como texto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O delimitador vira tabulação, seja o CSV separado por vírgulas ou pontos e vírgulas."
+    },
+    {
+      "text": "Um campo com tabulação, aspas ou quebra de linha ainda fica entre aspas, como CSV; alguns leitores TSV simples não esperam aspas."
+    },
+    {
+      "text": "Linhas terminam com finais Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso continuar trabalhando no TSV depois?",
+      "a": "Sim. Abra o `.tsv`; Salvar grava TSV novamente."
+    },
+    {
+      "q": "Qual tamanho de CSV posso converter?",
+      "a": "Até 1,048,576 linhas ao abrir. O texto exportado pode ter até 64 milhões de caracteres."
+    }
+  ],
+  "related": [
+    "convert/tsv-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/csv",
+    "formats/tsv"
+  ]
+}

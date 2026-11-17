@@ -1,0 +1,56 @@
+{
+  "title": "PNG gratis naar AVIF, met transparantie | GladOffice",
+  "description": "Zet PNG op je apparaat om naar kleine AVIF-bestanden met behoud van transparantie. Werkt in elke browser, met instelbare kwaliteit. Gratis, zonder account.",
+  "h1": "PNG naar AVIF omzetten",
+  "lead": "Verklein PNG-illustraties en schermafbeeldingen naar AVIF met behoud van hun transparante achtergrond.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom PNG naar AVIF omzetten",
+    "text": "PNG-bestanden van foto's, illustraties en grote schermafbeeldingen zijn zwaar. AVIF behoudt transparantie en maakt meestal een veel kleiner bestand, wat helpt op websites en in apps."
+  },
+  "steps": [
+    {
+      "title": "De PNG openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.png`-bestand."
+    },
+    {
+      "title": "Opslaan als AVIF",
+      "text": "Kies Bestand › Opslaan als… en selecteer **AVIF-afbeelding (.avif)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, beginnend op 60, met de grootte van het resulterende bestand. Druk op **OK** en kies vervolgens waar je wilt opslaan. De encoder wordt bij de eerste AVIF-opslag geladen; een grote afbeelding duurt enkele seconden."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparantie: de encoder ontvangt elke pixel met zijn alfawaarde."
+    },
+    {
+      "text": "Alle zichtbare lagen, samengevoegd tot één afbeelding."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De AVIF heeft kwaliteitsverlies op de gekozen kwaliteit (aanvankelijk 60). Scherpe tekst en fijne lijnen kunnen zachter worden."
+    },
+    {
+      "text": "Een 16-bits PNG wordt geschreven met 8 bits per kanaal."
+    },
+    {
+      "text": "Tekst opgeslagen in de PNG (titel, auteur, software) wordt niet gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Illustraties, schermafbeeldingen en foto's",
+      "paragraphs": [
+        "AVIF levert de meeste winst op bij foto's en zachte illustraties. Voor pixelnauwkeurige schermafbeeldingen, pictogrammen en pixelkunst kun je beter de verliesvrije PNG bewaren, omdat AVIF met verlies niet exact is.",
+        "Programma's die AVIF nog niet lezen, kunnen nog steeds de PNG gebruiken, dus bewaar die als origineel."
+      ]
+    }
+  ],
+  "related": [
+    "convert/jpg-to-avif",
+    "convert/png-to-webp",
+    "convert/avif-to-png",
+    "formats/png",
+    "formats/avif"
+  ]
+}

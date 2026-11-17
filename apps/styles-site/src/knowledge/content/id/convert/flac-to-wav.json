@@ -1,0 +1,67 @@
+{
+  "title": "Ubah FLAC ke WAV gratis, lossless, di browser | GladOffice",
+  "description": "Ubah FLAC ke WAV tanpa kehilangan sampel di perangkatmu. Pilih 16-bit atau 24-bit, pertahankan semua kanal dan laju sampel. Gratis, tanpa unggahan.",
+  "h1": "Ubah FLAC ke WAV",
+  "lead": "Uraikan FLAC menjadi WAV biasa untuk editor, sampler, atau program CD. Kedua format tidak menghilangkan data.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah FLAC ke WAV",
+    "text": "Sebagian editor audio, editor video, sampler, dan pemutar perangkat keras menerima WAV tetapi tidak FLAC. Karena keduanya lossless, WAV dari FLAC memuat suara yang persis sama; hanya lebih besar."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas FLAC kamu",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.flac`."
+    },
+    {
+      "title": "Simpan sebagai WAV",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio WAV, 24-bit (.wav)** pada Simpan sebagai tipe, lalu simpan. Pilih **Audio WAV, 16-bit (.wav)** untuk FLAC 16-bit, seperti hasil salinan dari CD."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap sampel, tanpa kehilangan data, jika kamu memilih kedalaman bit FLAC."
+    },
+    {
+      "text": "Laju sampel, termasuk laju resolusi tinggi seperti 96 kHz."
+    },
+    {
+      "text": "Setiap kanal, termasuk surround."
+    },
+    {
+      "text": "Seluruh durasi, sampel demi sampel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV berukuran sekitar dua kali FLAC, sering lebih besar lagi."
+    },
+    {
+      "text": "Tag dan gambar sampul tidak disalin ke WAV."
+    },
+    {
+      "text": "Kamu memilih kedalaman bit: aplikasi Audio tidak mengetahui apakah FLAC 16-bit atau 24-bit."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kedalaman bit yang sebaiknya dipilih",
+      "paragraphs": [
+        "FLAC dari CD adalah 16-bit; unduhan studio dan resolusi tinggi biasanya 24-bit. Jika tidak yakin, pilih **Audio WAV, 24-bit**: format ini juga memuat FLAC 16-bit tanpa kehilangan data, dengan ukuran satu setengah kali lebih besar."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa FLAC 24-bit saya tersimpan sebagai FLAC 16-bit?",
+      "a": "Browser mendekode FLAC tanpa menyebut kedalaman bitnya, sehingga Simpan menulis 16 bit. Pakai Berkas › Simpan Sebagai dan **Audio WAV, 24-bit** untuk mempertahankan seluruh 24 bit."
+    }
+  ],
+  "related": [
+    "convert/wav-to-flac",
+    "convert/flac-to-mp3",
+    "convert/m4a-to-wav",
+    "formats/flac",
+    "formats/wav"
+  ]
+}

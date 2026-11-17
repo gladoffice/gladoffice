@@ -1,0 +1,63 @@
+{
+  "title": "XLSX gratis naar XLS, voor oude Excel-versies | GladOffice",
+  "description": "Sla Excel op als Excel 97-2003 .xls voor oude software die geen .xlsx leest. Werkt via LibreOffice in je browser. Gratis, zonder upload.",
+  "h1": "XLSX naar XLS omzetten",
+  "lead": "Sla een werkmap op in het oude Excel 97–2003-formaat voor programma's en systemen die alleen `.xls` accepteren. LibreOffice, gebouwd voor het web, schrijft het bestand.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom XLSX naar XLS omzetten",
+    "text": "Sommige oudere boekhoudprogramma's, uploadformulieren en machines lezen nog alleen het binaire `.xls`-formaat dat Excel vóór 2007 gebruikte. Bewaar voor alle andere gevallen `.xlsx`: dat bevat meer rijen en nieuwere functies."
+  },
+  "steps": [
+    {
+      "title": "Je werkmap openen",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.xlsx`-bestand op het venster."
+    },
+    {
+      "title": "XLS kiezen in Opslaan als",
+      "text": "Kies Bestand › Opslaan als…. Selecteer Excel 97–2003-werkmap (.xls) in de lijst **Opslaan als type**."
+    },
+    {
+      "title": "Het bestand opslaan",
+      "text": "Kies waar je wilt opslaan. De eerste keer wordt de converter gedownload (ongeveer 35 MB). Het tabblad werkt vervolgens aan de `.xls` en Opslaan blijft `.xls` schrijven."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elk werkblad met zijn waarden en formules, in een echt Excel 97-bestand dat opnieuw opent."
+    },
+    {
+      "text": "Celopmaak, door LibreOffice naar het oude formaat geschreven."
+    },
+    {
+      "text": "De oorspronkelijke `.xlsx`, die niet verandert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een `.xls`-werkblad bevat maximaal 65,536 rijen en 256 kolommen, dus gegevens daarbuiten passen niet."
+    },
+    {
+      "text": "Functies die in Excel 2007 en later zijn toegevoegd, zoals dynamische arrays, werken niet in oude Excel-versies."
+    },
+    {
+      "text": "Sommige opmaak kan veranderen; het dialoogvenster Opslaan als vermeldt dat de documentconverter dit formaat schrijft."
+    },
+    {
+      "text": "De converter vermeldt nog niet wat niet kon worden overgenomen."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Waarom ontbreekt XLS in de lijst Opslaan als?",
+      "a": "De app biedt `.xls` alleen aan als de documentconverter het op deze pagina kan schrijven. Tijdens het openen van de werkmap wordt de converter hiervoor maximaal 5 seconden bevraagd."
+    }
+  ]
+}

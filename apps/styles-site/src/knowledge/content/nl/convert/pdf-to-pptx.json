@@ -1,0 +1,74 @@
+{
+  "title": "PDF gratis naar bewerkbare PowerPoint omzetten | GladOffice",
+  "description": "Zet elke PDF-pagina op je eigen apparaat om naar een bewerkbare PowerPoint-dia. Tekstvakken, tabellen en vormen blijven bewerkbaar. Gratis, zonder upload.",
+  "h1": "PDF naar PowerPoint omzetten",
+  "lead": "Maak van een PDF een `.pptx`-presentatie, één dia per pagina, met tekst die je kunt bewerken.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom PDF naar PowerPoint omzetten",
+    "text": "Presentaties worden vaak als PDF gedeeld. Als je die opnieuw wilt presenteren, een getal wilt bijwerken of enkele pagina's in je eigen presentatie wilt hergebruiken, heb je ze weer als dia's nodig."
+  },
+  "steps": [
+    {
+      "title": "Je PDF openen",
+      "text": "Druk op **PDF openen** op deze pagina, kies vervolgens **PDF openen** of sleep het `.pdf`-bestand op het venster."
+    },
+    {
+      "title": "Omzetten naar PowerPoint",
+      "text": "Kies Omzetten › Naar PowerPoint. Je ziet welke pagina wordt omgezet en kunt annuleren."
+    },
+    {
+      "title": "De presentatie opslaan",
+      "text": "Kies waar je `<name>.pptx` wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eén dia per pagina, met het paginaformaat als diaformaat. Een staande pagina geeft een staande dia."
+    },
+    {
+      "text": "Elk tekstblok wordt een eigen tekstvak op de plek waar het op de pagina stond."
+    },
+    {
+      "text": "Tabellen worden echte PowerPoint-tabellen, met samengevoegde cellen en vullingen."
+    },
+    {
+      "text": "Gevulde vormen, waaronder afgeronde, worden PowerPoint-vormen achter de tekst."
+    },
+    {
+      "text": "Afbeeldingen op de pagina."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pagina's met een ander formaat dan de eerste worden geschaald naar het formaat van de eerste pagina en gecentreerd, omdat een presentatie één diaformaat heeft."
+    },
+    {
+      "text": "Gescande pagina's worden met OCR herkend en de tekst vervangt de pagina-afbeelding. Een pagina waarop OCR geen woorden vindt, blijft één afbeelding die de hele dia vult."
+    },
+    {
+      "text": "Lettertypen worden gekoppeld aan gangbare Windows- en macOS-lettertypen, dus tekst kan iets breder of smaller uitvallen dan in de PDF."
+    },
+    {
+      "text": "Animaties, overgangen en sprekersnotities zitten niet in een PDF, dus de presentatie bevat die niet."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Werkt het met een gescande PDF?",
+      "a": "Ja. Naar PowerPoint voert OCR uit op een kopie van de gescande pagina's en zet de tekst in bewerkbare tekstvakken. Het leest Engels en de taal van de interface; voer voor een andere taal eerst Omzetten › Tekst herkennen uit."
+    },
+    {
+      "q": "Kan ik alleen enkele pagina's omzetten?",
+      "a": "Naar PowerPoint zet de hele PDF om. Sla de benodigde pagina's eerst op als een nieuwe PDF via Pagina's › Extraheren en zet vervolgens dat bestand om."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

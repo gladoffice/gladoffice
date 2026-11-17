@@ -1,0 +1,75 @@
+{
+  "title": "Ubah MOV ke GIF gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Jadikan rekaman layar Mac atau MOV iPhone sebagai GIF berulang di perangkatmu. Tandai detik yang perlu, simpan hingga lebar 480 px. Gratis, tanpa akun.",
+  "h1": "Ubah MOV ke GIF",
+  "lead": "Jadikan rekaman layar atau klip ponsel sebagai GIF yang bisa ditempel ke laporan masalah, percakapan, atau panduan.",
+  "app": "video",
+  "why": {
+    "h2": "Mengapa mengubah MOV ke GIF",
+    "text": "Perekam layar Mac dan kamera iPhone menyimpan MOV. Pelacak masalah, aplikasi percakapan, dan halaman dokumentasi menampilkan GIF sebaris sebagai gambar, tanpa pemutar dan suara, sehingga GIF singkat adalah cara termudah menunjukkan beberapa langkah di layar."
+  },
+  "steps": [
+    {
+      "title": "Buka video kamu",
+      "text": "Tekan **Buka Video** di halaman ini dan pilih berkas `.mov`."
+    },
+    {
+      "title": "Tandai detik yang diperlukan",
+      "text": "Tekan **Atur awal** saat tindakan dimulai dan **Atur akhir** saat berakhir. Hilangkan awal dan akhir rekaman ketika kamu meraih kontrol."
+    },
+    {
+      "title": "Simpan sebagai GIF",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **GIF Animasi (.gif)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bagian yang ditandai, satu bingkai setiap 1/15 detik, dengan waktu aslinya."
+    },
+    {
+      "text": "Proporsi rekaman, termasuk video iPhone potret."
+    },
+    {
+      "text": "Bagian diam tetap hemat: bingkai yang tidak berubah disimpan sekali, sebagai satu bingkai lebih panjang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Rekaman layar Retina lebar, dan GIF maksimal selebar 480 px: rekaman 2880 × 1800 menjadi 480 × 300, sehingga teks kecil sulit dibaca. Rekam area layar lebih kecil agar teks terbaca."
+    },
+    {
+      "text": "Video ponsel potret 1080 × 1920 menjadi 480 × 853."
+    },
+    {
+      "text": "Setiap bingkai dikurangi menjadi maksimal 256 warna."
+    },
+    {
+      "text": "Suara dihilangkan, dan GIF berulang selamanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jika MOV tidak terbuka",
+      "paragraphs": [
+        "Aplikasi Video membuat GIF dari yang diputar browser. Video iPhone dalam H.265 (HEVC) hanya diputar jika browser dan perangkat mendukungnya, dan ProRes jarang diputar di browser. Ketika tab menyatakan \"Video ini tidak bisa diputar di browser ini\", coba browser lain, atau atur kamera iPhone ke Paling Kompatibel untuk merekam dalam H.264."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Seberapa panjang GIF bisa dibuat?",
+      "a": "Tidak ada batas, tetapi setiap detik menambahkan hingga 15 bingkai. Batasi pada beberapa detik yang menunjukkan intinya."
+    },
+    {
+      "q": "Apakah GIF mempertahankan klik mouse dan sorotan rekaman?",
+      "a": "Ya, apa pun yang digambar dalam bingkai video ada dalam GIF, pada 15 bingkai per detik. Kilatan sangat singkat bisa jatuh di antara dua bingkai."
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mov",
+    "formats/gif"
+  ]
+}

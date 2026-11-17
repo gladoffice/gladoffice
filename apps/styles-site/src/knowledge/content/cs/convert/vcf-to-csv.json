@@ -1,0 +1,69 @@
+{
+  "title": "VCF do CSV zdarma, kontakty jako tabulka | GladOffice",
+  "description": "Exportuj kontakty vCard do CSV: jméno, organizace, pozice, telefony, e-maily, adresy, narozeniny a poznámka, řádek na kontakt. Zdarma v prohlížeči.",
+  "h1": "Převod VCF na CSV",
+  "lead": "Převeď soubor vCard z telefonu či adresáře na tabulku s jedním řádkem na kontakt.",
+  "app": "calendar",
+  "why": {
+    "h2": "Proč převádět VCF na CSV",
+    "text": "VCF je určený pro telefony a kontaktní programy. CSV se otevře v každém tabulkovém programu, kde můžeš seznam kontaktů vyčistit, seřadit, sloučit nebo použít pro rozesílání pošty."
+  },
+  "steps": [
+    {
+      "title": "Otevři VCF",
+      "text": "Na této stránce stiskni **Otevřít Kalendář a kontakty** a vyber soubor `.vcf`. Každá vizitka se objeví v seznamu; výběrem jedné zkontroluješ podrobnosti."
+    },
+    {
+      "title": "Ulož jako CSV",
+      "text": "Zvol Soubor › Uložit jako, vyber **CSV, hodnoty oddělené čárkami (.csv)** a místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden řádek na kontakt se sloupci Jméno, Organizace, Pracovní pozice, Telefony, E-maily, Adresy, Narozeniny a Poznámka."
+    },
+    {
+      "text": "Všechna telefonní čísla, e-maily a adresy. Více hodnot stejného druhu sdílí jednu buňku, oddělené středníky."
+    },
+    {
+      "text": "Celé jméno nebo jméno sestavené z částí, pokud vizitka celé jméno nemá."
+    },
+    {
+      "text": "Diakritika a další písma včetně textu quoted-printable z vCard 2.1 v souboru UTF-8 se značkou pořadí bajtů."
+    },
+    {
+      "text": "Telefonní čísla začínající znaménkem plus zapsaná beze změny."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Typy telefonů a e-mailů, například domů, práce nebo mobil, se neexportují."
+    },
+    {
+      "text": "Fotografie a weby se neexportují, přestože je aplikace zobrazuje."
+    },
+    {
+      "text": "Adresa se změní na jeden řádek s částmi spojenými čárkami."
+    },
+    {
+      "text": "Hodnota, kterou by tabulkový program spustil jako vzorec, se zapíše jako text s úvodním apostrofem."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu toto CSV importovat do kontaktů Gmailu či Outlooku?",
+      "a": "Sloupce jsou vlastní GladOffice, ne v importním uspořádání těchto služeb, a telefony i e-maily sdílejí jednu buňku. Pro přesun kontaktů mezi programy importuj samotný soubor VCF, který čtou."
+    },
+    {
+      "q": "Které verze vCard můžu převést?",
+      "a": "vCard 2.1, 3.0 a 4.0, tedy verze zapisované telefony a kontaktními programy."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-xlsx",
+    "convert/ics-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/vcf",
+    "formats/csv"
+  ]
+}

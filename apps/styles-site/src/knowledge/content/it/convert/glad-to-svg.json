@@ -1,0 +1,70 @@
+{
+  "title": "Esporta un progetto GladOffice in SVG modificabile | GladOffice",
+  "description": "Salva un progetto .glad in SVG con forme come tracciati, vero testo e font incorporati. Nitido a ogni dimensione, modificabile in editor vettoriali. Gratis.",
+  "h1": "Esporta un progetto in SVG",
+  "lead": "Salva un progetto come SVG che resta nitido a qualsiasi dimensione e si apre in browser ed editor vettoriali, con il testo ancora come testo.",
+  "app": "design",
+  "why": {
+    "h2": "Perché esportare un progetto in SVG",
+    "text": "SVG è il formato vettoriale del web. Un logo, un'icona o un diagramma SVG si ridimensiona senza sfocarsi, può essere stilizzato da un sito e ulteriormente modificato in un editor vettoriale."
+  },
+  "steps": [
+    {
+      "title": "Apri il progetto",
+      "text": "Premi **Apri Grafica** su questa pagina, poi scegli File › Apri, seleziona il file e vai alla pagina desiderata."
+    },
+    {
+      "title": "Scegli SVG",
+      "text": "Premi **Esporta** e seleziona **SVG** (Vettore modificabile). Imposta Pagine su **Pagina corrente** o **Tutte**."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta** e scegli dove salvare. Una pagina produce un `.svg`; più pagine producono uno ZIP di file SVG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Forme come veri tracciati, con riempimenti, sfumature, contorni e ombre."
+    },
+    {
+      "text": "Testo come vero testo SVG, con i file dei font necessari incorporati, così appare uguale su un altro computer."
+    },
+    {
+      "text": "Immagini ritagliate come sulla pagina, tabelle e grafici."
+    },
+    {
+      "text": "Controlli modulo, disegnati con etichette e stato iniziale."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gli elementi video e audio vengono omessi e i lettori incorporati diventano segnaposto."
+    },
+    {
+      "text": "Le animazioni non vengono esportate; la pagina è statica."
+    },
+    {
+      "text": "Un font non incorporabile viene indicato nell'avviso dopo l'esportazione e altri dispositivi potrebbero mostrarne uno diverso."
+    },
+    {
+      "text": "Le pagine in uno ZIP prendono il nome dal numero e dal nome della pagina, ad esempio `01-cover.svg`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché il mio SVG è grande?",
+      "a": "Contiene i file dei font necessari al testo e le immagini, quindi è autonomo. Un progetto con foto è più adatto a PNG o JPG."
+    },
+    {
+      "q": "L'SVG conserva filtri immagine e angoli arrotondati?",
+      "a": "Sì. I filtri immagine vengono scritti come numeri nell'SVG e le immagini conservano angoli e ritaglio."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

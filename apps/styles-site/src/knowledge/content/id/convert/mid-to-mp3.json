@@ -1,0 +1,79 @@
+{
+  "title": "Ubah MIDI ke MP3 gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Jadikan .mid sebagai MP3 yang diputar di mana saja. GladOffice merender not dengan instrumennya sendiri di perangkatmu. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah MIDI ke MP3",
+  "lead": "MIDI memuat not, bukan suara, sehingga memerlukan instrumen untuk memainkannya. GladOffice memainkan not dengan synthesizer sendiri dan menyimpan hasilnya sebagai MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MIDI ke MP3",
+    "text": "Ponsel, pemutar musik, dan sebagian besar situs tidak bisa memutar MIDI, atau memainkannya dengan suara bawaan yang tipis. MP3 dari lagu yang sama diputar dengan cara sama di setiap perangkat."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MIDI kamu",
+      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mid` atau `.midi`. Not muncul pada paranada, dan **Laporan konversi** mencantumkan hal yang dipindahkan atau dihilangkan."
+    },
+    {
+      "title": "Dengarkan dan sesuaikan",
+      "text": "Tekan **Putar**. Dalam **Pengaturan lagu**, kamu bisa memilih instrumen lain untuk trek dan mengubah level, pan, serta reverberasinya."
+    },
+    {
+      "title": "Ekspor MP3",
+      "text": "Pilih Berkas › Ekspor › MP3…. Seluruh lagu dirender dan disimpan dengan nama berkas berakhiran `.mp3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap tinggi nada dan kecepatan penekanan not, sehingga not keras dan lembut tetap keras dan lembut."
+    },
+    {
+      "text": "Perubahan tempo, tanda birama, dan pedal sustain, pada waktu persisnya."
+    },
+    {
+      "text": "Instrumen pertama setiap trek, dipetakan dari program General MIDI-nya ke salah satu dari 85 suara aplikasi. Program piano memainkan suara piano grand."
+    },
+    {
+      "text": "Pukulan kick, snare, dan hi-hat pada kanal drum, beserta kecepatannya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Waktu not ditempatkan pada kisi 1/16 atau triol 1/16, sehingga waktu rekaman langsung yang longgar menjadi tepat."
+    },
+    {
+      "text": "Suara berasal dari synthesizer GladOffice sendiri, bukan bank suara General MIDI, sehingga instrumen terdengar berbeda dari pemutar lain."
+    },
+    {
+      "text": "Perubahan program setelah not pertama trek, pitch bend, aftertouch, dan pengontrol selain pedal sustain dihilangkan."
+    },
+    {
+      "text": "Drum selain kick, snare, dan hi-hat, seperti tom dan simbal, tidak diimpor, dan pukulan drum berada pada kisi 1/16."
+    },
+    {
+      "text": "Trek ditempatkan di kiri dan kanan seperti ansambel di panggung, dengan sedikit reverberasi. MP3 berupa stereo pada 192 kbit/s."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Asal suara",
+      "paragraphs": [
+        "Tidak ada audio yang diunduh untuk memainkan berkasmu. Setiap instrumen berupa suara synthesizer: sebagian dimodelkan manual, dan piano grand serta banyak instrumen akustik dibangun ulang dari model ringkas hasil analisis rekaman. Rekaman itu berada di domain publik atau bebas pembatasan, seperti University of Iowa Musical Instrument Samples.",
+        "Berkas yang sama selalu merender audio yang sama, pada perangkat apa pun."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah ekspor MP3 tersedia di setiap browser?",
+      "a": "Berfungsi di Chrome, Edge, Firefox, dan Safari saat ini: enkodernya berupa WebAssembly yang disertakan bersama GladOffice."
+    }
+  ],
+  "related": [
+    "convert/mid-to-wav",
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-pdf",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/mp3"
+  ]
+}

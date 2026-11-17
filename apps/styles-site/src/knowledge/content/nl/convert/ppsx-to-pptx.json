@@ -1,0 +1,75 @@
+{
+  "title": "PPSX naar PPTX: gratis PowerPoint-show bewerken | GladOffice",
+  "description": "Zet een PowerPoint-diavoorstelling (PPSX) in je browser om naar bewerkbare PPTX. Gratis, zonder upload of account. Of bewerk de PPSX en behoud de voorstelling.",
+  "h1": "PPSX naar PPTX omzetten",
+  "lead": "Een PPSX start als diavoorstelling in PowerPoint. Open die in GladOffice om te bewerken en exporteer daarna een PPTX die in de editor opent.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom PPSX naar PPTX omzetten",
+    "text": "Een PPSX opent in PowerPoint direct als diavoorstelling, wat onhandig is als je dia's wilt hergebruiken of wijzigen. Een PPTX bevat dezelfde presentatie en opent om te bewerken."
+  },
+  "steps": [
+    {
+      "title": "De PPSX openen",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen en selecteer het bestand. Het opent in de editor, niet als diavoorstelling."
+    },
+    {
+      "title": "PowerPoint exporteren",
+      "text": "Kies Bestand › Ontwerp exporteren. **PowerPoint** is het eerste formaat en is al geselecteerd."
+    },
+    {
+      "title": "De PPTX opslaan",
+      "text": "Druk op **Exporteren** en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het diaformaat en de volgorde, achtergronden en tekstvakken met de stijl van elk tekstsegment."
+    },
+    {
+      "text": "Afbeeldingen met hun uitsnede, spiegelingen en rotatie, vormen en lijnen met pijlpunten."
+    },
+    {
+      "text": "Links, ingangsanimaties, overgangen en sprekersnotities."
+    },
+    {
+      "text": "De kleuren en lettertypen van het thema."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Exporteren schrijft een nieuw pakket vanuit de dia's, dus vormen uit diamodellen en indelingen worden gewone vormen op elke dia."
+    },
+    {
+      "text": "Een vorm met tekst wordt een groep van een vorm en een tekstvak."
+    },
+    {
+      "text": "Alles wat de export niet kan schrijven, wordt geteld in een melding, bijvoorbeeld \"3 elementen konden niet naar PowerPoint worden geëxporteerd\"."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Een PPSX bewerken en als voorstelling behouden",
+      "paragraphs": [
+        "Als je alleen de voorstelling wilt wijzigen, heb je geen PPTX nodig. Bewerk de dia's en druk op Opslaan: het bestand blijft een `.ppsx`, zodat het nog steeds als diavoorstelling start in PowerPoint, en onaangeraakte dia's behouden hun exacte inhoud."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik .ppsx in plaats daarvan hernoemen naar .pptx?",
+      "a": "PowerPoint accepteert dat meestal, omdat de inhoud hetzelfde is. GladOffice zet niet om door te hernoemen: een bestand dat daar wordt opgeslagen, behoudt altijd de extensie van zijn formaat."
+    },
+    {
+      "q": "Waarom staat PPTX niet in de lijst Opslaan als voor een PPSX?",
+      "a": "Opslaan als behoudt het eigen type van een PowerPoint-bestand, plus PPT en ODP via de converter. Een nieuwe PPTX komt uit Bestand › Ontwerp exporteren › PowerPoint."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

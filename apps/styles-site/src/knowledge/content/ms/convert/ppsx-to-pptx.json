@@ -1,0 +1,75 @@
+{
+  "title": "Tukar PPSX ke PPTX percuma, sunting PowerPoint | GladOffice",
+  "description": "Tukar tayangan slaid PowerPoint PPSX kepada PPTX boleh sunting dalam pelayar. Percuma, tanpa muat naik atau akaun. Atau sunting PPSX dan kekalkan tayangan.",
+  "h1": "Tukar PPSX kepada PPTX",
+  "lead": "PPSX bermula sebagai tayangan slaid dalam PowerPoint. Buka dalam GladOffice untuk menyunting, kemudian eksport PPTX yang dibuka dalam editor.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa tukar PPSX kepada PPTX",
+    "text": "PPSX terus membuka tayangan dalam PowerPoint, yang menyukarkan penggunaan semula atau penyuntingan slaid. PPTX mengandungi slaid yang sama dan dibuka untuk disunting."
+  },
+  "steps": [
+    {
+      "title": "Buka PPSX",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka dan pilih fail. Ia dibuka dalam editor, bukan sebagai tayangan."
+    },
+    {
+      "title": "Eksport PowerPoint",
+      "text": "Pilih Fail › Eksport reka bentuk. **PowerPoint** ialah format pertama dan sudah dipilih."
+    },
+    {
+      "title": "Simpan PPTX",
+      "text": "Tekan **Eksport** dan pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Saiz dan urutan slaid, latar belakang serta kotak teks dengan gaya setiap segmen teks."
+    },
+    {
+      "text": "Imej dengan pangkasan, balikan dan putarannya, bentuk serta garis dengan kepala anak panah."
+    },
+    {
+      "text": "Pautan, animasi masuk, peralihan dan nota pembentang."
+    },
+    {
+      "text": "Warna dan fon tema."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Eksport menulis pakej baharu daripada slaid, jadi bentuk induk dan tataletak menjadi bentuk biasa pada setiap slaid."
+    },
+    {
+      "text": "Bentuk dengan teks menjadi kumpulan yang mengandungi bentuk dan kotak teks."
+    },
+    {
+      "text": "Apa-apa yang tidak dapat ditulis oleh eksport dikira dalam notis, contohnya \"3 unsur tidak dapat dieksport kepada PowerPoint\"."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyunting PPSX sambil mengekalkannya sebagai tayangan",
+      "paragraphs": [
+        "Jika anda hanya mahu mengubah tayangan, PPTX tidak diperlukan. Sunting slaid dan tekan Simpan: fail kekal `.ppsx`, jadi masih bermula sebagai tayangan dalam PowerPoint, dan kandungan slaid yang tidak disentuh kekal tepat."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menamakan semula .ppsx kepada .pptx sahaja?",
+      "a": "PowerPoint biasanya menerimanya kerana kandungannya sama. GladOffice tidak menukar dengan menamakan semula: fail yang disimpan di situ sentiasa mengekalkan sambungan formatnya."
+    },
+    {
+      "q": "Mengapa PPTX tiada dalam senarai Simpan Sebagai bagi PPSX?",
+      "a": "Simpan Sebagai mengekalkan jenis asal fail PowerPoint, selain PPT dan ODP melalui penukar. PPTX baharu dihasilkan melalui Fail › Eksport reka bentuk › PowerPoint."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

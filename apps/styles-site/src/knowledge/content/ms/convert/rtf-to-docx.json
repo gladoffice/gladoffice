@@ -1,0 +1,58 @@
+{
+  "title": "Tukar RTF kepada Word DOCX percuma dalam pelayar | GladOffice",
+  "description": "Tukar fail Rich Text Format daripada WordPad, TextEdit atau program lain kepada Word DOCX dalam pelayar. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar RTF kepada DOCX",
+  "lead": "Tukar fail Rich Text Format kepada dokumen Word.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar RTF kepada DOCX",
+    "text": "Banyak program mengeksport surat dan laporan sebagai RTF, dan WordPad serta TextEdit menyimpannya. RTF tidak berubah sejak 2008, menyimpan imej sebagai teks heksadesimal panjang dan membawa lebih sedikit ciri Word. DOCX biasanya lebih kecil dan dijangka oleh kebanyakan orang."
+  },
+  "steps": [
+    {
+      "title": "Buka fail .rtf",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih Fail › Buka…, atau lepaskan fail `.rtf` pada tetingkap. Ia dibuka melalui penukar dokumen, yang memuat turun kira-kira 35 MB pada kali pertama."
+    },
+    {
+      "title": "Simpan sebagai Dokumen Word",
+      "text": "Pilih Fail › Simpan Sebagai…. Di bawah **Simpan sebagai jenis**, pilih Dokumen Word (.docx), kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks dengan fon, saiz, tebal, condong, warna dan pemformatan perenggan, seperti yang dibaca oleh LibreOffice daripada RTF."
+    },
+    {
+      "text": "Jadual dan imej. Dalam DOCX, imej disimpan sebagai fail imej, yang biasanya menjadikan fail jauh lebih kecil."
+    },
+    {
+      "text": "Fail `.rtf` asal, yang tidak berubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objek yang dibenamkan sesetengah program dalam RTF, seperti objek OLE, mungkin menjadi imej atau ditinggalkan."
+    },
+    {
+      "text": "Penukar belum menyenaraikan apa yang tidak dibawa."
+    },
+    {
+      "text": "Selepas Simpan Sebagai, tab menyunting DOCX dan sejarah buat asal bermula semula."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF daripada WordPad dan TextEdit",
+      "paragraphs": [
+        "WordPad pada Windows dan TextEdit pada macOS menyimpan teks berformat sebagai RTF. Fail ini mempunyai pemformatan ringkas, jadi biasanya ditukar kepada DOCX tanpa perubahan yang kelihatan."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

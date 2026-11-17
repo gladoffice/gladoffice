@@ -1,0 +1,61 @@
+{
+  "title": "Convertir BMP a PDF gratis, sin subir archivos | GladOffice",
+  "description": "Convierte BMP de Paint, escáneres antiguos o herramientas Windows a PDF en tu dispositivo. Una página por imagen, sin pérdida JPEG. Gratis y sin cuenta.",
+  "h1": "Convertir BMP a PDF",
+  "lead": "Pon imágenes BMP en un PDF fácil de enviar e imprimir.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por qué convertir BMP a PDF",
+    "text": "BMP es el formato de mapa de bits de Windows, usado por Paint, escáneres antiguos y muchas herramientas Windows. Los BMP suelen guardarse sin compresión, por lo que son grandes y muchos sitios web y teléfonos no los aceptan. Un PDF se acepta casi en cualquier sitio."
+  },
+  "steps": [
+    {
+      "title": "Abre Combinar archivos",
+      "text": "Pulsa **Abrir PDF** en esta página y elige Inicio › Combinar archivos. Se abre el cuadro Combinar archivos en un PDF. Quita de la lista el PDF abierto si no lo quieres incluir."
+    },
+    {
+      "title": "Añade los archivos BMP",
+      "text": "Pulsa **Añadir archivos…** o suelta los archivos `.bmp` en el cuadro y ordénalos."
+    },
+    {
+      "title": "Crea y guarda",
+      "text": "Elige **Ajustar a la imagen**, **A4** o **Carta** en Imágenes, pulsa **Crear PDF** y elige Archivo › Guardar en la pestaña nueva."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada píxel del mapa de bits: se guarda sin compresión JPEG, por lo que no se pierde nada."
+    },
+    {
+      "text": "Las dimensiones completas en píxeles de cada imagen."
+    },
+    {
+      "text": "Una página por BMP, en el orden de la lista."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Con **Ajustar a la imagen**, el tamaño de página usa 96 píxeles por pulgada. No se lee la resolución de impresión guardada en el BMP."
+    },
+    {
+      "text": "Tu navegador descodifica el BMP. Las variantes poco habituales que no puede leer detienen la conversión con un mensaje que indica el archivo."
+    },
+    {
+      "text": "Una página escaneada en BMP no contiene texto. Convertir › Reconocer texto permite buscar en ella."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿El PDF será menor que mis archivos BMP?",
+      "a": "Depende de la imagen. Si necesitas un archivo menor, usa Inicio › Comprimir después de crear el PDF; remuestrea las imágenes a 300, 150 o 96 ppp."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/jpg-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/bmp",
+    "formats/pdf",
+    "apps/pdf"
+  ]
+}

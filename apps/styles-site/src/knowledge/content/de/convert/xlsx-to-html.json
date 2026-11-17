@@ -1,0 +1,78 @@
+{
+  "title": "Excel-XLSX kostenlos in HTML-Tabelle umwandeln | GladOffice",
+  "description": "Exportiere Excel als Webseite mit einer Tabelle je Blatt: Werte, verbundene Zellen, Schriften, Füllungen und Rahmen. Ohne Skripte, kostenlos im Browser.",
+  "h1": "XLSX in HTML umwandeln",
+  "lead": "Wandle eine Excel-Arbeitsmappe in eine HTML-Seite mit Überschrift und Tabelle für jedes Blatt um. Die Seite enthält keine Skripte und lädt nichts von anderen Websites.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum XLSX in HTML umwandeln?",
+    "text": "Eine Webseite öffnet sich in jedem Browser auf jedem Telefon ohne Excel. Du kannst die Tabelle auf eine Website stellen, einer E-Mail anhängen oder als schreibgeschützte Datenkopie aufbewahren."
+  },
+  "steps": [
+    {
+      "title": "Deine Arbeitsmappe öffnen",
+      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.xlsx`-Datei in das Fenster."
+    },
+    {
+      "title": "HTML exportieren",
+      "text": "Wähle Datei › HTML exportieren… und den Speicherort für `<workbook name>.html`. Die Arbeitsmappe bleibt als `.xlsx` geöffnet."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedes sichtbare Blatt unter einer Überschrift mit seinem Namen, in der Reihenfolge der Arbeitsmappe."
+    },
+    {
+      "text": "Werte wie im Blatt angezeigt, mit angewendeten Zahlenformaten, und Formelergebnisse statt Formeln."
+    },
+    {
+      "text": "Verbundene Zellen, Spaltenbreiten und Gitternetzlinien."
+    },
+    {
+      "text": "Fettdruck, Kursivschrift, Unterstreichung, Schriftgröße und -farbe, Füllfarben, Ausrichtung, Textumbruch und Zellrahmen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ausgeblendete Blätter und Diagrammblätter entfallen, ebenso Bilder und Diagramme."
+    },
+    {
+      "text": "Die Tabelle ist statisch: Formeln, Sortierung und Filter funktionieren auf der Seite nicht."
+    },
+    {
+      "text": "Die Seite nennt die Zellschriften, bringt sie aber nicht mit. Fehlt einem Browser eine Schrift, zeigt er eine andere an."
+    },
+    {
+      "text": "Ein Blatt mit mehr als 50.000 Zellen im verwendeten Bereich lässt sich nicht exportieren; die App meldet, dass ein Blatt zu groß ist."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eine sicher teilbare Seite",
+      "paragraphs": [
+        "Die Seite ist eine `.html`-Datei mit eingebetteten Stilen. Sie enthält weder Skripte noch Adressen anderer Websites, öffnet sich daher offline und lädt beim Betrachten nichts nach. Zelltext wie `<b>` wird als Text angezeigt, nicht als HTML interpretiert."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich nur ein Blatt exportieren?",
+      "a": "Der Export verwendet jedes sichtbare Blatt. Ausgeblendete Blätter entfallen; ein vor dem Export ausgeblendetes Blatt erscheint deshalb nicht auf der Seite."
+    },
+    {
+      "q": "Warum ist HTML exportieren bei einer großen Arbeitsmappe noch nicht bereit?",
+      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Der Export wartet, bis die ganze Arbeitsmappe geladen ist, und informiert dich, wenn du es früher versuchst."
+    },
+    {
+      "q": "Funktioniert die Seite auf einem Telefon?",
+      "a": "Ja. Die Seite legt einen mobilen Viewport fest, und ein Blatt, das breiter als der Bildschirm ist, lässt sich in seinem eigenen Abschnitt horizontal scrollen."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

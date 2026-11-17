@@ -1,0 +1,68 @@
+{
+  "title": "Ubah CSV ke PDF gratis sebagai tabel siap cetak | GladOffice",
+  "description": "Jadikan CSV tabel PDF siap cetak di browser. Tambahkan garis kisi, sesuaikan kolom dengan halaman, dan ulangi baris header. Gratis, tanpa unggahan.",
+  "h1": "Ubah CSV ke PDF",
+  "lead": "Buat tabel PDF rapi dan siap cetak dari ekspor CSV. Beberapa pengaturan halaman mengubah baris mentah menjadi halaman yang mudah dibaca.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa mengubah CSV ke PDF",
+    "text": "Berkas CSV adalah data mentah: sulit dibaca jika dibuka sebagai teks, dan tidak memiliki kolom atau pemisah halaman saat dicetak. PDF menampilkan data yang sama sebagai tabel pada halaman tetap yang bisa dibuka, dicetak, atau dilampirkan ke laporan oleh siapa pun."
+  },
+  "steps": [
+    {
+      "title": "Buka CSV",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.csv` ke jendela."
+    },
+    {
+      "title": "Tampilkan kisi",
+      "text": "CSV tidak memiliki batas. Pada tab Tata Letak Halaman, di Opsi Lembar › Garis Kisi, centang **Cetak** agar garis sel muncul di PDF."
+    },
+    {
+      "title": "Sesuaikan kolom",
+      "text": "Atur Orientasi ke Lanskap dan Skalakan agar Muat › Lebar ke 1 halaman jika tabel lebar. Untuk mengulangi baris header di setiap halaman, pilih Judul Cetak › Ulangi Baris 1."
+    },
+    {
+      "title": "Ekspor PDF",
+      "text": "Pilih Berkas › Ekspor PDF… lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap nilai seperti yang ditampilkan lembar, dengan nol di awal dan ID panjang utuh karena dibaca sebagai teks."
+    },
+    {
+      "text": "Teks dalam bahasa apa pun, digambar sebagai teks PDF asli yang bisa dicari dengan font yang diperlukan ditanam, termasuk bahasa Tionghoa, Jepang, dan Korea."
+    },
+    {
+      "text": "Baris utuh: satu baris tidak pernah dipisahkan ke dua halaman."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tanpa pengaturan halaman, PDF memakai A4 potret pada 100 %, tanpa garis kisi, karena CSV tidak memuat pengaturan halaman."
+    },
+    {
+      "text": "Kolom mempertahankan lebar pada lembar, sehingga teks yang lebih panjang dari kolomnya terpotong di sel terisi berikutnya. Perlebar kolom tersebut sebelum mengekspor."
+    },
+    {
+      "text": "Cetak dan Ekspor PDF memproses maksimal 50,000 sel sekaligus. Untuk tabel lebih besar, atur Area Cetak pada sebagian tabel, lalu ekspor bagiannya satu per satu."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya membuat PDF dari sebagian CSV saja?",
+      "a": "Ya. Pilih sel, lalu pilih Tata Letak Halaman › Area Cetak › Tetapkan Area Cetak. Hanya rentang itu yang masuk ke PDF."
+    },
+    {
+      "q": "Bisakah saya menggabungkan beberapa CSV menjadi satu PDF?",
+      "a": "Ya. Di [aplikasi PDF](apps/pdf), pilih Gabungkan berkas dan tambahkan berkas CSV; masing-masing dikonversi dengan ekspor yang sama."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "formats/csv",
+    "formats/pdf"
+  ]
+}

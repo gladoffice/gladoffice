@@ -1,0 +1,126 @@
+{
+  "title": "Editor de partituras grátis, sem enviar arquivos | GladOffice",
+  "description": "Escreva e toque partituras no navegador. Abra MusicXML, MIDI e ABC, adicione acordes e acompanhamento e exporte MP3, WAV, FLAC ou partitura em PDF.",
+  "h1": "Escreva, toque e converta partituras no navegador",
+  "lead": "Escreva notas na pauta, adicione cifras e uma banda de acompanhamento e ouça o resultado na hora. Abra arquivos MusicXML, MIDI e ABC e exporte áudio ou uma partitura para impressão.",
+  "fan": [
+    "musicxml",
+    "abc",
+    "mid",
+    "mp3",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exporta pelo menu Arquivo",
+      "text": "MusicXML, MIDI, ABC, WAV (16 ou 24 bits), MP3, FLAC, partitura em PDF e imagens da partitura em SVG ou PNG. Ogg (Opus) e M4A (AAC) aparecem quando o navegador pode codificá-los."
+    },
+    {
+      "label": "Seus próprios arquivos",
+      "text": "As músicas são salvas como `.gladmusic`. Um arquivo MusicXML, MIDI ou ABC aberto vira uma nova música `.gladmusic` com o mesmo nome, para que o original nunca seja sobrescrito."
+    },
+    {
+      "label": "Biblioteca musical",
+      "text": "Mais de 1,300 peças prontas para abrir como cópia, incluindo obras clássicas de fontes em domínio público."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pencil-line",
+      "title": "Escreva notas na pauta",
+      "text": "Clique na pauta ou digite A a G para escrever uma nota e escolha sua duração com as teclas 1 a 7. Há suporte a ligaduras de prolongamento, tercinas, pontos de aumento, acordes em uma haste e até oito vozes na pauta."
+    },
+    {
+      "glyph": "layers",
+      "title": "Acordes com banda de acompanhamento",
+      "text": "Digite cifras como Am7 ou D/F# acima dos compassos. Faixas de base sustentada, arpejo, baixo e bateria tocam a partir desses acordes, e você pode transformar qualquer uma delas em notas para editá-la."
+    },
+    {
+      "glyph": "lightbulb",
+      "title": "Sugira acordes a partir da melodia",
+      "text": "**Sugerir acordes** propõe acordes para os compassos selecionados ou a música inteira. Funciona por regras, sem IA, e nada muda até você pressionar **Aceitar**."
+    },
+    {
+      "glyph": "piano",
+      "title": "85 instrumentos tocados no navegador",
+      "text": "Cada faixa escolhe um instrumento e pode alterar seu timbre, nível, panorama e reverberação. O piano de cauda e muitos timbres acústicos são reconstruídos a partir de gravações analisadas; nenhum arquivo de áudio é baixado para tocá-los."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Repetições, casas e saltos",
+      "text": "A partitura mantém sinais de repetição, primeira e segunda casas, D.C., D.S., segno e coda como escritos. A reprodução os segue, e **Repetir** repete os compassos selecionados."
+    },
+    {
+      "glyph": "music-4",
+      "title": "Dinâmicas, ligaduras e ornamentos",
+      "text": "A aba **Marcações** adiciona ligaduras de expressão, dinâmicas, reguladores, trinados, grupetos, mordentes, tremolo, linhas de oitava, pizz. e arco e palavras de expressão. A letra aparece sob a pauta."
+    },
+    {
+      "glyph": "arrow-up-down",
+      "title": "Transponha e mude a tonalidade",
+      "text": "**Transpor** move a música inteira ou a seleção por qualquer intervalo de até uma oitava. Os ajustes da música alteram tonalidade, fórmula de compasso e anacruse e adicionam mudanças de tonalidade, compasso e andamento em um compasso específico."
+    },
+    {
+      "glyph": "metronome",
+      "title": "Metrônomo e contagem inicial",
+      "text": "Um metrônomo marca cada tempo enquanto a música toca, e uma contagem de um ou dois compassos toca antes do início."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Teclado de piano na tela",
+      "text": "Mostre um teclado sob a partitura e clique em uma tecla para escrever essa nota. Shift e clique adiciona a nota a um acorde."
+    },
+    {
+      "glyph": "library",
+      "title": "Uma biblioteca de peças prontas",
+      "text": "Pesquise na biblioteca musical por palavras ou tags, ouça uma peça e abra uma cópia para alterá-la. Os arquivos de partitura são CC0, livres para qualquer uso."
+    },
+    {
+      "glyph": "printer",
+      "title": "Imprima a partitura",
+      "text": "**Partitura em PDF…** organiza a música em páginas A4 ou Carta com título, compositor e números de página. Você escolhe se as faixas de acompanhamento são impressas."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "IA lê e edita a partitura",
+      "text": "Com um provedor de IA configurado, o assistente pode ler, escrever e conferir a partitura. Cada alteração da IA é uma etapa que você pode desfazer."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Abrir outros arquivos de notação",
+      "paragraphs": [
+        "Quando você abre um arquivo MusicXML, MIDI ou ABC, o app o converte para sua própria partitura e mostra um **Relatório de conversão** com tudo que não conseguiu preservar exatamente, por parte e compasso. Notas nunca são inventadas nem corrigidas.",
+        "Um arquivo `.xml` comum abre no app Código e texto pela página inicial. Para abrir um MusicXML salvo como `.xml`, use Arquivo › Importar… no app Música e partituras."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "paragraphs": [
+        "O app não abre arquivos de áudio: MP3, WAV e outros formatos de áudio abrem no [app Áudio](apps/audio). Ele não transforma gravações em notas.",
+        "As letras são mantidas e impressas, mas as vozes não as cantam. Para um arquivo MuseScore `.mscz`, exporte MusicXML pelo MuseScore e abra o resultado."
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "A abertura de arquivos MuseScore `.mscz` está prevista para breve.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso abrir um arquivo MIDI e vê-lo como partitura?",
+      "a": "Sim. O app lê arquivos MIDI padrão dos tipos 0 e 1 e escreve as notas em pautas. Ele posiciona as notas em uma grade de semicolcheias ou tercinas, para que uma execução gravada pareça mais regular do que soou."
+    },
+    {
+      "q": "Há acompanhamento, como uma base musical?",
+      "a": "Sim. Uma nova música começa com oito compassos de acordes e uma banda de base sustentada, arpejo, baixo e bateria já tocando, para que você só escreva a melodia."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/movie",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "title": "Converti IPYNB in HTML gratis, senza Jupyter | GladOffice",
+  "description": "Trasforma un notebook Jupyter in una pagina HTML apribile in qualsiasi browser, con grafici e tabelle inclusi. Senza Jupyter, Python, caricamenti o account.",
+  "h1": "Converti IPYNB in HTML",
+  "lead": "Trasforma un notebook Jupyter in una pagina web apribile da chiunque. I grafici sono memorizzati nella pagina, quindi puoi inviare un solo file.",
+  "app": "notebook",
+  "why": {
+    "h2": "Perché convertire un notebook in HTML",
+    "text": "Per leggere un `.ipynb` serve Jupyter o un altro programma per notebook. Una pagina HTML si apre in ogni browser, su qualsiasi computer o telefono, e mostra testo, codice e risultati nello stesso ordine."
+  },
+  "steps": [
+    {
+      "title": "Scegli il notebook",
+      "text": "Premi **Apri Notebook** su questa pagina, poi scegli il file `.ipynb`. Puoi anche trascinarlo nella finestra di GladOffice in qualsiasi momento."
+    },
+    {
+      "title": "Salva come pagina web",
+      "text": "Scegli File › Salva con nome, poi **Pagina web (.html)** nell'elenco Tipo file."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "La pagina prende il nome del notebook. Il notebook non viene modificato e la sua scheda resta aperta."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni cella in ordine, con le etichette `In [n]:` e `Out[n]:`."
+    },
+    {
+      "text": "Celle Markdown come testo formattato, con immagini allegate."
+    },
+    {
+      "text": "Codice colorato per notebook Python, JavaScript e TypeScript."
+    },
+    {
+      "text": "Output PNG, JPEG, GIF e SVG, memorizzati nella pagina."
+    },
+    {
+      "text": "Output HTML come tabelle di dati, ripuliti e inseriti nella pagina."
+    },
+    {
+      "text": "Tracce degli errori con i colori del terminale."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Widget interattivi e output JavaScript non funzionano. Compare solo la loro forma di testo semplice, se presente."
+    },
+    {
+      "text": "La pagina non esegue script e non carica nulla da altri siti. Le immagini collegate dal web nelle celle Markdown vengono omesse."
+    },
+    {
+      "text": "Le formule LaTeX appaiono come testo sorgente."
+    },
+    {
+      "text": "La pagina ha un proprio aspetto chiaro, uguale qualunque sia il tema di GladOffice. Su schermi stretti le etichette passano sopra il codice."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Un solo file, sicuro da inviare",
+      "paragraphs": [
+        "La pagina contiene le immagini come dati nell'HTML, quindi non serve una cartella di immagini accanto. Contiene anche una politica sui contenuti che vieta script e richieste esterne. Chi la riceve vede i risultati senza eseguire nulla."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "L'HTML mostra gli output se il notebook non è mai stato eseguito?",
+      "a": "No. Il convertitore non esegue codice, quindi una cella senza output salvati non ne ha nella pagina. Esegui e salva prima il notebook in Jupyter se ti servono i risultati."
+    },
+    {
+      "q": "Posso nascondere il codice nell'HTML?",
+      "a": "Per ora no. La pagina mostra sempre le celle di codice con i relativi output."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-pdf",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/html",
+    "apps/notebook"
+  ]
+}

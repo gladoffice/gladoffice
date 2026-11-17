@@ -1,0 +1,82 @@
+{
+  "title": "Prezentacja GladOffice na PowerPoint PPTX | GladOffice",
+  "description": "Eksportuj prezentację .glad do edytowalnego PowerPoint z notatkami, przejściami i animacjami. Za darmo w przeglądarce, bez wysyłania. Co zostaje.",
+  "h1": "Eksport prezentacji jako PowerPoint",
+  "lead": "Nowa prezentacja GladOffice zapisuje się jako `.glad`. Eksportuj PPTX, gdy ktoś potrzebuje otworzyć ją w PowerPoint, Keynote lub Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "Po co eksportować do PowerPoint",
+    "text": "Współpracownicy, klienci i organizatorzy konferencji zwykle wymagają PPTX, który otwiera niemal każdy program prezentacyjny. `.glad` pozostaje pełną kopią roboczą."
+  },
+  "steps": [
+    {
+      "title": "Otwórz prezentację",
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, wybierz Plik › Otwórz i wskaż `.glad`."
+    },
+    {
+      "title": "Eksport PowerPoint",
+      "text": "Wybierz Plik › Eksportuj projekt. Dla prezentacji okno otwiera **PowerPoint** (Edytowalne slajdy)."
+    },
+    {
+      "title": "Zapisz PPTX",
+      "text": "Naciśnij **Eksportuj** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rozmiar i kolejność slajdów, tła i pola tekstowe z czcionką, rozmiarem, kolorem i stylem każdego fragmentu."
+    },
+    {
+      "text": "Obrazy z kadrowaniem, odbiciami i obrotem; SVG trafia jako obraz z oryginalnym SVG obok."
+    },
+    {
+      "text": "Kształty biblioteki, linie ze strzałkami, grupy i linki."
+    },
+    {
+      "text": "Animacje wejścia, przejścia, Płynna zmiana i notatki prelegenta."
+    },
+    {
+      "text": "Kolory i czcionki motywu prezentacji, aby karta Projektowanie w PowerPoint pokazywała ten sam motyw."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Grubości czcionki inne niż zwykła i pogrubiona stają się jedną z tych dwóch; czcionki nie są osadzane."
+    },
+    {
+      "text": "Animacja maszyny do pisania staje się ścieraniem, odliczanie wzwyż zanikaniem, a efekty najechania i przewijania są pomijane."
+    },
+    {
+      "text": "Kształty biblioteki spoza zestawu PowerPoint stają się dowolnymi kształtami, a filtry obrazów inne niż jasność i kontrast są utrwalane w obrazie."
+    },
+    {
+      "text": "Każdy element niemożliwy do zapisania jest zliczany w powiadomieniu, nigdy pomijany po cichu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Projekty niebędące prezentacjami",
+      "list": [
+        {
+          "text": "Projekt inny niż prezentacja też eksportuje PowerPoint, po slajdzie na stronę. Prezentacja ma jeden rozmiar slajdu, więc każdy przyjmuje rozmiar pierwszej strony, a strony innej wysokości są do niego dopasowywane."
+        },
+        {
+          "text": "Witryny i ekrany aplikacji nie eksportują PowerPoint."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę zacząć nową prezentację jako PPTX?",
+      "a": "Tak. Adres `gladoffice.com/new/pptx` rozpoczyna nową prezentację, której pierwszy zapis to `.pptx`."
+    }
+  ],
+  "related": [
+    "convert/ppsx-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-pdf",
+    "formats/glad",
+    "formats/pptx"
+  ]
+}

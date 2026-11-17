@@ -1,0 +1,70 @@
+{
+  "title": "Converta FB2 em PDF grátis, sem envio nem conta | GladOffice",
+  "description": "Converta e-books FictionBook (FB2) em PDF no navegador: páginas A5, texto latino e cirílico selecionável, notas no final. Grátis, sem envio, offline.",
+  "h1": "Converta FB2 em PDF",
+  "lead": "Transforme um livro FB2 em PDF que abre em qualquer dispositivo e é impresso com páginas A5 fixas.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por que converter FB2 em PDF",
+    "text": "Poucos programas além dos apps de e-books abrem FB2. Um PDF abre em qualquer lugar, mantém suas páginas ao imprimir e é fácil de enviar a quem não tem leitor de e-books."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu FB2",
+      "text": "Pressione **Abrir E-book** nesta página e selecione o arquivo `.fb2` ou arraste-o para a janela do GladOffice. Descompacte primeiro um `.fb2.zip` no [app Arquivos compactados](apps/archive)."
+    },
+    {
+      "title": "Salve como PDF",
+      "text": "Escolha Arquivo › Salvar como e selecione **Documento PDF (.pdf)**."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "Salve o PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada seção como um capítulo que começa em uma nova página, com seus títulos, epígrafes e poemas."
+    },
+    {
+      "text": "As notas, como uma parte própria no final."
+    },
+    {
+      "text": "As imagens armazenadas no FB2."
+    },
+    {
+      "text": "Texto selecionável em Carlito, uma fonte com letras latinas, gregas e cirílicas."
+    },
+    {
+      "text": "Título, autores e idioma nas propriedades do PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "As páginas são A5, preto sobre branco. Um parágrafo passa inteiro para a próxima página em vez de se dividir, a menos que seja mais alto que uma página."
+    },
+    {
+      "text": "A sinopse, os gêneros e outros detalhes do bloco de título do FB2 não são impressos."
+    },
+    {
+      "text": "Referências a notas não são clicáveis no PDF, e não há marcadores de PDF."
+    },
+    {
+      "text": "Cada página também é uma imagem de cerca de 192 dpi, então o PDF é muito maior que o FB2."
+    }
+  ],
+  "faq": [
+    {
+      "q": "O texto cirílico fica correto?",
+      "a": "Sim. A página de código do FB2, como windows-1251, é lida da primeira linha, e o PDF usa Carlito, que tem letras cirílicas."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-epub",
+    "convert/epub-to-pdf",
+    "convert/mobi-to-pdf",
+    "convert/azw3-to-pdf",
+    "formats/fb2",
+    "formats/pdf"
+  ]
+}

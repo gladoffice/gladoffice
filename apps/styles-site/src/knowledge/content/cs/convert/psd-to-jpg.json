@@ -1,0 +1,61 @@
+{
+  "title": "PSD do JPG zdarma, bez Photoshopu | GladOffice",
+  "description": "Převeď Photoshop PSD na náhled JPG pro e-mail či zveřejnění na svém zařízení. Vrstvy se sloučí na bílém pozadí, kvalitu si zvolíš. Zdarma, bez účtu.",
+  "h1": "Převod PSD na JPG",
+  "lead": "Vytvoř malý JPG ze souboru Photoshop k odeslání ke kontrole nebo zveřejnění online. Aplikace Obrázek otevře PSD bez Photoshopu.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět PSD na JPG",
+    "text": "PSD může mít stovky megabajtů a otevře se jen v několika programech. JPG hotového obrázku je malý, otevře se na každém telefonu či počítači a obvykle ho požadují klienti, tiskárny a sociální sítě."
+  },
+  "steps": [
+    {
+      "title": "Otevři PSD",
+      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.psd`. Jeho vrstvy, skupiny a masky se otevřou v seznamu vrstev."
+    },
+    {
+      "title": "Ulož jako JPEG",
+      "text": "Zvol Soubor › Uložit jako… a v **Uložit jako typ** vyber **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskni **OK** a vyber místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Viditelné vrstvy sloučené s jejich krytím, režimy prolnutí, maskami, skupinami a vrstvami úprav."
+    },
+    {
+      "text": "Úpravy provedené v aplikaci Obrázek před uložením, například ořez nebo přidaný text."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Průhledné oblasti zbělají, protože JPEG nemá průhlednost. Návrh na průhledném pozadí dostane bílé pozadí."
+    },
+    {
+      "text": "Všechny vrstvy se sloučí do jediného ztrátového obrázku JPEG při zvolené kvalitě."
+    },
+    {
+      "text": "Efekty vrstev (vržené stíny, tahy, záře) se nezachovají."
+    },
+    {
+      "text": "16bitová a 32bitová PSD se omezí na 8 bitů na kanál."
+    },
+    {
+      "text": "Velké dokumenty se zmenší na 4096 pixelů na delší straně."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bílé, nebo barevné pozadí",
+      "paragraphs": [
+        "Aplikace Obrázek vždy umístí JPG na bílou. Pro jinou barvu pozadí přidej **Novou vrstvu**, přesuň ji dospod, vyplň barvou a ulož. Pro průhledné pozadí ulož místo toho PNG: viz [PSD do PNG](convert/psd-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/psd",
+    "formats/jpg"
+  ]
+}

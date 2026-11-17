@@ -1,0 +1,69 @@
+{
+  "title": "XLS do XLSX zdarma, zachované styly, bez nahrávání | GladOffice",
+  "description": "Převeď staré Excel 97-2003 .xls na .xlsx v prohlížeči. Styly, sloučené buňky a šířky sloupců zůstanou. Zdarma, bez nahrávání, po prvním použití offline.",
+  "h1": "Převod XLS na XLSX",
+  "lead": "Převeď starý sešit Excel 97–2003 do současného formátu. Převod používá LibreOffice sestavený pro web.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět XLS na XLSX",
+    "text": "Formát `.xls` končí na 65 536 řádcích a 256 sloupcích a nemá prostor pro novější funkce Excelu. XLSX pojme milion řádků, je otevřeným standardem a ostatní programy i online služby ho čtou spolehlivěji."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor XLS",
+      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xls` do okna. Poprvé aplikace stáhne tabulkový převodník (přibližně 35 MB) a ukáže průběh."
+    },
+    {
+      "title": "Zvol Uložit jako",
+      "text": "Zvol Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyber Sešit Excel (.xlsx)."
+    },
+    {
+      "title": "Ulož nový soubor",
+      "text": "Vyber místo uložení. Karta se znovu otevře na `.xlsx` a další ukládání tento formát zachová."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny listy s hodnotami a vzorci."
+    },
+    {
+      "text": "Styly buněk, například tučný text a výplně, sloučené buňky a šířky sloupců, protože soubor čte LibreOffice."
+    },
+    {
+      "text": "Tvé úpravy: sešit můžeš změnit před uložením jako `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Makra VBA v `.xls` se nezachovají, protože soubor `.xlsx` nemůže obsahovat makra."
+    },
+    {
+      "text": "Převodník zatím nevypisuje, co nedokázal přenést, proto po převodu zkontroluj grafy a neobvyklé formátování."
+    },
+    {
+      "text": "Kde převodník nemůže běžet, soubor se otevře jako nové `.xlsx` jen s hodnotami, vzorci a formáty data, bez stylů."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O převodníku",
+      "paragraphs": [
+        "Staré formáty Office procházejí LibreOffice přeloženým do WebAssembly, poskytovaným z vlastního webu GladOffice a spuštěným ve skrytém rámci prohlížeče. Stáhne se při prvním použití, prohlížeč si ho ponechá a od té doby funguje offline. Úplná offline instalace ho stáhne předem.",
+        "Dialog nad listem ukazuje stahování i převod. Stisknutím Zrušit ho zastavíš."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xls-to-csv",
+    "convert/xlsx-to-xls",
+    "convert/ods-to-xlsx",
+    "convert/xlsb-to-xlsx",
+    "formats/xls"
+  ],
+  "faq": [
+    {
+      "q": "Otevře se soubor po převodu v současném Excelu?",
+      "a": "Ano. Každý uložený sešit projde kontrolou kompatibility, která opraví to, co by Excel odmítl nebo opravoval."
+    }
+  ]
+}

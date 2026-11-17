@@ -1,0 +1,68 @@
+{
+  "title": "JPG naar PDF omzetten zonder kwaliteitsverlies | GladOffice",
+  "description": "Combineer JPG-foto's op je apparaat in één PDF. Foto's blijven ongewijzigd, één per pagina, op fotoformaat of passend op A4 of Letter. Gratis, zonder upload.",
+  "h1": "JPG naar PDF omzetten",
+  "lead": "Zet één of meer JPG-foto's in één PDF, één foto per pagina. De foto's worden niet opnieuw gecomprimeerd.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom JPG naar PDF omzetten",
+    "text": "Formulieren, kantoren en scholen vragen vaak één PDF in plaats van losse foto's: bonnetjes, een gefotografeerde ondertekende pagina, identiteitsdocumenten of huiswerk. PDF houdt de pagina's op volgorde en opent overal hetzelfde."
+  },
+  "steps": [
+    {
+      "title": "Open Bestanden combineren",
+      "text": "Druk op **PDF openen** op deze pagina en kies Start › Bestanden combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Als al een PDF open is, staat die op de eerste rij. Druk op de knop Verwijderen als je die niet wilt meenemen."
+    },
+    {
+      "title": "Voeg je foto's toe",
+      "text": "Druk op **Bestanden toevoegen…** of sleep de `.jpg`-bestanden naar het dialoogvenster. Sleep de rijen in de gewenste volgorde of gebruik Alt+Up en Alt+Down."
+    },
+    {
+      "title": "Kies de paginagrootte",
+      "text": "Kies bij Afbeeldingen **Aan afbeelding aanpassen**, **A4** of **Letter**. Voor A4 en Letter kun je de marge in millimeters instellen."
+    },
+    {
+      "title": "Maken en opslaan",
+      "text": "Druk op **PDF maken**. De nieuwe PDF opent in een nieuw tabblad. Kies Bestand › Opslaan om hem te bewaren."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De JPG-gegevens zelf: elke foto wordt ongewijzigd in de PDF geplaatst, zonder opnieuw te comprimeren en dus zonder kwaliteitsverlies."
+    },
+    {
+      "text": "De volledige pixelafmetingen van elke foto."
+    },
+    {
+      "text": "De rijvolgorde in het dialoogvenster, één pagina per foto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bij **Aan afbeelding aanpassen** krijgt elke pagina het fotoformaat, met de eigen resolutie als die is opgeslagen en anders 96 pixels per inch. Een foto van 3000 pixels breed zonder resolutie maakt een pagina van meer dan 30 inch breed."
+    },
+    {
+      "text": "Bij **A4** of **Letter** wordt de foto passend binnen de marge geschaald en gecentreerd. Een foto die breder dan hoog is, krijgt een liggende pagina."
+    },
+    {
+      "text": "De PDF bevat geen tekst, alleen afbeeldingen. Voer Converteren › Tekst herkennen uit om gefotografeerde documenten doorzoekbaar te maken."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere manieren om foto's toe te voegen",
+      "paragraphs": [
+        "Sleep op de GladOffice-startpagina de foto's op de kaart **PDF** om in één stap een nieuwe PDF ervan te openen, met standaardopties: elke pagina op het formaat van de foto.",
+        "Open een bestaande PDF en kies Pagina's › Invoegen om foto's toe te voegen. Je kiest waar de nieuwe pagina's komen: aan het begin, aan het einde of vóór of na een pagina."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/heic-to-jpg",
+    "convert/pdf-to-jpg",
+    "convert/webp-to-pdf",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "免费在浏览器中将AZW3转为PDF，无需上传 | GladOffice",
+  "description": "在本机将无DRM的Kindle AZW3和AZW电子书转换为PDF：使用A5页面、可选择的真实文本，每章另起一页。免费，无需账号。",
+  "h1": "AZW3转PDF",
+  "lead": "将Kindle AZW3或AZW电子书转换为随处都能阅读、打印和分享的PDF。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将AZW3转为PDF",
+    "text": "除Kindle设备和App外，很少有程序能打开AZW3。PDF可在任何浏览器、手机或电脑中打开，打印时页面也保持一致。"
+  },
+  "steps": [
+    {
+      "title": "选择AZW3文件",
+      "text": "点击本页的**打开电子书**，选择`.azw3`或`.azw`文件，或将它拖放到GladOffice窗口中。"
+    },
+    {
+      "title": "另存为PDF",
+      "text": "选择文件 › 另存为，然后选择**PDF文档（.pdf）**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "保存PDF。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "所有章节，每章另起一页。"
+    },
+    {
+      "text": "文字保留为可选择、可搜索的文本。"
+    },
+    {
+      "text": "图像、标题、列表、表格、粗体和斜体。"
+    },
+    {
+      "text": "PDF属性中的书名、作者和语言。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "不使用AZW3的内嵌字体和原有样式：PDF使用Carlito字体、黑字白底和A5页面。"
+    },
+    {
+      "text": "每页也会存储为约192 dpi的图像，因此文件较大。"
+    },
+    {
+      "text": "电子书目录不会变为PDF书签，链接也不可点击。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "能转换我购买的Kindle电子书吗？",
+      "a": "通常不能。Kindle商店图书带有DRM或使用KFX格式，GladOffice均不接受，会显示“此书受DRM保护，无法打开”或“不支持KFX电子书”。"
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/mobi-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/azw3",
+    "formats/pdf"
+  ]
+}

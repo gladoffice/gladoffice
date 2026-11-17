@@ -1,0 +1,71 @@
+{
+  "title": "Export návrhu GladOffice do PNG s průhledností | GladOffice",
+  "description": "Ulož návrh, plakát či příspěvek .glad jako PNG v 1×, 2× nebo 3× velikosti, případně s průhledným pozadím. Zdarma v prohlížeči, bez nahrávání.",
+  "h1": "Export návrhu do PNG",
+  "lead": "Převeď návrh `.glad` na PNG pro web, chat či tisk. Vybereš velikost a zda se zachová pozadí.",
+  "app": "design",
+  "why": {
+    "h2": "Proč exportovat návrh do PNG",
+    "text": "Sociální sítě, chaty a dokumenty přijímají obrázky, ne návrhové soubory. PNG zachová ostrý text a hrany bez kompresních artefaktů a může mít průhledné pozadí potřebné pro loga a samolepky."
+  },
+  "steps": [
+    {
+      "title": "Otevři návrh",
+      "text": "Stiskni **Otevřít Návrh** na této stránce, zvol Soubor › Otevřít, vyber `.glad` a přejdi na požadovanou stránku."
+    },
+    {
+      "title": "Vyber PNG",
+      "text": "Vpravo nahoře stiskni **Exportovat** a vyber **PNG**. Nastav Kvalitu na 1×, 2× nebo 3×; tlačítko ukazuje rozměry v pixelech. Zaškrtni **Průhledné pozadí**, aby se pozadí stránky vynechalo."
+    },
+    {
+      "title": "Exportuj",
+      "text": "Stiskni **Exportovat** a vyber místo uložení. Při volbě Stránky **Všechny** se každá stránka uloží do jednoho ZIP očíslovaných PNG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Stránka přesně podle plátna: export používá stejný vykreslovač."
+    },
+    {
+      "text": "Rozměry stránky násobené 1, 2 nebo 3. Příspěvek 1080 × 1080 při 2× má 2160 × 2160 px."
+    },
+    {
+      "text": "Průhlednost tam, kde stránka nemá vlastní pozadí, nebo všude s **Průhledné pozadí**."
+    },
+    {
+      "text": "Text v písmech GladOffice a zařízení vykreslený do obrázku."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animace v PNG nejsou; stránka ukazuje konečný stav. Pro pohyb použij Video nebo Animovaný GIF."
+    },
+    {
+      "text": "Text se mění na pixely a nelze jej dále upravovat. Pro změny si ponech `.glad`."
+    },
+    {
+      "text": "Více stránek se stáhne v jednom ZIP očíslovaných PNG, například `poster-01.png`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kopírování místo ukládání",
+      "paragraphs": [
+        "**Kopírovat tuto stránku jako obrázek** v dialogu Exportovat vloží stránku do schránky jako PNG. Vlož ji do chatu, e-mailu či dokumentu bez předchozího uložení souboru."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu exportovat jinou velikost než návrh?",
+      "a": "Nejprve změň velikost návrhu přes Soubor › Změnit velikost návrhu a pak exportuj. Kvalita jen násobí velikost."
+    }
+  ],
+  "related": [
+    "convert/glad-to-jpg",
+    "convert/glad-to-pdf",
+    "convert/glad-to-svg",
+    "formats/glad",
+    "formats/png"
+  ]
+}

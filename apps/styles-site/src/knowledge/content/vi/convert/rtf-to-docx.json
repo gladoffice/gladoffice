@@ -1,0 +1,58 @@
+{
+  "title": "Đổi RTF sang DOCX miễn phí, sang Word trực tuyến | GladOffice",
+  "description": "Đổi tệp Rich Text Format từ WordPad, TextEdit hay chương trình khác sang Word DOCX trong trình duyệt. Miễn phí, không tải lên và không tài khoản.",
+  "h1": "Đổi RTF sang DOCX",
+  "lead": "Đổi tệp Rich Text Format thành tài liệu Word.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao nên đổi RTF sang DOCX",
+    "text": "Nhiều chương trình xuất thư và báo cáo thành RTF, còn WordPad và TextEdit lưu định dạng này. RTF không thay đổi từ năm 2008, lưu ảnh dưới dạng văn bản thập lục phân dài và chứa ít tính năng Word hơn. DOCX thường nhỏ hơn và là định dạng phần lớn người dùng mong đợi."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp .rtf",
+      "text": "Nhấn **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.rtf` vào cửa sổ. Tệp mở qua bộ chuyển đổi tài liệu, tải xuống khoảng 35 MB ở lần đầu."
+    },
+    {
+      "title": "Lưu thành Tài liệu Word",
+      "text": "Chọn Tệp › Lưu thành…. Dưới **Lưu dưới dạng**, chọn Tài liệu Word (.docx), rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Văn bản cùng phông chữ, cỡ chữ, chữ đậm, nghiêng, màu sắc và định dạng đoạn văn, theo cách LibreOffice đọc từ RTF."
+    },
+    {
+      "text": "Bảng và ảnh. Trong DOCX, ảnh được lưu thành tệp ảnh, thường giúp tệp nhỏ hơn nhiều."
+    },
+    {
+      "text": "Tệp `.rtf` gốc không thay đổi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Đối tượng mà một số chương trình nhúng trong RTF, như đối tượng OLE, có thể thành ảnh hoặc bị bỏ đi."
+    },
+    {
+      "text": "Bộ chuyển đổi chưa liệt kê những gì không chuyển được."
+    },
+    {
+      "text": "Sau Lưu thành, thẻ chỉnh sửa DOCX và lịch sử hoàn tác bắt đầu lại."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF từ WordPad và TextEdit",
+      "paragraphs": [
+        "WordPad trên Windows và TextEdit trên macOS lưu văn bản có định dạng thành RTF. Các tệp này chứa định dạng đơn giản nên thường chuyển sang DOCX mà không thấy thay đổi."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

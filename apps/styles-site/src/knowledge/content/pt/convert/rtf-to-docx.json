@@ -1,0 +1,58 @@
+{
+  "title": "Converta RTF em DOCX grátis, Rich Text para Word | GladOffice",
+  "description": "Converta Rich Text Format do WordPad, TextEdit ou outros programas em Word DOCX no navegador. Grátis, sem envio nem conta.",
+  "h1": "Converta RTF em DOCX",
+  "lead": "Transforme um arquivo Rich Text Format em documento Word.",
+  "app": "doc",
+  "why": {
+    "h2": "Por que converter RTF em DOCX",
+    "text": "Muitos programas exportam cartas e relatórios como RTF, e WordPad e TextEdit o salvam. RTF não muda desde 2008, armazena imagens como longos textos hexadecimais e comporta menos recursos do Word. DOCX costuma ser menor e é o que a maioria espera."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo .rtf",
+      "text": "Pressione **Abrir Documento** nesta página e escolha Arquivo › Abrir… ou arraste o arquivo `.rtf` para a janela. Ele abre pelo conversor de documentos, que baixa cerca de 35 MB na primeira vez."
+    },
+    {
+      "title": "Salve como Documento do Word",
+      "text": "Escolha Arquivo › Salvar como…. Em **Tipo**, selecione Documento do Word (.docx) e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Texto com fontes, tamanhos, negrito, itálico, cores e formatação de parágrafo, conforme o LibreOffice os lê do RTF."
+    },
+    {
+      "text": "Tabelas e imagens. No DOCX, imagens são armazenadas como arquivos de imagem, o que costuma reduzir muito o arquivo."
+    },
+    {
+      "text": "O `.rtf` original, que não é alterado."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objetos que alguns programas incorporam em RTF, como objetos OLE, podem sair como imagem ou ser descartados."
+    },
+    {
+      "text": "O conversor ainda não lista o que não foi preservado."
+    },
+    {
+      "text": "Após Salvar como, a aba edita o DOCX, e o histórico de desfazer recomeça."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF do WordPad e TextEdit",
+      "paragraphs": [
+        "WordPad no Windows e TextEdit no macOS salvam texto formatado como RTF. Esses arquivos têm formatação simples, então costumam converter para DOCX sem mudanças visíveis."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

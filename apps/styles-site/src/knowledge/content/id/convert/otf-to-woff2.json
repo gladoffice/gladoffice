@@ -1,0 +1,56 @@
+{
+  "title": "Ubah OTF ke WOFF2 gratis, garis bentuk CFF tetap | GladOffice",
+  "description": "Jadikan font OpenType OTF sebagai font web WOFF2 di browser. Garis bentuk CFF, fitur, dan sumbu variabel tetap apa adanya. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah OTF ke WOFF2",
+  "lead": "Buat font web dari font OpenType dengan garis bentuk PostScript (CFF). Garis bentuk masuk ke WOFF2 tanpa perubahan.",
+  "app": "font",
+  "why": {
+    "h2": "Mengapa mengubah OTF ke WOFF2",
+    "text": "Browser bisa memuat OTF, tetapi tidak terkompresi. WOFF2 memuat font OpenType yang sama dalam aliran Brotli, sehingga halaman lebih cepat dimuat. Pembuat font sering menyediakan OTF untuk cetak, dan kamu memerlukan WOFF2 untuk web."
+  },
+  "steps": [
+    {
+      "title": "Buka OTF kamu",
+      "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.otf`. Pakai tampilan Sampel untuk memeriksanya pada ukuran 12 hingga 96 px, dengan penggeser per sumbu untuk font variabel."
+    },
+    {
+      "title": "Simpan sebagai WOFF2",
+      "text": "Pilih Berkas › Simpan Sebagai lalu pilih **Font Web (.woff2)**. Pilih lokasi penyimpanan; tab tetap menampilkan OTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Garis bentuk CFF atau CFF2, tanpa perubahan. WOFF2 tidak mendefinisikan transformasi untuk CFF, sehingga tidak ada enkoder yang mengubahnya."
+    },
+    {
+      "text": "Tabel tata letak OpenType (`GSUB`, `GPOS`): ligatur, kerning, kapital kecil, dan alternatif."
+    },
+    {
+      "text": "Jenis font: WOFF2 menyatakan memuat font OpenType CFF, dan didekode kembali menjadi OTF."
+    },
+    {
+      "text": "Nama, versi, dan teks lisensi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Berkas dikompresi dengan Brotli memakai kompresor GladOffice sendiri, yang mengemas kurang rapat daripada enkoder Google."
+    },
+    {
+      "text": "Setiap glif dipertahankan: tidak ada subset, sehingga font dengan banyak aksara tetap besar."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Apakah berfungsi untuk font OTF variabel?",
+      "a": "Ya. Tabel variasi disalin bersama lainnya, sehingga sumbu tetap berfungsi di browser."
+    }
+  ]
+}

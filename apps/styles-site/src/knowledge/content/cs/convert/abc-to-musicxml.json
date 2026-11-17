@@ -1,0 +1,78 @@
+{
+  "title": "Převod notace ABC na MusicXML zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď ABC na MusicXML pro MuseScore, Finale, Sibelius či Dorico. Noty, akordové značky, text písně a repetice se přenesou. V prohlížeči.",
+  "h1": "Převod ABC na MusicXML",
+  "lead": "Přenes skladbu z notace ABC do notačního programu. GladOffice ji přečte a zapíše partituru MusicXML 4.0 se zprávou o všem, co se nepodařilo přenést.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převádět ABC na MusicXML",
+    "text": "Mnoho lidových skladeb se sdílí jako text ABC, ale notační programy MuseScore, Finale, Sibelius a Dorico soubory ABC neotevírají. Všechny importují MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor ABC",
+      "text": "Stiskni **Otevřít Hudbu a noty** na této stránce, zvol Soubor › Otevřít… a vyber `.abc`. Otevře se první skladba v souboru."
+    },
+    {
+      "title": "Přečti zprávu",
+      "text": "**Zpráva o převodu** vypisuje zjednodušené a vynechané prvky podle hlasu a taktu."
+    },
+    {
+      "title": "Exportuj MusicXML",
+      "text": "Zvol Soubor › Exportovat › MusicXML…. Otevři `.musicxml` ve svém notačním programu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noty, akordy v závorkách, ligatury, frázovací obloučky, trioly a další nepravidelné rytmické skupiny a přírazy."
+    },
+    {
+      "text": "Repetice, první a druhé zakončení a segno, coda, D.C., D.S. a Fine."
+    },
+    {
+      "text": "Akordové značky jako harmonie MusicXML a text písně z řádků `w:` se slokami, spojovníky a drženými slabikami."
+    },
+    {
+      "text": "Dynamika, značky crescenda a decrescenda, artikulace, fermaty, trylky, mordenty a obaly."
+    },
+    {
+      "text": "Název, skladatel, tempo, takt a tónina i změny uvnitř skladby."
+    },
+    {
+      "text": "Každý hlas `V:` jako vlastní part MusicXML s nástrojem z `%%MIDI program`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ze souboru s více skladbami se převede jen první."
+    },
+    {
+      "text": "Části z `P:` se rozepíší v pořadí přehrávání, například `AABB`, a jejich označení se nezachová."
+    },
+    {
+      "text": "Modus, například d dórská, se zapíše s předznamenáním odpovídající durové či mollové tóniny. Noty zůstanou stejné."
+    },
+    {
+      "text": "Tóny černých kláves se v MusicXML zapisují s křížky, takže b vyjde jako ais. Notační programy mohou jejich zápis změnit."
+    },
+    {
+      "text": "Akordové značky se umisťují na celé doby a jejich text se zachovává podle zápisu."
+    },
+    {
+      "text": "Formátovací direktivy, slova pro klíče, informační pole jako `O:` a `R:`, prstoklady, ozdoby roll (`~`) a smyky se vynechají."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Soubor obsahuje sbírku skladeb. Jak převedu všechny?",
+      "a": "Aplikace otevírá jen první skladbu. Vlož každou do samostatného souboru a převáděj je postupně."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

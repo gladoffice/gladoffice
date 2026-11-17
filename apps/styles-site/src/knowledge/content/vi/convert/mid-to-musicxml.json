@@ -1,0 +1,85 @@
+{
+  "title": "Đổi MIDI sang MusicXML miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển MIDI thành bản nhạc MusicXML cho MuseScore, Finale, Sibelius hoặc Dorico. Nốt được căn nhịp, mọi thay đổi có báo cáo. Không tải lên.",
+  "h1": "Đổi MIDI sang MusicXML",
+  "lead": "Chuyển nốt MIDI thành bản nhạc viết để chương trình soạn nhạc mở. Quá trình báo mọi nốt phải dịch.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi MIDI sang MusicXML",
+    "text": "MIDI cho biết phím nào được nhấn và lúc nào, không cho biết cách viết nhạc. Chương trình soạn nhạc nhập MusicXML thành bản nhạc đúng nghĩa, đã xác định trường độ, dấu nối, bè và hóa biểu."
+  },
+  "steps": [
+    {
+      "title": "Mở MIDI",
+      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Nốt hiện trên khuông, mỗi rãnh và kênh một khuông."
+    },
+    {
+      "title": "Đọc báo cáo và chỉnh lại",
+      "text": "**Báo cáo chuyển đổi** liệt kê nốt được dịch vào lưới và nội dung bị bỏ theo rãnh, ô nhịp. Sửa nốt trên khuông hoặc đặt giọng trong **Thiết lập bài nhạc** nếu tệp chưa có."
+    },
+    {
+      "title": "Xuất MusicXML",
+      "text": "Chọn Tệp › Xuất › MusicXML…. Mở `.musicxml` trong chương trình soạn nhạc."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi cao độ. Bộ nhập không đổi cao độ hoặc thêm nốt."
+    },
+    {
+      "text": "Sự kiện tốc độ, số chỉ nhịp, hóa biểu và nhịp lấy đà mà tệp đánh dấu rõ."
+    },
+    {
+      "text": "Nốt cùng bắt đầu, kết thúc thành một hợp âm; nốt chồng nhau chia tối đa tám bè."
+    },
+    {
+      "text": "Bàn đạp ngân thành dấu Ped. và nhả, đúng thời điểm."
+    },
+    {
+      "text": "Tên rãnh và lực nhấn mỗi nốt thành độ lớn khi phát trong MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mỗi phách căn thành nốt móc kép hoặc chùm ba móc kép, tùy cách khớp hơn. Nốt dịch quá một nốt móc ba được đánh dấu trong báo cáo."
+    },
+    {
+      "text": "Trường độ được viết bằng giá trị lớn nhất có thể, nối qua phách và vạch nhịp khi cần."
+    },
+    {
+      "text": "Tệp không có hóa biểu được viết ở Đô trưởng. MusicXML xuất gọi mọi nốt phím đen bằng dấu thăng, ví dụ La thăng thay Si giáng."
+    },
+    {
+      "text": "Trống bass, snare và hi-hat từ kênh trống được viết thành nốt; trống khác không nhập."
+    },
+    {
+      "text": "Khóa nhạc, nhóm móc và hướng đuôi nốt để chương trình soạn nhạc chọn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Căn nhịp: xử lý thời điểm không đều",
+      "paragraphs": [
+        "Nốt chơi trên đàn phím hiếm rơi chính xác vào phách. Với mỗi phách nốt đen, bộ nhập đo khoảng lệch so với lưới móc kép và chùm ba móc kép rồi dùng loại khớp hơn, ưu tiên nhịp thẳng khi hòa. Sau đó dịch đầu và cuối mọi nốt vào lưới.",
+        "Nhập MIDI không tạo độ chia nhỏ hơn móc kép hoặc chùm ba móc kép. Đoạn chạy nhanh như móc ba bị gộp vào lưới; nốt có trường độ bị làm tròn về độ dài bằng không sẽ được kéo dài thành một bước lưới; cả hai đều có báo cáo."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao phần tay trái hiện nhiều bè?",
+      "a": "Nốt chồng nhau nhưng không cùng bắt đầu, kết thúc không thể chung đuôi nên tách bè. Lối chơi liền tiếng thường tạo chồng như vậy."
+    },
+    {
+      "q": "Nhạc cụ có được chuyển theo không?",
+      "a": "Mỗi rãnh giữ tên và nhạc cụ đầu, phần MusicXML ghi tên nhạc cụ đó. Đổi chương trình về sau bị bỏ."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

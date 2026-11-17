@@ -1,0 +1,61 @@
+{
+  "title": "BMP na PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień BMP z Paint, starych skanerów lub narzędzi Windows na PDF na swoim urządzeniu. Strona na obraz, bez strat JPEG. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja BMP na PDF",
+  "lead": "Umieść obrazy BMP w PDF łatwym do wysłania i wydruku.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować BMP na PDF",
+    "text": "BMP to format bitmap Windows, zapisywany przez Paint, starsze skanery i wiele narzędzi Windows. Pliki zwykle są nieskompresowane, więc duże, a wiele witryn i telefonów ich nie akceptuje. PDF jest akceptowany niemal wszędzie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz Połącz pliki",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, wybierz Narzędzia główne › Połącz pliki. Otworzy się okno Łączenie plików w PDF. Usuń otwarty PDF z listy, jeśli go nie chcesz."
+    },
+    {
+      "title": "Dodaj pliki BMP",
+      "text": "Naciśnij **Dodaj pliki…** lub upuść `.bmp` w oknie, a następnie ustaw kolejność."
+    },
+    {
+      "title": "Utwórz i zapisz",
+      "text": "Wybierz **Dopasuj do obrazu**, **A4** lub **Letter** w sekcji Obrazy, naciśnij **Utwórz PDF**, a na nowej karcie wybierz Plik › Zapisz."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy piksel bitmapy: jest zapisywana bez kompresji JPEG, więc nic nie ginie."
+    },
+    {
+      "text": "Pełny rozmiar pikselowy każdego obrazu."
+    },
+    {
+      "text": "Jedna strona na BMP, w kolejności listy."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Przy **Dopasuj do obrazu** rozmiar strony zakłada 96 pikseli na cal. Rozdzielczość druku z BMP nie jest odczytywana."
+    },
+    {
+      "text": "Przeglądarka dekoduje BMP. Nietypowy wariant, którego nie czyta, zatrzymuje konwersję z komunikatem wskazującym plik."
+    },
+    {
+      "text": "Skan strony jako BMP nie zawiera tekstu. Konwertuj › Rozpoznaj tekst umożliwia wyszukiwanie."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy PDF będzie mniejszy od moich BMP?",
+      "a": "Zależy od obrazu. Jeśli potrzebujesz mniejszego pliku, po utworzeniu PDF użyj Narzędzia główne › Kompresuj; przepróbkowuje obrazy do 300, 150 lub 96 dpi."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/jpg-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/bmp",
+    "formats/pdf",
+    "apps/pdf"
+  ]
+}

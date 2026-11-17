@@ -1,0 +1,63 @@
+{
+  "title": "TSV kostenlos in CSV umwandeln, Tabs in Kommas | GladOffice",
+  "description": "Wandle tabulatorgetrennte Dateien im Browser in CSV um. Felder mit Kommas erhalten korrekte Anführungszeichen, Ausgabe als UTF-8. Kostenlos, ohne Upload.",
+  "h1": "TSV in CSV umwandeln",
+  "lead": "Ersetze die Tabulatoren zwischen Feldern durch Kommas, mit den für CSV nötigen Anführungszeichen.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum TSV in CSV umwandeln?",
+    "text": "Viele Importformulare akzeptieren nur `.csv`. Manuelles Ersetzen von Tabulatoren durch Kommas beschädigt Felder, die bereits Kommas enthalten, etwa Adressen oder Zahlen mit Tausendertrennzeichen. Eine echte Umwandlung setzt diese Felder in Anführungszeichen."
+  },
+  "steps": [
+    {
+      "title": "Die TSV-Datei öffnen",
+      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.tsv`-Datei in das Fenster. Eine `.tsv` öffnet sich immer mit Tabulator als Trennzeichen."
+    },
+    {
+      "title": "CSV exportieren",
+      "text": "Wähle Datei › CSV exportieren… und den Speicherort für `<name>.csv`. Die `.tsv` bleibt geöffnet und unverändert."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Zeile und jedes Feld in derselben Reihenfolge."
+    },
+    {
+      "text": "Felder mit Kommas, Anführungszeichen oder Zeilenumbrüchen, jetzt so in Anführungszeichen gesetzt, dass sie ein Feld bleiben."
+    },
+    {
+      "text": "Führende Nullen und lange IDs, die als Text gelesen wurden."
+    },
+    {
+      "text": "Jeder Zeichensatz: Die TSV wird in ihrer eigenen Kodierung gelesen und die CSV als UTF-8 mit Byte-Reihenfolgemarkierung geschrieben."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tabulatoren zwischen Feldern werden zu Kommas."
+    },
+    {
+      "text": "Zeilen enden mit Windows-Zeilenenden (CRLF), unabhängig von denen der TSV."
+    },
+    {
+      "text": "Werte werden so geschrieben, wie das Blatt sie anzeigt: Eine etwa als Währung formatierte Spalte wird in dieser Form exportiert."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meine Datei ist eine tabulatorgetrennte .txt. Wie wandle ich sie um?",
+      "a": "Benenne sie so um, dass sie auf `.tsv` endet, und öffne sie dann. Eine `.txt`-Datei öffnet sich in [Code & Text](apps/text) als reiner Text, nicht als Tabelle."
+    },
+    {
+      "q": "Kann ich die Daten vor dem Umwandeln bereinigen?",
+      "a": "Ja. Die Datei ist ein normales Tabellenblatt: Sortiere, filtere, verwende Duplikate entfernen oder bearbeite Zellen und exportiere dann. Speichern auf der `.tsv` selbst schreibt wieder TSV."
+    }
+  ],
+  "related": [
+    "convert/csv-to-tsv",
+    "convert/tsv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/csv"
+  ]
+}

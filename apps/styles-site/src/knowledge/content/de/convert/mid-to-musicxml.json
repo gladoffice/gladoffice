@@ -1,0 +1,85 @@
+{
+  "title": "MIDI kostenlos in MusicXML umwandeln | GladOffice",
+  "description": "Erstelle aus MIDI eine MusicXML-Partitur für MuseScore, Finale, Sibelius oder Dorico. Noten werden quantisiert, alle Änderungen gemeldet. Ohne Upload.",
+  "h1": "MIDI in MusicXML umwandeln",
+  "lead": "Wandle MIDI-Noten in eine geschriebene Partitur für Notensatzprogramme um. Jede nötige Notenverschiebung wird gemeldet.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MIDI in MusicXML umwandeln",
+    "text": "MIDI beschreibt, welche Tasten wann gedrückt werden, nicht die Notenschrift. Notensatzprogramme importieren MusicXML als vollständige Partitur mit berechneten Notenlängen, Haltebögen, Stimmen und Vorzeichen."
+  },
+  "steps": [
+    {
+      "title": "MIDI-Datei öffnen",
+      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mid` oder `.midi`. Die Noten erscheinen auf Systemen, eines pro Spur und Kanal."
+    },
+    {
+      "title": "Bericht lesen und bereinigen",
+      "text": "Der **Umwandlungsbericht** listet Rasterverschiebungen und Auslassungen nach Spur und Takt. Korrigiere Noten auf dem System oder lege unter **Stückeinstellungen** eine fehlende Tonart fest."
+    },
+    {
+      "title": "MusicXML exportieren",
+      "text": "Wähle Datei › Exportieren › MusicXML…. Öffne `.musicxml` in deinem Notensatzprogramm."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Tonhöhe. Der Import verändert keine Tonhöhe und fügt keine Note hinzu."
+    },
+    {
+      "text": "Tempo-, Taktart- und Tonart-Ereignisse sowie eindeutig markierte Auftakte."
+    },
+    {
+      "text": "Gleichzeitig beginnende und endende Noten werden ein Akkord; überlappende Noten werden auf bis zu acht Stimmen verteilt."
+    },
+    {
+      "text": "Das Haltepedal als Ped.- und Aufhebungszeichen zu den exakten Zeitpunkten."
+    },
+    {
+      "text": "Spurnamen und die Anschlagstärke jeder Note als Wiedergabelautstärke in MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jede Zählzeit wird auf Sechzehntel oder Sechzehnteltriolen quantisiert, je nachdem, was besser passt. Verschiebungen um mehr als eine Zweiunddreißigstelnote werden gemeldet."
+    },
+    {
+      "text": "Notenlängen werden mit den größtmöglichen Notenwerten geschrieben, bei Bedarf über Zählzeiten und Taktstriche hinweg gebunden."
+    },
+    {
+      "text": "Ohne Tonart wird C-Dur verwendet. MusicXML schreibt alle Töne schwarzer Tasten mit Kreuz, etwa Ais statt B."
+    },
+    {
+      "text": "Bassdrum, Snare und Hi-Hat des Schlagzeugkanals werden als Noten geschrieben; andere Schlaginstrumente werden nicht übernommen."
+    },
+    {
+      "text": "Schlüssel, Balken und Halsrichtungen bestimmt das Notensatzprogramm."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quantisierung: Umgang mit ungenauem Timing",
+      "paragraphs": [
+        "Auf einem Keyboard gespielte Noten treffen selten exakt die Zählzeit. Für jede Viertelzählzeit misst der Import die Abweichung zum Sechzehntel- und Sechzehnteltriolenraster und wählt das passendere, bei Gleichstand das gerade Raster. Anfang und Ende jeder Note werden darauf verschoben.",
+        "Feiner als Sechzehntel oder Sechzehnteltriolen wird MIDI nicht importiert. Schnelle Läufe wie Zweiunddreißigstel werden im Raster zusammengeführt; eine auf null verkürzte Note erhält einen Rasterschritt. Beides wird gemeldet."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum hat meine linke Hand mehrere Stimmen?",
+      "a": "Noten, die sich überlappen, aber nicht zusammen beginnen und enden, können keinen gemeinsamen Hals haben. Sie werden getrennten Stimmen zugeordnet. Legato erzeugt oft solche Überlappungen."
+    },
+    {
+      "q": "Werden Instrumente übernommen?",
+      "a": "Jede Spur behält ihren Namen und ihr erstes Instrument, das der MusicXML-Part benennt. Spätere Programmwechsel entfallen."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "title": "Đổi TOML sang YAML miễn phí, không tải lên | GladOffice",
+  "description": "Đổi tệp cấu hình TOML sang YAML với cùng bảng, mảng và giá trị. Miễn phí, trong trình duyệt, không tải lên. Cách xử lý ngày tháng, chú thích và số.",
+  "h1": "Đổi TOML sang YAML",
+  "lead": "Đổi tệp TOML sang YAML cho công cụ đọc thiết lập YAML. Bảng thành ánh xạ lồng nhau.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao nên đổi TOML sang YAML",
+    "text": "TOML và YAML đều chứa thiết lập, nhưng mỗi công cụ chọn một loại. Dự án Python và Rust dùng TOML (`pyproject.toml`, `Cargo.toml`), còn quy trình CI, Docker Compose và Kubernetes đọc YAML."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp TOML",
+      "text": "Nhấn **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.toml`, hoặc thả tệp vào cửa sổ."
+    },
+    {
+      "title": "Lưu thành YAML",
+      "text": "Chọn Tệp › Lưu thành…, rồi **YAML (.yaml)** trong danh sách Lưu dưới dạng."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "YAML được ghi thành tệp mới; thẻ vẫn ở TOML của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi khóa và giá trị. Các phần `[table]` thành ánh xạ lồng nhau, còn bảng `[[array]]` thành danh sách ánh xạ."
+    },
+    {
+      "text": "Thứ tự các khóa."
+    },
+    {
+      "text": "Chuỗi nhiều dòng được ghi thành khối `|`."
+    },
+    {
+      "text": "Ngày và giờ cùng độ lệch múi giờ. Ngày cục bộ như `1979-05-27` giữ nguyên."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chú thích bị bỏ vì tệp được đọc như dữ liệu."
+    },
+    {
+      "text": "Giờ được thêm mili giây: `07:32:00` thành `07:32:00.000`."
+    },
+    {
+      "text": "Số thập lục phân, bát phân và nhị phân thành thập phân: `0xff` được ghi thành `255`. `inf` và `nan` thành `.inf` và `.nan`."
+    },
+    {
+      "text": "Ngày được ghi không có dấu nháy. Bộ đọc YAML 1.1 như PyYAML đọc thành ngày tháng; bộ đọc YAML 1.2 có thể đọc thành văn bản."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khi không ghi gì",
+      "paragraphs": [
+        "Tệp TOML không phân tích được sẽ không được chuyển đổi. Dòng trạng thái hiển thị `Không lưu thành YAML:` cùng thông báo của bộ phân tích và dòng có vấn đề để bạn sửa tệp.",
+        "Số nguyên vượt khoảng 9 triệu tỷ (2^53) cũng tính là lỗi như vậy vì không thể biểu diễn chính xác. Trước tiên hãy đặt giá trị đó trong dấu nháy như văn bản."
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "YAML có thụt lề hai dấu cách không?",
+      "a": "Có. Mỗi cấp thụt vào hai dấu cách và mục danh sách bắt đầu bằng `- `."
+    }
+  ]
+}

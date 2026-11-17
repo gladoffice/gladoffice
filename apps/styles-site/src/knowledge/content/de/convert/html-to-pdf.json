@@ -1,0 +1,84 @@
+{
+  "title": "HTML kostenlos und sicher in PDF umwandeln | GladOffice",
+  "description": "Wandle gespeichertes HTML auf deinem Gerät in A4- oder Letter-PDF um. Keine Skriptausführung oder Webabrufe. Kostenlos, ohne Upload und Konto.",
+  "h1": "HTML in PDF umwandeln",
+  "lead": "Erstelle aus `.html` ein PDF auf A4- oder Letter-Seiten. Skripte werden vor der Darstellung entfernt; nichts wird ausgeführt oder abgerufen.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum HTML in PDF umwandeln",
+    "text": "HTML braucht einen Browser für die richtige Darstellung und passt sich der Fensterbreite an. PDF fixiert das Layout auf Papierseiten. So kannst du Belege oder Berichte archivieren, drucken oder an Personen senden, die keine Webseite öffnen sollen."
+  },
+  "steps": [
+    {
+      "title": "Dateien kombinieren öffnen",
+      "text": "Klicke hier auf **PDF öffnen** und wähle Start › Dateien kombinieren. Der Dialog zum Kombinieren in einer PDF-Datei öffnet sich. Entferne das geöffnete PDF aus der Liste, falls du es nicht brauchst."
+    },
+    {
+      "title": "HTML-Datei hinzufügen",
+      "text": "Klicke auf **Dateien hinzufügen…** oder ziehe `.html` oder `.htm` auf den Dialog."
+    },
+    {
+      "title": "Papier wählen",
+      "text": "Wähle unter HTML und Markdown **A4** oder **Letter**."
+    },
+    {
+      "title": "Erstellen und speichern",
+      "text": "Klicke auf **PDF erstellen**. Das PDF öffnet sich in einem neuen Tab; wähle Datei › Speichern."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die Darstellung durch deinen Browser: Text, Überschriften, Listen, Tabellen, Farben, Rahmen und Abstände aus den eigenen `style`-Attributen und `<style>`-Elementen der Datei."
+    },
+    {
+      "text": "Als Daten eingebettete PNG- und JPEG-Bilder."
+    },
+    {
+      "text": "Durch CSS vorgegebene Seitenumbrüche; Zeilen, Bilder und Tabellenzeilen bleiben ganz, statt auf zwei Seiten verteilt zu werden."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jede PDF-Seite ist ein Bild des HTML-Layouts mit 144 dpi. Text lässt sich erst nach Konvertieren › Text erkennen auswählen oder durchsuchen."
+    },
+    {
+      "text": "Links sind im PDF nicht anklickbar."
+    },
+    {
+      "text": "Skripte laufen nie. Verknüpfte Stylesheets, Webschriften und Bilder aus Pfaden oder Webadressen entfallen. Eine gespeicherte Webseite kann deshalb schlichter aussehen als online."
+    },
+    {
+      "text": "Formulare, Videos, Frames und positionierte Layouts entfallen oder werden in den normalen Textfluss gesetzt."
+    },
+    {
+      "text": "Die Datei darf höchstens 5 MB und das Ergebnis höchstens 100 Seiten groß sein, mit einem Rand von einem halben Zoll."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere Wege von HTML zu PDF",
+      "paragraphs": [
+        "Für auswählbaren Text öffne HTML in [Code & Text](apps/text) und wähle Datei › Drucken. Der Druckdialog des Browsers kann als PDF speichern. Die Vorschau entfernt Skripte und lädt nichts von anderen Websites.",
+        "Zum vorherigen Bearbeiten öffne die Datei über Datei › Öffnen mit › Dokument in der [Dokument-App](apps/doc). Sie macht daraus ein bearbeitbares Dokument ohne das ursprüngliche Weblayout. Datei › PDF exportieren schreibt ein PDF mit echtem Text."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich eine Webseite über ihre Adresse umwandeln?",
+      "a": "Nein. Speichere sie zuerst im Browser als `.html` und wandle dann die Datei um. GladOffice lädt keine Webseiten herunter."
+    },
+    {
+      "q": "Kann ich mehrere HTML-Dateien in einem PDF kombinieren?",
+      "a": "Ja. Füge sie alle im Dialog Dateien kombinieren hinzu, bei Bedarf zusammen mit PDFs oder Bildern, und ordne sie an."
+    }
+  ],
+  "related": [
+    "convert/md-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/pdf-to-txt",
+    "formats/html",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

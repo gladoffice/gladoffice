@@ -1,0 +1,83 @@
+{
+  "title": "MIDI kostenlos in PDF-Noten umwandeln, ohne Upload | GladOffice",
+  "description": "Erstelle im Browser druckbare Noten aus MIDI. Noten werden auf Systeme und dann auf A4- oder Letter-Seiten als Vektor-PDF gesetzt. Ohne Upload.",
+  "h1": "MIDI in PDF-Noten umwandeln",
+  "lead": "Wandle MIDI in eine druckbare Partitur um. GladOffice setzt die Noten auf Systeme, lässt sie korrigieren und erstellt das PDF-Layout.",
+  "app": "music",
+  "why": {
+    "h2": "Warum Noten aus MIDI erstellen",
+    "text": "Viele Stücke gibt es nur als MIDI-Dateien. Musiker können MIDI nicht lesen, dieselben Noten in einer gedruckten Partitur jedoch schon."
+  },
+  "steps": [
+    {
+      "title": "MIDI-Datei öffnen",
+      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mid` oder `.midi`. Der **Umwandlungsbericht** listet auf das Raster verschobene Noten."
+    },
+    {
+      "title": "Titel und Tonart festlegen",
+      "text": "Gib unter **Stückeinstellungen** Titel und Komponisten ein und prüfe die Tonart. Der Titel ist zunächst der Dateiname; ohne Tonart öffnet die Datei in C-Dur."
+    },
+    {
+      "title": "Druckinhalt wählen",
+      "text": "Aktiviere oder deaktiviere im Menü Datei **Partiturexporte enthalten Begleitung**. MIDI-Schlagzeugspuren gelten als Begleitspuren."
+    },
+    {
+      "title": "PDF exportieren",
+      "text": "Wähle Datei › Exportieren › PDF-Partitur…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Tonhöhe mit Schreibweise nach der Tonart."
+    },
+    {
+      "text": "Taktart- und Tonartwechsel sowie Haltepedal als Ped.-Zeichen."
+    },
+    {
+      "text": "Ein System pro Spur mit dem Spurnamen."
+    },
+    {
+      "text": "Bassdrum, Snare und Hi-Hat zusammen auf einem Schlagzeugsystem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Rhythmen werden je Zählzeit auf Sechzehntel oder Sechzehnteltriolen quantisiert. Schnelles oder lockeres Spiel erhält einfachere Notenwerte."
+    },
+    {
+      "text": "Schlüssel werden nach den Noten des jeweiligen Systems gewählt."
+    },
+    {
+      "text": "MIDI hat keine Bindebögen, Artikulationen oder Akkordsymbole; die Partitur erhält sie erst, wenn du sie ergänzt."
+    },
+    {
+      "text": "Die Tempoangabe wird nur gedruckt, wenn unter Stückeinstellungen **Tempo in der Partitur anzeigen** aktiv ist."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "So sieht das PDF aus",
+      "paragraphs": [
+        "Seiten haben A4 oder in den USA, Kanada, Mexiko und anderen entsprechenden Regionen Letter, mit 15 mm Rändern. Seite 1 beginnt mit zentriertem Titel und Komponist rechts. Jede Seite hat unten ihre Nummer; eine Akkolade wird nie auf zwei Seiten verteilt.",
+        "Die Musik ist vektorbasiert und druckt bei jeder Größe scharf. Ein oder zwei Notensysteme werden größer gedruckt als eine vollständige Partitur. Der Titel ist echter, durchsuchbarer und kopierbarer Text."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum wirken die Noten unübersichtlich oder falsch?",
+      "a": "MIDI zeichnet Spiel auf, keine Notenschrift. Überlappungen erzeugen weitere Stimmen, Zeitpunkte werden aufs Raster gerundet. Korrigiere Noten vor dem Export und prüfe Verschiebungen im Umwandlungsbericht."
+    },
+    {
+      "q": "Kann ich nur die Melodie drucken?",
+      "a": "Ja. Deaktiviere **Partiturexporte enthalten Begleitung**, um Schlagzeug wegzulassen. Lösche eine unerwünschte Notenspur vor dem Export im Reiter **Spuren**; Rückgängig stellt sie wieder her."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/mid",
+    "formats/pdf"
+  ]
+}

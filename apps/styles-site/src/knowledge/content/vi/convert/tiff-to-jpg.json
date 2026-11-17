@@ -1,0 +1,67 @@
+{
+  "title": "Đổi TIFF sang JPG miễn phí, không tải lên | GladOffice",
+  "description": "Đổi bản quét và ảnh TIFF sang JPG trên thiết bị, trong mọi trình duyệt. Lấy trang lớn nhất, chọn chất lượng, vùng trong suốt thành trắng. Miễn phí.",
+  "h1": "Đổi TIFF sang JPG",
+  "lead": "Đổi bản quét và ảnh TIFF lớn thành tệp JPG có thể gửi email và tải lên. GladOffice tự đọc TIFF.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao nên đổi TIFF sang JPG",
+    "text": "Máy quét, máy ảnh và quy trình in lưu TIFF vì định dạng này chứa ảnh không mất dữ liệu. Tệp lớn và hầu hết trình duyệt, dịch vụ email, biểu mẫu tải lên không hiển thị được. JPG của cùng ảnh chỉ có dung lượng bằng một phần nhỏ và mở được mọi nơi."
+  },
+  "steps": [
+    {
+      "title": "Mở TIFF",
+      "text": "Nhấn **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.tif` hoặc `.tiff`. Nếu đã cài GladOffice thành ứng dụng, bạn cũng có thể mở TIFF từ trình quản lý tệp của máy tính."
+    },
+    {
+      "title": "Lưu thành JPEG",
+      "text": "Chọn Tệp › Lưu thành… rồi chọn **Ảnh JPEG (.jpg)** dưới **Lưu dưới dạng**. Hộp thoại **Chất lượng** có thanh trượt từ 1 đến 100, bắt đầu ở 90, kèm dung lượng tệp sẽ tạo. Nhấn **OK**, rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ảnh của trang lớn nhất trong TIFF."
+    },
+    {
+      "text": "Mở được TIFF không nén và nén LZW từ các chương trình khác, kể cả tệp do ImageMagick ghi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TIFF nhiều trang chỉ mở trang lớn nhất. Các trang còn lại không được chuyển đổi."
+    },
+    {
+      "text": "Bản quét lớn được thu nhỏ xuống 4096 pixel ở cạnh dài hơn khi mở."
+    },
+    {
+      "text": "TIFF 16-bit được giảm xuống 8 bit mỗi kênh."
+    },
+    {
+      "text": "Vùng trong suốt thành trắng và JPG mất dữ liệu ở chất lượng bạn chọn."
+    },
+    {
+      "text": "Không sao chép các thẻ TIFF như độ phân giải (dpi), EXIF và hồ sơ màu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Hoạt động trong mọi trình duyệt",
+      "paragraphs": [
+        "Hầu hết trình duyệt không hiển thị TIFF, nên GladOffice đọc bằng mô-đun TIFF riêng (UTIF.js), được phục vụ từ trang của chính GladOffice. Mô-đun tải vào lần đầu bạn mở TIFF và chạy nền, nên bản quét lớn không làm trang đứng lại."
+      ]
+    },
+    {
+      "h2": "Tài liệu quét nhiều trang",
+      "paragraphs": [
+        "Ứng dụng Ảnh mở một trang của TIFF nhiều trang. Ứng dụng PDF cũng nhận TIFF tại Trang đầu › Kết hợp tệp và tạo một trang PDF từ mỗi tệp, nhưng cũng chỉ dùng trang lớn nhất của tệp."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/png-to-tiff",
+    "convert/jpg-to-pdf",
+    "formats/tiff",
+    "formats/jpg"
+  ]
+}

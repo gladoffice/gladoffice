@@ -1,0 +1,71 @@
+{
+  "title": "WebM do MP4 zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Ulož záznamy obrazovky a prohlížeče WebM jako MP4 na svém zařízení. Případně nejprve vyřízni část. Zdarma, bez nahrávání a účtu. Co zůstane a kde nemusí hrát.",
+  "h1": "Převést WebM do MP4",
+  "lead": "Převeď záznam WebM na soubor MP4.",
+  "app": "video",
+  "why": {
+    "h2": "Proč převést WebM do MP4",
+    "text": "Prohlížeče a mnoho záznamníků obrazovky ukládají WebM. Telefony, video editory a některé nahrávací formuláře místo něj požadují MP4."
+  },
+  "steps": [
+    {
+      "title": "Vyber WebM",
+      "text": "Na této stránce stiskni **Otevřít Video** a vyber soubor `.webm`. U záznamu bez délky v hlavičce se délka nejprve změří, aby fungovala časová osa."
+    },
+    {
+      "title": "Pokud chceš, odřízni začátek a konec",
+      "text": "Záznamy často začínají a končí tím, jak saháš po myši. Stiskni **Nastavit začátek** a **Nastavit konec**, abys ponechal jen část mezi nimi."
+    },
+    {
+      "title": "Ulož jako MP4",
+      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Video MP4 (.mp4)** a zvol místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rozměry obrazu záznamu."
+    },
+    {
+      "text": "Při uložení celého videa: obraz VP9, VP8 nebo AV1 zkopírovaný bez překódování."
+    },
+    {
+      "text": "Zvuk Opus nebo Vorbis zkopírovaný do MP4."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Protože MP4 může obsahovat VP9, VP8 a AV1, celé video zachová původní kodek místo převodu na H.264. Přehrávače očekávající H.264, například některé starší telefony, televizory a editory, ho nemusí přehrát. H.264 zatím nelze zvolit."
+    },
+    {
+      "text": "Část, která nezačíná přesně na klíčovém snímku, se překóduje do H.264."
+    },
+    {
+      "text": "Průhlednost WebM s VP9 nebo VP8 se odstraní."
+    },
+    {
+      "text": "V prohlížeči bez WebCodecs se video zaznamenává během přehrávání: ukládání trvá stejně dlouho jako video a obraz se překóduje."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pokud se MP4 někde nepřehraje",
+      "paragraphs": [
+        "Aplikace Video kopíruje obraz WebM do MP4 a zatím nemá nastavení pro překódování celého videa do H.264. Pokud program potřebuje H.264, MP4 se tam nemusí otevřít. Většina prohlížečů a řada přehrávačů médií přehraje samotné WebM."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-webm",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/webm",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Proč MP4 chybí v nabídce Uložit jako?",
+      "a": "Prohlížeč nemá kodér H.264, který by GladOffice mohlo použít. Krátký tichý klip ulož jako GIF nebo zkus jiný prohlížeč."
+    }
+  ]
+}

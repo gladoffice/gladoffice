@@ -1,0 +1,92 @@
+{
+  "title": "Exporte um design de site GladOffice para HTML e CSS | GladOffice",
+  "description": "Exporte um design .glad de site ou app como pasta de HTML, CSS, fontes e imagens, ou como um só HTML. Responsivo, sem JavaScript para layout. Grátis.",
+  "h1": "Exporte um design de site como HTML",
+  "lead": "Transforme um site ou app criado no GladOffice em HTML e CSS reais que você pode colocar em qualquer hospedagem web.",
+  "app": "site",
+  "why": {
+    "h2": "Por que exportar um design como HTML",
+    "text": "Uma hospedagem web serve HTML, não arquivos de design. A exportação fornece um site funcional, uma página de destino ou um protótipo clicável que qualquer pessoa pode abrir no navegador."
+  },
+  "steps": [
+    {
+      "title": "Abra seu design",
+      "text": "Pressione **Abrir Site e app** nesta página, escolha Arquivo › Abrir e selecione o arquivo `.glad`. Confira outras larguras com o seletor Computador, Tablet e Celular na barra superior."
+    },
+    {
+      "title": "Escolha HTML",
+      "text": "Pressione **Exportar** e selecione **HTML**. Escolha **Pasta de site (.zip)**, o padrão para sites e apps, ou **Arquivo HTML único**."
+    },
+    {
+      "title": "Exporte",
+      "text": "Pressione **Exportar** e escolha onde salvar. Extraia o ZIP e abra `index.html` para ver o site."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as páginas, com links entre elas funcionando como links relativos."
+    },
+    {
+      "text": "Páginas com layout automático se reorganizam com flexbox e media queries nas larguras de tablet e celular."
+    },
+    {
+      "text": "Fontes, imagens e clipes, copiados para a pasta com suas licenças preservadas."
+    },
+    {
+      "text": "Revelações ao rolar, efeitos ao passar o ponteiro e animações, além de cores claras e escuras."
+    },
+    {
+      "text": "Controles de formulário como campos HTML reais, com rótulos, que funcionam sem JavaScript."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Páginas sem layout automático são redimensionadas para a janela com CSS, sem reorganização. **Tornar página responsiva** as converte primeiro."
+    },
+    {
+      "text": "**Layout exato** exporta cada página pixel por pixel, em vez de torná-la responsiva."
+    },
+    {
+      "text": "Formulários não têm envio nem validação; você faz essas conexões."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que há na pasta do site",
+      "paragraphs": [
+        "`index.html` e um HTML por outra página, `css/site.css` com estilos compartilhados e uma folha de estilo por página, `js/site.js` para o movimento, `tokens.css` com as cores e fontes do design, e `fonts/` e `assets/` apenas com os arquivos usados pelas páginas. Um README descreve páginas, textos, links, cores e fontes para um desenvolvedor ou agente de IA que continue o trabalho."
+      ]
+    },
+    {
+      "h2": "Código semântico com sua própria IA",
+      "paragraphs": [
+        "Se você adicionou um provedor de IA, a exportação HTML tem **Gerar código semântico**. Ela envia a descrição do design e uma imagem da primeira página ao seu provedor e abre o HTML gerado em uma nova aba de Código e texto. Sem uma chave, o botão não aparece."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "JavaScript é usado para o layout?",
+      "a": "Não. O tamanho e a escala de cada página são CSS puro desde a primeira renderização. O script só reproduz o movimento e lê a escala resultante."
+    },
+    {
+      "q": "Qual idioma a página declara?",
+      "a": "O idioma do texto do design, detectado sem IA, para que leitores de tela e mecanismos de busca o leiam corretamente."
+    },
+    {
+      "q": "Posso exportar um design que não é um site?",
+      "a": "Sim. Cartazes, apresentações e outros designs também exportam HTML, por padrão como arquivo único."
+    },
+    {
+      "q": "Vídeos e mapas incorporados funcionam na exportação?",
+      "a": "Sim. No site exportado, eles carregam dos próprios sites, como as incorporações na web. No editor, só carregam após você pressionar Visualizar."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

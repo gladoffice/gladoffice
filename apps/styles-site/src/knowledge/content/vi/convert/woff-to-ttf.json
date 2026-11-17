@@ -1,0 +1,60 @@
+{
+  "title": "Đổi WOFF sang TTF miễn phí, không tải lên | GladOffice",
+  "description": "Giải nén phông web WOFF thành TTF hoặc OTF bên trong, sẵn sàng cài đặt. Mỗi bảng được khôi phục về byte gốc. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi WOFF sang TTF",
+  "lead": "Lấy lại phông chữ máy tính từ phông web WOFF. Trình duyệt giải nén từng bảng và GladOffice dựng lại phông từ chúng.",
+  "app": "font",
+  "why": {
+    "h2": "Vì sao nên đổi WOFF sang TTF",
+    "text": "WOFF là lớp bao cho web: máy tính không cài đặt và chương trình thiết kế không tải nó. Bên trong là phông TrueType hoặc OpenType thông thường, với mỗi bảng được nén bằng zlib."
+  },
+  "steps": [
+    {
+      "title": "Mở WOFF",
+      "text": "Nhấn **Mở Phông chữ** trên trang này, rồi chọn tệp `.woff`. zlib của chính trình duyệt giải nén tệp, và chế độ xem Thông tin hiển thị tên, giấy phép của phông."
+    },
+    {
+      "title": "Lưu thành TTF",
+      "text": "Chọn Tệp › Lưu thành rồi chọn **Phông TrueType (.ttf)**, hoặc **Phông OpenType (.otf)** khi đó là lựa chọn duy nhất cho phông có đường nét CFF."
+    },
+    {
+      "title": "Lưu tệp",
+      "text": "Chọn nơi lưu. Thẻ vẫn ở WOFF và tệp gốc không thay đổi."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi bảng phông chữ được giải nén về đúng byte gốc."
+    },
+    {
+      "text": "Loại đường nét: TrueType cho TTF, CFF cho OTF."
+    },
+    {
+      "text": "Glyph, gợi ý hiển thị, kerning, tính năng OpenType, tên và văn bản giấy phép."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bỏ khối siêu dữ liệu và khối dữ liệu riêng của WOFF; chúng không thuộc phông chữ."
+    },
+    {
+      "text": "Tổng kiểm các bảng và điều chỉnh tổng kiểm `head` được ghi lại cho tệp đã dựng lại."
+    },
+    {
+      "text": "Tệp lớn hơn vì các bảng không còn được nén."
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Vì sao WOFF của tôi không mở được?",
+      "a": "Khi một bảng không giải nén ra đúng kích thước WOFF khai báo, ứng dụng báo \"Phông chữ bị hỏng và không thể đọc.\""
+    }
+  ]
+}

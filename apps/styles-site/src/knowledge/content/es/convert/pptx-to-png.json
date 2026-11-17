@@ -1,0 +1,68 @@
+{
+  "title": "Convertir PowerPoint a PNG gratis, hasta tamaño 3x | GladOffice",
+  "description": "Guarda diapositivas PowerPoint PPTX como PNG en tu navegador, a 1x, 2x o 3x y con fondo transparente si quieres. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir diapositivas PowerPoint a PNG",
+  "lead": "Guarda una diapositiva o todas como imágenes PNG nítidas.",
+  "app": "slides",
+  "why": {
+    "h2": "Por qué guardar diapositivas como PNG",
+    "text": "Un PNG de diapositiva encaja en un documento, web, chat o publicación social donde no cabe una presentación. PNG no tiene pérdidas, así que texto, líneas y gráficos siguen nítidos, y puede conservar transparencia."
+  },
+  "steps": [
+    {
+      "title": "Abre la presentación y ve a una diapositiva",
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir y selecciona la presentación. Haz clic en la diapositiva deseada en el panel lateral."
+    },
+    {
+      "title": "Elige PNG y el tamaño",
+      "text": "Elige Archivo › Exportar diseño y selecciona **PNG**. Pon Calidad en 1x, 2x o 3x, Páginas en **Página actual** o **Todas** y marca **Fondo transparente** si lo necesitas."
+    },
+    {
+      "title": "Exporta",
+      "text": "Pulsa **Exportar**. Una diapositiva produce un `.png`; todas producen un ZIP de imágenes `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada píxel tal como lo dibuja el editor, sin pérdidas por compresión."
+    },
+    {
+      "text": "Las proporciones. Una diapositiva 16:9 tiene 1920 × 1080 px a 1x, 3840 × 2160 a 2x y 5760 × 3240 a 3x."
+    },
+    {
+      "text": "Con **Fondo transparente**, se omite el fondo de diapositiva y solo se dibuja el contenido."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un PNG es una imagen plana: el texto ya no puede editarse ni seleccionarse."
+    },
+    {
+      "text": "Con **Todas**, las diapositivas vienen en un ZIP, `deck-png.zip`, con `deck-01.png`, `deck-02.png`, etc."
+    },
+    {
+      "text": "Las animaciones aparecen en su estado final y los vídeos como fotograma fijo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Copiar una diapositiva en lugar de guardarla",
+      "paragraphs": [
+        "Con PNG o JPG seleccionado, el cuadro Exportar también ofrece **Copiar esta página como imagen**. Coloca la diapositiva actual en el portapapeles para pegarla en otra aplicación sin guardar un archivo."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-jpg",
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-mp4",
+    "convert/png-to-jpg",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "¿Mis fuentes se verán bien en la imagen?",
+      "a": "Sí, si la aplicación las tiene: la exportación incorpora a la imagen los fragmentos de fuente necesarios. Las fuentes ausentes se dibujan con una similar, como en el editor."
+    }
+  ]
+}

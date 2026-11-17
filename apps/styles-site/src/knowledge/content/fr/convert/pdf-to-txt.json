@@ -1,0 +1,71 @@
+{
+  "title": "Convertir PDF en texte TXT gratuitement | GladOffice",
+  "description": "Extrayez le texte brut d’un PDF sur votre appareil. Toutes les pages en .txt ou certaines pages à copier. Pages numérisées après OCR. Gratuit.",
+  "h1": "Convertir PDF en texte",
+  "lead": "Enregistrez les mots d’un PDF dans un `.txt` brut ou copiez-les depuis certaines pages.",
+  "app": "pdf",
+  "why": {
+    "h2": "Pourquoi convertir PDF en texte brut",
+    "text": "Le texte brut s’ouvre dans tout éditeur pour être recherché, cité, traduit ou transmis à d’autres outils. C’est le moyen le plus simple de réutiliser les mots d’un rapport ou article sans sa mise en page."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre PDF",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir PDF** ou déposez le `.pdf` dans la fenêtre."
+    },
+    {
+      "title": "Reconnaissez d’abord les pages numérisées",
+      "text": "Si le PDF est un scan, choisissez Convertir › Reconnaître le texte et sélectionnez la langue. Ignorez cette étape si le texte est déjà sélectionnable."
+    },
+    {
+      "title": "Enregistrez tout le PDF en texte",
+      "text": "Choisissez Convertir › Vers du texte et sélectionnez l’emplacement de `<name>.txt`."
+    },
+    {
+      "title": "Ou prenez le texte de certaines pages",
+      "text": "Choisissez Convertir › Extraire le texte, sélectionnez les pages et appuyez sur **Extraire**. Appuyez ensuite sur **Copier** ou **Enregistrer en .txt…**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tout le texte des pages choisies, dans l’ordre stocké par le PDF."
+    },
+    {
+      "text": "Les sauts de ligne à l’intérieur des pages."
+    },
+    {
+      "text": "Les lettres de toute langue, grâce à l’enregistrement UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Polices, tailles, couleurs, images et liens disparaissent ; seuls les caractères restent."
+    },
+    {
+      "text": "Les tableaux deviennent des lignes de texte sans bordures de cellules."
+    },
+    {
+      "text": "Les pages sont séparées par un caractère de saut de page sur sa propre ligne. La plupart des éditeurs l’affichent comme petit symbole ou saut de page."
+    },
+    {
+      "text": "Certains PDF n’indiquent pas quelle lettre correspond à chaque glyphe : leur texte produit alors des caractères erronés."
+    },
+    {
+      "text": "Une page numérisée ne fournit pas de texte avant Reconnaître le texte."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Quelles langues Reconnaître le texte peut-il lire ?",
+      "a": "L’anglais est inclus ; les autres langues d’interface se téléchargent depuis le site de GladOffice à la première utilisation."
+    }
+  ]
+}

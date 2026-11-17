@@ -1,0 +1,92 @@
+{
+  "title": "Převod notace ABC na noty PDF zdarma | GladOffice",
+  "description": "Vytiskni ABC jako noty PDF s akordovými značkami, textem písně a repeticemi. Rozložení na A4 či Letter v prohlížeči. Zdarma, bez nahrávání.",
+  "h1": "Převod ABC na PDF",
+  "lead": "Převeď skladbu v notaci ABC na noty k tisku. GladOffice ji přečte, vysází do osnov a zapíše vektorové stránky PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převádět ABC na PDF",
+    "text": "ABC se rychle píše a snadno sdílí, ale většina hráčů čte noty z osnovy. PDF se tiskne všude stejně a otevře se na každém telefonu či tabletu."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor ABC",
+      "text": "Stiskni **Otevřít Hudbu a noty** na této stránce, zvol Soubor › Otevřít… a vyber `.abc`. Otevře se první skladba v souboru."
+    },
+    {
+      "title": "Zkontroluj partituru",
+      "text": "Ve **Zprávě o převodu** zkontroluj vynechané prvky a případně oprav noty, název či skladatele."
+    },
+    {
+      "title": "Exportuj PDF",
+      "text": "Zvol Soubor › Exportovat › Partitura PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noty, akordy v závorkách, ligatury, frázovací obloučky, trioly a další nepravidelné rytmické skupiny a přírazy."
+    },
+    {
+      "text": "Repetice a první a druhé zakončení podle zápisu a segno, coda, D.C., D.S. a Fine."
+    },
+    {
+      "text": "Akordové značky jako `\"Am\"` nad osnovou a text písně z řádků `w:` pod ní, s více slokami."
+    },
+    {
+      "text": "Dynamika, značky crescenda a decrescenda, staccato, akcenty, fermaty, trylky, mordenty a obaly."
+    },
+    {
+      "text": "Název z `T:` a skladatel z `C:` nahoře na straně 1."
+    },
+    {
+      "text": "Každý hlas `V:` na vlastní osnově, pojmenované podle `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ze souboru s více skladbami se vytiskne jen první."
+    },
+    {
+      "text": "Modus, například d dórská nebo g mixolydická, se zobrazí s předznamenáním odpovídající durové či mollové tóniny. Noty zůstanou stejné."
+    },
+    {
+      "text": "Části z `P:` se vytisknou za sebou v pořadí zápisu, každá s názvem v rámečku. Pořadí ze záhlaví, například `AABB`, slouží k přehrávání, ne k tisku."
+    },
+    {
+      "text": "Formátovací direktivy (`%%…`), slova pro klíče a konce řádků souboru se ignorují. Aplikace rozvrhne hudbu podle přirozených šířek taktů."
+    },
+    {
+      "text": "Informační pole jako `O:`, `R:` a `N:` se netisknou. Prstoklady, ozdoby roll (`~`) a smyky se vynechají. Zpráva uvádí obojí."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Velikost stránky a osnovy",
+      "paragraphs": [
+        "Stránky jsou A4, nebo Letter tam, kde jej používá oblast prohlížeče, s okraji 15 mm a číslem stránky dole. Systém osnov se nikdy nedělí mezi dvě stránky.",
+        "Skladba s jednou či dvěma osnovami dostane osnovu asi 5,3 mm, vhodnou ke čtení na notovém stojanu. Partitury s více hlasy používají menší osnovu asi 3,7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mám sbírku skladeb. Mohu vytisknout všechny?",
+      "a": "Aplikace otevře jen první skladbu. Dej každou do vlastního souboru, exportuj jednotlivá PDF a spoj je nástrojem pro slučování PDF."
+    },
+    {
+      "q": "Mohu do tisku přidat akordový doprovod?",
+      "a": "Ano. Na kartě **Stopy** přidej Harmonickou plochu nebo Basovou linku. Hraje podle akordových značek a tiskne se světleji, pokud je zaškrtnuto Soubor › Exportovat › **Exporty partitury zahrnují doprovod**. Zruš zaškrtnutí pro tisk samotné melodie."
+    },
+    {
+      "q": "Lze text v PDF prohledávat?",
+      "a": "Název, skladatel, názvy osnov a další slova jsou skutečný text, který můžeš hledat a kopírovat. Hudební symboly jsou vektorové tvary, takže PDF nepotřebuje notové písmo."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

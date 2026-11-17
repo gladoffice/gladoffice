@@ -1,0 +1,77 @@
+{
+  "title": "Converti WAV in MP3 gratis nel browser | GladOffice",
+  "description": "Converti WAV in MP3 sul dispositivo: stereo, 192 kbit/s, frequenza conservata. Gratis, senza caricamenti o account. Passaggi, differenze e risposte.",
+  "h1": "Converti WAV in MP3",
+  "lead": "Rendi una grande registrazione WAV abbastanza piccola da inviare o pubblicare online.",
+  "app": "audio",
+  "why": {
+    "h2": "Perché convertire WAV in MP3",
+    "text": "WAV memorizza ogni campione senza compressione: circa 10 MB per minuto di stereo a qualità CD. MP3 a 192 kbit/s occupa circa 1,4 MB al minuto e si riproduce su quasi ogni dispositivo, quindi è la scelta abituale per condivisione, podcast e siti."
+  },
+  "steps": [
+    {
+      "title": "Apri il file WAV",
+      "text": "Premi **Apri Audio** su questa pagina, poi scegli File › Apri… e seleziona il file `.wav`."
+    },
+    {
+      "title": "Salva come MP3",
+      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo file e salva."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La durata completa senza silenzio aggiunto all'inizio o alla fine: l'MP3 registra ritardo e riempimento dell'encoder perché i lettori li eliminino."
+    },
+    {
+      "text": "Una frequenza di campionamento di 32, 44,1 o 48 kHz."
+    },
+    {
+      "text": "Entrambi i canali di un WAV stereo."
+    },
+    {
+      "text": "Le modifiche: l'MP3 salvato è il mix di tutte le tracce con volume, silenziamento e solo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 è con perdita. Il file viene codificato a 192 kbit/s costanti e alcuni dettagli vanno persi definitivamente."
+    },
+    {
+      "text": "Qualsiasi altra frequenza, come 96 kHz, viene ricampionata a 48 kHz."
+    },
+    {
+      "text": "Un WAV mono diventa MP3 stereo con lo stesso suono in entrambi i canali."
+    },
+    {
+      "text": "Un WAV con più di due canali conserva solo i primi due."
+    },
+    {
+      "text": "La profondità in bit di un WAV a 24 bit o in virgola mobile non viene trasferita: MP3 non ne ha una propria."
+    },
+    {
+      "text": "I tag del WAV, come un titolo in un blocco `LIST`, non vengono scritti nell'MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "L'encoder MP3",
+      "paragraphs": [
+        "L'app Audio usa un proprio piccolo encoder MP3, compilato per WebAssembly e caricato dal sito di GladOffice al primo salvataggio MP3. Opera in un worker in background, mantenendo l'editor reattivo durante la codifica di file lunghi. Funziona in ogni browser attuale."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/wav-to-flac",
+    "convert/wav-to-m4a",
+    "convert/flac-to-mp3",
+    "formats/wav",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Posso unire più WAV in un unico MP3?",
+      "a": "Sì. Apri il primo, premi Unisci per aggiungere ogni successivo in fondo, poi salva come MP3."
+    }
+  ]
+}

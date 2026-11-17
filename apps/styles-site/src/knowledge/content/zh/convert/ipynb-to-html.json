@@ -1,0 +1,84 @@
+{
+  "title": "免费将IPYNB转为HTML，无需Jupyter或上传 | GladOffice",
+  "description": "将Jupyter笔记本转换为任何浏览器都能打开的单个HTML页面，内含图表和表格。无需Jupyter、Python、上传或账号。",
+  "h1": "IPYNB转HTML",
+  "lead": "将Jupyter笔记本转换为任何人都能打开的网页。图表存储在页面内部，因此只需发送一个文件。",
+  "app": "notebook",
+  "why": {
+    "h2": "为什么将笔记本转为HTML",
+    "text": "读取`.ipynb`需要Jupyter或其他笔记本程序。HTML页面可在任何电脑或手机的浏览器中打开，按相同顺序显示文本、代码和结果。"
+  },
+  "steps": [
+    {
+      "title": "选择笔记本",
+      "text": "点击本页的**打开笔记本**，然后选择`.ipynb`文件。也可随时将它拖放到GladOffice窗口中。"
+    },
+    {
+      "title": "另存为网页",
+      "text": "选择文件 › 另存为，然后在保存类型列表中选择**网页（.html）**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "网页沿用笔记本名称。笔记本本身不变，其选项卡保持打开。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "按顺序保留所有单元格，以及`In [n]:`和`Out[n]:`标签。"
+    },
+    {
+      "text": "Markdown单元格保留为带格式文本，并包含附加图像。"
+    },
+    {
+      "text": "Python、JavaScript和TypeScript笔记本的代码着色。"
+    },
+    {
+      "text": "PNG、JPEG、GIF和SVG输出，存储在页面内部。"
+    },
+    {
+      "text": "数据表等HTML输出，经过清理后放入页面。"
+    },
+    {
+      "text": "带终端颜色的错误回溯。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "交互式小组件和JavaScript输出无法运行。如果有纯文本形式，只显示该形式。"
+    },
+    {
+      "text": "页面不运行脚本，也不从其他网站加载内容。Markdown单元格链接的网络图像会被省略。"
+    },
+    {
+      "text": "LaTeX公式显示为源文本。"
+    },
+    {
+      "text": "页面使用自身的浅色外观，不受GladOffice主题影响。窄屏上标签会移至代码上方。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "单个文件，可安全发送",
+      "paragraphs": [
+        "图像以数据形式包含在HTML内部，不需要在旁边保留图像文件夹。页面还包含禁止脚本和外部请求的内容策略。接收者无需运行任何代码即可查看结果。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "如果笔记本从未运行，HTML会显示输出吗？",
+      "a": "不会。转换器不运行代码，没有保存输出的单元格在页面中也没有输出。如果需要结果，请先在Jupyter中运行并保存笔记本。"
+    },
+    {
+      "q": "能在HTML中隐藏代码吗？",
+      "a": "目前不能。页面始终显示代码单元格及其输出。"
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-pdf",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/html",
+    "apps/notebook"
+  ]
+}

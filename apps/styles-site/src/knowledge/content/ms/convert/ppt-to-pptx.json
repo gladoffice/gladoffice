@@ -1,0 +1,65 @@
+{
+  "title": "Tukar PPT kepada PPTX percuma dalam pelayar | GladOffice",
+  "description": "Tukar PPT PowerPoint 97-2003 kepada PPTX dalam pelayar. Tanpa PowerPoint, muat naik atau akaun. Buka PPT, kemudian Simpan Sebagai PPTX. Langkah dan jawapan.",
+  "h1": "Tukar PPT kepada PPTX",
+  "lead": "Bawa persembahan PowerPoint 97-2003 lama ke format semasa. GladOffice membuka PPT dengan penukar terbina dalamnya dan menyimpan sebagai PPTX.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa tukar PPT kepada PPTX",
+    "text": "PPTX ialah format PowerPoint sejak 2007. Ia standard terbuka yang dibaca dengan baik oleh kebanyakan aplikasi slaid. PowerPoint baharu pula membuka PPT hanya dalam mod keserasian, tanpa ciri baharunya."
+  },
+  "steps": [
+    {
+      "title": "Buka PPT",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka dan pilih fail. Penukar pejabat menukarnya kepada PowerPoint XML; pada kali pertama ia dimuat turun, kira-kira 35 MB."
+    },
+    {
+      "title": "Simpan Sebagai PPTX",
+      "text": "Pilih Fail › Simpan Sebagai. Dalam senarai Simpan sebagai jenis, pilih `.pptx`."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Pilih folder dan nama yang berakhir dengan `.pptx`. Tab kemudian menyunting fail baharu, dan simpanan seterusnya mengekalkan PPTX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Apa yang dibaca oleh penukar daripada PPT: ia menggunakan pengimport PowerPoint LibreOffice sendiri, dibina untuk pelayar."
+    },
+    {
+      "text": "Setiap slaid yang tidak anda sunting ditulis ke PPTX seperti yang dihasilkan oleh penukar, jadi induk, tataletak dan objek yang belum boleh disunting oleh editor dikekalkan."
+    },
+    {
+      "text": "Nama fail: `deck.ppt` menjadi `deck.pptx`."
+    },
+    {
+      "text": "Fail `.ppt` asal anda kekal seperti sediakala."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Penukar belum menyenaraikan apa yang tidak dapat dibawa, jadi semak persembahan selepas dibuka."
+    },
+    {
+      "text": "Jika editor mengimport sesuatu secara anggaran, jalur di atas slaid memaklumkannya, dan **Butiran** menyenaraikannya mengikut slaid."
+    },
+    {
+      "text": "Simpan Sebagai menunjukkan amaran bahawa format ditukar sebelum anda mengesahkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mengekalkan PPT",
+      "paragraphs": [
+        "Anda tidak perlu menukar untuk menyunting. Jika penukar juga boleh menulis PPT pada peranti anda, persembahan kekal PPT: tab dinamakan `.ppt` dan Simpan menulis `.ppt` semula. Jika hanya boleh membaca PPT, persembahan dibuka sebagai salinan `.pptx` baharu dan Simpan pertama meminta tempat simpanan."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pptx",
+    "convert/key-to-pptx",
+    "formats/ppt",
+    "formats/pptx"
+  ]
+}

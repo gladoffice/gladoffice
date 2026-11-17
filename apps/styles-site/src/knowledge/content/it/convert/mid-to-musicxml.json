@@ -1,0 +1,85 @@
+{
+  "title": "Converti MIDI in MusicXML gratis nel browser | GladOffice",
+  "description": "Trasforma MIDI in spartiti MusicXML per MuseScore, Finale, Sibelius o Dorico. Note quantizzate e ogni modifica segnalata. Senza caricamenti.",
+  "h1": "Converti MIDI in MusicXML",
+  "lead": "Trasforma le note di un MIDI in uno spartito scritto apribile dai programmi di notazione. La conversione segnala ogni nota che ha dovuto spostare.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire MIDI in MusicXML",
+    "text": "Un MIDI indica quali tasti vengono premuti e quando, ma non come si scrive la musica. I programmi di notazione importano MusicXML come vero spartito, con durate, legature di valore, voci e armature già determinate."
+  },
+  "steps": [
+    {
+      "title": "Apri il file MIDI",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e seleziona il file `.mid` o `.midi`. Le note appaiono sui pentagrammi, uno per traccia e canale."
+    },
+    {
+      "title": "Leggi il rapporto e sistema lo spartito",
+      "text": "Il **Rapporto di conversione** elenca note spostate sulla griglia e contenuti omessi, per traccia e battuta. Correggi le note sul pentagramma oppure imposta la tonalità in **Impostazioni brano** se il file ne è privo."
+    },
+    {
+      "title": "Esporta MusicXML",
+      "text": "Scegli File › Esporta › MusicXML…. Apri il file `.musicxml` nel programma di notazione."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni altezza. L'importazione non cambia mai un'altezza né aggiunge una nota."
+    },
+    {
+      "text": "Eventi di tempo, indicazione di tempo e armatura e anacrusi chiaramente indicate dal file."
+    },
+    {
+      "text": "Le note che iniziano e finiscono insieme diventano un accordo; quelle sovrapposte vanno in un massimo di otto voci."
+    },
+    {
+      "text": "Il pedale di risonanza come segni Ped. e di rilascio, nei momenti esatti."
+    },
+    {
+      "text": "Nomi delle tracce e velocity di ogni nota come volume di riproduzione nel MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ogni pulsazione viene quantizzata in semicrome o terzine di semicrome, secondo la griglia più adatta alle note. Le note spostate di oltre una biscroma vengono segnalate nel rapporto."
+    },
+    {
+      "text": "Le durate vengono scritte con i valori notati più grandi, collegati con legature di valore attraverso pulsazioni e stanghette dove necessario."
+    },
+    {
+      "text": "Un file senza armatura viene scritto in do maggiore. Il MusicXML esportato indica ogni nota dei tasti neri con un diesis, ad esempio la diesis per si bemolle."
+    },
+    {
+      "text": "Cassa, rullante e charleston del canale batteria vengono scritti come note; le altre percussioni non vengono importate."
+    },
+    {
+      "text": "Chiavi, travature e direzioni dei gambi vengono lasciate alla scelta del programma di notazione."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quantizzazione: cosa fa l'app con i tempi imprecisi",
+      "paragraphs": [
+        "Le note suonate su una tastiera raramente cadono esattamente sulla pulsazione. Per ogni pulsazione di semiminima, l'importazione misura la distanza delle note da una griglia di semicrome e da una di terzine di semicrome e usa la più adatta, preferendo la suddivisione regolare in caso di parità. Sposta poi inizio e fine di ogni nota su quella griglia.",
+        "Un'importazione MIDI non produce valori più brevi di una semicroma o di una semicroma in terzina. I passaggi veloci, come biscrome, vengono accorpati sulla griglia e una nota ridotta a durata nulla riceve un passo della griglia; entrambi i casi vengono segnalati."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché la parte della mano sinistra mostra più voci?",
+      "a": "Note sovrapposte che non iniziano e finiscono insieme non possono condividere un gambo, quindi vanno in voci separate. Suonare legato crea spesso queste sovrapposizioni."
+    },
+    {
+      "q": "Gli strumenti vengono trasferiti?",
+      "a": "Ogni traccia conserva nome e primo strumento e la parte MusicXML indica quello strumento. I cambi di programma successivi vengono omessi."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "title": "Tukar JSON kepada CSV percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar senarai rekod JSON kepada jadual CSV dengan pengepala setiap kunci. Nilai bersarang kekal teks JSON. Percuma pada peranti, tanpa muat naik atau akaun.",
+  "h1": "Tukar JSON kepada CSV",
+  "lead": "Tukar tatasusunan objek JSON kepada fail CSV yang boleh diimport oleh hamparan, pangkalan data dan alat mel.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa menukar JSON kepada CSV",
+    "text": "API dan aplikasi mengeksport data sebagai JSON, tetapi hamparan, pangkalan data dan banyak borang import menjangkakan CSV. CSV ialah satu jadual rata, jadi ia sesuai untuk JSON berupa senarai rekod yang serupa."
+  },
+  "steps": [
+    {
+      "title": "Buka fail JSON anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.json`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai CSV",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **CSV, Nilai Dipisahkan Koma (.csv)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi simpanan",
+      "text": "CSV ditulis sebagai fail baharu; tab kekal pada JSON anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu baris setiap rekod. Baris pengepala mengandungi setiap kunci yang muncul dalam mana-mana rekod, mengikut urutan kemunculan pertama kunci."
+    },
+    {
+      "text": "Teks dengan koma, tanda petik atau pemisah baris, ditulis dalam tanda petik seperti yang diperlukan CSV."
+    },
+    {
+      "text": "Objek dan senarai bersarang, ditulis ke dalam selnya sebagai teks JSON seperti `[\"x\"]`."
+    },
+    {
+      "text": "Tatasusunan tatasusunan, ditulis baris demi baris seperti asal, tanpa pengepala tambahan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kunci yang tiada dalam rekod, dan nilai `null`, menjadi sel kosong."
+    },
+    {
+      "text": "Nombor, `true` dan `false` menjadi teks biasa, kerana CSV tiada jenis data."
+    },
+    {
+      "text": "Nombor bulat yang lebih panjang daripada 15 atau 16 digit kehilangan digit akhirnya, kerana JSON dibaca sebagai nombor JavaScript."
+    },
+    {
+      "text": "Fail ialah UTF-8 tanpa tanda tertib bait, dengan koma dan penghujung baris LF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON yang boleh ditukar",
+      "paragraphs": [
+        "JSON mestilah senarai rekod: tatasusunan objek, tatasusunan tatasusunan, atau objek yang satu-satunya senarainya ialah rekod, seperti `{ \"total\": 2, \"rows\": [ … ] }`. Nilai lain dalam objek itu kemudiannya ditinggalkan.",
+        "Bentuk lain, seperti satu objek atau senarai nilai biasa, tidak menulis apa-apa. Baris status kemudian memaparkan `Tidak disimpan sebagai CSV: CSV memerlukan senarai rekod (tatasusunan objek atau tatasusunan yang terdiri daripada tatasusunan).`"
+      ]
+    },
+    {
+      "h2": "Melalui aplikasi Hamparan",
+      "paragraphs": [
+        "Untuk melihat rekod sebagai jadual dahulu, pilih Fail › Buka dengan › Hamparan. Senarai dibuka sebagai helaian, dan Fail › Eksport CSV… menulisnya sebagai CSV dengan tanda tertib bait, yang diperlukan Excel untuk memaparkan aksen dan sistem tulisan lain dengan betul. Aplikasi Hamparan juga menerima objek dengan senarai `rows` apabila objek turut mengandungi senarai lain."
+      ]
+    }
+  ],
+  "related": [
+    "convert/csv-to-json",
+    "convert/json-to-xlsx",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/csv"
+  ]
+}

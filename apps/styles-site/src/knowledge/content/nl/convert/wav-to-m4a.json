@@ -1,0 +1,61 @@
+{
+  "title": "WAV gratis naar M4A (AAC), zonder upload | GladOffice",
+  "description": "Zet WAV op je apparaat om naar M4A met AAC op 192 kbit/s, in browsers die AAC coderen. Gratis, zonder upload of account. Wat behouden blijft en verandert.",
+  "h1": "WAV naar M4A omzetten",
+  "lead": "Comprimeer een WAV naar een klein AAC-bestand in een M4A-container, het formaat van Apple Music en veel telefoons. Je browser verzorgt de codering.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom WAV naar M4A omzetten",
+    "text": "AAC klinkt beter dan MP3 op dezelfde bitsnelheid en M4A is het gebruikelijke formaat op Apple-apparaten. Een WAV wordt als M4A meerdere keren kleiner."
+  },
+  "steps": [
+    {
+      "title": "Je WAV-bestand openen",
+      "text": "Druk op **Audio openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.wav`-bestand."
+    },
+    {
+      "title": "Opslaan als M4A",
+      "text": "Kies Bestand › Opslaan als, selecteer **M4A-audio, AAC (.m4a)** bij Opslaan als type en sla op. Als M4A niet in de lijst staat, kan je browser geen AAC coderen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De volledige lengte, met een bewerkingslijst die spelers aangeeft de opstartsamples van de encoder over te slaan."
+    },
+    {
+      "text": "Een samplefrequentie van 44.1 of 48 kHz."
+    },
+    {
+      "text": "Mono blijft mono en stereo blijft stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC heeft verlies. De WAV wordt gecodeerd als AAC-LC op 192 kbit/s."
+    },
+    {
+      "text": "Andere samplefrequenties, zoals 96 kHz of 22.05 kHz, worden geresampled naar 48 kHz."
+    },
+    {
+      "text": "Een WAV met meer dan twee kanalen behoudt alleen de eerste twee."
+    },
+    {
+      "text": "De bitdiepte van de WAV wordt niet overgenomen; AAC heeft geen eigen bitdiepte."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke browsers M4A kunnen opslaan",
+      "paragraphs": [
+        "De Audio-app vraagt de WebCodecs-encoder van je browser om AAC en schrijft zelf de M4A-container, met de spoorbeschrijving vóór het geluid zodat het afspelen meteen start. Firefox heeft geen AAC-encoder en biedt M4A niet aan. Als M4A ontbreekt, is MP3 de dichtstbijzijnde keuze."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-m4a",
+    "convert/m4a-to-wav",
+    "formats/wav",
+    "formats/m4a"
+  ]
+}

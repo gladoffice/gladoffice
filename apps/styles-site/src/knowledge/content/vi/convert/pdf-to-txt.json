@@ -1,0 +1,71 @@
+{
+  "title": "Đổi PDF sang văn bản TXT miễn phí trong trình duyệt | GladOffice",
+  "description": "Lấy văn bản thuần từ PDF trên thiết bị. Lưu mọi trang thành .txt hoặc chọn trang để sao chép chữ. Trang quét dùng được sau OCR. Miễn phí.",
+  "h1": "Đổi PDF sang văn bản",
+  "lead": "Lưu chữ PDF thành `.txt` thuần hoặc sao chép từ trang đã chọn.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao đổi PDF sang văn bản thuần",
+    "text": "Văn bản thuần mở trong mọi trình soạn thảo, có thể tìm kiếm, trích dẫn, dịch hoặc đưa vào công cụ khác. Đây là cách đơn giản nhất dùng lại chữ báo cáo, bài viết không kèm bố trí."
+  },
+  "steps": [
+    {
+      "title": "Mở PDF",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn **Mở PDF** hoặc thả `.pdf` vào cửa sổ."
+    },
+    {
+      "title": "Nhận dạng trang quét trước",
+      "text": "Nếu PDF là bản quét, chọn Chuyển đổi › Nhận dạng văn bản và ngôn ngữ. Bỏ bước này nếu chữ PDF đã chọn được."
+    },
+    {
+      "title": "Lưu toàn PDF thành văn bản",
+      "text": "Chọn Chuyển đổi › Sang văn bản rồi chọn nơi lưu `<name>.txt`."
+    },
+    {
+      "title": "Hoặc lấy chữ vài trang",
+      "text": "Chọn Chuyển đổi › Trích xuất văn bản, chọn trang rồi bấm **Trích xuất**. Sau đó bấm **Sao chép** hoặc **Lưu thành .txt…**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ chữ trang chọn theo thứ tự PDF lưu."
+    },
+    {
+      "text": "Xuống dòng trong mỗi trang."
+    },
+    {
+      "text": "Chữ mọi ngôn ngữ vì tệp lưu UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mất phông, cỡ, màu, ảnh và liên kết; chỉ còn ký tự."
+    },
+    {
+      "text": "Bảng thành dòng chữ, không có viền ô."
+    },
+    {
+      "text": "Trang ngăn bằng ký tự sang trang trên dòng riêng. Phần lớn trình soạn thảo hiện như ký hiệu nhỏ hoặc ngắt trang."
+    },
+    {
+      "text": "Một số PDF không ghi glyph tương ứng chữ nào nên văn bản ra ký tự sai."
+    },
+    {
+      "text": "Trang quét không cho chữ cho đến khi chạy Nhận dạng văn bản."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Nhận dạng văn bản đọc được ngôn ngữ nào?",
+      "a": "Có sẵn tiếng Anh; ngôn ngữ giao diện khác tải từ trang GladOffice lần đầu dùng."
+    }
+  ]
+}

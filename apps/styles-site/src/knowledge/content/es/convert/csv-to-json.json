@@ -1,0 +1,69 @@
+{
+  "title": "Convertir CSV a JSON gratis, sin subir archivos | GladOffice",
+  "description": "Convierte una tabla CSV en registros JSON con claves de la cabecera. Números tipados y ceros iniciales conservados. Gratis, en tu dispositivo y sin cuenta.",
+  "h1": "Convertir CSV a JSON",
+  "lead": "Convierte un archivo CSV en una matriz JSON con un objeto por fila y claves tomadas de la fila de cabecera.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir CSV a JSON",
+    "text": "Las aplicaciones web, las API y el código JavaScript leen JSON directamente, mientras que CSV necesita un analizador y no tiene tipos: cada celda es texto. En JSON, cada fila pasa a ser un objeto con campos con nombre y los números son números."
+  },
+  "steps": [
+    {
+      "title": "Abre tu CSV",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el archivo `.csv` en la ventana. Un CSV se abre en la aplicación Hoja de cálculo, y el delimitador y la codificación se detectan automáticamente."
+    },
+    {
+      "title": "Guarda como JSON",
+      "text": "Elige Archivo › Guardar como… y selecciona **JSON (.json)** en la lista **Tipo**."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "El JSON se escribe como un archivo nuevo; la pestaña sigue en tu CSV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un objeto por fila, con la fila de cabecera como claves, en orden de columnas."
+    },
+    {
+      "text": "Los números como números JSON."
+    },
+    {
+      "text": "Los códigos con ceros iniciales como `007` y los enteros de más de 15 dígitos como texto, para que no cambien."
+    },
+    {
+      "text": "Las comas, comillas y saltos de línea dentro de los campos entre comillas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las celdas vacías se omiten de su objeto, por lo que las filas pueden tener claves distintas. Una fila vacía pasa a ser un objeto vacío `{}`."
+    },
+    {
+      "text": "Una cabecera vacía recibe la letra de su columna (`C`) y una cabecera repetida se numera (`Name 2`)."
+    },
+    {
+      "text": "El JSON tiene sangría de dos espacios y se escribe como UTF-8 sin marca de orden de bytes."
+    },
+    {
+      "text": "No se guarda una hoja cuyo JSON superaría los 64 millones de caracteres y la aplicación indica que la hoja es demasiado grande."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "La otra vía: Código y texto",
+      "paragraphs": [
+        "También puedes convertir el propio texto. Elige Archivo › Abrir con › Código y texto, después Archivo › Guardar como… y **JSON (.json)**. Código y texto también ofrece YAML y XML.",
+        "El resultado tiene pequeñas diferencias. Código y texto escribe una celda vacía como `null` en lugar de omitirla y lee `true` y `false` como booleanos JSON. Necesita comas como delimitador y lee como número toda celda que parezca numérica, por lo que un identificador largo de 16 dígitos o más pierde sus últimos dígitos. Los códigos con ceros iniciales siguen siendo texto en ambas aplicaciones."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-json",
+    "formats/csv",
+    "formats/json"
+  ]
+}

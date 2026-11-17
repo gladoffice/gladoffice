@@ -1,0 +1,60 @@
+{
+  "title": "WOFF kostenlos im Browser in TTF umwandeln | GladOffice",
+  "description": "Entpacke WOFF in die enthaltene TTF oder OTF zum Installieren. Jede Tabelle wird in ihre Originalbytes entpackt. Kostenlos, ohne Upload oder Konto.",
+  "h1": "WOFF in TTF umwandeln",
+  "lead": "Hole die Desktop-Schrift aus einer WOFF-Webschrift zurück. Der Browser dekomprimiert jede Tabelle, und GladOffice baut daraus die Schrift wieder auf.",
+  "app": "font",
+  "why": {
+    "h2": "Warum WOFF in TTF umwandeln?",
+    "text": "WOFF ist eine Hülle fürs Web: Computer installieren es nicht, und Designprogramme laden es nicht. Darin steckt eine gewöhnliche TrueType- oder OpenType-Schrift, deren Tabellen einzeln mit zlib komprimiert sind."
+  },
+  "steps": [
+    {
+      "title": "Deine WOFF öffnen",
+      "text": "Drücke auf dieser Seite **Schrift öffnen** und wähle die `.woff`-Datei. Die zlib-Funktion des Browsers entpackt sie, und die Ansicht Info zeigt Namen und Lizenz der Schrift."
+    },
+    {
+      "title": "Als TTF speichern",
+      "text": "Wähle Datei › Speichern unter und **TrueType-Schrift (.ttf)** oder **OpenType-Schrift (.otf)**, wenn dies bei einer Schrift mit CFF-Konturen die einzige Auswahl ist."
+    },
+    {
+      "title": "Die Datei speichern",
+      "text": "Wähle den Speicherort. Der Tab bleibt bei der WOFF, und die Originaldatei bleibt unverändert."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Schrifttabelle, in ihre ursprünglichen Bytes dekomprimiert."
+    },
+    {
+      "text": "Der Konturtyp: TrueType ergibt TTF, CFF ergibt OTF."
+    },
+    {
+      "text": "Glyphen, Hinting, Kerning, OpenType-Funktionen, Namen und Lizenztext."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Der WOFF-Metadatenblock und der private Datenblock entfallen; sie sind nicht Teil der Schrift."
+    },
+    {
+      "text": "Tabellenprüfsummen und die Prüfsummenkorrektur in `head` werden für die rekonstruierte Datei neu geschrieben."
+    },
+    {
+      "text": "Die Datei ist größer, da die Tabellen nicht mehr komprimiert sind."
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Warum öffnet sich meine WOFF nicht?",
+      "a": "Wird eine Tabelle nicht auf die in der WOFF angegebene Größe dekomprimiert, meldet die App: „Die Schrift ist beschädigt und kann nicht gelesen werden.“"
+    }
+  ]
+}

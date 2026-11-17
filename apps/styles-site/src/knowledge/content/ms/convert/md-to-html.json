@@ -1,0 +1,79 @@
+{
+  "title": "Tukar Markdown kepada HTML percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar fail Markdown kepada halaman HTML biasa yang berdiri sendiri, dengan tajuk, senarai, jadual dan pautan. Percuma dalam pelayar, tanpa muat naik atau akaun.",
+  "h1": "Tukar Markdown kepada HTML",
+  "lead": "Tukar fail `.md` kepada halaman HTML yang boleh dibuka dalam sebarang pelayar atau ditampal ke laman web. Halaman mengandungi struktur bersih tanpa penggayaan.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa menukar Markdown kepada HTML",
+    "text": "Markdown mudah ditulis, tetapi pelayar, alat e-mel dan kebanyakan sistem kandungan menerima HTML. Penukaran memberikan tajuk, senarai, pautan dan jadual sama sebagai elemen HTML."
+  },
+  "steps": [
+    {
+      "title": "Buka fail Markdown anda",
+      "text": "Lepaskan fail `.md` pada tetingkap GladOffice, atau pilih Fail › Buka…. Ia dibuka dalam aplikasi Kod & Teks, yang memaparkan sumbernya."
+    },
+    {
+      "title": "Beralih ke aplikasi Dokumen",
+      "text": "Tekan **Sunting sebagai dokumen** pada jalur di atas teks. Fail dibuka semula dalam aplikasi Dokumen."
+    },
+    {
+      "title": "Simpan sebagai halaman web",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **Halaman Web (.html)** dalam senarai Simpan sebagai jenis. Senarai memberi amaran bahawa format ini hanya mengekalkan teks dan struktur asas."
+    },
+    {
+      "title": "Pilih lokasi simpanan",
+      "text": "HTML ditulis sebagai fail baharu; tab kekal pada Markdown anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tajuk, perenggan, teks tebal, teks condong dan kod sebaris."
+    },
+    {
+      "text": "Senarai berbulet, bernombor dan tugasan."
+    },
+    {
+      "text": "Jadual, petikan dan blok kod."
+    },
+    {
+      "text": "Pautan, dengan alamatnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman tiada helaian gaya. Ia dipaparkan dalam fon lalai pelayar, sedia untuk CSS anda sendiri."
+    },
+    {
+      "text": "Tajuk halaman ialah nama fail tanpa `.md`."
+    },
+    {
+      "text": "Metadata pada awal fail (blok antara baris `---`) tidak ditulis."
+    },
+    {
+      "text": "Perkara yang tidak boleh dikekalkan oleh aplikasi Dokumen dalam HTML dibuang atau dikurangkan kepada teksnya, dan nota selepas menyimpan menyenaraikannya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara lain berkongsi Markdown",
+      "paragraphs": [
+        "Untuk mengekalkan penampilan pratonton, cetak kepada PDF: dalam aplikasi Kod & Teks, pilih Fail › Cetak. Untuk fail Word, gunakan Fail › Eksport sebagai Word ([Markdown kepada DOCX](convert/md-to-docx)). Untuk e-buku, gunakan Fail › Eksport sebagai EPUB ([Markdown kepada EPUB](convert/md-to-epub))."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa ia beralih ke aplikasi Dokumen?",
+      "a": "Aplikasi Kod & Teks menyunting sumber Markdown dan tidak menulis HTML daripadanya. Aplikasi Dokumen membaca Markdown sebagai dokumen dan menyimpannya dalam format lain, termasuk HTML."
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}

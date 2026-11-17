@@ -1,0 +1,69 @@
+{
+  "title": "Convertir OGG a MP3 gratis, sin subir archivos | GladOffice",
+  "description": "Convierte OGG con sonido Vorbis u Opus a MP3 en tu dispositivo, estéreo a 192 kbit/s. Gratis, sin subir archivos ni cuenta. Cambios y respuestas.",
+  "h1": "Convertir OGG a MP3",
+  "lead": "Convierte Ogg Vorbis u Ogg Opus en un MP3 que acepte cualquier reproductor.",
+  "app": "audio",
+  "why": {
+    "h2": "Por qué convertir OGG a MP3",
+    "text": "Los Ogg proceden de juegos, software libre, navegadores y aplicaciones de voz. Muchos equipos de coche, reproductores antiguos y algunos programas no los reproducen, mientras MP3 funciona casi en todas partes."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo OGG",
+      "text": "Pulsa **Abrir Audio** en esta página, elige Archivo › Abrir… y selecciona el `.ogg`. Ogg Vorbis y Ogg Opus se abren si tu navegador los descodifica."
+    },
+    {
+      "title": "Guarda como MP3",
+      "text": "Elige Archivo › Guardar como, selecciona **Audio MP3 (.mp3)** en Tipo y guarda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La duración completa del sonido."
+    },
+    {
+      "text": "La frecuencia de muestreo de un Ogg Vorbis a 32, 44.1 o 48 kHz. Ogg Opus siempre es de 48 kHz y sigue a 48 kHz."
+    },
+    {
+      "text": "Los canales estéreo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El sonido se descodifica y vuelve a codificarse como MP3 a 192 kbit/s: un segundo paso con pérdidas."
+    },
+    {
+      "text": "Los comentarios Vorbis (título, artista) no se copian al MP3."
+    },
+    {
+      "text": "Un archivo mono pasa a ser MP3 estéreo; uno de más de dos canales conserva los dos primeros."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis u Opus dentro",
+      "paragraphs": [
+        "Un `.ogg` puede contener sonido Vorbis u Opus; Audio lee cuál es en la primera página del archivo y adopta la frecuencia correcta. No necesitas saber cuál es para convertirlo."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mi OGG no se abre. ¿Por qué?",
+      "a": "Audio descodifica Ogg con tu navegador. Si no puede, la pestaña indica «Este navegador no puede descodificar» junto al nombre. Prueba otro navegador actual."
+    },
+    {
+      "q": "¿El MP3 es mayor que el OGG?",
+      "a": "A menudo sí. Los Ogg suelen codificarse a tasas menores que 192 kbit/s, la tasa fija del MP3."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-wav",
+    "convert/opus-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/m4a-to-mp3",
+    "formats/ogg",
+    "formats/mp3"
+  ]
+}

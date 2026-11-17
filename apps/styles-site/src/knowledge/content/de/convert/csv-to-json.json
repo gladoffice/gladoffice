@@ -1,0 +1,69 @@
+{
+  "title": "CSV kostenlos in JSON umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle CSV in JSON mit Schlüsseln aus der Kopfzeile um. Zahlen erhalten den Zahlentyp, führende Nullen bleiben. Kostenlos auf deinem Gerät, ohne Upload.",
+  "h1": "CSV in JSON umwandeln",
+  "lead": "Wandle CSV in ein JSON-Array mit einem Objekt pro Zeile und Schlüsseln aus der Kopfzeile um.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum CSV in JSON umwandeln",
+    "text": "Webanwendungen, APIs und JavaScript lesen JSON direkt. CSV braucht dagegen einen Parser und kennt keine Typen: Jede Zelle ist Text. In JSON wird jede Zeile zum Objekt mit benannten Feldern, und Zahlen sind Zahlen."
+  },
+  "steps": [
+    {
+      "title": "CSV öffnen",
+      "text": "Klicke hier auf **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.csv`-Datei auf das Fenster. CSV öffnet sich in der Tabellenkalkulation; Trennzeichen und Zeichensatz werden automatisch erkannt."
+    },
+    {
+      "title": "Als JSON speichern",
+      "text": "Wähle Datei › Speichern unter… und in der Liste **Dateityp** **JSON (.json)**."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "JSON wird als neue Datei geschrieben; der Tab bleibt bei der CSV-Datei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ein Objekt pro Zeile mit der Kopfzeile als Schlüsseln, in Spaltenreihenfolge."
+    },
+    {
+      "text": "Zahlen als JSON-Zahlen."
+    },
+    {
+      "text": "Codes mit führenden Nullen wie `007` und ganze Zahlen mit mehr als 15 Stellen als Text, damit sie unverändert bleiben."
+    },
+    {
+      "text": "Kommas, Anführungszeichen und Zeilenumbrüche in Feldern mit Anführungszeichen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Leere Zellen entfallen im Objekt; Zeilen können daher unterschiedliche Schlüssel haben. Eine leere Zeile wird zum leeren Objekt `{}`."
+    },
+    {
+      "text": "Eine leere Überschrift erhält den Spaltenbuchstaben (`C`), eine wiederholte wird nummeriert (`Name 2`)."
+    },
+    {
+      "text": "JSON wird mit zwei Leerzeichen eingerückt und als UTF-8 ohne Byte-Reihenfolge-Markierung geschrieben."
+    },
+    {
+      "text": "Ein Blatt, dessen JSON 64 Millionen Zeichen überschreiten würde, wird nicht gespeichert; die App meldet, dass das Blatt zu groß ist."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Die Alternative: Code & Text",
+      "paragraphs": [
+        "Du kannst auch den Text selbst umwandeln. Wähle Datei › Öffnen mit › Code & Text, dann Datei › Speichern unter… und **JSON (.json)**. Code & Text bietet auch YAML und XML.",
+        "Das Ergebnis unterscheidet sich leicht. Code & Text schreibt leere Zellen als `null`, statt sie auszulassen, und liest `true` und `false` als JSON-Wahrheitswerte. Es benötigt Kommas als Trennzeichen und liest jede zahlenähnliche Zelle als Zahl. Lange IDs mit mindestens 16 Stellen verlieren deshalb die letzten Stellen. Codes mit führenden Nullen bleiben in beiden Apps Text."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-json",
+    "formats/csv",
+    "formats/json"
+  ]
+}

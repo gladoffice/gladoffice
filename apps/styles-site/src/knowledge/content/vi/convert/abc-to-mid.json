@@ -1,0 +1,79 @@
+{
+  "title": "Đổi ký âm ABC sang MIDI miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển giai điệu ABC thành MIDI để phát trên đàn phím hoặc bộ phối nhạc. Đoạn lặp và phần phát đúng thứ tự. Trong trình duyệt, miễn phí, không tải lên.",
+  "h1": "Đổi ABC sang MIDI",
+  "lead": "Chuyển giai điệu viết bằng ký âm ABC thành MIDI. GladOffice đọc giai điệu, triển khai các đoạn lặp và phần theo thứ tự phát rồi ghi tệp MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi ABC sang MIDI",
+    "text": "ABC dễ gõ và chia sẻ, nhưng đàn phím, bộ phối nhạc và ứng dụng luyện tập phát MIDI. Chuyển đổi giúp nghe giai điệu ở mọi tốc độ hoặc nạp vào phần mềm âm thanh số."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp ABC",
+      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.abc`. Giai điệu đầu tiên trong tệp được mở."
+    },
+    {
+      "title": "Thêm phần đệm nếu muốn",
+      "text": "Ký hiệu hợp âm không tự phát ra tiếng. Muốn nghe trong MIDI, thêm rãnh Âm nền hoặc Bè trầm ở thẻ **Rãnh**."
+    },
+    {
+      "title": "Xuất MIDI",
+      "text": "Chọn Tệp › Xuất › MIDI…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nốt, hợp âm trong ngoặc, dấu nối, chùm ba và các chùm nốt khác, nốt hoa mỹ và nhịp lệch như `>`."
+    },
+    {
+      "text": "Dấu lặp, khung thay đổi lần một và hai, thứ tự phát các phần từ dòng `P:` ở phần đầu, được triển khai đúng như khi phát."
+    },
+    {
+      "text": "Tốc độ từ `Q:`, số chỉ nhịp, giọng và thay đổi trong giai điệu."
+    },
+    {
+      "text": "Mỗi bè `V:` thành một rãnh MIDI riêng với nhạc cụ từ `%%MIDI program`. Bè dùng `%%MIDI channel 10` thành rãnh trống trên kênh 10."
+    },
+    {
+      "text": "Sắc thái và dấu nhấn như `!f!`, `!>!` thành lực nhấn nốt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ giai điệu đầu của tệp nhiều giai điệu được chuyển đổi."
+    },
+    {
+      "text": "Ký hiệu hợp âm như `\"Am\"` không được ghi vào MIDI."
+    },
+    {
+      "text": "Lời ca từ dòng `w:` bị bỏ khỏi MIDI."
+    },
+    {
+      "text": "Bè không có `%%MIDI program` phát bằng chương trình 0, đàn đại dương cầm mộc, như các trình phát ABC."
+    },
+    {
+      "text": "Nốt láy cuộn (`~`), dấu kéo vĩ và ngón bấm bị bỏ, được liệt kê trong báo cáo chuyển đổi."
+    },
+    {
+      "text": "Bè trống trộn nhiều loại trống lấy nhạc cụ từ tiếng trống đầu; MIDI ghi mọi tiếng trên phím của trống đó. Báo cáo chuyển đổi nêu các bè này."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tệp của tôi là tuyển tập nhiều giai điệu. Chuyển tất cả thế nào?",
+      "a": "Ứng dụng chỉ mở giai điệu đầu. Đặt từng giai điệu cần chuyển vào tệp riêng rồi chuyển lần lượt."
+    },
+    {
+      "q": "Tôi có thể giảm tốc để luyện tập không?",
+      "a": "Có. Đổi tốc độ trong ô BPM trên thanh điều khiển phát trước khi xuất; MIDI sẽ mang tốc độ mới."
+    }
+  ],
+  "related": [
+    "convert/abc-to-pdf",
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "formats/abc",
+    "formats/mid"
+  ]
+}

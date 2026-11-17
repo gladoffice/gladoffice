@@ -1,0 +1,67 @@
+{
+  "title": "Konversi TIFF ke JPG gratis di browser tanpa unggah | GladOffice",
+  "description": "Konversi pindai dan foto TIFF ke JPG di perangkatmu, lewat browser apa pun. Halaman terbesar, kualitas pilihanmu, transparansi putih. Gratis, tanpa akun.",
+  "h1": "Konversi TIFF ke JPG",
+  "lead": "Ubah pindai dan foto TIFF besar menjadi berkas JPG yang bisa dikirim lewat surel dan diunggah. GladOffice membaca TIFF sendiri.",
+  "app": "image",
+  "why": {
+    "h2": "Alasan mengonversi TIFF ke JPG",
+    "text": "Pemindai, kamera, dan alur kerja cetak menyimpan TIFF karena format ini dapat menyimpan gambar tanpa kehilangan data. Berkasnya besar, dan kebanyakan browser, layanan surel, serta formulir unggahan tidak menampilkannya. JPG dari gambar yang sama jauh lebih kecil dan dapat dibuka di mana saja."
+  },
+  "steps": [
+    {
+      "title": "Buka TIFF",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.tif` atau `.tiff`. Jika GladOffice dipasang sebagai aplikasi, kamu juga bisa membuka berkas TIFF dari pengelola berkas komputer."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 sampai 100, dimulai pada 90, beserta ukuran berkas hasilnya. Tekan **OK**, lalu pilih lokasi penyimpanannya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Gambar halaman terbesar dari TIFF."
+    },
+    {
+      "text": "TIFF tanpa kompresi dan dengan kompresi LZW dari program lain dapat dibuka, termasuk yang ditulis oleh ImageMagick."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TIFF dengan beberapa halaman hanya membuka halaman terbesarnya. Halaman lain tidak dikonversi."
+    },
+    {
+      "text": "Pindai besar diperkecil menjadi 4096 piksel pada sisi terpanjang saat dibuka."
+    },
+    {
+      "text": "TIFF 16-bit dikurangi menjadi 8 bit per kanal."
+    },
+    {
+      "text": "Area transparan menjadi putih, dan JPG bersifat lossy pada kualitas yang kamu pilih."
+    },
+    {
+      "text": "Tag TIFF seperti resolusi (dpi), EXIF, dan profil warna tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Berfungsi di setiap browser",
+      "paragraphs": [
+        "Kebanyakan browser tidak dapat menampilkan TIFF, jadi GladOffice membacanya dengan modul TIFF sendiri (UTIF.js), yang disajikan dari situs GladOffice sendiri. Modul dimuat saat pertama kali kamu membuka TIFF dan berjalan di latar belakang, sehingga pindai besar tidak membuat halaman macet."
+      ]
+    },
+    {
+      "h2": "Dokumen pindai dengan banyak halaman",
+      "paragraphs": [
+        "Aplikasi Gambar membuka satu halaman dari TIFF multihalaman. Aplikasi PDF juga menerima berkas TIFF di Beranda › Gabungkan berkas dan membuat halaman PDF dari masing-masing berkas, tetapi tetap hanya menggunakan halaman terbesar dari satu berkas."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/png-to-tiff",
+    "convert/jpg-to-pdf",
+    "formats/tiff",
+    "formats/jpg"
+  ]
+}

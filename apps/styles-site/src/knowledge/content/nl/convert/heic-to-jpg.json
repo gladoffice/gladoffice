@@ -1,0 +1,67 @@
+{
+  "title": "HEIC gratis naar JPG omzetten, zonder upload | GladOffice",
+  "description": "Zet iPhone-HEIC-foto's op je apparaat om naar JPG. Gratis, zonder upload of account. Volledige resolutie behouden. Stappen en browserondersteuning.",
+  "h1": "HEIC naar JPG omzetten",
+  "lead": "**Afbeeldingen omzetten.** Maak van iPhone-foto's JPG-bestanden die overal openen: Windows, websites, e-mail en oudere apps.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom HEIC omzetten?",
+    "text": "Sinds iOS 11 in 2017 slaan iPhones en iPads foto's standaard op als HEIC (High Efficiency Image Container). Dat bewaart een foto op ongeveer de helft van de grootte van een JPG met dezelfde kwaliteit. Het nadeel is compatibiliteit: veel websites weigeren HEIC-uploads, Windows toont het niet zonder extra extensie en oudere foto- en kantoorsoftware kent het niet."
+  },
+  "steps": [
+    {
+      "title": "Open je HEIC-foto",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies **Bestand › Openen** of sleep het `.heic`-bestand naar de pagina. Je kunt het eerst draaien, bijsnijden of retoucheren."
+    },
+    {
+      "title": "Sla op als JPEG",
+      "text": "Kies **Bestand › Opslaan als…** en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, met beginwaarde 90, en de resulterende bestandsgrootte. Druk op **OK**. Gewoon **Opslaan** van een HEIC-foto schrijft PNG, dus gebruik Opslaan als."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Je browser vraagt om een map of downloadt het bestand."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Breedte en hoogte**: de volledige resolutie van de foto."
+    },
+    {
+      "text": "**Oriëntatie**: de in HEIC opgeslagen draaiing en spiegeling worden toegepast, zodat de foto overal rechtop staat."
+    },
+    {
+      "text": "**Je origineel**: het HEIC-bestand blijft ongewijzigd. Opslaan als schrijft een nieuw bestand."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Kwaliteit**: JPEG heeft kwaliteitsverlies. Het dialoogvenster Kwaliteit begint bij 90, waar verlies moeilijk zichtbaar is. Verlaag dit voor een kleiner bestand."
+    },
+    {
+      "text": "**Live Photo-beweging, bursts en diepte** blijven niet behouden. Alleen het belangrijkste stilstaande beeld wordt omgezet."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke browsers HEIC kunnen openen",
+      "paragraphs": [
+        "Om vrij te blijven van gepatenteerde en LGPL-code decodeert GladOffice HEIC met de decoder die je browser of systeem al heeft. Safari opent HEIC. Chrome en Edge op Windows en macOS decoderen het via de HEVC-ondersteuning van het systeem. Firefox en de meeste Linux-systemen kunnen dat niet.",
+        "Als je browser de foto niet kan decoderen, meldt GladOffice dat: ‘Open de afbeelding in Safari of in Chrome of Edge op Windows of macOS.’"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Hoe voorkom ik dat mijn iPhone HEIC-foto's maakt?",
+      "a": "Open op de iPhone Instellingen › Camera › Structuren en kies **Meest compatibel**. Nieuwe foto's zijn dan JPG."
+    }
+  ],
+  "related": [
+    "convert/heic-to-png",
+    "convert/jpg-to-pdf",
+    "convert/webp-to-jpg",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "convert/psd-to-png"
+  ]
+}

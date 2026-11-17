@@ -1,0 +1,82 @@
+{
+  "title": "Convertir SRT en VTT gratuit, sans envoi | GladOffice",
+  "description": "Transformez des sous-titres SubRip .srt en WebVTT .vtt pour la vidéo HTML5. Gratuit, sans envoi. Horodatages, italique et sauts de ligne conservés.",
+  "h1": "Convertir SRT en VTT",
+  "lead": "Transformez les sous-titres SubRip en WebVTT, le format de sous-titres que les navigateurs lisent avec l’élément HTML `<track>`. Le minutage et le texte restent identiques.",
+  "app": "text",
+  "why": {
+    "h2": "Pourquoi convertir SRT en VTT",
+    "text": "SRT est le fichier de sous-titres le plus courant, mais les navigateurs ne le lisent pas dans une page web. L’élément HTML `<track>` lit WebVTT : une vidéo sur un site a donc besoin de sous-titres en `.vtt`."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier SRT",
+      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.srt`, ou déposez-le dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez en VTT",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Sous-titres WebVTT (.vtt)** dans la liste Type."
+    },
+    {
+      "title": "Choisissez où l’enregistrer",
+      "text": "Le VTT est écrit dans un nouveau fichier ; l’onglet reste sur votre SRT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque sous-titre avec son heure de début et de fin, à la milliseconde."
+    },
+    {
+      "text": "Le texte, y compris les sauts de ligne au sein d’un sous-titre."
+    },
+    {
+      "text": "L’italique, le gras et le soulignement : `<i>`, `<b>` et `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le fichier commence par la ligne `WEBVTT` exigée par WebVTT."
+    },
+    {
+      "text": "Les horodatages utilisent un point avant les millisecondes : `00:00:01,000` devient `00:00:01.000`."
+    },
+    {
+      "text": "Les numéros des sous-titres sont supprimés. Ils sont facultatifs en WebVTT."
+    },
+    {
+      "text": "`<font color>` et les autres balises sont supprimés : les couleurs sont donc perdues. Le texte qu’elles contiennent reste."
+    },
+    {
+      "text": "Les codes de position comme `{\\an8}` ne sont pas convertis et restent dans le texte. Supprimez-les ou définissez manuellement une position `line:` sur le sous-titre."
+    },
+    {
+      "text": "Le fichier est écrit en UTF-8, quel que soit l’encodage du SRT."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Anciens SRT dans d’autres encodages",
+      "paragraphs": [
+        "De nombreux SRT ont été enregistrés avec un ancien encodage comme Windows-1252, GB18030 ou Big5. L’application Code et texte détecte l’encodage à l’ouverture et l’affiche dans la barre d’état. Si les lettres sont incorrectes, utilisez le sélecteur d’encodage de cette barre pour rouvrir le fichier avec le bon encodage avant la conversion. Le VTT est toujours en UTF-8, l’encodage attendu par les navigateurs."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Comment utiliser le VTT sur une page web ?",
+      "a": "Ajoutez un élément `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` dans votre élément `<video>`. Le navigateur affiche les sous-titres aux moments prévus."
+    },
+    {
+      "q": "Que se passe-t-il si mon SRT contient un sous-titre incorrect ?",
+      "a": "Un bloc sans ligne d’horodatage valide est ignoré. Les autres sous-titres sont convertis."
+    }
+  ],
+  "related": [
+    "convert/vtt-to-srt",
+    "formats/srt",
+    "formats/vtt",
+    "formats/mp4",
+    "apps/video",
+    "apps/text"
+  ]
+}

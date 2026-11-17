@@ -1,0 +1,64 @@
+{
+  "title": "AZW3 kostenlos in PDF umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle Kindle-AZW3- und AZW-Bücher ohne DRM auf deinem Gerät in PDF um: A5-Seiten, auswählbarer Text, Kapitel auf neuen Seiten. Kostenlos, ohne Konto.",
+  "h1": "AZW3 in PDF umwandeln",
+  "lead": "Wandle ein Kindle-Buch in AZW3 oder AZW in ein PDF um, das du überall lesen, drucken und teilen kannst.",
+  "app": "ebook",
+  "why": {
+    "h2": "Warum AZW3 in PDF umwandeln",
+    "text": "Außer Kindle-Geräten und -Apps öffnen nur wenige Programme AZW3. PDF öffnet sich in jedem Browser, auf jedem Handy und Computer und behält beim Drucken dieselben Seiten."
+  },
+  "steps": [
+    {
+      "title": "AZW3 auswählen",
+      "text": "Klicke hier auf **E-Book öffnen** und wähle die `.azw3`- oder `.azw`-Datei aus, oder ziehe sie auf das GladOffice-Fenster."
+    },
+    {
+      "title": "Als PDF speichern",
+      "text": "Wähle Datei › Speichern unter und **PDF-Dokument (.pdf)**."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Speichere die PDF-Datei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle Kapitel, jeweils auf einer neuen Seite beginnend."
+    },
+    {
+      "text": "Wörter als auswählbarer, durchsuchbarer Text."
+    },
+    {
+      "text": "Bilder, Überschriften, Listen, Tabellen, Fett- und Kursivschrift."
+    },
+    {
+      "text": "Titel, Autoren und Sprache in den PDF-Eigenschaften."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Eingebettete AZW3-Schriften und die ursprüngliche Formatierung werden nicht verwendet: Das PDF wird in Carlito, schwarz auf weiß, auf A5-Seiten gesetzt."
+    },
+    {
+      "text": "Jede Seite wird zusätzlich als Bild mit etwa 192 dpi gespeichert, wodurch die Datei größer wird."
+    },
+    {
+      "text": "Das Inhaltsverzeichnis wird nicht zu PDF-Lesezeichen; Links sind nicht anklickbar."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich gekaufte Kindle-Bücher umwandeln?",
+      "a": "Meist nicht. Bücher aus dem Kindle-Shop haben DRM oder liegen als KFX vor. GladOffice weist beides zurück: „Dieses Buch ist geschützt (DRM) und kann nicht geöffnet werden“ oder „KFX-Bücher werden nicht unterstützt“."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/mobi-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/azw3",
+    "formats/pdf"
+  ]
+}

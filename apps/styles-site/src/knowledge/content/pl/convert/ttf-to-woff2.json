@@ -1,0 +1,68 @@
+{
+  "title": "TTF na WOFF2 za darmo w przeglądarce | GladOffice",
+  "description": "Zamień czcionkę TrueType w internetową WOFF2 na swoim urządzeniu. Zachowane wszystkie tabele, kompresja Brotli. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja TTF na WOFF2",
+  "lead": "Utwórz czcionkę internetową z TrueType dla reguły `@font-face` w swojej witrynie.",
+  "app": "font",
+  "why": {
+    "h2": "Po co konwertować TTF na WOFF2",
+    "text": "TTF nie jest skompresowany. WOFF2 pakuje tę samą czcionkę za pomocą Brotli, więc używające jej strony ładują się szybciej, a każda aktualna przeglądarka go odczytuje. Z tego powodu serwisy z czcionkami dostarczają WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Otwórz TTF",
+      "text": "Naciśnij **Otwórz Czcionkę** na tej stronie, a następnie wybierz plik `.ttf`. Otworzy się widok Informacje z rodziną, stylem i liczbą glifów."
+    },
+    {
+      "title": "Sprawdź licencję",
+      "text": "Przeczytaj wiersz Licencja w widoku Informacje. Niektóre licencje czcionek do użytku na komputerze nie pozwalają używać ich w witrynie."
+    },
+    {
+      "title": "Zapisz jako WOFF2",
+      "text": "Wybierz Plik › Zapisz jako, wskaż **Czcionka internetowa (.woff2)** i wybierz miejsce zapisu. Nowy plik otrzymuje nazwę czcionki z `.woff2`; karta pozostaje przy TTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda tabela czcionki, bajt po bajcie: kontury, hinting, kerning, funkcje OpenType, nazwy i licencja."
+    },
+    {
+      "text": "Dane czcionki zmiennej: osie i warianty nadal działają w WOFF2."
+    },
+    {
+      "text": "Plik ma standardowy format WOFF2, odczytywany przez przeglądarki."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Plik jest mniejszy, ale nie tak mały jak z koderem Google: własny kompresor Brotli GladOffice nie używa modelowania kontekstu ani wbudowanego słownika."
+    },
+    {
+      "text": "Tabele `glyf` i `loca` są przechowywane bez transformacji glifów WOFF2, której inne kodery używają do dalszego zmniejszenia pliku."
+    },
+    {
+      "text": "Bez wybierania podzbioru: każdy glif pozostaje w pliku, więc duża czcionka pozostaje duża."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Użyj WOFF2 w swojej witrynie",
+      "paragraphs": [
+        "Umieść plik `.woff2` obok arkusza stylów i wskaż go regułą `@font-face` z `format(\"woff2\")`. Dla aktualnych przeglądarek nie potrzebujesz już zastępczego TTF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/otf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/ttf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę przekonwertować kolekcję czcionek TTC?",
+      "a": "Nie. Aplikacja Czcionka otwiera tylko pojedyncze czcionki i informuje „Kolekcje czcionek nie są obsługiwane”."
+    }
+  ]
+}

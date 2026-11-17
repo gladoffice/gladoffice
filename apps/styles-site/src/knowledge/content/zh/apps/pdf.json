@@ -1,0 +1,102 @@
+{
+  "title": "免费PDF编辑器，可离线使用，无需上传 | GladOffice",
+  "description": "编辑PDF文本，填写和签署表单，合并、拆分、压缩文件，识别扫描文本，并转换为Word、Excel或PowerPoint。在浏览器中运行。",
+  "h1": "无需上传，即可编辑、签署和转换PDF",
+  "lead": "**免费PDF编辑器。** 修改文本，填写和签署表单，添加批注，合并和拆分文件，识别扫描文本，并转换为Word、Excel或PowerPoint。",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "可生成PDF的来源格式",
+      "text": "`docx`、`xlsx`、`pptx`、`jpg`、`png`、`webp`、`gif`、`bmp`、`avif`、`tiff`、`heic`、`psd`、`html`、`md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "编辑文本和图像",
+      "text": "点击已有文本并直接修改；如果PDF原有字体包含所需字符，会保留原字体。可移动和调整图像大小，也可在任意位置添加新文本。"
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "批注和标记",
+      "text": "支持高亮、下划线、删除线、固定位置的批注、文本框、标注框、形状、箭头、手绘笔，以及已批准或机密等图章。"
+    },
+    {
+      "glyph": "signature",
+      "title": "填写和签署",
+      "text": "在表单字段中输入，或在没有字段的页面任意位置输入。绘制或键入签名并放置。使用你自己的数字ID添加数字签名、认证文档，并检查已有签名。"
+    },
+    {
+      "glyph": "combine",
+      "title": "合并和拆分",
+      "text": "**合并文件**按你选择的顺序，将PDF、图像（包括HEIC、AVIF、TIFF和PSD）、Word、Excel、PowerPoint、HTML和Markdown合并为一个PDF。**拆分**将PDF分成多个文件，**提取**将所选页面保存为新文件。"
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "组织页面",
+      "text": "插入、删除、替换、旋转、裁剪和反转页面，更改页面尺寸；在一张纸上打印多页（N-up），或将每页按网格切分。"
+    },
+    {
+      "glyph": "scan-text",
+      "title": "识别扫描文本（OCR）",
+      "text": "让扫描件可以搜索和复制。英语已内置，其他20种界面语言首次选择时会从GladOffice自己的网站下载。"
+    },
+    {
+      "glyph": "stamp",
+      "title": "页眉、编号和水印",
+      "text": "为全部或指定范围的页面添加页眉页脚、页码、贝茨编号、水印或背景。"
+    },
+    {
+      "glyph": "shield-check",
+      "title": "保护和密文处理",
+      "text": "设置或移除密码，永久移除敏感文本或区域，并在分享前清除隐藏元数据。"
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "缩小文件",
+      "text": "**压缩**可缩小PDF，方便邮件发送。**批处理**可同时对多个PDF应用页面工具。"
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "创建表单",
+      "text": "添加文本字段、复选框、单选按钮、列表、按钮和签名字段，导入或导出表单数据，将填好的表单扁平化，使其无法再修改。"
+    },
+    {
+      "glyph": "bookmark",
+      "title": "浏览长篇文档",
+      "text": "编辑书签、链接和附件，搜索整个文件，并排阅读两页，或使用深色页面背景。"
+    },
+    {
+      "glyph": "image-down",
+      "title": "提取",
+      "text": "一步保存PDF中的全部图像（跳过微小图标和重复图像），或全部文本。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "可以编辑扫描PDF吗？",
+      "a": "扫描件是页面图像，因此起初没有可编辑的文本。GladOffice会识别扫描PDF，并提供**识别文本**，添加可搜索、可复制的文本层。将扫描PDF转换为Word或PowerPoint时，会自动识别文本。"
+    },
+    {
+      "q": "密文处理安全吗？",
+      "a": "安全。密文处理会从文件本身移除黑框下的文本和图像，而不只是将它们盖住。你可以在保存后的PDF中搜索被移除的词语进行核验。"
+    },
+    {
+      "q": "可以打开受密码保护的PDF吗？",
+      "a": "可以，输入密码后即可打开。保存时文件仍保留密码。"
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

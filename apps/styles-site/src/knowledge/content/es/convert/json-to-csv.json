@@ -1,0 +1,75 @@
+{
+  "title": "Convertir JSON a CSV gratis, sin subir archivos | GladOffice",
+  "description": "Convierte registros JSON a tabla CSV con todas las claves en la cabecera. Valores anidados como texto JSON. Gratis, en tu dispositivo y sin cuenta.",
+  "h1": "Convertir JSON a CSV",
+  "lead": "Convierte una matriz JSON de objetos en un CSV que puedan importar hojas de cálculo, bases de datos y herramientas de correo.",
+  "app": "text",
+  "why": {
+    "h2": "Por qué convertir JSON a CSV",
+    "text": "Las API y aplicaciones exportan datos como JSON, pero las hojas de cálculo, bases de datos y muchos formularios de importación esperan CSV. CSV es una tabla plana, por lo que encaja con JSON que contenga una lista de registros similares."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo JSON",
+      "text": "Pulsa **Abrir Código y texto** en esta página, elige Archivo › Abrir… y selecciona el archivo `.json`, o suéltalo en la ventana."
+    },
+    {
+      "title": "Guarda como CSV",
+      "text": "Elige Archivo › Guardar como… y **CSV, valores separados por comas (.csv)** en la lista Tipo."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "El CSV se escribe como archivo nuevo; la pestaña sigue en tu JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Una fila por registro. La cabecera contiene todas las claves que aparecen en cualquier registro, en el orden en que aparecen por primera vez."
+    },
+    {
+      "text": "El texto con comas, comillas o saltos de línea, escrito entre comillas como exige CSV."
+    },
+    {
+      "text": "Los objetos y listas anidados, escritos en su celda como texto JSON, por ejemplo `[\"x\"]`."
+    },
+    {
+      "text": "Una matriz de matrices, escrita fila por fila tal como está, sin añadir cabecera."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Una clave ausente de un registro y un valor `null` pasan a ser una celda vacía."
+    },
+    {
+      "text": "Los números, `true` y `false` pasan a ser texto sin formato, porque CSV no tiene tipos."
+    },
+    {
+      "text": "Los enteros de más de 15 o 16 dígitos pierden sus últimos dígitos porque el JSON se lee como números JavaScript."
+    },
+    {
+      "text": "El archivo es UTF-8 sin marca de orden de bytes, con comas y finales de línea LF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué JSON se convierte",
+      "paragraphs": [
+        "El JSON debe ser una lista de registros: una matriz de objetos, una matriz de matrices o un objeto cuya única lista sean los registros, como `{ \"total\": 2, \"rows\": [ … ] }`. En ese caso se omiten los demás valores del objeto.",
+        "Cualquier otra estructura, como un objeto individual o una lista de valores simples, no escribe nada. La línea de estado indica `No se ha guardado como CSV: CSV necesita una lista de registros (una matriz de objetos o de matrices).`"
+      ]
+    },
+    {
+      "h2": "Mediante Hoja de cálculo",
+      "paragraphs": [
+        "Para ver primero los registros como tabla, elige Archivo › Abrir con › Hoja de cálculo. La lista se abre como hoja y Archivo › Exportar CSV… la escribe como CSV con marca de orden de bytes, que Excel necesita para mostrar correctamente tildes y otros sistemas de escritura. Hoja de cálculo también acepta un objeto con una lista `rows` aunque contenga otras listas."
+      ]
+    }
+  ],
+  "related": [
+    "convert/csv-to-json",
+    "convert/json-to-xlsx",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/csv"
+  ]
+}

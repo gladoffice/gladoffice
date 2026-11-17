@@ -1,0 +1,74 @@
+{
+  "title": "Word-DOCX naar platte tekst TXT (UTF-8), gratis | GladOffice",
+  "description": "Sla Word-tekst op als UTF-8-.txt: één regel per alinea, tabelcellen gescheiden door tabs en verwijderingen weggelaten. In je browser.",
+  "h1": "DOCX naar TXT omzetten",
+  "lead": "Haal alleen de woorden uit een Word-document. De app Document schrijft een gewoon UTF-8-tekstbestand.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom DOCX naar TXT omzetten",
+    "text": "Platte tekst opent in elke editor en op elk systeem. Veel formulieren, databases, scripts, ondertiteltools en woordentellers gebruiken het. Het bevat geen verborgen opmaak of metadata."
+  },
+  "steps": [
+    {
+      "title": "Open je DOCX",
+      "text": "Druk op **Document openen** op deze pagina en open je `.docx` via Bestand › Openen… of door het naar het venster te slepen."
+    },
+    {
+      "title": "Opslaan als platte tekst",
+      "text": "Kies Bestand › Opslaan als…. Selecteer Platte tekst (.txt) bij **Opslaan als type**. Het dialoogvenster waarschuwt dat alleen tekst en basisstructuur behouden blijven."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Kies waar je het opslaat. Het tekstbestand wordt als kopie geschreven. Het tabblad blijft op je Word-document."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De tekst van elke alinea, kop en elk lijstitem, elk op één regel."
+    },
+    {
+      "text": "Tabellen, één regel per rij met tabs tussen de cellen, zodat je ze in een spreadsheet kunt plakken."
+    },
+    {
+      "text": "Regeleinden binnen een alinea."
+    },
+    {
+      "text": "Elk schrift en elke taal, gecodeerd als UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alle opmaak, afbeeldingen, kop- en voetteksten verdwijnen."
+    },
+    {
+      "text": "Bijgehouden verwijderingen worden weggelaten, zodat de tekst leest alsof alle wijzigingen zijn geaccepteerd."
+    },
+    {
+      "text": "Opsommingstekens en lijstnummers worden niet als tekens geschreven."
+    },
+    {
+      "text": "Regels eindigen met LF, het regeleinde van Linux en macOS. Kladblok op actuele Windows-versies leest dat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tekst met enige structuur",
+      "paragraphs": [
+        "Wil je koppen, lijsten en links als leesbare markeringen bewaren, sla dan op als Markdown. Zie [DOCX naar Markdown](convert/docx-to-md). Moeten lettertypen en vet behouden blijven maar moet het bestand eenvoudig zijn, zie dan [DOCX naar RTF](convert/docx-to-rtf)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Welke codering gebruikt het TXT-bestand?",
+      "a": "UTF-8 zonder bytevolgordemarkering, dat elke taal ondersteunt. Open de TXT in [Code & tekst](apps/text) en kies onder Opslaan met codering een andere codering om daarin op te slaan."
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/docx-to-rtf",
+    "convert/docx-to-html",
+    "formats/txt",
+    "formats/docx"
+  ]
+}

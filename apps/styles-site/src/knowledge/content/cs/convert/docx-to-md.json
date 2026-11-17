@@ -1,0 +1,78 @@
+{
+  "title": "Word DOCX na Markdown zdarma v prohlížeči | GladOffice",
+  "description": "Ulož Word jako Markdown s nadpisy, seznamy, tabulkami a bloky kódu. Pro README, wiki, statické weby a nástroje AI. Bez nahrávání.",
+  "h1": "Převod DOCX na Markdown",
+  "lead": "Převeď Word na čistý Markdown pro README, wiki nebo statický web.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět DOCX na Markdown",
+    "text": "Markdown je prostý text čitelný v každém editoru a vhodný pro správu verzí. Wiki, dokumentační weby, generátory statických webů a mnoho nástrojů AI přijímají Markdown, ale ne soubory Word."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor Word",
+      "text": "Stiskni **Otevřít Dokument** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.docx` do okna."
+    },
+    {
+      "title": "Ulož jako Markdown",
+      "text": "Zvol Soubor › Uložit jako…. V **Uložit jako typ** vyber Markdown (.md). Dialog upozorní, že formát zachovává jen text a základní strukturu."
+    },
+    {
+      "title": "Přečti upozornění",
+      "text": "Po uložení upozornění vypíše, co Markdown nemohl uchovat. Markdown je kopie; karta zůstane na dokumentu Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nadpisy, tučné písmo, kurzíva a odkazy."
+    },
+    {
+      "text": "Odrážkové a číslované seznamy včetně vnoření."
+    },
+    {
+      "text": "Tabulky jako tabulky Markdown s řádkem záhlaví."
+    },
+    {
+      "text": "Odstavce se stylem Citace ve Word jako blokové citace a po sobě jdoucí odstavce kódu jako jeden ohraničený blok kódu."
+    },
+    {
+      "text": "Samostatné rovnice jako LaTeX mezi značkami `$$`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Písma, barvy, velikosti, rozložení stránek, záhlaví a zápatí se nezachovají: Markdown pro ně nemá místo."
+    },
+    {
+      "text": "Tabulka se sloučenými buňkami nebo více odstavci v buňce se změní na jednoduchou tabulku Markdown: buňky už nejsou sloučené a z každé zůstane jen první odstavec. Upozornění po uložení tabulku uvede."
+    },
+    {
+      "text": "Obrázek, který Markdown nemůže vložit, se změní na alternativní text a upozornění to oznámí."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pokračuj v práci v Markdown",
+      "paragraphs": [
+        "Po Uložit jako aplikace Dokument dál upravuje Markdown jako formátovaný dokument a každé Uložit zapisuje Markdown. Pro zobrazení a úpravu zdroje otevři soubor v aplikaci [Kód a text](apps/text)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jaký Markdown soubor používá?",
+      "a": "Markdown s tabulkami a seznamy úkolů ve stylu GitHub, který čte většina editorů, wiki a služeb pro hostování kódu."
+    },
+    {
+      "q": "Co se stane s obrázky?",
+      "a": "Obrázek, který aplikace umí zapsat do souboru, se vloží jako data. Ostatní se změní na alternativní text a upozornění po uložení je vypíše."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/docx-to-html",
+    "convert/docx-to-txt",
+    "formats/md",
+    "formats/docx"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "title": "המרת Keynote ל-PowerPoint בחינם, ללא Mac | GladOffice",
+  "description": "המר קובצי Apple Keynote KEY ל-PowerPoint PPTX ב-Windows, Linux או Chromebook, בדפדפן. ללא Mac, העלאה או חשבון. שלבים ומגבלות.",
+  "h1": "המרת Keynote ל-PowerPoint",
+  "lead": "פתח קובץ Apple Keynote במחשב שאינו Mac ושמור אותו כמצגת PowerPoint.",
+  "app": "slides",
+  "why": {
+    "h2": "למה להמיר Keynote ל-PowerPoint",
+    "text": "Keynote פועל רק במכשירי Apple, ופורמט ה-`.key` שלו אינו מפורסם. אם מישהו שולח לך מצגת Keynote ואתה משתמש ב-Windows או ב-Linux, PPTX הוא הגרסה שאפשר לפתוח, לערוך ולהציג."
+  },
+  "steps": [
+    {
+      "title": "פתח את קובץ ה-Keynote",
+      "text": "לחץ על **פתיחת מצגת** בדף זה, ואז בחר קובץ › פתיחה ובחר את ה-`.key`. ממיר מסמכי Office קורא אותו ופותח עותק PowerPoint בשם הקובץ, שמסתיים ב-`.pptx`."
+    },
+    {
+      "title": "בדוק את השקופיות",
+      "text": "עבור על המצגת. הפס שמעל השקופיות מפרט מה העורך ייבא בקירוב."
+    },
+    {
+      "title": "שמור כ-PPTX",
+      "text": "לחץ על שמירה (Ctrl+S). השמירה הראשונה שואלת היכן וכותבת `.pptx`. קובץ ה-`.key` לעולם אינו משתנה."
+    }
+  ],
+  "kept": [
+    {
+      "text": "מה שמנגנון ייבוא Keynote של הממיר קורא: הממיר הוא LibreOffice שנבנה עבור הדפדפן, ומודול המצגות שלו כולל מסנן Keynote."
+    },
+    {
+      "text": "קובץ ה-`.key` המקורי שלך, ללא שינוי."
+    },
+    {
+      "text": "כל מה שתערוך לאחר מכן נשמר כ-PowerPoint XML תקני ש-Keynote, PowerPoint ו-Impress פותחים."
+    }
+  ],
+  "changes": [
+    {
+      "text": "הפורמט של Keynote אינו פומבי, ולכן הייבוא הוא שחזור. השווה את התוצאה למקור אם אפשר."
+    },
+    {
+      "text": "GladOffice אינו יכול לשמור בחזרה ל-`.key`."
+    },
+    {
+      "text": "גופנים שקיימים רק במכשירי Apple מוצגים בגופן דומה ושמותיהם מופיעים בפרטי הייבוא."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "אם יש לך Mac",
+      "paragraphs": [
+        "Keynote עצמו מייצא PowerPoint באמצעות קובץ › ייצוא אל › PowerPoint. זו ההמרה הנאמנה ביותר, משום ש-Keynote מכיר את הפורמט שלו. GladOffice מיועד למצב שבו אין לך מכשיר Apple בהישג יד."
+      ]
+    },
+    {
+      "h2": "Pages ו-Numbers",
+      "list": [
+        {
+          "text": "קובצי Apple Pages ו-Numbers עדיין אינם נפתחים; התמיכה בהם תגיע בגרסת Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "מה אם הקובץ אינו נפתח?",
+      "a": "אם הממיר אינו זמין כאן, או אינו יכול לקרוא את הקובץ הזה, היישום מודיע על כך. במקרה כזה הדרך היא לייצא מ-Keynote ב-Mac."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "title": "Converta GIF em PNG grátis no navegador, sem envio | GladOffice",
+  "description": "Converta GIF em PNG sem perdas no seu dispositivo. Mantém cores e transparência e exporta os quadros de um GIF animado como PNGs em um ZIP. Grátis, sem conta.",
+  "h1": "Converta GIF em PNG",
+  "lead": "Transforme um GIF em PNG com exatamente as mesmas cores.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter GIF em PNG",
+    "text": "PNG substituiu GIF em gráficos estáticos na web: também é sem perdas, costuma ser menor e comporta mais de 256 cores e transparência suave quando você edita a imagem. Converter um GIF estático em PNG permite continuar trabalhando nele sem as limitações do GIF."
+  },
+  "steps": [
+    {
+      "title": "Abra o GIF",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.gif`. Um GIF animado abre com uma camada por quadro, com o primeiro quadro embaixo."
+    },
+    {
+      "title": "Salve como PNG",
+      "text": "Para uma imagem, escolha Arquivo › Salvar como…, selecione **Imagem PNG (.png)** em **Tipo** e escolha onde salvar. Para todos os quadros de uma animação, escolha Arquivo › Exportar quadros…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada cor do GIF exatamente, pois PNG é sem perdas."
+    },
+    {
+      "text": "Pixels transparentes continuam transparentes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Um PNG contém uma imagem. Salvar como achata as camadas visíveis, então, em uma animação, você vê o quadro de cima sobre os inferiores onde ele é transparente. Oculte primeiro as outras camadas para salvar um quadro."
+    },
+    {
+      "text": "Exportar quadros… grava cada camada como `frame-001.png`, `frame-002.png` e assim por diante em um único ZIP. A temporização dos quadros do GIF não é preservada."
+    },
+    {
+      "text": "O PNG pode ser um pouco maior ou menor que o GIF, dependendo da imagem."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIFs animados",
+      "paragraphs": [
+        "PNG contém uma imagem, então uma animação não pode virar um único PNG. O app Imagem abre um GIF animado com cada quadro em uma camada própria: cada camada é a imagem inteira como aparece naquele quadro. **Arquivo › Exportar quadros…** salva todas as camadas como arquivos PNG numerados em um único ZIP.",
+        "O app Imagem também pode criar GIFs animados: cada camada visível vira um quadro, com intervalos de 100 ms, em repetição."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/bmp-to-png",
+    "formats/gif",
+    "formats/png"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "title": "Tukar TAR kepada ZIP percuma tanpa muat naik | GladOffice",
+  "description": "Tukar arkib TAR kepada ZIP dalam pelayar. Fail, folder, nama panjang dan tarikh kekal; ZIP dimampatkan. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar TAR kepada ZIP",
+  "lead": "Tukar arkib TAR daripada Linux atau macOS kepada ZIP dimampatkan yang mudah dibuka pada Windows dan dihantar.",
+  "app": "archive",
+  "why": {
+    "h2": "Mengapa tukar TAR kepada ZIP",
+    "text": "TAR berasal daripada Unix dan lazim pada Linux serta macOS. ZIP ialah format yang dijangka oleh kebanyakan pengguna Windows dan borang muat naik. TAR juga tidak dimampatkan, manakala ZIP dimampatkan."
+  },
+  "steps": [
+    {
+      "title": "Pilih TAR anda",
+      "text": "Tekan **Buka Arkib** pada halaman ini, kemudian pilih fail `.tar`, atau lepaskannya pada tetingkap GladOffice."
+    },
+    {
+      "title": "Simpan sebagai ZIP",
+      "text": "Pilih Fail › Simpan Sebagai dan pilih **Arkib ZIP (.zip)**."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Simpan ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap fail dan folder dengan laluannya, bait demi bait."
+    },
+    {
+      "text": "Laluan panjang daripada pengepala GNU dan pax."
+    },
+    {
+      "text": "Tarikh pengubahsuaian setiap fail, dari tahun 1980 dan seterusnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fail dimampatkan dengan Deflate, jadi ZIP biasanya lebih kecil daripada TAR."
+    },
+    {
+      "text": "Keizinan Unix, pemilik dan kumpulan tidak dikekalkan, jadi skrip boleh laksana kehilangan tanda boleh laksananya."
+    },
+    {
+      "text": "Pautan simbolik, pautan keras dan entri peranti ditinggalkan."
+    },
+    {
+      "text": "Laluan dibersihkan: tiada laluan mutlak atau `..`, dan aksara yang tidak dibenarkan Windows menjadi `_`."
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "Adakah terdapat had saiz?",
+      "a": "Ya. Satu fail boleh diekstrak kepada 500 MB dan semua fail bersama-sama kepada 2 GB. Fail melebihi had disenaraikan tetapi tidak boleh diekstrak, lalu ZIP tidak boleh ditulis."
+    }
+  ]
+}

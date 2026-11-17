@@ -1,0 +1,58 @@
+{
+  "title": "RTF kostenlos in DOCX umwandeln, Rich Text in Word | GladOffice",
+  "description": "Wandle Rich-Text-Dateien aus WordPad, TextEdit oder anderen Programmen im Browser in Word-DOCX um. Kostenlos, ohne Upload oder Konto.",
+  "h1": "RTF in DOCX umwandeln",
+  "lead": "Wandle eine Rich-Text-Format-Datei in ein Word-Dokument um.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum RTF in DOCX umwandeln?",
+    "text": "Viele Programme exportieren Briefe und Berichte als RTF, und WordPad und TextEdit speichern in diesem Format. RTF hat sich seit 2008 nicht geändert, speichert Bilder als langen Hexadezimaltext und unterstützt weniger Word-Funktionen. DOCX ist meist kleiner und das Format, das die meisten erwarten."
+  },
+  "steps": [
+    {
+      "title": "Die .rtf-Datei öffnen",
+      "text": "Drücke auf dieser Seite **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe die `.rtf`-Datei in das Fenster. Sie wird über den Dokumentkonverter geöffnet, der beim ersten Mal etwa 35 MB herunterlädt."
+    },
+    {
+      "title": "Als Word-Dokument speichern",
+      "text": "Wähle Datei › Speichern unter…. Wähle unter **Dateityp** Word-Dokument (.docx) und dann den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text mit Schriften, Größen, Fettdruck, Kursivschrift, Farben und Absatzformatierung, wie LibreOffice ihn aus RTF liest."
+    },
+    {
+      "text": "Tabellen und Bilder. In der DOCX werden Bilder als Bilddateien gespeichert, was die Datei meist deutlich verkleinert."
+    },
+    {
+      "text": "Die ursprüngliche `.rtf`, die unverändert bleibt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Von manchen Programmen in RTF eingebettete Objekte, etwa OLE-Objekte, können als Bild übernommen werden oder entfallen."
+    },
+    {
+      "text": "Der Konverter listet noch nicht auf, was nicht übernommen wurde."
+    },
+    {
+      "text": "Nach Speichern unter bearbeitet der Tab die DOCX, und der Rückgängig-Verlauf beginnt neu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF aus WordPad und TextEdit",
+      "paragraphs": [
+        "WordPad unter Windows und TextEdit unter macOS speichern formatierten Text als RTF. Diese Dateien enthalten einfache Formatierungen und lassen sich deshalb meist ohne sichtbare Änderungen in DOCX umwandeln."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

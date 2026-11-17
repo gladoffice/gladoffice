@@ -1,0 +1,92 @@
+{
+  "title": "Ubah PDF ke Word gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Jadikan PDF berkas Word yang bisa diedit di perangkatmu. Tabel, daftar, kolom, dan gambar dibangun ulang; halaman pindai dikenali. Gratis, tanpa unggahan.",
+  "h1": "Ubah PDF ke Word",
+  "lead": "Buat `.docx` yang bisa diedit dari PDF. Aplikasi PDF membangun ulang paragraf, tabel, dan daftar.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa mengubah PDF ke Word",
+    "text": "PDF dibuat untuk dibaca dan dicetak, bukan ditulis ulang. Saat perlu mengubah kontrak, memakai kembali laporan, atau memperbarui formulir lama, dokumen Word memungkinkan teks mengalir lagi ketika diedit."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF kamu",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF**, atau jatuhkan berkas `.pdf` ke jendela. PDF terlindungi meminta kata sandi dahulu."
+    },
+    {
+      "title": "Konversi ke Word",
+      "text": "Pilih Konversi › Ke Word (juga pada Beranda › Ekspor). Selama proses, kamu melihat halaman yang sedang dikonversi dan tombol Batal."
+    },
+    {
+      "title": "Simpan berkas Word",
+      "text": "Pilih lokasi penyimpanan `<name>.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks sebagai paragraf asli, dengan ukuran font, huruf tebal, garis bawah, coretan, dan sorotan."
+    },
+    {
+      "text": "Tabel, dengan atau tanpa batas, termasuk sel gabungan dan arsiran sel."
+    },
+    {
+      "text": "Daftar berpoin dan bernomor, sebagai daftar Word asli hingga tiga tingkat."
+    },
+    {
+      "text": "Halaman dengan dua kolom atau lebih, sesuai urutan baca."
+    },
+    {
+      "text": "Gambar, ditempatkan dalam teks atau mengambang di sampingnya."
+    },
+    {
+      "text": "Catatan kaki, header dan footer berulang, serta tautan web, sebagai catatan kaki, header, footer, dan hyperlink Word."
+    },
+    {
+      "text": "Teks Arab dan Ibrani dalam urutan benar, serta teks Tionghoa, Jepang, dan Korea tanpa spasi tambahan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Browser tidak bisa membaca font di komputermu, sehingga konverter mengasumsikan font Windows dan macOS umum. Font yang tidak ada di Word diganti dengan font berlebar huruf sama jika padanannya diketahui."
+    },
+    {
+      "text": "Pemisah baris dan halaman bisa jatuh di tempat berbeda dari PDF, karena Word menata ulang teks."
+    },
+    {
+      "text": "Nomor halaman yang dicetak di halaman dihapus; footer \"Halaman N dari M\" menjadi bidang nomor halaman."
+    },
+    {
+      "text": "Halaman pindai dikenali dengan OCR. Teks hasil pengenalan bisa diedit tetapi tidak mempertahankan tipografi asli, dan menggantikan gambar halaman tersebut."
+    },
+    {
+      "text": "Bidang formulir menjadi teks biasa: nilai terisi dipertahankan sebagai teks, bidang kosong tidak disertakan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PDF hasil pindai",
+      "paragraphs": [
+        "Ke Word menemukan halaman bergambar tanpa teks dan menjalankan OCR pada salinan sementara sebelum membuat Word. Fitur membaca bahasa Inggris dan bahasa antarmuka. Untuk dokumen dalam bahasa lain, jalankan Konversi › Kenali teks dahulu dan pilih bahasa di sana; halaman yang sudah memiliki teks dibiarkan apa adanya.",
+        "Halaman yang OCR-nya tidak menemukan kata mempertahankan gambarnya. Data OCR berasal dari situs GladOffice sendiri dan baru dimuat ketika halaman memerlukannya."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengonversi PDF yang dilindungi kata sandi?",
+      "a": "Ya, setelah membukanya dengan kata sandi. Berkas Word tidak memiliki kata sandi."
+    },
+    {
+      "q": "Bisakah saya mengonversi sebagian halaman saja?",
+      "a": "Ke Word selalu mengonversi seluruh PDF. Untuk beberapa halaman, simpan sebagai PDF baru dahulu melalui Halaman › Ekstrak, lalu konversi berkas itu."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-pptx",
+    "convert/pdf-to-txt",
+    "convert/docx-to-pdf",
+    "formats/pdf",
+    "formats/docx"
+  ]
+}

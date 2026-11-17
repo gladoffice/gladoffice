@@ -1,0 +1,54 @@
+{
+  "title": "PPTX를 ODP로 무료 변환, PowerPoint를 OpenDocument로 | GladOffice",
+  "description": "브라우저에서 PowerPoint PPTX를 LibreOffice Impress용 OpenDocument ODP로 변환하세요. 설치, 업로드, 계정이 필요 없습니다. 방법과 변경 사항을 확인하세요.",
+  "h1": "PPTX를 ODP로 변환",
+  "lead": "PowerPoint 프레젠테이션을 LibreOffice Impress가 사용하는 OpenDocument 형식으로 저장하세요.",
+  "app": "slides",
+  "why": {
+    "h2": "PPTX를 ODP로 변환하는 이유",
+    "text": "ODP는 OASIS 및 ISO 표준입니다. 일부 공공기관과 학교는 OpenDocument 파일을 요구하며 LibreOffice 사용자는 기본적으로 이 형식으로 작업합니다."
+  },
+  "steps": [
+    {
+      "title": "프레젠테이션 열기",
+      "text": "이 페이지의 **프레젠테이션 열기**를 누른 다음 파일 › 열기에서 `.pptx`를 선택하세요."
+    },
+    {
+      "title": "ODP로 다른 이름으로 저장",
+      "text": "파일 › 다른 이름으로 저장을 선택하고 파일 형식 목록에서 `.odp`를 고르세요. 목록에는 프레젠테이션이 변환된다는 주의가 표시됩니다."
+    },
+    {
+      "title": "저장 위치 선택",
+      "text": "변환기가 진행 상황을 표시하며 ODP를 기록합니다. 이후 저장은 계속 `.odp`로 기록합니다."
+    }
+  ],
+  "kept": [
+    {
+      "text": "GladOffice가 PowerPoint XML로 저장한 프레젠테이션을 LibreOffice 자체 내보내기로 ODP로 변환한 내용."
+    },
+    {
+      "text": "원본 `.pptx` 파일."
+    },
+    {
+      "text": "확장자가 `.odp`로 바뀐 파일 이름."
+    }
+  ],
+  "changes": [
+    {
+      "text": "브라우저에서 변환기가 기록할 수 있을 때만 `.odp`가 목록에 표시됩니다. 프레젠테이션을 여는 동안 한 번, 최대 5초간 가능 여부를 확인합니다."
+    },
+    {
+      "text": "PowerPoint와 OpenDocument는 슬라이드를 서로 다르게 기술하며 변환기는 옮기지 못한 내용을 아직 보고하지 않습니다."
+    },
+    {
+      "text": "처음에는 약 35 MB의 변환기를 다운로드합니다."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

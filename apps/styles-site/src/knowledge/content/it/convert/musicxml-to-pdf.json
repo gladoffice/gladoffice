@@ -1,0 +1,82 @@
+{
+  "title": "Converti MusicXML in spartiti PDF gratis | GladOffice",
+  "description": "Stampa MusicXML o MXL in PDF senza installare un programma di notazione. Lo spartito viene impaginato su A4 o Letter nel browser. Senza caricamenti.",
+  "h1": "Converti MusicXML in PDF",
+  "lead": "Crea un PDF stampabile da MusicXML o MXL senza installare un programma di notazione. GladOffice reimpagina lo spartito e scrive pagine vettoriali.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire MusicXML in PDF",
+    "text": "Gli spartiti vengono spesso condivisi in MusicXML, ma per stamparli o inviarli a un esecutore serve PDF. Senza un programma di notazione installato, non puoi aprire MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Apri lo spartito",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e seleziona il file `.musicxml` o `.mxl`. Per un MusicXML chiamato `.xml`, usa File › Importa…."
+    },
+    {
+      "title": "Controlla lo spartito",
+      "text": "Scorri lo spartito e leggi nel **Rapporto di conversione** ciò che è stato omesso. Puoi correggere note, titolo o compositore prima di stampare."
+    },
+    {
+      "title": "Esporta il PDF",
+      "text": "Scegli File › Esporta › Spartito PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Note, pause, voci, legature di valore, gruppi irregolari e note di abbellimento di ogni parte."
+    },
+    {
+      "text": "Segni di ritornello, prima e seconda volta, segno, coda e D.C. o D.S., stampati come scritti."
+    },
+    {
+      "text": "Dinamiche, forcelle, legature di frase, articolazioni, abbellimenti, segni del pedale, lettere di prova e indicazioni espressive."
+    },
+    {
+      "text": "Sigle degli accordi sopra il pentagramma e testi sotto, con trattini e linee di prolungamento."
+    },
+    {
+      "text": "Titolo e compositore dal file, in cima alla pagina 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "L'impaginazione è nuova: interruzioni di pagina e sistema, spaziatura, font e colori del file non vengono usati."
+    },
+    {
+      "text": "Le chiavi vengono scelte in base alle note di ogni pentagramma e gambi e travature sono disegnati dall'app."
+    },
+    {
+      "text": "Le note vengono scritte in base alla tonalità, quindi una grafia enarmonica come sol bemolle in una tonalità con diesis si stampa come fa diesis."
+    },
+    {
+      "text": "Diteggiatura, glissando e alcuni abbellimenti rari vengono omessi e il rapporto indica dove."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Formato pagina e dimensione del pentagramma",
+      "paragraphs": [
+        "Le pagine sono A4 oppure Letter dove lo usa la regione del browser, con margini di 15 mm e numero in fondo a ogni pagina. Un sistema non viene mai diviso tra due pagine.",
+        "Una melodia, uno spartito con accordi o una parte per pianoforte di uno o due pentagrammi usa pentagrammi di circa 5,3 mm. Partiture più grandi usano circa 3,7 mm, simili a una partitura completa stampata, così un brano di sei pentagrammi e 114 battute entra in sei pagine Letter."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso stampare una sola parte di una partitura completa?",
+      "a": "Elimina le altre tracce nella scheda **Tracce**, esporta il PDF, poi usa Annulla per ripristinarle."
+    },
+    {
+      "q": "Il testo nel PDF è ricercabile?",
+      "a": "Titolo, compositore, nomi dei pentagrammi e altre parole sono vero testo ricercabile e copiabile. I simboli musicali sono forme vettoriali, quindi il PDF non richiede un font musicale."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

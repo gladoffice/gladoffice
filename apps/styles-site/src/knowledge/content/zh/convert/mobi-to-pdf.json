@@ -1,0 +1,71 @@
+{
+  "title": "免费将MOBI转为PDF，无需上传，支持离线 | GladOffice",
+  "description": "在浏览器中将MOBI电子书转换为PDF：A5页面、可选择文本，每章另起一页，便于打印。免费，无需上传或账号。",
+  "h1": "MOBI转PDF",
+  "lead": "将MOBI电子书转换为固定A5页面的PDF，可打印、分享或在任何设备上阅读。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将MOBI转为PDF",
+    "text": "MOBI主要在Kindle和电子书App中打开。PDF可在所有浏览器、手机和电脑中打开，每次打印都保持相同页面。"
+  },
+  "steps": [
+    {
+      "title": "选择MOBI文件",
+      "text": "点击本页的**打开电子书**，选择`.mobi`文件，或将它拖放到GladOffice窗口中。"
+    },
+    {
+      "title": "另存为PDF",
+      "text": "选择文件 › 另存为，然后选择**PDF文档（.pdf）**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "保存PDF。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "所有章节按顺序保留，每章另起一页。"
+    },
+    {
+      "text": "文本保留为可选择、复制和搜索的真实文本。"
+    },
+    {
+      "text": "MOBI内嵌图像、标题、列表、粗体和斜体。"
+    },
+    {
+      "text": "PDF文档属性中的书名、作者和语言。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "不论MOBI原有要求如何，页面均为A5，使用Carlito字体和黑字白底。"
+    },
+    {
+      "text": "如果MOBI还包含较新的KF8部分，会使用该部分排版。"
+    },
+    {
+      "text": "每页存储为约192 dpi图像，并在上方叠加文本，因此PDF比MOBI大得多。"
+    },
+    {
+      "text": "没有PDF书签，也没有可点击链接。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "能打印MOBI电子书吗？",
+      "a": "先转换为PDF，再打印PDF。A5页面适合在A5纸张上打印，也可在A4或Letter上每张纸打印两页。"
+    },
+    {
+      "q": "为什么MOBI打不开？",
+      "a": "商店购买的电子书通常带有DRM，GladOffice不会移除，会显示“此书受DRM保护，无法打开”。"
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/azw3-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/mobi",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "title": "MusicXML na WAV za darmo, audio 16 lub 24 bity | GladOffice",
+  "description": "Renderuj MusicXML lub MXL do nieskompresowanego WAV w przeglądarce, cały miks lub partiami, do DAW lub wideo. Za darmo i bez wysyłania.",
+  "h1": "Konwersja MusicXML na WAV",
+  "lead": "Renderuj partyturę do nieskompresowanego audio do wideo, cyfrowej stacji roboczej lub CD. GladOffice wykonuje MusicXML własnymi instrumentami i zapisuje 16- lub 24-bitowy WAV.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować MusicXML na WAV",
+    "text": "Edytory wideo i stacje audio najlepiej pracują z nieskompresowanym WAV. Możesz później miksować, ciąć i kodować bez strat dekodowania i ponownego kodowania MP3."
+  },
+  "steps": [
+    {
+      "title": "Otwórz partyturę",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.musicxml` lub `.mxl`."
+    },
+    {
+      "title": "Ustaw miks",
+      "text": "Na karcie **Ścieżki** sprawdź instrument, poziom, panoramę i pogłos każdej partii. Aby renderować jedną, naciśnij jej **Solo**."
+    },
+    {
+      "title": "Eksport WAV",
+      "text": "Wybierz Plik › Eksportuj › WAV (16-bitowy)… lub WAV (24-bitowy)…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wykonanie partytury: dynamika, widełki, repetycje, zmiany tempa, pedał i ozdobniki."
+    },
+    {
+      "text": "Każda próbka renderowania, zaokrąglona do 16 lub 24 bitów, bez kompresji."
+    },
+    {
+      "text": "Pełne zakończenie do wybrzmienia ostatniej nuty i pogłosu."
+    },
+    {
+      "text": "To samo audio przy każdym eksporcie: plik renderuje się identycznie za każdym razem i na każdym urządzeniu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV to stereo 44,100 Hz."
+    },
+    {
+      "text": "Instrumenty to brzmienia syntezatora GladOffice, wybrane z instrumentu partii lub programu General MIDI, a w razie braku pianino elektryczne."
+    },
+    {
+      "text": "Słowa nie są śpiewane."
+    },
+    {
+      "text": "Poziom nie jest normalizowany; miękki limiter sumy utrzymuje szczyty w zakresie."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jeden plik na partię",
+      "paragraphs": [
+        "Do miksu w innym programie eksportuj partie osobno: ustaw solo, eksportuj WAV, potem solo następnej. Każdy plik zaczyna się od początku utworu, więc partie wyrównają się po umieszczeniu wszystkich w zerze.",
+        "Partie zachowują panoramę i pogłos z karty **Ścieżki**. Jeśli chcesz suche, wyśrodkowane partie, najpierw ustaw panoramę na środek i pogłos na zero."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wybrać 16 czy 24 bity?",
+      "a": "16 bitów to jakość CD i zgodność wszędzie. Wybierz 24 bity do zmiany poziomów lub dalszego przetwarzania."
+    },
+    {
+      "q": "Czy partia solo nadal ma pogłos innych?",
+      "a": "Nie. Gdy dowolna ścieżka ma solo, grają tylko ścieżki solo, a każda wysyła do pogłosu własny dźwięk."
+    },
+    {
+      "q": "Czy jest dołączony metronom?",
+      "a": "Nie. Metronom i odliczanie służą do odsłuchu w aplikacji i nie trafiają do eksportowanego audio."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-wav",
+    "convert/wav-to-mp3",
+    "formats/musicxml",
+    "formats/wav"
+  ]
+}

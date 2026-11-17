@@ -1,0 +1,78 @@
+{
+  "title": "Đổi ký âm ABC sang MusicXML miễn phí | GladOffice",
+  "description": "Chuyển ABC thành MusicXML cho MuseScore, Finale, Sibelius hoặc Dorico. Giữ nốt, hợp âm, lời ca và dấu lặp. Chạy trong trình duyệt, không tải lên.",
+  "h1": "Đổi ABC sang MusicXML",
+  "lead": "Đưa giai điệu từ ký âm ABC sang chương trình soạn nhạc. GladOffice đọc ABC và ghi bản nhạc MusicXML 4.0, kèm báo cáo những gì không chuyển được.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi ABC sang MusicXML",
+    "text": "Nhiều dân ca được chia sẻ dạng văn bản ABC nhưng chương trình soạn nhạc như MuseScore, Finale, Sibelius và Dorico không mở ABC. Tất cả đều nhập được MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp ABC",
+      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.abc`. Giai điệu đầu tiên trong tệp được mở."
+    },
+    {
+      "title": "Đọc báo cáo",
+      "text": "**Báo cáo chuyển đổi** liệt kê những gì được xấp xỉ hoặc bỏ qua, theo bè và ô nhịp."
+    },
+    {
+      "title": "Xuất MusicXML",
+      "text": "Chọn Tệp › Xuất › MusicXML…. Mở tệp `.musicxml` trong chương trình soạn nhạc."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nốt, hợp âm trong ngoặc, dấu nối, dấu luyến, chùm ba và chùm nốt khác, nốt hoa mỹ."
+    },
+    {
+      "text": "Dấu lặp, khung thay đổi lần một và hai, segno, coda, D.C., D.S. và Fine."
+    },
+    {
+      "text": "Ký hiệu hợp âm thành hòa âm MusicXML; lời ca từ dòng `w:` giữ các khổ, gạch nối và âm tiết ngân dài."
+    },
+    {
+      "text": "Sắc thái, dấu tăng giảm cường độ, cách nhấn nốt, dấu ngân, láy rền, láy ngắn và láy vòng."
+    },
+    {
+      "text": "Tiêu đề, tác giả, tốc độ, số chỉ nhịp, giọng và thay đổi trong giai điệu."
+    },
+    {
+      "text": "Mỗi bè `V:` thành một phần MusicXML riêng với nhạc cụ từ `%%MIDI program`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ giai điệu đầu của tệp nhiều giai điệu được chuyển đổi."
+    },
+    {
+      "text": "Các phần từ `P:` được triển khai theo thứ tự phát như `AABB`, không giữ nhãn phần."
+    },
+    {
+      "text": "Điệu thức như Rê Dorian được ghi với hóa biểu của giọng trưởng hoặc thứ tương ứng. Các nốt giữ nguyên."
+    },
+    {
+      "text": "Nốt phím đen được ghi bằng dấu thăng trong MusicXML nên Si giáng thành La thăng. Chương trình soạn nhạc có thể đổi cách viết đồng âm."
+    },
+    {
+      "text": "Ký hiệu hợp âm được đặt ở phách nguyên, văn bản ký hiệu giữ đúng như đã viết."
+    },
+    {
+      "text": "Chỉ thị định dạng, từ chỉ khóa nhạc, trường thông tin như `O:` và `R:`, ngón bấm, nốt láy cuộn (`~`) và dấu kéo vĩ bị bỏ."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tệp của tôi là tuyển tập nhiều giai điệu. Chuyển tất cả thế nào?",
+      "a": "Ứng dụng chỉ mở giai điệu đầu. Đặt từng giai điệu vào tệp riêng rồi chuyển lần lượt."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

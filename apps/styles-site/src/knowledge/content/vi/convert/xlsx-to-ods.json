@@ -1,0 +1,62 @@
+{
+  "title": "Đổi XLSX sang ODS miễn phí, OpenDocument | GladOffice",
+  "description": "Lưu sổ Excel thành bảng tính OpenDocument (.ods) cho LibreOffice hoặc yêu cầu ODF. Chạy trong trình duyệt qua LibreOffice, không tải lên.",
+  "h1": "Đổi XLSX sang ODS",
+  "lead": "Lưu sổ làm việc Excel ở định dạng mở OpenDocument. LibreOffice được biên dịch cho web ghi tệp `.ods`.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi XLSX sang ODS",
+    "text": "ODS là định dạng bảng tính OpenDocument, một tiêu chuẩn ISO và mặc định của LibreOffice Calc. Một số chính phủ, trường học và gói thầu công yêu cầu tệp OpenDocument; người dùng LibreOffice nhận kết quả tốt nhất với định dạng riêng của chương trình."
+  },
+  "steps": [
+    {
+      "title": "Mở sổ làm việc",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xlsx` vào cửa sổ."
+    },
+    {
+      "title": "Chọn ODS trong Lưu thành",
+      "text": "Chọn Tệp › Lưu thành…. Trong danh sách **Lưu dưới dạng**, chọn Bảng tính OpenDocument (.ods). Hộp thoại lưu ý bộ chuyển đổi tài liệu ghi định dạng này."
+    },
+    {
+      "title": "Lưu tệp",
+      "text": "Chọn nơi lưu. Lần đầu sẽ tải bộ chuyển đổi xuống (khoảng 35 MB). Sau đó thẻ làm việc trên `.ods` và Lưu tiếp tục ghi `.ods`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi trang tính cùng giá trị và công thức."
+    },
+    {
+      "text": "Định dạng ô, được LibreOffice chuyển sang định dạng riêng."
+    },
+    {
+      "text": "Tệp `.xlsx` gốc được giữ nguyên."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Một số định dạng có thể thay đổi: hộp thoại Lưu thành nêu điều đó với mọi định dạng bộ chuyển đổi ghi."
+    },
+    {
+      "text": "Tính năng Excel mà LibreOffice không có, như một số hàm mới hơn, có thể không được giữ."
+    },
+    {
+      "text": "Bộ chuyển đổi chưa liệt kê những gì không chuyển được."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khi ODS không có trong danh sách",
+      "paragraphs": [
+        "Ứng dụng chỉ liệt kê `.ods` khi bộ chuyển đổi ghi được định dạng này trên trang; việc kiểm tra diễn ra lúc mở sổ làm việc. Trang được phục vụ không kèm bộ chuyển đổi, hoặc trình duyệt không chạy được nó, chỉ hiển thị `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xlsx-to-xls",
+    "convert/xlsx-to-pdf",
+    "formats/ods",
+    "formats/xlsx"
+  ]
+}

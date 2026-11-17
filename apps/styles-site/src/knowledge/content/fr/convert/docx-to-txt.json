@@ -1,0 +1,74 @@
+{
+  "title": "Convertir Word DOCX en texte TXT gratuit, UTF-8 | GladOffice",
+  "description": "Enregistrez le texte Word en .txt UTF-8 : une ligne par paragraphe, cellules séparées par des tabulations, suppressions omises. Dans votre navigateur.",
+  "h1": "Convertir DOCX en TXT",
+  "lead": "Extrayez uniquement les mots d’un document Word. L’application Document écrit un fichier texte brut en UTF-8.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir DOCX en TXT",
+    "text": "Le texte brut s’ouvre dans tout éditeur et système. De nombreux formulaires, bases de données, scripts, outils de sous-titrage et compteurs de mots l’acceptent. Il ne contient ni mise en forme cachée ni métadonnées."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre DOCX",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis ouvrez votre `.docx` avec Fichier › Ouvrir… ou en le déposant dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez au format Texte brut",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type**, sélectionnez Texte brut (.txt). La boîte de dialogue avertit que seuls le texte et la structure de base sont conservés."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Choisissez l’emplacement. Le fichier texte est écrit comme copie ; l’onglet reste sur votre document Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le texte de chaque paragraphe, titre et élément de liste, à raison d’une ligne chacun."
+    },
+    {
+      "text": "Les tableaux, une ligne par rangée avec des tabulations entre cellules, pour pouvoir les coller dans un tableur."
+    },
+    {
+      "text": "Les sauts de ligne internes aux paragraphes."
+    },
+    {
+      "text": "Toutes les écritures et langues, encodées en UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "La mise en forme, les images, en-têtes et pieds de page disparaissent."
+    },
+    {
+      "text": "Les suppressions suivies sont omises : le texte se lit comme si toutes les modifications avaient été acceptées."
+    },
+    {
+      "text": "Les puces et numéros de listes ne sont pas écrits sous forme de caractères."
+    },
+    {
+      "text": "Les lignes se terminent par LF, la fin de ligne Linux et macOS, lue par le Bloc-notes des Windows actuels."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Du texte avec un peu de structure",
+      "paragraphs": [
+        "Pour garder les titres, listes et liens sous forme de marques lisibles, enregistrez plutôt en Markdown ; voir [DOCX vers Markdown](convert/docx-to-md). Pour garder les polices et le gras dans un fichier simple, voir [DOCX vers RTF](convert/docx-to-rtf)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quel encodage utilise le TXT ?",
+      "a": "UTF-8 sans marque d’ordre des octets, qui prend en charge toutes les langues. Pour un autre encodage, ouvrez le TXT dans [Code et texte](apps/text) et choisissez-en un dans Enregistrer avec l’encodage."
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/docx-to-rtf",
+    "convert/docx-to-html",
+    "formats/txt",
+    "formats/docx"
+  ]
+}

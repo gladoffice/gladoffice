@@ -1,0 +1,68 @@
+{
+  "title": "Word DOCX na PNG za darmo, obraz na stronę | GladOffice",
+  "description": "Zapisz każdą stronę Word jako ostry PNG 192 dpi w przeglądarce. Jedna strona daje PNG, więcej stron ZIP. Bez wysyłania.",
+  "h1": "Konwersja DOCX na PNG",
+  "lead": "Zamień każdą stronę Word na PNG do slajdów, witryn, czatu lub podglądu.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować DOCX na PNG",
+    "text": "Obraz strony pokazuje dokładnie jej wygląd w każdej aplikacji wyświetlającej obrazy: czacie, slajdzie, poście lub stronie. PNG zachowuje ostre krawędzie tekstu bez rozmycia JPEG."
+  },
+  "steps": [
+    {
+      "title": "Otwórz DOCX",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie i otwórz `.docx` przez Plik › Otwórz… lub upuść na okno."
+    },
+    {
+      "title": "Wyeksportuj strony",
+      "text": "Wybierz Plik › Eksportuj strony jako obrazy…. Aplikacja układa strony i rysuje każdą."
+    },
+    {
+      "title": "Zapisz wynik",
+      "text": "Wybierz miejsce zapisu. Dokument jednostronicowy daje `.png`; dłuższy daje ZIP nazwany `<document>-pages.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda strona zgodnie z podglądem, z nagłówkami, stopkami, numerami stron, obrazami i kolorem strony."
+    },
+    {
+      "text": "Rozmiar i orientacja papieru każdej strony przy 192 dpi: A4 daje około 1587 × 2245 pikseli."
+    },
+    {
+      "text": "Strony w kolejności, numerowane w nazwach: `<document>-01.png`, `<document>-02.png` itd."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tekst staje się częścią obrazu: nie można go zaznaczać, przeszukiwać ani edytować."
+    },
+    {
+      "text": "Linki nie są już klikalne."
+    },
+    {
+      "text": "Nie można wybrać pojedynczych stron ani innej rozdzielczości; każda strona jest zapisywana przy 192 dpi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Inne formaty obrazów",
+      "paragraphs": [
+        "Aby uzyskać strony JPG lub tylko wybrane, najpierw wyeksportuj PDF przez Plik › Eksportuj PDF, otwórz go w [aplikacji PDF](apps/pdf) i tam skonwertuj wybrane strony na obrazy. Zobacz [PDF na JPG](convert/pdf-to-jpg)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy tła są przezroczyste?",
+      "a": "Nie. Obraz pokazuje całą stronę wraz z kolorem papieru, białym, chyba że dokument ustawia inny."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/pdf-to-jpg",
+    "convert/docx-to-html",
+    "formats/png",
+    "formats/docx"
+  ]
+}

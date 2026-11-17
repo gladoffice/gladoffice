@@ -1,0 +1,65 @@
+{
+  "title": "CBZコミックをKindle用AZW3に変換 | GladOffice",
+  "description": "ブラウザーでCBZコミックや漫画をAZW3に変換し、ケーブルでKindleにコピーできます。画像1枚につき1ページ、表紙も保持。無料でアップロード不要です。",
+  "h1": "CBZをKindle用AZW3に変換",
+  "lead": "CBZコミックを、ケーブルでコピーするとKindleで開けるAZW3に変換します。画像1枚が1ページになります。",
+  "app": "ebook",
+  "why": {
+    "h2": "CBZをAZW3に変換する理由",
+    "text": "Kindle端末はCBZコミックを開けず、ケーブルでコピーしたEPUBも読めません。AZW3はケーブルでコピーしたファイルを読めるKindle形式です。"
+  },
+  "steps": [
+    {
+      "title": "CBZを選ぶ",
+      "text": "このページの**電子書籍を開く**を押し、`.cbz`を選ぶかGladOfficeのウィンドウにドロップします。"
+    },
+    {
+      "title": "AZW3で保存する",
+      "text": "「ファイル › 名前を付けて保存」で**Kindle電子書籍（.azw3）**を選びます。"
+    },
+    {
+      "title": "Kindleにコピーする",
+      "text": "KindleをUSBでコンピューターに接続し、`.azw3`をコピーします。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "すべてのページ画像をファイル名順に、1ページ1枚で保持します。"
+    },
+    {
+      "text": "JPEG、PNG、GIFのページをそのまま保持します。"
+    },
+    {
+      "text": "最初のページを表紙にし、ヘッダーにも表紙として指定します。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP、AVIF、BMPのページはPNGとして描き直すため、元より大きくなることがあります。描き直せないページは省略します。"
+    },
+    {
+      "text": "AZW3は固定レイアウトのコミックとして指定せず、1ページ1画像の通常の本として書き出します。"
+    },
+    {
+      "text": "タイトルにはCBZのファイル名を使い、目次には各ページのファイル名を並べます。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "一部のページがないのはなぜですか？",
+      "a": "拡張子が小文字の画像だけを使います。`PAGE01.JPG`のようなページは省略します。"
+    },
+    {
+      "q": "Kindle用にCBRを変換できますか？",
+      "a": "いいえ。CBRコミックはRARアーカイブで、GladOfficeは読み取れません。"
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

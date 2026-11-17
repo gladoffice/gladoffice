@@ -1,0 +1,63 @@
+{
+  "title": "Converti XLSX in XLS per vecchie versioni Excel | GladOffice",
+  "description": "Salva Excel in un file Excel 97-2003 .xls per vecchi software che non leggono .xlsx. Eseguito nel browser tramite LibreOffice. Gratis, senza caricamenti.",
+  "h1": "Converti XLSX in XLS",
+  "lead": "Salva una cartella di lavoro nel vecchio formato Excel 97–2003 per programmi e sistemi che accettano solo `.xls`. LibreOffice, compilato per il web, scrive il file.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire XLSX in XLS",
+    "text": "Alcuni vecchi programmi contabili, moduli di caricamento e macchinari leggono ancora solo il formato binario `.xls` usato da Excel prima del 2007. Per tutto il resto conserva `.xlsx`: contiene più righe e funzionalità recenti."
+  },
+  "steps": [
+    {
+      "title": "Apri la cartella di lavoro",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… o trascina il file `.xlsx` nella finestra."
+    },
+    {
+      "title": "Scegli XLS in Salva con nome",
+      "text": "Scegli File › Salva con nome…. Nell'elenco **Tipo file**, seleziona Cartella di lavoro Excel 97–2003 (.xls)."
+    },
+    {
+      "title": "Salva il file",
+      "text": "Scegli dove salvarlo. La prima volta si scarica il convertitore (circa 35 MB). La scheda lavora poi sul `.xls` e Salva continua a scrivere `.xls`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni foglio con i suoi valori e formule, in un vero file Excel 97 che si riapre."
+    },
+    {
+      "text": "La formattazione delle celle, scritta da LibreOffice nel vecchio formato."
+    },
+    {
+      "text": "Il `.xlsx` originale, che non viene modificato."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un foglio `.xls` contiene al massimo 65.536 righe e 256 colonne, quindi i dati oltre quei limiti non entrano."
+    },
+    {
+      "text": "Le funzioni aggiunte in Excel 2007 e successivi, come le matrici dinamiche, non funzionano nelle vecchie versioni di Excel."
+    },
+    {
+      "text": "Alcune formattazioni possono cambiare; la finestra Salva con nome indica che questo formato viene scritto dal convertitore di documenti."
+    },
+    {
+      "text": "Il convertitore non elenca ancora ciò che non ha potuto trasferire."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Perché XLS manca dall'elenco Salva con nome?",
+      "a": "L'app propone `.xls` solo se il convertitore di documenti può scriverlo su questa pagina. Interroga il convertitore mentre si apre la cartella di lavoro, per un massimo di 5 secondi."
+    }
+  ]
+}

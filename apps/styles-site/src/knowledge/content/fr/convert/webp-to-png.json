@@ -1,0 +1,55 @@
+{
+  "title": "Convertir WebP en PNG et garder la transparence | GladOffice",
+  "description": "Convertissez WebP en PNG sur votre appareil et gardez le fond transparent. Sortie sans perte, gratuit, sans compte. Modifications, animation et réponses.",
+  "h1": "Convertir WebP en PNG",
+  "lead": "Transformez un WebP en PNG qui garde son fond transparent sans perdre davantage d’informations.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir WebP en PNG",
+    "text": "Les logos, icônes et autocollants enregistrés depuis des sites sont souvent des WebP à fond transparent. PNG conserve cette transparence et s’ouvre dans presque tous les programmes, y compris les anciens éditeurs d’image et logiciels bureautiques qui ne lisent pas WebP."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier WebP",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.webp`. Les zones transparentes s’affichent sur un damier."
+    },
+    {
+      "title": "Enregistrez en PNG",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image PNG (.png)** dans **Type**, puis choisissez où l’enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La transparence, y compris les contours doux et semi-transparents."
+    },
+    {
+      "text": "Chaque pixel exactement tel que décodé du WebP. Un WebP sans perte devient un PNG identique ; un WebP avec perte conserve son aspect."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seule la première image d’un WebP animé s’ouvre : le PNG est donc une image fixe."
+    },
+    {
+      "text": "Le PNG est généralement plus gros que le WebP, souvent plusieurs fois pour les photos."
+    },
+    {
+      "text": "Les métadonnées du WebP (EXIF, XMP, profil colorimétrique) ne sont pas copiées."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG ou JPG à partir d’un WebP",
+      "paragraphs": [
+        "Choisissez PNG pour les graphismes, captures d’écran et tout élément transparent. Choisissez JPG pour les photos, où il donne un fichier bien plus petit : voir [WebP en JPG](convert/webp-to-jpg). JPG place les zones transparentes sur fond blanc."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

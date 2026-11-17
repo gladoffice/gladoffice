@@ -1,0 +1,83 @@
+{
+  "title": "Ubah MusicXML ke WAV gratis, audio 16 atau 24-bit | GladOffice",
+  "description": "Render partitur MusicXML atau MXL ke WAV tanpa kompresi di browser, seluruh campuran atau satu bagian per ekspor untuk DAW atau video. Gratis, tanpa unggahan.",
+  "h1": "Ubah MusicXML ke WAV",
+  "lead": "Render partitur menjadi audio tanpa kompresi untuk video, workstation audio digital, atau CD. GladOffice memainkan MusicXML dengan instrumen sendiri dan menulis WAV 16-bit atau 24-bit.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MusicXML ke WAV",
+    "text": "Editor video dan workstation audio bekerja paling baik dengan WAV tanpa kompresi. Kamu bisa mencampur, memotong, dan mengenkodenya nanti tanpa kehilangan akibat dekode dan pengodean ulang MP3."
+  },
+  "steps": [
+    {
+      "title": "Buka partitur",
+      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.musicxml` atau `.mxl`."
+    },
+    {
+      "title": "Atur campuran",
+      "text": "Di tab **Trek**, periksa instrumen, level, pan, dan reverberasi setiap bagian. Untuk merender satu bagian saja, tekan tombol **Solo**-nya."
+    },
+    {
+      "title": "Ekspor WAV",
+      "text": "Pilih Berkas › Ekspor › WAV (16-bit)… atau WAV (24-bit)…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Permainan partitur: dinamika, tanda crescendo dan diminuendo, pengulangan, perubahan tempo, pedal, dan ornamen."
+    },
+    {
+      "text": "Setiap sampel hasil render, dibulatkan ke 16 atau 24 bit, tanpa kompresi."
+    },
+    {
+      "text": "Bagian akhir lengkap, sampai not terakhir dan reverberasi memudar."
+    },
+    {
+      "text": "Audio sama pada setiap ekspor: berkas dirender identik setiap kali dan di setiap perangkat."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV berupa stereo pada 44,100 Hz."
+    },
+    {
+      "text": "Instrumen adalah suara synthesizer GladOffice, dipilih dari instrumen bagian atau program General MIDI, atau piano elektrik jika tidak ada."
+    },
+    {
+      "text": "Lirik tidak dinyanyikan."
+    },
+    {
+      "text": "Level tidak dinormalisasi; pembatas lunak master menjaga puncak tetap dalam rentang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Satu berkas per bagian",
+      "paragraphs": [
+        "Untuk pencampuran di program lain, ekspor setiap bagian sendiri: aktifkan solo, ekspor WAV, lalu aktifkan solo bagian berikutnya. Setiap berkas dimulai pada awal lagu, sehingga bagian sejajar ketika semuanya ditempatkan pada nol.",
+        "Bagian mempertahankan pan dan reverberasi dari tab **Trek**. Atur pan ke tengah dan reverberasi ke nol dahulu jika menginginkan bagian kering yang terpusat."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Sebaiknya memilih 16-bit atau 24-bit?",
+      "a": "16-bit berkualitas CD dan terbuka di mana saja. Pilih 24-bit jika akan mengubah level atau memproses audio lebih lanjut."
+    },
+    {
+      "q": "Apakah bagian solo masih memuat reverberasi bagian lain?",
+      "a": "Tidak. Jika ada trek solo, hanya trek solo yang dimainkan, dan setiap trek mengirim suaranya sendiri ke reverberasi."
+    },
+    {
+      "q": "Apakah trek klik disertakan?",
+      "a": "Tidak. Metronom dan hitungan awal hanya untuk didengar dalam aplikasi dan tidak ada dalam audio hasil ekspor."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-wav",
+    "convert/wav-to-mp3",
+    "formats/musicxml",
+    "formats/wav"
+  ]
+}

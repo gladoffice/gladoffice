@@ -1,0 +1,69 @@
+{
+  "title": "XLS na XLSX za darmo, z zachowaniem stylów | GladOffice",
+  "description": "Konwertuj stare Excel 97-2003 .xls na .xlsx w przeglądarce. Zachowaj style, scalone komórki i szerokości kolumn. Bezpłatnie, lokalnie, potem także offline.",
+  "h1": "Konwersja XLS na XLSX",
+  "lead": "Przenieś stary skoroszyt Excel 97–2003 do obecnego formatu. Konwersja używa LibreOffice przygotowanego dla przeglądarki.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować XLS na XLSX",
+    "text": "Format `.xls` kończy się na 65,536 wierszach i 256 kolumnach i nie ma miejsca na nowsze funkcje Excela. XLSX mieści milion wierszy, jest otwartym standardem i jest pewniej odczytywany przez inne programy oraz usługi internetowe."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik XLS",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.xls` w oknie. Za pierwszym razem aplikacja pobiera konwerter arkuszy (około 35 MB) i pokazuje postęp."
+    },
+    {
+      "title": "Wybierz Zapisz jako",
+      "text": "Wybierz Plik › Zapisz jako…. Na liście **Zapisz jako typ** wskaż Skoroszyt programu Excel (.xlsx)."
+    },
+    {
+      "title": "Zapisz nowy plik",
+      "text": "Wybierz miejsce zapisu. Karta otworzy się ponownie na `.xlsx`, a kolejne zapisy zachowają ten format."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy arkusz wraz z wartościami i formułami."
+    },
+    {
+      "text": "Style komórek, takie jak pogrubienie i wypełnienia, scalone komórki i szerokości kolumn, ponieważ plik odczytuje LibreOffice."
+    },
+    {
+      "text": "Twoje zmiany: możesz zmienić skoroszyt przed zapisaniem go jako `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Makra VBA w `.xls` nie są zachowywane, ponieważ `.xlsx` nie może zawierać makr."
+    },
+    {
+      "text": "Konwerter nie podaje jeszcze listy elementów, których nie udało się przenieść, więc po konwersji sprawdź wykresy i nietypowe formatowanie."
+    },
+    {
+      "text": "Gdy konwerter nie może działać, plik otwiera się jako nowy `.xlsx` tylko z wartościami, formułami i formatami dat, bez stylów."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O konwerterze",
+      "paragraphs": [
+        "Stare formaty Office są przetwarzane przez LibreOffice skompilowany do WebAssembly, dostarczany z własnej witryny GladOffice i uruchamiany w ukrytej ramce przeglądarki. Jest pobierany przy pierwszym zapotrzebowaniu, zachowywany przez przeglądarkę i odtąd działa offline. Pełna instalacja offline pobiera go z wyprzedzeniem.",
+        "Okno nad arkuszem pokazuje pobieranie i konwersję. Naciśnij Anuluj, aby zatrzymać."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xls-to-csv",
+    "convert/xlsx-to-xls",
+    "convert/ods-to-xlsx",
+    "convert/xlsb-to-xlsx",
+    "formats/xls"
+  ],
+  "faq": [
+    {
+      "q": "Czy po konwersji plik otworzy się w aktualnym Excelu?",
+      "a": "Tak. Każdy zapisany skoroszyt przechodzi kontrolę zgodności, która poprawia to, co Excel odrzuciłby lub naprawiał."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Converta CSV em Excel XLSX grátis, zeros mantidos | GladOffice",
+  "description": "Transforme CSV em pasta Excel no navegador. Detecta delimitador e caracteres, mantém códigos com zeros iniciais e abre um milhão de linhas.",
+  "h1": "Converta CSV em XLSX",
+  "lead": "Abra CSV como planilha, adicione fórmulas, formatação e gráficos e salve como pasta de trabalho Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por que converter CSV em XLSX",
+    "text": "CSV contém apenas valores. Depois de adicionar fórmulas, larguras de coluna, cores, filtros, gráficos ou outra planilha, você precisa de formato de pasta de trabalho para manter tudo. XLSX é usado por Excel e maioria dos programas de planilha."
+  },
+  "steps": [
+    {
+      "title": "Abra seu CSV",
+      "text": "Pressione **Abrir Planilha** nesta página, escolha Arquivo › Abrir… ou arraste o `.csv` para a janela. Delimitador e conjunto de caracteres são detectados automaticamente."
+    },
+    {
+      "title": "Escolha Salvar como",
+      "text": "Escolha Arquivo › Salvar como…. Na lista **Tipo**, selecione Pasta de trabalho do Excel (.xlsx)."
+    },
+    {
+      "title": "Salve a pasta de trabalho",
+      "text": "Escolha onde salvar. A aba reabre no novo `.xlsx`, e os próximos salvamentos vão para ele."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as linhas até 1,048,576 e colunas até 16,384, como no Excel."
+    },
+    {
+      "text": "Códigos com zeros iniciais (`007`), valores com sinal `+` e inteiros com mais de 15 dígitos permanecem texto em vez de virar números."
+    },
+    {
+      "text": "Números comuns, incluindo decimais e expoentes como `1.5e3`, viram números para cálculo."
+    },
+    {
+      "text": "Texto em conjuntos de caracteres antigos de chinês, japonês, coreano e idiomas da Europa Ocidental, lido como Unicode."
+    },
+    {
+      "text": "Campos entre aspas com vírgulas ou quebras de linha internas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Datas são lidas como texto, não como datas, mantendo a forma exata do arquivo."
+    },
+    {
+      "text": "Linhas após 1,048,576 e colunas após 16,384 não abrem; o app avisa na abertura."
+    },
+    {
+      "text": "Formatos numéricos de outras localidades, como `1.234,5`, permanecem texto."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ao salvar CSV que agora contém mais",
+      "paragraphs": [
+        "Se editar `.csv` e pressionar Salvar, o app grava CSV novamente. Quando há fórmulas, formatação ou outras planilhas, uma caixa pergunta antes: **Salvar como CSV** mantém apenas valores; **Salvar como .xlsx** salva a pasta de trabalho e reabre a aba nela.",
+        "Se sempre quiser CSV, marque **Não perguntar novamente** nessa caixa."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Qual tamanho de CSV posso converter?",
+      "a": "Até 1,048,576 linhas por planilha. Como referência, CSV de 45 MB com um milhão de linhas mostrou as primeiras células após 6 a 8 segundos no Chrome e foi salvo e reaberto."
+    },
+    {
+      "q": "Posso adicionar CSV a uma pasta de trabalho existente?",
+      "a": "Sim. Na pasta, selecione uma célula e escolha Dados › De Texto/CSV. Importa até 50,000 células na seleção."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

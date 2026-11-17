@@ -1,0 +1,79 @@
+{
+  "title": "MOBI를 EPUB으로 무료 변환, 브라우저에서 업로드 없이 | GladOffice",
+  "description": "내 기기에서 MOBI 전자책을 Kobo, Apple Books, 다른 리더용 EPUB으로 변환하세요. 장, 목차, 표지, 이미지를 유지합니다. 무료이며 계정이 필요 없습니다.",
+  "h1": "MOBI를 EPUB으로 변환",
+  "lead": "이전 Kindle MOBI 책을 거의 모든 다른 전자책 리더와 독서 앱에서 열 수 있는 EPUB으로 바꾸세요.",
+  "app": "ebook",
+  "why": {
+    "h2": "MOBI를 EPUB으로 변환하는 이유",
+    "text": "MOBI는 주로 Kindle에서 읽습니다. Kobo와 PocketBook 리더, Apple Books, Google Play Books, 대부분의 도서관 앱은 공개 전자책 표준인 EPUB을 요구합니다."
+  },
+  "steps": [
+    {
+      "title": "MOBI 선택",
+      "text": "이 페이지에서 **전자책 열기**를 누른 뒤 `.mobi` 파일을 선택하거나 GladOffice 창에 놓으세요. 변환 전에 올바르게 읽히는지 확인하세요."
+    },
+    {
+      "title": "EPUB으로 저장",
+      "text": "파일 › 다른 이름으로 저장에서 **EPUB 전자책(.epub)**을 선택하세요."
+    },
+    {
+      "title": "저장 위치 선택",
+      "text": "EPUB을 저장하세요."
+    }
+  ],
+  "kept": [
+    {
+      "text": "각 장의 텍스트, 이미지, 스타일."
+    },
+    {
+      "text": "EPUB 3 목차 페이지와 구형 리더용 EPUB 2 `toc.ncx`를 모두 갖춘 목차."
+    },
+    {
+      "text": "장 사이의 링크와 웹페이지 링크."
+    },
+    {
+      "text": "EPUB 2와 EPUB 3 리더가 모두 찾을 수 있게 선언한 표지."
+    },
+    {
+      "text": "제목, 저자, 언어, 식별자, 출판사, 설명, 날짜."
+    }
+  ],
+  "changes": [
+    {
+      "text": "더 새로운 KF8 부분도 포함한 MOBI 파일은 최신 레이아웃이 있는 KF8 부분에서 변환합니다."
+    },
+    {
+      "text": "책의 각 섹션은 EPUB 안의 별도 장 파일이 됩니다."
+    },
+    {
+      "text": "스크립트, 양식, 오디오, 동영상은 제거합니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "만들어지는 EPUB 형식",
+      "paragraphs": [
+        "GladOffice는 자체 작성기로 EPUB 3을 씁니다. 압축하지 않은 `mimetype` 파일을 맨 앞에 넣고 컨테이너, 책의 세부 정보를 담은 패키지, 목차 페이지, 장별 파일을 포함합니다. 패키지의 파일 목록, 읽기 순서, 목차 페이지가 일치하며 모든 장을 나열합니다."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MOBI 파일이 열리지 않는 이유는 무엇인가요?",
+      "a": "스토어에서 구매한 대부분의 MOBI 책에는 DRM이 있으며 GladOffice는 이를 제거하지 않습니다. \"이 책은 DRM으로 보호되어 있어 열 수 없습니다\"라고 표시됩니다. 손상된 파일에는 \"이 책을 읽을 수 없습니다\"라고 표시합니다."
+    },
+    {
+      "q": "인터넷 이미지도 유지하나요?",
+      "a": "아니요. GladOffice는 책이 가리키는 웹 자료를 가져오지 않습니다. MOBI 안의 이미지는 유지하며 온라인으로 연결된 이미지는 제외합니다."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/fb2-to-epub",
+    "convert/mobi-to-azw3",
+    "convert/mobi-to-pdf",
+    "formats/mobi",
+    "formats/epub"
+  ]
+}

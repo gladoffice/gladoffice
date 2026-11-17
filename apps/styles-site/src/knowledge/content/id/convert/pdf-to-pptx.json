@@ -1,0 +1,74 @@
+{
+  "title": "Ubah PDF ke PowerPoint gratis dan bisa diedit | GladOffice",
+  "description": "Jadikan tiap halaman PDF slide PowerPoint yang bisa diedit di perangkatmu. Kotak teks, tabel, dan bentuk tetap bisa diedit. Gratis, di browser, tanpa unggahan.",
+  "h1": "Ubah PDF ke PowerPoint",
+  "lead": "Buat presentasi `.pptx` dari PDF, satu slide per halaman, dengan teks yang bisa diedit.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa mengubah PDF ke PowerPoint",
+    "text": "Presentasi sering dibagikan sebagai PDF. Saat perlu mempresentasikan lagi, memperbarui angka, atau memakai kembali beberapa halaman dalam presentasimu, kamu memerlukannya kembali sebagai slide."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF kamu",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF**, atau jatuhkan berkas `.pdf` ke jendela."
+    },
+    {
+      "title": "Konversi ke PowerPoint",
+      "text": "Pilih Konversi › Ke PowerPoint. Kamu melihat halaman yang sedang dikonversi, dan bisa membatalkan."
+    },
+    {
+      "title": "Simpan presentasi",
+      "text": "Pilih lokasi penyimpanan `<name>.pptx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu slide per halaman, dan ukuran slide sama dengan ukuran halaman. Halaman potret menghasilkan slide potret."
+    },
+    {
+      "text": "Setiap blok teks menjadi kotak teks tersendiri pada posisi semula di halaman."
+    },
+    {
+      "text": "Tabel menjadi tabel PowerPoint asli, dengan sel gabungan dan isian."
+    },
+    {
+      "text": "Bentuk berisi, termasuk yang membulat, menjadi bentuk PowerPoint di belakang teks."
+    },
+    {
+      "text": "Gambar pada halaman."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman berukuran berbeda dari yang pertama diskalakan ke ukuran halaman pertama dan dipusatkan, karena presentasi memiliki satu ukuran slide."
+    },
+    {
+      "text": "Halaman pindai dikenali dengan OCR, dan teks menggantikan gambar halaman. Halaman yang OCR-nya tidak menemukan kata tetap menjadi satu gambar sepenuh slide."
+    },
+    {
+      "text": "Font dicocokkan dengan font Windows dan macOS umum, sehingga teks bisa sedikit lebih lebar atau sempit daripada PDF."
+    },
+    {
+      "text": "Animasi, transisi, dan catatan pembicara tidak ada dalam PDF, sehingga presentasi juga tidak memilikinya."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah berfungsi pada PDF hasil pindai?",
+      "a": "Ya. Ke PowerPoint menjalankan OCR pada salinan halaman pindai dan menempatkan teks dalam kotak teks yang bisa diedit. Fitur membaca bahasa Inggris dan bahasa antarmuka; untuk bahasa lain, jalankan Konversi › Kenali teks dahulu."
+    },
+    {
+      "q": "Bisakah saya mengonversi beberapa halaman saja?",
+      "a": "Ke PowerPoint mengonversi seluruh PDF. Simpan halaman yang diperlukan sebagai PDF baru melalui Halaman › Ekstrak dahulu, lalu konversi berkas itu."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

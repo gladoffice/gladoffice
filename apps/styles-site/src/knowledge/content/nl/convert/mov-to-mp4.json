@@ -1,0 +1,74 @@
+{
+  "title": "MOV gratis naar MP4 omzetten, zonder upload | GladOffice",
+  "description": "Zet iPhone- en Mac-MOV op je apparaat om naar MP4. Bij de hele video wordt beeld gekopieerd, niet opnieuw gecodeerd. Gratis, zonder upload of account.",
+  "h1": "MOV naar MP4 omzetten",
+  "lead": "Sla QuickTime-MOV op als MP4 die meer apps en websites accepteren.",
+  "app": "video",
+  "why": {
+    "h2": "Waarom MOV naar MP4 omzetten",
+    "text": "iPhones en de Mac-schermrecorder slaan video op als MOV. MP4 bevat dezelfde soorten video, maar meer programma's, telefoons en uploadformulieren accepteren de extensie `.mp4`."
+  },
+  "steps": [
+    {
+      "title": "Kies je MOV",
+      "text": "Druk op **Video openen** op deze pagina en kies het `.mov`-bestand. Het opent en speelt in de app Video. Je kunt het bestand ook naar het GladOffice-venster slepen."
+    },
+    {
+      "title": "Markeer eventueel een deel",
+      "text": "Druk op **Begin instellen** en **Einde instellen** op de juiste momenten om alleen een deel te bewaren. Zonder selectie wordt de hele video opgeslagen."
+    },
+    {
+      "title": "Opslaan als MP4",
+      "text": "Kies Bestand › Opslaan als, selecteer **MP4-video (.mp4)** bij Opslaan als type en kies waar je het opslaat. Het tabblad blijft op je MOV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De beeldafmetingen van de video."
+    },
+    {
+      "text": "Bij de hele video: H.264- of H.265-beeld en AAC-geluid, ongewijzigd gekopieerd zonder verlies."
+    },
+    {
+      "text": "Het geluidsspoor, gekopieerd of opnieuw gecodeerd om in MP4 te passen."
+    },
+    {
+      "text": "De duur van de video of het gemarkeerde deel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een deel dat niet exact op een sleutelframe begint, wordt opnieuw gecodeerd als H.264, met wat kwaliteitsverlies."
+    },
+    {
+      "text": "In een browser zonder WebCodecs wordt de video tijdens het afspelen opgenomen. Opslaan duurt even lang als de video en het beeld wordt opnieuw gecodeerd."
+    },
+    {
+      "text": "Een H.265 (HEVC)-MOV blijft H.265 in de MP4 en speelt dus alleen waar H.265 afspeelt."
+    },
+    {
+      "text": "MP4 wordt alleen aangeboden als je browser H.264 kan coderen, zelfs als het beeld wordt gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De MOV moet eerst afspeelbaar zijn",
+      "paragraphs": [
+        "De app Video zet om wat je browser kan afspelen. Een MOV met een codec die je browser niet decodeert, zoals H.265 in sommige browsers of Apple ProRes, toont ‘Deze video kan niet in deze browser worden afgespeeld’ en kan daar niet worden omgezet. Probeer hetzelfde bestand in een andere browser of op het apparaat waarmee het is opgenomen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom staat MP4 niet in de lijst Opslaan als?",
+      "a": "Je browser heeft geen H.264-encoder die de pagina kan gebruiken. De app Video controleert dit bij het openen en toont alleen wat ze kan schrijven. Probeer een andere browser of sla op als WebM."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "convert/mp4-to-mp3",
+    "formats/mov",
+    "formats/mp4"
+  ]
+}

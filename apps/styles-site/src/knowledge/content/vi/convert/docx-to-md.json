@@ -1,0 +1,78 @@
+{
+  "title": "Đổi Word DOCX sang Markdown miễn phí | GladOffice",
+  "description": "Lưu Word thành Markdown có tiêu đề, danh sách, bảng và khối mã. Dùng cho README, wiki, trang tĩnh và công cụ AI. Không tải lên.",
+  "h1": "Đổi DOCX sang Markdown",
+  "lead": "Chuyển Word thành Markdown gọn gàng cho README, wiki hoặc trang tĩnh.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi DOCX sang Markdown",
+    "text": "Markdown là văn bản thuần đọc được trong mọi trình soạn thảo và phù hợp quản lý phiên bản. Wiki, trang tài liệu, trình tạo trang tĩnh và nhiều công cụ AI nhận Markdown nhưng không nhận tệp Word."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp Word",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.docx` vào cửa sổ."
+    },
+    {
+      "title": "Lưu thành Markdown",
+      "text": "Chọn Tệp › Lưu thành…. Trong **Lưu dưới dạng**, chọn Markdown (.md). Hộp cảnh báo định dạng chỉ giữ văn bản và cấu trúc cơ bản."
+    },
+    {
+      "title": "Đọc ghi chú",
+      "text": "Sau khi lưu, thông báo liệt kê những gì Markdown không chứa được. Tệp Markdown là bản sao; thẻ vẫn ở tài liệu Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tiêu đề, chữ đậm, nghiêng và liên kết."
+    },
+    {
+      "text": "Danh sách dấu đầu dòng và đánh số cùng các cấp lồng nhau."
+    },
+    {
+      "text": "Bảng dưới dạng bảng Markdown có hàng tiêu đề."
+    },
+    {
+      "text": "Đoạn theo kiểu Trích dẫn của Word thành khối trích dẫn; các đoạn mã liên tiếp thành một khối mã có hàng rào."
+    },
+    {
+      "text": "Phương trình hiển thị riêng thành LaTeX giữa dấu `$$`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Phông, màu, cỡ, bố trí trang, đầu và chân trang không được giữ: Markdown không có chỗ cho chúng."
+    },
+    {
+      "text": "Bảng có ô gộp hoặc ô chứa nhiều đoạn thành bảng Markdown đơn giản: ô không còn gộp, chỉ giữ đoạn đầu mỗi ô. Thông báo sau khi lưu nêu tên bảng."
+    },
+    {
+      "text": "Ảnh Markdown không thể nhúng thành văn bản thay thế; ghi chú sẽ nêu rõ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tiếp tục làm việc với Markdown",
+      "paragraphs": [
+        "Sau Lưu thành, ứng dụng Tài liệu tiếp tục sửa Markdown dưới dạng tài liệu có định dạng, mỗi lần Lưu ghi Markdown. Muốn xem và sửa nguồn, mở tệp trong [Mã & Văn bản](apps/text)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tệp dùng loại Markdown nào?",
+      "a": "Markdown với bảng và danh sách công việc kiểu GitHub, được hầu hết trình soạn thảo, wiki và dịch vụ lưu mã đọc."
+    },
+    {
+      "q": "Ảnh của tôi sẽ ra sao?",
+      "a": "Ảnh ứng dụng ghi được vào tệp được nhúng dạng dữ liệu. Ảnh không ghi được thành văn bản thay thế, được liệt kê trong thông báo sau khi lưu."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/docx-to-html",
+    "convert/docx-to-txt",
+    "formats/md",
+    "formats/docx"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "Word DOCX kostenlos in Markdown umwandeln | GladOffice",
+  "description": "Speichere Word als Markdown mit Überschriften, Listen, Tabellen und Codeblöcken. Für READMEs, Wikis, statische Websites und KI-Werkzeuge. Ohne Upload.",
+  "h1": "DOCX in Markdown umwandeln",
+  "lead": "Wandle ein Word-Dokument in sauberes Markdown für eine README, ein Wiki oder eine statische Website um.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum DOCX in Markdown umwandeln",
+    "text": "Markdown ist Klartext, bleibt in jedem Editor lesbar und eignet sich für Versionsverwaltung. Wikis, Dokumentationsseiten, Generatoren statischer Websites und viele KI-Werkzeuge nehmen Markdown an, aber keine Word-Dateien."
+  },
+  "steps": [
+    {
+      "title": "Word-Datei öffnen",
+      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe die `.docx`-Datei auf das Fenster."
+    },
+    {
+      "title": "Als Markdown speichern",
+      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** Markdown (.md). Der Dialog warnt, dass nur Text und Grundstruktur erhalten bleiben."
+    },
+    {
+      "title": "Hinweise lesen",
+      "text": "Nach dem Speichern listet ein Hinweis auf, was Markdown nicht aufnehmen konnte. Die Markdown-Datei ist eine Kopie; der Tab bleibt beim Word-Dokument."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Überschriften, Fett- und Kursivschrift sowie Links."
+    },
+    {
+      "text": "Aufzählungen und nummerierte Listen mit ihrer Verschachtelung."
+    },
+    {
+      "text": "Tabellen als Markdown-Tabellen mit Kopfzeile."
+    },
+    {
+      "text": "Absätze mit Words Formatvorlage Zitat als Blockzitate; aufeinanderfolgende Codeabsätze als ein abgegrenzter Codeblock."
+    },
+    {
+      "text": "Abgesetzte Gleichungen als LaTeX zwischen `$$`-Zeichen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Schriften, Farben, Größen, Seitenlayout sowie Kopf- und Fußzeilen entfallen: Markdown bietet dafür keinen Platz."
+    },
+    {
+      "text": "Eine Tabelle mit verbundenen Zellen oder mehreren Absätzen pro Zelle wird zur einfachen Markdown-Tabelle: Zellen sind nicht mehr verbunden, und nur ihr jeweils erster Absatz bleibt. Der Hinweis nach dem Speichern nennt die Tabelle."
+    },
+    {
+      "text": "Ein Bild, das Markdown nicht einbetten kann, wird durch seinen Alternativtext ersetzt; der Hinweis meldet dies."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "In Markdown weiterarbeiten",
+      "paragraphs": [
+        "Nach Speichern unter bearbeitet die Dokument-App Markdown weiter als formatiertes Dokument; jedes Speichern schreibt Markdown. Öffne die Datei in [Code & Text](apps/text), um den Quelltext zu sehen und zu bearbeiten."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Welche Markdown-Variante verwendet die Datei?",
+      "a": "Markdown mit Tabellen und Aufgabenlisten im GitHub-Stil, das die meisten Editoren, Wikis und Codeplattformen lesen."
+    },
+    {
+      "q": "Was passiert mit meinen Bildern?",
+      "a": "Bilder, die die App in die Datei schreiben kann, werden als Daten eingebettet. Andere werden zu Alternativtext; der Hinweis nach dem Speichern listet sie auf."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/docx-to-html",
+    "convert/docx-to-txt",
+    "formats/md",
+    "formats/docx"
+  ]
+}

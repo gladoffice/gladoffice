@@ -1,0 +1,70 @@
+{
+  "title": "FB2 na PDF zdarma, bez nahrávání a účtu | GladOffice",
+  "description": "Převeď FictionBook (FB2) na PDF v prohlížeči: stránky A5, označitelná latinka i cyrilice, poznámky na konci. Zdarma, bez nahrávání, offline.",
+  "h1": "Převod FB2 na PDF",
+  "lead": "Převeď knihu FB2 na PDF, které se otevře na každém zařízení a vytiskne s pevnými stránkami A5.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět FB2 na PDF",
+    "text": "Mimo aplikace pro e-knihy otevírá FB2 jen málo programů. PDF se otevře všude, zachová stránky při tisku a snadno je pošleš někomu bez čtečky e-knih."
+  },
+  "steps": [
+    {
+      "title": "Vyber FB2",
+      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.fb2`, nebo jej přetáhni do okna GladOffice. `.fb2.zip` nejprve rozbal v [aplikaci Archiv](apps/archive)."
+    },
+    {
+      "title": "Ulož jako PDF",
+      "text": "Zvol Soubor › Uložit jako a vyber **Dokument PDF (.pdf)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "Ulož PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý oddíl jako kapitola začínající na nové stránce s názvy, motty a básněmi."
+    },
+    {
+      "text": "Poznámky jako samostatná část na konci."
+    },
+    {
+      "text": "Obrázky uložené uvnitř FB2."
+    },
+    {
+      "text": "Označitelný text v Carlito, písmu s latinkou, řeckými znaky a cyrilicí."
+    },
+    {
+      "text": "Název, autoři a jazyk ve vlastnostech PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Stránky jsou A5, černě na bílém. Odstavec se místo rozdělení přesune celý na další stránku, pokud není vyšší než stránka."
+    },
+    {
+      "text": "Anotace, žánry a další údaje z titulního bloku FB2 se netisknou."
+    },
+    {
+      "text": "Odkazy na poznámky v PDF nejsou klikatelné a záložky PDF chybí."
+    },
+    {
+      "text": "Každá stránka je také obrázkem přibližně při 192 dpi, takže PDF je mnohem větší než FB2."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Zobrazí se cyrilice správně?",
+      "a": "Ano. Kódová stránka FB2, například windows-1251, se čte z prvního řádku a PDF je sázeno písmem Carlito s cyrilicí."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-epub",
+    "convert/epub-to-pdf",
+    "convert/mobi-to-pdf",
+    "convert/azw3-to-pdf",
+    "formats/fb2",
+    "formats/pdf"
+  ]
+}

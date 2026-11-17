@@ -1,0 +1,75 @@
+{
+  "title": "Converta YAML em JSON grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme YAML em JSON com âncoras resolvidas e ordem das chaves mantida. Grátis, no navegador, sem envio. Comentários, datas e arquivos com vários documentos.",
+  "h1": "Converta YAML em JSON",
+  "lead": "Transforme configurações ou dados YAML em JSON para API, script ou ferramenta que só lê JSON.",
+  "app": "text",
+  "why": {
+    "h2": "Por que converter YAML em JSON",
+    "text": "JSON é lido por toda linguagem de programação e maioria das ferramentas web sem biblioteca extra. Converter também mostra exatamente o significado do YAML: quais valores são números, quais são texto e o que cada alias representa."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo YAML",
+      "text": "Pressione **Abrir Código e texto** nesta página, escolha Arquivo › Abrir… e selecione o `.yaml` ou `.yml` ou arraste-o para a janela."
+    },
+    {
+      "title": "Salve como JSON",
+      "text": "Escolha Arquivo › Salvar como… e **JSON (.json)** na lista Tipo."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "O JSON é gravado como novo arquivo; a aba continua no seu YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos os mapeamentos, listas e valores, com a ordem das chaves."
+    },
+    {
+      "text": "Números, `true`, `false` e `null` (também escrito `~`). Números hexadecimais e octais viram seus valores decimais."
+    },
+    {
+      "text": "Âncoras e aliases: cada `*alias` é substituído por uma cópia completa do que sua `&anchor` contém."
+    },
+    {
+      "text": "JSON indentado por dois espaços."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Comentários se perdem, pois JSON não tem comentários."
+    },
+    {
+      "text": "Datas como `2024-01-02` continuam texto. `yes`, `no`, `on` e `off` também continuam texto, não verdadeiro ou falso, conforme YAML 1.2."
+    },
+    {
+      "text": "`.inf` e `.nan` viram `null`, pois JSON não os comporta."
+    },
+    {
+      "text": "Um arquivo com vários documentos separados por `---` não é convertido. A linha de status informa e indica a linha."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vários documentos em um arquivo",
+      "paragraphs": [
+        "Manifestos Kubernetes costumam conter vários documentos separados por linhas `---`. JSON tem um valor por arquivo, então a conversão recusa esse arquivo em vez de manter só um documento. Copie cada documento para um arquivo próprio e converta cada um. Um único `---` bem no início é aceito."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-yaml",
+    "convert/yaml-to-toml",
+    "convert/toml-to-json",
+    "formats/yaml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "O que acontece se meu YAML tiver erro?",
+      "a": "Nada é gravado. A linha de status informa `Não salvo como JSON:` com a mensagem do analisador e a linha onde parou."
+    }
+  ]
+}

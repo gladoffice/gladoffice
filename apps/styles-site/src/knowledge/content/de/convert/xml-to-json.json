@@ -1,0 +1,81 @@
+{
+  "title": "XML kostenlos im Browser in JSON umwandeln | GladOffice",
+  "description": "Wandle XML in JSON um: Attribute als @name-Schlüssel, wiederholte Elemente als Arrays. Kostenlos, ohne Upload. Genaue Zuordnungsregeln und ausgelassene Inhalte.",
+  "h1": "XML in JSON umwandeln",
+  "lead": "Wandle eine XML-Datei, einen Feed oder Export in JSON für ein Skript oder eine Web-App um. Die Zuordnung folgt den unten gezeigten festen Regeln.",
+  "app": "text",
+  "why": {
+    "h2": "Warum XML in JSON umwandeln?",
+    "text": "Viele ältere Systeme, Feeds und Exporte erzeugen XML, während die meisten Web-APIs und JavaScript-Code mit JSON arbeiten. Das Umwandeln erspart dir, den XML-Baum im Code zu durchlaufen."
+  },
+  "steps": [
+    {
+      "title": "Deine XML-Datei öffnen",
+      "text": "Drücke auf dieser Seite **Code & Text öffnen**, wähle Datei › Öffnen… und die `.xml`-Datei, oder ziehe sie in das Fenster."
+    },
+    {
+      "title": "Als JSON speichern",
+      "text": "Wähle Datei › Speichern unter… und dann **JSON (.json)** in der Liste Dateityp."
+    },
+    {
+      "title": "Den Speicherort wählen",
+      "text": "Die JSON wird als neue Datei geschrieben; der Tab bleibt bei deiner XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Das Wurzelelement als einziger Schlüssel des JSON-Objekts."
+    },
+    {
+      "text": "Attribute als mit `@` beginnende Schlüssel: Aus `id=\"1\"` wird `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Kindelemente nach Namen. Gleichnamige Elemente werden zu einem Array."
+    },
+    {
+      "text": "Text als einfache Zeichenfolge bei einem reinen Textelement oder als `#text` neben Attributen und Kindern."
+    },
+    {
+      "text": "CDATA-Abschnitte als Teil des Elementtexts."
+    },
+    {
+      "text": "Namensraumpräfixe in Namen wie `dc:title` sowie `xmlns`-Attribute als `@xmlns`-Schlüssel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jeder Wert ist eine Zeichenfolge. Aus `<count>3</count>` wird `\"3\"`, nicht die Zahl 3."
+    },
+    {
+      "text": "Kommentare, Verarbeitungsanweisungen und die Dokumenttypdeklaration entfallen."
+    },
+    {
+      "text": "Leerzeichen und Zeilenumbrüche am Anfang und Ende von Text werden entfernt."
+    },
+    {
+      "text": "Bei gemischtem Inhalt, etwa einem Absatz mit `<b>`, werden Textteile zu einem `#text` verbunden; ihre Position zwischen den Kindelementen geht verloren."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ein Element oder ein Array",
+      "paragraphs": [
+        "Ein einmal vorkommendes Element wird zu einem Objekt oder einer Zeichenfolge. Kommt derselbe Name unter einem Elternelement mindestens zweimal vor, wird daraus ein Array. Zwei gleich strukturierte XML-Dateien können daher unterschiedliche JSON ergeben: Eine Liste mit einem `<book>` ergibt ein Objekt, eine mit zwei ein Array. Code, der die JSON liest, sollte beides akzeptieren."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Was passiert, wenn die XML nicht wohlgeformt ist?",
+      "a": "Es wird nichts geschrieben. Die Statuszeile zeigt `Nicht als JSON gespeichert:` mit der Parsermeldung des Browsers, die Zeile und Spalte nennt."
+    }
+  ]
+}

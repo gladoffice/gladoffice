@@ -1,0 +1,80 @@
+{
+  "title": "Converta PowerPoint em folhetos Word grátis | GladOffice",
+  "description": "Exporte PPTX como Word com a imagem de cada slide ao lado das notas do apresentador. Grátis, no navegador, sem envio. O que o folheto contém e omite.",
+  "h1": "Converta PPTX em folhetos Word",
+  "lead": "Crie um documento Word de uma apresentação: uma tabela com cada slide como imagem e suas notas do apresentador ao lado.",
+  "app": "slides",
+  "why": {
+    "h2": "Por que converter PowerPoint em Word",
+    "text": "Folhetos permitem ao público acompanhar uma palestra e fazer anotações, e um Word é fácil de imprimir, comentar ou enviar. Apresentadores também os usam para ensaiar com as notas ao lado de cada slide."
+  },
+  "steps": [
+    {
+      "title": "Abra sua apresentação",
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.pptx` ou arraste-o para a janela."
+    },
+    {
+      "title": "Escolha Folhetos (Word)",
+      "text": "Escolha Arquivo › Exportar design ou pressione **Exportar** no canto superior direito e selecione **Folhetos (Word)**."
+    },
+    {
+      "title": "Exporte",
+      "text": "Pressione **Exportar** e escolha onde salvar `<name>-handouts.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos os slides em ordem, cada um como linha de uma tabela de duas colunas com bordas cinza finas."
+    },
+    {
+      "text": "Na coluna esquerda, o número do slide (\"Slide 3\") acima de uma imagem dele, com 960 pixels de largura e exibida com três polegadas de largura."
+    },
+    {
+      "text": "Na coluna direita, as notas do apresentador do slide, um parágrafo por linha."
+    },
+    {
+      "text": "O nome da apresentação como título no topo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Os slides são imagens. Seu texto não pode ser editado, pesquisado nem copiado no Word."
+    },
+    {
+      "text": "As notas do apresentador vêm como texto simples, sem negrito, listas ou outra formatação."
+    },
+    {
+      "text": "Slides ocultos são incluídos. Animações e vídeos aparecem como imagem estática."
+    },
+    {
+      "text": "A apresentação inteira é exportada: você não pode escolher intervalo de slides nem vários slides por linha."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Folhetos ou texto editável",
+      "paragraphs": [
+        "Esta exportação cria o tipo de folheto que o PowerPoint gera com \"Criar Folhetos no Microsoft Word\": imagens dos slides, não texto de slide editável. Para um arquivo que as pessoas possam alterar, exporte a apresentação como [PDF](convert/pptx-to-pdf) e converta o PDF em Word no [app PDF](apps/pdf), ou mantenha o texto na própria apresentação.",
+        "Para imprimir folhetos com vários slides por folha, use Arquivo › Imprimir… e escolha Folhetos com 1, 2, 3, 4, 6 ou 9 slides por folha."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "E se um slide não tiver notas?",
+      "a": "A linha ainda contém a imagem do slide, e a célula de notas fica vazia, deixando espaço para escrever à mão na impressão."
+    },
+    {
+      "q": "Por que a exportação pergunta sobre fontes?",
+      "a": "As imagens dos slides são renderizadas com as fontes da apresentação. Se algumas não puderem ser baixadas, o app pergunta se deve tentar novamente depois ou exportar com fontes alternativas."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-png",
+    "convert/pdf-to-docx",
+    "formats/pptx",
+    "formats/docx",
+    "apps/slides"
+  ]
+}

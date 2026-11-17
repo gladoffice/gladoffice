@@ -1,0 +1,74 @@
+{
+  "title": "IPYNB na PDF za darmo, bez Jupyter i LaTeX | GladOffice",
+  "description": "Zapisz Jupyter jako PDF w przeglądarce: tekst, kod, wypisane wyniki i wykresy PNG/JPEG na A4. Bez LaTeX, Python i wysyłania.",
+  "h1": "Konwersja IPYNB na PDF",
+  "lead": "Zapisz notatnik Jupyter jako PDF do druku lub wysłania. Nie potrzebujesz Jupyter, Python ani LaTeX.",
+  "app": "notebook",
+  "why": {
+    "h2": "Po co konwertować notatnik na PDF",
+    "text": "PDF otwiera się wszędzie i za każdym razem drukuje tak samo, co pasuje do raportów, prac domowych i aneksów. Eksport PDF w Jupyter zwykle wymaga instalacji LaTeX, której wiele komputerów nie ma."
+  },
+  "steps": [
+    {
+      "title": "Wybierz notatnik",
+      "text": "Naciśnij **Otwórz Notatnik** na tej stronie, wybierz `.ipynb` lub upuść go na okno GladOffice."
+    },
+    {
+      "title": "Zapisz jako PDF",
+      "text": "Wybierz Plik › Zapisz jako, potem **Dokument PDF (.pdf)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "PDF otrzymuje nazwę notatnika, a nazwa pliku notatnika staje się tytułem dokumentu PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda komórka w kolejności. Komórki kodu zachowują etykietę `In [n]:`."
+    },
+    {
+      "text": "Tekst komórek Markdown."
+    },
+    {
+      "text": "Kod, wypisane wyniki i stosy błędów czcionką o stałej szerokości."
+    },
+    {
+      "text": "Obrazy wynikowe PNG i JPEG, np. większość wykresów Matplotlib."
+    },
+    {
+      "text": "Prawdziwy zaznaczalny tekst w Noto Sans i JetBrains Mono, z czcionkami zastępczymi innych systemów pisma."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komórki Markdown stają się zwykłym tekstem: nagłówki, pogrubienie, listy i tabele tracą formatowanie."
+    },
+    {
+      "text": "Kod nie jest kolorowany."
+    },
+    {
+      "text": "Wyniki HTML, np. tabele danych, stają się tekstem bez siatki tabeli."
+    },
+    {
+      "text": "Wyniki SVG i GIF oraz obrazy w Markdown są pomijane."
+    },
+    {
+      "text": "Strony są A4. Nie ma wyboru rozmiaru ani marginesów."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kiedy lepszy jest HTML",
+      "paragraphs": [
+        "PDF to tekstowy układ notatnika. Jeśli potrzebujesz formatowanego Markdown, kolorowanego kodu i tabel danych, zapisz [HTML](convert/ipynb-to-html). Potem otwórz stronę w przeglądarce i stamtąd wydrukuj do PDF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

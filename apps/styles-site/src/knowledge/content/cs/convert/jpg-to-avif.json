@@ -1,0 +1,61 @@
+{
+  "title": "JPG do AVIF zdarma v každém prohlížeči | GladOffice",
+  "description": "Převeď fotografie JPG na malé soubory AVIF na svém zařízení v libovolném prohlížeči. Volitelná kvalita, 8 bitů, bez metadat. Zdarma a bez účtu.",
+  "h1": "Převod JPG na AVIF",
+  "lead": "Vytvoř verze fotografií ve formátu AVIF pro rychlý web. GladOffice má vlastní kodér AVIF, takže převod funguje v každém prohlížeči.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět JPG na AVIF",
+    "text": "AVIF obvykle vytváří menší soubory než JPG a WebP při stejném vzhledu, takže se stránky s mnoha fotografiemi načítají rychleji. Současné prohlížeče AVIF zobrazují, ale řada desktopových programů ho ještě neotevře, proto si ponech originály JPG."
+  },
+  "steps": [
+    {
+      "title": "Otevři JPG",
+      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.jpg`."
+    },
+    {
+      "title": "Ulož jako AVIF",
+      "text": "Zvol Soubor › Uložit jako… a v poli **Uložit jako typ** vyber **Obrázek AVIF (.avif)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 60 a velikost výsledného souboru. Stiskni **OK** a vyber místo uložení. Při prvním ukládání AVIF se načte kodér; velká fotografie zabere několik sekund."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vzhled fotografie při zvolené kvalitě AVIF."
+    },
+    {
+      "text": "Všechny provedené úpravy sloučené do jednoho obrázku."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AVIF je ztrátový, takže se fotografie komprimuje podruhé."
+    },
+    {
+      "text": "Zapisuje se s 8 bity na kanál, tedy se stejnou hloubkou jako JPG."
+    },
+    {
+      "text": "Data EXIF fotografie (datum pořízení, fotoaparát, poloha) se nekopírují."
+    },
+    {
+      "text": "Ukládání trvá déle než u JPG či WebP. Probíhá na pozadí, takže stránka nezamrzne."
+    },
+    {
+      "text": "Dialog Kvalita změří každé nastavení skutečným kodérem, takže u velké fotografie může chvíli trvat, než se zobrazí velikost souboru."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Funguje v každém prohlížeči",
+      "paragraphs": [
+        "GladOffice při zápisu AVIF nespoléhá na prohlížeč. Dodává vlastní kodér: sestavení libavif a libaom od jSquash, přeložené do WebAssembly a poskytované z vlastního webu GladOffice. Načte se až při prvním ukládání AVIF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-avif",
+    "convert/jpg-to-webp",
+    "convert/avif-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

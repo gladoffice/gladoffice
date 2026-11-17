@@ -1,0 +1,72 @@
+{
+  "title": "Đổi MP4 sang WebM miễn phí trong trình duyệt | GladOffice",
+  "description": "Mã hóa MP4 thành WebM miễn phí bản quyền cho trang web ngay trên thiết bị. Video VP9, AV1 hoặc VP8 cùng Opus. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi MP4 sang WebM",
+  "lead": "Tạo bản WebM của MP4 cho trang web hoặc nơi yêu cầu WebM.",
+  "app": "video",
+  "why": {
+    "h2": "Vì sao đổi MP4 sang WebM",
+    "text": "WebM chỉ dùng codec miễn phí bản quyền, phát trong trình duyệt không cần tiện ích. Lập trình viên web thường đặt WebM cạnh MP4 trong phần tử video; một số trang và công cụ chỉ nhận WebM."
+  },
+  "steps": [
+    {
+      "title": "Chọn MP4",
+      "text": "Bấm **Mở Video** trên trang này rồi chọn `.mp4`. Tệp mở và phát trong ứng dụng Video."
+    },
+    {
+      "title": "Đánh dấu đoạn nếu muốn",
+      "text": "Bấm **Đặt điểm đầu** và **Đặt điểm cuối** để chỉ giữ một đoạn. Video ngắn mã hóa nhanh hơn."
+    },
+    {
+      "title": "Lưu thành WebM",
+      "text": "Chọn Tệp › Lưu thành, chọn **Video WebM (.webm)** trong Lưu dưới dạng rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kích thước hình video."
+    },
+    {
+      "text": "Thời lượng video hoặc đoạn đánh dấu."
+    },
+    {
+      "text": "Tiếng được mã hóa lại Opus nơi trình duyệt hỗ trợ."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebM không chứa H.264 hoặc H.265 nên hình loại này luôn mã hóa lại: VP9 nếu trình duyệt mã hóa được, nếu không AV1, rồi VP8. Có mất chất lượng."
+    },
+    {
+      "text": "AAC cũng không vào WebM được. Nếu trình duyệt không mã hóa Opus hoặc Vorbis, WebM được ghi không tiếng."
+    },
+    {
+      "text": "Mã hóa cần thời gian: nhanh theo khả năng thiết bị nếu có WebCodecs, hoặc bằng thời gian phát video nếu không có."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Trình duyệt nào ghi được WebM",
+      "paragraphs": [
+        "Khi mở video, ứng dụng hỏi trình duyệt có mã hóa VP9, VP8 hoặc AV1 ở kích thước video được không (kiểm tra tối đa 1080p), trước qua WebCodecs rồi qua bộ ghi. WebM chỉ có trong Lưu thành khi một cách hoạt động. GIF động luôn có."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "WebM có nhỏ hơn MP4 không?",
+      "a": "Tùy codec và tốc độ bit, không tùy vỏ chứa. VP9, AV1 thường nhỏ hơn H.264 cùng chất lượng nhưng mã hóa lại cũng mất chất lượng."
+    },
+    {
+      "q": "Tôi có thể chọn chất lượng hoặc codec không?",
+      "a": "Không. Ứng dụng Video không có thiết lập đó. Nó dùng codec đầu tiên trình duyệt mã hóa được theo thứ tự VP9, AV1, VP8."
+    }
+  ],
+  "related": [
+    "convert/webm-to-mp4",
+    "convert/mp4-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

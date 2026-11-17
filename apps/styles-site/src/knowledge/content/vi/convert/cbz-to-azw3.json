@@ -1,0 +1,65 @@
+{
+  "title": "Đổi truyện CBZ sang AZW3 cho Kindle | GladOffice",
+  "description": "Đổi truyện CBZ và manga sang AZW3 trong trình duyệt rồi chép vào Kindle qua cáp. Mỗi ảnh một trang, giữ bìa. Miễn phí, không tải lên.",
+  "h1": "Đổi CBZ sang AZW3 cho Kindle",
+  "lead": "Chuyển truyện CBZ thành AZW3 mà Kindle mở được khi chép qua cáp. Mỗi ảnh trở thành một trang.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi CBZ sang AZW3",
+    "text": "Thiết bị Kindle không mở truyện CBZ và cũng không đọc EPUB chép qua cáp. AZW3 là định dạng Kindle đọc được từ tệp chép qua cáp."
+  },
+  "steps": [
+    {
+      "title": "Chọn CBZ",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.cbz` hoặc thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Lưu thành AZW3",
+      "text": "Chọn Tệp › Lưu thành và chọn **Sách điện tử Kindle (.azw3)**."
+    },
+    {
+      "title": "Chép vào Kindle",
+      "text": "Kết nối Kindle với máy tính bằng USB rồi chép `.azw3` vào."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi ảnh trang theo thứ tự tên tệp, mỗi ảnh một trang."
+    },
+    {
+      "text": "Trang JPEG, PNG và GIF giữ nguyên."
+    },
+    {
+      "text": "Trang đầu làm bìa, được đánh dấu là bìa trong phần đầu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang WebP, AVIF và BMP được dựng lại thành PNG, có thể lớn hơn bản gốc. Trang không dựng lại được bị bỏ."
+    },
+    {
+      "text": "AZW3 không được đánh dấu là truyện bố trí cố định: nó được ghi như sách thường, mỗi trang một ảnh."
+    },
+    {
+      "text": "Tiêu đề là tên tệp CBZ, mục lục liệt kê từng trang theo tên tệp."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao thiếu một số trang?",
+      "a": "Chỉ ảnh có phần mở rộng chữ thường được dùng. Trang tên `PAGE01.JPG` bị bỏ qua."
+    },
+    {
+      "q": "Tôi có thể chuyển CBR cho Kindle không?",
+      "a": "Không. Truyện CBR là kho RAR mà GladOffice không đọc."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

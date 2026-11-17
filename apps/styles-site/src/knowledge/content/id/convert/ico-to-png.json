@@ -1,0 +1,56 @@
+{
+  "title": "Ubah ICO ke PNG gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah ikon Windows atau favicon (ICO) ke PNG transparan di perangkatmu. Gratis, tanpa unggahan atau akun. Ukuran hasil, langkah, dan jawaban.",
+  "h1": "Ubah ICO ke PNG",
+  "lead": "Dapatkan PNG dari ikon Windows atau favicon situs. Aplikasi Gambar membuka `.ico` dan menyimpannya sebagai PNG beserta transparansinya.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah ICO ke PNG",
+    "text": "Berkas ICO memuat satu atau lebih gambar kecil ikon, yang dipakai Windows dan sebagai favicon situs. Sebagian besar program gambar, editor dokumen, dan situs menerima PNG, sehingga kamu memerlukan PNG untuk memakai kembali ikon dalam dokumen atau desain."
+  },
+  "steps": [
+    {
+      "title": "Buka ikon",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.ico`."
+    },
+    {
+      "title": "Simpan",
+      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan. Berkas › Simpan biasa akan menulis ICO lagi."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparansi: bagian bening di sekeliling ikon tetap bening."
+    },
+    {
+      "text": "Piksel gambar ikon yang dibuka browser, tanpa kehilangan data."
+    },
+    {
+      "text": "Ukuran pikselnya: PNG sebesar gambar dalam ikon itu, tidak diperbesar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG memuat satu gambar. ICO dengan beberapa ukuran (misalnya 16, 32, dan 256 piksel) hanya menghasilkan satu gambar yang dipilih browser untuk didekode."
+    },
+    {
+      "text": "Untuk membuat ICO lagi nanti, Simpan Sebagai **Ikon Windows (.ico)** menulis gambar pada 16, 32, 48, dan 256 px; ikon kecil diperbesar untuk ukuran yang lebih besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ikon kecil",
+      "paragraphs": [
+        "Banyak favicon hanya selebar 16 atau 32 piksel, dan PNG berukuran sama, terlalu kecil untuk cetak atau tombol besar. Gambar › Ukuran gambar… bisa memperbesarnya, tetapi piksel yang diperbesar terlihat lembut atau berkotak-kotak; ikon sumber yang lebih besar memberi hasil lebih baik."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/svg-to-png",
+    "convert/gif-to-png",
+    "formats/ico",
+    "formats/png",
+    "convert/png-to-ico"
+  ]
+}

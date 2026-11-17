@@ -1,0 +1,78 @@
+{
+  "title": "Ubah PowerPoint ke video MP4 gratis tanpa unggahan | GladOffice",
+  "description": "Jadikan PPTX video MP4 atau WebM di browser, beserta animasi dan transisi, pada 720p atau 1080p. Gratis, tanpa unggahan. Langkah dan batasan.",
+  "h1": "Ubah PowerPoint ke video MP4",
+  "lead": "Buat video presentasi yang memainkan animasi dan transisi seperti tayangan slide.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa menjadikan presentasi video",
+    "text": "Video diputar di ponsel, TV, atau situs video apa pun tanpa perangkat lunak presentasi, dan berjalan sendiri. Orang memakainya untuk tayangan kios berulang, posting sosial, materi kursus, dan pembicaraan yang dibagikan setelah acara."
+  },
+  "steps": [
+    {
+      "title": "Buka presentasimu",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih presentasi. Atur waktu slide dahulu jika sebagian harus tampil lebih lama."
+    },
+    {
+      "title": "Pilih Video",
+      "text": "Pilih Berkas › Ekspor desain lalu pilih **Video**. Pilih MP4 atau WebM, 720p atau 1080p, 30 atau 60 fps, serta detik per slide: 3, 5, 8, atau 10."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Dialog menampilkan durasi dan jumlah bingkai. Tekan **Ekspor**; tombol menjadi bilah progres dengan Batal. Lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animasi, kemunculan bertahap, dan transisi, dimainkan seperti tayangan. Slide dengan waktunya sendiri mempertahankannya; lainnya berdurasi sesuai detik per slide pilihanmu, lebih lama jika animasinya memerlukan."
+    },
+    {
+      "text": "Klip video pada slide memainkan bingkainya sendiri jika browser bisa mendekodenya."
+    },
+    {
+      "text": "Bentuk slide: 1080p dari presentasi 16:9 berukuran 1920 × 1080."
+    },
+    {
+      "text": "Presentasi sama selalu menghasilkan bingkai sama."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Video belum memiliki suara: tidak ada trek audio yang ditulis, dan pemberitahuan menyebutkannya jika presentasi memiliki klip."
+    },
+    {
+      "text": "Slide tersembunyi dilewati."
+    },
+    {
+      "text": "Morph diputar sebagai efek pudar, dan putaran 3-D digambar datar; pemberitahuan menyebutkannya."
+    },
+    {
+      "text": "Jika browser tidak bisa menulis MP4, browser menulis WebM dan memberi tahu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Browser yang bisa mengekspor video",
+      "paragraphs": [
+        "Chrome, Edge, Firefox desktop, dan Safari 26 mengenkode video dengan WebCodecs browser, lebih cepat daripada waktu nyata. Browser lain merekam dalam waktu nyata dengan MediaRecorder, dan progres menyebutkannya. Browser yang tidak bisa melakukan keduanya menyatakan tidak bisa mengekspor video. Tidak ada enkoder video yang diunduh; enkoder bawaan browser dipakai."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MP4 atau WebM?",
+      "a": "MP4 dengan H.264 diputar hampir di mana saja, termasuk ponsel dan situs video. WebM adalah format terbuka yang diputar baik oleh browser. MP4 dipilih terlebih dahulu."
+    },
+    {
+      "q": "Apakah pengurangan gerakan mengubah video?",
+      "a": "Tidak. Video selalu memuat gerakan penuh, apa pun pengaturan gerakanmu, karena pemutar penonton yang mengaturnya."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-gif",
+    "convert/pptx-to-html",
+    "convert/pptx-to-pdf",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

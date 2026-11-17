@@ -1,0 +1,75 @@
+{
+  "title": "MOV na GIF za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień nagranie ekranu Mac lub MOV z iPhone na zapętlony GIF na urządzeniu. Wybierz sekundy, zapisz do 480 px szerokości. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja MOV na GIF",
+  "lead": "Zamień nagranie ekranu lub klip z telefonu na GIF do wklejenia w zgłoszeniu, czacie lub instrukcji.",
+  "app": "video",
+  "why": {
+    "h2": "Po co konwertować MOV na GIF",
+    "text": "Rejestrator ekranu Mac i aparat iPhone zapisują MOV. Systemy zgłoszeń, czaty i dokumentacja pokazują GIF w treści jako obraz, bez odtwarzacza i dźwięku, więc krótki GIF najłatwiej pokazuje kilka kroków na ekranie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz wideo",
+      "text": "Naciśnij **Otwórz Wideo** na tej stronie i wybierz `.mov`."
+    },
+    {
+      "title": "Zaznacz potrzebne sekundy",
+      "text": "Naciśnij **Ustaw początek**, gdzie zaczyna się akcja, i **Ustaw koniec**, gdzie się kończy. Pomiń początek i koniec nagrania, gdy sięgasz do przycisków."
+    },
+    {
+      "title": "Zapisz jako GIF",
+      "text": "Wybierz Plik › Zapisz jako, **Animowany GIF (.gif)** w polu Zapisz jako typ i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Zaznaczony fragment, jedna klatka co 1/15 sekundy, z rzeczywistym czasem."
+    },
+    {
+      "text": "Proporcje nagrania, także pionowe wideo iPhone."
+    },
+    {
+      "text": "Nieruchome fragmenty zajmują mało: niezmieniające się klatki są zapisane raz jako jedna dłuższa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nagrania ekranów Retina są szerokie, a GIF ma najwyżej 480 px: 2880 × 1800 staje się 480 × 300, więc mały tekst trudno czytać. Nagrywaj mniejszy obszar ekranu, aby zachować czytelność."
+    },
+    {
+      "text": "Pionowe wideo telefonu 1080 × 1920 staje się 480 × 853."
+    },
+    {
+      "text": "Każda klatka jest redukowana do najwyżej 256 kolorów."
+    },
+    {
+      "text": "Dźwięk jest pomijany, a GIF zapętla się bez końca."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jeśli MOV się nie otwiera",
+      "paragraphs": [
+        "Wideo tworzy GIF z tego, co odtwarza przeglądarka. Wideo iPhone H.265 (HEVC) gra tylko tam, gdzie wspiera je przeglądarka i urządzenie; ProRes rzadko gra w przeglądarce. Gdy karta mówi „Tego wideo nie można odtworzyć w tej przeglądarce”, spróbuj innej lub ustaw aparat iPhone na Najbardziej zgodny, aby nagrywać H.264."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jak długi może być GIF?",
+      "a": "Nie ma limitu, ale każda sekunda dodaje do 15 klatek. Ogranicz się do kilku sekund pokazujących istotę."
+    },
+    {
+      "q": "Czy GIF zachowuje kliknięcia myszy i wyróżnienia nagrania?",
+      "a": "Tak, wszystko narysowane w klatkach wideo trafia do GIF przy 15 klatkach na sekundę. Bardzo krótkie błyski mogą wypaść między klatkami."
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mov",
+    "formats/gif"
+  ]
+}

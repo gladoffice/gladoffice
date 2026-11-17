@@ -1,0 +1,67 @@
+{
+  "title": "DOCX na RTF zdarma, Word na Rich Text online | GladOffice",
+  "description": "Ulož Word DOCX jako Rich Text Format pro starší programy, WordPad či systémy přijímající jen RTF. V prohlížeči, bez nahrávání a účtu.",
+  "h1": "Převod DOCX na RTF",
+  "lead": "Ulož dokument Word jako Rich Text Format, který přijímá téměř každý textový procesor a mnoho starších systémů.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět DOCX na RTF",
+    "text": "Některé starší programy, systémy správy dokumentů a zdravotnický či právní software importují RTF, ale ne DOCX. WordPad a TextEdit otevírají RTF a jeho textová struktura usnadňuje čtení dalším softwarem."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor Word",
+      "text": "Stiskni **Otevřít Dokument** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.docx` do okna."
+    },
+    {
+      "title": "Ulož jako Rich Text Format",
+      "text": "Zvol Soubor › Uložit jako…. V **Uložit jako typ** vyber Rich Text Format (.rtf) a místo uložení. Poprvé se stáhne konvertor dokumentů, asi 35 MB. RTF je v seznamu jen tehdy, když konvertor může běžet v prohlížeči."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text s písmy, velikostmi, zvýrazněním, barvami, formátováním odstavců a tabulkami tak, jak je LibreOffice zapisuje do RTF."
+    },
+    {
+      "text": "Obrázky zapsané do souboru jako šestnáctkový text."
+    },
+    {
+      "text": "Standardní RTF začínající `{\\rtf`, který se znovu otevře s textem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Dokument s obrázky bývá v RTF několikanásobně větší než DOCX, protože RTF obrázky nekomprimuje."
+    },
+    {
+      "text": "Novější funkce Word, které RTF neumí popsat, se zjednoduší či vynechají a konvertor je zatím nevypisuje."
+    },
+    {
+      "text": "Soubor Word chráněný heslem se uloží jako RTF bez hesla."
+    },
+    {
+      "text": "Makra se neukládají: RTF je nemůže obsahovat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF, nebo prostý text",
+      "paragraphs": [
+        "Pokud druhý program potřebuje jen slova, [DOCX na TXT](convert/docx-to-txt) vytvoří menší soubor bez konvertoru. RTF zvol, když musí zůstat písma, tučný text a tabulky."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Zapisuje Uložit po převodu dál RTF?",
+      "a": "Ano. Po Uložit jako karta upravuje RTF a každé Uložit jej znovu zapisuje přes konvertor."
+    }
+  ],
+  "related": [
+    "convert/rtf-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-txt",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

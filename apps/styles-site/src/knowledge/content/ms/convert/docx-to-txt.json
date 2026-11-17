@@ -1,0 +1,74 @@
+{
+  "title": "Tukar Word DOCX kepada teks biasa TXT percuma, UTF-8 | GladOffice",
+  "description": "Simpan teks Word sebagai .txt UTF-8: satu baris setiap perenggan, sel jadual dipisahkan tab, pemadaman ditinggalkan. Dalam pelayar anda.",
+  "h1": "Tukar DOCX kepada TXT",
+  "lead": "Ambil perkataan sahaja daripada dokumen Word. Aplikasi Dokumen menulis fail teks biasa UTF-8.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar DOCX kepada TXT",
+    "text": "Teks biasa boleh dibuka dalam setiap editor dan sistem, serta diterima oleh banyak borang, pangkalan data, skrip, alat sari kata dan pengira perkataan. Ia tiada pemformatan atau metadata tersembunyi."
+  },
+  "steps": [
+    {
+      "title": "Buka DOCX anda",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian buka `.docx` melalui Fail › Buka… atau seret dan lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai Teks Biasa",
+      "text": "Pilih Fail › Simpan Sebagai…. Di bawah **Simpan sebagai jenis**, pilih Teks Biasa (.txt). Dialog memberi amaran bahawa hanya teks dan struktur asas dikekalkan."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Pilih tempat simpanan. Fail teks ditulis sebagai salinan; tab kekal pada dokumen Word anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks setiap perenggan, tajuk dan item senarai, satu baris setiap satu."
+    },
+    {
+      "text": "Jadual, satu baris bagi setiap baris jadual dengan sel dipisahkan tab, supaya boleh ditampal ke dalam hamparan."
+    },
+    {
+      "text": "Pemisah baris dalam perenggan."
+    },
+    {
+      "text": "Setiap tulisan dan bahasa, dikodkan sebagai UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Semua pemformatan, imej, pengepala dan pengaki dibuang."
+    },
+    {
+      "text": "Pemadaman yang dijejaki ditinggalkan, jadi teks dibaca seolah-olah semua perubahan telah diterima."
+    },
+    {
+      "text": "Bulet dan nombor senarai tidak ditulis sebagai aksara."
+    },
+    {
+      "text": "Baris berakhir dengan LF, penghujung baris Linux dan macOS; Notepad pada Windows semasa membacanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Teks dengan sedikit struktur",
+      "paragraphs": [
+        "Jika anda mahu mengekalkan tajuk, senarai dan pautan sebagai tanda yang boleh dibaca, simpan sebagai Markdown; lihat [DOCX kepada Markdown](convert/docx-to-md). Jika fon dan teks tebal mesti kekal tetapi fail perlu ringkas, lihat [DOCX kepada RTF](convert/docx-to-rtf)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pengekodan apakah yang digunakan oleh fail TXT?",
+      "a": "UTF-8 tanpa tanda tertib bait, yang menyokong setiap bahasa. Untuk menyimpan dalam pengekodan lain, buka TXT dalam [Kod & Teks](apps/text) dan pilih pengekodan di bawah Simpan dengan pengekodan."
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/docx-to-rtf",
+    "convert/docx-to-html",
+    "formats/txt",
+    "formats/docx"
+  ]
+}

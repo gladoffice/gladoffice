@@ -1,0 +1,167 @@
+{
+  "title": "Editor de imagens grátis com camadas no navegador | GladOffice",
+  "description": "Edite fotos com camadas, seleções, pincéis, retoques e curvas. Abre PSD, HEIC, TIFF e AVIF. Grátis, sem envio nem conta, funciona offline.",
+  "h1": "Edite fotos e imagens no navegador, com camadas",
+  "lead": "Abra uma foto, uma captura de tela ou um arquivo Photoshop, edite com camadas, seleções, pincéis e ferramentas de retoque e salve como PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO.",
+  "fan": [
+    "webp",
+    "png",
+    "jpg",
+    "psd",
+    "heic"
+  ],
+  "glance": [
+    {
+      "label": "Salva como PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` e arquivos RAW de câmera (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) abrem, e Salvar grava um PNG ao lado do original."
+    },
+    {
+      "label": "Qualidade",
+      "text": "Salvar como JPEG, WebP ou AVIF pede uma qualidade de 1 a 100 e mostra o tamanho do arquivo resultante. O valor inicial é 90, ou 60 para AVIF."
+    },
+    {
+      "label": "Imagem máxima",
+      "text": "4096 px no lado maior. Uma imagem maior é reduzida ao abrir."
+    },
+    {
+      "label": "Nova imagem",
+      "text": "Branca, 1200 × 800 px."
+    },
+    {
+      "label": "Também dentro de outros apps",
+      "text": "**Editar imagem** em uma imagem nos apps Documento, Planilha, Apresentação, Design, Site e app e PDF abre o mesmo editor."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Camadas, máscaras e modos de mesclagem",
+      "text": "Adicione, duplique, reordene, oculte e mescle camadas, cada uma com sua própria opacidade. As camadas podem ter máscaras, 16 modos de mesclagem, grupos e camadas de ajuste."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Seleções",
+      "text": "Retângulo, elipse, laço, laço poligonal, laço magnético, seleção por cor e seleção rápida, além de Selecionar › Selecionar assunto. A ferramenta Caneta desenha um caminho que vira seleção, preenchimento ou traçado. Shift adiciona à seleção, Alt subtrai."
+    },
+    {
+      "glyph": "brush",
+      "title": "Pincéis e ferramentas de pintura",
+      "text": "Pincel, borracha, borrar, balde de tinta, gradiente, formas, desfoque, nitidez, subexposição e superexposição. A pressão da caneta altera o tamanho do pincel."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retoque e remova objetos",
+      "text": "Carimbo, pincel de recuperação, pincel de recuperação pontual, Correção e Preenchimento sensível ao conteúdo. Contorne algo para preencher a área com base no restante da imagem."
+    },
+    {
+      "glyph": "crop",
+      "title": "Recorte, transforme e deforme",
+      "text": "Recorte com proporção livre ou fixa e endireite em até 45°. Espelhe, gire 90°, redimensione ou arraste os quatro cantos para alterar a perspectiva. A deformação por malha dobra a imagem com uma grade de pontos, e Filtro › Dissolver empurra, gira, contrai e expande."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Ajustes de cor",
+      "text": "O menu Imagem tem Brilho/Contraste, Matiz/Saturação, Curvas, Níveis, Equilíbrio de cores, Preto e branco, Limiar, Mapa de gradiente, Inverter cores e Dessaturar, com prévia ao vivo. A maioria também funciona como camada de ajuste que você pode alterar depois. O menu Filtro acrescenta Desfoque gaussiano, Máscara de nitidez, Adicionar ruído, Reduzir ruído e Pixelizar."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Remova o fundo",
+      "text": "Imagem › Remover fundo recorta o assunto no seu dispositivo. As cores mantêm a resolução total."
+    },
+    {
+      "glyph": "type",
+      "title": "Texto",
+      "text": "Clique para digitar com qualquer fonte da lista, em qualquer tamanho e cor, com ou sem negrito, na horizontal ou de cima para baixo, com contorno e sombra. O texto vira uma camada própria."
+    },
+    {
+      "glyph": "file-image",
+      "title": "Arquivos Photoshop com suas camadas",
+      "text": "Um PSD abre com camadas, grupos, máscaras e modos de mesclagem e salva da mesma forma, incluindo a imagem achatada."
+    },
+    {
+      "glyph": "images",
+      "title": "Biblioteca de imagens",
+      "text": "Arquivo › Abrir da biblioteca de imagens pesquisa na biblioteca GladOffice por assunto, estilo ou cor e abre uma imagem em uma nova aba. Imagem › Inserir da biblioteca de imagens adiciona uma como nova camada."
+    },
+    {
+      "glyph": "history",
+      "title": "Painel Histórico",
+      "text": "Cada alteração é uma etapa nomeada, e as últimas 100 são mantidas. Clique em uma etapa para voltar a ela."
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Tamanho e qualidade da imagem",
+      "text": "Imagem › Tamanho da imagem… define largura e altura em pixels ou porcentagem, com Manter proporções, e redimensiona todas as camadas em uma etapa."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvar e exportar",
+      "list": [
+        {
+          "text": "[PNG](formats/png) mantém a transparência e não perde nada."
+        },
+        {
+          "text": "[JPEG](formats/jpg) é gravado sobre fundo branco, pois JPEG não tem transparência, na qualidade escolhida em Salvar como."
+        },
+        {
+          "text": "[AVIF](formats/avif) é gravado com o codificador do próprio GladOffice em todos os navegadores; [WebP](formats/webp), com o codificador do navegador."
+        },
+        {
+          "text": "Todos os formatos, exceto [PSD](formats/psd), salvam a imagem como você a vê, com as camadas achatadas."
+        },
+        {
+          "text": "[GIF](formats/gif) transforma cada camada visível em um quadro de uma animação em loop, de baixo para cima, com intervalo de 100 ms. Arquivo › Exportar quadros… salva cada camada como PNG em um ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) é gravado sem compressão, portanto os arquivos ficam grandes."
+        },
+        {
+          "text": "[ICO](formats/ico) contém a imagem em 16, 32, 48 e 256 px, cada uma ajustada a um quadrado. [BMP](formats/bmp) é de 32 bits e sem compressão. TGA é de 32 bits, ou 24 bits sem transparência, com codificação por comprimento de sequência."
+        }
+      ]
+    },
+    {
+      "h2": "Compatibilidade dos navegadores",
+      "list": [
+        {
+          "text": "HEIC abre no Safari e no Chrome ou Edge no Windows ou macOS. O Firefox e a maioria dos navegadores Linux não conseguem abri-lo."
+        },
+        {
+          "text": "WebP é gravado com o codificador do navegador, presente no Chrome, Edge e Firefox. O Safari não tem um, então nele o arquivo recebe dados PNG sob o nome `.webp`."
+        },
+        {
+          "text": "JPEG XL só abre onde o navegador o decodifica, o que hoje significa Safari."
+        }
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "O editor trabalha com 8 bits por canal de cor. Um PNG, TIFF ou PSD de 16 bits abre em 8 bits."
+        },
+        {
+          "text": "Uma imagem alterada é salva apenas com seus pixels. Dados da câmera, localização e perfis de cor não são gravados. Uma imagem que você não alterou é salva como o arquivo original."
+        },
+        {
+          "text": "Um WebP, PNG ou AVIF animado abre no primeiro quadro. Um GIF animado abre com todos os quadros, mas os tempos dos quadros não são mantidos."
+        },
+        {
+          "text": "Um arquivo RAW de câmera abre como a imagem de prévia armazenada pela câmera, não como os dados RAW completos, e o editor informa isso."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "A abertura de imagens OpenEXR e Radiance HDR está prevista para breve.",
+      "coming": true
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/svg"
+  ]
+}

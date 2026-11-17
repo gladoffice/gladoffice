@@ -1,0 +1,60 @@
+{
+  "title": "Tukar slaid PowerPoint kepada JPG percuma | GladOffice",
+  "description": "Simpan slaid PPTX sebagai JPG dalam pelayar. Lebih kecil daripada PNG, pada saiz slaid 1x, 2x atau 3x. Percuma, tanpa muat naik atau akaun. Langkah dan jawapan.",
+  "h1": "Tukar slaid PowerPoint kepada JPG",
+  "lead": "Tukar slaid kepada imej JPG yang cukup kecil untuk dihantar melalui e-mel atau disiarkan.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa simpan slaid sebagai JPG",
+    "text": "Fail JPG kecil dan diterima oleh setiap peranti, laman web dan aplikasi. Ia sesuai untuk slaid dengan foto serta imej kecil bagi laman web, penyenaraian atau mesej."
+  },
+  "steps": [
+    {
+      "title": "Buka persembahan anda",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka dan pilih persembahan, lalu klik slaid yang dikehendaki dalam jalur slaid."
+    },
+    {
+      "title": "Pilih JPG",
+      "text": "Pilih Fail › Eksport reka bentuk dan pilih **JPG**. Tetapkan Kualiti kepada 1x, 2x atau 3x dan Halaman kepada **Halaman semasa** atau **Semua**."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport**. Satu slaid menghasilkan `.jpg`; semua slaid menghasilkan satu ZIP imej `.jpg`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rupa dan saiz slaid: slaid 16:9 ialah 1920 × 1080 px pada 1x dan 3840 × 2160 pada 2x."
+    },
+    {
+      "text": "Warna atau imej latar belakang slaid sendiri."
+    },
+    {
+      "text": "Teks dilukis dengan fon slaid, yang dibawa ke dalam imej oleh eksport."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mampatan JPG kehilangan data. Imej ditulis pada kualiti 0.92, jadi tepi teks halus mungkin sedikit kabur."
+    },
+    {
+      "text": "JPG tiada ketelusan. Bahagian slaid yang lut sinar diisi dengan putih."
+    },
+    {
+      "text": "Dengan **Semua**, slaid menjadi satu ZIP, `deck-jpg.zip`, yang mengandungi `deck-01.jpg`, `deck-02.jpg` dan seterusnya."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-png",
+    "convert/pptx-to-pdf",
+    "convert/jpg-to-pdf",
+    "formats/jpg",
+    "formats/pptx"
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya memilih kualiti JPG?",
+      "a": "Belum. Kualiti ditetapkan pada 0.92. Tetapan Kualiti dalam dialog menetapkan saiz imej, 1x hingga 3x."
+    }
+  ]
+}

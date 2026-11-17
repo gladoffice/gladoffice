@@ -1,0 +1,102 @@
+{
+  "title": "PDF kostenlos offline bearbeiten, ohne Upload | GladOffice",
+  "description": "Bearbeite PDF-Text, fülle und unterschreibe Formulare, verbinde, teile, komprimiere, erkenne Scantext und konvertiere in Word, Excel oder PowerPoint.",
+  "h1": "PDFs ohne Upload bearbeiten, unterschreiben und konvertieren",
+  "lead": "**Kostenloser PDF-Editor.** Ändere Text, fülle und unterschreibe Formulare, kommentiere, verbinde und teile Dateien, erkenne gescannten Text und konvertiere in Word, Excel oder PowerPoint.",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "Erstellt PDFs aus",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Text und Bilder bearbeiten",
+      "text": "Klicke in vorhandenen Text und ändere ihn direkt. Die PDF-Schrift bleibt erhalten, soweit sie die Buchstaben enthält. Verschiebe Bilder, ändere ihre Größe oder füge an beliebiger Stelle neuen Text hinzu."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Kommentieren und markieren",
+      "text": "Hervorheben, Unterstreichen, Durchstreichen, angeheftete Kommentare, Textfelder, Sprechblasen, Formen, Pfeile, Freihandstift und Stempel wie Genehmigt oder Vertraulich."
+    },
+    {
+      "glyph": "signature",
+      "title": "Ausfüllen und unterschreiben",
+      "text": "Schreibe in Formularfelder oder an beliebige Stellen einer Seite ohne Felder. Zeichne oder tippe deine Unterschrift und platziere sie. Füge digitale Signaturen mit deiner eigenen digitalen ID hinzu, zertifiziere ein Dokument und prüfe vorhandene Signaturen."
+    },
+    {
+      "glyph": "combine",
+      "title": "Verbinden und teilen",
+      "text": "**Dateien kombinieren** erstellt ein PDF aus PDFs, Bildern (einschließlich HEIC, AVIF, TIFF und PSD), Word-, Excel-, PowerPoint-, HTML- und Markdown-Dateien in deiner Reihenfolge. **Teilen** zerlegt ein PDF in mehrere Dateien. **Extrahieren** speichert ausgewählte Seiten als neue Datei."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Seiten organisieren",
+      "text": "Füge Seiten ein, lösche, ersetze, drehe, beschneide sie oder kehre ihre Reihenfolge um. Ändere die Seitengröße, drucke mehrere Seiten je Blatt (N-up) oder zerlege jede Seite in ein Raster."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Gescannten Text erkennen (OCR)",
+      "text": "Mache Scans durchsuchbar und kopierbar. Englisch ist integriert. Die anderen 20 Oberflächensprachen werden bei der ersten Auswahl von der eigenen Website von GladOffice heruntergeladen."
+    },
+    {
+      "glyph": "stamp",
+      "title": "Kopfzeilen, Nummern, Wasserzeichen",
+      "text": "Füge Kopf- und Fußzeilen, Seitenzahlen, Bates-Nummerierung, Wasserzeichen oder Hintergründe auf jeder Seite oder in einem Bereich hinzu."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Schützen und schwärzen",
+      "text": "Setze oder entferne ein Passwort, entferne vertraulichen Text oder Bereiche dauerhaft und lösche verborgene Metadaten vor dem Teilen."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Dateien verkleinern",
+      "text": "**Komprimieren** verkleinert ein PDF für E-Mails. **Stapelverarbeitung** wendet Seitenwerkzeuge auf viele PDFs gleichzeitig an."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Formulare erstellen",
+      "text": "Füge Textfelder, Kontrollkästchen, Optionsfelder, Listen, Schaltflächen und Signaturfelder hinzu. Importiere oder exportiere Formulardaten und reduziere ausgefüllte Formulare auf eine Ebene, damit sie nicht mehr geändert werden können."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "In langen Dokumenten navigieren",
+      "text": "Bearbeite Lesezeichen, Links und Anhänge, durchsuche die gesamte Datei und lies zwei Seiten nebeneinander oder mit dunklem Seitenhintergrund."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Extrahieren",
+      "text": "Speichere alle Bilder eines PDFs (ohne winzige Symbole und Duplikate) oder seinen gesamten Text in einem Schritt."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann die App ein gescanntes PDF bearbeiten?",
+      "a": "Ein Scan ist ein Bild einer Seite. Zunächst gibt es daher keinen bearbeitbaren Text. GladOffice erkennt gescannte PDFs und bietet **Text erkennen** an, das eine durchsuchbare und kopierbare Textebene hinzufügt. Beim Umwandeln eines gescannten PDFs in Word oder PowerPoint wird der Text automatisch erkannt."
+    },
+    {
+      "q": "Ist Schwärzen sicher?",
+      "a": "Ja. Schwärzen entfernt Text und Bilder unter dem schwarzen Kasten aus der Datei selbst, statt sie nur zu verdecken. Du kannst das prüfen, indem du im gespeicherten PDF nach den entfernten Wörtern suchst."
+    },
+    {
+      "q": "Öffnet die App passwortgeschützte PDFs?",
+      "a": "Ja, nachdem du das Passwort eingegeben hast. Beim Speichern bleibt das Passwort an der Datei erhalten."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

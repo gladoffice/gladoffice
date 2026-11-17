@@ -1,0 +1,59 @@
+{
+  "title": "Convertir contactos VCF a Excel (XLSX) gratis | GladOffice",
+  "description": "Exporta contactos vCard a Excel con una fila por contacto. Los teléfonos siguen como texto y conservan ceros iniciales y signos más. Gratis, en tu navegador.",
+  "h1": "Convertir VCF a Excel",
+  "lead": "Convierte contactos en un libro Excel con una fila por contacto y cabeceras en negrita. GladOffice escribe el libro.",
+  "app": "calendar",
+  "why": {
+    "h2": "Por qué convertir VCF a Excel",
+    "text": "En un libro puedes revisar toda la agenda de una vez, encontrar duplicados, añadir columnas y compartir la lista con quienes no usan tu programa de contactos."
+  },
+  "steps": [
+    {
+      "title": "Abre tu VCF",
+      "text": "Pulsa **Abrir Calendario y contactos** en esta página y selecciona el `.vcf` exportado de tu teléfono o programa de contactos."
+    },
+    {
+      "title": "Guarda como XLSX",
+      "text": "Elige Archivo › Guardar como, selecciona **Libro de Excel (.xlsx)** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Una hoja llamada Contactos, en el idioma de tu interfaz, con una fila por tarjeta."
+    },
+    {
+      "text": "Las columnas Nombre, Organización, Cargo, Teléfonos, Correos, Direcciones, Cumpleaños y Nota, con la cabecera en negrita."
+    },
+    {
+      "text": "Teléfonos como texto, para conservar ceros iniciales y signos más tal como están escritos."
+    },
+    {
+      "text": "Notas de varias líneas en una celda y caracteres como `<` y `&` en nombres."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Varios teléfonos, correos o direcciones de un contacto comparten celda, separados por punto y coma y sin sus tipos."
+    },
+    {
+      "text": "Las fotos y sitios web de contactos no están en el libro."
+    },
+    {
+      "text": "Los cumpleaños son texto tal como los escribió la tarjeta, no fechas Excel."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "¿Cuántos contactos admite un archivo?",
+      "a": "GladOffice no limita el número de tarjetas; cada una pasa a una fila."
+    }
+  ]
+}

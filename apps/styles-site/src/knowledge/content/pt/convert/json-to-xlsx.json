@@ -1,0 +1,78 @@
+{
+  "title": "Converta JSON em Excel XLSX grátis no navegador | GladOffice",
+  "description": "Abra uma lista JSON de registros como planilha e salve como pasta de trabalho Excel. Cabeçalho das chaves e números tipados. Grátis, sem envio nem conta.",
+  "h1": "Converta JSON em XLSX",
+  "lead": "Abra um array JSON de registros como planilha, confira e salve como pasta de trabalho Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por que converter JSON em XLSX",
+    "text": "Dados de uma API ou exportação de app costumam ser JSON, difícil de ler para quem trabalha no Excel. Em uma pasta de trabalho, cada registro é uma linha que você pode ordenar, filtrar e usar em gráficos."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo JSON",
+      "text": "Pressione **Abrir Planilha** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.json`. Arquivos JSON abrem primeiro em Código e texto."
+    },
+    {
+      "title": "Abra como planilha",
+      "text": "Escolha Arquivo › Abrir com › Planilha. Os registros aparecem como tabela com uma linha de cabeçalho. O GladOffice lembra essa escolha para arquivos JSON."
+    },
+    {
+      "title": "Salve como XLSX",
+      "text": "Escolha Arquivo › Salvar como… e selecione **Pasta de Trabalho do Excel (.xlsx)** na lista Tipo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Uma linha por registro, com cabeçalho de todas as chaves na ordem em que aparecem pela primeira vez."
+    },
+    {
+      "text": "Números como números, e `true` e `false` como TRUE e FALSE."
+    },
+    {
+      "text": "Códigos com zeros iniciais, que continuam texto."
+    },
+    {
+      "text": "Um array de arrays, linha por linha como está."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objetos e listas aninhados entram em uma célula como texto JSON."
+    },
+    {
+      "text": "`null` e chaves ausentes viram células vazias."
+    },
+    {
+      "text": "A planilha recebe o nome do arquivo, limitado aos 31 caracteres permitidos em um nome de planilha."
+    },
+    {
+      "text": "Datas e outros textos continuam células de texto como foram escritos, como `2024-01-02`. Só números simples viram células numéricas."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qual JSON abre como planilha",
+      "paragraphs": [
+        "Um array de objetos, um array de arrays ou um objeto com lista `rows` (ou uma única lista) vira uma planilha. Outros JSONs, como arquivo de configurações, lista vazia ou lista de valores simples, não abrem no app Planilha e mostram \"Este JSON não é uma tabela.\" Eles ainda abrem em Código e texto."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso editar os dados e salvar novamente como JSON?",
+      "a": "Sim. Enquanto a aba mostra o arquivo `.json` como planilha, Salvar o grava novamente como JSON: um array de objetos com chaves definidas pela primeira linha."
+    },
+    {
+      "q": "Como faço arquivos JSON abrirem novamente em Código e texto?",
+      "a": "Escolha Arquivo › Abrir com › Código e texto. O GladOffice lembra a última escolha para cada formato."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

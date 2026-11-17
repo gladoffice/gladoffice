@@ -1,0 +1,78 @@
+{
+  "title": "PowerPoint gratis naar MP4-video, zonder upload | GladOffice",
+  "description": "Zet PPTX in je browser om naar MP4- of WebM-video, met animaties en overgangen, op 720p of 1080p. Gratis, zonder upload. Stappen en beperkingen.",
+  "h1": "PowerPoint naar MP4-video omzetten",
+  "lead": "Maak een video van je presentatie die de animaties en overgangen net als de diavoorstelling afspeelt.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom een presentatie naar video omzetten",
+    "text": "Een video speelt vanzelf op elke telefoon, tv of videosite zonder presentatiesoftware. Mensen gebruiken dit voor herhalende kioskpresentaties, sociale berichten, lesmateriaal en lezingen die na het evenement worden gedeeld."
+  },
+  "steps": [
+    {
+      "title": "Je presentatie openen",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen en selecteer de presentatie. Stel eerst de diatijden in als sommige dia's langer moeten blijven staan."
+    },
+    {
+      "title": "Video kiezen",
+      "text": "Kies Bestand › Ontwerp exporteren en selecteer **Video**. Kies MP4 of WebM, 720p of 1080p, 30 of 60 fps en het aantal seconden per dia: 3, 5, 8 of 10."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Het dialoogvenster toont de duur en het aantal frames. Druk op **Exporteren**; de knop verandert in een voortgangsbalk met Annuleren. Kies vervolgens waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animaties, opbouwstappen en overgangen, afgespeeld zoals in de diavoorstelling. Een dia met een eigen timing behoudt die; de andere duren het gekozen aantal seconden per dia, langer als hun animaties dat nodig hebben."
+    },
+    {
+      "text": "Videoclips op de dia's spelen hun eigen frames af als de browser ze kan decoderen."
+    },
+    {
+      "text": "De vorm van de dia: 1080p van een 16:9-presentatie is 1920 × 1080."
+    },
+    {
+      "text": "Dezelfde presentatie geeft altijd dezelfde frames."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De video heeft nog geen geluid: er wordt geen audiospoor geschreven en de melding geeft dat aan als de presentatie clips bevat."
+    },
+    {
+      "text": "Verborgen dia's worden overgeslagen."
+    },
+    {
+      "text": "Morphing speelt als vervaging en 3D-rotaties worden plat getekend; de melding vermeldt ze."
+    },
+    {
+      "text": "Als de browser geen MP4 kan schrijven, schrijft die in plaats daarvan WebM en meldt dat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke browsers video kunnen exporteren",
+      "paragraphs": [
+        "Chrome, Edge, Firefox op de desktop en Safari 26 coderen de video met WebCodecs van de browser, sneller dan realtime. Andere browsers nemen die realtime op met MediaRecorder en de voortgang vermeldt dat. Een browser die geen van beide kan, meldt dat video-export niet mogelijk is. Er wordt geen video-encoder gedownload; de eigen encoder van de browser wordt gebruikt."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MP4 of WebM?",
+      "a": "MP4 met H.264 speelt bijna overal af, waaronder op telefoons en videosites. WebM is een open formaat dat browsers goed afspelen. MP4 is standaard geselecteerd."
+    },
+    {
+      "q": "Verandert verminderde beweging de video?",
+      "a": "Nee. De video bevat altijd alle beweging, ongeacht je bewegingsinstelling, omdat de speler van de kijker daarover gaat."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-gif",
+    "convert/pptx-to-html",
+    "convert/pptx-to-pdf",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

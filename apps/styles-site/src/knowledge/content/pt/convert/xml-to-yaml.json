@@ -1,0 +1,78 @@
+{
+  "title": "Converta XML em YAML grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme XML em YAML com atributos como chaves @name e elementos repetidos como listas. Grátis, no navegador, sem envio. Regras de mapeamento e perdas.",
+  "h1": "Converta XML em YAML",
+  "lead": "Transforme XML em YAML mais fácil de ler e editar. Elementos viram chaves.",
+  "app": "text",
+  "why": {
+    "h2": "Por que converter XML em YAML",
+    "text": "Sistemas antigos exportam configurações e dados como XML, enquanto ferramentas recentes leem YAML. YAML mostra a mesma árvore com indentação em vez de tags de fechamento, ficando mais curto e fácil de ler."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo XML",
+      "text": "Pressione **Abrir Código e texto** nesta página, escolha Arquivo › Abrir… e selecione o `.xml` ou arraste-o para a janela."
+    },
+    {
+      "title": "Salve como YAML",
+      "text": "Escolha Arquivo › Salvar como… e **YAML (.yaml)** na lista Tipo."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "O YAML é gravado como novo arquivo; a aba continua no seu XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "O elemento raiz como chave superior, e cada elemento filho sob seu pai pelo nome."
+    },
+    {
+      "text": "Atributos como chaves que começam com `@`, como `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Elementos repetidos, como vários `<book>`, em uma lista."
+    },
+    {
+      "text": "Texto e seções CDATA. Um elemento só com texto vira valor simples; ao lado de atributos ou filhos, seu texto fica em `#text`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Comentários, instruções de processamento e declaração XML são descartados."
+    },
+    {
+      "text": "Todos os valores são texto. Um número como `1` é gravado como `\"1\"` entre aspas, para leitores YAML não interpretarem como número."
+    },
+    {
+      "text": "Espaços ao redor do texto são removidos; quando um elemento mistura texto e elementos filhos, o texto é unido em um valor `#text`, e sua posição entre os filhos se perde."
+    },
+    {
+      "text": "Palavras como `yes` e `no` são gravadas sem aspas. Leitores YAML 1.2 as leem como texto, mas leitores YAML 1.1 como PyYAML as leem como verdadeiro e falso."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Um exemplo",
+      "paragraphs": [
+        "`<library><book id=\"1\">Alpha</book><book id=\"2\"><title>Beta</title></book></library>` vira uma chave `library` com lista `book` de dois itens. O primeiro tem `\"@id\": \"1\"` e `\"#text\": Alpha`; o segundo, `\"@id\": \"2\"` e `title: Beta`."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "O que acontece se o XML não for bem formado?",
+      "a": "Nada é gravado. A linha de status informa `Não salvo como YAML:` com a mensagem do analisador do navegador, que indica linha e coluna."
+    },
+    {
+      "q": "Namespaces são mantidos?",
+      "a": "O prefixo continua parte do nome, então `<dc:title>` vira a chave `dc:title`. Declarações de namespace como `xmlns:dc` viram chaves `@` como outros atributos."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/yaml-to-json",
+    "formats/xml",
+    "formats/yaml"
+  ]
+}

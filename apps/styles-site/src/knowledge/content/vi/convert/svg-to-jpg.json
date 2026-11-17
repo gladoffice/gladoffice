@@ -1,0 +1,75 @@
+{
+  "title": "Đổi SVG sang JPG miễn phí, trên nền trắng | GladOffice",
+  "description": "Đổi hình vẽ và logo SVG sang JPG ngay trên thiết bị. Vùng trong suốt thành trắng, chọn chất lượng. Miễn phí, không tải lên hay tài khoản. Kích thước, phông.",
+  "h1": "Đổi SVG sang JPG",
+  "lead": "Đổi SVG thành JPG cho biểu mẫu, tiệm in và chương trình cần định dạng ảnh thông thường. Trình duyệt kết xuất hình vẽ.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao nên đổi SVG sang JPG",
+    "text": "Một số biểu mẫu tải lên, sàn thương mại và dịch vụ in chỉ nhận JPG. JPG không có độ trong suốt, nên hình vẽ có nền đặc, thường đúng như các dịch vụ đó yêu cầu."
+  },
+  "steps": [
+    {
+      "title": "Mở SVG",
+      "text": "Nhấn **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.svg`. Theo mặc định, tệp mở trong trình chỉnh sửa SVG vectơ."
+    },
+    {
+      "title": "Chuyển sang ứng dụng Ảnh",
+      "text": "Chọn Tệp › Mở bằng › Ảnh. Hình vẽ được kết xuất thành ảnh."
+    },
+    {
+      "title": "Lưu thành JPEG",
+      "text": "Chọn Tệp › Lưu thành… rồi chọn **Ảnh JPEG (.jpg)** dưới **Lưu dưới dạng**. Hộp thoại **Chất lượng** có thanh trượt từ 1 đến 100, bắt đầu ở 90, kèm dung lượng tệp sẽ tạo. Nhấn **OK**, rồi chọn nơi lưu. Nếu chỉ dùng Tệp › Lưu thì ứng dụng ghi PNG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Diện mạo hình vẽ theo cách trình duyệt kết xuất."
+    },
+    {
+      "text": "Kích thước được khai báo bằng chiều rộng và chiều cao trong SVG, tối đa 4096 pixel ở cạnh dài hơn."
+    },
+    {
+      "text": "Các chỉnh sửa bạn thêm trong ứng dụng Ảnh, như lớp nền màu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Vùng trong suốt thành trắng."
+    },
+    {
+      "text": "JPG mất dữ liệu ở mọi mức chất lượng. Cạnh sắc của hình và chữ có thể xuất hiện dấu mờ; PNG giữ chúng rõ sạch."
+    },
+    {
+      "text": "Ảnh được tạo từ pixel và nhòe khi phóng lớn."
+    },
+    {
+      "text": "Không tải phông chữ và ảnh được liên kết từ bên ngoài SVG."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Logo và hình nét",
+      "paragraphs": [
+        "JPEG dành cho ảnh chụp. Màu phẳng và cạnh sắc, như ở phần lớn logo và biểu tượng SVG, nén tốt hơn và rõ sạch hơn dưới dạng PNG. Chỉ dùng JPG khi nơi nhận yêu cầu JPG; nếu không, xem [SVG sang PNG](convert/svg-to-png)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chọn màu nền khác trắng không?",
+      "a": "Có. Thêm **Lớp mới**, chuyển xuống dưới hình vẽ, tô màu bạn muốn rồi lưu thành JPEG."
+    },
+    {
+      "q": "JPG sẽ có kích thước bao nhiêu?",
+      "a": "Chiều rộng và chiều cao SVG khai báo, tối đa 4096 pixel ở cạnh dài hơn. Ảnh › Kích thước ảnh… có thể thay đổi sau khi SVG mở, nhưng pixel phóng lớn trông mềm nét; muốn JPG lớn hơn mà sắc nét, hãy tăng chiều rộng và chiều cao trong SVG trước."
+    }
+  ],
+  "related": [
+    "convert/svg-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/svg",
+    "formats/jpg"
+  ]
+}

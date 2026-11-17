@@ -1,0 +1,68 @@
+{
+  "title": "Convertir AAC en MP3 gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez un flux audio .aac brut en MP3 sur votre appareil, en stéréo à 192 kbit/s. Gratuit, sans envoi ni compte. Modifications et réponses.",
+  "h1": "Convertir AAC en MP3",
+  "lead": "Transformez un fichier `.aac` brut issu d’un enregistreur, d’un flux ou d’un outil vidéo en MP3 lisible sur tout appareil.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir AAC en MP3",
+    "text": "Un fichier `.aac` brut contient du son AAC sans conteneur. Certains lecteurs, éditeurs et sites ne l’acceptent pas, et il accueille peu de métadonnées. Une copie MP3 se lit presque partout."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier AAC",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.aac`."
+    },
+    {
+      "title": "Enregistrez au format MP3",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio MP3 (.mp3)** dans Type, puis enregistrez."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La durée complète du son."
+    },
+    {
+      "text": "Les canaux stéréo."
+    },
+    {
+      "text": "Vos modifications, avec toutes les pistes mixées."
+    }
+  ],
+  "changes": [
+    {
+      "text": "L’AAC est décodé puis réencodé en MP3 à 192 kbit/s : une deuxième compression avec perte."
+    },
+    {
+      "text": "Le MP3 est à 32, 44.1 ou 48 kHz ; toute autre fréquence est rééchantillonnée à 48 kHz."
+    },
+    {
+      "text": "Un flux mono devient un MP3 stéréo avec le même son sur les deux canaux."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrer un fichier AAC tel quel",
+      "paragraphs": [
+        "L’application Audio n’écrit pas de fichiers `.aac` bruts. Si vous modifiez un AAC puis appuyez sur Enregistrer, elle crée un WAV du même nom et laisse l’original intact. Pour conserver le son AAC, enregistrez en **Audio M4A, AAC** dans un navigateur capable d’encoder l’AAC."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "L’AAC est-il meilleur que le MP3 ?",
+      "a": "À débit égal, l’AAC offre généralement un meilleur son. Convertissez en MP3 pour répondre aux besoins d’un appareil ou d’un logiciel, pas pour améliorer la qualité."
+    },
+    {
+      "q": "Les métadonnées sont-elles conservées ?",
+      "a": "Non. Le MP3 écrit par l’application Audio ne contient pas de métadonnées."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/opus-to-mp3",
+    "convert/wav-to-mp3",
+    "formats/aac",
+    "formats/mp3"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "VCF gratis naar CSV, contacten als tabel | GladOffice",
+  "description": "Exporteer vCard-contacten naar CSV: naam, organisatie, functie, telefoons, e-mails, adressen, verjaardag en notitie, één rij per contact. Gratis, in je browser.",
+  "h1": "VCF naar CSV omzetten",
+  "lead": "Zet een vCard-bestand van een telefoon of adresboek om naar een tabel met één rij per contact.",
+  "app": "calendar",
+  "why": {
+    "h2": "Waarom VCF naar CSV omzetten",
+    "text": "Een VCF-bestand is gemaakt voor telefoons en contactprogramma's. Een CSV opent in elk spreadsheetprogramma, waar je een contactenlijst kunt opschonen, sorteren of samenvoegen, of voor een mailing kunt gebruiken."
+  },
+  "steps": [
+    {
+      "title": "Je VCF openen",
+      "text": "Druk op **Kalender & contacten openen** op deze pagina en kies het `.vcf`-bestand. Elke kaart verschijnt in een lijst; kies er een om de details te controleren."
+    },
+    {
+      "title": "Opslaan als CSV",
+      "text": "Kies Bestand › Opslaan als, selecteer **CSV, door komma's gescheiden waarden (.csv)** en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eén rij per contact met de kolommen Naam, Organisatie, Functie, Telefoons, E-mails, Adressen, Verjaardag en Notitie."
+    },
+    {
+      "text": "Elk telefoonnummer, e-mailadres en adres. Meerdere van één soort delen een cel, gescheiden door puntkomma's."
+    },
+    {
+      "text": "De volledige naam of een naam samengesteld uit de onderdelen als de kaart geen volledige naam heeft."
+    },
+    {
+      "text": "Accenten en andere schriften, inclusief quoted-printable-tekst uit vCard 2.1, in een UTF-8-bestand met een bytevolgordemarkering."
+    },
+    {
+      "text": "Telefoonnummers die met een plusteken beginnen, geschreven zoals ze zijn."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Telefoon- en e-mailtypen, zoals thuis, werk of mobiel, worden niet geëxporteerd."
+    },
+    {
+      "text": "Foto's en websites worden niet geëxporteerd, hoewel de app ze toont."
+    },
+    {
+      "text": "Een adres wordt één regel, met de onderdelen gescheiden door komma's."
+    },
+    {
+      "text": "Een waarde die een spreadsheet als formule zou uitvoeren, wordt als tekst geschreven met een apostrof ervoor."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik deze CSV importeren in Gmail- of Outlook-contacten?",
+      "a": "De kolommen zijn van GladOffice zelf, niet de importindeling van die diensten, en telefoons en e-mails delen één cel. Importeer om contacten tussen programma's te verplaatsen het VCF-bestand zelf, dat ze kunnen lezen."
+    },
+    {
+      "q": "Welke vCard-versies kan ik omzetten?",
+      "a": "vCard 2.1, 3.0 en 4.0, de versies die telefoons en contactprogramma's schrijven."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-xlsx",
+    "convert/ics-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/vcf",
+    "formats/csv"
+  ]
+}

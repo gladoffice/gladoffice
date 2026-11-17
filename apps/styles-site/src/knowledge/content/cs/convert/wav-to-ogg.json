@@ -1,0 +1,65 @@
+{
+  "title": "WAV do OGG (Opus) zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď WAV na Ogg Opus na svém zařízení: stereo, 48 kHz, 160 kbit/s. Zdarma, bez nahrávání. Pro hry a weby. Co zůstane a co se změní.",
+  "h1": "Převod WAV na OGG",
+  "lead": "Zkomprimuj WAV do malého souboru Ogg Opus pro hru, webovou stránku nebo aplikaci.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět WAV na OGG",
+    "text": "Ogg Opus je otevřený, bez licenčních poplatků a zní dobře při skromném datovém toku. Herní enginy a webové projekty používají Ogg pro malé stahované soubory a WAV se zmenší přibližně na devítinu."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor WAV",
+      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.wav`."
+    },
+    {
+      "title": "Případně uprav zvuk",
+      "text": "Ořízni zvuk na jeho začátek a konec a použij Efekty › Normalizovat, aby krátké zvuky hrály na stejné úrovni."
+    },
+    {
+      "title": "Ulož jako Ogg Opus",
+      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Zvuk Ogg Opus (.ogg)** a ulož. Pokud v seznamu není, prohlížeč neumí kódovat Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Celá délka s úvodními vzorky kodéru zaznamenanými v hlavičce, aby je přehrávače přeskočily."
+    },
+    {
+      "text": "Stereofonní zvuk."
+    },
+    {
+      "text": "Tvé úpravy a mix všech stop."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opus je ztrátový. WAV se kóduje při 160 kbit/s."
+    },
+    {
+      "text": "Zvuk se převzorkuje na 48 kHz."
+    },
+    {
+      "text": "Monofonní WAV se změní na stereo; WAV s více než dvěma kanály zachová první dva."
+    },
+    {
+      "text": "Zvuk uvnitř je Opus, ne Vorbis: ověř, že herní engine či přehrávač přehrává Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Krátké zvuky a smyčky",
+      "paragraphs": [
+        "Opus přidá několik milisekund úvodních vzorků. Aplikace Audio zapíše jejich počet do hlavičky podle standardu Ogg Opus a poslední stránku ukončí na skutečném konci, takže přehrávače dodržující standard přehrají přesnou délku."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/ogg-to-wav",
+    "formats/wav",
+    "formats/ogg"
+  ]
+}

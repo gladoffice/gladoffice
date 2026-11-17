@@ -1,0 +1,92 @@
+{
+  "title": "Export návrhu webu GladOffice do HTML a CSS | GladOffice",
+  "description": "Exportuj návrh webu či aplikace .glad do složky HTML, CSS, písem a obrázků nebo jednoho HTML. Responzivní, bez JavaScript pro rozložení. Zdarma.",
+  "h1": "Export návrhu webu do HTML",
+  "lead": "Převeď web či aplikaci navržené v GladOffice na skutečné HTML a CSS pro libovolný hosting.",
+  "app": "site",
+  "why": {
+    "h2": "Proč exportovat návrh do HTML",
+    "text": "Hosting poskytuje HTML, ne soubory návrhů. Export vytvoří funkční web, vstupní stránku či klikací prototyp, který každý otevře v prohlížeči."
+  },
+  "steps": [
+    {
+      "title": "Otevři návrh",
+      "text": "Stiskni **Otevřít Web a aplikace** na této stránce, zvol Soubor › Otevřít a vyber `.glad`. Zkontroluj další šířky přepínačem Počítač, Tablet a Telefon v horním panelu."
+    },
+    {
+      "title": "Vyber HTML",
+      "text": "Stiskni **Exportovat** a vyber **HTML**. Zvol **Složka webu (.zip)**, výchozí pro weby a aplikace, nebo **Jeden soubor HTML**."
+    },
+    {
+      "title": "Exportuj",
+      "text": "Stiskni **Exportovat** a vyber místo uložení. Rozbal ZIP a otevři `index.html` pro zobrazení webu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každá stránka s funkčními relativními odkazy mezi nimi."
+    },
+    {
+      "text": "Stránky s automatickým rozložením se přeskupují pomocí flexboxu a dotazů na média při šířkách tabletu a telefonu."
+    },
+    {
+      "text": "Písma, obrázky a klipy zkopírované do složky se zachováním licencí."
+    },
+    {
+      "text": "Odhalování při posouvání, efekty při najetí a animace i světlé a tmavé barvy."
+    },
+    {
+      "text": "Formulářové prvky jako skutečná vstupní pole HTML s popisky, fungující bez JavaScript."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Stránky bez automatického rozložení se měřítkem přizpůsobují oknu pomocí CSS, nepřeskupují se. **Vytvořit responzivní stránku** je nejprve převede."
+    },
+    {
+      "text": "**Přesné rozložení** exportuje každou stránku pixel po pixelu místo responzivního rozložení."
+    },
+    {
+      "text": "Formuláře nemají odesílání ani validaci; připojíš je sám."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je ve složce webu",
+      "paragraphs": [
+        "`index.html` a jeden HTML pro každou další stránku, `css/site.css` se společnými styly a samostatný styl pro každou stránku, `js/site.js` pro pohyb, `tokens.css` s barvami a písmy návrhu a `fonts/` a `assets/` jen s použitými soubory. README popisuje stránky, texty, odkazy, barvy a písma vývojáři či agentovi AI, který na nich naváže."
+      ]
+    },
+    {
+      "h2": "Sémantický kód s vlastní AI",
+      "paragraphs": [
+        "Pokud jsi přidal poskytovatele AI, export HTML nabízí **Generovat sémantický kód**. Odešle mu popis návrhu a obrázek první stránky a výsledné HTML otevře na nové kartě Kód a text. Bez klíče se tlačítko nezobrazí."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Používá se JavaScript pro rozložení?",
+      "a": "Ne. Velikost a měřítko každé stránky určuje čisté CSS od prvního vykreslení. Skript jen přehrává pohyb a zpětně čte měřítko."
+    },
+    {
+      "q": "Jaký jazyk stránka deklaruje?",
+      "a": "Jazyk textu návrhu zjištěný bez AI, aby jej čtečky obrazovky a vyhledávače správně četly."
+    },
+    {
+      "q": "Mohu exportovat návrh, který není webem?",
+      "a": "Ano. Plakáty, prezentace a další návrhy také exportují HTML, ve výchozím stavu jako jeden soubor."
+    },
+    {
+      "q": "Fungují vložená videa a mapy v exportu?",
+      "a": "Ano. V exportovaném webu se načítají ze svých webů jako běžný vložený obsah. V editoru se načtou až po stisknutí Náhled."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "BMP na JPG zdarma, malé soubory, bez nahrávání | GladOffice",
+  "description": "Převeď velké bitmapy a skeny BMP na malé JPG na vlastním zařízení. Zvolená kvalita, průhlednost na bílé. Zdarma, bez účtu. Postup a odpovědi.",
+  "h1": "Převod BMP na JPG",
+  "lead": "Převeď velkou fotografii či sken BMP na malý JPG pro e-mail nebo nahrání.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět BMP na JPG",
+    "text": "Staré skenery, fotoaparáty a programy Windows ukládají BMP, obvykle zcela bez komprese. U fotografií a skenů má JPG zlomek velikosti a otevře se všude, což pomáhá s limity e-mailu a nahrávání."
+  },
+  "steps": [
+    {
+      "title": "Otevři BMP",
+      "text": "Stiskni **Otevřít Obrázek** na této stránce, zvol Soubor › Otevřít… a vyber `.bmp`."
+    },
+    {
+      "title": "Ulož jako JPEG",
+      "text": "Zvol Soubor › Uložit jako… a v **Uložit jako typ** vyber **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskni **OK** a vyber místo uložení. Samotné Soubor › Uložit by znovu zapsalo BMP."
+    },
+    {
+      "title": "Vyber umístění",
+      "text": "Zvol místo a název nebo nech soubor stáhnout prohlížečem."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vzhled obrázku ve zvolené kvalitě JPEG."
+    },
+    {
+      "text": "Všechny úpravy před uložením, například ořez či přemalování značek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG je ztrátový. Fotografie vypadají stejně, ale kolem hran textu a čárových kreseb mohou vzniknout slabé artefakty."
+    },
+    {
+      "text": "Průhledné oblasti 32bitového BMP zbělají."
+    },
+    {
+      "text": "Soubor se výrazně zmenší, zejména u fotografií."
+    },
+    {
+      "text": "Obrázky s delší stranou přes 4096 pixelů se zmenší na 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JPG, nebo PNG z BMP",
+      "paragraphs": [
+        "Pro fotografie a barevné skeny zvol JPG. Pro snímky obrazovky, diagramy a text je PNG bezeztrátový a často dostatečně malý: viz [BMP na PNG](convert/bmp-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/png-to-jpg",
+    "convert/tiff-to-jpg",
+    "formats/bmp",
+    "formats/jpg"
+  ]
+}

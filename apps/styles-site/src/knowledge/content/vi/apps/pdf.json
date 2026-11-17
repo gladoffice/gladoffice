@@ -1,0 +1,102 @@
+{
+  "title": "Chỉnh sửa PDF miễn phí, ngoại tuyến, không tải lên | GladOffice",
+  "description": "Sửa văn bản PDF, điền và ký biểu mẫu, gộp, tách, nén, nhận dạng bản quét và chuyển sang Word, Excel hoặc PowerPoint. Chạy trong trình duyệt.",
+  "h1": "Sửa, ký và chuyển đổi PDF mà không tải lên",
+  "lead": "**Trình chỉnh sửa PDF miễn phí.** Đổi văn bản, điền và ký biểu mẫu, thêm nhận xét, gộp và tách tệp, nhận dạng văn bản quét, chuyển sang Word, Excel hoặc PowerPoint.",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "Tạo PDF từ",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Sửa văn bản và ảnh",
+      "text": "Nhấp vào văn bản có sẵn để sửa ngay tại chỗ, giữ phông của PDF nếu có các ký tự cần dùng. Di chuyển, đổi kích thước ảnh hoặc thêm văn bản mới ở bất cứ đâu."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Nhận xét và đánh dấu",
+      "text": "Tô sáng, gạch dưới, gạch ngang, nhận xét ghim, hộp văn bản, chú dẫn, hình dạng, mũi tên, bút vẽ tự do và dấu như Đã duyệt hoặc Bảo mật."
+    },
+    {
+      "glyph": "signature",
+      "title": "Điền và ký",
+      "text": "Gõ vào trường biểu mẫu hoặc bất kỳ chỗ nào trên trang không có trường. Vẽ hoặc gõ chữ ký rồi đặt vào. Thêm chữ ký số bằng ID số của bạn, chứng nhận tài liệu và kiểm tra chữ ký có sẵn."
+    },
+    {
+      "glyph": "combine",
+      "title": "Gộp và tách",
+      "text": "**Kết hợp tệp** tạo một PDF từ PDF, ảnh (gồm HEIC, AVIF, TIFF và PSD), Word, Excel, PowerPoint, HTML và Markdown theo thứ tự bạn chọn. **Tách** chia PDF thành nhiều tệp; **Trích xuất** lưu các trang đã chọn thành tệp mới."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Sắp xếp trang",
+      "text": "Chèn, xóa, thay thế, xoay, cắt và đảo thứ tự trang; đổi kích thước trang; in nhiều trang trên một tờ (N-up) hoặc chia mỗi trang thành lưới."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Nhận dạng văn bản quét (OCR)",
+      "text": "Làm cho bản quét tìm kiếm và sao chép được. Tiếng Anh được tích hợp; 20 ngôn ngữ giao diện còn lại tải từ trang GladOffice khi bạn chọn lần đầu."
+    },
+    {
+      "glyph": "stamp",
+      "title": "Đầu trang, số và hình mờ",
+      "text": "Thêm đầu trang, chân trang, số trang, số Bates, hình mờ hoặc nền cho mọi trang hay một phạm vi."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Bảo vệ và bôi xóa",
+      "text": "Đặt hoặc gỡ mật khẩu, xóa vĩnh viễn văn bản hay vùng nhạy cảm và dọn siêu dữ liệu ẩn trước khi chia sẻ."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Giảm kích thước tệp",
+      "text": "**Nén** thu nhỏ PDF để gửi email. **Hàng loạt** áp dụng công cụ trang cho nhiều PDF cùng lúc."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Tạo biểu mẫu",
+      "text": "Thêm trường văn bản, hộp kiểm, nút chọn, danh sách, nút bấm và trường chữ ký; nhập hoặc xuất dữ liệu biểu mẫu; làm phẳng biểu mẫu đã điền để không thể thay đổi nữa."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Điều hướng tài liệu dài",
+      "text": "Sửa dấu trang, liên kết và đính kèm; tìm trong toàn tệp; đọc hai trang cạnh nhau hoặc dùng nền trang tối."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Trích xuất",
+      "text": "Lưu mọi ảnh trong PDF (bỏ qua biểu tượng nhỏ và ảnh trùng), hoặc toàn bộ văn bản, trong một bước."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Có chỉnh sửa PDF quét được không?",
+      "a": "Bản quét là ảnh của trang nên ban đầu không có văn bản để sửa. GladOffice nhận biết PDF quét và đề xuất **Nhận dạng văn bản**, thêm lớp văn bản tìm kiếm và sao chép được. Khi chuyển PDF quét sang Word hoặc PowerPoint, văn bản được nhận dạng tự động."
+    },
+    {
+      "q": "Bôi xóa có an toàn không?",
+      "a": "Có. Bôi xóa loại bỏ văn bản và ảnh dưới ô đen khỏi chính tệp, không chỉ che chúng. Bạn có thể kiểm tra bằng cách tìm các từ đã xóa trong PDF đã lưu."
+    },
+    {
+      "q": "Có mở PDF được bảo vệ bằng mật khẩu không?",
+      "a": "Có, sau khi bạn nhập mật khẩu. Mật khẩu vẫn được giữ trên tệp khi lưu."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

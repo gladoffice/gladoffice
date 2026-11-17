@@ -1,0 +1,72 @@
+{
+  "title": "ICS na CSV zdarma, řádek na událost | GladOffice",
+  "description": "Exportuj události ICS do CSV: název, začátek, konec, celý den, místo, popis a opakování. Zdarma v prohlížeči, bez nahrávání.",
+  "h1": "Převod ICS na CSV",
+  "lead": "Převeď kalendář na tabulku s jedním řádkem na událost pro tabulkový program či skript.",
+  "app": "calendar",
+  "why": {
+    "h2": "Proč převádět ICS na CSV",
+    "text": "ICS je pro kalendářové programy, ne pro počítání hodin, seznam zápasů sezóny či tisk rozvrhu. CSV otevře každý tabulkový program a snadno jej filtruješ a řadíš."
+  },
+  "steps": [
+    {
+      "title": "Otevři ICS",
+      "text": "Stiskni **Otevřít Kalendář a kontakty** na této stránce a vyber `.ics`. Zkontroluj události v zobrazení Seznam nebo Měsíc."
+    },
+    {
+      "title": "Ulož jako CSV",
+      "text": "Zvol Soubor › Uložit jako, vyber **CSV, hodnoty oddělené čárkami (.csv)** a místo uložení."
+    },
+    {
+      "title": "Otevři CSV",
+      "text": "Otevři soubor v [aplikaci Tabulka](apps/sheet) nebo jiném tabulkovém programu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Řádek na událost se sloupci Název, Začátek, Konec, Celý den, Místo, Popis a Opakování, pod záhlavím v jazyce rozhraní."
+    },
+    {
+      "text": "Začátek a konec jako `YYYY-MM-DD HH:mm` v tvém časovém pásmu."
+    },
+    {
+      "text": "Celodenní události jako data, s koncem v posledním zahrnutém dni."
+    },
+    {
+      "text": "Pravidlo opakování slovy, například „Každý den, 5krát“."
+    },
+    {
+      "text": "Čárky, uvozovky a konce řádků v popisu uvozené podle RFC 4180, v UTF-8 se značkou pořadí bajtů pro správné čtení diakritiky v tabulkových programech."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opakující se událost je jeden řádek: jednotlivá data se nevypisují."
+    },
+    {
+      "text": "Přesunutý výskyt opakující se události dostane vlastní řádek."
+    },
+    {
+      "text": "Organizátor, účastníci, připomenutí a název původního časového pásma se neexportují."
+    },
+    {
+      "text": "Úkoly a záznamy deníku se vynechají; hodinové či minutové pravidlo nechá Opakování prázdné."
+    },
+    {
+      "text": "Hodnota, kterou by tabulka spustila jako vzorec, se zapíše jako text s úvodním apostrofem."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu CSV importovat do Google Calendar nebo Outlook?",
+      "a": "Sloupce neodpovídají importnímu rozložení těchto programů. Pro přenos událostí mezi kalendáři importuj přímo ICS, který všechny čtou."
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

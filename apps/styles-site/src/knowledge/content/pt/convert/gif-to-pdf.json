@@ -1,0 +1,65 @@
+{
+  "title": "Converta GIF em PDF grátis no navegador, sem envio | GladOffice",
+  "description": "Junte GIFs, gráficos e digitalizações em PDF no seu dispositivo. Uma página por GIF; GIF animado vira página estática. Grátis, sem envio nem conta.",
+  "h1": "Converta GIF em PDF",
+  "lead": "Transforme arquivos GIF, como gráficos simples, logotipos ou páginas digitalizadas antigas, em PDF.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por que converter GIF em PDF",
+    "text": "GIF é um dos formatos de imagem mais antigos da web, e scanners, softwares de fax e sites antigos ainda o produzem. Um PDF é mais fácil de imprimir, anexar e arquivar com outros documentos."
+  },
+  "steps": [
+    {
+      "title": "Abra Combinar arquivos",
+      "text": "Pressione **Abrir PDF** nesta página e escolha Página inicial › Combinar arquivos. A caixa de diálogo Combinar arquivos em um PDF abre. Remova da lista o PDF aberto se não quiser incluí-lo."
+    },
+    {
+      "title": "Adicione os arquivos GIF",
+      "text": "Pressione **Adicionar arquivos…** ou arraste os arquivos `.gif` para a caixa de diálogo e coloque-os em ordem."
+    },
+    {
+      "title": "Crie e salve",
+      "text": "Escolha o tamanho de página em Imagens, pressione **Criar PDF** e escolha Arquivo › Salvar na nova aba."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Os pixels e as cores da imagem, sem compressão JPEG, para manter cores uniformes e bordas nítidas."
+    },
+    {
+      "text": "O tamanho completo em pixels de cada GIF."
+    },
+    {
+      "text": "A ordem dos arquivos, uma página para cada um."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Um GIF animado vira uma página estática; os outros quadros não são incluídos."
+    },
+    {
+      "text": "Um GIF pequeno gera uma página pequena com **Ajustar à imagem**, pois a página usa 96 pixels por polegada. Escolha A4 ou Carta para dimensioná-lo no papel."
+    },
+    {
+      "text": "Ampliar um GIF pequeno para A4 ou Carta aumenta seus pixels, então ele pode ficar pixelado na impressão."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso colocar cada quadro de um GIF em uma página própria?",
+      "a": "Não em uma etapa: só o primeiro quadro entra no PDF. O [app Imagem](apps/image) abre cada quadro de um GIF animado como uma camada, e Arquivo › Exportar quadros… os salva como arquivos PNG em um ZIP. Descompacte o ZIP e adicione esses arquivos PNG a um PDF."
+    },
+    {
+      "q": "Posso adicionar um GIF a um PDF existente?",
+      "a": "Sim. Abra o PDF, escolha Páginas › Inserir, adicione o GIF e escolha onde a página entra."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/webp-to-pdf",
+    "convert/bmp-to-pdf",
+    "formats/gif",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

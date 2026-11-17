@@ -1,0 +1,104 @@
+{
+  "title": "Reproduce y convierte vídeo: MP4, WebM o GIF | GladOffice",
+  "description": "Reproduce MP4, WebM, MOV y M4V en tu navegador. Corta un fragmento, guarda un fotograma PNG y convierte a WebM, MP4 o GIF. Gratis, sin subidas ni cuenta.",
+  "h1": "Reproduce, corta y convierte vídeo en tu navegador",
+  "lead": "Abre un vídeo, avanza fotograma a fotograma, marca la parte que necesitas y guárdala como WebM, MP4 o GIF animado.",
+  "fan": [
+    "mov",
+    "webm",
+    "mp4",
+    "gif",
+    "m4v"
+  ],
+  "glance": [
+    {
+      "label": "Documento nuevo",
+      "text": "Ninguno. La aplicación Vídeo abre un archivo; su enlace te pide que elijas uno"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "play",
+      "title": "Reproduce con el reproductor del navegador",
+      "text": "Reproduce y pausa, busca en la línea de tiempo, cambia la velocidad de 0.25× a 2×, ajusta el volumen o silencia y mira a pantalla completa."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Avanza fotograma a fotograma",
+      "text": "**Fotograma anterior** y **Fotograma siguiente** avanzan un fotograma. Su duración se mide durante la reproducción si el navegador la indica; si no, un fotograma equivale a 1/30 s."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Corta un fragmento",
+      "text": "**Fijar inicio** y **Fijar fin** marcan un fragmento en el tiempo actual y lo muestran en la línea de tiempo. Guardar como escribe solo ese fragmento. **Borrar fragmento** vuelve al vídeo completo."
+    },
+    {
+      "glyph": "camera",
+      "title": "Guarda un fotograma como PNG",
+      "text": "**Guardar fotograma como PNG** guarda el fotograma visible con el tamaño completo en píxeles del vídeo. El nombre termina con el tiempo, por ejemplo `clip-12_40s.png`."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Edita un fotograma en Imagen",
+      "text": "Otro botón abre el fotograma en una pestaña nueva de la [aplicación Imagen](apps/image), donde puedes recortarlo, añadir texto o guardarlo como JPG."
+    },
+    {
+      "glyph": "film",
+      "title": "Convierte a WebM o MP4",
+      "text": "Archivo › Guardar como escribe el vídeo o el fragmento marcado como WebM o MP4."
+    },
+    {
+      "glyph": "images",
+      "title": "Crea un GIF animado",
+      "text": "Guardar como **GIF animado** convierte el fragmento en un GIF en bucle. Funciona en cualquier navegador que reproduzca el vídeo."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Extrae el sonido",
+      "text": "Archivo › Abrir con › Audio abre el sonido del vídeo en la [aplicación Audio](apps/audio), donde puedes editarlo y guardarlo como MP3, WAV o FLAC."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "list": [
+        {
+          "text": "Un WebM o MP4 conserva el tamaño de imagen del vídeo."
+        },
+        {
+          "text": "Con WebCodecs, al guardar todo el vídeo si el nuevo formato admite su códec, la imagen y el sonido se copian sin recodificar."
+        },
+        {
+          "text": "En otros casos, MP4 se codifica como H.264 y WebM como VP9, AV1 o VP8, el primero que codifique tu navegador."
+        },
+        {
+          "text": "El sonido se conserva si el nuevo formato lo admite o el navegador puede recodificarlo. Si no, el archivo se escribe sin sonido."
+        },
+        {
+          "text": "No se conserva la transparencia de un WebM."
+        },
+        {
+          "text": "Un GIF animado toma un fotograma cada 1/15 de segundo, así que tiene como máximo 15 por segundo. Los vídeos de más de 480 px de ancho se reducen a 480 px; los menores conservan su tamaño. Cada fotograma tiene su paleta de hasta 256 colores, los que no cambian se unen en uno más largo y el GIF se repite indefinidamente. Un GIF no tiene sonido. No hay límite de duración; marca un fragmento corto para que el archivo sea pequeño."
+        }
+      ]
+    },
+    {
+      "h2": "Compatibilidad del navegador",
+      "paragraphs": [
+        "La aplicación Vídeo reproduce archivos con el reproductor del navegador. Los códecs disponibles dependen del navegador y el dispositivo. Si no puede descodificar un archivo, muestra «Este vídeo no se puede reproducir en este navegador». Un MOV de móvil o cámara puede usar un códec que tu navegador no tenga.",
+        "WebM y MP4 se escriben de dos formas. Si el navegador tiene WebCodecs, el vídeo se convierte tan rápido como permita tu dispositivo. Si no, el navegador graba el fragmento mientras una copia oculta lo reproduce, de modo que guardar tarda lo mismo que dura el fragmento. Los formatos que el navegador no puede escribir de ninguna forma se omiten de Guardar como."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo añadir texto, música o transiciones a un vídeo?",
+      "a": "No en esta aplicación. Reproduce y convierte un archivo, pero nunca lo modifica: su menú Archivo tiene Abrir, Abrir con y Guardar como, no Guardar. Para crear un vídeo con texto, música y transiciones, usa [Vídeo](apps/movie), que crea un vídeo nuevo a partir de escenas y puede incluir tu clip."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/image",
+    "apps/movie"
+  ]
+}

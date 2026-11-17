@@ -1,0 +1,72 @@
+{
+  "title": "Convertir VTT en SRT gratuit, sans envoi | GladOffice",
+  "description": "Transformez des sous-titres WebVTT .vtt en SubRip .srt pour monteurs vidéo, lecteurs et téléviseurs. Gratuit, sans envoi. Éléments supprimés et raisons.",
+  "h1": "Convertir VTT en SRT",
+  "lead": "Transformez des sous-titres WebVTT, issus par exemple d’une vidéo web ou d’un enregistrement, en SRT lisible par les monteurs vidéo, lecteurs multimédias et téléviseurs. Les sous-titres gardent leur minutage et leur texte.",
+  "app": "text",
+  "why": {
+    "h2": "Pourquoi convertir VTT en SRT",
+    "text": "WebVTT est le format de sous-titres du web, mais de nombreux monteurs vidéo, lecteurs de bureau, téléviseurs et formulaires d’envoi attendent des fichiers SubRip `.srt`. SRT est le plus simple des deux et est lu presque partout."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier VTT",
+      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.vtt`, ou déposez-le dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez en SRT",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Sous-titres SubRip (.srt)** dans la liste Type."
+    },
+    {
+      "title": "Choisissez où l’enregistrer",
+      "text": "Le SRT est écrit dans un nouveau fichier ; l’onglet reste sur votre VTT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque sous-titre avec son heure de début et de fin."
+    },
+    {
+      "text": "Le texte, y compris les sauts de ligne au sein d’un sous-titre."
+    },
+    {
+      "text": "L’italique, le gras et le soulignement : `<i>`, `<b>` et `<u>`."
+    },
+    {
+      "text": "`&amp;`, `&lt;`, `&gt;` et `&nbsp;`, écrits comme les caractères qu’ils représentent."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les sous-titres sont numérotés 1, 2, 3 dans l’ordre. Les identifiants du VTT sont remplacés par ces numéros."
+    },
+    {
+      "text": "Les horodatages incluent toujours les heures et utilisent une virgule avant les millisecondes : `01:02.000` devient `00:01:02,000`."
+    },
+    {
+      "text": "Les paramètres de sous-titre comme `align:start` et `line:0` sont supprimés : tous les sous-titres apparaissent à la position par défaut du lecteur."
+    },
+    {
+      "text": "Les balises de locuteur comme `<v Ann>` sont supprimées, ainsi que le nom du locuteur. Les balises de classe et de minutage karaoké sont aussi supprimées."
+    },
+    {
+      "text": "L’en-tête `WEBVTT` et les blocs `NOTE`, `STYLE` et `REGION` sont supprimés."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Les styles que SRT ne peut pas contenir",
+      "paragraphs": [
+        "WebVTT permet de positionner un sous-titre, de le colorer via CSS et de nommer le locuteur. SRT ne le permet pas : le fichier converti garde donc uniquement les mots, le minutage et la mise en forme simple. Si le locuteur compte, ajoutez son nom au texte, par exemple `ANN: Hello`, avant la conversion."
+      ]
+    }
+  ],
+  "related": [
+    "convert/srt-to-vtt",
+    "formats/vtt",
+    "formats/srt",
+    "formats/webm",
+    "apps/video",
+    "apps/text"
+  ]
+}

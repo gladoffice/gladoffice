@@ -1,0 +1,92 @@
+{
+  "title": "Convertir PDF en Word gratuitement, sans envoi | GladOffice",
+  "description": "Transformez un PDF en Word modifiable sur votre appareil. Tableaux, listes, colonnes et images reconstruits, pages numérisées reconnues. Gratuit, sans envoi.",
+  "h1": "Convertir PDF en Word",
+  "lead": "Créez un `.docx` modifiable depuis un PDF. L’application PDF reconstruit paragraphes, tableaux et listes.",
+  "app": "pdf",
+  "why": {
+    "h2": "Pourquoi convertir PDF en Word",
+    "text": "Un PDF est conçu pour lire et imprimer, pas réécrire. Pour modifier un contrat, réutiliser un rapport ou actualiser un ancien formulaire, Word permet au texte de se redistribuer pendant les modifications."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre PDF",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir PDF** ou déposez le `.pdf` dans la fenêtre. Un PDF protégé demande d’abord son mot de passe."
+    },
+    {
+      "title": "Convertissez en Word",
+      "text": "Choisissez Convertir › Vers Word, aussi disponible dans Accueil › Exporter. La page en cours de conversion et un bouton Annuler s’affichent."
+    },
+    {
+      "title": "Enregistrez le Word",
+      "text": "Choisissez l’emplacement de `<name>.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le texte comme véritables paragraphes, avec taille de police, gras, soulignement, barré et surlignage."
+    },
+    {
+      "text": "Les tableaux avec ou sans bordures, y compris cellules fusionnées et fonds de cellules."
+    },
+    {
+      "text": "Les listes à puces et numérotées comme véritables listes Word jusqu’à trois niveaux."
+    },
+    {
+      "text": "Les pages à deux colonnes ou plus, dans l’ordre de lecture."
+    },
+    {
+      "text": "Les images dans le texte ou flottantes à côté."
+    },
+    {
+      "text": "Notes de bas de page, en-têtes et pieds de page répétés et liens web comme éléments Word correspondants."
+    },
+    {
+      "text": "Le texte arabe et hébreu dans le bon ordre, et le chinois, japonais et coréen sans espaces supplémentaires."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le navigateur ne peut pas lire les polices de votre ordinateur : le convertisseur suppose donc les polices Windows et macOS courantes. Une police absente dans Word est remplacée par une autre de mêmes largeurs, si un équivalent est connu."
+    },
+    {
+      "text": "Les sauts de ligne et de page peuvent différer du PDF, car Word recompose le texte."
+    },
+    {
+      "text": "Les numéros imprimés sont supprimés ; un pied « Page N sur M » devient un champ de numéro de page."
+    },
+    {
+      "text": "Les pages numérisées passent par OCR. Le texte reconnu est modifiable, mais perd sa typographie d’origine et remplace les images de la page."
+    },
+    {
+      "text": "Les champs de formulaire deviennent du texte brut : les valeurs remplies sont gardées comme texte, les champs vides sont omis."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PDF numérisés",
+      "paragraphs": [
+        "Vers Word détecte les pages contenant une image sans texte et effectue l’OCR sur une copie temporaire avant de créer le Word. Il lit l’anglais et la langue de l’interface. Pour une autre langue, lancez d’abord Convertir › Reconnaître le texte et choisissez-la ; les pages contenant déjà du texte restent intactes.",
+        "Une page où l’OCR ne trouve aucun mot garde son image. Les données OCR proviennent du site de GladOffice et ne se chargent que si une page en a besoin."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je convertir un PDF protégé par mot de passe ?",
+      "a": "Oui, après l’avoir ouvert avec son mot de passe. Le Word n’aura pas de mot de passe."
+    },
+    {
+      "q": "Puis-je ne convertir que certaines pages ?",
+      "a": "Vers Word convertit toujours tout le PDF. Pour quelques pages, enregistrez-les d’abord dans un nouveau PDF avec Pages › Extraire, puis convertissez ce fichier."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-pptx",
+    "convert/pdf-to-txt",
+    "convert/docx-to-pdf",
+    "formats/pdf",
+    "formats/docx"
+  ]
+}

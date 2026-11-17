@@ -1,0 +1,84 @@
+{
+  "title": "Convertir MP4 en GIF gratuitement, sans envoi | GladOffice",
+  "description": "Créez un GIF animé depuis un extrait MP4 sur votre appareil. Jusqu’à 480 px de large, 15 images par seconde, en boucle. Gratuit, sans envoi ni filigrane.",
+  "h1": "Convertir MP4 en GIF",
+  "lead": "Choisissez quelques secondes de vidéo et transformez-les en GIF en boucle pour une conversation, un document ou un signalement de bug.",
+  "app": "video",
+  "why": {
+    "h2": "Pourquoi créer un GIF depuis un MP4",
+    "text": "Un GIF se lit tout seul, sans lecteur ni son, et presque toutes les messageries, forums et éditeurs de documents l’affichent comme image. C’est donc un moyen courant de partager un court clip, une réaction ou quelques manipulations à l’écran."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre vidéo",
+      "text": "Appuyez sur **Ouvrir Vidéo** sur cette page et choisissez votre `.mp4`."
+    },
+    {
+      "title": "Trouvez le bon moment",
+      "text": "Lancez la lecture ou utilisez **Image précédente** et **Image suivante** pour vous arrêter exactement au début souhaité."
+    },
+    {
+      "title": "Marquez l’extrait",
+      "text": "Appuyez sur **Définir le début**, allez à la fin du clip et appuyez sur **Définir la fin**. L’extrait apparaît sur la chronologie."
+    },
+    {
+      "title": "Enregistrez au format GIF",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **GIF animé (.gif)** dans Type, puis l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tous les moments de l’extrait, à raison d’une image tous les 1/15 de seconde."
+    },
+    {
+      "text": "La durée : le GIF dure autant que l’extrait."
+    },
+    {
+      "text": "Les proportions de l’image. Une vidéo jusqu’à 480 px de large garde ses dimensions."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Une vidéo plus large est réduite à 480 px : un 1920 × 1080 devient un GIF de 480 × 270."
+    },
+    {
+      "text": "Une vidéo à 30 ou 60 images par seconde passe à 15 images par seconde."
+    },
+    {
+      "text": "Chaque image contient au plus 256 couleurs : des bandes peuvent apparaître dans les dégradés."
+    },
+    {
+      "text": "Il n’y a pas de son : GIF ne peut pas en contenir."
+    },
+    {
+      "text": "Le GIF boucle indéfiniment."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Garder un GIF léger",
+      "paragraphs": [
+        "Le GIF compresse bien moins que le MP4, et Vidéo n’impose pas de limite de durée. Chaque seconde ajoute jusqu’à 15 images : ne marquez que les secondes nécessaires. Les images identiques sont stockées une seule fois, ce qui aide pour les captures et scènes fixes."
+      ]
+    },
+    {
+      "h2": "Besoin plutôt d’une image fixe ?",
+      "paragraphs": [
+        "Appuyez sur **Enregistrer l’image en PNG** pour enregistrer l’image affichée aux dimensions complètes de la vidéo, ou ouvrez-la dans l’[application Image](apps/image) pour la recadrer ou l’enregistrer en JPG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tous les navigateurs peuvent-ils créer des GIF ?",
+      "a": "Oui, s’ils savent lire le MP4. Le GIF est écrit par un petit encodeur fourni avec GladOffice, pas par le navigateur : GIF animé est donc toujours proposé dans Enregistrer sous."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-gif",
+    "convert/mp4-to-webm",
+    "formats/mp4",
+    "formats/gif"
+  ]
+}

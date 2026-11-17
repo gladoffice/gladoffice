@@ -1,0 +1,89 @@
+{
+  "title": "Đổi PowerPoint sang HTML miễn phí, ngoại tuyến | GladOffice",
+  "description": "Đổi bộ trang chiếu PPTX thành một tệp HTML phát trên mọi trình duyệt, có hoạt hình và chuyển tiếp. Miễn phí, không tải lên, không tài khoản. Hướng dẫn, phím.",
+  "h1": "Đổi PowerPoint sang HTML",
+  "lead": "Tạo trang web trình chiếu bộ trang chiếu trên mọi trình duyệt, kèm hoạt hình và chuyển tiếp mà không cần phần mềm trình chiếu.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao nên đổi bộ trang chiếu sang HTML",
+    "text": "Tệp HTML mở được trên mọi trình duyệt, mọi thiết bị. Bạn có thể đặt nó lên trang web, mạng nội bộ hay nền tảng học tập, hoặc gửi dưới dạng một tệp tự trình chiếu."
+  },
+  "steps": [
+    {
+      "title": "Mở bộ trang chiếu",
+      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn bộ trang chiếu."
+    },
+    {
+      "title": "Chọn HTML",
+      "text": "Chọn Tệp › Xuất thiết kế rồi chọn **HTML** (Bản trình bày có hoạt hình). Với bộ trang chiếu, **Một tệp HTML** được chọn sẵn; chọn **Thư mục trang web (.zip)** nếu muốn các tệp riêng."
+    },
+    {
+      "title": "Xuất",
+      "text": "Nhấn **Xuất** và chọn nơi lưu. Mở tệp trong trình duyệt để trình chiếu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi trang chiếu với hoạt hình, các bước xuất hiện nội dung, chuyển tiếp và âm thanh đi kèm."
+    },
+    {
+      "text": "Phông chữ, ảnh và đoạn video được chứa trong một tệp, nên có thể dùng ngoại tuyến và trên máy tính khác."
+    },
+    {
+      "text": "Liên kết đến trang chiếu khác và trang web."
+    },
+    {
+      "text": "Ngôn ngữ của văn bản trang chiếu được khai báo cho trình đọc màn hình và công cụ tìm kiếm."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Morph được phát dưới dạng mờ dần bên ngoài chế độ trình chiếu riêng của trình chỉnh sửa."
+    },
+    {
+      "text": "Trang hiển thị từng trang chiếu trên nền đen, co giãn theo cửa sổ, kèm thanh tiến trình mảnh."
+    },
+    {
+      "text": "Một tệp có video có thể lớn vì mọi thứ đều nằm bên trong."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Trình chiếu tệp HTML",
+      "list": [
+        {
+          "text": "Trang chiếu tiếp theo: Right arrow, Space, Page Down, Enter hoặc nhấp bên phải trang."
+        },
+        {
+          "text": "Trang chiếu trước: Left arrow, Page Up, Backspace hoặc nhấp bên trái trang."
+        },
+        {
+          "text": "Trang chiếu đầu và cuối: Home và End. Toàn màn hình: F."
+        },
+        {
+          "text": "Trên điện thoại hoặc máy tính bảng, vuốt sang trái hoặc phải."
+        },
+        {
+          "text": "Thêm `#5` vào địa chỉ để bắt đầu từ trang chiếu 5."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Một tệp khác thư mục trang web thế nào?",
+      "a": "Một tệp chứa mọi thứ trong một `.html`. Thư mục là ZIP gồm `index.html`, CSS, tập lệnh, phông chữ và ảnh ở các tệp riêng, dễ chỉnh sửa hơn."
+    },
+    {
+      "q": "Hoạt hình có tuân theo chế độ giảm chuyển động không?",
+      "a": "Mặc định là có. Trang đã xuất đọc thiết lập chuyển động của người xem và giảm chuyển động khi thiết lập yêu cầu."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

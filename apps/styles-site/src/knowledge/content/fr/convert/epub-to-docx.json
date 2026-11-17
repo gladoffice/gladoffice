@@ -1,0 +1,64 @@
+{
+  "title": "Convertir EPUB en Word DOCX gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez un EPUB en document Word modifiable dans votre navigateur. Chaque chapitre devient un Titre 1 avec texte, listes, tableaux et images. Gratuit.",
+  "h1": "Convertir EPUB en Word",
+  "lead": "Transformez un EPUB en DOCX modifiable ou ouvrez-le directement dans l’application Document. Chaque chapitre devient un Titre 1 suivi de son texte et de ses images.",
+  "app": "ebook",
+  "why": {
+    "h2": "Pourquoi convertir EPUB en Word",
+    "text": "Un livre numérique est conçu pour la lecture, pas la modification. Un document Word permet de corriger le texte, de le citer, de le remettre en forme ou de le réutiliser dans votre travail, dans tout traitement de texte."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre EPUB",
+      "text": "Appuyez sur **Ouvrir Livre numérique** sur cette page, puis choisissez le fichier `.epub` ou déposez-le dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Enregistrez en Word ou modifiez immédiatement",
+      "text": "Choisissez Fichier › Enregistrer sous, puis **Document Word (.docx)**. Pour modifier immédiatement, appuyez plutôt sur **Modifier comme document** : le livre s’ouvre comme nouveau document dans l’[application Document](apps/doc)."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Enregistrez le DOCX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque chapitre sous un Titre 1 issu de la table des matières ou de son premier titre."
+    },
+    {
+      "text": "Les titres, paragraphes, listes et tableaux dans les chapitres."
+    },
+    {
+      "text": "Les images JPEG, PNG et GIF ; les images WebP et AVIF sont converties en PNG pour être affichées par Word."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les polices, couleurs, espacements et mise en page du livre ne sont pas conservés. Le texte passe par Markdown avant Word et utilise donc les styles par défaut du document."
+    },
+    {
+      "text": "Un deuxième Titre 1 dans un chapitre devient un Titre 2 : chaque chapitre possède ainsi un seul Titre 1."
+    },
+    {
+      "text": "Les images SVG sont omises et les autres images incompatibles avec Word sont remplacées par leur texte alternatif."
+    },
+    {
+      "text": "La couverture n’apparaît que si un chapitre l’affiche, et il n’y a pas de page de table des matières."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Les EPUB avec DRM sont-ils convertis ?",
+      "a": "Non. Les livres protégés sont refusés à l’ouverture avec le message « Ce livre est protégé (DRM) et ne peut pas être ouvert »."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

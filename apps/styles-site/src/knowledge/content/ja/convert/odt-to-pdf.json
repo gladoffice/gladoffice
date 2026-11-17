@@ -1,0 +1,74 @@
+{
+  "title": "ODTをPDFに無料変換、OpenDocumentをブラウザーで | GladOffice",
+  "description": "LibreOfficeやOpenOfficeの.odtから、LibreOfficeを入れずブラウザーでPDFを作成。文字を選択でき、アップロード不要で無料です。",
+  "h1": "ODTをPDFに変換",
+  "lead": "LibreOfficeのないパソコンでOpenDocument TextをPDFに変換します。",
+  "app": "doc",
+  "why": {
+    "h2": "ODTをPDFに変換する理由",
+    "text": "誰もがODTを開けるソフトを持っているわけではなく、Wordでは見た目が変わることもあります。PDFならすべての読者に同じページを示せて、大半のフォーム、ポータル、印刷機で受け付けられます。"
+  },
+  "steps": [
+    {
+      "title": ".odtファイルを開く",
+      "text": "このページの**文書を開く**を押し、ファイル › 開く…を選ぶか、`.odt`をウィンドウにドロップします。WebAssembly向けのLibreOfficeを使った文書変換機能が読み込みます。初回は約35MBをダウンロードします。"
+    },
+    {
+      "title": "PDFをエクスポートする",
+      "text": "ファイル › PDFをエクスポートを選び、保存先を指定します。PDFのページは表示 › ページプレビューに表示されたものになります。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "各セクションの用紙サイズと向きを1つのファイルに保持。"
+    },
+    {
+      "text": "ページ番号付きのヘッダーとフッター。先頭ページや偶数ページ用の異なる設定も保持。"
+    },
+    {
+      "text": "表、画像、図形、透かし、ページの色。"
+    },
+    {
+      "text": "選択・検索できるテキストとクリックできるウェブリンク。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "ページはLibreOfficeではなく文書アプリがレイアウトするため、LibreOffice Writerとは改行や改ページの位置が変わることがあります。"
+    },
+    {
+      "text": "Wordに対応するものがないODF機能は、ODTの読み込み時に簡略化される場合があります。"
+    },
+    {
+      "text": "端末にないフォントは似たフォントで描画され、エクスポート後の通知に名前が表示されます。"
+    },
+    {
+      "text": "見出しからPDFのしおりは作成しません。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "LibreOffice文書のフォント",
+      "paragraphs": [
+        "LibreOffice文書ではLiberation Sans、Liberation Serif、Carlitoがよく使われます。GladOfficeはこれらのフォントを同梱してPDFに埋め込むため、そのような文書では文字幅を保持できます。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "エクスポート前に文書を編集できますか？",
+      "a": "はい。ODTは編集可能な文書として開きます。保存では変更をODTに書き戻し、PDFをエクスポートでは表示内容を使います。"
+    },
+    {
+      "q": "複数のODTを1つのPDFにまとめられますか？",
+      "a": "はい。[PDFアプリ](apps/pdf)でホーム › ファイルを結合を選び、ODTを追加します。DOCX、DOC、RTFも受け付けます。"
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/odt-to-docx",
+    "formats/odt"
+  ]
+}

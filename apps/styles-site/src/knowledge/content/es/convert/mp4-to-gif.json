@@ -1,0 +1,84 @@
+{
+  "title": "Convertir MP4 a GIF gratis, sin subir archivos | GladOffice",
+  "description": "Crea un GIF animado desde parte de un MP4 en tu dispositivo. Hasta 480 px de ancho a 15 fotogramas por segundo, en bucle. Gratis, sin subidas ni marca de agua.",
+  "h1": "Convertir MP4 a GIF",
+  "lead": "Elige unos segundos de vídeo y conviértelos en un GIF en bucle para un chat, documento o informe de error.",
+  "app": "video",
+  "why": {
+    "h2": "Por qué crear un GIF desde MP4",
+    "text": "Un GIF se reproduce solo, sin reproductor ni sonido, y casi todos los chats, foros y editores de documentos lo muestran como imagen. Por eso es habitual para compartir un clip corto, una reacción o unos pasos en pantalla."
+  },
+  "steps": [
+    {
+      "title": "Abre tu vídeo",
+      "text": "Pulsa **Abrir Vídeo** en esta página y elige tu archivo `.mp4`."
+    },
+    {
+      "title": "Encuentra el momento",
+      "text": "Reproduce el vídeo o usa **Fotograma anterior** y **Fotograma siguiente** para detenerlo exactamente donde deba empezar el clip."
+    },
+    {
+      "title": "Marca la parte",
+      "text": "Pulsa **Establecer inicio**, avanza hasta donde termine el clip y pulsa **Establecer fin**. La parte aparece en la línea de tiempo."
+    },
+    {
+      "title": "Guarda como GIF",
+      "text": "Elige Archivo › Guardar como, selecciona **GIF animado (.gif)** en Tipo y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos los momentos de la parte, un fotograma cada 1/15 de segundo."
+    },
+    {
+      "text": "Los tiempos: el GIF dura lo mismo que la parte."
+    },
+    {
+      "text": "Las proporciones de la imagen. Un vídeo de hasta 480 px de ancho conserva su tamaño."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un vídeo más ancho se reduce a 480 px: uno de 1920 × 1080 produce un GIF de 480 × 270."
+    },
+    {
+      "text": "Un vídeo de 30 o 60 fotogramas por segundo pasa a 15."
+    },
+    {
+      "text": "Cada fotograma tiene como máximo 256 colores, por lo que los degradados suaves pueden mostrar bandas."
+    },
+    {
+      "text": "No hay sonido: GIF no puede contenerlo."
+    },
+    {
+      "text": "El GIF se repite indefinidamente."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mantén pequeño el GIF",
+      "paragraphs": [
+        "Un GIF comprime mucho menos que un MP4 y Vídeo no fija límite de duración. Cada segundo añade hasta 15 fotogramas, así que marca solo los segundos necesarios. Los fotogramas que no cambian se guardan una vez, útil para grabaciones de pantalla y escenas fijas."
+      ]
+    },
+    {
+      "h2": "¿Necesitas un solo fotograma fijo?",
+      "paragraphs": [
+        "Pulsa **Guardar fotograma como PNG** para guardar el que aparece en pantalla al tamaño completo del vídeo, o ábrelo en [Imagen](apps/image) para recortarlo o guardarlo como JPG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Todos los navegadores crean GIF?",
+      "a": "Sí, todos los que pueden reproducir el MP4. El GIF lo escribe un codificador pequeño incluido en GladOffice, no el navegador, así que GIF animado siempre aparece en Guardar como."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-gif",
+    "convert/mp4-to-webm",
+    "formats/mp4",
+    "formats/gif"
+  ]
+}

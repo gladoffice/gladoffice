@@ -1,0 +1,84 @@
+{
+  "title": "Convertir PowerPoint en PDF gratuit, hors ligne | GladOffice",
+  "description": "Convertissez vos PPTX en PDF dans votre navigateur. Gratuit, sans compte. Une page par diapositive, texte sélectionnable et liens actifs. Étapes et réponses.",
+  "h1": "Convertir PowerPoint en PDF",
+  "lead": "Transformez une présentation PowerPoint en PDF identique sur tous les appareils.",
+  "app": "slides",
+  "why": {
+    "h2": "Pourquoi convertir PowerPoint en PDF",
+    "text": "Un PDF s’ouvre sans PowerPoint et conserve mise en page et polices. C’est le moyen courant d’envoyer une présentation à lire, imprimer ou distribuer après un exposé, lorsque le lecteur ne doit pas la modifier."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre présentation",
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le `.pptx`. Il s’ouvre dans l’éditeur, où vous pouvez encore le modifier."
+    },
+    {
+      "title": "Choisissez PDF",
+      "text": "Choisissez Fichier › Exporter la création ou appuyez sur **Exporter** en haut à droite, puis choisissez **PDF**. Avec plusieurs diapositives, Pages est réglé sur **Toutes**."
+    },
+    {
+      "title": "Exportez",
+      "text": "Appuyez sur **Exporter** et choisissez l’emplacement du PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Une page PDF par diapositive, dans l’ordre et aux proportions de la présentation. Une 16:9 devient une page de 13.33 × 7.5 pouces, comme dans PowerPoint."
+    },
+    {
+      "text": "Le texte comme véritable texte sélectionnable et recherchable, avec le sous-ensemble nécessaire de sa police intégré au PDF."
+    },
+    {
+      "text": "Les liens des éléments restent cliquables."
+    },
+    {
+      "text": "Images, graphiques, tableaux et arrière-plans, dessinés par le même moteur que l’éditeur."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chaque page contient une image de la diapositive sous le texte. Qualité 1x, 2x par défaut ou 3x règle sa résolution et la taille du fichier."
+    },
+    {
+      "text": "Le texte utilisant une police non intégrable ou recouvert par un élément ultérieur reste dans l’image. L’avis d’exportation nomme ces polices."
+    },
+    {
+      "text": "Animations, transitions et vidéos ne jouent pas. Chaque diapositive apparaît dans son état final."
+    },
+    {
+      "text": "Les notes du présentateur sont absentes. Pour les imprimer, utilisez Fichier › Imprimer… et choisissez Pages de notes."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Plusieurs présentations dans un PDF",
+      "paragraphs": [
+        "L’[application PDF](apps/pdf) peut réunir plusieurs fichiers. Choisissez Accueil › Créer › Combiner des fichiers et ajoutez vos `.pptx`, `.ppt` ou `.odp`, avec des Word, images ou autres PDF. Chaque présentation utilise le même export que ci-dessus."
+      ]
+    },
+    {
+      "h2": "Imprimer plutôt en PDF",
+      "paragraphs": [
+        "Fichier › Imprimer… imprime diapositives, pages de notes, plan ou documents avec jusqu’à 9 diapositives par feuille. Enregistrer au format PDF dans la boîte d’impression du navigateur produit ces feuilles en PDF, en gardant diapositives et texte vectoriels."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je exporter une seule diapositive ?",
+      "a": "Oui. Allez à la diapositive et réglez Pages sur **Page actuelle** dans la boîte d’exportation."
+    },
+    {
+      "q": "Comment réduire le PDF ?",
+      "a": "Choisissez Qualité **1x** avant l’exportation. L’[application PDF](apps/pdf) propose aussi Compresser pour les PDF existants."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pdf",
+    "convert/pptx-to-png",
+    "convert/docx-to-pdf",
+    "convert/xlsx-to-pdf"
+  ]
+}

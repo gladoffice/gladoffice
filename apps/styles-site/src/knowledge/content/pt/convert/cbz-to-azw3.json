@@ -1,0 +1,65 @@
+{
+  "title": "Converta CBZ em AZW3 para Kindle grátis, sem envio | GladOffice",
+  "description": "Converta quadrinhos e mangás CBZ em AZW3 no navegador e copie para Kindle por cabo. Uma página por imagem, capa mantida. Grátis, sem envio.",
+  "h1": "Converta CBZ em AZW3 para Kindle",
+  "lead": "Transforme CBZ em AZW3 que o Kindle abre ao copiar por cabo. Cada imagem vira uma página.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por que converter CBZ em AZW3",
+    "text": "Dispositivos Kindle não abrem CBZ nem leem EPUB copiado por cabo. AZW3 é um formato Kindle que leem de arquivo copiado por cabo."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu CBZ",
+      "text": "Pressione **Abrir E-book** nesta página e escolha o `.cbz`, ou arraste para a janela do GladOffice."
+    },
+    {
+      "title": "Salve como AZW3",
+      "text": "Escolha Arquivo › Salvar como e **E-book Kindle (.azw3)**."
+    },
+    {
+      "title": "Copie para Kindle",
+      "text": "Conecte o Kindle ao computador por USB e copie o `.azw3` para ele."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as imagens de página, na ordem dos nomes, uma por página."
+    },
+    {
+      "text": "Páginas JPEG, PNG e GIF como estão."
+    },
+    {
+      "text": "Primeira página como capa, identificada como capa nos cabeçalhos."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Páginas WebP, AVIF e BMP são redesenhadas como PNG, podendo ficar maiores que as originais. Uma página que não puder ser redesenhada é omitida."
+    },
+    {
+      "text": "AZW3 não é marcado como quadrinho de layout fixo: é gravado como livro comum com uma imagem por página."
+    },
+    {
+      "text": "O título é o nome do CBZ, e o sumário lista cada página pelo nome do arquivo."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que faltam páginas?",
+      "a": "Só imagens com extensão minúscula são usadas. Uma página chamada `PAGE01.JPG` é ignorada."
+    },
+    {
+      "q": "Posso converter CBR para Kindle?",
+      "a": "Não. Quadrinhos CBR são pacotes RAR, que o GladOffice não lê."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

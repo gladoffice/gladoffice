@@ -1,0 +1,73 @@
+{
+  "title": "MusicXML do MIDI zdarma v prohlížeči | GladOffice",
+  "description": "Převeď MusicXML či MXL na MIDI pro klávesy, sekvencer nebo DAW. Repetice, dynamika a pedál se přehrají. Na tvém zařízení, bez nahrávání.",
+  "h1": "Převést MusicXML do MIDI",
+  "lead": "Převeď zapsanou partituru na provedení v MIDI. GladOffice přehraje repetice, dynamiku a ozdoby partitury a zapíše je jako události MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převést MusicXML do MIDI",
+    "text": "Sekvencery, digitální zvukové pracovní stanice, digitální piana a cvičební aplikace čtou MIDI, ne MusicXML. MIDI také dovoluje přehrát partituru vlastními zvuky nástrojů."
+  },
+  "steps": [
+    {
+      "title": "Otevři partituru",
+      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.musicxml` nebo `.mxl`. Pro soubor MusicXML s příponou `.xml` použij Soubor › Importovat…."
+    },
+    {
+      "title": "Přehraj celou skladbu",
+      "text": "Stiskni **Přehrát** a poslechni si, co bude soubor MIDI obsahovat."
+    },
+    {
+      "title": "Exportuj MIDI",
+      "text": "Zvol Soubor › Exportovat › MIDI…. Krátká zpráva vypíše, co MIDI nedokáže uchovat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každá nota s přesným časem a tempo, takt i tónina včetně změn tempa, postupného rit. a accel. po krocích a fermat."
+    },
+    {
+      "text": "Repetice, volty, D.C. a D.S. rozepsané v pořadí přehrávání."
+    },
+    {
+      "text": "Dynamika a akcenty jako rychlosti úhozu a pravý pedál jako kontrolér 64."
+    },
+    {
+      "text": "Trylky, obaly a tremola jako noty, které znějí; pizzicato přepne stopu pro dané noty na zvuk Pizzicato Strings."
+    },
+    {
+      "text": "Jedna stopa MIDI pro každý part s programem General MIDI pro jeho nástroj; bicí používají kanál 10."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Frázovací obloučky, ligatury, hlasy, artikulace, výrazová označení a další notace se promění pouze v hudební provedení; psaná podoba se ztratí."
+    },
+    {
+      "text": "Akordové značky a texty se do souboru MIDI nezapisují."
+    },
+    {
+      "text": "MIDI má 16 kanálů a jeden je pro bicí, takže partituru s více než 15 melodickými party nelze exportovat do MIDI."
+    },
+    {
+      "text": "Soubor je MIDI typu 1 se 480 tiky na čtvrťovou notu."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč můj soubor MIDI zní v jiném programu jinak?",
+      "a": "MIDI ukládá jen číslo nástroje a každý program má vlastní zvuky. Hlasy syntezátoru GladOffice nejsou součástí souboru."
+    },
+    {
+      "q": "Export hlásí příliš mnoho stop. Co můžu udělat?",
+      "a": "MIDI má 15 kanálů pro melodické nástroje. Odstraň nebo sluč party na kartě **Stopy**, dokud jich nezůstane nejvýše 15, nebo exportuj jednotlivé skupiny partů samostatně."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-mp3",
+    "convert/abc-to-mid",
+    "formats/musicxml",
+    "formats/mid"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "title": "Ubah MP4 ke GIF gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Buat GIF animasi dari sebagian video MP4 di perangkatmu. Lebar hingga 480 px pada 15 bingkai per detik, berulang. Gratis, tanpa unggahan atau tanda air.",
+  "h1": "Ubah MP4 ke GIF",
+  "lead": "Pilih beberapa detik video dan jadikan GIF berulang untuk percakapan, dokumen, atau laporan bug.",
+  "app": "video",
+  "why": {
+    "h2": "Mengapa membuat GIF dari MP4",
+    "text": "GIF diputar sendiri, tanpa pemutar atau suara, dan hampir setiap aplikasi percakapan, forum, serta editor dokumen menampilkannya sebagai gambar. Karena itu GIF umum dipakai untuk berbagi klip singkat, reaksi, atau beberapa langkah di layar."
+  },
+  "steps": [
+    {
+      "title": "Buka video kamu",
+      "text": "Tekan **Buka Video** di halaman ini dan pilih berkas `.mp4`."
+    },
+    {
+      "title": "Temukan momennya",
+      "text": "Putar video, atau pakai **Bingkai sebelumnya** dan **Bingkai berikutnya** untuk berhenti persis di awal klip yang diinginkan."
+    },
+    {
+      "title": "Tandai bagian",
+      "text": "Tekan **Atur awal**, pindah ke akhir klip, lalu tekan **Atur akhir**. Bagian itu terlihat pada garis waktu."
+    },
+    {
+      "title": "Simpan sebagai GIF",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **GIF Animasi (.gif)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap momen dalam bagian, satu bingkai setiap 1/15 detik."
+    },
+    {
+      "text": "Waktunya: durasi GIF sama dengan bagian tersebut."
+    },
+    {
+      "text": "Bentuk gambar. Video dengan lebar hingga 480 px mempertahankan ukurannya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Video lebih lebar diperkecil ke lebar 480 px: video 1920 × 1080 menjadi GIF 480 × 270."
+    },
+    {
+      "text": "Video 30 atau 60 bingkai per detik menjadi 15 bingkai per detik."
+    },
+    {
+      "text": "Setiap bingkai memiliki maksimal 256 warna, sehingga gradien halus bisa terlihat berjalur."
+    },
+    {
+      "text": "Tidak ada suara: GIF tidak bisa memuatnya."
+    },
+    {
+      "text": "GIF berulang selamanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jaga GIF tetap kecil",
+      "paragraphs": [
+        "GIF mengompresi jauh lebih sedikit daripada MP4, dan aplikasi Video tidak menetapkan batas durasi. Setiap detik video menambahkan hingga 15 bingkai, jadi tandai hanya detik yang diperlukan. Bingkai yang tidak berubah disimpan sekali, yang membantu rekaman layar dan adegan diam."
+      ]
+    },
+    {
+      "h2": "Hanya memerlukan satu bingkai diam?",
+      "paragraphs": [
+        "Tekan **Simpan bingkai sebagai PNG** untuk menyimpan bingkai di layar pada ukuran penuh video, atau buka di [aplikasi Gambar](apps/image) untuk memotong atau menyimpan sebagai JPG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah semua browser membuat GIF?",
+      "a": "Ya, setiap browser yang bisa memutar MP4. GIF ditulis oleh enkoder kecil yang disertakan bersama GladOffice, bukan oleh browser, sehingga GIF Animasi selalu ada dalam Simpan Sebagai."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-gif",
+    "convert/mp4-to-webm",
+    "formats/mp4",
+    "formats/gif"
+  ]
+}

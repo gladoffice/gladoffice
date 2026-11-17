@@ -1,0 +1,71 @@
+{
+  "title": "Word-DOC gratis naar PDF omzetten, zonder upload | GladOffice",
+  "description": "Maak in je browser een PDF van een oud Word 97-2003-.doc-bestand. Selecteerbare tekst, paginagrootten en kopteksten behouden. Gratis, zonder upload of account.",
+  "h1": "DOC naar PDF omzetten",
+  "lead": "Maak van een oud Word 97-2003-document een PDF die overal opent. De DOC wordt gelezen en de PDF geschreven binnen je browser.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom DOC naar PDF omzetten",
+    "text": "Oude DOC-bestanden komen vaak uit archieven, formulieren en brieven van vóór 2007. Een PDF legt hun pagina's vast, opent op elk apparaat zonder Word en is het formaat dat de meeste portalen en drukkerijen vragen."
+  },
+  "steps": [
+    {
+      "title": "Open het .doc-bestand",
+      "text": "Druk op **Document openen** op deze pagina, kies Bestand › Openen… of sleep het `.doc`-bestand naar het venster. De documentconverter maakt er een bewerkbaar document van en downloadt de eerste keer ongeveer 35 MB."
+    },
+    {
+      "title": "Controleer de pagina's",
+      "text": "Bekijk het document of kies Beeld › Paginavoorbeeld. Daar zie je de pagina's precies zoals ze in de PDF komen. Herstel alles wat bij de omzetting is verschoven."
+    },
+    {
+      "title": "PDF exporteren",
+      "text": "Kies Bestand › PDF exporteren en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Papierformaat en afdrukstand, ook als secties verschillen."
+    },
+    {
+      "text": "Marges, kolommen, kop- en voetteksten met paginanummers, tabellen, afbeeldingen en paginaranden, zoals ingedeeld in het voorbeeld."
+    },
+    {
+      "text": "Echte tekst die je kunt selecteren, kopiëren en doorzoeken."
+    },
+    {
+      "text": "Web- en e-maillinks, die aanklikbaar blijven."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De DOC wordt eerst door LibreOffice gelezen, dus oude velden, tekenobjecten of ongebruikelijke indelingen kunnen iets anders ogen dan in Word."
+    },
+    {
+      "text": "Lettertypen die niet op je apparaat staan, worden in een vergelijkbaar lettertype weergegeven. De app noemt ze na het exporteren."
+    },
+    {
+      "text": "Elke pagina bevat onder de tekst een afbeelding van 192 dpi. De PDF kan daardoor groter zijn dan een PDF uit Word."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Veel DOC-bestanden in één PDF",
+      "paragraphs": [
+        "Open de [app PDF](apps/pdf) en kies Start › Bestanden combineren om meerdere documenten samen te voegen. Je kunt `.doc`, `.docx`, `.odt` en `.rtf` samen met PDF's en afbeeldingen toevoegen. De app deelt elk document in en maakt één PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik slechts enkele pagina's exporteren?",
+      "a": "PDF exporteren schrijft alle pagina's. Om er slechts enkele te behouden, open je de PDF in de [app PDF](apps/pdf) en verwijder of extraheer je daar pagina's."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/doc-to-docx",
+    "formats/doc"
+  ]
+}

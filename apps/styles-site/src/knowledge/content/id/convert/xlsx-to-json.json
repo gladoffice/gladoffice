@@ -1,0 +1,78 @@
+{
+  "title": "Konversi Excel XLSX ke JSON gratis di browser | GladOffice",
+  "description": "Simpan lembar Excel sebagai larik rekaman JSON berkunci dari baris pertama. Hasil rumus dan tipe angka, tanpa unggah atau akun. Langkah, batas, dan jawaban.",
+  "h1": "Konversi XLSX ke JSON",
+  "lead": "Ubah lembar buku kerja Excel menjadi larik JSON dengan satu objek per baris, siap untuk aplikasi web atau skrip.",
+  "app": "sheet",
+  "why": {
+    "h2": "Alasan mengonversi XLSX ke JSON",
+    "text": "Daftar yang disimpan di Excel sering berakhir dalam kode: daftar produk, terjemahan, data pengujian, pengaturan. Program membaca JSON secara langsung, sedangkan berkas `.xlsx` memerlukan pustaka spreadsheet untuk membacanya."
+  },
+  "steps": [
+    {
+      "title": "Buka buku kerja kamu",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.xlsx` ke jendela, lalu klik tab lembar yang kamu inginkan. JSON menampung satu lembar, yaitu lembar aktif."
+    },
+    {
+      "title": "Simpan sebagai JSON",
+      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **JSON (.json)** dalam daftar **Simpan sebagai tipe**."
+    },
+    {
+      "title": "Konfirmasi dan simpan",
+      "text": "Jika buku kerja memiliki rumus, pemformatan, atau lembar lain, dialog bertanya terlebih dahulu: tekan **Simpan sebagai JSON**. Lalu pilih lokasi penyimpanan. JSON ditulis sebagai berkas baru; tab tetap pada buku kerja kamu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu objek per baris dalam rentang terpakai, dengan kunci dari teks baris pertama."
+    },
+    {
+      "text": "Hasil setiap rumus, termasuk saat lembar menampilkan rumus alih-alih hasil."
+    },
+    {
+      "text": "Angka sebagai angka JSON serta TRUE dan FALSE sebagai `true` dan `false`."
+    },
+    {
+      "text": "Teks dalam bahasa apa pun, ditulis sebagai UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lembar aktif yang disimpan. Pemformatan, sel gabungan, bagan, gambar, dan rumus itu sendiri tidak disertakan."
+    },
+    {
+      "text": "Angka disimpan sebagai nilainya, bukan sesuai tampilan sel: `95.5%` menjadi `0.955`, dan `1,200` menjadi `1200`."
+    },
+    {
+      "text": "Tanggal adalah angka dalam spreadsheet, sehingga disimpan sebagai angka tersebut, yaitu hitungan hari yang digunakan Excel."
+    },
+    {
+      "text": "Sel kosong tidak disertakan dalam objeknya, dan baris kosong menjadi `{}`. Judul kolom kosong dinamai berdasarkan huruf kolomnya, sedangkan yang berulang diberi nomor (`Name 2`)."
+    },
+    {
+      "text": "Lembar yang JSON-nya akan melebihi 64 juta karakter tidak disimpan, dan aplikasi menyatakan ukurannya terlalu besar."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa Simpan sebagai JSON belum siap pada buku kerja besar?",
+      "a": "Buku kerja besar memuat barisnya di latar belakang. Penyimpanan sebagai JSON menunggu sampai seluruh buku kerja dimuat dan memberitahukannya jika kamu mencoba lebih awal."
+    },
+    {
+      "q": "Bisakah saya mengedit JSON sebagai tabel lalu menyimpannya kembali?",
+      "a": "Ya. Buka berkas `.json` melalui Berkas › Buka dengan › Spreadsheet; berkas dibuka sebagai lembar, dan Simpan kembali menulis JSON."
+    },
+    {
+      "q": "Apa arti dialog sebelum penyimpanan?",
+      "a": "Dialog memperingatkan bahwa JSON hanya menyimpan nilai lembar saat ini. **Simpan sebagai .xlsx** mempertahankan buku kerja, sedangkan **Jangan tanya lagi** menonaktifkan peringatan."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

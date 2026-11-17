@@ -1,0 +1,75 @@
+{
+  "title": "Đổi MOV sang GIF miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển bản ghi màn hình Mac hoặc MOV iPhone thành GIF lặp trên thiết bị. Đánh dấu đoạn cần, lưu rộng tối đa 480 px. Miễn phí, không tải lên.",
+  "h1": "Đổi MOV sang GIF",
+  "lead": "Chuyển bản ghi màn hình hoặc đoạn video điện thoại thành GIF để dán vào báo lỗi, trò chuyện hay hướng dẫn.",
+  "app": "video",
+  "why": {
+    "h2": "Vì sao đổi MOV sang GIF",
+    "text": "Bộ ghi màn hình Mac và camera iPhone lưu MOV. Công cụ theo dõi lỗi, trò chuyện và trang tài liệu hiện GIF nội dòng như ảnh, không trình phát hay tiếng, nên GIF ngắn là cách dễ nhất minh họa vài bước trên màn hình."
+  },
+  "steps": [
+    {
+      "title": "Mở video",
+      "text": "Bấm **Mở Video** trên trang này rồi chọn `.mov`."
+    },
+    {
+      "title": "Đánh dấu đoạn cần",
+      "text": "Bấm **Đặt điểm đầu** khi hành động bắt đầu, **Đặt điểm cuối** khi kết thúc. Bỏ đầu và cuối bản ghi lúc bạn thao tác điều khiển."
+    },
+    {
+      "title": "Lưu thành GIF",
+      "text": "Chọn Tệp › Lưu thành, chọn **GIF động (.gif)** trong Lưu dưới dạng rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Đoạn đánh dấu, mỗi 1/15 giây một khung với thời gian thật."
+    },
+    {
+      "text": "Tỷ lệ bản ghi, kể cả video iPhone dọc."
+    },
+    {
+      "text": "Đoạn đứng yên tốn ít chỗ: khung không đổi lưu một lần thành khung dài hơn."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bản ghi màn hình Retina rộng, GIF chỉ rộng tối đa 480 px: bản 2880 × 1800 thành 480 × 300 nên chữ nhỏ khó đọc. Ghi vùng màn hình nhỏ hơn để chữ dễ đọc."
+    },
+    {
+      "text": "Video điện thoại dọc 1080 × 1920 thành 480 × 853."
+    },
+    {
+      "text": "Mỗi khung giảm còn tối đa 256 màu."
+    },
+    {
+      "text": "Bỏ tiếng, GIF lặp mãi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nếu MOV không mở",
+      "paragraphs": [
+        "Ứng dụng Video tạo GIF từ nội dung trình duyệt phát được. Video iPhone H.265 (HEVC) chỉ phát nơi trình duyệt, thiết bị hỗ trợ; ProRes hiếm phát trong trình duyệt. Nếu thẻ báo \"Không thể phát video này trong trình duyệt này\", thử trình duyệt khác hoặc đặt camera iPhone thành Tương thích nhất để ghi H.264."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "GIF có thể dài bao lâu?",
+      "a": "Không giới hạn nhưng mỗi giây thêm tối đa 15 khung. Chỉ giữ vài giây thể hiện ý cần nói."
+    },
+    {
+      "q": "GIF có giữ cú nhấp chuột và phần tô sáng bản ghi không?",
+      "a": "Có, mọi thứ vẽ trong khung video đều vào GIF ở 15 khung mỗi giây. Chớp rất ngắn có thể rơi giữa hai khung."
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mov",
+    "formats/gif"
+  ]
+}

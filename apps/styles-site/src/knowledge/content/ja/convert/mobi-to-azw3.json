@@ -1,0 +1,64 @@
+{
+  "title": "MOBIをKindle用AZW3に無料変換 | GladOffice",
+  "description": "古いMOBI電子書籍をブラウザーで新しいKindle形式のAZW3に変換。章、目次、表紙を保持します。無料、アップロードもアカウントも不要です。",
+  "h1": "MOBIをAZW3に変換",
+  "lead": "古いMOBIの本を新しいKindle形式のAZW3に変換し、ケーブルでKindleにコピーします。",
+  "app": "ebook",
+  "why": {
+    "h2": "MOBIをAZW3に変換する理由",
+    "text": "MOBIはシンプルなHTMLを使う古いKindle形式です。AZW3（KF8）は2011年からKindleで使われている形式で、より多くのスタイルを保持できます。"
+  },
+  "steps": [
+    {
+      "title": "MOBIを選ぶ",
+      "text": "このページの**電子書籍を開く**を押して`.mobi`ファイルを選ぶか、GladOfficeのウィンドウにドロップします。"
+    },
+    {
+      "title": "AZW3として保存する",
+      "text": "ファイル › 名前を付けて保存を選び、**Kindle電子書籍（.azw3）**を選択します。"
+    },
+    {
+      "title": "Kindleにコピーする",
+      "text": "KindleをUSBでパソコンに接続し、`.azw3`をコピーします。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "章、テキスト、画像。"
+    },
+    {
+      "text": "目次と章間のリンク。"
+    },
+    {
+      "text": "表紙、タイトル、著者、出版社、説明、日付、言語。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "本はKF8の構造で再構成されます。章はインデックス付きの個別パーツとなり、テキストは4096バイトの圧縮レコードに格納されます。"
+    },
+    {
+      "text": "MOBIにKF8パートが既にある場合は、そのパートを変換します。"
+    },
+    {
+      "text": "BMPなど、JPEG、PNG、GIF、SVG以外の画像はPNGに描画し直されます。"
+    },
+    {
+      "text": "ヘッダーでは文書タイプ`EBOK`で、本のファイルであることを示します。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "DRM付きのMOBIを変換できますか？",
+      "a": "いいえ。暗号化タイプが0でないMOBIは開くときに拒否されます。GladOfficeはDRMを解除しません。"
+    }
+  ],
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
+}

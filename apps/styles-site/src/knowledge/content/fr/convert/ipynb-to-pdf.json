@@ -1,0 +1,74 @@
+{
+  "title": "Convertir IPYNB en PDF, sans Jupyter ni LaTeX | GladOffice",
+  "description": "Enregistrez un carnet Jupyter en PDF : texte, code, sorties et graphiques PNG ou JPEG sur pages A4. Dans votre navigateur, sans LaTeX, Python ni envoi.",
+  "h1": "Convertir IPYNB en PDF",
+  "lead": "Enregistrez un carnet Jupyter en PDF pour l’imprimer ou l’envoyer. Vous n’avez besoin ni de Jupyter, ni de Python, ni de LaTeX.",
+  "app": "notebook",
+  "why": {
+    "h2": "Pourquoi convertir un carnet en PDF",
+    "text": "Un PDF s’ouvre partout et s’imprime toujours de la même façon, ce qui convient aux rapports, devoirs et annexes. L’export PDF de Jupyter nécessite généralement une installation LaTeX, absente de nombreux ordinateurs."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre carnet",
+      "text": "Appuyez sur **Ouvrir Carnet** sur cette page, puis choisissez le `.ipynb` ou déposez-le dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Enregistrez au format PDF",
+      "text": "Choisissez Fichier › Enregistrer sous, puis **Document PDF (.pdf)** dans la liste Type."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Le PDF reprend le nom du carnet, qui devient aussi son titre dans les propriétés du document."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les cellules dans l’ordre. Les cellules de code gardent leur étiquette `In [n]:`."
+    },
+    {
+      "text": "Le texte des cellules Markdown."
+    },
+    {
+      "text": "Le code, les sorties textuelles et traces d’erreur dans une police à chasse fixe."
+    },
+    {
+      "text": "Les images de sortie PNG et JPEG, comme la plupart des graphiques Matplotlib."
+    },
+    {
+      "text": "Du véritable texte sélectionnable en Noto Sans et JetBrains Mono, avec des polices de remplacement pour les autres écritures."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les cellules Markdown deviennent du texte brut : titres, gras, listes et tableaux perdent leur mise en forme."
+    },
+    {
+      "text": "Le code n’est pas coloré."
+    },
+    {
+      "text": "Les sorties HTML, comme les tableaux de données, deviennent du texte sans quadrillage."
+    },
+    {
+      "text": "Les sorties SVG et GIF et les images des cellules Markdown sont omises."
+    },
+    {
+      "text": "Les pages sont en A4. Format de page et marges ne sont pas réglables."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quand passer par le HTML",
+      "paragraphs": [
+        "Le PDF propose une mise en page textuelle du carnet. Pour conserver le Markdown mis en forme, le code coloré et les tableaux, enregistrez plutôt en [HTML](convert/ipynb-to-html). Ouvrez ensuite la page dans votre navigateur et imprimez-la en PDF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "title": "Convertir PowerPoint en HTML gratuit, hors ligne | GladOffice",
+  "description": "Transformez un PPTX en HTML unique qui joue les diapositives dans tout navigateur, avec animations et transitions. Gratuit, sans compte. Étapes et touches.",
+  "h1": "Convertir PowerPoint en HTML",
+  "lead": "Créez une page web présentant vos diapositives avec animations et transitions dans tout navigateur, sans logiciel de présentation.",
+  "app": "slides",
+  "why": {
+    "h2": "Pourquoi transformer une présentation en HTML",
+    "text": "Un HTML s’ouvre dans tout navigateur sur tout appareil. Placez-le sur un site, intranet ou plateforme pédagogique, ou envoyez-le comme fichier unique qui présente lui-même les diapositives."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre présentation",
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le fichier."
+    },
+    {
+      "title": "Choisissez HTML",
+      "text": "Choisissez Fichier › Exporter la création, puis **HTML** (Présentation avec animations). **Fichier HTML unique** est sélectionné ; choisissez **Dossier de site (.zip)** pour des fichiers séparés."
+    },
+    {
+      "title": "Exportez",
+      "text": "Appuyez sur **Exporter** et choisissez l’emplacement. Ouvrez le fichier dans un navigateur pour présenter."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque diapositive avec animations, apparitions successives, transitions et sons associés."
+    },
+    {
+      "text": "Polices, images et clips vidéo intégrés au fichier unique, pour fonctionner hors connexion et sur un autre ordinateur."
+    },
+    {
+      "text": "Les liens vers d’autres diapositives et sites."
+    },
+    {
+      "text": "La langue du texte, déclarée pour les lecteurs d’écran et moteurs de recherche."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Morphose devient un fondu hors du diaporama propre à l’éditeur."
+    },
+    {
+      "text": "La page montre une diapositive à la fois sur fond noir, ajustée à la fenêtre, avec une fine barre de progression."
+    },
+    {
+      "text": "Un fichier unique avec vidéos peut être volumineux, car tout y est intégré."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Présenter le HTML",
+      "list": [
+        {
+          "text": "Diapositive suivante : flèche droite, Espace, Page suivante, Entrée ou clic à droite de la page."
+        },
+        {
+          "text": "Diapositive précédente : flèche gauche, Page précédente, Retour arrière ou clic à gauche de la page."
+        },
+        {
+          "text": "Première et dernière diapositives : Origine et Fin. Plein écran : F."
+        },
+        {
+          "text": "Sur téléphone ou tablette, balayez vers la gauche ou la droite."
+        },
+        {
+          "text": "Ajoutez `#5` à l’adresse pour commencer à la diapositive 5."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quelle différence entre fichier unique et dossier de site ?",
+      "a": "Le fichier unique contient tout dans un `.html`. Le dossier est un ZIP avec `index.html`, CSS, scripts, polices et images séparés, plus faciles à modifier."
+    },
+    {
+      "q": "Les animations respectent-elles la réduction des mouvements ?",
+      "a": "Par défaut, oui. La page exportée lit ce réglage du lecteur et réduit les mouvements s’il le demande."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

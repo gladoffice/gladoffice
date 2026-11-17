@@ -1,0 +1,73 @@
+{
+  "title": "Ubah PNG ke JPG gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah PNG ke JPG lebih kecil di perangkatmu. Area transparan menjadi putih, kualitas pilihanmu. Gratis, tanpa unggahan atau akun. Langkah dan jawaban.",
+  "h1": "Ubah PNG ke JPG",
+  "lead": "Buat JPG lebih kecil dari tangkapan layar, pindai, atau foto PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah PNG ke JPG",
+    "text": "PNG mempertahankan setiap piksel secara persis, sehingga foto dan pindai besar. JPG mengompresi foto jauh lebih banyak, dan sebagian formulir serta halaman unggahan hanya menerima JPG. Pertahankan PNG untuk tangkapan layar berteks, logo, dan apa pun yang memiliki area transparan."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.png`. Kamu bisa memotong atau mengecat bagian tertentu sebelum mengonversi."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
+    },
+    {
+      "title": "Lanjutkan bekerja pada JPG",
+      "text": "Tab kini menampilkan `.jpg` baru, dan Simpan berikutnya menulis ke sana."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Warna setiap piksel legap, selain perubahan kecil akibat kompresi JPEG."
+    },
+    {
+      "text": "Semua yang kamu ubah di aplikasi Gambar sebelum menyimpan: pemotongan, sapuan kuas, teks, lapisan lain. Lapisan terlihat diratakan menjadi satu gambar JPG."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Area transparan dan setengah transparan diisi putih, karena JPEG tidak memiliki transparansi."
+    },
+    {
+      "text": "Kompresi JPEG lossy pada kualitas apa pun. Tepian tajam teks dan garis mungkin menunjukkan blok atau halo samar, lebih banyak pada kualitas rendah."
+    },
+    {
+      "text": "PNG dengan 16 bit per kanal disimpan dengan 8, batas yang dimuat JPEG."
+    },
+    {
+      "text": "Teks yang disimpan dalam PNG (judul, penulis, perangkat lunak) tidak disalin ke JPG."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kapan PNG lebih baik",
+      "paragraphs": [
+        "Tangkapan layar teks, grafik, atau logo sering lebih kecil sebagai PNG daripada JPG, dan tetap tajam sempurna. Gambar berlatar transparan kehilangan transparansinya dalam JPG. Untuk itu, pertahankan PNG, atau coba WebP, yang lebih kecil dan mempertahankan transparansi: lihat [PNG ke WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengganti nama berkas dari .png ke .jpg saja?",
+      "a": "Mengganti nama tidak mengonversi gambar. GladOffice tidak akan menyimpan gambar dengan ekstensi format lain; pilih format pada **Simpan sebagai tipe**."
+    },
+    {
+      "q": "Bisakah saya memperkecil ukuran pikselnya juga?",
+      "a": "Ya. Pilih Gambar › Ukuran gambar… sebelum menyimpan, lalu atur lebar dan tinggi baru dalam piksel atau persen. Kamu juga bisa memotongnya."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-png",
+    "convert/png-to-webp",
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/png",
+    "formats/jpg"
+  ]
+}

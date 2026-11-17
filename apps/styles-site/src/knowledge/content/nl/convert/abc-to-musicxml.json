@@ -1,0 +1,78 @@
+{
+  "title": "ABC-notatie gratis naar MusicXML omzetten | GladOffice",
+  "description": "Zet ABC om naar MusicXML voor MuseScore, Finale, Sibelius of Dorico. Noten, akkoordsymbolen, liedtekst en herhalingen blijven behouden. In je browser.",
+  "h1": "ABC naar MusicXML omzetten",
+  "lead": "Breng een melodie uit ABC-notatie over naar een notatieprogramma. GladOffice leest de ABC-melodie en schrijft een MusicXML 4.0-partituur, met een rapport van wat niet kon worden overgenomen.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom ABC naar MusicXML omzetten",
+    "text": "Veel volksmelodieën worden als ABC-tekst gedeeld, maar notatieprogramma's zoals MuseScore, Finale, Sibelius en Dorico openen geen ABC-bestanden. Ze importeren allemaal MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Open het ABC-bestand",
+      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.abc`-bestand. De eerste melodie in het bestand wordt geopend."
+    },
+    {
+      "title": "Lees het rapport",
+      "text": "Het **Omzettingsrapport** vermeldt per stem en maat wat bij benadering is overgenomen of weggelaten."
+    },
+    {
+      "title": "MusicXML exporteren",
+      "text": "Kies Bestand › Exporteren › MusicXML…. Open het `.musicxml`-bestand in je notatieprogramma."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De noten, akkoorden tussen haakjes, overbindingen, legatobogen, triolen en andere antimetrische figuren en voorslagen."
+    },
+    {
+      "text": "Herhalingstekens, eerste en tweede eindes en segno, coda, D.C., D.S. en Fine."
+    },
+    {
+      "text": "Akkoordsymbolen als MusicXML-harmonie en liedtekst uit `w:`-regels met coupletten, koppeltekens en aangehouden lettergrepen."
+    },
+    {
+      "text": "Dynamiek, crescendo- en decrescendotekens, articulaties, fermates, trillers, mordenten en dubbelslagen."
+    },
+    {
+      "text": "Titel, componist, tempo, maatsoort en toonsoort en wijzigingen binnen de melodie."
+    },
+    {
+      "text": "Elke `V:`-stem als eigen MusicXML-partij, met het instrument uit `%%MIDI program`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen de eerste melodie van een bestand met meerdere melodieën wordt omgezet."
+    },
+    {
+      "text": "Delen uit `P:` worden uitgeschreven in hun afspeelvolgorde, zoals `AABB`; de deellabels blijven niet behouden."
+    },
+    {
+      "text": "Een modus zoals D-dorisch wordt geschreven met de voortekening van de bijbehorende majeur- of mineurtoonsoort. De noten blijven hetzelfde."
+    },
+    {
+      "text": "Noten op zwarte toetsen worden met kruisen in MusicXML geschreven, dus bes wordt ais. Notatieprogramma's kunnen ze enharmonisch herschrijven."
+    },
+    {
+      "text": "Akkoordsymbolen worden op hele tellen geplaatst; hun tekst blijft zoals geschreven."
+    },
+    {
+      "text": "Opmaakaanwijzingen, sleutelwoorden, informatievelden zoals `O:` en `R:`, vingerzettingen, rolls (`~`) en strijktekens worden weggelaten."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mijn bestand is een bundel met veel melodieën. Hoe zet ik ze allemaal om?",
+      "a": "De app opent alleen de eerste melodie. Zet elke melodie in een apart bestand en zet ze één voor één om."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

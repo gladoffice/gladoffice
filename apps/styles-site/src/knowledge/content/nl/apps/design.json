@@ -1,0 +1,114 @@
+{
+  "title": "Gratis ontwerpapp voor posters, posts en flyers | GladOffice",
+  "description": "Ontwerp posts, flyers, posters, cv's en uitnodigingen met sjablonen in je browser. Exporteer PNG, JPG, PDF, SVG of video. Zonder upload of account.",
+  "h1": "Ontwerp posts, posters en flyers in je browser",
+  "lead": "Begin met een sjabloon of lege pagina, plaats tekst, afbeeldingen, vormen en grafieken en exporteer een afbeelding, PDF, SVG of video.",
+  "fan": [
+    "svg",
+    "png",
+    "glad",
+    "jpg",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exporteert",
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 of WebM), geanimeerde GIF, PowerPoint (`.pptx`) en Word (`.docx`), via Bestand › Ontwerp exporteren of de knop **Exporteren**"
+    },
+    {
+      "label": "Afbeeldingsgrootte",
+      "text": "1x, 2x of 3x de paginagrootte; PNG kan een transparante achtergrond hebben"
+    },
+    {
+      "label": "Sjablonen",
+      "text": "Kant-en-klare sjablonen voor posts, stories, flyers, posters, cv's, logo's, uitnodigingen, kaarten en meer; de kaart Ontwerp op de startpagina toont hoeveel"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Sjablonen in elke taal",
+      "text": "Zoek sjablonen op onderwerp, gelegenheid of stijl in elk van de 21 interfacetalen. Als je een sjabloon op een ontwerp toepast, blijven je eigen tekst en afbeeldingen behouden."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Elk formaat instellen",
+      "text": "Bestand › Ontwerpformaat wijzigen zet een pagina om naar een ander formaat, bijvoorbeeld een vierkante post naar een story."
+    },
+    {
+      "glyph": "table",
+      "title": "In bulk maken vanuit een spreadsheet",
+      "text": "Typ velden zoals `{{Name}}` op de pagina, plak of laad een CSV en krijg één ingevulde pagina per rij, tot 500 rijen. Handig voor naambadges, certificaten en kaarten."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "De achtergrond van een afbeelding verwijderen",
+      "text": "**Achtergrond verwijderen** op de afbeeldingswerkbalk of in het rechtermuisknopmenu knipt het onderwerp op je apparaat uit een foto."
+    },
+    {
+      "glyph": "images",
+      "title": "Afbeeldingsbibliotheek, pictogrammen en QR-codes",
+      "text": "Vervang een afbeelding vanuit de ingebouwde afbeeldingsbibliotheek, voeg pictogrammen toe of maak een QR-code voor een koppeling of tekst."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Grafieken en tabellen",
+      "text": "Voeg grafieken en tabellen in en wijzig de getallen van een grafiek met **Gegevens bewerken**."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animatie en video",
+      "text": "Animeer elementen en exporteer het ontwerp als MP4- of WebM-video of geanimeerde GIF, op 720p, 1080p of de eigen paginagrootte."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Vormen tekenen en bewerken",
+      "text": "Teken met een pen of markeerstift en wijzig opvullingen, contouren, schaduwen, verlopen en texturen."
+    },
+    {
+      "glyph": "layers",
+      "title": "Lagen en groepen",
+      "text": "Het paneel Lagen toont elk element. Groepeer, hef groepen op en selecteer binnen groepen."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Bewerkbare SVG-export",
+      "text": "SVG-export schrijft vormen als paden en tekst als echte tekst."
+    },
+    {
+      "glyph": "type",
+      "title": "Lettertypen op elke computer",
+      "text": "De lettertypelijst bevat de GladOffice-lettertypen, geleverd vanaf onze eigen website, en de lettertypen op je apparaat. Sjablonen gebruiken alleen GladOffice-lettertypen, zodat een ontwerp op elke computer hetzelfde oogt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opslaan en exporteren",
+      "paragraphs": [
+        "Elke pagina wordt één PDF-pagina, geschaald op 144 pixels per inch. Tekst is echte, selecteerbare tekst in het eigen lettertype als dit kan worden ingesloten; anders is het onderdeel van de pagina-afbeelding en noemt de melding het lettertype. Koppelingen blijven klikbaar.",
+        "HTML- en SVG-exports sluiten de benodigde lettertypebestanden in."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mag ik de sjablonen voor commercieel werk gebruiken?",
+      "a": "Ja. Werk gemaakt met GladOffice-sjablonen, afbeeldingen en pictogrammen vereist geen bronvermelding, ook niet bij commercieel gebruik."
+    },
+    {
+      "q": "Kan ik een ontwerp als afbeelding kopiëren?",
+      "a": "Ja. Het dialoogvenster Exporteren heeft **Deze pagina als afbeelding kopiëren** voor PNG en JPG, zodat je de pagina in een andere app kunt plakken."
+    },
+    {
+      "q": "Kan ik alle pagina's tegelijk exporteren?",
+      "a": "Ja. Kies **Alle** onder Pagina's. Een PDF bevat alle pagina's; PNG en JPG worden geleverd als één ZIP met genummerde afbeeldingen en SVG als een ZIP met pagina's."
+    }
+  ],
+  "related": [
+    "apps/site",
+    "apps/slides",
+    "apps/image",
+    "apps/svg",
+    "apps/movie"
+  ]
+}

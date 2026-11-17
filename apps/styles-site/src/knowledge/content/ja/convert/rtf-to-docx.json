@@ -1,0 +1,58 @@
+{
+  "title": "RTFをDOCXに無料変換、リッチテキストをWordへ | GladOffice",
+  "description": "WordPad、TextEditなどのリッチテキスト形式をブラウザーでWord DOCXに変換。無料、アップロードもアカウントも不要です。",
+  "h1": "RTFをDOCXに変換",
+  "lead": "リッチテキスト形式のファイルをWord文書に変換します。",
+  "app": "doc",
+  "why": {
+    "h2": "RTFをDOCXに変換する理由",
+    "text": "多くのソフトは手紙や報告書をRTFで出力し、WordPadやTextEditもRTFで保存します。RTFは2008年から変わっておらず、画像を長い16進テキストで格納し、Wordの機能も一部しか保持できません。DOCXは通常小さく、多くの人が求める形式です。"
+  },
+  "steps": [
+    {
+      "title": ".rtfファイルを開く",
+      "text": "このページの**文書を開く**を押し、ファイル › 開く…を選ぶか、`.rtf`をウィンドウにドロップします。文書変換機能で開き、初回は約35MBをダウンロードします。"
+    },
+    {
+      "title": "Word文書として保存する",
+      "text": "ファイル › 名前を付けて保存…を選び、**ファイルの種類**でWord文書（.docx）を選んで保存先を指定します。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "LibreOfficeがRTFから読み込んだとおりの、フォント、サイズ、太字、斜体、色、段落書式付きのテキスト。"
+    },
+    {
+      "text": "表と画像。DOCXでは画像を画像ファイルとして格納するため、通常は大幅に小さくなります。"
+    },
+    {
+      "text": "元の`.rtf`は変更されません。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "一部のソフトがRTFに埋め込むOLEなどのオブジェクトは、画像になるか除外される場合があります。"
+    },
+    {
+      "text": "変換機能は引き継げなかった内容をまだ一覧表示しません。"
+    },
+    {
+      "text": "名前を付けて保存の後はタブがDOCXの編集に切り替わり、元に戻す履歴も新しく始まります。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WordPadとTextEditのRTF",
+      "paragraphs": [
+        "WindowsのWordPadとmacOSのTextEditは書式付きテキストをRTFで保存します。これらのファイルの書式はシンプルなので、通常は見た目を変えずDOCXに変換できます。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

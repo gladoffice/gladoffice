@@ -1,0 +1,79 @@
+{
+  "title": "Tukar GLB kepada STL percuma untuk cetakan 3D | GladOffice",
+  "description": "Tukar GLB atau glTF kepada STL binari untuk penghiris pada peranti anda. Semua jejaring digabungkan pada tempatnya. Percuma, tanpa muat naik. Perhatikan skala.",
+  "h1": "Tukar GLB kepada STL",
+  "lead": "Dapatkan STL boleh cetak daripada model GLB yang anda temui atau buat.",
+  "app": "model",
+  "why": {
+    "h2": "Mengapa tukar GLB kepada STL",
+    "text": "Banyak model dalam talian dan daripada aplikasi 3D menggunakan GLB. Penghiris pencetak 3D membaca STL, senarai segi tiga biasa, jadi model perlu ditukar sebelum dicetak."
+  },
+  "steps": [
+    {
+      "title": "Pilih GLB anda",
+      "text": "Tekan **Buka Model 3D** pada halaman ini, kemudian pilih fail `.glb` atau `.gltf` kendiri. Semak baris saiznya: nombor itu akan menjadi milimeter dalam penghiris anda."
+    },
+    {
+      "title": "Simpan sebagai STL",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Model 3D STL (.stl)** di bawah Simpan sebagai jenis, kemudian pilih tempat simpanan."
+    },
+    {
+      "title": "Skalakan dalam penghiris",
+      "text": "Buka STL dalam penghiris dan skalakannya jika terlalu kecil atau besar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap segi tiga bagi setiap jejaring, pada tempat yang ditetapkan oleh pepohon nod model."
+    },
+    {
+      "text": "Bentuk yang tepat: koordinat ditulis tanpa perubahan."
+    },
+    {
+      "text": "Vektor normal bagi setiap segi tiga, dikira daripada bucunya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bahan, tekstur dan warna ditinggalkan: STL hanya mengandungi segi tiga."
+    },
+    {
+      "text": "Semua jejaring digabungkan menjadi satu STL binari; nama dan bahagian hilang."
+    },
+    {
+      "text": "glTF menggunakan meter dan penghiris membaca STL sebagai milimeter, jadi model 0.2 m diterima sebagai 0.2 mm. Skalakan dengan faktor 1,000 dalam penghiris."
+    },
+    {
+      "text": "Animasi tidak disimpan; garisan dan titik ditinggalkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sebelum mencetak",
+      "paragraphs": [
+        "Model untuk skrin sering bukan pepejal tertutup: ia mempunyai lubang, tepi terbuka atau muka yang hanya kelihatan betul dari satu sisi. Aplikasi Model 3D tidak menyemak atau membaiki jejaring. Penghiris anda biasanya melaporkan masalah tersebut dan banyak penghiris boleh membaikinya."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mengekalkan warna untuk pencetak berbilang warna?",
+      "a": "Tidak. STL tiada warna dan aplikasi menulis STL binari biasa. Format seperti 3MF menyimpan warna, tetapi aplikasi Model 3D tidak menulisnya."
+    },
+    {
+      "q": "GLB saya menyatakan bahawa penyahkod diperlukan. Apa yang boleh saya lakukan?",
+      "a": "Ia dimampatkan dengan Draco, meshopt atau KTX2, yang tidak dapat dibaca oleh aplikasi Model 3D. Eksport semula tanpa mampatan daripada program yang membuatnya."
+    },
+    {
+      "q": "Adakah model beranimasi dicetak dalam sesuatu pose?",
+      "a": "STL mendapat model seperti yang dipaparkan oleh pemapar, iaitu pose tanpa animasi. Anda tidak boleh memilih bingkai animasi lain."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/glb",
+    "formats/stl"
+  ]
+}

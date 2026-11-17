@@ -1,0 +1,70 @@
+{
+  "title": "MP3 na OGG (Opus) za darmo w przeglądarce | GladOffice",
+  "description": "Konwertuj MP3 na Ogg z Opus 160 kbit/s na swoim urządzeniu. Za darmo, bez wysyłania i konta. Dlaczego Opus zamiast Vorbis i co się zmienia.",
+  "h1": "Konwersja MP3 na OGG",
+  "lead": "Utwórz kopię Ogg z MP3 do gry, witryny lub programu wymagającego Ogg. Audio zapisuje Ogg Opus koderem przeglądarki.",
+  "app": "audio",
+  "why": {
+    "h2": "Po co konwertować MP3 na OGG",
+    "text": "Niektóre silniki gier, wolne oprogramowanie i projekty internetowe wolą Ogg, bo nie ma opłat licencyjnych. Ogg Opus zachowuje też dobry dźwięk przy niższym bitrate niż MP3."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik MP3",
+      "text": "Naciśnij **Otwórz Audio** na tej stronie, wybierz Plik › Otwórz… i wskaż plik `.mp3`."
+    },
+    {
+      "title": "Zapisz jako Ogg Opus",
+      "text": "Wybierz Plik › Zapisz jako, **Dźwięk Ogg Opus (.ogg)** w polu Zapisz jako typ i zapisz. Jeśli brak na liście, przeglądarka nie koduje Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pełna długość: nagłówek Ogg zapisuje początkowe próbki kodera, aby odtwarzacze je pomijały."
+    },
+    {
+      "text": "Dźwięk stereo."
+    },
+    {
+      "text": "Twoje zmiany zmiksowane ze wszystkich ścieżek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Wewnątrz jest Opus, nie Vorbis. Odtwarzacze znające tylko Ogg Vorbis go nie odtworzą."
+    },
+    {
+      "text": "MP3 jest dekodowany i ponownie kodowany jako Opus przy 160 kbit/s: drugi stratny etap."
+    },
+    {
+      "text": "Dźwięk jest przepróbkowywany do 48 kHz, częstotliwości zawsze używanej przez Opus."
+    },
+    {
+      "text": "Mono MP3 staje się stereo Ogg Opus."
+    },
+    {
+      "text": "ID3 nie jest kopiowany; znaczniki Ogg podają tylko koder, GladOffice."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Które przeglądarki zapisują Ogg Opus",
+      "paragraphs": [
+        "Opus koduje koder audio WebCodecs przeglądarki, a Audio sam zapisuje strony Ogg. Sprawdza koder przed wyświetleniem formatu, więc **Dźwięk Ogg Opus (.ogg)** pojawia się w Zapisz jako tylko tam, gdzie działa."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy OGG będzie mniejszy niż MP3?",
+      "a": "Trochę mniejszy, jeśli MP3 ma 192 kbit/s; większy, jeśli MP3 ma niższy bitrate."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-m4a",
+    "formats/ogg",
+    "formats/opus"
+  ]
+}

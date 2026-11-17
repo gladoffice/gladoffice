@@ -1,0 +1,64 @@
+{
+  "title": "MOBI gratis naar AZW3 voor Kindle omzetten | GladOffice",
+  "description": "Zet oude MOBI-e-books in je browser om naar het nieuwere Kindle-formaat AZW3. Hoofdstukken, inhoud en omslag blijven. Gratis, zonder upload of account.",
+  "h1": "MOBI naar AZW3 omzetten",
+  "lead": "Maak van een oud MOBI-boek AZW3, het nieuwere Kindle-formaat, en kopieer het via een kabel naar je Kindle.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom MOBI naar AZW3 omzetten",
+    "text": "MOBI is het oude Kindle-formaat met eenvoudige HTML. AZW3 (KF8) is het formaat dat Kindles sinds 2011 gebruiken en bevat uitgebreidere opmaak."
+  },
+  "steps": [
+    {
+      "title": "Kies je MOBI",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.mobi`-bestand, of sleep het naar het GladOffice-venster."
+    },
+    {
+      "title": "Opslaan als AZW3",
+      "text": "Kies Bestand › Opslaan als en selecteer **Kindle-e-book (.azw3)**."
+    },
+    {
+      "title": "Kopieer het naar de Kindle",
+      "text": "Sluit de Kindle via USB aan op je computer en kopieer de `.azw3` ernaartoe."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Hoofdstukken, tekst en afbeeldingen."
+    },
+    {
+      "text": "De inhoudsopgave en links tussen hoofdstukken."
+    },
+    {
+      "text": "Omslag, titel, auteurs, uitgever, beschrijving, datum en taal."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het boek wordt opnieuw opgebouwd in KF8-indeling: hoofdstukken als afzonderlijke delen met indexen en tekst in gecomprimeerde records van 4096 bytes."
+    },
+    {
+      "text": "Als de MOBI al een KF8-deel bevat, wordt dat deel omgezet."
+    },
+    {
+      "text": "Afbeeldingen anders dan JPEG, PNG, GIF en SVG, zoals BMP, worden opnieuw getekend als PNG."
+    },
+    {
+      "text": "De headers markeren het bestand als boek met documenttype `EBOK`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik MOBI met DRM omzetten?",
+      "a": "Nee. MOBI met een versleutelingstype anders dan 0 wordt bij het openen geweigerd. GladOffice verwijdert geen DRM."
+    }
+  ],
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
+}

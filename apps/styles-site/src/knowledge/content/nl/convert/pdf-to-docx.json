@@ -1,0 +1,92 @@
+{
+  "title": "PDF gratis naar Word omzetten, zonder upload | GladOffice",
+  "description": "Zet PDF op je eigen apparaat om naar bewerkbare Word. Tabellen, lijsten, kolommen en afbeeldingen worden herbouwd, scans herkend. Gratis, zonder upload.",
+  "h1": "PDF naar Word omzetten",
+  "lead": "Maak een bewerkbare `.docx` van een PDF. De PDF-app bouwt alinea's, tabellen en lijsten opnieuw op.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom PDF naar Word omzetten",
+    "text": "Een PDF is bedoeld om te lezen en af te drukken, niet om te herschrijven. Als je een contract moet wijzigen, een rapport wilt hergebruiken of een oud formulier wilt bijwerken, laat een Word-document de tekst weer meebewegen terwijl je bewerkt."
+  },
+  "steps": [
+    {
+      "title": "Je PDF openen",
+      "text": "Druk op **PDF openen** op deze pagina, kies vervolgens **PDF openen** of sleep het `.pdf`-bestand op het venster. Een beveiligde PDF vraagt eerst om het wachtwoord."
+    },
+    {
+      "title": "Omzetten naar Word",
+      "text": "Kies Omzetten › Naar Word (ook onder Start › Exporteren). Tijdens het proces zie je welke pagina wordt omgezet en een knop Annuleren."
+    },
+    {
+      "title": "Het Word-bestand opslaan",
+      "text": "Kies waar je `<name>.docx` wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tekst als echte alinea's, met lettergrootte, vet, onderstrepen, doorhalen en markering."
+    },
+    {
+      "text": "Tabellen, met of zonder randen, inclusief samengevoegde cellen en celarcering."
+    },
+    {
+      "text": "Lijsten met opsommingstekens en nummers, als echte Word-lijsten tot drie niveaus diep."
+    },
+    {
+      "text": "Pagina's in twee of meer kolommen, in leesvolgorde."
+    },
+    {
+      "text": "Afbeeldingen, geplaatst in de tekst of zwevend ernaast."
+    },
+    {
+      "text": "Voetnoten, herhaalde kop- en voetteksten en weblinks, als Word-voetnoten, kopteksten, voetteksten en hyperlinks."
+    },
+    {
+      "text": "Arabische en Hebreeuwse tekst in de juiste volgorde en Chinese, Japanse en Koreaanse tekst zonder extra spaties."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De browser kan de lettertypen op je computer niet lezen, dus de converter gaat uit van de gangbare Windows- en macOS-lettertypen. Een lettertype dat in Word ontbreekt, wordt vervangen door een met dezelfde letterbreedtes als er een bekend is."
+    },
+    {
+      "text": "Regel- en pagina-einden kunnen op andere plekken vallen dan in de PDF, omdat Word de tekst opnieuw opmaakt."
+    },
+    {
+      "text": "Paginanummers die op de pagina's zijn afgedrukt, worden verwijderd; een voettekst \"Pagina N van M\" wordt een paginanummerveld."
+    },
+    {
+      "text": "Gescande pagina's worden met OCR herkend. De herkende tekst is bewerkbaar, maar behoudt niet de oorspronkelijke typografie en vervangt de afbeeldingen van die pagina."
+    },
+    {
+      "text": "Formuliervelden worden platte tekst: ingevulde waarden blijven als tekst behouden, lege velden worden weggelaten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gescande PDF's",
+      "paragraphs": [
+        "Naar Word vindt pagina's met een afbeelding maar zonder tekst en voert OCR uit op een tijdelijke kopie voordat het Word-bestand wordt gemaakt. Het leest Engels en de taal van de interface. Voer voor een document in een andere taal eerst Omzetten › Tekst herkennen uit en kies daar de taal; pagina's die al tekst bevatten, blijven ongewijzigd.",
+        "Een pagina waarop OCR geen woorden vindt, behoudt haar afbeelding. De OCR-gegevens komen van GladOffice's eigen site en worden alleen geladen als een pagina ze nodig heeft."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een PDF met wachtwoordbeveiliging omzetten?",
+      "a": "Ja, zodra je die met het wachtwoord hebt geopend. Het Word-bestand heeft geen wachtwoord."
+    },
+    {
+      "q": "Kan ik alleen bepaalde pagina's omzetten?",
+      "a": "Naar Word zet altijd de hele PDF om. Om enkele pagina's om te zetten, sla je die eerst op als een nieuwe PDF via Pagina's › Extraheren en zet je vervolgens dat bestand om."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-pptx",
+    "convert/pdf-to-txt",
+    "convert/docx-to-pdf",
+    "formats/pdf",
+    "formats/docx"
+  ]
+}

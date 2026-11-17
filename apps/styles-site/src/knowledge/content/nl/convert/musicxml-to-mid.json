@@ -1,0 +1,73 @@
+{
+  "title": "MusicXML gratis naar MIDI omzetten in je browser | GladOffice",
+  "description": "Maak MIDI van MusicXML of MXL voor keyboard, sequencer of DAW. Herhalingen, dynamiek en pedaal worden uitgespeeld. Op je apparaat, zonder upload.",
+  "h1": "MusicXML naar MIDI omzetten",
+  "lead": "Maak van een geschreven partituur een MIDI-uitvoering. GladOffice speelt herhalingen, dynamiek en versieringen uit en schrijft ze als MIDI-events.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MusicXML naar MIDI omzetten",
+    "text": "Sequencers, digitale audiowerkstations, digitale piano's en oefenapps lezen MIDI, geen MusicXML. Met MIDI kun je de partituur ook met je eigen instrumentklanken afspelen."
+  },
+  "steps": [
+    {
+      "title": "Open de partituur",
+      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.musicxml`- of `.mxl`-bestand. Gebruik voor MusicXML met extensie `.xml` Bestand › Importeren…."
+    },
+    {
+      "title": "Speel het door",
+      "text": "Druk op **Afspelen** om te horen wat het MIDI-bestand zal bevatten."
+    },
+    {
+      "title": "MIDI exporteren",
+      "text": "Kies Bestand › Exporteren › MIDI…. Een kort rapport vermeldt wat MIDI niet kan bevatten."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke noot op het exacte tijdstip en tempo, maatsoort en toonsoort, inclusief tempowisselingen, geleidelijke rit. en accel. in stappen en fermates."
+    },
+    {
+      "text": "Herhalingen, eindes, D.C. en D.S., uitgeschreven in afspeelvolgorde."
+    },
+    {
+      "text": "Dynamiek en accenten als aanslagsterktes en sustainpedaal als controller 64."
+    },
+    {
+      "text": "Trillers, dubbelslagen en tremolo's als de gespeelde noten. Pizzicato schakelt het spoor voor die noten naar de klank Pizzicato Strings."
+    },
+    {
+      "text": "Eén MIDI-spoor per partij met een General MIDI-programma voor het instrument. Drums gaan naar kanaal 10."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Legatobogen, overbindingen, stemmen, articulaties, voordrachtsaanwijzingen en andere notatie worden alleen de uitvoering. De geschreven vorm verdwijnt."
+    },
+    {
+      "text": "Akkoordsymbolen en liedtekst worden niet in het MIDI-bestand geschreven."
+    },
+    {
+      "text": "MIDI heeft 16 kanalen, waarvan één voor drums. Een partituur met meer dan 15 partijen met toonhoogte kan dus niet naar MIDI worden geëxporteerd."
+    },
+    {
+      "text": "Het bestand is MIDI type 1 met 480 ticks per kwartnoot."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom klinkt mijn MIDI anders in een ander programma?",
+      "a": "MIDI bewaart alleen het instrumentnummer en elk programma heeft eigen klanken. De synthesizerklanken van GladOffice zitten niet in het bestand."
+    },
+    {
+      "q": "De export meldt te veel sporen. Wat kan ik doen?",
+      "a": "MIDI heeft 15 kanalen voor instrumenten met toonhoogte. Verwijder of combineer partijen in **Sporen** totdat er maximaal 15 overblijven, of exporteer elke groep partijen afzonderlijk."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-mp3",
+    "convert/abc-to-mid",
+    "formats/musicxml",
+    "formats/mid"
+  ]
+}

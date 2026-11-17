@@ -1,0 +1,68 @@
+{
+  "title": "Tukar slaid PowerPoint kepada PNG percuma, hingga 3x | GladOffice",
+  "description": "Simpan slaid PowerPoint PPTX sebagai PNG dalam pelayar pada 1x, 2x atau 3x, dengan latar lut sinar jika mahu. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar slaid PowerPoint kepada PNG",
+  "lead": "Simpan satu atau semua slaid persembahan sebagai imej PNG yang tajam.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa simpan slaid sebagai PNG",
+    "text": "PNG slaid boleh dimasukkan ke dokumen, laman web, sembang atau siaran sosial yang tidak menerima persembahan. PNG tidak kehilangan data, jadi teks, garis dan carta kekal tajam, serta boleh mengekalkan ketelusan."
+  },
+  "steps": [
+    {
+      "title": "Buka persembahan dan pergi ke slaid",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka dan pilih persembahan. Klik slaid yang dikehendaki dalam jalur slaid."
+    },
+    {
+      "title": "Pilih PNG dan saiz",
+      "text": "Pilih Fail › Eksport reka bentuk dan pilih **PNG**. Tetapkan Kualiti kepada 1x, 2x atau 3x, Halaman kepada **Halaman semasa** atau **Semua**, dan tandakan **Latar belakang lut sinar** jika diperlukan."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport**. Satu slaid menghasilkan `.png`; semua slaid menghasilkan satu ZIP imej `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel slaid seperti yang dilukis oleh editor, tanpa kehilangan akibat mampatan."
+    },
+    {
+      "text": "Bentuk slaid. Slaid 16:9 ialah 1920 × 1080 px pada 1x, 3840 × 2160 pada 2x dan 5760 × 3240 pada 3x."
+    },
+    {
+      "text": "Dengan **Latar belakang lut sinar**, latar belakang slaid ditinggalkan dan hanya kandungan dilukis."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG ialah imej rata: teks tidak lagi boleh disunting atau dipilih."
+    },
+    {
+      "text": "Dengan **Semua**, slaid menjadi satu ZIP, `deck-png.zip`, yang mengandungi `deck-01.png`, `deck-02.png` dan seterusnya."
+    },
+    {
+      "text": "Animasi dipaparkan dalam keadaan akhir, dan video menunjukkan bingkai pegun."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salin slaid tanpa menyimpan",
+      "paragraphs": [
+        "Dengan PNG atau JPG dipilih, dialog Eksport juga mempunyai **Salin halaman ini sebagai imej**. Ia meletakkan slaid semasa pada papan klip supaya anda boleh menampalnya ke aplikasi lain tanpa menyimpan fail."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-jpg",
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-mp4",
+    "convert/png-to-jpg",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Adakah fon saya kelihatan betul dalam imej?",
+      "a": "Ya, bagi fon yang ada dalam aplikasi: eksport membawa bahagian fon yang diperlukan oleh slaid ke dalam imej. Fon yang tiada dilukis dengan fon serupa, seperti dalam editor."
+    }
+  ]
+}

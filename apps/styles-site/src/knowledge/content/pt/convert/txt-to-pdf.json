@@ -1,0 +1,51 @@
+{
+  "title": "Converta TXT em PDF grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme texto simples em PDF com texto real selecionável no dispositivo. Defina fonte e página antes se quiser. Grátis, sem envio nem conta.",
+  "h1": "Converta TXT em PDF",
+  "lead": "Abra um `.txt` simples como documento, defina fonte e tamanho de página se quiser e exporte como PDF com texto pesquisável e copiável.",
+  "app": "doc",
+  "why": {
+    "h2": "Por que converter TXT em PDF",
+    "text": "Um arquivo de texto não tem página, fonte nem margens: cada programa o exibe de forma diferente, e muitos formulários e serviços de impressão querem PDF. Um PDF fixa as páginas para o texto imprimir e ser lido da mesma forma em qualquer lugar."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo de texto",
+      "text": "Arraste o `.txt` para a janela do GladOffice ou escolha Arquivo › Abrir…. Ele abre no app Código e texto."
+    },
+    {
+      "title": "Abra no app Documento",
+      "text": "Escolha Arquivo › Abrir com › Documento. Cada linha vira um parágrafo. Escolha agora fonte, tamanho ou layout de página se quiser."
+    },
+    {
+      "title": "Exporte como PDF",
+      "text": "Escolha **Arquivo › Exportar PDF** e selecione onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Todas as linhas**, em ordem, com suas linhas vazias."
+    },
+    {
+      "text": "**Texto real** no PDF: pode ser selecionado, pesquisado e copiado."
+    },
+    {
+      "text": "**Qualquer conjunto de caracteres** do arquivo: UTF-8, UTF-16 e codificações antigas são lidos."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Linhas longas quebram** na margem da página: um arquivo de texto não tem largura de linha, uma página tem."
+    },
+    {
+      "text": "**A página e a fonte são os padrões do app Documento** até você alterá-las."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/md-to-pdf",
+    "convert/docx-to-txt",
+    "formats/txt",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "title": "Markdown gratis naar EPUB omzetten, zonder Pandoc | GladOffice",
+  "description": "Maak van Markdown een EPUB-e-book met hoofdstukken en inhoudsopgave. Gratis, in je browser, zonder Pandoc, upload of account.",
+  "h1": "Markdown naar EPUB omzetten",
+  "lead": "Maak van notities, een handleiding of een verhaal in Markdown een e-book. Elke kop op het hoogste niveau begint een hoofdstuk en de koppen vormen de inhoudsopgave.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom EPUB van Markdown maken",
+    "text": "EPUB past zich aan elk scherm aan en opent in e-readers en leesapps die je plek onthouden en de tekstgrootte laten wijzigen. Markdown is een goede bron, omdat de koppen de boekstructuur al beschrijven."
+  },
+  "steps": [
+    {
+      "title": "Open je Markdown-bestand",
+      "text": "Druk op **Code & tekst openen** op deze pagina en open je `.md` via Bestand › Openen… of sleep het naar het venster."
+    },
+    {
+      "title": "Controleer de koppen",
+      "text": "Gebruik de knop Overzicht om de koppen te zien. Elke `#`-kop begint een nieuw hoofdstuk."
+    },
+    {
+      "title": "Exporteren als EPUB",
+      "text": "Kies Bestand › Als EPUB exporteren."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Het boek krijgt de naam van het Markdown-bestand. Je `.md` blijft geopend en ongewijzigd."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Hoofdstukken: elke Kop 1 begint er een. Tekst vóór de eerste Kop 1 wordt een eigen hoofdstuk."
+    },
+    {
+      "text": "Een inhoudsopgave met Kop 1 en Kop 2."
+    },
+    {
+      "text": "Alinea's, nadruk, lijsten, citaten, tabellen en codeblokken als boektekst."
+    },
+    {
+      "text": "Een omslag als het bestand begint met een afbeelding vóór alle tekst."
+    },
+    {
+      "text": "Links naar webpagina's en e-mailadressen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen afbeeldingen die als `data:`-adressen in de Markdown staan, komen in het boek. Een via bestandspad of webadres gekoppelde afbeelding wordt haar alternatieve tekst."
+    },
+    {
+      "text": "De titel is de bestandsnaam. Er wordt geen auteur ingesteld."
+    },
+    {
+      "text": "De boektaal wordt ingesteld op je GladOffice-interfacetaal."
+    },
+    {
+      "text": "Links naar andere bestanden verliezen hun adres. Scripts, formulieren, ingebedde video en audio en stijlelementen worden verwijderd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat de EPUB bevat",
+      "paragraphs": [
+        "Het bestand is een EPUB 3-boek met ook een EPUB 2-inhoudsopgave, zodat oudere readers de hoofdstukken eveneens tonen. Elk hoofdstuk is een afzonderlijke pagina binnen het boek.",
+        "Open de EPUB in de [app E-book](apps/ebook) en sla op als AZW3 om het op Kindle te lezen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom staat Als EPUB exporteren niet in mijn menu Bestand?",
+      "a": "Het verschijnt alleen voor Markdown-bestanden (`.md` of `.markdown`). Gebruik voor een `.txt` met Markdown eerst Bestand › Opslaan als… met een `.md`-naam."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

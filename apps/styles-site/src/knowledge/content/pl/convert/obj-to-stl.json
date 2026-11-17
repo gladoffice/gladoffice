@@ -1,0 +1,68 @@
+{
+  "title": "OBJ na STL za darmo do druku 3D, bez wysyłania | GladOffice",
+  "description": "Zamień OBJ na binarny STL do slicera na swoim urządzeniu. Ściany podzielone na trójkąty, obiekty scalone. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja OBJ na STL",
+  "lead": "Utwórz STL do druku z Wavefront OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Po co konwertować OBJ na STL",
+    "text": "Programy i skanery 3D często eksportują OBJ. STL czyta każdy slicer drukarek 3D, a binarny STL jest mały i prosty."
+  },
+  "steps": [
+    {
+      "title": "Wybierz OBJ",
+      "text": "Naciśnij **Otwórz Model 3D** na tej stronie i wybierz `.obj`. Nie potrzebujesz `.mtl`: STL nie ma materiałów."
+    },
+    {
+      "title": "Sprawdź rozmiar i trójkąty",
+      "text": "Wiersz pod modelem pokazuje szerokość, wysokość i głębokość, czytane przez slicer jako milimetry, oraz liczbę trójkątów."
+    },
+    {
+      "title": "Zapisz jako STL",
+      "text": "Wybierz Plik › Zapisz jako, **Model 3D STL (.stl)** w polu Zapisz jako typ i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda ściana, podzielona na trójkąty, jeśli miała więcej niż trzy narożniki."
+    },
+    {
+      "text": "Współrzędne bez zmian, każdy obiekt we właściwym miejscu."
+    },
+    {
+      "text": "Wszystkie obiekty scalone w jeden binarny STL."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nazwy obiektów i materiałów, współrzędne tekstur i kolory wierzchołków są pomijane: STL zawiera tylko trójkąty."
+    },
+    {
+      "text": "Normalne gładkiego cieniowania zastępuje jedna płaska normalna na trójkąt. Kształt pozostaje ten sam."
+    },
+    {
+      "text": "Linie i punkty OBJ są pomijane."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jednostki",
+      "paragraphs": [
+        "Ani OBJ, ani STL nie przechowuje jednostki. Liczby przechodzą bez zmian, a slicery czytają milimetry. Model w metrach lub centymetrach jest za mały; powiększ w slicerze 1,000 lub 10 razy."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "Czy aplikacja naprawia dziury w siatce?",
+      "a": "Nie. Konwertuje siatkę bez zmian. Slicer zgłasza otwarte krawędzie i zwykle potrafi je naprawić."
+    }
+  ]
+}

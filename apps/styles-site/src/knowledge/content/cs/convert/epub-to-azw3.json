@@ -1,0 +1,78 @@
+{
+  "title": "EPUB na AZW3 pro Kindle zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď EPUB na AZW3 v prohlížeči a zkopíruj kabelem do Kindle. Zdarma, bez nahrávání a účtu. Kapitoly, obsah a obálka zůstanou.",
+  "h1": "Převod EPUB na AZW3 pro Kindle",
+  "lead": "Převeď EPUB na AZW3, který Kindle otevře po zkopírování kabelem.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět EPUB na AZW3",
+    "text": "Zařízení Kindle nečtou EPUB zkopírované kabelem, ale AZW3 ano."
+  },
+  "steps": [
+    {
+      "title": "Vyber EPUB",
+      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.epub`, nebo jej přetáhni do okna GladOffice. Kniha se otevře ke čtení."
+    },
+    {
+      "title": "Ulož jako AZW3",
+      "text": "Zvol Soubor › Uložit jako a vyber **E-kniha Kindle (.azw3)**."
+    },
+    {
+      "title": "Zkopíruj do Kindle",
+      "text": "Ulož soubor, připoj Kindle k počítači přes USB a zkopíruj do něj `.azw3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kapitoly s textem, nadpisy a styly knihy."
+    },
+    {
+      "text": "Obsah a odkazy mezi kapitolami."
+    },
+    {
+      "text": "Obálka označená jako obálka v záhlavích knihy."
+    },
+    {
+      "text": "Název, autoři, vydavatel, popis, datum a jazyk."
+    },
+    {
+      "text": "Obrázky JPEG, PNG, GIF a SVG beze změn."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP, AVIF a BMP se překreslí na PNG, takže AZW3 obsahuje jen JPEG, PNG, GIF a SVG. Obrázek, který nelze překreslit, se vynechá."
+    },
+    {
+      "text": "Písma vložená v EPUB se z AZW3 vynechají."
+    },
+    {
+      "text": "Skripty, formuláře, zvuk, video a vložené rámce se odstraní a obrázky načítané knihou z webu se vynechají."
+    },
+    {
+      "text": "Záhlaví označují soubor jako knihu, s typem dokumentu `EBOK`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jak vzniká AZW3",
+      "paragraphs": [
+        "GladOffice má vlastní zapisovač KF8, který se načte až při výběru AZW3. Zapisuje databázi Palm se záhlavími MOBI a EXTH, komprimovanými textovými záznamy, indexy kapitol a obsahu a obrázky. Výsledný AZW3 se znovu otevře v aplikaci E-kniha se stejnými kapitolami, obsahem a obálkou."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu převést EPUB zakoupený v obchodě?",
+      "a": "Ne, pokud má DRM. GladOffice odmítá chráněné knihy hlášením „Tato kniha je chráněná (DRM) a nelze ji otevřít“. EPUB, jehož jedinou ochranou je obfuskace písem, se otevře normálně."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-azw3",
+    "convert/azw3-to-epub",
+    "convert/epub-to-pdf",
+    "convert/epub-to-docx",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

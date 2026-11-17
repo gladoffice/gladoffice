@@ -1,0 +1,60 @@
+{
+  "title": "Đổi trang chiếu PowerPoint sang JPG miễn phí | GladOffice",
+  "description": "Lưu trang chiếu PPTX thành ảnh JPG trong trình duyệt. Tệp nhỏ hơn PNG, ở kích thước trang chiếu 1x, 2x hoặc 3x. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi trang chiếu PowerPoint sang JPG",
+  "lead": "Đổi trang chiếu thành ảnh JPG đủ nhỏ để gửi email hay đăng lên mạng.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao nên lưu trang chiếu thành JPG",
+    "text": "Tệp JPG nhỏ và được mọi thiết bị, trang web, ứng dụng chấp nhận. Chúng phù hợp với trang chiếu có ảnh chụp và ảnh thu nhỏ cho trang web, tin đăng hay tin nhắn."
+  },
+  "steps": [
+    {
+      "title": "Mở bộ trang chiếu",
+      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn bộ trang chiếu, sau đó nhấp trang chiếu mong muốn trong dải trang chiếu."
+    },
+    {
+      "title": "Chọn JPG",
+      "text": "Chọn Tệp › Xuất thiết kế rồi chọn **JPG**. Đặt Chất lượng là 1x, 2x hoặc 3x và Trang là **Trang hiện tại** hoặc **Tất cả**."
+    },
+    {
+      "title": "Xuất",
+      "text": "Nhấn **Xuất**. Một trang chiếu tạo một `.jpg`; tất cả trang chiếu tạo một ZIP chứa các ảnh `.jpg`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Diện mạo và kích thước trang chiếu: trang chiếu 16:9 là 1920 × 1080 px ở 1x và 3840 × 2160 ở 2x."
+    },
+    {
+      "text": "Màu nền hoặc ảnh nền riêng của trang chiếu."
+    },
+    {
+      "text": "Văn bản được vẽ bằng phông chữ của trang chiếu, được đưa vào ảnh khi xuất."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nén JPG làm mất dữ liệu. Ảnh được ghi ở chất lượng 0.92, nên cạnh nét chữ nhỏ có thể hơi nhòe."
+    },
+    {
+      "text": "JPG không có độ trong suốt. Mọi vùng trong suốt của trang chiếu được tô trắng."
+    },
+    {
+      "text": "Với **Tất cả**, các trang chiếu nằm trong một ZIP, `deck-jpg.zip`, chứa `deck-01.jpg`, `deck-02.jpg` và tiếp tục như vậy."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-png",
+    "convert/pptx-to-pdf",
+    "convert/jpg-to-pdf",
+    "formats/jpg",
+    "formats/pptx"
+  ],
+  "faq": [
+    {
+      "q": "Tôi có chọn được chất lượng JPG không?",
+      "a": "Chưa. Chất lượng cố định ở 0.92. Thiết lập Chất lượng trong hộp thoại đặt kích thước ảnh từ 1x đến 3x."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "title": "AVIF kostenlos in PNG umwandeln, mit Transparenz | GladOffice",
+  "description": "Wandle AVIF auf deinem Gerät in verlustfreies PNG um und behalte den transparenten Hintergrund. Kostenlos, ohne Konto. Browserunterstützung, HDR und Änderungen.",
+  "h1": "AVIF in PNG umwandeln",
+  "lead": "Wandle ein AVIF-Bild in ein PNG um, das seine Transparenz behält und sich fast überall öffnen lässt.",
+  "app": "image",
+  "why": {
+    "h2": "Warum AVIF in PNG umwandeln",
+    "text": "AVIF-Grafiken und freigestellte Bilder aus dem Web haben oft einen transparenten Hintergrund. PNG erhält ihn verlustfrei und öffnet sich in Bild-, Office- und Designprogrammen, die AVIF noch nicht lesen."
+  },
+  "steps": [
+    {
+      "title": "AVIF-Datei öffnen",
+      "text": "Klicke hier auf **Bild öffnen**, wähle dann Datei › Öffnen… und die `.avif`-Datei. Transparente Bereiche erscheinen als Schachbrett."
+    },
+    {
+      "title": "Als PNG speichern",
+      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparenz einschließlich weicher Kanten."
+    },
+    {
+      "text": "Jedes Pixel, wie es dein Browser decodiert, ohne weiteren Verlust."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Farben bleiben mit 8 Bit pro Kanal erhalten. AVIF mit 10 Bit, 12 Bit oder HDR verliert deshalb seine zusätzliche Farbtiefe und seinen erweiterten Helligkeitsbereich."
+    },
+    {
+      "text": "Bei animiertem AVIF öffnet sich nur das erste Bild."
+    },
+    {
+      "text": "PNG ist um ein Vielfaches größer als AVIF, besonders bei Fotos."
+    },
+    {
+      "text": "AVIF-Metadaten (EXIF, XMP) werden nicht kopiert."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wenn dein Browser AVIF nicht öffnet",
+      "paragraphs": [
+        "Die Bild-App verwendet den AVIF-Decoder deines Browsers. Aktuelle Chrome-, Edge-, Firefox- und Safari-Versionen haben einen; in älteren Browsern öffnet sich die Datei nicht. GladOffice bringt jedoch einen eigenen AVIF-Encoder mit, sodass das Speichern als AVIF überall funktioniert."
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-jpg",
+    "convert/png-to-avif",
+    "convert/webp-to-png",
+    "formats/avif",
+    "formats/png"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Converta WAV em FLAC grátis, sem perdas nem envio | GladOffice",
+  "description": "Comprima WAV em FLAC sem perdas no dispositivo, com cerca de metade do tamanho e todas as amostras. 16 ou 24 bits, até 8 canais. Grátis, sem envio nem conta.",
+  "h1": "Converta WAV em FLAC",
+  "lead": "Reduza gravações WAV a cerca de metade do tamanho sem perder uma única amostra.",
+  "app": "audio",
+  "why": {
+    "h2": "Por que converter WAV em FLAC",
+    "text": "FLAC armazena exatamente as mesmas amostras que WAV em cerca de metade do espaço e tem lugar para etiquetas e capa. É o formato habitual para guardar gravações e coleções de música sem perdas."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo WAV",
+      "text": "Pressione **Abrir Áudio** nesta página, escolha Arquivo › Abrir… e selecione o `.wav`."
+    },
+    {
+      "title": "Salve como FLAC",
+      "text": "Escolha Arquivo › Salvar como, selecione **Áudio FLAC, 16 bits (.flac)** em Tipo e salve."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada amostra de um WAV de 16 ou 24 bits, exatamente."
+    },
+    {
+      "text": "A profundidade de bits: WAV de 16 bits gera FLAC de 16 bits; WAV de 24 bits, FLAC de 24 bits."
+    },
+    {
+      "text": "A taxa de amostragem, qualquer que seja."
+    },
+    {
+      "text": "Todos os canais, até oito."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV de 32 bits ou ponto flutuante é gravado como FLAC de 24 bits, o máximo do codificador. Som acima da escala máxima é cortado."
+    },
+    {
+      "text": "WAV de 8 bits é gravado como FLAC de 16 bits."
+    },
+    {
+      "text": "O FLAC não tem etiquetas nem capa; seu único bloco de metadados é `STREAMINFO` com uma soma MD5 do som."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O codificador FLAC",
+      "paragraphs": [
+        "O codificador é próprio do GladOffice: testa preditores fixos e LPC e codificação Rice para cada bloco. Decodificar o arquivo recupera as mesmas amostras. Ele roda em um worker de segundo plano e só carrega no primeiro salvamento FLAC."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "O FLAC toca em qualquer lugar?",
+      "a": "Toca na maioria dos reprodutores de música e navegadores atuais. Alguns dispositivos antigos e aparelhos de som de carros precisam de MP3."
+    }
+  ]
+}

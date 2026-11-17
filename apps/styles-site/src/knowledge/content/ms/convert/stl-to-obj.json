@@ -1,0 +1,68 @@
+{
+  "title": "Tukar STL kepada OBJ percuma dalam pelayar | GladOffice",
+  "description": "Tukar jejaring STL kepada Wavefront OBJ untuk program 3D pada peranti anda. Setiap segi tiga, normal dan warna dikekalkan. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar STL kepada OBJ",
+  "lead": "Simpan fail cetakan 3D sebagai OBJ untuk program 3D, alat permainan atau skrip yang membaca OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Mengapa tukar STL kepada OBJ",
+    "text": "OBJ ialah format pertukaran lazim untuk program 3D, dan boleh menyimpan koordinat tekstur serta nama bahan yang tidak boleh disimpan oleh STL. Sesetengah alat mengimport OBJ tetapi bukan STL."
+  },
+  "steps": [
+    {
+      "title": "Pilih STL anda",
+      "text": "Tekan **Buka Model 3D** pada halaman ini, kemudian pilih fail `.stl`, binari atau teks. Ia dipaparkan dalam kelabu, atau dalam warnanya jika ada."
+    },
+    {
+      "title": "Simpan sebagai OBJ",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Model 3D Wavefront OBJ (.obj)** di bawah Simpan sebagai jenis, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap segi tiga pada koordinat yang sama."
+    },
+    {
+      "text": "Normal setiap segi tiga, ditulis bagi setiap penjurunya."
+    },
+    {
+      "text": "Warna STL berwarna, sebagai warna bucu selepas setiap kedudukan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "STL menyimpan penjuru setiap segi tiga secara berasingan, begitu juga OBJ: penjuru yang dikongsi enam segi tiga ditulis enam kali. OBJ lebih besar daripada perlu, dan program 3D mungkin memaparkan muka sebagai tidak bersambung sehingga anda mencantumkan bucu."
+    },
+    {
+      "text": "OBJ ialah teks, jadi beberapa kali lebih besar daripada STL binari."
+    },
+    {
+      "text": "Tiada bahan atau fail `.mtl` ditulis: kelabu yang ditunjukkan oleh pemapar bukan sebahagian OBJ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Unit kekal seperti asal",
+      "paragraphs": [
+        "STL dan OBJ tidak menyimpan unit, dan nombor dipindahkan tanpa perubahan. Jika STL dalam milimeter, tetapkan milimeter ketika mengimport OBJ."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa OBJ saya kelihatan bersegi?",
+      "a": "STL mempunyai satu normal setiap segi tiga dan OBJ mengekalkannya, jadi setiap segi tiga dilorek rata. Gunakan lorekan licin dalam program 3D selepas import."
+    },
+    {
+      "q": "Bolehkah saya menambah tekstur pada OBJ?",
+      "a": "Bukan dalam GladOffice. OBJ tiada koordinat tekstur kerana STL tiada. Bentangkan permukaan model dalam program 3D dahulu."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/stl",
+    "formats/obj"
+  ]
+}

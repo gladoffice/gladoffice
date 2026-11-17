@@ -1,0 +1,64 @@
+{
+  "title": "Eksport projektu GladOffice do małego, ostrego JPG | GladOffice",
+  "description": "Zapisz projekt .glad, ulotkę lub post jako JPG w rozmiarze 1x, 2x lub 3x. Mniejszy niż PNG, akceptowany wszędzie. Za darmo, bez wysyłania.",
+  "h1": "Eksport projektu jako JPG",
+  "lead": "Zapisz projekt `.glad` jako JPG, najmniejszy plik obrazu akceptowany przez każdą witrynę i urządzenie.",
+  "app": "design",
+  "why": {
+    "h2": "Po co eksportować projekt jako JPG",
+    "text": "Niektóre witryny i formularze akceptują tylko JPG, a JPG projektu z wieloma zdjęciami jest znacznie mniejszy niż PNG. Nadaje się do ulotek, plakatów i postów ze zdjęciami."
+  },
+  "steps": [
+    {
+      "title": "Otwórz projekt",
+      "text": "Naciśnij **Otwórz Projekt** na tej stronie, wybierz Plik › Otwórz i wskaż plik, potem przejdź do wybranej strony."
+    },
+    {
+      "title": "Wybierz JPG",
+      "text": "Naciśnij **Eksportuj** i wybierz **JPG**. Ustaw Jakość na 1x, 2x lub 3x, a Strony na **Bieżąca strona** lub **Wszystkie**."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Naciśnij **Eksportuj** i wybierz miejsce zapisu. Jedna strona daje `.jpg`; przy **Wszystkie** każda strona trafia do jednego ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Własny kolor, gradient lub obraz tła strony."
+    },
+    {
+      "text": "Rozmiar strony pomnożony przez 1, 2 lub 3."
+    },
+    {
+      "text": "Tekst w czcionkach GladOffice i urządzenia, narysowany w obrazie."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG jest stratny: obraz zapisuje się z jakością 0.92, trudną do odróżnienia od oryginału, ale nie identyczną."
+    },
+    {
+      "text": "JPG nie ma przezroczystości. Wszystko, co strona pozostawia przezroczyste, staje się białe."
+    },
+    {
+      "text": "Animacje pokazują stan końcowy."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę ustawić kompresję JPG?",
+      "a": "Jeszcze nie. Jakość jest stała, 0.92; przyciski Jakość wybierają rozmiar obrazu."
+    },
+    {
+      "q": "Jak zmniejszyć plik?",
+      "a": "Wybierz Jakość 1x, która zapisuje stronę w jej rozmiarze. Możesz też zmniejszyć projekt przez Plik › Zmień rozmiar projektu przed eksportem."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

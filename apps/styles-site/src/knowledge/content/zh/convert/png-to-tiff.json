@@ -1,0 +1,58 @@
+{
+  "title": "免费在浏览器中将PNG无损转为TIFF | GladOffice",
+  "description": "在本机将PNG转换为打印和归档用未压缩TIFF。无损，保留透明度，无需上传或账号。了解文件大小和常见问题。",
+  "h1": "PNG转TIFF",
+  "lead": "打印机、出版商或档案机构要求TIFF时，可从PNG生成TIFF。图像App无损写入。",
+  "app": "image",
+  "why": {
+    "h2": "为什么将PNG转为TIFF",
+    "text": "印刷店、出版商、传真和文档档案常要求TIFF，这是它们的工具数十年来都能读取的无损格式。从PNG转换会保留每个像素，不产生损失。"
+  },
+  "steps": [
+    {
+      "title": "打开PNG",
+      "text": "点击本页的**打开图像**，然后选择文件 › 打开…，选取`.png`文件。"
+    },
+    {
+      "title": "另存为TIFF",
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**TIFF图像（.tif）**，然后选择保存位置。首次使用会加载TIFF模块。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "精确保留每个像素，TIFF不压缩且无损。"
+    },
+    {
+      "text": "透明度，存储为透明通道。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "TIFF不压缩，每像素4字节，因此比PNG大得多。3000 × 2000图像约为24 MB。"
+    },
+    {
+      "text": "文件以每通道8位写入，16位PNG降为8位。"
+    },
+    {
+      "text": "图层合并为单张图像，要保留图层请使用PSD。"
+    },
+    {
+      "text": "无论PNG原值如何，TIFF始终标记为72 dpi；请在打印或排版程序中设置打印尺寸。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "打印用色彩模式",
+      "paragraphs": [
+        "TIFF使用带透明度的RGB。一些打印设备要求CMYK，而图像App不写入CMYK，因此需由印刷店或排版程序转换色彩。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/tiff-to-jpg",
+    "convert/png-to-psd",
+    "formats/png",
+    "formats/tiff"
+  ]
+}

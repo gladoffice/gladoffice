@@ -1,0 +1,72 @@
+{
+  "title": "ICS na CSV za darmo, wiersz na wydarzenie | GladOffice",
+  "description": "Eksportuj wydarzenia ICS do CSV: tytuł, początek, koniec, cały dzień, miejsce, opis i reguła powtarzania. Za darmo w przeglądarce, bez wysyłania.",
+  "h1": "Konwersja ICS na CSV",
+  "lead": "Zamień kalendarz na tabelę z wierszem na wydarzenie, gotową do arkusza lub skryptu.",
+  "app": "calendar",
+  "why": {
+    "h2": "Po co konwertować ICS na CSV",
+    "text": "ICS jest dla kalendarzy, nie do liczenia godzin, zestawienia meczów sezonu lub drukowania harmonogramu. CSV otwiera się w każdym arkuszu kalkulacyjnym, łatwo go filtrować i sortować."
+  },
+  "steps": [
+    {
+      "title": "Otwórz ICS",
+      "text": "Naciśnij **Otwórz Kalendarz i kontakty** na tej stronie, wybierz `.ics`. Sprawdź wydarzenia w widoku Lista lub Miesiąc."
+    },
+    {
+      "title": "Zapisz jako CSV",
+      "text": "Wybierz Plik › Zapisz jako, **CSV, wartości rozdzielane przecinkami (.csv)** i miejsce zapisu."
+    },
+    {
+      "title": "Otwórz CSV",
+      "text": "Otwórz plik w [Arkuszu kalkulacyjnym](apps/sheet) lub dowolnym programie arkuszowym."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wiersz na wydarzenie z kolumnami Tytuł, Początek, Koniec, Cały dzień, Miejsce, Opis i Powtarzanie pod nagłówkami w języku interfejsu."
+    },
+    {
+      "text": "Początek i koniec jako `YYYY-MM-DD HH:mm` w Twojej strefie czasowej."
+    },
+    {
+      "text": "Wydarzenia całodniowe jako daty, z ostatnim objętym dniem jako końcem."
+    },
+    {
+      "text": "Reguła powtarzania słownie, np. „Codziennie, 5 razy”."
+    },
+    {
+      "text": "Przecinki, cudzysłowy i podziały wierszy w opisie, ujęte zgodnie z RFC 4180, w UTF-8 ze znacznikiem kolejności bajtów, aby arkusze poprawnie czytały znaki diakrytyczne."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Wydarzenie cykliczne to jeden wiersz: daty nie są wyliczane osobno."
+    },
+    {
+      "text": "Przeniesione wystąpienie cyklicznego wydarzenia otrzymuje osobny wiersz."
+    },
+    {
+      "text": "Organizator, uczestnicy, przypomnienia i własna nazwa strefy czasowej wydarzenia nie są eksportowane."
+    },
+    {
+      "text": "Zadania i wpisy dziennika są pomijane, a reguła godzinowa lub minutowa pozostawia Powtarzanie puste."
+    },
+    {
+      "text": "Wartość uruchamiana w arkuszu jako formuła jest zapisywana jako tekst z początkowym apostrofem."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę zaimportować CSV do Google Calendar lub Outlook?",
+      "a": "Kolumny nie odpowiadają wymaganemu układowi importu tych programów. Aby przenosić wydarzenia między kalendarzami, importuj sam ICS, który wszystkie czytają."
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

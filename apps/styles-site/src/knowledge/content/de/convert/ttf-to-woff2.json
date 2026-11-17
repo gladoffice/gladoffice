@@ -1,0 +1,68 @@
+{
+  "title": "TTF kostenlos im Browser in WOFF2 umwandeln | GladOffice",
+  "description": "Erstelle auf deinem Gerät eine WOFF2-Webschrift aus TrueType. Alle Schrifttabellen bleiben erhalten, die Datei wird Brotli-komprimiert. Kostenlos, ohne Upload.",
+  "h1": "TTF in WOFF2 umwandeln",
+  "lead": "Erstelle aus einer TrueType-Schrift eine Webschrift für `@font-face` deiner Website.",
+  "app": "font",
+  "why": {
+    "h2": "Warum TTF in WOFF2 umwandeln?",
+    "text": "Eine TTF-Datei ist unkomprimiert. WOFF2 packt dieselbe Schrift mit Brotli, sodass Seiten mit dieser Schrift schneller laden; jeder aktuelle Browser liest es. Deshalb liefern Schriftdienste WOFF2 aus."
+  },
+  "steps": [
+    {
+      "title": "Deine TTF öffnen",
+      "text": "Drücke auf dieser Seite **Schrift öffnen** und wähle die `.ttf`-Datei. Sie öffnet sich in der Ansicht Info mit Familie, Stil und Glyphenzahl."
+    },
+    {
+      "title": "Die Lizenz prüfen",
+      "text": "Lies die Zeile Lizenz in der Ansicht Info. Manche Desktop-Schriftlizenzen erlauben keine Verwendung auf einer Website."
+    },
+    {
+      "title": "Als WOFF2 speichern",
+      "text": "Wähle Datei › Speichern unter, **Webschrift (.woff2)** und den Speicherort. Die neue Datei erhält den Schriftnamen mit `.woff2`; der Tab bleibt bei deiner TTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Schrifttabelle, Byte für Byte: Konturen, Hinting, Kerning, OpenType-Funktionen, Namen und Lizenz."
+    },
+    {
+      "text": "Daten variabler Schriften: Achsen und Variationen funktionieren auch in der WOFF2."
+    },
+    {
+      "text": "Die Datei ist standardkonformes WOFF2, das Browser lesen können."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Datei ist kleiner, aber nicht so klein wie mit Googles Encoder: GladOffices eigene Brotli-Komprimierung verwendet weder Kontextmodellierung noch ein eingebautes Wörterbuch."
+    },
+    {
+      "text": "Die Tabellen `glyf` und `loca` werden ohne die WOFF2-Glyphentransformation gespeichert, mit der andere Encoder mehr Platz sparen."
+    },
+    {
+      "text": "Keine Untermenge: Jede Glyphe bleibt in der Datei, daher bleibt eine große Schrift groß."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Die WOFF2 auf deiner Website verwenden",
+      "paragraphs": [
+        "Lege die `.woff2`-Datei neben dein Stylesheet und verweise mit einer `@font-face`-Regel und `format(\"woff2\")` darauf. Für aktuelle Browser brauchst du keine TTF-Ausweichversion mehr."
+      ]
+    }
+  ],
+  "related": [
+    "convert/otf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/ttf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Kann ich eine TTC-Schriftsammlung umwandeln?",
+      "a": "Nein. Die App Schrift öffnet nur einzelne Schriften und meldet „Schriftsammlungen werden nicht unterstützt.“"
+    }
+  ]
+}

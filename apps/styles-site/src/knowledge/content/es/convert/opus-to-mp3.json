@@ -1,0 +1,71 @@
+{
+  "title": "Convertir OPUS a MP3 gratis, sin subir archivos | GladOffice",
+  "description": "Convierte mensajes de voz y grabaciones .opus a MP3 en tu dispositivo. Gratis y sin cuenta. Qué cambia en la frecuencia de 48 kHz, mono y tamaño.",
+  "h1": "Convertir OPUS a MP3",
+  "lead": "Convierte un mensaje de voz o grabación `.opus` en un MP3 para cualquier ordenador, teléfono o equipo de coche.",
+  "app": "audio",
+  "why": {
+    "h2": "Por qué convertir OPUS a MP3",
+    "text": "Los mensajes de voz de chats y algunas grabadoras se guardan como `.opus`. Muchos reproductores, programas de correo y dispositivos antiguos no reproducen Opus, mientras MP3 funciona casi en todas partes."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo OPUS",
+      "text": "Pulsa **Abrir Audio** en esta página, elige Archivo › Abrir… y selecciona el `.opus`."
+    },
+    {
+      "title": "Edítalo si quieres",
+      "text": "Recorta pausas con Efectos › Eliminar silencio o aclara la voz con Efectos › Reducción de ruido."
+    },
+    {
+      "title": "Guarda como MP3",
+      "text": "Elige Archivo › Guardar como, selecciona **Audio MP3 (.mp3)** en Tipo y guarda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La duración completa del mensaje."
+    },
+    {
+      "text": "La frecuencia de 48 kHz a la que siempre se descodifica Opus."
+    },
+    {
+      "text": "Tus ediciones, como silencios eliminados."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El sonido se descodifica y vuelve a codificarse como MP3 a 192 kbit/s: un segundo paso con pérdidas."
+    },
+    {
+      "text": "Un mensaje mono pasa a ser MP3 estéreo con el mismo sonido en ambos canales."
+    },
+    {
+      "text": "Los mensajes de voz suelen codificarse a baja tasa de bits, así que el MP3 de 192 kbit/s suele ser varias veces mayor que el `.opus`."
+    },
+    {
+      "text": "No se copian las etiquetas de la cabecera `OpusTags`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Si el archivo no se abre",
+      "paragraphs": [
+        "Audio descodifica Opus con tu navegador. Si no puede, la pestaña indica «Este navegador no puede descodificar» junto al nombre; prueba otro navegador actual. Un `.opus` es un Ogg, así que lo mismo se aplica a un `.ogg` con Opus dentro."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/aac-to-mp3",
+    "formats/opus",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo convertir varios mensajes de voz en un MP3?",
+      "a": "Sí. Abre el primero, pulsa Unir para añadir cada siguiente al final y guarda como MP3."
+    }
+  ]
+}

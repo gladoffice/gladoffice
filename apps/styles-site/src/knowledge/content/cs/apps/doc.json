@@ -1,0 +1,113 @@
+{
+  "title": "Editor dokumentů Word zdarma, bez nahrávání | GladOffice",
+  "description": "Piš a upravuj dokumenty Word v prohlížeči. Otevři DOCX, DOC, ODT a RTF, sleduj změny a exportuj PDF, HTML či EPUB. Bez nahrávání a účtu.",
+  "h1": "Piš a upravuj dokumenty Word v prohlížeči",
+  "lead": "Otevírej DOCX, DOC, ODT a RTF, upravuj je s komentáři a sledováním změn a exportuj PDF, webové stránky a e-knihy.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "Ukládá také jako",
+      "text": "`txt`, `md` a `html` přes Soubor › Uložit jako…, se zachováním jen textu a základní struktury"
+    },
+    {
+      "label": "Starší formáty",
+      "text": "`doc`, `odt` a `rtf` procházejí konvertorem dokumentů, přibližně 35 MB, který se stáhne při prvním otevření či uložení takového souboru a uchová pro práci offline"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Otevírej a ukládej soubory Word",
+      "text": "DOCX, DOCM, DOTX a DOTM se otevírají a ukládají ve vlastním formátu. Nedotčené části souboru se zapisují beze změn a každý zápis končí opravou pro kompatibilitu s Office."
+    },
+    {
+      "glyph": "history",
+      "title": "Starší Word, OpenDocument a RTF",
+      "text": "Soubory DOC, ODT a RTF se otevírají a ukládají zpět ve vlastním formátu. Soubor › Uložit jako… převádí mezi nimi a DOCX; DOC, ODT a RTF nabízí jen tehdy, když může konvertor v prohlížeči běžet."
+    },
+    {
+      "glyph": "download",
+      "title": "Exportuj PDF, obrázky, webové stránky a e-knihy",
+      "text": "Soubor › Exportovat PDF zapíše PDF se skutečným, označitelným textem. Exportovat stránky jako obrázky… zapíše PNG pro každou stránku a Soubor › Exportovat vytvoří stránku HTML, složku webu nebo knihu EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komentáře, sledování změn a porovnání",
+      "text": "Komentuj a odpovídej, zaznamenávej úpravy pomocí Sledovat změny a pak je přijímej či odmítej jednotlivě nebo všechny najednou. Porovnat ukáže rozdíly oproti jinému dokumentu po odstavcích."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Reference",
+      "text": "Vlož obsah z nadpisů, poznámky pod čarou, vysvětlivky, titulky, citace se seznamem literatury a rejstřík."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Rozložení stránky",
+      "text": "Oddíly mohou mít vlastní velikost a orientaci papíru. Sloupce, záhlaví a zápatí s čísly stránek, barva stránky, ohraničení a vodoznaky se zobrazují tak, jak se vytisknou."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Rovnice",
+      "text": "Vkládej a upravuj rovnice. Vykreslují se písmem Cambria Math, pokud je na zařízení, jinak STIX Two Math, matematickým písmem poskytovaným přímo GladOffice."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Soubory chráněné heslem",
+      "text": "Soubory DOCX, DOCM, DOTX a DOTM zašifrované ve Word 2007 či novějším nebo v LibreOffice se po zadání hesla dešifrují v prohlížeči a při uložení si heslo zachovají. Jiné způsoby šifrování jsou odmítnuty."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Makra se zachovají, nikdy nespustí",
+      "text": "Makra v DOCM nebo DOTM se uchovávají jako data a zapisují zpět, ale nikdy se nespouštějí. Uložení jako DOCX je odstraní a dialog Uložit jako tě na to předem upozorní."
+    },
+    {
+      "glyph": "type",
+      "title": "Písma na každém počítači",
+      "text": "Písma GladOffice vypadají všude stejně a v seznamu jsou také písma nainstalovaná na tvém zařízení."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML a text jako dokumenty",
+      "text": "Otevři Markdown, HTML nebo prostý text přes Soubor › Otevřít v › Dokument a upravuj jej jako dokument Word. Uložit zapíše soubor zpět ve vlastním formátu; stránka HTML se vrátí jako jednoduché sémantické HTML."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Psaní a překlad pomocí AI",
+      "text": "Po přidání poskytovatele AI asistent píše a překládá v dokumentu. Úpravy AI lze vrátit zpět stejně jako vlastní úpravy."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otevírání souborů Word",
+      "paragraphs": [
+        "Aplikace Dokument sama rozvrhuje stránky v prohlížeči. Konce stránek mohou být jinde než ve Word, nejčastěji když na zařízení chybí písmo uvedené v dokumentu.",
+        "Chybějící Calibri, Cambria a další písma Office se zobrazí pomocí náhrad se stejnou šířkou."
+      ]
+    },
+    {
+      "h2": "Ukládání a export",
+      "paragraphs": [
+        "Soubor › Exportovat PDF a Tisk zapisují stránky přesně podle náhledu. Dokument s 38 stránkami se na nezatíženém počítači exportuje do PDF asi za pět sekund."
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "paragraphs": [
+        "Velmi rozsáhlý dokument se otevře v Režimu čtení; stisknutím Esc jej začneš upravovat. Ve velkých dokumentech se při psaní nekontroluje pravopis, dokud kontrolu nezapneš v Revize › Pravopis."
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

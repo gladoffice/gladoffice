@@ -1,0 +1,71 @@
+{
+  "title": "Ubah DOC ke PDF gratis, Word lama tanpa unggahan | GladOffice",
+  "description": "Buat PDF dari .doc Word 97-2003 lama di browser. Teks asli bisa dipilih, ukuran halaman dan header tetap. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah DOC ke PDF",
+  "lead": "Jadikan dokumen Word 97-2003 lama sebagai PDF yang terbuka di mana saja. DOC dibaca dan PDF ditulis di dalam browsermu.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah DOC ke PDF",
+    "text": "Berkas DOC lama sering berasal dari arsip, formulir, dan surat yang ditulis sebelum 2007. PDF menetapkan halamannya apa adanya, terbuka di perangkat apa pun tanpa Word, dan merupakan format yang diminta sebagian besar portal serta percetakan."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas .doc",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.doc` ke jendela. Konverter dokumen mengubahnya menjadi dokumen yang bisa diedit; pada kali pertama mengunduh sekitar 35 MB."
+    },
+    {
+      "title": "Periksa halaman",
+      "text": "Telusuri dokumen, atau pilih Tampilan › Pratinjau Halaman, yang menampilkan halaman persis seperti hasil PDF. Perbaiki bagian yang bergeser saat konversi."
+    },
+    {
+      "title": "Ekspor PDF",
+      "text": "Pilih Berkas › Ekspor PDF, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ukuran dan orientasi kertas, juga ketika berbeda antarbagian."
+    },
+    {
+      "text": "Margin, kolom, header dan footer dengan nomor halaman, tabel, gambar, serta batas halaman, seperti tata letak dalam pratinjau."
+    },
+    {
+      "text": "Teks asli yang bisa kamu pilih, salin, dan cari."
+    },
+    {
+      "text": "Tautan web dan surel, yang tetap bisa diklik."
+    }
+  ],
+  "changes": [
+    {
+      "text": "DOC lebih dahulu dibaca oleh LibreOffice, sehingga bidang lama, objek gambar, atau tata letak tidak umum bisa terlihat sedikit berbeda dari Word."
+    },
+    {
+      "text": "Font yang tidak ada di perangkatmu digambar dengan font serupa, dan aplikasi menyebutkannya setelah ekspor."
+    },
+    {
+      "text": "Setiap halaman memuat gambar 192 dpi di bawah teksnya, sehingga PDF bisa lebih besar daripada buatan Word."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Banyak berkas DOC dalam satu PDF",
+      "paragraphs": [
+        "Untuk menggabungkan beberapa dokumen, buka [aplikasi PDF](apps/pdf) dan pilih Beranda › Gabungkan berkas. Aplikasi menerima `.doc`, `.docx`, `.odt`, dan `.rtf` bersama PDF dan gambar, menata setiap dokumen, dan membuat satu PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengekspor sebagian halaman saja?",
+      "a": "Ekspor PDF menulis semua halaman. Untuk menyimpan sebagian saja, buka PDF di [aplikasi PDF](apps/pdf), lalu hapus atau ekstrak halaman di sana."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/doc-to-docx",
+    "formats/doc"
+  ]
+}

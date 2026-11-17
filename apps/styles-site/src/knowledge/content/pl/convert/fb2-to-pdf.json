@@ -1,0 +1,70 @@
+{
+  "title": "FB2 na PDF za darmo, bez wysyłania i konta | GladOffice",
+  "description": "Konwertuj FictionBook (FB2) na PDF w przeglądarce: A5, zaznaczalny tekst łaciński i cyrylica, przypisy na końcu. Za darmo, bez wysyłania, offline.",
+  "h1": "Konwersja FB2 na PDF",
+  "lead": "Zamień FB2 na PDF otwierany na dowolnym urządzeniu i drukowany ze stałymi stronami A5.",
+  "app": "ebook",
+  "why": {
+    "h2": "Po co konwertować FB2 na PDF",
+    "text": "Niewiele programów poza czytnikami e-booków otwiera FB2. PDF otwiera się wszędzie, zachowuje strony w druku i łatwo go wysłać osobie bez czytnika."
+  },
+  "steps": [
+    {
+      "title": "Wybierz FB2",
+      "text": "Naciśnij **Otwórz E-book** na tej stronie, wybierz `.fb2` lub upuść go na okno GladOffice. `.fb2.zip` najpierw wypakuj w [aplikacji Archiwum](apps/archive)."
+    },
+    {
+      "title": "Zapisz jako PDF",
+      "text": "Wybierz Plik › Zapisz jako i **Dokument PDF (.pdf)**."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Zapisz PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda sekcja jako rozdział od nowej strony, z tytułami, mottami i wierszami."
+    },
+    {
+      "text": "Przypisy jako osobna część na końcu."
+    },
+    {
+      "text": "Obrazy zapisane wewnątrz FB2."
+    },
+    {
+      "text": "Zaznaczalny tekst w Carlito, czcionce z literami łacińskimi, greckimi i cyrylicą."
+    },
+    {
+      "text": "Tytuł, autorzy i język we właściwościach PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Strony A5, czarno na białym. Akapit przechodzi w całości na następną stronę zamiast się dzielić, chyba że jest wyższy niż strona."
+    },
+    {
+      "text": "Adnotacja, gatunki i inne dane bloku tytułowego FB2 nie są drukowane."
+    },
+    {
+      "text": "Odsyłacze przypisów nie są klikalne w PDF i nie ma zakładek PDF."
+    },
+    {
+      "text": "Każda strona jest też obrazem około 192 dpi, więc PDF jest znacznie większy niż FB2."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy cyrylica jest poprawna?",
+      "a": "Tak. Strona kodowa FB2, np. windows-1251, jest czytana z pierwszego wiersza, a PDF używa Carlito z literami cyrylickimi."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-epub",
+    "convert/epub-to-pdf",
+    "convert/mobi-to-pdf",
+    "convert/azw3-to-pdf",
+    "formats/fb2",
+    "formats/pdf"
+  ]
+}

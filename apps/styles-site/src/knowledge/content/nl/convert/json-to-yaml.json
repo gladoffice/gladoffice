@@ -1,0 +1,79 @@
+{
+  "title": "JSON gratis naar YAML omzetten, zonder upload | GladOffice",
+  "description": "Maak YAML van JSON met dezelfde sleutels, volgorde en waarden. Gratis, in je browser, zonder upload. Wat verandert en welke YAML-lezers anders lezen.",
+  "h1": "JSON naar YAML omzetten",
+  "lead": "Zet JSON om naar YAML voor een configuratiebestand, CI-pipeline of Kubernetes-manifest. Sleutels behouden hun volgorde.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom JSON naar YAML omzetten",
+    "text": "Veel tools gebruiken YAML-instellingen, waaronder Docker Compose, Kubernetes, GitHub Actions en OpenAPI-bestanden. YAML is beter leesbaar dan JSON, vereist geen accolades of aanhalingstekens rond de meeste tekst en laat opmerkingen toe."
+  },
+  "steps": [
+    {
+      "title": "Open je JSON-bestand",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies Bestand › Openen… en selecteer het `.json`-bestand, of sleep het naar het venster."
+    },
+    {
+      "title": "Opslaan als YAML",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **YAML (.yaml)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Het tabblad toont daarna het nieuwe YAML-bestand."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke sleutel en waarde, met dezelfde nesting."
+    },
+    {
+      "text": "De volgorde van de sleutels."
+    },
+    {
+      "text": "Getallen, `true`, `false` en `null` als YAML-waarden van hetzelfde type."
+    },
+    {
+      "text": "Arrays als `- `-lijsten en objecten als ingesprongen blokken, twee spaties per niveau."
+    },
+    {
+      "text": "Tekst met regeleinden, geschreven als een `|`-blok zodat elke regel leesbaar blijft."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Lange tekst wordt over meerdere regels verdeeld. De waarde blijft gelijk."
+    },
+    {
+      "text": "Tekst zoals `yes` en datums zoals `2024-01-02` worden zonder aanhalingstekens geschreven. YAML 1.2-lezers lezen die als tekst, maar YAML 1.1-lezers zoals PyYAML lezen `yes` als waar en de datum als datum."
+    },
+    {
+      "text": "Gehele getallen met meer dan 15 of 16 cijfers verliezen hun laatste cijfers, omdat JSON als JavaScript-getallen wordt gelezen."
+    },
+    {
+      "text": "Het bestand wordt geschreven als UTF-8 met LF-regeleinden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opmerkingen",
+      "paragraphs": [
+        "JSON heeft geen opmerkingen, dus de YAML heeft die aanvankelijk ook niet. Je kunt meteen na de omzetting `#`-opmerkingen toevoegen in de app Code & tekst.",
+        "Een JSON-bestand dat al opmerkingen bevat, zoals sommige editorinstellingen, is geen geldige JSON en wordt niet omgezet. Verwijder eerst de opmerkingen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat gebeurt er als mijn JSON een fout bevat?",
+      "a": "Er wordt niets geschreven. De statusregel toont `Niet opgeslagen als YAML:` gevolgd door de parsermelding, zodat je de fout kunt vinden en herstellen."
+    }
+  ],
+  "related": [
+    "convert/yaml-to-json",
+    "convert/json-to-toml",
+    "convert/json-to-xml",
+    "formats/json",
+    "formats/yaml",
+    "apps/text"
+  ]
+}

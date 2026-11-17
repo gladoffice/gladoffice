@@ -1,0 +1,67 @@
+{
+  "title": "Tukar WebP kepada JPG percuma dalam pelayar | GladOffice",
+  "description": "Tukar imej WebP daripada laman web kepada JPG yang dibuka setiap program. Percuma pada peranti anda, tanpa akaun. Ketelusan, animasi dan kualiti.",
+  "h1": "Tukar WebP kepada JPG",
+  "lead": "Imej yang disimpan daripada laman web sering berbentuk WebP. Tukar kepada JPG untuk program dan borang muat naik yang tidak menerima WebP.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar WebP kepada JPG",
+    "text": "Laman web menyediakan WebP kerana kecil, jadi imej yang disimpan daripada halaman sering menjadi fail `.webp`. Setiap pelayar semasa memaparkannya, tetapi sesetengah program foto, perkhidmatan cetakan dan borang muat naik hanya menerima JPG atau PNG."
+  },
+  "steps": [
+    {
+      "title": "Buka fail WebP",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.webp`."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, bersama saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rupa imej, sama ada WebP asal dengan atau tanpa kehilangan data."
+    },
+    {
+      "text": "Warna legap, selain perubahan kecil akibat mampatan JPEG."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kawasan lut sinar yang lazim dalam logo dan pelekat WebP menjadi putih."
+    },
+    {
+      "text": "WebP beranimasi hanya dibuka sebagai bingkai pertama, jadi JPG ialah imej pegun."
+    },
+    {
+      "text": "Imej dimampatkan kali kedua pada kualiti pilihan anda. WebP berkehilangan sudah kehilangan sedikit butiran, dan JPG menambah sedikit lagi kehilangan."
+    },
+    {
+      "text": "JPG sering lebih besar daripada WebP kerana WebP memampatkan lebih baik pada kualiti sama."
+    },
+    {
+      "text": "Metadata dalam WebP (EXIF, XMP) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mengekalkan ketelusan atau animasi",
+      "paragraphs": [
+        "Jika WebP berlatar lut sinar, simpan sebagai PNG: lihat [WebP kepada PNG](convert/webp-to-png). WebP beranimasi belum boleh mengekalkan gerakan dalam aplikasi Imej kerana hanya bingkai pertama dibuka."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "formats/webp",
+    "formats/jpg"
+  ],
+  "faq": [
+    {
+      "q": "Adakah ia berfungsi dalam Safari dan Firefox?",
+      "a": "Ya. Versi semasa Chrome, Edge, Firefox dan Safari menyahkod WebP, dan setiap pelayar menulis JPEG."
+    }
+  ]
+}

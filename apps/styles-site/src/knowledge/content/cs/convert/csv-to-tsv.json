@@ -1,0 +1,67 @@
+{
+  "title": "CSV na TSV zdarma, čárky na tabulátory | GladOffice",
+  "description": "Převeď CSV s čárkami či středníky na TSV s tabulátory v prohlížeči. Pole v uvozovkách se správně načtou, výstup je UTF-8. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod CSV na TSV",
+  "lead": "Vytvoř kopii CSV oddělenou tabulátory pro nástroje, které je očekávají, nebo pro data plná čárek.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět CSV na TSV",
+    "text": "Tabulátory se v datech objevují zřídka, takže TSV téměř nepotřebuje uvozovky. Snáze se vkládá do tabulky, čte v terminálu a načítá do databází či skriptů, které dělí řádky podle tabulátorů."
+  },
+  "steps": [
+    {
+      "title": "Otevři CSV",
+      "text": "Stiskni **Otevřít Tabulku** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.csv` do okna. Čárky, středníky či tabulátory se zjistí automaticky a pole v uvozovkách se načtou."
+    },
+    {
+      "title": "Zkontroluj sloupce",
+      "text": "Ověř, že každé pole má vlastní sloupec. První řádek `sep=;` v souboru určí oddělovač, pokud byl odhad chybný."
+    },
+    {
+      "title": "Exportuj TSV",
+      "text": "Zvol Soubor › Exportovat TSV… a vyber místo pro `<name>.tsv`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý řádek a pole ve stejném pořadí."
+    },
+    {
+      "text": "Čárky uvnitř polí, které už nepotřebují uvozovky."
+    },
+    {
+      "text": "Text z libovolné znakové sady zapsaný jako UTF-8 se značkou pořadí bajtů."
+    },
+    {
+      "text": "Úvodní nuly a dlouhé identifikátory načtené jako text."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Oddělovač se změní na tabulátor, ať CSV používalo čárky, nebo středníky."
+    },
+    {
+      "text": "Pole s tabulátorem, uvozovkou nebo koncem řádku zůstane v uvozovkách jako v CSV; některé jednoduché čtečky TSV je neočekávají."
+    },
+    {
+      "text": "Řádky končí konci řádků Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu potom pokračovat v práci na TSV?",
+      "a": "Ano. Otevři `.tsv`; jeho Uložit znovu zapisuje TSV."
+    },
+    {
+      "q": "Jak velký CSV mohu převést?",
+      "a": "Při otevření až 1 048 576 řádků. Exportovaný text může mít až 64 milionů znaků."
+    }
+  ],
+  "related": [
+    "convert/tsv-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/csv",
+    "formats/tsv"
+  ]
+}

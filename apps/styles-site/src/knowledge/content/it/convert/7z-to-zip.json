@@ -1,0 +1,71 @@
+{
+  "title": "Converti 7z in ZIP gratis nel browser, senza upload | GladOffice",
+  "description": "Converti archivi 7z in ZIP sul tuo dispositivo senza 7-Zip. File, cartelle e date conservati. Gratis, senza upload né account. Passaggi, limiti e risposte.",
+  "h1": "Converti 7z in ZIP",
+  "lead": "Trasforma un archivio 7z in uno ZIP apribile con gli strumenti integrati di quasi tutti i computer.",
+  "app": "archive",
+  "why": {
+    "h2": "Perché convertire 7z in ZIP",
+    "text": "ZIP è accettato da quasi ogni sistema, modulo di caricamento e servizio email. 7z comprime di più, ma su molti computer richiede ancora un programma aggiuntivo."
+  },
+  "steps": [
+    {
+      "title": "Scegli il 7z",
+      "text": "Premi **Apri Archivio** su questa pagina, poi scegli il `.7z` o trascinalo sulla finestra GladOffice. I file sono elencati ad albero."
+    },
+    {
+      "title": "Salva in ZIP",
+      "text": "Scegli File › Salva con nome e **Archivio ZIP (.zip)**."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Salva lo ZIP. Prende il nome del 7z e il 7z resta aperto e invariato."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni file, byte per byte."
+    },
+    {
+      "text": "Le cartelle, comprese quelle vuote, e il percorso di ogni file."
+    },
+    {
+      "text": "La data di modifica di ogni file, dal 1980 in poi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "I file vengono compressi uno per uno con Deflate anziché insieme con LZMA2, quindi lo ZIP è di solito più grande del 7z."
+    },
+    {
+      "text": "I percorsi vengono ripuliti: niente percorsi assoluti o `..` e i caratteri `< > : \" | ? *` diventano `_`."
+    },
+    {
+      "text": "Gli attributi dei file non restano. Cartelle e file senza data ricevono la data di conversione."
+    },
+    {
+      "text": "La conversione si ferma se un file non si può decomprimere: compresso con PPMd, BZip2 o BCJ2 oppure oltre i limiti di dimensione."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limiti",
+      "paragraphs": [
+        "L'intero archivio viene decompresso nel browser. Un file può espandersi fino a 500 MB e tutti insieme fino a 2 GB. I 7z crittografati non si aprono, quindi non si possono convertire."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "La conversione è fallita. Perché?",
+      "a": "Ogni file deve essere decompresso per creare lo ZIP. Un file compresso con un metodo che GladOffice non supporta (PPMd, BZip2, BCJ2) o segnato **Troppo grande da estrarre** interrompe la conversione. Puoi comunque estrarre gli altri file."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/gz-to-zip",
+    "formats/7z",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

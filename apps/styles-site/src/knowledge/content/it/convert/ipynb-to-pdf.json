@@ -1,0 +1,74 @@
+{
+  "title": "Converti IPYNB in PDF gratis, senza Jupyter o LaTeX | GladOffice",
+  "description": "Salva un notebook Jupyter in PDF nel browser: testo, codice, output e grafici PNG o JPEG su pagine A4. Senza LaTeX, Python o caricamenti.",
+  "h1": "Converti IPYNB in PDF",
+  "lead": "Salva un notebook Jupyter in PDF da stampare o inviare. Non servono Jupyter, Python o LaTeX.",
+  "app": "notebook",
+  "why": {
+    "h2": "Perché convertire un notebook in PDF",
+    "text": "Un PDF si apre ovunque e si stampa sempre allo stesso modo, ideale per rapporti, compiti e appendici. L'esportazione PDF di Jupyter richiede solitamente un'installazione LaTeX, assente su molti computer."
+  },
+  "steps": [
+    {
+      "title": "Scegli il notebook",
+      "text": "Premi **Apri Notebook** su questa pagina, poi scegli il file `.ipynb` oppure trascinalo nella finestra di GladOffice."
+    },
+    {
+      "title": "Salva come PDF",
+      "text": "Scegli File › Salva con nome, poi **Documento PDF (.pdf)** nell'elenco Tipo file."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Il PDF prende il nome del notebook e il nome file del notebook diventa il titolo del documento PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni cella in ordine. Le celle di codice conservano l'etichetta `In [n]:`."
+    },
+    {
+      "text": "Il testo delle celle Markdown."
+    },
+    {
+      "text": "Codice, output stampato e tracce degli errori in un font monospaziato."
+    },
+    {
+      "text": "Immagini di output PNG e JPEG, come la maggior parte dei grafici Matplotlib."
+    },
+    {
+      "text": "Vero testo selezionabile in Noto Sans e JetBrains Mono, con font alternativi per altri sistemi di scrittura."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le celle Markdown diventano testo semplice: titoli, grassetto, elenchi e tabelle perdono la formattazione."
+    },
+    {
+      "text": "Il codice non è colorato."
+    },
+    {
+      "text": "Gli output HTML, come le tabelle di dati, diventano testo senza la griglia della tabella."
+    },
+    {
+      "text": "Output SVG e GIF e immagini nelle celle Markdown vengono omessi."
+    },
+    {
+      "text": "Le pagine sono A4. Non si possono scegliere formato pagina o margini."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quando conviene passare da HTML",
+      "paragraphs": [
+        "Il PDF è un'impaginazione testuale del notebook. Se ti servono Markdown formattato, codice colorato e tabelle di dati, salva invece il notebook come [HTML](convert/ipynb-to-html). Apri poi la pagina nel browser e stampala in PDF da lì."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

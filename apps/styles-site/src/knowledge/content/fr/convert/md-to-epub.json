@@ -1,0 +1,83 @@
+{
+  "title": "Convertir Markdown en EPUB gratuit, sans Pandoc | GladOffice",
+  "description": "Transformez un Markdown en livre EPUB avec chapitres et table des matières. Gratuit, dans votre navigateur, sans Pandoc, sans envoi de fichier ni compte.",
+  "h1": "Convertir Markdown en EPUB",
+  "lead": "Transformez des notes, un manuel ou un récit Markdown en livre numérique. Chaque titre principal commence un chapitre, et les titres composent la table des matières.",
+  "app": "text",
+  "why": {
+    "h2": "Pourquoi créer un EPUB depuis Markdown",
+    "text": "Un EPUB s’adapte à tout écran et s’ouvre dans les liseuses et applications qui mémorisent votre position et règlent la taille du texte. Markdown convient bien comme source, car ses titres décrivent déjà la structure du livre."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre Markdown",
+      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis ouvrez le `.md` avec Fichier › Ouvrir… ou déposez-le dans la fenêtre."
+    },
+    {
+      "title": "Vérifiez les titres",
+      "text": "Utilisez le bouton Plan pour voir les titres. Chaque titre `#` commence un nouveau chapitre."
+    },
+    {
+      "title": "Exportez en EPUB",
+      "text": "Choisissez Fichier › Exporter en EPUB."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Le livre reprend le nom du Markdown. Votre `.md` reste ouvert et inchangé."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les chapitres : chaque Titre 1 en commence un. Le texte précédant le premier Titre 1 devient un chapitre distinct."
+    },
+    {
+      "text": "Une table des matières avec Titre 1 et Titre 2."
+    },
+    {
+      "text": "Les paragraphes, emphases, listes, citations, tableaux et blocs de code comme texte du livre."
+    },
+    {
+      "text": "Une couverture si le fichier commence par une image avant tout texte."
+    },
+    {
+      "text": "Les liens vers les pages web et adresses e-mail."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seules les images intégrées au Markdown sous forme d’adresses `data:` entrent dans le livre. Une image liée par chemin ou adresse web devient son texte alternatif."
+    },
+    {
+      "text": "Le titre est le nom du fichier. Aucun auteur n’est renseigné."
+    },
+    {
+      "text": "La langue du livre est celle de votre interface GladOffice."
+    },
+    {
+      "text": "Les liens vers d’autres fichiers perdent leur adresse. Scripts, formulaires, vidéo et audio intégrés et éléments de style sont supprimés."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Contenu de l’EPUB",
+      "paragraphs": [
+        "Le fichier est un livre EPUB 3 comprenant aussi une table des matières EPUB 2, pour que les anciens lecteurs affichent les chapitres. Chaque chapitre occupe une page distincte à l’intérieur du livre.",
+        "Pour le lire sur Kindle, ouvrez l’EPUB dans l’[application Livre numérique](apps/ebook) et enregistrez-le en AZW3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi Exporter en EPUB manque-t-il dans Fichier ?",
+      "a": "Cette commande n’apparaît que pour les Markdown (`.md` ou `.markdown`). Pour un `.txt` écrit en Markdown, utilisez d’abord Fichier › Enregistrer sous… avec un nom en `.md`."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

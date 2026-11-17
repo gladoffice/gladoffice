@@ -1,0 +1,75 @@
+{
+  "title": "TOML gratis naar YAML omzetten, zonder upload | GladOffice",
+  "description": "Zet een TOML-configuratiebestand om naar YAML met dezelfde tabellen, arrays en waarden. Gratis, in je browser, zonder upload. Datums, opmerkingen en getallen.",
+  "h1": "TOML naar YAML omzetten",
+  "lead": "Zet een TOML-bestand om naar YAML voor een tool die YAML-instellingen leest. Tabellen worden geneste maps.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom TOML naar YAML omzetten",
+    "text": "TOML en YAML bevatten beide instellingen, maar tools kiezen er één. Python- en Rust-projecten gebruiken TOML (`pyproject.toml`, `Cargo.toml`), terwijl CI-pijplijnen, Docker Compose en Kubernetes YAML lezen."
+  },
+  "steps": [
+    {
+      "title": "Je TOML-bestand openen",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.toml`-bestand of sleep het op het venster."
+    },
+    {
+      "title": "Opslaan als YAML",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **YAML (.yaml)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "De YAML wordt als nieuw bestand geschreven; het tabblad blijft op je TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke sleutel en waarde. Secties `[table]` worden geneste maps en tabellen `[[array]]` worden lijsten van maps."
+    },
+    {
+      "text": "De volgorde van de sleutels."
+    },
+    {
+      "text": "Tekenreeksen met meerdere regels, geschreven als `|`-blokken."
+    },
+    {
+      "text": "Datums en tijden met hun tijdzoneverschil. Een lokale datum zoals `1979-05-27` blijft ongewijzigd."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opmerkingen worden weggelaten, omdat het bestand als gegevens wordt gelezen."
+    },
+    {
+      "text": "Tijden krijgen milliseconden: `07:32:00` wordt `07:32:00.000`."
+    },
+    {
+      "text": "Hexadecimale, octale en binaire getallen worden decimaal: `0xff` wordt geschreven als `255`. `inf` en `nan` worden `.inf` en `.nan`."
+    },
+    {
+      "text": "Datums worden zonder aanhalingstekens geschreven. YAML 1.1-lezers zoals PyYAML lezen ze als datums; YAML 1.2-lezers kunnen ze als tekst lezen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wanneer er niets wordt geschreven",
+      "paragraphs": [
+        "Een TOML-bestand dat niet kan worden ontleed, wordt niet omgezet. De statusregel toont `Niet opgeslagen als YAML:` met de melding van de parser en de regel, zodat je het bestand kunt corrigeren.",
+        "Gehele getallen boven ongeveer 9 biljard (2^53) gelden als zo'n fout, omdat ze niet exact kunnen worden bewaard. Zet zo'n waarde eerst als tekst tussen aanhalingstekens."
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "Gebruikt de YAML inspringing van twee spaties?",
+      "a": "Ja. Elk niveau springt twee spaties in en lijstitems beginnen met `- `."
+    }
+  ]
+}

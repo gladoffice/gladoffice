@@ -1,0 +1,68 @@
+{
+  "title": "Đổi JPG sang PDF miễn phí, giữ nguyên chất lượng | GladOffice",
+  "description": "Ghép ảnh JPG thành một PDF trên thiết bị. Ảnh giữ nguyên, mỗi ảnh một trang, vừa ảnh hoặc A4, Letter. Miễn phí, không tải lên.",
+  "h1": "Đổi JPG sang PDF",
+  "lead": "Đưa một hay nhiều JPG vào một PDF, mỗi ảnh một trang. Không nén ảnh lại.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao đổi JPG sang PDF",
+    "text": "Biểu mẫu, văn phòng và trường học thường yêu cầu một PDF thay vì nhiều ảnh: biên nhận, trang ký chụp lại, giấy tờ định danh hoặc bài tập. PDF giữ thứ tự trang và mở như nhau ở mọi nơi."
+  },
+  "steps": [
+    {
+      "title": "Mở Kết hợp tệp",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Kết hợp tệp. Hộp Kết hợp tệp thành PDF mở ra. Nếu PDF đã mở, nó ở hàng đầu; bấm nút Xóa của hàng nếu không muốn đưa vào."
+    },
+    {
+      "title": "Thêm ảnh",
+      "text": "Bấm **Thêm tệp…** hoặc thả `.jpg` vào hộp. Kéo hàng theo thứ tự muốn hoặc dùng Alt+Up và Alt+Down."
+    },
+    {
+      "title": "Chọn khổ trang",
+      "text": "Trong Ảnh, chọn **Vừa ảnh**, **A4** hoặc **Letter**. Với A4 và Letter, bạn đặt lề theo milimét được."
+    },
+    {
+      "title": "Tạo và lưu",
+      "text": "Bấm **Tạo PDF**. PDF mới mở ở thẻ mới; chọn Tệp › Lưu để giữ."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chính dữ liệu JPG: mỗi ảnh đặt nguyên vào PDF, không nén lại nên không giảm chất lượng."
+    },
+    {
+      "text": "Toàn bộ kích thước pixel của mọi ảnh."
+    },
+    {
+      "text": "Thứ tự hàng trong hộp, mỗi ảnh một trang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Với **Vừa ảnh**, mỗi trang có cỡ ảnh, dùng độ phân giải ghi trong tệp nếu có, nếu không là 96 pixel mỗi inch. Ảnh rộng 3000 pixel không ghi độ phân giải tạo trang rộng hơn 30 inch."
+    },
+    {
+      "text": "Với **A4** hoặc **Letter**, ảnh co vừa bên trong lề và căn giữa. Ảnh rộng hơn cao nhận trang ngang."
+    },
+    {
+      "text": "PDF không có chữ, chỉ ảnh. Chạy Chuyển đổi › Nhận dạng văn bản để tài liệu chụp tìm kiếm được."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cách khác để thêm ảnh",
+      "paragraphs": [
+        "Ở Trang chủ GladOffice, thả ảnh lên thẻ **PDF** để tạo PDF từ ảnh trong một bước với tùy chọn mặc định (mỗi trang có cỡ ảnh).",
+        "Muốn thêm ảnh vào PDF có sẵn, mở rồi chọn Trang › Chèn. Chọn vị trí trang mới: đầu, cuối, trước hoặc sau một trang."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/heic-to-jpg",
+    "convert/pdf-to-jpg",
+    "convert/webp-to-pdf",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

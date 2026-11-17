@@ -1,0 +1,62 @@
+{
+  "title": "PowerPoint kostenlos in animiertes GIF umwandeln | GladOffice",
+  "description": "Wandle PPTX-Folien im Browser in ein GIF mit Endlosschleife, Animationen und Übergängen um. Wähle Größe und Bildrate. Kostenlos, ohne Upload oder Konto.",
+  "h1": "PowerPoint in ein animiertes GIF umwandeln",
+  "lead": "Erstelle ein GIF deiner Folien in Endlosschleife, das überall abgespielt wird, wo Bilder möglich sind, mit den Animationen der Folien.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum aus Folien ein GIF erstellen?",
+    "text": "Ein animiertes GIF spielt automatisch in E-Mails, Chats, Dokumenten und Webseiten, die kein Video akzeptieren, und wiederholt sich endlos. Es eignet sich für eine kurze Folge aus wenigen Folien."
+  },
+  "steps": [
+    {
+      "title": "Deine Präsentation öffnen",
+      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die Präsentation. Gehe für ein kurzes GIF zu einer Folie oder blende nicht benötigte Folien aus."
+    },
+    {
+      "title": "Animiertes GIF wählen",
+      "text": "Wähle Datei › Design exportieren und **Animiertes GIF**. Wähle eine Auflösung von 360, 480 oder 720, 10 oder 15 Bilder/s, die Sekunden pro Folie und Seiten."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Drücke **Exportieren** und wähle den Speicherort für die `.gif`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animationen und Übergänge, abgespielt wie bei der Vorführung."
+    },
+    {
+      "text": "Die Folienproportionen bei der für die kurze Seite gewählten Auflösung."
+    },
+    {
+      "text": "Eine Endlosschleife, wie GIFs üblicherweise abgespielt werden."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ein GIF hat höchstens 256 Farben pro Einzelbild, sodass bei Fotos und Verläufen Farbstufen sichtbar werden."
+    },
+    {
+      "text": "Kein Ton: GIF kann kein Audio enthalten."
+    },
+    {
+      "text": "GIF-Dateien werden schnell groß. Der Dialog warnt ab etwa 15 MB und schlägt stattdessen ein Video vor."
+    },
+    {
+      "text": "Unveränderte Einzelbilder werden zu einem länger angezeigten Bild zusammengefasst, wodurch statische Folien wenig Speicher benötigen."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-png",
+    "convert/pptx-to-html",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Wie halte ich das GIF klein?",
+      "a": "Verwende 360 oder 480 und 10 Bilder/s, exportiere nur die benötigten Folien und halte die Sekunden pro Folie kurz."
+    }
+  ]
+}

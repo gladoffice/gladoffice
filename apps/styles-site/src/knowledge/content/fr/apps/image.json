@@ -1,0 +1,167 @@
+{
+  "title": "Éditeur d’images gratuit avec calques en ligne | GladOffice",
+  "description": "Modifiez les photos avec calques, sélections, pinceaux, retouches et courbes. Ouvrez PSD, HEIC, TIFF et AVIF. Gratuit, sans téléversement ni compte, hors ligne.",
+  "h1": "Modifiez photos et images dans votre navigateur, avec des calques",
+  "lead": "Ouvrez une photo, une capture d’écran ou un fichier Photoshop, modifiez-le avec calques, sélections, pinceaux et outils de retouche, puis enregistrez en PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO.",
+  "fan": [
+    "webp",
+    "png",
+    "jpg",
+    "psd",
+    "heic"
+  ],
+  "glance": [
+    {
+      "label": "Enregistrement en PNG",
+      "text": "Les fichiers `svg`, `heic`, `heif`, `jxl` et RAW d’appareil photo (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) s’ouvrent ; Enregistrer écrit un PNG à côté de l’original."
+    },
+    {
+      "label": "Qualité",
+      "text": "Enregistrer sous en JPEG, WebP ou AVIF demande une qualité de 1 à 100 et affiche la taille obtenue. La valeur initiale est 90, ou 60 pour AVIF."
+    },
+    {
+      "label": "Taille maximale",
+      "text": "4096 px sur le côté le plus long. Une image plus grande est réduite à l’ouverture."
+    },
+    {
+      "label": "Nouvelle image",
+      "text": "Blanche, 1200 × 800 px."
+    },
+    {
+      "label": "Aussi dans d’autres applications",
+      "text": "**Modifier l’image** sur une image dans Document, Tableur, Présentation, Design, Site web et application ou PDF ouvre le même éditeur."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Calques, masques et modes de fusion",
+      "text": "Ajoutez, dupliquez, réordonnez, masquez et fusionnez les calques, chacun avec son opacité. Les calques peuvent avoir des masques, 16 modes de fusion, des groupes et des calques de réglage."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Sélections",
+      "text": "Rectangle, ellipse, lasso, lasso polygonal, lasso magnétique, sélection par couleur, sélection rapide et Sélection › Sélectionner le sujet. La Plume dessine un tracé convertible en sélection, remplissage ou contour. Maj ajoute à la sélection, Alt en soustrait."
+    },
+    {
+      "glyph": "brush",
+      "title": "Pinceaux et outils de peinture",
+      "text": "Pinceau, gomme, doigt, pot de peinture, dégradé, formes, flou, netteté, densité moins et densité plus. La pression du stylet modifie la taille du pinceau."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retouche et suppression d’objets",
+      "text": "Tampon de duplication, correcteur, correcteur localisé, Pièce et Remplissage d’après le contenu. Entourez un élément pour remplir la zone à partir du reste de l’image."
+    },
+    {
+      "glyph": "crop",
+      "title": "Recadrage, transformation et déformation",
+      "text": "Recadrez librement ou selon un rapport fixe et redressez jusqu’à 45°. Retournez, pivotez de 90°, redimensionnez ou déplacez les quatre coins pour changer la perspective. La déformation par maillage courbe l’image avec une grille de points ; Filtre › Fluidité pousse, tourne, contracte et dilate."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Réglages des couleurs",
+      "text": "Le menu Image propose Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Seuil, Courbe de transfert de dégradé, Négatif et Désaturer, avec aperçu immédiat. La plupart existent aussi en calques de réglage modifiables. Le menu Filtre ajoute Flou gaussien, Masque flou, Ajouter du bruit, Réduire le bruit et Pixelliser."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Supprimez l’arrière-plan",
+      "text": "Image › Supprimer l’arrière-plan détoure le sujet sur votre appareil. Les couleurs conservent leur pleine résolution."
+    },
+    {
+      "glyph": "type",
+      "title": "Texte",
+      "text": "Cliquez pour saisir avec une police de la liste, dans la taille et la couleur voulues, en gras ou non, horizontalement ou de haut en bas, avec contour et ombre. Le texte devient un calque distinct."
+    },
+    {
+      "glyph": "file-image",
+      "title": "Fichiers Photoshop avec leurs calques",
+      "text": "Un PSD s’ouvre avec ses calques, groupes, masques et modes de fusion, et se réenregistre de même, avec l’image aplatie incluse."
+    },
+    {
+      "glyph": "images",
+      "title": "Bibliothèque d’images",
+      "text": "Fichier › Ouvrir depuis la bibliothèque d’images recherche dans la bibliothèque GladOffice par sujet, style ou couleur et ouvre une image dans un nouvel onglet. Image › Insérer depuis la bibliothèque d’images en ajoute une comme nouveau calque."
+    },
+    {
+      "glyph": "history",
+      "title": "Panneau Historique",
+      "text": "Chaque modification est une étape nommée ; les 100 dernières sont conservées. Cliquez sur une étape pour y revenir."
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Taille et qualité de l’image",
+      "text": "Image › Taille de l’image… définit largeur et hauteur en pixels ou en pourcentage, avec Conserver les proportions, et redimensionne tous les calques en une étape."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrement et exportation",
+      "list": [
+        {
+          "text": "[PNG](formats/png) conserve la transparence sans aucune perte."
+        },
+        {
+          "text": "[JPEG](formats/jpg) est écrit sur fond blanc, car il ne gère pas la transparence, avec la qualité choisie dans Enregistrer sous."
+        },
+        {
+          "text": "[AVIF](formats/avif) est écrit par l’encodeur GladOffice dans tous les navigateurs ; [WebP](formats/webp), par celui du navigateur."
+        },
+        {
+          "text": "Tous les formats sauf [PSD](formats/psd) enregistrent l’image telle qu’affichée, avec les calques aplatis."
+        },
+        {
+          "text": "[GIF](formats/gif) transforme chaque calque visible en image d’une animation en boucle, du bas vers le haut, espacée de 100 ms. Fichier › Exporter les images… enregistre chaque calque en PNG dans un ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) est écrit sans compression, ce qui produit de gros fichiers."
+        },
+        {
+          "text": "[ICO](formats/ico) contient l’image à 16, 32, 48 et 256 px, ajustée à un carré. [BMP](formats/bmp) est en 32 bits non compressés. TGA est en 32 bits, ou 24 bits sans transparence, avec codage par plages."
+        }
+      ]
+    },
+    {
+      "h2": "Prise en charge des navigateurs",
+      "list": [
+        {
+          "text": "HEIC s’ouvre dans Safari ainsi que Chrome ou Edge sous Windows ou macOS. Firefox et la plupart des navigateurs Linux ne peuvent pas l’ouvrir."
+        },
+        {
+          "text": "WebP est écrit par l’encodeur du navigateur, disponible dans Chrome, Edge et Firefox. Safari n’en a pas : il écrit des données PNG sous le nom `.webp`."
+        },
+        {
+          "text": "JPEG XL ne s’ouvre que si le navigateur le décode, soit actuellement Safari."
+        }
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "L’éditeur utilise 8 bits par canal de couleur. Un PNG, TIFF ou PSD 16 bits s’ouvre en 8 bits."
+        },
+        {
+          "text": "Une image modifiée n’enregistre que ses pixels. Données de l’appareil photo, localisation et profils colorimétriques ne sont pas écrits. Une image non modifiée s’enregistre comme le fichier d’origine."
+        },
+        {
+          "text": "Un WebP, PNG ou AVIF animé s’ouvre sur sa première image. Un GIF animé s’ouvre avec toutes ses images, mais leur durée n’est pas conservée."
+        },
+        {
+          "text": "Un fichier RAW s’ouvre avec l’aperçu intégré par l’appareil photo, pas avec toutes les données RAW ; l’éditeur le signale."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "L’ouverture des images OpenEXR et Radiance HDR est à venir.",
+      "coming": true
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/svg"
+  ]
+}

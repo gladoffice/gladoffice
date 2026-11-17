@@ -1,0 +1,69 @@
+{
+  "title": "CSV na JSON za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień CSV na listę rekordów JSON z nagłówkami jako kluczami. Typy liczb, zachowane zera początkowe. Za darmo, na urządzeniu, bez wysyłania i konta.",
+  "h1": "Konwersja CSV na JSON",
+  "lead": "Zamień CSV na tablicę JSON z jednym obiektem na wiersz i nagłówkami jako kluczami.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować CSV na JSON",
+    "text": "Aplikacje internetowe, API i kod JavaScript czytają JSON bezpośrednio, a CSV wymaga parsera i nie ma typów: każda komórka to tekst. W JSON wiersz staje się obiektem z nazwanymi polami, a liczby są liczbami."
+  },
+  "steps": [
+    {
+      "title": "Otwórz CSV",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, wybierz Plik › Otwórz… lub upuść `.csv` na okno. CSV otwiera się w Arkuszu kalkulacyjnym, a separator i zestaw znaków są wykrywane automatycznie."
+    },
+    {
+      "title": "Zapisz jako JSON",
+      "text": "Wybierz Plik › Zapisz jako… i **JSON (.json)** na liście **Zapisz jako typ**."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "JSON jest zapisywany jako nowy plik; karta pozostaje przy CSV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden obiekt na wiersz, z nagłówkami jako kluczami, w kolejności kolumn."
+    },
+    {
+      "text": "Liczby jako liczby JSON."
+    },
+    {
+      "text": "Kody z zerami początkowymi, np. `007`, i liczby całkowite ponad 15-cyfrowe jako tekst, aby nie uległy zmianie."
+    },
+    {
+      "text": "Przecinki, cudzysłowy i podziały wierszy wewnątrz pól w cudzysłowach."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Puste komórki są pomijane w obiekcie, więc wiersze mogą mieć różne klucze. Pusty wiersz staje się pustym obiektem `{}`."
+    },
+    {
+      "text": "Pusty nagłówek otrzymuje literę kolumny (`C`), a powtórzony numer (`Name 2`)."
+    },
+    {
+      "text": "JSON ma wcięcia po dwie spacje i zapis UTF-8 bez znacznika kolejności bajtów."
+    },
+    {
+      "text": "Arkusz, którego JSON przekroczyłby 64 miliony znaków, nie jest zapisywany; aplikacja informuje, że arkusz jest za duży."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Inna metoda: Kod i tekst",
+      "paragraphs": [
+        "Możesz też konwertować sam tekst. Wybierz Plik › Otwórz za pomocą › Kod i tekst, potem Plik › Zapisz jako… i **JSON (.json)**. Kod i tekst oferuje też YAML i XML.",
+        "Wynik różni się szczegółami. Kod i tekst zapisuje pustą komórkę jako `null`, zamiast ją pomijać, a `true` i `false` czyta jako wartości logiczne JSON. Wymaga przecinków jako separatora i czyta każdą komórkę przypominającą liczbę jako liczbę, więc identyfikator co najmniej 16-cyfrowy traci końcowe cyfry. Kody z zerami początkowymi pozostają tekstem w obu aplikacjach."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-json",
+    "formats/csv",
+    "formats/json"
+  ]
+}

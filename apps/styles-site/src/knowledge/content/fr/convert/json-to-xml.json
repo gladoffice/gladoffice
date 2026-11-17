@@ -1,0 +1,81 @@
+{
+  "title": "Convertisseur JSON en XML gratuit et sans envoi | GladOffice",
+  "description": "Transformez JSON en XML indenté dans votre navigateur. Gratuit, sans envoi. Clés en éléments, clés @ en attributs, tableaux répétés et clés refusées.",
+  "h1": "Convertir JSON en XML",
+  "lead": "Transformez des données JSON en XML pour un système, un flux ou un import qui n’accepte que le XML. Les règles sont fixes et décrites ci-dessous.",
+  "app": "text",
+  "why": {
+    "h2": "Pourquoi convertir JSON en XML",
+    "text": "De nombreux systèmes métier, formats bureautiques et anciens services web exigent encore du XML. La conversion permet de préparer les données en JSON puis de les fournir sous la forme attendue."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre JSON",
+      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.json`, ou déposez-le dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez au format XML",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **XML (.xml)** dans la liste Type."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Le XML est écrit dans un nouveau fichier ; l’onglet reste sur votre JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque clé comme élément de même nom, les objets imbriqués devenant des éléments imbriqués."
+    },
+    {
+      "text": "Les clés commençant par `@` comme attributs, et la clé `#text` comme texte de l’élément."
+    },
+    {
+      "text": "Les tableaux comme éléments répétés une fois par valeur."
+    },
+    {
+      "text": "Les nombres et booléens, écrits sous forme de texte."
+    },
+    {
+      "text": "Les caractères comme `&` et `<`, échappés en `&amp;` et `&lt;`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un objet à clé unique devient l’élément racine, sauf si sa clé contient une liste. Tout autre contenu est placé dans un élément `<root>`."
+    },
+    {
+      "text": "Un tableau à la racine devient des éléments `<item>` dans `<root>`. Un tableau imbriqué dans un tableau est aussi entouré de `<item>`."
+    },
+    {
+      "text": "`null` devient un élément vide, comme `<note/>`."
+    },
+    {
+      "text": "Les types sont perdus : XML stocke `3`, `true` et `\"3\"` comme du texte."
+    },
+    {
+      "text": "Le fichier commence par `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` et est indenté de deux espaces."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Clés incompatibles avec les noms XML",
+      "paragraphs": [
+        "Les noms d’éléments et d’attributs XML ne peuvent contenir d’espace, commencer par un chiffre, tiret ou point, ni commencer par `xml`. Une clé JSON comme `first name` ou `2024` ne peut donc pas devenir un élément : rien n’est enregistré et la barre d’état indique, par exemple, `Non enregistré en XML : « first name » ne peut pas être un nom XML.` Renommez d’abord ces clés dans le JSON."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Le XML suit-il mon schéma ?",
+      "a": "Le convertisseur ne connaît pas les schémas. Il écrit les éléments avec les noms et dans l’ordre de votre JSON : structurez donc celui-ci comme l’exige le schéma."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/json-to-toml",
+    "formats/json",
+    "formats/xml",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "Converti XML in JSON gratis nel browser | GladOffice",
+  "description": "Trasforma XML in JSON: attributi come chiavi @name ed elementi ripetuti come array. Gratis, senza caricamenti. Regole esatte di mappatura ed elementi omessi.",
+  "h1": "Converti XML in JSON",
+  "lead": "Trasforma un file XML, un feed o un'esportazione in JSON da usare in uno script o in un'app web. La mappatura segue le regole fisse riportate sotto.",
+  "app": "text",
+  "why": {
+    "h2": "Perché convertire XML in JSON",
+    "text": "Molti vecchi sistemi, feed ed esportazioni producono XML, mentre la maggior parte delle API web e del codice JavaScript usa JSON. La conversione ti evita di percorrere l'albero XML nel codice."
+  },
+  "steps": [
+    {
+      "title": "Apri il file XML",
+      "text": "Premi **Apri Codice e testo** su questa pagina, poi scegli File › Apri… e seleziona il file `.xml`, oppure trascinalo nella finestra."
+    },
+    {
+      "title": "Salva come JSON",
+      "text": "Scegli File › Salva con nome…, poi **JSON (.json)** nell'elenco Tipo file."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Il JSON viene scritto come nuovo file; la scheda resta sull'XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L'elemento radice, come unica chiave dell'oggetto JSON."
+    },
+    {
+      "text": "Gli attributi, come chiavi che iniziano con `@`: `id=\"1\"` diventa `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Gli elementi figli, per nome. Gli elementi con lo stesso nome diventano un array."
+    },
+    {
+      "text": "Il testo, come stringa semplice per un elemento che contiene solo testo, oppure come `#text` accanto ad attributi e figli."
+    },
+    {
+      "text": "Le sezioni CDATA, come parte del testo dell'elemento."
+    },
+    {
+      "text": "I prefissi degli spazi dei nomi, come `dc:title`, e gli attributi `xmlns` come chiavi `@xmlns`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ogni valore è una stringa. `<count>3</count>` diventa `\"3\"`, non il numero 3."
+    },
+    {
+      "text": "Commenti, istruzioni di elaborazione e dichiarazione del tipo di documento vengono omessi."
+    },
+    {
+      "text": "Spazi e interruzioni di riga intorno al testo vengono rimossi."
+    },
+    {
+      "text": "Nel contenuto misto, come un paragrafo con `<b>` al suo interno, le parti di testo vengono unite in un solo `#text` e si perde la loro posizione tra gli elementi figli."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Un elemento o un array",
+      "paragraphs": [
+        "Un elemento che appare una sola volta diventa un oggetto o una stringa. Se lo stesso nome appare due o più volte sotto un unico genitore, diventa un array. Quindi due file XML con la stessa struttura possono produrre JSON diversi: una lista con un `<book>` produce un oggetto, una con due produce un array. Il codice che legge il JSON dovrebbe accettare entrambi."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Cosa succede se l'XML non è ben formato?",
+      "a": "Non viene scritto nulla. La riga di stato mostra `Non salvato come JSON:` con il messaggio del parser del browser, che indica riga e colonna."
+    }
+  ]
+}

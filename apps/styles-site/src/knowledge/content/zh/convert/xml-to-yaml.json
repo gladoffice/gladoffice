@@ -1,0 +1,78 @@
+{
+  "title": "免费在浏览器中将XML转为YAML，无需上传 | GladOffice",
+  "description": "将XML文件转为YAML，属性变为@name键，重复元素变为列表。免费，在浏览器中运行，无需上传。了解映射规则和丢失内容。",
+  "h1": "将XML转为YAML",
+  "lead": "将XML转为更易阅读和编辑的YAML。元素变为键。",
+  "app": "text",
+  "why": {
+    "h2": "为什么要将XML转为YAML",
+    "text": "旧系统以XML导出设置和数据，而较新工具读取YAML。YAML用缩进而非闭合标签呈现相同树结构，因此更简短易读。"
+  },
+  "steps": [
+    {
+      "title": "打开XML文件",
+      "text": "点击本页的**打开代码与文本**，然后选择文件 › 打开…并选取`.xml`文件，或将文件拖入窗口。"
+    },
+    {
+      "title": "另存为YAML",
+      "text": "选择文件 › 另存为…，再在保存类型列表中选择**YAML（.yaml）**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "YAML写入新文件；标签页仍停留在XML。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "根元素作为顶层键，每个子元素按名称置于父元素下。"
+    },
+    {
+      "text": "属性，作为以`@`开头的键，例如`\"@id\": \"1\"`。"
+    },
+    {
+      "text": "重复元素（例如多个`<book>`元素）变为一个列表。"
+    },
+    {
+      "text": "文本和CDATA区段。仅含文本的元素变为普通值；与属性或子元素共存时，文本保存在`#text`下。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "丢弃注释、处理指令和XML声明。"
+    },
+    {
+      "text": "每个值都是文本。`1`等数字会加引号写为`\"1\"`，防止YAML读取器将其视为数字。"
+    },
+    {
+      "text": "去除文本两端空格；元素混合文本和子元素时，文本合并为一个`#text`值，丢失在子元素之间的位置。"
+    },
+    {
+      "text": "`yes`和`no`等词不加引号写入。YAML 1.2读取器将其视为文本，但PyYAML等YAML 1.1读取器将其视为真和假。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "示例",
+      "paragraphs": [
+        "`<library><book id=\"1\">Alpha</book><book id=\"2\"><title>Beta</title></book></library>`变为一个`library`键，其下的`book`列表包含两项。第一项包含`\"@id\": \"1\"`和`\"#text\": Alpha`，第二项包含`\"@id\": \"2\"`和`title: Beta`。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "如果XML格式不正确会怎样？",
+      "a": "不会写入任何内容。状态行显示`未保存为YAML：`及浏览器解析器消息，其中指出行号和列号。"
+    },
+    {
+      "q": "保留命名空间吗？",
+      "a": "前缀仍是名称的一部分，因此`<dc:title>`变为键`dc:title`。`xmlns:dc`等命名空间声明像其他属性一样，变为`@`键。"
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/yaml-to-json",
+    "formats/xml",
+    "formats/yaml"
+  ]
+}

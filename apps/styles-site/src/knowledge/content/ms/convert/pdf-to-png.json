@@ -1,0 +1,74 @@
+{
+  "title": "Tukar PDF ke PNG percuma, imej tajam | GladOffice",
+  "description": "Simpan halaman PDF sebagai PNG tanpa kehilangan data, teks tajam pada 72, 150 atau 300 dpi. Pilih halaman; beberapa menjadi satu ZIP. Percuma, tanpa muat naik.",
+  "h1": "Tukar PDF ke PNG",
+  "lead": "Tukar halaman PDF menjadi imej PNG dengan teks dan garis tajam untuk dokumentasi, slaid atau kerja reka bentuk.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa menukar PDF ke PNG",
+    "text": "PNG tidak kehilangan data: teks, garis nipis dan rajah kekal tajam tanpa kabur di tepinya. Ini menjadikannya pilihan lebih baik daripada JPG untuk halaman teks, carta, pelan dan tangkapan skrin."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF anda",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih **Buka PDF** atau lepaskan fail `.pdf` pada tetingkap."
+    },
+    {
+      "title": "Pilih Tukar › Ke imej",
+      "text": "Dialog Tukar ke imej terbuka dengan **PNG** sudah dipilih."
+    },
+    {
+      "title": "Pilih resolusi dan halaman",
+      "text": "Pilih 72, 150 atau 300 dpi. Dalam Halaman, pilih Semua, Halaman semasa, Dipilih atau Julat seperti `2-4`."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport** dan pilih tempat untuk menyimpan. Satu halaman disimpan sebagai `<name>-<page>.png`; beberapa halaman disimpan sebagai `<name>-images.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel tepat seperti dilukis: PNG tidak menambah kabur akibat mampatan."
+    },
+    {
+      "text": "Teks, imej, lukisan, komen, cap dan medan borang yang diisi, seperti halaman dicetak."
+    },
+    {
+      "text": "Nisbah halaman, pada resolusi pilihan anda. Halaman Letter pada 300 dpi ialah 2550 × 3300 piksel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fail PNG halaman penuh lebih besar daripada fail JPG, terutamanya bagi halaman dengan foto."
+    },
+    {
+      "text": "Latar halaman berwarna putih, bukan lut sinar, walaupun halaman PDF tiada isian."
+    },
+    {
+      "text": "Teks dalam imej tidak lagi boleh dipilih atau dicari."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Imej halaman atau imej di dalamnya",
+      "paragraphs": [
+        "Ke imej melukis seluruh halaman. Jika anda hanya mahukan foto dan grafik yang diletakkan dalam PDF, pilih Tukar › Ekstrak imej. Ia menyimpan setiap imej dalam formatnya sendiri (foto JPEG tidak berubah, imej lain sebagai PNG), boleh melangkau ikon kecil dan mengekalkan satu salinan imej yang berulang. Anda juga boleh memilih **Tukar semua ke PNG** di situ.",
+        "Untuk menyalin satu imej, pilih alat Pilih, klik imej dan pilih **Salin imej** atau **Simpan imej sebagai…** daripada menunya."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Resolusi manakah patut saya pilih untuk mencetak?",
+      "a": "Pilih 300 dpi. 150 dpi, pilihan lalai, mencukupi untuk skrin, dan 72 dpi menghasilkan pratonton kecil."
+    }
+  ]
+}

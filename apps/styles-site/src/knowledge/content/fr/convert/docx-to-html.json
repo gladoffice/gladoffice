@@ -1,0 +1,74 @@
+{
+  "title": "Convertir Word DOCX en HTML gratuit, fichier ou site | GladOffice",
+  "description": "Transformez un document Word en page web fidèle à l’original, avec polices et images dans un seul HTML ou un dossier de site. Sans envoi de fichier.",
+  "h1": "Convertir DOCX en HTML",
+  "lead": "Publiez un document Word comme page web. L’application Document écrit un seul HTML intégrant images et polices, ou un dossier prêt pour un site.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir DOCX en HTML",
+    "text": "Une page web s’ouvre dans tout navigateur et sur tout appareil sans téléchargement ni logiciel bureautique. Manuels, règlements, lettres d’information et rapports sont souvent rédigés dans Word puis publiés sur un site ou un intranet."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier Word",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.docx` dans la fenêtre."
+    },
+    {
+      "title": "Choisissez l’export HTML",
+      "text": "Choisissez Fichier › Exporter › **HTML (fichier unique)** pour un fichier `.html`, ou **HTML (dossier de site .zip)** pour un ZIP contenant `index.html`, des feuilles de style, images et polices dans des dossiers."
+    },
+    {
+      "title": "Enregistrez le fichier",
+      "text": "Choisissez l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L’apparence du texte : polices, tailles, couleurs, espacements et alignements sont écrits dans la page sous forme de styles, sans autre fichier nécessaire."
+    },
+    {
+      "text": "Les images, intégrées au HTML comme données ou placées dans un dossier `assets`."
+    },
+    {
+      "text": "Les polices utilisées, intégrées à la page ou placées dans un dossier `fonts`, pour conserver le même aspect sur les ordinateurs qui ne les possèdent pas."
+    },
+    {
+      "text": "Les titres, listes, tableaux et liens."
+    },
+    {
+      "text": "La langue du texte dans `<html lang>` et le sens de droite à gauche pour l’arabe ou l’hébreu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "La page forme une longue colonne sans sauts de page ; les en-têtes et pieds de page sont omis."
+    },
+    {
+      "text": "Les suppressions suivies sont omises et les commentaires ne sont pas affichés."
+    },
+    {
+      "text": "Les polices intégrées alourdissent le fichier par rapport au seul texte."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Un HTML simple à modifier",
+      "paragraphs": [
+        "L’exportation conserve l’apparence du document. Pour obtenir du HTML sémantique simple à coller dans un outil de création de sites ou à modifier à la main, choisissez plutôt Fichier › Enregistrer sous… › Page web (.html). Cette page ne conserve que le texte et la structure de base."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quel export HTML choisir ?",
+      "a": "Choisissez **HTML (fichier unique)** pour envoyer ou déposer un seul fichier. Choisissez **HTML (dossier de site .zip)** pour publier sur un serveur web, où le navigateur peut mettre les styles et les images en cache."
+    }
+  ],
+  "related": [
+    "convert/html-to-docx",
+    "convert/docx-to-md",
+    "convert/docx-to-epub",
+    "convert/docx-to-pdf",
+    "formats/html"
+  ]
+}

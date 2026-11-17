@@ -1,0 +1,64 @@
+{
+  "title": "MOBI do AZW3 pro Kindle zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď staré e-knihy MOBI na novější formát Kindle AZW3 v prohlížeči. Kapitoly, obsah a obálka zůstanou. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod MOBI na AZW3",
+  "lead": "Převeď starou knihu MOBI na novější formát Kindle AZW3 a zkopíruj ji do Kindle kabelem.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět MOBI na AZW3",
+    "text": "MOBI je starý formát Kindle s jednoduchým HTML. AZW3 (KF8) je formát používaný čtečkami Kindle od roku 2011 a podporuje bohatší stylování."
+  },
+  "steps": [
+    {
+      "title": "Vyber MOBI",
+      "text": "Na této stránce stiskni **Otevřít E-knihu** a vyber soubor `.mobi`, nebo ho přetáhni do okna GladOffice."
+    },
+    {
+      "title": "Ulož jako AZW3",
+      "text": "Zvol Soubor › Uložit jako a vyber **E-kniha Kindle (.azw3)**."
+    },
+    {
+      "title": "Zkopíruj do Kindle",
+      "text": "Připoj Kindle k počítači přes USB a zkopíruj do něj `.azw3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kapitoly, text a obrázky."
+    },
+    {
+      "text": "Obsah a odkazy mezi kapitolami."
+    },
+    {
+      "text": "Obálka, název, autoři, vydavatel, popis, datum a jazyk."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kniha se znovu sestaví v uspořádání KF8: kapitoly jako samostatné části s indexy a text v komprimovaných záznamech o 4096 bajtech."
+    },
+    {
+      "text": "Pokud MOBI už obsahuje část KF8, převede se právě ona."
+    },
+    {
+      "text": "Obrázky v jiných formátech než JPEG, PNG, GIF a SVG, například BMP, se překreslí do PNG."
+    },
+    {
+      "text": "Záhlaví označují soubor jako knihu, s typem dokumentu `EBOK`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu převést MOBI s DRM?",
+      "a": "Ne. MOBI s typem šifrování jiným než 0 se při otevírání odmítne a GladOffice DRM neodstraňuje."
+    }
+  ],
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
+}

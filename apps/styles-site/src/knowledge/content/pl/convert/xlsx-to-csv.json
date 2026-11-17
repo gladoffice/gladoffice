@@ -1,0 +1,86 @@
+{
+  "title": "XLSX na CSV za darmo, bez wysyłania | GladOffice",
+  "description": "Eksportuj arkusz Excela do CSV lokalnie. UTF-8 odczytywany przez Excel, wartości jak na ekranie, bez wysyłania i konta. Instrukcja, limity i odpowiedzi.",
+  "h1": "Konwersja XLSX na CSV",
+  "lead": "Zamień arkusz skoroszytu Excela w CSV importowany przez bazy danych, narzędzia do wysyłek i skrypty.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować XLSX na CSV",
+    "text": "Wiele systemów importuje dane tylko jako CSV: bazy danych, sklepy internetowe, listy mailingowe, narzędzia bankowe i księgowe oraz większość języków programowania. CSV jest zwykłym tekstem, więc każdy program może go odczytać, ale zawiera tylko jedną tabelę wartości i nic więcej."
+  },
+  "steps": [
+    {
+      "title": "Otwórz skoroszyt",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.xlsx` w oknie."
+    },
+    {
+      "title": "Wybierz arkusz",
+      "text": "Kliknij kartę potrzebnego arkusza. CSV mieści jeden arkusz, a eksport pobiera aktywny."
+    },
+    {
+      "title": "Eksportuj CSV",
+      "text": "Wybierz Plik › Eksportuj CSV… i wskaż miejsce zapisu `<workbook name>.csv`. Skoroszyt pozostaje otwarty jako `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda wartość w postaci wyświetlanej przez arkusz, z zastosowanym formatem liczbowym: daty, waluty i procenty wyglądają jak na ekranie."
+    },
+    {
+      "text": "Wynik każdej formuły, także gdy arkusz pokazuje formuły zamiast wyników."
+    },
+    {
+      "text": "Tekst w dowolnym języku: plik ma UTF-8 ze znacznikiem kolejności bajtów, więc Excel odczytuje go poprawnie."
+    },
+    {
+      "text": "Przecinki, cudzysłowy i podziały wierszy w komórce: takie pole jest ujmowane w cudzysłowy tak jak przez Excel."
+    },
+    {
+      "text": "Sam skoroszyt, którego eksport nie zmienia."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Eksportowany jest tylko aktywny arkusz. Przy kilku arkuszach komunikat stanu podaje nazwę zapisanego arkusza."
+    },
+    {
+      "text": "Formuły stają się wynikami, a formatowanie, scalone komórki, wykresy i obrazy są pomijane."
+    },
+    {
+      "text": "Separatorem zawsze jest przecinek, a wiersze kończą się znakami końca wiersza Windows (CRLF)."
+    },
+    {
+      "text": "Arkusz, którego tekst przekracza 64 miliony znaków, jest za duży do eksportu, o czym aplikacja informuje."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eksportuj CSV czy Zapisz jako",
+      "paragraphs": [
+        "Plik › Eksportuj CSV… zapisuje kopię i pozostawia otwarty `.xlsx`, więc możesz kontynuować edycję skoroszytu. Nie pyta wcześniej o utratę formuł, ponieważ pozycja menu już wskazuje CSV.",
+        "Plik otwarty jako `.csv` działa inaczej: jego Zapisz ponownie zapisuje CSV, a aplikacja ostrzega, gdy skoroszyt zawiera już coś więcej niż wartości. Zobacz [CSV na XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę uzyskać CSV ze średnikami zamiast przecinków?",
+      "a": "Eksportuj CSV zawsze używa przecinków. W programach oczekujących średników zwykle można podać separator przy imporcie. Jeśli tabulatory są odpowiednie, użyj Plik › Eksportuj TSV…."
+    },
+    {
+      "q": "Dlaczego daty lub liczby w CSV wyglądają inaczej?",
+      "a": "Powinny wyglądać jak na ekranie, ponieważ eksport zapisuje wyświetlany tekst. Wartość widoczna jako `1,234.50` jest zapisywana jako `\"1,234.50\"`. Najpierw ustaw zwykły format liczbowy, jeśli drugi program potrzebuje surowych liczb."
+    },
+    {
+      "q": "Dlaczego Eksportuj CSV nie jest jeszcze gotowe dla dużego skoroszytu?",
+      "a": "Duży skoroszyt ładuje wiersze w tle. Eksport czeka na wczytanie całego skoroszytu i informuje o tym przy wcześniejszej próbie."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "title": "OBJ gratis naar STL voor 3D-printen omzetten | GladOffice",
+  "description": "Zet op je eigen apparaat OBJ om naar binaire STL voor je slicer. Vlakken worden driehoeken, alle objecten worden samengevoegd. Gratis, zonder upload of account.",
+  "h1": "OBJ naar STL omzetten",
+  "lead": "Maak een afdrukbare STL van een Wavefront OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Waarom OBJ naar STL omzetten",
+    "text": "3D-programma's en scanners exporteren vaak OBJ. STL is het formaat dat elke slicer voor 3D-printers leest en een binaire STL is compact en eenvoudig."
+  },
+  "steps": [
+    {
+      "title": "Je OBJ kiezen",
+      "text": "Druk op **3D-model openen** op deze pagina en kies het `.obj`-bestand. Je hebt het `.mtl`-bestand niet nodig: STL heeft geen materialen."
+    },
+    {
+      "title": "Afmetingen en driehoeken controleren",
+      "text": "De regel onder het model toont de breedte, hoogte en diepte, die de slicer als millimeters leest, en het aantal driehoeken."
+    },
+    {
+      "title": "Opslaan als STL",
+      "text": "Kies Bestand › Opslaan als, selecteer **STL 3D-model (.stl)** bij Opslaan als type en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elk vlak, in driehoeken verdeeld als het meer dan drie hoeken had."
+    },
+    {
+      "text": "De ongewijzigde coördinaten, met elk object op zijn plaats."
+    },
+    {
+      "text": "Alle objecten, samengevoegd in één binaire STL."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Object- en materiaalnamen, textuurcoördinaten en vertexkleuren worden weggelaten: STL bevat alleen driehoeken."
+    },
+    {
+      "text": "Normalen voor vloeiende schaduw worden vervangen door één vlakke normaal per driehoek. De vorm blijft hetzelfde."
+    },
+    {
+      "text": "Lijnen en punten in de OBJ worden weggelaten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eenheden",
+      "paragraphs": [
+        "OBJ en STL slaan geen eenheid op. De getallen worden ongewijzigd overgenomen en slicers lezen ze als millimeters. Een model gemaakt in meters of centimeters komt te klein aan; schaal het in de slicer met 1,000 of 10."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "Repareert de app gaten in de mesh?",
+      "a": "Nee. De app zet de mesh ongewijzigd om. Je slicer meldt open randen en kan die meestal repareren."
+    }
+  ]
+}

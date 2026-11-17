@@ -1,0 +1,61 @@
+{
+  "title": "Tukar WAV kepada M4A AAC percuma tanpa muat naik | GladOffice",
+  "description": "Tukar WAV kepada M4A AAC pada 192 kbit/s pada peranti anda, dalam pelayar yang mengekod AAC. Percuma, tanpa muat naik atau akaun. Apa yang kekal dan berubah.",
+  "h1": "Tukar WAV kepada M4A",
+  "lead": "Mampatkan WAV kepada fail AAC kecil dalam bekas M4A, format Apple Music dan banyak telefon. Pelayar anda melakukan pengekodan.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa tukar WAV kepada M4A",
+    "text": "AAC berbunyi lebih baik daripada MP3 pada kadar bit sama, dan M4A ialah format biasa pada peranti Apple. WAV menjadi beberapa kali lebih kecil sebagai M4A."
+  },
+  "steps": [
+    {
+      "title": "Buka fail WAV anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.wav`."
+    },
+    {
+      "title": "Simpan sebagai M4A",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio M4A, AAC (.m4a)** di bawah Simpan sebagai jenis, kemudian simpan. Jika M4A tiada dalam senarai, pelayar anda tidak boleh mengekod AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tempoh penuh, dengan senarai suntingan yang memberitahu pemain supaya melangkau sampel permulaan pengekod."
+    },
+    {
+      "text": "Kadar sampel 44.1 atau 48 kHz."
+    },
+    {
+      "text": "Mono kekal mono dan stereo kekal stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC kehilangan data. WAV dikodkan sebagai AAC-LC pada 192 kbit/s."
+    },
+    {
+      "text": "Kadar sampel lain seperti 96 kHz atau 22.05 kHz disampel semula kepada 48 kHz."
+    },
+    {
+      "text": "WAV dengan lebih daripada dua saluran hanya mengekalkan dua yang pertama."
+    },
+    {
+      "text": "Kedalaman bit WAV tidak dibawa; AAC tiada kedalaman bit sendiri."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pelayar yang boleh menyimpan M4A",
+      "paragraphs": [
+        "Aplikasi Audio meminta AAC daripada pengekod WebCodecs pelayar dan menulis bekas M4A sendiri, dengan penerangan trek sebelum bunyi supaya main balik bermula serta-merta. Firefox tiada pengekod AAC dan tidak menawarkan M4A. Jika M4A tiada, MP3 ialah pilihan terdekat."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-m4a",
+    "convert/m4a-to-wav",
+    "formats/wav",
+    "formats/m4a"
+  ]
+}

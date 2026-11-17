@@ -1,0 +1,76 @@
+{
+  "title": "Ubah MIDI ke notasi ABC gratis di browser | GladOffice",
+  "description": "Jadikan MIDI teks notasi ABC. Not dikuantisasi ke kisi 1/16, setiap not yang dipindahkan dilaporkan, dan tidak ada unggahan. Gratis.",
+  "h1": "Ubah MIDI ke ABC",
+  "lead": "Jadikan not MIDI sebagai notasi ABC, partitur teks biasa yang bisa kamu baca, edit, dan bagikan. Konversi melaporkan setiap not yang harus dipindahkan.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MIDI ke ABC",
+    "text": "MIDI hanya bisa dibaca perangkat lunak. ABC menulis lagu yang sama sebagai teks, dengan durasi not, birama, dan tangga nada, sehingga kamu bisa membaca, memperbaiki manual, dan mempostingnya di tempat berbagi lagu."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MIDI",
+      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mid` atau `.midi`. Not muncul pada paranada, satu paranada per trek dan kanal."
+    },
+    {
+      "title": "Rapikan",
+      "text": "Baca **Laporan konversi**. Atur tangga nada dalam **Pengaturan lagu** jika berkas tidak memilikinya, lalu perbaiki not pada paranada."
+    },
+    {
+      "title": "Ekspor ABC",
+      "text": "Pilih Berkas › Ekspor › ABC…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap tinggi nada. Pengimpor tidak pernah mengubah tinggi nada atau menambahkan not."
+    },
+    {
+      "text": "Peristiwa tempo, tanda birama, dan tanda mula, serta perubahan di dalam karya."
+    },
+    {
+      "text": "Setiap trek sebagai suara ABC dengan namanya dan baris `%%MIDI program` untuk instrumennya."
+    },
+    {
+      "text": "Akor ketika not mulai dan selesai bersamaan; not bertumpang tindih lain menjadi suara tumpang (`&`)."
+    },
+    {
+      "text": "Pedal sustain sebagai tanda `!ped!` dan `!ped-up!`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap ketukan dikuantisasi ke not 1/16 atau triol 1/16, mana yang lebih cocok. Not yang dipindahkan lebih dari 1/32 ditandai dalam laporan."
+    },
+    {
+      "text": "Kecepatan penekanan not hilang: ABC tidak memiliki kolom untuk kuatnya setiap not dimainkan."
+    },
+    {
+      "text": "Berkas tanpa tanda mula ditulis dalam `K:C`, dan not ditulis menurut tangga nada."
+    },
+    {
+      "text": "Kick, snare, dan hi-hat dari kanal drum ditulis sebagai suara drum pada `%%MIDI channel 10`; drum lain tidak dibawa."
+    },
+    {
+      "text": "Perubahan program setelah not pertama trek, pengontrol lain, dan pitch bend dihilangkan serta dilaporkan."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa ABC terlihat lebih rumit daripada lagu yang saya mainkan?",
+      "a": "Not yang dimainkan jarang berdurasi persis seperempat atau seperdelapan. Pengimpor menyesuaikannya ke kisi 1/16 dan menulis hasil sebagai not terikat serta tanda istirahat jika perlu. Perbaiki ritme pada paranada sebelum mengekspor agar hasil lebih rapi."
+    },
+    {
+      "q": "Apakah pengulangan ditulis sebagai tanda pengulangan?",
+      "a": "Tidak. MIDI memainkan semuanya lengkap, sehingga ABC menulis setiap putaran secara penuh. Kamu bisa menambahkan tanda pengulangan di editor sebelum mengekspor."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

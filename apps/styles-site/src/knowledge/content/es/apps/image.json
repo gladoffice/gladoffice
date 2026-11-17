@@ -1,0 +1,167 @@
+{
+  "title": "Editor de imágenes gratis con capas en tu navegador | GladOffice",
+  "description": "Edita fotos con capas, selecciones, pinceles, retoque y curvas. Abre PSD, HEIC, TIFF y AVIF. Gratis, sin subir archivos ni cuenta; funciona sin conexión.",
+  "h1": "Edita fotos e imágenes en tu navegador, con capas",
+  "lead": "Abre una foto, una captura o un archivo Photoshop, edítalo con capas, selecciones, pinceles y retoque, y guárdalo como PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP o ICO.",
+  "fan": [
+    "webp",
+    "png",
+    "jpg",
+    "psd",
+    "heic"
+  ],
+  "glance": [
+    {
+      "label": "Se guarda como PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` y los archivos RAW de cámara (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) se abren, y Guardar escribe un PNG junto al original."
+    },
+    {
+      "label": "Calidad",
+      "text": "Guardar como JPEG, WebP o AVIF pide una calidad de 1 a 100 y muestra el tamaño de archivo resultante. Empieza en 90, o en 60 para AVIF."
+    },
+    {
+      "label": "Imagen más grande",
+      "text": "4096 px en el lado más largo. Las imágenes mayores se reducen al abrirlas."
+    },
+    {
+      "label": "Imagen nueva",
+      "text": "Blanca, de 1200 × 800 px."
+    },
+    {
+      "label": "También en otras aplicaciones",
+      "text": "**Editar imagen** sobre una imagen en Documento, Hoja de cálculo, Presentación, Diseño, Sitio web y aplicación y PDF abre el mismo editor."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Capas, máscaras y modos de fusión",
+      "text": "Añade, duplica, reordena, oculta y combina capas, cada una con su opacidad. Las capas pueden tener máscaras, 16 modos de fusión, grupos y capas de ajuste."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Selecciones",
+      "text": "Rectángulo, elipse, lazo, lazo poligonal, lazo magnético, selección por color y selección rápida, además de Selección › Seleccionar sujeto. La herramienta Pluma dibuja un trazado que se convierte en selección, relleno o trazo. Shift añade a una selección; Alt resta."
+    },
+    {
+      "glyph": "brush",
+      "title": "Pinceles y herramientas de pintura",
+      "text": "Pincel, borrador, dedo, bote de pintura, degradado, formas, desenfocar, enfocar, sobreexponer y subexponer. La presión del lápiz cambia el tamaño del pincel."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retoca y elimina objetos",
+      "text": "Tampón de clonar, pincel corrector, pincel corrector puntual, Parche y Relleno según el contenido. Rodea un objeto y se rellena con el resto de la imagen."
+    },
+    {
+      "glyph": "crop",
+      "title": "Recorta, transforma y deforma",
+      "text": "Recorta con proporción libre o fija y endereza hasta 45°. Voltea, gira 90°, cambia la escala o arrastra las cuatro esquinas para cambiar la perspectiva. La deformación de malla dobla la imagen con una cuadrícula de puntos, y Filtro › Licuar la empuja, gira, contrae y expande."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Ajustes de color",
+      "text": "El menú Imagen incluye Brillo/Contraste, Tono/Saturación, Curvas, Niveles, Equilibrio de color, Blanco y negro, Umbral, Mapa de degradado, Invertir colores y Desaturar, con vista previa en directo. La mayoría también funcionan como capas de ajuste modificables después. El menú Filtro añade Desenfoque gaussiano, Máscara de enfoque, Añadir ruido, Reducir ruido y Pixelar."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Quita el fondo",
+      "text": "Imagen › Quitar fondo recorta el sujeto en tu dispositivo. Los colores conservan toda su resolución."
+    },
+    {
+      "glyph": "type",
+      "title": "Texto",
+      "text": "Pulsa para escribir con cualquier fuente de la lista, en cualquier tamaño y color, en negrita o no, horizontal o verticalmente, con contorno y sombra. El texto se convierte en una capa propia."
+    },
+    {
+      "glyph": "file-image",
+      "title": "Archivos Photoshop con sus capas",
+      "text": "Un PSD se abre con sus capas, grupos, máscaras y modos de fusión, y se guarda de la misma manera, incluida la imagen acoplada."
+    },
+    {
+      "glyph": "images",
+      "title": "Biblioteca de imágenes",
+      "text": "Archivo › Abrir desde la biblioteca de imágenes busca en la biblioteca de GladOffice por tema, estilo o color y abre una imagen en una pestaña nueva. Imagen › Insertar desde la biblioteca de imágenes añade una como capa nueva."
+    },
+    {
+      "glyph": "history",
+      "title": "Panel Historial",
+      "text": "Cada cambio es un paso con nombre y se conservan los últimos 100. Pulsa un paso para volver a él."
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Tamaño y calidad de imagen",
+      "text": "Imagen › Tamaño de imagen… establece anchura y altura en píxeles o porcentaje, con Mantener proporciones, y cambia el tamaño de todas las capas en un paso."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "list": [
+        {
+          "text": "[PNG](formats/png) conserva la transparencia y no pierde información."
+        },
+        {
+          "text": "[JPEG](formats/jpg) se escribe sobre fondo blanco, porque no admite transparencia, con la calidad que elijas en Guardar como."
+        },
+        {
+          "text": "[AVIF](formats/avif) se escribe con el codificador propio de GladOffice en todos los navegadores; [WebP](formats/webp), con el del navegador."
+        },
+        {
+          "text": "Todos los formatos salvo [PSD](formats/psd) guardan la imagen tal como la ves, con las capas acopladas."
+        },
+        {
+          "text": "[GIF](formats/gif) convierte cada capa visible en un fotograma de una animación en bucle, de abajo arriba, separados por 100 ms. Archivo › Exportar fotogramas… guarda cada capa como PNG dentro de un ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) se escribe sin comprimir, por lo que los archivos son grandes."
+        },
+        {
+          "text": "[ICO](formats/ico) contiene la imagen a 16, 32, 48 y 256 px, ajustada a un cuadrado en cada tamaño. [BMP](formats/bmp) es de 32-bit sin comprimir. TGA es de 32-bit, o de 24-bit sin transparencia, con codificación por longitud de secuencias."
+        }
+      ]
+    },
+    {
+      "h2": "Compatibilidad del navegador",
+      "list": [
+        {
+          "text": "HEIC se abre en Safari y en Chrome o Edge en Windows o macOS. Firefox y la mayoría de los navegadores de Linux no pueden abrirlo."
+        },
+        {
+          "text": "WebP se escribe con el codificador del navegador, disponible en Chrome, Edge y Firefox. Safari no tiene, así que allí el archivo contiene datos PNG con nombre `.webp`."
+        },
+        {
+          "text": "JPEG XL solo se abre si el navegador lo descodifica, lo que hoy significa Safari."
+        }
+      ]
+    },
+    {
+      "h2": "Límites",
+      "list": [
+        {
+          "text": "El editor trabaja con 8 bits por canal de color. Un PNG, TIFF o PSD de 16-bit se abre con 8 bits."
+        },
+        {
+          "text": "Una imagen modificada se guarda solo con sus píxeles. No se escriben datos de cámara, ubicación ni perfiles de color. Una imagen sin modificar se guarda como estaba el archivo original."
+        },
+        {
+          "text": "Un WebP, PNG o AVIF animado se abre en su primer fotograma. Un GIF animado se abre con todos sus fotogramas, pero no se conservan sus duraciones."
+        },
+        {
+          "text": "Un RAW de cámara se abre como la imagen de vista previa que la cámara guardó en él, no como los datos RAW completos; el editor lo indica."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Próximamente se podrán abrir imágenes OpenEXR y Radiance HDR.",
+      "coming": true
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/svg"
+  ]
+}

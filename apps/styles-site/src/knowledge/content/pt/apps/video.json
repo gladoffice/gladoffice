@@ -1,0 +1,104 @@
+{
+  "title": "Reproduza e converta MP4, WebM ou GIF, sem envio | GladOffice",
+  "description": "Reproduza MP4, WebM, MOV e M4V no navegador. Corte um trecho, salve um quadro como PNG e converta em WebM, MP4 ou GIF animado. Grátis, sem envio nem conta.",
+  "h1": "Reproduza, corte e converta vídeo no navegador",
+  "lead": "Abra um vídeo, percorra quadro a quadro, marque o trecho necessário e salve como WebM, MP4 ou GIF animado.",
+  "fan": [
+    "mov",
+    "webm",
+    "mp4",
+    "gif",
+    "m4v"
+  ],
+  "glance": [
+    {
+      "label": "Novo documento",
+      "text": "Nenhum. O app Vídeo abre um arquivo; seu link pede que você escolha um"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "play",
+      "title": "Reproduza com o player do próprio navegador",
+      "text": "Reproduza e pause, busque na linha do tempo, altere a velocidade de 0.25× a 2×, ajuste ou silencie o volume e assista em tela cheia."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Avance quadro a quadro",
+      "text": "**Quadro anterior** e **Próximo quadro** avançam um quadro. A duração do quadro é medida durante a reprodução quando o navegador a informa; caso contrário, um quadro equivale a 1/30 s."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Corte um trecho",
+      "text": "**Definir início** e **Definir fim** marcam um trecho no tempo atual, mostrado na linha do tempo. Salvar como grava então apenas esse trecho. **Limpar trecho** volta ao vídeo inteiro."
+    },
+    {
+      "glyph": "camera",
+      "title": "Salve um quadro como PNG",
+      "text": "**Salvar quadro como PNG** salva o quadro na tela no tamanho total em pixels do vídeo. O nome do arquivo termina com o tempo, por exemplo `clip-12_40s.png`."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Edite um quadro no app Imagem",
+      "text": "Um segundo botão abre o quadro em uma nova aba do [app Imagem](apps/image), onde você pode recortar, adicionar texto ou salvar como JPG."
+    },
+    {
+      "glyph": "film",
+      "title": "Converta em WebM ou MP4",
+      "text": "Arquivo › Salvar como grava o vídeo ou o trecho marcado como WebM ou MP4."
+    },
+    {
+      "glyph": "images",
+      "title": "Crie um GIF animado",
+      "text": "Salvar como **GIF animado** transforma o trecho em um GIF repetido em loop. Funciona em todos os navegadores que reproduzem o vídeo."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Extraia o som",
+      "text": "Arquivo › Abrir com › Áudio abre o som do vídeo no [app Áudio](apps/audio), onde você pode editar e salvar como MP3, WAV ou FLAC."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvar e exportar",
+      "list": [
+        {
+          "text": "WebM ou MP4 mantém o tamanho da imagem do vídeo."
+        },
+        {
+          "text": "Com WebCodecs, quando você salva o vídeo inteiro e o novo formato comporta seu codec, imagem e som são copiados sem recodificação."
+        },
+        {
+          "text": "Caso contrário, MP4 é codificado como H.264 e WebM como VP9, AV1 ou VP8, o primeiro que seu navegador consegue codificar."
+        },
+        {
+          "text": "O som é mantido quando o novo formato o comporta ou o navegador consegue recodificá-lo. Caso contrário, o arquivo é gravado sem som."
+        },
+        {
+          "text": "A transparência de um WebM não é mantida."
+        },
+        {
+          "text": "Um GIF animado captura um quadro a cada 1/15 de segundo, então tem no máximo 15 quadros por segundo. Um vídeo com largura maior que 480 px é reduzido para 480 px; um menor mantém o tamanho. Cada quadro recebe sua própria paleta de até 256 cores; quadros que não mudam são reunidos em um quadro mais longo, e o GIF se repete para sempre. Um GIF não tem som. Não há limite de duração, então marque um trecho curto para manter o arquivo pequeno."
+        }
+      ]
+    },
+    {
+      "h2": "Compatibilidade dos navegadores",
+      "paragraphs": [
+        "O app Vídeo reproduz arquivos com o player de vídeo do próprio navegador. Os codecs reproduzidos dependem do navegador e do dispositivo. Um arquivo que o navegador não consegue decodificar mostra \"Este vídeo não pode ser reproduzido neste navegador\". Um MOV de celular ou câmera pode usar um codec que seu navegador não tem.",
+        "WebM e MP4 são gravados de uma de duas formas. Quando o navegador tem WebCodecs, o vídeo é convertido tão rápido quanto seu dispositivo permite. Nos demais casos, o navegador grava o trecho enquanto uma cópia oculta o reproduz, então salvar demora tanto quanto a duração do trecho. Um formato que o navegador não consegue gravar de nenhuma das duas formas é omitido de Salvar como."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso adicionar texto, música ou transições a um vídeo?",
+      "a": "Não neste app. Ele reproduz e converte um arquivo sem nunca alterá-lo: seu menu Arquivo tem Abrir, Abrir com e Salvar como, mas não Salvar. Para criar um vídeo com texto, música e transições, use [Vídeo](apps/movie), que monta um novo vídeo a partir de cenas e pode conter seu clipe."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/image",
+    "apps/movie"
+  ]
+}

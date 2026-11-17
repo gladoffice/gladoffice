@@ -1,0 +1,57 @@
+{
+  "title": "BMP kostenlos und verlustfrei in PNG umwandeln | GladOffice",
+  "description": "Wandle BMP-Bilder auf deinem Gerät in viel kleinere, verlustfreie PNG-Dateien um. Kostenlos, ohne Upload und Konto. Erhaltene Inhalte, Änderungen und Antworten.",
+  "h1": "BMP in PNG umwandeln",
+  "lead": "Verkleinere alte Windows-Bitmaps als PNG, ohne ein Pixel zu verlieren. Die Bild-App öffnet BMP und speichert es als PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Warum BMP in PNG umwandeln",
+    "text": "BMP-Dateien sind meist unkomprimiert und daher groß. PNG ist ebenfalls verlustfrei, komprimiert gut und wird von Websites, E-Mail- und Office-Programmen akzeptiert. Die Umwandlung verkleinert die Datei stark, ohne das Bild zu verändern."
+  },
+  "steps": [
+    {
+      "title": "BMP öffnen",
+      "text": "Klicke hier auf **Bild öffnen**, wähle dann Datei › Öffnen… und die `.bmp`-Datei."
+    },
+    {
+      "title": "Speichern",
+      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **PNG-Bild (.png)**. Datei › Speichern würde erneut die BMP-Datei schreiben."
+    },
+    {
+      "title": "Ziel wählen",
+      "text": "Wähle Speicherort und Namen, wenn dein Browser GladOffice Dateien schreiben lässt. Andernfalls wird das PNG heruntergeladen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedes Pixel, ohne Verlust."
+    },
+    {
+      "text": "Transparenz, wenn das BMP einen Alphakanal hat und dein Browser ihn liest."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Datei wird meist deutlich kleiner."
+    },
+    {
+      "text": "Bilder mit mehr als 4096 Pixeln an der längeren Seite werden auf 4096 verkleinert."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wer das BMP liest",
+      "paragraphs": [
+        "Die Bild-App nutzt den BMP-Decoder deines Browsers. Chrome, Edge, Firefox und Safari lesen alle gängigen BMP-Varianten. Eine seltene Variante, die der Browser nicht lesen kann, öffnet sich nicht."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/bmp",
+    "formats/png",
+    "convert/png-to-bmp"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "title": "Converti MIDI in spartiti PDF gratis | GladOffice",
+  "description": "Crea spartiti stampabili da MIDI nel browser. Note sui pentagrammi, poi impaginate su A4 o Letter in PDF vettoriale. Senza caricamenti.",
+  "h1": "Converti MIDI in spartiti PDF",
+  "lead": "Trasforma un MIDI in uno spartito stampabile. GladOffice scrive le note sui pentagrammi, ti permette di correggerle e le impagina in PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Perché creare spartiti da MIDI",
+    "text": "Molti brani sono disponibili solo come MIDI. Un musicista non può leggere un MIDI, ma può leggere le stesse note su uno spartito stampato."
+  },
+  "steps": [
+    {
+      "title": "Apri il file MIDI",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e seleziona il file `.mid` o `.midi`. Il **Rapporto di conversione** elenca le note spostate sulla griglia."
+    },
+    {
+      "title": "Imposta titolo e tonalità",
+      "text": "In **Impostazioni brano**, inserisci titolo e compositore e controlla la tonalità. Il titolo iniziale è il nome del file e un file senza armatura si apre in do maggiore."
+    },
+    {
+      "title": "Scegli cosa stampare",
+      "text": "Nel menu File, seleziona o deseleziona **Includi accompagnamento nelle esportazioni dello spartito**. La batteria di un MIDI è costituita da tracce di accompagnamento."
+    },
+    {
+      "title": "Esporta il PDF",
+      "text": "Scegli File › Esporta › Spartito PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni altezza, scritta in base all'armatura."
+    },
+    {
+      "text": "Cambi di indicazione di tempo, tonalità e pedale di risonanza come segni Ped."
+    },
+    {
+      "text": "Un pentagramma per traccia, con il nome della traccia."
+    },
+    {
+      "text": "Cassa, rullante e charleston, stampati insieme su un pentagramma per percussioni."
+    }
+  ],
+  "changes": [
+    {
+      "text": "I ritmi vengono quantizzati in semicrome o terzine di semicrome per pulsazione, quindi esecuzioni veloci o imprecise vengono scritte con valori più semplici."
+    },
+    {
+      "text": "Le chiavi vengono scelte in base alle note di ogni pentagramma."
+    },
+    {
+      "text": "I MIDI non hanno legature di frase, articolazioni o sigle degli accordi, quindi lo spartito ne è privo finché non le aggiungi."
+    },
+    {
+      "text": "L'indicazione metronomica viene stampata solo se **Mostra tempo sullo spartito** è attivo in Impostazioni brano."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Come appare il PDF",
+      "paragraphs": [
+        "Le pagine sono A4 oppure Letter negli Stati Uniti, in Canada, Messico e altre regioni che lo usano, con margini di 15 mm. La pagina 1 inizia con il titolo al centro e il compositore a destra, ogni pagina ha il numero in fondo e un sistema non viene mai diviso tra due pagine.",
+        "La musica è vettoriale, quindi si stampa nitida a ogni dimensione. Uno spartito di uno o due pentagrammi viene stampato più grande di una partitura completa. Il titolo è vero testo ricercabile e copiabile."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché lo spartito sembra troppo fitto o errato?",
+      "a": "Un MIDI registra l'esecuzione, non la scrittura. Le note sovrapposte diventano voci aggiuntive e i tempi vengono arrotondati alla griglia. Correggi le note sul pentagramma prima dell'esportazione e controlla nel rapporto quelle spostate."
+    },
+    {
+      "q": "Posso stampare solo la melodia?",
+      "a": "Sì. Deseleziona **Includi accompagnamento nelle esportazioni dello spartito** per escludere la batteria. Per escludere una traccia di note, eliminala nella scheda **Tracce** prima dell'esportazione; Annulla la ripristina."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/mid",
+    "formats/pdf"
+  ]
+}

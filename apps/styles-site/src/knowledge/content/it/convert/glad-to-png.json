@@ -1,0 +1,71 @@
+{
+  "title": "Esporta un progetto GladOffice in PNG trasparente | GladOffice",
+  "description": "Salva un progetto .glad, poster o post social in PNG a 1x, 2x o 3x, con sfondo trasparente se serve. Gratis, nel browser, senza caricamenti.",
+  "h1": "Esporta un progetto in PNG",
+  "lead": "Trasforma un progetto `.glad` in un'immagine PNG per il web, una chat o la stampa. Scegli le dimensioni e se conservare lo sfondo.",
+  "app": "design",
+  "why": {
+    "h2": "Perché esportare un progetto in PNG",
+    "text": "Social, chat e documenti accettano immagini, non file di progetto. PNG mantiene testo e bordi nitidi senza artefatti di compressione e può avere uno sfondo trasparente, necessario per loghi e adesivi."
+  },
+  "steps": [
+    {
+      "title": "Apri il progetto",
+      "text": "Premi **Apri Grafica** su questa pagina, poi scegli File › Apri, seleziona il file `.glad` e vai alla pagina desiderata."
+    },
+    {
+      "title": "Scegli PNG",
+      "text": "Premi **Esporta** in alto a destra e seleziona **PNG**. Imposta Qualità su 1x, 2x o 3x; il pulsante mostra le dimensioni in pixel. Seleziona **Sfondo trasparente** per escludere lo sfondo della pagina."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta** e scegli dove salvare. Con Pagine su **Tutte**, ogni pagina viene inserita in un unico ZIP di PNG numerati."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La pagina esattamente come appare nell'area di lavoro: l'esportazione usa lo stesso motore di rendering."
+    },
+    {
+      "text": "Le dimensioni della pagina moltiplicate per 1, 2 o 3. Un post 1080 × 1080 a 2x misura 2160 × 2160 px."
+    },
+    {
+      "text": "La trasparenza dove la pagina non ha uno sfondo proprio oppure ovunque con **Sfondo trasparente**."
+    },
+    {
+      "text": "Il testo nei font di GladOffice e del dispositivo, disegnato nell'immagine."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un PNG non contiene animazioni; la pagina mostra lo stato finale. Usa Video o GIF animata per il movimento."
+    },
+    {
+      "text": "Il testo diventa pixel e non è più modificabile. Conserva il file `.glad` per le modifiche."
+    },
+    {
+      "text": "Più pagine vengono fornite come unico ZIP di PNG numerati, ad esempio `poster-01.png`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Copiare anziché salvare",
+      "paragraphs": [
+        "**Copia questa pagina come immagine** nella finestra Esporta inserisce la pagina negli appunti come PNG. Incollala in una chat, un'email o un documento senza prima salvare un file."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso esportare dimensioni diverse da quelle del progetto?",
+      "a": "Ridimensiona prima il progetto con File › Ridimensiona progetto, poi esporta. Qualità moltiplica soltanto le dimensioni."
+    }
+  ],
+  "related": [
+    "convert/glad-to-jpg",
+    "convert/glad-to-pdf",
+    "convert/glad-to-svg",
+    "formats/glad",
+    "formats/png"
+  ]
+}

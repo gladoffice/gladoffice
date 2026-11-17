@@ -1,0 +1,50 @@
+{
+  "title": "Converta JPG em BMP grátis no navegador, sem envio | GladOffice",
+  "description": "Converta fotos JPG em bitmaps BMP no seu dispositivo para programas e aparelhos antigos que precisam de BMP. Grátis, sem envio nem conta. Mudanças e respostas.",
+  "h1": "Converta JPG em BMP",
+  "lead": "Crie um BMP a partir de uma foto JPG quando um programa ou dispositivo só lê bitmaps Windows.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter JPG em BMP",
+    "text": "Alguns programas antigos e dispositivos com telas pequenas não conseguem decodificar JPEG e pedem BMP. Um BMP armazena os pixels decodificados como estão, então o dispositivo não precisa descomprimir nada."
+  },
+  "steps": [
+    {
+      "title": "Abra o JPG",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.jpg` ou `.jpeg`. Se o dispositivo tiver tela pequena, escolha Imagem › Tamanho da imagem… para ajustar a imagem a ela."
+    },
+    {
+      "title": "Salve como BMP",
+      "text": "Escolha Arquivo › Salvar como…, selecione **Imagem BMP (.bmp)** em **Tipo** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada pixel exatamente como o JPG é decodificado, sem perda adicional."
+    },
+    {
+      "text": "Qualquer recorte, redimensionamento ou retoque feito antes de salvar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O BMP não é comprimido, com 4 bytes por pixel, então é muitas vezes maior que o JPG: uma foto de 4000 × 3000 tem cerca de 48 MB."
+    },
+    {
+      "text": "A conversão não recupera detalhes removidos pela compressão JPG; suas marcas permanecem no BMP."
+    },
+    {
+      "text": "Os dados EXIF da foto (data, câmera, localização) não são copiados."
+    },
+    {
+      "text": "O BMP sempre tem 32 bits com cabeçalho versão 4; o app Imagem não grava BMP de 24 bits, 8 bits nem comprimido."
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/png-to-bmp",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/bmp"
+  ]
+}

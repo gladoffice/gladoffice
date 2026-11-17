@@ -1,0 +1,62 @@
+{
+  "title": "Tukar AVIF kepada JPG percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar AVIF kepada JPG yang dibuka oleh semua program, pada peranti anda. Percuma, tanpa akaun. Pelayar yang menyokong AVIF serta perubahan HDR dan ketelusan.",
+  "h1": "Tukar AVIF kepada JPG",
+  "lead": "AVIF ialah format imej baharu yang masih tidak dapat dibuka oleh banyak program. Tukarkannya kepada JPG.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar AVIF kepada JPG",
+    "text": "AVIF menghasilkan fail sangat kecil, jadi laman web dan sesetengah telefon menggunakannya. Banyak program foto, perkhidmatan cetakan, program pejabat dan borang muat naik masih hanya menerima JPG atau PNG."
+  },
+  "steps": [
+    {
+      "title": "Buka fail AVIF",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.avif`. Pelayar anda menyahkodnya."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, berserta saiz fail yang dihasilkan. Tekan **OK**, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Imej seperti yang dipaparkan oleh pelayar anda, ditulis pada kualiti JPEG pilihan anda."
+    },
+    {
+      "text": "Sebarang suntingan sebelum menyimpan, diratakan menjadi satu imej."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Warna dikekalkan pada 8 bit setiap saluran. AVIF 10 bit, 12 bit atau HDR kehilangan kedalaman tambahan dan julat kecerahannya."
+    },
+    {
+      "text": "Kawasan lut sinar menjadi putih kerana JPEG tidak menyokong ketelusan."
+    },
+    {
+      "text": "AVIF beranimasi hanya dibuka sebagai bingkai pertamanya."
+    },
+    {
+      "text": "JPG biasanya jauh lebih besar daripada AVIF kerana AVIF memampatkan dengan lebih baik."
+    },
+    {
+      "text": "Metadata dalam AVIF (EXIF, XMP) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pelayar yang boleh membuka AVIF",
+      "paragraphs": [
+        "Aplikasi Imej membaca AVIF dengan penyahkod pelayar anda sendiri dan tidak menyediakan penyahkodnya sendiri. Versi semasa Chrome, Edge, Firefox dan Safari menyahkod AVIF. Dalam pelayar lama yang tidak menyokongnya, fail tidak dibuka; kemas kini pelayar atau gunakan yang lain.",
+        "Menulis AVIF berbeza: GladOffice menyediakan pengekod AVIF sendiri, jadi menyimpan sebagai AVIF berfungsi dalam sebarang pelayar. Lihat [JPG kepada AVIF](convert/jpg-to-avif)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-png",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

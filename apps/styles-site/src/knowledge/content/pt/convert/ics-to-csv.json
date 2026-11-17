@@ -1,0 +1,72 @@
+{
+  "title": "Converta ICS em CSV grátis, uma linha por evento | GladOffice",
+  "description": "Exporte eventos de calendário ICS para CSV: título, início, fim, dia inteiro, local, descrição e regra de repetição. Grátis, no navegador, sem envio.",
+  "h1": "Converta ICS em CSV",
+  "lead": "Transforme um arquivo de calendário em tabela com uma linha por evento, pronta para uma planilha ou script.",
+  "app": "calendar",
+  "why": {
+    "h2": "Por que converter ICS em CSV",
+    "text": "Um ICS é feito para programas de calendário, não para contar horas, listar jogos de uma temporada ou imprimir uma programação. Um CSV abre em qualquer programa de planilhas e é fácil de filtrar e ordenar."
+  },
+  "steps": [
+    {
+      "title": "Abra seu ICS",
+      "text": "Pressione **Abrir Calendário e contatos** nesta página e escolha o arquivo `.ics`. Confira os eventos na visualização Lista ou Mês."
+    },
+    {
+      "title": "Salve como CSV",
+      "text": "Escolha Arquivo › Salvar como, selecione **CSV, Valores separados por vírgulas (.csv)** e escolha onde salvar."
+    },
+    {
+      "title": "Abra o CSV",
+      "text": "Abra o arquivo no [app Planilha](apps/sheet) ou em qualquer programa de planilhas."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Uma linha por evento com as colunas Título, Início, Fim, Dia inteiro, Local, Descrição e Repetições, abaixo de uma linha de cabeçalho no idioma da interface."
+    },
+    {
+      "text": "Início e fim como `YYYY-MM-DD HH:mm` no seu fuso horário."
+    },
+    {
+      "text": "Eventos de dia inteiro como datas, com o último dia coberto pelo evento como fim."
+    },
+    {
+      "text": "A regra de repetição em palavras, como \"Todos os dias, 5 vezes\"."
+    },
+    {
+      "text": "Vírgulas, aspas e quebras de linha dentro de uma descrição, entre aspas conforme RFC 4180, em UTF-8 com marca de ordem de bytes para que programas de planilhas leiam os acentos corretamente."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Um evento recorrente é uma linha: as datas individuais não são listadas uma a uma."
+    },
+    {
+      "text": "Uma ocorrência alterada de um evento recorrente recebe sua própria linha."
+    },
+    {
+      "text": "Organizador, participantes, lembretes e o nome do fuso horário próprio do evento não são exportados."
+    },
+    {
+      "text": "Tarefas e entradas de diário são ignoradas, e uma regra por hora ou minuto deixa Repetições vazio."
+    },
+    {
+      "text": "Um valor que uma planilha executaria como fórmula é gravado como texto com um apóstrofo inicial."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso importar este CSV no Google Calendar ou Outlook?",
+      "a": "As colunas não seguem o layout de importação que esses programas pedem. Para mover eventos entre programas de calendário, importe o próprio arquivo ICS, que todos leem."
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

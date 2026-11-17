@@ -1,0 +1,64 @@
+{
+  "title": "Convertir EPUB a Word (DOCX) gratis | GladOffice",
+  "description": "Convierte un EPUB en un documento Word editable en tu navegador. Cada capítulo pasa a ser un Título 1 con texto, listas, tablas e imágenes. Gratis.",
+  "h1": "Convertir EPUB a Word",
+  "lead": "Convierte un EPUB en un DOCX editable o ábrelo directamente en Documento. Cada capítulo pasa a ser un Título 1 seguido de su texto e imágenes.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por qué convertir EPUB a Word",
+    "text": "Un libro electrónico está hecho para leer, no para editar. Como documento Word puedes corregir el texto, citarlo, cambiarle el formato o reutilizarlo en tu trabajo, en cualquier procesador de texto."
+  },
+  "steps": [
+    {
+      "title": "Elige tu EPUB",
+      "text": "Pulsa **Abrir Libro electrónico** en esta página y selecciona el archivo `.epub`, o suéltalo en la ventana de GladOffice."
+    },
+    {
+      "title": "Guarda como Word o edítalo ahora",
+      "text": "Elige Archivo › Guardar como y selecciona **Documento de Word (.docx)**. Para editarlo de inmediato, pulsa **Editar como documento**: el libro se abre como documento nuevo en la [aplicación Documento](apps/doc)."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "Guarda el DOCX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada capítulo como Título 1, con el título tomado del índice o de su primer encabezado."
+    },
+    {
+      "text": "Títulos, párrafos, listas y tablas dentro de los capítulos."
+    },
+    {
+      "text": "Imágenes JPEG, PNG y GIF; las WebP y AVIF se convierten a PNG para que Word pueda mostrarlas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "No se conservan las fuentes, colores, espaciado ni diseño del libro. El texto pasa por Markdown antes de llegar a Word, por lo que adopta los estilos predeterminados del documento."
+    },
+    {
+      "text": "Un segundo Título 1 dentro de un capítulo pasa a ser Título 2, para que cada capítulo tenga un solo Título 1."
+    },
+    {
+      "text": "Se omiten las imágenes SVG y las demás imágenes que Word no admite se sustituyen por su texto alternativo."
+    },
+    {
+      "text": "La portada solo aparece si un capítulo la muestra y no hay página de índice."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Convierte libros EPUB con DRM?",
+      "a": "No. Los libros protegidos se rechazan al abrirlos, con el mensaje «Este libro está protegido (DRM) y no se puede abrir»."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

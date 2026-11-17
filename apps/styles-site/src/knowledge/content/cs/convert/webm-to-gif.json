@@ -1,0 +1,75 @@
+{
+  "title": "WebM do GIF zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeď záznam obrazovky či prohlížeče WebM na GIF ve smyčce na svém zařízení. 15 snímků za sekundu, šířka až 480 px. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převést WebM do GIF",
+  "lead": "Převeď záznam WebM na GIF, který se zobrazí přímo všude jako obrázek.",
+  "app": "video",
+  "why": {
+    "h2": "Proč převést WebM do GIF",
+    "text": "Webové nástroje pro záznam obrazovky a vlastní záznamník prohlížeče ukládají WebM. Mnoho systémů pro hlášení chyb, chatovacích aplikací a editorů dokumentů zobrazuje GIF přímo, ale WebM ne."
+  },
+  "steps": [
+    {
+      "title": "Otevři video",
+      "text": "Na této stránce stiskni **Otevřít Video** a vyber soubor `.webm`."
+    },
+    {
+      "title": "Nech změřit záznam",
+      "text": "WebM ze záznamníku často nemá délku v hlavičce. Aplikace Video ji zjistí před přehráním, aby fungovala časová osa i značky."
+    },
+    {
+      "title": "Označ část",
+      "text": "Stiskni **Nastavit začátek** a **Nastavit konec** kolem sekund, které chceš v GIF."
+    },
+    {
+      "title": "Ulož jako GIF",
+      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Animovaný GIF (.gif)** a zvol místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Označená část, jeden snímek každou 1/15 sekundy."
+    },
+    {
+      "text": "Skutečné časování i při proměnlivé snímkové frekvenci záznamu: snímky se vybírají podle času, ne podle počtu."
+    },
+    {
+      "text": "Rozměry obrazu až do šířky 480 px."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Průhledné oblasti WebM s alfa kanálem nezůstanou průhledné; GIF nemá průhlednou barvu."
+    },
+    {
+      "text": "Záznam širší než 480 px se zmenší: 1280 × 720 se změní na 480 × 270."
+    },
+    {
+      "text": "Každý snímek má nejvýše 256 barev."
+    },
+    {
+      "text": "Zvuk se odstraní a GIF se opakuje donekonečna."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF, nebo MP4",
+      "paragraphs": [
+        "GIF je větší než stejný klip jako video a nemá zvuk. Pokud místo, kde sdílíš, přijímá video, [WebM do MP4](convert/webm-to-mp4) vytvoří menší soubor. GIF zvol pro krátké tiché smyčky, které se musejí zobrazit jako obrázek."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "formats/webm",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Funguje to v každém prohlížeči?",
+      "a": "Ano, v každém prohlížeči, který přehraje WebM. Animovaný GIF nepotřebuje kodér videa prohlížeče, takže je v nabídce Uložit jako vždy."
+    }
+  ]
+}

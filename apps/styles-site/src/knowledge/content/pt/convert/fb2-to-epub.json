@@ -1,0 +1,71 @@
+{
+  "title": "Converta FB2 em EPUB grátis no navegador, sem envio | GladOffice",
+  "description": "Converta e-books FictionBook (FB2) em EPUB no seu dispositivo. Seções viram capítulos, notas e imagens são mantidas, codificações cirílicas são lidas. Grátis.",
+  "h1": "Converta FB2 em EPUB",
+  "lead": "Transforme um arquivo FictionBook em EPUB para abrir no Apple Books, Kobo e na maioria dos apps de leitura.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por que converter FB2 em EPUB",
+    "text": "FB2 é comum em livros russos e do leste europeu, mas muitos leitores e apps fora dessa região não o abrem. EPUB é o padrão que quase todos leem."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu FB2",
+      "text": "Pressione **Abrir E-book** nesta página e selecione o arquivo `.fb2` ou arraste-o para a janela do GladOffice. Um `.fb2.zip` deve ser descompactado primeiro; o [app Arquivos compactados](apps/archive) pode fazer isso."
+    },
+    {
+      "title": "Salve como EPUB",
+      "text": "Escolha Arquivo › Salvar como e selecione **E-book EPUB (.epub)**."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "Salve o EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada seção de nível superior do livro como um capítulo próprio, com seus títulos, epígrafes, poemas e citações."
+    },
+    {
+      "text": "As notas, como um capítulo próprio, e os links para elas."
+    },
+    {
+      "text": "As imagens armazenadas no FB2, gravadas como arquivos de imagem separados."
+    },
+    {
+      "text": "A capa, o título, autores, idioma e data, e a sinopse como descrição do livro."
+    },
+    {
+      "text": "O sumário."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Texto em uma página de código cirílica ou outra é gravado como UTF-8, que todo leitor EPUB espera."
+    },
+    {
+      "text": "O FB2 não tem estilo próprio, então o EPUB recebe os estilos padrão simples do leitor para títulos, epígrafes e poemas."
+    },
+    {
+      "text": "Gêneros, tradutores e o histórico do documento não são preservados."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meu FB2 mostra letras estranhas em outros lugares. O EPUB ficará correto?",
+      "a": "Sim, desde que o FB2 indique a página de código usada na primeira linha, como os arquivos FB2 normalmente fazem. O GladOffice lê essa página de código e grava o EPUB em UTF-8."
+    },
+    {
+      "q": "Posso abrir arquivos .fbz ou .fb2.zip?",
+      "a": "Não diretamente. Abra um `.fb2.zip` no [app Arquivos compactados](apps/archive) e clique duas vezes no `.fb2` dentro dele; ele abre no app E-book, onde você pode salvar como EPUB. Um `.fbz` também é um ZIP, mas o GladOffice não abre essa extensão: primeiro renomeie uma cópia para terminar em `.zip`."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-pdf",
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "formats/fb2",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

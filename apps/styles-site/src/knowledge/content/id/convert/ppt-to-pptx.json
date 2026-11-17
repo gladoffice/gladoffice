@@ -1,0 +1,65 @@
+{
+  "title": "Ubah PPT ke PPTX gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah PPT PowerPoint 97-2003 lama ke PPTX di browser. Tanpa PowerPoint, unggahan, atau akun. Buka PPT, lalu Simpan Sebagai PPTX. Langkah dan jawaban.",
+  "h1": "Ubah PPT ke PPTX",
+  "lead": "Pindahkan presentasi PowerPoint 97-2003 lama ke format saat ini. GladOffice membuka PPT dengan konverter bawaan dan menyimpannya sebagai PPTX.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa mengubah PPT ke PPTX",
+    "text": "PPTX menjadi format PowerPoint sejak 2007. Ini standar terbuka yang dibaca baik oleh sebagian besar aplikasi slide, dan PowerPoint baru hanya membuka PPT dalam mode kompatibilitas, tanpa fitur barunya."
+  },
+  "steps": [
+    {
+      "title": "Buka PPT",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih berkas. Konverter perkantoran mengubahnya menjadi XML PowerPoint; pada kali pertama diunduh, sekitar 35 MB."
+    },
+    {
+      "title": "Simpan Sebagai PPTX",
+      "text": "Pilih Berkas › Simpan Sebagai. Dalam daftar Simpan sebagai tipe, pilih `.pptx`."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Pilih folder dan nama berakhiran `.pptx`. Tab lalu mengedit berkas baru, dan penyimpanan berikutnya mempertahankan PPTX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Yang dibaca konverter dari PPT: impor PowerPoint milik LibreOffice, dibangun untuk browser."
+    },
+    {
+      "text": "Setiap slide yang tidak diedit ditulis ke PPTX sesuai hasil konverter, sehingga master, tata letak, dan objek yang belum bisa diedit dipertahankan."
+    },
+    {
+      "text": "Nama berkas: `deck.ppt` menjadi `deck.pptx`."
+    },
+    {
+      "text": "`.ppt` asli tetap apa adanya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Konverter belum mencantumkan hal yang tidak bisa dibawa, jadi telusuri presentasi setelah membuka."
+    },
+    {
+      "text": "Jika editor mengimpor sesuatu dengan pendekatan, bilah di atas slide memberi tahu, dan **Detail** mencantumkannya per slide."
+    },
+    {
+      "text": "Simpan Sebagai menampilkan peringatan bahwa format dikonversi sebelum kamu mengonfirmasi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mempertahankan PPT",
+      "paragraphs": [
+        "Kamu tidak harus mengonversi untuk mengedit. Jika konverter juga bisa menulis PPT di perangkatmu, presentasi tetap PPT: tab bernama `.ppt` dan Simpan menulis `.ppt` lagi. Jika hanya bisa membaca PPT, presentasi terbuka sebagai salinan `.pptx` baru dan Simpan pertama meminta lokasi penyimpanan."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pptx",
+    "convert/key-to-pptx",
+    "formats/ppt",
+    "formats/pptx"
+  ]
+}

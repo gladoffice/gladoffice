@@ -1,0 +1,75 @@
+{
+  "title": "免费将PPSX转为PPTX，编辑PowerPoint放映文件 | GladOffice",
+  "description": "在浏览器中将PowerPoint放映文件PPSX转换为可编辑PPTX。免费，无需上传或账号。也可编辑PPSX并保留放映格式。",
+  "h1": "PPSX转PPTX",
+  "lead": "PPSX在PowerPoint中会直接开始放映。在GladOffice中打开并编辑，再导出为默认进入编辑器的PPTX。",
+  "app": "slides",
+  "why": {
+    "h2": "为什么将PPSX转为PPTX",
+    "text": "PPSX在PowerPoint中直接进入放映，不便复用或修改。PPTX包含相同幻灯片，打开后可直接编辑。"
+  },
+  "steps": [
+    {
+      "title": "打开PPSX",
+      "text": "点击本页的**打开幻灯片**，然后选择文件 › 打开，选取文件。它会在编辑器中打开，而不是开始放映。"
+    },
+    {
+      "title": "导出PowerPoint",
+      "text": "选择文件 › 导出设计。**PowerPoint**是第一个格式，并已默认选中。"
+    },
+    {
+      "title": "保存PPTX",
+      "text": "点击**导出**并选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "幻灯片尺寸、顺序、背景，以及文本框中各段文字的样式。"
+    },
+    {
+      "text": "图像及其裁剪、翻转和旋转，形状和带箭头的线条。"
+    },
+    {
+      "text": "链接、进入动画、切换效果和演讲者备注。"
+    },
+    {
+      "text": "主题颜色和字体。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "导出会根据幻灯片重新写入文件包，因此母版和版式形状会变为各幻灯片上的普通形状。"
+    },
+    {
+      "text": "带文本形状会变为形状与文本框组成的组。"
+    },
+    {
+      "text": "无法导出的内容会计入提示，例如“3个元素无法导出为PowerPoint”。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "编辑PPSX并保留放映格式",
+      "paragraphs": [
+        "如果只想修改放映内容，不必转为PPTX。编辑幻灯片后点击保存，文件仍为`.ppsx`，在PowerPoint中仍会直接放映，未改动的幻灯片也保留完整原内容。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "能直接将.ppsx改名为.pptx吗？",
+      "a": "PowerPoint通常接受，因为内容相同。GladOffice不通过改名转换，在这里保存的文件始终保留格式对应的扩展名。"
+    },
+    {
+      "q": "为什么PPSX的另存为列表没有PPTX？",
+      "a": "另存为保留PowerPoint文件自身类型，另通过转换器提供PPT和ODP。新PPTX需通过文件 › 导出设计 › PowerPoint生成。"
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

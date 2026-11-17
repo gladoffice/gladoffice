@@ -1,0 +1,74 @@
+{
+  "title": "Exporter une création en PDF, texte sélectionnable | GladOffice",
+  "description": "Enregistrez création, flyer, CV ou affiche .glad en PDF avec texte sélectionnable et liens cliquables, une page par page créée. Gratuit, sans envoi.",
+  "h1": "Exporter une création en PDF",
+  "lead": "Transformez une création `.glad` en PDF à imprimer, envoyer ou déposer en ligne, avec toutes les pages dans un fichier et du véritable texte sélectionnable.",
+  "app": "design",
+  "why": {
+    "h2": "Pourquoi exporter une création en PDF",
+    "text": "Les imprimeurs, sites d’emploi et formulaires demandent du PDF. Il réunit plusieurs pages, s’imprime à la bonne taille et permet de sélectionner et rechercher le texte."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre création",
+      "text": "Appuyez sur **Ouvrir Design** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le fichier."
+    },
+    {
+      "title": "Choisissez PDF",
+      "text": "Appuyez sur **Exporter**, puis choisissez **PDF**. Une création multipage exporte **Toutes** les pages, sauf si vous choisissez **Page actuelle**."
+    },
+    {
+      "title": "Exportez",
+      "text": "Réglez Qualité, appuyez sur **Exporter** et choisissez l’emplacement. La progression s’affiche page par page."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque page à ses dimensions propres, à 144 pixels par pouce. Une publication de 1080 × 1080 devient une page carrée de 7.5 pouces."
+    },
+    {
+      "text": "Le texte comme véritable texte sélectionnable et recherchable, avec le sous-ensemble nécessaire de sa police intégré au fichier."
+    },
+    {
+      "text": "Les liens des éléments restent cliquables, par exemple l’adresse e-mail d’un CV."
+    },
+    {
+      "text": "L’arrière-plan, toutes les images et formes, tels que le canevas les dessine."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chaque page contient une image de la création sous le texte ; Qualité 1x à 3x règle sa résolution et la taille du fichier."
+    },
+    {
+      "text": "Le texte dans une police non intégrable au PDF, ou recouvert par un élément ultérieur, reste dans l’image ; l’avis nomme la police."
+    },
+    {
+      "text": "Aucun trait de coupe ni fond perdu n’est ajouté, et les couleurs restent en RVB."
+    },
+    {
+      "text": "Animations, vidéos et lecteurs intégrés ne se lisent pas dans le PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Imprimer à domicile",
+      "paragraphs": [
+        "Fichier › Imprimer… (Ctrl+P) imprime la création avec son propre aperçu. Vous pouvez imprimer toutes les pages, la page actuelle ou une plage comme `1-3, 5`, en couleur, niveaux de gris ou noir et blanc."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Le PDF est-il prêt pour un imprimeur ?",
+      "a": "Il respecte la taille exacte des pages, mais sans fond perdu ni traits de coupe, et en couleurs RVB. Demandez à votre imprimeur si cela convient et choisissez Qualité 3x."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

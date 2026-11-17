@@ -1,0 +1,104 @@
+{
+  "title": "Phát và chuyển đổi video MP4, WebM, GIF | GladOffice",
+  "description": "Phát MP4, WebM, MOV, M4V trong trình duyệt. Cắt đoạn, lưu khung PNG, chuyển sang WebM, MP4 hoặc GIF động. Miễn phí, không tải lên, không tài khoản.",
+  "h1": "Phát, cắt và chuyển đổi video trong trình duyệt",
+  "lead": "Mở video, xem từng khung, đánh dấu đoạn cần và lưu thành WebM, MP4 hoặc GIF động.",
+  "fan": [
+    "mov",
+    "webm",
+    "mp4",
+    "gif",
+    "m4v"
+  ],
+  "glance": [
+    {
+      "label": "Tài liệu mới",
+      "text": "Không có. Ứng dụng Video mở tệp; liên kết của ứng dụng yêu cầu bạn chọn tệp"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "play",
+      "title": "Phát bằng trình phát của trình duyệt",
+      "text": "Phát, tạm dừng, tìm trên dòng thời gian, đổi tốc độ từ 0.25× đến 2×, đặt âm lượng hoặc tắt tiếng và xem toàn màn hình."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Xem từng khung",
+      "text": "**Khung trước** và **Khung sau** di chuyển một khung. Thời lượng khung được đo khi video phát nếu trình duyệt báo; nếu không, một khung là 1/30 giây."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Cắt một đoạn",
+      "text": "**Đặt điểm đầu** và **Đặt điểm cuối** đánh dấu đoạn tại thời điểm hiện tại, hiển thị trên dòng thời gian. Lưu thành chỉ ghi đoạn đó. **Xóa vùng đoạn** trở lại toàn video."
+    },
+    {
+      "glyph": "camera",
+      "title": "Lưu khung thành PNG",
+      "text": "**Lưu khung thành PNG** lưu khung trên màn hình ở kích thước pixel đầy đủ của video. Tên tệp kết thúc bằng thời gian, ví dụ `clip-12_40s.png`."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Sửa khung trong ứng dụng Ảnh",
+      "text": "Nút thứ hai mở khung trong tab mới của [ứng dụng Ảnh](apps/image), nơi bạn có thể cắt, thêm chữ hoặc lưu JPG."
+    },
+    {
+      "glyph": "film",
+      "title": "Chuyển sang WebM hoặc MP4",
+      "text": "Tệp › Lưu thành ghi video hoặc đoạn đã đánh dấu thành WebM hoặc MP4."
+    },
+    {
+      "glyph": "images",
+      "title": "Tạo GIF động",
+      "text": "Lưu thành **GIF động** biến đoạn thành GIF lặp. Hoạt động trong mọi trình duyệt phát được video."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Tách âm thanh",
+      "text": "Tệp › Mở bằng › Âm thanh mở âm thanh video trong [ứng dụng Âm thanh](apps/audio), nơi bạn có thể sửa và lưu MP3, WAV hoặc FLAC."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "list": [
+        {
+          "text": "WebM hoặc MP4 giữ kích thước hình của video."
+        },
+        {
+          "text": "Với WebCodecs, khi lưu toàn video và định dạng mới chứa được codec của nó, hình và âm thanh được sao chép không mã hóa lại."
+        },
+        {
+          "text": "Nếu không, MP4 mã hóa thành H.264, WebM thành VP9, AV1 hoặc VP8, chọn loại đầu tiên trình duyệt mã hóa được."
+        },
+        {
+          "text": "Âm thanh được giữ nếu định dạng mới chứa được hoặc trình duyệt mã hóa lại được. Nếu không, tệp được ghi không tiếng."
+        },
+        {
+          "text": "Không giữ độ trong suốt trong WebM."
+        },
+        {
+          "text": "GIF động lấy một khung mỗi 1/15 giây nên tối đa 15 khung mỗi giây. Video rộng hơn 480 px được thu về 480 px; nhỏ hơn giữ kích thước. Mỗi khung có bảng màu riêng tối đa 256 màu; các khung không đổi được gộp thành khung dài hơn; GIF lặp mãi. GIF không có âm thanh. Không giới hạn thời lượng, nên hãy đánh dấu đoạn ngắn để tệp nhỏ."
+        }
+      ]
+    },
+    {
+      "h2": "Hỗ trợ trình duyệt",
+      "paragraphs": [
+        "Ứng dụng Video phát tệp bằng trình phát video của trình duyệt. Codec phát được tùy trình duyệt và thiết bị. Tệp không giải mã được hiện \"Không thể phát video này trong trình duyệt này\". MOV từ điện thoại hoặc máy ảnh có thể dùng codec trình duyệt không có.",
+        "WebM và MP4 được ghi theo một trong hai cách. Nếu trình duyệt có WebCodecs, video chuyển đổi nhanh nhất thiết bị cho phép. Nếu không, trình duyệt ghi đoạn khi bản sao ẩn đang phát, nên lưu lâu bằng thời lượng đoạn. Định dạng không ghi được bằng cả hai cách bị loại khỏi Lưu thành."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể thêm chữ, nhạc hoặc chuyển cảnh vào video không?",
+      "a": "Không trong ứng dụng này. Ứng dụng phát và chuyển đổi tệp, không bao giờ thay đổi tệp: menu Tệp có Mở, Mở bằng và Lưu thành, không có Lưu. Để tạo video có chữ, nhạc, chuyển cảnh, dùng [Video](apps/movie), ứng dụng dựng video mới từ các cảnh và chứa được đoạn phim của bạn."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/image",
+    "apps/movie"
+  ]
+}

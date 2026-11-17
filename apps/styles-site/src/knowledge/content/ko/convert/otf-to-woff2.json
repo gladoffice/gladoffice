@@ -1,0 +1,56 @@
+{
+  "title": "OTF를 WOFF2로 무료 변환, CFF 윤곽선 유지 | GladOffice",
+  "description": "브라우저에서 OpenType OTF 글꼴을 WOFF2 웹 글꼴로 바꾸세요. CFF 윤곽선, 기능, 가변 축을 그대로 유지합니다. 무료이며 업로드나 계정이 필요 없습니다.",
+  "h1": "OTF를 WOFF2로 변환",
+  "lead": "PostScript(CFF) 윤곽선이 있는 OpenType 글꼴로 웹 글꼴을 만드세요. 윤곽선은 변경 없이 WOFF2에 담깁니다.",
+  "app": "font",
+  "why": {
+    "h2": "OTF를 WOFF2로 변환하는 이유",
+    "text": "브라우저는 OTF를 불러올 수 있지만 OTF는 압축되지 않습니다. WOFF2는 같은 OpenType 글꼴을 Brotli 스트림에 담아 페이지를 더 빨리 불러올 수 있습니다. 글꼴 제작사는 인쇄용으로 OTF를 제공하는 경우가 많으며 웹용으로는 WOFF2가 필요합니다."
+  },
+  "steps": [
+    {
+      "title": "OTF 열기",
+      "text": "이 페이지의 **글꼴 열기**를 누르고 `.otf` 파일을 선택하세요. 견본 보기에서 12~96 px 크기로 확인할 수 있으며 가변 글꼴에는 축마다 슬라이더가 있습니다."
+    },
+    {
+      "title": "WOFF2로 저장",
+      "text": "파일 › 다른 이름으로 저장에서 **웹 글꼴(.woff2)**을 선택하세요. 저장할 위치를 선택하면 탭은 OTF에 그대로 남습니다."
+    }
+  ],
+  "kept": [
+    {
+      "text": "변경되지 않는 CFF 또는 CFF2 윤곽선. WOFF2는 CFF 변환을 정의하지 않으므로 어떤 인코더도 이를 변경하지 않습니다."
+    },
+    {
+      "text": "OpenType 레이아웃 테이블(`GSUB`, `GPOS`): 합자, 커닝, 작은 대문자 및 대체 글리프."
+    },
+    {
+      "text": "글꼴의 종류. WOFF2에 OpenType CFF 글꼴임이 표시되며 디코딩하면 다시 OTF가 됩니다."
+    },
+    {
+      "text": "이름, 버전 및 라이선스 텍스트."
+    }
+  ],
+  "changes": [
+    {
+      "text": "파일은 GladOffice 자체 압축기로 Brotli 압축되며 Google 인코더보다 압축률이 낮습니다."
+    },
+    {
+      "text": "모든 글리프가 유지됩니다. 서브셋으로 줄이지 않으므로 많은 문자 체계를 포함하는 글꼴은 여전히 큽니다."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "가변 OTF 글꼴에서도 작동하나요?",
+      "a": "네. 가변 테이블을 나머지 데이터와 함께 복사하므로 브라우저에서 축이 계속 작동합니다."
+    }
+  ]
+}

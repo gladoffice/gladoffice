@@ -1,0 +1,140 @@
+{
+  "title": "Editor spreadsheet Excel dan CSV gratis, offline | GladOffice",
+  "description": "Buka, edit, dan simpan XLSX, XLS, ODS, CSV di browser. Rumus, bagan, PivotTable, dan ekspor PDF. Tanpa unggah atau akun, dapat dipakai offline.",
+  "h1": "Edit spreadsheet Excel, ODS, dan CSV di browser",
+  "lead": "Gunakan rumus, bagan, tabel, dan PivotTable, lalu simpan kembali ke berkas yang sama atau ekspor PDF, CSV, atau TSV.",
+  "fan": [
+    "csv",
+    "xls",
+    "xlsx",
+    "ods",
+    "tsv"
+  ],
+  "glance": [
+    {
+      "label": "Mengekspor",
+      "text": "PDF, CSV, dan TSV dari lembar aktif, serta halaman web berisi semua lembar, dari menu Berkas (Ekspor PDF…, Ekspor CSV…, Ekspor TSV…, Ekspor HTML…). Cetak… mencetak halaman lembar."
+    },
+    {
+      "label": "Format lama",
+      "text": "`.xls` dan `.ods` dibuka dan disimpan melalui konverter dokumen, sekitar 35 MB, diunduh pada penggunaan pertama atau bersama instalasi offline lengkap."
+    },
+    {
+      "label": "Ukuran lembar",
+      "text": "Hingga 1,048,576 baris dan 16,384 kolom per lembar, seperti Excel. Berkas buku kerja dapat berukuran hingga 128 MiB."
+    },
+    {
+      "label": "Unduhan pertama",
+      "text": "Sekitar 13 MB saat pertama membuka spreadsheet. Setelah itu, aplikasi dibuka dari cache browser."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Rumus yang menghitung ulang",
+      "text": "Ketik rumus seperti di Excel, termasuk larik dinamis seperti FILTER, SORT, dan UNIQUE. Tab Rumus memiliki Sisipkan Fungsi, Jumlah Otomatis, Pengelola Nama, Lacak Preseden, Lacak Dependen, dan Jendela Pengawas."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Bagan dan sparkline",
+      "text": "Sisipkan bagan kolom, batang, garis, area, lingkaran, sebar, radar, donat, dan kombinasi, atau Bagan yang Direkomendasikan dari pilihan. Sparkline menggambar bagan garis, kolom, atau menang/kalah kecil dalam sel."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabel dan PivotTable",
+      "text": "Format rentang sebagai tabel Excel, buat PivotTable atau PivotChart dari pilihan, lalu filter dengan pemotong dan linimasa."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Pemformatan seperti Excel",
+      "text": "Format angka, gaya sel, batas, isian, sel gabungan, Pewarna Format, dan Pemformatan Bersyarat. Format Sel memiliki tab yang sama seperti Excel: Angka, Perataan, Font, Batas, Isian, dan Proteksi."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Urutkan, filter, dan bersihkan data",
+      "text": "Tab Data memiliki Urutkan, Pengurutan Kustom, Filter, Hapus Duplikat, Teks ke Kolom, Isi Cepat, Validasi Data, Konsolidasi, Subtotal, dan Pencarian Tujuan."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Berkas CSV besar",
+      "text": "CSV dibuka dengan jumlah baris sebanyak kapasitas lembar. Set karakter dan pemisah dideteksi otomatis, dan kode dengan nol di awal tetap berupa teks."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON dan HTML",
+      "text": "Daftar rekaman `.json` dibuka sebagai lembar melalui Berkas › Buka dengan, dan Simpan menulisnya kembali sebagai JSON. Simpan Sebagai menawarkan JSON untuk lembar aktif; Ekspor HTML… menulis satu halaman web dengan tabel per lembar. Lihat [XLSX ke JSON](convert/xlsx-to-json) dan [XLSX ke HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Cetak dan ekspor PDF",
+      "text": "Atur area cetak, judul cetak, margin, ukuran kertas, dan Skalakan agar Pas di tab Tata Letak Halaman. PDF memuat teks asli yang dapat dipilih dalam font lembar."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Lindungi lembar dan buku kerja",
+      "text": "Lindungi Lembar, Lindungi Buku Kerja, dan Izinkan Edit Rentang tersedia di tab Tinjau, bersama catatan dan komentar."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Makro dipertahankan",
+      "text": "Buku kerja `.xlsm` dibuka dan disimpan sebagai `.xlsm` dengan makro tetap utuh. GladOffice tidak pernah menjalankannya."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Periksa AI, Analisis AI, dan Terjemahkan",
+      "text": "Setelah kamu menambahkan penyedia AI, Periksa AI dan Analisis AI muncul di tab Beranda, serta Terjemahkan di tab Tinjau."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Gambar dari situs lain",
+      "text": "Rumus `IMAGE()` yang merujuk situs lain menampilkan placeholder. Buku kerja tidak pernah membuat aplikasi memuat apa pun dari situs lain."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengekspor",
+      "paragraphs": [
+        "Saat kamu menyimpan `.xlsx`, pengeditan ditulis ke berkas asli. Bagian yang tidak diubah aplikasi, seperti bagan yang belum dapat diedit, tetap utuh. Penyimpanan diakhiri dengan pemeriksaan kompatibilitas yang memperbaiki hal yang akan ditolak atau diperbaiki Excel.",
+        "Berkas `.xls` atau `.ods` mempertahankan formatnya: Simpan menulisnya kembali sebagai `.xls` atau `.ods`. `.csv` atau `.tsv` juga disimpan dalam formatnya sendiri. Jika buku kerja memuat lebih dari nilai, aplikasi menanyakan apakah tetap memakai format teks atau menyimpan sebagai `.xlsx`."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Berkas `.xlsb` dibuka sebagai salinan `.xlsx` baru dengan nilai, rumus, dan format tanggal saja. Pemformatan lainnya tidak ikut."
+        },
+        {
+          "text": "Jika konverter dokumen tidak dapat berjalan, `.xls` atau `.ods` dibuka sebagai salinan `.xlsx` baru dengan nilai, rumus, dan format tanggal saja."
+        },
+        {
+          "text": "Cetak dan Ekspor PDF memproses hingga 50,000 sel sekaligus; atur Area Cetak untuk lembar yang lebih besar."
+        },
+        {
+          "text": "Dukungan berkas Apple Numbers segera hadir dalam rilis Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah rumusku tetap berfungsi di Excel setelah disimpan?",
+      "a": "Ya. Rumus disimpan seperti cara Excel menulisnya, dan rumus larik dinamis ditandai agar Excel menyebarkan hasilnya."
+    },
+    {
+      "q": "Bisakah aku mengekspor semua lembar ke satu PDF?",
+      "a": "Ekspor setiap lembar, lalu gabungkan berkas dengan Gabungkan berkas di [aplikasi PDF](apps/pdf)."
+    },
+    {
+      "q": "Bisakah aku melihat CSV sebagai teks biasa?",
+      "a": "Bisa. `.csv` atau `.tsv` secara bawaan dibuka di aplikasi Spreadsheet. Pilih Berkas › Buka dengan, lalu [Kode & Teks](apps/text) untuk mengedit teks mentahnya."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/slides",
+    "apps/pdf",
+    "apps/text"
+  ]
+}

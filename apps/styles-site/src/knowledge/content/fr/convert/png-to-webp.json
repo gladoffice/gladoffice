@@ -1,0 +1,69 @@
+{
+  "title": "Convertir PNG en WebP gratuit, avec transparence | GladOffice",
+  "description": "Convertissez vos PNG en WebP plus petits sur votre appareil. Transparence conservée, compression avec perte à la qualité choisie. Gratuit, sans compte.",
+  "h1": "Convertir PNG en WebP",
+  "lead": "Réduisez vos PNG pour le web en conservant leur fond transparent.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir PNG en WebP",
+    "text": "Les PNG de photos et grandes illustrations sont lourds. WebP garde la transparence comme PNG, mais produit généralement un fichier bien plus petit, accélérant les pages riches en images."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le PNG",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.png`."
+    },
+    {
+      "title": "Enregistrez au format WebP",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image WebP (.webp)** dans **Type**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La transparence : pixels transparents et semi-transparents le restent."
+    },
+    {
+      "text": "Tous les calques visibles, aplatis en une image."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le WebP est écrit avec perte, à la qualité choisie, pas sans perte. Les petits textes et traits fins peuvent légèrement s’adoucir."
+    },
+    {
+      "text": "L’encodeur WebP du navigateur écrit le fichier. Chrome, Edge et Firefox en possèdent un. Safari n’en a pas : il produit des données PNG sous un nom `.webp`. Utilisez un autre navigateur pour cette conversion."
+    },
+    {
+      "text": "Un PNG 16 bits est enregistré sur 8 bits par canal, limite de WebP."
+    },
+    {
+      "text": "Les textes stockés dans le PNG, comme titre, auteur ou logiciel, ne sont pas copiés."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Image écrit du WebP avec perte",
+      "paragraphs": [
+        "WebP propose un mode sans perte, mais Image utilise le mode avec perte. Gardez PNG pour les captures textuelles et le pixel art devant rester exacts."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi mon WebP est-il plus gros que le PNG ?",
+      "a": "Cela peut arriver avec de petites illustrations en aplats, comme des icônes à peu de couleurs, déjà bien compressées en PNG. Gardez alors le PNG."
+    },
+    {
+      "q": "Puis-je réduire les dimensions avant conversion ?",
+      "a": "Oui. Choisissez Image › Taille de l’image…, définissez largeur et hauteur en pixels ou pourcentage, puis enregistrez en WebP. Vous pouvez aussi recadrer."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-webp",
+    "convert/webp-to-png",
+    "convert/png-to-avif",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/webp"
+  ]
+}

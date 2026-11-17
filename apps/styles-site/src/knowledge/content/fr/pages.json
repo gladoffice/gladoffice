@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "title": "GladOffice Knowledge : applications et formats | GladOffice",
+    "description": "Découvrez les applications GladOffice, les formats de fichiers courants, leur ouverture et leur conversion dans votre navigateur, sans téléversement.",
+    "h1": "Applications, formats de fichiers et conversions",
+    "lead": "Ce que fait chaque application GladOffice, les fichiers qu’elle ouvre et enregistre, ce qu’est un format et comment passer de l’un à l’autre.",
+    "sections": [
+      {
+        "h2": "Comment ces pages sont rédigées",
+        "paragraphs": [
+          "Chaque page décrit ce que GladOffice fait aujourd’hui. Les fonctions prévues sont marquées **à venir**. Les associations entre applications et fichiers proviennent des applications elles-mêmes : les pages et l’application concordent.",
+          "Découvrez comment GladOffice traite vos fichiers sur la [page de confidentialité](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "Applications GladOffice : documents, PDF et plus | GladOffice",
+    "description": "Les applications GladOffice : douze éditeurs de documents, diapositives, PDF, créations, dessins, vidéos, code, musique, images et son, et dix visionneuses.",
+    "h1": "Applications",
+    "lead": "Douze éditeurs et dix visionneuses dans votre navigateur. Ouvrez une page pour découvrir une application, les fichiers qu’elle ouvre et enregistre et ses conversions."
+  },
+  "formats": {
+    "title": "Formats de fichiers : définition et ouverture | GladOffice",
+    "description": "Documents, feuilles de calcul, présentations, images, son, vidéo, livres numériques, archives : chaque format expliqué et l’application GladOffice qui l’ouvre.",
+    "h1": "Formats de fichiers",
+    "lead": "Ce qu’est chaque format, ce qu’il contient et l’application GladOffice qui l’ouvre dans votre navigateur."
+  },
+  "convert": {
+    "title": "Convertir gratuitement sans téléversement | GladOffice",
+    "description": "Convertissez documents, PDF, images, son et livres numériques sur votre appareil. Chaque page détaille les étapes, ce qui est conservé et ce qui change.",
+    "h1": "Conversions",
+    "lead": "Chaque page de conversion détaille les étapes dans l’application, ce qui est conservé et ce qui change."
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "title": "MIDI kostenlos in WAV mit 16 oder 24 Bit umwandeln | GladOffice",
+  "description": "Rendere MIDI im Browser als unkomprimiertes WAV mit 16 oder 24 Bit. Zum Bearbeiten, Mischen oder Brennen auf CD. Kostenlos, ohne Upload und Konto.",
+  "h1": "MIDI in WAV umwandeln",
+  "lead": "Rendere MIDI-Noten als unkomprimiertes Audio. GladOffice spielt sie mit eigenen Instrumenten und schreibt WAV mit 16 oder 24 Bit.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MIDI in WAV umwandeln",
+    "text": "Audio- und Videoeditoren sowie digitale Audioworkstations nehmen WAV problemlos an. Es hat keine Kompressionsverluste und eignet sich zum späteren Bearbeiten, Mischen oder erneuten Codieren."
+  },
+  "steps": [
+    {
+      "title": "MIDI-Datei öffnen",
+      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mid` oder `.midi`. Lies den **Umwandlungsbericht**, falls er erscheint."
+    },
+    {
+      "title": "Klang prüfen",
+      "text": "Klicke auf **Wiedergabe**. Ändere bei Bedarf Instrument, Spurpegel oder Gesamthall unter **Stückeinstellungen**."
+    },
+    {
+      "title": "WAV exportieren",
+      "text": "Wähle Datei › Exportieren › WAV (16 Bit)… für CDs und die meisten Zwecke oder WAV (24 Bit)… zur Weiterbearbeitung."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle Tonhöhen und Anschlagstärken, Tempowechsel und Haltepedal."
+    },
+    {
+      "text": "Das erste Instrument jeder Spur, einer App-Stimme zugeordnet."
+    },
+    {
+      "text": "Der vollständige gerenderte Klang ohne Kompression: WAV enthält exakt die Synthesizer-Samples, auf 16 oder 24 Bit gerundet."
+    },
+    {
+      "text": "Der Ausklang: Die Datei endet erst, wenn letzte Note und Hall ausgeklungen sind."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV ist Stereo-PCM mit 44,100 Hz."
+    },
+    {
+      "text": "Beim Import liegen Noten auf einem Sechzehntel- oder Sechzehnteltriolenraster. Eine gespielte Aufnahme wird dadurch exakt."
+    },
+    {
+      "text": "Pitchbend, Aftertouch, spätere Programmwechsel und alle Controller außer dem Haltepedal entfallen."
+    },
+    {
+      "text": "Vom Schlagzeugkanal spielen nur Bassdrum, Snare und Hi-Hat."
+    },
+    {
+      "text": "Der Pegel wird nicht normalisiert. Der Mix spielt wie eingestellt; der weiche Master-Limiter begrenzt Spitzen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "16 oder 24 Bit",
+      "paragraphs": [
+        "16-Bit-WAV hat CD-Qualität und öffnet überall. 24 Bit erhält mehr Details in leisen Passagen und Spielraum für spätere Pegeländerungen. Beide haben dieselbe Dauer und denselben Klang; 24 Bit ist eineinhalbmal so groß.",
+        "Für eine kleinere Datei ohne Verlust wähle stattdessen FLAC (verlustfrei)…: Es decodiert exakt zu den Samples des 24-Bit-WAV."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wie groß wird die WAV-Datei?",
+      "a": "Etwa 10.6 MB pro Minute bei 16 Bit und 16 MB bei 24 Bit, da WAV unkomprimiertes Stereo mit 44,100 Hz ist."
+    },
+    {
+      "q": "Enthält WAV das Metronom?",
+      "a": "Nein. Metronom und Einzähler dienen nur dem Anhören in der App."
+    },
+    {
+      "q": "Kann ich nur bestimmte Spuren exportieren?",
+      "a": "Ja. Schalte unerwünschte Spuren stumm oder gewünschte solo. Das Rendering folgt Stumm und Solo wie ein Mischpult."
+    }
+  ],
+  "related": [
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-wav",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/wav"
+  ]
+}

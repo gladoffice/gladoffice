@@ -1,0 +1,77 @@
+{
+  "title": "AZW3 na EPUB zdarma, bez nahrávání a účtu | GladOffice",
+  "description": "Převeď knihy Kindle AZW3 a AZW bez DRM na EPUB v prohlížeči. Kapitoly, obsah, obálka, obrázky i vložená písma zůstanou. Zdarma, bez nahrávání.",
+  "h1": "Převod AZW3 na EPUB",
+  "lead": "Převeď knihu Kindle AZW3 nebo AZW na EPUB pro jinou čtečku.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět AZW3 na EPUB",
+    "text": "AZW3 je formát Kindle. Při přechodu na Kobo, PocketBook či Tolino nebo při čtení v Apple Books či knihovní aplikaci potřebuješ EPUB. Vlastní knihy a knihy získané bez DRM můžeš vzít s sebou."
+  },
+  "steps": [
+    {
+      "title": "Vyber AZW3",
+      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.azw3` či `.azw`, nebo soubor přetáhni do okna GladOffice."
+    },
+    {
+      "title": "Ulož jako EPUB",
+      "text": "Zvol Soubor › Uložit jako a vyber **E-kniha EPUB (.epub)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "Ulož EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kapitoly s textem, styly a obrázky."
+    },
+    {
+      "text": "Písma vložená do knihy, která AZW3 může obsahovat a EPUB zachová."
+    },
+    {
+      "text": "Obsah a odkazy mezi kapitolami."
+    },
+    {
+      "text": "Obálka, název, autoři, jazyk, vydavatel, popis a datum."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Interní odkazy a odkazy na obrázky Kindle se změní na běžné cesty k souborům EPUB."
+    },
+    {
+      "text": "Výsledkem je EPUB 3 s `toc.ncx` pro EPUB 2, jeden soubor na kapitolu."
+    },
+    {
+      "text": "Skripty, formuláře, zvuk a video se odstraní."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Knihy, které GladOffice nepřevede",
+      "list": [
+        {
+          "text": "Knihy s DRM, včetně většiny knih z obchodu Kindle: „Tato kniha je chráněná (DRM) a nelze ji otevřít“."
+        },
+        {
+          "text": "Knihy KFX, formát novějších knih z obchodu Kindle: „Knihy KFX nejsou podporovány“."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Přenesou se zvýraznění z Kindle?",
+      "a": "Ne. Zvýraznění uchovává Kindle, ne soubor knihy. Zvýraznění vytvořená v aplikaci E-kniha v GladOffice zůstávají v prohlížeči a do převedených souborů se také nezapisují."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

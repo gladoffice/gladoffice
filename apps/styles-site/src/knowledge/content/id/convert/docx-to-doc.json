@@ -1,0 +1,71 @@
+{
+  "title": "Ubah DOCX ke DOC gratis untuk Word 97-2003 | GladOffice",
+  "description": "Simpan DOCX Word dalam format .doc Word 97-2003 lama untuk versi Word lama dan sistem yang hanya menerima DOC. Di browser, gratis, tanpa unggahan.",
+  "h1": "Ubah DOCX ke DOC",
+  "lead": "Simpan dokumen dalam format biner Word 97 hingga 2003. LibreOffice, yang dibangun untuk WebAssembly, menulis DOC di dalam browsermu.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah DOCX ke DOC",
+    "text": "Word 2003 dan sebelumnya tidak bisa membuka DOCX tanpa tambahan, dan sebagian sistem dokumen lama, pengadilan, serta perusahaan masih meminta berkas `.doc`."
+  },
+  "steps": [
+    {
+      "title": "Buka DOCX kamu",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui Berkas › Buka… atau dengan menjatuhkannya ke jendela."
+    },
+    {
+      "title": "Simpan sebagai Dokumen Word 97-2003",
+      "text": "Pilih Berkas › Simpan Sebagai…. Pada **Simpan sebagai tipe**, pilih Dokumen Word 97–2003 (.doc). Dialog memberi tahu bahwa konverter dokumen menulis format ini."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Pada kali pertama, konverter mengunduh sekitar 35 MB dan menampilkan progresnya. Tab lalu mengedit `.doc`, dan Simpan terus menulis DOC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks, gaya, tabel, gambar, header, dan footer yang bisa dimuat format Word 97-2003, sebagaimana ditulis LibreOffice."
+    },
+    {
+      "text": "Berkas Word 97-2003 asli, berupa berkas gabungan OLE, yang bisa dibuka lagi beserta teksnya."
+    },
+    {
+      "text": "Teks tetap terbaca setelah berulang kali bolak-balik antara DOC dan DOCX."
+    },
+    {
+      "text": "`.docx` asli, yang tidak berubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fitur yang ditambahkan pada Word 2007 dan setelahnya, seperti grafik baru, SmartArt, dan sebagian efek teks, disederhanakan atau dijadikan gambar."
+    },
+    {
+      "text": "Dokumen yang dilindungi kata sandi disimpan sebagai DOC tanpa kata sandinya."
+    },
+    {
+      "text": "Konverter belum mencantumkan hal yang tidak terbawa."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ketika format tidak ditawarkan",
+      "paragraphs": [
+        "Simpan Sebagai hanya mencantumkan DOC, ODT, dan RTF jika konverter dokumen bisa berjalan di halaman. Jika tidak ada, konverter bukan bagian dari salinan GladOffice ini atau tidak bisa berjalan di browser ini, sementara DOCX, format teks, dan ekspor PDF tetap berfungsi."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perlukah saya menyimpan salinan DOCX?",
+      "a": "Ya, jika dokumen memakai fitur Word yang lebih baru. DOC tidak bisa memuat semuanya, jadi DOCX tetap menjadi versi lengkap."
+    }
+  ],
+  "related": [
+    "convert/doc-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-rtf",
+    "formats/doc",
+    "formats/docx"
+  ]
+}

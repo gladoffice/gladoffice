@@ -1,0 +1,79 @@
+{
+  "title": "Đổi JSON sang YAML miễn phí, riêng tư, không tải lên | GladOffice",
+  "description": "Chuyển JSON thành YAML giữ khóa, thứ tự và giá trị. Miễn phí trong trình duyệt, không tải lên. Những thay đổi và khác biệt giữa trình đọc YAML.",
+  "h1": "Đổi JSON sang YAML",
+  "lead": "Chuyển JSON thành YAML cho cấu hình, quy trình CI hoặc bản khai Kubernetes. Khóa giữ thứ tự.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao đổi JSON sang YAML",
+    "text": "Nhiều công cụ nhận thiết lập YAML: Docker Compose, Kubernetes, GitHub Actions và tệp OpenAPI. YAML dễ đọc hơn JSON, hầu hết văn bản không cần ngoặc hay dấu nháy, có thể thêm chú thích."
+  },
+  "steps": [
+    {
+      "title": "Mở JSON",
+      "text": "Bấm **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`, hoặc thả vào cửa sổ."
+    },
+    {
+      "title": "Lưu thành YAML",
+      "text": "Chọn Tệp › Lưu thành…, rồi **YAML (.yaml)** trong Lưu dưới dạng."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Thẻ sau đó hiển thị YAML mới."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi khóa và giá trị cùng cấp lồng nhau."
+    },
+    {
+      "text": "Thứ tự khóa."
+    },
+    {
+      "text": "Số, `true`, `false` và `null` thành giá trị YAML cùng kiểu."
+    },
+    {
+      "text": "Mảng thành danh sách `- `, đối tượng thành khối thụt lề hai dấu cách mỗi cấp."
+    },
+    {
+      "text": "Văn bản có xuống dòng ghi thành khối `|` để từng dòng dễ đọc."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Văn bản dài được gấp qua nhiều dòng. Giá trị vẫn như cũ."
+    },
+    {
+      "text": "Chữ như `yes` và ngày như `2024-01-02` được ghi không nháy. Trình đọc YAML 1.2 hiểu là văn bản nhưng YAML 1.1 như PyYAML đọc `yes` thành true và ngày thành kiểu ngày."
+    },
+    {
+      "text": "Số nguyên dài hơn 15 hoặc 16 chữ số mất chữ số cuối vì JSON được đọc thành số JavaScript."
+    },
+    {
+      "text": "Tệp ghi UTF-8 với dấu kết thúc dòng LF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Chú thích",
+      "paragraphs": [
+        "JSON không có chú thích nên ban đầu YAML cũng không. Bạn có thể thêm chú thích `#` trong Mã & Văn bản ngay sau chuyển đổi.",
+        "JSON có sẵn chú thích như một số tệp thiết lập trình soạn thảo không phải JSON hợp lệ nên không chuyển được. Bỏ chú thích trước."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Nếu JSON có lỗi thì sao?",
+      "a": "Không ghi gì. Thanh trạng thái báo `Không lưu thành YAML:` rồi đến thông báo bộ phân tích để bạn tìm và sửa lỗi."
+    }
+  ],
+  "related": [
+    "convert/yaml-to-json",
+    "convert/json-to-toml",
+    "convert/json-to-xml",
+    "formats/json",
+    "formats/yaml",
+    "apps/text"
+  ]
+}

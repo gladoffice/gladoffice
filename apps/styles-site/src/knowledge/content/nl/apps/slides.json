@@ -1,0 +1,124 @@
+{
+  "title": "PowerPoint gratis bewerken in je browser, offline | GladOffice",
+  "description": "Open, bewerk en presenteer PPTX, PPT, ODP en Keynote in je browser. Sprekersnotities, presentatorweergave, animaties, PDF- en video-export. Zonder upload.",
+  "h1": "Maak, bewerk en presenteer dia's in je browser",
+  "lead": "Open PowerPoint-, OpenDocument- en Keynote-bestanden, bewerk ze, presenteer met je notities en exporteer PDF, afbeeldingen, video of een webpagina.",
+  "fan": [
+    "key",
+    "ppt",
+    "pptx",
+    "odp",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exporteert",
+      "text": "PowerPoint (`.pptx`), hand-outs als Word-bestand, PDF, PNG, JPG, video (MP4 of WebM), geanimeerde GIF, HTML, SVG en `.glad`, via Bestand › Ontwerp exporteren"
+    },
+    {
+      "label": "Opslaan als",
+      "text": "Een PowerPoint-bestand behoudt zijn eigen type (`.pptx`, `.pptm` of `.ppsx`); `.ppt` en `.odp` zijn beschikbaar via de officeconverter"
+    },
+    {
+      "label": "Oudere formaten",
+      "text": "`.ppt`, `.odp` en `.key` openen via de officeconverter, ongeveer 35 MB, gedownload wanneer je die voor het eerst nodig hebt"
+    },
+    {
+      "label": "Sjablonen",
+      "text": "Kant-en-klare presentatiesjablonen in het paneel Sjablonen; de kaart Presentatie op de startpagina toont hoeveel"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-check",
+      "title": "Terug opslaan in het oorspronkelijke bestand",
+      "text": "Als je een `.pptx` opslaat, behouden ongewijzigde dia's en objecten exact hun bytes. Diamodellen, indelingen, thema, grafieken, SmartArt, media en ingesloten objecten blijven bij openen en opslaan behouden."
+    },
+    {
+      "glyph": "panel-left",
+      "title": "Diastrook en sprekersnotities",
+      "text": "Links staan genummerde miniaturen; sleep om dia's te herschikken, dupliceren of verwijderen. Een notitievenster onder de dia bevat je sprekersnotities, die met de presentatie worden opgeslagen."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Presentatorweergave",
+      "text": "Presenteren toont de huidige en volgende dia, je notities, het dianummer en de verstreken tijd, terwijl het publiek de dia's in een tweede venster ziet."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Pen, laser en leeg scherm",
+      "text": "Teken tijdens de voorstelling met de pen op een dia, wijs aan met de laserpointer of maak het scherm leeg met B of W. Je kunt ook tijdsinstellingen oefenen en aangepaste diavoorstellingen maken."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animaties, overgangen en Morphing",
+      "text": "Voeg begin-, nadruk-, eind- en bewegingspadanimaties toe, paginaovergangen en Morphing, dat overeenkomstige objecten van de ene dia naar de volgende verplaatst."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabellen, grafieken, SmartArt en vergelijkingen",
+      "text": "Voeg tabellen en grafieken in, SmartArt-diagrammen zoals Eenvoudig proces en Organigram en vergelijkingen getypt in LaTeX."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Diamodel en indelingen",
+      "text": "Beeld › Diamodel bewerkt het model en de indelingen; de dia's volgen mee. Opslaan als sjabloon bewaart de vormgeving in Mijn sjablonen."
+    },
+    {
+      "glyph": "film",
+      "title": "Video en geanimeerde GIF",
+      "text": "Exporteer de presentatie als MP4- of WebM-video of geanimeerde GIF die animaties en overgangen afspeelt zoals de voorstelling."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Hand-outs en dia-afbeeldingen",
+      "text": "Exporteer **Hand-outs (Word)** voor een `.docx` met de afbeelding van elke dia naast de sprekersnotities. PNG of JPG van alle dia's wordt één ZIP met genummerde afbeeldingen. Zie [PowerPoint naar Word-hand-outs](convert/pptx-to-docx)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Hand-outs en notitiepagina's afdrukken",
+      "text": "Druk volledige dia's, notitiepagina's, het overzicht of hand-outs met 1, 2, 3, 4, 6 of 9 dia's per vel af."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Opmerkingen en Zoeken en vervangen",
+      "text": "Plaats opmerkingen op dia's en zoek of vervang tekst in de hele presentatie."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Gekoppelde afbeeldingen blijven ongeladen",
+      "text": "Bij het openen van een presentatie wordt niets van een andere site geladen, zelfs geen afbeeldingen of video's waarnaar alleen wordt verwezen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PowerPoint-bestanden openen",
+      "paragraphs": [
+        "Een `.pptx` opent rechtstreeks in de editor. Als iets na import wat anders oogt, meldt een strook boven de dia's dit; **Details** vermeldt de wijzigingen per dia. Ook lettertypen waarvoor de app geen variant heeft worden daar genoemd. Calibri, Cambria, Arial, Times New Roman en Courier New worden getekend met varianten met dezelfde afmetingen.",
+        "Objecten die de editor nog niet kan bewerken, zoals sommige grafieken, SmartArt zonder opgeslagen tekening en ingesloten objecten, verschijnen als hun opgeslagen afbeelding en blijven byte voor byte behouden bij het opslaan."
+      ]
+    },
+    {
+      "h2": "Opslaan en exporteren",
+      "paragraphs": [
+        "Een nieuwe presentatie wordt opgeslagen als `.glad`, het GladOffice-formaat dat alles bewaart wat de editor kan. Een vanuit PowerPoint geopende presentatie bewaart als PowerPoint. Je kunt altijd het andere formaat exporteren: PowerPoint via Bestand › Ontwerp exporteren of **Projectbestand** voor `.glad`.",
+        "Sommige functies bestaan alleen in `.glad`: bijvoorbeeld andere letterdiktes dan normaal en vet en de schrijfmachine-animatie, die in PowerPoint een veeganimatie wordt. De export meldt hoeveel elementen niet konden worden geschreven."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Heeft de presentatorweergave twee schermen nodig?",
+      "a": "Nee, maar ze is ervoor gemaakt. De publieksweergave opent in een eigen venster dat je naar de projector sleept; druk daar op F voor volledig scherm."
+    },
+    {
+      "q": "Heeft een video-export geluid?",
+      "a": "Nog niet. Video-export schrijft alleen beeld; de melding geeft dit aan als de presentatie clips bevat."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/doc"
+  ]
+}

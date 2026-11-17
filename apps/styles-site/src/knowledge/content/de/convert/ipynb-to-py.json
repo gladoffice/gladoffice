@@ -1,0 +1,74 @@
+{
+  "title": "IPYNB kostenlos in ein Python-Skript umwandeln | GladOffice",
+  "description": "Extrahiere Jupyter-Code als .py-Datei mit # %%-Zellmarkierungen und Markdown als Kommentaren. Im Browser, ohne Jupyter oder Upload.",
+  "h1": "IPYNB in ein Python-Skript umwandeln",
+  "lead": "Wandle ein Jupyter-Notebook in eine `.py`-Datei zum Ausführen, Prüfen und Versionieren um. Jede Zelle bleibt markiert, damit Editoren sie einzeln ausführen können.",
+  "app": "notebook",
+  "why": {
+    "h2": "Warum ein Notebook in ein Skript umwandeln",
+    "text": "Ein Skript läuft mit reinem Python ohne Jupyter. Es ist auch leichter zu vergleichen und zu prüfen: `.ipynb` ist JSON mit gespeicherten Ausgaben und Bildern, dessen Änderungen schwer lesbar sind."
+  },
+  "steps": [
+    {
+      "title": "Notebook auswählen",
+      "text": "Klicke hier auf **Notebook öffnen** und wähle `.ipynb`, oder ziehe die Datei auf das GladOffice-Fenster."
+    },
+    {
+      "title": "Als Python-Skript speichern",
+      "text": "Wähle Datei › Speichern unter und **Python-Skript (.py)** in der Dateitypliste."
+    },
+    {
+      "title": "Skript öffnen",
+      "text": "Die `.py` heißt wie das Notebook. Öffne sie in [Code & Text](apps/text) oder deinem eigenen Editor."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Der Quelltext jeder Codezelle in Reihenfolge."
+    },
+    {
+      "text": "Zellgrenzen als `# %%`-Zeile vor jeder Codezelle."
+    },
+    {
+      "text": "Markdown-Zellen als `#`-Kommentare unter einer Zeile `# %% [markdown]`."
+    },
+    {
+      "text": "Rohzellen als Kommentare unter einer Zeile `# %% [raw]`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ausgaben werden nicht geschrieben: keine Textausgaben, Tabellen oder Diagramme."
+    },
+    {
+      "text": "Ausführungszähler entfallen."
+    },
+    {
+      "text": "An Markdown-Zellen angehängte Bilder entfallen."
+    },
+    {
+      "text": "Jupyter-Magics wie `%matplotlib inline` und Shellzeilen wie `!pip install` bleiben unverändert. Reines Python kann sie nicht ausführen; entferne oder ändere sie vor dem Start des Skripts."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Das Zellformat # %%",
+      "paragraphs": [
+        "Eine mit `# %%` beginnende Zeile markiert den Zellanfang. Python behandelt sie als Kommentar und führt das Skript wie üblich von oben nach unten aus. VS Code, Spyder und andere Editoren zeigen an jeder Markierung Zelle ausführen; Jupytext kann die Datei wieder in ein Notebook umwandeln."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funktioniert das für R- oder Julia-Notebooks?",
+      "a": "Die Datei heißt immer `.py` und verwendet `# %%`-Markierungen. Der Code wird unverändert kopiert; benenne die Datei für R oder Julia daher in `.r` oder `.jl` um."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "Converta XLSX em ODS grátis, OpenDocument, sem envio | GladOffice",
+  "description": "Salve Excel como planilha OpenDocument (.ods) para LibreOffice ou exigência de ODF. Roda no navegador pelo LibreOffice, sem envio.",
+  "h1": "Converta XLSX em ODS",
+  "lead": "Salve uma pasta de trabalho Excel no formato aberto OpenDocument. O LibreOffice, compilado para a web, grava o `.ods`.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por que converter XLSX em ODS",
+    "text": "ODS é o formato de planilha OpenDocument, padrão ISO e padrão do LibreOffice Calc. Alguns governos, escolas e licitações públicas exigem OpenDocument, e quem usa LibreOffice obtém o melhor resultado no formato próprio."
+  },
+  "steps": [
+    {
+      "title": "Abra sua pasta de trabalho",
+      "text": "Pressione **Abrir Planilha** nesta página e escolha Arquivo › Abrir… ou arraste o `.xlsx` para a janela."
+    },
+    {
+      "title": "Escolha ODS em Salvar como",
+      "text": "Escolha Arquivo › Salvar como…. Na lista **Tipo**, selecione Planilha OpenDocument (.ods). A caixa de diálogo informa que o conversor de documentos grava esse formato."
+    },
+    {
+      "title": "Salve o arquivo",
+      "text": "Escolha onde salvar. Na primeira vez, o conversor é baixado (cerca de 35 MB). A aba passa a trabalhar no `.ods`, e Salvar continua gravando `.ods`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as planilhas, valores e fórmulas."
+    },
+    {
+      "text": "Formatação de células, convertida pelo LibreOffice para o próprio formato."
+    },
+    {
+      "text": "O `.xlsx` original, que permanece como estava."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Parte da formatação pode mudar: Salvar como informa isso para todos os formatos gravados pelo conversor."
+    },
+    {
+      "text": "Recursos Excel ausentes no LibreOffice, como algumas funções mais novas, podem não ser preservados."
+    },
+    {
+      "text": "O conversor ainda não lista o que não conseguiu preservar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quando ODS não aparece na lista",
+      "paragraphs": [
+        "O app só lista `.ods` quando o conversor pode gravá-lo nesta página; verifica enquanto a pasta de trabalho abre. Uma página servida sem conversor ou navegador que não consegue executá-lo mostra só `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xlsx-to-xls",
+    "convert/xlsx-to-pdf",
+    "formats/ods",
+    "formats/xlsx"
+  ]
+}

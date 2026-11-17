@@ -1,0 +1,78 @@
+{
+  "title": "JSON gratis naar Excel XLSX omzetten in je browser | GladOffice",
+  "description": "Open een JSON-recordlijst als spreadsheet en sla op als Excel-werkmap. Koprij uit sleutels, getallen met type. Gratis, zonder upload of account.",
+  "h1": "JSON naar XLSX omzetten",
+  "lead": "Open een JSON-array van records als werkblad, controleer het en sla het op als Excel-werkmap.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom JSON naar XLSX omzetten",
+    "text": "Gegevens uit een API of app-export zijn vaak JSON, lastig leesbaar voor mensen die in Excel werken. In een werkmap is elk record een rij die je kunt sorteren, filteren en in grafieken verwerken."
+  },
+  "steps": [
+    {
+      "title": "Open je JSON-bestand",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies Bestand › Openen… en selecteer het `.json`-bestand. JSON-bestanden openen eerst in Code & tekst."
+    },
+    {
+      "title": "Open het als werkblad",
+      "text": "Kies Bestand › Openen met › Spreadsheet. De records verschijnen als tabel met een koprij. GladOffice onthoudt de keuze voor JSON-bestanden."
+    },
+    {
+      "title": "Opslaan als XLSX",
+      "text": "Kies Bestand › Opslaan als… en selecteer **Excel-werkmap (.xlsx)** in de lijst Opslaan als type."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eén rij per record met een koprij van alle sleutels in de volgorde waarin ze voor het eerst voorkomen."
+    },
+    {
+      "text": "Getallen als getallen en `true` en `false` als WAAR en ONWAAR."
+    },
+    {
+      "text": "Codes met voorloopnullen, die tekst blijven."
+    },
+    {
+      "text": "Een array van arrays, ongewijzigd rij voor rij."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Geneste objecten en lijsten komen als JSON-tekst in één cel."
+    },
+    {
+      "text": "`null` en ontbrekende sleutels worden lege cellen."
+    },
+    {
+      "text": "Het blad krijgt de bestandsnaam, afgekapt tot de 31 tekens die een bladnaam mag bevatten."
+    },
+    {
+      "text": "Datums en andere tekst blijven tekstcellen zoals geschreven, bijvoorbeeld `2024-01-02`. Alleen gewone getallen worden getalcellen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke JSON als werkblad opent",
+      "paragraphs": [
+        "Een array van objecten, een array van arrays of een object met een `rows`-lijst of slechts één lijst wordt één werkblad. Andere JSON, zoals een instellingenbestand, lege lijst of lijst eenvoudige waarden, opent niet in de app Spreadsheet en toont ‘Deze JSON is geen tabel.’ Ze opent wel in Code & tekst."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik de gegevens bewerken en weer als JSON opslaan?",
+      "a": "Ja. Zolang het tabblad het `.json`-bestand als werkblad toont, schrijft Opslaan weer JSON: een array van objecten met de eerste rij als sleutels."
+    },
+    {
+      "q": "Hoe laat ik JSON-bestanden weer in Code & tekst openen?",
+      "a": "Kies Bestand › Openen met › Code & tekst. GladOffice onthoudt de laatste keuze voor elk formaat."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

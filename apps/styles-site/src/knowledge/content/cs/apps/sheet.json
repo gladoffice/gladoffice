@@ -1,0 +1,140 @@
+{
+  "title": "Tabulkový editor pro Excel a CSV zdarma, offline | GladOffice",
+  "description": "Otevírej, upravuj a ukládej XLSX, XLS, ODS a CSV v prohlížeči. Vzorce, grafy, kontingenční tabulky a export PDF. Bez nahrávání a účtu, i offline.",
+  "h1": "Upravuj tabulky Excel, ODS a CSV v prohlížeči",
+  "lead": "Pracuj se vzorci, grafy, tabulkami a kontingenčními tabulkami, pak ulož zpět do stejného souboru nebo exportuj PDF, CSV či TSV.",
+  "fan": [
+    "csv",
+    "xls",
+    "xlsx",
+    "ods",
+    "tsv"
+  ],
+  "glance": [
+    {
+      "label": "Exportuje",
+      "text": "PDF, CSV a TSV aktivního listu a webová stránka se všemi listy z nabídky Soubor (Exportovat PDF…, Exportovat CSV…, Exportovat TSV…, Exportovat HTML…). Tisk… vytiskne stránky listu."
+    },
+    {
+      "label": "Starší formáty",
+      "text": "`.xls` a `.ods` se otevírají a ukládají přes konvertor dokumentů, přibližně 35 MB, stažený při prvním použití nebo s úplnou offline instalací."
+    },
+    {
+      "label": "Velikost listu",
+      "text": "Až 1 048 576 řádků a 16 384 sloupců na list, stejně jako v Excelu. Soubor sešitu může mít až 128 MiB."
+    },
+    {
+      "label": "První stažení",
+      "text": "Asi 13 MB při prvním otevření tabulky. Potom se otevírá z mezipaměti prohlížeče."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Vzorce, které se přepočítávají",
+      "text": "Piš vzorce jako v Excelu, včetně dynamických polí jako FILTER, SORT a UNIQUE. Karta Vzorce nabízí Vložit funkci, Automatický součet, Správce názvů, Předchůdci, Následníci a Okno kukátka."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Grafy a minigrafy",
+      "text": "Vkládej sloupcové, pruhové, spojnicové, plošné, výsečové, bodové, paprskové, prstencové a kombinované grafy nebo Doporučené grafy z výběru. Minigrafy kreslí malý spojnicový, sloupcový nebo výherní/proherní graf v buňce."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabulky a kontingenční tabulky",
+      "text": "Naformátuj oblast jako tabulku Excel, vytvoř z výběru kontingenční tabulku či graf a filtruj je průřezy a časovými osami."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Formátování jako v Excelu",
+      "text": "Číselné formáty, styly buněk, ohraničení, výplně, sloučené buňky, Kopírovat formát a Podmíněné formátování. Formát buněk má stejné karty jako Excel: Číslo, Zarovnání, Písmo, Ohraničení, Výplň a Zámek."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Řaď, filtruj a čisti data",
+      "text": "Karta Data nabízí Seřadit, Vlastní řazení, Filtr, Odebrat duplicity, Text do sloupců, Dynamické doplňování, Ověření dat, Sloučit, Souhrn a Hledání řešení."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Velké soubory CSV",
+      "text": "CSV se otevře s tolika řádky, kolik list pojme. Znaková sada a oddělovač se zjistí automaticky a kódy s úvodními nulami zůstanou textem."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON a HTML",
+      "text": "Seznam záznamů `.json` se otevře jako list přes Soubor › Otevřít v a Uložit jej zapíše zpět jako JSON. Uložit jako nabízí JSON pro aktivní list a Exportovat HTML… vytvoří jednu webovou stránku s tabulkou pro každý list. Viz [XLSX na JSON](convert/xlsx-to-json) a [XLSX na HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Tisk a export PDF",
+      "text": "Na kartě Rozložení stránky nastav oblast tisku, tisk názvů, okraje, velikost papíru a Přizpůsobit měřítko. PDF má skutečný, označitelný text v písmech použitých v listu."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Chraň listy a sešity",
+      "text": "Zamknout list, Zamknout sešit a Povolit úpravy oblastí jsou na kartě Revize spolu s poznámkami a komentáři."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Makra se zachovají",
+      "text": "Sešit `.xlsm` se otevře a uloží jako `.xlsm` s makry beze změn. GladOffice je nikdy nespouští."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Kontrola AI, analýza AI a překlad",
+      "text": "Po přidání poskytovatele AI se na kartě Domů objeví Kontrola AI a Analýza AI a na kartě Revize Přeložit."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Obrázky z jiných webů",
+      "text": "Vzorec `IMAGE()` odkazující na jiný web zobrazí zástupný symbol. Sešit nikdy nepřiměje aplikaci načíst něco z jiného webu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ukládání a export",
+      "paragraphs": [
+        "Při uložení `.xlsx` se úpravy zapíší do původního souboru. Části, které aplikace nemění, například grafy, jež neumí upravit, zůstanou původní. Ukládání končí kontrolou kompatibility, která opraví vše, co by Excel odmítl nebo opravoval.",
+        "Soubor `.xls` či `.ods` si zachová formát: Uložit jej zapíše zpět jako `.xls` nebo `.ods`. Také `.csv` a `.tsv` se ukládají ve vlastním formátu. Pokud sešit obsahuje víc než hodnoty, aplikace se nejprve zeptá, zda zachovat textový formát, nebo uložit jako `.xlsx`."
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "Soubor `.xlsb` se otevře jako nová kopie `.xlsx` jen s hodnotami, vzorci a formáty data. Ostatní formátování se nepřenese."
+        },
+        {
+          "text": "Kde nemůže běžet konvertor dokumentů, otevře se `.xls` či `.ods` jako nová kopie `.xlsx` jen s hodnotami, vzorci a formáty data."
+        },
+        {
+          "text": "Tisk a Exportovat PDF zpracují nejvýše 50 000 buněk najednou; pro větší listy nastav Oblast tisku."
+        },
+        {
+          "text": "Soubory Apple Numbers se připravují pro vydání Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Budou vzorce po uložení stále fungovat v Excelu?",
+      "a": "Ano. Vzorce se ukládají tak, jak je zapisuje Excel, a vzorce dynamických polí jsou označeny, aby je Excel rozlil do buněk."
+    },
+    {
+      "q": "Mohu exportovat všechny listy do jednoho PDF?",
+      "a": "Exportuj každý list a pak soubory spoj pomocí Sloučit soubory v [aplikaci PDF](apps/pdf)."
+    },
+    {
+      "q": "Mohu zobrazit CSV jako prostý text?",
+      "a": "Ano. `.csv` a `.tsv` se ve výchozím stavu otevírají v aplikaci Tabulka. Zvol Soubor › Otevřít v a vyber [Kód a text](apps/text) pro úpravu surového textu."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/slides",
+    "apps/pdf",
+    "apps/text"
+  ]
+}

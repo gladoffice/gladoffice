@@ -1,0 +1,76 @@
+{
+  "title": "MIDI do notace ABC zdarma v prohlížeči | GladOffice",
+  "description": "Převeď MIDI na textovou notaci ABC. Noty se kvantizují na šestnáctinovou mřížku, každý posun se zaznamená a nic se nenahrává. Zdarma.",
+  "h1": "Převod MIDI na ABC",
+  "lead": "Převeď noty ze souboru MIDI na notaci ABC, textovou partituru, kterou můžeš číst, upravovat a sdílet. Převod zaznamená každou notu, kterou musel posunout.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převádět MIDI na ABC",
+    "text": "Soubor MIDI umí číst pouze software. ABC zapisuje stejnou melodii textem s délkami not, takty a tóninou, takže ji můžeš číst, ručně opravit a zveřejnit tam, kde se sdílejí melodie."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor MIDI",
+      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.mid` nebo `.midi`. Noty se zobrazí v osnovách, jedna osnova pro každou stopu a kanál."
+    },
+    {
+      "title": "Uprav noty",
+      "text": "Přečti si **Zprávu o převodu**. Pokud soubor neobsahoval tóninu, nastav ji v **Nastavení skladby** a oprav noty v osnově."
+    },
+    {
+      "title": "Exportuj ABC",
+      "text": "Zvol Soubor › Exportovat › ABC…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny výšky tónů. Importér nikdy nezmění výšku tónu ani nepřidá notu."
+    },
+    {
+      "text": "Události tempa, taktového označení a předznamenání i změny uvnitř skladby."
+    },
+    {
+      "text": "Každá stopa jako hlas ABC s názvem a řádkem `%%MIDI program` pro svůj nástroj."
+    },
+    {
+      "text": "Akordy tam, kde noty začínají a končí společně; ostatní překrývající se noty se změní na překryvné hlasy (`&`)."
+    },
+    {
+      "text": "Pravý pedál jako značky `!ped!` a `!ped-up!`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Každá doba se kvantizuje na šestnáctiny nebo šestnáctinové trioly podle toho, co lépe odpovídá. Noty posunuté o více než dvaatřicetinu jsou ve zprávě označené."
+    },
+    {
+      "text": "Rychlosti úhozu se ztratí: ABC nemá pole pro sílu zahrání jednotlivých not."
+    },
+    {
+      "text": "Soubor bez předznamenání se zapíše v `K:C` a názvy not se odvodí z tóniny."
+    },
+    {
+      "text": "Velký buben, malý buben a hi-hat z bicího kanálu se zapíšou jako bicí hlasy na `%%MIDI channel 10`; ostatní bicí se nepřenesou."
+    },
+    {
+      "text": "Změny programu po první notě stopy, další kontroléry a ohýbání tónu se vynechají a uvedou ve zprávě."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč ABC vypadá složitěji než melodie, kterou jsem zahrál?",
+      "a": "Zahrané noty málokdy trvají přesně čtvrtinu či osminu. Importér je přichytí k šestnáctinové mřížce a podle potřeby výsledek zapíše pomocí ligatur a pomlk. Pro přehlednější výsledek oprav rytmus v osnově před exportem."
+    },
+    {
+      "q": "Zapisují se opakování jako repetice?",
+      "a": "Ne. Soubor MIDI přehraje všechno celé, takže v ABC je každý průchod rozepsaný. Značky repetic můžeš před exportem přidat v editoru."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

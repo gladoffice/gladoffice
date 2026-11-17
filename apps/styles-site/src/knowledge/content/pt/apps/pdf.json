@@ -1,0 +1,102 @@
+{
+  "title": "Editor PDF grátis, offline e sem enviar arquivos | GladOffice",
+  "description": "Edite texto PDF, preencha e assine formulários, una, divida, comprima, reconheça texto digitalizado e converta em Word, Excel ou PowerPoint. No navegador.",
+  "h1": "Edite, assine e converta PDFs sem enviá-los",
+  "lead": "**Editor PDF grátis.** Altere texto, preencha e assine formulários, adicione comentários, una e divida arquivos, reconheça texto digitalizado e converta em Word, Excel ou PowerPoint.",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "Cria PDFs a partir de",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Edite texto e imagens",
+      "text": "Clique no texto existente e altere-o no lugar, mantendo a fonte do próprio PDF quando ela contém as letras. Mova e redimensione imagens ou adicione texto em qualquer lugar."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Comente e marque",
+      "text": "Destaque, sublinhado, tachado, comentários fixados, caixas de texto, chamadas, formas, setas, caneta à mão livre e carimbos como Aprovado ou Confidencial."
+    },
+    {
+      "glyph": "signature",
+      "title": "Preencha e assine",
+      "text": "Digite em campos de formulário ou em qualquer lugar de uma página que não os tenha. Desenhe ou digite sua assinatura e posicione-a. Adicione assinaturas digitais com sua própria identidade digital, certifique um documento e verifique assinaturas existentes."
+    },
+    {
+      "glyph": "combine",
+      "title": "Una e divida",
+      "text": "**Combinar arquivos** cria um PDF a partir de PDFs, imagens (incluindo HEIC, AVIF, TIFF e PSD), Word, Excel, PowerPoint, HTML e Markdown na ordem escolhida. **Dividir** separa um PDF em vários arquivos; **Extrair** salva páginas escolhidas como um novo arquivo."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Organize páginas",
+      "text": "Insira, exclua, substitua, gire, recorte e inverta a ordem das páginas; altere o tamanho da página; imprima várias páginas por folha (N-up) ou corte cada página em uma grade."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Reconheça texto digitalizado (OCR)",
+      "text": "Torne digitalizações pesquisáveis e copiáveis. O inglês vem integrado; os outros 20 idiomas da interface são baixados do próprio site GladOffice na primeira vez que você os escolhe."
+    },
+    {
+      "glyph": "stamp",
+      "title": "Cabeçalhos, números e marcas-d'água",
+      "text": "Adicione cabeçalhos e rodapés, números de página, numeração Bates, marca-d'água ou fundo a todas as páginas ou a um intervalo."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Proteja e remova informações sigilosas",
+      "text": "Defina ou remova uma senha, elimine permanentemente textos ou áreas sensíveis e limpe metadados ocultos antes de compartilhar."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Reduza os arquivos",
+      "text": "**Comprimir** reduz um PDF para envio por e-mail. **Lote** aplica ferramentas de página a vários PDFs de uma vez."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Crie formulários",
+      "text": "Adicione campos de texto, caixas de seleção, botões de opção, listas, botões e campos de assinatura; importe ou exporte dados de formulário; achate um formulário preenchido para que não possa mais ser alterado."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Navegue por documentos longos",
+      "text": "Edite marcadores, links e anexos; pesquise no arquivo inteiro; leia duas páginas lado a lado ou com fundo de página escuro."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Extraia",
+      "text": "Salve todas as imagens de um PDF (ignorando ícones minúsculos e duplicatas), ou todo o texto, em uma etapa."
+    }
+  ],
+  "faq": [
+    {
+      "q": "É possível editar um PDF digitalizado?",
+      "a": "Uma digitalização é uma imagem de uma página, então inicialmente não há texto para editar. O GladOffice identifica PDFs digitalizados e oferece **Reconhecer texto**, que adiciona uma camada de texto pesquisável e copiável. Ao converter um PDF digitalizado em Word ou PowerPoint, o texto é reconhecido automaticamente."
+    },
+    {
+      "q": "A remoção de informações sigilosas é segura?",
+      "a": "Sim. Ela remove o texto e as imagens sob a caixa preta do próprio arquivo, em vez de apenas cobri-los. Você pode conferir pesquisando as palavras removidas no PDF salvo."
+    },
+    {
+      "q": "Abre PDFs protegidos por senha?",
+      "a": "Sim, depois que você digita a senha. A senha permanece no arquivo ao salvar."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

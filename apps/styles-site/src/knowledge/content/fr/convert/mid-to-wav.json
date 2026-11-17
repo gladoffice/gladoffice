@@ -1,0 +1,86 @@
+{
+  "title": "Convertir MIDI en WAV gratuit, 16 ou 24 bits | GladOffice",
+  "description": "Rendez un MIDI en WAV non compressé dans votre navigateur, en 16 ou 24 bits. Pour retoucher, mixer ou graver un CD. Gratuit, sans envoi de fichier ni compte.",
+  "h1": "Convertir MIDI en WAV",
+  "lead": "Transformez les notes MIDI en audio non compressé. GladOffice les joue avec ses instruments et écrit un WAV 16 ou 24 bits.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir MIDI en WAV",
+    "text": "Les éditeurs audio et vidéo et stations audionumériques acceptent sans problème le WAV, qui n’a pas de perte de compression. C’est le choix habituel pour un son destiné à être retouché, mixé ou réencodé."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le MIDI",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.mid` ou `.midi`. Lisez le **Rapport de conversion** s’il apparaît."
+    },
+    {
+      "title": "Vérifiez le son",
+      "text": "Appuyez sur **Lecture**. Modifiez au besoin un instrument, le niveau d’une piste ou la réverbération générale dans **Paramètres du morceau**."
+    },
+    {
+      "title": "Exportez le WAV",
+      "text": "Choisissez Fichier › Exporter › WAV (16 bits)… pour les CD et usages courants, ou WAV (24 bits)… pour des retouches ultérieures."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les hauteurs et vélocités, les changements de tempo et la pédale de sustain."
+    },
+    {
+      "text": "Le premier instrument de chaque piste, associé à un timbre de l’application."
+    },
+    {
+      "text": "Le son complet du rendu sans compression : le WAV contient exactement les échantillons du synthétiseur, arrondis à 16 ou 24 bits."
+    },
+    {
+      "text": "La fin : le fichier dure jusqu’à l’extinction de la dernière note et de la réverbération."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le WAV est en PCM stéréo à 44,100 Hz."
+    },
+    {
+      "text": "À l’importation, les notes sont placées sur une grille de doubles croches ou triolets de doubles croches : le jeu devient régulier."
+    },
+    {
+      "text": "Variations de hauteur, pression après enfoncement, changements de programme ultérieurs et contrôleurs autres que le sustain sont omis."
+    },
+    {
+      "text": "Du canal de percussion, seules grosse caisse, caisse claire et charleston sont jouées."
+    },
+    {
+      "text": "Le niveau n’est pas normalisé. Le mixage joue tel que réglé, avec le limiteur doux général qui maintient les crêtes dans la plage autorisée."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "16 ou 24 bits",
+      "paragraphs": [
+        "Le WAV 16 bits offre la qualité CD et s’ouvre partout. Le 24 bits conserve plus de détails dans les passages doux et laisse de la marge pour les changements de niveau ultérieurs. Même durée et même son ; le fichier 24 bits est une fois et demie plus volumineux.",
+        "Pour un fichier plus petit sans perte, choisissez plutôt FLAC (sans perte)… : son décodage restitue exactement les échantillons du WAV 24 bits."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quelle sera la taille du WAV ?",
+      "a": "Environ 10.6 MB par minute en 16 bits et 16 MB en 24 bits, car le WAV est de la stéréo non compressée à 44,100 Hz."
+    },
+    {
+      "q": "Le WAV inclut-il le métronome ?",
+      "a": "Non. Le métronome et le décompte initial servent uniquement à l’écoute dans l’application."
+    },
+    {
+      "q": "Puis-je n’exporter que certaines pistes ?",
+      "a": "Oui. Coupez celles à exclure ou mettez en solo celles à garder avant l’exportation. Le rendu suit ces réglages comme une console de mixage."
+    }
+  ],
+  "related": [
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-wav",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/wav"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "title": "Tukar FB2 kepada PDF percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar FictionBook (FB2) kepada PDF dalam pelayar: halaman A5, teks Latin dan Cyrillic boleh dipilih, nota di akhir. Percuma, tanpa muat naik, luar talian.",
+  "h1": "Tukar FB2 kepada PDF",
+  "lead": "Tukar buku FB2 kepada PDF yang boleh dibuka pada sebarang peranti dan dicetak dengan halaman A5 tetap.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa tukar FB2 kepada PDF",
+    "text": "Hanya sedikit program di luar aplikasi e-buku membuka FB2. PDF dibuka di mana-mana, mengekalkan halaman apabila dicetak dan mudah dihantar kepada orang yang tiada pembaca e-buku."
+  },
+  "steps": [
+    {
+      "title": "Pilih FB2 anda",
+      "text": "Tekan **Buka E-buku** pada halaman ini, kemudian pilih fail `.fb2`, atau seret dan lepaskannya pada tetingkap GladOffice. Nyahzip `.fb2.zip` dahulu dalam [aplikasi Arkib](apps/archive)."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih Fail › Simpan Sebagai dan pilih **Dokumen PDF (.pdf)**."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Simpan PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap seksyen sebagai bab pada halaman baharu, dengan tajuk, epigraf dan puisinya."
+    },
+    {
+      "text": "Nota, sebagai bahagian tersendiri di akhir."
+    },
+    {
+      "text": "Imej yang disimpan dalam FB2."
+    },
+    {
+      "text": "Teks boleh pilih dalam Carlito, fon yang mempunyai huruf Latin, Greek dan Cyrillic."
+    },
+    {
+      "text": "Tajuk, pengarang dan bahasa dalam sifat PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman ialah A5, hitam atas putih. Perenggan dipindahkan sepenuhnya ke halaman seterusnya dan bukannya dipecahkan, kecuali jika lebih tinggi daripada satu halaman."
+    },
+    {
+      "text": "Anotasi, genre dan butiran lain daripada blok tajuk FB2 tidak dicetak."
+    },
+    {
+      "text": "Rujukan nota tidak boleh diklik dalam PDF dan tiada penanda buku PDF."
+    },
+    {
+      "text": "Setiap halaman juga menjadi imej kira-kira 192 dpi, jadi PDF jauh lebih besar daripada FB2."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah teks Cyrillic dipaparkan dengan betul?",
+      "a": "Ya. Halaman kod FB2, seperti windows-1251, dibaca daripada baris pertama, dan PDF menggunakan Carlito yang mempunyai huruf Cyrillic."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-epub",
+    "convert/epub-to-pdf",
+    "convert/mobi-to-pdf",
+    "convert/azw3-to-pdf",
+    "formats/fb2",
+    "formats/pdf"
+  ]
+}

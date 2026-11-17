@@ -1,0 +1,75 @@
+{
+  "title": "Converti WebM in GIF gratis nel browser | GladOffice",
+  "description": "Trasforma registrazioni WebM di schermo o browser in GIF cicliche sul dispositivo. 15 fotogrammi al secondo, fino a 480 px. Gratis, senza caricamenti o account.",
+  "h1": "Converti WebM in GIF",
+  "lead": "Trasforma una registrazione WebM in una GIF visualizzata in linea ovunque si mostrino immagini.",
+  "app": "video",
+  "why": {
+    "h2": "Perché convertire WebM in GIF",
+    "text": "I registratori dello schermo basati su browser e quello del browser stesso salvano WebM. Molti sistemi di segnalazione, chat ed editor di documenti mostrano GIF in linea, ma non WebM."
+  },
+  "steps": [
+    {
+      "title": "Apri il video",
+      "text": "Premi **Apri Video** su questa pagina e scegli il file `.webm`."
+    },
+    {
+      "title": "Lascia misurare la registrazione",
+      "text": "Un WebM da registratore spesso non ha durata nell'intestazione. L'app Video trova la durata prima della riproduzione, per far funzionare sequenza temporale e marcatori."
+    },
+    {
+      "title": "Segna la parte",
+      "text": "Premi **Imposta inizio** e **Imposta fine** attorno ai secondi desiderati nella GIF."
+    },
+    {
+      "title": "Salva come GIF",
+      "text": "Scegli File › Salva con nome, seleziona **GIF animata (.gif)** in Tipo file e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La parte segnata, un fotogramma ogni 1/15 di secondo."
+    },
+    {
+      "text": "I tempi reali, anche quando la frequenza dei fotogrammi varia: i fotogrammi vengono presi in base al tempo, non contati."
+    },
+    {
+      "text": "Le dimensioni dell'immagine, fino a 480 px di larghezza."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le aree trasparenti di un WebM con canale alfa non restano trasparenti; la GIF non ha un colore trasparente."
+    },
+    {
+      "text": "Una registrazione larga oltre 480 px viene ridotta: 1280 × 720 diventa 480 × 270."
+    },
+    {
+      "text": "Ogni fotogramma ha massimo 256 colori."
+    },
+    {
+      "text": "L'audio viene rimosso e la GIF si ripete all'infinito."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF o MP4",
+      "paragraphs": [
+        "Una GIF è più grande della stessa clip video e non ha suono. Se la destinazione accetta video, [Da WebM a MP4](convert/webm-to-mp4) produce un file più piccolo. Scegli GIF per brevi cicli silenziosi da mostrare come immagini."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "formats/webm",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Funziona in ogni browser?",
+      "a": "Sì, in ogni browser che riproduce WebM. GIF animata non richiede un encoder video del browser, quindi è sempre in Salva con nome."
+    }
+  ]
+}

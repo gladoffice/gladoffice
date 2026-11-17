@@ -1,0 +1,64 @@
+{
+  "title": "Ubah ODS ke CSV gratis, lembar OpenDocument ke CSV | GladOffice",
+  "description": "Ekspor lembar spreadsheet OpenDocument (.ods) ke CSV di browser tanpa LibreOffice. Keluaran UTF-8, nilai sesuai tampilan. Gratis, tanpa unggahan.",
+  "h1": "Ubah ODS ke CSV",
+  "lead": "Ambil satu lembar dari `.ods`, seperti tabel data publik, lalu simpan sebagai CSV untuk basis data, skrip, atau program lain.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa mengubah ODS ke CSV",
+    "text": "Badan publik sering menerbitkan tabel sebagai ODS karena merupakan standar terbuka. Alat data, basis data, dan bahasa pemrograman jauh lebih luas membaca CSV daripada ODS."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas ODS",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.ods` ke jendela. Pada kali pertama, konverter spreadsheet diunduh (sekitar 35 MB) dan kotak menampilkan progresnya."
+    },
+    {
+      "title": "Pilih lembar",
+      "text": "Klik tab lembar yang kamu perlukan. CSV memuat satu lembar."
+    },
+    {
+      "title": "Ekspor CSV",
+      "text": "Pilih Berkas › Ekspor CSV… lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap nilai lembar sesuai tampilan, termasuk hasil rumus."
+    },
+    {
+      "text": "Teks dalam bahasa apa pun, ditulis sebagai UTF-8 dengan penanda urutan byte."
+    },
+    {
+      "text": "Pemisah baris dan koma dalam sel, diberi tanda kutip agar setiap sel tetap satu bidang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lembar aktif yang diekspor."
+    },
+    {
+      "text": "Gaya, sel gabungan, komentar, dan grafik bukan bagian dari CSV."
+    },
+    {
+      "text": "Baris diakhiri dengan akhir baris Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "CSV memiliki beberapa baris catatan di atas. Bagaimana menghapusnya?",
+      "a": "Hapus baris tersebut di lembar sebelum mengekspor. Ekspor menulis lembar dari baris pertamanya."
+    },
+    {
+      "q": "Bisakah saya memilih titik koma sebagai pemisah?",
+      "a": "Tidak, Ekspor CSV selalu memakai koma. Berkas › Ekspor TSV… menulis tab."
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xls-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/ods",
+    "formats/csv"
+  ]
+}

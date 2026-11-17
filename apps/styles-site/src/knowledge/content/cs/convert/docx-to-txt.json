@@ -1,0 +1,74 @@
+{
+  "title": "Word DOCX na prostý text TXT zdarma, UTF-8 | GladOffice",
+  "description": "Ulož text Word jako .txt v UTF-8: řádek na odstavec, buňky tabulky oddělené tabulátory, odstranění vynechaná. V prohlížeči.",
+  "h1": "Převod DOCX na TXT",
+  "lead": "Získej z dokumentu Word jen slova. Aplikace Dokument zapíše prostý textový soubor UTF-8.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět DOCX na TXT",
+    "text": "Prostý text otevře každý editor a systém a přijímá jej mnoho formulářů, databází, skriptů, nástrojů na titulky a počítadel slov. Neobsahuje skryté formátování ani metadata."
+  },
+  "steps": [
+    {
+      "title": "Otevři DOCX",
+      "text": "Stiskni **Otevřít Dokument** na této stránce a otevři `.docx` přes Soubor › Otevřít… nebo přetažením do okna."
+    },
+    {
+      "title": "Ulož jako Prostý text",
+      "text": "Zvol Soubor › Uložit jako…. V **Uložit jako typ** vyber Prostý text (.txt). Dialog upozorní, že zůstane jen text a základní struktura."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "Vyber místo uložení. Textový soubor se zapíše jako kopie; karta zůstane na dokumentu Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text každého odstavce, nadpisu a položky seznamu, každý na jednom řádku."
+    },
+    {
+      "text": "Tabulky s jedním řádkem na řádek tabulky a buňkami oddělenými tabulátory pro vložení do tabulkového programu."
+    },
+    {
+      "text": "Konce řádků uvnitř odstavce."
+    },
+    {
+      "text": "Všechna písma jazyků a jazyky v UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Veškeré formátování, obrázky, záhlaví a zápatí zmizí."
+    },
+    {
+      "text": "Sledovaná odstranění se vynechají, takže text vypadá, jako by byly přijaty všechny změny."
+    },
+    {
+      "text": "Odrážky a čísla seznamů se nezapisují jako znaky."
+    },
+    {
+      "text": "Řádky končí LF, koncem řádku Linux a macOS; Notepad v aktuálních Windows jej přečte."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Text s trochou struktury",
+      "paragraphs": [
+        "Chceš-li zachovat nadpisy, seznamy a odkazy jako čitelné značky, ulož Markdown; viz [DOCX na Markdown](convert/docx-to-md). Musí-li zůstat písma a tučný text, ale soubor má být jednoduchý, viz [DOCX na RTF](convert/docx-to-rtf)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jaké kódování používá TXT?",
+      "a": "UTF-8 bez značky pořadí bajtů, které podporuje všechny jazyky. Pro jiné kódování otevři TXT v aplikaci [Kód a text](apps/text) a vyber je v Uložit s kódováním."
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/docx-to-rtf",
+    "convert/docx-to-html",
+    "formats/txt",
+    "formats/docx"
+  ]
+}

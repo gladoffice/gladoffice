@@ -1,0 +1,67 @@
+{
+  "title": "Tukar TIFF kepada JPG percuma dalam pelayar | GladOffice",
+  "description": "Tukar imbasan dan foto TIFF kepada JPG pada peranti anda dalam sebarang pelayar. Halaman terbesar, kualiti pilihan, ketelusan pada putih. Percuma.",
+  "h1": "Tukar TIFF kepada JPG",
+  "lead": "Tukar imbasan dan foto TIFF besar kepada JPG yang boleh dihantar melalui e-mel dan dimuat naik. GladOffice membaca TIFF sendiri.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar TIFF kepada JPG",
+    "text": "Pengimbas, kamera dan aliran kerja cetakan menyimpan TIFF kerana boleh menyimpan imej tanpa kehilangan data. Failnya besar, dan kebanyakan pelayar, perkhidmatan e-mel serta borang muat naik tidak memaparkannya. JPG imej sama jauh lebih kecil dan dibuka di mana-mana."
+  },
+  "steps": [
+    {
+      "title": "Buka TIFF",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.tif` atau `.tiff`. Jika GladOffice dipasang sebagai aplikasi, anda juga boleh membuka TIFF daripada pengurus fail komputer."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, bersama saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Imej halaman terbesar TIFF."
+    },
+    {
+      "text": "TIFF tidak dimampatkan dan dimampatkan LZW daripada program lain boleh dibuka, termasuk yang ditulis oleh ImageMagick."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TIFF berbilang halaman hanya dibuka sebagai halaman terbesarnya. Halaman lain tidak ditukar."
+    },
+    {
+      "text": "Imbasan besar dikecilkan kepada 4096 piksel pada sisi panjang ketika dibuka."
+    },
+    {
+      "text": "TIFF 16 bit dikurangkan kepada 8 bit setiap saluran."
+    },
+    {
+      "text": "Kawasan lut sinar menjadi putih dan JPG kehilangan data pada kualiti pilihan anda."
+    },
+    {
+      "text": "Tag TIFF seperti resolusi (dpi), EXIF dan profil warna tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Berfungsi dalam setiap pelayar",
+      "paragraphs": [
+        "Kebanyakan pelayar tidak boleh memaparkan TIFF, jadi GladOffice membacanya dengan modul TIFF sendiri (UTIF.js), disediakan dari laman GladOffice sendiri. Ia dimuatkan kali pertama anda membuka TIFF dan berjalan di latar belakang, jadi imbasan besar tidak membekukan halaman."
+      ]
+    },
+    {
+      "h2": "Dokumen imbasan berbilang halaman",
+      "paragraphs": [
+        "Aplikasi Imej membuka satu halaman TIFF berbilang halaman. Aplikasi PDF turut menerima TIFF dalam Utama › Gabungkan fail dan membuat satu halaman PDF daripada setiap fail, tetapi ia juga hanya menggunakan halaman terbesar fail."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/png-to-tiff",
+    "convert/jpg-to-pdf",
+    "formats/tiff",
+    "formats/jpg"
+  ]
+}

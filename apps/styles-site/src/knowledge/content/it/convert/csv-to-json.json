@@ -1,0 +1,69 @@
+{
+  "title": "Converti CSV in JSON gratis, senza caricamenti | GladOffice",
+  "description": "Trasforma CSV in record JSON con chiavi dalla riga d’intestazione. Numeri tipizzati, zeri iniziali conservati. Gratis, sul dispositivo, senza account.",
+  "h1": "Converti CSV in JSON",
+  "lead": "Trasforma un file CSV in un array JSON con un oggetto per riga e chiavi ricavate dalla riga d'intestazione.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire CSV in JSON",
+    "text": "Applicazioni web, API e codice JavaScript leggono JSON direttamente, mentre CSV richiede un parser e non ha tipi: ogni cella è testo. In JSON, ogni riga diventa un oggetto con campi nominati e i numeri sono numeri."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo CSV",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… oppure trascina il file `.csv` nella finestra. Un file CSV si apre nell'app Foglio di calcolo, che rileva delimitatore e set di caratteri."
+    },
+    {
+      "title": "Salva come JSON",
+      "text": "Scegli File › Salva con nome… e seleziona **JSON (.json)** nell'elenco **Tipo file**."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Il JSON viene scritto come nuovo file; la scheda resta sul CSV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un oggetto per riga, con le chiavi dalla riga d'intestazione, nell'ordine delle colonne."
+    },
+    {
+      "text": "I numeri come numeri JSON."
+    },
+    {
+      "text": "I codici con zeri iniziali come `007` e gli interi con oltre 15 cifre come testo, per non modificarli."
+    },
+    {
+      "text": "Virgole, virgolette e interruzioni di riga all'interno dei campi tra virgolette."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le celle vuote sono escluse dal loro oggetto, quindi le righe possono avere chiavi diverse. Una riga vuota diventa un oggetto vuoto `{}`."
+    },
+    {
+      "text": "Un'intestazione vuota prende il nome dalla lettera della colonna (`C`), mentre una ripetuta viene numerata (`Name 2`)."
+    },
+    {
+      "text": "Il JSON è rientrato di due spazi e scritto in UTF-8 senza indicatore dell'ordine dei byte."
+    },
+    {
+      "text": "Un foglio il cui JSON supererebbe 64 milioni di caratteri non viene salvato e l'app segnala che il foglio è troppo grande."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "L'alternativa: Codice e testo",
+      "paragraphs": [
+        "Puoi anche convertire il testo stesso. Scegli File › Apri con › Codice e testo, poi File › Salva con nome… e **JSON (.json)**. Codice e testo offre anche YAML e XML.",
+        "Il risultato differisce leggermente. Codice e testo scrive una cella vuota come `null` anziché ometterla e legge `true` e `false` come booleani JSON. Richiede virgole come delimitatori e legge ogni cella dall'aspetto numerico come numero, quindi un ID lungo 16 cifre o più perde le ultime cifre. I codici con zeri iniziali restano testo in entrambe le app."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-json",
+    "formats/csv",
+    "formats/json"
+  ]
+}

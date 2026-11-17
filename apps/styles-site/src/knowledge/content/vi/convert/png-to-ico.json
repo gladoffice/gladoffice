@@ -1,0 +1,78 @@
+{
+  "title": "Đổi PNG sang ICO miễn phí, tạo favicon | GladOffice",
+  "description": "Tạo biểu tượng Windows hoặc favicon ICO từ PNG trên thiết bị, có cỡ 16, 32, 48, 256 px và độ trong suốt. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi PNG sang ICO",
+  "lead": "Chuyển logo hoặc ảnh thành `.ico` cho favicon trang web hoặc biểu tượng Windows.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi PNG sang ICO",
+    "text": "Windows dùng ICO cho biểu tượng chương trình, thư mục, lối tắt; nhiều trang vẫn cung cấp `favicon.ico`. Một ICO chứa cùng biểu tượng ở nhiều cỡ để mỗi nơi hiển thị cỡ phù hợp."
+  },
+  "steps": [
+    {
+      "title": "Mở PNG",
+      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
+    },
+    {
+      "title": "Làm vuông nếu muốn",
+      "text": "Biểu tượng là hình vuông. Dùng Cắt với **Tỷ lệ khung hình** 1:1 để chọn phần muốn; nếu không, toàn ảnh co vừa ô vuông."
+    },
+    {
+      "title": "Lưu thành ICO",
+      "text": "Chọn Tệp › Lưu thành…, chọn **Biểu tượng Windows (.ico)** trong **Lưu dưới dạng** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Độ trong suốt: mỗi cỡ trong ICO lưu dạng PNG có kênh alpha."
+    },
+    {
+      "text": "Bốn cỡ trong một tệp: 16, 32, 48 và 256 px."
+    },
+    {
+      "text": "Tỷ lệ ảnh: co vừa mỗi ô vuông, không kéo méo."
+    },
+    {
+      "text": "Chỉnh sửa, gộp mọi lớp hiện vào biểu tượng."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ảnh không vuông có dải trong suốt trên dưới hoặc hai bên."
+    },
+    {
+      "text": "Mỗi cỡ được đổi kích thước chất lượng cao. Chi tiết nhỏ, chữ mảnh mất ở 16 px nên logo đơn giản hiệu quả nhất."
+    },
+    {
+      "text": "Ảnh nhỏ hơn 256 px được phóng cho cỡ 256 px và trông mềm ở đó."
+    },
+    {
+      "text": "Cỡ cố định: không thêm 24, 64, 128 px hay bỏ một cỡ được."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Dùng ICO làm favicon",
+      "paragraphs": [
+        "Đặt tên `favicon.ico`, đưa vào thư mục gốc trang web hoặc trỏ từ các trang bằng liên kết có `rel` là `icon`. Trình duyệt hiện nay cũng nhận PNG làm favicon nhưng nhiều công cụ vẫn tìm `favicon.ico` trước."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ICO có dùng trên Windows cũ không?",
+      "a": "Ảnh lưu dạng PNG trong ICO, Windows Vista trở lên đọc được. Windows XP và chương trình cũ chỉ đọc biểu tượng bitmap có thể không hiện."
+    },
+    {
+      "q": "Tôi có thể mở ICO lại để sửa không?",
+      "a": "Có. Ứng dụng Ảnh mở ICO thành một ảnh, cỡ do trình duyệt chọn. Để sửa, giữ PNG và tạo ICO mới từ đó để bắt đầu với ảnh lớn hơn."
+    }
+  ],
+  "related": [
+    "convert/ico-to-png",
+    "convert/png-to-bmp",
+    "convert/svg-to-png",
+    "formats/png",
+    "formats/ico"
+  ]
+}

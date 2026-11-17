@@ -1,0 +1,75 @@
+{
+  "title": "YAML do TOML zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeď YAML na tabulky TOML v prohlížeči. Zdarma, bez nahrávání. Jak se zpracují kotvy, null, data, komentáře a vícedokumentové soubory.",
+  "h1": "Převod YAML na TOML",
+  "lead": "Přenes nastavení z YAML do TOML, například když nástroj změní konfigurační formát. Mapy se změní na tabulky TOML.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převádět YAML na TOML",
+    "text": "Některé nástroje přijímají oba formáty a některé projekty přecházejí z YAML na TOML, protože TOML méně překvapuje: odsazení nemění význam a každá hodnota má výslovný typ."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor YAML",
+      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.yaml` nebo `.yml`, nebo ho přetáhni do okna."
+    },
+    {
+      "title": "Ulož jako TOML",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **TOML (.toml)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "TOML se zapíše jako nový soubor; karta zůstane na tvém YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mapy jako oddíly `[table]` a seznamy map jako `[[array of tables]]`."
+    },
+    {
+      "text": "Řetězce, čísla, booleovské hodnoty a seznamy."
+    },
+    {
+      "text": "Vyřešené kotvy a aliasy: každý alias se změní na úplnou kopii hodnoty kotvy."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentáře se ztratí. Přidej je znovu pomocí `#` v souboru TOML."
+    },
+    {
+      "text": "Klíče nastavené na `null` nebo `~` se vynechají, protože TOML nemá null."
+    },
+    {
+      "text": "Data v YAML se čtou jako text, takže se změní na řetězce v uvozovkách, ne na data TOML."
+    },
+    {
+      "text": "V každé tabulce jsou nejprve prosté hodnoty a až po nich podtabulky, takže klíče mohou změnit pořadí."
+    },
+    {
+      "text": "Soubor s více dokumenty oddělenými `---` se nepřevede."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "YAML, které nelze převést do TOML",
+      "paragraphs": [
+        "TOML potřebuje tabulku na nejvyšší úrovni. YAML se seznamem na nejvyšší úrovni, například `- one` a `- two`, nelze zapsat jako TOML: nic se neuloží a stavový řádek zobrazí `Neuloženo jako TOML: TOML vyžaduje objekt na nejvyšší úrovni.`"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Co se stane, když můj YAML obsahuje chybu?",
+      "a": "Nic se nezapíše. Stavový řádek zobrazí `Neuloženo jako TOML:` a zprávu parseru s řádkem."
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "title": "Tukar PowerPoint kepada edaran Word percuma | GladOffice",
+  "description": "Eksport PPTX sebagai Word dengan imej setiap slaid di sebelah nota pembentang. Percuma dalam pelayar, tanpa muat naik. Kandungan dan batas edaran.",
+  "h1": "Tukar PPTX kepada edaran Word",
+  "lead": "Buat dokumen Word daripada persembahan: jadual dengan imej setiap slaid dan nota pembentangnya di sebelah.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa tukar PowerPoint kepada Word",
+    "text": "Edaran membolehkan pendengar mengikuti ceramah dan mencatat nota. Fail Word mudah dicetak, diulas atau dihantar. Pembentang juga menggunakannya untuk berlatih dengan nota di sebelah setiap slaid."
+  },
+  "steps": [
+    {
+      "title": "Buka persembahan anda",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.pptx`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Pilih Edaran (Word)",
+      "text": "Pilih Fail › Eksport reka bentuk, atau tekan **Eksport** di penjuru kanan atas, kemudian pilih **Edaran (Word)**."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport** dan pilih tempat menyimpan `<name>-handouts.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap slaid mengikut urutan, sebagai satu baris jadual dua lajur dengan sempadan kelabu nipis."
+    },
+    {
+      "text": "Dalam lajur kiri, nombor slaid (\"Slaid 3\") di atas imej slaid selebar 960 piksel, dipaparkan selebar tiga inci."
+    },
+    {
+      "text": "Dalam lajur kanan, nota pembentang slaid, satu perenggan setiap baris."
+    },
+    {
+      "text": "Nama persembahan sebagai tajuk di bahagian atas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Slaid ialah imej. Teksnya tidak boleh disunting, dicari atau disalin dalam Word."
+    },
+    {
+      "text": "Nota pembentang menjadi teks biasa, tanpa tebal, senarai atau pemformatan lain."
+    },
+    {
+      "text": "Slaid tersembunyi disertakan. Animasi dan video ditunjukkan sebagai imej pegun."
+    },
+    {
+      "text": "Seluruh persembahan dieksport: anda tidak boleh memilih julat slaid atau beberapa slaid sebaris."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Edaran atau teks boleh sunting",
+      "paragraphs": [
+        "Eksport ini membuat edaran seperti \"Cipta Edaran dalam Microsoft Word\" di PowerPoint: imej slaid, bukan teks slaid boleh sunting. Untuk fail yang boleh diubah, eksport persembahan sebagai [PDF](convert/pptx-to-pdf) dan tukar PDF kepada Word dalam [aplikasi PDF](apps/pdf), atau kekalkan teks dalam persembahan sendiri.",
+        "Untuk mencetak edaran dengan beberapa slaid sehelai, gunakan Fail › Cetak… dan pilih Edaran dengan 1, 2, 3, 4, 6 atau 9 slaid sehelai."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bagaimana jika slaid tiada nota?",
+      "a": "Barisnya masih mempunyai imej slaid dan sel nota kekal kosong, jadi ada ruang untuk menulis tangan pada cetakan."
+    },
+    {
+      "q": "Mengapa eksport bertanya tentang fon?",
+      "a": "Imej slaid dilukis dengan fon persembahan. Jika sesetengahnya tidak dapat dimuat turun, aplikasi bertanya sama ada mahu mencuba lagi kemudian atau mengeksport dengan fon gantian."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-png",
+    "convert/pdf-to-docx",
+    "formats/pptx",
+    "formats/docx",
+    "apps/slides"
+  ]
+}

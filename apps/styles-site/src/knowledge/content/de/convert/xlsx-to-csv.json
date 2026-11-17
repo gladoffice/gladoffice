@@ -1,0 +1,86 @@
+{
+  "title": "XLSX kostenlos im Browser in CSV umwandeln | GladOffice",
+  "description": "Exportiere ein Excel-Blatt auf deinem Gerät als CSV. UTF-8, das Excel wieder liest, Werte wie angezeigt, ohne Upload oder Konto. Anleitung und Grenzen.",
+  "h1": "XLSX in CSV umwandeln",
+  "lead": "Wandle ein Blatt einer Excel-Arbeitsmappe in eine CSV-Datei um, die Datenbanken, Versandwerkzeuge und Skripte importieren können.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum XLSX in CSV umwandeln?",
+    "text": "Viele Systeme importieren Daten nur als CSV: Datenbanken, Onlineshops, Mailinglisten, Bank- und Buchhaltungswerkzeuge sowie die meisten Programmiersprachen. CSV ist reiner Text, den jedes Programm lesen kann, enthält aber nur eine Wertetabelle und sonst nichts."
+  },
+  "steps": [
+    {
+      "title": "Deine Arbeitsmappe öffnen",
+      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.xlsx`-Datei in das Fenster."
+    },
+    {
+      "title": "Das Blatt wählen",
+      "text": "Klicke auf den Tab des gewünschten Blatts. Eine CSV-Datei enthält ein Blatt; der Export verwendet das aktive."
+    },
+    {
+      "title": "CSV exportieren",
+      "text": "Wähle Datei › CSV exportieren… und den Speicherort für `<workbook name>.csv`. Die Arbeitsmappe bleibt als `.xlsx` geöffnet."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeder Wert, wie das Blatt ihn mit angewendetem Zahlenformat zeigt: Datumswerte, Währungen und Prozentwerte sehen aus wie auf dem Bildschirm."
+    },
+    {
+      "text": "Das Ergebnis jeder Formel, auch wenn das Blatt Formeln statt Ergebnisse anzeigt."
+    },
+    {
+      "text": "Text in jeder Sprache: Die Datei ist UTF-8 mit Byte-Reihenfolgemarkierung, damit Excel sie korrekt liest."
+    },
+    {
+      "text": "Kommas, Anführungszeichen und Zeilenumbrüche innerhalb einer Zelle: Solche Felder werden wie in Excel in Anführungszeichen gesetzt."
+    },
+    {
+      "text": "Die Arbeitsmappe selbst, die durch den Export nicht verändert wird."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nur das aktive Blatt wird exportiert. Bei mehreren Blättern nennt die Statusmeldung das geschriebene Blatt."
+    },
+    {
+      "text": "Formeln werden zu ihren Ergebnissen; Formatierung, verbundene Zellen, Diagramme und Bilder entfallen."
+    },
+    {
+      "text": "Das Trennzeichen ist immer ein Komma, und Zeilen enden mit Windows-Zeilenenden (CRLF)."
+    },
+    {
+      "text": "Ein Blatt mit über 64 Millionen Textzeichen ist zu groß für den Export; die App weist darauf hin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "CSV exportieren oder Speichern unter",
+      "paragraphs": [
+        "Datei › CSV exportieren… schreibt eine Kopie und lässt deine `.xlsx` geöffnet, damit du an der Arbeitsmappe weiterarbeiten kannst. Es fragt nicht zuerst wegen verlorener Formeln nach, da der Menüpunkt bereits CSV nennt.",
+        "Eine als `.csv` geöffnete Datei verhält sich anders: Speichern schreibt wieder CSV, und die App warnt, wenn die Arbeitsmappe inzwischen mehr als Werte enthält. Siehe [CSV in XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich eine CSV mit Semikolons statt Kommas erhalten?",
+      "a": "CSV exportieren verwendet immer Kommas. In Programmen, die Semikolons erwarten, lässt sich das Trennzeichen meist beim Import angeben. Wenn Tabulatoren passen, verwende stattdessen Datei › TSV exportieren…."
+    },
+    {
+      "q": "Warum sehen meine Datumswerte oder Zahlen in der CSV anders aus?",
+      "a": "Sie sollten wie auf dem Bildschirm aussehen, da der Export den angezeigten Text schreibt. Ein als `1,234.50` angezeigter Wert wird als `\"1,234.50\"` geschrieben. Stelle zuerst ein einfaches Zahlenformat ein, wenn das andere Programm rohe Zahlen benötigt."
+    },
+    {
+      "q": "Warum ist CSV exportieren bei einer großen Arbeitsmappe noch nicht bereit?",
+      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Der Export wartet, bis die ganze Arbeitsmappe geladen ist, und informiert dich, wenn du es früher versuchst."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

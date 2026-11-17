@@ -1,0 +1,89 @@
+{
+  "title": "PowerPoint do HTML zdarma, bez nahrávání, offline | GladOffice",
+  "description": "Převeď PPTX na jeden soubor HTML, který přehraje snímky v každém prohlížeči s animacemi a přechody. Zdarma, bez nahrávání a účtu. Postup a klávesy.",
+  "h1": "Převést PowerPoint do HTML",
+  "lead": "Vytvoř webovou stránku, která předvede prezentaci v každém prohlížeči s animacemi a přechody a nepotřebuje prezentační software.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převést prezentaci do HTML",
+    "text": "Soubor HTML se otevře v každém prohlížeči na každém zařízení. Můžeš ho dát na web, intranet či výukovou platformu nebo poslat jako jediný soubor, který sám prezentuje."
+  },
+  "steps": [
+    {
+      "title": "Otevři prezentaci",
+      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber prezentaci."
+    },
+    {
+      "title": "Vyber HTML",
+      "text": "Zvol Soubor › Exportovat návrh a vyber **HTML** (Prezentace s animacemi). Pro prezentaci je vybraný **Jeden soubor HTML**; pokud chceš samostatné soubory, zvol **Složka webu (.zip)**."
+    },
+    {
+      "title": "Exportuj",
+      "text": "Stiskni **Exportovat** a zvol místo uložení. Pro předvádění otevři soubor v prohlížeči."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý snímek s animacemi, postupným odhalováním a přechody i se zvuky, které je doprovázejí."
+    },
+    {
+      "text": "Písma, obrázky a videoklipy uložené uvnitř jediného souboru, takže funguje offline i na jiném počítači."
+    },
+    {
+      "text": "Odkazy na jiné snímky a weby."
+    },
+    {
+      "text": "Jazyk textu snímků deklarovaný pro čtečky obrazovky a vyhledávače."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Morfing se mimo vlastní předvádění editoru přehraje jako prolínání."
+    },
+    {
+      "text": "Stránka ukazuje vždy jeden snímek na černém pozadí, přizpůsobený oknu, s tenkým ukazatelem průběhu."
+    },
+    {
+      "text": "Jediný soubor s videi může být velký, protože obsahuje všechno."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Předvádění souboru HTML",
+      "list": [
+        {
+          "text": "Další snímek: šipka vpravo, Space, Page Down, Enter nebo kliknutí vpravo na stránce."
+        },
+        {
+          "text": "Předchozí snímek: šipka vlevo, Page Up, Backspace nebo kliknutí vlevo na stránce."
+        },
+        {
+          "text": "První a poslední snímek: Home a End. Celá obrazovka: F."
+        },
+        {
+          "text": "Na telefonu či tabletu přejeď vlevo nebo vpravo."
+        },
+        {
+          "text": "Přidej k adrese `#5`, aby se začalo snímkem 5."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jaký je rozdíl mezi jedním souborem a složkou webu?",
+      "a": "Jeden soubor obsahuje vše v jediném `.html`. Složka je ZIP s `index.html`, CSS, skripty, písmy a obrázky jako samostatnými soubory, což usnadňuje úpravy."
+    },
+    {
+      "q": "Respektují animace omezení pohybu?",
+      "a": "Ve výchozím nastavení ano. Exportovaná stránka čte nastavení pohybu diváka a při požadavku na omezení zobrazuje méně pohybu."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

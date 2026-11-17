@@ -1,0 +1,58 @@
+{
+  "title": "免费将JPG转为WebP，加快网页加载 | GladOffice",
+  "description": "在本机将JPG照片转换为网站用WebP。相近观感下通常更小，质量可选。免费，无需上传或账号。了解常见问题。",
+  "h1": "JPG转WebP",
+  "lead": "为照片制作WebP版本，用于网站或网店。",
+  "app": "image",
+  "why": {
+    "h2": "为什么将JPG转为WebP",
+    "text": "相近观感下，WebP通常比JPG小，使页面加载更快。所有当前浏览器都能显示WebP，大多数网站构建器和内容系统也接受。"
+  },
+  "steps": [
+    {
+      "title": "打开JPG",
+      "text": "点击本页的**打开图像**，然后选择文件 › 打开…，选取`.jpg`文件。如果网页需要其他形状，可现在裁剪。"
+    },
+    {
+      "title": "另存为WebP",
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**WebP图像（.webp）**。**质量**对话框提供1至100的滑块，初始值为90，并显示生成的文件大小。点击**确定**，然后选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "按所选质量保留照片外观。"
+    },
+    {
+      "text": "保存前所作的裁剪、修饰或添加的文字。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP采用有损压缩，照片会再次压缩，因此进一步损失少量细节。"
+    },
+    {
+      "text": "文件由浏览器内置WebP编码器写入，Chrome、Edge和Firefox都有。Safari没有，生成的文件会是使用`.webp`名称的PNG数据，因此请用其他浏览器完成此转换。"
+    },
+    {
+      "text": "不复制照片的EXIF数据（拍摄日期、相机、位置），这些信息也不会出现在你的网站上。"
+    },
+    {
+      "text": "长边超过4096像素的照片会在打开时缩小到4096。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "网页选WebP还是AVIF",
+      "paragraphs": [
+        "AVIF通常比WebP更小，当前浏览器也能显示，但保存更慢，支持打开的程序更少。参阅[JPG转AVIF](convert/jpg-to-avif)。如果其他程序也需要打开文件，WebP更稳妥。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-webp",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/webp",
+    "formats/jpg"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Tukar PNG kepada WebP percuma, kekalkan ketelusan | GladOffice",
+  "description": "Tukar grafik PNG kepada WebP lebih kecil pada peranti anda. Ketelusan kekal, mampatan berkehilangan pada kualiti pilihan anda. Percuma, tanpa akaun.",
+  "h1": "Tukar PNG kepada WebP",
+  "lead": "Kecilkan imej PNG untuk web sambil mengekalkan latar lut sinarnya.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar PNG kepada WebP",
+    "text": "Fail PNG bagi foto dan grafik besar mempunyai saiz besar. WebP mengekalkan ketelusan seperti PNG tetapi biasanya menghasilkan fail jauh lebih kecil, jadi halaman dengan banyak imej dimuatkan lebih cepat."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.png`."
+    },
+    {
+      "title": "Simpan sebagai WebP",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej WebP (.webp)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, bersama saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ketelusan: piksel lut sinar dan separa lut sinar kekal lut sinar."
+    },
+    {
+      "text": "Semua lapisan yang kelihatan, diratakan menjadi satu imej."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP ditulis dengan kehilangan data pada kualiti pilihan anda, bukan tanpa kehilangan. Teks halus dan garis nipis mungkin sedikit kabur."
+    },
+    {
+      "text": "Pengekod WebP pelayar anda sendiri menulis fail. Chrome, Edge dan Firefox mempunyainya. Safari tiada: di situ fail ialah data PNG dengan nama `.webp`, jadi gunakan pelayar lain untuk penukaran ini."
+    },
+    {
+      "text": "PNG 16 bit disimpan dengan 8 bit setiap saluran, iaitu had WebP."
+    },
+    {
+      "text": "Teks yang disimpan dalam PNG (tajuk, pengarang, perisian) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Aplikasi Imej menulis WebP berkehilangan",
+      "paragraphs": [
+        "WebP mempunyai mod tanpa kehilangan data, tetapi aplikasi Imej menulis WebP berkehilangan. Untuk tangkap layar teks dan seni piksel yang mesti kekal tepat, simpan PNG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa WebP saya lebih besar daripada PNG?",
+      "a": "Ini boleh berlaku pada grafik kecil dan rata seperti ikon dengan sedikit warna, yang sudah disimpan dengan baik oleh PNG. Kekalkan PNG dalam keadaan itu."
+    },
+    {
+      "q": "Bolehkah saya mengecilkan saiz piksel sebelum menukar?",
+      "a": "Ya. Pilih Imej › Saiz imej… dan tetapkan lebar dan tinggi dalam piksel atau peratus, kemudian simpan sebagai WebP. Anda juga boleh memangkasnya."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-webp",
+    "convert/webp-to-png",
+    "convert/png-to-avif",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/webp"
+  ]
+}

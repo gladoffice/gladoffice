@@ -1,0 +1,68 @@
+{
+  "title": "Convierte AAC a MP3 gratis, sin subir archivos | GladOffice",
+  "description": "Convierte un flujo .aac a MP3 en tu dispositivo, estéreo a 192 kbit/s. Gratis, sin subidas ni cuenta. Qué cambia y respuestas a tus dudas.",
+  "h1": "Convierte AAC a MP3",
+  "lead": "Convierte un `.aac` sin contenedor de una grabadora, emisión o herramienta de vídeo en un MP3 que suene en cualquier dispositivo.",
+  "app": "audio",
+  "why": {
+    "h2": "Por qué convertir AAC a MP3",
+    "text": "Un `.aac` sin contenedor es solo sonido AAC. Algunos reproductores, editores y sitios no lo aceptan y tiene poco espacio para etiquetas. Una copia MP3 se reproduce casi en todas partes."
+  },
+  "steps": [
+    {
+      "title": "Abre tu AAC",
+      "text": "Pulsa **Abrir Audio** en esta página, elige Archivo › Abrir… y selecciona el `.aac`."
+    },
+    {
+      "title": "Guarda como MP3",
+      "text": "Elige Archivo › Guardar como, selecciona **Audio MP3 (.mp3)** en Tipo y guarda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La duración completa del sonido."
+    },
+    {
+      "text": "Los canales estéreo."
+    },
+    {
+      "text": "Tus ediciones, mezcladas de todas las pistas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC se descodifica y vuelve a codificar como MP3 a 192 kbit/s: una segunda etapa con pérdidas."
+    },
+    {
+      "text": "MP3 queda a 32, 44.1 o 48 kHz; otras frecuencias se remuestrean a 48 kHz."
+    },
+    {
+      "text": "Un flujo mono pasa a MP3 estéreo con el mismo sonido en ambos canales."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar AAC tal como está",
+      "paragraphs": [
+        "Audio no escribe `.aac` sin contenedor. Si editas AAC y pulsas Guardar, pasa a WAV del mismo nombre y el original queda intacto. Para conservar AAC, guarda como **Audio M4A, AAC** en un navegador que codifique AAC."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿AAC es mejor que MP3?",
+      "a": "A igual tasa de bits, AAC suele sonar mejor. Convierte a MP3 si un dispositivo o programa lo necesita, no para mejorar calidad."
+    },
+    {
+      "q": "¿Se conservan etiquetas?",
+      "a": "No. El MP3 que escribe Audio no tiene etiquetas."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/opus-to-mp3",
+    "convert/wav-to-mp3",
+    "formats/aac",
+    "formats/mp3"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "XLSX do ODS zdarma, OpenDocument bez nahrávání | GladOffice",
+  "description": "Ulož Excel jako tabulku OpenDocument (.ods) pro LibreOffice či požadavek ODF. Běží v prohlížeči přes LibreOffice, bez nahrávání.",
+  "h1": "Převod XLSX na ODS",
+  "lead": "Ulož sešit Excel v otevřeném formátu OpenDocument. LibreOffice sestavený pro web zapíše soubor `.ods`.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět XLSX na ODS",
+    "text": "ODS je tabulkový formát OpenDocument, standard ISO a výchozí formát LibreOffice Calc. Některé vlády, školy a veřejná výběrová řízení vyžadují soubory OpenDocument a uživatelé LibreOffice dostanou nejlepší výsledek v jeho vlastním formátu."
+  },
+  "steps": [
+    {
+      "title": "Otevři sešit",
+      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna."
+    },
+    {
+      "title": "V nabídce Uložit jako vyber ODS",
+      "text": "Zvol Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyber Tabulka OpenDocument (.ods). Dialog uvádí, že tento formát zapisuje převodník dokumentů."
+    },
+    {
+      "title": "Ulož soubor",
+      "text": "Vyber místo uložení. Poprvé se stáhne převodník (přibližně 35 MB). Karta potom pracuje s `.ods` a Uložit dál zapisuje `.ods`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny listy, jejich hodnoty a vzorce."
+    },
+    {
+      "text": "Formátování buněk převedené LibreOffice do vlastního formátu."
+    },
+    {
+      "text": "Původní `.xlsx`, které zůstane beze změny."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Některé formátování se může změnit: dialog Uložit jako to uvádí u každého formátu zapisovaného převodníkem."
+    },
+    {
+      "text": "Funkce Excelu, které LibreOffice nemá, například některé novější funkce vzorců, se nemusí zachovat."
+    },
+    {
+      "text": "Převodník zatím nevypisuje, co nedokázal přenést."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Když ODS není v seznamu",
+      "paragraphs": [
+        "Aplikace nabízí `.ods` jen tehdy, když ho převodník na této stránce umí zapsat; ověřuje to při otevírání sešitu. Stránka poskytovaná bez převodníku nebo prohlížeč, který ho neumí spustit, nabízí jen `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xlsx-to-xls",
+    "convert/xlsx-to-pdf",
+    "formats/ods",
+    "formats/xlsx"
+  ]
+}

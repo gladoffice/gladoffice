@@ -1,0 +1,82 @@
+{
+  "title": "Đổi Word sang PDF miễn phí, dùng ngoại tuyến | GladOffice",
+  "description": "Đổi DOCX, DOC, ODT hoặc RTF sang PDF trong trình duyệt. Miễn phí, không tải lên hay tài khoản. Giữ khổ trang, đầu trang, bảng, liên kết và chữ chọn được.",
+  "h1": "Đổi Word sang PDF",
+  "lead": "**Chuyển đổi tài liệu.** Chuyển DOCX thành PDF trông như nhau trên mọi thiết bị, có văn bản chọn được và liên kết hoạt động.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao gửi PDF thay cho Word?",
+    "text": "Word có thể trông khác trên máy người nhận: thiếu phông, phiên bản Word khác hoặc ứng dụng điện thoại làm dịch dòng và trang. PDF cố định mọi trang nên CV, hóa đơn hay hợp đồng đến đúng như bạn tạo. PDF cũng mở ở mọi nơi không cần Word, khó bị sửa nhầm hơn và là định dạng nhiều biểu mẫu đăng ký, tòa án, nhà in yêu cầu."
+  },
+  "steps": [
+    {
+      "title": "Mở tài liệu Word",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn **Tệp › Mở** hoặc thả `.docx` lên trang. Tệp mở với bố trí trang như khi in. Thực hiện các sửa đổi cuối lúc này."
+    },
+    {
+      "title": "Xuất thành PDF",
+      "text": "Chọn **Tệp › Xuất PDF**. GladOffice dàn từng trang và ghi PDF; tài liệu 40 trang mất vài giây trên máy đời mới."
+    },
+    {
+      "title": "Lưu PDF",
+      "text": "Chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Khổ trang và hướng** theo từng phần: phần ngang vẫn nằm ngang trong cùng tệp."
+    },
+    {
+      "text": "**Lề, cột, màu trang và đường viền** theo bố trí."
+    },
+    {
+      "text": "**Đầu trang, chân trang và số trang**, kể cả trang đầu và trang chẵn khác nhau."
+    },
+    {
+      "text": "**Bảng, ảnh, hình dạng và hình mờ.**"
+    },
+    {
+      "text": "**Phương trình**, vẽ bằng phông toán đầy đủ."
+    },
+    {
+      "text": "**Văn bản thật**, chọn và tìm kiếm được, dùng phông tài liệu hoặc phông gần tương đương (nêu trong thông báo xuất)."
+    },
+    {
+      "text": "**Liên kết web và email** vẫn bấm được."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Hình minh họa và hình dạng** được vẽ vào ảnh trang ở 192 dpi dưới lớp chữ thật: nét trên màn hình và bản in nhưng không phóng vô hạn được."
+    },
+    {
+      "text": "**Phân trang** có thể khác Word: ứng dụng Tài liệu tự dàn nên tài liệu dài có bố trí đặc biệt có thể ngắt dòng hoặc trang ở vị trí khác."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nhiều tài liệu thành một PDF",
+      "paragraphs": [
+        "Dùng **Kết hợp tệp** trong [ứng dụng PDF](apps/pdf): thêm Word, PDF, ảnh, bảng tính và trang chiếu, sắp thứ tự rồi tạo một PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao PDF lớn hơn bản Word tạo?",
+      "a": "GladOffice vẽ mỗi trang thành ảnh độ phân giải cao (192 dpi) rồi đặt văn bản thật lên trên. Cách này giữ trang đúng như bố trí trên màn hình trong mọi trình duyệt, nhưng trang nhiều hình chiếm chỗ hơn PDF vectơ thuần. Nếu cần giảm dung lượng, mở PDF trong [ứng dụng PDF](apps/pdf) và dùng **Nén**."
+    },
+    {
+      "q": "Phông chữ có hiển thị đúng không?",
+      "a": "Với phông Microsoft phổ biến, GladOffice dùng phông miễn phí có cùng độ rộng chữ (ví dụ Carlito thay Calibri), nên dòng và trang ngắt cùng chỗ. Phông không có bản tương ứng được thay bằng phông giống, được nêu khi xuất. Trong Chrome và Edge, bạn có thể cho GladOffice dùng phông đã cài trên máy."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/xlsx-to-pdf",
+    "convert/pptx-to-pdf",
+    "convert/docx-to-epub",
+    "convert/md-to-pdf",
+    "apps/pdf"
+  ]
+}

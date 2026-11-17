@@ -1,0 +1,67 @@
+{
+  "title": "Đổi STL sang GLB miễn phí, không tải lên | GladOffice",
+  "description": "Đổi lưới STL thành GLB cho web, AR hoặc engine trò chơi ngay trên thiết bị. Xem mô hình trước, giữ mọi tam giác. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi STL sang GLB",
+  "lead": "Tạo GLB từ tệp in 3D để trang web, trình xem AR và engine trò chơi có thể hiển thị.",
+  "app": "model",
+  "why": {
+    "h2": "Vì sao nên đổi STL sang GLB",
+    "text": "STL dành cho máy in 3D. Trình xem 3D trên web, AR trên điện thoại và engine trò chơi tải glTF, còn GLB là dạng một tệp của nó. Chuyển đổi giúp bạn hiển thị chi tiết có thể in trên trang web hoặc trong cảnh."
+  },
+  "steps": [
+    {
+      "title": "Chọn STL",
+      "text": "Nhấn **Mở Mô hình 3D** trên trang này, rồi chọn tệp `.stl` dạng nhị phân hoặc văn bản. Xoay mô hình và kiểm tra kích thước, số tam giác bên dưới."
+    },
+    {
+      "title": "Lưu thành GLB",
+      "text": "Chọn Tệp › Lưu thành, chọn **Mô hình 3D nhị phân glTF (.glb)** dưới Lưu dưới dạng, rồi chọn nơi lưu. Thẻ vẫn ở STL của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi tam giác, ở chính xác cùng tọa độ."
+    },
+    {
+      "text": "Các pháp tuyến cho biết hướng của từng mặt."
+    },
+    {
+      "text": "Màu sắc khi STL nhị phân chứa màu, dưới dạng màu đỉnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kích thước không được chuyển đổi. Số trong STL thường tính bằng mili mét, còn glTF đọc là mét, nên chi tiết 120 mm dài 120 m trong GLB. Hãy thu nhỏ theo hệ số 0.001 trong chương trình sử dụng tệp."
+    },
+    {
+      "text": "GLB nhận vật liệu xám đơn giản mà trình xem hiển thị: xám nhạt, lì, nhìn thấy từ cả hai phía."
+    },
+    {
+      "text": "Toàn bộ STL thành một lưới. STL không có bộ phận hay tên để giữ lại."
+    },
+    {
+      "text": "Tắt **Khung dây** trước khi lưu: khi bật, GLB được ghi thành đường thay vì bề mặt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sửa tỷ lệ tại nơi dùng GLB",
+      "paragraphs": [
+        "Ứng dụng Mô hình 3D ghi nguyên các giá trị số. Trong trình xem web, ứng dụng AR hoặc engine trò chơi, đặt tỷ lệ mô hình thành 0.001 nếu STL dùng mili mét, hoặc 0.01 nếu dùng xăng ti mét. Dòng kích thước trong ứng dụng Mô hình 3D hiển thị các số mà tệp chứa, giúp bạn xác định đơn vị."
+      ]
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/stl",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "GLB có nhỏ hơn STL không?",
+      "a": "So với STL văn bản thì có: GLB lưu số ở dạng nhị phân. So với STL nhị phân, GLB lớn hơn một chút vì lưu pháp tuyến cho mỗi góc tam giác, trong khi STL lưu một pháp tuyến mỗi tam giác."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Converta WebP em PDF grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme WebP salvo de sites em PDF no dispositivo. Uma imagem por página, sem compressão extra, ajustada ou em A4/Carta. Grátis, sem envio.",
+  "h1": "Converta WebP em PDF",
+  "lead": "Coloque imagens WebP, como as salvas de páginas web, em um PDF para imprimir, enviar ou carregar.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por que converter WebP em PDF",
+    "text": "Muitos sites fornecem imagens em WebP, então uma imagem salva de uma página costuma terminar em `.webp`. Formulários de envio, serviços de impressão e programas antigos costumam recusar WebP, mas aceitam PDF."
+  },
+  "steps": [
+    {
+      "title": "Abra Combinar arquivos",
+      "text": "Pressione **Abrir PDF** nesta página e escolha Página inicial › Combinar arquivos. A caixa de diálogo Combinar arquivos em um PDF abre. Remova da lista o PDF aberto se não quiser incluí-lo."
+    },
+    {
+      "title": "Adicione os arquivos WebP",
+      "text": "Pressione **Adicionar arquivos…** ou arraste os `.webp` para a caixa de diálogo. Coloque as linhas em ordem."
+    },
+    {
+      "title": "Escolha o tamanho de página",
+      "text": "Em Imagens, escolha **Ajustar à imagem**, **A4** ou **Carta**."
+    },
+    {
+      "title": "Crie e salve",
+      "text": "Pressione **Criar PDF** e escolha Arquivo › Salvar na nova aba."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A imagem como o navegador exibe, no tamanho completo em pixels."
+    },
+    {
+      "text": "Os pixels decodificados entram no PDF sem compressão JPEG, então não há perda adicional."
+    },
+    {
+      "text": "WebPs com e sem perdas funcionam."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP animado gera uma página estática: o navegador fornece um único quadro."
+    },
+    {
+      "text": "WebP com perdas mantém o leve desfoque que já tinha; converter não recupera detalhes."
+    },
+    {
+      "text": "Com **Ajustar à imagem**, o tamanho de página usa 96 pixels por polegada."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quais navegadores convertem WebP em PDF?",
+      "a": "Versões atuais de Chrome, Edge, Firefox e Safari decodificam WebP, então a conversão funciona em todos."
+    },
+    {
+      "q": "Posso misturar WebP com JPG e PNG em um PDF?",
+      "a": "Sim. Combinar arquivos aceita imagens PNG, JPEG, GIF, BMP e WebP juntas, além de PDFs e arquivos Office."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/png-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/webp",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

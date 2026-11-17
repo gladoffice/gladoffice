@@ -1,0 +1,67 @@
+{
+  "title": "Convertir CSV en TSV gratuitement, sans envoi | GladOffice",
+  "description": "Transformez un CSV à virgules ou points-virgules en TSV à tabulations. Champs entre guillemets bien interprétés, sortie UTF-8. Gratuit, sans compte.",
+  "h1": "Convertir CSV en TSV",
+  "lead": "Créez une copie d’un CSV séparée par des tabulations pour les outils qui les exigent ou les données contenant beaucoup de virgules.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir CSV en TSV",
+    "text": "Les tabulations sont rares dans les données : le TSV exige donc peu de guillemets. Il est ainsi plus facile à coller dans un tableur, à lire dans un terminal ou à charger dans des bases et scripts qui découpent les lignes aux tabulations."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le CSV",
+      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.csv` dans la fenêtre. Virgules, points-virgules ou tabulations sont détectés, et les champs entre guillemets sont interprétés."
+    },
+    {
+      "title": "Vérifiez les colonnes",
+      "text": "Vérifiez que chaque champ occupe sa colonne. Si la détection est incorrecte, une première ligne `sep=;` impose le séparateur."
+    },
+    {
+      "title": "Exportez le TSV",
+      "text": "Choisissez Fichier › Exporter en TSV… et sélectionnez l’emplacement de `<name>.tsv`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les lignes et tous les champs, dans le même ordre."
+    },
+    {
+      "text": "Les virgules dans les champs, qui n’exigent plus de guillemets."
+    },
+    {
+      "text": "Le texte dans tout jeu de caractères, réécrit en UTF-8 avec une marque d’ordre des octets."
+    },
+    {
+      "text": "Les zéros initiaux et longs identifiants, lus comme du texte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le séparateur devient une tabulation, que le CSV utilise des virgules ou des points-virgules."
+    },
+    {
+      "text": "Un champ contenant une tabulation, un guillemet ou un saut de ligne reste entre guillemets, comme en CSV ; certains lecteurs TSV simples ne les prévoient pas."
+    },
+    {
+      "text": "Les lignes se terminent par des fins de ligne Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je continuer à travailler sur le TSV ensuite ?",
+      "a": "Oui. Ouvrez le fichier `.tsv` ; Enregistrer l’écrit de nouveau en TSV."
+    },
+    {
+      "q": "Quelle taille de CSV puis-je convertir ?",
+      "a": "Jusqu’à 1,048,576 lignes à l’ouverture. Le texte exporté peut atteindre 64 millions de caractères."
+    }
+  ],
+  "related": [
+    "convert/tsv-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/csv",
+    "formats/tsv"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Converta MOV em MP4 grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme MOV do iPhone e Mac em MP4 no dispositivo. Ao salvar o vídeo inteiro, a imagem é copiada, não recodificada. Grátis, sem envio nem conta.",
+  "h1": "Converta MOV em MP4",
+  "lead": "Salve um QuickTime MOV como MP4 que mais apps e sites aceitam.",
+  "app": "video",
+  "why": {
+    "h2": "Por que converter MOV em MP4",
+    "text": "iPhones e o gravador de tela do Mac salvam vídeo como MOV. MP4 contém os mesmos tipos de vídeo, mas mais programas, celulares e formulários de envio aceitam a extensão `.mp4`."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu MOV",
+      "text": "Pressione **Abrir Vídeo** nesta página e selecione o arquivo `.mov`. Ele abre e reproduz no app Vídeo. Você também pode arrastá-lo para a janela do GladOffice."
+    },
+    {
+      "title": "Marque uma parte se quiser",
+      "text": "Para manter só uma parte, pressione **Definir início** e **Definir fim** nos momentos certos. Sem uma parte marcada, o vídeo inteiro é salvo."
+    },
+    {
+      "title": "Salve como MP4",
+      "text": "Escolha Arquivo › Salvar como, selecione **Vídeo MP4 (.mp4)** em Tipo e escolha onde salvar. A aba continua no seu MOV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "O tamanho da imagem do vídeo."
+    },
+    {
+      "text": "Ao salvar o vídeo inteiro: a imagem H.264 ou H.265 e o som AAC, copiados como estão, sem perdas."
+    },
+    {
+      "text": "A faixa de som, copiada ou recodificada para caber em MP4."
+    },
+    {
+      "text": "A duração do vídeo ou da parte marcada."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Uma parte que não começa exatamente em um quadro-chave é recodificada como H.264, o que perde um pouco de qualidade."
+    },
+    {
+      "text": "Em um navegador sem WebCodecs, o vídeo é gravado enquanto reproduz: salvar leva o mesmo tempo do vídeo, e a imagem é recodificada."
+    },
+    {
+      "text": "Um MOV H.265 (HEVC) continua H.265 no MP4, então só reproduz onde H.265 reproduz."
+    },
+    {
+      "text": "MP4 só é oferecido quando o navegador pode codificar H.264, mesmo quando a imagem é copiada."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O MOV precisa reproduzir primeiro",
+      "paragraphs": [
+        "O app Vídeo converte o que o navegador pode reproduzir. Um MOV com codec que o navegador não decodifica, como H.265 em alguns navegadores ou Apple ProRes, mostra \"Este vídeo não pode ser reproduzido neste navegador\" e não pode ser convertido ali. Tente o mesmo arquivo em outro navegador ou no dispositivo que o gravou."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que MP4 não aparece na lista Salvar como?",
+      "a": "O navegador não tem codificador H.264 que a página possa usar. O app Vídeo verifica isso ao abrir o vídeo e lista apenas o que consegue gravar. Tente outro navegador ou salve como WebM."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "convert/mp4-to-mp3",
+    "formats/mov",
+    "formats/mp4"
+  ]
+}

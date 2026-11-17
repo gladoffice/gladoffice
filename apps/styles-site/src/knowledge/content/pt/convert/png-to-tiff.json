@@ -1,0 +1,58 @@
+{
+  "title": "Converta PNG em TIFF grátis, sem perdas nem envio | GladOffice",
+  "description": "Converta PNG em TIFF sem compressão para impressão e arquivos no dispositivo. Sem perdas, com transparência, sem envio nem conta. Tamanho e respostas.",
+  "h1": "Converta PNG em TIFF",
+  "lead": "Crie TIFF de PNG quando uma gráfica, editora ou arquivo pede TIFF. O app Imagem o grava sem perdas.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter PNG em TIFF",
+    "text": "Gráficas, editoras, sistemas de fax e arquivos de documentos costumam pedir TIFF, formato sem perdas que suas ferramentas leem há décadas. Converter de PNG mantém cada pixel, sem perdas no caminho."
+  },
+  "steps": [
+    {
+      "title": "Abra o PNG",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.png`."
+    },
+    {
+      "title": "Salve como TIFF",
+      "text": "Escolha Arquivo › Salvar como…, selecione **Imagem TIFF (.tif)** em **Tipo** e escolha onde salvar. O módulo TIFF carrega na primeira vez."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada pixel exatamente: TIFF é sem compressão e sem perdas."
+    },
+    {
+      "text": "Transparência, armazenada como canal alfa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O TIFF não é comprimido, com 4 bytes por pixel, então é muito maior que PNG. Uma imagem de 3000 × 2000 vira cerca de 24 MB."
+    },
+    {
+      "text": "O arquivo é gravado com 8 bits por canal; um PNG de 16 bits é reduzido a 8."
+    },
+    {
+      "text": "Camadas são achatadas em uma imagem. Use PSD para mantê-las."
+    },
+    {
+      "text": "O TIFF sempre indica 72 dpi, independentemente do PNG; defina o tamanho de impressão no programa de impressão ou diagramação."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Modo de cor para impressão",
+      "paragraphs": [
+        "O TIFF é RGB com transparência. Algumas gráficas querem CMYK; o app Imagem não grava CMYK, então a gráfica ou seu programa de diagramação converte as cores."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/tiff-to-jpg",
+    "convert/png-to-psd",
+    "formats/png",
+    "formats/tiff"
+  ]
+}

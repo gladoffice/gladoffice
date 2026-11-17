@@ -1,0 +1,78 @@
+{
+  "title": "Converti TOML in JSON gratis nel browser | GladOffice",
+  "description": "Trasforma TOML, come pyproject.toml o Cargo.toml, in JSON. Gratis, senza caricamenti. Come diventano tabelle, date, decimali e commenti nel JSON.",
+  "h1": "Converti TOML in JSON",
+  "lead": "Trasforma impostazioni TOML in JSON per uno script, un'API o uno strumento che legge JSON. Le tabelle diventano oggetti annidati.",
+  "app": "text",
+  "why": {
+    "h2": "Perché convertire TOML in JSON",
+    "text": "TOML è il formato di impostazioni di progetti Python (`pyproject.toml`), pacchetti Rust (`Cargo.toml`) e molti altri strumenti. JSON è più facile da elaborare in altri programmi e mostra chiaramente l'annidamento delle tabelle TOML."
+  },
+  "steps": [
+    {
+      "title": "Apri il file TOML",
+      "text": "Premi **Apri Codice e testo** su questa pagina, poi scegli File › Apri… e seleziona il file `.toml` oppure trascinalo nella finestra."
+    },
+    {
+      "title": "Salva come JSON",
+      "text": "Scegli File › Salva con nome…, poi **JSON (.json)** nell'elenco Tipo file."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Il JSON viene scritto come nuovo file; la scheda resta sul TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabelle come `[tool.poetry]` come oggetti annidati e array di tabelle (`[[bin]]`) come array di oggetti."
+    },
+    {
+      "text": "Stringhe, interi, booleani e array."
+    },
+    {
+      "text": "L'ordine delle chiavi in ogni tabella."
+    },
+    {
+      "text": "Chiavi con punti e tabelle in linea, che diventano normali oggetti annidati."
+    }
+  ],
+  "changes": [
+    {
+      "text": "I commenti vanno persi, perché JSON non li prevede."
+    },
+    {
+      "text": "Date e orari diventano testo in forma ISO con millisecondi aggiunti: `2024-01-02T10:00:00Z` diventa `\"2024-01-02T10:00:00.000Z\"`."
+    },
+    {
+      "text": "Un numero in virgola mobile senza parte frazionaria perde il suo `.0`: `1.0` diventa `1`."
+    },
+    {
+      "text": "`inf` e `nan` diventano `null`, perché JSON non può contenerli."
+    },
+    {
+      "text": "Un intero maggiore di 9.007.199.254.740.991 non può essere letto esattamente, quindi il file non viene convertito e la barra di stato indica la riga."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Le date non hanno un tipo in JSON",
+      "paragraphs": [
+        "TOML ha veri valori data e ora: data-ora con scostamento, data-ora locale, data locale e ora locale. JSON non ne ha, quindi ciascuno diventa una stringa. Un programma che legge JSON riceve testo e deve interpretare la data. Riconvertire JSON in TOML scrive quei valori come stringhe tra virgolette, non come date."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-toml",
+    "convert/yaml-to-toml",
+    "convert/yaml-to-json",
+    "formats/toml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Cosa succede se il TOML contiene un errore?",
+      "a": "Non viene scritto nulla. La barra di stato mostra `Non salvato come JSON:` con il messaggio del parser, che indica riga e colonna."
+    }
+  ]
+}

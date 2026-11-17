@@ -1,0 +1,67 @@
+{
+  "title": "Tukar WAV kepada FLAC tanpa kehilangan percuma | GladOffice",
+  "description": "Mampatkan WAV kepada FLAC tanpa kehilangan pada peranti anda, kira-kira separuh saiz, setiap sampel kekal. 16 atau 24 bit, hingga 8 saluran. Percuma.",
+  "h1": "Tukar WAV kepada FLAC",
+  "lead": "Kecilkan rakaman WAV kepada kira-kira separuh saiz tanpa kehilangan satu sampel pun.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa tukar WAV kepada FLAC",
+    "text": "FLAC menyimpan sampel yang tepat sama seperti WAV dalam kira-kira separuh ruang, dengan tempat untuk tag dan kulit album. Ia format biasa untuk menyimpan rakaman dan koleksi muzik tanpa kehilangan data."
+  },
+  "steps": [
+    {
+      "title": "Buka fail WAV anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.wav`."
+    },
+    {
+      "title": "Simpan sebagai FLAC",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio FLAC, 16-bit (.flac)** di bawah Simpan sebagai jenis, kemudian simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap sampel WAV 16 bit atau 24 bit, tepat."
+    },
+    {
+      "text": "Kedalaman bit: WAV 16 bit menghasilkan FLAC 16 bit, WAV 24 bit menghasilkan FLAC 24 bit."
+    },
+    {
+      "text": "Kadar sampel, tanpa mengira nilainya."
+    },
+    {
+      "text": "Setiap saluran, sehingga lapan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV 32 bit atau titik apung ditulis sebagai FLAC 24 bit, had pengekod. Bunyi melebihi skala penuh dikerat."
+    },
+    {
+      "text": "WAV 8 bit ditulis sebagai FLAC 16 bit."
+    },
+    {
+      "text": "FLAC tiada tag atau kulit album; satu-satunya blok metadata ialah `STREAMINFO` dengan jumlah MD5 bunyi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pengekod FLAC",
+      "paragraphs": [
+        "Pengekod ialah milik GladOffice sendiri: ia mencuba peramal tetap dan LPC serta pengekodan Rice untuk setiap blok. Menyahkod fail mengembalikan sampel yang sama. Ia berjalan dalam pekerja latar belakang dan dimuatkan hanya pada simpanan FLAC pertama."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "Adakah FLAC dimainkan di mana-mana?",
+      "a": "Ia dimainkan dalam kebanyakan pemain muzik dan pelayar semasa. Sesetengah peranti lama dan stereo kereta memerlukan MP3."
+    }
+  ]
+}

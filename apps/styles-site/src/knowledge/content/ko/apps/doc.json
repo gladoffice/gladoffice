@@ -1,0 +1,113 @@
+{
+  "title": "브라우저 무료 Word 문서 편집기, 업로드 불필요 | GladOffice",
+  "description": "브라우저에서 Word 문서를 작성하고 편집하세요. DOCX, DOC, ODT, RTF를 열고 변경 내용을 추적하며 PDF, HTML, EPUB로 내보냅니다. 업로드와 계정이 필요 없습니다.",
+  "h1": "브라우저에서 Word 문서 작성 및 편집",
+  "lead": "DOCX, DOC, ODT, RTF를 열고 메모와 변경 내용 추적으로 편집한 뒤 PDF, 웹페이지, 전자책으로 내보내세요.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "추가 저장 형식",
+      "text": "파일 › 다른 이름으로 저장…에서 `txt`, `md`, `html` 지원. 텍스트와 기본 구조만 유지합니다."
+    },
+    {
+      "label": "기존 형식",
+      "text": "`doc`, `odt`, `rtf`는 약 35 MB의 문서 변환기를 사용합니다. 처음 열거나 저장할 때 다운로드하고 오프라인 사용을 위해 보관합니다."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Word 파일 열기 및 저장",
+      "text": "DOCX, DOCM, DOTX, DOTM을 원래 형식으로 열고 저장합니다. 손대지 않은 부분은 변경 없이 기록하며, 저장 마지막에 항상 Office 호환성을 위한 복구 단계를 수행합니다."
+    },
+    {
+      "glyph": "history",
+      "title": "기존 Word, OpenDocument, RTF",
+      "text": "DOC, ODT, RTF를 열고 원래 형식으로 저장할 수 있습니다. 파일 › 다른 이름으로 저장…에서 서로 또는 DOCX로 변환합니다. 브라우저에서 변환기가 실행될 때만 DOC, ODT, RTF를 목록에 표시합니다."
+    },
+    {
+      "glyph": "download",
+      "title": "PDF, 이미지, 웹페이지, 전자책 내보내기",
+      "text": "파일 › PDF 내보내기는 선택 가능한 실제 텍스트를 담은 PDF를 만듭니다. 페이지를 이미지로 내보내기…는 페이지마다 PNG를 만들고, 파일 › 내보내기는 HTML 페이지, 웹사이트 폴더, EPUB 전자책을 만듭니다."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "메모, 변경 내용 추적, 비교",
+      "text": "메모와 답글을 달고 변경 내용 추적으로 편집을 기록한 뒤, 하나씩 또는 한꺼번에 수락하거나 거부하세요. 비교는 다른 문서와의 차이를 단락별로 보여 줍니다."
+    },
+    {
+      "glyph": "book-open",
+      "title": "참조",
+      "text": "제목으로 만든 목차, 각주, 미주, 캡션, 참고 문헌을 포함한 인용, 색인을 삽입하세요."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "페이지 레이아웃",
+      "text": "구역마다 용지 크기와 방향을 다르게 지정할 수 있습니다. 단, 페이지 번호가 있는 머리글·바닥글, 페이지 색, 테두리, 워터마크가 인쇄되는 모습대로 표시됩니다."
+    },
+    {
+      "glyph": "sigma",
+      "title": "수식",
+      "text": "수식을 삽입하고 편집하세요. 기기에 Cambria Math가 있으면 사용하고, 없으면 GladOffice가 자체 제공하는 수학 글꼴 STIX Two Math로 그립니다."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "암호로 보호된 파일",
+      "text": "Word 2007 이상이나 LibreOffice로 암호화한 DOCX, DOCM, DOTX, DOTM은 암호를 입력하면 브라우저에서 복호화하며 저장할 때도 암호를 유지합니다. 다른 암호화 방식은 거부합니다."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "매크로는 보존하지만 실행하지 않음",
+      "text": "DOCM이나 DOTM의 매크로는 데이터로 보존해 다시 저장하지만 실행하지 않습니다. DOCX로 저장하면 제거되며 다른 이름으로 저장 대화상자에서 먼저 알려 줍니다."
+    },
+    {
+      "glyph": "type",
+      "title": "모든 컴퓨터에서 같은 글꼴",
+      "text": "GladOffice 글꼴은 어디서나 같은 모습으로 표시되며, 기기에 설치한 글꼴도 목록에 나옵니다."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML, 텍스트를 문서로 편집",
+      "text": "파일 › 연결 앱 › 문서로 Markdown, HTML, 일반 텍스트를 열면 Word 문서처럼 편집할 수 있습니다. 저장은 원래 형식으로 기록하며 HTML은 단순한 시맨틱 HTML로 저장합니다."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI 작성 및 번역",
+      "text": "AI 제공업체를 추가하면 도우미가 문서 안에서 작성하고 번역합니다. AI 편집도 직접 한 편집처럼 실행 취소할 수 있습니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Word 파일 열기",
+      "paragraphs": [
+        "문서 앱은 브라우저에서 직접 페이지를 배치합니다. 특히 문서에 지정된 글꼴이 기기에 없으면 Word와 페이지 나누기 위치가 달라질 수 있습니다.",
+        "Calibri, Cambria 등 없는 Office 글꼴은 같은 너비의 대체 글꼴로 표시합니다."
+      ]
+    },
+    {
+      "h2": "저장 및 내보내기",
+      "paragraphs": [
+        "파일 › PDF 내보내기와 인쇄는 페이지 미리보기와 똑같이 기록합니다. 다른 작업을 하지 않는 컴퓨터에서 38페이지 문서를 약 5초에 PDF로 내보냅니다."
+      ]
+    },
+    {
+      "h2": "제한 사항",
+      "paragraphs": [
+        "매우 큰 문서는 읽기 모드로 열리며 Esc를 누르면 편집할 수 있습니다. 큰 문서는 검토 › 맞춤법에서 켜기 전까지 입력 중 맞춤법을 검사하지 않습니다."
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

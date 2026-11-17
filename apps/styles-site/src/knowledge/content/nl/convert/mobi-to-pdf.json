@@ -1,0 +1,71 @@
+{
+  "title": "MOBI gratis naar PDF omzetten, ook offline | GladOffice",
+  "description": "Zet MOBI in je browser om naar PDF: A5, selecteerbare tekst, elk hoofdstuk op een nieuwe pagina, klaar om af te drukken. Gratis, zonder upload of account.",
+  "h1": "MOBI naar PDF omzetten",
+  "lead": "Maak van een MOBI-e-book een PDF met vaste A5-pagina's om af te drukken, te delen of op elk apparaat te lezen.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom MOBI naar PDF omzetten",
+    "text": "MOBI opent vooral op Kindles en in e-bookapps. PDF opent in elke browser en op elke telefoon en computer en wordt steeds met dezelfde pagina's afgedrukt."
+  },
+  "steps": [
+    {
+      "title": "Kies je MOBI",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.mobi`-bestand, of sleep het naar het GladOffice-venster."
+    },
+    {
+      "title": "Opslaan als PDF",
+      "text": "Kies Bestand › Opslaan als en selecteer **PDF-document (.pdf)**."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de PDF op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elk hoofdstuk in volgorde, steeds op een nieuwe pagina."
+    },
+    {
+      "text": "De tekst als echte tekst die je kunt selecteren, kopiëren en doorzoeken."
+    },
+    {
+      "text": "Afbeeldingen in de MOBI, koppen, lijsten, vet en cursief."
+    },
+    {
+      "text": "Titel, auteurs en taal in de documenteigenschappen van de PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pagina's zijn A5, zwart op wit in Carlito, ongeacht de instellingen van de MOBI."
+    },
+    {
+      "text": "Als de MOBI ook een nieuwer KF8-deel bevat, wordt dat deel ingedeeld."
+    },
+    {
+      "text": "Elke pagina wordt opgeslagen als afbeelding van ongeveer 192 dpi met tekst erbovenop. De PDF is daardoor veel groter dan de MOBI."
+    },
+    {
+      "text": "Geen PDF-bladwijzers en geen aanklikbare links."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een MOBI-boek afdrukken?",
+      "a": "Zet het eerst om naar PDF en druk die af. A5-pagina's drukken goed af op A5-papier of met twee per vel op A4 of Letter."
+    },
+    {
+      "q": "Waarom opent mijn MOBI niet?",
+      "a": "Gekochte boeken hebben meestal DRM, dat GladOffice niet verwijdert. Ze tonen ‘Dit boek is beveiligd (DRM) en kan niet worden geopend’."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/azw3-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/mobi",
+    "formats/pdf"
+  ]
+}

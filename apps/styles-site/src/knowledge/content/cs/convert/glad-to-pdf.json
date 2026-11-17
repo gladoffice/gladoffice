@@ -1,0 +1,74 @@
+{
+  "title": "Návrh GladOffice do PDF s označitelným textem | GladOffice",
+  "description": "Ulož návrh, leták, životopis či plakát .glad jako PDF s označitelným textem a odkazy, stránka na stránku návrhu. Zdarma v prohlížeči, bez nahrávání.",
+  "h1": "Export návrhu do PDF",
+  "lead": "Převeď návrh `.glad` na PDF pro tisk, e-mail či nahrání, se všemi stránkami v jednom souboru a skutečným označitelným textem.",
+  "app": "design",
+  "why": {
+    "h2": "Proč exportovat návrh do PDF",
+    "text": "Tiskárny, pracovní portály a formuláře požadují PDF. Uchová více stránek v jednom souboru, tiskne ve správné velikosti a umožňuje označovat a hledat text."
+  },
+  "steps": [
+    {
+      "title": "Otevři návrh",
+      "text": "Stiskni **Otevřít Návrh** na této stránce, zvol Soubor › Otevřít a vyber soubor."
+    },
+    {
+      "title": "Vyber PDF",
+      "text": "Stiskni **Exportovat** a vyber **PDF**. Návrh s více stránkami exportuje **Všechny**, pokud nezvolíš **Aktuální stránka**."
+    },
+    {
+      "title": "Exportuj",
+      "text": "Nastav Kvalitu, stiskni **Exportovat** a vyber místo uložení. Průběh se ukazuje po stránkách."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každá stránka ve vlastních rozměrech při 144 pixelech na palec. Příspěvek 1080 × 1080 vytvoří čtvercovou stránku se stranou 7,5 palce."
+    },
+    {
+      "text": "Text jako skutečný, označitelný a prohledávatelný text ve vlastním písmu, jehož použitá podmnožina je vložena do souboru."
+    },
+    {
+      "text": "Odkazy na prvcích zůstanou klikatelné, například e-mailová adresa v životopisu."
+    },
+    {
+      "text": "Pozadí stránky a všechny obrázky a tvary podle vykreslení na plátně."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Každá stránka obsahuje pod textem obrázek návrhu; Kvalita 1× až 3× určuje jeho rozlišení a velikost souboru."
+    },
+    {
+      "text": "Text v písmu, které PDF nemůže vložit, nebo překrytý pozdějším prvkem zůstane v obrázku a upozornění uvede název písma."
+    },
+    {
+      "text": "Nepřidávají se ořezové značky ani spadávka a barvy zůstávají RGB."
+    },
+    {
+      "text": "Animace, videa a vložené přehrávače v PDF nehrají."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tisk doma",
+      "paragraphs": [
+        "Soubor › Tisk… (Ctrl+P) tiskne návrh s vlastním náhledem. Můžeš tisknout všechny stránky, aktuální nebo rozsah jako `1-3, 5`, barevně, ve stupních šedi či černobíle."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Je PDF připravené pro tiskárnu?",
+      "a": "Má stránku v přesných rozměrech, ale bez spadávky a ořezových značek a v RGB. Zeptej se tiskárny, zda to stačí, a vyber Kvalitu 3×."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

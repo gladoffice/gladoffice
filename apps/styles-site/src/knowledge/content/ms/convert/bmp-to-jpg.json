@@ -1,0 +1,62 @@
+{
+  "title": "Tukar BMP kepada JPG percuma, fail kecil | GladOffice",
+  "description": "Tukar bitmap BMP dan imbasan besar kepada JPG kecil pada peranti anda. Kualiti pilihan anda, ketelusan menjadi putih. Percuma, tanpa akaun. Langkah dan jawapan.",
+  "h1": "Tukar BMP kepada JPG",
+  "lead": "Tukar foto atau imbasan BMP besar kepada JPG kecil untuk dihantar melalui e-mel atau dimuat naik.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar BMP kepada JPG",
+    "text": "Pengimbas, kamera dan program Windows lama menyimpan BMP, yang biasanya tidak dimampatkan langsung. Untuk foto dan imbasan, JPG hanya sebahagian kecil saiznya dan boleh dibuka di mana-mana, penting untuk had e-mel dan muat naik."
+  },
+  "steps": [
+    {
+      "title": "Buka BMP",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.bmp`."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, berserta saiz fail yang dihasilkan. Tekan **OK**, kemudian pilih tempat simpanan. Fail › Simpan sahaja akan menulis BMP semula."
+    },
+    {
+      "title": "Pilih destinasi",
+      "text": "Pilih lokasi dan nama, atau biarkan pelayar memuat turunnya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rupa imej, pada kualiti JPEG pilihan anda."
+    },
+    {
+      "text": "Sebarang suntingan sebelum menyimpan, seperti pemangkasan atau tanda yang ditutup dengan cat."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG menggunakan mampatan dengan kehilangan data. Foto kelihatan sama, tetapi teks dan lukisan garisan mungkin mendapat kesan samar di sekeliling tepi."
+    },
+    {
+      "text": "Kawasan lut sinar BMP 32 bit menjadi putih."
+    },
+    {
+      "text": "Fail menjadi jauh lebih kecil, terutama untuk foto."
+    },
+    {
+      "text": "Imej yang sisi panjangnya melebihi 4096 piksel dikecilkan kepada 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JPG atau PNG daripada BMP",
+      "paragraphs": [
+        "Pilih JPG untuk foto dan imbasan berwarna. Untuk tangkapan skrin, rajah dan teks, PNG tidak kehilangan data dan selalunya cukup kecil: lihat [BMP kepada PNG](convert/bmp-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/png-to-jpg",
+    "convert/tiff-to-jpg",
+    "formats/bmp",
+    "formats/jpg"
+  ]
+}

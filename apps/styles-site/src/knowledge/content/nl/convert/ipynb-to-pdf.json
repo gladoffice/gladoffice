@@ -1,0 +1,74 @@
+{
+  "title": "IPYNB gratis naar PDF, zonder Jupyter of LaTeX | GladOffice",
+  "description": "Sla een Jupyter-notebook in je browser op als PDF: tekst, code, tekstuitvoer en PNG- of JPEG-grafieken op A4. Zonder LaTeX, Python of upload.",
+  "h1": "IPYNB naar PDF omzetten",
+  "lead": "Sla een Jupyter-notebook op als PDF om af te drukken of versturen. Je hebt geen Jupyter, Python of LaTeX nodig.",
+  "app": "notebook",
+  "why": {
+    "h2": "Waarom een notebook naar PDF omzetten",
+    "text": "Een PDF opent overal en drukt steeds hetzelfde af, geschikt voor rapporten, huiswerk en bijlagen. Jupyters eigen PDF-export vereist meestal een LaTeX-installatie, die veel computers niet hebben."
+  },
+  "steps": [
+    {
+      "title": "Kies je notebook",
+      "text": "Druk op **Notebook openen** op deze pagina en kies het `.ipynb`-bestand, of sleep het naar het GladOffice-venster."
+    },
+    {
+      "title": "Opslaan als PDF",
+      "text": "Kies Bestand › Opslaan als en vervolgens **PDF-document (.pdf)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "De PDF krijgt de naam van het notebook en de notebookbestandsnaam wordt de documenttitel van de PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke cel in volgorde. Codecellen behouden hun label `In [n]:`."
+    },
+    {
+      "text": "De tekst van Markdown-cellen."
+    },
+    {
+      "text": "Code, tekstuitvoer en fouttracebacks in een lettertype met vaste tekenbreedte."
+    },
+    {
+      "text": "PNG- en JPEG-uitvoerafbeeldingen, zoals de meeste Matplotlib-grafieken."
+    },
+    {
+      "text": "Echte, selecteerbare tekst in Noto Sans en JetBrains Mono, met vervangende lettertypen voor andere schriften."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdown-cellen worden platte tekst: koppen, vet, lijsten en tabellen verliezen hun opmaak."
+    },
+    {
+      "text": "Code wordt niet gekleurd."
+    },
+    {
+      "text": "HTML-uitvoer zoals datatabellen wordt tekst zonder tabelraster."
+    },
+    {
+      "text": "SVG- en GIF-uitvoer en afbeeldingen in Markdown-cellen worden weggelaten."
+    },
+    {
+      "text": "De pagina's zijn A4. Je kunt geen paginagrootte of marges kiezen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wanneer de HTML-route beter is",
+      "paragraphs": [
+        "De PDF is een tekstindeling van het notebook. Wil je opgemaakte Markdown, gekleurde code en datatabellen, sla het notebook dan op als [HTML](convert/ipynb-to-html). Open die pagina vervolgens in je browser en druk haar daar af naar PDF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

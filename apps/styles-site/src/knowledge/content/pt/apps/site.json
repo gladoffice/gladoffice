@@ -1,0 +1,103 @@
+{
+  "title": "Design de sites e apps grátis, com exportação HTML | GladOffice",
+  "description": "Crie sites, landing pages e telas de apps móveis em uma tela de design e exporte HTML e CSS responsivos. Grátis, no navegador, sem envio nem conta.",
+  "h1": "Crie um site ou app e exporte como HTML",
+  "lead": "Organize páginas em uma tela de design, confira em larguras de computador, tablet e celular e exporte uma pasta de HTML e CSS para qualquer hospedagem web.",
+  "fan": [
+    "png",
+    "glad",
+    "html",
+    "css",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exporta",
+      "text": "HTML como pasta de site (`.zip`) ou arquivo HTML único; também PNG, JPG, PDF e SVG"
+    },
+    {
+      "label": "Tela de design",
+      "text": "Um novo site começa com 1440 × 1024 px; telas de app vêm em tamanhos de celular e tablet"
+    },
+    {
+      "label": "Modelos",
+      "text": "Modelos prontos de sites e telas de apps móveis; o cartão Site e app na página inicial mostra quantos há"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Prévia em todas as larguras",
+      "text": "A barra superior alterna entre Ajustar à tela, Computador, Notebook, Tablet e Celular, e uma alça na borda da página permite arrastar a largura de 320 a 1920 px."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Layout automático e pontos de quebra",
+      "text": "Grupos com layout automático se reorganizam como na web. Altere um elemento na largura de tablet ou celular e só essa largura muda."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Torne a página responsiva",
+      "text": "Um comando transforma uma página fixa em layout automático. Se não for possível convertê-la sem deslocar seu design, ela permanece como está e uma mensagem informa isso."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Menus que se recolhem em celulares",
+      "text": "**Recolher em um menu** transforma uma linha de links em botão de menu nas larguras pequenas, e **Fixar ao rolar** mantém um cabeçalho ou rodapé no lugar."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Controles de formulário",
+      "text": "Adicione campos de texto, e-mail e número, áreas de texto, caixas de seleção, botões de opção, listas de seleção e botões. Eles são exportados como elementos reais de formulário HTML com rótulos."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Cores claras e escuras",
+      "text": "Um site ou app exportado segue a preferência de tema claro ou escuro do visitante e tem um pequeno controle para alternar."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Apresente o site como ele vai funcionar",
+      "text": "Apresentar mostra as páginas exportadas em tela cheia: elas rolam, reproduzem efeitos e seguem links entre páginas. Um app é apresentado como protótipo clicável."
+    },
+    {
+      "glyph": "file-code",
+      "title": "HTML e CSS limpos",
+      "text": "Páginas responsivas são exportadas com flexbox e consultas de mídia. Botões viram links ou elementos `<button>`, e formas simples viram CSS em vez de imagens."
+    },
+    {
+      "glyph": "globe",
+      "title": "Vídeos, mapas e posts incorporados",
+      "text": "Cole um código de incorporação de vídeo, mapa ou post. Ele só carrega do site de origem quando você pressiona Prévia e no site exportado."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvar e exportar",
+      "paragraphs": [
+        "A pasta do site é um ZIP com `index.html`, as outras páginas, CSS e JavaScript compartilhados, tokens de design e as fontes e imagens usadas nas páginas. Os links entre arquivos são relativos, então o site funciona depois de extraído. Um README descreve as páginas para um desenvolvedor ou agente de IA.",
+        "O HTML único contém todos os estilos, scripts, fontes e imagens em um arquivo. Cada página vira uma seção, e os links entre páginas viram links internos.",
+        "Uma página exportada é dimensionada por CSS desde a primeira renderização, para que nunca salte quando um script roda. Páginas com layout automático se reorganizam; as demais são escaladas para a janela. Marque **Layout exato** para exportar cada página pixel por pixel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Os formulários enviam dados para algum lugar?",
+      "a": "Não. Os controles são exportados como campos reais que o visitante pode preencher, mas o GladOffice não adiciona envio, validação ou script de formulário. Você ou um desenvolvedor faz essa conexão depois."
+    },
+    {
+      "q": "Posso criar telas de apps móveis?",
+      "a": "Sim. Comece com um modelo de app móvel. O seletor de largura oferece Celular pequeno, Celular, Celular grande e Tablet."
+    },
+    {
+      "q": "Posso editar o HTML depois de exportar?",
+      "a": "Sim. A exportação é HTML e CSS comuns. Você pode abrir arquivos `.html` no [app Código e texto](apps/text)."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/text",
+    "apps/svg"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "RTF na PDF za darmo, Rich Text w przeglądarce | GladOffice",
+  "description": "Utwórz PDF z pliku Rich Text Format z WordPada, TextEdit lub narzędzia do raportów. W przeglądarce, z zachowaniem czcionek i tabel, bez wysyłania.",
+  "h1": "Konwersja RTF na PDF",
+  "lead": "Zamień plik Rich Text Format w PDF o stałych stronach. RTF jest odczytywany, a PDF zapisywany w twojej przeglądarce.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować RTF na PDF",
+    "text": "Pliki RTF często pochodzą z WordPada, TextEdit lub programów eksportujących listy, faktury i raporty. Każdy program pokazuje RTF nieco inaczej, a telefony często go nie otwierają. PDF wszędzie wygląda tak samo i jest gotowy do wysłania lub druku."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik .rtf",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.rtf` w oknie. Otworzy się przez konwerter dokumentów, który za pierwszym razem pobiera około 35 MB."
+    },
+    {
+      "title": "Sprawdź stronę",
+      "text": "Na karcie Układ sprawdź **Rozmiar**, **Marginesy** i **Orientację**, aby PDF miał właściwy papier, np. A4 lub Letter."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Wybierz Plik › Eksportuj PDF i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Czcionki, rozmiary, pogrubienie, kursywa, kolory i odstępy akapitów w postaci odczytanej z RTF przez LibreOffice."
+    },
+    {
+      "text": "Tabele i obrazy rozmieszczone jak w podglądzie strony."
+    },
+    {
+      "text": "Prawdziwy, zaznaczalny tekst z każdą czcionką osadzoną raz i ograniczoną do użytych znaków."
+    },
+    {
+      "text": "Łącza internetowe i e-mailowe."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Podziały wierszy i stron ustala aplikacja Dokument, więc mogą różnić się od programu, który zapisał RTF."
+    },
+    {
+      "text": "Obiekty OLE osadzone w RTF mogą pojawić się jako obraz albo wcale."
+    },
+    {
+      "text": "Czcionki nieobecne na urządzeniu są rysowane podobnym krojem, a aplikacja wymienia je po eksporcie."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Inne sposoby",
+      "paragraphs": [
+        "Aby połączyć kilka plików RTF lub RTF z PDF i obrazami, użyj [aplikacji PDF](apps/pdf) i funkcji Narzędzia główne › Połącz pliki. Aby zachować też edytowalną kopię w formacie Word, zobacz [RTF na DOCX](convert/rtf-to-docx)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-docx",
+    "formats/rtf"
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę edytować tekst przed utworzeniem PDF?",
+      "a": "Tak. RTF otwiera się jako edytowalny dokument. Eksportuj PDF używa bieżącego stanu; Zapisz zapisuje RTF z powrotem, jeśli chcesz zachować zmiany także w nim."
+    }
+  ]
+}

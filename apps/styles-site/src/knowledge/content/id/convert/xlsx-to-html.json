@@ -1,0 +1,78 @@
+{
+  "title": "Ubah Excel XLSX ke tabel HTML gratis, tanpa unggah | GladOffice",
+  "description": "Ekspor Excel menjadi satu halaman web, satu tabel per lembar: nilai sesuai tampilan, sel gabungan, font, isian, dan batas. Tanpa skrip. Gratis di browser.",
+  "h1": "Konversi XLSX ke HTML",
+  "lead": "Ubah buku kerja Excel menjadi satu halaman HTML dengan judul dan tabel untuk setiap lembar. Halaman tidak memiliki skrip dan tidak memuat apa pun dari situs lain.",
+  "app": "sheet",
+  "why": {
+    "h2": "Alasan mengonversi XLSX ke HTML",
+    "text": "Halaman web dapat dibuka di browser dan ponsel apa pun tanpa Excel. Kamu dapat memasang tabel di situs web, melampirkannya ke surel, atau menyimpannya sebagai salinan data hanya-baca."
+  },
+  "steps": [
+    {
+      "title": "Buka buku kerja kamu",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.xlsx` ke jendela."
+    },
+    {
+      "title": "Ekspor HTML",
+      "text": "Pilih Berkas › Ekspor HTML… lalu pilih lokasi untuk menyimpan `<workbook name>.html`. Buku kerja tetap terbuka sebagai `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap lembar yang terlihat, masing-masing di bawah judul dengan namanya, sesuai urutan buku kerja."
+    },
+    {
+      "text": "Nilai sesuai tampilan lembar, dengan format angka diterapkan, serta hasil rumus alih-alih rumus."
+    },
+    {
+      "text": "Sel gabungan, lebar kolom, dan garis kisi."
+    },
+    {
+      "text": "Tebal, miring, garis bawah, ukuran dan warna font, warna isian, perataan, teks terbungkus, dan batas sel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Lembar tersembunyi dan lembar bagan tidak disertakan, begitu pula gambar serta bagan."
+    },
+    {
+      "text": "Tabel bersifat tetap: rumus, pengurutan, dan pemfilteran tidak berfungsi dalam halaman."
+    },
+    {
+      "text": "Halaman menyebut nama font sel tetapi tidak menyertakannya, sehingga browser yang tidak memiliki font tersebut menampilkan font lain."
+    },
+    {
+      "text": "Lembar dengan lebih dari 50,000 sel dalam rentang terpakainya tidak dapat diekspor, dan aplikasi menyatakan lembar terlalu besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Halaman yang aman dibagikan",
+      "paragraphs": [
+        "Halaman berupa satu berkas `.html` dengan gaya di dalamnya. Berkas tidak memuat skrip atau alamat situs lain, sehingga dapat dibuka luring dan tidak memuat apa pun saat dilihat. Teks seperti `<b>` dalam sel ditampilkan sebagai teks, bukan dibaca sebagai HTML."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengekspor satu lembar saja?",
+      "a": "Ekspor mengambil setiap lembar yang terlihat. Lembar tersembunyi tidak disertakan, jadi lembar yang kamu sembunyikan sebelum ekspor tidak ada dalam halaman."
+    },
+    {
+      "q": "Mengapa Ekspor HTML belum siap pada buku kerja besar?",
+      "a": "Buku kerja besar memuat barisnya di latar belakang. Ekspor menunggu sampai seluruh buku kerja dimuat dan memberitahukannya jika kamu mencoba lebih awal."
+    },
+    {
+      "q": "Apakah halaman berfungsi di ponsel?",
+      "a": "Ya. Halaman mengatur viewport seluler, dan lembar yang lebih lebar dari layar dapat digulir ke samping dalam bagiannya sendiri."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

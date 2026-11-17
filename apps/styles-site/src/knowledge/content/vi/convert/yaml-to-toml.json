@@ -1,0 +1,75 @@
+{
+  "title": "Đổi YAML sang TOML miễn phí, không tải lên | GladOffice",
+  "description": "Đổi YAML thành bảng TOML trong trình duyệt. Miễn phí, không tải lên. Cách xử lý điểm neo, giá trị null, ngày tháng, chú thích và tệp nhiều tài liệu.",
+  "h1": "Đổi YAML sang TOML",
+  "lead": "Chuyển thiết lập từ tệp YAML sang TOML, chẳng hạn khi công cụ đổi định dạng cấu hình. Ánh xạ thành bảng TOML.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao nên đổi YAML sang TOML",
+    "text": "Một số công cụ nhận cả hai định dạng, và một số dự án chuyển từ YAML sang TOML vì TOML ít gây bất ngờ hơn: thụt lề không đổi ý nghĩa và mọi giá trị có kiểu rõ ràng."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp YAML",
+      "text": "Nhấn **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.yaml` hoặc `.yml`, hoặc thả tệp vào cửa sổ."
+    },
+    {
+      "title": "Lưu thành TOML",
+      "text": "Chọn Tệp › Lưu thành…, rồi **TOML (.toml)** trong danh sách Lưu dưới dạng."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "TOML được ghi thành tệp mới; thẻ vẫn ở YAML của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ánh xạ thành các phần `[table]` và danh sách ánh xạ thành `[[array of tables]]`."
+    },
+    {
+      "text": "Chuỗi, số, boolean và danh sách."
+    },
+    {
+      "text": "Điểm neo và bí danh được phân giải: mỗi bí danh thành bản sao đầy đủ của giá trị được neo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mất chú thích. Thêm lại bằng `#` trong tệp TOML."
+    },
+    {
+      "text": "Khóa đặt thành `null` hoặc `~` bị bỏ vì TOML không có null."
+    },
+    {
+      "text": "Ngày tháng trong YAML được đọc như văn bản nên thành chuỗi trong dấu nháy, không phải ngày TOML."
+    },
+    {
+      "text": "Trong mỗi bảng, giá trị đơn giản đứng trước, bảng con đứng sau, nên khóa có thể đổi vị trí."
+    },
+    {
+      "text": "Tệp có nhiều tài liệu phân tách bằng `---` không được chuyển đổi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "YAML không thể thành TOML",
+      "paragraphs": [
+        "TOML cần bảng ở cấp cao nhất. Tệp YAML có danh sách ở cấp cao nhất, như `- one` và `- two`, không ghi được thành TOML: không lưu gì và dòng trạng thái hiển thị `Không lưu thành TOML: TOML cần một đối tượng ở cấp cao nhất.`"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Nếu YAML có lỗi thì sao?",
+      "a": "Không ghi gì cả. Dòng trạng thái hiển thị `Không lưu thành TOML:` cùng thông báo của bộ phân tích và dòng có vấn đề."
+    }
+  ]
+}

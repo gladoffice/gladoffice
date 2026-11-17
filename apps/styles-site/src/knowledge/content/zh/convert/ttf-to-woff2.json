@@ -1,0 +1,68 @@
+{
+  "title": "免费在浏览器中将TTF转为WOFF2 | GladOffice",
+  "description": "在自己的设备上将TrueType字体转为WOFF2网页字体。保留每个字体表，文件采用Brotli压缩。免费，无需上传或账号。",
+  "h1": "将TTF转为WOFF2",
+  "lead": "将TrueType字体制成网页字体，用于网站的`@font-face`。",
+  "app": "font",
+  "why": {
+    "h2": "为什么要将TTF转为WOFF2",
+    "text": "TTF文件未压缩。WOFF2使用Brotli打包同一字体，因此使用它的网页加载更快，且所有当前浏览器都能读取。这也是字体服务提供WOFF2的原因。"
+  },
+  "steps": [
+    {
+      "title": "打开TTF",
+      "text": "点击本页的**打开字体**，再选取`.ttf`文件。文件在信息视图中打开，显示字体族、样式和字形数量。"
+    },
+    {
+      "title": "检查许可",
+      "text": "阅读信息视图中的许可一行。有些桌面字体许可不允许在网站使用。"
+    },
+    {
+      "title": "另存为WOFF2",
+      "text": "选择文件 › 另存为，选择**网页字体（.woff2）**，再选择保存位置。新文件使用字体名称加`.woff2`；标签页仍停留在TTF。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "逐字节保留字体的每个表：轮廓、微调、字偶间距、OpenType功能、名称和许可。"
+    },
+    {
+      "text": "可变字体数据：轴和变化在WOFF2中仍有效。"
+    },
+    {
+      "text": "文件是浏览器可以读取的标准WOFF2。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "文件会变小，但不及Google编码器的压缩程度：GladOffice自身的Brotli压缩器不使用上下文建模，也没有内置字典。"
+    },
+    {
+      "text": "`glyf`和`loca`表存储时不使用WOFF2字形变换，而其他编码器会用它进一步节省空间。"
+    },
+    {
+      "text": "不生成子集：每个字形都保留在文件中，因此大字体仍然较大。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "在网站中使用WOFF2",
+      "paragraphs": [
+        "将`.woff2`文件放在样式表旁，并通过带`format(\"woff2\")`的`@font-face`规则引用它。当前浏览器不再需要TTF作为后备。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/otf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/ttf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "可以转换TTC字体集合吗？",
+      "a": "不可以。字体应用仅打开单个字体，并会提示“不支持字体集合。”"
+    }
+  ]
+}

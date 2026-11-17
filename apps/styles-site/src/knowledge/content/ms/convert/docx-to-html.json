@@ -1,0 +1,74 @@
+{
+  "title": "Tukar Word DOCX kepada HTML percuma, fail atau laman | GladOffice",
+  "description": "Tukar dokumen Word kepada halaman web yang menyerupai asal, dengan fon dan imej dalam satu fail HTML atau folder laman web. Tanpa muat naik.",
+  "h1": "Tukar DOCX kepada HTML",
+  "lead": "Terbitkan dokumen Word sebagai halaman web. Aplikasi Dokumen menulis satu fail HTML dengan imej dan fon di dalamnya, atau folder yang sedia untuk laman web.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar DOCX kepada HTML",
+    "text": "Halaman web boleh dibuka dalam sebarang pelayar pada sebarang peranti tanpa muat turun atau program pejabat. Manual, dasar, surat berita dan laporan sering ditulis dalam Word kemudian diterbitkan pada laman web atau intranet."
+  },
+  "steps": [
+    {
+      "title": "Buka fail Word",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih Fail › Buka…, atau seret dan lepaskan fail `.docx` pada tetingkap."
+    },
+    {
+      "title": "Pilih eksport HTML",
+      "text": "Pilih Fail › Eksport › **HTML (fail tunggal)** untuk satu fail `.html`, atau **HTML (folder laman web .zip)** untuk ZIP dengan `index.html`, helaian gaya, imej dan fon dalam folder."
+    },
+    {
+      "title": "Simpan fail",
+      "text": "Pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rupa teks: fon, saiz, warna, jarak dan penjajaran ditulis sebagai gaya dalam halaman, jadi tidak memerlukan fail lain."
+    },
+    {
+      "text": "Imej, sebagai data dalam fail HTML atau sebagai fail dalam folder `assets`."
+    },
+    {
+      "text": "Fon yang dilukis oleh dokumen, dibenamkan dalam halaman atau folder `fonts`, supaya halaman kelihatan sama pada komputer yang tiada fon tersebut."
+    },
+    {
+      "text": "Tajuk, senarai, jadual dan pautan."
+    },
+    {
+      "text": "Bahasa teks dalam `<html lang>` dan arah kanan ke kiri untuk bahasa Arab atau Ibrani."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman menjadi satu lajur panjang tanpa pemisah halaman; pengepala dan pengaki ditinggalkan."
+    },
+    {
+      "text": "Pemadaman yang dijejaki ditinggalkan dan komen tidak dipaparkan."
+    },
+    {
+      "text": "Fon terbenam menjadikan fail lebih besar daripada teks sahaja."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "HTML bersih untuk disunting",
+      "paragraphs": [
+        "Eksport mengekalkan rupa dokumen. Jika anda mahu HTML semantik ringkas untuk ditampal ke pembina laman web atau disunting secara manual, pilih Fail › Simpan Sebagai… › Halaman Web (.html). Halaman itu hanya mengekalkan teks dan struktur asas."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Eksport HTML yang manakah patut saya pilih?",
+      "a": "Pilih **HTML (fail tunggal)** untuk menghantar melalui e-mel atau memuat naik satu fail. Pilih **HTML (folder laman web .zip)** untuk meletakkan halaman pada pelayan web, supaya pelayar boleh menyimpan helaian gaya dan imej dalam cache."
+    }
+  ],
+  "related": [
+    "convert/html-to-docx",
+    "convert/docx-to-md",
+    "convert/docx-to-epub",
+    "convert/docx-to-pdf",
+    "formats/html"
+  ]
+}

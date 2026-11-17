@@ -1,0 +1,51 @@
+{
+  "title": "Tukar TXT kepada PDF percuma dalam pelayar | GladOffice",
+  "description": "Tukar teks biasa kepada PDF dengan teks sebenar boleh dipilih pada peranti anda. Tetapkan fon dan halaman dahulu jika mahu. Percuma, tanpa muat naik.",
+  "h1": "Tukar TXT kepada PDF",
+  "lead": "Buka fail `.txt` biasa sebagai dokumen, tetapkan fon dan saiz halaman jika mahu, kemudian eksport sebagai PDF dengan teks yang boleh dicari dan disalin.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar TXT kepada PDF",
+    "text": "Fail teks tiada halaman, fon atau jidar: setiap program memaparkannya secara berbeza, dan banyak borang serta pencetak memerlukan PDF. PDF menetapkan halaman supaya teks dicetak dan dibaca sama di mana-mana."
+  },
+  "steps": [
+    {
+      "title": "Buka fail teks anda",
+      "text": "Lepaskan fail `.txt` pada tetingkap GladOffice, atau pilih Fail › Buka…. Ia dibuka dalam aplikasi Kod & Teks."
+    },
+    {
+      "title": "Buka dalam aplikasi Dokumen",
+      "text": "Pilih Fail › Buka dengan › Dokumen. Setiap baris menjadi perenggan. Pilih fon, saiz atau tataletak halaman sekarang jika diperlukan."
+    },
+    {
+      "title": "Eksport sebagai PDF",
+      "text": "Pilih **Fail › Eksport PDF** dan pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Setiap baris**, mengikut urutan, bersama baris kosong."
+    },
+    {
+      "text": "**Teks sebenar** dalam PDF: boleh dipilih, dicari dan disalin."
+    },
+    {
+      "text": "**Sebarang set aksara** dalam fail: UTF-8, UTF-16 dan pengekodan lama dibaca."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Baris panjang dibalut** pada jidar halaman: fail teks tiada lebar baris, tetapi halaman ada."
+    },
+    {
+      "text": "**Halaman dan fon menggunakan lalai aplikasi Dokumen** sehingga anda mengubahnya."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/md-to-pdf",
+    "convert/docx-to-txt",
+    "formats/txt",
+    "formats/pdf"
+  ]
+}

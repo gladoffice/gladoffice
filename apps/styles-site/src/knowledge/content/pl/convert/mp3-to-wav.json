@@ -1,0 +1,72 @@
+{
+  "title": "MP3 na WAV za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj MP3 na WAV na swoim urządzeniu jako PCM 16- lub 24-bitowy w częstotliwości MP3. Za darmo, bez wysyłania i konta. Zmiany i odpowiedzi.",
+  "h1": "Konwersja MP3 na WAV",
+  "lead": "Zamień MP3 na nieskompresowany WAV do edytora, samplera lub CD.",
+  "app": "audio",
+  "why": {
+    "h2": "Po co konwertować MP3 na WAV",
+    "text": "Wiele edytorów audio i wideo, samplerów, programów nagrywania CD i systemów emisyjnych wymaga WAV. WAV jest też bezpieczniejszy do wieloetapowej edycji, bo nie traci szczegółów przy każdym zapisie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik MP3",
+      "text": "Naciśnij **Otwórz Audio** na tej stronie, wybierz Plik › Otwórz… i wskaż plik `.mp3`."
+    },
+    {
+      "title": "Zapisz jako WAV",
+      "text": "Wybierz Plik › Zapisz jako, **Dźwięk WAV, 16-bitowy (.wav)** w polu Zapisz jako typ i zapisz. Wybierz **Dźwięk WAV, 24-bitowy (.wav)**, jeśli program wymaga 24 bitów."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dźwięk po dekodowaniu MP3, bez dalszego usuwania danych."
+    },
+    {
+      "text": "Częstotliwość MP3, np. 44.1 lub 48 kHz."
+    },
+    {
+      "text": "Kanały MP3: mono MP3 daje mono WAV, stereo MP3 daje stereo WAV."
+    },
+    {
+      "text": "Twoje zmiany zmiksowane ze wszystkich ścieżek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV jest około siedem razy większy niż MP3 192 kbit/s i około jedenaście razy większy niż 128 kbit/s."
+    },
+    {
+      "text": "Szczegóły pominięte przez koder MP3 nie wracają: WAV brzmi tak samo jak MP3."
+    },
+    {
+      "text": "Znacznik ID3 z tytułem, wykonawcą i okładką nie jest kopiowany do WAV."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "16 czy 24 bity",
+      "paragraphs": [
+        "Zapisz jako oferuje oba. 16 bitów to jakość CD, wystarczająca dla dźwięku z MP3. Wybierz 24 bity, gdy wymaga program lub później zastosujesz silne efekty."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę utworzyć WAV do audio CD?",
+      "a": "Tak. Audio CD używa 16-bitowego stereo 44.1 kHz. Większość muzycznych MP3 ma 44.1 kHz, a Audio zachowuje tę częstotliwość, więc wybierz **Dźwięk WAV, 16-bitowy**."
+    },
+    {
+      "q": "Co jeśli MP3 się nie otwiera?",
+      "a": "Audio dekoduje MP3 przeglądarką. Jeśli nie potrafi zdekodować pliku, karta pokazuje „Ta przeglądarka nie potrafi zdekodować” z nazwą. Plik może być uszkodzony lub nie być naprawdę MP3."
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "convert/m4a-to-wav",
+    "convert/ogg-to-wav",
+    "formats/mp3",
+    "formats/wav"
+  ]
+}

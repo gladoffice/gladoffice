@@ -1,0 +1,67 @@
+{
+  "title": "FLAC na WAV zdarma, bezeztrátově v prohlížeči | GladOffice",
+  "description": "Převeď FLAC na WAV bez ztráty vzorku na vlastním zařízení. Vyber 16 či 24 bitů, zachovej všechny kanály i vzorkovací frekvenci. Zdarma, bez nahrávání.",
+  "h1": "Převod FLAC na WAV",
+  "lead": "Rozbal FLAC do běžného WAV pro editor, sampler nebo program pro CD. Oba formáty jsou bezeztrátové.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět FLAC na WAV",
+    "text": "Některé zvukové a video editory, samplery a hardwarové přehrávače přijímají WAV, ale ne FLAC. Protože oba jsou bezeztrátové, WAV vytvořený z FLAC obsahuje přesně stejný zvuk; je jen větší."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor FLAC",
+      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.flac`."
+    },
+    {
+      "title": "Ulož jako WAV",
+      "text": "Zvol Soubor › Uložit jako, v Uložit jako typ vyber **Zvuk WAV, 24bitový (.wav)** a ulož. Pro 16bitový FLAC, například z CD, zvol **Zvuk WAV, 16bitový (.wav)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý vzorek beze ztráty, pokud zvolíš bitovou hloubku FLAC."
+    },
+    {
+      "text": "Vzorkovací frekvence včetně vysokých frekvencí, například 96 kHz."
+    },
+    {
+      "text": "Každý kanál včetně prostorového zvuku."
+    },
+    {
+      "text": "Celá délka, vzorek po vzorku."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV je přibližně dvakrát větší než FLAC, často i více."
+    },
+    {
+      "text": "Značky a obrázek obalu se do WAV nekopírují."
+    },
+    {
+      "text": "Bitovou hloubku volíš ty: aplikace Audio nepozná, zda je FLAC 16bitový, nebo 24bitový."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jakou bitovou hloubku vybrat",
+      "paragraphs": [
+        "FLAC z CD je 16bitový; studiové soubory a stažené nahrávky ve vysokém rozlišení bývají 24bitové. Pokud si nejsi jistý, zvol **Zvuk WAV, 24bitový**: zachová beze ztráty i 16bitový FLAC při jedenapůlnásobné velikosti."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč se můj 24bitový FLAC uložil jako 16bitový FLAC?",
+      "a": "Prohlížeč dekóduje FLAC bez údaje o bitové hloubce, takže Uložit zapisuje 16 bitů. Použij Soubor › Uložit jako a **Zvuk WAV, 24bitový**, aby zůstalo všech 24 bitů."
+    }
+  ],
+  "related": [
+    "convert/wav-to-flac",
+    "convert/flac-to-mp3",
+    "convert/m4a-to-wav",
+    "formats/flac",
+    "formats/wav"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "title": "Ubah JPG ke AVIF gratis di semua browser | GladOffice",
+  "description": "Ubah foto JPG ke AVIF ringkas di perangkatmu, pada browser apa pun. Kualitas pilihanmu, 8-bit, tanpa metadata. Gratis, tanpa akun. Langkah dan jawaban.",
+  "h1": "Ubah JPG ke AVIF",
+  "lead": "Buat versi AVIF fotomu untuk situs yang cepat. GladOffice membawa enkoder AVIF sendiri, sehingga berfungsi di browser apa pun.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah JPG ke AVIF",
+    "text": "AVIF biasanya menghasilkan berkas lebih kecil daripada JPG dan WebP dengan tampilan sama, sehingga halaman penuh foto lebih cepat dimuat. Browser saat ini menampilkan AVIF; banyak program desktop belum membukanya, jadi simpan JPG asli."
+  },
+  "steps": [
+    {
+      "title": "Buka JPG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.jpg`."
+    },
+    {
+      "title": "Simpan sebagai AVIF",
+      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Gambar AVIF (.avif)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 60, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan. Penyimpanan AVIF pertama memuat enkoder; foto besar memerlukan beberapa detik."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tampilan foto, pada kualitas AVIF pilihanmu."
+    },
+    {
+      "text": "Semua edit yang kamu buat, diratakan menjadi satu gambar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AVIF memakai kompresi lossy, sehingga foto dikompresi untuk kedua kalinya."
+    },
+    {
+      "text": "Berkas ditulis dengan 8 bit per kanal, kedalaman yang sama dengan JPG."
+    },
+    {
+      "text": "Data EXIF foto (tanggal pengambilan, kamera, lokasi) tidak disalin."
+    },
+    {
+      "text": "Penyimpanan lebih lama daripada JPG atau WebP. Proses berjalan di latar belakang, sehingga halaman tidak membeku."
+    },
+    {
+      "text": "Dialog Kualitas mengukur setiap pengaturan dengan enkoder sebenarnya, sehingga ukuran berkas mungkin memerlukan sesaat untuk muncul pada foto besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Berfungsi di setiap browser",
+      "paragraphs": [
+        "GladOffice tidak bergantung pada browser untuk menulis AVIF. Aplikasi menyertakan enkodernya sendiri: versi jSquash dari libavif dan libaom, dikompilasi ke WebAssembly dan disajikan dari situs GladOffice sendiri. Enkoder baru dimuat saat kamu pertama kali menyimpan AVIF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-avif",
+    "convert/jpg-to-webp",
+    "convert/avif-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

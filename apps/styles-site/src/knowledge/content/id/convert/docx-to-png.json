@@ -1,0 +1,68 @@
+{
+  "title": "Ubah Word DOCX ke PNG gratis, satu per halaman | GladOffice",
+  "description": "Simpan tiap halaman Word sebagai gambar PNG tajam pada 192 dpi di browser. Satu halaman menghasilkan PNG, lebih banyak halaman menghasilkan ZIP. Tanpa unggahan.",
+  "h1": "Ubah DOCX ke PNG",
+  "lead": "Jadikan setiap halaman dokumen Word sebagai gambar PNG untuk slide, situs, percakapan, atau pratinjau.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah DOCX ke PNG",
+    "text": "Gambar halaman menampilkan persis seperti apa halaman itu, di aplikasi apa pun yang menampilkan gambar: percakapan, slide, posting sosial, atau halaman web. PNG menjaga tepian teks tetap tajam tanpa keburaman yang ditambahkan JPEG."
+  },
+  "steps": [
+    {
+      "title": "Buka DOCX kamu",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui Berkas › Buka… atau dengan menjatuhkannya ke jendela."
+    },
+    {
+      "title": "Ekspor halaman",
+      "text": "Pilih Berkas › Ekspor Halaman sebagai Gambar…. Aplikasi menata halaman dan menggambar masing-masing."
+    },
+    {
+      "title": "Simpan hasilnya",
+      "text": "Pilih lokasi penyimpanan. Dokumen satu halaman menghasilkan satu `.png`; dokumen lebih panjang menghasilkan ZIP bernama `<document>-pages.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap halaman sesuai tata letak pratinjau halaman, beserta header, footer, nomor halaman, gambar, dan warna halaman."
+    },
+    {
+      "text": "Ukuran dan orientasi kertas masing-masing halaman, pada 192 dpi: halaman A4 menjadi sekitar 1587 × 2245 piksel."
+    },
+    {
+      "text": "Halaman berurutan, bernomor pada nama berkas: `<document>-01.png`, `<document>-02.png`, dan seterusnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Teks menjadi bagian gambar: kamu tidak bisa memilih, mencari, atau mengeditnya."
+    },
+    {
+      "text": "Tautan tidak lagi bisa diklik."
+    },
+    {
+      "text": "Kamu tidak bisa memilih halaman tertentu atau resolusi lain; setiap halaman ditulis pada 192 dpi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Format gambar lain",
+      "paragraphs": [
+        "Untuk mendapatkan halaman JPG atau sebagian halaman saja, ekspor PDF dahulu melalui Berkas › Ekspor PDF, lalu buka di [aplikasi PDF](apps/pdf) dan ubah halaman yang diinginkan menjadi gambar di sana. Lihat [PDF ke JPG](convert/pdf-to-jpg)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah latarnya transparan?",
+      "a": "Tidak. Setiap gambar menampilkan seluruh halaman, termasuk warna kertasnya, yang putih kecuali dokumen menetapkan warna lain."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/pdf-to-jpg",
+    "convert/docx-to-html",
+    "formats/png",
+    "formats/docx"
+  ]
+}

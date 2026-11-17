@@ -1,0 +1,60 @@
+{
+  "title": "Convertir XLS a CSV gratis, Excel antiguo a CSV | GladOffice",
+  "description": "Exporta una hoja Excel 97-2003 .xls a CSV en tu navegador. Valores como se muestran y UTF-8 con marca de orden de bytes. Gratis y sin cuenta.",
+  "h1": "Convertir XLS a CSV",
+  "lead": "Extrae los datos de un libro `.xls` antiguo como CSV que importen las herramientas actuales.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir XLS a CSV",
+    "text": "Los programas empresariales antiguos, bancos y sistemas gubernamentales a menudo aún exportan `.xls`. Bases de datos, scripts y muchos servicios web no lo leen, pero todos leen CSV."
+  },
+  "steps": [
+    {
+      "title": "Abre el XLS",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el `.xls` en la ventana. La primera vez se descarga el conversor de hojas de cálculo (unos 35 MB)."
+    },
+    {
+      "title": "Elige la hoja",
+      "text": "Haz clic en la pestaña de la hoja que quieras exportar. Un CSV contiene una hoja."
+    },
+    {
+      "title": "Exporta CSV",
+      "text": "Elige Archivo › Exportar CSV… y selecciona dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos los valores tal como se muestran, con formatos de número y fecha aplicados."
+    },
+    {
+      "text": "Resultados de fórmulas, recalculados por Hoja de cálculo."
+    },
+    {
+      "text": "Texto en cualquier idioma: sea cual sea la codificación del archivo antiguo, CSV es UTF-8 con marca de orden de bytes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Solo la hoja activa pasa al CSV; exporta las demás una por una."
+    },
+    {
+      "text": "Formato, celdas combinadas, gráficos y macros no forman parte de CSV."
+    },
+    {
+      "text": "Si el conversor no puede ejecutarse, el archivo aún se abre con un lector sencillo; conserva valores y fórmulas, y muestra fechas con formato estándar."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/ods-to-csv",
+    "formats/xls",
+    "formats/csv"
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué las fechas se escriben distintas en el CSV?",
+      "a": "CSV contiene lo que muestra la celda. Cambia antes el formato de fecha de la columna, por ejemplo a `yyyy-mm-dd`, y CSV lo respetará."
+    }
+  ]
+}

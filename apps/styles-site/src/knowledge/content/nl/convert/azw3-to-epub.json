@@ -1,0 +1,77 @@
+{
+  "title": "AZW3 gratis naar EPUB omzetten, zonder upload | GladOffice",
+  "description": "Zet Kindle AZW3- en AZW-boeken zonder DRM in je browser om naar EPUB. Hoofdstukken, inhoud, omslag, afbeeldingen en lettertypen blijven behouden. Gratis.",
+  "h1": "AZW3 naar EPUB omzetten",
+  "lead": "Maak van een Kindle AZW3- of AZW-boek een EPUB voor een andere e-reader.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom AZW3 naar EPUB omzetten",
+    "text": "AZW3 is een Kindle-formaat. Als je overstapt op een Kobo-, PocketBook- of Tolino-reader of leest in Apple Books of een bibliotheekapp, heb je EPUB nodig. Boeken die je zelf maakte of zonder DRM kreeg, kunnen met je mee."
+  },
+  "steps": [
+    {
+      "title": "Kies je AZW3",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.azw3`- of `.azw`-bestand, of sleep het naar het GladOffice-venster."
+    },
+    {
+      "title": "Opslaan als EPUB",
+      "text": "Kies Bestand › Opslaan als en selecteer **EPUB-e-book (.epub)**."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de EPUB op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De hoofdstukken met hun tekst, stijlen en afbeeldingen."
+    },
+    {
+      "text": "In het boek ingebedde lettertypen, die AZW3 kan bevatten en EPUB behoudt."
+    },
+    {
+      "text": "De inhoudsopgave en links tussen hoofdstukken."
+    },
+    {
+      "text": "De omslag en titel, auteurs, taal, uitgever, beschrijving en datum."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Interne Kindle-links en afbeeldingsverwijzingen worden gewone EPUB-bestandspaden."
+    },
+    {
+      "text": "De EPUB is EPUB 3 met een EPUB 2-`toc.ncx`, één bestand per hoofdstuk."
+    },
+    {
+      "text": "Scripts, formulieren, audio en video worden verwijderd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Boeken die GladOffice niet kan omzetten",
+      "list": [
+        {
+          "text": "Boeken met DRM, waaronder de meeste boeken uit de Kindle-winkel: ‘Dit boek is beveiligd (DRM) en kan niet worden geopend’."
+        },
+        {
+          "text": "KFX-boeken, het formaat van nieuwere boeken uit de Kindle-winkel: ‘KFX-boeken worden niet ondersteund’."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Gaan mijn Kindle-markeringen mee?",
+      "a": "Nee. Kindle-markeringen worden door de Kindle opgeslagen, niet in het boekbestand. Markeringen die je in de app E-book van GladOffice maakt, blijven in je browser en worden ook niet in omgezette bestanden geschreven."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

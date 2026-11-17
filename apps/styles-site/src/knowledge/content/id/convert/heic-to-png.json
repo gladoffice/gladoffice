@@ -1,0 +1,81 @@
+{
+  "title": "Ubah HEIC ke PNG gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah foto HEIC iPhone ke PNG lossless di perangkatmu. Gratis, tanpa unggahan atau akun. Orientasi diterapkan, data lokasi dihilangkan. Langkah dan jawaban.",
+  "h1": "Ubah HEIC ke PNG",
+  "lead": "Jadikan foto HEIC iPhone sebagai berkas PNG tanpa kehilangan kualitas tambahan.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah HEIC ke PNG",
+    "text": "Banyak situs, program Windows, dan aplikasi lama tidak menerima HEIC. PNG terbuka hampir di mana saja dan lossless, sehingga gambar tidak kehilangan apa pun lagi ketika kamu menyimpan, mengedit, lalu menyimpannya ulang. Pilih PNG jika akan terus mengedit foto; pilih JPG jika memerlukan berkas kecil."
+  },
+  "steps": [
+    {
+      "title": "Buka foto kamu",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.heic` atau `.heif`. Nama tab langsung berakhiran `.png`, karena aplikasi Gambar membuka HEIC tetapi tidak menulisnya."
+    },
+    {
+      "title": "Simpan",
+      "text": "Pilih Berkas › Simpan. HEIC yang dibuka di aplikasi Gambar disimpan sebagai PNG. Berkas › Simpan Sebagai… dengan **Gambar PNG (.png)** pada **Simpan sebagai tipe** melakukan hal yang sama."
+    },
+    {
+      "title": "Pilih tujuannya",
+      "text": "Jika browser mengizinkan GladOffice menulis berkas, kamu memilih lokasi dan nama. Jika tidak, PNG diunduh."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel foto sesuai hasil dekode, tanpa kehilangan tambahan: PNG lossless."
+    },
+    {
+      "text": "Rotasi dan pencerminan foto, diterapkan ke piksel, sehingga PNG tegak dengan benar."
+    },
+    {
+      "text": "Pemotongan yang disimpan kamera dalam berkas (clean aperture)."
+    },
+    {
+      "text": "Foto yang tersusun dari ubin, seperti penyimpanan oleh iPhone, dirangkai kembali secara berurutan."
+    },
+    {
+      "text": "Ukuran piksel, hingga 4096 piksel pada sisi panjang. Foto iPhone 12 megapiksel (4032 × 3024) mempertahankan ukurannya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Foto dengan sisi panjang lebih dari 4096 piksel, seperti foto 48 megapiksel, diperkecil ke 4096 saat dibuka."
+    },
+    {
+      "text": "Warna dipertahankan pada 8 bit per kanal. Kedalaman tambahan foto 10-bit atau HDR tidak dipertahankan."
+    },
+    {
+      "text": "Hanya gambar utama berkas yang dibuka. Gambar lain dalam HEIC yang sama, seperti peta kedalaman, tidak disertakan."
+    },
+    {
+      "text": "Metadata foto (tanggal pengambilan, kamera, lokasi) tidak disalin: PNG ditulis dari piksel saja."
+    },
+    {
+      "text": "PNG biasanya beberapa kali lebih besar daripada HEIC, karena berkas foto lossless berukuran besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Browser yang bisa membuka HEIC",
+      "paragraphs": [
+        "Safari membuka HEIC sendiri. Chrome dan Edge pada Windows dan macOS mendekodenya melalui dukungan HEVC sistem, yang dibaca pembaca HEIF milik GladOffice. Firefox dan sebagian besar browser Linux tidak memiliki dekoder HEVC. Di sana foto tidak terbuka dan aplikasi berkata: \"Browser ini tidak bisa membuka gambar HEIC. Buka gambar di Safari, atau di Chrome atau Edge pada Windows atau macOS.\"",
+        "GladOffice tidak menyertakan dekoder HEVC sendiri, sehingga tidak bisa membuka HEIC jika browser tidak bisa."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah foto iPhone menghasilkan PNG transparan?",
+      "a": "Tidak. Foto kamera tidak memiliki area transparan, sehingga PNG sepenuhnya legap. Kamu bisa menghapus bagian tertentu dengan alat aplikasi Gambar sebelum menyimpan."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/png-to-jpg",
+    "formats/heic",
+    "formats/png",
+    "apps/image"
+  ]
+}

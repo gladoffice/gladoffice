@@ -1,0 +1,68 @@
+{
+  "title": "PNG kostenlos und verlustfrei in PDF umwandeln | GladOffice",
+  "description": "Fasse PNG-Screenshots, Scans und Diagramme ohne JPEG-Unschärfe in einer PDF zusammen. Ein Bild je Seite, passend oder auf A4/Letter. Kostenlos, ohne Upload.",
+  "h1": "PNG in PDF umwandeln",
+  "lead": "Fasse PNG-Screenshots, Diagramme oder gescannte Seiten in einer PDF zusammen. Die Bilder bleiben verlustfrei.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum PNG in PDF umwandeln?",
+    "text": "PNG ist das übliche Format für Screenshots, Diagramme und von Scanner-Apps gespeicherte Seiten. Zehn PNG-Dateien zu versenden ist umständlich; eine PDF hält sie in Reihenfolge, lässt sich gut drucken und wird überall akzeptiert, wo Dokumente hochgeladen werden."
+  },
+  "steps": [
+    {
+      "title": "Dateien kombinieren öffnen",
+      "text": "Drücke auf dieser Seite **PDF öffnen** und wähle dann Start › Dateien kombinieren. Der Dialog Dateien zu einer PDF kombinieren öffnet sich. Entferne die geöffnete PDF aus der Liste, wenn du sie nicht in der neuen Datei haben möchtest."
+    },
+    {
+      "title": "Die PNG-Dateien hinzufügen",
+      "text": "Drücke **Dateien hinzufügen…** oder ziehe die `.png`-Dateien in den Dialog und bringe die Zeilen durch Ziehen in die gewünschte Reihenfolge."
+    },
+    {
+      "title": "Das Seitenformat wählen",
+      "text": "Wähle unter Bilder **An Bild anpassen**, **A4** oder **Letter** und für A4 und Letter einen Rand."
+    },
+    {
+      "title": "Erstellen und speichern",
+      "text": "Drücke **PDF erstellen**. Die PDF öffnet sich in einem neuen Tab; wähle Datei › Speichern."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeder Pixel: Das Bild wird aus seinen Pixeln ohne JPEG-Komprimierung gespeichert, sodass Text und Linien in Screenshots scharf bleiben."
+    },
+    {
+      "text": "Die vollständigen Pixelmaße jedes Bildes."
+    },
+    {
+      "text": "Die Reihenfolge der Liste, eine Seite pro Bild."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bei **An Bild anpassen** wird das Seitenformat mit 96 Pixeln pro Zoll berechnet. Eine in der PNG-Datei gespeicherte Auflösung wird nicht gelesen."
+    },
+    {
+      "text": "Bei **A4** oder **Letter** erhält ein breites Bild eine Querformatseite und wird in den Bereich innerhalb des Rands eingepasst."
+    },
+    {
+      "text": "Eine PDF mit großen verlustfreien Bildern kann viel Speicher benötigen. Start › Komprimieren rechnet Bilder bei Bedarf auf 300, 150 oder 96 dpi herunter."
+    },
+    {
+      "text": "Text in einem Screenshot ist Teil des Bildes. Konvertieren › Text erkennen fügt eine durchsuchbare Ebene hinzu."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-png",
+    "convert/webp-to-pdf",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Kann ich PNG-Seiten zu einer vorhandenen PDF hinzufügen?",
+      "a": "Ja. Öffne die PDF, wähle Seiten › Einfügen, füge die PNG-Dateien hinzu und wähle ihre Position. Du kannst auch auf das + zwischen zwei Seitenminiaturen drücken."
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "title": "Đổi Outlook MSG sang PDF miễn phí, không cần Outlook | GladOffice",
+  "description": "Lưu thư Outlook MSG thành PDF không cần cài Outlook: chủ đề, đầu thư, tên đính kèm và nội dung trên A4. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi MSG sang PDF",
+  "lead": "Tạo PDF từ thư Outlook trên máy không có Outlook. GladOffice đọc `.msg` và ghi PDF.",
+  "app": "email",
+  "why": {
+    "h2": "Vì sao đổi MSG sang PDF",
+    "text": "MSG chỉ mở trong Outlook và vài chương trình khác. PDF của thư mở mọi thiết bị, dễ đính kèm báo cáo hoặc hồ sơ."
+  },
+  "steps": [
+    {
+      "title": "Mở MSG",
+      "text": "Bấm **Mở Email** trên trang này rồi chọn `.msg` kéo ra từ Outlook hoặc nhận làm đính kèm."
+    },
+    {
+      "title": "Kiểm tra nội dung",
+      "text": "Đảm bảo văn bản thư hiển thị. Thư chỉ lưu RTF nén không có chữ để đưa vào PDF."
+    },
+    {
+      "title": "Lưu thành PDF",
+      "text": "Chọn Tệp › Lưu thành, chọn **Tài liệu PDF (.pdf)** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chủ đề, người gửi, người nhận Đến và Cc cùng tên, địa chỉ."
+    },
+    {
+      "text": "Thời điểm gửi thư viết theo ngôn ngữ của bạn."
+    },
+    {
+      "text": "Tên đính kèm, kể cả email đính kèm thư."
+    },
+    {
+      "text": "Nội dung văn bản thuần Outlook lưu, hoặc chữ HTML nếu không có bản thuần, dưới dạng tìm kiếm được."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ ghi chữ: định dạng Outlook, ảnh và logo chữ ký không có trong PDF."
+    },
+    {
+      "text": "Đính kèm liệt kê tên nhưng không nhúng. Lưu chúng bằng nút **Lưu** cạnh từng mục."
+    },
+    {
+      "text": "Không hiện người nhận Bcc."
+    },
+    {
+      "text": "Trang là A4."
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

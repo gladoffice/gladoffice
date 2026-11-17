@@ -1,0 +1,71 @@
+{
+  "title": "TSV gratis naar XLSX, tabgescheiden naar Excel | GladOffice",
+  "description": "Zet een tabgescheiden TSV-bestand in je browser om naar Excel. Tabs splitsen altijd de kolommen, ID's behouden hun voorloopnullen. Gratis, zonder upload.",
+  "h1": "TSV naar XLSX omzetten",
+  "lead": "Open een tabgescheiden export als werkblad, maak die op en sla die op als Excel-werkmap.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom TSV naar XLSX omzetten",
+    "text": "Databases, analysetools en laboratoriuminstrumenten exporteren vaak TSV. Als werkmap kunnen de gegevens formules, opmaak, filters, grafieken en meer werkbladen bevatten en openen collega's die met een dubbelklik in Excel."
+  },
+  "steps": [
+    {
+      "title": "Het TSV-bestand openen",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.tsv`-bestand op het venster."
+    },
+    {
+      "title": "Opslaan als XLSX",
+      "text": "Kies Bestand › Opslaan als…. Selecteer Excel-werkmap (.xlsx) in de lijst **Opslaan als type** en kies vervolgens waar je wilt opslaan."
+    },
+    {
+      "title": "Verder werken in de werkmap",
+      "text": "Het tabblad heropent op de `.xlsx`, zodat opmaak en formules die je vanaf nu toevoegt behouden blijven."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke kolom precies zoals gesplitst door de tabs, ook als velden komma's of puntkomma's bevatten, omdat een `.tsv` altijd de tab gebruikt."
+    },
+    {
+      "text": "Gewone getallen als getallen waarmee je kunt rekenen."
+    },
+    {
+      "text": "Monster-ID's, codes en telefoonnummers met voorloopnullen of meer dan 15 cijfers, bewaard als tekst."
+    },
+    {
+      "text": "Tot 1,048,576 rijen en 16,384 kolommen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Datums worden als tekst gelezen en behouden hun exacte vorm."
+    },
+    {
+      "text": "Getallen met een decimale komma, zoals `3,14`, blijven tekst."
+    },
+    {
+      "text": "Rijen na 1,048,576 worden niet geopend en de app meldt dat."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat als ik op Opslaan druk in plaats van Opslaan als?",
+      "a": "Opslaan schrijft de `.tsv` opnieuw. Als het werkblad formules of opmaak bevat, biedt een dialoogvenster eerst **Opslaan als .xlsx** aan, wat hetzelfde doet als Opslaan als."
+    },
+    {
+      "q": "Mijn bestand is tabgescheiden maar eindigt op .txt. Wat doe ik?",
+      "a": "Hernoem het naar `.tsv` en open het; een `.txt`-bestand opent anders als platte tekst in [Code & tekst](apps/text). Of kies in een geopende werkmap Gegevens › Uit tekst/CSV, dat ook `.txt`-bestanden accepteert."
+    },
+    {
+      "q": "Kan ik de TSV toevoegen aan een bestaande werkmap?",
+      "a": "Ja. Open de werkmap, selecteer een cel en kies Gegevens › Uit tekst/CSV. Hiermee importeer je maximaal 50,000 cellen."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/xlsx"
+  ]
+}

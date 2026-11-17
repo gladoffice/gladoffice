@@ -1,0 +1,68 @@
+{
+  "title": "AAC kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle einen rohen .aac-Audiostream auf deinem Gerät in MP3 mit 192 kbit/s Stereo um. Kostenlos, ohne Upload und Konto. Änderungen und Antworten.",
+  "h1": "AAC in MP3 umwandeln",
+  "lead": "Wandle eine reine `.aac`-Datei aus einem Aufnahmegerät, Stream oder Videoprogramm in eine MP3-Datei um, die auf jedem Gerät läuft.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum AAC in MP3 umwandeln",
+    "text": "Eine reine `.aac`-Datei enthält AAC-Audio ohne Container. Manche Player, Editoren und Websites akzeptieren sie nicht, und sie bietet wenig Platz für Metadaten. Eine MP3-Kopie lässt sich fast überall abspielen."
+  },
+  "steps": [
+    {
+      "title": "AAC-Datei öffnen",
+      "text": "Klicke hier auf **Audio öffnen**, wähle dann Datei › Öffnen… und die `.aac`-Datei."
+    },
+    {
+      "title": "Als MP3 speichern",
+      "text": "Wähle Datei › Speichern unter, unter Dateityp **MP3-Audio (.mp3)** und speichere."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die vollständige Audiodauer."
+    },
+    {
+      "text": "Die Stereokanäle."
+    },
+    {
+      "text": "Deine Bearbeitungen, aus allen Spuren zusammengemischt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC wird decodiert und erneut als MP3 mit 192 kbit/s codiert: ein zweiter verlustbehafteter Schritt."
+    },
+    {
+      "text": "Die MP3-Datei hat 32, 44.1 oder 48 kHz; andere Abtastraten werden auf 48 kHz umgerechnet."
+    },
+    {
+      "text": "Ein Monostream wird zu einer Stereo-MP3 mit demselben Ton auf beiden Kanälen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eine AAC-Datei im ursprünglichen Format speichern",
+      "paragraphs": [
+        "Die Audio-App schreibt keine reinen `.aac`-Dateien. Bearbeitest du eine AAC-Datei und klickst auf Speichern, entsteht eine WAV-Datei gleichen Namens; das Original bleibt unverändert. Für AAC-Audio speichere als **M4A-Audio, AAC** in einem Browser, der AAC codieren kann."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ist AAC besser als MP3?",
+      "a": "Bei gleicher Bitrate klingt AAC meist besser. Wandle nur dann in MP3 um, wenn ein Gerät oder Programm es benötigt, nicht für bessere Qualität."
+    },
+    {
+      "q": "Bleiben Metadaten erhalten?",
+      "a": "Nein. Die Audio-App schreibt MP3-Dateien ohne Metadaten."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/opus-to-mp3",
+    "convert/wav-to-mp3",
+    "formats/aac",
+    "formats/mp3"
+  ]
+}

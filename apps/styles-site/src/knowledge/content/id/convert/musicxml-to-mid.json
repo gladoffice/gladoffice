@@ -1,0 +1,73 @@
+{
+  "title": "Ubah MusicXML ke MIDI gratis di browser | GladOffice",
+  "description": "Jadikan MusicXML atau MXL berkas MIDI untuk keyboard, sequencer, atau DAW. Pengulangan, dinamika, dan pedal dimainkan lengkap. Di perangkatmu, tanpa unggahan.",
+  "h1": "Ubah MusicXML ke MIDI",
+  "lead": "Jadikan partitur tertulis sebagai permainan MIDI. GladOffice memainkan pengulangan, dinamika, dan ornamen partitur secara lengkap lalu menulisnya sebagai peristiwa MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MusicXML ke MIDI",
+    "text": "Sequencer, workstation audio digital, piano digital, dan aplikasi latihan membaca MIDI, bukan MusicXML. MIDI juga memungkinkanmu memainkan partitur dengan suara instrumenmu sendiri."
+  },
+  "steps": [
+    {
+      "title": "Buka partitur",
+      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.musicxml` atau `.mxl`. Untuk MusicXML bernama `.xml`, pakai Berkas › Impor…."
+    },
+    {
+      "title": "Putar seluruhnya",
+      "text": "Tekan **Putar** untuk mendengar isi berkas MIDI nantinya."
+    },
+    {
+      "title": "Ekspor MIDI",
+      "text": "Pilih Berkas › Ekspor › MIDI…. Laporan singkat mencantumkan hal yang tidak bisa dimuat MIDI."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap not dengan waktu persisnya, serta tempo, metrum, dan tangga nada, termasuk perubahan tempo, rit. dan accel. bertahap dalam langkah, serta fermata."
+    },
+    {
+      "text": "Pengulangan, akhiran, D.C., dan D.S., ditulis lengkap sesuai urutan pemutarannya."
+    },
+    {
+      "text": "Dinamika dan aksen sebagai kecepatan penekanan not, serta pedal sustain sebagai pengontrol 64."
+    },
+    {
+      "text": "Trill, turn, dan tremolo sebagai not yang dimainkan; pizzicato mengalihkan trek ke suara Pizzicato Strings untuk not tersebut."
+    },
+    {
+      "text": "Satu trek MIDI per bagian, dengan program General MIDI untuk instrumennya; drum masuk ke kanal 10."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Legato, ikatan nada, suara, artikulasi, kata ekspresi, dan notasi lain hanya menjadi permainannya; tampilan tertulis hilang."
+    },
+    {
+      "text": "Simbol akor dan lirik tidak ditulis ke MIDI."
+    },
+    {
+      "text": "MIDI memiliki 16 kanal dan satu untuk drum, sehingga partitur dengan lebih dari 15 bagian bernada tidak bisa diekspor ke MIDI."
+    },
+    {
+      "text": "Berkas berupa MIDI tipe 1 pada 480 tick per not seperempat."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa MIDI terdengar berbeda di program lain?",
+      "a": "MIDI hanya menyimpan nomor instrumen, dan setiap program memiliki suara sendiri. Suara synthesizer GladOffice bukan bagian dari berkas."
+    },
+    {
+      "q": "Ekspor menyatakan terlalu banyak trek. Apa yang bisa dilakukan?",
+      "a": "MIDI memiliki 15 kanal untuk instrumen bernada. Hapus atau gabungkan bagian di tab **Trek** hingga tersisa 15 atau kurang, atau ekspor setiap kelompok bagian secara terpisah."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-mp3",
+    "convert/abc-to-mid",
+    "formats/musicxml",
+    "formats/mid"
+  ]
+}

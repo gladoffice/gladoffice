@@ -1,0 +1,65 @@
+{
+  "title": "Convertir PPT en PPTX gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez vos anciens PowerPoint 97-2003 PPT en PPTX dans votre navigateur. Sans PowerPoint ni compte. Ouvrez le PPT, puis Enregistrer sous PPTX.",
+  "h1": "Convertir PPT en PPTX",
+  "lead": "Passez une ancienne présentation PowerPoint 97-2003 au format actuel. GladOffice ouvre le PPT avec son convertisseur intégré et l’enregistre en PPTX.",
+  "app": "slides",
+  "why": {
+    "h2": "Pourquoi convertir PPT en PPTX",
+    "text": "PPTX est le format PowerPoint depuis 2007, norme ouverte bien lue par la plupart des applications de présentation. Un PowerPoint récent n’ouvre le PPT qu’en mode de compatibilité, sans ses nouvelles fonctions."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le PPT",
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le fichier. Le convertisseur produit du XML PowerPoint ; il télécharge environ 35 MB la première fois."
+    },
+    {
+      "title": "Enregistrez au format PPTX",
+      "text": "Choisissez Fichier › Enregistrer sous. Dans la liste Type, sélectionnez `.pptx`."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Choisissez un dossier et un nom terminé par `.pptx`. L’onglet modifie ensuite le nouveau fichier et les enregistrements suivants conservent PPTX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les éléments lus dans le PPT par le convertisseur, qui utilise l’import PowerPoint de LibreOffice compilé pour le navigateur."
+    },
+    {
+      "text": "Les diapositives non modifiées sont écrites telles que produites par le convertisseur : masques, dispositions et objets encore non modifiables sont donc conservés."
+    },
+    {
+      "text": "Le nom du fichier : `deck.ppt` devient `deck.pptx`."
+    },
+    {
+      "text": "Votre `.ppt` original reste intact."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le convertisseur ne répertorie pas encore les éléments non conservés : parcourez donc la présentation après ouverture."
+    },
+    {
+      "text": "Si un élément est importé approximativement, la bande au-dessus des diapositives le signale et **Détails** le répertorie par diapositive."
+    },
+    {
+      "text": "Enregistrer sous avertit de la conversion du format avant votre confirmation."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Garder plutôt le PPT",
+      "paragraphs": [
+        "La conversion n’est pas obligatoire pour modifier. Si le convertisseur peut aussi écrire PPT sur votre appareil, la présentation reste PPT : l’onglet porte `.ppt` et Enregistrer réécrit un `.ppt`. S’il ne peut que le lire, une nouvelle copie `.pptx` s’ouvre et le premier enregistrement demande l’emplacement."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pptx",
+    "convert/key-to-pptx",
+    "formats/ppt",
+    "formats/pptx"
+  ]
+}

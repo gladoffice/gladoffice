@@ -1,0 +1,76 @@
+{
+  "title": "Ubah Markdown ke PDF gratis dengan teks asli | GladOffice",
+  "description": "Jadikan Markdown (.md) sebagai PDF berhalaman dengan teks bisa dipilih, tabel, dan tautan di perangkatmu. Gratis, di browser, tanpa unggahan atau akun.",
+  "h1": "Ubah Markdown ke PDF",
+  "lead": "Buka `.md` sebagai dokumen lalu ekspor sebagai PDF dengan teks asli yang bisa dicari.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah Markdown ke PDF",
+    "text": "Markdown adalah teks biasa dengan tanda sederhana untuk judul, daftar, dan tautan. Mudah ditulis, tetapi penerima melihat tanda mentahnya. PDF menampilkan hasil berformat dengan halaman, dan dicetak sama di mana saja."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas Markdown kamu",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.md`. Markdown terbuka di aplikasi Kode & Teks, yang menampilkan sumbernya."
+    },
+    {
+      "title": "Edit sebagai dokumen",
+      "text": "Tekan **Edit sebagai dokumen** pada bilah di atas berkas, atau pilih Berkas › Buka dengan › Dokumen. Berkas dibuka ulang di aplikasi Dokumen."
+    },
+    {
+      "title": "Ekspor PDF",
+      "text": "Pilih Berkas › Ekspor PDF, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Judul bagian, huruf tebal dan miring, tautan, daftar berpoin, bernomor, dan tugas, tabel, serta pemisah."
+    },
+    {
+      "text": "Rumus, digambar sesuai tampilannya di layar."
+    },
+    {
+      "text": "Teks asli dalam PDF: kamu bisa memilih, mencari, dan menyalinnya."
+    },
+    {
+      "text": "Tautan web (`http`, `https`, dan `mailto`) tetap bisa diklik."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdown menjadi halaman yang ditata aplikasi Dokumen, dengan font dan spasinya, bukan tampilan situs atau layanan hosting kode."
+    },
+    {
+      "text": "Setiap halaman memuat gambar 192 dpi dari semua hal selain teksnya, sehingga berkas lebih besar daripada PDF teks saja."
+    },
+    {
+      "text": "Judul bagian tidak menjadi markah PDF."
+    },
+    {
+      "text": "Rumus menjadi bagian gambar halaman, sehingga karakternya tidak bisa dicari."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara lain membuat PDF dari Markdown",
+      "paragraphs": [
+        "Di [aplikasi Kode & Teks](apps/text), Berkas › Cetak mencetak pratinjau Markdown yang telah dirender, beserta rumus dan diagram. Dialog cetak browser bisa menyimpannya sebagai PDF.",
+        "[Aplikasi PDF](apps/pdf) juga menerima Markdown melalui Beranda › Gabungkan berkas, praktis untuk memasukkannya ke satu PDF bersama berkas lain. Setiap halaman digambar sebagai gambar, sehingga teks tidak bisa dipilih di sana."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah aplikasi Dokumen selalu membuka berkas Markdown?",
+      "a": "Ya. Pilihan pada Berkas › Buka dengan diingat untuk berkas Markdown di perangkat ini."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/html-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

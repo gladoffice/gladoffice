@@ -1,0 +1,79 @@
+{
+  "title": "MIDI na MP3 za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień .mid na MP3 odtwarzany wszędzie. GladOffice renderuje nuty własnymi instrumentami na Twoim urządzeniu. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja MIDI na MP3",
+  "lead": "MIDI zawiera nuty, nie dźwięk, więc potrzebuje instrumentów do grania. GladOffice odtwarza nuty własnym syntezatorem i zapisuje wynik jako MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować MIDI na MP3",
+    "text": "Telefony, odtwarzacze i większość witryn nie odtwarzają MIDI albo grają ubogimi wbudowanymi brzmieniami. MP3 tego samego utworu brzmi tak samo na każdym urządzeniu."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik MIDI",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.mid` lub `.midi`. Nuty pojawią się na pięcioliniach, a **Raport konwersji** wymieni przesunięcia i pominięcia."
+    },
+    {
+      "title": "Posłuchaj i dostosuj",
+      "text": "Naciśnij **Odtwórz**. W **Ustawieniach utworu** możesz wybrać inny instrument ścieżki oraz zmienić poziom, panoramę i pogłos."
+    },
+    {
+      "title": "Wyeksportuj MP3",
+      "text": "Wybierz Plik › Eksportuj › MP3…. Cały utwór jest renderowany i zapisywany pod nazwą pliku z `.mp3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda wysokość i siła uderzenia nuty, więc głośne i ciche pozostają głośne i ciche."
+    },
+    {
+      "text": "Zmiany tempa, metrum i pedał sustain w dokładnych momentach."
+    },
+    {
+      "text": "Pierwszy instrument każdej ścieżki, przypisany z programu General MIDI do jednego z 85 brzmień aplikacji. Programy fortepianowe grają brzmieniem fortepianu."
+    },
+    {
+      "text": "Uderzenia stopy, werbla i hi-hatu z kanału perkusji, z siłą uderzenia."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Czasy nut trafiają na siatkę szesnastek lub triol szesnastkowych, więc swobodny rytm nagrania na żywo staje się dokładny."
+    },
+    {
+      "text": "Dźwięk pochodzi z własnego syntezatora GladOffice, nie banku General MIDI, więc instrumenty brzmią inaczej niż w innych odtwarzaczach."
+    },
+    {
+      "text": "Zmiany programu po pierwszej nucie ścieżki, pitch bend, aftertouch i kontrolery inne niż sustain są pomijane."
+    },
+    {
+      "text": "Bębny inne niż stopa, werbel i hi-hat, np. tomy i talerze, nie są importowane, a uderzenia trafiają na siatkę szesnastek."
+    },
+    {
+      "text": "Ścieżki są rozmieszczone z lewej i prawej jak zespół na scenie, z pewnym pogłosem. MP3 jest stereo przy 192 kbit/s."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Skąd pochodzi dźwięk",
+      "paragraphs": [
+        "Do odtwarzania nie pobiera się audio. Każdy instrument to brzmienie syntezatora: część modelowano ręcznie, a fortepian i wiele akustycznych odtworzono z małych modeli przeanalizowanych nagrań. Nagrania są w domenie publicznej lub bez ograniczeń, np. University of Iowa Musical Instrument Samples.",
+        "Ten sam plik zawsze renderuje to samo audio na dowolnym urządzeniu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy eksport MP3 jest dostępny w każdej przeglądarce?",
+      "a": "Działa w obecnych Chrome, Edge, Firefox i Safari: koder to WebAssembly dostarczany z GladOffice."
+    }
+  ],
+  "related": [
+    "convert/mid-to-wav",
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-pdf",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/mp3"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Ubah notasi ABC ke MIDI gratis di browser | GladOffice",
+  "description": "Jadikan lagu ABC berkas MIDI untuk keyboard atau sequencer. Pengulangan dan bagian diputar berurutan. Berjalan di browser, tanpa unggahan, gratis.",
+  "h1": "Ubah ABC ke MIDI",
+  "lead": "Jadikan lagu dalam notasi ABC sebagai berkas MIDI. GladOffice membaca lagu, memainkannya lengkap dengan pengulangan dan bagiannya, lalu menulis berkas MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah ABC ke MIDI",
+    "text": "ABC mudah diketik dan dibagikan, tetapi keyboard, sequencer, dan aplikasi latihan memutar MIDI. Konversi memungkinkanmu mendengar lagu pada kecepatan apa pun atau memuatnya ke workstation audio digital."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas ABC",
+      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.abc`. Lagu pertama dalam berkas dibuka."
+    },
+    {
+      "title": "Tambahkan iringan jika mau",
+      "text": "Simbol akor dalam lagu tidak berbunyi sendiri. Untuk mendengarnya dalam berkas MIDI, tambahkan trek Pad atau Garis bas di tab **Trek**."
+    },
+    {
+      "title": "Ekspor MIDI",
+      "text": "Pilih Berkas › Ekspor › MIDI…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, akor dalam tanda kurung, ikatan nada, triol dan tuplet lain, not hias, serta ritme terputus seperti `>`."
+    },
+    {
+      "text": "Pengulangan, akhiran pertama dan kedua, serta urutan putar bagian dari baris `P:` pada header, ditulis lengkap sesuai urutan permainannya."
+    },
+    {
+      "text": "Tempo dari `Q:`, metrum, tangga nada, dan perubahan di dalam lagu."
+    },
+    {
+      "text": "Setiap suara `V:` sebagai trek MIDI tersendiri, dengan instrumen dari `%%MIDI program`. Suara pada `%%MIDI channel 10` menjadi trek drum di kanal 10."
+    },
+    {
+      "text": "Dinamika dan aksen seperti `!f!` dan `!>!` sebagai kecepatan penekanan not."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lagu pertama dari berkas berisi beberapa lagu yang dikonversi."
+    },
+    {
+      "text": "Simbol akor seperti `\"Am\"` tidak ditulis ke berkas MIDI."
+    },
+    {
+      "text": "Lirik dari baris `w:` tidak disertakan dalam berkas MIDI."
+    },
+    {
+      "text": "Suara tanpa `%%MIDI program` dimainkan sebagai program 0, piano grand akustik, seperti pada pemutar ABC."
+    },
+    {
+      "text": "Roll (`~`), tanda gesekan, dan penjarian dihilangkan dan dicantumkan dalam laporan konversi."
+    },
+    {
+      "text": "Suara drum yang mencampur beberapa drum memakai instrumen drum pertamanya, dan berkas MIDI menulis semua pukulannya pada tuts drum itu. Laporan konversi menyebutkan suara tersebut."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Berkas saya berisi banyak lagu. Bagaimana cara mengonversi semuanya?",
+      "a": "Aplikasi hanya membuka lagu pertama. Letakkan setiap lagu yang kamu inginkan dalam berkas tersendiri, lalu konversi satu per satu."
+    },
+    {
+      "q": "Bisakah saya memperlambat lagu untuk latihan?",
+      "a": "Ya. Ubah tempo pada kolom BPM di kontrol pemutaran sebelum mengekspor, dan berkas MIDI akan memakai tempo baru."
+    }
+  ],
+  "related": [
+    "convert/abc-to-pdf",
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "formats/abc",
+    "formats/mid"
+  ]
+}

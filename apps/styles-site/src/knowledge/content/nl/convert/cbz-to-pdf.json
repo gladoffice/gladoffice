@@ -1,0 +1,72 @@
+{
+  "title": "CBZ-strips gratis naar PDF omzetten in je browser | GladOffice",
+  "description": "Zet CBZ-strips op je eigen apparaat om naar PDF, één pagina per afbeelding, op naam gesorteerd. Gratis, zonder upload of account. Stappen en beperkingen.",
+  "h1": "CBZ naar PDF omzetten",
+  "lead": "Maak van een CBZ-strip een PDF met één pagina per afbeelding die je in elke PDF-lezer opent en kunt afdrukken.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom CBZ naar PDF omzetten",
+    "text": "Stripreaders openen CBZ, maar de meeste andere programma's en veel tablets niet. Een PDF opent in elke browser en PDF-lezer en is makkelijk af te drukken of te delen."
+  },
+  "steps": [
+    {
+      "title": "Kies je CBZ",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.cbz`-bestand, of sleep het naar het GladOffice-venster. Blader erdoor om de volgorde te controleren."
+    },
+    {
+      "title": "Opslaan als PDF",
+      "text": "Kies Bestand › Opslaan als en selecteer **PDF-document (.pdf)**."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de PDF op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pagina-afbeelding, één per PDF-pagina."
+    },
+    {
+      "text": "De paginavolgorde op bestandsnaam, waarbij getallen als getallen tellen (`2` vóór `10`)."
+    },
+    {
+      "text": "De hele afbeelding: elk beeld wordt passend geschaald en gecentreerd, nooit bijgesneden."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elke pagina is staand A5. Afbeeldingen met een andere vorm, zoals dubbele pagina's, krijgen witruimte eromheen."
+    },
+    {
+      "text": "Afbeeldingen worden opnieuw getekend als JPEG op ongeveer 192 dpi voor een A5-pagina (ongeveer 1118 × 1588 pixels). Zeer grote scans verliezen daardoor detail en PNG-pagina's hun verliesvrije kwaliteit."
+    },
+    {
+      "text": "Er is geen tekstlaag: de PDF bevat alleen afbeeldingen en is dus niet doorzoekbaar."
+    },
+    {
+      "text": "De PDF-titel is de bestandsnaam; `ComicInfo.xml` wordt niet gelezen."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom ontbreken sommige pagina's?",
+      "a": "Alleen afbeeldingen met een extensie in kleine letters (`.jpg`, `.png`, `.webp` enzovoort) worden gebruikt. Een pagina met de naam `PAGE01.JPG` wordt dus overgeslagen. Hernoem zulke bestanden in de ZIP en probeer het opnieuw."
+    },
+    {
+      "q": "Kan ik een CBR naar PDF omzetten?",
+      "a": "Nee. CBR-strips zijn RAR-archieven en GladOffice leest geen RAR."
+    },
+    {
+      "q": "Kan ik de paginagrootte of afbeeldingskwaliteit kiezen?",
+      "a": "Nee. Pagina's zijn altijd A5 en afbeeldingen worden geschreven als JPEG met kwaliteit 92."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-epub",
+    "convert/cbz-to-azw3",
+    "convert/jpg-to-pdf",
+    "formats/cbz",
+    "formats/pdf",
+    "apps/ebook"
+  ]
+}

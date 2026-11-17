@@ -1,0 +1,68 @@
+{
+  "title": "STL na OBJ zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď síť STL na Wavefront OBJ pro 3D programy na svém zařízení. Trojúhelníky, normály i barvy zůstanou. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod STL na OBJ",
+  "lead": "Ulož soubor pro 3D tisk jako OBJ pro 3D program, herní nástroj nebo skript, který čte OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Proč převádět STL na OBJ",
+    "text": "OBJ je běžný výměnný formát 3D programů a může obsahovat texturové souřadnice a názvy materiálů, které STL neumí. Některé nástroje importují OBJ, ale ne STL."
+  },
+  "steps": [
+    {
+      "title": "Vyber STL",
+      "text": "Na této stránce stiskni **Otevřít 3D model** a vyber soubor `.stl`, binární nebo textový. Zobrazí se šedě nebo ve svých barvách, pokud je má."
+    },
+    {
+      "title": "Ulož jako OBJ",
+      "text": "Zvol Soubor › Uložit jako, v Uložit jako typ vyber **3D model Wavefront OBJ (.obj)** a místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý trojúhelník na stejných souřadnicích."
+    },
+    {
+      "text": "Normála každého trojúhelníku zapsaná pro každý jeho vrchol."
+    },
+    {
+      "text": "Barvy barevného STL jako barvy vrcholů za každou pozicí."
+    }
+  ],
+  "changes": [
+    {
+      "text": "STL ukládá vrcholy každého trojúhelníku samostatně a OBJ také: vrchol sdílený šesti trojúhelníky se zapíše šestkrát. OBJ je větší, než musí být, a 3D program může zobrazovat stěny jako nespojené, dokud vrcholy nesloučíš."
+    },
+    {
+      "text": "OBJ je textové, takže je několikanásobně větší než binární STL."
+    },
+    {
+      "text": "Nezapisuje se materiál ani soubor `.mtl`: šedá barva z prohlížeče není součástí OBJ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jednotky zůstanou původní",
+      "paragraphs": [
+        "STL ani OBJ neukládají jednotku a čísla se přenesou beze změny. Pokud bylo STL v milimetrech, nastav při importu OBJ milimetry."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč můj OBJ vypadá hranatě?",
+      "a": "STL má jednu normálu na trojúhelník a OBJ je zachovává, takže každý trojúhelník má ploché stínování. Po importu použij hladké stínování ve svém 3D programu."
+    },
+    {
+      "q": "Můžu do OBJ přidat textury?",
+      "a": "V GladOffice ne. OBJ nemá texturové souřadnice, protože je STL nemá. Nejprve model rozviň pro texturování ve 3D programu."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/stl",
+    "formats/obj"
+  ]
+}

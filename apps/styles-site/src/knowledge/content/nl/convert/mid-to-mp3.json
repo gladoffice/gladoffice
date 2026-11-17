@@ -1,0 +1,79 @@
+{
+  "title": "MIDI gratis naar MP3 omzetten, zonder upload | GladOffice",
+  "description": "Maak van .mid een MP3 die overal afspeelt. GladOffice zet de noten op je apparaat om in geluid met eigen instrumenten. Gratis, zonder upload of account.",
+  "h1": "MIDI naar MP3 omzetten",
+  "lead": "MIDI bevat noten, geen geluid, en heeft dus instrumenten nodig om af te spelen. GladOffice speelt de noten met een eigen synthesizer en slaat het resultaat op als MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MIDI naar MP3 omzetten",
+    "text": "Telefoons, muziekspelers en de meeste websites spelen geen MIDI af of gebruiken dun klinkende ingebouwde geluiden. Een MP3 van hetzelfde stuk klinkt op elk apparaat hetzelfde."
+  },
+  "steps": [
+    {
+      "title": "Open je MIDI-bestand",
+      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. Noten verschijnen op notenbalken en een **Omzettingsrapport** vermeldt wat is verplaatst of weggelaten."
+    },
+    {
+      "title": "Luister en pas aan",
+      "text": "Druk op **Afspelen**. Bij **Stukinstellingen** kun je een ander instrument voor een spoor kiezen en niveau, panorama en galm aanpassen."
+    },
+    {
+      "title": "Exporteer de MP3",
+      "text": "Kies Bestand › Exporteren › MP3…. Het hele stuk wordt gerenderd en onder de bestandsnaam met `.mp3` opgeslagen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke toonhoogte en aanslagsterkte, zodat harde en zachte noten hard en zacht blijven."
+    },
+    {
+      "text": "Tempowisselingen, maatsoorten en sustainpedaal op hun exacte tijdstippen."
+    },
+    {
+      "text": "Het eerste instrument van elk spoor, vertaald van het General MIDI-programma naar een van de 85 klanken van de app. Pianoprogramma's gebruiken de concertvleugelklank."
+    },
+    {
+      "text": "Basdrum-, snare- en hi-hatslagen op het drumkanaal, met aanslagsterktes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nootmomenten worden op een zestienden- of zestiendentriolenraster gezet. De vrije timing van een liveopname wordt daardoor exact."
+    },
+    {
+      "text": "Het geluid komt van de eigen synthesizer van GladOffice, niet van een General MIDI-klankbank. Instrumenten klinken dus anders dan in andere spelers."
+    },
+    {
+      "text": "Programmawisselingen na de eerste noot van een spoor, pitchbend, aftertouch en controllers behalve het sustainpedaal worden weggelaten."
+    },
+    {
+      "text": "Andere drums dan basdrum, snare en hi-hat, zoals toms en bekkens, worden niet geïmporteerd. Drumslagen staan op een zestiendenraster."
+    },
+    {
+      "text": "Sporen staan links en rechts als een ensemble op een podium, met wat galm. De MP3 is stereo met 192 kbit/s."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Waar het geluid vandaan komt",
+      "paragraphs": [
+        "Er wordt geen audio gedownload om je bestand af te spelen. Elk instrument is een synthesizerklank: sommige zijn handmatig gemodelleerd en de concertvleugel en veel akoestische instrumenten worden gereconstrueerd uit compacte modellen van geanalyseerde opnamen. Die opnamen zijn publiek domein of vrij van beperkingen, zoals de University of Iowa Musical Instrument Samples.",
+        "Hetzelfde bestand levert elke keer dezelfde audio, op elk apparaat."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is MP3-export in elke browser beschikbaar?",
+      "a": "Het werkt in actuele Chrome, Edge, Firefox en Safari. De encoder is WebAssembly die met GladOffice wordt meegeleverd."
+    }
+  ],
+  "related": [
+    "convert/mid-to-wav",
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-pdf",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/mp3"
+  ]
+}

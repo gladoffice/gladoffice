@@ -1,0 +1,60 @@
+{
+  "title": "Converti WOFF2 in TTF gratis e installa il font | GladOffice",
+  "description": "Trasforma un font web WOFF2 in TTF o OTF da installare su Windows, macOS o Linux. Decodifica nel browser. Gratis, senza caricamenti né account.",
+  "h1": "Converti WOFF2 in TTF",
+  "lead": "Estrai da un font web WOFF2 il font desktop che contiene, per installarlo e usarlo in altri programmi.",
+  "app": "font",
+  "why": {
+    "h2": "Perché convertire WOFF2 in TTF",
+    "text": "I sistemi operativi non installano file WOFF2 e la maggior parte dei programmi desktop non li usa. L'estrazione produce il font TrueType o OpenType installabile su un computer."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo WOFF2",
+      "text": "Premi **Apri Font** su questa pagina, poi scegli il file `.woff2`. Si carica il decoder WOFF2 di GladOffice, poi si apre la vista Informazioni del font."
+    },
+    {
+      "title": "Salva come TTF",
+      "text": "Scegli File › Salva con nome e seleziona **Font TrueType (.ttf)**. Se il font ha contorni CFF, la scelta è invece **Font OpenType (.otf)**."
+    },
+    {
+      "title": "Installa il font",
+      "text": "Scegli dove salvarlo, poi installa il file salvato con lo strumento per font del tuo sistema."
+    }
+  ],
+  "kept": [
+    {
+      "text": "I contorni di ogni glifo. Le tabelle trasformate `glyf` e `loca` vengono ricostruite come descritto dalla specifica WOFF2."
+    },
+    {
+      "text": "Tutte le altre tabelle: nomi, licenza, crenatura, funzionalità OpenType, hinting e dati dei font variabili."
+    },
+    {
+      "text": "Il tipo di contorno: un font TrueType produce un TTF e un font CFF un OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il file è più grande perché un TTF non è compresso."
+    },
+    {
+      "text": "Le tabelle `glyf` e `loca` ricostruite possono avere byte diversi dal font da cui è stato creato il WOFF2, pur disegnando le stesse forme."
+    },
+    {
+      "text": "Non si può aprire un WOFF2 che usa la trasformazione facoltativa `hmtx` o contiene una raccolta di font."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Posso installare un font web?",
+      "a": "Dipende dalla licenza del font. Molti font open source lo consentono; alcune licenze commerciali per font web no. L'app Font mostra il testo della licenza nella vista Informazioni."
+    }
+  ]
+}

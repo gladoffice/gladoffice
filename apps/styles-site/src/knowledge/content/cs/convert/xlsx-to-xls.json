@@ -1,0 +1,63 @@
+{
+  "title": "XLSX do XLS zdarma pro starší verze Excelu | GladOffice",
+  "description": "Ulož sešit Excel jako Excel 97-2003 .xls pro starý software, který nečte .xlsx. Běží v prohlížeči přes LibreOffice. Zdarma, bez nahrávání.",
+  "h1": "Převod XLSX na XLS",
+  "lead": "Ulož sešit ve starém formátu Excel 97–2003 pro programy a systémy, které přijímají jen `.xls`. Soubor zapíše LibreOffice sestavený pro web.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět XLSX na XLS",
+    "text": "Některé starší účetní programy, nahrávací formuláře a stroje stále čtou jen binární formát `.xls`, který Excel používal před rokem 2007. Pro cokoli jiného si ponech `.xlsx`: pojme více řádků a novější funkce."
+  },
+  "steps": [
+    {
+      "title": "Otevři sešit",
+      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna."
+    },
+    {
+      "title": "V nabídce Uložit jako vyber XLS",
+      "text": "Zvol Soubor › Uložit jako…. V seznamu **Uložit jako typ** vyber Sešit Excel 97–2003 (.xls)."
+    },
+    {
+      "title": "Ulož soubor",
+      "text": "Vyber místo uložení. Poprvé se stáhne převodník (přibližně 35 MB). Karta potom pracuje s `.xls` a Uložit dál zapisuje `.xls`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny listy s hodnotami a vzorci ve skutečném souboru Excel 97, který se znovu otevře."
+    },
+    {
+      "text": "Formátování buněk zapsané LibreOffice do starého formátu."
+    },
+    {
+      "text": "Původní `.xlsx`, které se nemění."
+    }
+  ],
+  "changes": [
+    {
+      "text": "List `.xls` pojme nejvýše 65 536 řádků a 256 sloupců, takže data za tímto limitem se nevejdou."
+    },
+    {
+      "text": "Funkce přidané v Excelu 2007 a novějším, například dynamická pole, ve starších verzích Excelu nefungují."
+    },
+    {
+      "text": "Některé formátování se může změnit; dialog Uložit jako uvádí, že tento formát zapisuje převodník dokumentů."
+    },
+    {
+      "text": "Převodník zatím nevypisuje, co nedokázal přenést."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Proč XLS chybí v seznamu Uložit jako?",
+      "a": "Aplikace nabízí `.xls` jen tehdy, když ho převodník dokumentů na této stránce umí zapsat. Při otevírání sešitu se převodníku zeptá a čeká až 5 sekund."
+    }
+  ]
+}

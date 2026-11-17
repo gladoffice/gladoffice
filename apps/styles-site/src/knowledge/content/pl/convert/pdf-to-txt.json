@@ -1,0 +1,71 @@
+{
+  "title": "PDF na tekst (TXT) za darmo w przeglądarce | GladOffice",
+  "description": "Wyodrębnij tekst z PDF na swoim urządzeniu. Zapisz wszystkie strony w .txt lub wybierz strony i skopiuj tekst. Skany działają po OCR. Za darmo.",
+  "h1": "Konwersja PDF na tekst",
+  "lead": "Zapisz słowa z PDF jako zwykły plik `.txt` lub skopiuj je z wybranych stron.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować PDF na zwykły tekst",
+    "text": "Zwykły tekst otwiera się w każdym edytorze. Możesz go przeszukiwać, cytować, tłumaczyć lub przekazać innym narzędziom. To najprostszy sposób ponownego wykorzystania słów z raportu lub artykułu bez jego układu."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PDF",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, a następnie wybierz **Otwórz PDF** lub upuść plik `.pdf` w oknie."
+    },
+    {
+      "title": "Najpierw rozpoznaj zeskanowane strony",
+      "text": "Jeśli PDF jest skanem, wybierz Konwertuj › Rozpoznaj tekst i wskaż język. Pomiń ten krok, jeśli tekst w PDF można już zaznaczać."
+    },
+    {
+      "title": "Zapisz cały PDF jako tekst",
+      "text": "Wybierz Konwertuj › Na tekst i wskaż miejsce zapisu `<name>.txt`."
+    },
+    {
+      "title": "Lub pobierz tekst z części stron",
+      "text": "Wybierz Konwertuj › Wyodrębnij tekst, wskaż strony i naciśnij **Wyodrębnij**. Następnie naciśnij **Kopiuj** lub **Zapisz jako .txt…**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cały tekst wybranych stron, w kolejności zapisanej w PDF."
+    },
+    {
+      "text": "Podziały wierszy na każdej stronie."
+    },
+    {
+      "text": "Litery dowolnego języka, ponieważ plik jest zapisywany jako UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Czcionki, rozmiary, kolory, obrazy i łącza znikają; pozostają tylko znaki."
+    },
+    {
+      "text": "Tabele stają się wierszami tekstu bez obramowania komórek."
+    },
+    {
+      "text": "Strony są rozdzielane znakiem wysuwu strony w osobnym wierszu. Większość edytorów pokazuje go jako mały symbol lub podział strony."
+    },
+    {
+      "text": "Niektóre pliki PDF nie zapisują, jaką literą jest każdy glif; ich tekst zostaje odczytany jako nieprawidłowe znaki."
+    },
+    {
+      "text": "Zeskanowana strona nie daje tekstu, dopóki nie uruchomisz na niej Rozpoznaj tekst."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Jakie języki odczytuje Rozpoznaj tekst?",
+      "a": "Angielski jest dołączony, a pozostałe języki interfejsu są pobierane z własnej witryny GladOffice przy pierwszym użyciu."
+    }
+  ]
+}

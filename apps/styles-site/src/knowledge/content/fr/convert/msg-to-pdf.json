@@ -1,0 +1,60 @@
+{
+  "title": "Convertir Outlook MSG en PDF gratuit, sans Outlook | GladOffice",
+  "description": "Enregistrez un Outlook MSG en PDF sans installer Outlook : objet, en-têtes, noms des pièces jointes et texte, sur pages A4. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir MSG en PDF",
+  "lead": "Créez un PDF d’un message Outlook sans Outlook installé. GladOffice lit le `.msg` et écrit le PDF.",
+  "app": "email",
+  "why": {
+    "h2": "Pourquoi convertir MSG en PDF",
+    "text": "Un MSG ne s’ouvre que dans Outlook et quelques autres logiciels. Un PDF du message s’ouvre sur tout appareil et se joint facilement à un rapport ou dossier."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre MSG",
+      "text": "Appuyez sur **Ouvrir E-mail** sur cette page, puis choisissez le `.msg` glissé hors d’Outlook ou reçu comme pièce jointe."
+    },
+    {
+      "title": "Vérifiez le corps",
+      "text": "Vérifiez que le texte apparaît. Un message stocké uniquement en RTF compressé n’a pas de texte à placer dans le PDF."
+    },
+    {
+      "title": "Enregistrez au format PDF",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Document PDF (.pdf)**, puis l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L’objet, l’expéditeur et les destinataires À et Cc avec leurs noms et adresses."
+    },
+    {
+      "text": "L’heure d’envoi, écrite dans votre langue."
+    },
+    {
+      "text": "Les noms des pièces jointes, y compris les e-mails joints."
+    },
+    {
+      "text": "Le corps texte stocké par Outlook ou, à défaut, le texte du corps HTML, sous forme recherchable."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seul le texte est écrit : mise en forme Outlook, images et logos de signature sont absents du PDF."
+    },
+    {
+      "text": "Les pièces jointes sont nommées mais pas intégrées. Enregistrez-les avec le bouton **Enregistrer** à côté de chacune."
+    },
+    {
+      "text": "Les destinataires Cci ne sont pas affichés."
+    },
+    {
+      "text": "Les pages sont en A4."
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

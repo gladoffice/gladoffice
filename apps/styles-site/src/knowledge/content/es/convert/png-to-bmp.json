@@ -1,0 +1,61 @@
+{
+  "title": "Convertir PNG a BMP gratis, sin subir archivos | GladOffice",
+  "description": "Convierte PNG a mapas de bits BMP de 32 bits en tu dispositivo para programas y equipos que los piden. Sin pérdidas y con transparencia. Gratis y sin cuenta.",
+  "h1": "Convertir PNG a BMP",
+  "lead": "Crea un BMP desde PNG si un programa antiguo, máquina o dispositivo necesita un mapa de bits Windows. Imagen lo escribe sin pérdidas.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir PNG a BMP",
+    "text": "Algunos programas Windows antiguos y dispositivos pequeños con pantalla propia leen BMP pero no PNG, porque BMP no necesita descompresión. La conversión conserva cada píxel."
+  },
+  "steps": [
+    {
+      "title": "Abre el PNG",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.png`."
+    },
+    {
+      "title": "Guarda como BMP",
+      "text": "Elige Archivo › Guardar como…, selecciona **Imagen BMP (.bmp)** en **Tipo** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada píxel exacto: el BMP no tiene compresión ni pérdidas."
+    },
+    {
+      "text": "La transparencia, guardada en el canal alfa del BMP."
+    },
+    {
+      "text": "Tus ediciones, con todas las capas visibles aplanadas en una imagen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El BMP no tiene compresión, con 4 bytes por píxel, por lo que es mucho mayor que el PNG: una imagen de 1920 × 1080 ocupa unos 8 MB."
+    },
+    {
+      "text": "Imagen escribe un tipo de BMP: 32 bits con cabecera de versión 4. No escribe BMP de 24 bits, 8 bits ni comprimidos."
+    },
+    {
+      "text": "Un PNG de 16 bits se escribe con 8 bits por canal."
+    },
+    {
+      "text": "No se copia el texto almacenado en el PNG (título, autor, programa)."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Si un programa muestra mal las zonas transparentes",
+      "paragraphs": [
+        "No todos los programas leen el canal alfa de un BMP de 32 bits. Uno que lo ignore muestra las zonas transparentes de otro color, a menudo negro. Si ocurre, añade un fondo sólido antes de guardar: por ejemplo, una capa nueva rellena de un color y colocada bajo la imagen."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

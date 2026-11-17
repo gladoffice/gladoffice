@@ -1,0 +1,92 @@
+{
+  "title": "Notacja ABC na nuty PDF za darmo | GladOffice",
+  "description": "Drukuj ABC jako nuty PDF z symbolami akordów, słowami i repetycjami. Układ na A4 lub Letter w przeglądarce. Za darmo, bez wysyłania.",
+  "h1": "Konwersja ABC na PDF",
+  "lead": "Zamień utwór ABC na nuty do druku. GladOffice czyta utwór, składa zapis na pięcioliniach i tworzy wektorowe strony PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować ABC na PDF",
+    "text": "ABC szybko się wpisuje i łatwo udostępnia, lecz większość muzyków czyta nuty. PDF drukuje się wszędzie tak samo i otwiera na dowolnym telefonie lub tablecie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik ABC",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i wskaż `.abc`. Otworzy się pierwszy utwór z pliku."
+    },
+    {
+      "title": "Sprawdź partyturę",
+      "text": "Sprawdź pominięcia w **Raporcie konwersji**, potem w razie potrzeby popraw nuty, tytuł lub kompozytora."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Wybierz Plik › Eksportuj › Partytura PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nuty, akordy w nawiasach, łuki przedłużające i artykulacyjne, triole i inne grupy niemiarowe oraz przednutki."
+    },
+    {
+      "text": "Znaki repetycji oraz pierwsza i druga volta drukowane zgodnie z zapisem, a także segno, coda, D.C., D.S. i Fine."
+    },
+    {
+      "text": "Symbole akordów, np. `\"Am\"`, nad pięciolinią i słowa z wierszy `w:` pod nią, z wieloma zwrotkami."
+    },
+    {
+      "text": "Dynamika, widełki, staccato, akcenty, fermaty, tryle, mordenty i obiegniki."
+    },
+    {
+      "text": "Tytuł z `T:` i kompozytor z `C:` na górze strony 1."
+    },
+    {
+      "text": "Każdy głos `V:` na osobnej pięciolinii, nazwany według `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Z pliku z wieloma utworami drukowany jest tylko pierwszy."
+    },
+    {
+      "text": "Skala modalna, np. d dorycka lub g miksolidyjska, ma znaki przykluczowe odpowiadającej tonacji durowej lub molowej. Nuty pozostają bez zmian."
+    },
+    {
+      "text": "Części z `P:` drukują się kolejno według zapisu, każda z nazwą w ramce. Kolejność odtwarzania z nagłówka, np. `AABB`, dotyczy grania, nie druku."
+    },
+    {
+      "text": "Dyrektywy formatowania (`%%…`), określenia kluczy i podziały wierszy są ignorowane. Aplikacja układa muzykę według naturalnych szerokości taktów."
+    },
+    {
+      "text": "Pola informacji, np. `O:`, `R:` i `N:`, nie są drukowane. Palcowanie, ozdobniki roll (`~`) i oznaczenia smyczkowania są pomijane. Raport wymienia oba rodzaje pominięć."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Rozmiar strony i pięciolinii",
+      "paragraphs": [
+        "Strony to A4 lub Letter, jeśli używa go region przeglądarki, z marginesami 15 mm i numerem na dole każdej strony. System nigdy nie jest dzielony na dwie strony.",
+        "Utwór na jedną lub dwie pięciolinie ma pięciolinię około 5.3 mm, wygodną na pulpicie nutowym. Partytury z większą liczbą głosów używają mniejszej, około 3.7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mój plik to zbiór utworów. Czy mogę wydrukować wszystkie?",
+      "a": "Aplikacja otwiera tylko pierwszy. Umieść każdy utwór w osobnym pliku, wyeksportuj każdy do PDF, potem połącz je narzędziem scalania PDF."
+    },
+    {
+      "q": "Czy mogę dodać akompaniament akordowy do wydruku?",
+      "a": "Tak. Dodaj Podkład lub Linię basu na karcie **Ścieżki**. Gra z symboli akordów i drukuje się jaśniej, gdy zaznaczone jest Plik › Eksportuj › **Eksport partytury zawiera akompaniament**. Odznacz, aby drukować tylko melodię."
+    },
+    {
+      "q": "Czy tekst w PDF można wyszukiwać?",
+      "a": "Tytuł, kompozytor, nazwy pięciolinii i inne słowa są prawdziwym tekstem do wyszukiwania i kopiowania. Symbole nutowe są kształtami wektorowymi, więc PDF nie potrzebuje czcionki nutowej."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

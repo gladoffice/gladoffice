@@ -1,0 +1,58 @@
+{
+  "title": "Ubah RTF ke DOCX gratis, Rich Text ke Word daring | GladOffice",
+  "description": "Ubah Rich Text Format dari WordPad, TextEdit, atau program lain ke DOCX Word di browser. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah RTF ke DOCX",
+  "lead": "Jadikan Rich Text Format sebagai dokumen Word.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah RTF ke DOCX",
+    "text": "Banyak program mengekspor surat dan laporan sebagai RTF, dan WordPad serta TextEdit menyimpannya. RTF tidak berubah sejak 2008, menyimpan gambar sebagai teks heksadesimal panjang, dan memuat lebih sedikit fitur Word. DOCX biasanya lebih kecil dan diharapkan kebanyakan orang."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas .rtf",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.rtf` ke jendela. Berkas terbuka melalui konverter dokumen, yang mengunduh sekitar 35 MB pada kali pertama."
+    },
+    {
+      "title": "Simpan sebagai Dokumen Word",
+      "text": "Pilih Berkas › Simpan Sebagai…. Pada **Simpan sebagai tipe**, pilih Dokumen Word (.docx), lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks beserta font, ukuran, huruf tebal, miring, warna, dan pemformatan paragraf, sesuai hasil baca LibreOffice dari RTF."
+    },
+    {
+      "text": "Tabel dan gambar. Dalam DOCX, gambar disimpan sebagai berkas gambar, yang biasanya membuat berkas jauh lebih kecil."
+    },
+    {
+      "text": "`.rtf` asli, yang tidak berubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objek yang ditanam sebagian program dalam RTF, seperti objek OLE, mungkin menjadi gambar atau dihilangkan."
+    },
+    {
+      "text": "Konverter belum mencantumkan hal yang tidak terbawa."
+    },
+    {
+      "text": "Setelah Simpan Sebagai, tab mengedit DOCX, dan riwayat urungkan dimulai lagi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF dari WordPad dan TextEdit",
+      "paragraphs": [
+        "WordPad di Windows dan TextEdit di macOS menyimpan teks berformat sebagai RTF. Berkas ini memuat pemformatan sederhana, sehingga biasanya dikonversi ke DOCX tanpa perubahan terlihat."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

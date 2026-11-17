@@ -1,0 +1,77 @@
+{
+  "title": "AZW3를 EPUB으로 무료 변환, 업로드와 계정 없이 | GladOffice",
+  "description": "브라우저에서 DRM 없는 Kindle AZW3 및 AZW 책을 EPUB으로 변환하세요. 장, 목차, 표지, 이미지, 포함된 글꼴을 유지합니다. 무료이며 업로드하지 않습니다.",
+  "h1": "AZW3를 EPUB으로 변환",
+  "lead": "Kindle AZW3 또는 AZW 책을 다른 전자책 리더용 EPUB으로 바꾸세요.",
+  "app": "ebook",
+  "why": {
+    "h2": "AZW3를 EPUB으로 변환하는 이유",
+    "text": "AZW3는 Kindle 형식입니다. Kobo, PocketBook, Tolino 리더로 옮기거나 Apple Books나 도서관 앱에서 읽으려면 EPUB이 필요합니다. 직접 만들었거나 DRM 없이 얻은 책은 함께 옮길 수 있습니다."
+  },
+  "steps": [
+    {
+      "title": "AZW3 선택",
+      "text": "이 페이지에서 **전자책 열기**를 누른 뒤 `.azw3` 또는 `.azw` 파일을 선택하거나 GladOffice 창에 놓으세요."
+    },
+    {
+      "title": "EPUB으로 저장",
+      "text": "파일 › 다른 이름으로 저장에서 **EPUB 전자책(.epub)**을 선택하세요."
+    },
+    {
+      "title": "저장 위치 선택",
+      "text": "EPUB을 저장하세요."
+    }
+  ],
+  "kept": [
+    {
+      "text": "각 장의 텍스트, 스타일, 이미지."
+    },
+    {
+      "text": "AZW3에 담을 수 있고 EPUB에서도 유지되는 책에 포함된 글꼴."
+    },
+    {
+      "text": "목차와 장 사이의 링크."
+    },
+    {
+      "text": "표지, 제목, 저자, 언어, 출판사, 설명, 날짜."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kindle의 내부 링크와 이미지 참조는 일반 EPUB 파일 경로가 됩니다."
+    },
+    {
+      "text": "EPUB은 EPUB 2 `toc.ncx`가 있는 EPUB 3이며 장마다 하나의 파일을 만듭니다."
+    },
+    {
+      "text": "스크립트, 양식, 오디오, 동영상은 제거합니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GladOffice에서 변환할 수 없는 책",
+      "list": [
+        {
+          "text": "대부분의 Kindle 스토어 책을 포함한 DRM 적용 책: \"이 책은 DRM으로 보호되어 있어 열 수 없습니다\"."
+        },
+        {
+          "text": "최근 Kindle 스토어 책에 사용되는 KFX 형식: \"KFX 책은 지원하지 않습니다\"."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kindle에서 강조 표시한 부분도 가져오나요?",
+      "a": "아니요. Kindle의 강조 표시는 책 파일이 아니라 Kindle에 저장됩니다. GladOffice 전자책 앱에서 만든 강조 표시도 브라우저에 남으며 변환 파일에 쓰지 않습니다."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

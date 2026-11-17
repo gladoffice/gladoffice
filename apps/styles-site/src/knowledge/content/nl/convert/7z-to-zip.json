@@ -1,0 +1,71 @@
+{
+  "title": "7z gratis naar ZIP omzetten, zonder upload | GladOffice",
+  "description": "Zet 7z-archieven op je eigen apparaat om naar ZIP, zonder 7-Zip. Bestanden, mappen en datums blijven behouden. Gratis, zonder upload of account.",
+  "h1": "7z naar ZIP omzetten",
+  "lead": "Maak van een 7z-archief een ZIP die je opent met de ingebouwde hulpmiddelen van de meeste computers.",
+  "app": "archive",
+  "why": {
+    "h2": "Waarom 7z naar ZIP omzetten",
+    "text": "ZIP is het archiefformaat dat bijna elk systeem, uploadformulier en elke e-maildienst accepteert. 7z comprimeert kleiner, maar op veel computers heb je nog een extra programma nodig om het te openen."
+  },
+  "steps": [
+    {
+      "title": "Kies je 7z",
+      "text": "Druk op **Archief openen** op deze pagina en kies het `.7z`-bestand, of sleep het naar het GladOffice-venster. De bestanden verschijnen in een boomstructuur."
+    },
+    {
+      "title": "Opslaan als ZIP",
+      "text": "Kies Bestand › Opslaan als en selecteer **ZIP-archief (.zip)**."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de ZIP op. Die krijgt de naam van de 7z; de 7z blijft geopend en ongewijzigd."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elk bestand, byte voor byte."
+    },
+    {
+      "text": "De mappen, inclusief lege mappen, en het pad van elk bestand."
+    },
+    {
+      "text": "De wijzigingsdatum van elk bestand, vanaf 1980."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bestanden worden afzonderlijk met Deflate gecomprimeerd in plaats van samen met LZMA2. De ZIP is daardoor meestal groter dan de 7z."
+    },
+    {
+      "text": "Paden worden opgeschoond: geen absolute paden of `..`, en de tekens `< > : \" | ? *` worden `_`."
+    },
+    {
+      "text": "Bestandskenmerken blijven niet behouden. Mappen en bestanden zonder datum krijgen de datum van de omzetting."
+    },
+    {
+      "text": "De omzetting stopt als een bestand niet kan worden uitgepakt: een bestand met PPMd, BZip2 of BCJ2, of een bestand boven de groottelimieten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Beperkingen",
+      "paragraphs": [
+        "Het hele archief wordt in je browser uitgepakt. Eén bestand mag uitgepakt maximaal 500 MB zijn en alle bestanden samen 2 GB. Versleutelde 7z-archieven worden niet geopend en kunnen dus niet worden omgezet."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom is de omzetting mislukt?",
+      "a": "Elk bestand moet worden uitgepakt om de ZIP te maken. Een bestand met een methode die GladOffice niet ondersteunt (PPMd, BZip2, BCJ2) of met de melding **Te groot om uit te pakken** stopt de omzetting. Je kunt de andere bestanden nog wel uitpakken."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/gz-to-zip",
+    "formats/7z",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

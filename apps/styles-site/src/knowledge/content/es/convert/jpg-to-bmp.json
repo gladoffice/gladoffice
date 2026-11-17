@@ -1,0 +1,50 @@
+{
+  "title": "Convertir JPG a BMP gratis, sin subir archivos | GladOffice",
+  "description": "Convierte fotos JPG a mapas de bits BMP en tu dispositivo para programas y equipos antiguos que necesitan BMP. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir JPG a BMP",
+  "lead": "Crea un BMP desde una foto JPG cuando un programa o dispositivo solo lea mapas de bits de Windows.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir JPG a BMP",
+    "text": "Algunos programas antiguos y dispositivos de pantalla pequeña no pueden descodificar JPEG y piden BMP. Un BMP guarda los píxeles descodificados tal como están, para que el dispositivo no tenga que descomprimir nada."
+  },
+  "steps": [
+    {
+      "title": "Abre el JPG",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el archivo `.jpg` o `.jpeg`. Si el dispositivo tiene una pantalla pequeña, elige Imagen › Tamaño de imagen… para ajustarla."
+    },
+    {
+      "title": "Guarda como BMP",
+      "text": "Elige Archivo › Guardar como…, selecciona **Imagen BMP (.bmp)** en **Tipo** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada píxel exactamente como se descodifica del JPG, sin más pérdidas."
+    },
+    {
+      "text": "Los recortes, cambios de tamaño o retoques que hicieras antes de guardar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El BMP no tiene compresión, con 4 bytes por píxel, por lo que es varias veces mayor que el JPG: una foto de 4000 × 3000 ocupa unos 48 MB."
+    },
+    {
+      "text": "La conversión no recupera el detalle eliminado por la compresión JPG; sus marcas permanecen en el BMP."
+    },
+    {
+      "text": "No se copian los datos EXIF de la foto (fecha, cámara, ubicación)."
+    },
+    {
+      "text": "El BMP siempre es de 32 bits con cabecera de versión 4; Imagen no escribe BMP de 24 bits, 8 bits ni comprimidos."
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/png-to-bmp",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/bmp"
+  ]
+}

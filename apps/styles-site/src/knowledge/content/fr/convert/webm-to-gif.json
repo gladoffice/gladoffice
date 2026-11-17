@@ -1,0 +1,75 @@
+{
+  "title": "Convertir WebM en GIF gratuit, sans envoi | GladOffice",
+  "description": "Transformez un enregistrement WebM en GIF en boucle sur votre appareil. 15 images par seconde, jusqu’à 480 px de large. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir WebM en GIF",
+  "lead": "Transformez un enregistrement WebM en GIF affichable directement partout où une image peut l’être.",
+  "app": "video",
+  "why": {
+    "h2": "Pourquoi convertir WebM en GIF",
+    "text": "Les enregistreurs d’écran web et l’enregistreur intégré du navigateur enregistrent en WebM. De nombreux outils de suivi de problèmes, messageries et éditeurs de documents affichent directement un GIF, mais pas un WebM."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre vidéo",
+      "text": "Appuyez sur **Ouvrir Vidéo** sur cette page et choisissez votre fichier `.webm`."
+    },
+    {
+      "title": "Laissez mesurer l’enregistrement",
+      "text": "Un WebM issu d’un enregistreur n’indique souvent pas sa durée dans l’en-tête. L’application Vidéo détermine la durée avant la lecture pour que la chronologie et les repères fonctionnent."
+    },
+    {
+      "title": "Délimitez le passage",
+      "text": "Appuyez sur **Définir le début** et **Définir la fin** autour des secondes à inclure dans le GIF."
+    },
+    {
+      "title": "Enregistrez en GIF",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **GIF animé (.gif)** dans Type, puis choisissez où l’enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le passage délimité, à raison d’une image tous les 1/15 de seconde."
+    },
+    {
+      "text": "Le minutage réel, même si la fréquence d’images de l’enregistrement varie : les images sont prises selon le temps, pas comptées."
+    },
+    {
+      "text": "Les dimensions de l’image, jusqu’à 480 px de large."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les zones transparentes d’un WebM avec canal alpha ne restent pas transparentes ; le GIF n’a pas de couleur transparente."
+    },
+    {
+      "text": "Un enregistrement plus large que 480 px est réduit : 1280 × 720 devient 480 × 270."
+    },
+    {
+      "text": "Chaque image contient au maximum 256 couleurs."
+    },
+    {
+      "text": "Le son est supprimé, et le GIF boucle indéfiniment."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF ou MP4",
+      "paragraphs": [
+        "Un GIF est plus gros que le même extrait vidéo et n’a pas de son. Si la destination accepte la vidéo, [WebM en MP4](convert/webm-to-mp4) donne un fichier plus petit. Choisissez GIF pour de courtes boucles muettes qui doivent s’afficher comme une image."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "formats/webm",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Cela fonctionne-t-il dans tous les navigateurs ?",
+      "a": "Oui, dans tout navigateur qui lit le WebM. Le GIF animé n’a pas besoin d’un encodeur vidéo du navigateur : il figure donc toujours dans Enregistrer sous."
+    }
+  ]
+}

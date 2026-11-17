@@ -1,0 +1,67 @@
+{
+  "title": "Ubah Markdown ke Word DOCX gratis dengan persamaan | GladOffice",
+  "description": "Jadikan Markdown dokumen Word di browser. Judul, tabel, kode, rumus LaTeX, dan diagram Mermaid ikut dibawa. Tanpa unggahan.",
+  "h1": "Ubah Markdown ke DOCX",
+  "lead": "Jadikan Markdown sebagai dokumen Word dengan judul, tabel, dan persamaan asli.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa mengubah Markdown ke DOCX",
+    "text": "Markdown cepat ditulis dan merupakan format README, catatan, serta banyak jawaban AI. Pembaca di luar tim perangkat lunak, peninjau yang melacak perubahan, dan banyak formulir pengiriman mengharapkan dokumen Word."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas Markdown",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.md` ke jendela. Kamu juga bisa menempelkan Markdown ke dokumen baru."
+    },
+    {
+      "title": "Ekspor sebagai Word",
+      "text": "Pilih Berkas › Ekspor sebagai Word… lalu pilih lokasi penyimpanan `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Judul bagian sebagai judul Word, tingkat 1 hingga 6."
+    },
+    {
+      "text": "Daftar berpoin, bernomor, dan tugas, kutipan blok dengan gaya Kutipan Word, serta tabel."
+    },
+    {
+      "text": "Blok kode dalam font monospace pada latar berarsir."
+    },
+    {
+      "text": "Rumus LaTeX sebaris dan tampilan sebagai persamaan Word yang bisa diedit."
+    },
+    {
+      "text": "Diagram Mermaid dan WaveDrom sebagai gambar, digambar seperti dalam pratinjau."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gambar yang ditautkan dengan alamat menjadi teks alternatifnya; hanya gambar yang disimpan dalam berkas sebagai data yang ditanam. Tidak ada yang diambil."
+    },
+    {
+      "text": "Rumus yang tidak bisa dibaca konverter mempertahankan sumber LaTeX-nya sebagai teks."
+    },
+    {
+      "text": "Kotak daftar tugas menjadi karakter ☐ dan ☑, bukan kotak yang bisa diklik."
+    },
+    {
+      "text": "Diagram yang tidak bisa digambar tetap menjadi blok kode."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Edit sebagai dokumen dahulu",
+      "paragraphs": [
+        "Untuk mengubah tata letak sebelum menyimpan Word, buka Markdown melalui Berkas › Buka dengan › Dokumen. [Aplikasi Dokumen](apps/doc) menampilkannya sebagai dokumen berformat; Berkas › Simpan Sebagai… › Dokumen Word (.docx) kemudian menulis DOCX, dan Simpan pada tab Markdown terus menulis Markdown."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "ODT gratis naar PDF, OpenDocument naar PDF | GladOffice",
+  "description": "Maak in je browser een PDF van een LibreOffice- of OpenOffice-document (.odt), zonder LibreOffice te installeren. Selecteerbare tekst, zonder upload, gratis.",
+  "h1": "ODT naar PDF omzetten",
+  "lead": "Zet een OpenDocument Text-bestand om naar een PDF op een computer zonder LibreOffice.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom ODT naar PDF omzetten",
+    "text": "Niet iedereen heeft een programma dat ODT opent en een ODT kan er anders uitzien in Word. Een PDF toont elke lezer dezelfde pagina's en wordt door de meeste formulieren, portalen en printers geaccepteerd."
+  },
+  "steps": [
+    {
+      "title": "Het .odt-bestand openen",
+      "text": "Druk op **Document openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.odt`-bestand op het venster. De documentconverter, LibreOffice gebouwd voor WebAssembly, leest het; de eerste keer wordt ongeveer 35 MB gedownload."
+    },
+    {
+      "title": "PDF exporteren",
+      "text": "Kies Bestand › PDF exporteren en kies waar je wilt opslaan. De PDF bevat de pagina's die Beeld › Paginavoorbeeld toont."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het papierformaat en de afdrukstand van elke sectie in één bestand."
+    },
+    {
+      "text": "Kop- en voetteksten met hun paginanummers, inclusief afwijkende eerste en even pagina's."
+    },
+    {
+      "text": "Tabellen, afbeeldingen, vormen, watermerken en de paginakleur."
+    },
+    {
+      "text": "Selecteerbare, doorzoekbare tekst en klikbare weblinks."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De Document-app maakt de pagina's op, niet LibreOffice, dus een regel- of pagina-einde kan op een andere plek vallen dan in LibreOffice Writer."
+    },
+    {
+      "text": "ODF-functies zonder Word-equivalent kunnen bij het lezen van de ODT worden vereenvoudigd."
+    },
+    {
+      "text": "Lettertypen die op je apparaat ontbreken, worden met een vergelijkbaar lettertype getekend; een melding na de export vermeldt dit."
+    },
+    {
+      "text": "Er worden geen PDF-bladwijzers van de koppen gemaakt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lettertypen in LibreOffice-documenten",
+      "paragraphs": [
+        "LibreOffice-documenten gebruiken vaak Liberation Sans, Liberation Serif of Carlito. GladOffice levert deze lettertypen mee en sluit ze in de PDF in, zodat zulke documenten hun tekstbreedte behouden."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik het document bewerken voordat ik exporteer?",
+      "a": "Ja. De ODT opent als bewerkbaar document. Opslaan schrijft je wijzigingen terug naar de ODT en PDF exporteren gebruikt wat je ziet."
+    },
+    {
+      "q": "Kan ik meerdere ODT-bestanden samenvoegen tot één PDF?",
+      "a": "Ja. Kies in de [PDF-app](apps/pdf) Start › Bestanden combineren en voeg de ODT-bestanden toe; DOCX, DOC en RTF worden ook geaccepteerd."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/odt-to-docx",
+    "formats/odt"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Tukar MOBI kepada EPUB percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar e-buku MOBI kepada EPUB pada peranti anda untuk Kobo, Apple Books dan pembaca lain. Bab, isi kandungan, kulit dan imej kekal. Percuma, tanpa akaun.",
+  "h1": "Tukar MOBI kepada EPUB",
+  "lead": "Tukar buku MOBI Kindle lama kepada EPUB yang boleh dibuka oleh hampir semua e-pembaca dan aplikasi bacaan lain.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa menukar MOBI kepada EPUB",
+    "text": "MOBI dibaca terutamanya oleh Kindle. Pembaca Kobo dan PocketBook, Apple Books, Google Play Books dan kebanyakan aplikasi perpustakaan menjangkakan EPUB, standard e-buku terbuka."
+  },
+  "steps": [
+    {
+      "title": "Pilih MOBI anda",
+      "text": "Tekan **Buka E-buku** pada halaman ini, kemudian pilih fail `.mobi`, atau lepaskannya pada tetingkap GladOffice. Semak kebolehbacaan sebelum menukar."
+    },
+    {
+      "title": "Simpan sebagai EPUB",
+      "text": "Pilih Fail › Simpan Sebagai dan pilih **E-buku EPUB (.epub)**."
+    },
+    {
+      "title": "Pilih lokasi simpanan",
+      "text": "Simpan EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bab dengan teks, imej dan gayanya."
+    },
+    {
+      "text": "Isi kandungan, sebagai halaman kandungan EPUB 3 serta `toc.ncx` EPUB 2 untuk pembaca lama."
+    },
+    {
+      "text": "Pautan antara bab, dan pautan ke halaman web."
+    },
+    {
+      "text": "Kulit, diisytiharkan supaya pembaca EPUB 2 dan EPUB 3 dapat menemuinya."
+    },
+    {
+      "text": "Tajuk, pengarang, bahasa, pengecam, penerbit, perihalan dan tarikh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fail MOBI yang turut mengandungi bahagian KF8 lebih baharu ditukar daripada bahagian KF8, yang menyimpan susun atur lebih baharu."
+    },
+    {
+      "text": "Setiap bahagian buku menjadi fail babnya sendiri dalam EPUB."
+    },
+    {
+      "text": "Skrip, borang, audio dan video dibuang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jenis EPUB yang anda peroleh",
+      "paragraphs": [
+        "GladOffice menulis EPUB 3 dengan penulis sendiri: fail `mimetype` dahulu tanpa mampatan, bekas, pakej dengan butiran buku, halaman kandungan dan satu fail setiap bab. Senarai fail pakej, urutan bacaan dan halaman kandungan sepadan, dan setiap bab disenaraikan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa fail MOBI saya tidak boleh dibuka?",
+      "a": "Kebanyakan buku MOBI yang dibeli di kedai mempunyai DRM, yang tidak dibuang oleh GladOffice; ia memaparkan \"Buku ini dilindungi (DRM) dan tidak boleh dibuka\". Fail rosak memaparkan \"Buku ini tidak dapat dibaca\"."
+    },
+    {
+      "q": "Adakah imej daripada internet dikekalkan?",
+      "a": "Tidak. GladOffice tidak pernah mengambil apa-apa yang dirujuk oleh buku di web. Imej dalam MOBI dikekalkan; imej yang dipautkannya dalam talian ditinggalkan."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/fb2-to-epub",
+    "convert/mobi-to-azw3",
+    "convert/mobi-to-pdf",
+    "formats/mobi",
+    "formats/epub"
+  ]
+}

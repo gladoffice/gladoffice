@@ -1,0 +1,71 @@
+{
+  "title": "Đổi 7z sang ZIP miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi kho 7z sang ZIP ngay trên thiết bị, không cần 7-Zip. Giữ tệp, thư mục và ngày. Miễn phí, không tải lên, không tài khoản. Các bước và giới hạn.",
+  "h1": "Đổi 7z sang ZIP",
+  "lead": "Chuyển kho 7z thành ZIP mở được bằng công cụ có sẵn trên phần lớn máy tính.",
+  "app": "archive",
+  "why": {
+    "h2": "Vì sao đổi 7z sang ZIP",
+    "text": "ZIP là định dạng lưu trữ được hầu hết hệ thống, biểu mẫu tải lên và dịch vụ email chấp nhận. 7z nén nhỏ hơn nhưng trên nhiều máy vẫn cần chương trình bổ sung để mở."
+  },
+  "steps": [
+    {
+      "title": "Chọn tệp 7z",
+      "text": "Bấm **Mở Tệp lưu trữ** trên trang này, rồi chọn tệp `.7z` hoặc thả vào cửa sổ GladOffice. Các tệp bên trong hiện thành cây."
+    },
+    {
+      "title": "Lưu thành ZIP",
+      "text": "Chọn Tệp › Lưu thành và chọn **Tệp lưu trữ ZIP (.zip)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu ZIP. Tệp mang tên theo 7z; 7z vẫn mở và không thay đổi."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi tệp, nguyên từng byte."
+    },
+    {
+      "text": "Thư mục, kể cả thư mục trống, cùng đường dẫn từng tệp."
+    },
+    {
+      "text": "Ngày sửa đổi từng tệp, từ năm 1980 trở đi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tệp được nén riêng bằng Deflate thay vì nén chung bằng LZMA2 nên ZIP thường lớn hơn 7z."
+    },
+    {
+      "text": "Đường dẫn được làm sạch: không có đường dẫn tuyệt đối hoặc `..`; ký tự `< > : \" | ? *` trở thành `_`."
+    },
+    {
+      "text": "Thuộc tính tệp không được giữ. Thư mục và tệp không có ngày nhận ngày chuyển đổi."
+    },
+    {
+      "text": "Chuyển đổi dừng nếu có tệp không giải nén được: tệp nén bằng PPMd, BZip2, BCJ2 hoặc vượt giới hạn kích thước."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Giới hạn",
+      "paragraphs": [
+        "Toàn bộ kho được giải nén trong trình duyệt. Một tệp sau giải nén tối đa 500 MB, tổng mọi tệp tối đa 2 GB. Kho 7z mã hóa không mở được nên không thể chuyển đổi."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao chuyển đổi thất bại?",
+      "a": "Mọi tệp phải được giải nén để tạo ZIP. Tệp dùng phương pháp GladOffice không có (PPMd, BZip2, BCJ2) hoặc được đánh dấu **Quá lớn để giải nén** sẽ khiến quá trình dừng. Bạn vẫn có thể trích xuất các tệp khác."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/gz-to-zip",
+    "formats/7z",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

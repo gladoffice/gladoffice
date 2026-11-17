@@ -1,0 +1,82 @@
+{
+  "title": "Đổi Word DOCX sang EPUB miễn phí, tạo sách điện tử | GladOffice",
+  "description": "Chuyển tài liệu Word thành sách EPUB có chương, mục lục và bìa trong trình duyệt. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi DOCX sang EPUB",
+  "lead": "Tạo sách điện tử từ bản thảo Word. Mỗi Tiêu đề 1 bắt đầu một chương, mục lục được tạo từ các tiêu đề.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi DOCX sang EPUB",
+    "text": "EPUB là định dạng sách mở mà Apple Books, Kobo, Google Play Books, ứng dụng thư viện và nhiều máy đọc hỗ trợ. Khác PDF, văn bản tự dàn lại cho vừa điện thoại hoặc màn hình mực điện tử nhỏ, người đọc có thể đổi cỡ chữ."
+  },
+  "steps": [
+    {
+      "title": "Mở DOCX",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi mở `.docx` bằng Tệp › Mở… hoặc thả vào cửa sổ."
+    },
+    {
+      "title": "Đánh dấu chương",
+      "text": "Đặt tên mỗi chương theo kiểu Tiêu đề 1, mục trong chương theo Tiêu đề 2. Đặt ảnh bìa ở đầu, trước mọi văn bản."
+    },
+    {
+      "title": "Xuất EPUB",
+      "text": "Chọn Tệp › Xuất › **EPUB (.epub)** rồi chọn nơi lưu."
+    },
+    {
+      "title": "Kiểm tra trong trình đọc",
+      "text": "Mở `.epub` trong ứng dụng [Sách điện tử](apps/ebook) GladOffice hoặc máy đọc để kiểm tra chương và mục lục."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi Tiêu đề 1 thành một chương trong tệp riêng."
+    },
+    {
+      "text": "Mục lục liệt kê Tiêu đề 1 và Tiêu đề 2."
+    },
+    {
+      "text": "Ảnh đầu làm bìa khi nằm trước mọi văn bản."
+    },
+    {
+      "text": "Đoạn, danh sách, bảng, nhấn mạnh, ảnh và liên kết web."
+    },
+    {
+      "text": "Ngôn ngữ sách được nhận diện từ văn bản; tiêu đề là tên tệp."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang, đầu trang, chân trang và số trang không tồn tại trong sách tự dàn lại; trình đọc bố trí trang."
+    },
+    {
+      "text": "Tác giả chưa được điền; hãy thêm bằng trình sửa sách điện tử nếu cửa hàng yêu cầu."
+    },
+    {
+      "text": "Liên kết tới tệp khác trên máy bị bỏ; chỉ giữ liên kết web, email và nội bộ sách."
+    },
+    {
+      "text": "Nếu không có Tiêu đề 1, toàn bộ tài liệu thành một chương."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "EPUB chứa những gì",
+      "paragraphs": [
+        "Tệp là EPUB 3 có `toc.ncx` của EPUB 2 nên trình đọc cũ cũng tìm được mục lục. Tệp có mục `mimetype` đầu tiên, bìa, trang mục lục và mỗi chương một tệp.",
+        "Với Kindle, mở EPUB trong ứng dụng [Sách điện tử](apps/ebook) rồi lưu AZW3; Kindle không đọc EPUB chép qua cáp."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "EPUB có vượt kiểm tra của cửa hàng không?",
+      "a": "Bộ ghi tuân thủ quy tắc cấu trúc EPUB: mục `mimetype`, vỏ chứa, siêu dữ liệu gói, danh mục tài nguyên khớp thứ tự đọc và điều hướng. Cửa hàng có thể yêu cầu thêm, như tác giả."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/md-to-docx",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

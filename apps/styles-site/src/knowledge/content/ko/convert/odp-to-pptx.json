@@ -1,0 +1,54 @@
+{
+  "title": "ODP를 PPTX로 무료 변환, LibreOffice에서 PowerPoint로 | GladOffice",
+  "description": "브라우저에서 OpenDocument ODP 프레젠테이션을 PowerPoint PPTX로 변환하세요. LibreOffice, PowerPoint, 업로드, 계정이 필요 없습니다. 절차와 답변을 확인하세요.",
+  "h1": "ODP를 PPTX로 변환",
+  "lead": "LibreOffice Impress 프레젠테이션을 PowerPoint 파일로 바꾸세요. 내장된 LibreOffice 변환기로 변환합니다.",
+  "app": "slides",
+  "why": {
+    "h2": "ODP를 PPTX로 변환하는 이유",
+    "text": "많은 사무실과 학교가 PowerPoint로 작업하며 일부 온라인 도구는 PPTX만 받습니다. Impress는 기본적으로 ODP로 저장하므로 그곳에서 만든 슬라이드 덱은 보내기 전에 PPTX로 바꿔야 하는 경우가 많습니다."
+  },
+  "steps": [
+    {
+      "title": "ODP 열기",
+      "text": "이 페이지에서 **프레젠테이션 열기**를 누른 뒤 파일 › 열기에서 파일을 선택하세요. 오피스 변환기가 편집기용 PowerPoint XML로 바꿉니다. 처음에는 약 35 MB를 다운로드합니다."
+    },
+    {
+      "title": "PPTX로 다른 이름으로 저장",
+      "text": "파일 › 다른 이름으로 저장을 선택하고 파일 형식 목록에서 `.pptx`를 고르세요."
+    },
+    {
+      "title": "저장 위치 선택",
+      "text": "이제 탭에서 PPTX를 편집하며 `.odp`는 그대로 남습니다."
+    }
+  ],
+  "kept": [
+    {
+      "text": "LibreOffice 가져오기가 ODP에서 읽는 항목: 변환기는 브라우저용 LibreOffice입니다."
+    },
+    {
+      "text": "4:3과 사용자 지정 크기를 포함한 슬라이드 크기."
+    },
+    {
+      "text": "수정하지 않은 모든 슬라이드는 변환기가 만든 그대로 씁니다."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP와 PPTX는 슬라이드를 다르게 표현하며 변환기는 유지되지 않은 항목을 아직 보고하지 않습니다."
+    },
+    {
+      "text": "앱에 없는 글꼴은 편집기에서 비슷한 글꼴로 표시합니다. PPTX에는 원래 글꼴 이름이 남습니다."
+    },
+    {
+      "text": "기기에 ODP를 쓸 수 있는 변환기가 없으면 ODP는 바로 새 `.pptx` 사본으로 열립니다."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-odp",
+    "convert/odp-to-pdf",
+    "convert/ppt-to-pptx",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

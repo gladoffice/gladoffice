@@ -1,0 +1,64 @@
+{
+  "title": "Ubah MOBI ke AZW3 untuk Kindle gratis | GladOffice",
+  "description": "Ubah buku MOBI lama ke AZW3, format Kindle lebih baru, di browser. Bab, daftar isi, dan sampul tetap. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah MOBI ke AZW3",
+  "lead": "Jadikan buku MOBI lama sebagai AZW3, format Kindle lebih baru, lalu salin ke Kindle melalui kabel.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa mengubah MOBI ke AZW3",
+    "text": "MOBI adalah format Kindle lama dengan HTML sederhana. AZW3 (KF8) adalah format yang dipakai Kindle sejak 2011, dan memuat lebih banyak gaya."
+  },
+  "steps": [
+    {
+      "title": "Pilih MOBI kamu",
+      "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.mobi`, atau jatuhkan ke jendela GladOffice."
+    },
+    {
+      "title": "Simpan sebagai AZW3",
+      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Buku Elektronik Kindle (.azw3)**."
+    },
+    {
+      "title": "Salin ke Kindle",
+      "text": "Hubungkan Kindle ke komputer melalui USB, lalu salin `.azw3` ke sana."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bab, teks, dan gambar."
+    },
+    {
+      "text": "Daftar isi dan tautan antar bab."
+    },
+    {
+      "text": "Sampul, judul, penulis, penerbit, deskripsi, tanggal, dan bahasa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Buku dibangun ulang dalam tata letak KF8: bab sebagai bagian terpisah dengan indeks, dan teks dalam rekaman terkompresi berukuran 4096 byte."
+    },
+    {
+      "text": "Jika MOBI sudah memuat bagian KF8, bagian itulah yang dikonversi."
+    },
+    {
+      "text": "Gambar selain JPEG, PNG, GIF, dan SVG, seperti BMP, digambar ulang sebagai PNG."
+    },
+    {
+      "text": "Header menandai berkas sebagai buku, dengan jenis dokumen `EBOK`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengonversi MOBI dengan DRM?",
+      "a": "Tidak. MOBI dengan jenis enkripsi selain 0 ditolak saat dibuka, dan GladOffice tidak menghapus DRM."
+    }
+  ],
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
+}

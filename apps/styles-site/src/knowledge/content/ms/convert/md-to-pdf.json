@@ -1,0 +1,76 @@
+{
+  "title": "Tukar Markdown kepada PDF percuma, teks sebenar | GladOffice",
+  "description": "Tukar Markdown (.md) kepada PDF berhalaman dengan teks boleh pilih, jadual dan pautan, pada peranti anda. Percuma dalam pelayar, tanpa muat naik atau akaun.",
+  "h1": "Tukar Markdown kepada PDF",
+  "lead": "Buka fail `.md` sebagai dokumen dan eksport sebagai PDF dengan teks sebenar yang boleh dicari.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa menukar Markdown kepada PDF",
+    "text": "Markdown ialah teks biasa dengan tanda ringkas untuk tajuk, senarai dan pautan. Ia mudah ditulis, tetapi penerima melihat tanda mentahnya. PDF memaparkan hasil berformat dengan halaman, dan dicetak sama di mana-mana."
+  },
+  "steps": [
+    {
+      "title": "Buka fail Markdown anda",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.md`. Markdown dibuka dalam aplikasi Kod & Teks, yang memaparkan sumbernya."
+    },
+    {
+      "title": "Sunting sebagai dokumen",
+      "text": "Tekan **Sunting sebagai dokumen** pada jalur di atas fail, atau pilih Fail › Buka dengan › Dokumen. Fail dibuka semula dalam aplikasi Dokumen."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Pilih Fail › Eksport PDF dan pilih lokasi simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tajuk, teks tebal dan condong, pautan, senarai berbulet, bernombor dan tugasan, jadual serta pemisah."
+    },
+    {
+      "text": "Formula, dilukis seperti yang dipaparkan pada skrin."
+    },
+    {
+      "text": "Teks sebenar dalam PDF: anda boleh memilih, mencari dan menyalinnya."
+    },
+    {
+      "text": "Pautan web (`http`, `https` dan `mailto`) kekal boleh klik."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdown menjadi halaman yang disusun oleh aplikasi Dokumen, dengan fon dan jaraknya, bukan penampilan laman web atau hos kod."
+    },
+    {
+      "text": "Setiap halaman membawa imej 192 dpi bagi semua kandungan selain teksnya, jadi fail lebih besar daripada PDF teks sahaja."
+    },
+    {
+      "text": "Tajuk tidak menjadi penanda buku PDF."
+    },
+    {
+      "text": "Formula sebahagian daripada imej halaman, jadi aksaranya tidak boleh dicari."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara lain menghasilkan PDF daripada Markdown",
+      "paragraphs": [
+        "Dalam [aplikasi Kod & Teks](apps/text), Fail › Cetak mencetak pratonton Markdown yang dirender, dengan formula dan rajah. Dialog cetak pelayar anda boleh menyimpannya sebagai PDF.",
+        "[Aplikasi PDF](apps/pdf) juga menerima Markdown dalam Utama › Gabungkan fail, berguna untuk memasukkannya ke dalam satu PDF bersama fail lain. Ia melukis setiap halaman sebagai imej, jadi teks tidak boleh dipilih di situ."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah aplikasi Dokumen membuka fail Markdown setiap kali?",
+      "a": "Ya. Pilihan anda di bawah Fail › Buka dengan diingati untuk fail Markdown pada peranti ini."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/html-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

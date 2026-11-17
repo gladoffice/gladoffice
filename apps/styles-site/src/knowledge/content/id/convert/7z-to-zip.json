@@ -1,0 +1,71 @@
+{
+  "title": "Ubah 7z ke ZIP gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah arsip 7z ke ZIP di perangkatmu tanpa 7-Zip. Berkas, folder, dan tanggal dipertahankan. Gratis, tanpa unggahan atau akun. Langkah, batasan, dan jawaban.",
+  "h1": "Ubah 7z ke ZIP",
+  "lead": "Jadikan arsip 7z sebagai ZIP yang bisa dibuka dengan alat bawaan sebagian besar komputer.",
+  "app": "archive",
+  "why": {
+    "h2": "Mengapa mengubah 7z ke ZIP",
+    "text": "ZIP adalah format arsip yang diterima hampir semua sistem, formulir unggahan, dan layanan surel. 7z mengemas lebih kecil, tetapi di banyak komputer masih memerlukan program tambahan untuk dibuka."
+  },
+  "steps": [
+    {
+      "title": "Pilih 7z kamu",
+      "text": "Tekan **Buka Arsip** di halaman ini, lalu pilih berkas `.7z`, atau jatuhkan ke jendela GladOffice. Berkas di dalamnya ditampilkan sebagai pohon."
+    },
+    {
+      "title": "Simpan sebagai ZIP",
+      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Arsip ZIP (.zip)**."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Simpan ZIP. Namanya mengikuti 7z, dan 7z tetap terbuka tanpa perubahan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap berkas, byte demi byte."
+    },
+    {
+      "text": "Folder, termasuk yang kosong, dan jalur setiap berkas."
+    },
+    {
+      "text": "Tanggal perubahan setiap berkas, mulai 1980."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Berkas dikemas satu per satu dengan Deflate, bukan bersama-sama dengan LZMA2, sehingga ZIP biasanya lebih besar daripada 7z."
+    },
+    {
+      "text": "Jalur dibersihkan: tidak ada jalur absolut atau `..`, dan karakter `< > : \" | ? *` menjadi `_`."
+    },
+    {
+      "text": "Atribut berkas tidak dipertahankan. Folder dan berkas tanpa tanggal diberi tanggal konversi."
+    },
+    {
+      "text": "Konversi berhenti jika ada berkas yang tidak bisa diuraikan: berkas yang dikemas dengan PPMd, BZip2, atau BCJ2, atau yang melewati batas ukuran."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Batasan",
+      "paragraphs": [
+        "Seluruh arsip diuraikan di browser. Satu berkas boleh terurai hingga maksimal 500 MB dan semua berkas total 2 GB. Arsip 7z terenkripsi tidak bisa dibuka, jadi tidak bisa dikonversi."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa konversinya gagal?",
+      "a": "Setiap berkas harus diuraikan untuk membuat ZIP. Berkas yang dikemas dengan metode yang tidak dimiliki GladOffice (PPMd, BZip2, BCJ2) atau ditandai **Terlalu besar untuk diekstrak** akan menghentikannya. Kamu masih bisa mengekstrak berkas lainnya."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/gz-to-zip",
+    "formats/7z",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "title": "Ubah PNG ke BMP gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah PNG ke bitmap BMP 32-bit di perangkatmu, untuk program dan perangkat yang meminta BMP. Lossless, transparansi tetap. Gratis, tanpa akun.",
+  "h1": "Ubah PNG ke BMP",
+  "lead": "Buat BMP dari PNG ketika program lama, mesin, atau perangkat memerlukan bitmap Windows. Aplikasi Gambar menulisnya tanpa kehilangan data.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah PNG ke BMP",
+    "text": "Sebagian program Windows lama dan perangkat kecil berlayar sendiri membaca BMP tetapi tidak PNG, karena BMP tidak memerlukan dekompresi. Konversi mempertahankan setiap piksel."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.png`."
+    },
+    {
+      "title": "Simpan sebagai BMP",
+      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar BMP (.bmp)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel secara persis: BMP tidak terkompresi dan lossless."
+    },
+    {
+      "text": "Transparansi, disimpan dalam kanal alfa BMP."
+    },
+    {
+      "text": "Hasil editmu, dengan semua lapisan terlihat diratakan menjadi satu gambar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "BMP tidak terkompresi, 4 byte per piksel, sehingga jauh lebih besar daripada PNG: gambar 1920 × 1080 sekitar 8 MB."
+    },
+    {
+      "text": "Aplikasi Gambar menulis satu jenis BMP: 32-bit dengan header versi 4. Tidak menulis BMP 24-bit, 8-bit, atau terkompresi."
+    },
+    {
+      "text": "PNG 16-bit ditulis dengan 8 bit per kanal."
+    },
+    {
+      "text": "Teks yang disimpan dalam PNG (judul, penulis, perangkat lunak) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ketika program salah menampilkan area transparan",
+      "paragraphs": [
+        "Tidak semua program membaca kanal alfa BMP 32-bit. Program yang mengabaikannya menampilkan area transparan dengan warna lain, sering hitam. Jika terjadi, beri gambar latar warna solid sebelum menyimpan: misalnya lapisan baru yang diisi warna dan dipindahkan ke bawah gambar."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

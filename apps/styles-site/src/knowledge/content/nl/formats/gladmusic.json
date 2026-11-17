@@ -1,0 +1,135 @@
+{
+  "title": "GLADMUSIC-bestand: het muziekformaat van GladOffice | GladOffice",
+  "description": "Een .gladmusic-bestand is een GladOffice-muziekstuk: noten, akkoorden, sporen, instrumenten en mix in JSON. Lees wat het bevat en hoe je het opent of omzet.",
+  "h1": "GLADMUSIC",
+  "name": "GladOffice-muziekpartituur",
+  "lead": "`.gladmusic` is het bestand dat de Muziek & bladmuziek-app opslaat. Het bevat het hele stuk, van noten en akkoordsymbolen tot elke instrumentinstelling, zodat het overal hetzelfde afspeelt.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.gladmusic`"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.gladoffice.music+json`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "UTF-8 JSON-tekst met een gepubliceerd JSON Schema"
+    },
+    {
+      "label": "Versies",
+      "value": "Schema 1 tot 4; elk bestand gebruikt de laagste versie die het kan bevatten"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat een .gladmusic-bestand bevat",
+      "list": [
+        {
+          "text": "De titel, componist, het tempo, de toonsoort en maatsoort."
+        },
+        {
+          "text": "Secties van maten en een speelvolgorde, zodat een refrein één keer kan worden geschreven en meerdere keren gespeeld."
+        },
+        {
+          "text": "Notensporen met hun noten en begeleidingssporen (pad, arpeggio, bas, drums) die op basis van de akkoordsymbolen spelen."
+        },
+        {
+          "text": "Het instrument van elk spoor met elke geluidsparameter en het niveau, panorama, de galm, demping en solo, plus de mastergalm en -compressie."
+        },
+        {
+          "text": "Een seed voor elke willekeurige geluidswaarde, zodat hetzelfde bestand op elk apparaat dezelfde audio rendert."
+        },
+        {
+          "text": "Tekens zoals dynamiek, legatobogen, versieringen en pedaal en liedteksten met maximaal acht coupletten."
+        }
+      ]
+    },
+    {
+      "h2": "Waarom een eigen formaat",
+      "paragraphs": [
+        "MusicXML, MIDI en ABC bevatten elk maar een deel van een GladOffice-muziekstuk. Geen ervan slaat akkoordsymbolen op die een begeleidingsband aansturen, synthesizerinstellingen of de mix. `.gladmusic` bewaart alles en de app exporteert de andere formaten wanneer je die nodig hebt.",
+        "De JSON wordt geschreven met sleutels in een vaste volgorde en elke noot op één regel, zodat twee versies van een stuk goed te vergelijken zijn in een tekst-diff. Strenge controles weigeren een bestand met onbekende sleutels of onmogelijke waarden en vermelden de plek van de fout."
+      ]
+    },
+    {
+      "h2": "Andere programma's",
+      "paragraphs": [
+        "De stukken in de muziekbibliotheek zijn `.gladmusic`-bestanden en hun partituurbestanden zijn CC0. De opdrachtregel van GladOffice en de bijbehorende MCP-server lezen, bewerken, controleren en renderen `.gladmusic`-bestanden voor AI-agents op je eigen computer, met dezelfde code als de app."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Opent, speelt, bewerkt en bewaart het stuk en exporteert MusicXML, MIDI, ABC, audio of een PDF-partituur."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formaat",
+      "Noten",
+      "Akkoorden sturen een band aan",
+      "Instrumentinstellingen en mix"
+    ],
+    "rows": [
+      {
+        "label": "GLADMUSIC",
+        "cells": [
+          "Ja",
+          "Ja",
+          "Ja"
+        ]
+      },
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Ja",
+          "Nee",
+          "Nee"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": [
+          "Ja, zoals gespeeld",
+          "Nee",
+          "Alleen programmanummers"
+        ]
+      },
+      {
+        "label": "ABC",
+        "cells": [
+          "Ja",
+          "Nee",
+          "Alleen programmanummers"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Is .gladmusic hetzelfde als .glad?",
+      "a": "Nee. `.glad` is het bestand van de apps Ontwerp en Presentatie. `.gladmusic` hoort alleen bij de Muziek & bladmuziek-app."
+    },
+    {
+      "q": "Kan ik een .gladmusic-bestand in een teksteditor bewerken?",
+      "a": "Ja, het is JSON. De app controleert het bestand streng bij het openen en vermeldt de plek van elke fout, dus houd je aan het gepubliceerde schema."
+    },
+    {
+      "q": "Opent een oudere GladOffice mijn bestand?",
+      "a": "De app slaat op met het laagste schema dat je stuk kan bevatten. Een bestand dat een nieuwer schema nodig heeft, wordt door een oudere app geweigerd met een melding over een niet-ondersteunde versie in plaats van verkeerd te openen."
+    }
+  ],
+  "related": [
+    "formats/musicxml",
+    "formats/mid",
+    "formats/abc",
+    "formats/glad"
+  ]
+}

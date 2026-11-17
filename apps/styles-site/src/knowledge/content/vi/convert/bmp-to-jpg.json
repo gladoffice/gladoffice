@@ -1,0 +1,62 @@
+{
+  "title": "Đổi BMP sang JPG miễn phí, tệp nhỏ, không tải lên | GladOffice",
+  "description": "Đổi ảnh bitmap và bản quét BMP lớn thành JPG nhỏ trên thiết bị. Tự chọn chất lượng, nền trong suốt thành trắng. Miễn phí, không tài khoản.",
+  "h1": "Đổi BMP sang JPG",
+  "lead": "Chuyển ảnh chụp hoặc bản quét BMP lớn thành JPG nhỏ để gửi email hoặc tải lên.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi BMP sang JPG",
+    "text": "Máy quét, máy ảnh cũ và chương trình Windows lưu BMP, thường hoàn toàn không nén. Với ảnh chụp và bản quét, JPG chỉ bằng phần nhỏ dung lượng và mở được ở mọi nơi, hữu ích khi email hoặc tải lên giới hạn kích thước."
+  },
+  "steps": [
+    {
+      "title": "Mở BMP",
+      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.bmp`."
+    },
+    {
+      "title": "Lưu thành JPEG",
+      "text": "Chọn Tệp › Lưu thành… và chọn **Ảnh JPEG (.jpg)** trong **Lưu dưới dạng**. Hộp **Chất lượng** hiện thanh trượt từ 1 đến 100, bắt đầu ở 90, cùng dung lượng tệp. Bấm **OK**, rồi chọn nơi lưu. Chỉ dùng Tệp › Lưu sẽ ghi lại BMP."
+    },
+    {
+      "title": "Chọn nơi đặt tệp",
+      "text": "Chọn vị trí và tên hoặc để trình duyệt tải xuống."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Hình ảnh theo chất lượng JPEG đã chọn."
+    },
+    {
+      "text": "Mọi chỉnh sửa trước khi lưu, như cắt ảnh hoặc tô xóa dấu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG mất dữ liệu. Ảnh chụp trông như cũ nhưng văn bản và hình nét có thể xuất hiện vệt mờ quanh viền."
+    },
+    {
+      "text": "Vùng trong suốt của BMP 32-bit thành trắng."
+    },
+    {
+      "text": "Tệp nhỏ hơn nhiều, đặc biệt với ảnh chụp."
+    },
+    {
+      "text": "Ảnh có cạnh dài hơn 4096 pixel được thu xuống 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Chọn JPG hay PNG từ BMP",
+      "paragraphs": [
+        "Chọn JPG cho ảnh chụp và bản quét màu. Với ảnh màn hình, sơ đồ và văn bản, PNG không mất dữ liệu và thường đủ nhỏ: xem [BMP sang PNG](convert/bmp-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/png-to-jpg",
+    "convert/tiff-to-jpg",
+    "formats/bmp",
+    "formats/jpg"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "XLSX를 ODS로 무료 변환, OpenDocument, 업로드 없이 | GladOffice",
+  "description": "Excel 통합 문서를 LibreOffice나 ODF 요구 사항에 맞는 OpenDocument 스프레드시트(.ods)로 저장하세요. 브라우저에서 LibreOffice로 실행하며 업로드하지 않습니다.",
+  "h1": "XLSX를 ODS로 변환",
+  "lead": "Excel 통합 문서를 공개 OpenDocument 형식으로 저장하세요. 웹용으로 빌드한 LibreOffice가 `.ods` 파일을 기록합니다.",
+  "app": "sheet",
+  "why": {
+    "h2": "XLSX를 ODS로 변환하는 이유",
+    "text": "ODS는 ISO 표준이자 LibreOffice Calc의 기본 형식인 OpenDocument 스프레드시트 형식입니다. 일부 정부기관, 학교, 공공 입찰은 OpenDocument 파일을 요구하며 LibreOffice 사용자는 자체 형식에서 가장 좋은 결과를 얻습니다."
+  },
+  "steps": [
+    {
+      "title": "통합 문서 열기",
+      "text": "이 페이지의 **스프레드시트 열기**를 누른 다음 파일 › 열기…를 선택하거나 `.xlsx` 파일을 창에 놓으세요."
+    },
+    {
+      "title": "다른 이름으로 저장에서 ODS 선택",
+      "text": "파일 › 다른 이름으로 저장…을 선택하세요. **파일 형식** 목록에서 OpenDocument 스프레드시트(.ods)를 고르세요. 대화 상자에는 문서 변환기가 이 형식을 기록한다는 안내가 표시됩니다."
+    },
+    {
+      "title": "파일 저장",
+      "text": "저장할 위치를 선택하세요. 처음에는 변환기(약 35 MB)를 다운로드합니다. 이후 탭은 `.ods`에서 작업하며 저장은 계속 `.ods`를 기록합니다."
+    }
+  ],
+  "kept": [
+    {
+      "text": "값과 수식이 포함된 모든 시트."
+    },
+    {
+      "text": "LibreOffice가 자체 형식으로 변환한 셀 서식."
+    },
+    {
+      "text": "그대로 남는 원본 `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "일부 서식이 바뀔 수 있습니다. 다른 이름으로 저장 대화 상자는 변환기가 기록하는 모든 형식에 이를 안내합니다."
+    },
+    {
+      "text": "일부 최신 함수처럼 LibreOffice에 없는 Excel 기능은 유지되지 않을 수 있습니다."
+    },
+    {
+      "text": "변환기는 옮기지 못한 내용을 아직 나열하지 않습니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "목록에 ODS가 없는 경우",
+      "paragraphs": [
+        "앱은 이 페이지에서 변환기가 기록할 수 있을 때만 `.ods`를 표시하며 통합 문서를 여는 동안 확인합니다. 변환기 없이 제공되는 페이지나 이를 실행할 수 없는 브라우저에서는 `.xlsx`만 표시됩니다."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xlsx-to-xls",
+    "convert/xlsx-to-pdf",
+    "formats/ods",
+    "formats/xlsx"
+  ]
+}

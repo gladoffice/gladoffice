@@ -1,0 +1,70 @@
+{
+  "title": "GladOffice-Design als bearbeitbares SVG exportieren | GladOffice",
+  "description": "Speichere .glad als SVG mit Formen als Pfaden, echtem Text und eingebetteten Schriften. Bei jeder Größe scharf, in Vektorprogrammen bearbeitbar. Ohne Upload.",
+  "h1": "Ein Design als SVG exportieren",
+  "lead": "Speichere ein Design als SVG, das bei jeder Größe scharf bleibt und in Browsern und Vektoreditoren öffnet. Text bleibt Text.",
+  "app": "design",
+  "why": {
+    "h2": "Warum ein Design als SVG exportieren",
+    "text": "SVG ist das Vektorformat des Webs. Logos, Symbole und Diagramme skalieren ohne Unschärfe, lassen sich auf Websites gestalten und in Vektoreditoren weiterbearbeiten."
+  },
+  "steps": [
+    {
+      "title": "Design öffnen",
+      "text": "Klicke hier auf **Design öffnen**, wähle Datei › Öffnen und die Datei und gehe zur gewünschten Seite."
+    },
+    {
+      "title": "SVG wählen",
+      "text": "Klicke auf **Exportieren** und wähle **SVG** (bearbeitbare Vektoren). Stelle Seiten auf **Aktuelle Seite** oder **Alle**."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Klicke auf **Exportieren** und wähle den Speicherort. Eine Seite ergibt eine `.svg`, mehrere ein ZIP mit SVG-Dateien."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Formen als echte Pfade mit Füllungen, Verläufen, Konturen und Schatten."
+    },
+    {
+      "text": "Text als echter SVG-Text mit eingebetteten benötigten Schriften, damit er auf anderen Computern gleich aussieht."
+    },
+    {
+      "text": "Bilder mit demselben Zuschnitt wie auf der Seite, Tabellen und Diagramme."
+    },
+    {
+      "text": "Formularfelder mit Beschriftung und Anfangszustand gezeichnet."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Video- und Audioelemente entfallen; eingebettete Player werden zu Platzhaltern."
+    },
+    {
+      "text": "Animationen werden nicht exportiert; die Seite bleibt unbewegt."
+    },
+    {
+      "text": "Nicht einbettbare Schriften nennt der Hinweis nach dem Export; andere Geräte können eine Ersatzschrift anzeigen."
+    },
+    {
+      "text": "Seiten im ZIP heißen nach Nummer und Seitenname, zum Beispiel `01-cover.svg`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum ist meine SVG-Datei groß?",
+      "a": "Sie enthält benötigte Schriften und Bilder, um eigenständig zu sein. Für Designs mit Fotos eignen sich PNG oder JPG besser."
+    },
+    {
+      "q": "Bleiben Bildfilter und abgerundete Ecken im SVG erhalten?",
+      "a": "Ja. Bildfilter werden als Zahlen ins SVG geschrieben; Bilder behalten Ecken und Zuschnitt."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

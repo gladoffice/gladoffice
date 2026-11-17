@@ -1,0 +1,82 @@
+{
+  "title": "Ubah Word ke PDF gratis, tanpa unggahan, bisa luring | GladOffice",
+  "description": "Ubah DOCX, DOC, ODT, atau RTF ke PDF di browser. Gratis, tanpa unggahan atau akun. Ukuran halaman, header, tabel, tautan tetap, teks asli bisa dipilih.",
+  "h1": "Ubah Word ke PDF",
+  "lead": "**Konversi dokumen.** Jadikan DOCX sebagai PDF yang terlihat sama di setiap perangkat, dengan teks yang bisa dipilih dan tautan yang berfungsi.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengirim PDF alih-alih berkas Word?",
+    "text": "Dokumen Word bisa terlihat berbeda di komputer orang lain: font yang hilang, versi Word lain, atau aplikasi ponsel menggeser baris dan halaman. PDF menetapkan setiap halaman, sehingga CV, faktur, atau kontrak diterima persis seperti yang kamu buat. PDF juga terbuka di mana saja tanpa Word, lebih sulit berubah tanpa sengaja, dan diminta oleh banyak formulir lamaran, pengadilan, serta percetakan."
+  },
+  "steps": [
+    {
+      "title": "Buka dokumen Word kamu",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih **Berkas › Buka**, atau jatuhkan berkas `.docx` ke halaman. Dokumen terbuka dengan tata letak halaman sesuai hasil cetak. Lakukan perubahan terakhir sekarang."
+    },
+    {
+      "title": "Ekspor sebagai PDF",
+      "text": "Pilih **Berkas › Ekspor PDF**. GladOffice menata setiap halaman dan menulis PDF; dokumen 40 halaman memerlukan beberapa detik di komputer baru."
+    },
+    {
+      "title": "Simpan PDF",
+      "text": "Pilih lokasi penyimpanannya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Ukuran dan orientasi halaman**, per bagian: bagian lanskap tetap lanskap dalam berkas yang sama."
+    },
+    {
+      "text": "**Margin, kolom, warna dan batas halaman**, sesuai tata letak."
+    },
+    {
+      "text": "**Header, footer, dan nomor halaman**, termasuk halaman pertama dan genap yang berbeda."
+    },
+    {
+      "text": "**Tabel, gambar, bentuk, dan tanda air.**"
+    },
+    {
+      "text": "**Persamaan**, digambar dengan font matematika lengkap."
+    },
+    {
+      "text": "**Teks asli**, bisa dipilih dan dicari, memakai font dokumen atau padanan dekatnya (disebutkan dalam pemberitahuan ekspor)."
+    },
+    {
+      "text": "**Tautan web dan surel** tetap bisa diklik."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Ilustrasi dan bentuk** digambar ke citra halaman pada 192 dpi di bawah teks asli: tajam di layar dan cetakan, tetapi tidak bisa diperbesar tanpa batas."
+    },
+    {
+      "text": "**Pembagian halaman** bisa berbeda dari Word: aplikasi Dokumen menata dokumen sendiri, sehingga dokumen panjang dengan tata letak tidak umum bisa memisahkan baris atau halaman di tempat berbeda."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Beberapa dokumen menjadi satu PDF",
+      "paragraphs": [
+        "Pakai **Gabungkan berkas** di [aplikasi PDF](apps/pdf): tambahkan berkas Word, PDF, gambar, spreadsheet, dan slide, atur urutannya, lalu buat satu PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa PDF lebih besar daripada buatan Word?",
+      "a": "GladOffice menggambar setiap halaman sebagai gambar resolusi tinggi (192 dpi) dengan teks asli di atasnya. Ini membuat halaman terlihat persis seperti tata letak di layar dalam setiap browser, tetapi halaman dengan banyak ilustrasi memerlukan ruang lebih besar daripada PDF vektor murni. Jika ukuran penting, buka PDF di [aplikasi PDF](apps/pdf) dan pakai **Kompres**."
+    },
+    {
+      "q": "Apakah font saya akan terlihat benar?",
+      "a": "Untuk font Microsoft umum, GladOffice memakai font gratis dengan lebar huruf sama (misalnya Carlito untuk Calibri), sehingga pemisah baris dan halaman berada di tempat yang sama. Font yang tidak dimiliki salinannya diganti dengan font serupa, dan ekspor memberi tahu yang mana. Di Chrome dan Edge, kamu bisa mengizinkan GladOffice memakai font yang terinstal di komputer."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/xlsx-to-pdf",
+    "convert/pptx-to-pdf",
+    "convert/docx-to-epub",
+    "convert/md-to-pdf",
+    "apps/pdf"
+  ]
+}

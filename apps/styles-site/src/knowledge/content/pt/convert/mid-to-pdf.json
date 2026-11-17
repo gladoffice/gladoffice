@@ -1,0 +1,83 @@
+{
+  "title": "Converta MIDI em partitura PDF grátis, sem envio | GladOffice",
+  "description": "Crie partitura imprimível de um MIDI no navegador. Notas em pautas, diagramadas em páginas A4 ou Carta como PDF vetorial. Sem envio.",
+  "h1": "Converta MIDI em partitura PDF",
+  "lead": "Transforme um MIDI em partitura para imprimir. O GladOffice escreve as notas em pautas, permite corrigi-las e as diagrama como PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Por que criar partitura a partir de MIDI",
+    "text": "Muitas músicas só estão disponíveis como arquivos MIDI. Um músico não consegue ler um arquivo MIDI, mas consegue ler as mesmas notas em uma partitura impressa."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo MIDI",
+      "text": "Pressione **Abrir Música e partituras** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.mid` ou `.midi`. O **Relatório de conversão** lista as notas movidas para a grade."
+    },
+    {
+      "title": "Defina título e tonalidade",
+      "text": "Em **Configurações da música**, digite título e compositor e confira a tonalidade. O título começa como nome do arquivo, e um arquivo sem armadura abre em dó maior."
+    },
+    {
+      "title": "Escolha o que imprimir",
+      "text": "No menu Arquivo, marque ou desmarque **Exportações de partitura incluem acompanhamento**. A bateria de um MIDI é uma faixa de acompanhamento."
+    },
+    {
+      "title": "Exporte o PDF",
+      "text": "Escolha Arquivo › Exportar › Partitura PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as alturas, grafadas conforme a armadura."
+    },
+    {
+      "text": "Mudanças de fórmula de compasso, de tonalidade e o pedal de sustentação como marcas Ped."
+    },
+    {
+      "text": "Uma pauta por faixa, com o nome da faixa."
+    },
+    {
+      "text": "Bumbo, caixa e chimbal, impressos juntos em uma pauta de percussão."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ritmos são quantizados em semicolcheias ou tercinas de semicolcheia por tempo, então uma execução rápida ou imprecisa é escrita em valores mais simples."
+    },
+    {
+      "text": "As claves são escolhidas a partir das notas de cada pauta."
+    },
+    {
+      "text": "MIDI não tem ligaduras de expressão, articulações nem cifras de acordes, então a partitura só as terá quando você adicionar."
+    },
+    {
+      "text": "A marca de andamento só é impressa quando **Mostrar andamento na partitura** está ativado em Configurações da música."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Como fica o PDF",
+      "paragraphs": [
+        "As páginas são A4, ou Carta nos Estados Unidos, Canadá, México e outras regiões que o usam, com margens de 15 mm. A página 1 começa com o título centralizado e o compositor à direita, cada página tem seu número no rodapé, e um sistema nunca é dividido entre duas páginas.",
+        "A música é vetorial, então imprime com nitidez em qualquer tamanho. Uma partitura de uma ou duas pautas é impressa maior que uma partitura completa. O título é texto real que você pode pesquisar e copiar."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que a partitura parece carregada ou errada?",
+      "a": "Um MIDI registra a execução, não a escrita. Notas sobrepostas viram vozes extras, e os tempos são arredondados para a grade. Corrija notas na pauta antes de exportar e confira no relatório de conversão quais foram movidas."
+    },
+    {
+      "q": "Posso imprimir só a melodia?",
+      "a": "Sim. Desmarque **Exportações de partitura incluem acompanhamento** para excluir a bateria. Para excluir uma faixa de notas, apague-a na aba **Faixas** antes de exportar; desfazer a traz de volta."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/mid",
+    "formats/pdf"
+  ]
+}

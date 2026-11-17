@@ -1,0 +1,85 @@
+{
+  "title": "Ubah MIDI ke MusicXML gratis di browser | GladOffice",
+  "description": "Jadikan MIDI partitur MusicXML untuk MuseScore, Finale, Sibelius, atau Dorico. Not dikuantisasi dan setiap perubahan dilaporkan. Tanpa unggahan.",
+  "h1": "Ubah MIDI ke MusicXML",
+  "lead": "Jadikan not dalam berkas MIDI sebagai partitur tertulis yang bisa dibuka program notasi. Konversi melaporkan setiap not yang harus dipindahkan.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MIDI ke MusicXML",
+    "text": "MIDI menyatakan tuts mana yang ditekan dan kapan, bukan cara musik ditulis. Program notasi mengimpor MusicXML sebagai partitur utuh, dengan durasi not, ikatan nada, suara, dan tanda mula yang sudah ditentukan."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MIDI",
+      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mid` atau `.midi`. Not muncul pada paranada, satu paranada per trek dan kanal."
+    },
+    {
+      "title": "Baca laporan dan rapikan",
+      "text": "**Laporan konversi** mencantumkan not yang dipindahkan ke kisi serta hal yang dihilangkan, menurut trek dan birama. Perbaiki not pada paranada, atau atur tangga nada dalam **Pengaturan lagu** jika berkas tidak memilikinya."
+    },
+    {
+      "title": "Ekspor MusicXML",
+      "text": "Pilih Berkas › Ekspor › MusicXML…. Buka berkas `.musicxml` di program notasimu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap tinggi nada. Pengimpor tidak pernah mengubah tinggi nada atau menambahkan not."
+    },
+    {
+      "text": "Peristiwa tempo, tanda birama, dan tanda mula, serta birama gantung yang ditandai jelas oleh berkas."
+    },
+    {
+      "text": "Not yang mulai dan selesai bersamaan menjadi satu akor; not bertumpang tindih masuk ke maksimal delapan suara."
+    },
+    {
+      "text": "Pedal sustain sebagai tanda Ped. dan pelepasan, pada waktu persisnya."
+    },
+    {
+      "text": "Nama trek, serta kecepatan penekanan setiap not sebagai kenyaringan pemutarannya dalam MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap ketukan dikuantisasi ke not 1/16 atau triol 1/16, mana yang lebih sesuai dengan notnya. Not yang dipindahkan lebih dari 1/32 ditandai dalam laporan."
+    },
+    {
+      "text": "Durasi not ditulis sebagai nilai tertulis terbesar, diikat melintasi ketukan dan garis birama jika diperlukan."
+    },
+    {
+      "text": "Berkas tanpa tanda mula ditulis dalam C mayor. MusicXML hasil ekspor menamai setiap not tuts hitam sebagai kres, misalnya A kres untuk B mol."
+    },
+    {
+      "text": "Kick, snare, dan hi-hat dari kanal drum ditulis sebagai not; drum lain tidak dibawa."
+    },
+    {
+      "text": "Tanda kunci, balok penghubung, dan arah tangkai diserahkan kepada program notasi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kuantisasi: penanganan waktu yang tidak tepat",
+      "paragraphs": [
+        "Not yang dimainkan pada keyboard jarang jatuh persis pada ketukan. Untuk setiap ketukan not seperempat, pengimpor mengukur jarak not dari kisi 1/16 dan kisi triol 1/16, lalu memakai yang lebih cocok, dengan ritme lurus jika sama. Lalu setiap awal dan akhir not dipindahkan ke kisi itu.",
+        "Impor MIDI tidak menghasilkan nilai lebih halus daripada 1/16 atau triol 1/16. Rangkaian cepat seperti not 1/32 digabung ke kisi, dan not yang menyusut hingga habis diberi satu langkah kisi; keduanya dilaporkan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa bagian tangan kiri saya menampilkan beberapa suara?",
+      "a": "Not yang bertumpang tindih tanpa mulai dan selesai bersamaan tidak bisa berbagi tangkai, sehingga masuk ke suara terpisah. Permainan legato sering menimbulkan tumpang tindih tersebut."
+    },
+    {
+      "q": "Apakah instrumen ikut dibawa?",
+      "a": "Setiap trek mempertahankan nama dan instrumen pertamanya, dan bagian MusicXML menamai instrumen itu. Perubahan program berikutnya dihilangkan."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "Convertir MSG en EML gratuit, pièces jointes gardées | GladOffice",
+  "description": "Transformez un Outlook MSG en EML standard pour Thunderbird, Apple Mail et d’autres logiciels. Pièces jointes et images gardées. Gratuit, dans le navigateur.",
+  "h1": "Convertir MSG en EML",
+  "lead": "Transformez un message Outlook en fichier e-mail standard ouvrable dans tout logiciel de messagerie. Le message et ses pièces jointes sont convertis.",
+  "app": "email",
+  "why": {
+    "h2": "Pourquoi convertir MSG en EML",
+    "text": "MSG est le format binaire propre à Outlook, lu par peu d’autres logiciels. EML est la norme Internet pour un message : Thunderbird, Apple Mail et de nombreux outils d’archivage l’ouvrent, et il reste lisible comme texte."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre MSG",
+      "text": "Appuyez sur **Ouvrir E-mail** sur cette page, puis choisissez le `.msg`. Le lecteur Outlook se charge et le message s’ouvre avec en-têtes, corps et pièces jointes."
+    },
+    {
+      "title": "Enregistrez au format EML",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Message e-mail (.eml)**, puis l’emplacement. Le nouveau fichier reprend le nom du MSG avec `.eml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De, À, Cc, Objet et la date d’envoi du message."
+    },
+    {
+      "text": "Le corps en texte brut et le corps HTML comme variantes, selon les attentes des logiciels de messagerie."
+    },
+    {
+      "text": "Chaque pièce jointe, à l’octet près, avec son nom et son type."
+    },
+    {
+      "text": "Les images du corps HTML, liées par leur identifiant de contenu."
+    },
+    {
+      "text": "Les e-mails joints, chacun comme `.eml` dans le nouveau message."
+    },
+    {
+      "text": "Les accents et noms non latins, écrits en UTF-8 avec des en-têtes et noms de fichiers encodés selon les normes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seuls cinq en-têtes sont écrits. Bcc, Reply-To, Message-ID et le fil de réponses ne sont pas repris."
+    },
+    {
+      "text": "Les données propres à Outlook, comme catégories, indicateurs et dates de suivi, ne sont pas conservées."
+    },
+    {
+      "text": "Un corps stocké uniquement en RTF compressé est perdu, car E-mail ne le lit pas."
+    },
+    {
+      "text": "La date est écrite en GMT."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

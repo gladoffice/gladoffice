@@ -1,0 +1,71 @@
+{
+  "title": "Converta TSV em XLSX grátis, tabulações para Excel | GladOffice",
+  "description": "Transforme TSV separado por tabulações em Excel no navegador. Tabulações sempre dividem colunas, identificadores mantêm zeros iniciais. Grátis, sem envio.",
+  "h1": "Converta TSV em XLSX",
+  "lead": "Abra uma exportação separada por tabulações como planilha, formate e salve como pasta de trabalho Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por que converter TSV em XLSX",
+    "text": "Bancos de dados, ferramentas de análise e instrumentos de laboratório costumam exportar TSV. Como pasta de trabalho, os dados podem ter fórmulas, formatação, filtros, gráficos e mais planilhas, e colegas abrem no Excel com clique duplo."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo TSV",
+      "text": "Pressione **Abrir Planilha** nesta página e escolha Arquivo › Abrir… ou arraste o `.tsv` para a janela."
+    },
+    {
+      "title": "Salve como XLSX",
+      "text": "Escolha Arquivo › Salvar como…. Na lista **Tipo**, selecione Pasta de Trabalho do Excel (.xlsx) e escolha onde salvar."
+    },
+    {
+      "title": "Continue na pasta de trabalho",
+      "text": "A aba reabre no `.xlsx`, para preservar formatação e fórmulas adicionadas a partir de agora."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada coluna exatamente como dividida pelas tabulações, mesmo quando os campos contêm vírgulas ou pontos e vírgulas, pois `.tsv` sempre usa tabulação."
+    },
+    {
+      "text": "Números simples como números para calcular."
+    },
+    {
+      "text": "Identificadores de amostras, códigos e telefones com zeros iniciais ou mais de 15 dígitos, mantidos como texto."
+    },
+    {
+      "text": "Até 1,048,576 linhas e 16,384 colunas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Datas são lidas como texto e mantêm a forma exata original."
+    },
+    {
+      "text": "Números com vírgula decimal, como `3,14`, continuam texto."
+    },
+    {
+      "text": "Linhas após 1,048,576 não são abertas, e o app informa."
+    }
+  ],
+  "faq": [
+    {
+      "q": "E se eu pressionar Salvar em vez de Salvar como?",
+      "a": "Salvar grava o `.tsv` novamente. Quando a planilha tem fórmulas ou formatação, uma caixa de diálogo oferece primeiro **Salvar como .xlsx**, que faz o mesmo que Salvar como."
+    },
+    {
+      "q": "Meu arquivo é separado por tabulações, mas termina em .txt. O que faço?",
+      "a": "Renomeie para `.tsv` e abra; caso contrário, `.txt` abre como texto simples em [Código e texto](apps/text). Ou, em uma pasta de trabalho aberta, escolha Dados › De Texto/CSV, que também aceita `.txt`."
+    },
+    {
+      "q": "Posso adicionar TSV a uma pasta de trabalho existente?",
+      "a": "Sim. Abra a pasta de trabalho, selecione uma célula e escolha Dados › De Texto/CSV. Ele importa até 50,000 células."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/xlsx"
+  ]
+}

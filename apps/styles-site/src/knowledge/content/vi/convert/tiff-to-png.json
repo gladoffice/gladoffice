@@ -1,0 +1,64 @@
+{
+  "title": "Đổi TIFF sang PNG miễn phí, không mất dữ liệu | GladOffice",
+  "description": "Đổi TIFF sang PNG không mất dữ liệu trên thiết bị, giữ độ trong suốt. Hoạt động trong mọi trình duyệt, lấy trang lớn nhất. Miễn phí, không tải lên.",
+  "h1": "Đổi TIFF sang PNG",
+  "lead": "Đổi TIFF thành PNG không mất dữ liệu mà trình duyệt, chương trình văn phòng và trang web chấp nhận. GladOffice tự đọc TIFF nên hoạt động trong mọi trình duyệt.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao nên đổi TIFF sang PNG",
+    "text": "TIFF và PNG đều không mất dữ liệu, nhưng PNG là định dạng trình duyệt, trang web và hầu hết chương trình hiển thị được. Tệp PNG thường nhỏ hơn TIFF không nén và giữ độ trong suốt."
+  },
+  "steps": [
+    {
+      "title": "Mở TIFF",
+      "text": "Nhấn **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.tif` hoặc `.tiff`. Mô-đun TIFF tải vào lần đầu."
+    },
+    {
+      "title": "Lưu thành PNG",
+      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh PNG (.png)** dưới **Lưu dưới dạng**, rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi pixel của trang lớn nhất trong TIFF, không mất dữ liệu, ở 8 bit mỗi kênh."
+    },
+    {
+      "text": "Độ trong suốt khi TIFF có kênh alpha."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ chuyển đổi trang lớn nhất của TIFF nhiều trang."
+    },
+    {
+      "text": "TIFF 16-bit thành PNG 8-bit, nên mất độ sâu sắc độ bổ sung dành cho chỉnh sửa ảnh."
+    },
+    {
+      "text": "Ảnh có cạnh dài hơn vượt 4096 pixel được thu nhỏ xuống 4096."
+    },
+    {
+      "text": "Không sao chép các thẻ TIFF như độ phân giải (dpi), EXIF và hồ sơ màu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG hay JPG từ TIFF",
+      "paragraphs": [
+        "PNG phù hợp với hình nét, bản quét văn bản, ảnh chụp màn hình và mọi nội dung trong suốt vì giữ từng pixel. Với ảnh màu và bản quét ảnh, JPG nhỏ hơn nhiều lần: xem [TIFF sang JPG](convert/tiff-to-jpg)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-jpg",
+    "convert/png-to-tiff",
+    "convert/psd-to-png",
+    "formats/tiff",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "PNG có nhỏ hơn TIFF không?",
+      "a": "Thường là có nếu TIFF không nén, vì PNG nén không mất dữ liệu. TIFF đã nén có thể cho tệp có dung lượng tương đương."
+    }
+  ]
+}

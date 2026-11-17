@@ -1,0 +1,85 @@
+{
+  "title": "Excel XLSX gratis in PDF mit auswählbarem Text | GladOffice",
+  "description": "Exportiere Excel im Browser als PDF. Druckbereich, Titel, Kopfzeilen und Skalierung bleiben, mit durchsuchbarem Text und eingebetteten Schriften. Ohne Upload.",
+  "h1": "Excel in PDF umwandeln",
+  "lead": "Wandle ein Blatt einer `.xlsx`-Arbeitsmappe in eine PDF mit dem Drucklayout um. Der Text in der PDF ist echter, auswählbarer und durchsuchbarer Text.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum eine Tabelle in PDF umwandeln?",
+    "text": "Eine PDF sieht auf jedem Bildschirm und Drucker gleich aus und lässt sich nicht versehentlich ändern. Berichte, Rechnungen und Preislisten werden meist als PDF versendet. Der Empfänger braucht dann kein Excel und sieht die Seiten so, wie du sie gestaltet hast."
+  },
+  "steps": [
+    {
+      "title": "Deine Arbeitsmappe öffnen",
+      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.xlsx`-Datei in das Fenster. Klicke dann auf den Tab des gewünschten Blatts."
+    },
+    {
+      "title": "Die Seiten einrichten",
+      "text": "Prüfe auf dem Tab Seitenlayout Ausrichtung, Größe, Seitenränder, Druckbereich und An Format anpassen. Die Seiteneinrichtung der Arbeitsmappe wird unverändert verwendet."
+    },
+    {
+      "title": "PDF exportieren",
+      "text": "Wähle Datei › PDF exportieren… und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Druckbereich, auf jeder Seite wiederholte Drucktitel, Skalierung und Seitenanpassung sowie Gitternetzlinien und Überschriften, wenn deren Druck aktiviert ist."
+    },
+    {
+      "text": "Kopf- und Fußzeilen mit ihren Bildern, Seitenzahlen und Gesamtseitenzahl sowie abweichende Kopfzeilen für erste und gerade Seiten."
+    },
+    {
+      "text": "Füllungen, Rahmen, Diagramme und Bilder genau wie gezeichnet."
+    },
+    {
+      "text": "Excels Spaltenbreiten: Langer Text verbreitert nie eine Spalte, und Text ohne Umbruch läuft wie auf dem Bildschirm in leere Nachbarzellen über."
+    },
+    {
+      "text": "Echter Text in den vom Blatt verwendeten Schriften, eingebettet, damit die PDF überall gleich aussieht, und durchsuchbar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nur das aktive Blatt wird exportiert."
+    },
+    {
+      "text": "Ein Export umfasst höchstens 50.000 Zellen. Ein größeres Blatt benötigt einen kleineren Druckbereich; die App weist darauf hin."
+    },
+    {
+      "text": "Jede Seite besteht aus einem Bild der Füllungen, Linien, Diagramme und Bilder mit darübergelegtem Text. Die Datei ist deshalb größer als eine reine Text- und Liniendatei."
+    },
+    {
+      "text": "Gedrehter oder vertikaler Text und Text innerhalb von Diagrammen bleiben Teil des Seitenbildes und lassen sich nicht auswählen."
+    },
+    {
+      "text": "Eine Schrift, die GladOffice nicht einbetten kann, wird durch einen ähnlichen Liberation- oder Carlito-Schriftschnitt ersetzt; die Statusmeldung nennt sie."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wie die Seiten aufgeteilt werden",
+      "paragraphs": [
+        "Zeilen werden nie auf mehrere Seiten verteilt. Spalten, die nicht auf die Seitenbreite passen, kommen auf weitere Seiten: zuerst nach unten, dann nach rechts, wie Excel standardmäßig druckt. Jeder Druckbereich beginnt auf einer neuen Seite.",
+        "Stelle für ein breites Blatt auf weniger Seiten unter Seitenlayout › An Format anpassen › Breite 1 Seite ein oder ändere die Ausrichtung auf Querformat."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wie bringe ich alle Blätter einer Arbeitsmappe in eine PDF?",
+      "a": "Exportiere jedes Blatt mit Datei › PDF exportieren… und füge die Dateien dann mit Dateien kombinieren in der [App PDF](apps/pdf) zusammen. Die App PDF akzeptiert auch direkt `.xlsx`-Dateien und wandelt sie auf dieselbe Weise um."
+    },
+    {
+      "q": "Welches Papierformat verwendet die PDF?",
+      "a": "Das in der Arbeitsmappe eingestellte. Eine Arbeitsmappe ohne Papierformat verwendet A4 im Hochformat bei 100 %. Ändere es unter Seitenlayout › Größe."
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

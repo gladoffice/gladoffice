@@ -1,0 +1,77 @@
+{
+  "title": "Converta MP4 em MP3 grátis no navegador, sem envio | GladOffice",
+  "description": "Extraia o som de um MP4 e salve como MP3 no dispositivo. Corte antes se quiser. 192 kbit/s estéreo. Grátis, sem envio nem conta.",
+  "h1": "Converta MP4 em MP3",
+  "lead": "Salve o som de um vídeo, palestra gravada ou clipe como MP3.",
+  "app": "audio",
+  "why": {
+    "h2": "Por que converter MP4 em MP3",
+    "text": "Você pode precisar só do som de um vídeo: uma aula para ouvir no caminho, entrevista para transcrever ou música de uma gravação própria. MP3 toca em quase qualquer dispositivo e é muito menor que o vídeo."
+  },
+  "steps": [
+    {
+      "title": "Importe o som do vídeo",
+      "text": "Pressione **Abrir Áudio** nesta página, depois **Importar áudio** e escolha seu `.mp4`. O som vira uma faixa com forma de onda."
+    },
+    {
+      "title": "Corte se quiser",
+      "text": "Selecione um trecho na forma de onda e use **Aparar** para manter só ele ou **Excluir** para removê-lo."
+    },
+    {
+      "title": "Salve como MP3",
+      "text": "Escolha Arquivo › Salvar como, selecione **Áudio MP3 (.mp3)** em Tipo e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A duração completa do som ou a parte que você manteve."
+    },
+    {
+      "text": "Som estéreo como estéreo; uma faixa mono é gravada nos dois canais."
+    },
+    {
+      "text": "Uma taxa de amostragem de 32, 44.1 ou 48 kHz. Um som importado adota os 48 kHz do novo documento."
+    }
+  ],
+  "changes": [
+    {
+      "text": "A imagem é omitida: MP3 contém apenas som."
+    },
+    {
+      "text": "O MP3 é codificado a 192 kbit/s constantes. O som de um vídeo já é comprimido, então essa segunda compressão perde um pouco mais."
+    },
+    {
+      "text": "Som surround mantém apenas os dois primeiros canais, frontal esquerdo e direito. A fala no canal central de um filme 5.1 é perdida."
+    },
+    {
+      "text": "Título, artista e imagem da capa não são gravados no MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Já está assistindo ao vídeo?",
+      "paragraphs": [
+        "Um `.mp4` aberto no GladOffice reproduz no [app Vídeo](apps/video). Escolha Arquivo › Abrir com › Áudio ali, e o mesmo arquivo abre no app Áudio com sua própria taxa de amostragem. Salve como MP3 por lá; aberto dessa forma, o MP3 recebe o nome do arquivo de vídeo. Isso também funciona com `.mov` e `.m4v`, que Importar áudio não lista."
+      ]
+    },
+    {
+      "h2": "O navegador decodifica o som",
+      "paragraphs": [
+        "O app Áudio usa o decodificador do próprio navegador para ler o som de um vídeo. Um arquivo cujo som ele não consegue decodificar mostra \"Este navegador não pode decodificar\" com o nome do arquivo. O codificador MP3 vem com o GladOffice e funciona em qualquer navegador com WebAssembly."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/mp3",
+    "apps/video"
+  ],
+  "faq": [
+    {
+      "q": "Isso baixa um vídeo de um site?",
+      "a": "Não. Só funciona com arquivos de vídeo que já estão no dispositivo."
+    }
+  ]
+}

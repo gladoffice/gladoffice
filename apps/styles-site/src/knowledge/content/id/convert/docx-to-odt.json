@@ -1,0 +1,65 @@
+{
+  "title": "Ubah DOCX ke ODT gratis, Word ke OpenDocument | GladOffice",
+  "description": "Simpan DOCX Word sebagai OpenDocument Text untuk LibreOffice atau persyaratan ODF. Berjalan di browser tanpa unggahan. Gratis, tanpa akun.",
+  "h1": "Ubah DOCX ke ODT",
+  "lead": "Simpan dokumen Word dalam format terbuka OpenDocument. LibreOffice, yang dibangun untuk WebAssembly, menulis ODT di dalam browsermu.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah DOCX ke ODT",
+    "text": "ODT adalah standar ISO dan format bawaan LibreOffice. Sebagian lembaga pemerintah mewajibkan OpenDocument untuk dokumen yang diterima atau diterbitkan, dan pengguna LibreOffice mendapatkan hasil paling setia dalam formatnya sendiri."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas Word",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.docx` ke jendela."
+    },
+    {
+      "title": "Simpan sebagai OpenDocument Text",
+      "text": "Pilih Berkas › Simpan Sebagai…. Pada **Simpan sebagai tipe**, pilih OpenDocument Text (.odt). Dialog memberi tahu bahwa konverter dokumen menulis format ini."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Pada kali pertama, konverter mengunduh sekitar 35 MB dan menampilkan progresnya. Tab lalu mengedit `.odt` baru, dan Simpan mempertahankan format itu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks, gaya, tabel, gambar, header, dan footer, sebagaimana ditulis LibreOffice ke ODT."
+    },
+    {
+      "text": "Berkas OpenDocument asli: ZIP dengan `mimetype` berupa `application/vnd.oasis.opendocument.text`, yang bisa dibuka lagi beserta teksnya."
+    },
+    {
+      "text": "`.docx` asli, yang tidak berubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sebagian pemformatan mungkin berubah, seperti disebut dialog Simpan Sebagai, dan konverter belum mencantumkan hal yang tidak terbawa."
+    },
+    {
+      "text": "Berkas Word yang memerlukan kata sandi untuk dibuka disimpan sebagai ODT tanpa kata sandi, dan aplikasi memberi tahumu."
+    },
+    {
+      "text": "Makro dalam DOCM tidak ditulis ke ODT."
+    },
+    {
+      "text": "Riwayat urungkan dan percakapan AI tab berakhir saat Simpan Sebagai, karena tab dibuka ulang pada berkas baru."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ketika OpenDocument Text tidak ditawarkan",
+      "paragraphs": [
+        "Simpan Sebagai hanya mencantumkan ODT, DOC, dan RTF jika konverter dokumen bisa berjalan di halaman. Jika daftar tidak menampilkannya, konverter bukan bagian dari salinan GladOffice ini atau tidak bisa berjalan di browser ini; DOCX, format teks, dan ekspor PDF tetap berfungsi."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/docx-to-rtf",
+    "convert/docx-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ]
+}

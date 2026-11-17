@@ -1,0 +1,74 @@
+{
+  "title": "IPYNB gratis in PDF, ohne Jupyter oder LaTeX | GladOffice",
+  "description": "Speichere Jupyter-Notebooks im Browser als PDF: Text, Code, Ausgaben und PNG- oder JPEG-Diagramme auf A4. Ohne LaTeX, Python oder Upload.",
+  "h1": "IPYNB in PDF umwandeln",
+  "lead": "Speichere ein Jupyter-Notebook als PDF zum Drucken oder Versenden. Jupyter, Python und LaTeX sind nicht nötig.",
+  "app": "notebook",
+  "why": {
+    "h2": "Warum ein Notebook in PDF umwandeln",
+    "text": "PDF öffnet sich überall und wird jedes Mal gleich gedruckt, passend für Berichte, Hausaufgaben und Anhänge. Jupyters eigener PDF-Export benötigt meist LaTeX, das auf vielen Computern fehlt."
+  },
+  "steps": [
+    {
+      "title": "Notebook auswählen",
+      "text": "Klicke hier auf **Notebook öffnen** und wähle `.ipynb`, oder ziehe die Datei auf das GladOffice-Fenster."
+    },
+    {
+      "title": "Als PDF speichern",
+      "text": "Wähle Datei › Speichern unter und **PDF-Dokument (.pdf)** in der Dateitypliste."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "PDF heißt wie das Notebook; dessen Dateiname wird zum PDF-Dokumenttitel."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle Zellen in Reihenfolge. Codezellen behalten die Beschriftung `In [n]:`."
+    },
+    {
+      "text": "Der Text der Markdown-Zellen."
+    },
+    {
+      "text": "Code, Textausgaben und Fehler-Traces in einer nichtproportionalen Schrift."
+    },
+    {
+      "text": "PNG- und JPEG-Ausgabebilder, etwa die meisten Matplotlib-Diagramme."
+    },
+    {
+      "text": "Echter, auswählbarer Text in Noto Sans und JetBrains Mono mit Ersatzschriften für andere Schriftsysteme."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdown-Zellen werden Klartext: Überschriften, Fettdruck, Listen und Tabellen verlieren ihre Formatierung."
+    },
+    {
+      "text": "Code ist nicht farbig."
+    },
+    {
+      "text": "HTML-Ausgaben wie Datentabellen werden zu Text ohne Tabellenraster."
+    },
+    {
+      "text": "SVG- und GIF-Ausgaben sowie Bilder in Markdown-Zellen entfallen."
+    },
+    {
+      "text": "Die Seiten haben A4. Seitengröße und Ränder sind nicht wählbar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wann der Weg über HTML besser ist",
+      "paragraphs": [
+        "Das PDF ist ein Textlayout des Notebooks. Für formatiertes Markdown, farbigen Code und Datentabellen speichere stattdessen als [HTML](convert/ipynb-to-html). Öffne die Seite anschließend im Browser und drucke sie dort als PDF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Tukar MIDI kepada MP3 percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar .mid kepada MP3 untuk dimainkan di mana-mana. GladOffice merender not dengan alat muzik sendiri pada peranti anda. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar MIDI kepada MP3",
+  "lead": "Fail MIDI mengandungi not, bukan bunyi, jadi ia memerlukan alat muzik untuk dimainkan. GladOffice memainkan not dengan pensintesis sendiri dan menyimpan hasil sebagai MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menukar MIDI kepada MP3",
+    "text": "Telefon, pemain muzik dan kebanyakan laman web tidak boleh memainkan fail MIDI, atau memainkannya dengan bunyi terbina dalam yang nipis. MP3 lagu sama dimainkan dengan cara sama pada setiap peranti."
+  },
+  "steps": [
+    {
+      "title": "Buka fail MIDI anda",
+      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. Not muncul pada staf, dan **Laporan penukaran** menyenaraikan apa-apa yang dipindahkan atau dibuang."
+    },
+    {
+      "title": "Dengar dan laraskan",
+      "text": "Tekan **Main**. Dalam **Tetapan lagu**, anda boleh memilih alat muzik lain untuk trek dan mengubah aras, kedudukan stereo serta dengungannya."
+    },
+    {
+      "title": "Eksport MP3",
+      "text": "Pilih Fail › Eksport › MP3…. Seluruh lagu dirender dan disimpan dengan nama fail bersambung `.mp3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap pic dan halaju setiap not, supaya not kuat dan perlahan kekal kuat dan perlahan."
+    },
+    {
+      "text": "Perubahan tempo, tanda masa dan pedal penahan, pada masa tepatnya."
+    },
+    {
+      "text": "Alat muzik pertama setiap trek, dipetakan daripada program General MIDI kepada salah satu daripada 85 suara aplikasi. Program piano memainkan suara piano besar."
+    },
+    {
+      "text": "Pukulan dram bes, dram snare dan hi-hat pada saluran dram, dengan halajunya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Masa not diletakkan pada grid not perenam belas atau triplet perenam belas, jadi masa yang tidak tepat dalam rakaman langsung menjadi tepat."
+    },
+    {
+      "text": "Bunyinya daripada pensintesis GladOffice sendiri, bukan bank bunyi General MIDI, jadi alat muzik berbunyi berbeza daripada pemain lain."
+    },
+    {
+      "text": "Perubahan program selepas not pertama trek, lenturan pic, aftertouch dan pengawal selain pedal penahan dibuang."
+    },
+    {
+      "text": "Dram selain dram bes, dram snare dan hi-hat, seperti tom dan simbal, tidak diimport, dan pukulan dram diletakkan pada grid not perenam belas."
+    },
+    {
+      "text": "Trek diletakkan di kiri dan kanan seperti ensembel di pentas, dengan sedikit dengungan. MP3 ialah stereo pada 192 kbit/s."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Asal bunyi",
+      "paragraphs": [
+        "Tiada audio dimuat turun untuk memainkan fail anda. Setiap alat muzik ialah suara pensintesis: sesetengahnya dimodelkan secara manual, dan piano besar serta banyak alat muzik akustik dibina semula daripada model padat rakaman yang dianalisis. Rakaman itu domain awam atau bebas sekatan, seperti University of Iowa Musical Instrument Samples.",
+        "Fail sama menghasilkan audio sama setiap kali, pada sebarang peranti."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah eksport MP3 tersedia dalam setiap pelayar?",
+      "a": "Ia berfungsi dalam Chrome, Edge, Firefox dan Safari semasa: pengekod ialah WebAssembly yang disertakan dengan GladOffice."
+    }
+  ],
+  "related": [
+    "convert/mid-to-wav",
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-pdf",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/mp3"
+  ]
+}

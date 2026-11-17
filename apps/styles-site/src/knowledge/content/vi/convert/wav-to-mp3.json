@@ -1,0 +1,77 @@
+{
+  "title": "Đổi WAV sang MP3 miễn phí, không tải lên | GladOffice",
+  "description": "Đổi WAV sang MP3 ngay trên thiết bị: stereo, 192 kbit/s, giữ tần số lấy mẫu. Miễn phí, không tải lên hay tài khoản. Hướng dẫn, thay đổi và giải đáp.",
+  "h1": "Đổi WAV sang MP3",
+  "lead": "Thu nhỏ bản ghi WAV lớn để gửi hoặc đưa lên mạng.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao nên đổi WAV sang MP3",
+    "text": "WAV lưu mọi mẫu không nén: khoảng 10 MB cho một phút âm thanh stereo chất lượng CD. MP3 ở 192 kbit/s khoảng 1.4 MB mỗi phút và phát trên gần như mọi thiết bị, nên thường được chọn để chia sẻ, làm podcast và dùng trên trang web."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp WAV",
+      "text": "Nhấn **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.wav`."
+    },
+    {
+      "title": "Lưu thành MP3",
+      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh MP3 (.mp3)** dưới Lưu dưới dạng rồi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ thời lượng âm thanh, không thêm khoảng lặng ở đầu hay cuối: MP3 ghi độ trễ và phần đệm của bộ mã hóa để trình phát cắt bỏ."
+    },
+    {
+      "text": "Tần số lấy mẫu 32, 44.1 hoặc 48 kHz."
+    },
+    {
+      "text": "Cả hai kênh của WAV stereo."
+    },
+    {
+      "text": "Các chỉnh sửa của bạn: MP3 đã lưu là bản trộn mọi rãnh với âm lượng, trạng thái tắt tiếng và phát riêng của chúng."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 mất dữ liệu. Tệp được mã hóa ở tốc độ không đổi 192 kbit/s và một số chi tiết mất vĩnh viễn."
+    },
+    {
+      "text": "Mọi tần số lấy mẫu khác, như 96 kHz, được lấy mẫu lại về 48 kHz."
+    },
+    {
+      "text": "WAV mono thành MP3 stereo với âm thanh giống nhau ở cả hai kênh."
+    },
+    {
+      "text": "WAV có hơn hai kênh chỉ giữ hai kênh đầu."
+    },
+    {
+      "text": "Độ sâu bit của WAV 24-bit hoặc dấu phẩy động không được chuyển sang: MP3 không có độ sâu bit riêng."
+    },
+    {
+      "text": "Thẻ trong WAV, như tiêu đề trong khối `LIST`, không được ghi vào MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bộ mã hóa MP3",
+      "paragraphs": [
+        "Ứng dụng Âm thanh dùng bộ mã hóa MP3 nhỏ riêng, được biên dịch thành WebAssembly và tải từ trang của chính GladOffice ở lần đầu bạn lưu MP3. Nó chạy trong worker nền để trình chỉnh sửa vẫn phản hồi khi mã hóa tệp dài. Nó hoạt động trong mọi trình duyệt hiện nay."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/wav-to-flac",
+    "convert/wav-to-m4a",
+    "convert/flac-to-mp3",
+    "formats/wav",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể nối nhiều tệp WAV thành một MP3 không?",
+      "a": "Có. Mở tệp đầu tiên, nhấn Nối để thêm lần lượt từng tệp tiếp theo vào cuối, rồi lưu thành MP3."
+    }
+  ]
+}

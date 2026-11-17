@@ -1,0 +1,64 @@
+{
+  "title": "Export návrhu GladOffice do JPG, malý a ostrý soubor | GladOffice",
+  "description": "Ulož návrh, leták či příspěvek .glad jako JPG v 1×, 2× nebo 3× velikosti. Menší než PNG a přijímaný všude. Zdarma, bez nahrávání.",
+  "h1": "Export návrhu do JPG",
+  "lead": "Ulož návrh `.glad` jako JPG, nejmenší obrazový soubor přijímaný každým webem a zařízením.",
+  "app": "design",
+  "why": {
+    "h2": "Proč exportovat návrh do JPG",
+    "text": "Některé weby a formuláře přijímají jen JPG a u návrhu s mnoha fotografiemi je JPG mnohem menší než PNG. Hodí se pro letáky, plakáty a příspěvky s fotografiemi."
+  },
+  "steps": [
+    {
+      "title": "Otevři návrh",
+      "text": "Stiskni **Otevřít Návrh** na této stránce, zvol Soubor › Otevřít, vyber soubor a přejdi na požadovanou stránku."
+    },
+    {
+      "title": "Vyber JPG",
+      "text": "Stiskni **Exportovat** a vyber **JPG**. Nastav Kvalitu na 1×, 2× nebo 3× a Stránky na **Aktuální stránka** nebo **Všechny**."
+    },
+    {
+      "title": "Exportuj",
+      "text": "Stiskni **Exportovat** a vyber místo uložení. Jedna stránka vytvoří `.jpg`; při volbě **Všechny** se všechny stránky uloží do jednoho ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vlastní barva, přechod či obrázek pozadí stránky."
+    },
+    {
+      "text": "Velikost stránky násobená 1, 2 či 3."
+    },
+    {
+      "text": "Text v písmech GladOffice a zařízení vykreslený do obrázku."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG je ztrátový: obrázek se zapisuje s kvalitou 0,92, kterou je těžké rozeznat od originálu, ale není totožná."
+    },
+    {
+      "text": "JPG nemá průhlednost. Vše, co stránka nechává průhledné, zbělá."
+    },
+    {
+      "text": "Animace ukazují svůj konečný stav."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu nastavit kompresi JPG?",
+      "a": "Zatím ne. Kvalita je pevná 0,92; tlačítka Kvalita volí velikost obrázku."
+    },
+    {
+      "q": "Jak soubor zmenším?",
+      "a": "Vyber Kvalitu 1×, která zapíše stránku ve vlastní velikosti. Před exportem můžeš také návrh zmenšit přes Soubor › Změnit velikost návrhu."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

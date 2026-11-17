@@ -1,0 +1,64 @@
+{
+  "title": "MP3 na FLAC za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj MP3 na FLAC na swoim urządzeniu. Za darmo, bez wysyłania i konta. Co potrafi i czego nie potrafi FLAC z MP3 oraz kiedy ma sens.",
+  "h1": "Konwersja MP3 na FLAC",
+  "lead": "Utwórz kopię FLAC z MP3 dla programu lub biblioteki przyjmującej tylko FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Po co konwertować MP3 na FLAC",
+    "text": "Niektóre odtwarzacze, serwery muzyczne i programy audio przyjmują tylko pliki bezstratne, a FLAC zatrzymuje dalsze straty przy wielokrotnej edycji i zapisie. Nie poprawia brzmienia MP3."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik MP3",
+      "text": "Naciśnij **Otwórz Audio** na tej stronie, wybierz Plik › Otwórz… i wskaż plik `.mp3`."
+    },
+    {
+      "title": "Zapisz jako FLAC",
+      "text": "Wybierz Plik › Zapisz jako, **Dźwięk FLAC, 16-bitowy (.flac)** w polu Zapisz jako typ i zapisz."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dźwięk MP3 dokładnie po dekodowaniu, bez dalszych strat."
+    },
+    {
+      "text": "Częstotliwość próbkowania MP3."
+    },
+    {
+      "text": "Kanały MP3: mono pozostaje mono."
+    }
+  ],
+  "changes": [
+    {
+      "text": "FLAC jest 16-bitowy i kilka razy większy niż MP3."
+    },
+    {
+      "text": "Szczegóły pominięte przez koder MP3 nie wracają."
+    },
+    {
+      "text": "Znacznik ID3 i okładka nie są kopiowane; FLAC ma tylko blok `STREAMINFO`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kiedy to ma sens",
+      "paragraphs": [
+        "Konwertuj do FLAC, gdy program wymaga lub potrzebujesz kopii roboczej na kilka sesji edycji: ponowny zapis MP3 po zmianach za każdym razem trochę traci, FLAC nie. Do małego pliku lub udostępniania zachowaj MP3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy program rozpozna, że FLAC pochodzi z MP3?",
+      "a": "Często tak. Widok widma zwykle pokazuje wysokie częstotliwości odcięte przez koder MP3."
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/flac-to-mp3",
+    "convert/wav-to-flac",
+    "formats/mp3",
+    "formats/flac"
+  ]
+}

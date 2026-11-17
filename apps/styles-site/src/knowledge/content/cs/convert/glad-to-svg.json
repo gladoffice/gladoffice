@@ -1,0 +1,70 @@
+{
+  "title": "Export návrhu GladOffice do SVG, upravitelné vektory | GladOffice",
+  "description": "Ulož návrh .glad jako SVG s tvary jako cestami, skutečným textem a vloženými písmy. Ostrý v každé velikosti, upravitelný. Zdarma, bez nahrávání.",
+  "h1": "Export návrhu do SVG",
+  "lead": "Ulož návrh jako SVG, které zůstává ostré v každé velikosti a otevírá se v prohlížečích i vektorových editorech, s textem stále jako text.",
+  "app": "design",
+  "why": {
+    "h2": "Proč exportovat návrh do SVG",
+    "text": "SVG je vektorový formát webu. Logo, ikona či diagram v SVG mění velikost bez rozmazání, lze je stylovat na webu a dále upravovat ve vektorovém editoru."
+  },
+  "steps": [
+    {
+      "title": "Otevři návrh",
+      "text": "Stiskni **Otevřít Návrh** na této stránce, zvol Soubor › Otevřít, vyber soubor a přejdi na požadovanou stránku."
+    },
+    {
+      "title": "Vyber SVG",
+      "text": "Stiskni **Exportovat** a vyber **SVG** (Upravitelný vektor). Nastav Stránky na **Aktuální stránka** nebo **Všechny**."
+    },
+    {
+      "title": "Exportuj",
+      "text": "Stiskni **Exportovat** a vyber místo uložení. Jedna stránka vytvoří `.svg`; více stránek ZIP souborů SVG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tvary jako skutečné cesty s výplněmi, přechody, obrysy a stíny."
+    },
+    {
+      "text": "Text jako skutečný text SVG s vloženými potřebnými písmy, aby vypadal stejně na jiném počítači."
+    },
+    {
+      "text": "Obrázky oříznuté jako na stránce, tabulky a grafy."
+    },
+    {
+      "text": "Formulářové prvky vykreslené s popisky a počátečním stavem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Video a zvukové prvky se vynechají a vložené přehrávače se změní na zástupný symbol."
+    },
+    {
+      "text": "Animace se neexportují; stránka je statická."
+    },
+    {
+      "text": "Písmo, které nelze vložit, je uvedeno v upozornění po exportu a jiná zařízení mohou zobrazit jiné písmo."
+    },
+    {
+      "text": "Stránky v ZIP jsou pojmenované číslem a názvem stránky, například `01-cover.svg`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč je SVG velké?",
+      "a": "Obsahuje potřebná písma i obrázky, aby bylo samostatné. Návrh s fotografiemi je vhodnější jako PNG či JPG."
+    },
+    {
+      "q": "Zachová SVG filtry obrázků a zaoblené rohy?",
+      "a": "Ano. Filtry se zapisují jako číselné hodnoty do SVG a obrázky zachovají rohy i ořez."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

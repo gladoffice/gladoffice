@@ -1,0 +1,75 @@
+{
+  "title": "Convertir TOML en YAML gratuit, sans envoi | GladOffice",
+  "description": "Transformez une configuration TOML en YAML avec les mêmes tables, tableaux et valeurs. Gratuit, sans envoi. Traitement des dates, commentaires et nombres.",
+  "h1": "Convertir TOML en YAML",
+  "lead": "Transformez un TOML en YAML pour un outil qui lit des paramètres YAML. Les tables deviennent des dictionnaires imbriqués.",
+  "app": "text",
+  "why": {
+    "h2": "Pourquoi convertir TOML en YAML",
+    "text": "TOML et YAML contiennent tous deux des paramètres, mais chaque outil choisit l’un des deux. Les projets Python et Rust utilisent TOML (`pyproject.toml`, `Cargo.toml`), tandis que les pipelines CI, Docker Compose et Kubernetes lisent YAML."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier TOML",
+      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.toml`, ou déposez-le dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez en YAML",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **YAML (.yaml)** dans la liste Type."
+    },
+    {
+      "title": "Choisissez où l’enregistrer",
+      "text": "Le YAML est écrit dans un nouveau fichier ; l’onglet reste sur votre TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les clés et valeurs. Les sections `[table]` deviennent des dictionnaires imbriqués et les tables `[[array]]` des listes de dictionnaires."
+    },
+    {
+      "text": "L’ordre des clés."
+    },
+    {
+      "text": "Les chaînes multilignes, écrites en blocs `|`."
+    },
+    {
+      "text": "Les dates et heures, avec leur décalage horaire. Une date locale comme `1979-05-27` reste telle quelle."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les commentaires sont supprimés, car le fichier est lu comme données."
+    },
+    {
+      "text": "Les heures reçoivent des millisecondes : `07:32:00` devient `07:32:00.000`."
+    },
+    {
+      "text": "Les nombres hexadécimaux, octaux et binaires deviennent décimaux : `0xff` est écrit `255`. `inf` et `nan` deviennent `.inf` et `.nan`."
+    },
+    {
+      "text": "Les dates sont écrites sans guillemets. Les lecteurs YAML 1.1 comme PyYAML les lisent comme dates ; les lecteurs YAML 1.2 peuvent les lire comme texte."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quand rien n’est écrit",
+      "paragraphs": [
+        "Un TOML impossible à analyser n’est pas converti. La ligne d’état affiche `Non enregistré en YAML :` suivi du message de l’analyseur et de la ligne pour vous permettre de corriger le fichier.",
+        "Les entiers supérieurs à environ 9 millions de milliards (2^53) constituent une telle erreur, car ils ne peuvent pas être représentés exactement. Placez d’abord cette valeur entre guillemets pour en faire du texte."
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "Le YAML utilise-t-il une indentation de deux espaces ?",
+      "a": "Oui. Chaque niveau est indenté de deux espaces, et les éléments de liste commencent par `- `."
+    }
+  ]
+}

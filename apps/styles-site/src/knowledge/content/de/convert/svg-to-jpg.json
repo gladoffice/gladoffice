@@ -1,0 +1,75 @@
+{
+  "title": "SVG kostenlos in JPG auf weißem Hintergrund wandeln | GladOffice",
+  "description": "Wandle SVG-Zeichnungen und Logos auf deinem Gerät in JPG um. Transparenz wird weiß, Qualität wählbar. Kostenlos, ohne Upload oder Konto. Größe und Schriften.",
+  "h1": "SVG in JPG umwandeln",
+  "lead": "Wandle eine SVG in JPG für Formulare, Druckereien und Programme um, die ein einfaches Fotoformat benötigen. Der Browser rendert die Zeichnung.",
+  "app": "image",
+  "why": {
+    "h2": "Warum SVG in JPG umwandeln?",
+    "text": "Manche Uploadformulare, Marktplätze und Druckdienste akzeptieren nur JPG. JPG unterstützt keine Transparenz, daher erhält die Zeichnung einen deckenden Hintergrund, wie ihn solche Dienste oft erwarten."
+  },
+  "steps": [
+    {
+      "title": "Die SVG öffnen",
+      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.svg`-Datei. Sie öffnet sich standardmäßig im SVG-Vektoreditor."
+    },
+    {
+      "title": "Zur App Bild wechseln",
+      "text": "Wähle Datei › Öffnen mit › Bild. Die Zeichnung wird als Bild gerendert."
+    },
+    {
+      "title": "Als JPEG speichern",
+      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücke **OK** und wähle den Speicherort. Ein einfaches Datei › Speichern würde eine PNG schreiben."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Das Aussehen der Zeichnung, wie dein Browser sie rendert."
+    },
+    {
+      "text": "Die in der SVG angegebene Breite und Höhe, bis zu 4096 Pixel an der längeren Seite."
+    },
+    {
+      "text": "Bearbeitungen in der App Bild, etwa eine farbige Hintergrundebene."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transparente Bereiche werden weiß."
+    },
+    {
+      "text": "JPG ist bei jeder Qualität verlustbehaftet. Scharfe Form- und Textkanten können leichte Artefakte zeigen; PNG erhält sie sauber."
+    },
+    {
+      "text": "Das Bild besteht aus Pixeln und wird beim Vergrößern unscharf."
+    },
+    {
+      "text": "Außerhalb der SVG verlinkte Schriften und Bilder werden nicht geladen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Logos und Strichzeichnungen",
+      "paragraphs": [
+        "JPEG ist für Fotos gedacht. Flächige Farben und klare Kanten, wie bei den meisten SVG-Logos und -Symbolen, lassen sich als PNG besser komprimieren und bleiben sauberer. Verwende JPG nur, wenn der Empfänger es verlangt; ansonsten siehe [SVG in PNG](convert/svg-to-png)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich eine andere Hintergrundfarbe als Weiß wählen?",
+      "a": "Ja. Füge eine **Neue Ebene** hinzu, verschiebe sie unter die Zeichnung, fülle sie mit deiner Farbe und speichere als JPEG."
+    },
+    {
+      "q": "Welche Größe hat die JPG?",
+      "a": "Die in der SVG angegebene Breite und Höhe, bis zu 4096 Pixel an der längeren Seite. Bild › Bildgröße… kann sie nach dem Öffnen ändern, doch vergrößerte Pixel wirken weich. Erhöhe für eine größere, scharfe JPG zuerst Breite und Höhe in der SVG."
+    }
+  ],
+  "related": [
+    "convert/svg-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/svg",
+    "formats/jpg"
+  ]
+}

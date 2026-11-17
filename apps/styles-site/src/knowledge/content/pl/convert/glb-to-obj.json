@@ -1,0 +1,74 @@
+{
+  "title": "GLB na OBJ za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień GLB lub glTF na Wavefront OBJ dla starszych programów 3D na swoim urządzeniu. Kształty, UV i nazwy zachowane. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja GLB na OBJ",
+  "lead": "Zapisz GLB jako OBJ dla programu lub narzędzia 3D bez obsługi glTF.",
+  "app": "model",
+  "why": {
+    "h2": "Po co konwertować GLB na OBJ",
+    "text": "OBJ to jeden z najstarszych formatów wymiany 3D; czyta go prawie każdy program 3D, narzędzie CAD i wiele skryptów. Niektóre nie czytają glTF ani GLB."
+  },
+  "steps": [
+    {
+      "title": "Wybierz GLB",
+      "text": "Naciśnij **Otwórz Model 3D** na tej stronie, wybierz `.glb` lub samowystarczalny `.gltf` i sprawdź wygląd."
+    },
+    {
+      "title": "Zapisz jako OBJ",
+      "text": "Wybierz Plik › Zapisz jako, **Model 3D Wavefront OBJ (.obj)** w polu Zapisz jako typ i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Geometria każdej siatki przesunięta w miejsce wyznaczone przez drzewo węzłów modelu."
+    },
+    {
+      "text": "Współrzędne tekstur i normalne."
+    },
+    {
+      "text": "Nazwy siatek jako wiersze `o` i nazwy materiałów jako wiersze `usemtl`."
+    },
+    {
+      "text": "Kolory wierzchołków zapisane po położeniu każdego wierzchołka."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nie są zapisywane `.mtl` ani tekstury, więc kolory, chropowatość i obrazy materiałów giną. Pozostają tylko nazwy."
+    },
+    {
+      "text": "Drzewo węzłów jest spłaszczane: każda siatka staje się obiektem we właściwym miejscu, bez rodziców."
+    },
+    {
+      "text": "Animacje, powiązania ze szkieletem, kamery i światła nie są zapisywane."
+    },
+    {
+      "text": "Plik jest tekstowy, więc geometria zajmuje więcej miejsca niż w binarnym GLB."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Przywracanie tekstur",
+      "paragraphs": [
+        "OBJ zachowuje współrzędne tekstur i nazwy materiałów, więc model jest gotowy na tekstury. W programie 3D utwórz materiały o tych nazwach i ponownie przypisz obrazy. Model 3D nie potrafi zapisać tekstur GLB jako osobnych plików."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy skala jest zachowana?",
+      "a": "Liczby są zapisywane bez zmian. glTF liczy w metrach, a OBJ nie ma jednostki, więc przy imporcie OBJ ustaw metry."
+    },
+    {
+      "q": "Czy mogę konwertować .gltf z plikiem .bin?",
+      "a": "Nie. Model 3D otwiera jeden plik, a taki `.gltf` potrzebuje `.bin`. Użyj GLB lub `.gltf` z osadzonymi danymi."
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/glb",
+    "formats/obj"
+  ]
+}

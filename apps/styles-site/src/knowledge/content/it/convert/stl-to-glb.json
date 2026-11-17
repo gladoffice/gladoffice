@@ -1,0 +1,67 @@
+{
+  "title": "Converti STL in GLB gratis nel browser | GladOffice",
+  "description": "Trasforma una mesh STL in GLB per web, AR o motori di gioco, sul dispositivo. Controlla prima il modello, conserva ogni triangolo. Gratis, senza account.",
+  "h1": "Converti STL in GLB",
+  "lead": "Crea un GLB da un file per stampa 3D perché pagine web, visualizzatori AR e motori di gioco possano mostrarlo.",
+  "app": "model",
+  "why": {
+    "h2": "Perché convertire STL in GLB",
+    "text": "STL è fatto per stampanti 3D. Visualizzatori 3D web, AR sui telefoni e motori di gioco caricano glTF e GLB è la sua forma a file singolo. La conversione permette di mostrare un pezzo stampabile su una pagina web o in una scena."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo STL",
+      "text": "Premi **Apri Modello 3D** su questa pagina, poi scegli il file `.stl`, binario o testuale. Ruotalo e controlla dimensioni e numero di triangoli sotto il modello."
+    },
+    {
+      "title": "Salva come GLB",
+      "text": "Scegli File › Salva con nome, seleziona **Modello 3D glTF binario (.glb)** in Tipo file e scegli dove salvare. La scheda resta sull'STL."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni triangolo, alle stesse identiche coordinate."
+    },
+    {
+      "text": "Le normali che indicano l'orientamento di ogni faccia."
+    },
+    {
+      "text": "I colori, quando presenti in uno STL binario, come colori dei vertici."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le dimensioni non vengono convertite. I numeri STL sono solitamente millimetri e glTF legge metri, quindi un pezzo di 120 mm è lungo 120 m nel GLB. Scala di 0,001 nel programma che lo usa."
+    },
+    {
+      "text": "Il GLB riceve il materiale grigio semplice del visualizzatore: grigio chiaro, opaco, visibile da entrambi i lati."
+    },
+    {
+      "text": "Tutto l'STL diventa una mesh. STL non ha parti o nomi da conservare."
+    },
+    {
+      "text": "Disattiva **Reticolo** prima di salvare: quando è attivo, il GLB viene scritto come linee anziché superfici."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Correggi la scala dove usi il GLB",
+      "paragraphs": [
+        "L'app Modello 3D scrive i numeri come sono. In un visualizzatore web, app AR o motore di gioco, imposta la scala del modello a 0,001 se l'STL era in millimetri oppure 0,01 se era in centimetri. La riga delle dimensioni nell'app Modello 3D mostra i numeri del file, permettendoti di distinguerli."
+      ]
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/stl",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Il GLB è più piccolo dell'STL?",
+      "a": "Rispetto a uno STL testuale sì: GLB memorizza numeri binari. Rispetto a uno STL binario è un po' più grande, perché memorizza una normale per ogni vertice di triangolo, mentre STL ne memorizza una per triangolo."
+    }
+  ]
+}

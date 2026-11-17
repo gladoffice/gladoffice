@@ -1,0 +1,54 @@
+{
+  "title": "Tukar ODP ke PPTX percuma, LibreOffice ke PowerPoint | GladOffice",
+  "description": "Tukar persembahan OpenDocument ODP ke PowerPoint PPTX dalam pelayar. Tanpa LibreOffice, PowerPoint, muat naik atau akaun. Langkah dan jawapan.",
+  "h1": "Tukar ODP ke PPTX",
+  "lead": "Tukar persembahan LibreOffice Impress menjadi fail PowerPoint. Penukaran menggunakan salinan terbina dalam penukar LibreOffice.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa menukar ODP ke PPTX",
+    "text": "Banyak pejabat dan sekolah menggunakan PowerPoint, dan sesetengah alat dalam talian hanya menerima PPTX. Impress menyimpan ODP secara lalai, jadi dek yang dibuat di situ sering perlu menjadi PPTX sebelum anda menghantarnya."
+  },
+  "steps": [
+    {
+      "title": "Buka ODP",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka dan pilih fail. Penukar pejabat menukarkannya kepada PowerPoint XML untuk editor; kali pertama, ia memuat turun sekitar 35 MB."
+    },
+    {
+      "title": "Simpan Sebagai PPTX",
+      "text": "Pilih Fail › Simpan Sebagai dan pilih `.pptx` dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih tempat untuk menyimpan",
+      "text": "Tab kini mengedit PPTX; `.odp` anda kekal seperti asal."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Apa yang dibaca oleh import LibreOffice daripada ODP: penukar ialah LibreOffice yang dibina untuk pelayar."
+    },
+    {
+      "text": "Saiz slaid, termasuk 4:3 dan saiz tersuai."
+    },
+    {
+      "text": "Setiap slaid yang tidak anda sentuh ditulis seperti yang dihasilkan oleh penukar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP dan PPTX menerangkan slaid secara berbeza, dan penukar belum melaporkan apa yang tidak dibawa bersama."
+    },
+    {
+      "text": "Fon yang tiada muka fonnya dalam aplikasi dipaparkan dengan fon serupa dalam editor. PPTX masih menamakan fon asal."
+    },
+    {
+      "text": "Tanpa penukar yang boleh menulis ODP pada peranti anda, ODP dibuka terus sebagai salinan `.pptx` baharu."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-odp",
+    "convert/odp-to-pdf",
+    "convert/ppt-to-pptx",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

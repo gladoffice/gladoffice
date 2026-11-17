@@ -1,0 +1,77 @@
+{
+  "title": "Đổi Keynote sang PowerPoint miễn phí, không cần Mac | GladOffice",
+  "description": "Đổi Apple Keynote KEY thành PowerPoint PPTX trên Windows, Linux hoặc Chromebook trong trình duyệt. Không Mac, tải lên hay tài khoản. Các bước và giới hạn.",
+  "h1": "Đổi Keynote sang PowerPoint",
+  "lead": "Mở Apple Keynote trên máy không phải Mac rồi lưu thành bản trình bày PowerPoint.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao đổi Keynote sang PowerPoint",
+    "text": "Keynote chỉ chạy trên thiết bị Apple và định dạng `.key` không được công bố. Nếu nhận bản Keynote khi dùng Windows hoặc Linux, PPTX là bản bạn có thể mở, sửa và trình chiếu."
+  },
+  "steps": [
+    {
+      "title": "Mở Keynote",
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn `.key`. Bộ chuyển đổi văn phòng đọc rồi mở bản sao PowerPoint cùng tên, đuôi `.pptx`."
+    },
+    {
+      "title": "Kiểm tra trang chiếu",
+      "text": "Xem toàn bộ bản trình bày. Dải phía trên trang chiếu liệt kê những gì trình chỉnh sửa đã nhập gần đúng."
+    },
+    {
+      "title": "Lưu thành PPTX",
+      "text": "Bấm Lưu (Ctrl+S). Lần đầu hỏi nơi lưu rồi ghi `.pptx`. `.key` không bao giờ thay đổi."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nội dung bộ nhập Keynote đọc được: bộ chuyển đổi là LibreOffice cho trình duyệt, mô-đun trình bày có bộ lọc Keynote."
+    },
+    {
+      "text": "Tệp `.key` gốc không bị đụng tới."
+    },
+    {
+      "text": "Mọi chỉnh sửa sau đó được lưu thành XML PowerPoint tiêu chuẩn mà Keynote, PowerPoint và Impress mở được."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Định dạng Keynote không công khai nên nhập là quá trình tái dựng. So sánh kết quả với gốc nếu có thể."
+    },
+    {
+      "text": "GladOffice không lưu lại `.key` được."
+    },
+    {
+      "text": "Phông chỉ có trên thiết bị Apple được vẽ bằng phông tương tự và nêu trong chi tiết nhập."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nếu bạn có Mac",
+      "paragraphs": [
+        "Keynote tự xuất PowerPoint bằng Tệp › Xuất sang › PowerPoint. Đó là cách trung thực nhất vì Keynote hiểu định dạng của mình. GladOffice dành khi không có thiết bị Apple bên cạnh."
+      ]
+    },
+    {
+      "h2": "Pages và Numbers",
+      "list": [
+        {
+          "text": "Tệp Apple Pages, Numbers chưa mở được; hỗ trợ sẽ có trong bản Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Nếu tệp không mở thì sao?",
+      "a": "Nếu bộ chuyển đổi không có ở đây hoặc không đọc được tệp, ứng dụng sẽ báo. Khi đó hãy xuất từ Keynote trên Mac."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
+}

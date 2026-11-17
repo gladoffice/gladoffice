@@ -1,0 +1,68 @@
+{
+  "title": "Converti TTF in WOFF2 gratis nel browser | GladOffice",
+  "description": "Trasforma TrueType in font web WOFF2 sul dispositivo. Tutte le tabelle conservate, file compresso con Brotli. Gratis, senza caricamenti o account.",
+  "h1": "Converti TTF in WOFF2",
+  "lead": "Crea un font web da un TrueType per l'`@font-face` del tuo sito.",
+  "app": "font",
+  "why": {
+    "h2": "Perché convertire TTF in WOFF2",
+    "text": "Un TTF non è compresso. WOFF2 comprime lo stesso font con Brotli, velocizzando le pagine che lo usano, ed è letto da ogni browser attuale. Per questo i servizi di font servono WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo TTF",
+      "text": "Premi **Apri Font** su questa pagina, poi scegli il file `.ttf`. Si apre nella vista Informazioni con famiglia, stile e numero di glifi."
+    },
+    {
+      "title": "Controlla la licenza",
+      "text": "Leggi la riga Licenza nella vista Informazioni. Alcune licenze di font desktop non consentono l'uso su un sito."
+    },
+    {
+      "title": "Salva come WOFF2",
+      "text": "Scegli File › Salva con nome, seleziona **Font web (.woff2)** e scegli dove salvare. Il nuovo file prende il nome del font con `.woff2`; la scheda resta sul TTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni tabella del font, byte per byte: contorni, hinting, crenatura, funzionalità OpenType, nomi e licenza."
+    },
+    {
+      "text": "Dati dei font variabili: assi e variazioni continuano a funzionare nel WOFF2."
+    },
+    {
+      "text": "Il file è WOFF2 standard, leggibile dai browser."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il file è più piccolo, ma meno che con l'encoder Google: il compressore Brotli di GladOffice non usa modellazione del contesto né un dizionario incorporato."
+    },
+    {
+      "text": "Le tabelle `glyf` e `loca` sono memorizzate senza la trasformazione dei glifi WOFF2, usata da altri encoder per risparmiare più spazio."
+    },
+    {
+      "text": "Nessun sottoinsieme: ogni glifo resta nel file, quindi un font grande resta grande."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Usa il WOFF2 sul tuo sito",
+      "paragraphs": [
+        "Metti il `.woff2` accanto al foglio di stile e puntaci una regola `@font-face` con `format(\"woff2\")`. Non serve più un'alternativa TTF per i browser attuali."
+      ]
+    }
+  ],
+  "related": [
+    "convert/otf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/ttf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Posso convertire una raccolta di font TTC?",
+      "a": "No. L'app Font apre solo font singoli e dice \"Le raccolte di font non sono supportate.\""
+    }
+  ]
+}

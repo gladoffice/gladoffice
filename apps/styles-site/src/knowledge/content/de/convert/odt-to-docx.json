@@ -1,0 +1,67 @@
+{
+  "title": "LibreOffice ODT gratis in Word-DOCX | GladOffice",
+  "description": "Wandle OpenDocument Text aus LibreOffice im Browser in Word DOCX um. Ohne Upload, Konto oder LibreOffice-Installation.",
+  "h1": "ODT in DOCX umwandeln",
+  "lead": "Wandle ein LibreOffice- oder OpenOffice-Dokument in Word um. Die Umwandlung nutzt LibreOffice für WebAssembly.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum ODT in DOCX umwandeln",
+    "text": "ODT ist LibreOffice Writers Standardformat. Word öffnet es, doch komplexe Layouts können sich verschieben. Viele Büros, Schulen und Uploadformulare verlangen DOCX."
+  },
+  "steps": [
+    {
+      "title": ".odt-Datei öffnen",
+      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe `.odt` auf das Fenster. Der Dokumentkonverter startet; beim ersten Mal lädt er etwa 35 MB herunter und zeigt den Fortschritt."
+    },
+    {
+      "title": "Als Word-Dokument speichern",
+      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** Word-Dokument (.docx) und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text, Stile, Tabellen, Bilder, Kopf- und Fußzeilen, wie LibreOffice sie in DOCX schreibt. Der Konverter ist dasselbe LibreOffice, das die meisten ODT-Dateien erstellt hat."
+    },
+    {
+      "text": "Deine Bearbeitungen nach dem Öffnen."
+    },
+    {
+      "text": "Die ursprüngliche `.odt` bleibt unverändert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODF-spezifische Funktionen wie manche Rahmen- und Feldtypen werden eventuell vereinfacht, da Words Format keine genaue Entsprechung hat."
+    },
+    {
+      "text": "Der Konverter listet noch nicht auf, was nicht übernommen wurde."
+    },
+    {
+      "text": "Zeilen- und Seitenumbrüche können sich verschieben, da die Dokument-App selbst setzt und eventuell andere Schriften als dein Computer verwendet."
+    },
+    {
+      "text": "LibreOffice-Basic-Makros werden nicht übernommen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bei Bedarf in ODT weiterarbeiten",
+      "paragraphs": [
+        "Zum Bearbeiten musst du nicht umwandeln. Die Dokument-App speichert ein geöffnetes ODT mit Speichern wieder als ODT. So kannst du eine LibreOffice-Datei bearbeiten und im eigenen Format zurückgeben."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-odt",
+    "convert/doc-to-docx",
+    "convert/odt-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ],
+  "faq": [
+    {
+      "q": "Öffnet DOCX in Word korrekt?",
+      "a": "Ja. Die Datei ist ein reguläres Word-Paket; jedes Speichern endet mit einem Reparaturschritt für Office-Kompatibilität. Prüfe komplexe Layouts nach der Umwandlung."
+    }
+  ]
+}

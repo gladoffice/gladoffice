@@ -1,0 +1,58 @@
+{
+  "title": "RTF do DOCX zdarma, Rich Text do Wordu online | GladOffice",
+  "description": "Převeď Rich Text Format z WordPad, TextEdit či jiných programů na Word DOCX v prohlížeči. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod RTF na DOCX",
+  "lead": "Převeď soubor Rich Text Format na dokument Word.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět RTF na DOCX",
+    "text": "Mnoho programů exportuje dopisy a zprávy jako RTF a WordPad i TextEdit ho ukládají. RTF se od roku 2008 nezměnil, ukládá obrázky jako dlouhý šestnáctkový text a podporuje méně funkcí Wordu. DOCX bývá menší a většina lidí ho očekává."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor .rtf",
+      "text": "Na této stránce stiskni **Otevřít Dokument** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.rtf` do okna. Otevře se přes převodník dokumentů, který při prvním použití stáhne přibližně 35 MB."
+    },
+    {
+      "title": "Ulož jako Dokument Word",
+      "text": "Zvol Soubor › Uložit jako…. V poli **Uložit jako typ** vyber Dokument Word (.docx) a potom zvol místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text s písmy, velikostmi, tučným řezem, kurzívou, barvami a formátováním odstavců tak, jak je LibreOffice čte z RTF."
+    },
+    {
+      "text": "Tabulky a obrázky. V DOCX se obrázky ukládají jako obrazové soubory, což obvykle soubor výrazně zmenší."
+    },
+    {
+      "text": "Původní `.rtf`, který se nemění."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objekty, které některé programy vkládají do RTF, například objekty OLE, se mohou změnit na obrázek nebo vynechat."
+    },
+    {
+      "text": "Konvertor zatím nevypisuje, co se nepřeneslo."
+    },
+    {
+      "text": "Po Uložit jako karta upravuje DOCX a historie vracení změn začíná znovu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF z WordPad a TextEdit",
+      "paragraphs": [
+        "WordPad ve Windows a TextEdit v macOS ukládají formátovaný text jako RTF. Tyto soubory obsahují jednoduché formátování, takže se obvykle převedou na DOCX bez viditelných změn."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

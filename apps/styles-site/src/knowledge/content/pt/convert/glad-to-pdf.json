@@ -1,0 +1,74 @@
+{
+  "title": "Exporte um design GladOffice para PDF selecionável | GladOffice",
+  "description": "Salve um design .glad, folheto, currículo ou cartaz como PDF com texto selecionável e links clicáveis, uma página por página do design. Grátis, sem envio.",
+  "h1": "Exporte um design como PDF",
+  "lead": "Transforme um design `.glad` em PDF para imprimir, enviar por e-mail ou carregar, com todas as páginas em um arquivo e texto real selecionável.",
+  "app": "design",
+  "why": {
+    "h2": "Por que exportar um design como PDF",
+    "text": "Gráficas, sites de emprego e formulários pedem PDF. Ele mantém várias páginas em um arquivo, imprime no tamanho correto e permite ao leitor selecionar e pesquisar o texto."
+  },
+  "steps": [
+    {
+      "title": "Abra seu design",
+      "text": "Pressione **Abrir Design** nesta página, escolha Arquivo › Abrir e selecione o arquivo."
+    },
+    {
+      "title": "Escolha PDF",
+      "text": "Pressione **Exportar** e selecione **PDF**. Um design com várias páginas exporta **Todas**, a menos que você escolha **Página atual**."
+    },
+    {
+      "title": "Exporte",
+      "text": "Defina Qualidade, pressione **Exportar** e escolha onde salvar. O progresso é mostrado página por página."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada página no próprio tamanho e altura, a 144 pixels por polegada. Uma publicação de 1080 × 1080 vira uma página quadrada de 7.5 polegadas."
+    },
+    {
+      "text": "Texto real, selecionável e pesquisável na própria fonte, com um subconjunto incorporado ao arquivo."
+    },
+    {
+      "text": "Links em elementos continuam clicáveis, por exemplo, o endereço de e-mail de um currículo."
+    },
+    {
+      "text": "O fundo da página e todas as imagens e formas, conforme renderizados na tela de desenho."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cada página contém uma imagem do design sob o texto; Qualidade de 1x a 3x define sua resolução e o tamanho do arquivo."
+    },
+    {
+      "text": "Texto em uma fonte que o PDF não consegue incorporar, ou coberto por um elemento posterior, permanece na imagem, e o aviso identifica a fonte."
+    },
+    {
+      "text": "Não são adicionadas marcas de corte nem sangria, e as cores continuam RGB."
+    },
+    {
+      "text": "Animações, vídeos e reprodutores incorporados não são reproduzidos no PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Impressão em casa",
+      "paragraphs": [
+        "Arquivo › Imprimir… (Ctrl+P) imprime o design com uma visualização própria. Você pode imprimir todas as páginas, a página atual ou um intervalo como `1-3, 5`, em cores, escala de cinza ou preto e branco."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "O PDF está pronto para uma gráfica?",
+      "a": "Ele tem a página no tamanho exato, mas sem sangria nem marcas de corte e com cores RGB. Pergunte à gráfica se isso basta e escolha Qualidade 3x."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

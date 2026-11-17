@@ -1,0 +1,110 @@
+{
+  "title": "Créer des vidéos avec musique et sous-titres | GladOffice",
+  "description": "Créez de courtes vidéos : animez textes et images, ajoutez musique, effets sonores, voix et sous-titres, puis exportez en MP4, WebM ou GIF.",
+  "h1": "Créez des vidéos animées avec une chronologie et du son",
+  "lead": "Composez une vidéo à partir de scènes de textes, images, formes et clips, réglez leur durée sur la chronologie, ajoutez musique, effets sonores, voix et sous-titres, puis exportez en MP4 ou WebM.",
+  "fan": [
+    "webm",
+    "gif",
+    "mp4",
+    "glad",
+    "srt"
+  ],
+  "glance": [
+    {
+      "label": "Nouvelle vidéo",
+      "text": "16:9 à 1920 × 1080 ; aussi 9:16, 1:1, 4:5, 4:3 et 21:9"
+    },
+    {
+      "label": "Durée",
+      "text": "Chaque scène de 0.5 s à 10 minutes ; la vidéo entière, 30 minutes maximum"
+    },
+    {
+      "label": "Exportation vidéo",
+      "text": "MP4 ou WebM en 720p, 1080p ou à la taille de la vidéo, à 30 ou 60 images par seconde"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Scènes sur une chronologie",
+      "text": "Les scènes se suivent. Faites glisser le bord d’une scène pour régler sa durée et les blocs pour les réordonner. Chaque élément a une barre temporelle pour n’apparaître que pendant une partie de sa scène."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animations et transitions",
+      "text": "Les effets d’entrée, d’accentuation, de sortie et de boucle apparaissent en segments sur la ligne de chaque élément ; déplacez-les pour ajuster leur timing. Les scènes ont des transitions et Animation automatique règle le timing d’une scène entière."
+    },
+    {
+      "glyph": "music",
+      "title": "Musique, effets sonores et voix",
+      "text": "Trois pistes sonores : Musique issue de la bibliothèque ou de votre fichier, Effets sonores intégrés et Voix enregistrée au microphone pendant la lecture. Chaque clip dispose du volume, de fondus et d’une boucle."
+    },
+    {
+      "glyph": "captions",
+      "title": "Sous-titres",
+      "text": "Ajoutez les sous-titres sur leur propre ligne ou importez un `.srt` ou `.vtt`. Ils sont incrustés dans la vidéo exportée ; **Fichier de sous-titres** enregistre aussi un `.srt` à côté."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Clips vidéo et audio",
+      "text": "Un fichier vidéo ou audio placé dans une scène se lit automatiquement tant qu’il est visible. Rognez-le, scindez-le à la tête de lecture avec S, puis réglez sa vitesse de 0.25× à 4×, son volume et ses fondus."
+    },
+    {
+      "glyph": "play",
+      "title": "Aperçu avec son",
+      "text": "Espace lit la vidéo depuis la tête de lecture, avec le son, en affichant les mêmes images que l’exportation."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Modèles avec son",
+      "text": "Partez d’un modèle vidéo paysage, mobile ou story. Sa musique, ses effets sonores et ses sous-titres sont inclus."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Compositions HTML pour les développeurs",
+      "text": "Exportez une composition HyperFrames (HTML) ou un projet Remotion prêt à exécuter pour poursuivre le travail sous forme de code."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "L’exportation mixe tous les clips, effets sonores et pistes musicales en une piste audio. Votre navigateur l’encode en AAC dans un MP4 s’il le peut, sinon en Opus. S’il ne peut encoder aucun son, la vidéo est enregistrée sans audio et un avis le signale. Un GIF animé n’a jamais de son."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "64 clips sonores maximum, de 50 Mo chacun au plus."
+        },
+        {
+          "text": "Trois pistes sonores fixes ; impossible d’en ajouter, de les renommer ou de les réordonner."
+        },
+        {
+          "text": "Changer la vitesse d’un clip modifie aussi sa hauteur ; aucun étirement temporel à hauteur constante."
+        },
+        {
+          "text": "Ni incrustation chromatique, ni images clés pour les propriétés du canevas."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Est-ce l’application qui lit mes fichiers MP4 ?",
+      "a": "Non. Cette application crée des vidéos et les enregistre comme projets `.glad`. Pour lire, couper ou convertir une vidéo existante, ouvrez-la dans [Vidéo](apps/video), qui lit les fichiers."
+    },
+    {
+      "q": "Puis-je ouvrir un MP4 et le modifier ici ?",
+      "a": "Pas comme fichier indépendant. Placez le MP4 dans une scène comme clip, puis rognez-le, scindez-le et accélérez-le. L’exportation crée une nouvelle vidéo ; votre MP4 reste intact."
+    }
+  ],
+  "related": [
+    "apps/video",
+    "apps/design",
+    "apps/svg",
+    "apps/audio"
+  ]
+}

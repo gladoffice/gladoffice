@@ -1,0 +1,70 @@
+{
+  "title": "Ubah FB2 ke PDF gratis, tanpa unggahan atau akun | GladOffice",
+  "description": "Ubah buku FictionBook (FB2) ke PDF di browser: halaman A5, teks Latin dan Kiril bisa dipilih, catatan di akhir. Gratis, tanpa unggahan, luring.",
+  "h1": "Ubah FB2 ke PDF",
+  "lead": "Jadikan buku FB2 sebagai PDF yang terbuka di perangkat apa pun dan dicetak dengan halaman A5 tetap.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa mengubah FB2 ke PDF",
+    "text": "Sedikit program di luar aplikasi buku elektronik membuka FB2. PDF terbuka di mana saja, mempertahankan halaman saat dicetak, dan mudah dikirim kepada orang yang tidak memiliki pembaca buku elektronik."
+  },
+  "steps": [
+    {
+      "title": "Pilih FB2 kamu",
+      "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.fb2`, atau jatuhkan ke jendela GladOffice. Ekstrak `.fb2.zip` dahulu di [aplikasi Arsip](apps/archive)."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Dokumen PDF (.pdf)**."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Simpan PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap bagian sebagai bab yang dimulai di halaman baru, beserta judul, epigraf, dan puisinya."
+    },
+    {
+      "text": "Catatan, sebagai bagian tersendiri di akhir."
+    },
+    {
+      "text": "Gambar yang disimpan di dalam FB2."
+    },
+    {
+      "text": "Teks yang bisa dipilih dalam Carlito, font dengan huruf Latin, Yunani, dan Kiril."
+    },
+    {
+      "text": "Judul, penulis, dan bahasa dalam properti PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman memakai A5, hitam di atas putih. Paragraf berpindah utuh ke halaman berikutnya alih-alih terpisah, kecuali lebih tinggi daripada satu halaman."
+    },
+    {
+      "text": "Anotasi, genre, dan detail lain dari blok judul FB2 tidak dicetak."
+    },
+    {
+      "text": "Referensi catatan tidak bisa diklik dalam PDF, dan tidak ada markah PDF."
+    },
+    {
+      "text": "Setiap halaman juga berupa gambar sekitar 192 dpi, sehingga PDF jauh lebih besar daripada FB2."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah teks Kiril akan tampil benar?",
+      "a": "Ya. Halaman kode FB2, seperti windows-1251, dibaca dari baris pertamanya, dan PDF ditata dengan Carlito, yang memiliki huruf Kiril."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-epub",
+    "convert/epub-to-pdf",
+    "convert/mobi-to-pdf",
+    "convert/azw3-to-pdf",
+    "formats/fb2",
+    "formats/pdf"
+  ]
+}

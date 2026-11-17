@@ -1,0 +1,75 @@
+{
+  "title": "MOV gratis naar GIF omzetten, zonder upload | GladOffice",
+  "description": "Maak op je apparaat een herhalende GIF van een Mac-schermopname of iPhone-MOV. Markeer de gewenste seconden, tot 480 px breed. Gratis, zonder upload.",
+  "h1": "MOV naar GIF omzetten",
+  "lead": "Maak van een schermopname of telefoonclip een GIF voor een issue, chat of handleiding.",
+  "app": "video",
+  "why": {
+    "h2": "Waarom MOV naar GIF omzetten",
+    "text": "De Mac-schermrecorder en iPhone-camera slaan MOV op. Issuetrackers, chatapps en documentatiepagina's tonen GIF direct als afbeelding, zonder speler en zonder geluid. Een korte GIF is daarom de makkelijkste manier om enkele schermstappen te laten zien."
+  },
+  "steps": [
+    {
+      "title": "Open je video",
+      "text": "Druk op **Video openen** op deze pagina en kies je `.mov`-bestand."
+    },
+    {
+      "title": "Markeer de gewenste seconden",
+      "text": "Druk op **Begin instellen** waar de actie begint en op **Einde instellen** waar ze eindigt. Laat het begin en einde weg waar je de opnamebediening gebruikt."
+    },
+    {
+      "title": "Opslaan als GIF",
+      "text": "Kies Bestand › Opslaan als, selecteer **Geanimeerde GIF (.gif)** bij Opslaan als type en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het gemarkeerde deel, één frame per 1/15 seconde, met de echte timing."
+    },
+    {
+      "text": "De verhoudingen van de opname, ook staande iPhone-video."
+    },
+    {
+      "text": "Stilstaande delen blijven compact: ongewijzigde frames worden één keer als langer frame opgeslagen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Schermopnamen van een Retina-scherm zijn breed en GIF is maximaal 480 px breed: 2880 × 1800 wordt 480 × 300, waardoor kleine tekst moeilijk leesbaar wordt. Neem een kleiner schermgebied op voor leesbare tekst."
+    },
+    {
+      "text": "Een staande telefoonvideo van 1080 × 1920 wordt 480 × 853."
+    },
+    {
+      "text": "Elk frame wordt teruggebracht tot maximaal 256 kleuren."
+    },
+    {
+      "text": "Het geluid wordt weggelaten en de GIF herhaalt eindeloos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Als de MOV niet opent",
+      "paragraphs": [
+        "De app Video maakt GIF van wat je browser afspeelt. iPhone-video in H.265 (HEVC) speelt alleen waar browser en apparaat dit ondersteunen en ProRes speelt zelden in een browser. Meldt het tabblad ‘Deze video kan niet in deze browser worden afgespeeld’, probeer dan een andere browser of stel de iPhone-camera in op Meest compatibel om in H.264 op te nemen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Hoe lang mag de GIF zijn?",
+      "a": "Er is geen limiet, maar elke seconde voegt tot 15 frames toe. Beperk het tot de paar seconden die je punt laten zien."
+    },
+    {
+      "q": "Behoudt de GIF muisklikken en markeringen uit mijn opname?",
+      "a": "Ja, alles wat in de videoframes wordt getekend staat in de GIF, op 15 frames per seconde. Zeer korte flitsen kunnen tussen twee frames vallen."
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mov",
+    "formats/gif"
+  ]
+}

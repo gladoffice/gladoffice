@@ -1,0 +1,53 @@
+{
+  "title": "Đổi WOFF sang WOFF2 miễn phí, cập nhật phông web | GladOffice",
+  "description": "Đổi phông web WOFF sang WOFF2 trong trình duyệt: giải nén bảng từ zlib rồi nén lại bằng Brotli. Miễn phí, không tải lên hay tài khoản, dùng ngoại tuyến.",
+  "h1": "Đổi WOFF sang WOFF2",
+  "lead": "Đưa phông web cũ sang định dạng trình duyệt ưu tiên hiện nay. Phông được giải nén rồi nén lại, mọi bảng giữ nguyên.",
+  "app": "font",
+  "why": {
+    "h2": "Vì sao nên đổi WOFF sang WOFF2",
+    "text": "WOFF nén riêng từng bảng bằng zlib. WOFF2 nén toàn bộ phông bằng Brotli và là định dạng trình duyệt, dịch vụ phông chữ hiện nay sử dụng. Nếu trang chỉ khai báo WOFF, thêm WOFF2 cho phép trình duyệt lấy tệp mới hơn."
+  },
+  "steps": [
+    {
+      "title": "Mở WOFF",
+      "text": "Nhấn **Mở Phông chữ** trên trang này, rồi chọn tệp `.woff`. Xem qua chế độ xem Glyph để kiểm tra phông có các ký tự trang web cần."
+    },
+    {
+      "title": "Lưu thành WOFF2",
+      "text": "Chọn Tệp › Lưu thành, chọn **Phông web (.woff2)** rồi chọn nơi lưu. Bộ ghi WOFF2 chỉ tải lúc này."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi bảng phông chữ không thay đổi: các bảng WOFF được giải nén về byte gốc và lưu nguyên vẹn trong WOFF2."
+    },
+    {
+      "text": "Đường nét TrueType hoặc CFF như phông vốn có."
+    },
+    {
+      "text": "Tên phông chữ, nên các quy tắc `@font-face` dùng tên họ phông vẫn hoạt động."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Không chuyển khối siêu dữ liệu và khối dữ liệu riêng của WOFF."
+    },
+    {
+      "text": "Mức giảm dung lượng tùy phông chữ. Bộ nén Brotli của GladOffice và các bảng đường nét không qua biến đổi nén kém chặt hơn bộ mã hóa của Google, nên lợi ích so với WOFF có thể nhỏ."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/otf-to-woff2",
+    "convert/woff-to-ttf",
+    "formats/woff",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Tôi có nên giữ WOFF trên trang web không?",
+      "a": "Chỉ cho trình duyệt rất cũ. Khai báo WOFF2 trước trong `@font-face`; trình duyệt đọc được nó sẽ không bao giờ tải WOFF xuống."
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "title": "SVG-vectoreditor: tekenen en animeren | GladOffice",
+  "description": "Teken vectorvormen en paden, animeer op een keyframetijdlijn, geef figuren een skelet en exporteer SVG, PNG, Lottie, MP4 of GIF in je browser.",
+  "h1": "Teken en animeer SVG-afbeeldingen in je browser",
+  "lead": "Teken met vormen, paden en tekst en animeer ze daarna op een tijdlijn. Het opgeslagen bestand is een gewone `.svg` die elke browser toont en afspeelt; de SVG-vectoreditor opent het opnieuw met zijn keyframes.",
+  "fan": [
+    "png",
+    "gif",
+    "svg",
+    "json",
+    "mp4"
+  ],
+  "glance": [
+    {
+      "label": "Modi",
+      "text": "**Ontwerpen** voor de tekening, **Animeren** voor de tijdlijn"
+    },
+    {
+      "label": "Nieuwe tekening",
+      "text": "Een wit tekengebied van 800 × 600, of een van ongeveer 40 voorbeelden in Bestand › Nieuw vanuit sjabloon"
+    },
+    {
+      "label": "Exporteert",
+      "text": "Statische en geanimeerde SVG, PNG, Lottie, dotLottie, MP4- of WebM-video, geanimeerde GIF en een framereeks"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Vormen, paden en tekst",
+      "text": "Teken rechthoeken, ellipsen, lijnen, veelhoeken, penpaden en tekst en groepeer ze. Bewerk padpunten met het gereedschap Knooppunt als hoekige, vloeiende of symmetrische punten."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Vormen combineren",
+      "text": "Verenigen, Aftrekken, Doorsnede en Uitsluiten maken van twee of meer vormen één pad, via het menu Bewerken of de knoppen naast Uitlijnen."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Uitlijnen en hulplijnen",
+      "text": "Tijdens verplaatsen of vergroten springen randen en middelpunten met hulplijnen vast aan andere vormen en het tekengebied. Houd Ctrl (⌘ op een Mac) ingedrukt om vrij te plaatsen. Beeld › Magnetisch schakelt dit uit."
+    },
+    {
+      "glyph": "clock",
+      "title": "Keyframe-animatie",
+      "text": "In Animeren schrijft een wijziging bij de afspeelkop een keyframe. Positie, rotatie, schaal, dekking, vul- en lijnkleur, lijndikte, het tekenen van lijnen en de padvorm zelf kunnen bewegen, elk met een eigen versnelling en vertraging."
+    },
+    {
+      "glyph": "bone",
+      "title": "Botten voor figuren",
+      "text": "Bouw een skelet met het gereedschap **Bot**, koppel delen van een figuur aan de botten en zet een arm of been in een pose door het IK-doel te slepen."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Herhalen of eenmaal afspelen",
+      "text": "De instelling **Herhalen** bepaalt of de animatie in het opgeslagen bestand eindeloos herhaalt of één keer afspeelt en op het laatste frame stopt."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Lottie importeren en exporteren",
+      "text": "Exporteer Lottie-JSON of een `.lottie`-bestand (dotLottie) voor apps en websites en importeer Lottie-animaties via Bestand › Lottie importeren…."
+    },
+    {
+      "glyph": "film",
+      "title": "Video en GIF",
+      "text": "Een animatie exporteert als MP4- of WebM-video, geanimeerde GIF of ZIP met PNG-frames, frame voor frame getekend vanuit dezelfde tijdlijn die je ziet."
+    },
+    {
+      "glyph": "type",
+      "title": "Tekst die meegaat",
+      "text": "Een SVG-export kan de benodigde lettertypen insluiten of tekst omzetten naar contouren, zodat deze er ook op een apparaat zonder die lettertypen hetzelfde uitziet."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Afbeeldingen plaatsen",
+      "text": "Bestand › Afbeelding plaatsen…, een gesleepte of geplakte afbeelding voegt PNG, JPEG, WebP, GIF of SVG toe. De afbeelding wordt in de tekening bewaard, zodat het één bestand blijft."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opslaan en exporteren",
+      "paragraphs": [
+        "Opslaan schrijft een gewone `.svg`. De animatie is CSS, dus een browser, webpagina of `<img>` speelt deze zonder scripts af. Het eigen model van de editor, met keyframes, versnellingen en vertragingen, laagnamen en botten, gaat mee in de metagegevens van het bestand.",
+        "Als een ander programma de tekening wijzigt, merkt de SVG-vectoreditor dat de afbeelding niet meer met het model overeenkomt. De editor leest dan de huidige tekening en meldt het als tijdlijnanimatie moest worden verwijderd."
+      ]
+    },
+    {
+      "h2": "Met andere apps",
+      "paragraphs": [
+        "Een SVG-tekening kan als afbeelding in een [Ontwerp](apps/design)- of [Video](apps/movie)-document worden geplaatst; de animatie speelt daar af. Klik er met rechts op en kies **Bewerken in de SVG-vectoreditor** om deze in een eigen tabblad te wijzigen."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Eén tekengebied per bestand; meerdere tekengebieden en alleen de selectie exporteren staan gepland."
+        },
+        {
+          "text": "Verlopen worden ingesteld met een hoekveld; verloopgrepen op het canvas staan gepland."
+        },
+        {
+          "text": "Opvullingen zijn geen, een effen kleur of een lineair verloop."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom opent mijn SVG in Code & tekst of Afbeelding?",
+      "a": "Een `.svg` opent in de app die je de vorige keer voor SVG-bestanden koos en de eerste keer in de SVG-vectoreditor. Bestand › Openen met schakelt tussen de SVG-vectoreditor, [Code & tekst](apps/text) voor de broncode en [Afbeelding](apps/image) voor pixels."
+    },
+    {
+      "q": "Waarom zijn Video en GIF grijs in Exporteren?",
+      "a": "Ze vereisen beweging. Een tekening zonder keyframes meldt \"Voeg animatie toe om video of GIF te exporteren.\" Schakel eerst naar Animeren en wijzig iets op een ander tijdstip op de tijdlijn."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/movie",
+    "apps/image"
+  ]
+}

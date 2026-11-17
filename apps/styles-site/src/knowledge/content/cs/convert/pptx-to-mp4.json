@@ -1,0 +1,78 @@
+{
+  "title": "PowerPoint na video MP4 zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď PPTX na video MP4 či WebM v prohlížeči s animacemi a přechody při 720p nebo 1080p. Zdarma, bez nahrávání. Postup a omezení.",
+  "h1": "Převést PowerPoint na video MP4",
+  "lead": "Vytvoř video z prezentace, které přehraje animace a přechody stejně jako předvádění.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převést prezentaci na video",
+    "text": "Video hraje na každém telefonu, televizoru i videoserveru bez prezentačního softwaru a běží samo. Používá se pro smyčky na informačních kioscích, příspěvky na sociálních sítích, výukové materiály a přednášky sdílené po akci."
+  },
+  "steps": [
+    {
+      "title": "Otevři prezentaci",
+      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber prezentaci. Pokud mají některé snímky zůstat déle, nejprve nastav jejich časování."
+    },
+    {
+      "title": "Vyber Video",
+      "text": "Zvol Soubor › Exportovat návrh a vyber **Video**. Zvol MP4 nebo WebM, 720p nebo 1080p, 30 nebo 60 fps a dobu na snímek: 3, 5, 8 nebo 10 sekund."
+    },
+    {
+      "title": "Exportuj",
+      "text": "Dialog ukáže délku a počet snímků videa. Stiskni **Exportovat**; tlačítko se změní na ukazatel průběhu s možností Zrušit. Potom zvol místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animace, postupné odhalování a přechody přehrané stejně jako při předvádění. Snímek s vlastním časováním si ho ponechá; ostatní trvají zvolený počet sekund, případně déle, pokud to jejich animace potřebují."
+    },
+    {
+      "text": "Videoklipy na snímcích přehrávají vlastní snímky videa, pokud je prohlížeč dokáže dekódovat."
+    },
+    {
+      "text": "Poměr stran snímku: 1080p prezentace 16:9 má 1920 × 1080."
+    },
+    {
+      "text": "Stejná prezentace vždy vytvoří stejné snímky videa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Video zatím nemá zvuk: zvuková stopa se nezapisuje a pokud prezentace obsahuje klipy, oznámení na to upozorní."
+    },
+    {
+      "text": "Skryté snímky se přeskočí."
+    },
+    {
+      "text": "Morfing se přehraje jako prolínání a 3D otočení se vykreslí ploše; oznámení je uvede."
+    },
+    {
+      "text": "Pokud prohlížeč neumí zapsat MP4, zapíše místo něj WebM a oznámí to."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Které prohlížeče umějí exportovat video",
+      "paragraphs": [
+        "Chrome, Edge a Firefox na počítači a Safari 26 kódují video přes WebCodecs prohlížeče rychleji než v reálném čase. Ostatní prohlížeče ho zaznamenávají v reálném čase přes MediaRecorder a ukazatel průběhu to oznámí. Prohlížeč, který neumí ani jedno, oznámí, že video exportovat nemůže. Žádný kodér videa se nestahuje; používá se vlastní kodér prohlížeče."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MP4, nebo WebM?",
+      "a": "MP4 s H.264 hraje téměř všude včetně telefonů a videoserverů. WebM je otevřený formát, který dobře přehrávají prohlížeče. Jako první je vybrané MP4."
+    },
+    {
+      "q": "Změní omezení pohybu video?",
+      "a": "Ne. Video vždy obsahuje plný pohyb bez ohledu na tvé nastavení, protože ho řídí přehrávač diváka."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-gif",
+    "convert/pptx-to-html",
+    "convert/pptx-to-pdf",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

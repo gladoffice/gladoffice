@@ -1,0 +1,74 @@
+{
+  "title": "Word DOCX na HTML zdarma, jeden soubor nebo web | GladOffice",
+  "description": "Převeď Word na webovou stránku podobnou originálu, s písmy a obrázky v jednom HTML nebo ve složce webu. Bez nahrávání.",
+  "h1": "Převod DOCX na HTML",
+  "lead": "Publikuj dokument Word jako webovou stránku. Aplikace Dokument zapíše jeden HTML s obrázky a písmy uvnitř nebo složku připravenou pro web.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět DOCX na HTML",
+    "text": "Webová stránka se otevře v každém prohlížeči a zařízení bez stahování či kancelářského programu. Příručky, pravidla, zpravodaje a zprávy často vznikají ve Word a pak se publikují na webu nebo intranetu."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor Word",
+      "text": "Stiskni **Otevřít Dokument** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.docx` do okna."
+    },
+    {
+      "title": "Vyber export HTML",
+      "text": "Zvol Soubor › Exportovat › **HTML (jeden soubor)** pro jeden `.html` nebo **HTML (složka webu .zip)** pro ZIP s `index.html`, styly, obrázky a písmy ve složkách."
+    },
+    {
+      "title": "Ulož soubor",
+      "text": "Vyber místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vzhled textu: písma, velikosti, barvy, mezery a zarovnání se zapíší do stránky jako styly, takže nepotřebuje jiný soubor."
+    },
+    {
+      "text": "Obrázky uvnitř HTML jako data nebo jako soubory ve složce `assets`."
+    },
+    {
+      "text": "Písma vykreslovaná dokumentem, vložená do stránky nebo do složky `fonts`, aby stránka vypadala stejně i na počítačích bez nich."
+    },
+    {
+      "text": "Nadpisy, seznamy, tabulky a odkazy."
+    },
+    {
+      "text": "Jazyk textu v `<html lang>` a směr zprava doleva pro arabštinu či hebrejštinu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Stránka tvoří jeden dlouhý sloupec bez konců stránek; záhlaví a zápatí se vynechají."
+    },
+    {
+      "text": "Sledovaná odstranění se vynechají a komentáře se nezobrazují."
+    },
+    {
+      "text": "Vložená písma zvětšují soubor oproti samotnému textu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Čisté HTML k úpravám",
+      "paragraphs": [
+        "Export zachovává vzhled dokumentu. Pokud chceš jednoduché sémantické HTML pro vložení do nástroje na tvorbu webu nebo ruční úpravy, zvol raději Soubor › Uložit jako… › Webová stránka (.html). Taková stránka zachová jen text a základní strukturu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Který export HTML mám zvolit?",
+      "a": "**HTML (jeden soubor)** zvol pro odeslání e-mailem či nahrání jednoho souboru. **HTML (složka webu .zip)** zvol pro umístění na server, kde prohlížeč může ukládat styly a obrázky do mezipaměti."
+    }
+  ],
+  "related": [
+    "convert/html-to-docx",
+    "convert/docx-to-md",
+    "convert/docx-to-epub",
+    "convert/docx-to-pdf",
+    "formats/html"
+  ]
+}

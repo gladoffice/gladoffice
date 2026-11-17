@@ -1,0 +1,68 @@
+{
+  "title": "Converti PowerPoint in PNG gratis, fino a 3x | GladOffice",
+  "description": "Salva diapositive PPTX PowerPoint in PNG nel browser, a 1x, 2x o 3x e con sfondo trasparente se vuoi. Gratis, senza caricamenti o account.",
+  "h1": "Converti diapositive PowerPoint in PNG",
+  "lead": "Salva una o tutte le diapositive di una presentazione come PNG nitidi.",
+  "app": "slides",
+  "why": {
+    "h2": "Perché salvare diapositive in PNG",
+    "text": "Un PNG di una diapositiva si inserisce in documenti, siti, chat o post social dove una presentazione non può andare. PNG è senza perdita, quindi testo, linee e grafici restano nitidi e può conservare la trasparenza."
+  },
+  "steps": [
+    {
+      "title": "Apri la presentazione e vai a una diapositiva",
+      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona la presentazione. Fai clic sulla diapositiva desiderata nel riquadro laterale."
+    },
+    {
+      "title": "Scegli PNG e le dimensioni",
+      "text": "Scegli File › Esporta progetto e seleziona **PNG**. Imposta Qualità su 1x, 2x o 3x, Pagine su **Pagina corrente** o **Tutte** e seleziona **Sfondo trasparente** se serve."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta**. Una diapositiva produce un `.png`; tutte le diapositive producono un unico ZIP di immagini `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni pixel della diapositiva come disegnato dall'editor, senza perdita da compressione."
+    },
+    {
+      "text": "La forma della diapositiva. Una 16:9 misura 1920 × 1080 px a 1x, 3840 × 2160 a 2x e 5760 × 3240 a 3x."
+    },
+    {
+      "text": "Con **Sfondo trasparente**, lo sfondo della diapositiva viene escluso e si disegna solo il contenuto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un PNG è un'immagine piatta: il testo non è più modificabile o selezionabile."
+    },
+    {
+      "text": "Con **Tutte**, le diapositive arrivano in un unico ZIP, `deck-png.zip`, contenente `deck-01.png`, `deck-02.png` e così via."
+    },
+    {
+      "text": "Le animazioni mostrano lo stato finale e i video un fotogramma statico."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Copiare una diapositiva anziché salvarla",
+      "paragraphs": [
+        "Con PNG o JPG selezionato, la finestra Esporta offre anche **Copia questa pagina come immagine**. Inserisce la diapositiva corrente negli appunti, per incollarla in un'altra app senza salvare un file."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-jpg",
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-mp4",
+    "convert/png-to-jpg",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "I font avranno l'aspetto corretto nell'immagine?",
+      "a": "Sì, per i font disponibili nell'app: l'esportazione trasferisce nell'immagine le porzioni di font necessarie alla diapositiva. Quelli mancanti vengono resi con un font simile, come nell'editor."
+    }
+  ]
+}

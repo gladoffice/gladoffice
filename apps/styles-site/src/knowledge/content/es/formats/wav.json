@@ -1,0 +1,113 @@
+{
+  "title": "Archivo WAV: qué es y cómo abrirlo o convertirlo | GladOffice",
+  "description": "WAV guarda audio sin comprimir para grabar y editar. Conoce su contenido, edítalo gratis en tu navegador y conviértelo a MP3, FLAC, M4A u OGG.",
+  "h1": "WAV",
+  "name": "Formato de archivo de audio de forma de onda",
+  "lead": "WAV es audio sencillo sin comprimir. Cada muestra se guarda tal cual, sin pérdidas, y los archivos son grandes.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.wav`"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`audio/wav`, también `audio/x-wav` y `audio/wave`"
+    },
+    {
+      "label": "Creado por",
+      "value": "Microsoft e IBM"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Contenedor RIFF, normalmente con muestras PCM sin comprimir"
+    },
+    {
+      "label": "Tamaño",
+      "value": "Unos 10 MB por minuto de sonido estéreo con calidad CD"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo WAV",
+      "paragraphs": [
+        "WAV guarda sonido como una larga lista de números, uno por muestra y canal. La calidad CD son 44,100 muestras por segundo en dos canales, de 16 bits cada una. Los estudios suelen usar 24 bits y 48 kHz o más.",
+        "Al no comprimirse, cualquier programa lo lee y editar no pierde información. Por eso grabadoras y editores usan WAV, y se convierte a MP3 o FLAC antes de compartir."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "Una cabecera `RIFF` y un bloque `fmt ` con codificación, canales, frecuencia y bits por muestra."
+        },
+        {
+          "text": "Un bloque `data` con las muestras y canales intercalados."
+        },
+        {
+          "text": "A veces otros bloques, como `LIST` con título y artista, o puntos de referencia."
+        },
+        {
+          "text": "Los tamaños son números de 32-bit, así que un WAV estándar tiene un límite de 4 GB."
+        }
+      ]
+    },
+    {
+      "h2": "Qué WAV lee y escribe GladOffice",
+      "paragraphs": [
+        "Audio lee WAV directamente: PCM entero de 8, 16, 24 y 32-bit, coma flotante de 32 y 64-bit y cabecera extensible. Otras codificaciones, como ADPCM o µ-law, pasan al descodificador del navegador, que puede abrirlas o no.",
+        "Escribe PCM de 16-bit o 24-bit con todos los canales a la frecuencia original. Un WAV de 24-bit, 32-bit o coma flotante se guarda a 24-bit; uno de 8-bit o 16-bit, a 16-bit. Solo escribe cabecera y muestras, sin `LIST`."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Abre y guarda WAV; es el formato de las grabaciones nuevas y de archivos cuyo formato no puede volver a escribir."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formato",
+      "Compresión",
+      "Tamaño de un minuto estéreo con calidad CD",
+      "Ideal para"
+    ],
+    "rows": [
+      {
+        "label": "WAV",
+        "cells": [
+          "Ninguna",
+          "Unos 10 MB",
+          "Grabación y edición"
+        ]
+      },
+      {
+        "label": "FLAC",
+        "cells": [
+          "Sin pérdidas",
+          "A menudo la mitad de WAV, según el sonido",
+          "Conservar una copia exacta"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": [
+          "Con pérdidas",
+          "Unos 1.4 MB a 192 kbit/s",
+          "Compartir y reproducir en todas partes"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/flac",
+    "formats/mp3",
+    "formats/ogg"
+  ],
+  "faq": [
+    {
+      "q": "¿Elijo WAV de 16-bit o 24-bit?",
+      "a": "16-bit es calidad CD y funciona en todas partes. Elige 24-bit para grabaciones que seguirás procesando o si la fuente era de 24-bit. Guardar como ofrece **Audio WAV, 16-bit** y **Audio WAV, 24-bit**."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "EPUB gratis naar AZW3 voor Kindle omzetten | GladOffice",
+  "description": "Zet EPUB-boeken in je browser om naar AZW3 en kopieer ze via een kabel naar je Kindle. Gratis, zonder upload of account. Hoofdstukken, inhoud en omslag blijven.",
+  "h1": "EPUB naar AZW3 voor Kindle omzetten",
+  "lead": "Maak van een EPUB een AZW3-bestand dat een Kindle opent nadat je het via een kabel hebt gekopieerd.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom EPUB naar AZW3 omzetten",
+    "text": "Kindle-apparaten lezen geen via een kabel gekopieerde EPUB-bestanden, maar wel AZW3."
+  },
+  "steps": [
+    {
+      "title": "Kies je EPUB",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.epub`-bestand, of sleep het naar het GladOffice-venster. Het boek opent om te lezen."
+    },
+    {
+      "title": "Opslaan als AZW3",
+      "text": "Kies Bestand › Opslaan als en selecteer **Kindle-e-book (.azw3)**."
+    },
+    {
+      "title": "Kopieer het naar de Kindle",
+      "text": "Sla het bestand op, sluit de Kindle via USB aan op je computer en kopieer de `.azw3` ernaartoe."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De hoofdstukken met tekst, koppen en de stijlbladen van het boek."
+    },
+    {
+      "text": "De inhoudsopgave en links tussen hoofdstukken."
+    },
+    {
+      "text": "De omslag, in de boekheaders als omslag gemarkeerd."
+    },
+    {
+      "text": "Titel, auteurs, uitgever, beschrijving, datum en taal."
+    },
+    {
+      "text": "JPEG-, PNG-, GIF- en SVG-afbeeldingen ongewijzigd."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP-, AVIF- en BMP-afbeeldingen worden opnieuw getekend als PNG, zodat de AZW3 alleen JPEG, PNG, GIF en SVG bevat. Een afbeelding die niet opnieuw kan worden getekend, wordt weggelaten."
+    },
+    {
+      "text": "In de EPUB ingebedde lettertypen worden uit de AZW3 weggelaten."
+    },
+    {
+      "text": "Scripts, formulieren, audio, video en ingebedde frames worden verwijderd. Afbeeldingen die het boek van het web laadt, worden weggelaten."
+    },
+    {
+      "text": "De headers markeren het bestand als boek met documenttype `EBOK`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Hoe de AZW3 wordt gemaakt",
+      "paragraphs": [
+        "GladOffice heeft een eigen KF8-schrijver die pas wordt geladen als je AZW3 kiest. Die schrijft een Palm-database met MOBI- en EXTH-headers, gecomprimeerde tekstrecords, indexen voor hoofdstukken en inhoudsopgave en de afbeeldingen. Een zo geschreven AZW3 opent opnieuw in de app E-book met dezelfde hoofdstukken, inhoudsopgave en omslag."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een in een winkel gekochte EPUB omzetten?",
+      "a": "Niet als die DRM heeft. GladOffice weigert beveiligde boeken met ‘Dit boek is beveiligd (DRM) en kan niet worden geopend’. Een EPUB met alleen versluierde lettertypen als beveiliging opent normaal."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-azw3",
+    "convert/azw3-to-epub",
+    "convert/epub-to-pdf",
+    "convert/epub-to-docx",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

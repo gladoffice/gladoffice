@@ -1,0 +1,62 @@
+{
+  "title": "Ubah BMP ke JPG gratis, berkas kecil tanpa unggahan | GladOffice",
+  "description": "Ubah bitmap dan pindai BMP besar ke JPG kecil di perangkatmu. Kualitas pilihanmu, transparansi menjadi putih. Gratis, tanpa akun. Langkah dan jawaban.",
+  "h1": "Ubah BMP ke JPG",
+  "lead": "Jadikan foto atau pindai BMP besar sebagai JPG kecil yang bisa kamu kirim lewat surel atau unggah.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah BMP ke JPG",
+    "text": "Pemindai, kamera, dan program Windows lama menyimpan BMP, yang biasanya sama sekali tidak dikompresi. Untuk foto dan pindai, ukuran JPG hanya sebagian kecilnya dan terbuka di mana saja, penting untuk batas surel dan unggahan."
+  },
+  "steps": [
+    {
+      "title": "Buka BMP",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.bmp`."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan. Berkas › Simpan biasa akan menulis BMP lagi."
+    },
+    {
+      "title": "Pilih tujuannya",
+      "text": "Pilih lokasi dan nama, atau biarkan browser mengunduhnya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tampilan gambar, pada kualitas JPEG pilihanmu."
+    },
+    {
+      "text": "Semua edit yang kamu buat sebelum menyimpan, seperti pemotongan atau menutupi tanda dengan kuas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG memakai kompresi lossy. Foto terlihat sama, tetapi teks dan gambar garis mungkin memiliki bercak samar di sekitar tepian."
+    },
+    {
+      "text": "Area transparan BMP 32-bit menjadi putih."
+    },
+    {
+      "text": "Berkas menjadi jauh lebih kecil, terutama untuk foto."
+    },
+    {
+      "text": "Gambar dengan sisi panjang lebih dari 4096 piksel diperkecil menjadi 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JPG atau PNG dari BMP",
+      "paragraphs": [
+        "Pilih JPG untuk foto dan pindai warna. Untuk tangkapan layar, diagram, dan teks, PNG tidak menghilangkan data dan sering cukup kecil: lihat [BMP ke PNG](convert/bmp-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/png-to-jpg",
+    "convert/tiff-to-jpg",
+    "formats/bmp",
+    "formats/jpg"
+  ]
+}

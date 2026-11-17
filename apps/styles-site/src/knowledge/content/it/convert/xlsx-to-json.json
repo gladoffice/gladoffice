@@ -1,0 +1,78 @@
+{
+  "title": "Converti Excel XLSX in JSON gratis nel browser | GladOffice",
+  "description": "Salva un foglio Excel in un array JSON di record con chiavi dalla prima riga. Risultati delle formule e numeri tipizzati, senza caricamenti né account.",
+  "h1": "Converti XLSX in JSON",
+  "lead": "Trasforma un foglio di una cartella di lavoro Excel in un array JSON con un oggetto per riga, pronto per un'app web o uno script.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire XLSX in JSON",
+    "text": "Gli elenchi tenuti in Excel finiscono spesso nel codice: prodotti, traduzioni, dati di test, impostazioni. I programmi leggono direttamente JSON, ma per leggere un file `.xlsx` serve una libreria per fogli di calcolo."
+  },
+  "steps": [
+    {
+      "title": "Apri la cartella di lavoro",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… o trascina il file `.xlsx` nella finestra e fai clic sulla scheda del foglio desiderato. JSON contiene un solo foglio, quello attivo."
+    },
+    {
+      "title": "Salva come JSON",
+      "text": "Scegli File › Salva con nome… e seleziona **JSON (.json)** nell'elenco **Tipo file**."
+    },
+    {
+      "title": "Conferma e salva",
+      "text": "Se la cartella di lavoro contiene formule, formattazione o altri fogli, una finestra chiede prima conferma: premi **Salva come JSON**. Poi scegli dove salvarlo. Il JSON viene scritto come nuovo file; la scheda resta sulla cartella di lavoro."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un oggetto per ogni riga dell'intervallo usato, con il testo della prima riga come chiavi."
+    },
+    {
+      "text": "Il risultato di ogni formula, anche quando il foglio mostra le formule invece dei risultati."
+    },
+    {
+      "text": "I numeri come numeri JSON e VERO e FALSO come `true` e `false`."
+    },
+    {
+      "text": "Il testo in qualsiasi lingua, scritto in UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Si salva solo il foglio attivo. Formattazione, celle unite, grafici, immagini e formule stesse vengono omessi."
+    },
+    {
+      "text": "I numeri vengono salvati come valore, non come appaiono nella cella: `95.5%` diventa `0.955` e `1,200` diventa `1200`."
+    },
+    {
+      "text": "Una data è un numero in un foglio di calcolo, quindi viene salvata come tale: il conteggio dei giorni usato da Excel."
+    },
+    {
+      "text": "Le celle vuote vengono omesse dall'oggetto e una riga vuota diventa `{}`. Un'intestazione vuota prende il nome dalla lettera della colonna, una ripetuta viene numerata (`Name 2`)."
+    },
+    {
+      "text": "Un foglio il cui JSON supererebbe 64 milioni di caratteri non viene salvato e l'app segnala che è troppo grande."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché Salva come JSON non è pronto per una cartella di lavoro grande?",
+      "a": "Una cartella di lavoro grande carica le righe in background. Il salvataggio in JSON attende il caricamento completo e lo segnala se provi prima."
+    },
+    {
+      "q": "Posso modificare il JSON come tabella e salvarlo di nuovo?",
+      "a": "Sì. Apri il file `.json` con File › Apri con › Foglio di calcolo: si apre come foglio e Salva scrive di nuovo JSON."
+    },
+    {
+      "q": "Cosa significa la finestra prima del salvataggio?",
+      "a": "Avvisa che JSON conserva solo i valori del foglio corrente. **Salva come .xlsx** conserva invece la cartella di lavoro e **Non chiedere più** disattiva l'avviso."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "title": "WOFF2 gratis naar TTF omzetten en installeren | GladOffice",
+  "description": "Zet WOFF2 terug om naar TTF (of OTF) voor installatie op Windows, macOS of Linux. Gedecodeerd in je browser. Gratis, zonder upload of account.",
+  "h1": "WOFF2 naar TTF omzetten",
+  "lead": "Pak een WOFF2-weblettertype uit naar het desktoplettertype erin, zodat je het kunt installeren en in andere programma's gebruiken.",
+  "app": "font",
+  "why": {
+    "h2": "Waarom WOFF2 naar TTF omzetten",
+    "text": "Besturingssystemen installeren geen WOFF2-bestanden en de meeste desktopprogramma's kunnen ze niet gebruiken. Uitpakken levert het TrueType- of OpenType-lettertype dat een computer installeert."
+  },
+  "steps": [
+    {
+      "title": "Je WOFF2 openen",
+      "text": "Druk op **Lettertype openen** op deze pagina en kies het `.woff2`-bestand. De WOFF2-decoder van GladOffice wordt mee geladen, waarna de weergave Info van het lettertype opent."
+    },
+    {
+      "title": "Opslaan als TTF",
+      "text": "Kies Bestand › Opslaan als en selecteer **TrueType-lettertype (.ttf)**. Als het lettertype CFF-contouren heeft, is de keuze **OpenType-lettertype (.otf)**."
+    },
+    {
+      "title": "Het lettertype installeren",
+      "text": "Kies waar je wilt opslaan en installeer het opgeslagen bestand vervolgens met de lettertypetool van je systeem."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De contouren van elke glyph. Getransformeerde tabellen `glyf` en `loca` worden opnieuw opgebouwd zoals de WOFF2-specificatie beschrijft."
+    },
+    {
+      "text": "Alle andere tabellen: namen, licentie, kerning, OpenType-functies, hinting en variabele lettertypegegevens."
+    },
+    {
+      "text": "Het contourtype: een TrueType-lettertype geeft een TTF en een CFF-lettertype geeft een OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het bestand is groter, omdat een TTF niet gecomprimeerd is."
+    },
+    {
+      "text": "Opnieuw opgebouwde tabellen `glyf` en `loca` kunnen in bytes afwijken van het lettertype waaruit de WOFF2 is gemaakt, terwijl ze dezelfde vormen tekenen."
+    },
+    {
+      "text": "Een WOFF2 die de optionele `hmtx`-transformatie gebruikt of een lettertypeverzameling bevat, kan niet worden geopend."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Mag ik een weblettertype installeren?",
+      "a": "Dat hangt af van de licentie van het lettertype. Veel opensourcelettertypen staan het toe; sommige commerciële weblettertypelicenties niet. De Lettertype-app toont de licentietekst in de weergave Info."
+    }
+  ]
+}

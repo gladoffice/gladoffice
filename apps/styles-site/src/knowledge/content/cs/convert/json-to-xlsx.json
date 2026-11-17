@@ -1,0 +1,78 @@
+{
+  "title": "JSON do Excel XLSX zdarma v prohlížeči | GladOffice",
+  "description": "Otevři seznam záznamů JSON jako tabulku a ulož ho jako sešit Excel. Záhlaví z klíčů, čísla jako číselné hodnoty. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod JSON na XLSX",
+  "lead": "Otevři pole záznamů JSON jako list, zkontroluj ho a ulož jako sešit Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět JSON na XLSX",
+    "text": "Data z API nebo exportu aplikace jsou často v JSON, který je pro lidi pracující v Excelu špatně čitelný. V sešitu je každý záznam řádkem, který můžeš řadit, filtrovat a zobrazit v grafu."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor JSON",
+      "text": "Na této stránce stiskni **Otevřít Tabulku**, zvol Soubor › Otevřít… a vyber soubor `.json`. Soubory JSON se nejprve otevřou v aplikaci Kód a text."
+    },
+    {
+      "title": "Otevři jako list",
+      "text": "Zvol Soubor › Otevřít v › Tabulka. Záznamy se zobrazí jako tabulka se záhlavím. GladOffice si tuto volbu pro soubory JSON zapamatuje."
+    },
+    {
+      "title": "Ulož jako XLSX",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **Sešit Excel (.xlsx)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden řádek na záznam se záhlavím obsahujícím všechny klíče v pořadí prvního výskytu."
+    },
+    {
+      "text": "Čísla jako čísla a `true` a `false` jako TRUE a FALSE."
+    },
+    {
+      "text": "Kódy s úvodními nulami, které zůstanou textem."
+    },
+    {
+      "text": "Pole polí po řádcích beze změny."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Vnořené objekty a seznamy se vloží do jedné buňky jako text JSON."
+    },
+    {
+      "text": "`null` a chybějící klíče se změní na prázdné buňky."
+    },
+    {
+      "text": "List dostane název souboru, zkrácený na 31 znaků povolených pro název listu."
+    },
+    {
+      "text": "Data a další text zůstanou textovými buňkami tak, jak jsou zapsané, například `2024-01-02`. Jen prostá čísla se změní na číselné buňky."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Který JSON se otevře jako list",
+      "paragraphs": [
+        "Pole objektů, pole polí nebo objekt se seznamem `rows` (nebo s jediným seznamem) se změní na jeden list. Jiný JSON, například konfigurační soubor, prázdný seznam nebo seznam prostých hodnot, se v aplikaci Tabulka neotevře a zobrazí „Tento JSON není tabulka.“ V aplikaci Kód a text se otevře i tak."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu data upravit a uložit zpět jako JSON?",
+      "a": "Ano. Dokud karta zobrazuje soubor `.json` jako list, Uložit ho znovu zapíše jako JSON: pole objektů s klíči podle prvního řádku."
+    },
+    {
+      "q": "Jak soubory JSON znovu otevírat v aplikaci Kód a text?",
+      "a": "Zvol Soubor › Otevřít v › Kód a text. GladOffice si pro každý formát pamatuje poslední volbu."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

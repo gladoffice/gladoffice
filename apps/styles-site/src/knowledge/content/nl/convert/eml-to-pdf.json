@@ -1,0 +1,73 @@
+{
+  "title": "EML gratis naar PDF omzetten, zonder upload | GladOffice",
+  "description": "Sla een EML-e-mail op als PDF met onderwerp, kopgegevens, bijlagenamen en tekst. Op je apparaat gemaakt met doorzoekbare tekst. Gratis, zonder upload.",
+  "h1": "EML naar PDF omzetten",
+  "lead": "Maak van een opgeslagen e-mail een PDF om te archiveren, af te drukken of door te sturen.",
+  "app": "email",
+  "why": {
+    "h2": "Waarom EML naar PDF omzetten",
+    "text": "Een EML-bestand vereist een e-mailprogramma om te openen en het uiterlijk hangt van dat programma af. Een PDF opent op elk apparaat, wordt overal hetzelfde afgedrukt en kan bij je andere documenten worden bewaard."
+  },
+  "steps": [
+    {
+      "title": "Open je EML",
+      "text": "Druk op **E-mail openen** op deze pagina en kies het `.eml`-bestand. Het bericht opent met kopgegevens, inhoud en bijlagen."
+    },
+    {
+      "title": "Opslaan als PDF",
+      "text": "Kies Bestand › Opslaan als en selecteer **PDF-document (.pdf)**. Pas nu wordt de PDF-schrijver geladen."
+    },
+    {
+      "title": "Sla ook de bijlagen op",
+      "text": "De PDF vermeldt alleen de namen van bijlagen. Druk op **Opslaan** naast elke bijlage die je erbij wilt bewaren."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het onderwerp als titel, gevolgd door Van, Aan, Cc en de datum in je taal."
+    },
+    {
+      "text": "De namen van bijlagen op één regel."
+    },
+    {
+      "text": "De berichttekst: de inhoud in platte tekst of, als die ontbreekt, de tekst van de HTML-inhoud, met alinea's en regeleinden."
+    },
+    {
+      "text": "Echte tekst in Noto Sans en vervangende lettertypen voor andere schriften, die je kunt doorzoeken en kopiëren."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De HTML-opmaak blijft niet behouden: kleuren, kolommen, tabellen en afbeeldingen in de inhoud worden niet getekend. De PDF bevat alleen de tekst."
+    },
+    {
+      "text": "Links worden platte tekst: de woorden blijven, het achterliggende webadres niet."
+    },
+    {
+      "text": "Bijlagen worden niet in de PDF opgenomen."
+    },
+    {
+      "text": "Pagina's zijn A4 met vaste marges. Je kunt geen papierformaat kiezen."
+    },
+    {
+      "text": "Andere kopvelden, zoals Reply-To en Message-ID, staan niet in de PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Werkt het voor Chinees, Arabisch of andere schriften?",
+      "a": "Ja. De PDF gebruikt Noto Sans met vervangende lettertypen voor andere schriften. Een teken dat geen lettertype kan weergeven, wordt weggelaten."
+    },
+    {
+      "q": "Kan ik meerdere e-mails in één PDF omzetten?",
+      "a": "Niet in één stap. Sla elk bericht op als PDF en voeg ze daarna samen via Start › Maken › Bestanden combineren in de [app PDF](apps/pdf)."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

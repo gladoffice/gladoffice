@@ -1,0 +1,71 @@
+{
+  "title": "Converta PNG em PSD grátis, com camadas, sem envio | GladOffice",
+  "description": "Transforme PNGs em Photoshop PSD com camadas no dispositivo. Adicione imagens em camadas, mantenha transparência. Grátis, sem envio nem conta. Etapas e dúvidas.",
+  "h1": "Converta PNG em PSD",
+  "lead": "Crie um arquivo Photoshop a partir de uma ou mais imagens PNG, cada uma em sua camada.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter PNG em PSD",
+    "text": "Designers e gráficas costumam pedir PSD para mover, ocultar e editar partes de uma imagem. PSD mantém camadas separadas; PNG é uma imagem plana. Colocar suas peças PNG em camadas fornece um arquivo com que eles podem trabalhar."
+  },
+  "steps": [
+    {
+      "title": "Abra o PNG",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.png`. Ele abre como uma camada chamada **Plano de fundo**."
+    },
+    {
+      "title": "Adicione mais imagens como camadas",
+      "text": "Para combinar imagens, use **Adicionar imagem como camada** na lista de camadas. Cada imagem vira uma camada própria, centralizada e reduzida para caber. Renomeie, reordene e ajuste a opacidade como quiser."
+    },
+    {
+      "title": "Salve como PSD",
+      "text": "Escolha Arquivo › Salvar como…, selecione **Imagem Photoshop com camadas (.psd)** em **Tipo** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as camadas com nome, visibilidade, opacidade e pixels."
+    },
+    {
+      "text": "Modos de mesclagem, máscaras de camada e grupos adicionados no app Imagem."
+    },
+    {
+      "text": "Transparência de cada camada."
+    },
+    {
+      "text": "Uma cópia achatada da imagem inteira para programas que só leem isso."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Um único PNG gera um PSD com uma camada; o PSD não é dividido em partes automaticamente."
+    },
+    {
+      "text": "O PSD tem 8 bits por canal em RGB, e um PNG de 16 bits é reduzido a 8."
+    },
+    {
+      "text": "Imagens com mais de 4096 pixels no lado maior são reduzidas a 4096 ao abrir."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Abra o PSD em outros programas",
+      "paragraphs": [
+        "O PSD é gravado com ag-psd, uma biblioteca PSD de código aberto, e o app Imagem o lê de volta com as camadas. Cada camada cobre a imagem inteira, no deslocamento 0, então as camadas mantêm suas posições em qualquer programa que leia camadas PSD."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "O app Imagem separa minha imagem em camadas?",
+      "a": "Não. Um PNG plano continua uma camada. Você pode copiar uma parte selecionada para uma camada própria com **Camada por cópia** antes de salvar."
+    }
+  ]
+}

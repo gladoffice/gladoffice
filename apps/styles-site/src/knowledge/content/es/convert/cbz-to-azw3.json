@@ -1,0 +1,65 @@
+{
+  "title": "Convertir cómics CBZ a AZW3 para Kindle | GladOffice",
+  "description": "Convierte cómics y manga CBZ a AZW3 en tu navegador y cópialos a tu Kindle por cable. Una página por imagen y portada conservada. Gratis, sin subir archivos.",
+  "h1": "Convertir CBZ a AZW3 para Kindle",
+  "lead": "Convierte un cómic CBZ en un archivo AZW3 que Kindle abra al copiarlo por cable. Cada imagen se convierte en una página.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por qué convertir CBZ a AZW3",
+    "text": "Los dispositivos Kindle no abren cómics CBZ ni leen EPUB copiados por cable. AZW3 es un formato Kindle que leen desde un archivo copiado por cable."
+  },
+  "steps": [
+    {
+      "title": "Elige tu CBZ",
+      "text": "Pulsa **Abrir Libro electrónico** en esta página y selecciona el archivo `.cbz`, o suéltalo en la ventana de GladOffice."
+    },
+    {
+      "title": "Guarda como AZW3",
+      "text": "Elige Archivo › Guardar como y selecciona **Libro electrónico Kindle (.azw3)**."
+    },
+    {
+      "title": "Cópialo al Kindle",
+      "text": "Conecta el Kindle al ordenador por USB y copia el `.azw3` en él."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las imágenes de página, ordenadas por nombre de archivo, una por página."
+    },
+    {
+      "text": "Las páginas JPEG, PNG y GIF tal como están."
+    },
+    {
+      "text": "La primera página como portada, marcada como tal en las cabeceras."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las páginas WebP, AVIF y BMP se redibujan como PNG, lo que puede hacerlas mayores que las originales. Se omiten las páginas que no puedan redibujarse."
+    },
+    {
+      "text": "El AZW3 no se marca como cómic de diseño fijo: se escribe como un libro normal con una imagen por página."
+    },
+    {
+      "text": "El título es el nombre de archivo del CBZ y el índice enumera las páginas por su nombre de archivo."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué faltan algunas páginas?",
+      "a": "Solo se usan imágenes con extensión en minúsculas. Se omite una página llamada `PAGE01.JPG`."
+    },
+    {
+      "q": "¿Puedo convertir un CBR para mi Kindle?",
+      "a": "No. Los cómics CBR son archivos RAR, que GladOffice no lee."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

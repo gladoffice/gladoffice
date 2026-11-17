@@ -1,0 +1,62 @@
+{
+  "title": "Converti ICS in Excel (XLSX) gratis nel browser | GladOffice",
+  "description": "Esporta eventi ICS in una cartella Excel: un foglio, intestazioni in grassetto, una riga per evento, orari nel tuo fuso. Gratis, senza caricamenti o account.",
+  "h1": "Converti ICS in Excel",
+  "lead": "Trasforma un calendario in una cartella Excel con una riga per evento. GladOffice scrive la cartella con il proprio piccolo modulo di scrittura.",
+  "app": "calendar",
+  "why": {
+    "h2": "Perché convertire ICS in Excel",
+    "text": "Una cartella di lavoro è il modo più semplice per condividere un programma con chi non usa lo stesso calendario, aggiungere colonne personali o stampare un elenco di date."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo ICS",
+      "text": "Premi **Apri Calendario e contatti** su questa pagina, poi scegli il file `.ics`. Fai clic su un evento per controllarne i dettagli."
+    },
+    {
+      "title": "Salva come XLSX",
+      "text": "Scegli File › Salva con nome, seleziona **Cartella di lavoro Excel (.xlsx)** e scegli dove salvare. Il modulo di scrittura viene caricato solo ora."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un foglio chiamato Eventi, nella lingua dell'interfaccia, con una riga per evento."
+    },
+    {
+      "text": "Le colonne Titolo, Inizio, Fine, Tutto il giorno, Luogo, Descrizione e Ripetizioni, con la riga d'intestazione in grassetto."
+    },
+    {
+      "text": "Colonne dimensionate al contenuto, fino a una larghezza massima fissa."
+    },
+    {
+      "text": "Orari nel tuo fuso, eventi di tutto il giorno come date e regola di ripetizione in parole."
+    },
+    {
+      "text": "Descrizioni su più righe, mantenute in un'unica cella."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ogni cella è testo. Date e orari vengono scritti come testo `YYYY-MM-DD HH:mm`, non come date Excel, quindi le formule per date richiedono prima una conversione."
+    },
+    {
+      "text": "Un evento ricorrente è una riga con la sua regola, non una riga per data."
+    },
+    {
+      "text": "Organizzatore, partecipanti, promemoria e attività non vengono esportati."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso ordinare gli eventi per data in Excel?",
+      "a": "Sì. Le date sono testo in formato `YYYY-MM-DD HH:mm`, che si ordina cronologicamente anche come testo semplice. Per i calcoli sulle date, converti prima la colonna in date."
+    }
+  ],
+  "related": [
+    "convert/ics-to-csv",
+    "convert/vcf-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/ics",
+    "formats/xlsx"
+  ]
+}

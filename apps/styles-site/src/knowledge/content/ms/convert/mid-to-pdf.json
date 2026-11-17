@@ -1,0 +1,83 @@
+{
+  "title": "Tukar MIDI kepada skor PDF percuma, tanpa muat naik | GladOffice",
+  "description": "Hasilkan skor boleh cetak daripada MIDI dalam pelayar. Not diletakkan pada staf, lalu disusun pada halaman A4 atau Letter sebagai PDF vektor. Tanpa muat naik.",
+  "h1": "Tukar MIDI kepada skor PDF",
+  "lead": "Tukar fail MIDI kepada skor yang boleh dicetak. GladOffice menulis not pada staf, membolehkan anda membetulkannya, dan menyusunnya sebagai PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menghasilkan skor daripada MIDI",
+    "text": "Banyak lagu hanya tersedia sebagai fail MIDI. Pemuzik tidak boleh membaca fail MIDI, tetapi boleh membaca not sama pada skor bercetak."
+  },
+  "steps": [
+    {
+      "title": "Buka fail MIDI",
+      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. **Laporan penukaran** menyenaraikan not yang dipindahkan ke grid."
+    },
+    {
+      "title": "Tetapkan tajuk dan tonaliti",
+      "text": "Dalam **Tetapan lagu**, taip tajuk dan penggubah serta semak tonaliti. Tajuk bermula sebagai nama fail, dan fail tanpa tanda nada dibuka dalam C major."
+    },
+    {
+      "title": "Pilih perkara yang hendak dicetak",
+      "text": "Dalam menu Fail, tandakan atau nyahtandakan **Eksport skor termasuk iringan**. Dram fail MIDI ialah trek iringan."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Pilih Fail › Eksport › Skor PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap pic, dieja mengikut tanda nada."
+    },
+    {
+      "text": "Perubahan tanda masa, perubahan tonaliti dan pedal penahan sebagai tanda Ped."
+    },
+    {
+      "text": "Satu staf setiap trek, dinamakan mengikut trek."
+    },
+    {
+      "text": "Dram bes, dram snare dan hi-hat, dicetak bersama pada satu staf perkusi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Irama dikuantumkan kepada not perenam belas atau triplet not perenam belas setiap detik, jadi permainan pantas atau tidak tepat ditulis dengan nilai lebih ringkas."
+    },
+    {
+      "text": "Klef dipilih berdasarkan not setiap staf."
+    },
+    {
+      "text": "Fail MIDI tiada slur, artikulasi atau simbol kord, jadi skor tiada semuanya sehingga anda menambahnya."
+    },
+    {
+      "text": "Tanda tempo hanya dicetak apabila **Tunjukkan tempo pada skor** dihidupkan dalam Tetapan lagu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Penampilan PDF",
+      "paragraphs": [
+        "Halaman bersaiz A4, atau Letter di Amerika Syarikat, Kanada, Mexico dan wilayah lain yang menggunakannya, dengan jidar 15 mm. Halaman 1 bermula dengan tajuk di tengah dan penggubah di kanan, setiap halaman mempunyai nombor di kaki halaman, dan sistem staf tidak pernah dipecahkan merentasi dua halaman.",
+        "Muzik berbentuk vektor, jadi cetakannya tajam pada sebarang saiz. Skor satu atau dua staf dicetak lebih besar daripada skor penuh. Tajuk ialah teks sebenar yang boleh anda cari dan salin."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa skor kelihatan padat atau salah?",
+      "a": "Fail MIDI merakam permainan, bukan penulisan. Not bertindih menjadi suara tambahan dan masa dibundarkan ke grid. Betulkan not pada staf sebelum mengeksport, dan semak laporan penukaran untuk not yang dipindahkan."
+    },
+    {
+      "q": "Bolehkah saya mencetak melodi sahaja?",
+      "a": "Ya. Nyahtandakan **Eksport skor termasuk iringan** untuk meninggalkan dram. Untuk meninggalkan trek not, padamkannya dalam tab **Trek** sebelum mengeksport; buat asal mengembalikannya."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/mid",
+    "formats/pdf"
+  ]
+}

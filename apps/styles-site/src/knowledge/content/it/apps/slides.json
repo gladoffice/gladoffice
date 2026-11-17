@@ -1,0 +1,124 @@
+{
+  "title": "Modifica PowerPoint gratis nel browser, offline | GladOffice",
+  "description": "Apri, modifica e presenta PPTX, PPT, ODP e Keynote nel browser. Note relatore, vista relatore, animazioni, export PDF e video. Senza upload.",
+  "h1": "Crea, modifica e presenta diapositive nel browser",
+  "lead": "Apri file PowerPoint, OpenDocument e Keynote, modificali, presenta con le tue note ed esporta PDF, immagini, video o una pagina web.",
+  "fan": [
+    "key",
+    "ppt",
+    "pptx",
+    "odp",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Esporta",
+      "text": "PowerPoint (`.pptx`), stampati in un file Word, PDF, PNG, JPG, video (MP4 o WebM), GIF animata, HTML, SVG e `.glad`, da File › Esporta progetto"
+    },
+    {
+      "label": "Salva con nome",
+      "text": "Un file PowerPoint mantiene il proprio tipo (`.pptx`, `.pptm` o `.ppsx`); `.ppt` e `.odp` sono offerti tramite il convertitore Office"
+    },
+    {
+      "label": "Vecchi formati",
+      "text": "`.ppt`, `.odp` e `.key` si aprono tramite il convertitore Office, circa 35 MB, scaricato la prima volta che serve"
+    },
+    {
+      "label": "Modelli",
+      "text": "Modelli di presentazione pronti nel pannello Modelli; la scheda Presentazione nella Home ne mostra il numero"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-check",
+      "title": "Salva nel file originale",
+      "text": "Quando salvi un `.pptx`, diapositive e oggetti non modificati mantengono i byte esatti. Schemi, layout, tema, grafici, SmartArt, contenuti multimediali e oggetti incorporati sopravvivono all'apertura e al salvataggio."
+    },
+    {
+      "glyph": "panel-left",
+      "title": "Elenco diapositive e note relatore",
+      "text": "Miniature numerate sono a sinistra; trascinale per riordinare, duplicare o eliminare diapositive. Un riquadro sotto la diapositiva contiene le note relatore, salvate con la presentazione."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Visualizzazione Relatore",
+      "text": "Presenta mostra diapositiva corrente e successiva, note, numero della diapositiva e tempo trascorso, mentre il pubblico vede le diapositive in una seconda finestra."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Penna, laser e schermo vuoto",
+      "text": "Durante la presentazione, disegna su una diapositiva con la penna, indica con il puntatore laser o oscura lo schermo con B o W. Puoi anche provare gli intervalli e creare presentazioni personalizzate."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animazioni, transizioni e Morphing",
+      "text": "Aggiungi animazioni di entrata, enfasi, uscita e percorso, transizioni di pagina e Morphing, che sposta gli oggetti corrispondenti tra diapositive."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabelle, grafici, SmartArt ed equazioni",
+      "text": "Inserisci tabelle e grafici, diagrammi SmartArt come Processo semplice e Organigramma ed equazioni digitate in LaTeX."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Schema diapositiva e layout",
+      "text": "Visualizza › Schema diapositiva modifica lo schema e i layout e le diapositive si aggiornano. Salva come modello conserva l'aspetto della presentazione in I miei modelli."
+    },
+    {
+      "glyph": "film",
+      "title": "Video e GIF animata",
+      "text": "Esporta la presentazione come video MP4 o WebM o GIF animata che riproduce animazioni e transizioni come durante la presentazione."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Stampati e immagini delle diapositive",
+      "text": "Esporta **Stampati (Word)** per ottenere un `.docx` con l'immagine di ogni diapositiva accanto alle note relatore. PNG o JPG di tutte le diapositive vengono forniti in uno ZIP di immagini numerate. Vedi [Stampati da PowerPoint a Word](convert/pptx-to-docx)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Stampa stampati e pagine note",
+      "text": "Stampa diapositive intere, pagine note, struttura o stampati con 1, 2, 3, 4, 6 o 9 diapositive per foglio."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Commenti e Trova e sostituisci",
+      "text": "Lascia commenti sulle diapositive e trova o sostituisci testo in tutta la presentazione."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Le immagini collegate non vengono caricate",
+      "text": "L'apertura di una presentazione non carica nulla da altri siti, nemmeno immagini o video solo collegati."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apertura dei file PowerPoint",
+      "paragraphs": [
+        "Un `.pptx` si apre direttamente nell'editor. Se qualcosa appare diverso dopo l'importazione, una barra sopra le diapositive lo segnala e **Dettagli** elenca le differenze per diapositiva. Sono elencati anche i caratteri per cui l'app non ha una variante. Calibri, Cambria, Arial, Times New Roman e Courier New vengono disegnati con caratteri dalle stesse metriche.",
+        "Gli oggetti non ancora modificabili, come alcuni grafici, SmartArt senza disegno memorizzato e oggetti incorporati, appaiono come immagine salvata e vengono mantenuti byte per byte al salvataggio."
+      ]
+    },
+    {
+      "h2": "Salvataggio ed esportazione",
+      "paragraphs": [
+        "Una nuova presentazione si salva in `.glad`, il formato GladOffice che conserva tutto ciò che l'editor può fare. Una presentazione aperta da PowerPoint si salva in PowerPoint. Puoi sempre esportare nell'altro formato: PowerPoint da File › Esporta progetto o **File di progetto** per `.glad`.",
+        "Alcune funzioni esistono solo in `.glad`: ad esempio pesi dei caratteri diversi da normale e grassetto e l'animazione macchina da scrivere, che in PowerPoint diventa una comparsa a scorrimento. L'esportazione indica quanti elementi non ha potuto scrivere."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "La visualizzazione Relatore richiede due schermi?",
+      "a": "No, ma è pensata per quelli. La vista del pubblico si apre in una finestra propria, che trascini sul proiettore e dove premi F per lo schermo intero."
+    },
+    {
+      "q": "L'esportazione video ha audio?",
+      "a": "Non ancora. L'esportazione video scrive solo l'immagine e l'avviso lo segnala quando la presentazione contiene clip."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/doc"
+  ]
+}

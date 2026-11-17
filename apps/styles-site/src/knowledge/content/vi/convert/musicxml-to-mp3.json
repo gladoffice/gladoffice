@@ -1,0 +1,70 @@
+{
+  "title": "Đổi MusicXML sang MP3 miễn phí, nghe bản nhạc | GladOffice",
+  "description": "Nghe bản MusicXML hoặc MXL và lưu MP3. Nhạc cụ trong trình duyệt thể hiện sắc thái, đoạn lặp, bàn đạp. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi MusicXML sang MP3",
+  "lead": "Nghe bản nhạc trước khi có người chơi. GladOffice trình diễn MusicXML hoặc MXL bằng nhạc cụ riêng rồi lưu MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi MusicXML sang MP3",
+    "text": "MP3 cho ai cũng nghe bản nhạc: thành viên hợp xướng học bè, ban nhạc kiểm tra phối khí hoặc giáo viên chia sẻ bài tập. Không cần chương trình soạn nhạc để nghe."
+  },
+  "steps": [
+    {
+      "title": "Mở bản nhạc",
+      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.musicxml` hoặc `.mxl`."
+    },
+    {
+      "title": "Nghe và đặt âm thanh",
+      "text": "Bấm **Phát**. Trong thẻ **Rãnh**, chọn nhạc cụ khác cho phần hoặc đổi mức âm, vị trí stereo, vang."
+    },
+    {
+      "title": "Xuất MP3",
+      "text": "Chọn Tệp › Xuất › MP3…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Sắc thái từ pppp đến ffff, dấu nhấn như sfz, fp và dấu crescendo, diminuendo thành thay đổi độ lớn."
+    },
+    {
+      "text": "Đoạn lặp, khung thay đổi và bước nhảy phát đúng thứ tự; thay đổi tốc độ, rit., accel. và dấu ngân."
+    },
+    {
+      "text": "Bàn đạp ngân, láy rền, láy vòng, vê nốt, hợp âm rải và pizzicato."
+    },
+    {
+      "text": "Nhạc cụ từng phần khi tệp nêu chương trình General MIDI; phần bộ gõ nhận tiếng trống tương ứng."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Phần không có nhạc cụ nhận diện được phát bằng piano điện. Đổi ở thẻ **Rãnh**."
+    },
+    {
+      "text": "Các phần đặt như dàn nhạc: violin trái, viola phải, cello và contrabass gần giữa, mỗi phần có chút vang."
+    },
+    {
+      "text": "Lời ca không được hát. Tiếng hợp xướng chỉ hát nguyên âm."
+    },
+    {
+      "text": "MP3 stereo ở 192 kbit/s và 44,100 Hz."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể tạo bài luyện cho một phần không?",
+      "a": "Có. Phát riêng phần đó hoặc tăng mức âm, giảm phần khác ở thẻ **Rãnh** rồi xuất. Dựng theo tắt tiếng, phát riêng và các mức âm."
+    },
+    {
+      "q": "Tôi có thể đổi tốc độ trước khi xuất không?",
+      "a": "Có. Đặt tốc độ ở ô BPM trên thanh điều khiển phát hoặc thêm thay đổi tại ô nhịp trong **Thiết lập bài nhạc**; MP3 tuân theo."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-wav",
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-mid",
+    "formats/musicxml",
+    "formats/mp3"
+  ]
+}

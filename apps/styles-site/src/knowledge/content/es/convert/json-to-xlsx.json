@@ -1,0 +1,78 @@
+{
+  "title": "Convertir JSON a Excel XLSX gratis | GladOffice",
+  "description": "Abre registros JSON como hoja de cálculo y guárdalos como Excel. Cabecera tomada de las claves y números tipados. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir JSON a XLSX",
+  "lead": "Abre una matriz JSON de registros como hoja, revísala y guárdala como libro de Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir JSON a XLSX",
+    "text": "Los datos de una API o exportación de aplicación suelen ser JSON, difícil de leer para quien trabaja en Excel. En un libro, cada registro es una fila que puedes ordenar, filtrar y representar en gráficos."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo JSON",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página, elige Archivo › Abrir… y selecciona el archivo `.json`. Los JSON se abren primero en Código y texto."
+    },
+    {
+      "title": "Ábrelo como hoja",
+      "text": "Elige Archivo › Abrir con › Hoja de cálculo. Los registros aparecen como tabla con cabecera. GladOffice recuerda la elección para archivos JSON."
+    },
+    {
+      "title": "Guarda como XLSX",
+      "text": "Elige Archivo › Guardar como… y selecciona **Libro de Excel (.xlsx)** en la lista Tipo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Una fila por registro, con una cabecera de todas las claves en el orden en que aparecen por primera vez."
+    },
+    {
+      "text": "Los números como números y `true` y `false` como VERDADERO y FALSO."
+    },
+    {
+      "text": "Los códigos con ceros iniciales, que siguen siendo texto."
+    },
+    {
+      "text": "Una matriz de matrices, fila por fila tal como está."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Los objetos y listas anidados van a una celda como texto JSON."
+    },
+    {
+      "text": "`null` y las claves ausentes pasan a ser celdas vacías."
+    },
+    {
+      "text": "La hoja recibe el nombre del archivo, recortado a los 31 caracteres que admite un nombre de hoja."
+    },
+    {
+      "text": "Las fechas y otros textos siguen como celdas de texto tal como están escritos, como `2024-01-02`. Solo los números simples pasan a ser celdas numéricas."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué JSON se abre como hoja",
+      "paragraphs": [
+        "Una matriz de objetos, una matriz de matrices o un objeto con una lista `rows` (o con una sola lista) pasa a ser una hoja. Otros JSON, como un archivo de configuración, una lista vacía o una lista de valores simples, no se abren en Hoja de cálculo y muestran «Este JSON no es una tabla». Siguen abriéndose en Código y texto."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo editar los datos y guardarlos de nuevo como JSON?",
+      "a": "Sí. Mientras la pestaña muestre el `.json` como hoja, Guardar vuelve a escribir JSON: una matriz de objetos cuyas claves proceden de la primera fila."
+    },
+    {
+      "q": "¿Cómo hago que JSON vuelva a abrirse en Código y texto?",
+      "a": "Elige Archivo › Abrir con › Código y texto. GladOffice recuerda la última elección para cada formato."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "title": "App di grafica gratis per poster, post e volantini | GladOffice",
+  "description": "Crea post social, volantini, poster, CV e inviti da modelli nel browser. Esporta PNG, JPG, PDF, SVG o video. Senza upload né account.",
+  "h1": "Crea post, poster e volantini nel browser",
+  "lead": "Parti da un modello o da una pagina vuota, disponi testo, immagini, forme e grafici ed esporta un'immagine, un PDF, un SVG o un video.",
+  "fan": [
+    "svg",
+    "png",
+    "glad",
+    "jpg",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Esporta",
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 o WebM), GIF animata, PowerPoint (`.pptx`) e Word (`.docx`), da File › Esporta progetto o dal pulsante **Esporta**"
+    },
+    {
+      "label": "Dimensioni immagine",
+      "text": "1x, 2x o 3x le dimensioni della pagina; PNG può avere uno sfondo trasparente"
+    },
+    {
+      "label": "Modelli",
+      "text": "Modelli pronti per post social, storie, volantini, poster, CV, loghi, inviti, biglietti e altro; la scheda Grafica nella Home ne mostra il numero"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Modelli in ogni lingua",
+      "text": "Cerca i modelli per soggetto, occasione o stile in una delle 21 lingue dell'interfaccia. Un modello applicato a un progetto mantiene il tuo testo e le tue immagini."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Ridimensiona come vuoi",
+      "text": "File › Ridimensiona progetto trasforma una pagina in un altro formato, ad esempio un post quadrato in una storia."
+    },
+    {
+      "glyph": "table",
+      "title": "Creazione in serie da un foglio di calcolo",
+      "text": "Inserisci campi come `{{Name}}` nella pagina, incolla o carica un CSV e ottieni una pagina compilata per riga, fino a 500 righe. Utile per badge, attestati e biglietti."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Rimuovi lo sfondo di un'immagine",
+      "text": "**Rimuovi sfondo** nella barra degli strumenti di un'immagine o nel menu del clic destro scontorna il soggetto di una foto sul tuo dispositivo."
+    },
+    {
+      "glyph": "images",
+      "title": "Libreria immagini, icone e codici QR",
+      "text": "Sostituisci un'immagine dalla libreria integrata, aggiungi icone o un codice QR per un link o un testo."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Grafici e tabelle",
+      "text": "Inserisci grafici e tabelle e cambia i numeri di un grafico con **Modifica dati**."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animazione e video",
+      "text": "Anima gli elementi, poi esporta il progetto come video MP4 o WebM o GIF animata, a 720p, 1080p o nelle dimensioni della pagina."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Disegna e modifica forme",
+      "text": "Disegna con penna o evidenziatore e cambia riempimenti, contorni, ombre, sfumature e texture."
+    },
+    {
+      "glyph": "layers",
+      "title": "Livelli e gruppi",
+      "text": "Il pannello Livelli elenca ogni elemento. Raggruppa, separa e seleziona all'interno dei gruppi."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Esportazione SVG modificabile",
+      "text": "L'esportazione SVG scrive le forme come tracciati e il testo come testo reale."
+    },
+    {
+      "glyph": "type",
+      "title": "Caratteri su ogni computer",
+      "text": "L'elenco include i caratteri GladOffice, distribuiti dal nostro sito, e quelli del dispositivo. I modelli usano solo caratteri GladOffice, così un progetto ha lo stesso aspetto su ogni computer."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvataggio ed esportazione",
+      "paragraphs": [
+        "Ogni pagina diventa una pagina PDF, dimensionata a 144 pixel per pollice. Il testo è reale e selezionabile nel suo carattere quando questo si può incorporare; altrimenti fa parte dell'immagine della pagina e l'avviso nomina il carattere. I link restano cliccabili.",
+        "Le esportazioni HTML e SVG incorporano i file dei caratteri necessari."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso usare i modelli per lavori commerciali?",
+      "a": "Sì. I lavori creati con modelli, immagini e icone GladOffice non richiedono attribuzione, anche per uso commerciale."
+    },
+    {
+      "q": "Posso copiare un progetto come immagine?",
+      "a": "Sì. La finestra Esporta include **Copia questa pagina come immagine** per PNG e JPG, così puoi incollare la pagina in un'altra app."
+    },
+    {
+      "q": "Posso esportare tutte le pagine insieme?",
+      "a": "Sì. Scegli **Tutte** sotto Pagine. Un PDF contiene ogni pagina; PNG e JPG vengono scaricati in uno ZIP di immagini numerate e SVG in uno ZIP di pagine."
+    }
+  ],
+  "related": [
+    "apps/site",
+    "apps/slides",
+    "apps/image",
+    "apps/svg",
+    "apps/movie"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "PPT na PDF zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď staré PowerPoint 97-2003 PPT na PDF v prohlížeči. Bez nahrávání, účtu a PowerPointu. Jedna stránka na snímek s označitelným textem.",
+  "h1": "Převod PPT na PDF",
+  "lead": "Vytvoř PDF ze staré prezentace PowerPoint 97-2003. GladOffice načte PPT vestavěným převodníkem.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převádět PPT na PDF",
+    "text": "PPT je binární formát PowerPointu 97 až 2003. Mnoho novějších aplikací, telefonů a online prohlížečů ho už neotevírá dobře, zatímco PDF se otevře všude a zachová vzhled snímků."
+  },
+  "steps": [
+    {
+      "title": "Otevři PPT",
+      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber `.ppt`. Poprvé se stáhne kancelářský převodník (přibližně 35 MB); průběh se zobrazuje s tlačítkem Zrušit."
+    },
+    {
+      "title": "Zkontroluj snímky",
+      "text": "Pokud po importu něco vypadá jinak, pruh nad snímky to oznámí a **Podrobnosti** vypíší změny."
+    },
+    {
+      "title": "Exportuj jako PDF",
+      "text": "Zvol Soubor › Exportovat návrh, vyber **PDF** a stiskni **Exportovat**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vše, co převodník načte z PPT. Jde o vlastní import PowerPointu v LibreOffice sestavený pro prohlížeč."
+    },
+    {
+      "text": "Jedna stránka PDF na snímek v rozměrech snímků prezentace."
+    },
+    {
+      "text": "Označitelný text v písmech, která PDF umí vložit, a klikací odkazy."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Převodník zatím nehlásí, co z PPT nedokázal přenést, proto snímky před exportem zkontroluj."
+    },
+    {
+      "text": "Písma, pro která aplikace nemá řez, se vykreslí podobným písmem; podrobnosti importu je uvedou."
+    },
+    {
+      "text": "Animace, přechody a poznámky lektora nejsou součástí PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Když převodník není dostupný",
+      "paragraphs": [
+        "Otevření PPT vyžaduje kancelářský převodník. Kde nemůže běžet, aplikace oznámí „Otevírání souborů .ppt a .odp vyžaduje kancelářský převodník, který zde není dostupný.“ Po stažení převodník zůstane v mezipaměti prohlížeče a funguje i offline."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pdf",
+    "formats/ppt"
+  ],
+  "faq": [
+    {
+      "q": "Můžu převést více souborů PPT do jednoho PDF?",
+      "a": "Ano. V [aplikaci PDF](apps/pdf) zvol Domů › Vytvořit › Sloučit soubory a přidej prezentace; PPT patří mezi přijímané typy."
+    }
+  ]
+}

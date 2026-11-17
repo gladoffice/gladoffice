@@ -1,0 +1,84 @@
+{
+  "title": "PowerPoint do PDF zdarma, bez nahrávání, offline | GladOffice",
+  "description": "Převeď snímky PPTX na PDF v prohlížeči. Zdarma, bez nahrávání a účtu. Jedna stránka na snímek, označitelný text a funkční odkazy. Postup a odpovědi.",
+  "h1": "Převést PowerPoint do PDF",
+  "lead": "Převeď prezentaci PowerPoint na PDF, které vypadá stejně na každém zařízení.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převést PowerPoint do PDF",
+    "text": "PDF se otevře na každém zařízení bez PowerPointu a zachová rozvržení a písma snímků. Je obvyklým způsobem odesílání prezentace ke čtení, tisku nebo rozdání po přednášce, když ji čtenář nemá upravovat."
+  },
+  "steps": [
+    {
+      "title": "Otevři prezentaci",
+      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber `.pptx`. Otevře se v editoru, kde ho můžeš dál měnit."
+    },
+    {
+      "title": "Vyber PDF",
+      "text": "Zvol Soubor › Exportovat návrh nebo stiskni **Exportovat** vpravo nahoře a vyber **PDF**. Při více snímcích jsou Stránky nastavené na **Všechny**."
+    },
+    {
+      "title": "Exportuj",
+      "text": "Stiskni **Exportovat** a vyber, kam uložit PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedna stránka PDF na snímek v pořadí a poměru stran prezentace. Snímek 16:9 se změní na stránku 13,33 × 7,5 palce, stejně jako v PowerPointu."
+    },
+    {
+      "text": "Text jako skutečný, označitelný a prohledávatelný text ve vlastním písmu, jehož potřebná podmnožina se vloží do PDF."
+    },
+    {
+      "text": "Odkazy nastavené na prvcích snímků zůstanou klikací."
+    },
+    {
+      "text": "Obrázky, grafy, tabulky a pozadí vykreslené stejným vykreslovačem jako v editoru."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Každá stránka má pod textem obrázek snímku. Kvalita 1×, 2× (výchozí) nebo 3× určuje jeho rozlišení a velikost souboru."
+    },
+    {
+      "text": "Text v písmu, které nelze vložit, a text zakrytý pozdějším prvkem zůstane součástí obrázku. Oznámení po exportu tato písma uvede."
+    },
+    {
+      "text": "Animace, přechody a video se nepřehrávají. Každý snímek se zobrazí v konečném stavu."
+    },
+    {
+      "text": "Poznámky lektora v PDF nejsou. Pro jejich tisk použij Soubor › Tisk… a vyber stránky s poznámkami."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Více prezentací v jednom PDF",
+      "paragraphs": [
+        "[Aplikace PDF](apps/pdf) umí vytvořit jedno PDF z více souborů najednou. Zvol Domů › Vytvořit › Sloučit soubory a přidej prezentace `.pptx`, `.ppt` nebo `.odp` spolu se soubory Word, obrázky nebo dalšími PDF. Každá prezentace se převede stejným exportem jako výše."
+      ]
+    },
+    {
+      "h2": "Tisk do PDF jako alternativa",
+      "paragraphs": [
+        "Soubor › Tisk… tiskne snímky, stránky s poznámkami, osnovu nebo podklady až s 9 snímky na list. V tiskovém dialogu vytvoří Uložit jako PDF v prohlížeči PDF těchto listů se snímky a textem zachovanými jako vektory."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu exportovat jen jeden snímek?",
+      "a": "Ano. Přejdi na snímek a v dialogu Exportovat nastav Stránky na **Aktuální stránka**."
+    },
+    {
+      "q": "Jak zmenším PDF?",
+      "a": "Před exportem zvol Kvalitu **1×**. [Aplikace PDF](apps/pdf) také nabízí Komprimovat pro PDF, které už máš."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pdf",
+    "convert/pptx-to-png",
+    "convert/docx-to-pdf",
+    "convert/xlsx-to-pdf"
+  ]
+}

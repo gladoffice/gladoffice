@@ -1,0 +1,122 @@
+{
+  "title": "Soubor FLAC: co to je, otevření a převod | GladOffice",
+  "description": "FLAC komprimuje zvuk beze ztráty. Co obsahuje soubor FLAC, úpravy zdarma v prohlížeči a převod na MP3, WAV či M4A.",
+  "h1": "FLAC",
+  "name": "Free Lossless Audio Codec",
+  "lead": "FLAC zmenšuje zvukové soubory bez změny jediného vzorku. Dekódováním FLAC získáš přesně zvuk, který do něj vstoupil.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.flac`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`audio/flac`"
+    },
+    {
+      "label": "Autor",
+      "value": "Josh Coalson, nyní spravuje Xiph.Org Foundation"
+    },
+    {
+      "label": "Standard",
+      "value": "RFC 9639 (IETF)"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Bezztrátově komprimovaný zvuk, až 8 kanálů"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor FLAC",
+      "paragraphs": [
+        "FLAC předpovídá každý vzorek z předchozích a ukládá jen malý rozdíl. Hudba se obvykle zmenší přibližně na polovinu WAV; přesná míra závisí na zvuku.",
+        "Protože se nic neztrácí, FLAC se používá k uchování hudebních sbírek, kopií CD a studiových masterů. Není zatížen patenty a hraje ve většině hudebních přehrávačů a současných prohlížečích."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Čtyři bajty `fLaC` a potom bloky metadat. První je `STREAMINFO` se vzorkovací frekvencí, kanály, bitovou hloubkou, délkou a součtem MD5 zvuku."
+        },
+        {
+          "text": "Často blok `VORBIS_COMMENT` s názvem, interpretem a albem a blok `PICTURE` s obalem."
+        },
+        {
+          "text": "Zvukové rámce, každý s vlastním kontrolním součtem pro odhalení poškození."
+        }
+      ]
+    },
+    {
+      "h2": "Co GladOffice zapisuje jako FLAC",
+      "paragraphs": [
+        "Aplikace Audio má vlastní kodér FLAC s pevnými a LPC prediktory a Riceovým kódováním. Zachovává všechny kanály až do osmi i vzorkovací frekvenci souboru a zapisuje 16 nebo 24 bitů. Dekódováním souboru získáš každý vzorek zpět.",
+        "Zapisuje 24 bitů, pokud zvuk pocházel z 24bitového nebo 32bitového WAV či WAV s plovoucí desetinnou čárkou, jinak 16 bitů. Jediným blokem metadat je `STREAMINFO` s kontrolním součtem MD5; neobsahuje tagy ani obrázek obalu."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "audio",
+      "text": "Otevírá FLAC, pokud ho prohlížeč dekóduje, a ukládá FLAC vlastním bezztrátovým kodérem nebo WAV, MP3, M4A či Ogg Opus."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formát",
+      "Komprese",
+      "Tagy",
+      "Vhodné pro"
+    ],
+    "rows": [
+      {
+        "label": "FLAC",
+        "cells": [
+          "Bezeztrátová",
+          "Komentáře Vorbis a obal",
+          "Dokonalá kopie v menším souboru"
+        ]
+      },
+      {
+        "label": "WAV",
+        "cells": [
+          "Žádné",
+          "Malá podpora",
+          "Nahrávání a úpravy"
+        ]
+      },
+      {
+        "label": "MP3",
+        "cells": [
+          "Ztrátová",
+          "ID3",
+          "Přehrávání všude"
+        ]
+      },
+      {
+        "label": "Apple Lossless (M4A)",
+        "cells": [
+          "Bezeztrátová",
+          "Tagy MP4",
+          "Bezztrátová hudba na zařízeních Apple"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Zůstane 24bitový FLAC v GladOffice 24bitový?",
+      "a": "Při použití Uložit ne. Prohlížeč dekóduje FLAC bez údaje o bitové hloubce, takže aplikace Audio ukládá FLAC s 16 bity. Pro zachování 24 bitů zvol Soubor › Uložit jako a **Zvuk WAV, 24bitový**."
+    },
+    {
+      "q": "Zachovají se tagy a obrázek obalu?",
+      "a": "Po úpravě ne. FLAC zapisovaný aplikací Audio má jen blok `STREAMINFO`. Uložení beze změn zapíše zpět původní soubor."
+    }
+  ],
+  "related": [
+    "formats/wav",
+    "formats/mp3",
+    "formats/ogg"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "title": "Créer sites web et applications, exporter en HTML | GladOffice",
+  "description": "Concevez sites, pages d’accueil et écrans mobiles sur un canevas, puis exportez en HTML et CSS adaptatifs. Gratuit, sans téléversement ni compte.",
+  "h1": "Concevez un site ou une application et exportez en HTML",
+  "lead": "Composez les pages sur un canevas, vérifiez-les aux largeurs ordinateur, tablette et téléphone, puis exportez un dossier HTML et CSS à déposer chez tout hébergeur web.",
+  "fan": [
+    "png",
+    "glad",
+    "html",
+    "css",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exportations",
+      "text": "HTML en dossier de site web (`.zip`) ou fichier HTML unique ; aussi PNG, JPG, PDF et SVG"
+    },
+    {
+      "label": "Canevas",
+      "text": "Un nouveau site commence à 1440 × 1024 px ; les écrans d’application existent aux tailles téléphone et tablette"
+    },
+    {
+      "label": "Modèles",
+      "text": "Modèles de sites web et d’écrans mobiles prêts à l’emploi ; la carte Site web et application de l’accueil indique leur nombre"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Aperçu à chaque largeur",
+      "text": "La barre supérieure propose Ajuster à l’écran, Ordinateur, Portable, Tablette et Téléphone ; une poignée au bord de la page règle sa largeur de 320 à 1920 px."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Mise en page automatique et points de rupture",
+      "text": "Les groupes en mise en page automatique se réorganisent comme sur le web. Modifiez un élément à la largeur tablette ou téléphone : seule cette largeur change."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Rendre la page adaptative",
+      "text": "Une commande transforme une page fixe en mise en page automatique. Si la conversion déplacerait sa composition, la page reste intacte et un message le signale."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Menus repliables sur téléphone",
+      "text": "**Replier en menu** transforme une rangée de liens en bouton de menu aux petites largeurs, et **Fixe pendant le défilement** maintient un en-tête ou pied de page en place."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Contrôles de formulaire",
+      "text": "Ajoutez champs de texte, d’e-mail et de nombre, zones de texte, cases à cocher, boutons radio, listes déroulantes et boutons. Ils s’exportent comme de vrais éléments de formulaire HTML avec libellés."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Couleurs claires et sombres",
+      "text": "Le site ou l’application exporté suit le réglage clair ou sombre du visiteur et comporte un petit commutateur."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Présentez le site tel qu’il fonctionnera",
+      "text": "Présenter affiche les pages exportées en plein écran : elles défilent, jouent leurs effets et suivent les liens entre pages. Une application est présentée comme prototype cliquable."
+    },
+    {
+      "glyph": "file-code",
+      "title": "HTML et CSS simples",
+      "text": "Les pages adaptatives s’exportent avec flexbox et des requêtes média. Les boutons deviennent des liens ou des éléments `<button>`, et les formes simples du CSS plutôt que des images."
+    },
+    {
+      "glyph": "globe",
+      "title": "Vidéos, cartes et publications intégrées",
+      "text": "Collez le code d’intégration d’une vidéo, carte ou publication. Le contenu ne se charge depuis son site que lorsque vous appuyez sur Aperçu, et dans le site exporté."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "Le dossier du site est un ZIP avec `index.html`, les autres pages, CSS et JavaScript partagés, variables de design, polices et images utilisées. Les liens entre fichiers sont relatifs : le site fonctionne après extraction. Un README décrit les pages pour un développeur ou un agent IA.",
+        "Le fichier HTML unique contient tous les styles, scripts, polices et images. Chaque page devient une section, et les liens entre pages des liens internes au fichier.",
+        "Une page exportée est dimensionnée par CSS dès le premier affichage : elle ne saute pas à l’exécution d’un script. Les pages en mise en page automatique se réorganisent ; les autres s’adaptent à la fenêtre par mise à l’échelle. Cochez **Mise en page exacte** pour une exportation pixel pour pixel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Les formulaires envoient-ils des données quelque part ?",
+      "a": "Non. Les contrôles s’exportent comme de vrais champs remplissables, mais GladOffice n’ajoute ni envoi, ni validation, ni script de formulaire. Vous ou un développeur les connecterez ensuite."
+    },
+    {
+      "q": "Puis-je concevoir des écrans d’application mobile ?",
+      "a": "Oui. Partez d’un modèle d’application mobile. Le sélecteur de largeur propose Petit téléphone, Téléphone, Grand téléphone et Tablette."
+    },
+    {
+      "q": "Puis-je modifier le HTML après exportation ?",
+      "a": "Oui. L’exportation est du HTML et CSS ordinaires. Ouvrez les `.html` dans l’[application Code et texte](apps/text)."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/text",
+    "apps/svg"
+  ]
+}

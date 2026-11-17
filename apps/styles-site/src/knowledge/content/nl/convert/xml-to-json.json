@@ -1,0 +1,81 @@
+{
+  "title": "XML gratis naar JSON omzetten, zonder upload | GladOffice",
+  "description": "Zet XML om naar JSON met attributen als @name-sleutels en herhaalde elementen als arrays. Gratis, zonder upload. De exacte omzettingsregels en wat wegvalt.",
+  "h1": "XML naar JSON omzetten",
+  "lead": "Zet een XML-bestand, feed of export om naar JSON die je in een script of webapp kunt gebruiken. De omzetting volgt vaste regels, hieronder beschreven.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom XML naar JSON omzetten",
+    "text": "Veel oudere systemen, feeds en exports produceren XML, terwijl de meeste web-API's en JavaScript-code met JSON werken. Omzetten voorkomt dat je de XML-boom in code moet doorlopen."
+  },
+  "steps": [
+    {
+      "title": "Je XML-bestand openen",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.xml`-bestand of sleep het op het venster."
+    },
+    {
+      "title": "Opslaan als JSON",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **JSON (.json)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "De JSON wordt als nieuw bestand geschreven; het tabblad blijft op je XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het hoofdelement, als de enige sleutel van het JSON-object."
+    },
+    {
+      "text": "Attributen, als sleutels die beginnen met `@`: `id=\"1\"` wordt `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Kind-elementen op naam. Elementen met dezelfde naam worden een array."
+    },
+    {
+      "text": "Tekst, als een gewone tekenreeks voor een element met alleen tekst, of als `#text` naast attributen en kind-elementen."
+    },
+    {
+      "text": "CDATA-secties, als deel van de tekst van het element."
+    },
+    {
+      "text": "Namespacevoorvoegsels in namen, zoals `dc:title`, en `xmlns`-attributen als `@xmlns`-sleutels."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elke waarde is een tekenreeks. `<count>3</count>` wordt `\"3\"`, niet het getal 3."
+    },
+    {
+      "text": "Opmerkingen, verwerkingsinstructies en de documenttypedeclaratie worden weggelaten."
+    },
+    {
+      "text": "Spaties en regeleinden rond tekst worden verwijderd."
+    },
+    {
+      "text": "Bij gemengde inhoud, zoals een alinea met `<b>` erin, worden de tekstdelen samengevoegd tot één `#text` en gaat hun positie tussen de kind-elementen verloren."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eén element of een array",
+      "paragraphs": [
+        "Een element dat één keer voorkomt, wordt een object of tekenreeks. Als dezelfde naam twee of meer keer onder één bovenliggend element voorkomt, wordt die een array. Twee XML-bestanden met dezelfde structuur kunnen dus verschillende JSON opleveren: een lijst met één `<book>` geeft een object, een lijst met twee geeft een array. Code die de JSON leest, moet beide accepteren."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Wat gebeurt er als de XML niet correct is opgebouwd?",
+      "a": "Er wordt niets geschreven. De statusregel toont `Niet opgeslagen als JSON:` met de melding van de browserparser, die de regel en kolom vermeldt."
+    }
+  ]
+}

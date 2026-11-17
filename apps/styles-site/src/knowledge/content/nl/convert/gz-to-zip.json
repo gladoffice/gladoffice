@@ -1,0 +1,81 @@
+{
+  "title": "TAR.GZ, TGZ en GZ gratis naar ZIP omzetten | GladOffice",
+  "description": "Zet .tar.gz, .tgz en .gz in je browser om naar ZIP. Elk bestand en elke map van de TAR blijven met datums behouden. Gratis, zonder upload of installatie.",
+  "h1": "TAR.GZ en GZ naar ZIP omzetten",
+  "lead": "Maak van een `.tar.gz`- of `.tgz`-archief of een los `.gz`-bestand een ZIP die op elke computer opent.",
+  "app": "archive",
+  "why": {
+    "h2": "Waarom TAR.GZ naar ZIP omzetten",
+    "text": "`.tar.gz` is de gebruikelijke manier om broncode en Linux-software te delen. Veel Windows-gebruikers en uploadformulieren verwachten in plaats daarvan ZIP."
+  },
+  "steps": [
+    {
+      "title": "Kies je bestand",
+      "text": "Druk op **Archief openen** op deze pagina en kies het `.tar.gz`-, `.tgz`- of `.gz`-bestand, of sleep het naar het GladOffice-venster. Een TAR erin wordt weergegeven met bestanden en mappen."
+    },
+    {
+      "title": "Opslaan als ZIP",
+      "text": "Kies Bestand › Opslaan als en selecteer **ZIP-archief (.zip)**."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de ZIP op. Alleen de laatste extensie wordt vervangen, dus `photos.tar.gz` wordt `photos.tar.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Voor `.tar.gz` of `.tgz`: elk bestand en elke map van de TAR, met pad en inhoud."
+    },
+    {
+      "text": "De wijzigingsdatums van de TAR, vanaf 1980."
+    },
+    {
+      "text": "Voor een losse `.gz`: het ene bestand erin, onder de naam uit de gzip-header of de bestandsnaam zonder `.gz`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Unix-rechten, eigenaars en links in de TAR blijven niet behouden."
+    },
+    {
+      "text": "Een los `.gz`-bestand krijgt de omzettingsdatum. De datum in de gzip-header wordt niet gebruikt."
+    },
+    {
+      "text": "Elk bestand wordt afzonderlijk met Deflate gecomprimeerd, in plaats van de hele TAR tegelijk zoals bij `.tar.gz`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Beperkingen",
+      "list": [
+        {
+          "text": "Een `.tar.gz` of `.tgz` die uitgepakt groter is dan 2 GB wordt geweigerd: ‘Dit archief is te groot om te openen.’"
+        },
+        {
+          "text": "Een losse `.gz` die uitgepakt groter is dan 500 MB wordt vermeld, maar kan niet worden uitgepakt of omgezet."
+        },
+        {
+          "text": "`.tar.bz2` en `.tar.xz` openen niet."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mijn .gz bevat één bestand. Heb ik een ZIP nodig?",
+      "a": "Vaak niet. Open de `.gz` en druk op **Uitpakken** om het bestand zelf te krijgen, of dubbelklik erop om het in de bijbehorende app te openen."
+    },
+    {
+      "q": "Herkent GladOffice een TAR in een .gz met een andere naam?",
+      "a": "Ja. Ongeacht de bestandsnaam wordt uitgepakte TAR-inhoud weergegeven als archief met alle bestanden."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/7z-to-zip",
+    "formats/gz",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

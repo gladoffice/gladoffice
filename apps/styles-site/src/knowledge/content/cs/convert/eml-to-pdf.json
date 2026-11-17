@@ -1,0 +1,73 @@
+{
+  "title": "EML na PDF zdarma, bez nahrávání | GladOffice",
+  "description": "Ulož e-mail EML jako PDF s předmětem, záhlavím, názvy příloh a textem. Na tvém zařízení, se skutečným prohledávatelným textem. Zdarma, bez nahrávání.",
+  "h1": "Převod EML na PDF",
+  "lead": "Převeď uložený e-mail na PDF k archivaci, tisku či přeposlání.",
+  "app": "email",
+  "why": {
+    "h2": "Proč převádět EML na PDF",
+    "text": "EML potřebuje k otevření poštovní program a vzhled závisí na něm. PDF se otevře na každém zařízení, tiskne se všude stejně a lze je archivovat s ostatními dokumenty."
+  },
+  "steps": [
+    {
+      "title": "Otevři EML",
+      "text": "Stiskni **Otevřít E-mail** na této stránce a vyber `.eml`. Zpráva se otevře se záhlavím, tělem a přílohami."
+    },
+    {
+      "title": "Ulož jako PDF",
+      "text": "Zvol Soubor › Uložit jako a vyber **Dokument PDF (.pdf)**. Zapisovač PDF se načte až nyní."
+    },
+    {
+      "title": "Ulož také přílohy",
+      "text": "PDF uvádí přílohy jen názvem. U každé přílohy, kterou chceš uchovat, stiskni **Uložit**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Předmět jako nadpis, poté Od, Komu, Kopie a datum v tvém jazyce."
+    },
+    {
+      "text": "Názvy příloh na jednom řádku."
+    },
+    {
+      "text": "Text zprávy: prosté textové tělo, nebo text těla HTML, pokud prosté chybí, s odstavci a konci řádků."
+    },
+    {
+      "text": "Skutečný text v Noto Sans a náhradních písmech pro další znakové systémy, který můžeš hledat a kopírovat."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Rozložení HTML se nezachová: barvy, sloupce, tabulky a obrázky těla se nekreslí. PDF obsahuje jen text."
+    },
+    {
+      "text": "Odkazy se změní na prostý text: slova odkazu zůstanou, webová adresa za ním ne."
+    },
+    {
+      "text": "Přílohy nejsou vloženy do PDF."
+    },
+    {
+      "text": "Stránky jsou A4 s pevnými okraji. Velikost papíru nelze vybrat."
+    },
+    {
+      "text": "Další záhlaví, například Reply-To a Message-ID, v PDF nejsou."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funguje to pro čínštinu, arabštinu a další znakové systémy?",
+      "a": "Ano. PDF používá Noto Sans s náhradními písmy pro další znakové systémy. Znak, který žádné písmo neumí vykreslit, se vynechá."
+    },
+    {
+      "q": "Mohu spojit několik e-mailů do jednoho PDF?",
+      "a": "Ne v jednom kroku. Ulož každou zprávu jako PDF a pak je spoj přes Domů › Vytvořit › Sloučit soubory v [aplikaci PDF](apps/pdf)."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

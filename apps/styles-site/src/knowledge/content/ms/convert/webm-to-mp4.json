@@ -1,0 +1,71 @@
+{
+  "title": "Tukar WebM kepada MP4 percuma dalam pelayar | GladOffice",
+  "description": "Simpan rakaman skrin dan pelayar WebM sebagai MP4 pada peranti anda. Potong dahulu jika mahu. Percuma, tanpa muat naik atau akaun. Kandungan dan had main balik.",
+  "h1": "Tukar WebM kepada MP4",
+  "lead": "Tukar rakaman WebM kepada fail MP4.",
+  "app": "video",
+  "why": {
+    "h2": "Mengapa tukar WebM kepada MP4",
+    "text": "Pelayar dan banyak perakam skrin menyimpan WebM. Telefon, editor video dan sesetengah borang muat naik meminta MP4."
+  },
+  "steps": [
+    {
+      "title": "Pilih WebM anda",
+      "text": "Tekan **Buka Video** pada halaman ini, kemudian pilih fail `.webm`. Rakaman tanpa tempoh dalam pengepala diukur dahulu supaya garis masa berfungsi."
+    },
+    {
+      "title": "Potong hujung jika mahu",
+      "text": "Rakaman sering bermula dan berakhir ketika anda mencapai tetikus. Tekan **Tetapkan mula** dan **Tetapkan akhir** untuk mengekalkan bahagian di antaranya sahaja."
+    },
+    {
+      "title": "Simpan sebagai MP4",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Video MP4 (.mp4)** di bawah Simpan sebagai jenis, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Saiz imej rakaman."
+    },
+    {
+      "text": "Apabila anda menyimpan seluruh video: imej VP9, VP8 atau AV1, disalin tanpa pengekodan semula."
+    },
+    {
+      "text": "Bunyi Opus atau Vorbis, disalin ke MP4."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Oleh sebab MP4 boleh menyimpan VP9, VP8 dan AV1, seluruh video mengekalkan kodek itu dan bukannya menjadi H.264. Pemain yang memerlukan H.264, seperti sesetengah telefon, TV dan editor lama, mungkin tidak memainkannya. H.264 belum boleh dipilih."
+    },
+    {
+      "text": "Bahagian yang tidak bermula tepat pada bingkai utama dikodkan semula sebagai H.264."
+    },
+    {
+      "text": "Ketelusan dalam WebM VP9 atau VP8 dibuang."
+    },
+    {
+      "text": "Dalam pelayar tanpa WebCodecs, video dirakam semasa dimainkan: menyimpan mengambil masa sepanjang video dan imej dikodkan semula."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jika MP4 tidak dimainkan di sesuatu tempat",
+      "paragraphs": [
+        "Aplikasi Video menyalin imej WebM ke MP4 dan belum mempunyai tetapan untuk mengekod semula seluruh video sebagai H.264. Jika program memerlukan H.264, MP4 mungkin tidak dibuka di situ. Kebanyakan pelayar dan banyak pemain media memainkan WebM sendiri."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-webm",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/webm",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Mengapa MP4 tiada dalam Simpan Sebagai?",
+      "a": "Pelayar anda tiada pengekod H.264 yang boleh digunakan GladOffice. Simpan sebagai GIF untuk klip pendek tanpa bunyi, atau cuba pelayar lain."
+    }
+  ]
+}

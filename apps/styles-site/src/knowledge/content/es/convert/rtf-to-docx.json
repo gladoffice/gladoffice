@@ -1,0 +1,58 @@
+{
+  "title": "Convertir RTF a DOCX gratis, texto a Word | GladOffice",
+  "description": "Convierte texto enriquecido RTF de WordPad, TextEdit u otros programas a Word DOCX en tu navegador. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir RTF a DOCX",
+  "lead": "Convierte un archivo de texto enriquecido en un documento Word.",
+  "app": "doc",
+  "why": {
+    "h2": "Por qué convertir RTF a DOCX",
+    "text": "Muchos programas exportan cartas e informes como RTF, y WordPad y TextEdit lo guardan. RTF no cambia desde 2008, almacena imágenes como texto hexadecimal largo y admite menos funciones de Word. Un DOCX suele ser menor y es lo que espera la mayoría."
+  },
+  "steps": [
+    {
+      "title": "Abre el archivo .rtf",
+      "text": "Pulsa **Abrir Documento** en esta página y elige Archivo › Abrir…, o suelta el `.rtf` en la ventana. Se abre mediante el conversor de documentos, que descarga unos 35 MB la primera vez."
+    },
+    {
+      "title": "Guarda como documento Word",
+      "text": "Elige Archivo › Guardar como…. En **Tipo**, selecciona Documento de Word (.docx) y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "El texto con fuentes, tamaños, negrita, cursiva, colores y formato de párrafo, tal como LibreOffice los lee de RTF."
+    },
+    {
+      "text": "Tablas e imágenes. En DOCX, las imágenes se guardan como archivos de imagen, lo que suele reducir mucho el archivo."
+    },
+    {
+      "text": "El `.rtf` original, que no se modifica."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Los objetos que algunos programas incrustan en RTF, como objetos OLE, pueden salir como imagen u omitirse."
+    },
+    {
+      "text": "El conversor aún no enumera lo que no se conservó."
+    },
+    {
+      "text": "Tras Guardar como, la pestaña edita el DOCX y el historial de deshacer vuelve a empezar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF de WordPad y TextEdit",
+      "paragraphs": [
+        "WordPad en Windows y TextEdit en macOS guardan texto con formato como RTF. Estos archivos contienen formato sencillo y suelen convertirse a DOCX sin cambios visibles."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

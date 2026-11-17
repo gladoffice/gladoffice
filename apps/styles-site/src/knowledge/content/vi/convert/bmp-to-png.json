@@ -1,0 +1,57 @@
+{
+  "title": "Đổi BMP sang PNG miễn phí, không mất dữ liệu | GladOffice",
+  "description": "Đổi bitmap BMP thành PNG không mất dữ liệu nhỏ hơn nhiều ngay trên thiết bị. Miễn phí, không tải lên hay tài khoản. Nội dung giữ lại và thay đổi.",
+  "h1": "Đổi BMP sang PNG",
+  "lead": "Thu nhỏ bitmap Windows cũ thành PNG mà không mất pixel. Ứng dụng Ảnh mở BMP và lưu thành PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi BMP sang PNG",
+    "text": "BMP thường không nén nên tệp lớn. PNG cũng không mất dữ liệu, nén tốt và được trang web, email, phần mềm văn phòng chấp nhận. Chuyển đổi giúp tệp nhỏ hơn nhiều mà không thay đổi ảnh."
+  },
+  "steps": [
+    {
+      "title": "Mở BMP",
+      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.bmp`."
+    },
+    {
+      "title": "Lưu tệp",
+      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh PNG (.png)** trong **Lưu dưới dạng**. Chỉ dùng Tệp › Lưu sẽ ghi lại BMP."
+    },
+    {
+      "title": "Chọn nơi đặt tệp",
+      "text": "Chọn vị trí và tên nếu trình duyệt cho GladOffice ghi tệp; nếu không, PNG được tải xuống."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi pixel, không mất dữ liệu."
+    },
+    {
+      "text": "Độ trong suốt, khi BMP có kênh alpha và trình duyệt đọc được."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tệp thường nhỏ hơn nhiều."
+    },
+    {
+      "text": "Ảnh có cạnh dài hơn 4096 pixel được thu xuống 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bộ phận nào đọc BMP",
+      "paragraphs": [
+        "Ứng dụng Ảnh dùng bộ giải mã BMP của trình duyệt. Chrome, Edge, Firefox và Safari đều đọc các loại BMP phổ biến. Biến thể hiếm mà trình duyệt không đọc được sẽ không mở."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/bmp",
+    "formats/png",
+    "convert/png-to-bmp"
+  ]
+}

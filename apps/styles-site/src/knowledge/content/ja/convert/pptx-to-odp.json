@@ -1,0 +1,54 @@
+{
+  "title": "PPTXをODPに無料変換、PowerPointからOpenDocumentへ | GladOffice",
+  "description": "PowerPoint PPTXをブラウザーでLibreOffice Impress用のOpenDocument ODPに変換。インストール、アップロード、アカウント不要。手順と変化する点を説明します。",
+  "h1": "PPTXをODPに変換",
+  "lead": "PowerPointのプレゼンテーションを、LibreOffice Impressで使うOpenDocument形式で保存します。",
+  "app": "slides",
+  "why": {
+    "h2": "PPTXをODPに変換する理由",
+    "text": "ODPはOASISとISOの標準です。一部の公的機関や学校はOpenDocumentを要求し、LibreOfficeでは既定の作業形式です。"
+  },
+  "steps": [
+    {
+      "title": "プレゼンテーションを開く",
+      "text": "このページの**プレゼンテーションを開く**を押し、ファイル › 開くから`.pptx`を選びます。"
+    },
+    {
+      "title": "ODPとして名前を付けて保存する",
+      "text": "ファイル › 名前を付けて保存を選び、ファイルの種類の一覧で`.odp`を選びます。一覧にはプレゼンテーションが変換される旨の注意が表示されます。"
+    },
+    {
+      "title": "保存先を選ぶ",
+      "text": "変換機能が進行状況を表示しながらODPを書き出します。その後の保存も`.odp`になります。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "GladOfficeがPowerPoint XMLに保存したプレゼンテーションを、LibreOffice自身の書き出し機能でODPに変換。"
+    },
+    {
+      "text": "元の`.pptx`ファイル。"
+    },
+    {
+      "text": "拡張子を`.odp`にしたファイル名。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "ブラウザー内の変換機能で書き出せる場合だけ`.odp`が一覧に表示されます。プレゼンテーションを開く間に一度、最大5秒かけて確認します。"
+    },
+    {
+      "text": "PowerPointとOpenDocumentではスライドの記述方法が異なりますが、変換機能は引き継げなかった内容をまだ報告しません。"
+    },
+    {
+      "text": "初回は変換機能の約35MBをダウンロードします。"
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

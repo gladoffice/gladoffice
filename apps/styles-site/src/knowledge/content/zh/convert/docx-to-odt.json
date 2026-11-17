@@ -1,0 +1,65 @@
+{
+  "title": "免费将DOCX转为ODT，Word转OpenDocument | GladOffice",
+  "description": "将Word DOCX保存为OpenDocument文本文件，供LibreOffice使用或满足ODF要求。在浏览器中运行，免费，无需上传或账号。",
+  "h1": "DOCX转ODT",
+  "lead": "将Word文档保存为开放的OpenDocument格式。为WebAssembly构建的LibreOffice会在浏览器中写入ODT。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么将DOCX转为ODT",
+    "text": "ODT是ISO标准，也是LibreOffice的默认格式。一些公共行政机构要求收取或发布的文档使用OpenDocument，而LibreOffice用户使用其原生格式能获得最忠实的结果。"
+  },
+  "steps": [
+    {
+      "title": "打开Word文件",
+      "text": "点击本页的**打开文档**，然后选择文件 › 打开…，或将`.docx`文件拖放到窗口中。"
+    },
+    {
+      "title": "另存为OpenDocument文本",
+      "text": "选择文件 › 另存为…。在**保存类型**中选择OpenDocument文本（.odt）。对话框会说明此格式由文档转换器写入。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "首次使用时，转换器会下载约35 MB并显示进度。之后选项卡编辑新的`.odt`，保存时保留该格式。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "由LibreOffice写入ODT的文本、样式、表格、图像、页眉和页脚。"
+    },
+    {
+      "text": "真实的OpenDocument文件：一个`mimetype`为`application/vnd.oasis.opendocument.text`的ZIP，重新打开后文本仍在。"
+    },
+    {
+      "text": "原始`.docx`，不会改变。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "正如另存为对话框所提示，部分格式可能发生变化，转换器目前不会列出未保留的内容。"
+    },
+    {
+      "text": "需要密码才能打开的Word文件会保存为不带密码的ODT，App会提示这一点。"
+    },
+    {
+      "text": "DOCM中的宏不会写入ODT。"
+    },
+    {
+      "text": "另存为时撤销历史和选项卡中的AI对话会结束，因为选项卡会重新打开新文件。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "未提供OpenDocument文本格式时",
+      "paragraphs": [
+        "只有文档转换器能在页面上运行时，另存为才会列出ODT、DOC和RTF。如果列表未显示这些格式，说明此GladOffice副本未包含转换器，或转换器无法在当前浏览器中运行；DOCX、文本格式和PDF导出仍可使用。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/docx-to-rtf",
+    "convert/docx-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ]
+}

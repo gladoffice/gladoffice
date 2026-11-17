@@ -1,0 +1,77 @@
+{
+  "title": "Ubah MP4 ke MP3 gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ambil suara dari video MP4 dan simpan sebagai MP3 di perangkatmu. Pangkas dahulu jika mau. Stereo 192 kbit/s. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah MP4 ke MP3",
+  "lead": "Simpan suara video, rekaman pembicaraan, atau klip sebagai MP3.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah MP4 ke MP3",
+    "text": "Kamu mungkin hanya memerlukan suara video: kuliah untuk didengar di perjalanan, wawancara untuk ditranskripsi, atau lagu dari rekamanmu sendiri. MP3 diputar di hampir setiap perangkat dan jauh lebih kecil daripada video."
+  },
+  "steps": [
+    {
+      "title": "Impor suara video",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu tekan **Impor audio** dan pilih `.mp4`. Suaranya menjadi trek dengan bentuk gelombang."
+    },
+    {
+      "title": "Pangkas jika mau",
+      "text": "Pilih rentang pada bentuk gelombang dan pakai **Pangkas** untuk mempertahankannya saja, atau **Hapus** untuk menghilangkannya."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio MP3 (.mp3)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Seluruh durasi suara, atau bagian yang kamu pertahankan."
+    },
+    {
+      "text": "Suara stereo sebagai stereo; trek mono ditulis ke kedua kanal."
+    },
+    {
+      "text": "Laju sampel 32, 44.1, atau 48 kHz. Suara yang diimpor memakai 48 kHz dari dokumen baru."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gambar tidak disertakan: MP3 hanya memuat suara."
+    },
+    {
+      "text": "MP3 dienkode pada 192 kbit/s konstan. Suara dalam video sudah terkompresi, sehingga kompresi kedua ini menghilangkan sedikit lagi."
+    },
+    {
+      "text": "Suara surround hanya mempertahankan dua kanal pertama, depan kiri dan kanan. Ujaran di kanal tengah film 5.1 hilang."
+    },
+    {
+      "text": "Judul, artis, dan gambar sampul tidak ditulis ke MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sudah menonton videonya?",
+      "paragraphs": [
+        "`.mp4` yang kamu buka di GladOffice diputar di [aplikasi Video](apps/video). Pilih Berkas › Buka dengan › Audio di sana, dan berkas yang sama terbuka di aplikasi Audio dengan laju sampelnya sendiri. Simpan sebagai MP3 dari sana; jika dibuka dengan cara ini, MP3 memakai nama berkas video. Cara ini juga berlaku untuk `.mov` dan `.m4v`, yang tidak dicantumkan Impor audio."
+      ]
+    },
+    {
+      "h2": "Browsermu mendekode suara",
+      "paragraphs": [
+        "Aplikasi Audio memakai dekoder bawaan browser untuk membaca suara video. Berkas yang suaranya tidak bisa didekode menampilkan \"Browser ini tidak bisa mendekode\" beserta nama berkas. Enkoder MP3 disertakan bersama GladOffice dan berfungsi di setiap browser dengan WebAssembly."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/mp3",
+    "apps/video"
+  ],
+  "faq": [
+    {
+      "q": "Apakah ini mengunduh video dari situs?",
+      "a": "Tidak. Ini hanya bekerja pada berkas video yang sudah ada di perangkatmu."
+    }
+  ]
+}

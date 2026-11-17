@@ -1,0 +1,62 @@
+{
+  "title": "XLSX kostenlos in ODS für OpenDocument umwandeln | GladOffice",
+  "description": "Speichere Excel als OpenDocument-Tabelle (.ods) für LibreOffice oder ODF-Vorgaben. Läuft im Browser über LibreOffice, ohne Upload.",
+  "h1": "XLSX in ODS umwandeln",
+  "lead": "Speichere eine Excel-Arbeitsmappe im offenen OpenDocument-Format. LibreOffice für das Web schreibt die `.ods`-Datei.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum XLSX in ODS umwandeln?",
+    "text": "ODS ist das OpenDocument-Tabellenformat, ein ISO-Standard und das Standardformat von LibreOffice Calc. Manche Regierungen, Schulen und öffentlichen Ausschreibungen verlangen OpenDocument-Dateien. LibreOffice-Nutzer erhalten mit dem eigenen Format die besten Ergebnisse."
+  },
+  "steps": [
+    {
+      "title": "Deine Arbeitsmappe öffnen",
+      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.xlsx`-Datei in das Fenster."
+    },
+    {
+      "title": "ODS unter Speichern unter wählen",
+      "text": "Wähle Datei › Speichern unter…. Wähle in der Liste **Dateityp** OpenDocument-Tabelle (.ods). Der Dialog weist darauf hin, dass der Dokumentkonverter dieses Format schreibt."
+    },
+    {
+      "title": "Die Datei speichern",
+      "text": "Wähle den Speicherort. Beim ersten Mal wird der Konverter heruntergeladen (etwa 35 MB). Der Tab arbeitet anschließend mit der `.ods`, und Speichern schreibt weiterhin `.ods`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedes Blatt mit seinen Werten und Formeln."
+    },
+    {
+      "text": "Zellformatierung, von LibreOffice in sein eigenes Format übertragen."
+    },
+    {
+      "text": "Die ursprüngliche `.xlsx`, die unverändert bleibt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Manche Formatierungen können sich ändern: Der Dialog Speichern unter weist bei jedem vom Konverter geschriebenen Format darauf hin."
+    },
+    {
+      "text": "Excel-Funktionen, die LibreOffice nicht hat, etwa einige neuere Funktionen, bleiben möglicherweise nicht erhalten."
+    },
+    {
+      "text": "Der Konverter listet noch nicht auf, was er nicht übernehmen konnte."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wenn ODS nicht in der Liste steht",
+      "paragraphs": [
+        "Die App bietet `.ods` nur an, wenn der Konverter es auf dieser Seite schreiben kann; das wird beim Öffnen der Arbeitsmappe geprüft. Eine Seite ohne bereitgestellten Konverter oder ein Browser, der ihn nicht ausführen kann, zeigt nur `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xlsx-to-xls",
+    "convert/xlsx-to-pdf",
+    "formats/ods",
+    "formats/xlsx"
+  ]
+}

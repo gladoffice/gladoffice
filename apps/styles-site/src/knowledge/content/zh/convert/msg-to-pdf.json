@@ -1,0 +1,60 @@
+{
+  "title": "免费将Outlook MSG转为PDF，无需Outlook | GladOffice",
+  "description": "无需安装Outlook，将MSG邮件保存为PDF，在A4页面上保留主题、邮件头、附件名称和正文。免费，无需上传或账号。",
+  "h1": "MSG转PDF",
+  "lead": "在未安装Outlook的电脑上为Outlook邮件制作PDF。GladOffice读取`.msg`文件并写入PDF。",
+  "app": "email",
+  "why": {
+    "h2": "为什么将MSG转为PDF",
+    "text": "MSG只能在Outlook和少数其他程序中打开。邮件PDF可在任何设备上打开，也便于附加到报告或案件档案中。"
+  },
+  "steps": [
+    {
+      "title": "打开MSG",
+      "text": "点击本页的**打开电子邮件**，然后选择从Outlook拖出或作为附件收到的`.msg`文件。"
+    },
+    {
+      "title": "检查正文",
+      "text": "确认邮件文本已显示。仅以压缩RTF存储的邮件没有可写入PDF的文本。"
+    },
+    {
+      "title": "另存为PDF",
+      "text": "选择文件 › 另存为，选择**PDF文档（.pdf）**，然后选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "主题、发件人、收件人和抄送对象，包含姓名及地址。"
+    },
+    {
+      "text": "发送时间，以你的语言书写。"
+    },
+    {
+      "text": "附件名称，包括作为附件的邮件。"
+    },
+    {
+      "text": "Outlook存储的纯文本正文，或没有纯文本时的HTML正文文字，作为可搜索文本。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "只写入文本，不包含Outlook格式、图像和签名徽标。"
+    },
+    {
+      "text": "附件只按名称列出，不嵌入。可使用每个附件旁的**保存**按钮另行保存。"
+    },
+    {
+      "text": "不显示密送收件人。"
+    },
+    {
+      "text": "页面为A4。"
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

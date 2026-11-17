@@ -1,0 +1,79 @@
+{
+  "title": "Converta MIDI em MP3 grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme .mid em MP3 para tocar em qualquer lugar. O GladOffice renderiza as notas com instrumentos próprios no seu dispositivo. Grátis, sem envio nem conta.",
+  "h1": "Converta MIDI em MP3",
+  "lead": "Um MIDI contém notas, não som, então precisa de instrumentos para tocar. O GladOffice toca as notas com seu próprio sintetizador e salva o resultado como MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Por que converter MIDI em MP3",
+    "text": "Celulares, reprodutores de música e a maioria dos sites não reproduzem MIDI ou o tocam com sons internos fracos. Um MP3 da mesma música toca da mesma forma em qualquer dispositivo."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo MIDI",
+      "text": "Pressione **Abrir Música e partituras** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.mid` ou `.midi`. As notas aparecem em pautas, e um **Relatório de conversão** lista tudo que foi movido ou descartado."
+    },
+    {
+      "title": "Ouça e ajuste",
+      "text": "Pressione **Reproduzir**. Em **Configurações da música**, você pode escolher outro instrumento para uma faixa e mudar seu nível, panorama e reverberação."
+    },
+    {
+      "title": "Exporte o MP3",
+      "text": "Escolha Arquivo › Exportar › MP3…. A música inteira é renderizada e salva com o nome do arquivo e `.mp3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as alturas e a velocidade de cada nota, para que notas fortes e fracas continuem fortes e fracas."
+    },
+    {
+      "text": "Mudanças de andamento, fórmulas de compasso e pedal de sustentação, nos instantes exatos."
+    },
+    {
+      "text": "O primeiro instrumento de cada faixa, mapeado do programa General MIDI para uma das 85 vozes do app. Programas de piano usam a voz de piano de cauda."
+    },
+    {
+      "text": "Batidas de bumbo, caixa e chimbal no canal de bateria, com suas velocidades."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Os tempos das notas são ajustados a uma grade de semicolcheias ou tercinas de semicolcheia, então o ritmo livre de uma gravação ao vivo fica exato."
+    },
+    {
+      "text": "O som é do sintetizador próprio do GladOffice, não de um banco General MIDI, então os instrumentos soam diferentes de outros reprodutores."
+    },
+    {
+      "text": "Mudanças de programa após a primeira nota de uma faixa, pitch bend, aftertouch e controladores diferentes do pedal de sustentação são descartados."
+    },
+    {
+      "text": "Instrumentos de bateria além de bumbo, caixa e chimbal, como tons e pratos, não são importados, e as batidas ficam em uma grade de semicolcheias."
+    },
+    {
+      "text": "As faixas são distribuídas à esquerda e à direita como um conjunto em um palco, com alguma reverberação. O MP3 é estéreo a 192 kbit/s."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De onde vem o som",
+      "paragraphs": [
+        "Nenhum áudio é baixado para tocar seu arquivo. Cada instrumento é uma voz de sintetizador: algumas são modeladas à mão, e o piano de cauda e muitos instrumentos acústicos são reconstruídos a partir de modelos compactos de gravações analisadas. Essas gravações são de domínio público ou livres de restrições, como as amostras de instrumentos musicais da University of Iowa.",
+        "O mesmo arquivo gera o mesmo áudio sempre, em qualquer dispositivo."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "A exportação MP3 está disponível em todos os navegadores?",
+      "a": "Funciona nas versões atuais de Chrome, Edge, Firefox e Safari: o codificador é WebAssembly incluído no GladOffice."
+    }
+  ],
+  "related": [
+    "convert/mid-to-wav",
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-pdf",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/mp3"
+  ]
+}

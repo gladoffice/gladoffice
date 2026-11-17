@@ -1,0 +1,71 @@
+{
+  "title": "MOBI kostenlos in PDF umwandeln, auch offline | GladOffice",
+  "description": "Wandle MOBI im Browser in druckbares PDF um: A5-Seiten, auswählbarer Text, jedes Kapitel auf neuer Seite. Kostenlos, ohne Upload und Konto.",
+  "h1": "MOBI in PDF umwandeln",
+  "lead": "Wandle ein MOBI-E-Book in PDF mit festen A5-Seiten zum Drucken, Teilen oder Lesen auf jedem Gerät um.",
+  "app": "ebook",
+  "why": {
+    "h2": "Warum MOBI in PDF umwandeln",
+    "text": "MOBI öffnet hauptsächlich auf Kindles und in E-Book-Apps. PDF öffnet in jedem Browser, auf jedem Handy und Computer und wird immer mit denselben Seiten gedruckt."
+  },
+  "steps": [
+    {
+      "title": "MOBI auswählen",
+      "text": "Klicke hier auf **E-Book öffnen** und wähle `.mobi`, oder ziehe die Datei auf das GladOffice-Fenster."
+    },
+    {
+      "title": "Als PDF speichern",
+      "text": "Wähle Datei › Speichern unter und **PDF-Dokument (.pdf)**."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Speichere die PDF-Datei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle Kapitel in Reihenfolge, jeweils auf einer neuen Seite."
+    },
+    {
+      "text": "Echter Text zum Auswählen, Kopieren und Durchsuchen."
+    },
+    {
+      "text": "In MOBI gespeicherte Bilder, Überschriften, Listen, Fett- und Kursivschrift."
+    },
+    {
+      "text": "Titel, Autoren und Sprache in den PDF-Dokumenteigenschaften."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seiten sind A5, schwarz auf weiß in Carlito, unabhängig von MOBI-Vorgaben."
+    },
+    {
+      "text": "Enthält MOBI einen neueren KF8-Teil, wird dieser gesetzt."
+    },
+    {
+      "text": "Jede Seite wird als Bild mit etwa 192 dpi und darüberliegendem Text gespeichert. PDF ist daher viel größer als MOBI."
+    },
+    {
+      "text": "Keine PDF-Lesezeichen und keine anklickbaren Links."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich ein MOBI-Buch drucken?",
+      "a": "Wandle es zuerst in PDF um und drucke dieses. A5-Seiten passen auf A5-Papier oder zu zweit auf A4 oder Letter."
+    },
+    {
+      "q": "Warum öffnet mein MOBI nicht?",
+      "a": "Gekaufte Bücher haben meist DRM, das GladOffice nicht entfernt. Sie melden „Dieses Buch ist geschützt (DRM) und kann nicht geöffnet werden“."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/azw3-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/mobi",
+    "formats/pdf"
+  ]
+}

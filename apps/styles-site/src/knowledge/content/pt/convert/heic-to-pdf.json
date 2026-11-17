@@ -1,0 +1,51 @@
+{
+  "title": "Converta HEIC em PDF grátis no navegador, sem envio | GladOffice",
+  "description": "Junte fotos HEIC do iPhone em PDF no seu dispositivo, uma por página, no tamanho da foto ou ajustadas a A4 ou Carta. Grátis, sem envio nem conta.",
+  "h1": "Converta HEIC em PDF",
+  "lead": "Transforme uma ou várias fotos do iPhone em um único PDF, uma por página, sem convertê-las em JPG antes.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por que converter HEIC em PDF",
+    "text": "iPhones salvam fotos como HEIC, que muitos formulários de envio e computadores Windows não aceitam. Recibos, páginas assinadas e documentos de identidade fotografados costumam ser solicitados em um único PDF."
+  },
+  "steps": [
+    {
+      "title": "Abra Combinar arquivos",
+      "text": "Pressione **Abrir PDF** nesta página e escolha Página inicial › Combinar arquivos. A caixa de diálogo Combinar arquivos em um PDF abre."
+    },
+    {
+      "title": "Adicione suas fotos",
+      "text": "Pressione **Adicionar arquivos…** ou arraste os arquivos `.heic` ou `.heif` para a caixa de diálogo; depois arraste as linhas para a ordem desejada. Em Imagens, escolha **Ajustar à imagem**, **A4** ou **Carta**."
+    },
+    {
+      "title": "Crie e salve",
+      "text": "Pressione **Criar PDF**. O novo PDF abre em uma nova aba; escolha Arquivo › Salvar para guardá-lo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**A resolução completa** de cada foto e a ordem das linhas, uma página por foto."
+    },
+    {
+      "text": "**Suas fotos**: os arquivos HEIC são lidos, nunca alterados."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**HEIC precisa do decodificador do navegador.** O GladOffice usa o decodificador HEVC do navegador ou sistema: Safari e Chrome ou Edge no Windows e macOS. Em outros ambientes, como Firefox ou Linux, a foto não é adicionada, e a caixa de diálogo explica por quê."
+    },
+    {
+      "text": "**A foto é armazenada como pixels**, não como os dados comprimidos do HEIC, então o PDF costuma ser maior que os arquivos HEIC."
+    },
+    {
+      "text": "Com **Ajustar à imagem**, cada página tem o tamanho da foto a 96 pixels por polegada; uma foto do iPhone de 4032 pixels de largura gera uma página de 42 polegadas de largura. Escolha A4 ou Carta para páginas imprimíveis."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "convert/heic-to-png",
+    "formats/heic",
+    "formats/pdf"
+  ]
+}

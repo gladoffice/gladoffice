@@ -1,0 +1,62 @@
+{
+  "title": "免费在浏览器中将AVIF转为JPG，无需上传 | GladOffice",
+  "description": "在本机将AVIF图像转换为各种程序都能打开的JPG。免费，无需账号。了解AVIF浏览器支持，以及HDR和透明度的变化。",
+  "h1": "AVIF转JPG",
+  "lead": "AVIF是较新的图像格式，许多程序仍无法打开。你可以将它转换为JPG。",
+  "app": "image",
+  "why": {
+    "h2": "为什么将AVIF转为JPG",
+    "text": "AVIF文件很小，因此网站和一些手机会使用它。许多照片程序、打印服务、办公程序和上传表单仍只接受JPG或PNG。"
+  },
+  "steps": [
+    {
+      "title": "打开AVIF文件",
+      "text": "点击本页的**打开图像**，然后选择文件 › 打开…，选取`.avif`文件。浏览器会将它解码。"
+    },
+    {
+      "title": "另存为JPEG",
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**JPEG图像（.jpg）**。**质量**对话框提供1至100的滑块，初始值为90，并显示生成的文件大小。点击**确定**，然后选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "按浏览器显示的图像，以你选择的JPEG质量写入。"
+    },
+    {
+      "text": "保存前所作的所有编辑，合并为单张图像。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "色彩以每通道8位保留。10位、12位或HDR AVIF会失去额外的色深和亮度范围。"
+    },
+    {
+      "text": "透明区域变为白色，因为JPEG不支持透明度。"
+    },
+    {
+      "text": "AVIF动画只打开第一帧。"
+    },
+    {
+      "text": "JPG通常比AVIF大得多，因为AVIF的压缩效率高得多。"
+    },
+    {
+      "text": "不复制AVIF中的元数据（EXIF、XMP）。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "哪些浏览器能打开AVIF",
+      "paragraphs": [
+        "图像App使用浏览器内置解码器读取AVIF，不自带解码器。当前版本的Chrome、Edge、Firefox和Safari都能解码AVIF。无法解码的旧浏览器不能打开文件；请更新浏览器或换用其他浏览器。",
+        "写入AVIF则不同：GladOffice自带AVIF编码器，因此任何浏览器都能保存为AVIF。参阅[JPG转AVIF](convert/jpg-to-avif)。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-png",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

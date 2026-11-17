@@ -1,0 +1,77 @@
+{
+  "title": "Tukar WAV kepada MP3 percuma dalam pelayar | GladOffice",
+  "description": "Tukar WAV kepada MP3 pada peranti anda: stereo, 192 kbit/s, kadar sampel kekal. Percuma, tanpa muat naik atau akaun. Langkah, perubahan dan jawapan.",
+  "h1": "Tukar WAV kepada MP3",
+  "lead": "Kecilkan rakaman WAV besar supaya mudah dihantar atau diletakkan dalam talian.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa tukar WAV kepada MP3",
+    "text": "WAV menyimpan setiap sampel tanpa mampatan: kira-kira 10 MB bagi seminit bunyi stereo berkualiti CD. MP3 pada 192 kbit/s ialah kira-kira 1.4 MB seminit dan dimainkan pada hampir setiap peranti, jadi biasa dipilih untuk perkongsian, podcast dan laman web."
+  },
+  "steps": [
+    {
+      "title": "Buka fail WAV anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.wav`."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis, kemudian simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tempoh penuh bunyi tanpa senyap tambahan di awal atau akhir: MP3 merekodkan kelewatan pengekod dan pelapik supaya pemain memangkasnya."
+    },
+    {
+      "text": "Kadar sampel 32, 44.1 atau 48 kHz."
+    },
+    {
+      "text": "Kedua-dua saluran WAV stereo."
+    },
+    {
+      "text": "Suntingan anda: MP3 yang disimpan ialah campuran semua trek dengan kelantangan, bisu dan solo masing-masing."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 kehilangan data. Fail dikodkan pada kadar tetap 192 kbit/s, dan sesetengah butiran hilang selama-lamanya."
+    },
+    {
+      "text": "Sebarang kadar sampel lain seperti 96 kHz disampel semula kepada 48 kHz."
+    },
+    {
+      "text": "WAV mono menjadi MP3 stereo dengan bunyi sama dalam kedua-dua saluran."
+    },
+    {
+      "text": "WAV dengan lebih daripada dua saluran hanya mengekalkan dua yang pertama."
+    },
+    {
+      "text": "Kedalaman bit WAV 24 bit atau titik apung tidak dibawa: MP3 tiada kedalaman bit sendiri."
+    },
+    {
+      "text": "Tag WAV seperti tajuk dalam cebisan `LIST` tidak ditulis ke MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pengekod MP3",
+      "paragraphs": [
+        "Aplikasi Audio menggunakan pengekod MP3 kecil sendiri, dibina kepada WebAssembly dan dimuatkan dari laman GladOffice sendiri ketika anda pertama kali menyimpan MP3. Ia berjalan dalam pekerja latar belakang, jadi editor kekal responsif semasa fail panjang dikodkan. Ia berfungsi dalam setiap pelayar semasa."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/wav-to-flac",
+    "convert/wav-to-m4a",
+    "convert/flac-to-mp3",
+    "formats/wav",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menyambung beberapa WAV menjadi satu MP3?",
+      "a": "Ya. Buka fail pertama, tekan Sambung untuk menambah setiap fail seterusnya selepas penghujung, kemudian simpan sebagai MP3."
+    }
+  ]
+}

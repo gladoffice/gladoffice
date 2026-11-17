@@ -1,0 +1,85 @@
+{
+  "title": "MIDI gratis naar MusicXML omzetten in je browser | GladOffice",
+  "description": "Maak van MIDI MusicXML-bladmuziek voor MuseScore, Finale, Sibelius of Dorico. Noten worden gekwantiseerd en elke wijziging gemeld. Zonder upload.",
+  "h1": "MIDI naar MusicXML omzetten",
+  "lead": "Maak van MIDI-noten een geschreven partituur voor notatieprogramma's. De omzetting meldt elke noot die moest worden verplaatst.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MIDI naar MusicXML omzetten",
+    "text": "MIDI geeft aan welke toetsen wanneer worden ingedrukt, maar niet hoe de muziek wordt genoteerd. Notatieprogramma's importeren MusicXML als volledige partituur met uitgewerkte nootwaarden, overbindingen, stemmen en voortekening."
+  },
+  "steps": [
+    {
+      "title": "Open het MIDI-bestand",
+      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mid`- of `.midi`-bestand. Noten verschijnen op notenbalken, één per spoor en kanaal."
+    },
+    {
+      "title": "Lees het rapport en werk bij",
+      "text": "Het **Omzettingsrapport** vermeldt per spoor en maat welke noten naar het raster zijn verplaatst en wat is weggelaten. Corrigeer noten op de balk of stel de toonsoort in bij **Stukinstellingen** als het bestand er geen had."
+    },
+    {
+      "title": "MusicXML exporteren",
+      "text": "Kies Bestand › Exporteren › MusicXML…. Open het `.musicxml`-bestand in je notatieprogramma."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke toonhoogte. De importeur verandert nooit een toonhoogte en voegt geen noot toe."
+    },
+    {
+      "text": "Tempo-, maatsoort- en toonsoortgegevens en duidelijk gemarkeerde opmaten."
+    },
+    {
+      "text": "Noten die tegelijk beginnen en eindigen worden één akkoord. Overlappende noten worden verdeeld over maximaal acht stemmen."
+    },
+    {
+      "text": "Het sustainpedaal als Ped.- en loslaatteken, op de exacte tijdstippen."
+    },
+    {
+      "text": "Spoornamen en de aanslagsterkte van elke noot als afspeelluidheid in de MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elke tel wordt gekwantiseerd naar zestienden of zestiendentriolen, afhankelijk van wat beter past. Noten die meer dan een tweeëndertigste worden verplaatst, staan in het rapport."
+    },
+    {
+      "text": "Nootlengtes worden met de grootste notenwaarden geschreven, waar nodig overgebonden over tellen en maatstrepen."
+    },
+    {
+      "text": "Een bestand zonder toonsoort wordt in C-majeur geschreven. De MusicXML-export benoemt alle zwarte toetsen met kruisen, bijvoorbeeld ais voor bes."
+    },
+    {
+      "text": "Basdrum, snare en hi-hat van het drumkanaal worden als noten geschreven. Andere drums worden niet geïmporteerd."
+    },
+    {
+      "text": "Sleutels, waardestrepen en stokrichtingen worden door het notatieprogramma gekozen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kwantiseren: wat de app met vrije timing doet",
+      "paragraphs": [
+        "Op een keyboard gespeelde noten vallen zelden precies op de tel. Voor elke kwartnoottel meet de importeur de afstand van de noten tot een zestiendenraster en een zestiendentriolenraster. Het best passende raster wordt gebruikt, met gewone verdeling bij gelijke score. Daarna worden begin en einde van elke noot op dat raster gezet.",
+        "MIDI-import levert niets fijners dan een zestiende of zestiendentriol op. Snelle loopjes zoals tweeëndertigsten worden op het raster samengevoegd. Een noot die tot nul wordt ingekort, krijgt één rasterstap. Beide worden gemeld."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom toont mijn linkerhandpartij meerdere stemmen?",
+      "a": "Noten die overlappen maar niet tegelijk beginnen en eindigen, kunnen geen stok delen en gaan daarom naar aparte stemmen. Legatospel veroorzaakt vaak zulke overlappingen."
+    },
+    {
+      "q": "Worden de instrumenten overgenomen?",
+      "a": "Elk spoor behoudt zijn naam en eerste instrument en de MusicXML-partij noemt dat instrument. Latere programmawisselingen worden weggelaten."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

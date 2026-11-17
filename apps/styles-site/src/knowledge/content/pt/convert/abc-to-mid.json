@@ -1,0 +1,79 @@
+{
+  "title": "Converta notação ABC em MIDI grátis no navegador | GladOffice",
+  "description": "Transforme ABC em MIDI para tocar no teclado ou sequenciador. Repetições e partes tocam em ordem. No navegador, sem enviar arquivos, grátis.",
+  "h1": "Converta ABC em MIDI",
+  "lead": "Transforme uma música escrita em notação ABC em MIDI. O GladOffice lê, executa com repetições e partes e grava o MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Por que converter ABC em MIDI",
+    "text": "ABC é fácil de digitar e compartilhar, mas teclados, sequenciadores e apps de estudo tocam MIDI. Converter permite ouvir em qualquer velocidade ou carregar em uma estação de trabalho de áudio digital."
+  },
+  "steps": [
+    {
+      "title": "Abra o ABC",
+      "text": "Pressione **Abrir Música e partituras** nesta página, escolha Arquivo › Abrir… e selecione o `.abc`. A primeira música do arquivo abre."
+    },
+    {
+      "title": "Adicione acompanhamento se quiser",
+      "text": "Cifras não soam sozinhas. Para ouvi-las no MIDI, adicione uma faixa de Base sustentada ou Linha de baixo na aba **Faixas**."
+    },
+    {
+      "title": "Exporte MIDI",
+      "text": "Escolha Arquivo › Exportar › MIDI…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Notas, acordes entre colchetes, ligaduras de prolongamento, tercinas e outras quiálteras, notas de ornamento e ritmos desiguais como `>`."
+    },
+    {
+      "text": "Repetições, primeira e segunda casas e ordem de execução das partes da linha `P:` do cabeçalho, expandidas como tocam."
+    },
+    {
+      "text": "Andamento de `Q:`, compasso, tonalidade e mudanças dentro da música."
+    },
+    {
+      "text": "Cada voz `V:` como faixa MIDI própria, com instrumento de `%%MIDI program`. Uma voz em `%%MIDI channel 10` vira faixa de bateria no canal 10."
+    },
+    {
+      "text": "Dinâmicas e acentos como `!f!` e `!>!` como velocidades de ataque das notas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Só a primeira música de um arquivo com várias é convertida."
+    },
+    {
+      "text": "Cifras como `\"Am\"` não são gravadas no MIDI."
+    },
+    {
+      "text": "Letras das linhas `w:` são omitidas do MIDI."
+    },
+    {
+      "text": "Uma voz sem `%%MIDI program` toca como programa 0, piano de cauda acústico, como nos players ABC."
+    },
+    {
+      "text": "Ornamentos de rolo (`~`), marcações de arco e dedilhados são descartados e listados no relatório."
+    },
+    {
+      "text": "Uma voz de percussão que mistura vários instrumentos assume o primeiro deles, e o MIDI grava todos os golpes na tecla desse instrumento. O relatório identifica essas vozes."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meu arquivo tem muitas músicas. Como converto todas?",
+      "a": "O app abre só a primeira. Coloque cada música desejada em um arquivo próprio e converta uma por vez."
+    },
+    {
+      "q": "Posso diminuir o andamento para estudar?",
+      "a": "Sim. Altere o andamento no campo BPM da barra de reprodução antes de exportar, e o MIDI terá o novo andamento."
+    }
+  ],
+  "related": [
+    "convert/abc-to-pdf",
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "formats/abc",
+    "formats/mid"
+  ]
+}

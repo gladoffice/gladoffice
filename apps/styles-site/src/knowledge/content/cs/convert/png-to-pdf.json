@@ -1,0 +1,68 @@
+{
+  "title": "PNG do PDF zdarma a bezztrátově v prohlížeči | GladOffice",
+  "description": "Spoj snímky obrazovky, skeny a diagramy PNG do PDF bez rozmazání JPEG. Jeden obrázek na stránku podle rozměrů nebo na A4 či Letter. Zdarma, bez nahrávání.",
+  "h1": "Převod PNG na PDF",
+  "lead": "Shromáždi snímky obrazovky, diagramy nebo naskenované stránky PNG do jednoho PDF. Obrázky zůstanou bezztrátové.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převádět PNG na PDF",
+    "text": "PNG je obvyklý formát snímků obrazovky, diagramů a stránek uložených skenovacími aplikacemi. Posílat deset souborů PNG je nepraktické; jedno PDF je udrží v pořadí, dobře se tiskne a přijímá se všude, kam se nahrávají dokumenty."
+  },
+  "steps": [
+    {
+      "title": "Otevři Sloučit soubory",
+      "text": "Na této stránce stiskni **Otevřít PDF** a zvol Domů › Sloučit soubory. Otevře se dialog Sloučit soubory do PDF. Pokud otevřené PDF nechceš v novém souboru, odeber ho ze seznamu."
+    },
+    {
+      "title": "Přidej soubory PNG",
+      "text": "Stiskni **Přidat soubory…** nebo přetáhni soubory `.png` do dialogu a přetáhni řádky do požadovaného pořadí."
+    },
+    {
+      "title": "Zvol velikost stránky",
+      "text": "V části Obrázky zvol **Přizpůsobit obrázku**, **A4** nebo **Letter** a pro A4 a Letter nastav okraj."
+    },
+    {
+      "title": "Vytvoř a ulož",
+      "text": "Stiskni **Vytvořit PDF**. PDF se otevře na nové kartě; zvol Soubor › Uložit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý pixel: obrázek se ukládá ze svých pixelů bez komprese JPEG, takže text a čáry ve snímcích obrazovky zůstanou ostré."
+    },
+    {
+      "text": "Plný počet pixelů každého obrázku."
+    },
+    {
+      "text": "Pořadí seznamu, jedna stránka na obrázek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Při volbě **Přizpůsobit obrázku** se velikost stránky počítá s 96 pixely na palec. Rozlišení uložené v PNG se nečte."
+    },
+    {
+      "text": "Při volbě **A4** nebo **Letter** dostane široký obrázek stránku na šířku a přizpůsobí se prostoru uvnitř okrajů."
+    },
+    {
+      "text": "PDF z velkých bezztrátových obrázků může být objemné. Pokud potřebuješ menší soubor, Domů › Komprimovat převzorkuje obrázky na 300, 150 nebo 96 dpi."
+    },
+    {
+      "text": "Text ve snímku obrazovky je součástí obrázku. Převést › Rozpoznat text přidá prohledávatelnou vrstvu."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-png",
+    "convert/webp-to-pdf",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Můžu přidat stránky PNG do existujícího PDF?",
+      "a": "Ano. Otevři PDF, zvol Stránky › Vložit, přidej soubory PNG a vyber jejich umístění. Můžeš také stisknout + mezi dvěma miniaturami stránek."
+    }
+  ]
+}

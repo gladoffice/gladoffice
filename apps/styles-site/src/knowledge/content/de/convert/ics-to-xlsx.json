@@ -1,0 +1,62 @@
+{
+  "title": "ICS kostenlos in Excel XLSX umwandeln | GladOffice",
+  "description": "Exportiere ICS-Termine in Excel: ein Blatt, fette Überschriften, eine Zeile pro Termin, Uhrzeiten in deiner Zeitzone. Kostenlos, ohne Upload und Konto.",
+  "h1": "ICS in Excel umwandeln",
+  "lead": "Wandle eine Kalenderdatei in eine Excel-Arbeitsmappe mit einer Zeile pro Termin um. GladOffice schreibt sie mit einem eigenen kleinen Generator.",
+  "app": "calendar",
+  "why": {
+    "h2": "Warum ICS in Excel umwandeln",
+    "text": "Eine Arbeitsmappe eignet sich zum Teilen eines Zeitplans mit Nutzern anderer Kalender, zum Ergänzen eigener Spalten oder zum Drucken einer Terminliste."
+  },
+  "steps": [
+    {
+      "title": "ICS öffnen",
+      "text": "Klicke hier auf **Kalender & Kontakte öffnen** und wähle die `.ics`-Datei. Klicke auf einen Termin, um seine Details zu prüfen."
+    },
+    {
+      "title": "Als XLSX speichern",
+      "text": "Wähle Datei › Speichern unter, **Excel-Arbeitsmappe (.xlsx)** und den Speicherort. Erst jetzt wird der Arbeitsmappengenerator geladen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ein Blatt namens Termine in deiner Oberflächensprache, mit einer Zeile pro Termin."
+    },
+    {
+      "text": "Die Spalten Titel, Beginn, Ende, Ganztägig, Ort, Beschreibung und Wiederholung, mit fetter Kopfzeile."
+    },
+    {
+      "text": "An den Inhalt angepasste Spalten bis zu einer festen Höchstbreite."
+    },
+    {
+      "text": "Uhrzeiten in deiner Zeitzone, ganztägige Termine als Datum und Wiederholungsregeln in Worten."
+    },
+    {
+      "text": "Mehrzeilige Beschreibungen bleiben in einer Zelle."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alle Zellen sind Text. Datum und Uhrzeit werden als `YYYY-MM-DD HH:mm` geschrieben, nicht als Excel-Datum. Datumsformeln brauchen daher zuerst eine Umwandlung."
+    },
+    {
+      "text": "Ein wiederkehrender Termin ist eine Zeile mit seiner Regel, nicht eine Zeile pro Datum."
+    },
+    {
+      "text": "Organisator, Teilnehmer, Erinnerungen und Aufgaben werden nicht exportiert."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich Termine in Excel nach Datum sortieren?",
+      "a": "Ja. Text im Format `YYYY-MM-DD HH:mm` sortiert sich auch als Klartext chronologisch. Für Datumsberechnungen musst du die Spalte zuerst in Datumswerte umwandeln."
+    }
+  ],
+  "related": [
+    "convert/ics-to-csv",
+    "convert/vcf-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/ics",
+    "formats/xlsx"
+  ]
+}

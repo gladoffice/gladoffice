@@ -1,0 +1,75 @@
+{
+  "title": "WebM gratis naar GIF omzetten, zonder upload | GladOffice",
+  "description": "Zet een WebM-scherm- of browseropname op je apparaat om naar een herhalende GIF. 15 frames per seconde, tot 480 px breed. Gratis, zonder upload of account.",
+  "h1": "WebM naar GIF omzetten",
+  "lead": "Zet een WebM-opname om naar een GIF die overal direct wordt getoond waar een afbeelding past.",
+  "app": "video",
+  "why": {
+    "h2": "Waarom WebM naar GIF omzetten",
+    "text": "Schermrecorders in de browser en de eigen recorder van de browser slaan WebM op. Veel issuetrackers, chatapps en documenteditors tonen een GIF direct in de inhoud, maar een WebM niet."
+  },
+  "steps": [
+    {
+      "title": "Je video openen",
+      "text": "Druk op **Video openen** op deze pagina en kies je `.webm`-bestand."
+    },
+    {
+      "title": "De opname laten meten",
+      "text": "Een WebM van een recorder heeft vaak geen duur in de header. De Video-app bepaalt de duur vóór het afspelen, zodat de tijdlijn en markeringen werken."
+    },
+    {
+      "title": "Het gedeelte markeren",
+      "text": "Druk op **Begin instellen** en **Einde instellen** rond de seconden die je in de GIF wilt."
+    },
+    {
+      "title": "Opslaan als GIF",
+      "text": "Kies Bestand › Opslaan als, selecteer **Geanimeerde GIF (.gif)** bij Opslaan als type en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het gemarkeerde gedeelte, één frame elke 1/15 seconde."
+    },
+    {
+      "text": "De echte timing, ook als de beeldsnelheid van een opname varieert: frames worden op tijd geselecteerd, niet geteld."
+    },
+    {
+      "text": "De afbeeldingsgrootte, tot 480 px breed."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transparante gebieden van een WebM met alfakanaal blijven niet transparant; de GIF heeft geen transparante kleur."
+    },
+    {
+      "text": "Een opname breder dan 480 px wordt verkleind: 1280 × 720 wordt 480 × 270."
+    },
+    {
+      "text": "Elk frame heeft maximaal 256 kleuren."
+    },
+    {
+      "text": "Het geluid wordt weggelaten en de GIF herhaalt eindeloos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF of MP4",
+      "paragraphs": [
+        "Een GIF is groter dan dezelfde clip als video en heeft geen geluid. Als de bestemming video accepteert, geeft [WebM naar MP4](convert/webm-to-mp4) een kleiner bestand. Kies GIF voor korte stille loops die als afbeelding moeten verschijnen."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "formats/webm",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Werkt het in elke browser?",
+      "a": "Ja, in elke browser die de WebM afspeelt. Geanimeerde GIF heeft geen video-encoder van de browser nodig en staat daarom altijd in Opslaan als."
+    }
+  ]
+}

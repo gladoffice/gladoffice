@@ -1,0 +1,60 @@
+{
+  "title": "Tukar WOFF2 kepada TTF percuma untuk memasang fon | GladOffice",
+  "description": "Tukar fon web WOFF2 kepada TTF atau OTF yang boleh dipasang pada Windows, macOS atau Linux. Dinyahkod dalam pelayar. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar WOFF2 kepada TTF",
+  "lead": "Ekstrak fon web WOFF2 kepada fon desktop di dalamnya supaya anda boleh memasang dan menggunakannya dalam program lain.",
+  "app": "font",
+  "why": {
+    "h2": "Mengapa tukar WOFF2 kepada TTF",
+    "text": "Sistem pengendalian tidak memasang WOFF2, dan kebanyakan program desktop tidak boleh menggunakannya. Pengekstrakan memberikan fon TrueType atau OpenType yang boleh dipasang komputer."
+  },
+  "steps": [
+    {
+      "title": "Buka WOFF2 anda",
+      "text": "Tekan **Buka Fon** pada halaman ini, kemudian pilih fail `.woff2`. Penyahkod WOFF2 GladOffice dimuatkan bersamanya, kemudian paparan Maklumat fon dibuka."
+    },
+    {
+      "title": "Simpan sebagai TTF",
+      "text": "Pilih Fail › Simpan Sebagai dan pilih **Fon TrueType (.ttf)**. Jika fon mempunyai garis bentuk CFF, pilihannya ialah **Fon OpenType (.otf)**."
+    },
+    {
+      "title": "Pasang fon",
+      "text": "Pilih tempat simpanan, kemudian pasang fail yang disimpan dengan alat fon sistem anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Garis bentuk setiap glif. Jadual `glyf` dan `loca` yang ditransformasikan dibina semula seperti yang diterangkan spesifikasi WOFF2."
+    },
+    {
+      "text": "Semua jadual lain: nama, lesen, pelarasan jarak pasangan aksara, ciri OpenType, arahan penajaman glif dan data fon boleh ubah."
+    },
+    {
+      "text": "Jenis garis bentuk: fon TrueType memberikan TTF dan fon CFF memberikan OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fail lebih besar kerana TTF tidak dimampatkan."
+    },
+    {
+      "text": "Jadual `glyf` dan `loca` yang dibina semula mungkin mempunyai bait berbeza daripada fon sumber WOFF2, tetapi melukis bentuk yang sama."
+    },
+    {
+      "text": "WOFF2 yang menggunakan transformasi pilihan `hmtx` atau mengandungi koleksi fon tidak boleh dibuka."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Adakah saya dibenarkan memasang fon web?",
+      "a": "Itu bergantung pada lesen fon. Banyak fon sumber terbuka membenarkannya; sesetengah lesen fon web komersial tidak. Aplikasi Fon menunjukkan teks lesen pada paparan Maklumat."
+    }
+  ]
+}

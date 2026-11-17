@@ -1,0 +1,67 @@
+{
+  "title": "Ubah DOCX ke RTF gratis, Word ke Rich Text daring | GladOffice",
+  "description": "Simpan DOCX Word sebagai Rich Text Format untuk program lama, WordPad, atau sistem yang hanya menerima RTF. Di browser, tanpa unggahan atau akun.",
+  "h1": "Ubah DOCX ke RTF",
+  "lead": "Simpan dokumen Word sebagai Rich Text Format, yang diterima hampir setiap pengolah kata dan banyak sistem lama.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah DOCX ke RTF",
+    "text": "Sebagian program lama, sistem manajemen dokumen, serta perangkat lunak medis atau hukum mengimpor RTF tetapi tidak DOCX. WordPad dan TextEdit membuka RTF, dan struktur teks biasanya memudahkan perangkat lunak lain membacanya."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas Word",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.docx` ke jendela."
+    },
+    {
+      "title": "Simpan sebagai Rich Text Format",
+      "text": "Pilih Berkas › Simpan Sebagai…. Pada **Simpan sebagai tipe**, pilih Rich Text Format (.rtf), lalu pilih lokasi penyimpanan. Pada kali pertama, konverter dokumen mengunduh sekitar 35 MB. RTF hanya muncul dalam daftar jika konverter bisa berjalan di browsermu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks beserta font, ukuran, penekanan, warna, pemformatan paragraf, dan tabel, sebagaimana ditulis LibreOffice ke RTF."
+    },
+    {
+      "text": "Gambar, ditulis ke berkas sebagai teks heksadesimal."
+    },
+    {
+      "text": "Berkas RTF standar yang dimulai dengan `{\\rtf` dan bisa dibuka lagi beserta teksnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "RTF sering beberapa kali lebih besar daripada DOCX jika dokumen memiliki gambar, karena RTF tidak mengompresinya."
+    },
+    {
+      "text": "Fitur Word baru yang tidak bisa dijelaskan RTF disederhanakan atau dihilangkan, dan konverter belum mencantumkannya."
+    },
+    {
+      "text": "Berkas Word yang dilindungi kata sandi disimpan sebagai RTF tanpa kata sandi."
+    },
+    {
+      "text": "Makro tidak disimpan: RTF tidak bisa memuatnya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF atau teks biasa",
+      "paragraphs": [
+        "Jika program lain hanya memerlukan kata-kata, [DOCX ke TXT](convert/docx-to-txt) menghasilkan berkas lebih kecil dan tidak memerlukan konverter. Pilih RTF jika font, huruf tebal, dan tabel harus dipertahankan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah Simpan terus menulis RTF setelah konversi?",
+      "a": "Ya. Setelah Simpan Sebagai, tab mengedit berkas RTF, dan setiap Simpan menulis RTF lagi melalui konverter."
+    }
+  ],
+  "related": [
+    "convert/rtf-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-txt",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Tukar MP3 ke FLAC percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar MP3 ke FLAC pada peranti anda. Percuma, tanpa muat naik atau akaun. Ketahui kemampuan dan batas FLAC daripada MP3 serta masa yang sesuai menggunakannya.",
+  "h1": "Tukar MP3 ke FLAC",
+  "lead": "Buat salinan FLAC bagi MP3 untuk program atau pustaka yang hanya menerima FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa menukar MP3 ke FLAC",
+    "text": "Sesetengah pemain, pelayan muzik dan program audio hanya menerima fail tanpa kehilangan data, dan FLAC mengelakkan kehilangan lanjut jika anda mengedit dan menyimpan bunyi berkali-kali. Ia tidak menjadikan bunyi MP3 lebih baik."
+  },
+  "steps": [
+    {
+      "title": "Buka fail MP3 anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mp3`."
+    },
+    {
+      "title": "Simpan sebagai FLAC",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio FLAC, 16-bit (.flac)** dalam Simpan sebagai jenis, dan simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bunyi MP3 tepat seperti yang dinyahkod, tanpa kehilangan lanjut."
+    },
+    {
+      "text": "Kadar sampel MP3."
+    },
+    {
+      "text": "Saluran MP3: mono kekal mono."
+    }
+  ],
+  "changes": [
+    {
+      "text": "FLAC ialah 16-bit dan beberapa kali lebih besar daripada MP3."
+    },
+    {
+      "text": "Perincian yang ditinggalkan oleh pengekod MP3 tidak kembali."
+    },
+    {
+      "text": "Tag ID3 dan kulit album tidak disalin; FLAC hanya mempunyai blok `STREAMINFO`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bila ia sesuai",
+      "paragraphs": [
+        "Tukar ke FLAC apabila program memerlukannya, atau sebagai salinan kerja yang akan anda edit dalam beberapa sesi: menyimpan MP3 semula selepas setiap suntingan menyebabkan sedikit kehilangan setiap kali, tetapi menyimpan FLAC tidak. Untuk fail lebih kecil atau perkongsian, kekalkan MP3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah program mengetahui bahawa FLAC berasal daripada MP3?",
+      "a": "Selalunya, ya. Paparan spektrum biasanya menunjukkan frekuensi tinggi yang dipotong oleh pengekod MP3."
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/flac-to-mp3",
+    "convert/wav-to-flac",
+    "formats/mp3",
+    "formats/flac"
+  ]
+}

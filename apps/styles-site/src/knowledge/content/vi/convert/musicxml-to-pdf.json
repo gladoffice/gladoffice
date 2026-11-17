@@ -1,0 +1,82 @@
+{
+  "title": "Đổi MusicXML sang bản nhạc PDF miễn phí | GladOffice",
+  "description": "In MusicXML hoặc MXL thành PDF không cần cài chương trình soạn nhạc. Bản nhạc dàn trên A4 hoặc Letter trong trình duyệt. Không tải lên.",
+  "h1": "Đổi MusicXML sang PDF",
+  "lead": "Tạo PDF để in từ MusicXML hoặc MXL không cần cài chương trình soạn nhạc. GladOffice dàn lại bản nhạc và ghi trang vectơ.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi MusicXML sang PDF",
+    "text": "Bản nhạc thường chia sẻ dạng MusicXML nhưng để in hoặc gửi nhạc công cần PDF. Không cài chương trình soạn nhạc thì không mở MusicXML được."
+  },
+  "steps": [
+    {
+      "title": "Mở bản nhạc",
+      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.musicxml` hoặc `.mxl`. Với MusicXML mang tên `.xml`, dùng Tệp › Nhập…."
+    },
+    {
+      "title": "Kiểm tra bản nhạc",
+      "text": "Cuộn xem và đọc **Báo cáo chuyển đổi** để biết nội dung bị bỏ. Có thể sửa nốt, tiêu đề hoặc tác giả trước khi in."
+    },
+    {
+      "title": "Xuất PDF",
+      "text": "Chọn Tệp › Xuất › Bản nhạc PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nốt, dấu lặng, bè, dấu nối, chùm nốt và nốt hoa mỹ của mọi phần."
+    },
+    {
+      "text": "Dấu lặp, khung thay đổi lần một và hai, segno, coda, D.C. hoặc D.S. in đúng cách viết."
+    },
+    {
+      "text": "Sắc thái, dấu tăng giảm cường độ, dấu luyến, cách nhấn, hoa mỹ, bàn đạp, mốc tập và từ diễn cảm."
+    },
+    {
+      "text": "Ký hiệu hợp âm trên khuông, lời ca bên dưới cùng gạch nối và đường ngân."
+    },
+    {
+      "text": "Tiêu đề, tác giả từ tệp ở đầu trang 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bố trí mới: không dùng ngắt trang, ngắt hệ khuông, khoảng cách, phông và màu của tệp."
+    },
+    {
+      "text": "Khóa nhạc chọn theo nốt mỗi khuông; ứng dụng vẽ đuôi và nhóm móc."
+    },
+    {
+      "text": "Nốt viết theo giọng nên cách viết đồng âm như Sol giáng trong giọng thăng in thành Fa thăng."
+    },
+    {
+      "text": "Ngón bấm, vuốt nốt và vài hoa mỹ hiếm bị bỏ; báo cáo nêu vị trí."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khổ trang và cỡ khuông",
+      "paragraphs": [
+        "Trang A4 hoặc Letter theo khu vực trình duyệt, lề 15 mm, số trang ở chân. Hệ khuông không tách giữa hai trang.",
+        "Giai điệu, bản giai điệu kèm hợp âm hoặc phần piano một hay hai khuông dùng khuông khoảng 5.3 mm. Tổng phổ lớn dùng khoảng 3.7 mm, gần bản in tổng phổ, nên bài sáu khuông 114 ô nhịp vừa sáu trang Letter."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể in riêng một phần từ tổng phổ không?",
+      "a": "Xóa rãnh khác ở thẻ **Rãnh**, xuất PDF rồi hoàn tác để khôi phục."
+    },
+    {
+      "q": "Chữ trong PDF có tìm được không?",
+      "a": "Tiêu đề, tác giả, tên khuông và chữ khác là văn bản thật tìm, sao chép được. Ký hiệu nhạc vẽ dạng vectơ nên PDF không cần phông nhạc."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

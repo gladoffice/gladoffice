@@ -1,0 +1,114 @@
+{
+  "title": "Návrhy plakátů, příspěvků a letáků zdarma | GladOffice",
+  "description": "Navrhuj příspěvky, letáky, plakáty, životopisy a pozvánky ze šablon v prohlížeči. Exportuj PNG, JPG, PDF, SVG nebo video. Bez nahrávání a účtu.",
+  "h1": "Navrhuj příspěvky, plakáty a letáky v prohlížeči",
+  "lead": "Začni šablonou nebo prázdnou stránkou, vlož text, obrázky, tvary a grafy a exportuj obrázek, PDF, SVG nebo video.",
+  "fan": [
+    "svg",
+    "png",
+    "glad",
+    "jpg",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exportuje",
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 nebo WebM), animovaný GIF, PowerPoint (`.pptx`) a Word (`.docx`) přes Soubor › Exportovat návrh nebo tlačítko **Exportovat**"
+    },
+    {
+      "label": "Velikost obrázku",
+      "text": "1×, 2× nebo 3× velikost stránky; PNG může mít průhledné pozadí"
+    },
+    {
+      "label": "Šablony",
+      "text": "Hotové šablony pro příspěvky, příběhy, letáky, plakáty, životopisy, loga, pozvánky, přání a další; karta Návrh na úvodní stránce ukazuje jejich počet"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Šablony v každém jazyce",
+      "text": "Hledej šablony podle tématu, příležitosti nebo stylu v kterémkoli z 21 jazyků rozhraní. Šablona použitá na návrh zachová tvůj vlastní text a obrázky."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Změň velikost na libovolnou",
+      "text": "Soubor › Změnit velikost návrhu převede stránku na jiný rozměr, například čtvercový příspěvek na příběh."
+    },
+    {
+      "glyph": "table",
+      "title": "Hromadné vytváření z tabulky",
+      "text": "Do stránky napiš pole jako `{{Name}}`, vlož nebo načti CSV a získáš jednu vyplněnou stránku na řádek, až pro 500 řádků. Hodí se pro jmenovky, osvědčení a přání."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Odstraň pozadí obrázku",
+      "text": "**Odstranit pozadí** na panelu nástrojů obrázku nebo v nabídce pravého tlačítka vyřízne objekt z fotografie přímo na tvém zařízení."
+    },
+    {
+      "glyph": "images",
+      "title": "Knihovna obrázků, ikony a QR kódy",
+      "text": "Nahraď obrázek z vestavěné knihovny, přidej ikony nebo QR kód s odkazem či textem."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Grafy a tabulky",
+      "text": "Vkládej grafy a tabulky a měň čísla grafu pomocí **Upravit data**."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animace a video",
+      "text": "Animuj prvky a potom exportuj návrh jako video MP4 či WebM nebo animovaný GIF, v 720p, 1080p nebo ve vlastní velikosti stránky."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Kresli a upravuj tvary",
+      "text": "Kresli perem nebo zvýrazňovačem a měň výplně, obrysy, stíny, přechody a textury."
+    },
+    {
+      "glyph": "layers",
+      "title": "Vrstvy a skupiny",
+      "text": "Panel Vrstvy vypisuje všechny prvky. Seskupuj, odděluj skupiny a vybírej uvnitř nich."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Upravitelný export SVG",
+      "text": "Export SVG zapisuje tvary jako cesty a text jako skutečný text."
+    },
+    {
+      "glyph": "type",
+      "title": "Písma na každém počítači",
+      "text": "Seznam písem obsahuje písma GladOffice poskytovaná z našeho webu a písma na tvém zařízení. Šablony používají jen písma GladOffice, takže návrh vypadá stejně na každém počítači."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ukládání a export",
+      "paragraphs": [
+        "Každá stránka se změní na jednu stránku PDF v měřítku 144 pixelů na palec. Pokud lze písmo vložit, text zůstane skutečným, označitelným textem ve vlastním písmu; jinak je součástí obrázku stránky a upozornění uvede název písma. Odkazy zůstanou klikatelné.",
+        "Exporty HTML a SVG vkládají potřebné soubory písem."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu šablony používat komerčně?",
+      "a": "Ano. Díla vytvořená ze šablon, obrázků a ikon GladOffice nevyžadují uvedení autora, a to ani při komerčním použití."
+    },
+    {
+      "q": "Mohu návrh zkopírovat jako obrázek?",
+      "a": "Ano. Dialog Exportovat nabízí pro PNG a JPG **Kopírovat tuto stránku jako obrázek**, takže ji můžeš vložit do jiné aplikace."
+    },
+    {
+      "q": "Mohu exportovat všechny stránky najednou?",
+      "a": "Ano. V části Stránky zvol **Všechny**. PDF obsahuje všechny stránky; PNG a JPG se stáhnou jako ZIP s očíslovanými obrázky a SVG jako ZIP se stránkami."
+    }
+  ],
+  "related": [
+    "apps/site",
+    "apps/slides",
+    "apps/image",
+    "apps/svg",
+    "apps/movie"
+  ]
+}

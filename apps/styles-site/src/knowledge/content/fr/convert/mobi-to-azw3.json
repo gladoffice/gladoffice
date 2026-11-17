@@ -1,0 +1,64 @@
+{
+  "title": "Convertir MOBI en AZW3 pour Kindle gratuitement | GladOffice",
+  "description": "Convertissez vos anciens livres MOBI en AZW3, format Kindle plus récent, dans votre navigateur. Chapitres, sommaire et couverture gardés. Gratuit, sans compte.",
+  "h1": "Convertir MOBI en AZW3",
+  "lead": "Transformez un ancien livre MOBI en AZW3, format Kindle plus récent, puis copiez-le sur votre Kindle par câble.",
+  "app": "ebook",
+  "why": {
+    "h2": "Pourquoi convertir MOBI en AZW3",
+    "text": "MOBI est l’ancien format Kindle à HTML simple. AZW3 (KF8), utilisé par les Kindle depuis 2011, accepte davantage de styles."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre MOBI",
+      "text": "Appuyez sur **Ouvrir Livre numérique** sur cette page, puis choisissez le `.mobi` ou déposez-le dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Enregistrez au format AZW3",
+      "text": "Choisissez Fichier › Enregistrer sous, puis **Livre numérique Kindle (.azw3)**."
+    },
+    {
+      "title": "Copiez-le sur le Kindle",
+      "text": "Connectez le Kindle à votre ordinateur par USB et copiez-y le `.azw3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les chapitres, le texte et les images."
+    },
+    {
+      "text": "La table des matières et les liens entre chapitres."
+    },
+    {
+      "text": "La couverture, le titre, les auteurs, l’éditeur, la description, la date et la langue."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le livre est reconstruit selon la structure KF8 : chapitres séparés avec index et texte en enregistrements compressés de 4096 octets."
+    },
+    {
+      "text": "Si le MOBI contient déjà une partie KF8, c’est elle qui est convertie."
+    },
+    {
+      "text": "Les images autres que JPEG, PNG, GIF et SVG, par exemple BMP, sont redessinées en PNG."
+    },
+    {
+      "text": "Les en-têtes déclarent le fichier comme livre, avec le type de document `EBOK`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je convertir un MOBI avec DRM ?",
+      "a": "Non. Un MOBI dont le type de chiffrement n’est pas 0 est refusé à l’ouverture, et GladOffice ne supprime pas les DRM."
+    }
+  ],
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
+}

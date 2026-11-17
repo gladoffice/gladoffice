@@ -1,0 +1,74 @@
+{
+  "title": "PDF gratis naar PNG, scherpe afbeeldingen | GladOffice",
+  "description": "Sla PDF-pagina's op als verliesvrije PNG met scherpe tekst, op 72, 150 of 300 dpi. Kies pagina's; meerdere komen als ZIP. Gratis, in je browser, zonder upload.",
+  "h1": "PDF naar PNG omzetten",
+  "lead": "Zet PDF-pagina's om naar PNG-afbeeldingen met scherpe tekst en lijnen voor documentatie, dia's of ontwerpwerk.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom PDF naar PNG omzetten",
+    "text": "PNG is verliesvrij: tekst, dunne lijnen en diagrammen blijven scherp zonder vervaging langs de randen. Daardoor is het een betere keuze dan JPG voor tekstpagina's, grafieken, plattegronden en schermafbeeldingen."
+  },
+  "steps": [
+    {
+      "title": "Je PDF openen",
+      "text": "Druk op **PDF openen** op deze pagina, kies vervolgens **PDF openen** of sleep het `.pdf`-bestand op het venster."
+    },
+    {
+      "title": "Omzetten › Naar afbeeldingen kiezen",
+      "text": "Het dialoogvenster Omzetten naar afbeeldingen opent met **PNG** al geselecteerd."
+    },
+    {
+      "title": "Een resolutie en de pagina's kiezen",
+      "text": "Kies 72, 150 of 300 dpi. Kies bij Pagina's Alle, Huidige pagina, Geselecteerd of een Bereik zoals `2-4`."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren** en kies waar je wilt opslaan. Eén pagina wordt opgeslagen als `<name>-<page>.png`; meerdere pagina's worden opgeslagen als `<name>-images.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pixel precies zoals getekend: PNG voegt geen compressievervaging toe."
+    },
+    {
+      "text": "Tekst, afbeeldingen, tekeningen, opmerkingen, stempels en ingevulde formuliervelden, zoals de pagina wordt afgedrukt."
+    },
+    {
+      "text": "De verhoudingen van de pagina op de gekozen resolutie. Een Letter-pagina op 300 dpi is 2550 × 3300 pixels."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG-bestanden van volledige pagina's zijn groter dan JPG-bestanden, vooral bij pagina's met foto's."
+    },
+    {
+      "text": "De pagina-achtergrond is wit, niet transparant, ook waar de PDF-pagina geen vulling heeft."
+    },
+    {
+      "text": "Tekst in de afbeelding kan niet meer worden geselecteerd of doorzocht."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pagina-afbeeldingen of de afbeeldingen erin",
+      "paragraphs": [
+        "Naar afbeeldingen tekent hele pagina's. Kies Omzetten › Afbeeldingen extraheren als je alleen de foto's en illustraties in de PDF wilt. Het slaat elke afbeelding op in haar eigen formaat (JPEG-foto's ongewijzigd, andere afbeeldingen als PNG), kan kleine pictogrammen overslaan en bewaart één kopie van herhaalde afbeeldingen. Je kunt daar ook **Alles naar PNG omzetten** kiezen.",
+        "Om één afbeelding te kopiëren, kies je het gereedschap Selecteren, klik je op de afbeelding en kies je **Afbeelding kopiëren** of **Afbeelding opslaan als…** in het menu ervan."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Welke resolutie moet ik kiezen om af te drukken?",
+      "a": "Kies 300 dpi. 150 dpi, de standaard, is voldoende voor schermen en 72 dpi geeft kleine voorbeelden."
+    }
+  ]
+}

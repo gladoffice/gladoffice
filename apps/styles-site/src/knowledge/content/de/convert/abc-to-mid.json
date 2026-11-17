@@ -1,0 +1,79 @@
+{
+  "title": "ABC-Notation kostenlos in MIDI umwandeln | GladOffice",
+  "description": "Wandle ein ABC-Stück in MIDI für Keyboard oder Sequenzer um. Wiederholungen und Teile spielen in der richtigen Reihenfolge. Im Browser, kostenlos, ohne Upload.",
+  "h1": "ABC in MIDI umwandeln",
+  "lead": "Wandle ein Stück in ABC-Notation in eine MIDI-Datei um. GladOffice liest das Stück, spielt es mit Wiederholungen und Teilen durch und schreibt die MIDI-Datei.",
+  "app": "music",
+  "why": {
+    "h2": "Warum ABC in MIDI umwandeln",
+    "text": "ABC lässt sich leicht eingeben und teilen; Keyboards, Sequenzer und Übungs-Apps spielen jedoch MIDI. So kannst du ein Stück in jedem Tempo hören oder in eine digitale Audioworkstation laden."
+  },
+  "steps": [
+    {
+      "title": "ABC-Datei öffnen",
+      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle dann Datei › Öffnen… und die `.abc`-Datei. Das erste Stück der Datei wird geöffnet."
+    },
+    {
+      "title": "Bei Bedarf Begleitung hinzufügen",
+      "text": "Akkordsymbole erklingen nicht von selbst. Füge im Reiter **Spuren** eine Pad- oder Basslinienspur hinzu, um sie in der MIDI-Datei zu hören."
+    },
+    {
+      "title": "MIDI exportieren",
+      "text": "Wähle Datei › Exportieren › MIDI…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noten, Akkorde in Klammern, Haltebögen, Triolen und andere N-tolen, Vorschläge und gebrochene Rhythmen wie `>`."
+    },
+    {
+      "text": "Wiederholungen, erste und zweite Klammern sowie die Abspielreihenfolge aus der Kopfzeile `P:`, entsprechend der Wiedergabe ausgeschrieben."
+    },
+    {
+      "text": "Das Tempo aus `Q:`, Taktart, Tonart und Änderungen innerhalb des Stücks."
+    },
+    {
+      "text": "Jede `V:`-Stimme als eigene MIDI-Spur mit dem Instrument aus `%%MIDI program`. Eine Stimme auf `%%MIDI channel 10` wird zur Schlagzeugspur auf Kanal 10."
+    },
+    {
+      "text": "Dynamik und Akzente wie `!f!` und `!>!` als Anschlagstärken."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bei Dateien mit mehreren Stücken wird nur das erste umgewandelt."
+    },
+    {
+      "text": "Akkordsymbole wie `\"Am\"` werden nicht in die MIDI-Datei geschrieben."
+    },
+    {
+      "text": "Liedtext aus `w:`-Zeilen wird in der MIDI-Datei weggelassen."
+    },
+    {
+      "text": "Eine Stimme ohne `%%MIDI program` verwendet wie andere ABC-Player Programm 0, den akustischen Konzertflügel."
+    },
+    {
+      "text": "Roll-Verzierungen (`~`), Bogenstrichzeichen und Fingersätze entfallen und werden im Umwandlungsbericht aufgeführt."
+    },
+    {
+      "text": "Eine Schlagzeugstimme mit mehreren Trommeln übernimmt das Instrument der ersten Trommel; die MIDI-Datei schreibt alle Schläge auf deren Taste. Der Umwandlungsbericht nennt solche Stimmen."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Meine Datei enthält viele Stücke. Wie wandle ich alle um?",
+      "a": "Die App öffnet nur das erste Stück. Lege jedes gewünschte Stück in einer eigenen Datei ab und wandle sie einzeln um."
+    },
+    {
+      "q": "Kann ich das Stück zum Üben verlangsamen?",
+      "a": "Ja. Ändere vor dem Export das Tempo im BPM-Feld der Wiedergabeleiste. Die MIDI-Datei übernimmt das neue Tempo."
+    }
+  ],
+  "related": [
+    "convert/abc-to-pdf",
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "formats/abc",
+    "formats/mid"
+  ]
+}

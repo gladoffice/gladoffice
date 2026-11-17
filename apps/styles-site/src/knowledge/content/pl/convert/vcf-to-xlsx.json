@@ -1,0 +1,59 @@
+{
+  "title": "Kontakty VCF na Excel (XLSX) za darmo | GladOffice",
+  "description": "Eksportuj kontakty vCard do skoroszytu Excela, wiersz na kontakt. Telefony pozostają tekstem, z zerami wiodącymi i plusami. Za darmo, w przeglądarce.",
+  "h1": "Konwersja VCF na Excel",
+  "lead": "Zamień plik kontaktów w skoroszyt Excela z jednym wierszem na kontakt i pogrubionymi nagłówkami. GladOffice zapisuje skoroszyt.",
+  "app": "calendar",
+  "why": {
+    "h2": "Po co konwertować VCF na Excel",
+    "text": "W skoroszycie możesz przejrzeć całą książkę adresową naraz, znaleźć duplikaty, dodać kolumny i udostępnić listę osobom nieużywającym twojego programu do kontaktów."
+  },
+  "steps": [
+    {
+      "title": "Otwórz VCF",
+      "text": "Naciśnij **Otwórz Kalendarz i kontakty** na tej stronie, a następnie wybierz plik `.vcf` wyeksportowany z telefonu lub programu do kontaktów."
+    },
+    {
+      "title": "Zapisz jako XLSX",
+      "text": "Wybierz Plik › Zapisz jako, wskaż **Skoroszyt programu Excel (.xlsx)** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden arkusz o nazwie Kontakty, w języku interfejsu, z jednym wierszem na wizytówkę."
+    },
+    {
+      "text": "Kolumny Nazwa, Organizacja, Stanowisko, Telefony, E-maile, Adresy, Urodziny i Notatka, z pogrubionym wierszem nagłówków."
+    },
+    {
+      "text": "Numery telefonów jako tekst, więc zera wiodące i plusy pozostają w zapisanej postaci."
+    },
+    {
+      "text": "Wielowierszowe notatki w jednej komórce oraz znaki takie jak `<` i `&` w nazwach."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kilka telefonów, e-maili lub adresów jednego kontaktu trafia do wspólnej komórki, rozdzielonych średnikami, bez określenia ich typów."
+    },
+    {
+      "text": "Zdjęć i witryn kontaktów nie ma w skoroszycie."
+    },
+    {
+      "text": "Urodziny są tekstem w postaci zapisanej w wizytówce, a nie datami Excela."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Ile kontaktów może zawierać jeden plik?",
+      "a": "GladOffice nie ogranicza liczby wizytówek; każda staje się wierszem."
+    }
+  ]
+}

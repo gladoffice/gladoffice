@@ -1,0 +1,58 @@
+{
+  "title": "Converti PNG in TIFF gratis e senza perdita | GladOffice",
+  "description": "Converti PNG in TIFF non compresso per stampa e archivi sul tuo dispositivo. Senza perdita, trasparenza conservata, senza account. Dimensioni e risposte.",
+  "h1": "Converti PNG in TIFF",
+  "lead": "Crea un TIFF da un PNG quando una tipografia, un editore o un archivio richiede TIFF. L'app Immagine lo scrive senza perdita.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire PNG in TIFF",
+    "text": "Tipografie, editori, fax e archivi documentali chiedono spesso TIFF, un formato senza perdita letto dai loro strumenti da decenni. Convertire da PNG conserva ogni pixel, quindi nulla va perso nel passaggio."
+  },
+  "steps": [
+    {
+      "title": "Apri il PNG",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.png`."
+    },
+    {
+      "title": "Salva come TIFF",
+      "text": "Scegli File › Salva con nome…, seleziona **Immagine TIFF (.tif)** in **Tipo file** e scegli dove salvarlo. Il modulo TIFF si carica la prima volta."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni pixel esattamente: il TIFF è non compresso e senza perdita."
+    },
+    {
+      "text": "La trasparenza, memorizzata come canale alfa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il TIFF non è compresso, con 4 byte per pixel, quindi è molto più grande del PNG. Un'immagine 3000 × 2000 diventa circa 24 MB."
+    },
+    {
+      "text": "Il file viene scritto a 8 bit per canale; un PNG a 16 bit viene ridotto a 8."
+    },
+    {
+      "text": "I livelli vengono uniti in una sola immagine. Usa PSD per conservarli."
+    },
+    {
+      "text": "Il TIFF indica sempre 72 dpi, qualunque fosse il PNG; imposta le dimensioni di stampa nel programma di stampa o impaginazione."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Metodo colore per la stampa",
+      "paragraphs": [
+        "Il TIFF è RGB con trasparenza. Alcune tipografie richiedono CMYK; l'app Immagine non scrive CMYK, quindi i colori vengono convertiti dalla tipografia o dal programma di impaginazione."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/tiff-to-jpg",
+    "convert/png-to-psd",
+    "formats/png",
+    "formats/tiff"
+  ]
+}

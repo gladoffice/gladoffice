@@ -1,0 +1,61 @@
+{
+  "title": "Đổi WAV sang M4A (AAC) miễn phí, không tải lên | GladOffice",
+  "description": "Đổi WAV sang M4A với AAC ở 192 kbit/s trên thiết bị, trong trình duyệt mã hóa được AAC. Miễn phí, không tải lên hay tài khoản. Nội dung giữ lại và thay đổi.",
+  "h1": "Đổi WAV sang M4A",
+  "lead": "Nén WAV thành tệp AAC nhỏ trong vùng chứa M4A, định dạng của Apple Music và nhiều điện thoại. Trình duyệt thực hiện mã hóa.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao nên đổi WAV sang M4A",
+    "text": "AAC nghe hay hơn MP3 ở cùng tốc độ bit, và M4A là định dạng thông thường trên thiết bị Apple. WAV nhỏ hơn vài lần khi thành M4A."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp WAV",
+      "text": "Nhấn **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.wav`."
+    },
+    {
+      "title": "Lưu thành M4A",
+      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh M4A, AAC (.m4a)** dưới Lưu dưới dạng rồi lưu. Nếu M4A không có trong danh sách, trình duyệt của bạn không mã hóa được AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ thời lượng, kèm danh sách chỉnh sửa yêu cầu trình phát bỏ qua các mẫu khởi động của bộ mã hóa."
+    },
+    {
+      "text": "Tần số lấy mẫu 44.1 hoặc 48 kHz."
+    },
+    {
+      "text": "Mono vẫn là mono và stereo vẫn là stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC mất dữ liệu. WAV được mã hóa thành AAC-LC ở 192 kbit/s."
+    },
+    {
+      "text": "Tần số lấy mẫu khác, như 96 kHz hoặc 22.05 kHz, được lấy mẫu lại về 48 kHz."
+    },
+    {
+      "text": "WAV có hơn hai kênh chỉ giữ hai kênh đầu."
+    },
+    {
+      "text": "Độ sâu bit của WAV không được chuyển sang; AAC không có độ sâu bit riêng."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Trình duyệt nào lưu được M4A",
+      "paragraphs": [
+        "Ứng dụng Âm thanh yêu cầu bộ mã hóa WebCodecs của trình duyệt mã hóa AAC rồi tự ghi vùng chứa M4A, với mô tả rãnh trước âm thanh để phát ngay. Firefox không có bộ mã hóa AAC và không cung cấp M4A. Khi thiếu M4A, MP3 là lựa chọn gần nhất."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-m4a",
+    "convert/m4a-to-wav",
+    "formats/wav",
+    "formats/m4a"
+  ]
+}

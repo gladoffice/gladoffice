@@ -1,0 +1,84 @@
+{
+  "title": "Ubah IPYNB ke HTML gratis, tanpa Jupyter | GladOffice",
+  "description": "Jadikan notebook Jupyter satu halaman HTML yang terbuka di browser apa pun, dengan grafik dan tabel di dalamnya. Tanpa Jupyter, Python, unggahan, atau akun.",
+  "h1": "Ubah IPYNB ke HTML",
+  "lead": "Jadikan notebook Jupyter sebagai halaman web yang bisa dibuka siapa pun. Grafik disimpan di dalam halaman, sehingga berupa satu berkas yang bisa kamu kirim.",
+  "app": "notebook",
+  "why": {
+    "h2": "Mengapa mengubah notebook ke HTML",
+    "text": "Untuk membaca `.ipynb`, orang memerlukan Jupyter atau program notebook lain. Halaman HTML terbuka di setiap browser, di komputer atau ponsel apa pun, dan menampilkan teks, kode, serta hasil dalam urutan yang sama."
+  },
+  "steps": [
+    {
+      "title": "Pilih notebook kamu",
+      "text": "Tekan **Buka Notebook** di halaman ini, lalu pilih berkas `.ipynb`. Kamu juga bisa menjatuhkannya ke jendela GladOffice kapan saja."
+    },
+    {
+      "title": "Simpan sebagai halaman web",
+      "text": "Pilih Berkas › Simpan Sebagai, lalu **Halaman Web (.html)** dalam daftar Simpan sebagai tipe."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Halaman diberi nama sesuai notebook. Notebook sendiri tidak diubah, dan tabnya tetap terbuka."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap sel berurutan, dengan label `In [n]:` dan `Out[n]:`."
+    },
+    {
+      "text": "Sel Markdown sebagai teks berformat, beserta gambar terlampirnya."
+    },
+    {
+      "text": "Kode berwarna untuk notebook Python, JavaScript, dan TypeScript."
+    },
+    {
+      "text": "Keluaran PNG, JPEG, GIF, dan SVG, disimpan di dalam halaman."
+    },
+    {
+      "text": "Keluaran HTML seperti tabel data, dibersihkan dan ditempatkan di halaman."
+    },
+    {
+      "text": "Jejak balik kesalahan dengan warna terminalnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Widget interaktif dan keluaran JavaScript tidak berfungsi. Hanya bentuk teks biasanya yang muncul, jika ada."
+    },
+    {
+      "text": "Halaman tidak menjalankan skrip dan tidak memuat apa pun dari situs lain. Gambar yang ditautkan sel Markdown dari web tidak disertakan."
+    },
+    {
+      "text": "Rumus LaTeX tampil sebagai teks sumbernya."
+    },
+    {
+      "text": "Halaman memiliki tampilan terang sendiri, sama apa pun tema yang kamu pakai di GladOffice. Pada layar sempit, label berpindah ke atas kode."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Satu berkas, aman dikirim",
+      "paragraphs": [
+        "Halaman memuat gambarnya sebagai data di dalam berkas HTML, sehingga tidak ada folder gambar yang harus disimpan di sampingnya. Halaman juga memuat kebijakan konten yang melarang skrip dan permintaan ke luar. Penerima melihat hasil tanpa menjalankan apa pun."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah HTML menampilkan keluaran jika notebook belum pernah dijalankan?",
+      "a": "Tidak. Konverter tidak menjalankan kode, sehingga sel tanpa keluaran tersimpan tidak memiliki keluaran di halaman. Jalankan notebook dan simpan di Jupyter dahulu jika memerlukan hasilnya."
+    },
+    {
+      "q": "Bisakah saya menyembunyikan kode dalam HTML?",
+      "a": "Belum saat ini. Halaman selalu menampilkan sel kode beserta keluarannya."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-pdf",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/html",
+    "apps/notebook"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Convertir XLS en XLSX gratuit, styles conservés | GladOffice",
+  "description": "Convertissez Excel 97-2003 .xls en .xlsx dans votre navigateur. Styles, cellules fusionnées et largeurs conservés. Gratuit, sans envoi, utilisable hors ligne.",
+  "h1": "Convertir XLS en XLSX",
+  "lead": "Passez un ancien classeur Excel 97–2003 au format actuel. La conversion utilise LibreOffice compilé pour le web.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir XLS en XLSX",
+    "text": "Le format `.xls` est limité à 65,536 lignes et 256 colonnes et ne peut pas contenir les fonctions Excel récentes. XLSX contient un million de lignes, est une norme ouverte et est lu plus fiablement par les autres programmes et services en ligne."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier XLS",
+      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xls` dans la fenêtre. La première fois, l’application télécharge le convertisseur de feuilles de calcul (environ 35 Mo) et affiche sa progression."
+    },
+    {
+      "title": "Choisissez Enregistrer sous",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans la liste **Type**, sélectionnez Classeur Excel (.xlsx)."
+    },
+    {
+      "title": "Enregistrez le nouveau fichier",
+      "text": "Choisissez où l’enregistrer. L’onglet se rouvre sur le `.xlsx`, et les enregistrements suivants gardent ce format."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les feuilles avec leurs valeurs et formules."
+    },
+    {
+      "text": "Les styles de cellule comme le texte gras et les remplissages, les cellules fusionnées et largeurs de colonne, car LibreOffice lit le fichier."
+    },
+    {
+      "text": "Vos modifications : vous pouvez modifier le classeur avant de l’enregistrer en `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les macros VBA du `.xls` ne sont pas conservées, car un `.xlsx` ne peut pas contenir de macros."
+    },
+    {
+      "text": "Le convertisseur ne répertorie pas encore les éléments non conservés : vérifiez donc les graphiques et mises en forme inhabituelles après conversion."
+    },
+    {
+      "text": "Si le convertisseur ne peut pas s’exécuter, le fichier s’ouvre comme nouveau `.xlsx` avec uniquement les valeurs, formules et formats de date, sans ses styles."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "À propos du convertisseur",
+      "paragraphs": [
+        "Les anciens formats Office passent par LibreOffice compilé en WebAssembly, fourni par le site de GladOffice et exécuté dans un cadre masqué de votre navigateur. Il est téléchargé au premier besoin, conservé par le navigateur et fonctionne ensuite hors ligne. L’installation hors ligne complète le télécharge à l’avance.",
+        "Une zone au-dessus de la feuille affiche le téléchargement et la conversion. Appuyez sur Annuler pour l’arrêter."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xls-to-csv",
+    "convert/xlsx-to-xls",
+    "convert/ods-to-xlsx",
+    "convert/xlsb-to-xlsx",
+    "formats/xls"
+  ],
+  "faq": [
+    {
+      "q": "Le fichier s’ouvrira-t-il dans Excel actuel après conversion ?",
+      "a": "Oui. Chaque classeur enregistré passe par un contrôle de compatibilité qui corrige les éléments qu’Excel refuserait ou réparerait."
+    }
+  ]
+}

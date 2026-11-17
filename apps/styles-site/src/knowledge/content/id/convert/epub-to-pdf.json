@@ -1,0 +1,74 @@
+{
+  "title": "Ubah EPUB ke PDF gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah buku EPUB ke PDF di perangkatmu: halaman A5, teks bisa dipilih, setiap bab di halaman baru. Gratis, tanpa unggahan atau akun, bisa luring.",
+  "h1": "Ubah EPUB ke PDF",
+  "lead": "Jadikan EPUB sebagai PDF dengan halaman A5 tetap yang dicetak dan terbuka sama di mana saja. Teks tetap berupa teks asli yang bisa kamu pilih dan cari.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa mengubah EPUB ke PDF",
+    "text": "EPUB mengalir ulang agar sesuai dengan setiap layar, sehingga tidak memiliki halaman tetap. PDF memiliki halaman tetap yang terlihat sama di setiap penampil dan di kertas, serta terbuka di perangkat tanpa pembaca buku elektronik."
+  },
+  "steps": [
+    {
+      "title": "Pilih EPUB kamu",
+      "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.epub`, atau jatuhkan ke jendela GladOffice."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Dokumen PDF (.pdf)**. Halaman ditata satu demi satu; buku panjang memerlukan sedikit waktu."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Simpan PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Semua bab berurutan, masing-masing dimulai di halaman baru."
+    },
+    {
+      "text": "Kata-kata sebagai teks asli yang bisa kamu pilih, salin, dan cari."
+    },
+    {
+      "text": "Judul bagian, paragraf, daftar, tabel, huruf tebal dan miring."
+    },
+    {
+      "text": "Gambar dalam buku."
+    },
+    {
+      "text": "Judul, penulis, dan bahasa dalam properti dokumen PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman memakai A5 (148 × 210 mm), teks hitam di atas putih dalam font Carlito. Font dan lembar gaya milik buku tidak dipakai."
+    },
+    {
+      "text": "Paragraf atau gambar berpindah utuh ke halaman berikutnya alih-alih terpisah, kecuali lebih tinggi daripada satu halaman."
+    },
+    {
+      "text": "Setiap halaman disimpan sebagai gambar (sekitar 192 dpi, JPEG) dengan teks di atasnya, sehingga PDF lebih besar daripada EPUB."
+    },
+    {
+      "text": "Daftar isi tidak menjadi markah PDF, dan tautan tidak bisa diklik dalam PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa PDF lebih besar daripada EPUB?",
+      "a": "Setiap halaman juga disimpan sebagai gambar agar terlihat persis seperti tata letaknya. [Aplikasi PDF](apps/pdf) bisa memperkecil berkas dengan Kompres."
+    },
+    {
+      "q": "Apakah buku EPUB dengan DRM bisa dikonversi?",
+      "a": "Tidak. Buku terlindungi ditolak saat dibuka, sehingga tidak bisa dikonversi."
+    }
+  ],
+  "related": [
+    "convert/epub-to-docx",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/epub",
+    "formats/pdf"
+  ]
+}

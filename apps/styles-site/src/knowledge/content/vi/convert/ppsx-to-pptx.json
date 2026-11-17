@@ -1,0 +1,75 @@
+{
+  "title": "PPSX sang PPTX miễn phí, sửa trình chiếu PowerPoint | GladOffice",
+  "description": "Chuyển trình chiếu PowerPoint PPSX thành PPTX chỉnh sửa được trong trình duyệt. Miễn phí, không tải lên hay tài khoản. Hoặc sửa và giữ PPSX.",
+  "h1": "Đổi PPSX sang PPTX",
+  "lead": "PPSX bắt đầu ở chế độ trình chiếu trong PowerPoint. Mở trong GladOffice để sửa rồi xuất PPTX mở ở trình chỉnh sửa.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao đổi PPSX sang PPTX",
+    "text": "PPSX mở thẳng trình chiếu PowerPoint, bất tiện khi muốn dùng lại hoặc sửa trang. PPTX chứa cùng bản trình bày nhưng mở để sửa."
+  },
+  "steps": [
+    {
+      "title": "Mở PPSX",
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn tệp. Tệp mở trong trình chỉnh sửa, không trình chiếu."
+    },
+    {
+      "title": "Xuất PowerPoint",
+      "text": "Chọn Tệp › Xuất thiết kế. **PowerPoint** là định dạng đầu và đã được chọn."
+    },
+    {
+      "title": "Lưu PPTX",
+      "text": "Bấm **Xuất** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kích thước, thứ tự trang chiếu, nền và hộp chữ cùng kiểu từng đoạn chữ."
+    },
+    {
+      "text": "Ảnh cùng cắt, lật, xoay, hình dạng và đường có đầu mũi tên."
+    },
+    {
+      "text": "Liên kết, hoạt ảnh xuất hiện, chuyển tiếp và ghi chú diễn giả."
+    },
+    {
+      "text": "Màu, phông chủ đề."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Xuất ghi gói mới từ trang chiếu nên hình ở trang chiếu cái và bố trí thành hình thường trên từng trang."
+    },
+    {
+      "text": "Hình có chữ thành nhóm gồm hình và hộp chữ."
+    },
+    {
+      "text": "Mọi thứ không xuất được đều được đếm trong thông báo, ví dụ \"Không thể xuất 3 phần tử sang PowerPoint\"."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sửa PPSX và giữ trình chiếu",
+      "paragraphs": [
+        "Nếu chỉ muốn thay đổi trình chiếu, không cần PPTX. Sửa rồi Lưu: tệp vẫn `.ppsx`, vẫn mở trình chiếu PowerPoint, trang không sửa giữ nguyên nội dung."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể đổi tên .ppsx thành .pptx không?",
+      "a": "PowerPoint thường nhận vì nội dung giống nhau. GladOffice không chuyển bằng đổi tên: tệp lưu luôn giữ đuôi định dạng của nó."
+    },
+    {
+      "q": "Vì sao Lưu thành của PPSX không có PPTX?",
+      "a": "Lưu thành giữ loại PowerPoint riêng của tệp, thêm PPT, ODP qua bộ chuyển đổi. PPTX mới tạo từ Tệp › Xuất thiết kế › PowerPoint."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

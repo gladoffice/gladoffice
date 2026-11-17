@@ -1,0 +1,78 @@
+{
+  "title": "Notacja ABC na MusicXML za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień ABC na MusicXML do MuseScore, Finale, Sibelius lub Dorico. Nuty, symbole akordów, słowa i repetycje są zachowane. W przeglądarce.",
+  "h1": "Konwersja ABC na MusicXML",
+  "lead": "Przenieś utwór z notacji ABC do programu nutowego. GladOffice czyta ABC i zapisuje partyturę MusicXML 4.0 z raportem o tym, czego nie przeniósł.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować ABC na MusicXML",
+    "text": "Wiele melodii ludowych jest udostępnianych jako tekst ABC, lecz programy nutowe MuseScore, Finale, Sibelius i Dorico nie otwierają ABC. Wszystkie importują MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik ABC",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i wskaż `.abc`. Otworzy się pierwszy utwór z pliku."
+    },
+    {
+      "title": "Przeczytaj raport",
+      "text": "**Raport konwersji** wylicza przybliżenia i pominięcia według głosu i taktu."
+    },
+    {
+      "title": "Eksport MusicXML",
+      "text": "Wybierz Plik › Eksportuj › MusicXML…. Otwórz `.musicxml` w swoim programie nutowym."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nuty, akordy w nawiasach, łuki przedłużające i artykulacyjne, triole i inne grupy niemiarowe oraz przednutki."
+    },
+    {
+      "text": "Znaki repetycji, pierwsza i druga volta oraz segno, coda, D.C., D.S. i Fine."
+    },
+    {
+      "text": "Symbole akordów jako harmonia MusicXML i słowa z `w:` ze zwrotkami, łącznikami i przedłużonymi sylabami."
+    },
+    {
+      "text": "Dynamika, widełki, artykulacja, fermaty, tryle, mordenty i obiegniki."
+    },
+    {
+      "text": "Tytuł, kompozytor, tempo, metrum i tonacja oraz zmiany wewnątrz utworu."
+    },
+    {
+      "text": "Każdy głos `V:` jako osobna partia MusicXML z instrumentem z `%%MIDI program`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Z pliku zawierającego wiele utworów konwertowany jest tylko pierwszy."
+    },
+    {
+      "text": "Części z `P:` są rozwijane w kolejności odtwarzania, np. `AABB`, bez zachowania etykiet części."
+    },
+    {
+      "text": "Skala modalna, np. d dorycka, jest zapisywana znakami przykluczowymi odpowiadającej tonacji durowej lub molowej. Nuty pozostają bez zmian."
+    },
+    {
+      "text": "Dźwięki czarnych klawiszy są zapisywane w MusicXML z krzyżykami, więc b staje się ais. Programy nutowe mogą zmienić ich zapis enharmoniczny."
+    },
+    {
+      "text": "Symbole akordów są umieszczane na pełnych miarach, a ich tekst pozostaje zgodny z zapisem."
+    },
+    {
+      "text": "Dyrektywy formatowania, określenia kluczy, pola informacji, np. `O:` i `R:`, palcowanie, ozdobniki roll (`~`) i oznaczenia smyczkowania są pomijane."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mój plik to zbiór wielu utworów. Jak skonwertować wszystkie?",
+      "a": "Aplikacja otwiera tylko pierwszy utwór. Umieść każdy utwór w osobnym pliku i konwertuj pojedynczo."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

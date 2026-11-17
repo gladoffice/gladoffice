@@ -1,0 +1,74 @@
+{
+  "title": "Tukar IPYNB kepada PY: buku nota ke skrip Python | GladOffice",
+  "description": "Keluarkan kod buku nota Jupyter sebagai satu fail .py dengan penanda sel # %% dan Markdown sebagai komen. Dalam pelayar, tanpa Jupyter atau muat naik.",
+  "h1": "Tukar IPYNB kepada skrip Python",
+  "lead": "Tukar buku nota Jupyter kepada fail `.py` yang boleh anda jalankan, semak dan simpan dalam kawalan versi. Setiap sel kekal ditandakan, jadi penyunting masih boleh menjalankannya sel demi sel.",
+  "app": "notebook",
+  "why": {
+    "h2": "Mengapa menukar buku nota kepada skrip",
+    "text": "Skrip dijalankan dengan Python biasa, tanpa Jupyter. Ia juga lebih mudah dibandingkan dan disemak: fail `.ipynb` ialah JSON dengan output dan imej tersimpan, jadi perubahannya sukar dibaca."
+  },
+  "steps": [
+    {
+      "title": "Pilih buku nota anda",
+      "text": "Tekan **Buka Buku Nota** pada halaman ini, kemudian pilih fail `.ipynb`, atau lepaskannya pada tetingkap GladOffice."
+    },
+    {
+      "title": "Simpan sebagai skrip Python",
+      "text": "Pilih Fail › Simpan Sebagai, kemudian **Skrip Python (.py)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Buka skrip",
+      "text": "Fail `.py` dinamakan mengikut buku nota. Bukanya dalam [aplikasi Kod & Teks](apps/text) atau penyunting anda sendiri."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Sumber setiap sel kod, mengikut urutan."
+    },
+    {
+      "text": "Sempadan sel, sebagai baris `# %%` sebelum setiap sel kod."
+    },
+    {
+      "text": "Sel Markdown, sebagai komen `#` di bawah baris `# %% [markdown]`."
+    },
+    {
+      "text": "Sel mentah, sebagai komen di bawah baris `# %% [raw]`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Output tidak ditulis: tiada hasil bercetak, jadual atau carta."
+    },
+    {
+      "text": "Bilangan pelaksanaan dibuang."
+    },
+    {
+      "text": "Imej yang dilampirkan pada sel Markdown ditinggalkan."
+    },
+    {
+      "text": "Arahan magik Jupyter seperti `%matplotlib inline` dan baris shell seperti `!pip install` kekal seperti asal. Python biasa tidak dapat menjalankannya, jadi buang atau ubah sebelum anda menjalankan skrip."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Format sel # %%",
+      "paragraphs": [
+        "Baris yang bermula dengan `# %%` menandakan permulaan sel. Python menganggapnya sebagai komen, jadi skrip berjalan dari atas ke bawah seperti biasa. VS Code, Spyder dan penyunting lain memaparkan kawalan Jalankan Sel pada setiap penanda, dan Jupytext boleh menukar fail sedemikian kembali kepada buku nota."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah ini berfungsi untuk buku nota R atau Julia?",
+      "a": "Fail sentiasa dinamakan `.py`, dengan penanda `# %%`. Kod setiap sel disalin seperti asal, jadi untuk buku nota R atau Julia, namakan semula fail kepada `.r` atau `.jl`."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
+}

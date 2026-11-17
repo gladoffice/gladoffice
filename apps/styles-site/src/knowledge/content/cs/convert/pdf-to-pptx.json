@@ -1,0 +1,74 @@
+{
+  "title": "PDF do PowerPointu zdarma, s upravitelným textem | GladOffice",
+  "description": "Převeď každou stránku PDF na upravitelný snímek PowerPointu na svém zařízení. Textová pole, tabulky a tvary zůstanou upravitelné. Zdarma, bez nahrávání.",
+  "h1": "Převést PDF do PowerPointu",
+  "lead": "Vytvoř z PDF prezentaci `.pptx`, jeden snímek na stránku, s upravitelným textem.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převést PDF do PowerPointu",
+    "text": "Prezentace se často sdílejí jako PDF. Když je potřebuješ znovu promítat, aktualizovat údaj nebo použít několik stránek ve vlastní prezentaci, potřebuješ je zpět jako snímky."
+  },
+  "steps": [
+    {
+      "title": "Otevři PDF",
+      "text": "Na této stránce stiskni **Otevřít PDF** a potom zvol **Otevřít PDF**, nebo přetáhni soubor `.pdf` do okna."
+    },
+    {
+      "title": "Převeď do PowerPointu",
+      "text": "Zvol Převést › Do PowerPointu. Uvidíš zpracovávanou stránku a převod můžeš zrušit."
+    },
+    {
+      "title": "Ulož prezentaci",
+      "text": "Vyber, kam uložit `<name>.pptx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden snímek na stránku, velikost snímku odpovídá stránce. Stránka na výšku vytvoří snímek na výšku."
+    },
+    {
+      "text": "Každý blok textu se změní na vlastní textové pole v původním místě na stránce."
+    },
+    {
+      "text": "Tabulky se změní na skutečné tabulky PowerPointu se sloučenými buňkami a výplněmi."
+    },
+    {
+      "text": "Vyplněné tvary včetně zaoblených se změní na tvary PowerPointu za textem."
+    },
+    {
+      "text": "Obrázky na stránce."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Stránky jiné velikosti než první se přizpůsobí velikosti první stránky a vystředí, protože prezentace má jedinou velikost snímků."
+    },
+    {
+      "text": "Naskenované stránky se rozpoznají pomocí OCR a text nahradí obrázek stránky. Stránka, na které OCR nenajde slova, zůstane jedním obrázkem přes celý snímek."
+    },
+    {
+      "text": "Písma se přiřadí k běžným písmům Windows a macOS, takže text může být trochu širší nebo užší než v PDF."
+    },
+    {
+      "text": "Animace, přechody a poznámky lektora nejsou v PDF, takže je prezentace nemá."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funguje to na naskenovaném PDF?",
+      "a": "Ano. Do PowerPointu spustí OCR na kopii naskenovaných stránek a umístí text do upravitelných textových polí. Čte angličtinu a jazyk rozhraní; pro jiný jazyk nejprve spusť Převést › Rozpoznat text."
+    },
+    {
+      "q": "Můžu převést jen několik stránek?",
+      "a": "Do PowerPointu převádí celé PDF. Nejprve ulož potřebné stránky jako nové PDF přes Stránky › Extrahovat a potom převeď tento soubor."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "title": "WOFF na TTF za darmo, bez wysyłania | GladOffice",
+  "description": "Rozpakuj czcionkę WOFF do zawartej TTF lub OTF, gotowej do instalacji. Każda tabela odzyskuje oryginalne bajty. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja WOFF na TTF",
+  "lead": "Odzyskaj czcionkę do zainstalowania z internetowej czcionki WOFF. Przeglądarka rozpakowuje każdą tabelę, a GladOffice odbudowuje z nich czcionkę.",
+  "app": "font",
+  "why": {
+    "h2": "Po co konwertować WOFF na TTF",
+    "text": "WOFF to opakowanie do internetu: systemy go nie instalują, a programy graficzne nie wczytują. Wewnątrz jest zwykła czcionka TrueType lub OpenType z każdą tabelą skompresowaną przez zlib."
+  },
+  "steps": [
+    {
+      "title": "Otwórz WOFF",
+      "text": "Naciśnij **Otwórz Czcionkę** na tej stronie, a następnie wybierz plik `.woff`. Wbudowany zlib przeglądarki rozpakowuje go, a widok Informacje pokazuje nazwy i licencję czcionki."
+    },
+    {
+      "title": "Zapisz jako TTF",
+      "text": "Wybierz Plik › Zapisz jako i **Czcionka TrueType (.ttf)** lub **Czcionka OpenType (.otf)**, jeśli to jedyny wybór dla czcionki o konturach CFF."
+    },
+    {
+      "title": "Zapisz plik",
+      "text": "Wybierz miejsce zapisu. Karta pozostaje przy WOFF, a oryginalny plik nie ulega zmianie."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda tabela czcionki rozpakowana do oryginalnych bajtów."
+    },
+    {
+      "text": "Typ konturów: TrueType daje TTF, CFF daje OTF."
+    },
+    {
+      "text": "Glify, hinting, kerning, funkcje OpenType, nazwy i tekst licencji."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Blok metadanych i blok danych prywatnych WOFF są pomijane; nie są częścią czcionki."
+    },
+    {
+      "text": "Sumy kontrolne tabel i korekta sumy kontrolnej `head` są zapisywane na nowo dla odbudowanego pliku."
+    },
+    {
+      "text": "Plik jest większy, ponieważ tabele nie są już skompresowane."
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego mój WOFF się nie otwiera?",
+      "a": "Gdy tabela po rozpakowaniu nie ma rozmiaru podanego w WOFF, aplikacja informuje „Czcionka jest uszkodzona i nie można jej odczytać”."
+    }
+  ]
+}

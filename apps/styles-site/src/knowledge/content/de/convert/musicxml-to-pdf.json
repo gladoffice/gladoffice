@@ -1,0 +1,82 @@
+{
+  "title": "MusicXML kostenlos in PDF-Noten umwandeln | GladOffice",
+  "description": "Drucke MusicXML oder MXL als PDF ohne installiertes Notensatzprogramm. Die Partitur wird im Browser auf A4 oder Letter gesetzt. Ohne Upload.",
+  "h1": "MusicXML in PDF umwandeln",
+  "lead": "Erstelle aus MusicXML oder MXL ohne installiertes Notensatzprogramm ein druckbares PDF. GladOffice setzt die Partitur neu und schreibt Vektorseiten.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MusicXML in PDF umwandeln",
+    "text": "Partituren werden oft als MusicXML geteilt. Zum Drucken oder Versenden an Musiker brauchst du PDF. Ohne Notensatzprogramm lässt sich MusicXML sonst gar nicht öffnen."
+  },
+  "steps": [
+    {
+      "title": "Partitur öffnen",
+      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.musicxml` oder `.mxl`. Für MusicXML mit der Endung `.xml` nutze Datei › Importieren…."
+    },
+    {
+      "title": "Partitur prüfen",
+      "text": "Scrolle durch die Partitur und prüfe Auslassungen im **Umwandlungsbericht**. Vor dem Druck kannst du Noten, Titel oder Komponisten korrigieren."
+    },
+    {
+      "title": "PDF exportieren",
+      "text": "Wähle Datei › Exportieren › PDF-Partitur…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noten, Pausen, Stimmen, Haltebögen, N-tolen und Vorschläge aller Parts."
+    },
+    {
+      "text": "Wiederholungszeichen, erste und zweite Klammern, Segno, Coda und D.C. oder D.S. wie notiert."
+    },
+    {
+      "text": "Dynamik, Crescendo- und Decrescendo-Gabeln, Bindebögen, Artikulationen, Verzierungen, Pedal- und Probenzeichen sowie Ausdrucksangaben."
+    },
+    {
+      "text": "Akkordsymbole über dem System und Liedtext darunter, mit Bindestrichen und Verlängerungslinien."
+    },
+    {
+      "text": "Titel und Komponist aus der Datei oben auf Seite 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Das Layout ist neu: Seiten- und Systemumbrüche, Abstände, Schriften und Farben der Datei werden nicht verwendet."
+    },
+    {
+      "text": "Schlüssel folgen den Noten jedes Systems; Hälse und Balken werden von der App gezeichnet."
+    },
+    {
+      "text": "Die Notenschreibweise folgt der Tonart. Eine enharmonische Schreibweise wie Ges in einer Kreuztonart wird daher als Fis gedruckt."
+    },
+    {
+      "text": "Fingersätze, Glissando und seltenere Verzierungen entfallen. Der Bericht nennt die Stellen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Seiten- und Notensystemgröße",
+      "paragraphs": [
+        "Seiten haben A4 oder Letter entsprechend der Browserregion, mit 15 mm Rändern und Seitenzahl unten. Eine Akkolade wird nie auf zwei Seiten verteilt.",
+        "Melodien, Leadsheets oder Klavierparts mit ein oder zwei Systemen erhalten etwa 5.3 mm große Systeme. Größere Partituren verwenden etwa 3.7 mm, ähnlich einer gedruckten Gesamtpartitur. Ein Stück mit sechs Systemen und 114 Takten passt so auf sechs Letter-Seiten."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich einen einzelnen Part aus einer Gesamtpartitur drucken?",
+      "a": "Lösche die anderen Spuren im Reiter **Spuren**, exportiere PDF und stelle sie mit Rückgängig wieder her."
+    },
+    {
+      "q": "Ist der PDF-Text durchsuchbar?",
+      "a": "Titel, Komponist, Systemnamen und andere Wörter sind echter, durchsuchbarer und kopierbarer Text. Musiksymbole werden als Vektorformen gezeichnet; PDF braucht daher keine Musikschrift."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

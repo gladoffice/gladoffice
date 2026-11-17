@@ -1,0 +1,78 @@
+{
+  "title": "XML do YAML zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeď XML na YAML s atributy jako klíči @name a opakovanými prvky jako seznamy. Zdarma v prohlížeči, bez nahrávání. Pravidla mapování a ztráty.",
+  "h1": "Převod XML na YAML",
+  "lead": "Převeď XML na YAML, které se snáze čte a upravuje. Prvky se změní na klíče.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převádět XML na YAML",
+    "text": "Starší systémy exportují nastavení a data jako XML, zatímco novější nástroje čtou YAML. YAML zobrazuje stejný strom pomocí odsazení místo uzavíracích značek, takže je kratší a čitelnější."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor XML",
+      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.xml`, nebo ho přetáhni do okna."
+    },
+    {
+      "title": "Ulož jako YAML",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **YAML (.yaml)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "YAML se zapíše jako nový soubor; karta zůstane na tvém XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kořenový prvek jako nejvyšší klíč a každý podřízený prvek pod svým rodičem podle názvu."
+    },
+    {
+      "text": "Atributy jako klíče začínající `@`, například `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Opakované prvky, například několik prvků `<book>`, jako jeden seznam."
+    },
+    {
+      "text": "Text a oddíly CDATA. Prvek obsahující jen text se změní na prostou hodnotu; vedle atributů či podřízených prvků se text uloží pod `#text`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentáře, instrukce pro zpracování a deklarace XML se vynechají."
+    },
+    {
+      "text": "Každá hodnota je text. Číslo jako `1` se zapíše jako `\"1\"` v uvozovkách, aby ho čtečky YAML nepovažovaly za číslo."
+    },
+    {
+      "text": "Mezery kolem textu se oříznou a pokud prvek mísí text s podřízenými prvky, jeho text se spojí do jediné hodnoty `#text` a pozice mezi podřízenými prvky se ztratí."
+    },
+    {
+      "text": "Slova jako `yes` a `no` se zapisují bez uvozovek. Čtečky YAML 1.2 je čtou jako text, ale čtečky YAML 1.1, například PyYAML, jako pravdivostní hodnoty."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Příklad",
+      "paragraphs": [
+        "`<library><book id=\"1\">Alpha</book><book id=\"2\"><title>Beta</title></book></library>` se změní na klíč `library` se seznamem `book` o dvou položkách. První má `\"@id\": \"1\"` a `\"#text\": Alpha`, druhá `\"@id\": \"2\"` a `title: Beta`."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Co se stane, pokud XML není správně utvořené?",
+      "a": "Nic se nezapíše. Stavový řádek zobrazí `Neuloženo jako YAML:` a zprávu parseru prohlížeče s řádkem a sloupcem."
+    },
+    {
+      "q": "Zachovají se jmenné prostory?",
+      "a": "Předpona zůstane součástí názvu, takže `<dc:title>` se změní na klíč `dc:title`. Deklarace jmenných prostorů jako `xmlns:dc` se změní na klíče `@` stejně jako ostatní atributy."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/yaml-to-json",
+    "formats/xml",
+    "formats/yaml"
+  ]
+}

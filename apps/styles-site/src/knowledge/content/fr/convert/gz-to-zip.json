@@ -1,0 +1,81 @@
+{
+  "title": "Convertir TAR.GZ, TGZ et GZ en ZIP gratuitement | GladOffice",
+  "description": "Convertissez .tar.gz, .tgz et .gz en ZIP dans votre navigateur. Tous les fichiers et dossiers du TAR gardés, avec leurs dates. Gratuit, sans installation.",
+  "h1": "Convertir TAR.GZ et GZ en ZIP",
+  "lead": "Transformez une archive `.tar.gz` ou `.tgz`, ou un fichier `.gz` unique, en ZIP ouvrable sur tout ordinateur.",
+  "app": "archive",
+  "why": {
+    "h2": "Pourquoi convertir TAR.GZ en ZIP",
+    "text": "`.tar.gz` est le format courant de partage du code source et des logiciels Linux. De nombreux utilisateurs Windows et formulaires de dépôt attendent plutôt un ZIP."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre fichier",
+      "text": "Appuyez sur **Ouvrir Archive** sur cette page, puis choisissez le `.tar.gz`, `.tgz` ou `.gz`, ou déposez-le dans la fenêtre de GladOffice. S’il contient un TAR, ses fichiers et dossiers sont répertoriés."
+    },
+    {
+      "title": "Enregistrez au format ZIP",
+      "text": "Choisissez Fichier › Enregistrer sous, puis **Archive ZIP (.zip)**."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Enregistrez le ZIP. Seule la dernière extension change : `photos.tar.gz` devient donc `photos.tar.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pour un `.tar.gz` ou `.tgz` : tous les fichiers et dossiers du TAR, avec leurs chemins et contenus."
+    },
+    {
+      "text": "Les dates de modification du TAR à partir de 1980."
+    },
+    {
+      "text": "Pour un `.gz` simple : le fichier qu’il contient, sous le nom de l’en-tête gzip ou le nom du fichier sans `.gz`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les permissions Unix, propriétaires et liens du TAR ne sont pas conservés."
+    },
+    {
+      "text": "Un `.gz` simple reçoit la date de conversion ; celle de l’en-tête gzip n’est pas utilisée."
+    },
+    {
+      "text": "Chaque fichier est compressé séparément avec Deflate, et non le TAR entier en une fois comme dans un `.tar.gz`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Un `.tar.gz` ou `.tgz` dépassant 2 GB après décompression est refusé : « Cette archive est trop volumineuse pour être ouverte »."
+        },
+        {
+          "text": "Un `.gz` simple dépassant 500 MB après décompression est répertorié mais ne peut être ni décompressé ni converti."
+        },
+        {
+          "text": "Les `.tar.bz2` et `.tar.xz` ne s’ouvrent pas."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mon .gz contient un seul fichier. Ai-je besoin d’un ZIP ?",
+      "a": "Souvent non. Ouvrez le `.gz` et appuyez sur **Extraire** pour obtenir le fichier lui-même, ou double-cliquez dessus pour l’ouvrir dans son application."
+    },
+    {
+      "q": "GladOffice reconnaît-il un TAR dans un .gz portant un autre nom ?",
+      "a": "Oui. Quel que soit le nom, si les données décompressées sont un TAR, elles sont présentées comme une archive avec tous ses fichiers."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/7z-to-zip",
+    "formats/gz",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

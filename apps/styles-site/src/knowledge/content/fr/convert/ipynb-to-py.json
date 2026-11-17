@@ -1,0 +1,74 @@
+{
+  "title": "Convertir IPYNB en script Python PY gratuitement | GladOffice",
+  "description": "Extrayez le code Jupyter dans un .py avec marques de cellule # %% et Markdown en commentaires. Dans votre navigateur, sans Jupyter ni envoi de fichier.",
+  "h1": "Convertir IPYNB en script Python",
+  "lead": "Transformez un carnet Jupyter en `.py` à exécuter, relire et suivre en gestion de versions. Chaque cellule reste marquée pour permettre son exécution séparée dans les éditeurs.",
+  "app": "notebook",
+  "why": {
+    "h2": "Pourquoi convertir un carnet en script",
+    "text": "Un script s’exécute avec Python seul, sans Jupyter. Il est aussi plus facile à comparer et relire : le `.ipynb` est du JSON contenant sorties et images, dont les modifications sont difficiles à lire."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre carnet",
+      "text": "Appuyez sur **Ouvrir Carnet** sur cette page, puis choisissez le `.ipynb` ou déposez-le dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Enregistrez comme script Python",
+      "text": "Choisissez Fichier › Enregistrer sous, puis **Script Python (.py)** dans la liste Type."
+    },
+    {
+      "title": "Ouvrez le script",
+      "text": "Le `.py` reprend le nom du carnet. Ouvrez-le dans l’[application Code et texte](apps/text) ou dans votre éditeur."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le code source de toutes les cellules de code, dans l’ordre."
+    },
+    {
+      "text": "Les limites des cellules, avec une ligne `# %%` avant chaque cellule de code."
+    },
+    {
+      "text": "Les cellules Markdown comme commentaires `#` sous une ligne `# %% [markdown]`."
+    },
+    {
+      "text": "Les cellules brutes comme commentaires sous une ligne `# %% [raw]`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les sorties ne sont pas écrites : ni résultats affichés, ni tableaux, ni graphiques."
+    },
+    {
+      "text": "Les compteurs d’exécution sont supprimés."
+    },
+    {
+      "text": "Les images jointes aux cellules Markdown sont omises."
+    },
+    {
+      "text": "Les commandes magiques Jupyter comme `%matplotlib inline` et les lignes shell comme `!pip install` restent intactes. Python seul ne peut pas les exécuter : supprimez-les ou adaptez-les avant de lancer le script."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Le format de cellules # %%",
+      "paragraphs": [
+        "Une ligne commençant par `# %%` marque le début d’une cellule. Python la traite comme commentaire et exécute donc le script de haut en bas normalement. VS Code, Spyder et d’autres éditeurs affichent une commande Exécuter la cellule à chaque marque ; Jupytext peut reconvertir ce fichier en carnet."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Cela fonctionne-t-il pour les carnets R ou Julia ?",
+      "a": "Le fichier est toujours nommé `.py`, avec des marques `# %%`. Le code de chaque cellule est copié tel quel : pour un carnet R ou Julia, renommez le fichier en `.r` ou `.jl`."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
+}

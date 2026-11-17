@@ -1,0 +1,62 @@
+{
+  "title": "Ubah MSG ke EML gratis, lampiran tetap utuh | GladOffice",
+  "description": "Jadikan MSG Outlook sebagai EML standar yang dibuka Thunderbird, Apple Mail, dan program lain. Lampiran dan gambar tetap. Gratis, di browser.",
+  "h1": "Ubah MSG ke EML",
+  "lead": "Jadikan pesan Outlook sebagai berkas surel standar yang dibuka program surel apa pun. Pesan dikonversi beserta lampirannya.",
+  "app": "email",
+  "why": {
+    "h2": "Mengapa mengubah MSG ke EML",
+    "text": "MSG adalah format biner milik Outlook, dan sedikit program lain membacanya. EML adalah standar internet untuk satu pesan: Thunderbird, Apple Mail, dan banyak alat pengarsipan membukanya, serta tetap terbaca sebagai teks."
+  },
+  "steps": [
+    {
+      "title": "Buka MSG kamu",
+      "text": "Tekan **Buka Surel** di halaman ini, lalu pilih berkas `.msg`. Pembaca Outlook dimuat bersamanya, dan pesan terbuka beserta header, isi, dan lampirannya."
+    },
+    {
+      "title": "Simpan sebagai EML",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Pesan Surel (.eml)**, lalu pilih lokasi penyimpanan. Berkas baru memakai nama MSG dengan `.eml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dari, Kepada, Cc, Subjek, dan tanggal pengiriman pesan."
+    },
+    {
+      "text": "Isi teks biasa dan isi HTML, sebagai alternatif, sesuai yang diharapkan program surel."
+    },
+    {
+      "text": "Setiap lampiran, byte demi byte, beserta nama dan tipenya."
+    },
+    {
+      "text": "Gambar yang ditampilkan di dalam isi HTML, ditautkan melalui ID kontennya."
+    },
+    {
+      "text": "Surel yang dilampirkan ke pesan, masing-masing sebagai `.eml` di dalam berkas baru."
+    },
+    {
+      "text": "Aksen dan nama non-Latin, ditulis dalam UTF-8 dengan header dan nama berkas berpengodean standar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lima header ditulis. Bcc, Reply-To, Message-ID, dan utas balasan tidak dibawa."
+    },
+    {
+      "text": "Data khusus Outlook seperti kategori, bendera, dan tanggal tindak lanjut tidak dipertahankan."
+    },
+    {
+      "text": "Isi yang hanya disimpan sebagai RTF terkompresi hilang, karena aplikasi Surel tidak membacanya."
+    },
+    {
+      "text": "Tanggal ditulis dalam GMT."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

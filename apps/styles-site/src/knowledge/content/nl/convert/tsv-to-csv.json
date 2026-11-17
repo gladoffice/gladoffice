@@ -1,0 +1,63 @@
+{
+  "title": "TSV gratis naar CSV, tabs naar komma's | GladOffice",
+  "description": "Zet een tabgescheiden bestand in je browser om naar CSV met komma's. Velden met komma's krijgen correcte aanhalingstekens. UTF-8. Gratis, zonder upload.",
+  "h1": "TSV naar CSV omzetten",
+  "lead": "Vervang de tabs tussen velden door komma's, met de aanhalingstekens die CSV nodig heeft.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom TSV naar CSV omzetten",
+    "text": "Veel importformulieren accepteren alleen `.csv`. Tabs handmatig vervangen door komma's beschadigt elk veld dat al een komma bevat, zoals een adres of een getal met duizendtalscheidingstekens. Een echte omzetting zet die velden tussen aanhalingstekens."
+  },
+  "steps": [
+    {
+      "title": "Het TSV-bestand openen",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.tsv`-bestand op het venster. Een `.tsv` opent altijd met de tab als scheidingsteken."
+    },
+    {
+      "title": "CSV exporteren",
+      "text": "Kies Bestand › CSV exporteren… en kies waar je `<name>.csv` wilt opslaan. De `.tsv` blijft open en ongewijzigd."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke rij en elk veld, in dezelfde volgorde."
+    },
+    {
+      "text": "Velden met komma's, aanhalingstekens of regeleinden, nu tussen aanhalingstekens zodat ze één veld blijven."
+    },
+    {
+      "text": "Voorloopnullen en lange ID's, die als tekst zijn gelezen."
+    },
+    {
+      "text": "Elke tekenset: de TSV wordt in de eigen codering gelezen en de CSV wordt geschreven als UTF-8 met een bytevolgordemarkering."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tabs tussen velden worden komma's."
+    },
+    {
+      "text": "Rijen eindigen met Windows-regeleinden (CRLF), ongeacht wat de TSV gebruikte."
+    },
+    {
+      "text": "Waarden worden geschreven zoals het werkblad ze toont: een kolom die je bijvoorbeeld als valuta opmaakt, wordt in die vorm geëxporteerd."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mijn bestand is een tabgescheiden .txt. Hoe zet ik die om?",
+      "a": "Hernoem het zodat het eindigt op `.tsv` en open het daarna. Een `.txt`-bestand opent in [Code & tekst](apps/text) als platte tekst, niet als tabel."
+    },
+    {
+      "q": "Kan ik de gegevens vóór het omzetten opschonen?",
+      "a": "Ja. Het bestand is een gewoon werkblad: sorteer, filter, gebruik Duplicaten verwijderen of bewerk cellen en exporteer daarna. Opslaan op de `.tsv` zelf schrijft opnieuw TSV."
+    }
+  ],
+  "related": [
+    "convert/csv-to-tsv",
+    "convert/tsv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/csv"
+  ]
+}

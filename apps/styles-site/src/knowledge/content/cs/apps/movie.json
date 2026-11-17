@@ -1,0 +1,110 @@
+{
+  "title": "Tvorba videí s časovou osou, hudbou a titulky | GladOffice",
+  "description": "Vytvářej krátká videa ze scén v prohlížeči: animuj text a obrázky, přidej hudbu, efekty, hlas a titulky a exportuj MP4, WebM či GIF.",
+  "h1": "Vytvářej animovaná videa s časovou osou a zvukem",
+  "lead": "Sestav video ze scén s textem, obrázky, tvary a klipy, načasuj je na časové ose, přidej hudbu, zvukové efekty, vlastní hlas a titulky a exportuj MP4 nebo WebM.",
+  "fan": [
+    "webm",
+    "gif",
+    "mp4",
+    "glad",
+    "srt"
+  ],
+  "glance": [
+    {
+      "label": "Nové video",
+      "text": "16:9 při 1920 × 1080; také 9:16, 1:1, 4:5, 4:3 a 21:9"
+    },
+    {
+      "label": "Délka",
+      "text": "Každá scéna od 0,5 s do 10 minut, celé video nejvýše 30 minut"
+    },
+    {
+      "label": "Export videa",
+      "text": "MP4 nebo WebM v 720p, 1080p nebo vlastní velikosti videa, 30 či 60 snímků za sekundu"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Scény na časové ose",
+      "text": "Scény se přehrávají za sebou. Tažením okraje scény nastav délku a tažením bloků měň pořadí. Každý prvek má časový pruh, takže se zobrazí jen po část scény."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animace a přechody",
+      "text": "Efekty vstupu, zvýraznění, odchodu a smyčky se zobrazují jako úseky v řádku prvku, kde tažením měníš časování. Scény mají přechody a Automaticky animovat načasuje celou scénu za tebe."
+    },
+    {
+      "glyph": "music",
+      "title": "Hudba, zvukové efekty a hlas",
+      "text": "Tři zvukové stopy: Hudba z knihovny nebo vlastního souboru, vestavěné Zvukové efekty a Hlas nahraný mikrofonem při přehrávání videa. Každý klip má hlasitost, postupné zesílení a zeslabení a smyčku."
+    },
+    {
+      "glyph": "captions",
+      "title": "Titulky",
+      "text": "Přidej řádky titulků do vlastní stopy nebo importuj `.srt` či `.vtt`. Titulky se vypálí do exportovaného videa a **Soubor titulků** vedle něj uloží také `.srt`."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Video a zvukové klipy",
+      "text": "Video či zvukový soubor vložený do scény se automaticky přehrává po dobu zobrazení. Ořízni jej, klávesou S rozděl v místě přehrávací hlavy a nastav rychlost od 0,25× do 4×, hlasitost a postupné zesílení a zeslabení."
+    },
+    {
+      "glyph": "play",
+      "title": "Náhled se zvukem",
+      "text": "Space přehraje video od přehrávací hlavy se zvukem a ukazuje stejné snímky jako export."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Šablony se zvukem",
+      "text": "Začni šablonou videa na šířku, mobilního videa nebo příběhu. Hudba, zvukové efekty i titulky se přenesou s ní."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Kompozice HTML pro vývojáře",
+      "text": "Exportuj kompozici HyperFrames (HTML) nebo projekt Remotion připravený ke spuštění a pokračuj v práci na videu jako na kódu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ukládání a export",
+      "paragraphs": [
+        "Export smíchá všechny klipy, zvukové efekty a hudební stopy do jedné zvukové stopy. Kóduje ji prohlížeč: v MP4 jako AAC, pokud to umí, jinak jako Opus. Pokud neumí kódovat žádný zvuk, video se uloží bez něj a upozornění to oznámí. Animovaný GIF nikdy nemá zvuk."
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "Nejvýše 64 zvukových klipů, každý do 50 MB."
+        },
+        {
+          "text": "Tři pevné zvukové stopy; nelze je přidávat, přejmenovávat ani měnit jejich pořadí."
+        },
+        {
+          "text": "Rychlost klipu mění také výšku tónu; protažení času bez změny výšky není dostupné."
+        },
+        {
+          "text": "Bez barevného klíčování a bez klíčových snímků pro vlastnosti na plátně."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Je to stejná aplikace, která přehrává moje soubory MP4?",
+      "a": "Ne. Tato aplikace vytváří nová videa a ukládá je jako projekty `.glad`. Chceš-li přehrát, vystřihnout či převést existující video, otevři je v aplikaci [Video](apps/video), která přehrává soubory."
+    },
+    {
+      "q": "Mohu zde otevřít a upravit MP4?",
+      "a": "Ne jako samostatný soubor. Vlož MP4 do scény jako klip a tam jej ořezávej, rozděluj a zrychluj. Export vytvoří nové video; tvůj MP4 se nezmění."
+    }
+  ],
+  "related": [
+    "apps/video",
+    "apps/design",
+    "apps/svg",
+    "apps/audio"
+  ]
+}

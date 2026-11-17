@@ -1,0 +1,56 @@
+{
+  "title": "Convertir ICO a PNG gratis, sin subir archivos | GladOffice",
+  "description": "Convierte un icono Windows o favicon ICO a PNG transparente en tu dispositivo. Gratis, sin subir archivos ni cuenta. Tamaño resultante, pasos y respuestas.",
+  "h1": "Convertir ICO a PNG",
+  "lead": "Extrae un PNG de un icono Windows o favicon web. Imagen abre el `.ico` y lo guarda como PNG con su transparencia.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir ICO a PNG",
+    "text": "Un ICO contiene una o varias imágenes pequeñas de un icono, usadas por Windows y como favicons web. La mayoría de los programas de imagen, editores de documentos y sitios web aceptan PNG, así que necesitas uno para reutilizar el icono en un documento o diseño."
+  },
+  "steps": [
+    {
+      "title": "Abre el icono",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el archivo `.ico`."
+    },
+    {
+      "title": "Guárdalo",
+      "text": "Elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Tipo** y elige dónde guardarlo. Archivo › Guardar volvería a escribir un ICO."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La transparencia: las zonas transparentes alrededor del icono siguen transparentes."
+    },
+    {
+      "text": "Los píxeles de la imagen del icono que abra el navegador, sin pérdidas."
+    },
+    {
+      "text": "Sus dimensiones en píxeles: el PNG tiene el mismo tamaño que esa imagen del icono, sin ampliarse."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El PNG contiene una imagen. Un ICO con varios tamaños (por ejemplo 16, 32 y 256 píxeles) solo produce el que tu navegador elija descodificar."
+    },
+    {
+      "text": "Para volver a crear un ICO después, Guardar como **Icono de Windows (.ico)** escribe la imagen a 16, 32, 48 y 256 px; un icono pequeño se amplía para los tamaños mayores."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Iconos pequeños",
+      "paragraphs": [
+        "Muchos favicons solo tienen 16 o 32 píxeles de ancho y el PNG conserva ese tamaño, demasiado pequeño para imprimir o para botones grandes. Imagen › Tamaño de imagen… puede ampliarlo, pero los píxeles ampliados se ven borrosos o cuadriculados; un icono original mayor da mejor resultado."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/svg-to-png",
+    "convert/gif-to-png",
+    "formats/ico",
+    "formats/png",
+    "convert/png-to-ico"
+  ]
+}

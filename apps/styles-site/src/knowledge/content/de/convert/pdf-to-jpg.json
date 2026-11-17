@@ -1,0 +1,71 @@
+{
+  "title": "PDF kostenlos in JPG umwandeln, ohne Upload | GladOffice",
+  "description": "Speichere PDF-Seiten auf deinem Gerät als JPG mit 72, 150 oder 300 dpi. Wähle alle Seiten, eine Seite oder einen Bereich; mehrere kommen als ZIP. Kostenlos.",
+  "h1": "PDF in JPG umwandeln",
+  "lead": "Wandle PDF-Seiten in JPG-Bilder um, die du posten, im Chat senden oder in eine Folie einfügen kannst.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum PDF in JPG umwandeln?",
+    "text": "JPG lässt sich auf jedem Telefon, jeder Website und jedem sozialen Netzwerk öffnen, während viele davon keine PDF anzeigen können. JPG-Dateien sind außerdem klein, was beim Versenden einer Seite per Nachricht oder E-Mail wichtig ist."
+  },
+  "steps": [
+    {
+      "title": "Deine PDF öffnen",
+      "text": "Drücke auf dieser Seite **PDF öffnen** und wähle dann **PDF öffnen**, oder ziehe die `.pdf`-Datei in das Fenster."
+    },
+    {
+      "title": "Konvertieren › In Bilder wählen",
+      "text": "Der Dialog In Bilder umwandeln öffnet sich."
+    },
+    {
+      "title": "JPEG, Auflösung und Seiten wählen",
+      "text": "Wähle **JPEG** und dann 72, 150 oder 300 dpi. Wähle unter Seiten Alle, Aktuelle Seite, Ausgewählte oder einen Bereich wie `1-3, 5`."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Drücke **Exportieren** und wähle den Speicherort. Eine Seite wird als `<name>-<page>.jpg` gespeichert, mehrere Seiten als eine ZIP-Datei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alles auf der Seite Sichtbare: Text, Bilder, Zeichnungen, Kommentare, Stempel und ausgefüllte Formularfelder."
+    },
+    {
+      "text": "Die Seitenproportionen. Bei 150 dpi wird eine A4-Seite etwa 1240 × 1754 Pixel groß."
+    },
+    {
+      "text": "Deine PDF, die unverändert bleibt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Text wird zu Pixeln: Du kannst ihn im Bild nicht mehr auswählen, durchsuchen oder bearbeiten."
+    },
+    {
+      "text": "JPEG ist verlustbehaftet. Die Seiten werden mit Qualität 90 gespeichert, was bei kleinem Text leichte Unschärfe verursachen kann. Wähle PNG für scharfen Text."
+    },
+    {
+      "text": "Links und Lesezeichen funktionieren in einem Bild nicht."
+    },
+    {
+      "text": "Die Seiten werden auf Weiß gezeichnet, da JPEG keine Transparenz unterstützt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welche Auflösung wählen?",
+      "paragraphs": [
+        "**72 dpi** erzeugen kleine Dateien für Vorschauen oder Miniaturbilder. **150 dpi**, die Voreinstellung, sind auf den meisten Bildschirmen scharf und für Chat und E-Mail geeignet. **300 dpi** sind fürs Drucken und zum Vergrößern kleinen Textes gedacht; die Dateien enthalten viermal so viele Pixel wie bei 150 dpi.",
+        "Um Fotos aus einer PDF in Originalqualität zu erhalten, verwende stattdessen Konvertieren › Bilder extrahieren. Jedes Bild wird so gespeichert, wie es vorliegt; JPEG-Fotos bleiben unverändert."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-png",
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

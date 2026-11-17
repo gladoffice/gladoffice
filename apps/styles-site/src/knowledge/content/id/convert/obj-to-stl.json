@@ -1,0 +1,68 @@
+{
+  "title": "Ubah OBJ ke STL gratis untuk cetak 3D | GladOffice",
+  "description": "Jadikan model OBJ sebagai STL biner untuk slicer di perangkatmu. Permukaan dipecah menjadi segitiga, semua objek digabung. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah OBJ ke STL",
+  "lead": "Buat STL siap cetak dari Wavefront OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Mengapa mengubah OBJ ke STL",
+    "text": "Program dan pemindai 3D sering mengekspor OBJ. STL adalah format yang dibaca setiap slicer printer 3D, dan STL biner ringkas serta sederhana."
+  },
+  "steps": [
+    {
+      "title": "Pilih OBJ kamu",
+      "text": "Tekan **Buka Model 3D** di halaman ini, lalu pilih berkas `.obj`. Kamu tidak memerlukan `.mtl`-nya: STL tidak memiliki material."
+    },
+    {
+      "title": "Periksa ukuran dan segitiga",
+      "text": "Baris di bawah model menampilkan lebar, tinggi, dan kedalaman, yang dibaca slicer sebagai milimeter, serta jumlah segitiga."
+    },
+    {
+      "title": "Simpan sebagai STL",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Model 3D STL (.stl)** pada Simpan sebagai tipe, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap permukaan, dipecah menjadi segitiga jika memiliki lebih dari tiga sudut."
+    },
+    {
+      "text": "Koordinat apa adanya, dengan setiap objek pada posisinya."
+    },
+    {
+      "text": "Semua objek, digabung menjadi satu STL biner."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nama objek dan material, koordinat tekstur, dan warna verteks tidak disertakan: STL hanya memuat segitiga."
+    },
+    {
+      "text": "Normal pengarsiran halus diganti dengan satu normal datar per segitiga. Bentuk tetap sama."
+    },
+    {
+      "text": "Garis dan titik dalam OBJ tidak disertakan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Satuan",
+      "paragraphs": [
+        "OBJ maupun STL tidak menyimpan satuan. Angka dipindahkan tanpa perubahan, dan slicer membacanya sebagai milimeter. Model yang dibuat dalam meter atau sentimeter menjadi terlalu kecil; skalakan di slicer sebesar 1,000 atau 10 kali."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "Apakah aplikasi memperbaiki lubang pada mesh?",
+      "a": "Tidak. Aplikasi mengonversi mesh apa adanya. Slicer melaporkan tepian terbuka dan biasanya bisa memperbaikinya."
+    }
+  ]
+}

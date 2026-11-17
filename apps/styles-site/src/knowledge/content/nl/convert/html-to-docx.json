@@ -1,0 +1,70 @@
+{
+  "title": "HTML gratis naar Word-DOCX omzetten, met opmaak | GladOffice",
+  "description": "Maak in je browser een bewerkbaar Word-document van een HTML-pagina of rapport. Koppen, tabellen en lijsten worden Word-inhoud. Zonder upload of externe inhoud.",
+  "h1": "HTML naar DOCX omzetten",
+  "lead": "Maak van een opgeslagen webpagina of HTML-rapport een Word-document dat je kunt bewerken.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom HTML naar DOCX omzetten",
+    "text": "Rapporten, facturen en AI-antwoorden komen vaak als HTML. Om ze in Word te bewerken, opmerkingen toe te voegen of ze door te geven aan iemand die in Word werkt, heb je DOCX nodig."
+  },
+  "steps": [
+    {
+      "title": "Open het .html-bestand",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies Bestand › Openen… of sleep het `.html`- of `.htm`-bestand naar het venster. Code & tekst toont de bron en een voorbeeld."
+    },
+    {
+      "title": "Exporteren als Word",
+      "text": "Kies Bestand › Als Word exporteren… en kies waar je de `.docx` opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Koppen, alinea's, lijsten en tabellen als echte, bewerkbare Word-inhoud."
+    },
+    {
+      "text": "Kaarten, rijen met kerncijfers en pagina-achtergronden, opnieuw opgebouwd als Word-inhoud."
+    },
+    {
+      "text": "Wat Word niet kan weergeven, zoals kleurverlopen, pictogrammen en versierde kaders, als afbeeldingen op de juiste plek."
+    },
+    {
+      "text": "Afbeeldingen die als gegevens in de pagina zijn opgeslagen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Er wordt niets van internet geladen. Afbeeldingen, lettertypen en stijlbladen waarnaar de pagina op andere sites verwijst, ontbreken dus."
+    },
+    {
+      "text": "Scripts worden niet uitgevoerd, dus inhoud die een script zou maken, staat niet in het document."
+    },
+    {
+      "text": "De omzetting werkt één kant op: het Word-document is een nieuw bestand en de HTML blijft ongewijzigd."
+    },
+    {
+      "text": "De pagina wordt op de breedte van A4 ingedeeld, dus brede indelingen worden daaraan aangepast."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De pagina als document bewerken",
+      "paragraphs": [
+        "Je kunt het bestand ook openen via Bestand › Openen met › Document. De [app Document](apps/doc) leest dan de tekststructuur (koppen, lijsten, tabellen, links) en laat stijlen, scripts en gekoppelde afbeeldingen weg. Een pagina met samengevoegde tabelcellen opent niet op deze manier. Gebruik daarvoor Als Word exporteren."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik rechtstreeks een pagina van een website omzetten?",
+      "a": "Nee. Sla de pagina eerst in je browser op als HTML-bestand en open dat bestand in Code & tekst. GladOffice haalt geen pagina's van internet op."
+    }
+  ],
+  "related": [
+    "convert/docx-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/docx",
+    "apps/doc"
+  ]
+}

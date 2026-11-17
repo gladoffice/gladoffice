@@ -1,0 +1,60 @@
+{
+  "title": "Outlook-MSG gratis naar PDF omzetten, zonder Outlook | GladOffice",
+  "description": "Sla Outlook-MSG op als PDF zonder Outlook-installatie: onderwerp, kopgegevens, bijlagenamen en tekst op A4. Gratis, zonder upload of account.",
+  "h1": "MSG naar PDF omzetten",
+  "lead": "Maak een PDF van een Outlook-bericht op een computer zonder Outlook. GladOffice leest de `.msg` en schrijft de PDF.",
+  "app": "email",
+  "why": {
+    "h2": "Waarom MSG naar PDF omzetten",
+    "text": "MSG opent alleen in Outlook en enkele andere programma's. Een PDF van het bericht opent op elk apparaat en is makkelijk bij een rapport of dossier te voegen."
+  },
+  "steps": [
+    {
+      "title": "Open je MSG",
+      "text": "Druk op **E-mail openen** op deze pagina en kies het `.msg`-bestand dat je uit Outlook hebt gesleept of als bijlage ontving."
+    },
+    {
+      "title": "Controleer de inhoud",
+      "text": "Controleer of de berichttekst verschijnt. Een bericht dat alleen als gecomprimeerde RTF is opgeslagen, heeft geen tekst voor de PDF."
+    },
+    {
+      "title": "Opslaan als PDF",
+      "text": "Kies Bestand › Opslaan als, selecteer **PDF-document (.pdf)** en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Onderwerp, afzender en Aan- en Cc-ontvangers met namen en adressen."
+    },
+    {
+      "text": "Het verzendtijdstip, geschreven in je taal."
+    },
+    {
+      "text": "De bijlagenamen, inclusief aangehechte e-mails."
+    },
+    {
+      "text": "De door Outlook opgeslagen plattetekstinhoud of, als die ontbreekt, de tekst van de HTML-inhoud als doorzoekbare tekst."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen tekst wordt geschreven: Outlook-opmaak, afbeeldingen en handtekeninglogo's staan niet in de PDF."
+    },
+    {
+      "text": "Bijlagen worden bij naam vermeld maar niet ingebed. Bewaar ze met de knop **Opslaan** ernaast."
+    },
+    {
+      "text": "Bcc-ontvangers worden niet getoond."
+    },
+    {
+      "text": "De pagina's zijn A4."
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

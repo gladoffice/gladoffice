@@ -1,0 +1,76 @@
+{
+  "title": "Tukar MIDI kepada notasi ABC percuma dalam pelayar | GladOffice",
+  "description": "Tukar fail MIDI kepada teks notasi ABC. Not dikuantumkan kepada grid not perenam belas, setiap not dipindah dilaporkan, dan tiada muat naik. Percuma.",
+  "h1": "Tukar MIDI kepada ABC",
+  "lead": "Tukar not fail MIDI kepada notasi ABC, skor teks biasa yang boleh anda baca, sunting dan kongsi. Penukaran melaporkan setiap not yang perlu dipindahkannya.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menukar MIDI kepada ABC",
+    "text": "Fail MIDI hanya boleh dibaca oleh perisian. ABC menulis melodi sama sebagai teks, dengan panjang not, bar dan tonaliti, supaya anda boleh membacanya, membetulkannya secara manual dan menyiarkannya di tempat perkongsian melodi."
+  },
+  "steps": [
+    {
+      "title": "Buka fail MIDI",
+      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. Not muncul pada staf, satu staf setiap trek dan saluran."
+    },
+    {
+      "title": "Kemaskan",
+      "text": "Baca **Laporan penukaran**. Tetapkan tonaliti dalam **Tetapan lagu** jika fail tiada tonaliti, dan betulkan not pada staf."
+    },
+    {
+      "title": "Eksport ABC",
+      "text": "Pilih Fail › Eksport › ABC…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap pic. Pengimport tidak pernah mengubah pic atau menambah not."
+    },
+    {
+      "text": "Peristiwa tempo, tanda masa dan tanda nada, serta perubahan dalam karya."
+    },
+    {
+      "text": "Setiap trek sebagai suara ABC dengan namanya dan baris `%%MIDI program` untuk alat muziknya."
+    },
+    {
+      "text": "Kord apabila not bermula dan berakhir bersama; not bertindih lain menjadi suara tindanan (`&`)."
+    },
+    {
+      "text": "Pedal penahan sebagai tanda `!ped!` dan `!ped-up!`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap detik dikuantumkan kepada not perenam belas atau triplet not perenam belas, mengikut kesesuaian terbaik. Not yang dipindahkan lebih daripada satu not pertiga puluh dua ditandakan dalam laporan."
+    },
+    {
+      "text": "Halaju not hilang: ABC tiada medan untuk kekuatan setiap not dimainkan."
+    },
+    {
+      "text": "Fail tanpa tanda nada ditulis dalam `K:C`, dan not dieja mengikut tonaliti."
+    },
+    {
+      "text": "Dram bes, dram snare dan hi-hat daripada saluran dram ditulis sebagai suara dram pada `%%MIDI channel 10`; dram lain tidak dibawa masuk."
+    },
+    {
+      "text": "Perubahan program selepas not pertama trek, pengawal lain dan lenturan pic dibuang dan dilaporkan."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa ABC kelihatan lebih rumit daripada melodi yang saya mainkan?",
+      "a": "Not yang dimainkan jarang bertahan tepat satu perempat atau perlapan. Pengimport menjajarkannya kepada grid perenam belas dan menulis hasil sebagai not terikat dan tanda rehat apabila perlu. Betulkan irama pada staf sebelum mengeksport untuk hasil lebih kemas."
+    },
+    {
+      "q": "Adakah ulangan ditulis sebagai tanda ulang?",
+      "a": "Tidak. Fail MIDI memainkan semuanya sepenuhnya, jadi setiap pusingan ditulis penuh dalam ABC. Anda boleh menambah tanda ulang dalam penyunting sebelum mengeksport."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

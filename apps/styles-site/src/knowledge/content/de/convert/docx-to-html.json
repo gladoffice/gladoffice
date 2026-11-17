@@ -1,0 +1,74 @@
+{
+  "title": "Word DOCX kostenlos in HTML umwandeln | GladOffice",
+  "description": "Erstelle aus Word eine originalgetreue Webseite mit Schriften und Bildern, als einzelne HTML-Datei oder Website-Ordner. Ohne Upload.",
+  "h1": "DOCX in HTML umwandeln",
+  "lead": "Veröffentliche ein Word-Dokument als Webseite. Die Dokument-App schreibt eine HTML-Datei mit eingebetteten Bildern und Schriften oder einen fertigen Website-Ordner.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum DOCX in HTML umwandeln",
+    "text": "Eine Webseite öffnet sich ohne Download oder Office-Programm in jedem Browser auf jedem Gerät. Handbücher, Richtlinien, Newsletter und Berichte werden oft in Word geschrieben und dann auf Websites oder im Intranet veröffentlicht."
+  },
+  "steps": [
+    {
+      "title": "Word-Datei öffnen",
+      "text": "Klicke hier auf **Dokument öffnen**, wähle Datei › Öffnen… oder ziehe die `.docx`-Datei auf das Fenster."
+    },
+    {
+      "title": "HTML-Export wählen",
+      "text": "Wähle Datei › Exportieren › **HTML (einzelne Datei)** für eine `.html`-Datei oder **HTML (Website-Ordner .zip)** für ein ZIP mit `index.html`, Stylesheets, Bildern und Schriften in Ordnern."
+    },
+    {
+      "title": "Datei speichern",
+      "text": "Wähle den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Das Textbild: Schriften, Größen, Farben, Abstände und Ausrichtung werden als Stile in die Seite geschrieben; weitere Dateien sind dafür nicht nötig."
+    },
+    {
+      "text": "Bilder als Daten in der HTML-Datei oder als Dateien im Ordner `assets`."
+    },
+    {
+      "text": "Die verwendeten Schriften, eingebettet in die Seite oder im Ordner `fonts`, für dieselbe Darstellung auf Computern ohne diese Schriften."
+    },
+    {
+      "text": "Überschriften, Listen, Tabellen und Links."
+    },
+    {
+      "text": "Die Textsprache in `<html lang>` und Rechts-nach-links-Richtung für Arabisch oder Hebräisch."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Seite ist eine lange Spalte ohne Seitenumbrüche; Kopf- und Fußzeilen entfallen."
+    },
+    {
+      "text": "Nachverfolgte Löschungen entfallen, Kommentare werden nicht angezeigt."
+    },
+    {
+      "text": "Eingebettete Schriften vergrößern die Datei gegenüber reinem Text."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Einfaches HTML zum Bearbeiten",
+      "paragraphs": [
+        "Der Export erhält das Aussehen des Dokuments. Für einfaches, semantisches HTML zum Einfügen in einen Website-Baukasten oder manuellen Bearbeiten wähle stattdessen Datei › Speichern unter… › Webseite (.html). Diese Seite erhält nur Text und Grundstruktur."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Welchen HTML-Export sollte ich wählen?",
+      "a": "Wähle **HTML (einzelne Datei)** zum Versenden oder Hochladen einer Datei. **HTML (Website-Ordner .zip)** eignet sich für einen Webserver, wo der Browser Stylesheets und Bilder zwischenspeichern kann."
+    }
+  ],
+  "related": [
+    "convert/html-to-docx",
+    "convert/docx-to-md",
+    "convert/docx-to-epub",
+    "convert/docx-to-pdf",
+    "formats/html"
+  ]
+}

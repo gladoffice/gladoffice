@@ -1,0 +1,82 @@
+{
+  "title": "Eksport persembahan GladOffice ke PowerPoint PPTX | GladOffice",
+  "description": "Eksport persembahan .glad sebagai PowerPoint boleh sunting dengan nota, peralihan dan animasi. Percuma dalam pelayar, tanpa muat naik. Perkara yang dipindahkan.",
+  "h1": "Eksport persembahan sebagai PowerPoint",
+  "lead": "Persembahan baharu dalam GladOffice disimpan sebagai `.glad`. Eksport sebagai PPTX apabila orang lain perlu membukanya dalam PowerPoint, Keynote atau Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa eksport kepada PowerPoint",
+    "text": "PPTX biasanya diminta oleh rakan sekerja, pelanggan dan penganjur persidangan, dan boleh dibuka oleh hampir setiap program slaid. Fail `.glad` kekal sebagai salinan kerja anda yang lengkap."
+  },
+  "steps": [
+    {
+      "title": "Buka persembahan anda",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka dan pilih fail `.glad`."
+    },
+    {
+      "title": "Eksport PowerPoint",
+      "text": "Pilih Fail › Eksport reka bentuk. Untuk persembahan, dialog dibuka pada **PowerPoint** (Slaid boleh sunting)."
+    },
+    {
+      "title": "Simpan PPTX",
+      "text": "Tekan **Eksport** dan pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Saiz dan urutan slaid, latar serta kotak teks dengan fon, saiz, warna dan gaya setiap segmen teks."
+    },
+    {
+      "text": "Imej dengan pemangkasan, pembalikan dan putaran; SVG dimasukkan sebagai imej dengan SVG asal bersamanya."
+    },
+    {
+      "text": "Bentuk pustaka, garisan berkepala anak panah, kumpulan dan pautan."
+    },
+    {
+      "text": "Animasi masuk, peralihan, Morf dan nota pembentang."
+    },
+    {
+      "text": "Warna dan fon tema persembahan supaya tab Reka Bentuk PowerPoint menunjukkan tema yang sama."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Berat fon selain biasa dan tebal menjadi salah satu daripadanya, dan fon tidak dibenamkan."
+    },
+    {
+      "text": "Animasi mesin taip menjadi sapuan, kira naik menjadi pudar dan kesan tuding serta skrol ditinggalkan."
+    },
+    {
+      "text": "Bentuk pustaka di luar praset PowerPoint menjadi bentuk bebas, dan penapis imej selain kecerahan serta kontras disatukan ke dalam imej."
+    },
+    {
+      "text": "Apa-apa yang tidak dapat ditulis oleh eksport dikira dalam notis, tidak pernah digugurkan secara senyap."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Reka bentuk yang bukan persembahan",
+      "list": [
+        {
+          "text": "Reka bentuk yang bukan persembahan juga mengeksport sebagai PowerPoint, satu slaid setiap halaman. Persembahan mempunyai satu saiz slaid, jadi setiap slaid menggunakan saiz halaman pertama dan halaman dengan ketinggian lain disesuaikan dengannya."
+        },
+        {
+          "text": "Laman web dan skrin aplikasi tidak dieksport sebagai PowerPoint."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya memulakan persembahan baharu sebagai PPTX?",
+      "a": "Ya. Alamat `gladoffice.com/new/pptx` memulakan persembahan baharu yang simpanan pertamanya ialah `.pptx`."
+    }
+  ],
+  "related": [
+    "convert/ppsx-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-pdf",
+    "formats/glad",
+    "formats/pptx"
+  ]
+}

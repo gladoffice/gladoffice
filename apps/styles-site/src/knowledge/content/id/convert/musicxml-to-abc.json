@@ -1,0 +1,79 @@
+{
+  "title": "Ubah MusicXML ke notasi ABC gratis tanpa unggahan | GladOffice",
+  "description": "Jadikan partitur MusicXML atau MXL sebagai teks ABC yang bisa ditempel, diedit, dan dibagikan. Suara, akor, lirik, dan pengulangan tetap. Di browser.",
+  "h1": "Ubah MusicXML ke ABC",
+  "lead": "Jadikan partitur dari program notasi sebagai notasi ABC, format musik teks biasa untuk lagu rakyat. GladOffice menulis ABC 2.1 dan melaporkan hal yang tidak bisa dimuat ABC.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MusicXML ke ABC",
+    "text": "ABC adalah teks biasa: muat dalam surel, posting forum, atau kumpulan lagu, dan bisa diedit di editor teks apa pun. Banyak musisi rakyat dan situs lagu berbagi musik dengan cara ini."
+  },
+  "steps": [
+    {
+      "title": "Buka partitur",
+      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.musicxml` atau `.mxl`. Untuk MusicXML bernama `.xml`, pakai Berkas › Impor…."
+    },
+    {
+      "title": "Periksa partitur",
+      "text": "Baca **Laporan konversi** dan perbaiki bagian yang diperlukan pada paranada."
+    },
+    {
+      "title": "Ekspor ABC",
+      "text": "Pilih Berkas › Ekspor › ABC…. Laporan kedua mencantumkan hal yang tidak bisa dimuat ABC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, tanda istirahat, akor, ikatan nada, legato, tuplet, dan not hias setiap bagian."
+    },
+    {
+      "text": "Setiap bagian, atau setiap paranada bagian piano, sebagai suara ABC dengan namanya dan baris `%%MIDI program` untuk instrumennya. Suara tambahan pada paranada menjadi tumpangan (`&`)."
+    },
+    {
+      "text": "Tanda pengulangan, akhiran pertama dan kedua, serta segno, coda, D.C., D.S., dan Fine."
+    },
+    {
+      "text": "Simbol akor, dinamika, tanda crescendo dan diminuendo, artikulasi, ornamen, tanda pedal, dan kata ekspresi."
+    },
+    {
+      "text": "Lirik sebagai baris `w:`, satu per bait."
+    },
+    {
+      "text": "Judul, komponis, metrum, tangga nada, dan tempo, serta perubahan di dalam partitur."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Not ditulis menurut tangga nada, sehingga penulisan enharmonik seperti G mol dalam tangga nada berkres menjadi F kres."
+    },
+    {
+      "text": "Kecepatan penekanan not, tremolo, garis oktaf, dan lirik suara kedua pada paranada yang sama hilang, dan laporan mencantumkannya."
+    },
+    {
+      "text": "Perubahan tempo bertahap menjadi perubahan tempo di akhirnya."
+    },
+    {
+      "text": "Penjarian, glissando, dan beberapa ornamen langka dihilangkan saat partitur dibaca."
+    },
+    {
+      "text": "Pemisah baris dibuat baru: birama ditulis empat per baris, suara demi suara. Tata letak dan font berkas tidak dipertahankan."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah program ABC lain membaca hasilnya?",
+      "a": "Berkas mengikuti standar ABC 2.1, dengan satu lagu bernomor `X:1`. Program yang mendukung beberapa suara (`V:`) membaca partitur multibagian; pemutar sederhana mungkin hanya membaca suara pertama."
+    },
+    {
+      "q": "Bagaimana mempertahankan melodinya saja?",
+      "a": "Hapus trek lain di tab **Trek**, ekspor ABC, lalu urungkan untuk mengembalikannya."
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

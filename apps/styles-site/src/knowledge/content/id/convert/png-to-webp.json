@@ -1,0 +1,69 @@
+{
+  "title": "Ubah PNG ke WebP gratis dengan transparansi | GladOffice",
+  "description": "Ubah grafik PNG ke WebP lebih kecil di perangkatmu. Transparansi tetap, lossy pada kualitas pilihanmu. Gratis, tanpa akun. Langkah dan jawaban.",
+  "h1": "Ubah PNG ke WebP",
+  "lead": "Perkecil gambar PNG untuk web dengan latar transparan tetap utuh.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah PNG ke WebP",
+    "text": "PNG foto dan grafik besar berukuran berat. WebP mempertahankan transparansi seperti PNG tetapi biasanya menghasilkan berkas jauh lebih kecil, sehingga halaman dengan banyak gambar lebih cepat dimuat."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.png`."
+    },
+    {
+      "title": "Simpan sebagai WebP",
+      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Gambar WebP (.webp)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparansi: piksel transparan dan setengah transparan tetap transparan."
+    },
+    {
+      "text": "Semua lapisan terlihat, diratakan menjadi satu gambar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP ditulis lossy pada kualitas pilihanmu, bukan lossless. Teks halus dan garis tipis mungkin sedikit melembut."
+    },
+    {
+      "text": "Enkoder WebP bawaan browser menulis berkas. Chrome, Edge, dan Firefox memilikinya. Safari tidak: di sana berkas berupa data PNG dengan nama `.webp`, jadi pakai browser lain untuk konversi ini."
+    },
+    {
+      "text": "PNG 16-bit disimpan dengan 8 bit per kanal, batas yang dimuat WebP."
+    },
+    {
+      "text": "Teks yang disimpan dalam PNG (judul, penulis, perangkat lunak) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Aplikasi Gambar menulis WebP lossy",
+      "paragraphs": [
+        "WebP memiliki mode lossless, tetapi aplikasi Gambar menulis WebP lossy. Untuk tangkapan layar teks dan seni piksel yang harus tetap persis, pertahankan PNG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa WebP saya lebih besar daripada PNG?",
+      "a": "Itu bisa terjadi pada grafik kecil dan datar seperti ikon dengan sedikit warna, yang sudah disimpan dengan baik oleh PNG. Dalam hal itu, pertahankan PNG."
+    },
+    {
+      "q": "Bisakah saya memperkecil ukuran piksel sebelum konversi?",
+      "a": "Ya. Pilih Gambar › Ukuran gambar… lalu atur lebar dan tinggi dalam piksel atau persen, kemudian simpan sebagai WebP. Kamu juga bisa memotongnya."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-webp",
+    "convert/webp-to-png",
+    "convert/png-to-avif",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/webp"
+  ]
+}

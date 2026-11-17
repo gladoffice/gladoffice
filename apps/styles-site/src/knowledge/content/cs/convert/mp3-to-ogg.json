@@ -1,0 +1,70 @@
+{
+  "title": "MP3 do OGG (Opus) zdarma v prohlížeči | GladOffice",
+  "description": "Převeď MP3 na Ogg se zvukem Opus při 160 kbit/s na svém zařízení. Zdarma, bez nahrávání a účtu. Proč Opus, ne Vorbis, a co se změní.",
+  "h1": "Převod MP3 na OGG",
+  "lead": "Vytvoř kopii MP3 ve formátu Ogg pro hru, webovou stránku nebo program vyžadující Ogg. Aplikace Audio zapisuje Ogg Opus pomocí kodéru prohlížeče.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět MP3 na OGG",
+    "text": "Některé herní enginy, svobodný software a webové projekty upřednostňují Ogg, protože není zatížen licenčními poplatky. Ogg Opus také nabízí dobrý zvuk při nižším datovém toku než MP3."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor MP3",
+      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.mp3`."
+    },
+    {
+      "title": "Ulož jako Ogg Opus",
+      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Zvuk Ogg Opus (.ogg)** a ulož. Pokud v seznamu není, prohlížeč neumí kódovat Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Celá délka: hlavička Ogg zaznamená úvodní vzorky kodéru, aby je přehrávače přeskočily."
+    },
+    {
+      "text": "Stereofonní zvuk."
+    },
+    {
+      "text": "Tvé úpravy, smíchané ze všech stop."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zvuk uvnitř je Opus, ne Vorbis. Přehrávače, které znají jen Ogg Vorbis, ho nepřehrají."
+    },
+    {
+      "text": "MP3 se dekóduje a znovu zakóduje jako Opus při 160 kbit/s: druhý ztrátový krok."
+    },
+    {
+      "text": "Zvuk se převzorkuje na 48 kHz, frekvenci, kterou Opus používá vždy."
+    },
+    {
+      "text": "Monofonní MP3 se změní na stereofonní Ogg Opus."
+    },
+    {
+      "text": "Tag ID3 se nekopíruje; tagy Ogg uvádějí pouze kodér GladOffice."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Které prohlížeče umějí ukládat Ogg Opus",
+      "paragraphs": [
+        "Kódování Opus provádí zvukový kodér WebCodecs v prohlížeči a aplikace Audio sama zapisuje stránky Ogg. Před zařazením formátu aplikace kodér ověří, takže se **Zvuk Ogg Opus (.ogg)** v nabídce Uložit jako objeví jen tam, kde funguje."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bude OGG menší než MP3?",
+      "a": "Trochu, pokud má MP3 192 kbit/s; větší, pokud má MP3 nižší datový tok."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-m4a",
+    "formats/ogg",
+    "formats/opus"
+  ]
+}

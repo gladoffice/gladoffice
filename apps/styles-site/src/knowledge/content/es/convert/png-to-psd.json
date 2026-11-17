@@ -1,0 +1,71 @@
+{
+  "title": "Convertir PNG a PSD gratis con capas | GladOffice",
+  "description": "Convierte PNG en Photoshop PSD con capas en tu dispositivo. Añade imágenes como capas y conserva transparencia. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir PNG a PSD",
+  "lead": "Crea un archivo Photoshop desde una o varias imágenes PNG, cada una en su propia capa.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir PNG a PSD",
+    "text": "Diseñadores e imprentas suelen pedir PSD para mover, ocultar y editar partes de una imagen. PSD conserva capas separadas; PNG es una imagen plana. Poner tus piezas PNG en capas les da un archivo con el que trabajar."
+  },
+  "steps": [
+    {
+      "title": "Abre el PNG",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.png`. Se abre como una capa llamada **Fondo**."
+    },
+    {
+      "title": "Añade más imágenes como capas",
+      "text": "Para combinar imágenes, usa **Añadir imagen como capa** en la lista de capas. Cada imagen pasa a su propia capa, centrada y reducida para caber. Cambia nombres, orden y opacidad como quieras."
+    },
+    {
+      "title": "Guarda como PSD",
+      "text": "Elige Archivo › Guardar como…, selecciona **Imagen Photoshop con capas (.psd)** en **Tipo** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada capa con su nombre, visibilidad, opacidad y píxeles."
+    },
+    {
+      "text": "Modos de fusión, máscaras de capa y grupos que añadas en Imagen."
+    },
+    {
+      "text": "La transparencia de cada capa."
+    },
+    {
+      "text": "Una copia aplanada de toda la imagen para programas que solo leen eso."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un PNG individual produce un PSD de una capa; no se divide automáticamente en partes."
+    },
+    {
+      "text": "El PSD tiene 8 bits por canal en RGB y un PNG de 16 bits se reduce a 8."
+    },
+    {
+      "text": "Las imágenes cuyo lado mayor supera los 4096 píxeles se reducen a 4096 al abrirse."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Abrir el PSD en otro programa",
+      "paragraphs": [
+        "El PSD se escribe con ag-psd, una biblioteca PSD de código abierto, e Imagen vuelve a leerlo con sus capas. Cada capa cubre toda la imagen, con desplazamiento 0, para mantener su posición en cualquier programa que lea capas PSD."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "¿Imagen separa mi imagen en capas?",
+      "a": "No. Un PNG plano sigue siendo una capa. Puedes copiar una selección a una capa propia con **Capa vía copiar** antes de guardar."
+    }
+  ]
+}

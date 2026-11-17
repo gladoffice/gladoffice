@@ -1,0 +1,83 @@
+{
+  "title": "Convertir Markdown a EPUB gratis, sin Pandoc | GladOffice",
+  "description": "Convierte Markdown en un libro EPUB con capítulos e índice. Gratis, en tu navegador, sin Pandoc, subir archivos ni cuenta.",
+  "h1": "Convertir Markdown a EPUB",
+  "lead": "Convierte notas, un manual o un relato escrito en Markdown en un libro electrónico. Cada título de primer nivel inicia un capítulo y los títulos forman el índice.",
+  "app": "text",
+  "why": {
+    "h2": "Por qué crear un EPUB desde Markdown",
+    "text": "Un EPUB se redistribuye para cualquier pantalla y se abre en lectores y aplicaciones de lectura, que recuerdan dónde te quedaste y permiten cambiar el tamaño del texto. Markdown es un buen origen porque sus títulos ya describen la estructura del libro."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo Markdown",
+      "text": "Pulsa **Abrir Código y texto** en esta página y abre tu `.md` con Archivo › Abrir…, o suéltalo en la ventana."
+    },
+    {
+      "title": "Comprueba los títulos",
+      "text": "Usa el botón Esquema para ver los títulos. Cada título `#` inicia un capítulo nuevo."
+    },
+    {
+      "title": "Exporta como EPUB",
+      "text": "Elige Archivo › Exportar como EPUB."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "El libro recibe el nombre del archivo Markdown. Tu `.md` sigue abierto y sin cambios."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Capítulos: cada Título 1 inicia uno. El texto anterior al primer Título 1 forma un capítulo propio."
+    },
+    {
+      "text": "Un índice con Título 1 y Título 2."
+    },
+    {
+      "text": "Párrafos, énfasis, listas, citas, tablas y bloques de código como texto del libro."
+    },
+    {
+      "text": "Una portada si el archivo empieza con una imagen antes de cualquier texto."
+    },
+    {
+      "text": "Enlaces a páginas web y direcciones de correo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Solo pasan al libro las imágenes almacenadas dentro del Markdown como direcciones `data:`. Una imagen enlazada por ruta o dirección web pasa a ser su texto alternativo."
+    },
+    {
+      "text": "El título es el nombre de archivo. No se establece autor."
+    },
+    {
+      "text": "El idioma del libro se fija al de tu interfaz de GladOffice."
+    },
+    {
+      "text": "Los enlaces a otros archivos pierden su dirección. Se eliminan scripts, formularios, vídeo y audio incrustados, y elementos de estilo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué contiene el EPUB",
+      "paragraphs": [
+        "El archivo es un libro EPUB 3 que también incluye un índice EPUB 2, para que los lectores antiguos enumeren los capítulos. Cada capítulo es una página independiente dentro del libro.",
+        "Para leerlo en Kindle, abre el EPUB en [Libro electrónico](apps/ebook) y guárdalo como AZW3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué Exportar como EPUB no aparece en Archivo?",
+      "a": "Solo aparece para Markdown (`.md` o `.markdown`). Para un `.txt` escrito en Markdown, usa primero Archivo › Guardar como… con un nombre `.md`."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

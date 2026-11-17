@@ -1,0 +1,69 @@
+{
+  "title": "Convertir FLAC en MP3 gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez un FLAC sans perte en MP3 sur votre appareil à 192 kbit/s stéréo. Gratuit, sans envoi. Sort des hautes fréquences, métadonnées et pochettes.",
+  "h1": "Convertir FLAC en MP3",
+  "lead": "Créez une petite copie d’un FLAC sans perte pour un téléphone, un autoradio ou un lecteur incompatible avec le FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir FLAC en MP3",
+    "text": "Le FLAC garde chaque échantillon, mais occupe plusieurs fois la place d’un MP3. Certains autoradios, anciens lecteurs et sites ne l’acceptent pas. Une copie MP3 se lit partout et prend moins de place sur un téléphone, tandis que le FLAC reste votre original de référence."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier FLAC",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.flac`."
+    },
+    {
+      "title": "Modifiez-le si nécessaire",
+      "text": "Coupez le silence au début ou à la fin, ou utilisez Effets › Égaliser le volume pour que plusieurs pistes se lisent au même niveau sonore."
+    },
+    {
+      "title": "Enregistrez au format MP3",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio MP3 (.mp3)** dans Type, puis enregistrez."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La durée complète, avec le délai et le remplissage de l’encodeur MP3 enregistrés pour que les lecteurs les retranchent."
+    },
+    {
+      "text": "Une fréquence d’échantillonnage de 44.1 ou 48 kHz, celle de la plupart des FLAC musicaux."
+    },
+    {
+      "text": "Les deux canaux stéréo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le MP3 est avec perte, à un débit constant de 192 kbit/s. Le FLAC reste sans perte."
+    },
+    {
+      "text": "Les FLAC haute résolution à 88.2, 96 ou 192 kHz sont rééchantillonnés à 48 kHz."
+    },
+    {
+      "text": "Le son 24 bits est encodé comme tout autre : le MP3 n’a pas de profondeur en bits à conserver."
+    },
+    {
+      "text": "Les métadonnées (titre, artiste, album, numéro de piste) et la pochette ne sont pas copiées dans le MP3."
+    },
+    {
+      "text": "Un FLAC multicanal ne garde que ses deux premiers canaux."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Votre bibliothèque musicale",
+      "paragraphs": [
+        "Comme les métadonnées et la pochette ne sont pas reprises, votre application musicale répertorie le nouveau MP3 par son nom de fichier. Renseignez-y de nouveau titre, artiste et pochette, ou conservez un nom de fichier identifiant le morceau."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/flac",
+    "formats/mp3"
+  ]
+}

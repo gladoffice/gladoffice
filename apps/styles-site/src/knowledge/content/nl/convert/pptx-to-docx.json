@@ -1,0 +1,80 @@
+{
+  "title": "PowerPoint gratis naar Word-hand-outs omzetten | GladOffice",
+  "description": "Exporteer PPTX als Word-document met naast elke dia-afbeelding de sprekersnotities. Gratis, in je browser, zonder upload. Wat de hand-out wel en niet bevat.",
+  "h1": "PPTX naar Word-hand-outs omzetten",
+  "lead": "Maak een Word-document van een presentatie: een tabel met elke dia als afbeelding en daarnaast de sprekersnotities.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom PowerPoint naar Word omzetten",
+    "text": "Met hand-outs kan je publiek een lezing volgen en notities maken; een Word-bestand is eenvoudig af te drukken, te becommentariëren of te versturen. Sprekers gebruiken ze ook om te oefenen met de notities naast elke dia."
+  },
+  "steps": [
+    {
+      "title": "Je presentatie openen",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.pptx`-bestand of sleep het op het venster."
+    },
+    {
+      "title": "Hand-outs (Word) kiezen",
+      "text": "Kies Bestand › Ontwerp exporteren of druk rechtsboven op **Exporteren** en selecteer **Hand-outs (Word)**."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren** en kies waar je `<name>-handouts.docx` wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke dia, op volgorde, als één rij in een tabel met twee kolommen en dunne grijze randen."
+    },
+    {
+      "text": "In de linkerkolom het dianummer (\"Dia 3\") boven een afbeelding van de dia, 960 pixels breed en weergegeven op drie inch breed."
+    },
+    {
+      "text": "In de rechterkolom de sprekersnotities van de dia, één alinea per regel."
+    },
+    {
+      "text": "De naam van de presentatie als kop bovenaan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De dia's zijn afbeeldingen. Hun tekst kan in Word niet worden bewerkt, doorzocht of gekopieerd."
+    },
+    {
+      "text": "Sprekersnotities komen als platte tekst, zonder vet, lijsten of andere opmaak."
+    },
+    {
+      "text": "Verborgen dia's worden meegenomen. Animaties en video verschijnen als stilstaand beeld."
+    },
+    {
+      "text": "De hele presentatie wordt geëxporteerd: je kunt geen diabereik kiezen of meerdere dia's per rij plaatsen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Hand-outs of bewerkbare tekst",
+      "paragraphs": [
+        "Deze export maakt het soort hand-out dat PowerPoint maakt met \"Hand-outs maken in Microsoft Word\": afbeeldingen van de dia's, geen bewerkbare diatekst. Exporteer voor een bestand dat mensen kunnen wijzigen de presentatie als [PDF](convert/pptx-to-pdf) en zet de PDF in de [PDF-app](apps/pdf) om naar Word, of behoud de tekst in de presentatie zelf.",
+        "Gebruik Bestand › Afdrukken… om in plaats daarvan hand-outs met meerdere dia's op een vel af te drukken en kies Hand-outs met 1, 2, 3, 4, 6 of 9 dia's per vel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat als een dia geen notities heeft?",
+      "a": "De rij bevat nog steeds de dia-afbeelding en de notitiecel blijft leeg, zodat er op een afdruk ruimte is om met de hand te schrijven."
+    },
+    {
+      "q": "Waarom vraagt de export naar lettertypen?",
+      "a": "De dia-afbeeldingen worden met de lettertypen van de presentatie getekend. Als sommige niet kunnen worden gedownload, vraagt de app of je het later opnieuw wilt proberen of wilt exporteren met vervangende lettertypen."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-png",
+    "convert/pdf-to-docx",
+    "formats/pptx",
+    "formats/docx",
+    "apps/slides"
+  ]
+}

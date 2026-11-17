@@ -1,0 +1,76 @@
+{
+  "title": "Markdown na PDF za darmo, z prawdziwym tekstem | GladOffice",
+  "description": "Zamień Markdown (.md) na PDF ze stronami, zaznaczalnym tekstem, tabelami i linkami na swoim urządzeniu. Za darmo w przeglądarce, bez wysyłania i konta.",
+  "h1": "Konwersja Markdown na PDF",
+  "lead": "Otwórz `.md` jako dokument i wyeksportuj PDF z prawdziwym przeszukiwalnym tekstem.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować Markdown na PDF",
+    "text": "Markdown to zwykły tekst z prostymi znakami nagłówków, list i linków. Łatwo go pisać, ale odbiorcy widzą surowe oznaczenia. PDF pokazuje sformatowany wynik ze stronami i drukuje się wszędzie tak samo."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik Markdown",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz Plik › Otwórz… i `.md`. Markdown otworzy się w Kod i tekst ze źródłem."
+    },
+    {
+      "title": "Edytuj jako dokument",
+      "text": "Naciśnij **Edytuj jako dokument** na pasku nad plikiem lub wybierz Plik › Otwórz za pomocą › Dokument. Plik otworzy się ponownie w Dokument."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Wybierz Plik › Eksportuj PDF i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nagłówki, pogrubienie i kursywa, linki, listy punktowane, numerowane i zadań, tabele i separatory."
+    },
+    {
+      "text": "Wzory narysowane tak, jak na ekranie."
+    },
+    {
+      "text": "Prawdziwy tekst w PDF: możesz zaznaczać, wyszukiwać i kopiować."
+    },
+    {
+      "text": "Linki internetowe (`http`, `https` i `mailto`) pozostają klikalne."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdown staje się stronami ułożonymi przez Dokument, z jego czcionkami i odstępami, nie wyglądem witryny lub serwisu kodu."
+    },
+    {
+      "text": "Każda strona ma obraz 192 dpi wszystkiego poza tekstem, więc plik jest większy niż PDF samego tekstu."
+    },
+    {
+      "text": "Nagłówki nie stają się zakładkami PDF."
+    },
+    {
+      "text": "Wzory są częścią obrazu strony, więc ich znaków nie można wyszukiwać."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Inne sposoby tworzenia PDF z Markdown",
+      "paragraphs": [
+        "W [Kod i tekst](apps/text) Plik › Drukuj drukuje renderowany podgląd Markdown ze wzorami i diagramami. Okno druku przeglądarki może zapisać PDF.",
+        "[PDF](apps/pdf) też przyjmuje Markdown przez Narzędzia główne › Połącz pliki, co pozwala połączyć z innymi plikami w jeden PDF. Rysuje strony jako obrazy, więc tekst nie jest tam zaznaczalny."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy Dokument może zawsze otwierać Markdown?",
+      "a": "Tak. Wybór w Plik › Otwórz za pomocą jest pamiętany dla Markdown na tym urządzeniu."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/html-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

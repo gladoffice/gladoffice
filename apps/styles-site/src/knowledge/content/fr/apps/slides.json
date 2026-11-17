@@ -1,0 +1,124 @@
+{
+  "title": "Modifier PowerPoint gratuitement, même hors ligne | GladOffice",
+  "description": "Ouvrez, modifiez et présentez PPTX, PPT, ODP et Keynote. Notes, mode Présentateur, animations, exportation PDF et vidéo. Sans téléversement.",
+  "h1": "Créez, modifiez et présentez des diapositives dans votre navigateur",
+  "lead": "Ouvrez PowerPoint, OpenDocument et Keynote, modifiez-les, présentez avec vos notes et exportez en PDF, images, vidéo ou page web.",
+  "fan": [
+    "key",
+    "ppt",
+    "pptx",
+    "odp",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exportations",
+      "text": "PowerPoint (`.pptx`), documents au format Word, PDF, PNG, JPG, vidéo (MP4 ou WebM), GIF animé, HTML, SVG et `.glad`, via Fichier › Exporter la création"
+    },
+    {
+      "label": "Enregistrer sous",
+      "text": "Un fichier PowerPoint conserve son type (`.pptx`, `.pptm` ou `.ppsx`) ; `.ppt` et `.odp` sont proposés via le convertisseur bureautique"
+    },
+    {
+      "label": "Anciens formats",
+      "text": "Les `.ppt`, `.odp` et `.key` s’ouvrent via le convertisseur bureautique, d’environ 35 Mo, téléchargé au premier besoin"
+    },
+    {
+      "label": "Modèles",
+      "text": "Modèles prêts à l’emploi dans le panneau Modèles ; la carte Présentation de l’accueil indique leur nombre"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-check",
+      "title": "Réenregistrement dans le fichier d’origine",
+      "text": "À l’enregistrement d’un `.pptx`, les diapositives et objets non modifiés conservent exactement leurs octets. Masques, dispositions, thème, graphiques, SmartArt, médias et objets intégrés survivent à l’aller-retour."
+    },
+    {
+      "glyph": "panel-left",
+      "title": "Volet des diapositives et notes du présentateur",
+      "text": "Les miniatures numérotées sont à gauche ; faites-les glisser pour réordonner, dupliquer ou supprimer des diapositives. Le volet sous la diapositive contient vos notes, enregistrées avec la présentation."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Mode Présentateur",
+      "text": "Présenter affiche les diapositives actuelle et suivante, vos notes, le numéro de diapositive et le temps écoulé ; le public voit les diapositives dans une seconde fenêtre."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Stylo, laser et écran vide",
+      "text": "Pendant le diaporama, dessinez au stylo, pointez au laser ou videz l’écran avec B ou W. Vous pouvez aussi répéter le minutage et créer des diaporamas personnalisés."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animations, transitions et Morphose",
+      "text": "Ajoutez animations d’entrée, d’accentuation, de sortie et trajectoires, transitions de page et Morphose, qui déplace les objets correspondants d’une diapositive à l’autre."
+    },
+    {
+      "glyph": "table",
+      "title": "Tableaux, graphiques, SmartArt et équations",
+      "text": "Insérez tableaux et graphiques, diagrammes SmartArt comme Processus simple et Organigramme, et équations saisies en LaTeX."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Masque des diapositives et dispositions",
+      "text": "Affichage › Masque des diapositives modifie le masque et ses dispositions ; les diapositives suivent. Enregistrer comme modèle conserve l’apparence dans Mes modèles."
+    },
+    {
+      "glyph": "film",
+      "title": "Vidéo et GIF animé",
+      "text": "Exportez la présentation en vidéo MP4 ou WebM ou en GIF animé, avec les animations et transitions du diaporama."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Documents et images de diapositives",
+      "text": "Exportez **Documents (Word)** pour obtenir un `.docx` avec l’image de chaque diapositive à côté de ses notes. Les PNG ou JPG de toutes les diapositives sont réunis dans un ZIP d’images numérotées. Voir [PowerPoint vers documents Word](convert/pptx-to-docx)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Imprimez documents et pages de notes",
+      "text": "Imprimez diapositives entières, pages de notes, plan ou documents de 1, 2, 3, 4, 6 ou 9 diapositives par feuille."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Commentaires et Rechercher et remplacer",
+      "text": "Commentez les diapositives et recherchez ou remplacez du texte dans toute la présentation."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Les images liées ne sont pas chargées",
+      "text": "L’ouverture ne charge rien depuis d’autres sites, pas même les images ou vidéos simplement liées."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ouverture des fichiers PowerPoint",
+      "paragraphs": [
+        "Un `.pptx` s’ouvre directement dans l’éditeur. Si l’importation modifie légèrement le rendu, une bande au-dessus des diapositives le signale ; **Détails** liste les changements par diapositive et les polices manquantes. Calibri, Cambria, Arial, Times New Roman et Courier New utilisent des polices de mêmes métriques.",
+        "Les objets non encore modifiables, comme certains graphiques, SmartArt sans dessin enregistré et objets intégrés, affichent leur image enregistrée et sont conservés octet pour octet à l’enregistrement."
+      ]
+    },
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "Une nouvelle présentation s’enregistre en `.glad`, le format GladOffice qui conserve toutes les fonctions de l’éditeur. Une présentation ouverte depuis PowerPoint se réenregistre en PowerPoint. Vous pouvez toujours exporter l’autre format : PowerPoint via Fichier › Exporter la création, ou **Fichier de projet** pour `.glad`.",
+        "Certaines fonctions n’existent qu’en `.glad` : graisses autres que normal et gras, par exemple, et animation machine à écrire, convertie en balayage dans PowerPoint. L’exportation indique le nombre d’éléments qu’elle n’a pas pu écrire."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Le mode Présentateur nécessite-t-il deux écrans ?",
+      "a": "Non, mais il est conçu pour cela. La vue du public s’ouvre dans sa propre fenêtre ; déplacez-la vers le projecteur et appuyez sur F pour le plein écran."
+    },
+    {
+      "q": "L’exportation vidéo contient-elle du son ?",
+      "a": "Pas encore. Elle écrit uniquement l’image ; un avis le signale si la présentation contient des clips."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/doc"
+  ]
+}

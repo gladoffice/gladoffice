@@ -1,0 +1,92 @@
+{
+  "title": "Exportar un diseño web de GladOffice a HTML y CSS | GladOffice",
+  "description": "Exporta un diseño web o de aplicación .glad como carpeta con HTML, CSS, fuentes e imágenes, o un único HTML. Adaptable y sin JavaScript para el diseño. Gratis.",
+  "h1": "Exportar un diseño web como HTML",
+  "lead": "Convierte un sitio web o aplicación que diseñaste en GladOffice en HTML y CSS reales que puedas publicar en cualquier alojamiento web.",
+  "app": "site",
+  "why": {
+    "h2": "Por qué exportar un diseño como HTML",
+    "text": "Un alojamiento web sirve HTML, no archivos de diseño. La exportación te da un sitio funcional, una página de destino o un prototipo con enlaces que cualquiera puede abrir en un navegador."
+  },
+  "steps": [
+    {
+      "title": "Abre tu diseño",
+      "text": "Pulsa **Abrir Sitio web y aplicación** en esta página, elige Archivo › Abrir y selecciona el archivo `.glad`. Compruébalo con otros anchos mediante Escritorio, Tableta y Teléfono en la barra superior."
+    },
+    {
+      "title": "Elige HTML",
+      "text": "Pulsa **Exportar** y selecciona **HTML**. Elige **Carpeta de sitio web (.zip)**, la opción predeterminada para sitios y aplicaciones, o **Archivo HTML único**."
+    },
+    {
+      "title": "Exporta",
+      "text": "Pulsa **Exportar** y elige dónde guardarlo. Extrae el ZIP y abre `index.html` para ver el sitio."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las páginas, con enlaces entre ellas que funcionan como enlaces relativos."
+    },
+    {
+      "text": "Las páginas con diseño automático se redistribuyen con flexbox y consultas de medios en anchos de tableta y teléfono."
+    },
+    {
+      "text": "Fuentes, imágenes y clips, copiados a la carpeta conservando sus licencias."
+    },
+    {
+      "text": "Apariciones al desplazarse, efectos al pasar el puntero y animaciones, y los colores claros y oscuros."
+    },
+    {
+      "text": "Controles de formulario como entradas HTML reales con etiquetas, que funcionan sin JavaScript."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las páginas sin diseño automático se escalan a la ventana con CSS, no se redistribuyen. **Hacer página adaptable** las convierte primero."
+    },
+    {
+      "text": "**Diseño exacto** exporta cada página píxel por píxel en lugar de hacerla adaptable."
+    },
+    {
+      "text": "Los formularios no tienen envío ni validación; debes conectarlos tú."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué contiene la carpeta web",
+      "paragraphs": [
+        "`index.html` y un HTML por cada página adicional, `css/site.css` con estilos compartidos y una hoja de estilo por página, `js/site.js` para el movimiento, `tokens.css` con los colores y fuentes del diseño, y `fonts/` y `assets/` solo con los archivos que usan las páginas. Un README describe páginas, textos, enlaces, colores y fuentes para un desarrollador o agente de IA que continúe el trabajo."
+      ]
+    },
+    {
+      "h2": "Código semántico con tu propia IA",
+      "paragraphs": [
+        "Si has añadido un proveedor de IA, la exportación HTML incluye **Generar código semántico**. Envía la descripción del diseño y una imagen de la primera página a tu proveedor y abre el HTML que escribe en una pestaña nueva de Código y texto. Sin clave, el botón no aparece."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Se usa JavaScript para el diseño?",
+      "a": "No. El tamaño y la escala de cada página son CSS puro desde el primer dibujado. El script solo reproduce movimiento y lee la escala."
+    },
+    {
+      "q": "¿Qué idioma declara la página?",
+      "a": "El idioma del texto del diseño, detectado sin IA, para que los lectores de pantalla y buscadores lo interpreten bien."
+    },
+    {
+      "q": "¿Puedo exportar un diseño que no sea un sitio web?",
+      "a": "Sí. Los carteles, presentaciones y otros diseños también exportan HTML, como archivo único de forma predeterminada."
+    },
+    {
+      "q": "¿Funcionan los vídeos y mapas incrustados en la exportación?",
+      "a": "Sí. En el sitio exportado se cargan desde sus propios sitios, como cualquier elemento incrustado en la web. En el editor solo se cargan tras pulsar Vista previa."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

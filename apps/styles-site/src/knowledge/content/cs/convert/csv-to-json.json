@@ -1,0 +1,69 @@
+{
+  "title": "CSV na JSON zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď CSV na seznam záznamů JSON s klíči ze záhlaví. Čísla dostanou typ, úvodní nuly zůstanou. Zdarma na tvém zařízení, bez nahrávání a účtu.",
+  "h1": "Převod CSV na JSON",
+  "lead": "Převeď CSV na pole JSON s jedním objektem na řádek a klíči z řádku záhlaví.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět CSV na JSON",
+    "text": "Webové aplikace, API a JavaScript čtou JSON přímo, zatímco CSV potřebuje parser a nemá typy: každá buňka je text. V JSON se řádek změní na objekt s pojmenovanými poli a čísla jsou čísly."
+  },
+  "steps": [
+    {
+      "title": "Otevři CSV",
+      "text": "Stiskni **Otevřít Tabulku** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.csv` do okna. CSV se otevře v aplikaci Tabulka a oddělovač i znaková sada se zjistí automaticky."
+    },
+    {
+      "title": "Ulož jako JSON",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu **Uložit jako typ** vyber **JSON (.json)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "JSON se zapíše jako nový soubor; karta zůstane na CSV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden objekt na řádek s klíči z řádku záhlaví v pořadí sloupců."
+    },
+    {
+      "text": "Čísla jako čísla JSON."
+    },
+    {
+      "text": "Kódy s úvodními nulami, například `007`, a celá čísla delší než 15 číslic jako text, aby se nezměnily."
+    },
+    {
+      "text": "Čárky, uvozovky a konce řádků uvnitř polí v uvozovkách."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Prázdné buňky se z objektu vynechají, takže řádky mohou mít různé klíče. Prázdný řádek se změní na prázdný objekt `{}`."
+    },
+    {
+      "text": "Prázdné záhlaví se pojmenuje písmenem sloupce (`C`) a opakované záhlaví se očísluje (`Name 2`)."
+    },
+    {
+      "text": "JSON má odsazení dvěma mezerami a kódování UTF-8 bez značky pořadí bajtů."
+    },
+    {
+      "text": "List, jehož JSON by překročil 64 milionů znaků, se neuloží a aplikace oznámí, že je příliš velký."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Druhá možnost: Kód a text",
+      "paragraphs": [
+        "Můžeš převést i samotný text. Zvol Soubor › Otevřít v › Kód a text, pak Soubor › Uložit jako… a **JSON (.json)**. Kód a text nabízí také YAML a XML.",
+        "Výsledek se drobně liší. Kód a text zapisuje prázdnou buňku jako `null` místo vynechání a čte `true` a `false` jako logické hodnoty JSON. Vyžaduje čárky jako oddělovač a každou buňku podobnou číslu čte jako číslo, takže dlouhý identifikátor od 16 číslic ztratí poslední číslice. Kódy s úvodními nulami zůstávají textem v obou aplikacích."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-json",
+    "formats/csv",
+    "formats/json"
+  ]
+}

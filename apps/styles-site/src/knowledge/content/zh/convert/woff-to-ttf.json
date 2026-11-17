@@ -1,0 +1,60 @@
+{
+  "title": "免费在浏览器中将WOFF转为TTF，无需上传 | GladOffice",
+  "description": "将WOFF网页字体解包为内部的TTF或OTF，便于安装。每个表解压回原始字节。免费，无需上传或账号。",
+  "h1": "将WOFF转为TTF",
+  "lead": "从WOFF网页字体中取回桌面字体。浏览器解压每个表，GladOffice据此重建字体。",
+  "app": "font",
+  "why": {
+    "h2": "为什么要将WOFF转为TTF",
+    "text": "WOFF是面向网页的封装：电脑不会安装它，设计程序也不会加载。其内部是普通TrueType或OpenType字体，每个表用zlib压缩。"
+  },
+  "steps": [
+    {
+      "title": "打开WOFF",
+      "text": "点击本页的**打开字体**，再选取`.woff`文件。浏览器自带的zlib会解包，信息视图显示字体名称和许可。"
+    },
+    {
+      "title": "另存为TTF",
+      "text": "选择文件 › 另存为，再选择**TrueType字体（.ttf）**；若字体使用CFF轮廓，唯一选项是**OpenType字体（.otf）**，请选择它。"
+    },
+    {
+      "title": "保存文件",
+      "text": "选择保存位置。标签页仍停留在WOFF，原文件不变。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "每个字体表，解压回原始字节。"
+    },
+    {
+      "text": "轮廓类型：TrueType生成TTF，CFF生成OTF。"
+    },
+    {
+      "text": "字形、微调、字偶间距、OpenType功能、名称和许可文本。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "省略WOFF元数据块和私有数据块；它们不是字体的一部分。"
+    },
+    {
+      "text": "为重建文件重新写入表校验和及`head`校验和调整值。"
+    },
+    {
+      "text": "文件变大，因为各表不再压缩。"
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "为什么WOFF无法打开？",
+      "a": "如果某个表解压后的大小与WOFF声明不符，应用会提示“字体已损坏，无法读取。”"
+    }
+  ]
+}

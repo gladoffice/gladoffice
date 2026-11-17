@@ -1,0 +1,60 @@
+{
+  "title": "Ubah MSG Outlook ke PDF gratis tanpa Outlook | GladOffice",
+  "description": "Simpan pesan MSG Outlook sebagai PDF tanpa instalasi Outlook: subjek, header, nama lampiran, dan teks pada halaman A4. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah MSG ke PDF",
+  "lead": "Buat PDF dari pesan Outlook di komputer tanpa Outlook. GladOffice membaca `.msg` dan menulis PDF.",
+  "app": "email",
+  "why": {
+    "h2": "Mengapa mengubah MSG ke PDF",
+    "text": "MSG hanya terbuka di Outlook dan beberapa program lain. PDF dari pesan terbuka di perangkat apa pun dan mudah dilampirkan ke laporan atau berkas perkara."
+  },
+  "steps": [
+    {
+      "title": "Buka MSG kamu",
+      "text": "Tekan **Buka Surel** di halaman ini, lalu pilih `.msg` yang kamu seret keluar dari Outlook atau terima sebagai lampiran."
+    },
+    {
+      "title": "Periksa isi",
+      "text": "Pastikan teks pesan muncul. Pesan yang hanya disimpan sebagai RTF terkompresi tidak memiliki teks untuk dimasukkan ke PDF."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Dokumen PDF (.pdf)**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Subjek, pengirim, dan penerima Kepada serta Cc beserta nama dan alamatnya."
+    },
+    {
+      "text": "Waktu pengiriman pesan, ditulis dalam bahasamu."
+    },
+    {
+      "text": "Nama lampiran, termasuk surel yang dilampirkan ke pesan."
+    },
+    {
+      "text": "Isi teks biasa yang disimpan Outlook, atau teks dari isi HTML jika tidak ada versi biasa, sebagai teks yang bisa dicari."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya teks yang ditulis: pemformatan Outlook, gambar, dan logo tanda tangan tidak ada dalam PDF."
+    },
+    {
+      "text": "Lampiran dicantumkan namanya tetapi tidak ditanam. Simpan dengan tombol **Simpan** di samping masing-masing."
+    },
+    {
+      "text": "Penerima Bcc tidak ditampilkan."
+    },
+    {
+      "text": "Halaman memakai A4."
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

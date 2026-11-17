@@ -1,0 +1,67 @@
+{
+  "title": "Converta DOCX em RTF grátis, Word para Rich Text | GladOffice",
+  "description": "Salve um DOCX do Word como Rich Text Format para programas antigos, WordPad ou sistemas que só aceitam RTF. No navegador, sem envio nem conta.",
+  "h1": "Converta DOCX em RTF",
+  "lead": "Salve um documento Word como Rich Text Format, que quase todo processador de texto e muitos sistemas antigos aceitam.",
+  "app": "doc",
+  "why": {
+    "h2": "Por que converter DOCX em RTF",
+    "text": "Alguns programas antigos, sistemas de gestão de documentos e softwares médicos ou jurídicos importam RTF, mas não DOCX. WordPad e TextEdit abrem RTF, e sua estrutura de texto simples facilita a leitura por outros softwares."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo Word",
+      "text": "Pressione **Abrir Documento** nesta página e escolha Arquivo › Abrir… ou arraste o arquivo `.docx` para a janela."
+    },
+    {
+      "title": "Salve como Formato Rich Text",
+      "text": "Escolha Arquivo › Salvar como…. Em **Tipo**, selecione Formato Rich Text (.rtf) e escolha onde salvar. Na primeira vez, o conversor de documentos baixa cerca de 35 MB. RTF só aparece na lista quando o conversor pode rodar no navegador."
+    }
+  ],
+  "kept": [
+    {
+      "text": "O texto com suas fontes, tamanhos, ênfase, cores, formatação de parágrafo e tabelas, conforme gravados pelo LibreOffice em RTF."
+    },
+    {
+      "text": "Imagens, gravadas no arquivo como texto hexadecimal."
+    },
+    {
+      "text": "Um arquivo RTF padrão que começa com `{\\rtf` e reabre com seu texto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O RTF costuma ser várias vezes maior que o DOCX quando o documento contém imagens, pois o RTF não as comprime."
+    },
+    {
+      "text": "Recursos mais recentes do Word que o RTF não consegue descrever são simplificados ou descartados, e o conversor ainda não os lista."
+    },
+    {
+      "text": "Um arquivo Word protegido por senha é salvo como RTF sem senha."
+    },
+    {
+      "text": "Macros não são salvas: o RTF não pode contê-las."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF ou texto simples",
+      "paragraphs": [
+        "Se o outro programa só precisa das palavras, [DOCX para TXT](convert/docx-to-txt) gera um arquivo menor e dispensa o conversor. Escolha RTF quando fontes, negrito e tabelas precisarem ser mantidos."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Salvar continua gravando RTF após a conversão?",
+      "a": "Sim. Após Salvar como, a aba edita o arquivo RTF, e cada Salvar grava RTF novamente pelo conversor."
+    }
+  ],
+  "related": [
+    "convert/rtf-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-txt",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

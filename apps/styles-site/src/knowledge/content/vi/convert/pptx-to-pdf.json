@@ -1,0 +1,84 @@
+{
+  "title": "Đổi PowerPoint sang PDF miễn phí, ngoại tuyến | GladOffice",
+  "description": "Đổi trang chiếu PPTX sang PDF trong trình duyệt. Miễn phí, không tải lên hay tài khoản. Mỗi trang chiếu một trang PDF, văn bản chọn được, liên kết hoạt động.",
+  "h1": "Đổi PowerPoint sang PDF",
+  "lead": "Đổi bộ trang chiếu PowerPoint thành PDF hiển thị giống nhau trên mọi thiết bị.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao nên đổi PowerPoint sang PDF",
+    "text": "PDF mở trên mọi thiết bị mà không cần PowerPoint, giữ bố cục và phông chữ của trang chiếu. Đây là cách thông thường để gửi bộ trang chiếu cho người đọc, in hoặc phát sau bài nói khi không muốn người đọc chỉnh sửa."
+  },
+  "steps": [
+    {
+      "title": "Mở bộ trang chiếu",
+      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn `.pptx`. Tệp mở trong trình chỉnh sửa, nơi bạn vẫn có thể thay đổi nội dung."
+    },
+    {
+      "title": "Chọn PDF",
+      "text": "Chọn Tệp › Xuất thiết kế, hoặc nhấn **Xuất** ở góc trên bên phải, rồi chọn **PDF**. Khi có nhiều hơn một trang chiếu, Trang được đặt là **Tất cả**."
+    },
+    {
+      "title": "Xuất",
+      "text": "Nhấn **Xuất** và chọn nơi lưu PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi trang chiếu thành một trang PDF, theo thứ tự và hình dạng của bộ trang chiếu. Trang chiếu 16:9 thành trang 13.33 × 7.5 inch, giống trong PowerPoint."
+    },
+    {
+      "text": "Văn bản là văn bản thực, chọn và tìm kiếm được, dùng phông chữ riêng được nhúng một phần vào PDF."
+    },
+    {
+      "text": "Liên kết đặt trên các thành phần trang chiếu vẫn nhấp được."
+    },
+    {
+      "text": "Ảnh, biểu đồ, bảng và nền được vẽ bằng cùng bộ kết xuất với trình chỉnh sửa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mỗi trang có ảnh trang chiếu bên dưới văn bản. Chất lượng 1x, 2x (mặc định) hoặc 3x quyết định độ phân giải và dung lượng tệp."
+    },
+    {
+      "text": "Văn bản dùng phông không nhúng được và văn bản bị thành phần phía sau che phủ vẫn nằm trong ảnh. Thông báo sau khi xuất nêu tên các phông đó."
+    },
+    {
+      "text": "Hoạt hình, chuyển tiếp và video không phát. Mỗi trang chiếu hiển thị ở trạng thái đã hoàn tất."
+    },
+    {
+      "text": "Ghi chú diễn giả không nằm trong PDF. Để in ghi chú, dùng Tệp › In… và chọn trang ghi chú."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nhiều bộ trang chiếu trong một PDF",
+      "paragraphs": [
+        "[Ứng dụng PDF](apps/pdf) có thể tạo một PDF từ nhiều tệp cùng lúc. Chọn Trang đầu › Tạo › Kết hợp tệp và thêm các bộ trang chiếu `.pptx`, `.ppt` hoặc `.odp` cùng tệp Word, ảnh hoặc PDF khác. Mỗi bộ trang chiếu được chuyển đổi bằng cách xuất như trên."
+      ]
+    },
+    {
+      "h2": "In thành PDF thay thế",
+      "paragraphs": [
+        "Tệp › In… in trang chiếu, trang ghi chú, dàn ý hoặc tài liệu phát tay với tối đa 9 trang chiếu mỗi tờ. Trong hộp thoại in, Lưu dưới dạng PDF của trình duyệt tạo PDF từ những tờ đó, giữ trang chiếu và văn bản ở dạng vectơ."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chỉ xuất một trang chiếu không?",
+      "a": "Có. Chuyển đến trang chiếu và đặt Trang là **Trang hiện tại** trong hộp thoại Xuất."
+    },
+    {
+      "q": "Làm sao giảm dung lượng PDF?",
+      "a": "Chọn Chất lượng **1x** trước khi xuất. [Ứng dụng PDF](apps/pdf) cũng có Nén cho PDF bạn đã có."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pdf",
+    "convert/pptx-to-png",
+    "convert/docx-to-pdf",
+    "convert/xlsx-to-pdf"
+  ]
+}

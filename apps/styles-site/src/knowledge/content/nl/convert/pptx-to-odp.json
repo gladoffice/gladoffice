@@ -1,0 +1,54 @@
+{
+  "title": "PPTX gratis naar ODP, PowerPoint naar OpenDocument | GladOffice",
+  "description": "Zet PowerPoint PPTX in je browser om naar OpenDocument ODP voor LibreOffice Impress. Zonder installatie, upload of account. Stappen en wat er verandert.",
+  "h1": "PPTX naar ODP omzetten",
+  "lead": "Sla een PowerPoint-presentatie op in het OpenDocument-formaat dat LibreOffice Impress gebruikt.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom PPTX naar ODP omzetten",
+    "text": "ODP is een OASIS- en ISO-standaard. Sommige overheidsinstanties en scholen vereisen OpenDocument-bestanden en LibreOffice-gebruikers werken er standaard in."
+  },
+  "steps": [
+    {
+      "title": "Je presentatie openen",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen en selecteer de `.pptx`."
+    },
+    {
+      "title": "Opslaan als ODP",
+      "text": "Kies Bestand › Opslaan als en selecteer `.odp` in de lijst Opslaan als type. De lijst toont een waarschuwing dat de presentatie wordt omgezet."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "De converter schrijft de ODP en toont de voortgang. Vanaf dan blijft Opslaan `.odp` schrijven."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De presentatie zoals GladOffice die opslaat naar PowerPoint XML, vervolgens omgezet naar ODP door de eigen export van LibreOffice."
+    },
+    {
+      "text": "Je oorspronkelijke `.pptx`-bestand."
+    },
+    {
+      "text": "De bestandsnaam, met de extensie `.odp`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.odp` wordt alleen vermeld als de converter het in je browser kan schrijven. Dit wordt één keer gecontroleerd, gedurende maximaal 5 seconden, terwijl de presentatie opent."
+    },
+    {
+      "text": "PowerPoint en OpenDocument beschrijven dia's anders en de converter meldt nog niet wat niet is overgenomen."
+    },
+    {
+      "text": "De eerste keer wordt de converter gedownload, ongeveer 35 MB."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

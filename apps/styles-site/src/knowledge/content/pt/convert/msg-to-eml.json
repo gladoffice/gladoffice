@@ -1,0 +1,62 @@
+{
+  "title": "Converta MSG em EML grátis, com anexos, sem envio | GladOffice",
+  "description": "Transforme MSG do Outlook em EML padrão para Thunderbird, Apple Mail e outros programas. Anexos e imagens mantidos. Grátis, no navegador.",
+  "h1": "Converta MSG em EML",
+  "lead": "Transforme uma mensagem Outlook em arquivo de e-mail padrão que qualquer programa de e-mail abre. A mensagem é convertida com os anexos.",
+  "app": "email",
+  "why": {
+    "h2": "Por que converter MSG em EML",
+    "text": "MSG é o formato binário próprio do Outlook, e poucos outros programas o leem. EML é o padrão da internet para uma mensagem: Thunderbird, Apple Mail e muitas ferramentas de arquivamento o abrem, e ele continua legível como texto."
+  },
+  "steps": [
+    {
+      "title": "Abra seu MSG",
+      "text": "Pressione **Abrir E-mail** nesta página e escolha o arquivo `.msg`. O leitor Outlook carrega junto, e a mensagem abre com cabeçalhos, corpo e anexos."
+    },
+    {
+      "title": "Salve como EML",
+      "text": "Escolha Arquivo › Salvar como, selecione **Mensagem de e-mail (.eml)** e escolha onde salvar. O novo arquivo recebe o nome do MSG com `.eml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De, Para, Cc, Assunto e a data de envio da mensagem."
+    },
+    {
+      "text": "O corpo de texto simples e o corpo HTML como alternativas, conforme os programas de e-mail esperam."
+    },
+    {
+      "text": "Todos os anexos, byte por byte, com nome e tipo."
+    },
+    {
+      "text": "Imagens exibidas no corpo HTML, vinculadas pelo identificador de conteúdo."
+    },
+    {
+      "text": "E-mails anexados à mensagem, cada um como `.eml` dentro do novo arquivo."
+    },
+    {
+      "text": "Acentos e nomes não latinos, gravados em UTF-8 com cabeçalhos e nomes de arquivo codificados conforme o padrão."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Só cinco cabeçalhos são gravados. Bcc, Reply-To, Message-ID e a conversa de respostas não são preservados."
+    },
+    {
+      "text": "Dados exclusivos do Outlook, como categorias, sinalizadores e datas de acompanhamento, não são mantidos."
+    },
+    {
+      "text": "Um corpo armazenado apenas como RTF comprimido é perdido, pois o app E-mail não o lê."
+    },
+    {
+      "text": "A data é gravada em GMT."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

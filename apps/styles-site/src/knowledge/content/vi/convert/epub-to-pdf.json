@@ -1,0 +1,74 @@
+{
+  "title": "Đổi EPUB sang PDF miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi EPUB sang PDF trên thiết bị: trang A5, chữ chọn được, mỗi chương ở trang mới. Miễn phí, không tải lên hay tài khoản, dùng ngoại tuyến.",
+  "h1": "Đổi EPUB sang PDF",
+  "lead": "Chuyển EPUB thành PDF với trang A5 cố định, in và mở như nhau ở mọi nơi. Văn bản vẫn là chữ thật để chọn và tìm kiếm.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi EPUB sang PDF",
+    "text": "EPUB tự dàn theo từng màn hình nên không có trang cố định. PDF có trang cố định trông như nhau trong mọi trình xem và trên giấy, mở trên thiết bị không có trình đọc sách điện tử."
+  },
+  "steps": [
+    {
+      "title": "Chọn EPUB",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.epub` hoặc thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Lưu thành PDF",
+      "text": "Chọn Tệp › Lưu thành và chọn **Tài liệu PDF (.pdf)**. Các trang được dàn lần lượt; sách dài cần một chút thời gian."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi chương theo thứ tự, mỗi chương bắt đầu trang mới."
+    },
+    {
+      "text": "Chữ thật để chọn, sao chép và tìm kiếm."
+    },
+    {
+      "text": "Tiêu đề, đoạn, danh sách, bảng, chữ đậm và nghiêng."
+    },
+    {
+      "text": "Ảnh trong sách."
+    },
+    {
+      "text": "Tiêu đề, tác giả và ngôn ngữ trong thuộc tính tài liệu PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang A5 (148 × 210 mm), chữ đen nền trắng, phông Carlito. Không dùng phông và biểu định kiểu riêng của sách."
+    },
+    {
+      "text": "Đoạn hoặc ảnh được chuyển nguyên sang trang tiếp theo thay vì tách, trừ khi cao hơn một trang."
+    },
+    {
+      "text": "Mỗi trang lưu thành ảnh (khoảng 192 dpi, JPEG) với chữ ở trên nên PDF lớn hơn EPUB."
+    },
+    {
+      "text": "Mục lục không thành dấu trang PDF, liên kết không bấm được trong PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao PDF lớn hơn EPUB?",
+      "a": "Mỗi trang còn được lưu dạng ảnh để trông đúng như bố trí. [Ứng dụng PDF](apps/pdf) có thể giảm dung lượng bằng Nén."
+    },
+    {
+      "q": "Có chuyển EPUB có DRM được không?",
+      "a": "Không. Sách được bảo vệ bị từ chối khi mở nên không thể chuyển đổi."
+    }
+  ],
+  "related": [
+    "convert/epub-to-docx",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/epub",
+    "formats/pdf"
+  ]
+}

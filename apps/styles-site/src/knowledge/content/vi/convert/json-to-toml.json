@@ -1,0 +1,79 @@
+{
+  "title": "Đổi JSON sang TOML miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển JSON thành TOML có bảng và mảng bảng. Miễn phí, không tải lên. Xử lý null, số thực nguyên và thứ tự khóa, bảng.",
+  "h1": "Đổi JSON sang TOML",
+  "lead": "Chuyển đối tượng JSON thành TOML cho tệp thiết lập như `pyproject.toml`, `Cargo.toml` hoặc cấu hình trang tĩnh.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao đổi JSON sang TOML",
+    "text": "Nhiều công cụ chỉ đọc thiết lập TOML; TOML dễ sửa hơn: cho phép chú thích, không cần ngoặc đóng và nhóm thiết lập dưới tiêu đề như `[server]`."
+  },
+  "steps": [
+    {
+      "title": "Mở JSON",
+      "text": "Bấm **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`, hoặc thả vào cửa sổ."
+    },
+    {
+      "title": "Lưu thành TOML",
+      "text": "Chọn Tệp › Lưu thành…, rồi **TOML (.toml)** trong Lưu dưới dạng."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "TOML được ghi thành tệp mới; thẻ vẫn ở JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Đối tượng lồng nhau thành mục `[table]`, danh sách đối tượng thành `[[array of tables]]`."
+    },
+    {
+      "text": "Chuỗi, số, boolean và mảng, kể cả mảng các mảng."
+    },
+    {
+      "text": "Khóa không phải từ đơn như `\"a b\"` được đặt trong dấu nháy."
+    },
+    {
+      "text": "Chính dữ liệu: đổi lại JSON cho cùng JSON trừ khi có `null`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TOML không có `null`: khóa mang giá trị `null` bị bỏ, phần tử `null` trong mảng cũng vậy."
+    },
+    {
+      "text": "Trong mỗi bảng, giá trị đơn đứng trước bảng con nên khóa có thể đổi vị trí."
+    },
+    {
+      "text": "Số như `1.0` được ghi thành số nguyên `1` vì sau khi đọc, JSON không phân biệt số thực có giá trị nguyên với số nguyên."
+    },
+    {
+      "text": "Ngày trong JSON là văn bản, vẫn là chuỗi có dấu nháy, không thành ngày TOML."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON nào không thể thành TOML",
+      "paragraphs": [
+        "Tệp TOML luôn có bảng khóa ở cấp cao nhất. JSON có cấp cao nhất là mảng hoặc giá trị đơn không ghi được thành TOML nên không lưu gì; thanh trạng thái báo `Không lưu thành TOML: TOML cần đối tượng ở cấp cao nhất.` Bọc mảng trong đối tượng, ví dụ `{\"items\": [...]}`, rồi chuyển lại."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể thêm chú thích TOML không?",
+      "a": "Có. Mở `.toml` đã lưu và thêm chú thích `#` ở đó."
+    },
+    {
+      "q": "Nếu JSON có lỗi thì sao?",
+      "a": "Không ghi gì. Thanh trạng thái báo `Không lưu thành TOML:` kèm thông báo bộ phân tích."
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/toml",
+    "apps/text"
+  ]
+}

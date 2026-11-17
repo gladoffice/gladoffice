@@ -1,0 +1,58 @@
+{
+  "title": "Tukar PNG kepada TIFF tanpa kehilangan percuma | GladOffice",
+  "description": "Tukar PNG kepada TIFF tidak dimampatkan untuk cetakan dan arkib pada peranti anda. Ketelusan kekal, tanpa kehilangan data, muat naik atau akaun.",
+  "h1": "Tukar PNG kepada TIFF",
+  "lead": "Buat TIFF daripada PNG apabila pencetak, penerbit atau arkib meminta TIFF. Aplikasi Imej menulisnya tanpa kehilangan data.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar PNG kepada TIFF",
+    "text": "Kedai percetakan, penerbit, faks dan arkib dokumen sering meminta TIFF, format tanpa kehilangan data yang telah dibaca oleh alat mereka selama berdekad-dekad. Penukaran daripada PNG mengekalkan setiap piksel, jadi tiada data hilang sepanjang proses."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.png`."
+    },
+    {
+      "title": "Simpan sebagai TIFF",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej TIFF (.tif)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan. Modul TIFF dimuatkan pada kali pertama."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel tepat: TIFF tidak dimampatkan dan tiada kehilangan data."
+    },
+    {
+      "text": "Ketelusan, disimpan sebagai saluran alfa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TIFF tidak dimampatkan, pada 4 bait setiap piksel, jadi jauh lebih besar daripada PNG. Imej 3000 × 2000 menjadi kira-kira 24 MB."
+    },
+    {
+      "text": "Fail ditulis dengan 8 bit setiap saluran; PNG 16 bit dikurangkan kepada 8."
+    },
+    {
+      "text": "Lapisan diratakan menjadi satu imej. Gunakan PSD untuk mengekalkannya."
+    },
+    {
+      "text": "TIFF sentiasa menyatakan 72 dpi, tanpa mengira nilai PNG; tetapkan saiz cetakan dalam program cetakan atau susun atur anda."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mod warna untuk cetakan",
+      "paragraphs": [
+        "TIFF menggunakan RGB dengan ketelusan. Sesetengah pencetak memerlukan CMYK; aplikasi Imej tidak menulis CMYK, jadi kedai percetakan atau program susun atur anda menukar warnanya."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/tiff-to-jpg",
+    "convert/png-to-psd",
+    "formats/png",
+    "formats/tiff"
+  ]
+}

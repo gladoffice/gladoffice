@@ -1,0 +1,125 @@
+{
+  "title": "Editor audio online gratis, offline e senza upload | GladOffice",
+  "description": "Taglia, rifila, registra, pulisci e mixa audio nel browser. Apri MP3, WAV, M4A, FLAC e OGG; salva in MP3, WAV, FLAC, M4A o Ogg Opus. Senza upload.",
+  "h1": "Modifica, registra e converti audio nel browser",
+  "lead": "Taglia e rifila registrazioni, elimina rumore, uniforma l'intensità, mixa tracce e salva in MP3, WAV, FLAC, M4A o Ogg Opus.",
+  "fan": [
+    "wav",
+    "flac",
+    "mp3",
+    "m4a",
+    "ogg"
+  ],
+  "glance": [
+    {
+      "label": "Apre l'audio dei video",
+      "text": "L'audio di file `mp4`, `webm`, `mov` o `m4v`, tramite File › Apri con › Audio"
+    },
+    {
+      "label": "Nuovo documento",
+      "text": "Stereo vuoto a 48 kHz, salvato in WAV"
+    },
+    {
+      "label": "Caricamento al bisogno",
+      "text": "I codificatori MP3, FLAC, M4A e Ogg si caricano solo quando salvi in quel formato"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Taglia, copia, incolla e rifila",
+      "text": "Trascina su una traccia per selezionare un intervallo. Taglia, Copia, Incolla, Elimina, Rifila (mantieni solo la selezione), Dividi al cursore e Silenzia agiscono su di esso, e ogni modifica è annullabile."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Forma d'onda con zoom",
+      "text": "Ogni traccia mostra la forma d'onda sotto un righello temporale. Ingrandisci, riduci, scorri e riproduci, metti in pausa o ripeti la selezione dalla barra di riproduzione."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Effetti con anteprima",
+      "text": "Guadagno, Normalizza, Dissolvenza in entrata, Dissolvenza in uscita, EQ a cinque bande e Inverti, sulla selezione o sull'intera traccia. Ogni effetto ha un pulsante Anteprima e corrisponde a un solo passaggio di annullamento."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Uniforma l'intensità",
+      "text": "Porta una registrazione a un'intensità obiettivo in LUFS, da -36 a -6, misurata con il gating ITU-R BS.1770. Il valore predefinito è -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Riduzione del rumore",
+      "text": "Seleziona un intervallo in cui si sente solo il rumore di fondo, ricavane il profilo del rumore e riducilo nell'intera registrazione da 6 a 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, intonazione e silenzio",
+      "text": "Cambia la velocità dal 50 al 200 percento senza alterare l'intonazione, alza o abbassa l'intonazione fino a 12 semitoni ed elimina i tratti silenziosi più lunghi di una durata scelta."
+    },
+    {
+      "glyph": "mic",
+      "title": "Registra dal microfono",
+      "text": "Registra inserisce una nuova traccia al cursore e mostra un indicatore di livello durante la registrazione. Il browser chiede il microfono solo quando premi Registra."
+    },
+    {
+      "glyph": "layers",
+      "title": "Tracce e ducking",
+      "text": "Aggiungi tracce, importa audio in una traccia e imposta volume, muto e solo per ciascuna. Il ducking abbassa le altre tracce mentre suona una traccia vocale, con quantità, attacco e rilascio regolabili."
+    },
+    {
+      "glyph": "combine",
+      "title": "Unisci file",
+      "text": "Unisci aggiunge un altro file audio dopo la fine della traccia. Un file con frequenza di campionamento diversa viene ricampionato a quella del documento."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Converti tra formati",
+      "text": "Apri un file e scegli File › Salva con nome per scriverlo in WAV, FLAC, MP3, M4A o Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvataggio ed esportazione",
+      "list": [
+        {
+          "text": "**WAV**: PCM non compresso, a 16 o 24 bit, tutti i canali e la frequenza di campionamento del documento."
+        },
+        {
+          "text": "**FLAC**: senza perdita, a 16 bit, oppure a 24 bit se il file proviene da un WAV a 24 bit o in virgola mobile."
+        },
+        {
+          "text": "**MP3**: stereo, 192 kbit/s costanti, a 32, 44.1 o 48 kHz."
+        },
+        {
+          "text": "**M4A**: AAC-LC a 192 kbit/s, mono o stereo, a 44.1 o 48 kHz."
+        },
+        {
+          "text": "MP3 e M4A con altre frequenze di campionamento vengono ricampionati a 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus**: stereo a 160 kbit/s e 48 kHz."
+        },
+        {
+          "text": "Nessun formato riceve titolo, artista, album o copertina: l'app scrive solo l'audio. Un file aperto e salvato senza modifiche viene riscritto identico, con i suoi tag."
+        }
+      ]
+    },
+    {
+      "h2": "Supporto del browser",
+      "paragraphs": [
+        "L'app Audio apre i file con il decodificatore del browser, tranne WAV, che legge direttamente. Un file che il browser non può decodificare mostra il messaggio \"Questo browser non può decodificare\" con il nome del file.",
+        "M4A e Ogg Opus vengono scritti con il codificatore audio WebCodecs del browser. Se un formato non può essere scritto, come M4A in Firefox, viene escluso dall'elenco Salva con nome; WAV, FLAC e MP3 restano disponibili."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Cosa succede se salvo un file che l'app non può riscrivere nel suo formato?",
+      "a": "Un file AAC, o un formato che il browser non può codificare, diventa un WAV con lo stesso nome. La scheda lo mostra come non salvato e il file originale non viene modificato."
+    }
+  ],
+  "related": [
+    "apps/music",
+    "apps/video",
+    "apps/movie"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "OPUS kostenlos im Browser in MP3 umwandeln | GladOffice",
+  "description": "Wandle .opus-Sprachnachrichten und Aufnahmen auf deinem Gerät in MP3 um. Kostenlos, ohne Upload oder Konto. Was mit 48 kHz, Mono und Dateigröße passiert.",
+  "h1": "OPUS in MP3 umwandeln",
+  "lead": "Wandle eine `.opus`-Sprachnachricht oder Aufnahme in eine MP3 um, die du auf jedem Computer, Telefon oder Autoradio abspielen kannst.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum OPUS in MP3 umwandeln?",
+    "text": "Sprachnachrichten aus Chat-Apps und manche Aufnahmegeräte speichern als `.opus`. Viele Medienplayer, E-Mail-Programme und ältere Geräte spielen Opus nicht ab, während MP3 fast überall funktioniert."
+  },
+  "steps": [
+    {
+      "title": "Deine OPUS-Datei öffnen",
+      "text": "Drücke auf dieser Seite **Audio öffnen**, wähle Datei › Öffnen… und die `.opus`-Datei."
+    },
+    {
+      "title": "Bei Bedarf bearbeiten",
+      "text": "Entferne Pausen mit Effekte › Stille entfernen oder mache Sprache mit Effekte › Rauschminderung deutlicher."
+    },
+    {
+      "title": "Als MP3 speichern",
+      "text": "Wähle Datei › Speichern unter, unter Dateityp **MP3-Audio (.mp3)** und speichere."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die gesamte Länge der Nachricht."
+    },
+    {
+      "text": "Die Rate von 48 kHz, mit der Opus immer dekodiert wird."
+    },
+    {
+      "text": "Deine Bearbeitungen, etwa entfernte Stille."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Der Ton wird dekodiert und erneut mit 192 kbit/s als MP3 kodiert: ein zweiter verlustbehafteter Schritt."
+    },
+    {
+      "text": "Eine Mono-Sprachnachricht wird zu einer Stereo-MP3 mit demselben Ton auf beiden Kanälen."
+    },
+    {
+      "text": "Sprachnachrichten werden häufig mit niedriger Bitrate kodiert. Daher ist die MP3 mit 192 kbit/s meist um ein Mehrfaches größer als die `.opus`-Datei."
+    },
+    {
+      "text": "Tags im Header `OpusTags` werden nicht übernommen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wenn sich die Datei nicht öffnen lässt",
+      "paragraphs": [
+        "Die App Audio dekodiert Opus mit deinem Browser. Kann deiner das nicht, zeigt der Tab „Dieser Browser kann die Datei nicht dekodieren“ mit dem Dateinamen; probiere einen anderen aktuellen Browser. Eine `.opus`-Datei ist eine Ogg-Datei, daher gilt dasselbe für eine `.ogg`-Datei mit Opus-Inhalt."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/aac-to-mp3",
+    "formats/opus",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Kann ich mehrere Sprachnachrichten in eine MP3 umwandeln?",
+      "a": "Ja. Öffne die erste, drücke Zusammenfügen, um jede weitere am Ende anzuhängen, und speichere dann als MP3."
+    }
+  ]
+}

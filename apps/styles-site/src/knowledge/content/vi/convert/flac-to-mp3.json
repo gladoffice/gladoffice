@@ -1,0 +1,69 @@
+{
+  "title": "Đổi FLAC sang MP3 miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi FLAC không mất dữ liệu sang MP3 stereo 192 kbit/s trên thiết bị. Miễn phí, không tải lên. Xử lý tần số cao, thẻ thông tin và bìa.",
+  "h1": "Đổi FLAC sang MP3",
+  "lead": "Tạo bản sao nhỏ của FLAC không mất dữ liệu cho điện thoại, xe hoặc trình phát không nhận FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao đổi FLAC sang MP3",
+    "text": "FLAC giữ mọi mẫu nhưng cần dung lượng gấp nhiều lần MP3. Một số dàn âm thanh xe, trình phát cũ và trang web không nhận FLAC. MP3 phát ở mọi nơi, chiếm ít bộ nhớ điện thoại hơn, còn FLAC giữ làm bản gốc."
+  },
+  "steps": [
+    {
+      "title": "Mở FLAC",
+      "text": "Bấm **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn `.flac`."
+    },
+    {
+      "title": "Chỉnh sửa nếu muốn",
+      "text": "Cắt khoảng lặng đầu hoặc cuối, hoặc dùng Hiệu ứng › Cân bằng độ lớn để nhiều rãnh phát cùng mức."
+    },
+    {
+      "title": "Lưu thành MP3",
+      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh MP3 (.mp3)** trong Lưu dưới dạng rồi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ thời lượng, với độ trễ mã hóa và phần đệm MP3 được ghi để trình phát cắt bỏ."
+    },
+    {
+      "text": "Tần số lấy mẫu 44.1 hoặc 48 kHz, tần số của phần lớn FLAC âm nhạc."
+    },
+    {
+      "text": "Cả hai kênh stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 mất dữ liệu ở tốc độ cố định 192 kbit/s. FLAC vẫn không mất dữ liệu."
+    },
+    {
+      "text": "FLAC độ phân giải cao 88.2, 96 hoặc 192 kHz được lấy mẫu lại thành 48 kHz."
+    },
+    {
+      "text": "Âm thanh 24-bit được mã hóa như loại khác: MP3 không có độ sâu bit để giữ."
+    },
+    {
+      "text": "Thẻ thông tin (tiêu đề, nghệ sĩ, album, số bài) và ảnh bìa không được sao chép vào MP3."
+    },
+    {
+      "text": "FLAC âm thanh vòm chỉ giữ hai kênh đầu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Thư viện nhạc của bạn",
+      "paragraphs": [
+        "Vì không chuyển thẻ thông tin và bìa, ứng dụng thư viện nhạc liệt kê MP3 mới theo tên tệp. Thêm lại tiêu đề, nghệ sĩ và bìa trong ứng dụng đó hoặc giữ tên tệp cho biết bài nhạc."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/flac",
+    "formats/mp3"
+  ]
+}

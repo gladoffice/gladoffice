@@ -1,0 +1,81 @@
+{
+  "title": "Tukar TAR.GZ, TGZ dan GZ kepada ZIP percuma | GladOffice",
+  "description": "Tukar .tar.gz, .tgz dan .gz kepada ZIP dalam pelayar. Setiap fail dan folder TAR dikekalkan dengan tarikhnya. Percuma, tanpa muat naik atau pemasangan.",
+  "h1": "Tukar TAR.GZ dan GZ kepada ZIP",
+  "lead": "Tukar arkib `.tar.gz` atau `.tgz`, atau satu fail `.gz`, kepada ZIP yang boleh dibuka pada sebarang komputer.",
+  "app": "archive",
+  "why": {
+    "h2": "Mengapa tukar TAR.GZ kepada ZIP",
+    "text": "`.tar.gz` ialah cara biasa berkongsi kod sumber dan perisian Linux. Banyak pengguna Windows dan borang muat naik menjangkakan ZIP."
+  },
+  "steps": [
+    {
+      "title": "Pilih fail anda",
+      "text": "Tekan **Buka Arkib** pada halaman ini, kemudian pilih fail `.tar.gz`, `.tgz` atau `.gz`, atau seret dan lepaskannya pada tetingkap GladOffice. TAR di dalamnya disenaraikan sebagai fail dan foldernya."
+    },
+    {
+      "title": "Simpan sebagai ZIP",
+      "text": "Pilih Fail › Simpan Sebagai dan pilih **Arkib ZIP (.zip)**."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Simpan ZIP. Hanya sambungan terakhir diganti, jadi `photos.tar.gz` dinamakan `photos.tar.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Untuk `.tar.gz` atau `.tgz`: setiap fail dan folder TAR, dengan laluan dan kandungannya."
+    },
+    {
+      "text": "Tarikh pengubahsuaian TAR, dari tahun 1980 dan seterusnya."
+    },
+    {
+      "text": "Untuk satu `.gz`: fail di dalamnya, dengan nama dalam pengepala gzip atau nama fail tanpa `.gz`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kebenaran Unix, pemilik dan pautan dalam TAR tidak dikekalkan."
+    },
+    {
+      "text": "Satu fail `.gz` mendapat tarikh penukaran; tarikh dalam pengepala gzip tidak digunakan."
+    },
+    {
+      "text": "Setiap fail dimampatkan secara berasingan dengan Deflate, bukan seluruh TAR sekali gus seperti `.tar.gz`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "`.tar.gz` atau `.tgz` yang diekstrak kepada lebih 2 GB ditolak: \"Arkib ini terlalu besar untuk dibuka.\""
+        },
+        {
+          "text": "Satu fail `.gz` yang diekstrak kepada lebih 500 MB disenaraikan tetapi tidak boleh diekstrak atau ditukar."
+        },
+        {
+          "text": "`.tar.bz2` dan `.tar.xz` tidak boleh dibuka."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": ".gz saya mengandungi satu fail. Adakah saya memerlukan ZIP?",
+      "a": "Selalunya tidak. Buka `.gz` dan tekan **Ekstrak** untuk mendapatkan fail itu sendiri, atau klik dua kali untuk membukanya dalam aplikasinya."
+    },
+    {
+      "q": "Adakah GladOffice mengenali TAR dalam .gz dengan nama lain?",
+      "a": "Ya. Apa pun nama fail, jika data yang diekstrak ialah TAR, ia disenaraikan sebagai arkib dengan semua failnya."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/7z-to-zip",
+    "formats/gz",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

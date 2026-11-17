@@ -1,0 +1,68 @@
+{
+  "title": "Converta OBJ em STL grátis para impressão 3D | GladOffice",
+  "description": "Transforme OBJ em STL binário para seu fatiador, no dispositivo. Faces divididas em triângulos, todos os objetos unidos. Grátis, sem envio nem conta.",
+  "h1": "Converta OBJ em STL",
+  "lead": "Crie um STL imprimível a partir de um Wavefront OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Por que converter OBJ em STL",
+    "text": "Programas 3D e scanners costumam exportar OBJ. STL é o formato que todo fatiador de impressoras 3D lê, e um STL binário é compacto e simples."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu OBJ",
+      "text": "Pressione **Abrir Modelo 3D** nesta página e selecione o arquivo `.obj`. Você não precisa do `.mtl`: STL não tem materiais."
+    },
+    {
+      "title": "Confira tamanho e triângulos",
+      "text": "A linha abaixo do modelo mostra largura, altura e profundidade, que o fatiador lê como milímetros, e a contagem de triângulos."
+    },
+    {
+      "title": "Salve como STL",
+      "text": "Escolha Arquivo › Salvar como, selecione **Modelo 3D STL (.stl)** em Tipo e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as faces, divididas em triângulos onde tinham mais de três vértices."
+    },
+    {
+      "text": "As coordenadas como estão, com cada objeto no seu lugar."
+    },
+    {
+      "text": "Todos os objetos unidos em um STL binário."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nomes de objetos e materiais, coordenadas de textura e cores dos vértices são omitidos: STL contém só triângulos."
+    },
+    {
+      "text": "Normais de sombreamento suave são substituídas por uma normal plana por triângulo. A forma continua igual."
+    },
+    {
+      "text": "Linhas e pontos no OBJ são omitidos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Unidades",
+      "paragraphs": [
+        "Nem OBJ nem STL armazenam unidade. Os números são transferidos intactos, e fatiadores os leem como milímetros. Um modelo feito em metros ou centímetros chega pequeno demais; multiplique a escala no fatiador por 1,000 ou 10."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "O app repara furos na malha?",
+      "a": "Não. Ele converte a malha como está. O fatiador informa bordas abertas e geralmente consegue repará-las."
+    }
+  ]
+}

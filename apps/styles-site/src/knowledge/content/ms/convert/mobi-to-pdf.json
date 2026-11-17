@@ -1,0 +1,71 @@
+{
+  "title": "Tukar MOBI ke PDF percuma, boleh luar talian | GladOffice",
+  "description": "Tukar e-buku MOBI ke PDF dalam pelayar: halaman A5, teks boleh dipilih, setiap bab pada halaman baharu, sedia dicetak. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar MOBI ke PDF",
+  "lead": "Tukar e-buku MOBI menjadi PDF dengan halaman A5 tetap yang boleh anda cetak, kongsi atau baca pada sebarang peranti.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa menukar MOBI ke PDF",
+    "text": "Buku MOBI kebanyakannya dibuka pada Kindle dan dalam aplikasi e-buku. PDF dibuka dalam setiap pelayar dan pada setiap telefon serta komputer, dan dicetak dengan halaman yang sama setiap kali."
+  },
+  "steps": [
+    {
+      "title": "Pilih MOBI anda",
+      "text": "Tekan **Buka E-buku** pada halaman ini, kemudian pilih fail `.mobi`, atau lepaskannya pada tetingkap GladOffice."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih Fail › Simpan Sebagai dan pilih **Dokumen PDF (.pdf)**."
+    },
+    {
+      "title": "Pilih tempat untuk menyimpan",
+      "text": "Simpan PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap bab mengikut urutan, setiap satunya bermula pada halaman baharu."
+    },
+    {
+      "text": "Teks sebagai teks sebenar yang boleh anda pilih, salin dan cari."
+    },
+    {
+      "text": "Imej yang disimpan dalam MOBI, tajuk, senarai, teks tebal dan italik."
+    },
+    {
+      "text": "Tajuk, pengarang dan bahasa dalam sifat dokumen PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman bersaiz A5, hitam atas putih dalam fon Carlito, tanpa mengira tetapan MOBI."
+    },
+    {
+      "text": "Jika MOBI turut mengandungi bahagian KF8 yang lebih baharu, bahagian itulah yang disusun."
+    },
+    {
+      "text": "Setiap halaman disimpan sebagai imej sekitar 192 dpi dengan teks di atasnya, jadi PDF jauh lebih besar daripada MOBI."
+    },
+    {
+      "text": "Tiada penanda buku PDF dan tiada pautan boleh diklik."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mencetak buku MOBI?",
+      "a": "Tukar ke PDF dahulu, kemudian cetak PDF itu. Halaman A5 dicetak dengan baik pada kertas A5 atau dua halaman sehelai pada A4 atau Letter."
+    },
+    {
+      "q": "Mengapa MOBI saya tidak dibuka?",
+      "a": "Buku yang dibeli di kedai biasanya mempunyai DRM, yang tidak dibuang oleh GladOffice; ia memaparkan \"Buku ini dilindungi (DRM) dan tidak boleh dibuka\"."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/azw3-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/mobi",
+    "formats/pdf"
+  ]
+}

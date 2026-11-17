@@ -1,0 +1,82 @@
+{
+  "title": "Convertir MusicXML a partitura PDF gratis | GladOffice",
+  "description": "Imprime MusicXML o MXL como PDF sin instalar un programa de notación. La partitura se compone en A4 o Carta en tu navegador. Sin subir archivos.",
+  "h1": "Convertir MusicXML a PDF",
+  "lead": "Crea un PDF imprimible desde MusicXML o MXL sin instalar un programa de notación. GladOffice recompone la partitura y escribe páginas vectoriales.",
+  "app": "music",
+  "why": {
+    "h2": "Por qué convertir MusicXML a PDF",
+    "text": "Las partituras suelen compartirse como MusicXML, pero para imprimirlas o enviarlas a un intérprete necesitas PDF. Sin un programa de notación instalado, no puedes abrir MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Abre la partitura",
+      "text": "Pulsa **Abrir Música y partituras** en esta página, elige Archivo › Abrir… y selecciona el `.musicxml` o `.mxl`. Para un MusicXML llamado `.xml`, usa Archivo › Importar…."
+    },
+    {
+      "title": "Comprueba la partitura",
+      "text": "Recorre la partitura y lee el **Informe de conversión** para saber qué se ha omitido. Puedes corregir notas, título o compositor antes de imprimir."
+    },
+    {
+      "title": "Exporta el PDF",
+      "text": "Elige Archivo › Exportar › Partitura PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Notas, silencios, voces, ligaduras de prolongación, grupos irregulares y notas de adorno de cada parte."
+    },
+    {
+      "text": "Signos de repetición, primera y segunda casilla, segno, coda y D.C. o D.S., impresos como están escritos."
+    },
+    {
+      "text": "Dinámicas, reguladores, ligaduras de expresión, articulaciones, adornos, marcas de pedal y ensayo e indicaciones de expresión."
+    },
+    {
+      "text": "Símbolos de acorde sobre el pentagrama y letras debajo, con guiones y líneas de prolongación."
+    },
+    {
+      "text": "El título y compositor del archivo, al principio de la página 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El diseño es nuevo: no se usan los saltos de página y de sistema, espaciado, fuentes ni colores del archivo."
+    },
+    {
+      "text": "Las claves se eligen según las notas de cada pentagrama, y la aplicación dibuja plicas y barras de unión."
+    },
+    {
+      "text": "Las notas se escriben según la tonalidad, por lo que una grafía enarmónica como sol bemol en una tonalidad con sostenidos se imprime como fa sostenido."
+    },
+    {
+      "text": "Se omiten digitación, glissando y algunos adornos poco comunes, y el informe indica dónde."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tamaño de página y pentagrama",
+      "paragraphs": [
+        "Las páginas son A4, o Carta donde lo use la región del navegador, con márgenes de 15 mm y el número al pie de cada página. Un sistema nunca se divide entre dos páginas.",
+        "Una melodía, partitura con acordes o parte de piano de uno o dos pentagramas recibe pentagramas de unos 5.3 mm. Las partituras mayores usan unos 3.7 mm, similar a una partitura orquestal impresa, para que una pieza de seis pentagramas y 114 compases quepa en seis páginas Carta."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo imprimir una parte de una partitura completa?",
+      "a": "Elimina las otras pistas en **Pistas**, exporta el PDF y deshaz para recuperarlas."
+    },
+    {
+      "q": "¿Se puede buscar el texto del PDF?",
+      "a": "El título, compositor, nombres de pentagrama y otras palabras son texto real que puedes buscar y copiar. Los símbolos musicales se dibujan como formas vectoriales, por lo que el PDF no necesita fuente musical."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

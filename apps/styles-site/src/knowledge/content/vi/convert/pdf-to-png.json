@@ -1,0 +1,74 @@
+{
+  "title": "Đổi PDF sang PNG miễn phí, ảnh sắc nét | GladOffice",
+  "description": "Lưu trang PDF thành PNG không mất dữ liệu, chữ sắc nét ở 72, 150 hoặc 300 dpi. Chọn trang; nhiều trang thành ZIP. Miễn phí, không tải lên.",
+  "h1": "Đổi PDF sang PNG",
+  "lead": "Chuyển trang PDF thành PNG có chữ và nét sắc, cho tài liệu, trang chiếu hoặc thiết kế.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao đổi PDF sang PNG",
+    "text": "PNG không mất dữ liệu: chữ, nét mảnh và sơ đồ vẫn sắc, không mờ quanh viền. Vì vậy phù hợp hơn JPG cho trang chữ, biểu đồ, bản vẽ và ảnh màn hình."
+  },
+  "steps": [
+    {
+      "title": "Mở PDF",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn **Mở PDF** hoặc thả `.pdf` vào cửa sổ."
+    },
+    {
+      "title": "Chọn Chuyển đổi › Sang ảnh",
+      "text": "Hộp Chuyển thành ảnh mở với **PNG** đã chọn."
+    },
+    {
+      "title": "Chọn độ phân giải và trang",
+      "text": "Chọn 72, 150 hoặc 300 dpi. Trong Trang chọn Tất cả, Trang hiện tại, Đã chọn hoặc Phạm vi như `2-4`."
+    },
+    {
+      "title": "Xuất",
+      "text": "Bấm **Xuất** rồi chọn nơi lưu. Một trang thành `<name>-<page>.png`; nhiều trang thành `<name>-images.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi pixel đúng như vẽ: PNG không thêm mờ do nén."
+    },
+    {
+      "text": "Chữ, ảnh, hình vẽ, bình luận, con dấu và trường đã điền đúng như trang in."
+    },
+    {
+      "text": "Tỷ lệ trang ở độ phân giải đã chọn. Letter 300 dpi là 2550 × 3300 pixel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG toàn trang lớn hơn JPG, nhất là trang có ảnh chụp."
+    },
+    {
+      "text": "Nền trang trắng, không trong suốt, kể cả nơi PDF không có màu tô."
+    },
+    {
+      "text": "Chữ trong ảnh không còn chọn hoặc tìm được."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ảnh trang hay ảnh bên trong",
+      "paragraphs": [
+        "Sang ảnh vẽ toàn trang. Nếu chỉ cần ảnh chụp, đồ họa trong PDF, chọn Chuyển đổi › Trích xuất ảnh. Lưu từng ảnh ở định dạng riêng (JPEG giữ nguyên, ảnh khác thành PNG), có thể bỏ biểu tượng nhỏ và chỉ giữ một bản ảnh lặp. Bạn cũng có thể chọn **Chuyển tất cả sang PNG** ở đó.",
+        "Muốn sao chép một ảnh, dùng công cụ Chọn, bấm ảnh rồi chọn **Sao chép ảnh** hoặc **Lưu ảnh thành…** trong menu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Nên chọn độ phân giải nào để in?",
+      "a": "Chọn 300 dpi. 150 dpi mặc định đủ cho màn hình; 72 dpi cho bản xem trước nhỏ."
+    }
+  ]
+}

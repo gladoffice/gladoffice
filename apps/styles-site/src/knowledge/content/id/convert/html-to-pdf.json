@@ -1,0 +1,84 @@
+{
+  "title": "Ubah HTML ke PDF gratis dengan aman di browser | GladOffice",
+  "description": "Jadikan halaman HTML tersimpan sebagai PDF A4 atau Letter di perangkatmu. Skrip tidak berjalan dan tidak ada data web diambil. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah HTML ke PDF",
+  "lead": "Buat PDF berhalaman dari berkas `.html`, ditata pada kertas A4 atau Letter. Halaman digambar dengan skrip dihapus, sehingga tidak ada yang berjalan atau diambil.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa mengubah HTML ke PDF",
+    "text": "Berkas HTML bergantung pada browser untuk tampil benar, dan mengalir ulang sesuai jendela. PDF menetapkan tata letak pada halaman seukuran kertas, sehingga kamu bisa mengarsipkan struk atau laporan, mencetaknya, atau mengirimnya kepada orang yang sebaiknya tidak membuka halaman web."
+  },
+  "steps": [
+    {
+      "title": "Buka Gabungkan berkas",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabungkan berkas. Dialog Gabungkan berkas menjadi PDF terbuka. Hapus PDF yang sedang terbuka dari daftar jika tidak diinginkan."
+    },
+    {
+      "title": "Tambahkan berkas HTML",
+      "text": "Tekan **Tambahkan berkas…** atau jatuhkan berkas `.html` atau `.htm` ke dialog."
+    },
+    {
+      "title": "Pilih kertas",
+      "text": "Pada HTML dan Markdown, pilih **A4** atau **Letter**."
+    },
+    {
+      "title": "Buat dan simpan",
+      "text": "Tekan **Buat PDF**. PDF terbuka di tab baru; pilih Berkas › Simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tampilan halaman sesuai tata letak browser: teks, judul bagian, daftar, tabel, warna, batas, dan spasi dari atribut `style` dan elemen `<style>` milik berkas sendiri."
+    },
+    {
+      "text": "Gambar PNG dan JPEG yang ditanam dalam berkas sebagai data."
+    },
+    {
+      "text": "Pemisah halaman yang diminta CSS, serta baris, gambar, dan baris tabel yang dipertahankan utuh, bukan terpotong di dua halaman."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap halaman PDF adalah gambar HTML yang telah ditata, digambar pada 144 dpi. Teks tidak bisa dipilih atau dicari sampai kamu menjalankan Konversi › Kenali teks."
+    },
+    {
+      "text": "Tautan tidak bisa diklik dalam PDF."
+    },
+    {
+      "text": "Skrip tidak pernah berjalan. Lembar gaya tertaut, font web, dan gambar dari jalur atau alamat web tidak disertakan, sehingga halaman web tersimpan bisa terlihat lebih sederhana daripada saat daring."
+    },
+    {
+      "text": "Formulir, video, bingkai, dan tata letak berposisi dihilangkan atau ditata dalam aliran normal."
+    },
+    {
+      "text": "Berkas maksimal 5 MB dan hasil maksimal 100 halaman, dengan margin setengah inci."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara lain membuat PDF dari HTML",
+      "paragraphs": [
+        "Untuk PDF dengan teks yang bisa dipilih, buka HTML di [aplikasi Kode & Teks](apps/text) lalu pilih Berkas › Cetak. Dialog cetak browser lalu bisa menyimpannya sebagai PDF. Pratinjau menampilkan halaman dengan skrip dihapus dan tanpa memuat apa pun dari situs lain.",
+        "Untuk mengedit konten dahulu, buka berkas di [aplikasi Dokumen](apps/doc) melalui Berkas › Buka dengan › Dokumen. Halaman diubah menjadi dokumen yang bisa diedit, tanpa tata letak asli halaman web, dan Berkas › Ekspor PDF menulis PDF dengan teks asli."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengonversi halaman web dari alamatnya?",
+      "a": "Tidak. Simpan halaman sebagai berkas `.html` di browser dahulu, lalu konversi berkasnya. GladOffice tidak mengunduh halaman web."
+    },
+    {
+      "q": "Bisakah saya menggabungkan beberapa HTML menjadi satu PDF?",
+      "a": "Ya. Tambahkan semuanya ke dialog Gabungkan berkas, bersama PDF atau gambar jika mau, lalu atur urutannya."
+    }
+  ],
+  "related": [
+    "convert/md-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/pdf-to-txt",
+    "formats/html",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

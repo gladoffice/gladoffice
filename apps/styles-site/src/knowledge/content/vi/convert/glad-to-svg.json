@@ -1,0 +1,70 @@
+{
+  "title": "Xuất thiết kế GladOffice thành SVG chỉnh sửa được | GladOffice",
+  "description": "Lưu .glad thành SVG với hình là đường dẫn, chữ thật và phông nhúng. Sắc nét mọi cỡ, sửa được trong công cụ vectơ. Miễn phí, không tải lên.",
+  "h1": "Xuất thiết kế thành SVG",
+  "lead": "Lưu thiết kế thành SVG sắc nét mọi cỡ, mở trong trình duyệt và trình chỉnh sửa vectơ, chữ vẫn là văn bản.",
+  "app": "design",
+  "why": {
+    "h2": "Vì sao xuất thiết kế thành SVG",
+    "text": "SVG là định dạng vectơ của web. Logo, biểu tượng hoặc sơ đồ SVG co giãn không mờ, có thể được trang web định kiểu và sửa tiếp trong trình chỉnh sửa vectơ."
+  },
+  "steps": [
+    {
+      "title": "Mở thiết kế",
+      "text": "Bấm **Mở Thiết kế** trên trang này, rồi chọn Tệp › Mở, chọn tệp và đến trang mong muốn."
+    },
+    {
+      "title": "Chọn SVG",
+      "text": "Bấm **Xuất** rồi chọn **SVG** (Vectơ chỉnh sửa được). Đặt Trang thành **Trang hiện tại** hoặc **Tất cả**."
+    },
+    {
+      "title": "Xuất",
+      "text": "Bấm **Xuất** rồi chọn nơi lưu. Một trang tạo `.svg`; nhiều trang tạo ZIP chứa SVG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Hình dạng thành đường dẫn thật, cùng màu tô, chuyển sắc, đường viền và bóng."
+    },
+    {
+      "text": "Chữ thành văn bản SVG thật, nhúng các tệp phông cần thiết để trông như nhau trên máy khác."
+    },
+    {
+      "text": "Ảnh cắt như trên trang, bảng và biểu đồ."
+    },
+    {
+      "text": "Điều khiển biểu mẫu được vẽ cùng nhãn và trạng thái ban đầu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Phần tử video, âm thanh bị bỏ; trình phát nhúng thành ô giữ chỗ."
+    },
+    {
+      "text": "Không xuất hoạt ảnh; trang đứng yên."
+    },
+    {
+      "text": "Phông không nhúng được được nêu trong thông báo sau khi xuất; thiết bị khác có thể hiện phông khác."
+    },
+    {
+      "text": "Trang trong ZIP đặt tên theo số và tên trang, ví dụ `01-cover.svg`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao SVG lớn?",
+      "a": "Tệp mang phông chữ cần dùng và ảnh để hoạt động độc lập. Thiết kế có ảnh chụp phù hợp PNG hoặc JPG hơn."
+    },
+    {
+      "q": "SVG có giữ bộ lọc ảnh và góc bo không?",
+      "a": "Có. Bộ lọc được ghi thành số trong SVG; ảnh giữ góc và cắt xén."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

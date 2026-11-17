@@ -1,0 +1,92 @@
+{
+  "title": "ABC-notatie gratis naar PDF-bladmuziek omzetten | GladOffice",
+  "description": "Druk een ABC-melodie af als PDF met akkoordsymbolen, liedtekst en herhalingstekens. Op A4- of Letter-pagina's in je browser. Gratis, zonder upload.",
+  "h1": "ABC naar PDF omzetten",
+  "lead": "Maak van een melodie in ABC-notatie afdrukbare bladmuziek. GladOffice leest de melodie, zet haar op notenbalken en schrijft vector-PDF-pagina's.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom ABC naar PDF omzetten",
+    "text": "ABC is snel te typen en makkelijk te delen, maar de meeste musici lezen notenschrift. Een PDF wordt overal hetzelfde afgedrukt en opent op elke telefoon of tablet."
+  },
+  "steps": [
+    {
+      "title": "Open het ABC-bestand",
+      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.abc`-bestand. De eerste melodie in het bestand wordt geopend."
+    },
+    {
+      "title": "Controleer de partituur",
+      "text": "Lees in het **Omzettingsrapport** wat is weggelaten en corrigeer zo nodig noten, titel of componist."
+    },
+    {
+      "title": "Exporteer de PDF",
+      "text": "Kies Bestand › Exporteren › PDF-partituur…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De noten, akkoorden tussen haakjes, overbindingen, legatobogen, triolen en andere antimetrische figuren en voorslagen."
+    },
+    {
+      "text": "Herhalingstekens en eerste en tweede eindes, afgedrukt zoals geschreven, en segno, coda, D.C., D.S. en Fine."
+    },
+    {
+      "text": "Akkoordsymbolen zoals `\"Am\"` boven de notenbalk en liedtekst uit `w:`-regels eronder, met meerdere coupletten."
+    },
+    {
+      "text": "Dynamiek, crescendo- en decrescendotekens, staccato, accenten, fermates, trillers, mordenten en dubbelslagen."
+    },
+    {
+      "text": "De titel uit `T:` en de componist uit `C:`, bovenaan pagina 1."
+    },
+    {
+      "text": "Elke `V:`-stem op een eigen notenbalk, met de naam uit `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen de eerste melodie van een bestand met meerdere melodieën wordt afgedrukt."
+    },
+    {
+      "text": "Een modus zoals D-dorisch of G-mixolydisch wordt weergegeven met de voortekening van de bijbehorende majeur- of mineurtoonsoort. De noten blijven hetzelfde."
+    },
+    {
+      "text": "Delen uit `P:` worden achter elkaar in geschreven volgorde afgedrukt, elk met de naam in een kader. De afspeelvolgorde uit de kop, zoals `AABB`, wordt gebruikt voor afspelen, niet voor afdrukken."
+    },
+    {
+      "text": "Opmaakaanwijzingen (`%%…`), sleutelwoorden en regeleinden in het bestand worden genegeerd. De app deelt de muziek in op basis van de natuurlijke breedte van de maten."
+    },
+    {
+      "text": "Informatievelden zoals `O:`, `R:` en `N:` worden niet afgedrukt. Vingerzettingen, rolls (`~`) en strijktekens worden weggelaten. Het rapport vermeldt beide."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pagina- en notenbalkgrootte",
+      "paragraphs": [
+        "Pagina's zijn A4, of Letter als de regio van je browser dat gebruikt, met marges van 15 mm en een paginanummer onderaan elke pagina. Een systeem wordt nooit over twee pagina's verdeeld.",
+        "Een melodie met één of twee notenbalken krijgt een balk van ongeveer 5.3 mm, goed leesbaar op een muziekstandaard. Partituren met meer stemmen gebruiken een kleinere balk van ongeveer 3.7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mijn bestand is een melodiebundel. Kan ik alle melodieën afdrukken?",
+      "a": "De app opent alleen de eerste melodie. Zet elke melodie in een apart bestand, exporteer van elk een PDF en voeg ze samen met een PDF-samenvoegprogramma."
+    },
+    {
+      "q": "Kan ik akkoordbegeleiding aan de afdruk toevoegen?",
+      "a": "Ja. Voeg een Pad- of Baslijnspoor toe in het tabblad **Sporen**. Het speelt de akkoordsymbolen en wordt lichter afgedrukt zolang Bestand › Exporteren › **Partituurexports bevatten begeleiding** is aangevinkt. Vink dit uit om alleen de melodie af te drukken."
+    },
+    {
+      "q": "Is de tekst in de PDF doorzoekbaar?",
+      "a": "Titel, componist, notenbalknamen en andere woorden zijn echte tekst die je kunt zoeken en kopiëren. Muzieksymbolen worden als vectorvormen getekend, dus de PDF heeft geen muzieklettertype nodig."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

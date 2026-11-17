@@ -1,0 +1,63 @@
+{
+  "title": "免费将TAR转为ZIP，无需上传或安装 | GladOffice",
+  "description": "在浏览器中将TAR压缩包转为ZIP。保留文件、文件夹、长名称和日期；ZIP会压缩内容。免费，无需上传或账号。",
+  "h1": "将TAR转为ZIP",
+  "lead": "将Linux或macOS的TAR归档转为压缩ZIP，便于在Windows上打开和发送。",
+  "app": "archive",
+  "why": {
+    "h2": "为什么要将TAR转为ZIP",
+    "text": "TAR源于Unix，常见于Linux和macOS。Windows用户和大多数上传表单通常期待ZIP。此外，TAR未压缩，而ZIP会压缩。"
+  },
+  "steps": [
+    {
+      "title": "选择TAR",
+      "text": "点击本页的**打开压缩包**，再选取`.tar`文件，或将其拖入GladOffice窗口。"
+    },
+    {
+      "title": "另存为ZIP",
+      "text": "选择文件 › 另存为，再选择**ZIP压缩包（.zip）**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "保存ZIP。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "逐字节保留每个文件和文件夹及其路径。"
+    },
+    {
+      "text": "GNU和pax头部中的长路径。"
+    },
+    {
+      "text": "各文件1980年及以后的修改日期。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "文件使用Deflate压缩，因此ZIP通常比TAR小。"
+    },
+    {
+      "text": "不保留Unix权限、所有者和组，因此可执行脚本会丢失可执行标记。"
+    },
+    {
+      "text": "省略符号链接、硬链接和设备条目。"
+    },
+    {
+      "text": "路径会规范化：不含绝对路径或`..`，Windows不允许的字符替换为`_`。"
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "有大小限制吗？",
+      "a": "有。单个文件解压后最多500MB，全部文件合计最多2GB。超出限制的文件会列出，但无法解压，因而也无法写入ZIP。"
+    }
+  ]
+}

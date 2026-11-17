@@ -1,0 +1,62 @@
+{
+  "title": "免费将MSG转为EML，保留附件，无需上传 | GladOffice",
+  "description": "将Outlook MSG转换为Thunderbird、Apple Mail等程序可打开的标准EML。保留附件和图像。免费，在浏览器中处理。",
+  "h1": "MSG转EML",
+  "lead": "将Outlook邮件转换为任何邮件程序都能打开的标准邮件文件，同时转换附件。",
+  "app": "email",
+  "why": {
+    "h2": "为什么将MSG转为EML",
+    "text": "MSG是Outlook专用的二进制格式，其他程序很少支持。EML是单封邮件的互联网标准，Thunderbird、Apple Mail和许多归档工具都能打开，也能作为文本阅读。"
+  },
+  "steps": [
+    {
+      "title": "打开MSG",
+      "text": "点击本页的**打开电子邮件**，然后选择`.msg`文件。Outlook读取器会随之加载，邮件会显示邮件头、正文和附件。"
+    },
+    {
+      "title": "另存为EML",
+      "text": "选择文件 › 另存为，选择**电子邮件（.eml）**，然后选择保存位置。新文件沿用MSG文件名，扩展名为`.eml`。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "发件人、收件人、抄送、主题和发送日期。"
+    },
+    {
+      "text": "纯文本正文和HTML正文，作为邮件程序所需的两种替代形式。"
+    },
+    {
+      "text": "所有附件逐字节保留，包括名称和类型。"
+    },
+    {
+      "text": "HTML正文中通过内容ID引用的内嵌图像。"
+    },
+    {
+      "text": "作为附件的邮件，各自以`.eml`嵌入新文件。"
+    },
+    {
+      "text": "重音字符和非拉丁名称，以UTF-8及标准编码的邮件头和文件名写入。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "只写入五个邮件头字段，不保留密送、Reply-To、Message-ID和回复会话。"
+    },
+    {
+      "text": "不保留分类、标记和跟进日期等Outlook专属数据。"
+    },
+    {
+      "text": "仅以压缩RTF存储的正文会丢失，因为电子邮件App不读取这种正文。"
+    },
+    {
+      "text": "日期以GMT写入。"
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

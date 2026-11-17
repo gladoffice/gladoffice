@@ -1,0 +1,63 @@
+{
+  "title": "Convertir XLSX en XLS gratuit, ancien format Excel | GladOffice",
+  "description": "Enregistrez un classeur Excel en .xls Excel 97-2003 pour les anciens logiciels sans lecture .xlsx. Via LibreOffice dans votre navigateur. Gratuit, sans envoi.",
+  "h1": "Convertir XLSX en XLS",
+  "lead": "Enregistrez un classeur dans l’ancien format Excel 97–2003 pour les programmes et systèmes qui n’acceptent que `.xls`. LibreOffice, compilé pour le web, écrit le fichier.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir XLSX en XLS",
+    "text": "Certains anciens logiciels comptables, formulaires d’envoi et appareils ne lisent encore que le format binaire `.xls` utilisé par Excel avant 2007. Pour tout autre usage, gardez `.xlsx` : il contient plus de lignes et des fonctions plus récentes."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre classeur",
+      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre."
+    },
+    {
+      "title": "Choisissez XLS dans Enregistrer sous",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans la liste **Type**, sélectionnez Classeur Excel 97–2003 (.xls)."
+    },
+    {
+      "title": "Enregistrez le fichier",
+      "text": "Choisissez où l’enregistrer. La première fois, le convertisseur est téléchargé (environ 35 Mo). L’onglet travaille ensuite sur le `.xls`, et Enregistrer continue d’écrire du `.xls`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les feuilles avec leurs valeurs et formules, dans un vrai fichier Excel 97 qui peut être rouvert."
+    },
+    {
+      "text": "La mise en forme des cellules, écrite par LibreOffice dans l’ancien format."
+    },
+    {
+      "text": "Le `.xlsx` d’origine, qui n’est pas modifié."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Une feuille `.xls` contient au maximum 65,536 lignes et 256 colonnes : les données au-delà ne tiennent donc pas."
+    },
+    {
+      "text": "Les fonctions ajoutées à partir d’Excel 2007, comme les tableaux dynamiques, ne fonctionnent pas dans les anciennes versions d’Excel."
+    },
+    {
+      "text": "Certaines mises en forme peuvent changer ; la boîte de dialogue Enregistrer sous précise que le convertisseur de documents écrit ce format."
+    },
+    {
+      "text": "Le convertisseur ne répertorie pas encore les éléments qu’il n’a pas pu conserver."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi XLS est-il absent de la liste Enregistrer sous ?",
+      "a": "L’application ne propose `.xls` que si le convertisseur de documents peut l’écrire sur cette page. Elle interroge le convertisseur pendant l’ouverture du classeur, pendant au maximum 5 secondes."
+    }
+  ]
+}

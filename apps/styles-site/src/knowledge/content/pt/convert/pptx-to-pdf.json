@@ -1,0 +1,84 @@
+{
+  "title": "Converta PowerPoint em PDF grátis, sem envio | GladOffice",
+  "description": "Converta slides PPTX em PDF no navegador. Grátis, sem envio nem conta. Uma página PDF por slide, texto selecionável e links funcionais. Etapas e respostas.",
+  "h1": "Converta PowerPoint em PDF",
+  "lead": "Transforme uma apresentação PowerPoint em PDF com a mesma aparência em qualquer dispositivo.",
+  "app": "slides",
+  "why": {
+    "h2": "Por que converter PowerPoint em PDF",
+    "text": "Um PDF abre em qualquer dispositivo sem PowerPoint e mantém layout e fontes dos slides. É a forma habitual de enviar uma apresentação para leitura, impressão ou distribuição após uma palestra, quando o leitor não deve editá-la."
+  },
+  "steps": [
+    {
+      "title": "Abra sua apresentação",
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir e selecione o `.pptx`. Ele abre no editor, onde você ainda pode alterar."
+    },
+    {
+      "title": "Escolha PDF",
+      "text": "Escolha Arquivo › Exportar design ou pressione **Exportar** no canto superior direito e selecione **PDF**. Com mais de um slide, Páginas fica em **Todas**."
+    },
+    {
+      "title": "Exporte",
+      "text": "Pressione **Exportar** e escolha onde salvar o PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Uma página PDF por slide, na ordem e proporção da apresentação. Um slide 16:9 vira página de 13.33 × 7.5 polegadas, como no PowerPoint."
+    },
+    {
+      "text": "Texto real, selecionável e pesquisável na própria fonte, com um subconjunto incorporado ao PDF."
+    },
+    {
+      "text": "Links definidos em elementos dos slides continuam clicáveis."
+    },
+    {
+      "text": "Imagens, gráficos, tabelas e fundos, desenhados pelo mesmo renderizador do editor."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cada página tem uma imagem do slide sob o texto. Qualidade 1x, 2x (o padrão) ou 3x define a resolução e o tamanho do arquivo."
+    },
+    {
+      "text": "Texto em fonte que não pode ser incorporada e texto coberto por elemento posterior permanecem na imagem. O aviso após exportar identifica essas fontes."
+    },
+    {
+      "text": "Animações, transições e vídeo não reproduzem. Cada slide mostra a aparência do seu estado final."
+    },
+    {
+      "text": "Notas do apresentador não entram no PDF. Para imprimir, use Arquivo › Imprimir… e escolha páginas de anotações."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Várias apresentações em um PDF",
+      "paragraphs": [
+        "O [app PDF](apps/pdf) pode criar um PDF de vários arquivos de uma vez. Escolha Página inicial › Criar › Combinar arquivos e adicione apresentações `.pptx`, `.ppt` ou `.odp` junto com arquivos Word, imagens ou outros PDFs. Cada apresentação é convertida pela mesma exportação acima."
+      ]
+    },
+    {
+      "h2": "Imprima em PDF como alternativa",
+      "paragraphs": [
+        "Arquivo › Imprimir… imprime slides, páginas de anotações, estrutura de tópicos ou folhetos com até 9 slides por folha. Na caixa de diálogo de impressão, Salvar como PDF do navegador gera um PDF dessas folhas, com slides e texto mantidos como vetores."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso exportar só um slide?",
+      "a": "Sim. Vá ao slide e defina Páginas como **Página atual** na caixa de diálogo Exportar."
+    },
+    {
+      "q": "Como reduzo o PDF?",
+      "a": "Escolha Qualidade **1x** antes de exportar. O [app PDF](apps/pdf) também tem Comprimir para um PDF existente."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pdf",
+    "convert/pptx-to-png",
+    "convert/docx-to-pdf",
+    "convert/xlsx-to-pdf"
+  ]
+}

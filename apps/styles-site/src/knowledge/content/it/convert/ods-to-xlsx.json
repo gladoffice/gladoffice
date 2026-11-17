@@ -1,0 +1,68 @@
+{
+  "title": "Converti ODS in XLSX gratis nel browser | GladOffice",
+  "description": "Converti fogli OpenDocument (.ods) in Excel .xlsx nel browser, letti da LibreOffice. Gratis, senza caricamenti, installazioni o account.",
+  "h1": "Converti ODS in XLSX",
+  "lead": "Trasforma un foglio LibreOffice Calc in una cartella Excel per chi usa Excel. Il file viene letto da LibreOffice compilato per il web.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire ODS in XLSX",
+    "text": "ODS è il formato predefinito di LibreOffice e quello pubblicato da molti enti. Excel lo apre, ma la formattazione può spostarsi e molti moduli online e strumenti aziendali accettano solo `.xlsx`. Convertire prima permette di controllare il risultato prima dell'invio."
+  },
+  "steps": [
+    {
+      "title": "Apri il file ODS",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… oppure trascina il file `.ods` nella finestra. La prima volta viene scaricato il convertitore di fogli (circa 35 MB)."
+    },
+    {
+      "title": "Controlla i fogli",
+      "text": "Esamina i fogli. Ciò che vedi è ciò che conterrà il `.xlsx`."
+    },
+    {
+      "title": "Salva come XLSX",
+      "text": "Scegli File › Salva con nome…, seleziona Cartella di lavoro Excel (.xlsx) e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni foglio con valori e formule."
+    },
+    {
+      "text": "Stili, celle unite e larghezze delle colonne, letti da LibreOffice, il programma che crea il formato."
+    },
+    {
+      "text": "Le modifiche apportate prima di salvare il `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le macro LibreOffice Basic non vengono conservate, perché un `.xlsx` non può contenere macro."
+    },
+    {
+      "text": "Il convertitore non elenca ancora ciò che non ha trasferito, quindi controlla grafici e formattazioni speciali dopo il salvataggio."
+    },
+    {
+      "text": "Dove il convertitore non funziona, il file si apre come nuovo `.xlsx` con soli valori, formule e formati data."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mantenerlo in ODS",
+      "paragraphs": [
+        "Puoi anche modificare il `.ods` e salvarlo come `.ods`: Salva riscrive il formato tramite lo stesso convertitore. Dopo Salva con nome `.xlsx`, la scheda lavora sul nuovo file e continua a salvare `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-ods",
+    "convert/ods-to-csv",
+    "convert/xls-to-xlsx",
+    "formats/ods",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Le mie formule continueranno a calcolare in Excel?",
+      "a": "Il convertitore scrive le formule nel `.xlsx` e l'app Foglio di calcolo le ricalcola. Formule con funzioni presenti solo in LibreOffice possono mostrare errori in Excel."
+    }
+  ]
+}

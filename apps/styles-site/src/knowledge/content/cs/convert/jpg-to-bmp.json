@@ -1,0 +1,50 @@
+{
+  "title": "JPG na BMP zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď fotografie JPG na bitmapy BMP na svém zařízení pro starší programy a zařízení vyžadující BMP. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
+  "h1": "Převod JPG na BMP",
+  "lead": "Vytvoř BMP z fotografie JPG, když program nebo zařízení čte pouze bitmapy Windows.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět JPG na BMP",
+    "text": "Některé starší programy a zařízení s malou obrazovkou neumějí dekódovat JPEG a vyžadují BMP. BMP ukládá dekódované pixely tak, jak jsou, takže zařízení nemusí nic dekomprimovat."
+  },
+  "steps": [
+    {
+      "title": "Otevři JPG",
+      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.jpg` nebo `.jpeg`. Pokud má zařízení malou obrazovku, zvol Obrázek › Velikost obrázku… a přizpůsob mu obrázek."
+    },
+    {
+      "title": "Ulož jako BMP",
+      "text": "Zvol Soubor › Uložit jako…, v poli **Uložit jako typ** vyber **Obrázek BMP (.bmp)** a zvol místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý pixel přesně tak, jak se dekóduje z JPG, bez další ztráty."
+    },
+    {
+      "text": "Všechny ořezy, změny velikosti a retuše provedené před uložením."
+    }
+  ],
+  "changes": [
+    {
+      "text": "BMP není komprimovaný a zabírá 4 bajty na pixel, takže je mnohonásobně větší než JPG: fotografie 4000 × 3000 zabere přibližně 48 MB."
+    },
+    {
+      "text": "Převod neobnoví detaily odstraněné kompresí JPG; její stopy zůstanou i v BMP."
+    },
+    {
+      "text": "Data EXIF fotografie (datum pořízení, fotoaparát, poloha) se nekopírují."
+    },
+    {
+      "text": "BMP je vždy 32bitový s hlavičkou verze 4; aplikace Obrázek nezapisuje 24bitové, 8bitové ani komprimované BMP."
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/png-to-bmp",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/bmp"
+  ]
+}

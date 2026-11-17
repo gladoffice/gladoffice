@@ -1,0 +1,79 @@
+{
+  "title": "Převod JSON do TOML zdarma v prohlížeči | GladOffice",
+  "description": "Převeď JSON do TOML s tabulkami a poli tabulek. Zdarma, bez nahrávání. Co se stane s null, celými hodnotami typu float a pořadím klíčů a tabulek.",
+  "h1": "Převod JSON na TOML",
+  "lead": "Převeď objekt JSON do TOML pro konfigurační soubor, například `pyproject.toml`, `Cargo.toml` nebo nastavení statického webu.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převádět JSON na TOML",
+    "text": "Mnoho nástrojů čte nastavení pouze z TOML a lidem se TOML upravuje snáze: dovoluje komentáře, nepotřebuje uzavírací složené závorky a seskupuje nastavení pod nadpisy jako `[server]`."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor JSON",
+      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.json`, nebo ho přetáhni do okna."
+    },
+    {
+      "title": "Ulož jako TOML",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **TOML (.toml)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "TOML se zapíše jako nový soubor; karta zůstane na tvém JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vnořené objekty jako oddíly `[table]` a seznamy objektů jako `[[array of tables]]`."
+    },
+    {
+      "text": "Řetězce, čísla, booleovské hodnoty a pole včetně polí polí."
+    },
+    {
+      "text": "Klíče, které nejsou prostými slovy, například `\"a b\"`, se uzavřou do uvozovek."
+    },
+    {
+      "text": "Samotná data: převod zpět do JSON poskytne stejný JSON, pokud neobsahoval `null`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TOML nemá `null`: klíče s hodnotou `null` se vynechají, stejně jako položky `null` v polích."
+    },
+    {
+      "text": "V každé tabulce jsou nejprve prosté hodnoty a až po nich podtabulky, takže klíče mohou změnit pořadí."
+    },
+    {
+      "text": "Číslo jako `1.0` se zapíše jako celé číslo `1`, protože po načtení JSON nerozlišuje celočíselné hodnoty typu float od celých čísel."
+    },
+    {
+      "text": "Data v JSON jsou text a zůstanou řetězci v uvozovkách. Nestanou se datovým typem datum v TOML."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Který JSON nelze převést do TOML",
+      "paragraphs": [
+        "Soubor TOML má na nejvyšší úrovni vždy tabulku klíčů. JSON, jehož nejvyšší úroveň tvoří pole nebo jediná hodnota, nelze zapsat jako TOML. Nic se proto neuloží a stavový řádek zobrazí `Neuloženo jako TOML: TOML vyžaduje objekt na nejvyšší úrovni.` Obal pole objektem, například `{\"items\": [...]}`, a převeď ho znovu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu do TOML přidat komentáře?",
+      "a": "Ano. Otevři uložený soubor `.toml` a přidej do něj komentáře `#`."
+    },
+    {
+      "q": "Co se stane, když můj JSON obsahuje chybu?",
+      "a": "Nic se nezapíše. Stavový řádek zobrazí `Neuloženo jako TOML:` a zprávu parseru."
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/toml",
+    "apps/text"
+  ]
+}

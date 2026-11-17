@@ -1,0 +1,62 @@
+{
+  "title": "BMP kostenlos in kleine JPG-Dateien umwandeln | GladOffice",
+  "description": "Wandle große BMP-Bilder und Scans auf deinem Gerät in kleine JPG-Dateien um. Wählbare Qualität, Transparenz auf Weiß. Kostenlos, ohne Konto. Schritte und Tipps.",
+  "h1": "BMP in JPG umwandeln",
+  "lead": "Wandle ein großes BMP-Foto oder einen Scan in eine kleine JPG-Datei zum Versenden oder Hochladen um.",
+  "app": "image",
+  "why": {
+    "h2": "Warum BMP in JPG umwandeln",
+    "text": "Alte Scanner, Kameras und Windows-Programme speichern BMP meist völlig unkomprimiert. Bei Fotos und Scans ist JPG nur einen Bruchteil so groß und lässt sich überall öffnen, wichtig bei E-Mail- und Uploadlimits."
+  },
+  "steps": [
+    {
+      "title": "BMP öffnen",
+      "text": "Klicke hier auf **Bild öffnen**, wähle dann Datei › Öffnen… und die `.bmp`-Datei."
+    },
+    {
+      "title": "Als JPEG speichern",
+      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 90, und die entstehende Dateigröße. Klicke auf **OK** und wähle den Speicherort. Datei › Speichern würde erneut die BMP-Datei schreiben."
+    },
+    {
+      "title": "Ziel wählen",
+      "text": "Wähle Speicherort und Namen oder lasse den Browser die Datei herunterladen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Das Aussehen des Bildes in der gewählten JPEG-Qualität."
+    },
+    {
+      "text": "Bearbeitungen vor dem Speichern, etwa ein Zuschnitt oder übermalte Markierungen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG ist verlustbehaftet. Fotos wirken unverändert, aber Text und Strichzeichnungen können leichte Säume an den Kanten bekommen."
+    },
+    {
+      "text": "Transparente Bereiche eines 32-Bit-BMP werden weiß."
+    },
+    {
+      "text": "Die Datei wird deutlich kleiner, besonders bei Fotos."
+    },
+    {
+      "text": "Bilder mit mehr als 4096 Pixeln an der längeren Seite werden auf 4096 verkleinert."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JPG oder PNG aus BMP",
+      "paragraphs": [
+        "Wähle JPG für Fotos und Farbscans. Für Screenshots, Diagramme und Text ist PNG verlustfrei und oft klein genug: siehe [BMP in PNG](convert/bmp-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/png-to-jpg",
+    "convert/tiff-to-jpg",
+    "formats/bmp",
+    "formats/jpg"
+  ]
+}

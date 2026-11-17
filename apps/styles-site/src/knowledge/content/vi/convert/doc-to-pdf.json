@@ -1,0 +1,71 @@
+{
+  "title": "Đổi DOC sang PDF miễn phí, tệp Word cũ | GladOffice",
+  "description": "Tạo PDF từ .doc Word 97-2003 cũ trong trình duyệt. Văn bản chọn được, giữ khổ trang và đầu trang. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi DOC sang PDF",
+  "lead": "Chuyển tài liệu Word 97-2003 cũ thành PDF mở được ở mọi nơi. DOC được đọc và PDF được ghi ngay trong trình duyệt.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi DOC sang PDF",
+    "text": "DOC cũ thường đến từ kho lưu trữ, biểu mẫu và thư viết trước 2007. PDF cố định các trang, mở trên mọi thiết bị không cần Word, là định dạng phần lớn cổng thông tin và nhà in yêu cầu."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp .doc",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.doc` vào cửa sổ. Bộ chuyển đổi biến tệp thành tài liệu có thể sửa; lần đầu tải khoảng 35 MB."
+    },
+    {
+      "title": "Kiểm tra trang",
+      "text": "Xem toàn bộ tài liệu hoặc chọn Xem › Xem trước trang để thấy trang đúng như PDF sẽ có. Sửa những phần bị dịch chuyển khi chuyển đổi."
+    },
+    {
+      "title": "Xuất PDF",
+      "text": "Chọn Tệp › Xuất PDF rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Khổ giấy và hướng, kể cả khi các phần khác nhau."
+    },
+    {
+      "text": "Lề, cột, đầu và chân trang có số trang, bảng, ảnh và đường viền trang theo bố trí xem trước."
+    },
+    {
+      "text": "Văn bản thật có thể chọn, sao chép và tìm kiếm."
+    },
+    {
+      "text": "Liên kết web và email vẫn bấm được."
+    }
+  ],
+  "changes": [
+    {
+      "text": "DOC được LibreOffice đọc trước nên trường cũ, đối tượng vẽ hoặc bố trí đặc biệt có thể hơi khác Word."
+    },
+    {
+      "text": "Phông không có trên thiết bị được vẽ bằng phông tương tự; ứng dụng nêu tên sau khi xuất."
+    },
+    {
+      "text": "Mỗi trang có ảnh 192 dpi dưới lớp chữ nên PDF có thể lớn hơn bản Word tạo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nhiều DOC trong một PDF",
+      "paragraphs": [
+        "Để ghép nhiều tài liệu, mở [ứng dụng PDF](apps/pdf) và chọn Trang đầu › Kết hợp tệp. Tính năng nhận `.doc`, `.docx`, `.odt`, `.rtf` cùng PDF và ảnh, dàn từng tài liệu rồi tạo một PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chỉ xuất vài trang không?",
+      "a": "Xuất PDF ghi mọi trang. Muốn giữ một số trang, mở PDF trong [ứng dụng PDF](apps/pdf) rồi xóa hoặc trích xuất trang ở đó."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/doc-to-docx",
+    "formats/doc"
+  ]
+}

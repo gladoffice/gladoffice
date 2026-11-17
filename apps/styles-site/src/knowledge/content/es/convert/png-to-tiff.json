@@ -1,0 +1,58 @@
+{
+  "title": "Convertir PNG a TIFF gratis y sin pérdidas | GladOffice",
+  "description": "Convierte PNG a TIFF sin compresión para impresión y archivo en tu dispositivo. Sin pérdidas, con transparencia, sin subir archivos ni cuenta.",
+  "h1": "Convertir PNG a TIFF",
+  "lead": "Crea un TIFF desde PNG si una imprenta, editorial o archivo lo pide. Imagen lo escribe sin pérdidas.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir PNG a TIFF",
+    "text": "Las imprentas, editoriales y archivos de fax y documentos suelen pedir TIFF, un formato sin pérdidas que sus herramientas leen desde hace décadas. Convertir desde PNG conserva cada píxel sin perder nada por el camino."
+  },
+  "steps": [
+    {
+      "title": "Abre el PNG",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.png`."
+    },
+    {
+      "title": "Guarda como TIFF",
+      "text": "Elige Archivo › Guardar como…, selecciona **Imagen TIFF (.tif)** en **Tipo** y elige dónde guardarlo. El módulo TIFF se carga la primera vez."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada píxel exacto: el TIFF no tiene compresión ni pérdidas."
+    },
+    {
+      "text": "La transparencia, guardada como canal alfa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El TIFF no tiene compresión, con 4 bytes por píxel, por lo que es mucho mayor que el PNG. Una imagen de 3000 × 2000 ocupa unos 24 MB."
+    },
+    {
+      "text": "El archivo se escribe con 8 bits por canal; un PNG de 16 bits se reduce a 8."
+    },
+    {
+      "text": "Las capas se aplanan en una imagen. Usa PSD para conservarlas."
+    },
+    {
+      "text": "El TIFF siempre indica 72 ppp, independientemente del PNG; configura el tamaño de impresión en tu programa de impresión o maquetación."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Modo de color para impresión",
+      "paragraphs": [
+        "El TIFF es RGB con transparencia. Algunas imprentas quieren CMYK; Imagen no escribe CMYK, así que la imprenta o tu programa de maquetación convierte los colores."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/tiff-to-jpg",
+    "convert/png-to-psd",
+    "formats/png",
+    "formats/tiff"
+  ]
+}

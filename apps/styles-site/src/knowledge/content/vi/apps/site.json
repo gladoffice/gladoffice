@@ -1,0 +1,103 @@
+{
+  "title": "Thiết kế web và ứng dụng miễn phí, xuất HTML | GladOffice",
+  "description": "Thiết kế website, trang đích và màn hình ứng dụng di động trên khung vẽ, xuất HTML và CSS thích ứng. Miễn phí trong trình duyệt, không tải lên hay tài khoản.",
+  "h1": "Thiết kế trang web hoặc ứng dụng và xuất thành HTML",
+  "lead": "Bố trí trang trên khung vẽ, kiểm tra ở chiều rộng máy tính, máy tính bảng, điện thoại, rồi xuất thư mục HTML và CSS để đưa lên bất kỳ dịch vụ lưu trữ web nào.",
+  "fan": [
+    "png",
+    "glad",
+    "html",
+    "css",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Xuất",
+      "text": "HTML thành thư mục website (`.zip`) hoặc một tệp HTML; cũng có PNG, JPG, PDF và SVG"
+    },
+    {
+      "label": "Khung vẽ",
+      "text": "Website mới bắt đầu ở 1440 × 1024 px; màn hình ứng dụng có cỡ điện thoại và máy tính bảng"
+    },
+    {
+      "label": "Mẫu",
+      "text": "Mẫu website và màn hình ứng dụng di động có sẵn; thẻ Trang web & Ứng dụng trên Trang chủ hiển thị số lượng"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "monitor-smartphone",
+      "title": "Xem trước ở mọi chiều rộng",
+      "text": "Thanh trên chuyển giữa Vừa màn hình, Máy tính để bàn, Máy tính xách tay, Máy tính bảng và Điện thoại; tay nắm ở mép trang kéo chiều rộng từ 320 đến 1920 px."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Bố cục tự động và điểm ngắt",
+      "text": "Nhóm có bố cục tự động dàn lại như trên web. Đổi thành phần ở chiều rộng máy tính bảng hoặc điện thoại chỉ thay đổi đúng chiều rộng đó."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Làm trang thích ứng",
+      "text": "Một lệnh chuyển trang cố định sang bố cục tự động. Nếu không thể chuyển mà không dịch chuyển thiết kế, trang giữ nguyên và có thông báo."
+    },
+    {
+      "glyph": "rows-3",
+      "title": "Menu thu gọn trên điện thoại",
+      "text": "**Thu gọn thành menu** biến hàng liên kết thành nút menu ở chiều rộng nhỏ; **Cố định khi cuộn** giữ đầu hoặc chân trang tại chỗ."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Điều khiển biểu mẫu",
+      "text": "Thêm ô nhập văn bản, email, số, vùng văn bản, hộp kiểm, nút chọn, danh sách chọn và nút bấm. Chúng xuất thành phần tử biểu mẫu HTML thật có nhãn."
+    },
+    {
+      "glyph": "sun-moon",
+      "title": "Màu sáng và tối",
+      "text": "Website hoặc ứng dụng đã xuất theo cài đặt sáng/tối của người xem và có nút chuyển nhỏ."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Trình diễn trang như khi chạy",
+      "text": "Trình diễn hiển thị các trang đã xuất toàn màn hình: cuộn được, phát hiệu ứng và đi theo liên kết giữa các trang. Ứng dụng được trình diễn thành nguyên mẫu có thể nhấp."
+    },
+    {
+      "glyph": "file-code",
+      "title": "HTML và CSS gọn",
+      "text": "Trang thích ứng xuất bằng flexbox và media query. Nút trở thành liên kết hoặc phần tử `<button>`; hình dạng đơn giản trở thành CSS thay vì ảnh."
+    },
+    {
+      "glyph": "globe",
+      "title": "Nhúng video, bản đồ và bài đăng",
+      "text": "Dán mã nhúng video, bản đồ hoặc bài đăng. Nội dung chỉ tải từ trang nguồn khi bạn nhấn Xem trước và trong website đã xuất."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Thư mục website là ZIP gồm `index.html`, các trang khác, CSS và JavaScript dùng chung, token thiết kế, cùng phông và ảnh mà các trang dùng. Liên kết giữa tệp là tương đối nên website hoạt động sau khi giải nén. README mô tả các trang cho nhà phát triển hoặc tác nhân AI.",
+        "Tệp HTML đơn chứa mọi kiểu, mã lệnh, phông và ảnh trong một tệp. Mỗi trang trở thành một phần, liên kết giữa trang trở thành liên kết trong tệp.",
+        "Trang xuất được định kích thước bằng CSS ngay từ lần vẽ đầu nên không nhảy khi mã lệnh chạy. Trang có bố cục tự động dàn lại; trang không có thì co giãn theo cửa sổ. Chọn **Bố cục chính xác** để xuất từng trang đúng từng pixel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Biểu mẫu có gửi dữ liệu đi đâu không?",
+      "a": "Không. Điều khiển biểu mẫu xuất thành ô nhập thật mà người xem có thể điền, nhưng GladOffice không thêm gửi biểu mẫu, xác thực hoặc mã lệnh biểu mẫu. Bạn hoặc nhà phát triển kết nối chúng sau."
+    },
+    {
+      "q": "Tôi có thể thiết kế màn hình ứng dụng di động không?",
+      "a": "Có. Bắt đầu từ mẫu ứng dụng di động. Bộ chọn chiều rộng có Điện thoại nhỏ, Điện thoại, Điện thoại lớn và Máy tính bảng."
+    },
+    {
+      "q": "Tôi có thể sửa HTML sau khi xuất không?",
+      "a": "Có. Bản xuất là HTML và CSS thông thường. Bạn có thể mở `.html` trong [ứng dụng Mã & Văn bản](apps/text)."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/text",
+    "apps/svg"
+  ]
+}

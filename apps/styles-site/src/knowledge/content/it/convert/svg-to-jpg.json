@@ -1,0 +1,75 @@
+{
+  "title": "Converti SVG in JPG gratis su sfondo bianco | GladOffice",
+  "description": "Converti disegni e loghi SVG in JPG sul dispositivo. Aree trasparenti bianche, qualità a scelta. Gratis, senza account. Dimensioni, font e risposte.",
+  "h1": "Converti SVG in JPG",
+  "lead": "Trasforma un SVG in JPG per moduli, tipografie e programmi che vogliono un normale formato fotografico. Il browser rende il disegno.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire SVG in JPG",
+    "text": "Alcuni moduli di caricamento, mercati online e servizi di stampa accettano solo JPG. Un JPG non ha trasparenza, quindi il disegno riceve uno sfondo uniforme, spesso previsto da quei servizi."
+  },
+  "steps": [
+    {
+      "title": "Apri l'SVG",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.svg`. Si apre nell'editor SVG vettoriale per impostazione predefinita."
+    },
+    {
+      "title": "Passa all'app Immagine",
+      "text": "Scegli File › Apri con › Immagine. Il disegno viene reso come immagine."
+    },
+    {
+      "title": "Salva come JPEG",
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine JPEG (.jpg)** in **Tipo file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo. Il semplice File › Salva scriverebbe un PNG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L'aspetto del disegno come reso dal browser."
+    },
+    {
+      "text": "Le dimensioni dichiarate da larghezza e altezza dell'SVG, fino a 4096 pixel sul lato maggiore."
+    },
+    {
+      "text": "Le modifiche aggiunte nell'app Immagine, come un livello di sfondo colorato."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le aree trasparenti diventano bianche."
+    },
+    {
+      "text": "Il JPG è con perdita a qualsiasi qualità. I bordi netti di forme e testo possono mostrare lievi artefatti; PNG li mantiene puliti."
+    },
+    {
+      "text": "L'immagine è fatta di pixel e si sfoca ingrandendola."
+    },
+    {
+      "text": "Font e immagini collegati dall'esterno dell'SVG non vengono caricati."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Loghi e disegni al tratto",
+      "paragraphs": [
+        "JPEG è fatto per foto. Colori uniformi e bordi netti, come nella maggior parte dei loghi e delle icone SVG, si comprimono meglio e restano più puliti in PNG. Usa JPG solo se la destinazione lo richiede; altrimenti vedi [Da SVG a PNG](convert/svg-to-png)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso scegliere uno sfondo diverso dal bianco?",
+      "a": "Sì. Aggiungi un **Nuovo livello**, spostalo sotto il disegno, riempilo del tuo colore e salva come JPEG."
+    },
+    {
+      "q": "Quali dimensioni avrà il JPG?",
+      "a": "Larghezza e altezza dichiarate dall'SVG, fino a 4096 pixel sul lato maggiore. Immagine › Dimensione immagine… può cambiarle dopo l'apertura, ma i pixel ingranditi appaiono meno nitidi; per un JPG più grande e nitido, aumenta prima larghezza e altezza nell'SVG."
+    }
+  ],
+  "related": [
+    "convert/svg-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/svg",
+    "formats/jpg"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "title": "Convertir ICS a CSV gratis, una fila por evento | GladOffice",
+  "description": "Exporta eventos ICS a CSV: título, inicio, fin, todo el día, ubicación, descripción y repetición. Gratis, en tu navegador, sin subir archivos.",
+  "h1": "Convertir ICS a CSV",
+  "lead": "Convierte un calendario en una tabla con una fila por evento, lista para una hoja de cálculo o un script.",
+  "app": "calendar",
+  "why": {
+    "h2": "Por qué convertir ICS a CSV",
+    "text": "Un ICS está hecho para programas de calendario, no para contar horas, enumerar encuentros de una temporada o imprimir un horario. Un CSV se abre en cualquier programa de hojas de cálculo y es fácil de filtrar y ordenar."
+  },
+  "steps": [
+    {
+      "title": "Abre tu ICS",
+      "text": "Pulsa **Abrir Calendario y contactos** en esta página y selecciona el archivo `.ics`. Comprueba los eventos en la vista Lista o Mes."
+    },
+    {
+      "title": "Guarda como CSV",
+      "text": "Elige Archivo › Guardar como, selecciona **CSV, valores separados por comas (.csv)** y elige dónde guardarlo."
+    },
+    {
+      "title": "Abre el CSV",
+      "text": "Abre el archivo en la [aplicación Hoja de cálculo](apps/sheet) o cualquier programa de hojas de cálculo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Una fila por evento con las columnas Título, Inicio, Fin, Todo el día, Ubicación, Descripción y Repeticiones, bajo una cabecera en el idioma de tu interfaz."
+    },
+    {
+      "text": "El inicio y el fin como `YYYY-MM-DD HH:mm` en tu zona horaria."
+    },
+    {
+      "text": "Los eventos de todo el día como fechas, con el último día que abarca el evento como fin."
+    },
+    {
+      "text": "La regla de repetición en palabras, como «Cada día, 5 veces»."
+    },
+    {
+      "text": "Las comas, comillas y saltos de línea dentro de una descripción, entre comillas según RFC 4180, en UTF-8 con marca de orden de bytes para que las hojas de cálculo lean bien las tildes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un evento periódico ocupa una fila: las fechas individuales no se enumeran una por una."
+    },
+    {
+      "text": "Una ocurrencia desplazada de un evento periódico recibe su propia fila."
+    },
+    {
+      "text": "No se exportan el organizador, los asistentes, recordatorios ni el nombre de la zona horaria propia del evento."
+    },
+    {
+      "text": "Se omiten tareas y entradas de diario, y una regla por horas o minutos deja vacía Repeticiones."
+    },
+    {
+      "text": "Un valor que una hoja de cálculo ejecutaría como fórmula se escribe como texto con un apóstrofo inicial."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo importar este CSV en Google Calendar u Outlook?",
+      "a": "Las columnas no tienen el diseño de importación que esos programas requieren. Para mover eventos entre calendarios, importa el propio ICS, que todos leen."
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

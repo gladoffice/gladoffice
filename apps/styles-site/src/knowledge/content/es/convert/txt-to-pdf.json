@@ -1,0 +1,51 @@
+{
+  "title": "Convertir TXT a PDF gratis, sin subir archivos | GladOffice",
+  "description": "Convierte texto sencillo a PDF con texto real seleccionable en tu dispositivo. Ajusta antes fuente y página si quieres. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir TXT a PDF",
+  "lead": "Abre un `.txt` sencillo como documento, dale fuente y tamaño de página si quieres y expórtalo como PDF cuyo texto puedas buscar y copiar.",
+  "app": "doc",
+  "why": {
+    "h2": "Por qué convertir TXT a PDF",
+    "text": "Un archivo de texto no tiene página, fuente ni márgenes: cada programa lo muestra distinto y muchos formularios e impresoras quieren PDF. Un PDF fija las páginas para que el texto se imprima y lea igual en todas partes."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo de texto",
+      "text": "Suelta el `.txt` en la ventana de GladOffice o elige Archivo › Abrir…. Se abre en Código y texto."
+    },
+    {
+      "title": "Ábrelo en Documento",
+      "text": "Elige Archivo › Abrir con › Documento. Cada línea pasa a un párrafo. Elige ahora fuente, tamaño o diseño de página si quieres."
+    },
+    {
+      "title": "Exporta como PDF",
+      "text": "Elige **Archivo › Exportar PDF** y selecciona dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Todas las líneas**, en orden, con sus líneas vacías."
+    },
+    {
+      "text": "**Texto real** en el PDF: seleccionable, buscable y copiable."
+    },
+    {
+      "text": "**Cualquier codificación** del archivo: se leen UTF-8, UTF-16 y codificaciones antiguas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Las líneas largas se ajustan** al margen de página: un archivo de texto no tiene ancho de línea y una página sí."
+    },
+    {
+      "text": "**La página y fuente son las predeterminadas de Documento** hasta que las cambies."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/md-to-pdf",
+    "convert/docx-to-txt",
+    "formats/txt",
+    "formats/pdf"
+  ]
+}

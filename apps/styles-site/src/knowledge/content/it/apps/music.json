@@ -1,0 +1,126 @@
+{
+  "title": "Editor di spartiti e notazione gratis, senza upload | GladOffice",
+  "description": "Scrivi e riproduci spartiti nel browser. Apri MusicXML, MIDI e ABC, aggiungi accordi e accompagnamento ed esporta MP3, WAV, FLAC o spartiti PDF.",
+  "h1": "Scrivi, riproduci e converti spartiti nel browser",
+  "lead": "Scrivi note sul pentagramma, aggiungi sigle degli accordi e un gruppo di accompagnamento e ascolta subito il risultato. Apri file MusicXML, MIDI e ABC ed esporta audio o uno spartito da stampare.",
+  "fan": [
+    "musicxml",
+    "abc",
+    "mid",
+    "mp3",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Esporta dal menu File",
+      "text": "MusicXML, MIDI, ABC, WAV (16 o 24 bit), MP3, FLAC, spartiti PDF e immagini dello spartito SVG o PNG. Ogg (Opus) e M4A (AAC) compaiono dove il browser può codificarli."
+    },
+    {
+      "label": "I tuoi file",
+      "text": "I brani si salvano in `.gladmusic`. Un MusicXML, MIDI o ABC aperto diventa un nuovo brano `.gladmusic` con lo stesso nome, così l'originale non viene mai sovrascritto."
+    },
+    {
+      "label": "Libreria musicale",
+      "text": "Più di 1,300 brani pronti da aprire come copia, incluse opere classiche da fonti di pubblico dominio."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pencil-line",
+      "title": "Scrivi note sul pentagramma",
+      "text": "Fai clic sul pentagramma o digita da A a G per scrivere una nota e scegli la durata con i tasti da 1 a 7. Sono supportati legature di valore, terzine, punti, accordi su un gambo e fino a otto voci per pentagramma."
+    },
+    {
+      "glyph": "layers",
+      "title": "Accordi con accompagnamento",
+      "text": "Digita sigle come Am7 o D/F# sopra le battute. Tracce di tappeto armonico, arpeggio, basso e batteria suonano in base agli accordi e puoi trasformarle in note per modificarle."
+    },
+    {
+      "glyph": "lightbulb",
+      "title": "Suggerisci accordi dalla melodia",
+      "text": "**Suggerisci accordi** propone accordi per le battute selezionate o per l'intero brano. Funziona con regole, senza IA, e nulla cambia finché non premi **Accetta**."
+    },
+    {
+      "glyph": "piano",
+      "title": "85 strumenti, suonati nel browser",
+      "text": "Ogni traccia sceglie uno strumento e può cambiarne suono, livello, panorama e riverbero. Il pianoforte a coda e molti suoni acustici sono ricostruiti da registrazioni analizzate; non vengono scaricati file audio per riprodurli."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Ritornelli, finali e salti",
+      "text": "Lo spartito conserva come scritti segni di ritornello, prima e seconda volta, D.C., D.S., segno e coda. La riproduzione li segue e **Ripeti** ripete le battute selezionate."
+    },
+    {
+      "glyph": "music-4",
+      "title": "Dinamiche, legature e abbellimenti",
+      "text": "La scheda **Segni** aggiunge legature di frase, dinamiche, forcelle, trilli, gruppetti, mordenti, tremolo, linee d'ottava, pizz. e arco e indicazioni espressive. Il testo cantato è mostrato sotto il pentagramma."
+    },
+    {
+      "glyph": "arrow-up-down",
+      "title": "Trasponi e cambia tonalità",
+      "text": "**Trasponi** sposta l'intero brano o la selezione di un intervallo fino a un'ottava. Le impostazioni del brano cambiano tonalità, indicazione di tempo e anacrusi e aggiungono cambi di tonalità, metro e tempo a una battuta scelta."
+    },
+    {
+      "glyph": "metronome",
+      "title": "Metronomo e conteggio iniziale",
+      "text": "Un metronomo scandisce ogni battito mentre il brano suona e un conteggio di una o due battute precede l'inizio."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Tastiera di pianoforte sullo schermo",
+      "text": "Mostra una tastiera sotto lo spartito e fai clic su un tasto per scrivere la nota. Shift e clic aggiunge la nota a un accordo."
+    },
+    {
+      "glyph": "library",
+      "title": "Una libreria di brani pronti",
+      "text": "Cerca nella libreria musicale per parole o tag, ascolta un brano e aprine una copia da modificare. I file degli spartiti sono CC0, liberi per qualsiasi uso."
+    },
+    {
+      "glyph": "printer",
+      "title": "Stampa lo spartito",
+      "text": "**Spartito PDF…** impagina la musica su fogli A4 o Letter con titolo, compositore e numeri di pagina. Scegli se stampare anche le tracce di accompagnamento."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "L'IA legge e modifica lo spartito",
+      "text": "Con un fornitore di IA configurato, l'assistente può leggere, scrivere e controllare lo spartito. Ogni modifica dell'IA è un passaggio annullabile."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apertura di altri file di notazione",
+      "paragraphs": [
+        "Quando apri un MusicXML, MIDI o ABC, l'app lo converte nel proprio spartito e mostra un **Rapporto di conversione** di tutto ciò che non ha potuto trasferire esattamente, per parte e battuta. Le note non vengono mai inventate o corrette.",
+        "Un semplice file `.xml` si apre nell'app Codice e testo dalla Home. Per aprire un MusicXML salvato come `.xml`, usa File › Importa… nell'app Musica e spartiti."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "paragraphs": [
+        "L'app non apre file audio: MP3, WAV e altri formati audio si aprono nell'[app Audio](apps/audio). Non trasforma registrazioni in note.",
+        "Il testo cantato viene conservato e stampato, ma le voci non lo cantano. Per un file MuseScore `.mscz`, esporta MusicXML da MuseScore e apri quello."
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "L'apertura dei file MuseScore `.mscz` è in arrivo.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso aprire un MIDI e vederlo come spartito?",
+      "a": "Sì. L'app legge file MIDI standard di tipo 0 e 1 e scrive le note sui pentagrammi. Le colloca su una griglia di semicrome o terzine, così un'esecuzione registrata appare più regolare di come suonava."
+    },
+    {
+      "q": "Ha un accompagnamento come una base musicale?",
+      "a": "Sì. Un nuovo brano inizia con otto battute di accordi e un gruppo di tappeto armonico, arpeggio, basso e batteria già in riproduzione, così scrivi solo la melodia."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/movie",
+    "apps/text"
+  ]
+}

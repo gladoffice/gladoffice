@@ -1,0 +1,68 @@
+{
+  "title": "Đổi ODS sang XLSX miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi bảng OpenDocument (.ods) thành Excel .xlsx trong trình duyệt, do LibreOffice đọc. Miễn phí, không tải lên, cài đặt hay tài khoản.",
+  "h1": "Đổi ODS sang XLSX",
+  "lead": "Chuyển bảng LibreOffice Calc thành sổ Excel cho người dùng Excel. LibreOffice cho web đọc tệp.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao đổi ODS sang XLSX",
+    "text": "ODS là mặc định LibreOffice và định dạng nhiều cơ quan công công bố. Excel mở được nhưng định dạng có thể lệch; nhiều biểu mẫu và công cụ doanh nghiệp chỉ nhận `.xlsx`. Chuyển trước giúp kiểm tra trước khi gửi."
+  },
+  "steps": [
+    {
+      "title": "Mở ODS",
+      "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.ods` vào cửa sổ. Lần đầu tải bộ chuyển đổi bảng tính khoảng 35 MB."
+    },
+    {
+      "title": "Kiểm tra trang tính",
+      "text": "Xem các trang tính. Nội dung bạn thấy là những gì `.xlsx` sẽ chứa."
+    },
+    {
+      "title": "Lưu thành XLSX",
+      "text": "Chọn Tệp › Lưu thành…, chọn Sổ làm việc Excel (.xlsx) rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi trang tính cùng giá trị và công thức."
+    },
+    {
+      "text": "Kiểu, ô gộp, độ rộng cột do LibreOffice, chương trình tạo định dạng, đọc."
+    },
+    {
+      "text": "Mọi sửa đổi trước khi lưu `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Macro LibreOffice Basic không giữ vì `.xlsx` không chứa macro."
+    },
+    {
+      "text": "Bộ chuyển đổi chưa liệt kê nội dung không giữ được nên kiểm tra biểu đồ, định dạng đặc biệt sau lưu."
+    },
+    {
+      "text": "Nơi bộ chuyển đổi không chạy, tệp mở thành `.xlsx` mới chỉ có giá trị, công thức, định dạng ngày."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Giữ dạng ODS",
+      "paragraphs": [
+        "Bạn cũng có thể sửa `.ods` rồi lưu `.ods`: Lưu ghi lại qua cùng bộ chuyển đổi. Sau Lưu thành `.xlsx`, thẻ làm việc trên tệp mới và tiếp tục lưu `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-ods",
+    "convert/ods-to-csv",
+    "convert/xls-to-xlsx",
+    "formats/ods",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Công thức còn tính được trong Excel không?",
+      "a": "Bộ chuyển đổi ghi công thức vào `.xlsx`, ứng dụng Bảng tính tính lại. Công thức dùng hàm chỉ LibreOffice có có thể báo lỗi trong Excel."
+    }
+  ]
+}

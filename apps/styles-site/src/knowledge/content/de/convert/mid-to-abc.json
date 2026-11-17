@@ -1,0 +1,76 @@
+{
+  "title": "MIDI kostenlos in ABC-Notation umwandeln | GladOffice",
+  "description": "Wandle MIDI in ABC-Notentext um. Noten werden auf Sechzehntel quantisiert, jede Verschiebung wird gemeldet. Kostenlos im Browser, ohne Upload.",
+  "h1": "MIDI in ABC umwandeln",
+  "lead": "Wandle MIDI-Noten in ABC-Notation um, eine Klartextpartitur zum Lesen, Bearbeiten und Teilen. Die Umwandlung meldet jede nötige Notenverschiebung.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MIDI in ABC umwandeln",
+    "text": "MIDI kann nur Software lesen. ABC beschreibt dasselbe Stück als Text mit Notenlängen, Takten und Tonart. Du kannst es lesen, von Hand korrigieren und auf Musikplattformen teilen."
+  },
+  "steps": [
+    {
+      "title": "MIDI-Datei öffnen",
+      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mid` oder `.midi`. Die Noten erscheinen auf Systemen, eines pro Spur und Kanal."
+    },
+    {
+      "title": "Bereinigen",
+      "text": "Lies den **Umwandlungsbericht**. Lege unter **Stückeinstellungen** eine fehlende Tonart fest und korrigiere Noten auf dem System."
+    },
+    {
+      "title": "ABC exportieren",
+      "text": "Wähle Datei › Exportieren › ABC…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Tonhöhe. Der Import verändert keine Tonhöhe und fügt keine Note hinzu."
+    },
+    {
+      "text": "Tempo-, Taktart- und Tonart-Ereignisse sowie Änderungen im Stück."
+    },
+    {
+      "text": "Jede Spur als ABC-Stimme mit Namen und einer `%%MIDI program`-Zeile für ihr Instrument."
+    },
+    {
+      "text": "Akkorde bei gleichzeitig beginnenden und endenden Noten; andere Überlappungen werden zu überlagerten Stimmen (`&`)."
+    },
+    {
+      "text": "Das Haltepedal als `!ped!`- und `!ped-up!`-Zeichen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jede Zählzeit wird auf Sechzehntel oder Sechzehnteltriolen quantisiert, je nachdem, was besser passt. Verschiebungen um mehr als eine Zweiunddreißigstelnote werden im Bericht markiert."
+    },
+    {
+      "text": "Anschlagstärken entfallen: ABC hat kein Feld für die Stärke jeder Note."
+    },
+    {
+      "text": "Eine Datei ohne Tonart wird in `K:C` geschrieben; die Notenschreibweise folgt der Tonart."
+    },
+    {
+      "text": "Bassdrum, Snare und Hi-Hat aus dem Schlagzeugkanal werden als Schlagzeugstimmen auf `%%MIDI channel 10` geschrieben; andere Schlaginstrumente werden nicht übernommen."
+    },
+    {
+      "text": "Programmwechsel nach der ersten Note einer Spur, andere Controller und Pitchbend entfallen und werden gemeldet."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum sieht ABC komplizierter aus als mein gespieltes Stück?",
+      "a": "Gespielte Noten dauern selten exakt ein Viertel oder Achtel. Der Import richtet sie am Sechzehntelraster aus und schreibt bei Bedarf gebundene Noten und Pausen. Korrigiere den Rhythmus vor dem Export für ein übersichtlicheres Ergebnis."
+    },
+    {
+      "q": "Werden Wiederholungszeichen geschrieben?",
+      "a": "Nein. MIDI spielt alles aus; ABC schreibt daher jeden Durchlauf vollständig. Du kannst vor dem Export Wiederholungszeichen im Editor ergänzen."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

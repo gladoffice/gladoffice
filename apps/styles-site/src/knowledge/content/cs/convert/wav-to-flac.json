@@ -1,0 +1,67 @@
+{
+  "title": "WAV do FLAC zdarma a bezztrátově, bez nahrávání | GladOffice",
+  "description": "Zkomprimuj WAV na bezztrátový FLAC na svém zařízení, asi na polovinu, se všemi vzorky. 16 či 24 bitů, až 8 kanálů. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod WAV na FLAC",
+  "lead": "Zmenši nahrávky WAV přibližně na polovinu bez ztráty jediného vzorku.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět WAV na FLAC",
+    "text": "FLAC ukládá přesně stejné vzorky jako WAV přibližně v polovině prostoru a má místo pro tagy i obal. Je běžným formátem pro bezztrátové uchování nahrávek a hudebních sbírek."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor WAV",
+      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.wav`."
+    },
+    {
+      "title": "Ulož jako FLAC",
+      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Zvuk FLAC, 16bitový (.flac)** a ulož."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý vzorek 16bitového nebo 24bitového WAV přesně."
+    },
+    {
+      "text": "Bitová hloubka: 16bitový WAV vytvoří 16bitový FLAC, 24bitový WAV 24bitový FLAC."
+    },
+    {
+      "text": "Vzorkovací frekvence, ať je jakákoli."
+    },
+    {
+      "text": "Všechny kanály, až osm."
+    }
+  ],
+  "changes": [
+    {
+      "text": "32bitový WAV nebo WAV s plovoucí desetinnou čárkou se zapíše jako 24bitový FLAC, což je maximum kodéru. Zvuk nad plným rozsahem se ořízne."
+    },
+    {
+      "text": "8bitový WAV se zapíše jako 16bitový FLAC."
+    },
+    {
+      "text": "FLAC nemá tagy ani obal; jediný blok metadat je `STREAMINFO` se součtem MD5 zvuku."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kodér FLAC",
+      "paragraphs": [
+        "Kodér je vlastní GladOffice: pro každý blok zkouší pevné a LPC prediktory a Riceovo kódování. Dekódování vrátí stejné vzorky. Běží v pracovní úloze na pozadí a načte se až při prvním ukládání FLAC."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "Hraje FLAC všude?",
+      "a": "Hraje ve většině hudebních přehrávačů a současných prohlížečích. Některá starší zařízení a autorádia místo něj potřebují MP3."
+    }
+  ]
+}

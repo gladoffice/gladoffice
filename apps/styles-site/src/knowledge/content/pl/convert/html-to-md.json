@@ -1,0 +1,83 @@
+{
+  "title": "HTML na Markdown za darmo, bez pobierania | GladOffice",
+  "description": "Zamień HTML na przejrzysty Markdown: nagłówki, listy, linki i tabele zachowane, style i skrypty usunięte. Za darmo w przeglądarce, bez pobierania.",
+  "h1": "Konwersja HTML na Markdown",
+  "lead": "Zamień zapisaną stronę lub eksport HTML na Markdown do notatek, dokumentacji lub witryny statycznej. Skrypty nigdy nie działają i nic wskazanego w stronie nie jest pobierane.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować HTML na Markdown",
+    "text": "Eksporty HTML z witryn, wiki i systemów treści są pełne znaczników. Markdown zachowuje tekst i strukturę w postaci czytelnej i ręcznie edytowalnej, przyjmowanej przez narzędzia dokumentacji i generatory stron statycznych."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik HTML",
+      "text": "Upuść `.html` na okno GladOffice lub wybierz Plik › Otwórz…. Otworzy się w Kod i tekst, pokazującym źródło."
+    },
+    {
+      "title": "Otwórz w aplikacji Dokument",
+      "text": "Wybierz Plik › Otwórz za pomocą › Dokument. Strona otworzy się ponownie jako dokument."
+    },
+    {
+      "title": "Zapisz jako Markdown",
+      "text": "Wybierz Plik › Zapisz jako…, potem **Markdown (.md)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Markdown jest zapisywany jako nowy plik; karta pozostaje przy HTML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nagłówki, akapity, pogrubienie, kursywa i kod w wierszu."
+    },
+    {
+      "text": "Listy, cytaty, bloki kodu i tabele."
+    },
+    {
+      "text": "Linki z adresami."
+    },
+    {
+      "text": "Obrazy zapisane wewnątrz strony jako adresy `data:`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Style są pomijane: elementy `<style>`, podlinkowane arkusze stylów oraz atrybuty `style` i `class`."
+    },
+    {
+      "text": "Skrypty, ramki, formularze, przyciski, wideo, audio, canvas i osadzony SVG są usuwane."
+    },
+    {
+      "text": "Obraz podlinkowany ścieżką lub adresem staje się tekstem alternatywnym. Nic nie jest pobierane."
+    },
+    {
+      "text": "Układ CSS, np. kolumny, karty i kolory, staje się zwykłym tekstem w kolejności czytania."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tabele ze scalonymi komórkami",
+      "paragraphs": [
+        "Tabele Markdown nie mają scalonych komórek. Strona z `colspan` lub `rowspan` w tabelach nie otwiera się w Dokument, więc nie można jej tak konwertować. Najpierw usuń scalone komórki w Kod i tekst lub podziel tabelę na prostsze."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę konwertować stronę po adresie?",
+      "a": "Nie. Najpierw zapisz stronę jako `.html` w przeglądarce, a potem otwórz plik."
+    },
+    {
+      "q": "Dlaczego HTML nie otwiera się w aplikacji Dokument?",
+      "a": "Najczęściej powodem jest tabela ze scalonymi komórkami, których Markdown nie mieści. Bardzo duża lub głęboko zagnieżdżona strona też jest odrzucana."
+    }
+  ],
+  "related": [
+    "convert/md-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/md",
+    "apps/doc",
+    "apps/text"
+  ]
+}

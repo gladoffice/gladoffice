@@ -1,0 +1,114 @@
+{
+  "title": "Thiết kế áp phích, bài đăng và tờ rơi miễn phí | GladOffice",
+  "description": "Thiết kế bài đăng, tờ rơi, áp phích, hồ sơ và thiệp mời từ mẫu trong trình duyệt. Xuất PNG, JPG, PDF, SVG hoặc video. Không tải lên, không tài khoản.",
+  "h1": "Thiết kế bài đăng, áp phích và tờ rơi trong trình duyệt",
+  "lead": "Bắt đầu từ mẫu hoặc trang trắng, đặt văn bản, ảnh, hình dạng và biểu đồ, rồi xuất ảnh, PDF, SVG hoặc video.",
+  "fan": [
+    "svg",
+    "png",
+    "glad",
+    "jpg",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Xuất",
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 hoặc WebM), GIF động, PowerPoint (`.pptx`) và Word (`.docx`), từ Tệp › Xuất thiết kế hoặc nút **Xuất**"
+    },
+    {
+      "label": "Kích thước ảnh",
+      "text": "Gấp 1x, 2x hoặc 3x kích thước trang; PNG có thể dùng nền trong suốt"
+    },
+    {
+      "label": "Mẫu",
+      "text": "Mẫu sẵn có cho bài đăng, tin, tờ rơi, áp phích, hồ sơ, logo, thiệp mời, thẻ và nhiều mục khác; thẻ Thiết kế trên Trang chủ hiển thị số lượng"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Mẫu bằng mọi ngôn ngữ",
+      "text": "Tìm mẫu theo chủ đề, dịp hoặc phong cách bằng bất kỳ ngôn ngữ nào trong 21 ngôn ngữ giao diện. Mẫu áp dụng vào thiết kế giữ lại văn bản và ảnh của bạn."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Đổi sang kích thước bất kỳ",
+      "text": "Tệp › Đổi kích thước thiết kế chuyển trang sang kích thước khác, chẳng hạn từ bài đăng vuông sang tin."
+    },
+    {
+      "glyph": "table",
+      "title": "Tạo hàng loạt từ bảng tính",
+      "text": "Nhập các trường như `{{Name}}` vào trang, dán hoặc tải CSV, rồi nhận một trang đã điền cho mỗi hàng, tối đa 500 hàng. Hữu ích cho thẻ tên, chứng nhận và thiệp."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Xóa nền ảnh",
+      "text": "**Xóa nền** trên thanh công cụ ảnh hoặc menu chuột phải tách chủ thể khỏi ảnh ngay trên thiết bị của bạn."
+    },
+    {
+      "glyph": "images",
+      "title": "Thư viện ảnh, biểu tượng và mã QR",
+      "text": "Thay ảnh từ thư viện ảnh tích hợp, thêm biểu tượng hoặc mã QR cho liên kết hay văn bản."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Biểu đồ và bảng",
+      "text": "Chèn biểu đồ và bảng, thay đổi số liệu biểu đồ bằng **Sửa dữ liệu**."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Hoạt ảnh và video",
+      "text": "Tạo chuyển động cho các thành phần, rồi xuất thiết kế thành video MP4 hoặc WebM hay GIF động, ở 720p, 1080p hoặc kích thước gốc của trang."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Vẽ và sửa hình dạng",
+      "text": "Vẽ bằng bút hoặc bút đánh dấu, thay đổi màu tô, đường viền, bóng, chuyển sắc và họa tiết."
+    },
+    {
+      "glyph": "layers",
+      "title": "Lớp và nhóm",
+      "text": "Bảng Lớp liệt kê mọi thành phần. Nhóm, bỏ nhóm và chọn thành phần bên trong nhóm."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Xuất SVG chỉnh sửa được",
+      "text": "Xuất SVG ghi hình dạng thành đường dẫn và văn bản thành văn bản thật."
+    },
+    {
+      "glyph": "type",
+      "title": "Phông chữ trên mọi máy tính",
+      "text": "Danh sách phông chữ gồm phông GladOffice được cung cấp từ trang của chúng tôi và phông trên thiết bị của bạn. Mẫu chỉ dùng phông GladOffice nên thiết kế trông giống nhau trên mọi máy tính."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "paragraphs": [
+        "Mỗi trang trở thành một trang PDF, theo kích thước 144 pixel mỗi inch. Văn bản là văn bản thật có thể chọn, dùng đúng phông nếu phông nhúng được; nếu không, văn bản trở thành một phần ảnh trang và thông báo nêu tên phông. Liên kết vẫn nhấp được.",
+        "Bản xuất HTML và SVG nhúng các tệp phông cần dùng."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể dùng mẫu cho công việc thương mại không?",
+      "a": "Có. Tác phẩm tạo từ mẫu, ảnh và biểu tượng GladOffice không cần ghi công, kể cả khi dùng thương mại."
+    },
+    {
+      "q": "Tôi có thể sao chép thiết kế thành ảnh không?",
+      "a": "Có. Hộp thoại Xuất có **Sao chép trang này thành ảnh** cho PNG và JPG để bạn dán trang vào ứng dụng khác."
+    },
+    {
+      "q": "Tôi có thể xuất tất cả trang cùng lúc không?",
+      "a": "Có. Chọn **Tất cả** trong mục Trang. PDF chứa mọi trang; PNG và JPG được đóng thành một ZIP gồm ảnh đánh số, còn SVG thành ZIP gồm các trang."
+    }
+  ],
+  "related": [
+    "apps/site",
+    "apps/slides",
+    "apps/image",
+    "apps/svg",
+    "apps/movie"
+  ]
+}

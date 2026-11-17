@@ -1,0 +1,78 @@
+{
+  "title": "Tukar JSON kepada Excel XLSX percuma dalam pelayar | GladOffice",
+  "description": "Buka senarai rekod JSON sebagai hamparan dan simpan sebagai buku kerja Excel. Pengepala daripada kunci, nombor berjenis. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar JSON kepada XLSX",
+  "lead": "Buka tatasusunan rekod JSON sebagai helaian, semaknya, dan simpan sebagai buku kerja Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa menukar JSON kepada XLSX",
+    "text": "Data daripada API atau eksport aplikasi sering berupa JSON, yang sukar dibaca oleh orang yang bekerja dalam Excel. Sebagai buku kerja, setiap rekod ialah baris yang boleh anda isih, tapis dan jadikan carta."
+  },
+  "steps": [
+    {
+      "title": "Buka fail JSON anda",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.json`. Fail JSON dibuka dalam Kod & Teks dahulu."
+    },
+    {
+      "title": "Buka sebagai helaian",
+      "text": "Pilih Fail › Buka dengan › Hamparan. Rekod muncul sebagai jadual dengan baris pengepala. GladOffice mengingati pilihan ini untuk fail JSON."
+    },
+    {
+      "title": "Simpan sebagai XLSX",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Buku Kerja Excel (.xlsx)** dalam senarai Simpan sebagai jenis."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu baris setiap rekod, dengan baris pengepala setiap kunci mengikut urutan kemunculan pertamanya."
+    },
+    {
+      "text": "Nombor sebagai nombor, serta `true` dan `false` sebagai TRUE dan FALSE."
+    },
+    {
+      "text": "Kod dengan sifar di hadapan, yang kekal sebagai teks."
+    },
+    {
+      "text": "Tatasusunan tatasusunan, baris demi baris seperti asal."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objek dan senarai bersarang masuk ke satu sel sebagai teks JSON."
+    },
+    {
+      "text": "`null` dan kunci yang tiada menjadi sel kosong."
+    },
+    {
+      "text": "Helaian dinamakan mengikut fail, dipendekkan kepada 31 aksara yang dibenarkan untuk nama helaian."
+    },
+    {
+      "text": "Tarikh dan teks lain kekal sebagai sel teks seperti yang ditulis, misalnya `2024-01-02`. Hanya nombor biasa menjadi sel nombor."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON yang dibuka sebagai helaian",
+      "paragraphs": [
+        "Tatasusunan objek, tatasusunan tatasusunan, atau objek dengan senarai `rows` (atau hanya satu senarai) menjadi satu helaian. JSON lain, seperti fail tetapan, senarai kosong atau senarai nilai biasa, tidak dibuka dalam aplikasi Hamparan dan memaparkan \"JSON ini bukan jadual.\" Ia masih boleh dibuka dalam Kod & Teks."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menyunting data dan menyimpannya kembali sebagai JSON?",
+      "a": "Ya. Semasa tab memaparkan fail `.json` sebagai helaian, Simpan menulisnya sebagai JSON semula: tatasusunan objek dengan kunci daripada baris pertama."
+    },
+    {
+      "q": "Bagaimanakah saya membuka fail JSON dalam Kod & Teks semula?",
+      "a": "Pilih Fail › Buka dengan › Kod & Teks. GladOffice mengingati pilihan terakhir bagi setiap format."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

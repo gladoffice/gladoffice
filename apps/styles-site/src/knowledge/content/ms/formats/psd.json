@@ -1,0 +1,127 @@
+{
+  "title": "Fail PSD: maksud dan cara membukanya percuma | GladOffice",
+  "description": "PSD ialah format berlapis Photoshop. Buka dan sunting lapisan, topeng dan mod adunan PSD percuma dalam pelayar, simpan semula ke PSD atau tukar ke PNG.",
+  "h1": "PSD",
+  "name": "Dokumen Photoshop",
+  "lead": "PSD ialah fail tempat Adobe Photoshop menyimpan hasil kerja. Ia mengekalkan setiap lapisan, topeng dan tetapan supaya imej boleh disunting semula kemudian.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.psd`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/vnd.adobe.photoshop`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "Adobe"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Imej raster berlapis dengan salinan rata"
+    },
+    {
+      "label": "Saiz maksimum",
+      "value": "30,000 × 30,000 px; imej lebih besar menggunakan PSB"
+    },
+    {
+      "label": "Standard",
+      "value": "Adobe Photoshop File Formats Specification (diterbitkan oleh Adobe, bukan standard terbuka)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail PSD?",
+      "paragraphs": [
+        "PSD menyimpan imej sebagai lapisan: lapisan piksel, teks, bentuk, kumpulan, topeng, lapisan pelarasan dan kesan lapisan seperti bayang. Ia juga menyimpan salinan rata keseluruhan imej yang boleh dipaparkan oleh program yang tidak memahami lapisan.",
+        "Pereka menghantar fail PSD apabila penerima perlu mengubah bahagiannya. Jika anda hanya perlu melihat imej atau meletakkannya pada halaman, tukar kepada PNG atau JPG."
+      ]
+    },
+    {
+      "h2": "Perkara yang dikekalkan oleh aplikasi Imej",
+      "list": [
+        {
+          "text": "Setiap lapisan piksel pada kedudukannya, bersama nama, keterlihatan dan kelegapan."
+        },
+        {
+          "text": "Kumpulan, tersarang dan dilipat seperti asal, bersama mod adunannya."
+        },
+        {
+          "text": "Topeng lapisan, dihidupkan atau dimatikan, serta 16 mod adunan dan Tembus."
+        },
+        {
+          "text": "Lapisan pelarasan Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Keseimbangan warna, Hitam putih, Ambang, Peta kecerunan dan Songsangkan warna, yang masih boleh anda ubah."
+        },
+        {
+          "text": "Imej rata, ditulis dalam setiap PSD yang disimpan oleh aplikasi Imej, untuk program yang hanya membaca bahagian itu."
+        }
+      ]
+    },
+    {
+      "h2": "Perkara yang berubah",
+      "list": [
+        {
+          "text": "Lapisan teks dan bentuk dibuka sebagai piksel. Rupanya sama tetapi teks tidak boleh disunting sebagai teks."
+        },
+        {
+          "text": "Kesan lapisan seperti bayang jatuh dan strok tidak dikekalkan."
+        },
+        {
+          "text": "Lapisan pelarasan lain, seperti Keceriaan warna atau Penapis Foto, ditinggalkan apabila fail dibuka."
+        },
+        {
+          "text": "Fail 16 bit dan 32 bit dibuka pada 8 bit setiap saluran, dan imej dengan sisi panjang melebihi 4096 px dikecilkan."
+        },
+        {
+          "text": "Fail `.psb` (Large Document Format) tidak termasuk dalam fail yang boleh dibuka oleh aplikasi Imej."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka PSD bersama lapisan, kumpulan, topeng dan mod adunannya dalam semua pelayar, serta menyimpan semuanya dalam PSD. Menyimpan PSD sebagai PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP atau ICO."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Lapisan",
+      "Tanpa kehilangan data",
+      "Dibuka dalam"
+    ],
+    "rows": [
+      {
+        "label": "PSD",
+        "cells": [
+          "Ya",
+          "Ya",
+          "Photoshop dan editor yang menyokong lapisan"
+        ]
+      },
+      {
+        "label": "TIFF",
+        "cells": [
+          "Hanya dengan peluasan Photoshop",
+          "Ya",
+          "Kebanyakan program imej"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Tidak",
+          "Ya",
+          "Semua program"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/tiff",
+    "formats/png",
+    "formats/jpg"
+  ]
+}

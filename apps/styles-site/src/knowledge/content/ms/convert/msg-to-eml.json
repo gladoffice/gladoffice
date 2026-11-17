@@ -1,0 +1,62 @@
+{
+  "title": "Tukar MSG ke EML percuma, kekalkan lampiran | GladOffice",
+  "description": "Tukar fail Outlook MSG menjadi EML standard untuk Thunderbird, Apple Mail dan program lain. Lampiran dan imej dikekalkan. Percuma dalam pelayar anda.",
+  "h1": "Tukar MSG ke EML",
+  "lead": "Tukar mesej Outlook menjadi fail e-mel standard yang boleh dibuka oleh sebarang program mel. Mesej ditukar berserta lampirannya.",
+  "app": "email",
+  "why": {
+    "h2": "Mengapa menukar MSG ke EML",
+    "text": "MSG ialah format binari milik Outlook, dan hanya sedikit program lain membacanya. EML ialah standard internet bagi satu mesej: Thunderbird, Apple Mail dan banyak alat pengarkiban membukanya, dan ia kekal boleh dibaca sebagai teks."
+  },
+  "steps": [
+    {
+      "title": "Buka MSG anda",
+      "text": "Tekan **Buka E-mel** pada halaman ini, kemudian pilih fail `.msg`. Pembaca Outlook dimuatkan bersamanya, dan mesej dibuka dengan pengepala, isi dan lampirannya."
+    },
+    {
+      "title": "Simpan sebagai EML",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Mesej E-mel (.eml)** dan pilih tempat untuk menyimpan. Fail baharu mempunyai nama fail MSG dengan `.eml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Daripada, Kepada, Sk, Subjek dan tarikh mesej dihantar."
+    },
+    {
+      "text": "Isi teks biasa dan isi HTML, sebagai alternatif, seperti yang dijangka oleh program mel."
+    },
+    {
+      "text": "Setiap lampiran, bait demi bait, dengan nama dan jenisnya."
+    },
+    {
+      "text": "Imej yang dipaparkan dalam isi HTML, dipautkan melalui ID kandungannya."
+    },
+    {
+      "text": "E-mel yang dilampirkan pada mesej, setiap satunya sebagai `.eml` dalam fail baharu."
+    },
+    {
+      "text": "Aksen dan nama bukan Latin, ditulis dalam UTF-8 dengan pengepala dan nama fail berkod standard."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lima pengepala ditulis. Bcc, Reply-To, Message-ID dan rantaian balasan tidak dibawa bersama."
+    },
+    {
+      "text": "Data khusus Outlook seperti kategori, bendera dan tarikh susulan tidak dikekalkan."
+    },
+    {
+      "text": "Isi yang hanya disimpan sebagai RTF termampat hilang kerana aplikasi E-mel tidak membacanya."
+    },
+    {
+      "text": "Tarikh ditulis dalam GMT."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

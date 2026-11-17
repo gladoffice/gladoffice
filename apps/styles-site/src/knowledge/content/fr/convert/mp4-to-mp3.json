@@ -1,0 +1,77 @@
+{
+  "title": "Convertir MP4 en MP3 gratuitement, sans envoi | GladOffice",
+  "description": "Extrayez le son d’un MP4 en MP3 sur votre appareil. Découpez-le d’abord si nécessaire. Stéréo à 192 kbit/s. Gratuit, sans envoi de fichier ni compte.",
+  "h1": "Convertir MP4 en MP3",
+  "lead": "Enregistrez le son d’une vidéo, d’une conférence ou d’un clip en MP3.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir MP4 en MP3",
+    "text": "Vous pouvez n’avoir besoin que du son : un cours à écouter en route, un entretien à transcrire ou une chanson de votre propre enregistrement. Le MP3 se lit sur presque tout appareil et est bien plus petit que la vidéo."
+  },
+  "steps": [
+    {
+      "title": "Importez le son de la vidéo",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis sur **Importer de l’audio** et choisissez votre `.mp4`. Son audio devient une piste avec forme d’onde."
+    },
+    {
+      "title": "Découpez si nécessaire",
+      "text": "Sélectionnez une plage sur la forme d’onde et utilisez **Rogner** pour ne garder qu’elle, ou **Supprimer** pour la retirer."
+    },
+    {
+      "title": "Enregistrez au format MP3",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio MP3 (.mp3)** dans Type, puis l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La durée complète du son ou la partie conservée."
+    },
+    {
+      "text": "La stéréo reste stéréo ; une piste mono est écrite sur les deux canaux."
+    },
+    {
+      "text": "Une fréquence de 32, 44.1 ou 48 kHz. Un son importé adopte les 48 kHz du nouveau document."
+    }
+  ],
+  "changes": [
+    {
+      "text": "L’image est omise : un MP3 ne contient que du son."
+    },
+    {
+      "text": "Le MP3 est encodé à 192 kbit/s constants. Le son vidéo étant déjà compressé, cette deuxième compression perd encore un peu de qualité."
+    },
+    {
+      "text": "Le son multicanal ne garde que les deux premiers canaux, avant gauche et droit. La parole du canal central d’un film 5.1 est perdue."
+    },
+    {
+      "text": "Titre, artiste et pochette ne sont pas écrits dans le MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vous regardez déjà la vidéo ?",
+      "paragraphs": [
+        "Un `.mp4` ouvert dans GladOffice se lit dans l’[application Vidéo](apps/video). Choisissez-y Fichier › Ouvrir avec › Audio : le même fichier s’ouvre dans Audio à sa propre fréquence. Enregistrez-le en MP3 ; ouvert ainsi, il reprend le nom de la vidéo. Cela fonctionne aussi pour `.mov` et `.m4v`, absents de la liste Importer de l’audio."
+      ]
+    },
+    {
+      "h2": "Votre navigateur décode le son",
+      "paragraphs": [
+        "Audio utilise le décodeur du navigateur pour lire le son vidéo. Un son non décodable affiche « Ce navigateur ne peut pas décoder » avec le nom du fichier. L’encodeur MP3 est fourni avec GladOffice et fonctionne dans tout navigateur avec WebAssembly."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/mp3",
+    "apps/video"
+  ],
+  "faq": [
+    {
+      "q": "Cela télécharge-t-il une vidéo depuis un site ?",
+      "a": "Non. Seuls les fichiers vidéo déjà présents sur votre appareil sont traités."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Đổi PowerPoint PPTX sang OpenDocument ODP miễn phí | GladOffice",
+  "description": "Đổi bộ trang chiếu PowerPoint PPTX sang OpenDocument ODP cho LibreOffice Impress trong trình duyệt. Không cài đặt, tải lên hay tài khoản. Cách làm và thay đổi.",
+  "h1": "Đổi PPTX sang ODP",
+  "lead": "Lưu bộ trang chiếu PowerPoint ở định dạng OpenDocument mà LibreOffice Impress sử dụng.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao nên đổi PPTX sang ODP",
+    "text": "ODP là tiêu chuẩn OASIS và ISO. Một số cơ quan công quyền và trường học yêu cầu tệp OpenDocument, còn người dùng LibreOffice làm việc với định dạng này theo mặc định."
+  },
+  "steps": [
+    {
+      "title": "Mở bộ trang chiếu",
+      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn `.pptx`."
+    },
+    {
+      "title": "Lưu thành ODP",
+      "text": "Chọn Tệp › Lưu thành và chọn `.odp` trong danh sách Lưu dưới dạng. Danh sách hiển thị cảnh báo rằng bộ trang chiếu được chuyển đổi."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Bộ chuyển đổi ghi ODP và hiển thị tiến trình. Từ đó, Lưu tiếp tục ghi `.odp`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bộ trang chiếu được GladOffice lưu thành XML PowerPoint, rồi đổi sang ODP bằng bộ xuất của chính LibreOffice."
+    },
+    {
+      "text": "Tệp `.pptx` gốc của bạn."
+    },
+    {
+      "text": "Tên tệp với phần mở rộng `.odp`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.odp` chỉ xuất hiện khi bộ chuyển đổi ghi được định dạng này trong trình duyệt của bạn. Ứng dụng kiểm tra một lần, tối đa 5 giây, trong lúc mở bộ trang chiếu."
+    },
+    {
+      "text": "PowerPoint và OpenDocument mô tả trang chiếu khác nhau, và bộ chuyển đổi chưa báo cáo những gì không chuyển được."
+    },
+    {
+      "text": "Lần đầu sẽ tải bộ chuyển đổi xuống, khoảng 35 MB."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "title": "Đổi WOFF2 sang TTF miễn phí để cài phông chữ | GladOffice",
+  "description": "Đổi phông web WOFF2 về TTF (hoặc OTF) để cài trên Windows, macOS hay Linux. Giải mã trong trình duyệt. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi WOFF2 sang TTF",
+  "lead": "Giải nén phông web WOFF2 thành phông chữ máy tính bên trong để cài đặt và dùng trong chương trình khác.",
+  "app": "font",
+  "why": {
+    "h2": "Vì sao nên đổi WOFF2 sang TTF",
+    "text": "Hệ điều hành không cài tệp WOFF2 và hầu hết chương trình máy tính không dùng được. Giải nén cho bạn phông TrueType hoặc OpenType mà máy tính cài được."
+  },
+  "steps": [
+    {
+      "title": "Mở WOFF2",
+      "text": "Nhấn **Mở Phông chữ** trên trang này, rồi chọn tệp `.woff2`. Bộ giải mã WOFF2 của GladOffice tải cùng tệp, rồi mở chế độ xem Thông tin của phông."
+    },
+    {
+      "title": "Lưu thành TTF",
+      "text": "Chọn Tệp › Lưu thành rồi chọn **Phông TrueType (.ttf)**. Nếu phông có đường nét CFF, lựa chọn thay thế là **Phông OpenType (.otf)**."
+    },
+    {
+      "title": "Cài phông chữ",
+      "text": "Chọn nơi lưu, rồi cài tệp đã lưu bằng công cụ phông chữ của hệ thống."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Đường nét của mọi glyph. Các bảng `glyf` và `loca` đã biến đổi được dựng lại theo đặc tả WOFF2."
+    },
+    {
+      "text": "Mọi bảng khác: tên, giấy phép, kerning, tính năng OpenType, gợi ý hiển thị và dữ liệu phông biến thiên."
+    },
+    {
+      "text": "Loại đường nét: phông TrueType cho TTF và phông CFF cho OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tệp lớn hơn vì TTF không được nén."
+    },
+    {
+      "text": "Các bảng `glyf` và `loca` dựng lại có thể khác về byte so với phông nguồn tạo WOFF2, nhưng vẽ cùng hình dạng."
+    },
+    {
+      "text": "Không mở được WOFF2 dùng phép biến đổi tùy chọn `hmtx` hoặc chứa bộ phông chữ."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Tôi có được phép cài phông web không?",
+      "a": "Điều đó tùy giấy phép phông chữ. Nhiều phông nguồn mở cho phép; một số giấy phép phông web thương mại thì không. Ứng dụng Phông chữ hiển thị văn bản giấy phép ở chế độ xem Thông tin."
+    }
+  ]
+}

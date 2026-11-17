@@ -1,0 +1,74 @@
+{
+  "title": "Convertir MOV en MP4 gratuitement, sans envoi | GladOffice",
+  "description": "Transformez les vidéos MOV d’iPhone et Mac en MP4 sur votre appareil. Pour une vidéo entière, l’image est copiée sans réencodage. Gratuit, sans compte.",
+  "h1": "Convertir MOV en MP4",
+  "lead": "Enregistrez un QuickTime MOV en MP4 accepté par davantage d’applications et de sites.",
+  "app": "video",
+  "why": {
+    "h2": "Pourquoi convertir MOV en MP4",
+    "text": "Les iPhone et l’enregistreur d’écran Mac enregistrent en MOV. MP4 contient les mêmes types de vidéo, mais davantage de logiciels, téléphones et formulaires acceptent l’extension `.mp4`."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre MOV",
+      "text": "Appuyez sur **Ouvrir Vidéo** sur cette page, puis choisissez le `.mov`. Il s’ouvre et se lit dans Vidéo. Vous pouvez aussi le déposer dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Marquez un extrait si nécessaire",
+      "text": "Pour ne garder qu’une partie, appuyez sur **Définir le début** et **Définir la fin** aux bons moments. Sinon, toute la vidéo est enregistrée."
+    },
+    {
+      "title": "Enregistrez au format MP4",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Vidéo MP4 (.mp4)** dans Type, puis l’emplacement. L’onglet reste sur votre MOV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les dimensions d’image de la vidéo."
+    },
+    {
+      "text": "Pour une vidéo entière : l’image H.264 ou H.265 et le son AAC, copiés tels quels sans perte."
+    },
+    {
+      "text": "La piste sonore, copiée ou réencodée pour être compatible MP4."
+    },
+    {
+      "text": "La durée de la vidéo ou de l’extrait marqué."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un extrait ne commençant pas exactement sur une image clé est réencodé en H.264, avec une légère perte de qualité."
+    },
+    {
+      "text": "Sans WebCodecs, la vidéo est enregistrée pendant sa lecture : l’enregistrement prend sa durée complète et l’image est réencodée."
+    },
+    {
+      "text": "Un MOV H.265 (HEVC) reste en H.265 dans le MP4 et ne se lit donc que là où H.265 est pris en charge."
+    },
+    {
+      "text": "MP4 n’est proposé que si votre navigateur peut encoder H.264, même lorsque l’image est copiée."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Le MOV doit d’abord être lisible",
+      "paragraphs": [
+        "Vidéo convertit ce que votre navigateur sait lire. Un MOV avec un codec non décodable, comme H.265 dans certains navigateurs ou Apple ProRes, affiche « Cette vidéo ne peut pas être lue dans ce navigateur » et ne peut pas y être converti. Essayez le fichier dans un autre navigateur ou sur l’appareil qui l’a enregistré."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi MP4 manque-t-il dans Enregistrer sous ?",
+      "a": "Votre navigateur n’a pas d’encodeur H.264 utilisable par la page. Vidéo vérifie cela à l’ouverture et ne propose que les formats qu’il peut écrire. Essayez un autre navigateur ou enregistrez en WebM."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "convert/mp4-to-mp3",
+    "formats/mov",
+    "formats/mp4"
+  ]
+}

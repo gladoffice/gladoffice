@@ -1,0 +1,75 @@
+{
+  "title": "YAML gratis naar JSON omzetten, zonder upload | GladOffice",
+  "description": "Zet YAML om naar JSON met opgeloste ankers en behoud van sleutelvolgorde. Gratis, zonder upload. Omgang met opmerkingen, datums en meerdere documenten.",
+  "h1": "YAML naar JSON omzetten",
+  "lead": "Zet een YAML-configuratie- of gegevensbestand om naar JSON voor een API, script of tool die alleen JSON leest.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom YAML naar JSON omzetten",
+    "text": "JSON wordt door elke programmeertaal en de meeste webtools zonder extra bibliotheek gelezen. Omzetten toont ook precies wat een YAML-bestand betekent: welke waarden getallen zijn, welke tekst zijn en waar elke alias voor staat."
+  },
+  "steps": [
+    {
+      "title": "Je YAML-bestand openen",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.yaml`- of `.yml`-bestand of sleep het op het venster."
+    },
+    {
+      "title": "Opslaan als JSON",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **JSON (.json)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "De JSON wordt als nieuw bestand geschreven; het tabblad blijft op je YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke mapping, lijst en waarde, met de volgorde van de sleutels."
+    },
+    {
+      "text": "Getallen, `true`, `false` en `null` (ook geschreven als `~`). Hexadecimale en octale getallen worden hun decimale waarde."
+    },
+    {
+      "text": "Ankers en aliassen: elke `*alias` wordt vervangen door een volledige kopie van de inhoud van het bijbehorende `&anchor`."
+    },
+    {
+      "text": "JSON met inspringing van twee spaties."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opmerkingen gaan verloren, omdat JSON die niet heeft."
+    },
+    {
+      "text": "Datums zoals `2024-01-02` blijven tekst. Ook `yes`, `no`, `on` en `off` blijven tekst, niet waar of onwaar, zoals YAML 1.2 bepaalt."
+    },
+    {
+      "text": "`.inf` en `.nan` worden `null`, omdat JSON die niet kan bevatten."
+    },
+    {
+      "text": "Een bestand met meerdere documenten gescheiden door `---` wordt niet omgezet. De statusregel meldt dat en vermeldt de regel."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Meerdere documenten in één bestand",
+      "paragraphs": [
+        "Kubernetes-manifesten bevatten vaak meerdere documenten gescheiden door `---`-regels. JSON heeft één waarde per bestand, dus de omzetting weigert zo'n bestand in plaats van slechts één document te behouden. Kopieer elk document naar een eigen bestand en zet ze vervolgens afzonderlijk om. Eén `---` helemaal bovenaan een bestand is wel toegestaan."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-yaml",
+    "convert/yaml-to-toml",
+    "convert/toml-to-json",
+    "formats/yaml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Wat gebeurt er als mijn YAML een fout bevat?",
+      "a": "Er wordt niets geschreven. De statusregel toont `Niet opgeslagen als JSON:` met de melding van de parser en de regel waar die stopte."
+    }
+  ]
+}

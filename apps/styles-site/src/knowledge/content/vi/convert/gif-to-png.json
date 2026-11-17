@@ -1,0 +1,56 @@
+{
+  "title": "Đổi GIF sang PNG miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi GIF thành PNG không mất dữ liệu trên thiết bị. Giữ màu, độ trong suốt, xuất mọi khung GIF động thành PNG trong ZIP. Miễn phí, không tài khoản.",
+  "h1": "Đổi GIF sang PNG",
+  "lead": "Chuyển GIF thành PNG có màu chính xác như cũ.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi GIF sang PNG",
+    "text": "PNG thay GIF cho đồ họa tĩnh trên web: cũng không mất dữ liệu, thường nhỏ hơn, hỗ trợ hơn 256 màu và độ trong suốt mềm sau khi sửa. Đổi GIF tĩnh sang PNG giúp tiếp tục làm việc không bị giới hạn bởi GIF."
+  },
+  "steps": [
+    {
+      "title": "Mở GIF",
+      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.gif`. GIF động mở với mỗi khung một lớp, khung đầu ở dưới cùng."
+    },
+    {
+      "title": "Lưu thành PNG",
+      "text": "Với một ảnh, chọn Tệp › Lưu thành…, chọn **Ảnh PNG (.png)** trong **Lưu dưới dạng** rồi chọn nơi lưu. Muốn mọi khung hoạt ảnh, chọn Tệp › Xuất khung hình…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi màu GIF giữ chính xác vì PNG không mất dữ liệu."
+    },
+    {
+      "text": "Pixel trong suốt vẫn trong suốt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG chứa một ảnh. Lưu thành gộp các lớp hiện, nên với hoạt ảnh, khung trên đè các khung dưới và lộ chúng qua vùng trong suốt. Ẩn lớp khác trước khi lưu một khung."
+    },
+    {
+      "text": "Xuất khung hình… ghi mỗi lớp thành `frame-001.png`, `frame-002.png` v.v. trong một ZIP. Không giữ thời gian khung GIF."
+    },
+    {
+      "text": "PNG có thể lớn hoặc nhỏ hơn GIF đôi chút tùy ảnh."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF động",
+      "paragraphs": [
+        "PNG chứa một ảnh nên hoạt ảnh không thể thành một PNG duy nhất. Ứng dụng Ảnh mở GIF động với mỗi khung một lớp: mỗi lớp là toàn bộ ảnh đúng như khung đó. **Tệp › Xuất khung hình…** lưu mọi lớp thành các PNG đánh số trong một ZIP.",
+        "Ứng dụng Ảnh cũng tạo GIF động được: mỗi lớp hiện thành một khung, cách nhau 100 ms và lặp lại."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/bmp-to-png",
+    "formats/gif",
+    "formats/png"
+  ]
+}

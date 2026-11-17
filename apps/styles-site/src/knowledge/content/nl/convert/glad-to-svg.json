@@ -1,0 +1,70 @@
+{
+  "title": "GladOffice-ontwerp naar bewerkbare SVG exporteren | GladOffice",
+  "description": "Sla .glad op als SVG met vormen als paden, echte tekst en ingebedde lettertypen. Scherp op elke grootte, bewerkbaar in vectortools. Gratis, zonder upload.",
+  "h1": "Een ontwerp als SVG exporteren",
+  "lead": "Sla een ontwerp op als SVG die op elke grootte scherp blijft en in browsers en vectoreditors opent, met tekst die tekst blijft.",
+  "app": "design",
+  "why": {
+    "h2": "Waarom een ontwerp als SVG exporteren",
+    "text": "SVG is het vectorformaat van het web. Een SVG-logo, -pictogram of -diagram schaalt zonder vervaging, kan door een website worden gestileerd en verder in een vectoreditor worden bewerkt."
+  },
+  "steps": [
+    {
+      "title": "Open je ontwerp",
+      "text": "Druk op **Ontwerp openen** op deze pagina, kies Bestand › Openen en selecteer het bestand. Ga daarna naar de gewenste pagina."
+    },
+    {
+      "title": "Kies SVG",
+      "text": "Druk op **Exporteren** en kies **SVG** (Bewerkbare vector). Stel Pagina's in op **Huidige pagina** of **Alle**."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren** en kies waar je het opslaat. Eén pagina geeft een `.svg`, meerdere pagina's geven een ZIP met SVG-bestanden."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vormen als echte paden met vullingen, kleurverlopen, contouren en schaduwen."
+    },
+    {
+      "text": "Tekst als echte SVG-tekst met de benodigde lettertypebestanden ingebed, zodat die er op een andere computer hetzelfde uitziet."
+    },
+    {
+      "text": "Afbeeldingen, bijgesneden zoals op de pagina, tabellen en grafieken."
+    },
+    {
+      "text": "Formulierelementen, getekend met hun labels en beginstand."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Video- en audio-elementen worden weggelaten en ingebedde spelers worden een tijdelijke aanduiding."
+    },
+    {
+      "text": "Animaties worden niet geëxporteerd. De pagina is stilstaand."
+    },
+    {
+      "text": "Een lettertype dat niet kan worden ingebed, wordt in de melding na het exporteren genoemd. Andere apparaten kunnen een ander lettertype tonen."
+    },
+    {
+      "text": "Pagina's in een ZIP krijgen een naam op basis van nummer en paginanaam, bijvoorbeeld `01-cover.svg`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom is mijn SVG-bestand groot?",
+      "a": "Het bevat de benodigde lettertypebestanden en afbeeldingen om zelfstandig te werken. Een ontwerp met foto's is beter als PNG of JPG."
+    },
+    {
+      "q": "Behoudt de SVG mijn afbeeldingsfilters en afgeronde hoeken?",
+      "a": "Ja. Afbeeldingsfilters worden als getallen in de SVG geschreven en afbeeldingen behouden hoeken en uitsnede."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

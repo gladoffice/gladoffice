@@ -1,0 +1,61 @@
+{
+  "title": "WAV do M4A (AAC) zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď WAV na M4A s AAC při 192 kbit/s na svém zařízení v prohlížečích s kodérem AAC. Zdarma, bez nahrávání a účtu. Co zůstane a co se změní.",
+  "h1": "Převod WAV na M4A",
+  "lead": "Zkomprimuj WAV do malého souboru AAC v kontejneru M4A, formátu Apple Music a mnoha telefonů. Kódování provede prohlížeč.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět WAV na M4A",
+    "text": "AAC zní při stejném datovém toku lépe než MP3 a M4A je obvyklý formát na zařízeních Apple. WAV se v M4A několikanásobně zmenší."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor WAV",
+      "text": "Stiskni **Otevřít Audio** na této stránce, zvol Soubor › Otevřít… a vyber soubor `.wav`."
+    },
+    {
+      "title": "Ulož jako M4A",
+      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Zvuk M4A, AAC (.m4a)** a ulož. Pokud M4A v seznamu není, prohlížeč neumí kódovat AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Celá délka se seznamem úprav, který přehrávačům říká, aby přeskočily úvodní vzorky kodéru."
+    },
+    {
+      "text": "Vzorkovací frekvence 44,1 nebo 48 kHz."
+    },
+    {
+      "text": "Mono zůstane mono a stereo zůstane stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC je ztrátové. WAV se zakóduje jako AAC-LC při 192 kbit/s."
+    },
+    {
+      "text": "Jiné vzorkovací frekvence, například 96 kHz nebo 22,05 kHz, se převzorkují na 48 kHz."
+    },
+    {
+      "text": "WAV s více než dvěma kanály zachová jen první dva."
+    },
+    {
+      "text": "Bitová hloubka WAV se nepřenese; AAC vlastní bitovou hloubku nemá."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Které prohlížeče umějí ukládat M4A",
+      "paragraphs": [
+        "Aplikace Audio požádá kodér WebCodecs v prohlížeči o AAC a sama zapíše kontejner M4A s popisem stopy před zvukem, aby přehrávání začalo hned. Firefox nemá kodér AAC a M4A nenabízí. Kde M4A chybí, nejbližší volbou je MP3."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-m4a",
+    "convert/m4a-to-wav",
+    "formats/wav",
+    "formats/m4a"
+  ]
+}

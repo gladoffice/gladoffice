@@ -1,0 +1,64 @@
+{
+  "title": "AZW3 na PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj Kindle AZW3 i AZW bez DRM na PDF na swoim urządzeniu: A5, zaznaczalny tekst, rozdziały od nowej strony. Za darmo, bez konta.",
+  "h1": "Konwersja AZW3 na PDF",
+  "lead": "Zamień książkę Kindle AZW3 lub AZW na PDF do czytania, drukowania i udostępniania wszędzie.",
+  "app": "ebook",
+  "why": {
+    "h2": "Po co konwertować AZW3 na PDF",
+    "text": "Poza urządzeniami i aplikacjami Kindle niewiele programów otwiera AZW3. PDF otwiera się w każdej przeglądarce, na telefonie i komputerze, i zachowuje strony w druku."
+  },
+  "steps": [
+    {
+      "title": "Wybierz AZW3",
+      "text": "Naciśnij **Otwórz E-book** na tej stronie i wybierz `.azw3` lub `.azw` albo upuść go na okno GladOffice."
+    },
+    {
+      "title": "Zapisz jako PDF",
+      "text": "Wybierz Plik › Zapisz jako i **Dokument PDF (.pdf)**."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Zapisz PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy rozdział, rozpoczynający się od nowej strony."
+    },
+    {
+      "text": "Słowa jako zaznaczalny i przeszukiwalny tekst."
+    },
+    {
+      "text": "Obrazy, nagłówki, listy, tabele, pogrubienie i kursywa."
+    },
+    {
+      "text": "Tytuł, autorzy i język we właściwościach PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Czcionki osadzone w AZW3 i jego style nie są używane: PDF jest składany czcionką Carlito, czarno na białym, na stronach A5."
+    },
+    {
+      "text": "Każda strona jest też zapisana jako obraz około 192 dpi, co zwiększa plik."
+    },
+    {
+      "text": "Spis treści książki nie staje się zakładkami PDF, a linków nie można klikać."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę konwertować kupione książki Kindle?",
+      "a": "Zwykle nie. Książki sklepu Kindle mają DRM lub format KFX, a GladOffice odrzuca oba: „Ta książka jest chroniona (DRM) i nie można jej otworzyć” lub „Książki KFX nie są obsługiwane”."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/mobi-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/azw3",
+    "formats/pdf"
+  ]
+}

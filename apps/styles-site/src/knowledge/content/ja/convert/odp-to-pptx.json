@@ -1,0 +1,54 @@
+{
+  "title": "ODPをPPTXに無料変換、LibreOfficeからPowerPointへ | GladOffice",
+  "description": "OpenDocumentのODPプレゼンテーションをブラウザーでPowerPoint PPTXに変換。LibreOfficeもPowerPointも、アップロードもアカウントも不要。手順と疑問に答えます。",
+  "h1": "ODPをPPTXに変換",
+  "lead": "LibreOffice ImpressのプレゼンテーションをPowerPointファイルに変換します。内蔵したLibreOfficeの変換機能を使います。",
+  "app": "slides",
+  "why": {
+    "h2": "ODPをPPTXに変換する理由",
+    "text": "多くの職場や学校はPowerPointを使い、一部のオンラインツールはPPTXしか受け付けません。Impressは既定でODPを保存するため、そこで作ったプレゼンテーションは送る前にPPTXへ変換する必要がよくあります。"
+  },
+  "steps": [
+    {
+      "title": "ODPを開く",
+      "text": "このページの**プレゼンテーションを開く**を押し、ファイル › 開くからファイルを選びます。Office変換機能がエディター用のPowerPoint XMLに変換します。初回は約35MBのダウンロードが必要です。"
+    },
+    {
+      "title": "PPTXとして名前を付けて保存する",
+      "text": "ファイル › 名前を付けて保存を選び、ファイルの種類の一覧で`.pptx`を選びます。"
+    },
+    {
+      "title": "保存先を選ぶ",
+      "text": "タブはPPTXの編集に切り替わります。`.odp`は元のまま残ります。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "LibreOfficeがODPから読み込める内容。変換機能はブラウザー向けにビルドしたLibreOfficeです。"
+    },
+    {
+      "text": "4:3や独自サイズを含むスライドサイズ。"
+    },
+    {
+      "text": "手を加えないスライドは、変換機能が作成したまま書き出されます。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODPとPPTXではスライドの記述方法が異なりますが、変換機能は引き継げなかった内容をまだ報告しません。"
+    },
+    {
+      "text": "アプリに書体がないフォントは、エディターでは似たフォントで表示されます。PPTXには元のフォント名が残ります。"
+    },
+    {
+      "text": "端末の変換機能がODPを書き出せない場合、ODPは新しい`.pptx`のコピーとして直接開きます。"
+    }
+  ],
+  "related": [
+    "convert/pptx-to-odp",
+    "convert/odp-to-pdf",
+    "convert/ppt-to-pptx",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

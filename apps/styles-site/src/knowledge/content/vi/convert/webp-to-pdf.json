@@ -1,0 +1,69 @@
+{
+  "title": "Đổi WebP sang PDF miễn phí, không tải lên | GladOffice",
+  "description": "Đổi ảnh WebP lưu từ web thành PDF trên thiết bị. Mỗi ảnh một trang, không nén thêm, vừa ảnh hoặc trên A4 hay Letter. Miễn phí, không tải lên.",
+  "h1": "Đổi WebP sang PDF",
+  "lead": "Đưa ảnh WebP, như ảnh lưu từ trang web, vào PDF để in, gửi hoặc tải lên.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao nên đổi WebP sang PDF",
+    "text": "Nhiều trang web cung cấp ảnh dưới dạng WebP, nên ảnh bạn lưu từ trang thường kết thúc bằng `.webp`. Biểu mẫu tải lên, máy in và chương trình cũ thường từ chối WebP nhưng nhận PDF."
+  },
+  "steps": [
+    {
+      "title": "Mở Kết hợp tệp",
+      "text": "Nhấn **Mở PDF** trên trang này, rồi chọn Trang đầu › Kết hợp tệp. Hộp thoại Kết hợp tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào."
+    },
+    {
+      "title": "Thêm các tệp WebP",
+      "text": "Nhấn **Thêm tệp…** hoặc thả các tệp `.webp` vào hộp thoại. Kéo các hàng để sắp thứ tự."
+    },
+    {
+      "title": "Chọn khổ trang",
+      "text": "Dưới Ảnh, chọn **Vừa ảnh**, **A4** hoặc **Letter**."
+    },
+    {
+      "title": "Tạo và lưu",
+      "text": "Nhấn **Tạo PDF**, rồi chọn Tệp › Lưu trong thẻ mới."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ảnh như trình duyệt hiển thị, ở đầy đủ kích thước pixel."
+    },
+    {
+      "text": "Các pixel đã giải mã được đưa vào PDF không qua nén JPEG, nên không mất thêm dữ liệu."
+    },
+    {
+      "text": "Cả WebP không mất dữ liệu và mất dữ liệu đều dùng được."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP động tạo một trang tĩnh: trình duyệt cung cấp một khung hình duy nhất."
+    },
+    {
+      "text": "WebP mất dữ liệu giữ độ nhòe nhẹ vốn có; chuyển đổi không khôi phục được chi tiết."
+    },
+    {
+      "text": "Với **Vừa ảnh**, kích thước trang tính theo 96 pixel mỗi inch."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Trình duyệt nào đổi được WebP sang PDF?",
+      "a": "Phiên bản hiện tại của Chrome, Edge, Firefox và Safari đều giải mã WebP, nên chuyển đổi hoạt động trong cả bốn."
+    },
+    {
+      "q": "Tôi có thể kết hợp WebP với JPG và PNG trong một PDF không?",
+      "a": "Có. Hộp thoại Kết hợp tệp nhận ảnh PNG, JPEG, GIF, BMP và WebP cùng nhau, cùng PDF và tệp Office."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/png-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/webp",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

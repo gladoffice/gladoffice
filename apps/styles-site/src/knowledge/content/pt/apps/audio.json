@@ -1,0 +1,125 @@
+{
+  "title": "Editor de áudio online grátis, offline e sem envio | GladOffice",
+  "description": "Corte, apare, grave, limpe e mixe som no navegador. Abra MP3, WAV, M4A, FLAC e OGG; salve como MP3, WAV, FLAC, M4A ou Ogg Opus. Sem enviar arquivos.",
+  "h1": "Edite, grave e converta som no navegador",
+  "lead": "Corte e apare gravações, remova ruído, iguale a sonoridade, mixe faixas e salve como MP3, WAV, FLAC, M4A ou Ogg Opus.",
+  "fan": [
+    "wav",
+    "flac",
+    "mp3",
+    "m4a",
+    "ogg"
+  ],
+  "glance": [
+    {
+      "label": "Abre o som de vídeos",
+      "text": "O som de um arquivo `mp4`, `webm`, `mov` ou `m4v`, por Arquivo › Abrir com › Áudio"
+    },
+    {
+      "label": "Novo documento",
+      "text": "Estéreo vazio a 48 kHz, salvo como WAV"
+    },
+    {
+      "label": "Carrega quando necessário",
+      "text": "Os codificadores MP3, FLAC, M4A e Ogg só carregam quando você salva nesse formato"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Corte, copie, cole e apare",
+      "text": "Arraste sobre uma faixa para selecionar um trecho. Recortar, Copiar, Colar, Excluir, Aparar (manter só a seleção), Dividir no cursor e Silenciar atuam sobre ele, e toda edição pode ser desfeita."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Forma de onda com zoom",
+      "text": "Cada faixa mostra sua forma de onda sob uma régua de tempo. Aumente ou diminua o zoom, role e reproduza, pause ou repita a seleção pela barra de reprodução."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Efeitos com prévia",
+      "text": "Ganho, Normalizar, Aumento gradual, Redução gradual, equalizador de cinco bandas e Inverter, na seleção ou na faixa inteira. Cada efeito tem um botão de prévia e corresponde a uma etapa de desfazer."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Iguale a sonoridade",
+      "text": "Ajuste uma gravação a uma sonoridade-alvo em LUFS, de -36 a -6, medida com a técnica de gating da ITU-R BS.1770. O alvo padrão é -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Redução de ruído",
+      "text": "Selecione um trecho em que só se ouça o ruído de fundo, obtenha o perfil de ruído a partir dele e reduza esse ruído na gravação em 6 a 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Andamento, altura e silêncio",
+      "text": "Mude a velocidade de 50 a 200 por cento sem alterar a altura, altere a altura em até 12 semitons para cima ou para baixo e remova trechos silenciosos mais longos que a duração definida."
+    },
+    {
+      "glyph": "mic",
+      "title": "Grave pelo microfone",
+      "text": "Gravar insere uma nova faixa no cursor e mostra um medidor de nível durante a gravação. O navegador só solicita acesso ao microfone quando você pressiona Gravar."
+    },
+    {
+      "glyph": "layers",
+      "title": "Faixas e redução automática de volume",
+      "text": "Adicione faixas, importe áudio para uma faixa e ajuste o volume, o silenciamento e o solo de cada uma. A redução automática abaixa as outras faixas enquanto uma faixa de voz toca, com ajustes de intensidade, ataque e liberação."
+    },
+    {
+      "glyph": "combine",
+      "title": "Junte arquivos",
+      "text": "Juntar acrescenta outro arquivo de som ao final da faixa. Um arquivo com outra taxa de amostragem é reamostrado para a taxa do documento."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Converta entre formatos",
+      "text": "Abra um arquivo e escolha Arquivo › Salvar como para gravá-lo como WAV, FLAC, MP3, M4A ou Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvar e exportar",
+      "list": [
+        {
+          "text": "**WAV**: PCM sem compressão, de 16 ou 24 bits, com todos os canais e a taxa de amostragem do documento."
+        },
+        {
+          "text": "**FLAC**: sem perdas, de 16 bits ou de 24 bits quando o arquivo vem de um WAV de 24 bits ou ponto flutuante."
+        },
+        {
+          "text": "**MP3**: estéreo, taxa constante de 192 kbit/s, a 32, 44.1 ou 48 kHz."
+        },
+        {
+          "text": "**M4A**: AAC-LC a 192 kbit/s, mono ou estéreo, a 44.1 ou 48 kHz."
+        },
+        {
+          "text": "MP3 e M4A em qualquer outra taxa de amostragem são reamostrados para 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus**: estéreo a 160 kbit/s e 48 kHz."
+        },
+        {
+          "text": "Nenhum formato recebe título, artista, álbum ou imagem de capa: o app grava apenas o som. Um arquivo aberto e salvo sem alterações é regravado intacto, com suas tags."
+        }
+      ]
+    },
+    {
+      "h2": "Compatibilidade dos navegadores",
+      "paragraphs": [
+        "O app Áudio abre os arquivos com o decodificador do próprio navegador, exceto WAV, que ele mesmo lê. Um arquivo que o navegador não consegue decodificar mostra a mensagem \"Este navegador não consegue decodificar\" com o nome do arquivo.",
+        "M4A e Ogg Opus são gravados com o codificador de áudio WebCodecs do navegador. Quando um formato não pode ser gravado, como M4A no Firefox, ele é omitido da lista Salvar como, e WAV, FLAC e MP3 continuam disponíveis."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "O que acontece quando salvo um arquivo que o app não consegue gravar no formato original?",
+      "a": "Um arquivo AAC, ou um formato que seu navegador não consegue codificar, vira um WAV com o mesmo nome. A aba o mostra como não salvo, e o arquivo original não é alterado."
+    }
+  ],
+  "related": [
+    "apps/music",
+    "apps/video",
+    "apps/movie"
+  ]
+}

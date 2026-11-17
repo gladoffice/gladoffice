@@ -1,0 +1,71 @@
+{
+  "title": "Ekspor desain GladOffice ke PNG dengan transparansi | GladOffice",
+  "description": "Simpan desain, poster, atau posting sosial .glad sebagai PNG pada 1x, 2x, atau 3x, dengan latar transparan jika perlu. Gratis, di browser, tanpa unggahan.",
+  "h1": "Ekspor desain sebagai PNG",
+  "lead": "Jadikan desain `.glad` sebagai gambar PNG untuk web, percakapan, atau cetak. Kamu memilih ukuran dan apakah latarnya dipertahankan.",
+  "app": "design",
+  "why": {
+    "h2": "Mengapa mengekspor desain sebagai PNG",
+    "text": "Situs sosial, percakapan, dan dokumen menerima gambar, bukan berkas desain. PNG menjaga teks dan tepian tetap tajam tanpa artefak kompresi serta bisa memiliki latar transparan, yang diperlukan logo dan stiker."
+  },
+  "steps": [
+    {
+      "title": "Buka desain kamu",
+      "text": "Tekan **Buka Desain** di halaman ini, lalu pilih Berkas › Buka dan pilih berkas `.glad`, kemudian buka halaman yang diinginkan."
+    },
+    {
+      "title": "Pilih PNG",
+      "text": "Tekan **Ekspor** di kanan atas lalu pilih **PNG**. Atur Kualitas ke 1x, 2x, atau 3x; tombol menampilkan ukuran dalam piksel. Centang **Latar transparan** untuk menghilangkan latar halaman."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan. Dengan Halaman diatur ke **Semua**, setiap halaman masuk ke satu ZIP berisi PNG bernomor."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Halaman persis seperti yang digambar kanvas: ekspor memakai perender yang sama."
+    },
+    {
+      "text": "Ukuran halaman dikalikan 1, 2, atau 3. Posting 1080 × 1080 pada 2x menjadi 2160 × 2160 px."
+    },
+    {
+      "text": "Transparansi di bagian halaman yang tidak memiliki latarnya sendiri, atau di semua bagian dengan **Latar transparan**."
+    },
+    {
+      "text": "Teks dengan font GladOffice dan font di perangkatmu, digambar ke gambar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animasi tidak ada dalam PNG; halaman menampilkan keadaan akhirnya. Pakai Video atau GIF Animasi untuk gerakan."
+    },
+    {
+      "text": "Teks menjadi piksel dan tidak lagi bisa diedit. Simpan berkas `.glad` untuk perubahan."
+    },
+    {
+      "text": "Beberapa halaman menjadi satu ZIP berisi PNG bernomor, seperti `poster-01.png`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salin alih-alih menyimpan",
+      "paragraphs": [
+        "**Salin halaman ini sebagai gambar** dalam dialog Ekspor menaruh halaman di papan klip sebagai PNG. Tempel ke percakapan, surel, atau dokumen tanpa menyimpan berkas terlebih dahulu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengekspor ukuran berbeda dari desain?",
+      "a": "Ubah ukuran desain dahulu melalui Berkas › Ubah ukuran desain, lalu ekspor. Kualitas hanya mengalikan ukuran."
+    }
+  ],
+  "related": [
+    "convert/glad-to-jpg",
+    "convert/glad-to-pdf",
+    "convert/glad-to-svg",
+    "formats/glad",
+    "formats/png"
+  ]
+}

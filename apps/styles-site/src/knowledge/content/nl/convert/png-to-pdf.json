@@ -1,0 +1,68 @@
+{
+  "title": "PNG gratis en verliesvrij naar PDF omzetten | GladOffice",
+  "description": "Zet PNG-schermafbeeldingen, scans en diagrammen op je eigen apparaat om naar één PDF zonder JPEG-vervaging. Passend, A4 of Letter. Gratis, zonder upload.",
+  "h1": "PNG naar PDF omzetten",
+  "lead": "Verzamel PNG-schermafbeeldingen, diagrammen of gescande pagina's in één PDF. De afbeeldingen blijven verliesvrij.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom PNG naar PDF omzetten",
+    "text": "PNG is het gebruikelijke formaat voor schermafbeeldingen, diagrammen en pagina's opgeslagen door scannerapps. Tien PNG-bestanden versturen is onhandig; één PDF houdt ze op volgorde, drukt goed af en wordt overal geaccepteerd waar documenten worden geüpload."
+  },
+  "steps": [
+    {
+      "title": "Bestanden combineren openen",
+      "text": "Druk op **PDF openen** op deze pagina en kies vervolgens Start › Bestanden combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Verwijder de geopende PDF uit de lijst als je die niet in het nieuwe bestand wilt."
+    },
+    {
+      "title": "De PNG-bestanden toevoegen",
+      "text": "Druk op **Bestanden toevoegen…** of sleep de `.png`-bestanden op het dialoogvenster en sleep de rijen in de juiste volgorde."
+    },
+    {
+      "title": "Het paginaformaat kiezen",
+      "text": "Kies bij Afbeeldingen **Aan afbeelding aanpassen**, **A4** of **Letter** en een marge voor A4 en Letter."
+    },
+    {
+      "title": "Maken en opslaan",
+      "text": "Druk op **PDF maken**. De PDF opent in een nieuw tabblad; kies Bestand › Opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pixel: de afbeelding wordt vanuit de pixels zonder JPEG-compressie opgeslagen, zodat tekst en lijnen in schermafbeeldingen scherp blijven."
+    },
+    {
+      "text": "De volledige pixelafmetingen van elke afbeelding."
+    },
+    {
+      "text": "De volgorde van de lijst, één pagina per afbeelding."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Met **Aan afbeelding aanpassen** rekent het paginaformaat met 96 pixels per inch. Een resolutie opgeslagen in het PNG-bestand wordt niet gelezen."
+    },
+    {
+      "text": "Met **A4** of **Letter** krijgt een brede afbeelding een liggende pagina en wordt die passend geschaald binnen de marge."
+    },
+    {
+      "text": "Een PDF met grote verliesvrije afbeeldingen kan groot zijn. Start › Comprimeren schaalt afbeeldingen naar 300, 150 of 96 dpi als je een kleiner bestand nodig hebt."
+    },
+    {
+      "text": "Tekst in een schermafbeelding maakt deel uit van de afbeelding. Omzetten › Tekst herkennen voegt een doorzoekbare laag toe."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-png",
+    "convert/webp-to-pdf",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Kan ik PNG-pagina's toevoegen aan een bestaande PDF?",
+      "a": "Ja. Open de PDF, kies Pagina's › Invoegen, voeg de PNG-bestanden toe en kies waar ze komen. Je kunt ook op de + tussen twee paginaminiaturen drukken."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "title": "CSV na PDF zdarma jako tabulka k tisku | GladOffice",
+  "description": "Převeď CSV na tisknutelnou tabulku PDF v prohlížeči. Přidej mřížku, přizpůsob sloupce stránce a opakuj řádek záhlaví. Zdarma, bez nahrávání.",
+  "h1": "Převod CSV na PDF",
+  "lead": "Vytvoř z exportu CSV přehlednou tabulku PDF k tisku. Několik nastavení stránky změní surové řádky na dobře čitelné stránky.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět CSV na PDF",
+    "text": "CSV jsou surová data: jako text se špatně čtou a při tisku nemají sloupce ani konce stránek. PDF ukazuje stejná data jako tabulku na pevných stránkách, které může každý otevřít, vytisknout či přiložit ke zprávě."
+  },
+  "steps": [
+    {
+      "title": "Otevři CSV",
+      "text": "Stiskni **Otevřít Tabulku** na této stránce, zvol Soubor › Otevřít… nebo přetáhni `.csv` do okna."
+    },
+    {
+      "title": "Zobraz mřížku",
+      "text": "CSV nemá ohraničení. Na kartě Rozložení stránky v Možnosti listů › Mřížka zaškrtni **Tisk**, aby se čáry buněk objevily v PDF."
+    },
+    {
+      "title": "Přizpůsob sloupce",
+      "text": "U široké tabulky nastav Orientace na Na šířku a Přizpůsobit měřítko › Šířka na 1 stránku. Pro opakování záhlaví na každé stránce zvol Tisk názvů › Opakovat řádek 1."
+    },
+    {
+      "title": "Exportuj PDF",
+      "text": "Zvol Soubor › Exportovat PDF… a vyber místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každá hodnota podle zobrazení listu, s úvodními nulami a dlouhými identifikátory beze změn, protože byly načteny jako text."
+    },
+    {
+      "text": "Text v libovolném jazyce jako skutečný prohledávatelný text PDF s vloženými potřebnými písmy, včetně čínštiny, japonštiny a korejštiny."
+    },
+    {
+      "text": "Celé řádky: řádek se nikdy nerozdělí mezi dvě stránky."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bez nastavení stránky je PDF A4 na výšku při 100 %, bez mřížky, protože CSV nastavení stránky neobsahuje."
+    },
+    {
+      "text": "Sloupce zachovají šířky listu, takže text delší než sloupec se uřízne u další vyplněné buňky. Před exportem takové sloupce rozšiř."
+    },
+    {
+      "text": "Tisk a Exportovat PDF zpracují nejvýše 50 000 buněk najednou. U větší tabulky nastav Oblast tisku na její část a exportuj části postupně."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu vytvořit PDF jen z části CSV?",
+      "a": "Ano. Vyber buňky a zvol Rozložení stránky › Oblast tisku › Nastavit oblast tisku. Do PDF se dostane jen tento rozsah."
+    },
+    {
+      "q": "Mohu spojit několik CSV do jednoho PDF?",
+      "a": "Ano. V [aplikaci PDF](apps/pdf) zvol Sloučit soubory a přidej CSV; každý se převede stejným exportem."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "formats/csv",
+    "formats/pdf"
+  ]
+}

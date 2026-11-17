@@ -1,0 +1,78 @@
+{
+  "title": "免费将EPUB转为Kindle用AZW3，无需上传 | GladOffice",
+  "description": "在浏览器中将EPUB电子书转换为AZW3，再通过数据线复制到Kindle。免费，无需上传或账号。保留章节、目录和封面。",
+  "h1": "EPUB转Kindle用AZW3",
+  "lead": "将EPUB转换为可通过数据线复制到Kindle打开的AZW3文件。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将EPUB转为AZW3",
+    "text": "Kindle设备不能读取通过数据线复制的EPUB文件，但能读取AZW3。"
+  },
+  "steps": [
+    {
+      "title": "选择EPUB文件",
+      "text": "点击本页的**打开电子书**，选择`.epub`文件，或将它拖放到GladOffice窗口中。电子书会打开供你阅读。"
+    },
+    {
+      "title": "另存为AZW3",
+      "text": "选择文件 › 另存为，然后选择**Kindle电子书（.azw3）**。"
+    },
+    {
+      "title": "复制到Kindle",
+      "text": "保存文件，通过USB将Kindle连接到电脑，并将`.azw3`复制到Kindle。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "章节及其中的文字、标题和书籍样式表。"
+    },
+    {
+      "text": "目录和章节之间的链接。"
+    },
+    {
+      "text": "封面，并在书籍文件头中标记为封面。"
+    },
+    {
+      "text": "书名、作者、出版商、简介、日期和语言。"
+    },
+    {
+      "text": "JPEG、PNG、GIF和SVG图像按原样保留。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP、AVIF和BMP图像会重新绘制为PNG，因此AZW3只包含JPEG、PNG、GIF和SVG图像。无法重新绘制的图像会被省略。"
+    },
+    {
+      "text": "EPUB中的内嵌字体不会写入AZW3。"
+    },
+    {
+      "text": "移除脚本、表单、音频、视频和嵌入式框架，也省略书籍从网页加载的图像。"
+    },
+    {
+      "text": "文件头将文件标记为书籍，文档类型为`EBOK`。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "AZW3如何生成",
+      "paragraphs": [
+        "GladOffice自带KF8写入器，仅在选择AZW3时加载。它写出Palm数据库，包含MOBI和EXTH文件头、压缩的文本记录、章节与目录索引以及图像。生成的AZW3可在电子书App中重新打开，保留相同的章节、目录和封面。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "能转换在商店购买的EPUB吗？",
+      "a": "带DRM的不能。GladOffice会拒绝受保护的书籍，并显示“此书受DRM保护，无法打开”。仅使用字体混淆保护的EPUB可以正常打开。"
+    }
+  ],
+  "related": [
+    "convert/mobi-to-azw3",
+    "convert/azw3-to-epub",
+    "convert/epub-to-pdf",
+    "convert/epub-to-docx",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

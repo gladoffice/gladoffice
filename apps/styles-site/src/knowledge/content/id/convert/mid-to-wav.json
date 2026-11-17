@@ -1,0 +1,86 @@
+{
+  "title": "Ubah MIDI ke WAV gratis, 16 atau 24-bit | GladOffice",
+  "description": "Render MIDI ke WAV tanpa kompresi di browser, pada 16 atau 24 bit. Cocok untuk edit, pencampuran, atau CD. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah MIDI ke WAV",
+  "lead": "Render not MIDI menjadi audio tanpa kompresi. GladOffice memainkannya dengan instrumen sendiri dan menulis WAV 16-bit atau 24-bit.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MIDI ke WAV",
+    "text": "Editor audio, editor video, dan workstation audio digital menerima WAV tanpa masalah, dan WAV tidak memiliki kehilangan akibat kompresi. Ini pilihan umum jika audio nanti akan diedit, dicampur, atau dienkode ulang."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MIDI",
+      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mid` atau `.midi`. Baca **Laporan konversi** jika muncul."
+    },
+    {
+      "title": "Periksa suara",
+      "text": "Tekan **Putar**. Ubah instrumen, level trek, atau reverberasi master dalam **Pengaturan lagu** jika mau."
+    },
+    {
+      "title": "Ekspor WAV",
+      "text": "Pilih Berkas › Ekspor › WAV (16-bit)… untuk CD dan sebagian besar penggunaan, atau WAV (24-bit)… untuk pengeditan lanjutan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap tinggi nada dan kecepatan penekanan, perubahan tempo, serta pedal sustain."
+    },
+    {
+      "text": "Instrumen pertama setiap trek, dipetakan ke salah satu suara aplikasi."
+    },
+    {
+      "text": "Seluruh suara hasil render tanpa kompresi: WAV memuat persis sampel yang dibuat synthesizer, dibulatkan ke 16 atau 24 bit."
+    },
+    {
+      "text": "Bagian akhir: berkas berlanjut hingga not terakhir memudar dan ekor reverberasi selesai."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV berupa PCM stereo pada 44,100 Hz."
+    },
+    {
+      "text": "Not ditempatkan pada kisi 1/16 atau triol 1/16 saat impor, sehingga permainan menjadi tepat."
+    },
+    {
+      "text": "Pitch bend, aftertouch, perubahan program berikutnya, dan pengontrol selain pedal sustain dihilangkan."
+    },
+    {
+      "text": "Dari kanal drum, hanya kick, snare, dan hi-hat yang dimainkan."
+    },
+    {
+      "text": "Level tidak dinormalisasi. Campuran diputar sesuai pengaturan, dengan pembatas lunak master menjaga puncak tetap dalam rentang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "16-bit atau 24-bit",
+      "paragraphs": [
+        "WAV 16-bit berkualitas CD dan terbuka di mana saja. 24-bit mempertahankan lebih banyak detail pada bagian pelan dan memberi ruang saat kamu mengubah level di editor nanti. Keduanya berdurasi dan bersuara sama; berkas 24-bit berukuran satu setengah kali lebih besar.",
+        "Jika ingin berkas lebih kecil tanpa kehilangan data, pilih FLAC (lossless)…: hasil dekodenya persis sama dengan sampel WAV 24-bit."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Seberapa besar berkas WAV nantinya?",
+      "a": "Sekitar 10.6 MB per menit pada 16 bit dan sekitar 16 MB per menit pada 24 bit, karena WAV berupa stereo tanpa kompresi pada 44,100 Hz."
+    },
+    {
+      "q": "Apakah WAV menyertakan metronom?",
+      "a": "Tidak. Metronom dan hitungan awal hanya untuk didengar dalam aplikasi."
+    },
+    {
+      "q": "Bisakah saya mengekspor sebagian trek saja?",
+      "a": "Ya. Bisukan trek yang tidak diinginkan, atau aktifkan solo pada yang diinginkan, sebelum mengekspor. Render mengikuti bisukan dan solo seperti meja pencampur audio."
+    }
+  ],
+  "related": [
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-wav",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/wav"
+  ]
+}

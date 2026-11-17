@@ -1,0 +1,74 @@
+{
+  "title": "IPYNB do PDF zdarma, bez Jupyteru a LaTeXu | GladOffice",
+  "description": "Ulož zápisník Jupyter jako PDF v prohlížeči: text, kód, textový výstup a grafy PNG či JPEG na stránkách A4. Bez LaTeXu, Pythonu a nahrávání.",
+  "h1": "Převod IPYNB na PDF",
+  "lead": "Ulož zápisník Jupyter jako PDF pro tisk nebo odeslání. Nepotřebuješ Jupyter, Python ani LaTeX.",
+  "app": "notebook",
+  "why": {
+    "h2": "Proč převést zápisník do PDF",
+    "text": "PDF se otevře všude a pokaždé se vytiskne stejně, takže se hodí pro zprávy, domácí úkoly a přílohy. Vlastní export PDF z Jupyteru obvykle vyžaduje instalaci LaTeXu, který na mnoha počítačích není."
+  },
+  "steps": [
+    {
+      "title": "Vyber zápisník",
+      "text": "Na této stránce stiskni **Otevřít Zápisník** a vyber soubor `.ipynb`, nebo ho přetáhni do okna GladOffice."
+    },
+    {
+      "title": "Ulož jako PDF",
+      "text": "Zvol Soubor › Uložit jako a v seznamu Uložit jako typ vyber **Dokument PDF (.pdf)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "PDF dostane název zápisníku a název souboru zápisníku se stane názvem dokumentu PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny buňky v původním pořadí. Buňky kódu si zachovají označení `In [n]:`."
+    },
+    {
+      "text": "Text buněk Markdown."
+    },
+    {
+      "text": "Kód, textový výstup a výpisy chyb se zásobníkem volání v neproporcionálním písmu."
+    },
+    {
+      "text": "Výstupní obrázky PNG a JPEG, například většina grafů Matplotlib."
+    },
+    {
+      "text": "Skutečný označitelný text v písmech Noto Sans a JetBrains Mono s náhradními písmy pro další soustavy písma."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Buňky Markdown se změní na prostý text: nadpisy, tučné písmo, seznamy a tabulky ztratí formátování."
+    },
+    {
+      "text": "Kód nemá zvýrazněnou syntaxi."
+    },
+    {
+      "text": "Výstupy HTML, například datové tabulky, se změní na text bez mřížky tabulky."
+    },
+    {
+      "text": "Výstupy SVG a GIF a obrázky v buňkách Markdown se vynechají."
+    },
+    {
+      "text": "Stránky mají formát A4. Velikost stránky ani okraje nelze zvolit."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kdy je lepší cesta přes HTML",
+      "paragraphs": [
+        "PDF obsahuje textové rozvržení zápisníku. Pokud potřebuješ formátovaný Markdown, zvýrazněný kód a datové tabulky, ulož zápisník raději jako [HTML](convert/ipynb-to-html). Potom stránku otevři v prohlížeči a vytiskni ji odtud do PDF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

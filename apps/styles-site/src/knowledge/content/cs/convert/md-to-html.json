@@ -1,0 +1,79 @@
+{
+  "title": "Markdown do HTML zdarma, bez nahrávání a účtu | GladOffice",
+  "description": "Převeď Markdown na jednoduchou samostatnou stránku HTML s nadpisy, seznamy, tabulkami a odkazy. Zdarma v prohlížeči, bez nahrávání a účtu.",
+  "h1": "Převést Markdown do HTML",
+  "lead": "Převeď soubor `.md` na stránku HTML, kterou můžeš otevřít v libovolném prohlížeči nebo vložit do webu. Stránka obsahuje čistou strukturu bez stylování.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převést Markdown do HTML",
+    "text": "Markdown se snadno píše, ale prohlížeče, e-mailové nástroje a většina redakčních systémů přijímají HTML. Převod ti poskytne stejné nadpisy, seznamy, odkazy a tabulky jako prvky HTML."
+  },
+  "steps": [
+    {
+      "title": "Otevři svůj soubor Markdown",
+      "text": "Přetáhni soubor `.md` do okna GladOffice nebo zvol Soubor › Otevřít…. Otevře se v aplikaci Kód a text, která zobrazí zdrojový text."
+    },
+    {
+      "title": "Přejdi do aplikace Dokument",
+      "text": "V pruhu nad textem stiskni **Upravit jako dokument**. Soubor se znovu otevře v aplikaci Dokument."
+    },
+    {
+      "title": "Ulož jako webovou stránku",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **Webová stránka (.html)**. Seznam upozorňuje, že tento formát zachová jen text a základní strukturu."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "HTML se zapíše jako nový soubor; karta zůstane na tvém Markdownu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nadpisy, odstavce, tučné písmo, kurzíva a vložený kód."
+    },
+    {
+      "text": "Odrážkové, číslované a úkolové seznamy."
+    },
+    {
+      "text": "Tabulky, citace a bloky kódu."
+    },
+    {
+      "text": "Odkazy s adresami."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Stránka nemá šablonu stylů. Zobrazuje se výchozími písmy prohlížeče a je připravená pro tvé vlastní CSS."
+    },
+    {
+      "text": "Titulek stránky je název souboru bez `.md`."
+    },
+    {
+      "text": "Úvodní metadata (blok mezi řádky `---`) se nezapíšou."
+    },
+    {
+      "text": "Co aplikace Dokument nedokáže v HTML zachovat, se vynechá nebo zredukuje na text; poznámka po uložení tyto prvky vypíše."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Další způsoby sdílení Markdownu",
+      "paragraphs": [
+        "Chceš-li zachovat vzhled náhledu, vytiskni ho do PDF: v aplikaci Kód a text zvol Soubor › Tisk. Pro soubor Word použij Soubor › Exportovat jako Word ([Markdown do DOCX](convert/md-to-docx)). Pro e-knihu použij Soubor › Exportovat jako EPUB ([Markdown do EPUB](convert/md-to-epub))."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč se přepíná do aplikace Dokument?",
+      "a": "Aplikace Kód a text upravuje zdroj Markdownu a nezapisuje z něj HTML. Aplikace Dokument načítá Markdown jako dokument a ukládá ho v dalších formátech včetně HTML."
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}

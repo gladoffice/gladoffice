@@ -1,0 +1,56 @@
+{
+  "title": "Converti OTF in WOFF2 gratis, contorni CFF invariati | GladOffice",
+  "description": "Trasforma un font OpenType OTF in font web WOFF2 nel browser. Contorni CFF, funzionalità e assi variabili invariati. Gratis, senza caricamenti o account.",
+  "h1": "Converti OTF in WOFF2",
+  "lead": "Crea un font web da un OpenType con contorni PostScript (CFF). I contorni entrano nel WOFF2 invariati.",
+  "app": "font",
+  "why": {
+    "h2": "Perché convertire OTF in WOFF2",
+    "text": "I browser caricano OTF, ma non è compresso. Un WOFF2 contiene lo stesso font OpenType in un flusso Brotli, velocizzando il caricamento delle pagine. Le fonderie tipografiche forniscono spesso OTF per la stampa e serve WOFF2 per il web."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo OTF",
+      "text": "Premi **Apri Font** su questa pagina, poi scegli il file `.otf`. Usa la vista Esempio per controllarlo da 12 a 96 px, con un cursore per asse nei font variabili."
+    },
+    {
+      "title": "Salva come WOFF2",
+      "text": "Scegli File › Salva con nome e seleziona **Font web (.woff2)**. Scegli dove salvare; la scheda resta sull'OTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "I contorni CFF o CFF2, invariati. WOFF2 non definisce trasformazioni per CFF, quindi nessun encoder li cambia."
+    },
+    {
+      "text": "Tabelle di layout OpenType (`GSUB`, `GPOS`): legature, crenatura, maiuscoletto e varianti."
+    },
+    {
+      "text": "La variante del font: il WOFF2 indica che contiene un OpenType CFF e si decodifica di nuovo in OTF."
+    },
+    {
+      "text": "Nomi, versione e testo della licenza."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il file è compresso in Brotli con il compressore di GladOffice, meno compatto dell'encoder Google."
+    },
+    {
+      "text": "Ogni glifo viene conservato: non si crea un sottoinsieme, quindi un font con molti sistemi di scrittura resta grande."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Funziona con font OTF variabili?",
+      "a": "Sì. Le tabelle di variazione vengono copiate insieme alle altre, quindi gli assi continuano a funzionare nel browser."
+    }
+  ]
+}

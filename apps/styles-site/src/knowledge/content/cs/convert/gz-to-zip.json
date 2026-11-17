@@ -1,0 +1,81 @@
+{
+  "title": "TAR.GZ, TGZ a GZ na ZIP zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď .tar.gz, .tgz a .gz na ZIP v prohlížeči. Každý soubor a složka TAR zůstanou i s daty změn. Zdarma, bez nahrávání a instalace.",
+  "h1": "Převod TAR.GZ a GZ na ZIP",
+  "lead": "Převeď archiv `.tar.gz` či `.tgz` nebo samostatný `.gz` na ZIP, který se otevře na každém počítači.",
+  "app": "archive",
+  "why": {
+    "h2": "Proč převádět TAR.GZ na ZIP",
+    "text": "`.tar.gz` je běžný způsob sdílení zdrojového kódu a softwaru Linux. Mnoho uživatelů Windows a formulářů pro nahrávání místo něj očekává ZIP."
+  },
+  "steps": [
+    {
+      "title": "Vyber soubor",
+      "text": "Stiskni **Otevřít Archiv** na této stránce a vyber `.tar.gz`, `.tgz` či `.gz`, nebo jej přetáhni do okna GladOffice. Vnitřní TAR se zobrazí jako soubory a složky."
+    },
+    {
+      "title": "Ulož jako ZIP",
+      "text": "Zvol Soubor › Uložit jako a vyber **Archiv ZIP (.zip)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "Ulož ZIP. Nahradí se jen poslední přípona, takže `photos.tar.gz` dostane název `photos.tar.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pro `.tar.gz` či `.tgz`: každý soubor a složka TAR s cestou a obsahem."
+    },
+    {
+      "text": "Data změn z TAR od roku 1980."
+    },
+    {
+      "text": "Pro samostatný `.gz`: jeden vnitřní soubor pod názvem ze záhlaví gzip nebo názvem souboru bez `.gz`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Unixová oprávnění, vlastníci a odkazy v TAR se nezachovají."
+    },
+    {
+      "text": "Samostatný `.gz` dostane datum převodu; datum ze záhlaví gzip se nepoužije."
+    },
+    {
+      "text": "Každý soubor se komprimuje samostatně pomocí Deflate místo celého TAR najednou jako v `.tar.gz`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "`.tar.gz` či `.tgz`, který se rozbalí na více než 2 GB, je odmítnut: „Tento archiv je příliš velký na otevření.“"
+        },
+        {
+          "text": "Samostatný `.gz`, který se rozbalí na více než 500 MB, se zobrazí v seznamu, ale nelze jej rozbalit ani převést."
+        },
+        {
+          "text": "`.tar.bz2` a `.tar.xz` se neotevřou."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můj .gz obsahuje jeden soubor. Potřebuji ZIP?",
+      "a": "Často ne. Otevři `.gz` a stiskni **Rozbalit** pro získání souboru, nebo jej dvojklikem otevři v jeho aplikaci."
+    },
+    {
+      "q": "Pozná GladOffice TAR uvnitř .gz s jiným názvem?",
+      "a": "Ano. Bez ohledu na název se rozbalená data TAR zobrazí jako archiv se všemi soubory."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/7z-to-zip",
+    "formats/gz",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

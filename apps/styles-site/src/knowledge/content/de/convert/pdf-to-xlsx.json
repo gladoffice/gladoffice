@@ -1,0 +1,73 @@
+{
+  "title": "PDF kostenlos in Excel umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle auf deinem Gerät PDF-Tabellen in Excel-Zellen um. Zahlen, Prozentwerte und Währungsbeträge werden echte Zahlen. Kostenlos im Browser, ohne Upload.",
+  "h1": "PDF in Excel umwandeln",
+  "lead": "Übertrage die Tabellen einer PDF in eine `.xlsx`-Arbeitsmappe, in der du sortieren und rechnen kannst.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum PDF in Excel umwandeln?",
+    "text": "Kontoauszüge, Preislisten und Berichte kommen oft als PDFs an. Ihre Tabellen von Hand zu kopieren ist langsam und fehleranfällig. In einer Tabellenkalkulation kannst du die Zahlen sortieren, filtern und summieren."
+  },
+  "steps": [
+    {
+      "title": "Deine PDF öffnen",
+      "text": "Drücke auf dieser Seite **PDF öffnen** und wähle dann **PDF öffnen**, oder ziehe die `.pdf`-Datei in das Fenster."
+    },
+    {
+      "title": "In Excel umwandeln",
+      "text": "Wähle Konvertieren › In Excel. Du siehst, welche Seite umgewandelt wird, und kannst abbrechen."
+    },
+    {
+      "title": "Die Arbeitsmappe speichern",
+      "text": "Wähle den Speicherort für `<name>.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabellen werden zu Zellrastern mit verbundenen Zellen, Rahmen und Zellfüllungen."
+    },
+    {
+      "text": "Zahlen, Prozentwerte und Beträge mit Währungssymbol werden zu echten Zahlen mit passendem Zahlenformat, sodass Formeln damit rechnen können."
+    },
+    {
+      "text": "Codes mit führenden Nullen, Telefonnummern und Datumsangaben bleiben als Text genau wie gedruckt erhalten."
+    },
+    {
+      "text": "Text außerhalb der Tabellen in Spalte A, in Seitenreihenfolge."
+    },
+    {
+      "text": "Wiederholte Seitenkopf- und -fußzeilen als Druckkopf- und -fußzeile jedes Blatts."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jede Seite wird zu einem eigenen Blatt namens Seite 1, Seite 2 und so weiter."
+    },
+    {
+      "text": "Ein Auszug, dessen Tabelle mit denselben Spalten über mehrere Seiten läuft, kommt auf ein Blatt, ohne die wiederholte Kopfzeile."
+    },
+    {
+      "text": "Gescannte Seiten werden nicht erkannt: Statt Zellen erhält eine solche Seite einen einzeiligen Hinweis. Führe zuerst Konvertieren › Text erkennen aus."
+    },
+    {
+      "text": "Bilder, Diagramme und Zeichnungen entfallen, und Summen sind reine Zahlen, keine Formeln."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wie Tabellen erkannt werden",
+      "paragraphs": [
+        "Eine PDF enthält keine Tabellen, sondern nur Text und Linien an bestimmten Seitenpositionen. Der Konverter erkennt eine Tabelle anhand gezeichneter Rahmen oder, ohne Rahmen, an spaltenweise ausgerichtetem Text. Er übersieht lieber eine Tabelle, als normalen Text in Zellen zu zerlegen. Eine locker angeordnete Tabelle kann deshalb als Textzeilen in Spalte A bleiben.",
+        "Enthält eine PDF gar keine Tabelle, steht ihr Text in Spalte A der Arbeitsmappe."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

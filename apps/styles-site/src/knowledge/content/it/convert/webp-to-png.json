@@ -1,0 +1,55 @@
+{
+  "title": "Converti WebP in PNG e conserva la trasparenza | GladOffice",
+  "description": "Converti WebP in PNG sul dispositivo e conserva lo sfondo trasparente. Output senza perdita, gratis, senza account. Differenze, animazione e risposte.",
+  "h1": "Converti WebP in PNG",
+  "lead": "Trasforma un WebP in un PNG che conserva lo sfondo trasparente e non perde altro.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire WebP in PNG",
+    "text": "Loghi, icone e adesivi salvati dai siti sono spesso WebP con sfondo trasparente. PNG conserva la trasparenza e si apre in quasi ogni programma, compresi vecchi editor di immagini e programmi da ufficio che non leggono WebP."
+  },
+  "steps": [
+    {
+      "title": "Apri il file WebP",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.webp`. Le aree trasparenti appaiono su uno sfondo a scacchi."
+    },
+    {
+      "title": "Salva come PNG",
+      "text": "Scegli File › Salva con nome…, seleziona **Immagine PNG (.png)** in **Tipo file** e scegli dove salvarla."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La trasparenza, compresi i bordi sfumati semitrasparenti."
+    },
+    {
+      "text": "Ogni pixel esattamente come viene decodificato dal WebP. Un WebP senza perdita diventa un PNG identico; uno con perdita conserva il suo aspetto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Di un WebP animato si apre solo il primo fotogramma, quindi il PNG è un'immagine fissa."
+    },
+    {
+      "text": "Il PNG è di solito più grande del WebP, spesso diverse volte per le foto."
+    },
+    {
+      "text": "I metadati del WebP (EXIF, XMP, profilo colore) non vengono copiati."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG o JPG da un WebP",
+      "paragraphs": [
+        "Scegli PNG per grafica, schermate e qualsiasi immagine trasparente. Scegli JPG per le foto, per ottenere un file molto più piccolo: vedi [WebP in JPG](convert/webp-to-jpg). JPG mette le aree trasparenti su bianco."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

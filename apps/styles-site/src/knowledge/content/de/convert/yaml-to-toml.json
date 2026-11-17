@@ -1,0 +1,75 @@
+{
+  "title": "YAML kostenlos im Browser in TOML umwandeln | GladOffice",
+  "description": "Wandle YAML im Browser in TOML-Tabellen um. Kostenlos, ohne Upload. Umgang mit Ankern, Nullwerten, Datumswerten, Kommentaren und mehreren Dokumenten.",
+  "h1": "YAML in TOML umwandeln",
+  "lead": "Übertrage Einstellungen aus einer YAML-Datei nach TOML, etwa wenn ein Werkzeug sein Konfigurationsformat wechselt. Zuordnungen werden zu TOML-Tabellen.",
+  "app": "text",
+  "why": {
+    "h2": "Warum YAML in TOML umwandeln?",
+    "text": "Manche Werkzeuge akzeptieren beide Formate, und manche Projekte wechseln von YAML zu TOML, weil TOML weniger Überraschungen bietet: Einrückung verändert nicht die Bedeutung, und jeder Wert hat einen ausdrücklichen Typ."
+  },
+  "steps": [
+    {
+      "title": "Deine YAML-Datei öffnen",
+      "text": "Drücke auf dieser Seite **Code & Text öffnen**, wähle Datei › Öffnen… und die `.yaml`- oder `.yml`-Datei, oder ziehe sie in das Fenster."
+    },
+    {
+      "title": "Als TOML speichern",
+      "text": "Wähle Datei › Speichern unter… und dann **TOML (.toml)** in der Liste Dateityp."
+    },
+    {
+      "title": "Den Speicherort wählen",
+      "text": "Die TOML wird als neue Datei geschrieben; der Tab bleibt bei deiner YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Zuordnungen als `[table]`-Abschnitte und Listen von Zuordnungen als `[[array of tables]]`."
+    },
+    {
+      "text": "Zeichenfolgen, Zahlen, boolesche Werte und Listen."
+    },
+    {
+      "text": "Anker und Aliasse aufgelöst: Jeder Alias wird zu einer vollständigen Kopie des verankerten Werts."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kommentare gehen verloren. Füge sie mit `#` in der TOML-Datei erneut hinzu."
+    },
+    {
+      "text": "Schlüssel mit dem Wert `null` oder `~` entfallen, da TOML keinen Nullwert kennt."
+    },
+    {
+      "text": "Datumswerte in YAML werden als Text gelesen und deshalb zu Zeichenfolgen in Anführungszeichen, nicht zu TOML-Datumswerten."
+    },
+    {
+      "text": "In jeder Tabelle kommen einfache Werte zuerst und Untertabellen danach. Schlüssel können daher ihre Position ändern."
+    },
+    {
+      "text": "Eine Datei mit mehreren durch `---` getrennten Dokumenten wird nicht umgewandelt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "YAML, das nicht zu TOML werden kann",
+      "paragraphs": [
+        "TOML benötigt auf oberster Ebene eine Tabelle. Eine YAML-Datei mit einer Liste auf oberster Ebene, etwa `- one` und `- two`, lässt sich nicht als TOML schreiben: Es wird nichts gespeichert, und die Statuszeile zeigt `Nicht als TOML gespeichert: TOML benötigt ein Objekt auf oberster Ebene.`"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Was passiert bei einem Fehler in meiner YAML?",
+      "a": "Es wird nichts geschrieben. Die Statuszeile zeigt `Nicht als TOML gespeichert:` mit der Parsermeldung und der Zeile."
+    }
+  ]
+}

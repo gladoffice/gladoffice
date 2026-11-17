@@ -1,0 +1,79 @@
+{
+  "title": "MIDI kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle .mid in überall abspielbares MP3 um. GladOffice spielt die Noten mit eigenen Instrumenten auf deinem Gerät. Kostenlos, ohne Upload und Konto.",
+  "h1": "MIDI in MP3 umwandeln",
+  "lead": "MIDI enthält Noten, keinen Klang, und benötigt Instrumente zur Wiedergabe. GladOffice spielt sie mit seinem Synthesizer und speichert das Ergebnis als MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MIDI in MP3 umwandeln",
+    "text": "Handys, Musikplayer und die meisten Websites können MIDI nicht abspielen oder verwenden dünn klingende Standardklänge. MP3 desselben Stücks klingt auf jedem Gerät gleich."
+  },
+  "steps": [
+    {
+      "title": "MIDI-Datei öffnen",
+      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mid` oder `.midi`. Die Noten erscheinen auf Systemen; ein **Umwandlungsbericht** listet Verschiebungen und Auslassungen auf."
+    },
+    {
+      "title": "Anhören und anpassen",
+      "text": "Klicke auf **Wiedergabe**. Unter **Stückeinstellungen** kannst du Instrument, Pegel, Panorama und Hall einer Spur ändern."
+    },
+    {
+      "title": "MP3 exportieren",
+      "text": "Wähle Datei › Exportieren › MP3…. Das ganze Stück wird gerendert und unter dem Dateinamen mit `.mp3` gespeichert."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Tonhöhe und Anschlagstärke, sodass laute und leise Noten erhalten bleiben."
+    },
+    {
+      "text": "Tempowechsel, Taktarten und Haltepedal zu ihren exakten Zeitpunkten."
+    },
+    {
+      "text": "Das erste Instrument jeder Spur, vom General-MIDI-Programm einer der 85 App-Stimmen zugeordnet. Klavierprogramme verwenden den Konzertflügel."
+    },
+    {
+      "text": "Bassdrum-, Snare- und Hi-Hat-Schläge des Schlagzeugkanals mit ihren Anschlagstärken."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Notenzeiten werden auf ein Sechzehntel- oder Sechzehnteltriolenraster gesetzt. Lockeres Timing einer Liveaufnahme wird dadurch exakt."
+    },
+    {
+      "text": "Der Klang stammt aus GladOffices Synthesizer, nicht aus einer General-MIDI-Klangbank. Instrumente klingen daher anders als in anderen Playern."
+    },
+    {
+      "text": "Programmwechsel nach der ersten Note, Pitchbend, Aftertouch und alle Controller außer dem Haltepedal entfallen."
+    },
+    {
+      "text": "Schlaginstrumente außer Bassdrum, Snare und Hi-Hat, etwa Toms und Becken, werden nicht importiert. Schlagzeugschläge liegen auf einem Sechzehntelraster."
+    },
+    {
+      "text": "Spuren sind wie ein Bühnenensemble links und rechts verteilt, mit etwas Hall. MP3 ist Stereo mit 192 kbit/s."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Woher der Klang kommt",
+      "paragraphs": [
+        "Zur Wiedergabe werden keine Audiodateien heruntergeladen. Jedes Instrument ist eine Synthesizerstimme: Einige sind von Hand modelliert, Konzertflügel und viele akustische Instrumente aus kompakten Modellen analysierter Aufnahmen rekonstruiert. Die Aufnahmen sind gemeinfrei oder frei von Beschränkungen, etwa die University of Iowa Musical Instrument Samples.",
+        "Dieselbe Datei ergibt jedes Mal auf jedem Gerät dasselbe Audio."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Gibt es MP3-Export in jedem Browser?",
+      "a": "Er funktioniert in aktuellen Chrome-, Edge-, Firefox- und Safari-Versionen: Der Encoder ist mit GladOffice geliefertes WebAssembly."
+    }
+  ],
+  "related": [
+    "convert/mid-to-wav",
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-pdf",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/mp3"
+  ]
+}

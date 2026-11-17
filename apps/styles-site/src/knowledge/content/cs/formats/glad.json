@@ -1,0 +1,137 @@
+{
+  "title": "Soubor GLAD: formát návrhů GladOffice | GladOffice",
+  "description": "Soubor .glad je návrh, prezentace, web nebo aplikace GladOffice. Zjisti, co obsahuje, otevři ho zdarma v prohlížeči a exportuj PNG, PDF, PPTX či HTML.",
+  "h1": "GLAD",
+  "name": "Dokument návrhu GladOffice",
+  "lead": "GLAD je formát souborů aplikací Návrh, Prezentace, Web a aplikace a Video v GladOffice. Jeden soubor `.glad` obsahuje celý návrh, prezentaci, web, sadu obrazovek aplikace nebo video.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.glad`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.gladoffice+json`"
+    },
+    {
+      "label": "Autor",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Text JSON, snímek stavu dokumentu"
+    },
+    {
+      "label": "Verze",
+      "value": "Schéma 3"
+    },
+    {
+      "label": "Specifikace",
+      "value": "Schéma JSON na [gladoffice.com/schema/glad.json](/schema/glad.json)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor GLAD",
+      "paragraphs": [
+        "Soubor `.glad` je bezeztrátový formát aplikací GladOffice s plátnem. Zachovává vše, co editor umí: každou stránku, prvek, styl textu, animaci, přechod, poznámku lektora i nastavení. PowerPoint, PNG nebo HTML jsou jeho exporty; dál upravuješ soubor `.glad`.",
+        "Jeho `kind` říká, o jaký dokument jde, a určuje, kde se otevře: `deck` se otevře v aplikaci [Prezentace](apps/slides), zatímco `design`, `site` a `app` v aplikaci [Návrh](apps/design), kde weby a obrazovky aplikací tvoří [Web a aplikace](apps/site)."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "`schema` (vždy 3), `name`, `width`, `height` a `kind`."
+        },
+        {
+          "text": "`pages`, každá s pozadím, rozměry a prvky: textem, obrázky, tvary, čarami, skupinami, tabulkami, grafy, videem a audiem, vloženým obsahem a ovládacími prvky formulářů."
+        },
+        {
+          "text": "Obrázky, video a audio se ukládají do souboru jako data, nikdy jako odkazy na jiný web. Písma jsou uvedena názvem rodiny, nikoli vložena."
+        }
+      ]
+    },
+    {
+      "h2": "Bezpečné otevření",
+      "paragraphs": [
+        "GladOffice považuje každý soubor `.glad` za nedůvěryhodný. Při čtení kontroluje barvy, čísla, názvy písem a zdroje obrázků, takže upravený škodlivý soubor nemůže vložit značkovací kód ani načíst cokoli z jiného webu. Hodnotu, která kontrolou neprojde, nahradí výchozí."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "design",
+      "text": "Otevírá návrhy a exportuje PNG, JPG, PDF, SVG, HTML, video a animovaný GIF."
+    },
+    {
+      "app": "slides",
+      "text": "Otevírá prezentaci `.glad` a exportuje ji jako PowerPoint, PDF, obrázky, video nebo HTML."
+    },
+    {
+      "app": "site",
+      "text": "Otevírá weby a obrazovky aplikací a exportuje je jako složku webu nebo jeden soubor HTML."
+    },
+    {
+      "app": "movie",
+      "text": "Otevírá video `.glad` se scénami, časovou osou, zvukem a titulky a exportuje MP4, WebM, animovaný GIF nebo HTML."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formát",
+      "Zachová vše",
+      "Otevře se v",
+      "Vhodné pro"
+    ],
+    "rows": [
+      {
+        "label": "GLAD",
+        "cells": [
+          "Ano",
+          "GladOffice",
+          "Tvůj pracovní soubor"
+        ]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "Většinu prezentace",
+          "PowerPoint a většina prezentačních aplikací",
+          "Sdílení prezentace k úpravám"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "Vzhled, ne možnosti úprav",
+          "Libovolná čtečka PDF",
+          "Odesílání a tisk"
+        ]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "Vzhled ve vektorech",
+          "Prohlížeče a vektorové editory",
+          "Jedna stránka jako kresba"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Může AI napsat soubor .glad?",
+      "a": "Ano. GladOffice zveřejňuje schéma JSON a průvodce pro nástroje AI na [gladoffice.com/agents.md](/agents.md). Soubor, který schéma přijme, se otevře."
+    },
+    {
+      "q": "Můžu soubor .glad přejmenovat na .json?",
+      "a": "Můžeš ho číst jako JSON, ale GladOffice návrh pod jinou příponou neuloží, protože přejmenování není převod."
+    }
+  ],
+  "related": [
+    "formats/svg",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

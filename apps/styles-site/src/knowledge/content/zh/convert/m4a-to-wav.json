@@ -1,0 +1,67 @@
+{
+  "title": "免费在浏览器中将M4A转为WAV，无需上传 | GladOffice",
+  "description": "在本机将M4A转换为未压缩WAV，保留原采样率，可选16位或24位。免费，无需上传。Apple Lossless仍保持无损。",
+  "h1": "M4A转WAV",
+  "lead": "将iPhone或音乐库中的M4A转换为任何编辑器都接受的WAV。",
+  "app": "audio",
+  "why": {
+    "h2": "为什么将M4A转为WAV",
+    "text": "音频和视频编辑器、采样器和转写工具常要求WAV。转为WAV也能避免编辑时继续损失，因为保存WAV不会再次编码。"
+  },
+  "steps": [
+    {
+      "title": "打开M4A文件",
+      "text": "点击本页的**打开音频**，然后选择文件 › 打开…，选取`.m4a`文件。"
+    },
+    {
+      "title": "另存为WAV",
+      "text": "选择文件 › 另存为，在保存类型中选择**WAV音频，16位（.wav）**，然后保存。24位Apple Lossless文件请选择**WAV音频，24位（.wav）**。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "解码后的声音，不再丢弃内容。"
+    },
+    {
+      "text": "文件中记录的采样率。"
+    },
+    {
+      "text": "单声道保持单声道，立体声保持立体声。"
+    },
+    {
+      "text": "如果浏览器能解码，Apple Lossless（ALAC）M4A仍保持无损。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV会大得多：44.1 kHz、16位立体声每分钟约10 MB。"
+    },
+    {
+      "text": "不复制标题、艺术家、封面图像和章节。"
+    },
+    {
+      "text": "无法恢复AAC M4A已丢弃的细节。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "语音备忘录和转写",
+      "paragraphs": [
+        "iPhone语音备忘录使用M4A。许多转写和语音工具接受WAV，音频App会保留单声道，使WAV尽可能小。保存前也可通过效果 › 移除静音删去静音部分。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "能在Firefox中转换M4A吗？",
+      "a": "能。从M4A转换只需要浏览器能解码，当前浏览器均能解码AAC。只有保存为M4A才需要AAC编码器，而Firefox没有。"
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/flac-to-wav",
+    "formats/m4a",
+    "formats/wav"
+  ]
+}

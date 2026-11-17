@@ -1,0 +1,64 @@
+{
+  "title": "Converta MP3 em FLAC grátis no navegador, sem envio | GladOffice",
+  "description": "Converta MP3 em FLAC no seu dispositivo. Grátis, sem envio nem conta. O que um FLAC criado de MP3 pode e não pode fazer, e quando faz sentido.",
+  "h1": "Converta MP3 em FLAC",
+  "lead": "Crie uma cópia FLAC de um MP3 para um programa ou biblioteca que só aceita FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Por que converter MP3 em FLAC",
+    "text": "Alguns reprodutores, servidores de música e programas de áudio só aceitam arquivos sem perdas, e FLAC evita perdas adicionais se você for editar e salvar o som muitas vezes. Ele não melhora o som do MP3."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo MP3",
+      "text": "Pressione **Abrir Áudio** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.mp3`."
+    },
+    {
+      "title": "Salve como FLAC",
+      "text": "Escolha Arquivo › Salvar como, selecione **Áudio FLAC, 16 bits (.flac)** em Tipo e salve."
+    }
+  ],
+  "kept": [
+    {
+      "text": "O som do MP3 exatamente como é decodificado, sem perda adicional."
+    },
+    {
+      "text": "A taxa de amostragem do MP3."
+    },
+    {
+      "text": "Os canais do MP3: mono continua mono."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O FLAC tem 16 bits e é várias vezes maior que o MP3."
+    },
+    {
+      "text": "Os detalhes descartados pelo codificador MP3 não voltam."
+    },
+    {
+      "text": "A etiqueta ID3 e a capa não são copiadas; o FLAC só tem seu bloco `STREAMINFO`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quando faz sentido",
+      "paragraphs": [
+        "Converta para FLAC quando um programa exigir ou como cópia de trabalho para editar em várias sessões: salvar MP3 novamente após cada edição perde um pouco a cada vez; salvar FLAC, não. Para um arquivo menor ou para compartilhar, mantenha o MP3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Um programa consegue detectar que o FLAC veio de MP3?",
+      "a": "Muitas vezes, sim. Visualizações de espectro geralmente mostram as frequências altas cortadas pelo codificador MP3."
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/flac-to-mp3",
+    "convert/wav-to-flac",
+    "formats/mp3",
+    "formats/flac"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "GLB gratis naar STL voor 3D-printen omzetten | GladOffice",
+  "description": "Maak op je apparaat van GLB of glTF een binaire STL voor je slicer. Alle meshes op hun plek samengevoegd. Gratis, zonder upload of account. Let op de schaal.",
+  "h1": "GLB naar STL omzetten",
+  "lead": "Maak een afdrukbare STL van een gevonden of zelfgemaakt GLB-model.",
+  "app": "model",
+  "why": {
+    "h2": "Waarom GLB naar STL omzetten",
+    "text": "Veel modellen online en uit 3D-apps worden als GLB geleverd. Slicers voor 3D-printers lezen STL, een eenvoudige lijst driehoeken. Daarom zet je het model vóór het printen om."
+  },
+  "steps": [
+    {
+      "title": "Kies je GLB",
+      "text": "Druk op **3D-model openen** op deze pagina en kies het `.glb`-bestand of een zelfstandig `.gltf`-bestand. Controleer de afmetingenregel: die getallen worden millimeters in je slicer."
+    },
+    {
+      "title": "Opslaan als STL",
+      "text": "Kies Bestand › Opslaan als, selecteer **STL 3D-model (.stl)** bij Opslaan als type en kies waar je het opslaat."
+    },
+    {
+      "title": "Schaal het in de slicer",
+      "text": "Open de STL in je slicer en pas de schaal aan als het model veel te klein of te groot is."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke driehoek van elk mesh, op de plek die de knooppuntstructuur van het model aangeeft."
+    },
+    {
+      "text": "De exacte vorm: coördinaten worden ongewijzigd geschreven."
+    },
+    {
+      "text": "Een normaal per driehoek, berekend uit de hoekpunten."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Materialen, texturen en kleuren worden weggelaten: STL bevat alleen driehoeken."
+    },
+    {
+      "text": "Alle meshes worden samengevoegd in één binaire STL. Namen en onderdelen verdwijnen."
+    },
+    {
+      "text": "glTF rekent in meters en slicers lezen STL als millimeters. Een model van 0.2 m komt dus aan als 0.2 mm. Schaal het in de slicer met factor 1,000."
+    },
+    {
+      "text": "Animaties worden niet opgeslagen en lijnen en punten worden weggelaten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Voordat je print",
+      "paragraphs": [
+        "Modellen voor schermweergave zijn vaak geen gesloten volumes: ze hebben gaten, open randen of vlakken die maar van één kant goed ogen. De app 3D-model controleert of repareert het mesh niet. Je slicer meldt zulke problemen meestal en veel slicers kunnen ze repareren."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik de kleuren behouden voor een meerkleurenprinter?",
+      "a": "Nee. STL heeft geen kleuren en de app schrijft een gewone binaire STL. Formaten zoals 3MF bevatten kleuren, maar de app 3D-model schrijft die niet."
+    },
+    {
+      "q": "Mijn GLB meldt dat een decoder nodig is. Wat kan ik doen?",
+      "a": "Het is gecomprimeerd met Draco, meshopt of KTX2, die de app 3D-model niet kan lezen. Exporteer het opnieuw zonder compressie vanuit het programma waarmee het gemaakt is."
+    },
+    {
+      "q": "Wordt een geanimeerd model in een pose geprint?",
+      "a": "De STL krijgt het model zoals de viewer het toont, dus de pose zonder animatie. Je kunt geen ander animatieframe kiezen."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/glb",
+    "formats/stl"
+  ]
+}

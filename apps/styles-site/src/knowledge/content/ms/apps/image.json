@@ -1,0 +1,167 @@
+{
+  "title": "Editor imej percuma dengan lapisan dalam pelayar | GladOffice",
+  "description": "Edit foto dengan lapisan, pilihan, berus, alat retus dan lengkung. Buka PSD, HEIC, TIFF dan AVIF. Percuma, tanpa muat naik atau akaun, boleh luar talian.",
+  "h1": "Edit foto dan imej dalam pelayar, dengan lapisan",
+  "lead": "Buka foto, tangkapan skrin atau fail Photoshop, edit dengan lapisan, pilihan, berus dan alat retus, dan simpan sebagai PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP atau ICO.",
+  "fan": [
+    "webp",
+    "png",
+    "jpg",
+    "psd",
+    "heic"
+  ],
+  "glance": [
+    {
+      "label": "Disimpan sebagai PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` dan fail RAW kamera (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) boleh dibuka, dan Simpan menulis PNG di sebelah fail asal."
+    },
+    {
+      "label": "Kualiti",
+      "text": "Simpan Sebagai JPEG, WebP atau AVIF meminta kualiti dari 1 hingga 100 dan menunjukkan saiz fail yang terhasil. Ia bermula pada 90, atau 60 untuk AVIF."
+    },
+    {
+      "label": "Imej terbesar",
+      "text": "4096 px pada sisi lebih panjang. Imej yang lebih besar dikecilkan apabila dibuka."
+    },
+    {
+      "label": "Imej baharu",
+      "text": "Putih, 1200 × 800 px."
+    },
+    {
+      "label": "Juga dalam aplikasi lain",
+      "text": "**Edit imej** pada imej dalam aplikasi Dokumen, Hamparan, Persembahan, Reka Bentuk, Laman Web & Aplikasi dan PDF membuka editor yang sama."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Lapisan, topeng dan mod adunan",
+      "text": "Tambah, gandakan, susun semula, sembunyikan dan gabungkan lapisan, setiap satu dengan kelegapan sendiri. Lapisan boleh mempunyai topeng, 16 mod adunan, kumpulan dan lapisan pelarasan."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Pilihan",
+      "text": "Segi empat tepat, elips, laso, laso poligon, laso magnet, pilih mengikut warna dan pilihan pantas, serta Pilih › Pilih subjek. Alat Pen melukis laluan yang menjadi pilihan, isian atau strok. Shift menambah pada pilihan, Alt menolak."
+    },
+    {
+      "glyph": "brush",
+      "title": "Berus dan alat cat",
+      "text": "Berus, pemadam, comot, baldi cat, kecerunan, bentuk, kabur, tajamkan, cerahkan dan gelapkan. Tekanan pen mengubah saiz berus."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retus dan buang objek",
+      "text": "Cop klon, berus pemulihan, berus pemulihan tompok, Tampal dan Isian peka kandungan. Lukis mengelilingi sesuatu dan kawasan itu diisi daripada bahagian imej yang lain."
+    },
+    {
+      "glyph": "crop",
+      "title": "Pangkas, transformasi dan herot",
+      "text": "Pangkas kepada nisbah bidang bebas atau tetap dan luruskan sehingga 45°. Balikkan, putar 90°, skalakan atau seret empat penjuru untuk mengubah perspektif. Herotan jejaring melenturkan imej dengan grid titik, manakala Penapis › Cairkan menolak, memutar, mengecutkan dan mengembungkannya."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Pelarasan warna",
+      "text": "Menu Imej mempunyai Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Keseimbangan warna, Hitam putih, Ambang, Peta kecerunan, Songsangkan warna dan Nyahtepu, dengan pratonton langsung. Kebanyakannya juga berfungsi sebagai lapisan pelarasan yang boleh diubah kemudian. Menu Penapis menambah Kabur Gaussian, Topeng nyahkabur, Tambah hingar, Kurangkan hingar dan Pikselkan."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Buang latar belakang",
+      "text": "Imej › Buang latar belakang memisahkan subjek pada peranti anda. Warna mengekalkan resolusi penuh."
+    },
+    {
+      "glyph": "type",
+      "title": "Teks",
+      "text": "Klik untuk menaip dengan sebarang fon dalam senarai fon, pada sebarang saiz dan warna, tebal atau tidak, melintang atau dari atas ke bawah, dengan strok dan bayang. Teks menjadi lapisannya sendiri."
+    },
+    {
+      "glyph": "file-image",
+      "title": "Fail Photoshop dengan lapisannya",
+      "text": "PSD dibuka dengan lapisan, kumpulan, topeng dan mod adunannya, dan disimpan semula dengan cara yang sama, termasuk imej diratakan."
+    },
+    {
+      "glyph": "images",
+      "title": "Pustaka imej",
+      "text": "Fail › Buka daripada pustaka imej mencari pustaka imej GladOffice mengikut subjek, gaya atau warna dan membuka imej dalam tab baharu. Imej › Sisipkan daripada pustaka imej menambah imej sebagai lapisan baharu."
+    },
+    {
+      "glyph": "history",
+      "title": "Panel sejarah",
+      "text": "Setiap perubahan ialah langkah bernama dan 100 langkah terakhir disimpan. Klik langkah untuk kembali kepadanya."
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Saiz dan kualiti imej",
+      "text": "Imej › Saiz imej… menetapkan lebar dan tinggi dalam piksel atau peratus, dengan Kekalkan perkadaran, dan mengubah saiz setiap lapisan dalam satu langkah."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "list": [
+        {
+          "text": "[PNG](formats/png) mengekalkan ketelusan tanpa kehilangan data."
+        },
+        {
+          "text": "[JPEG](formats/jpg) ditulis pada latar putih kerana JPEG tiada ketelusan, pada kualiti yang anda pilih dalam Simpan Sebagai."
+        },
+        {
+          "text": "[AVIF](formats/avif) ditulis dengan pengekod milik GladOffice dalam setiap pelayar, [WebP](formats/webp) dengan pengekod pelayar sendiri."
+        },
+        {
+          "text": "Setiap format kecuali [PSD](formats/psd) menyimpan imej seperti yang anda lihat, dengan lapisan diratakan."
+        },
+        {
+          "text": "[GIF](formats/gif) menukar setiap lapisan yang kelihatan kepada bingkai animasi berulang, dari bawah ke atas, berselang 100 ms. Fail › Eksport bingkai… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) ditulis tanpa mampatan, jadi failnya besar."
+        },
+        {
+          "text": "[ICO](formats/ico) mengandungi imej pada 16, 32, 48 dan 256 px, setiap satu dimuatkan ke segi empat sama. [BMP](formats/bmp) ialah 32 bit tanpa mampatan. TGA ialah 32 bit, atau 24 bit tanpa ketelusan, dikodkan dengan pengekodan panjang larian."
+        }
+      ]
+    },
+    {
+      "h2": "Sokongan pelayar",
+      "list": [
+        {
+          "text": "HEIC dibuka dalam Safari, dan dalam Chrome atau Edge pada Windows atau macOS. Firefox dan kebanyakan pelayar Linux tidak dapat membukanya."
+        },
+        {
+          "text": "WebP ditulis dengan pengekod pelayar sendiri yang tersedia dalam Chrome, Edge dan Firefox. Safari tiada pengekod itu, jadi fail mendapat data PNG di bawah nama `.webp`."
+        },
+        {
+          "text": "JPEG XL hanya dibuka apabila pelayar menyahkodnya, yang pada masa ini bermaksud Safari."
+        }
+      ]
+    },
+    {
+      "h2": "Had",
+      "list": [
+        {
+          "text": "Editor menggunakan 8 bit setiap saluran warna. PNG, TIFF atau PSD 16 bit dibuka pada 8 bit."
+        },
+        {
+          "text": "Imej yang diubah hanya disimpan dengan pikselnya. Data kamera, lokasi dan profil warna tidak ditulis. Imej yang tidak diubah disimpan seperti fail asal."
+        },
+        {
+          "text": "WebP, PNG atau AVIF beranimasi dibuka sebagai bingkai pertama. GIF beranimasi dibuka dengan setiap bingkai, tetapi pemasaan bingkai tidak dikekalkan."
+        },
+        {
+          "text": "Fail RAW kamera dibuka sebagai imej pratonton yang disimpan kamera, bukan data RAW penuh, dan editor menyatakannya."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Sokongan membuka imej OpenEXR dan Radiance HDR akan datang.",
+      "coming": true
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/svg"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "Excel XLSX do JSON zdarma v prohlížeči | GladOffice",
+  "description": "Ulož list Excelu jako pole záznamů JSON s klíči z prvního řádku. Výsledky vzorců a číselné typy, bez nahrávání a účtu. Postup, limity a odpovědi.",
+  "h1": "Převod XLSX na JSON",
+  "lead": "Převeď list sešitu Excel na pole JSON s jedním objektem na řádek, připravené pro webovou aplikaci nebo skript.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět XLSX na JSON",
+    "text": "Seznamy vedené v Excelu často končí v kódu: produkty, překlady, testovací data, nastavení. Programy čtou JSON přímo, ale soubor `.xlsx` vyžaduje pro čtení tabulkovou knihovnu."
+  },
+  "steps": [
+    {
+      "title": "Otevři sešit",
+      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna a klikni na kartu požadovaného listu. JSON obsahuje jeden list, ten aktivní."
+    },
+    {
+      "title": "Ulož jako JSON",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu **Uložit jako typ** vyber **JSON (.json)**."
+    },
+    {
+      "title": "Potvrď a ulož",
+      "text": "Pokud sešit obsahuje vzorce, formátování nebo další listy, dialog se nejprve zeptá: stiskni **Uložit jako JSON**. Potom vyber místo uložení. JSON se zapíše jako nový soubor; karta zůstane na sešitu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden objekt na řádek použité oblasti s klíči z textu prvního řádku."
+    },
+    {
+      "text": "Výsledek každého vzorce, i když list místo výsledků zobrazuje vzorce."
+    },
+    {
+      "text": "Čísla jako čísla JSON a TRUE a FALSE jako `true` a `false`."
+    },
+    {
+      "text": "Text v libovolném jazyce zapsaný v UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Uloží se jen aktivní list. Formátování, sloučené buňky, grafy, obrázky a samotné vzorce se vynechají."
+    },
+    {
+      "text": "Čísla se ukládají jako hodnoty, ne podle zobrazení buňky: `95.5%` se změní na `0.955` a `1,200` na `1200`."
+    },
+    {
+      "text": "Datum je v tabulce číslo, takže se uloží jako toto číslo, počet dnů používaný Excelem."
+    },
+    {
+      "text": "Prázdné buňky se z objektu vynechají a prázdný řádek se změní na `{}`. Prázdné záhlaví dostane písmeno sloupce, opakované se očísluje (`Name 2`)."
+    },
+    {
+      "text": "List, jehož JSON by přesáhl 64 milionů znaků, se neuloží a aplikace oznámí, že je příliš velký."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč Uložit jako JSON není připravené u velkého sešitu?",
+      "a": "Velký sešit načítá řádky na pozadí. Uložení jako JSON čeká na načtení celého sešitu a při dřívějším pokusu to oznámí."
+    },
+    {
+      "q": "Můžu JSON upravit jako tabulku a znovu uložit?",
+      "a": "Ano. Otevři `.json` přes Soubor › Otevřít v › Tabulka; otevře se jako list a Uložit znovu zapíše JSON."
+    },
+    {
+      "q": "Co znamená dialog před uložením?",
+      "a": "Upozorňuje, že JSON zachová jen hodnoty aktuálního listu. **Uložit jako .xlsx** místo toho zachová sešit a **Příště se neptat** upozornění vypne."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

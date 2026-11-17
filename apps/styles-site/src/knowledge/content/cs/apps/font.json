@@ -1,0 +1,108 @@
+{
+  "title": "Prohlížeč písem TTF, OTF, WOFF a WOFF2 zdarma | GladOffice",
+  "description": "Prohlížej TTF, OTF, WOFF a WOFF2 v prohlížeči: název, licence, glyfy, proměnné osy. Převáděj na WOFF2 nebo TTF. Bez nahrávání a účtu.",
+  "h1": "Prohlížej písma a převáděj je na WOFF2 nebo TTF",
+  "lead": "Otevři písmo TrueType, OpenType, WOFF nebo WOFF2, přečti názvy a licenci, vyzkoušej sedm velikostí a prohlédni všechny znaky. Ulož jej jako WOFF2 pro web nebo jako písmo pro počítač.",
+  "fan": [
+    "woff",
+    "otf",
+    "ttf",
+    "woff2",
+    "css"
+  ],
+  "glance": [
+    {
+      "label": "Upravuje písmo",
+      "text": "Ne. Aplikace Písmo je prohlížeč."
+    },
+    {
+      "label": "Neotevře",
+      "text": "Kolekce písem (`.ttc`, `.otc`)"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "info",
+      "title": "Informace o písmu",
+      "text": "Zobrazení Informace ukazuje rodinu, styl, verzi, návrháře, počet glyfů, počet jednotek na em a pokrytá písma jazyků."
+    },
+    {
+      "glyph": "scale",
+      "title": "Text licence",
+      "text": "Informace ukazují popis licence uložený v tabulce názvů písma, takže si před použitím na webu můžeš ověřit dovolené využití."
+    },
+    {
+      "glyph": "type",
+      "title": "Ukázka v sedmi velikostech",
+      "text": "Zobrazení Ukázka vykreslí jeden upravitelný řádek ve velikostech 12, 18, 24, 36, 48, 72 a 96 px přímo daným písmem."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Proměnné osy",
+      "text": "U proměnného písma vypíšou Informace každou osu s rozsahem a výchozí hodnotou a Ukázka má posuvník pro každou osu, například tloušťku nebo šířku."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Každý znak",
+      "text": "Zobrazení Glyfy ukazuje každý znak mapovaný písmem, seskupený podle bloků Unicode. Najeď na znak a uvidíš jeho kódový bod."
+    },
+    {
+      "glyph": "copy",
+      "title": "Zkopíruj znak",
+      "text": "Kliknutím na znak v mřížce jej zkopíruješ, například symbol nebo písmeno, které neumíš napsat."
+    },
+    {
+      "glyph": "gauge",
+      "title": "I velká písma zůstávají rychlá",
+      "text": "Vykreslují se jen viditelné řádky mřížky, takže čínské či japonské písmo s desítkami tisíc znaků lze plynule posouvat."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Ulož jako WOFF2",
+      "text": "Soubor › Uložit jako › Webové písmo (.woff2) zapíše komprimované webové písmo vlastním zapisovačem WOFF2 a kompresorem Brotli v GladOffice."
+    },
+    {
+      "glyph": "download",
+      "title": "Ulož jako TTF nebo OTF",
+      "text": "Webové písmo WOFF nebo WOFF2 se rozbalí zpět na původní písmo pro počítač: TTF pro obrysy TrueType, OTF pro obrysy CFF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "Funkce OpenType (například ligatury nebo kapitálky) ani kerningové páry se nevypisují. Aplikace čte jen tabulky `name`, `head`, `maxp`, `cmap` a `fvar`."
+        },
+        {
+          "text": "Informace ukazují popis licence, nikoli webovou adresu licence, kterou písmo může také obsahovat."
+        },
+        {
+          "text": "Soubor WOFF2 s volitelnou transformací `hmtx` nelze otevřít. Většina souborů WOFF2 ji nepoužívá."
+        },
+        {
+          "text": "Glyfy, názvy ani metriky nemůžeš měnit. Uložit jako převádí soubor beze změn."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu nainstalovat písmo pomocí GladOffice?",
+      "a": "Ne. Aplikace Písmo písma zobrazuje a převádí, ale neinstaluje. Pro instalaci otevři písmo nástrojem pro písma svého operačního systému."
+    },
+    {
+      "q": "Proč je můj WOFF2 větší než ze služby s písmy?",
+      "a": "Vlastní kompresor Brotli v GladOffice nepoužívá modelování kontextu ani vestavěný slovník a zapisovač WOFF2 ukládá tabulky obrysů bez transformace glyfů WOFF2. Soubor je platný a přečte jej každý prohlížeč, ale je méně úsporně zabalený než soubory z kodéru Google."
+    },
+    {
+      "q": "Mohu převést OTF na TTF?",
+      "a": "Ne. Aplikace Písmo nepřevádí obrysy CFF na obrysy TrueType."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/site",
+    "apps/text"
+  ]
+}

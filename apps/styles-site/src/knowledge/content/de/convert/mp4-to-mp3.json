@@ -1,0 +1,77 @@
+{
+  "title": "MP4 kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
+  "description": "Extrahiere den Ton eines MP4 und speichere ihn auf deinem Gerät als MP3. Bei Bedarf vorher kürzen. 192 kbit/s Stereo. Kostenlos, ohne Upload und Konto.",
+  "h1": "MP4 in MP3 umwandeln",
+  "lead": "Speichere den Ton eines Videos, Vortrags oder Clips als MP3.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum MP4 in MP3 umwandeln",
+    "text": "Manchmal brauchst du nur den Ton: einen Vortrag für unterwegs, ein Interview zum Transkribieren oder ein Lied aus deiner eigenen Aufnahme. MP3 läuft auf fast jedem Gerät und ist viel kleiner als Video."
+  },
+  "steps": [
+    {
+      "title": "Videoton importieren",
+      "text": "Klicke hier auf **Audio öffnen**, dann auf **Audio importieren** und wähle `.mp4`. Der Ton wird zu einer Spur mit Wellenform."
+    },
+    {
+      "title": "Bei Bedarf kürzen",
+      "text": "Markiere einen Abschnitt in der Wellenform. **Trimmen** behält nur diesen, **Löschen** entfernt ihn."
+    },
+    {
+      "title": "Als MP3 speichern",
+      "text": "Wähle Datei › Speichern unter, unter Dateityp **MP3-Audio (.mp3)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die volle Audiodauer oder der behaltene Teil."
+    },
+    {
+      "text": "Stereo bleibt Stereo; eine Monospur wird auf beide Kanäle geschrieben."
+    },
+    {
+      "text": "Eine Abtastrate von 32, 44.1 oder 48 kHz. Importierter Ton übernimmt die 48 kHz des neuen Dokuments."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Das Bild entfällt: MP3 enthält nur Ton."
+    },
+    {
+      "text": "MP3 wird mit konstanten 192 kbit/s codiert. Videoton ist bereits komprimiert; dieser zweite Schritt verliert weitere Details."
+    },
+    {
+      "text": "Bei Surround bleiben nur die ersten zwei Kanäle, vorne links und rechts. Sprache im Centerkanal eines 5.1-Films geht verloren."
+    },
+    {
+      "text": "Titel, Interpret und Coverbild werden nicht ins MP3 geschrieben."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Das Video läuft schon?",
+      "paragraphs": [
+        "Eine in GladOffice geöffnete `.mp4` spielt in der [Video-App](apps/video). Wähle dort Datei › Öffnen mit › Audio: Dieselbe Datei öffnet mit ihrer eigenen Abtastrate in der Audio-App. Speichere dort MP3; es übernimmt so den Videodateinamen. Das funktioniert auch für `.mov` und `.m4v`, die Audio importieren nicht auflistet."
+      ]
+    },
+    {
+      "h2": "Dein Browser decodiert den Ton",
+      "paragraphs": [
+        "Die Audio-App nutzt den Browserdecoder für Videoton. Kann er ihn nicht decodieren, erscheint „Dieser Browser kann nicht decodieren“ mit dem Dateinamen. Der MP3-Encoder wird mit GladOffice geliefert und funktioniert in jedem Browser mit WebAssembly."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/mp3",
+    "apps/video"
+  ],
+  "faq": [
+    {
+      "q": "Lädt das ein Video von einer Website herunter?",
+      "a": "Nein. Es funktioniert nur mit Videodateien, die bereits auf deinem Gerät liegen."
+    }
+  ]
+}

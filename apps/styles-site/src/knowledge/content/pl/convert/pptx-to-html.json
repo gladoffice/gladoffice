@@ -1,0 +1,89 @@
+{
+  "title": "PowerPoint na HTML za darmo, offline | GladOffice",
+  "description": "Zamień PPTX w jeden plik HTML odtwarzający slajdy w każdej przeglądarce, z animacjami i przejściami. Za darmo, bez wysyłania i konta. Instrukcja i klawisze.",
+  "h1": "Konwersja PowerPoint na HTML",
+  "lead": "Utwórz stronę internetową, która pokazuje prezentację w każdej przeglądarce, wraz z animacjami i przejściami, bez programu do prezentacji.",
+  "app": "slides",
+  "why": {
+    "h2": "Po co zamieniać prezentację w HTML",
+    "text": "Plik HTML otwiera się w każdej przeglądarce na każdym urządzeniu. Możesz umieścić go na stronie, w intranecie lub na platformie edukacyjnej albo wysłać jako jeden plik samodzielnie wyświetlający prezentację."
+  },
+  "steps": [
+    {
+      "title": "Otwórz prezentację",
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz i wskaż prezentację."
+    },
+    {
+      "title": "Wybierz HTML",
+      "text": "Wybierz Plik › Eksportuj projekt i wskaż **HTML** (Prezentacja z animacjami). Dla prezentacji wybrany jest **Pojedynczy plik HTML**; wybierz **Folder witryny (.zip)**, jeśli chcesz osobne pliki."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Naciśnij **Eksportuj** i wybierz miejsce zapisu. Otwórz plik w przeglądarce, aby rozpocząć prezentację."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy slajd wraz z animacjami, kolejnymi etapami wyświetlania i przejściami oraz towarzyszącymi im dźwiękami."
+    },
+    {
+      "text": "Czcionki, obrazy i klipy wideo zawarte w jednym pliku, dzięki czemu działa offline i na innym komputerze."
+    },
+    {
+      "text": "Łącza do innych slajdów i stron internetowych."
+    },
+    {
+      "text": "Język tekstu slajdów zadeklarowany dla czytników ekranu i wyszukiwarek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Płynna zmiana poza własnym pokazem edytora jest odtwarzana jako zanikanie."
+    },
+    {
+      "text": "Strona pokazuje jeden slajd naraz na czarnym tle, przeskalowany do okna, z cienkim paskiem postępu."
+    },
+    {
+      "text": "Pojedynczy plik z wideo może być duży, ponieważ wszystko znajduje się w nim."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Prezentowanie pliku HTML",
+      "list": [
+        {
+          "text": "Następny slajd: strzałka w prawo, Space, Page Down, Enter lub kliknięcie po prawej stronie."
+        },
+        {
+          "text": "Poprzedni slajd: strzałka w lewo, Page Up, Backspace lub kliknięcie po lewej stronie."
+        },
+        {
+          "text": "Pierwszy i ostatni slajd: Home i End. Pełny ekran: F."
+        },
+        {
+          "text": "Na telefonie lub tablecie przesuń palcem w lewo lub w prawo."
+        },
+        {
+          "text": "Dodaj `#5` do adresu, aby rozpocząć od slajdu 5."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czym różni się pojedynczy plik od folderu witryny?",
+      "a": "Pojedynczy plik zawiera wszystko w jednym `.html`. Folder to ZIP z `index.html`, CSS, skryptami, czcionkami i obrazami jako osobnymi plikami, co ułatwia edycję."
+    },
+    {
+      "q": "Czy animacje respektują ograniczenie ruchu?",
+      "a": "Domyślnie tak. Wyeksportowana strona odczytuje ustawienie ruchu odbiorcy i ogranicza go, gdy ustawienie tego wymaga."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

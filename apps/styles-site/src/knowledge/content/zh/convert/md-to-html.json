@@ -1,0 +1,79 @@
+{
+  "title": "免费将Markdown转为HTML，无需上传或账号 | GladOffice",
+  "description": "将Markdown文件转换为独立简洁HTML页面，包含标题、列表、表格和链接。免费，在浏览器中处理，无需上传或账号。",
+  "h1": "Markdown转HTML",
+  "lead": "将`.md`文件转换为可在任何浏览器中打开或粘贴到网站的HTML页面。页面保留简洁结构，不带样式。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么将Markdown转为HTML",
+    "text": "Markdown易于编写，但浏览器、邮件工具和大多数内容系统使用HTML。转换后，同样的标题、列表、链接和表格会成为HTML元素。"
+  },
+  "steps": [
+    {
+      "title": "打开Markdown文件",
+      "text": "将`.md`文件拖放到GladOffice窗口，或选择文件 › 打开…。文件会在代码与文本App中打开并显示源代码。"
+    },
+    {
+      "title": "切换到文档App",
+      "text": "点击文本上方提示条中的**作为文档编辑**。文件会在文档App中重新打开。"
+    },
+    {
+      "title": "另存为网页",
+      "text": "选择文件 › 另存为…，然后在保存类型列表中选择**网页（.html）**。列表会提示该格式只保留文本和基本结构。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "HTML写入新文件，选项卡仍停留在Markdown上。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "标题、段落、粗体、斜体和行内代码。"
+    },
+    {
+      "text": "项目符号、编号和任务列表。"
+    },
+    {
+      "text": "表格、引用和代码块。"
+    },
+    {
+      "text": "链接及其地址。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "页面没有样式表，使用浏览器默认字体显示，可添加你自己的CSS。"
+    },
+    {
+      "text": "页面标题为去掉`.md`的文件名。"
+    },
+    {
+      "text": "不写入文件顶部的前置元数据，即`---`行之间的块。"
+    },
+    {
+      "text": "文档App无法在HTML中保留的内容会被省略或转为纯文本，保存后的说明会列出。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "分享Markdown的其他方式",
+      "paragraphs": [
+        "要保留预览外观，可在代码与文本App中选择文件 › 打印，打印为PDF。需要Word时，使用文件 › 导出为Word（[Markdown转DOCX](convert/md-to-docx)）；需要电子书时，使用文件 › 导出为EPUB（[Markdown转EPUB](convert/md-to-epub)）。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "为什么要切换到文档App？",
+      "a": "代码与文本App编辑Markdown源文本，不将其写为HTML。文档App将Markdown读取为文档，并保存为HTML等其他格式。"
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}

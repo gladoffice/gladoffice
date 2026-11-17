@@ -1,0 +1,66 @@
+{
+  "title": "免费将PSD转为PNG，无需Photoshop | GladOffice",
+  "description": "在自己的设备上将Photoshop PSD转为PNG，无需Photoshop。合并图层、蒙版和混合模式，保留透明度。免费，无需账号。",
+  "h1": "将PSD转为PNG",
+  "lead": "无需Photoshop即可从Photoshop文件生成PNG。图像应用会打开PSD及其图层，再将图像保存为PNG。",
+  "app": "image",
+  "why": {
+    "h2": "为什么要将PSD转为PNG",
+    "text": "设计师会交付PSD文件，但浏览器、办公程序和大多数网站无法显示。完成图像的PNG可在各种地方打开，并保留透明背景。"
+  },
+  "steps": [
+    {
+      "title": "打开PSD",
+      "text": "点击本页的**打开图像**，然后选择文件 › 打开…并选取`.psd`文件。其图层会以各自名称显示在图层列表中。"
+    },
+    {
+      "title": "选择显示的内容",
+      "text": "在图层列表中使用**隐藏图层**，隐藏不想出现在PNG中的图层。图像中不会包含隐藏图层。"
+    },
+    {
+      "title": "另存为PNG",
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**PNG图像（.png）**，再选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "可见图层及其不透明度、混合模式、图层蒙版、组和调整图层的合成效果。"
+    },
+    {
+      "text": "透明度：没有图层覆盖的区域在PNG中保持透明。"
+    },
+    {
+      "text": "有偏移的图层会位于正确位置。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "不保留图层效果（投影、描边和发光等图层样式），因此PNG可能与Photoshop中看起来不同。"
+    },
+    {
+      "text": "16位和32位PSD降为每通道8位。"
+    },
+    {
+      "text": "大型文档会缩小至长边4096像素，所有图层随之缩放。"
+    },
+    {
+      "text": "图层本身合并为一张图像；PNG没有图层。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "无需Photoshop，支持任何浏览器",
+      "paragraphs": [
+        "GladOffice使用自身的PSD模块（ag-psd）读取PSD。该模块由GladOffice自己的网站提供，首次打开PSD时加载。它在后台运行，因此大型文件可能需要几秒，但不会使页面卡住。",
+        "如果你已将GladOffice安装为App，也可以从电脑的文件管理器打开PSD文件。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-jpg",
+    "convert/png-to-psd",
+    "convert/tiff-to-png",
+    "formats/psd",
+    "formats/png"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "FLAC kostenlos in MP3 umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle verlustfreies FLAC auf deinem Gerät in MP3 mit 192 kbit/s Stereo um. Kostenlos, ohne Upload. Änderungen bei hohen Abtastraten, Metadaten und Covern.",
+  "h1": "FLAC in MP3 umwandeln",
+  "lead": "Erstelle eine kleine Kopie eines verlustfreien FLAC für Handy, Auto oder Player ohne FLAC-Unterstützung.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum FLAC in MP3 umwandeln",
+    "text": "FLAC erhält jeden Abtastwert, braucht aber ein Vielfaches des MP3-Speichers. Manche Autoradios, ältere Player und Websites akzeptieren kein FLAC. Eine MP3-Kopie spielt überall und belegt weniger Handyspeicher; FLAC bleibt dein Original."
+  },
+  "steps": [
+    {
+      "title": "FLAC-Datei öffnen",
+      "text": "Klicke hier auf **Audio öffnen**, wähle dann Datei › Öffnen… und die `.flac`-Datei."
+    },
+    {
+      "title": "Bei Bedarf bearbeiten",
+      "text": "Schneide Stille am Anfang oder Ende ab oder nutze Effekte › Lautheit anpassen, damit mehrere Titel gleich laut spielen."
+    },
+    {
+      "title": "Als MP3 speichern",
+      "text": "Wähle Datei › Speichern unter, unter Dateityp **MP3-Audio (.mp3)** und speichere."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die volle Dauer; Encoderverzögerung und Auffüllung werden vermerkt, damit Player sie entfernen können."
+    },
+    {
+      "text": "Eine Abtastrate von 44.1 oder 48 kHz, wie bei den meisten Musik-FLACs."
+    },
+    {
+      "text": "Beide Stereokanäle."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 ist verlustbehaftet mit konstanten 192 kbit/s. FLAC bleibt verlustfrei."
+    },
+    {
+      "text": "Hochauflösendes FLAC mit 88.2, 96 oder 192 kHz wird auf 48 kHz umgerechnet."
+    },
+    {
+      "text": "24-Bit-Audio wird wie anderes Audio codiert: MP3 hat keine zu erhaltende Bittiefe."
+    },
+    {
+      "text": "Metadaten (Titel, Interpret, Album, Titelnummer) und Coverbild werden nicht ins MP3 kopiert."
+    },
+    {
+      "text": "Bei Surround-FLAC bleiben nur die ersten zwei Kanäle."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Deine Musikbibliothek",
+      "paragraphs": [
+        "Da Metadaten und Cover entfallen, führt eine Musikbibliothek das neue MP3 nach Dateiname auf. Ergänze Titel, Interpret und Cover dort erneut oder verwende einen aussagekräftigen Dateinamen."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/flac",
+    "formats/mp3"
+  ]
+}

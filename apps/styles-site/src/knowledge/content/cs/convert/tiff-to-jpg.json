@@ -1,0 +1,67 @@
+{
+  "title": "TIFF na JPG zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď skeny a fotografie TIFF na JPG na svém zařízení v každém prohlížeči. Největší stránka, volitelná kvalita, průhlednost na bílé. Zdarma, bez účtu.",
+  "h1": "Převod TIFF na JPG",
+  "lead": "Převeď velké skeny a fotografie TIFF na JPG pro e-mail a nahrávání. GladOffice čte TIFF samo.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět TIFF na JPG",
+    "text": "Skenery, fotoaparáty a tiskové postupy ukládají TIFF, protože může obsahovat obrázky bezztrátově. Soubory jsou velké a většina prohlížečů, e-mailových služeb a nahrávacích formulářů je nezobrazí. JPG stejného obrázku má zlomek velikosti a otevře se všude."
+  },
+  "steps": [
+    {
+      "title": "Otevři TIFF",
+      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.tif` nebo `.tiff`. Pokud máš GladOffice nainstalované jako aplikaci, můžeš TIFF otevřít i ze správce souborů počítače."
+    },
+    {
+      "title": "Ulož jako JPEG",
+      "text": "Zvol Soubor › Uložit jako… a v **Uložit jako typ** vyber **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskni **OK** a vyber místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Obrázek největší stránky TIFF."
+    },
+    {
+      "text": "Otevřou se nekomprimované TIFF i TIFF komprimované pomocí LZW z jiných programů včetně souborů zapsaných ImageMagick."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Vícestránkový TIFF se otevře jen jako největší stránka. Ostatní stránky se nepřevádějí."
+    },
+    {
+      "text": "Velké skeny se při otevření zmenší na 4096 pixelů na delší straně."
+    },
+    {
+      "text": "16bitový TIFF se omezí na 8 bitů na kanál."
+    },
+    {
+      "text": "Průhledné oblasti zbělají a JPG je ztrátový při zvolené kvalitě."
+    },
+    {
+      "text": "Tagy TIFF, například rozlišení (dpi), EXIF a barevné profily, se nekopírují."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Funguje v každém prohlížeči",
+      "paragraphs": [
+        "Většina prohlížečů nedokáže zobrazit TIFF, takže ho GladOffice čte vlastním modulem TIFF (UTIF.js), poskytovaným z vlastního webu GladOffice. Načte se při prvním otevření TIFF a běží na pozadí, takže velký sken nezmrazí stránku."
+      ]
+    },
+    {
+      "h2": "Naskenované dokumenty s mnoha stránkami",
+      "paragraphs": [
+        "Aplikace Obrázek otevírá jednu stránku vícestránkového TIFF. Aplikace PDF také přijímá TIFF přes Domů › Sloučit soubory a vytvoří z každého stránku PDF, ale i ona používá jen největší stránku souboru."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/png-to-tiff",
+    "convert/jpg-to-pdf",
+    "formats/tiff",
+    "formats/jpg"
+  ]
+}

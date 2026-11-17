@@ -1,0 +1,71 @@
+{
+  "title": "ODP do PDF zdarma, bez LibreOffice | GladOffice",
+  "description": "Převeď prezentace OpenDocument ODP na PDF v prohlížeči bez instalace LibreOffice. Zdarma, bez nahrávání a účtu. Jedna stránka PDF na snímek.",
+  "h1": "Převod ODP na PDF",
+  "lead": "Vytvoř PDF z prezentace LibreOffice Impress bez jakékoli instalace.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převádět ODP na PDF",
+    "text": "ODP je formát OpenDocument, který LibreOffice Impress ukládá ve výchozím nastavení. Lidé bez Impress ho nemusí otevřít a některé programy při otevření změní rozvržení. PDF ukáže snímky všem stejně."
+  },
+  "steps": [
+    {
+      "title": "Otevři ODP",
+      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber `.odp`. Kancelářský převodník ho změní na prezentaci, kterou editor zobrazí; poprvé se stáhne přibližně 35 MB."
+    },
+    {
+      "title": "Exportuj jako PDF",
+      "text": "Zvol Soubor › Exportovat návrh, vyber **PDF**, případně nastav Kvalitu a stiskni **Exportovat**."
+    },
+    {
+      "title": "Ulož PDF",
+      "text": "Vyber místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Snímky tak, jak je načte import LibreOffice: převodník je LibreOffice sestavený pro prohlížeč."
+    },
+    {
+      "text": "Jedna stránka PDF na snímek v rozměrech prezentace včetně 4:3 a vlastních velikostí."
+    },
+    {
+      "text": "Označitelný text v písmech, která PDF umí vložit, a odkazy nastavené na prvcích snímků."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP během převodu prochází formátem PowerPointu a převodník zatím nevypisuje, co se nepřeneslo."
+    },
+    {
+      "text": "Písma, pro která aplikace nemá řez, se vykreslí podobným písmem a uvedou v podrobnostech importu."
+    },
+    {
+      "text": "Animace, přechody a poznámky lektora v PDF nejsou."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pokud máš LibreOffice",
+      "paragraphs": [
+        "LibreOffice Impress sám exportuje PDF přes Soubor › Exportovat jako PDF a vlastní formát čte nejlépe. GladOffice se hodí, když nemůžeš instalovat software nebo máš počítač jen s prohlížečem."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu ODP před exportem upravit?",
+      "a": "Ano. Otevře se v editoru a pokud převodník na tvém zařízení umí zapisovat ODP, příkaz Uložit zachová `.odp`."
+    },
+    {
+      "q": "Proč otevření selže se zprávou o převodníku?",
+      "a": "Otevření souborů `.odp` vyžaduje kancelářský převodník. Pokud nemůže běžet v prohlížeči nebo na tomto webu, aplikace to oznámí a nic se neotevře."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pdf",
+    "formats/odp"
+  ]
+}

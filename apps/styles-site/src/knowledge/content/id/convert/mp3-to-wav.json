@@ -1,0 +1,72 @@
+{
+  "title": "Ubah MP3 ke WAV gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah MP3 ke WAV di perangkatmu, sebagai PCM 16-bit atau 24-bit pada laju sampel MP3. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
+  "h1": "Ubah MP3 ke WAV",
+  "lead": "Jadikan MP3 sebagai WAV tanpa kompresi untuk editor, sampler, atau CD.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah MP3 ke WAV",
+    "text": "Banyak editor audio dan video, sampler, program penulis CD, dan sistem siaran meminta WAV. WAV juga lebih aman diedit dalam banyak langkah, karena tidak kehilangan detail setiap kali disimpan."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MP3 kamu",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mp3`."
+    },
+    {
+      "title": "Simpan sebagai WAV",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio WAV, 16-bit (.wav)** pada Simpan sebagai tipe, lalu simpan. Pilih **Audio WAV, 24-bit (.wav)** jika program yang kamu pakai meminta 24 bit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Suara sesuai hasil dekode MP3, tanpa ada lagi yang dihilangkan."
+    },
+    {
+      "text": "Laju sampel MP3, seperti 44.1 atau 48 kHz."
+    },
+    {
+      "text": "Kanal MP3: MP3 mono menghasilkan WAV mono, MP3 stereo menghasilkan WAV stereo."
+    },
+    {
+      "text": "Hasil editmu, dicampur dari semua trek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV sekitar tujuh kali lebih besar daripada MP3 192 kbit/s, dan sekitar sebelas kali lebih besar daripada MP3 128 kbit/s."
+    },
+    {
+      "text": "Detail yang dihilangkan enkoder MP3 tidak kembali: WAV terdengar sama dengan MP3."
+    },
+    {
+      "text": "Tag ID3 dengan judul, artis, dan gambar sampul tidak disalin ke WAV."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "16-bit atau 24-bit",
+      "paragraphs": [
+        "Simpan Sebagai menawarkan keduanya. 16-bit adalah kualitas CD dan cukup untuk suara yang berasal dari MP3. Pilih 24-bit jika program memintanya, atau jika nanti akan menerapkan efek kuat."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya membuat WAV untuk CD audio?",
+      "a": "Ya. CD audio memakai stereo 16-bit pada 44.1 kHz. Sebagian besar MP3 musik memakai 44.1 kHz, dan aplikasi Audio mempertahankan laju itu, jadi pilih **Audio WAV, 16-bit**."
+    },
+    {
+      "q": "Bagaimana jika MP3 saya tidak terbuka?",
+      "a": "Aplikasi Audio mendekode MP3 dengan browser. Jika browser tidak bisa mendekode berkas, tab menyatakan \"Browser ini tidak bisa mendekode\" beserta nama berkas. Berkas mungkin rusak atau bukan MP3 sebenarnya."
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "convert/m4a-to-wav",
+    "convert/ogg-to-wav",
+    "formats/mp3",
+    "formats/wav"
+  ]
+}

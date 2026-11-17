@@ -1,0 +1,72 @@
+{
+  "title": "MP4 kostenlos in WebM umwandeln, ohne Upload | GladOffice",
+  "description": "Codiere MP4 auf deinem Gerät als lizenzgebührenfreies WebM für deine Webseite neu. VP9, AV1 oder VP8 mit Opus-Ton. Kostenlos, ohne Upload und Konto.",
+  "h1": "MP4 in WebM umwandeln",
+  "lead": "Erstelle eine WebM-Kopie von MP4 für Webseiten oder Dienste, die WebM verlangen.",
+  "app": "video",
+  "why": {
+    "h2": "Warum MP4 in WebM umwandeln",
+    "text": "WebM verwendet nur lizenzgebührenfreie Codecs und läuft ohne Plug-ins im Browser. Webentwickler bieten oft WebM neben MP4 im Videoelement an; manche Websites und Werkzeuge akzeptieren nur WebM."
+  },
+  "steps": [
+    {
+      "title": "MP4 auswählen",
+      "text": "Klicke hier auf **Video öffnen** und wähle `.mp4`. Es öffnet und spielt in der Video-App."
+    },
+    {
+      "title": "Bei Bedarf einen Teil markieren",
+      "text": "Klicke auf **Anfang festlegen** und **Ende festlegen**, um nur einen Teil zu behalten. Kürzere Videos werden schneller codiert."
+    },
+    {
+      "title": "Als WebM speichern",
+      "text": "Wähle Datei › Speichern unter, unter Dateityp **WebM-Video (.webm)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die Bildgröße des Videos."
+    },
+    {
+      "text": "Die Dauer des Videos oder markierten Teils."
+    },
+    {
+      "text": "Ton, als Opus neu codiert, sofern der Browser dies kann."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebM unterstützt weder H.264 noch H.265. Solche Bilder werden stets neu codiert: als VP9, falls verfügbar, sonst AV1, sonst VP8. Dabei geht etwas Qualität verloren."
+    },
+    {
+      "text": "Auch AAC-Ton passt nicht in WebM. Kann dein Browser weder Opus noch Vorbis codieren, wird WebM ohne Ton geschrieben."
+    },
+    {
+      "text": "Codierung dauert: mit WebCodecs so schnell wie dein Gerät erlaubt, ohne WebCodecs so lange wie die Videowiedergabe."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welche Browser WebM schreiben",
+      "paragraphs": [
+        "Beim Öffnen prüft die Video-App, ob dein Browser VP9, VP8 oder AV1 in der Videogröße codiert, für die Prüfung höchstens 1080p. Zuerst über WebCodecs, dann über den Recorder. WebM steht nur bei Erfolg unter Speichern unter; Animiertes GIF immer."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ist WebM kleiner als MP4?",
+      "a": "Das hängt von Codec und Bitrate ab, nicht vom Container. VP9 und AV1 sind bei gleicher Qualität oft kleiner als H.264, doch erneutes Codieren verliert auch Qualität."
+    },
+    {
+      "q": "Kann ich Qualität oder Codec wählen?",
+      "a": "Nein. Die Video-App hat dafür keine Einstellung. Sie verwendet den ersten verfügbaren Codec in der Reihenfolge VP9, AV1, VP8."
+    }
+  ],
+  "related": [
+    "convert/webm-to-mp4",
+    "convert/mp4-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

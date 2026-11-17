@@ -1,0 +1,69 @@
+{
+  "title": "OGG na MP3 zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď OGG se zvukem Vorbis či Opus na MP3 na svém zařízení, stereo při 192 kbit/s. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
+  "h1": "Převod OGG na MP3",
+  "lead": "Převeď soubor Ogg Vorbis nebo Ogg Opus na MP3, které přijme každý přehrávač.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět OGG na MP3",
+    "text": "Soubory Ogg pocházejí z her, svobodného softwaru, prohlížečů a hlasových aplikací. Mnoho autorádií, starších přehrávačů a některé programy je nepřehrají, zatímco MP3 hraje téměř všude."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor OGG",
+      "text": "Na této stránce stiskni **Otevřít Audio**, zvol Soubor › Otevřít… a vyber soubor `.ogg`. Ogg Vorbis i Ogg Opus se otevřou tam, kde je prohlížeč dekóduje."
+    },
+    {
+      "title": "Ulož jako MP3",
+      "text": "Zvol Soubor › Uložit jako, v Uložit jako typ vyber **Zvuk MP3 (.mp3)** a ulož."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Celá délka zvuku."
+    },
+    {
+      "text": "Vzorkovací frekvence souboru Ogg Vorbis při 32, 44,1 nebo 48 kHz. Ogg Opus má vždy 48 kHz a na 48 kHz zůstane."
+    },
+    {
+      "text": "Stereofonní kanály."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zvuk se dekóduje a znovu zakóduje jako MP3 při 192 kbit/s: druhý ztrátový krok."
+    },
+    {
+      "text": "Komentáře Vorbis (název, interpret) se do MP3 nekopírují."
+    },
+    {
+      "text": "Monofonní soubor se změní na stereofonní MP3; soubor s více než dvěma kanály si ponechá první dva."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Uvnitř Vorbis nebo Opus",
+      "paragraphs": [
+        "Soubor `.ogg` může obsahovat zvuk Vorbis nebo Opus; aplikace Audio z první stránky souboru zjistí který a použije správnou vzorkovací frekvenci. Pro převod nemusíš vědět, o který jde."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můj soubor OGG se neotevře. Proč?",
+      "a": "Aplikace Audio dekóduje Ogg pomocí prohlížeče. Pokud ho prohlížeč nedokáže dekódovat, karta zobrazí „Tento prohlížeč nedokáže dekódovat“ a název souboru. Zkus jiný současný prohlížeč."
+    },
+    {
+      "q": "Je MP3 větší než OGG?",
+      "a": "Často ano. Ogg se obvykle kóduje při nižším datovém toku než 192 kbit/s, což je pevný tok MP3."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-wav",
+    "convert/opus-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/m4a-to-mp3",
+    "formats/ogg",
+    "formats/mp3"
+  ]
+}

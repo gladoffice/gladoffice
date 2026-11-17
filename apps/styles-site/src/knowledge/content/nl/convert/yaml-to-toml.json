@@ -1,0 +1,75 @@
+{
+  "title": "YAML gratis naar TOML omzetten, zonder upload | GladOffice",
+  "description": "Zet YAML in je browser om naar TOML-tabellen. Gratis, zonder upload. Omgang met ankers, null-waarden, datums, opmerkingen en meerdere documenten.",
+  "h1": "YAML naar TOML omzetten",
+  "lead": "Verplaats instellingen uit een YAML-bestand naar TOML, bijvoorbeeld als een tool het configuratieformaat wijzigt. Mappings worden TOML-tabellen.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom YAML naar TOML omzetten",
+    "text": "Sommige tools accepteren beide formaten en sommige projecten stappen van YAML over op TOML omdat TOML minder verrassingen heeft: inspringing verandert de betekenis niet en elke waarde heeft een expliciet type."
+  },
+  "steps": [
+    {
+      "title": "Je YAML-bestand openen",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.yaml`- of `.yml`-bestand of sleep het op het venster."
+    },
+    {
+      "title": "Opslaan als TOML",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **TOML (.toml)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "De TOML wordt als nieuw bestand geschreven; het tabblad blijft op je YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mappings als secties `[table]` en lijsten van mappings als `[[array of tables]]`."
+    },
+    {
+      "text": "Tekenreeksen, getallen, booleaanse waarden en lijsten."
+    },
+    {
+      "text": "Ankers en aliassen, opgelost: elke alias wordt een volledige kopie van de verankerde waarde."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opmerkingen gaan verloren. Voeg ze opnieuw toe met `#` in het TOML-bestand."
+    },
+    {
+      "text": "Sleutels ingesteld op `null` of `~` worden weggelaten, omdat TOML geen null heeft."
+    },
+    {
+      "text": "Datums in YAML worden als tekst gelezen en worden dus tekenreeksen tussen aanhalingstekens, geen TOML-datums."
+    },
+    {
+      "text": "In elke tabel komen gewone waarden eerst en subtabellen erna, dus sleutels kunnen van plaats veranderen."
+    },
+    {
+      "text": "Een bestand met meerdere documenten gescheiden door `---` wordt niet omgezet."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "YAML die geen TOML kan worden",
+      "paragraphs": [
+        "TOML heeft een tabel bovenaan nodig. Een YAML-bestand met bovenaan een lijst, zoals `- one` en `- two`, kan niet als TOML worden geschreven: er wordt niets opgeslagen en de statusregel toont `Niet opgeslagen als TOML: TOML vereist een object op het hoogste niveau.`"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Wat gebeurt er als mijn YAML een fout bevat?",
+      "a": "Er wordt niets geschreven. De statusregel toont `Niet opgeslagen als TOML:` met de melding van de parser en de regel."
+    }
+  ]
+}

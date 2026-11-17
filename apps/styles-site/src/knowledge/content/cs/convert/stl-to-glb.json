@@ -1,0 +1,67 @@
+{
+  "title": "STL na GLB zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď síť STL na GLB pro web, AR nebo herní engine na svém zařízení. Nejprve si model prohlédni, zachovej každý trojúhelník. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod STL na GLB",
+  "lead": "Vytvoř GLB ze souboru pro 3D tisk, aby ho mohly zobrazit webové stránky, prohlížeče AR a herní enginy.",
+  "app": "model",
+  "why": {
+    "h2": "Proč převádět STL na GLB",
+    "text": "STL je určené pro 3D tiskárny. Webové 3D prohlížeče, AR v telefonech a herní enginy načítají glTF a GLB je jeho podoba v jediném souboru. Převod umožní ukázat tisknutelnou součást na webu nebo ve scéně."
+  },
+  "steps": [
+    {
+      "title": "Vyber STL",
+      "text": "Na této stránce stiskni **Otevřít 3D model** a vyber soubor `.stl`, binární nebo textový. Otoč si ho a pod ním zkontroluj rozměry a počet trojúhelníků."
+    },
+    {
+      "title": "Ulož jako GLB",
+      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Binární 3D model glTF (.glb)** a zvol místo uložení. Karta zůstane na tvém STL."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý trojúhelník na přesně stejných souřadnicích."
+    },
+    {
+      "text": "Normály určující směr jednotlivých stěn."
+    },
+    {
+      "text": "Barvy, pokud je binární STL obsahuje, jako barvy vrcholů."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Rozměry se nepřevádějí. Čísla STL obvykle znamenají milimetry a glTF čte metry, takže součást dlouhá 120 mm bude v GLB dlouhá 120 m. V programu, který ji používá, nastav měřítko 0,001."
+    },
+    {
+      "text": "GLB dostane jednoduchý šedý materiál z prohlížeče: světle šedý, matný, viditelný z obou stran."
+    },
+    {
+      "text": "Celé STL se změní na jednu síť. STL nemá části ani názvy, které by se daly zachovat."
+    },
+    {
+      "text": "Před uložením vypni **Drátový model**: dokud je zapnutý, zapisuje se GLB jako čáry místo ploch."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Oprav měřítko tam, kde GLB používáš",
+      "paragraphs": [
+        "Aplikace 3D model zapisuje čísla beze změny. Ve webovém prohlížeči modelů, aplikaci AR nebo herním enginu nastav měřítko modelu na 0,001, pokud bylo STL v milimetrech, nebo 0,01, pokud bylo v centimetrech. Řádek rozměrů v aplikaci 3D model ukazuje čísla uložená v souboru, takže poznáš, o kterou možnost jde."
+      ]
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/stl",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Je GLB menší než STL?",
+      "a": "Oproti textovému STL ano: GLB ukládá čísla binárně. Oproti binárnímu STL je o něco větší, protože ukládá normálu pro každý vrchol trojúhelníku, zatímco STL jednu na trojúhelník."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Esporta un progetto GladOffice in JPG | GladOffice",
+  "description": "Salva un progetto .glad, volantino o post social come JPG a 1x, 2x o 3x. Più piccolo di PNG e accettato ovunque. Gratis, senza caricamenti.",
+  "h1": "Esporta un progetto in JPG",
+  "lead": "Salva un progetto `.glad` come immagine JPG, il file immagine più piccolo accettato da ogni sito e dispositivo.",
+  "app": "design",
+  "why": {
+    "h2": "Perché esportare un progetto in JPG",
+    "text": "Alcuni siti e moduli accettano solo JPG e un JPG di un progetto ricco di foto è molto più piccolo di un PNG. È adatto a volantini, poster e post con fotografie."
+  },
+  "steps": [
+    {
+      "title": "Apri il progetto",
+      "text": "Premi **Apri Grafica** su questa pagina, poi scegli File › Apri, seleziona il file e vai alla pagina desiderata."
+    },
+    {
+      "title": "Scegli JPG",
+      "text": "Premi **Esporta** e seleziona **JPG**. Imposta Qualità su 1x, 2x o 3x e Pagine su **Pagina corrente** o **Tutte**."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta** e scegli dove salvare. Una pagina produce un `.jpg`; con Pagine su **Tutte**, ogni pagina viene inserita in un unico ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Il colore, la sfumatura o l'immagine di sfondo della pagina."
+    },
+    {
+      "text": "Le dimensioni della pagina moltiplicate per 1, 2 o 3."
+    },
+    {
+      "text": "Il testo nei font di GladOffice e del dispositivo, disegnato nell'immagine."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG usa compressione con perdita: l'immagine viene scritta con qualità 0,92, difficilmente distinguibile dall'originale ma non identica."
+    },
+    {
+      "text": "JPG non ha trasparenza. Tutto ciò che la pagina lascia trasparente diventa bianco."
+    },
+    {
+      "text": "Le animazioni mostrano il loro stato finale."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso impostare la compressione JPG?",
+      "a": "Non ancora. La qualità è fissa a 0,92; i pulsanti Qualità scelgono le dimensioni dell'immagine."
+    },
+    {
+      "q": "Come riduco le dimensioni del file?",
+      "a": "Scegli Qualità 1x, che scrive la pagina nelle sue dimensioni originali. Puoi anche ridurre il progetto con File › Ridimensiona progetto prima di esportare."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

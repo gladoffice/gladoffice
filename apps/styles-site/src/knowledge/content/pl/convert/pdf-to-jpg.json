@@ -1,0 +1,71 @@
+{
+  "title": "PDF na JPG za darmo, strony na obrazy | GladOffice",
+  "description": "Zapisuj strony PDF jako JPG w 72, 150 lub 300 dpi na swoim urządzeniu. Wybierz wszystkie strony, jedną lub zakres; wiele trafi do ZIP. Bezpłatnie.",
+  "h1": "Konwersja PDF na JPG",
+  "lead": "Zamień strony PDF w obrazy JPG, które możesz opublikować, wysłać na czacie lub wstawić na slajd.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować PDF na JPG",
+    "text": "JPG otwiera się na każdym telefonie, stronie internetowej i w serwisie społecznościowym, podczas gdy wiele z nich nie wyświetla PDF. Pliki JPG są też małe, co ma znaczenie przy wysyłaniu strony w wiadomości lub e-mailu."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PDF",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, a następnie wybierz **Otwórz PDF** lub upuść plik `.pdf` w oknie."
+    },
+    {
+      "title": "Wybierz Konwertuj › Na obrazy",
+      "text": "Otworzy się okno Konwertuj na obrazy."
+    },
+    {
+      "title": "Wybierz JPEG, rozdzielczość i strony",
+      "text": "Wybierz **JPEG**, a następnie 72, 150 lub 300 dpi. W polu Strony wybierz Wszystkie, Bieżąca strona, Zaznaczone lub Zakres, np. `1-3, 5`."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Naciśnij **Eksportuj** i wybierz miejsce zapisu. Jedna strona zapisuje się jako `<name>-<page>.jpg`; kilka stron jako jeden plik ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wszystko, co widzisz na stronie: tekst, obrazy, rysunki, komentarze, stemple i wypełnione pola formularza."
+    },
+    {
+      "text": "Proporcje strony. Przy 150 dpi strona A4 ma około 1240 × 1754 pikseli."
+    },
+    {
+      "text": "Twój PDF, który pozostaje bez zmian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tekst staje się pikselami: nie można go już zaznaczać, przeszukiwać ani edytować w obrazie."
+    },
+    {
+      "text": "JPEG jest stratny. Strony zapisują się z jakością 90, co może lekko rozmyć krawędzie małego tekstu. Wybierz PNG, aby uzyskać ostry tekst."
+    },
+    {
+      "text": "Łącza i zakładki nie działają w obrazie."
+    },
+    {
+      "text": "Strony są rysowane na białym tle, ponieważ JPEG nie obsługuje przezroczystości."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jaką rozdzielczość wybrać",
+      "paragraphs": [
+        "**72 dpi** daje małe pliki do podglądu lub miniatur. **150 dpi**, wartość domyślna, zapewnia ostrość na większości ekranów i wystarcza do czatu i e-maili. **300 dpi** służy do druku i powiększania drobnego tekstu; pliki mają cztery razy więcej pikseli niż przy 150 dpi.",
+        "Aby uzyskać zdjęcia z PDF w oryginalnej jakości, użyj zamiast tego Konwertuj › Wyodrębnij obrazy. Zapisuje każdy obraz w przechowywanej postaci, bez zmiany zdjęć JPEG."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-png",
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

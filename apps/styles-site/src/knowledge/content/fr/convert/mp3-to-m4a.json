@@ -1,0 +1,59 @@
+{
+  "title": "Convertir MP3 en M4A AAC gratuitement | GladOffice",
+  "description": "Convertissez MP3 en M4A AAC à 192 kbit/s sur votre appareil, dans les navigateurs capables d’encoder AAC. Gratuit, sans envoi. Compatibilité et changements.",
+  "h1": "Convertir MP3 en M4A",
+  "lead": "Créez une copie M4A d’un MP3 pour un appareil Apple ou un logiciel exigeant l’AAC. Votre navigateur réalise l’encodage AAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir MP3 en M4A",
+    "text": "Apple Music, iTunes et certaines applications et services préfèrent l’AAC dans des M4A. M4A stocke aussi métadonnées et chapitres de manière standard. Convertir un MP3 n’améliore pas son son : faites-le seulement si M4A est nécessaire."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre MP3",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.mp3`."
+    },
+    {
+      "title": "Enregistrez au format M4A",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio M4A, AAC (.m4a)** dans Type, puis enregistrez. Si M4A manque, votre navigateur ne peut pas encoder l’AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La durée complète : une liste de montage dans le M4A demande aux lecteurs d’ignorer les échantillons de démarrage de l’encodeur."
+    },
+    {
+      "text": "Une fréquence de 44.1 ou 48 kHz ; les autres sont rééchantillonnées à 48 kHz."
+    },
+    {
+      "text": "Le mono reste mono et la stéréo reste stéréo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le MP3 est décodé puis réencodé en AAC-LC à 192 kbit/s : une deuxième compression avec perte."
+    },
+    {
+      "text": "Les métadonnées ID3 et la pochette ne sont pas copiées dans le M4A."
+    },
+    {
+      "text": "Le fichier pèse environ autant qu’un MP3 à 192 kbit/s et davantage qu’un MP3 à débit inférieur."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quels navigateurs enregistrent en M4A",
+      "paragraphs": [
+        "L’encodeur audio WebCodecs du navigateur réalise l’AAC, et Audio écrit lui-même le conteneur M4A. Firefox n’a pas d’encodeur AAC et ne propose donc pas M4A ; ailleurs, cela dépend des encodeurs du système. Audio vérifie avant de proposer le format : M4A n’apparaît dans Enregistrer sous que s’il fonctionne.",
+        "Si M4A manque, enregistrez en MP3 ou FLAC, ou ouvrez le fichier dans un autre navigateur."
+      ]
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/mp3-to-ogg",
+    "formats/mp3",
+    "formats/m4a"
+  ]
+}

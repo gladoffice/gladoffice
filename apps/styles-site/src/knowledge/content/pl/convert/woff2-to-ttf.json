@@ -1,0 +1,60 @@
+{
+  "title": "WOFF2 na TTF za darmo, zainstaluj czcionkę | GladOffice",
+  "description": "Zamień WOFF2 w TTF lub OTF do zainstalowania w Windows, macOS lub Linux. Dekodowanie w przeglądarce. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja WOFF2 na TTF",
+  "lead": "Rozpakuj internetową czcionkę WOFF2 do zawartej w niej czcionki komputerowej, aby zainstalować ją i używać w innych programach.",
+  "app": "font",
+  "why": {
+    "h2": "Po co konwertować WOFF2 na TTF",
+    "text": "Systemy operacyjne nie instalują WOFF2, a większość programów komputerowych nie może ich używać. Rozpakowanie daje czcionkę TrueType lub OpenType, którą komputer potrafi zainstalować."
+  },
+  "steps": [
+    {
+      "title": "Otwórz WOFF2",
+      "text": "Naciśnij **Otwórz Czcionkę** na tej stronie, a następnie wybierz plik `.woff2`. Wraz z nim ładuje się dekoder WOFF2 GladOffice, po czym otwiera się widok Informacje czcionki."
+    },
+    {
+      "title": "Zapisz jako TTF",
+      "text": "Wybierz Plik › Zapisz jako i **Czcionka TrueType (.ttf)**. Jeśli czcionka ma kontury CFF, dostępna jest zamiast tego **Czcionka OpenType (.otf)**."
+    },
+    {
+      "title": "Zainstaluj czcionkę",
+      "text": "Wybierz miejsce zapisu, a następnie zainstaluj zapisany plik systemowym narzędziem do czcionek."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kontury każdego glifu. Przekształcone tabele `glyf` i `loca` są odbudowywane zgodnie ze specyfikacją WOFF2."
+    },
+    {
+      "text": "Wszystkie pozostałe tabele: nazwy, licencja, kerning, funkcje OpenType, hinting i dane czcionki zmiennej."
+    },
+    {
+      "text": "Typ konturów: czcionka TrueType daje TTF, a CFF daje OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Plik jest większy, ponieważ TTF nie jest skompresowany."
+    },
+    {
+      "text": "Odbudowane tabele `glyf` i `loca` mogą różnić się bajtami od czcionki, z której utworzono WOFF2, mimo rysowania tych samych kształtów."
+    },
+    {
+      "text": "Nie można otworzyć WOFF2 używającego opcjonalnej transformacji `hmtx` lub zawierającego kolekcję czcionek."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Czy wolno mi zainstalować czcionkę internetową?",
+      "a": "To zależy od jej licencji. Wiele czcionek o otwartym kodzie na to pozwala; niektóre komercyjne licencje czcionek internetowych nie. Aplikacja Czcionka pokazuje tekst licencji w widoku Informacje."
+    }
+  ]
+}

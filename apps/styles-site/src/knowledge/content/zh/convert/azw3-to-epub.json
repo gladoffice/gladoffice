@@ -1,0 +1,77 @@
+{
+  "title": "免费将AZW3转为EPUB，无需上传或账号 | GladOffice",
+  "description": "在浏览器中将无DRM的Kindle AZW3和AZW电子书转换为EPUB。保留章节、目录、封面、图像和内嵌字体。免费，无需上传。",
+  "h1": "AZW3转EPUB",
+  "lead": "将Kindle AZW3或AZW电子书转换为其他电子阅读器使用的EPUB。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将AZW3转为EPUB",
+    "text": "AZW3是Kindle格式。如果改用Kobo、PocketBook或Tolino阅读器，或在Apple Books和图书馆App中阅读，就需要EPUB。自己制作或获得的无DRM电子书可以随你迁移。"
+  },
+  "steps": [
+    {
+      "title": "选择AZW3文件",
+      "text": "点击本页的**打开电子书**，选择`.azw3`或`.azw`文件，或将它拖放到GladOffice窗口中。"
+    },
+    {
+      "title": "另存为EPUB",
+      "text": "选择文件 › 另存为，然后选择**EPUB电子书（.epub）**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "保存EPUB。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "章节及其中的文字、样式和图像。"
+    },
+    {
+      "text": "书中的内嵌字体，AZW3可以存储，EPUB会保留。"
+    },
+    {
+      "text": "目录和章节之间的链接。"
+    },
+    {
+      "text": "封面，以及书名、作者、语言、出版商、简介和日期。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kindle内部链接和图像引用会变为普通EPUB文件路径。"
+    },
+    {
+      "text": "生成EPUB 3，并包含EPUB 2的`toc.ncx`，每章一个文件。"
+    },
+    {
+      "text": "移除脚本、表单、音频和视频。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GladOffice无法转换的电子书",
+      "list": [
+        {
+          "text": "带DRM的电子书，包括大多数Kindle商店图书：显示“此书受DRM保护，无法打开”。"
+        },
+        {
+          "text": "KFX电子书，即较新Kindle商店图书使用的格式：显示“不支持KFX电子书”。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kindle中的高亮标记会一起保留吗？",
+      "a": "不会。Kindle高亮标记存储在Kindle中，而不是电子书文件中。你在GladOffice电子书App中添加的高亮也只保存在浏览器中，不会写入转换后的文件。"
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

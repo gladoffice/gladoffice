@@ -1,0 +1,55 @@
+{
+  "title": "WebP do PNG zdarma, se zachováním průhlednosti | GladOffice",
+  "description": "Převeď WebP na PNG na svém zařízení a zachovej průhledné pozadí. Bezztrátový výstup, zdarma, bez účtu. Změny, animace a odpovědi.",
+  "h1": "Převést WebP do PNG",
+  "lead": "Převeď WebP na PNG, které zachová průhledné pozadí a nic dalšího neztratí.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převést WebP do PNG",
+    "text": "Loga, ikony a nálepky uložené z webů často přicházejí jako WebP s průhledným pozadím. PNG tuto průhlednost zachová a otevře se téměř v každém programu včetně starších obrazových editorů a kancelářských programů, které WebP nečtou."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor WebP",
+      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.webp`. Průhledné oblasti se zobrazí na šachovnici."
+    },
+    {
+      "title": "Ulož jako PNG",
+      "text": "Zvol Soubor › Uložit jako…, v **Uložit jako typ** vyber **Obrázek PNG (.png)** a zvol místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Průhlednost včetně měkkých poloprůhledných okrajů."
+    },
+    {
+      "text": "Každý pixel přesně tak, jak se dekóduje z WebP. Z bezztrátového WebP vznikne totožné PNG; ztrátové si zachová svůj vzhled."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animované WebP se otevře jen jako první snímek, takže PNG je nehybný obrázek."
+    },
+    {
+      "text": "PNG bývá větší než WebP, u fotografií často několikanásobně."
+    },
+    {
+      "text": "Metadata WebP (EXIF, XMP, barevný profil) se nekopírují."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG, nebo JPG z WebP",
+      "paragraphs": [
+        "Pro grafiku, snímky obrazovky a cokoli průhledného zvol PNG. Pro fotografie zvol JPG, které vytvoří mnohem menší soubor: viz [WebP do JPG](convert/webp-to-jpg). JPG vyplní průhledné oblasti bílou."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

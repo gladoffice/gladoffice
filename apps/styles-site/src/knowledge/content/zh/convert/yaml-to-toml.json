@@ -1,0 +1,75 @@
+{
+  "title": "免费在浏览器中将YAML转为TOML，无需上传 | GladOffice",
+  "description": "在浏览器中将YAML文件转为TOML表。免费，无需上传。了解锚点、空值、日期、注释和多文档文件的处理方式。",
+  "h1": "将YAML转为TOML",
+  "lead": "将YAML文件中的设置迁移到TOML，例如工具更改配置格式时。映射变为TOML表。",
+  "app": "text",
+  "why": {
+    "h2": "为什么要将YAML转为TOML",
+    "text": "有些工具同时接受两种格式，也有项目从YAML转用TOML，因为TOML较少产生意外：缩进不改变含义，每个值都有明确类型。"
+  },
+  "steps": [
+    {
+      "title": "打开YAML文件",
+      "text": "点击本页的**打开代码与文本**，然后选择文件 › 打开…并选取`.yaml`或`.yml`文件，或将文件拖入窗口。"
+    },
+    {
+      "title": "另存为TOML",
+      "text": "选择文件 › 另存为…，再在保存类型列表中选择**TOML（.toml）**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "TOML写入新文件；标签页仍停留在YAML。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "映射变为`[table]`区段，映射列表变为`[[array of tables]]`。"
+    },
+    {
+      "text": "字符串、数字、布尔值和列表。"
+    },
+    {
+      "text": "锚点和别名被解析：每个别名变为锚点值的完整副本。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "注释会丢失。可在TOML文件中用`#`重新添加。"
+    },
+    {
+      "text": "值为`null`或`~`的键会省略，因为TOML不支持空值。"
+    },
+    {
+      "text": "YAML中的日期作为文本读取，因此变为带引号的字符串，而非TOML日期。"
+    },
+    {
+      "text": "每个表中先写普通值，再写子表，因此键可能改变位置。"
+    },
+    {
+      "text": "含多个以`---`分隔的文档的文件不会转换。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "无法转为TOML的YAML",
+      "paragraphs": [
+        "TOML顶层必须是表。顶层为列表的YAML（例如`- one`和`- two`）无法写为TOML：不会保存任何内容，状态行显示`未保存为TOML：TOML顶层需要对象。`"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "如果YAML存在错误会怎样？",
+      "a": "不会写入任何内容。状态行显示`未保存为TOML：`及解析器消息和行号。"
+    }
+  ]
+}

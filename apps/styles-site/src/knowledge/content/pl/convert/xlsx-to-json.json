@@ -1,0 +1,78 @@
+{
+  "title": "Excel XLSX na JSON za darmo w przeglądarce | GladOffice",
+  "description": "Zapisz arkusz Excela jako tablicę rekordów JSON z kluczami z pierwszego wiersza. Wyniki formuł i liczby, bez wysyłania i konta. Instrukcja i limity.",
+  "h1": "Konwersja XLSX na JSON",
+  "lead": "Zamień arkusz skoroszytu Excela w tablicę JSON z jednym obiektem na wiersz, gotową dla aplikacji internetowej lub skryptu.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować XLSX na JSON",
+    "text": "Listy przechowywane w Excelu często trafiają do kodu: produkty, tłumaczenia, dane testowe, ustawienia. Programy odczytują JSON bezpośrednio, ale `.xlsx` wymaga biblioteki arkusza kalkulacyjnego."
+  },
+  "steps": [
+    {
+      "title": "Otwórz skoroszyt",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.xlsx` w oknie i kliknij kartę potrzebnego arkusza. JSON mieści jeden arkusz, aktywny."
+    },
+    {
+      "title": "Zapisz jako JSON",
+      "text": "Wybierz Plik › Zapisz jako… i **JSON (.json)** na liście **Zapisz jako typ**."
+    },
+    {
+      "title": "Potwierdź i zapisz",
+      "text": "Jeśli skoroszyt ma formuły, formatowanie lub inne arkusze, najpierw pojawi się pytanie: naciśnij **Zapisz jako JSON**. Następnie wybierz miejsce zapisu. JSON zostanie zapisany jako nowy plik; karta pozostanie przy skoroszycie."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden obiekt na wiersz używanego zakresu, z kluczami z tekstu pierwszego wiersza."
+    },
+    {
+      "text": "Wynik każdej formuły, także gdy arkusz pokazuje formuły zamiast wyników."
+    },
+    {
+      "text": "Liczby jako liczby JSON, a TRUE i FALSE jako `true` i `false`."
+    },
+    {
+      "text": "Tekst w dowolnym języku, zapisany jako UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zapisywany jest tylko aktywny arkusz. Formatowanie, scalone komórki, wykresy, obrazy i same formuły są pomijane."
+    },
+    {
+      "text": "Liczby są zapisywane jako wartości, a nie tak, jak pokazuje je komórka: `95.5%` staje się `0.955`, a `1,200` staje się `1200`."
+    },
+    {
+      "text": "Data jest w arkuszu liczbą, więc jest zapisywana jako ta liczba, czyli licznik dni używany przez Excel."
+    },
+    {
+      "text": "Puste komórki są pomijane w obiekcie, a pusty wiersz staje się `{}`. Pusty nagłówek otrzymuje literę kolumny, a powtórzony numer (`Name 2`)."
+    },
+    {
+      "text": "Arkusz, którego JSON przekroczyłby 64 miliony znaków, nie jest zapisywany, a aplikacja informuje, że jest za duży."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego Zapisz jako JSON nie jest gotowe dla dużego skoroszytu?",
+      "a": "Duży skoroszyt ładuje wiersze w tle. Zapis jako JSON czeka na wczytanie całego skoroszytu i informuje o tym przy wcześniejszej próbie."
+    },
+    {
+      "q": "Czy mogę edytować JSON jako tabelę i ponownie go zapisać?",
+      "a": "Tak. Otwórz plik `.json` przez Plik › Otwórz za pomocą › Arkusz kalkulacyjny; otworzy się jako arkusz, a Zapisz ponownie zapisze JSON."
+    },
+    {
+      "q": "Co oznacza okno przed zapisaniem?",
+      "a": "Ostrzega, że JSON zachowuje tylko wartości bieżącego arkusza. **Zapisz jako .xlsx** zachowuje zamiast tego skoroszyt, a **Nie pytaj ponownie** wyłącza ostrzeżenie."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

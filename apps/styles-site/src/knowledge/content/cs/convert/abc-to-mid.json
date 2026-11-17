@@ -1,0 +1,79 @@
+{
+  "title": "Převod notace ABC na MIDI zdarma v prohlížeči | GladOffice",
+  "description": "Převeď skladbu ABC na MIDI pro klávesy nebo sekvencer. Repetice a části hrají ve správném pořadí. Zdarma v prohlížeči, bez nahrávání.",
+  "h1": "Převod ABC na MIDI",
+  "lead": "Převeď skladbu zapsanou v notaci ABC na MIDI. GladOffice skladbu přečte, rozepíše její přehrání s repeticemi a částmi a zapíše soubor MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převádět ABC na MIDI",
+    "text": "ABC se snadno píše a sdílí, ale klávesy, sekvencery a cvičební aplikace přehrávají MIDI. Převod umožní slyšet skladbu v libovolném tempu nebo ji načíst do digitální zvukové pracovní stanice."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor ABC",
+      "text": "Stiskni **Otevřít Hudbu a noty** na této stránce, zvol Soubor › Otevřít… a vyber `.abc`. Otevře se první skladba v souboru."
+    },
+    {
+      "title": "Přidej doprovod, pokud jej chceš",
+      "text": "Akordové značky ve skladbě samy nezní. Aby zazněly v MIDI, přidej na kartě **Stopy** stopu Harmonická plocha nebo Basová linka."
+    },
+    {
+      "title": "Exportuj MIDI",
+      "text": "Zvol Soubor › Exportovat › MIDI…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noty, akordy v závorkách, ligatury, trioly a další nepravidelné rytmické skupiny, přírazy a lomené rytmy jako `>`."
+    },
+    {
+      "text": "Repetice, první a druhé zakončení a pořadí částí z řádku `P:` v záhlaví, rozepsané podle přehrávání."
+    },
+    {
+      "text": "Tempo z `Q:`, takt, tónina a změny uvnitř skladby."
+    },
+    {
+      "text": "Každý hlas `V:` jako vlastní stopa MIDI s nástrojem z `%%MIDI program`. Hlas na `%%MIDI channel 10` se změní na bicí stopu na kanálu 10."
+    },
+    {
+      "text": "Dynamika a akcenty jako `!f!` a `!>!` jako hodnoty síly úhozu not."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ze souboru s více skladbami se převede jen první."
+    },
+    {
+      "text": "Akordové značky jako `\"Am\"` se do MIDI nezapisují."
+    },
+    {
+      "text": "Text písně z řádků `w:` se z MIDI vynechá."
+    },
+    {
+      "text": "Hlas bez `%%MIDI program` hraje jako program 0, akustický koncertní klavír, stejně jako v přehrávačích ABC."
+    },
+    {
+      "text": "Ozdoby roll (`~`), smyky a prstoklady se vynechají a uvedou ve zprávě o převodu."
+    },
+    {
+      "text": "Bicí hlas kombinující více bicích nástrojů převezme první z nich a MIDI zapíše všechny údery na klávesu tohoto nástroje. Zpráva o převodu takové hlasy uvede."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Soubor obsahuje sbírku skladeb. Jak převedu všechny?",
+      "a": "Aplikace otevře jen první skladbu. Každou požadovanou skladbu vlož do samostatného souboru a převáděj je postupně."
+    },
+    {
+      "q": "Mohu skladbu zpomalit pro cvičení?",
+      "a": "Ano. Před exportem změň tempo v poli BPM na panelu přehrávání a MIDI dostane nové tempo."
+    }
+  ],
+  "related": [
+    "convert/abc-to-pdf",
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "formats/abc",
+    "formats/mid"
+  ]
+}

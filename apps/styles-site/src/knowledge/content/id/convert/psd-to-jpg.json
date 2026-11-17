@@ -1,0 +1,61 @@
+{
+  "title": "Ubah PSD ke JPG gratis tanpa Photoshop | GladOffice",
+  "description": "Ubah PSD Photoshop ke pratinjau JPG untuk surel atau posting di perangkatmu. Lapisan diratakan di atas putih, kualitas pilihanmu. Gratis, tanpa akun.",
+  "h1": "Ubah PSD ke JPG",
+  "lead": "Buat JPG kecil dari Photoshop untuk dikirim guna ditinjau atau diposting daring. Aplikasi Gambar membuka PSD tanpa Photoshop.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah PSD ke JPG",
+    "text": "PSD bisa berukuran ratusan megabyte dan hanya terbuka di beberapa program. JPG dari gambar jadi berukuran kecil, terbuka di ponsel atau komputer apa pun, dan biasanya diminta klien, percetakan, serta situs sosial."
+  },
+  "steps": [
+    {
+      "title": "Buka PSD",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.psd`. Lapisan, grup, dan maskernya terbuka dalam daftar lapisan."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai tipe**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Lapisan terlihat, digabung dengan opasitas, mode campuran, masker, grup, dan lapisan penyesuaiannya."
+    },
+    {
+      "text": "Edit yang kamu buat di aplikasi Gambar sebelum menyimpan, seperti pemotongan atau tambahan teks."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Area transparan menjadi putih, karena JPEG tidak memiliki transparansi. Desain berlatar bening mendapat latar putih."
+    },
+    {
+      "text": "Semua lapisan diratakan menjadi satu gambar JPEG lossy, pada kualitas pilihanmu."
+    },
+    {
+      "text": "Efek lapisan (bayangan jatuh, garis tepi, cahaya) tidak dipertahankan."
+    },
+    {
+      "text": "PSD 16-bit dan 32-bit diturunkan ke 8 bit per kanal."
+    },
+    {
+      "text": "Dokumen besar diperkecil ke 4096 piksel pada sisi panjang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Latar putih atau berwarna",
+      "paragraphs": [
+        "Aplikasi Gambar selalu menempatkan JPG di atas putih. Untuk warna latar lain, tambahkan **Lapisan baru**, pindahkan ke paling bawah, isi dengan warna, lalu simpan. Untuk latar transparan, simpan sebagai PNG: lihat [PSD ke PNG](convert/psd-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/psd",
+    "formats/jpg"
+  ]
+}

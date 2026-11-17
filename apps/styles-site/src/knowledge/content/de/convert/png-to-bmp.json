@@ -1,0 +1,61 @@
+{
+  "title": "PNG kostenlos im Browser in BMP umwandeln | GladOffice",
+  "description": "Wandle PNG auf deinem Gerät in 32-Bit-BMP-Bitmaps für Programme und Geräte um, die BMP verlangen. Verlustfrei, mit Transparenz. Kostenlos, ohne Konto.",
+  "h1": "PNG in BMP umwandeln",
+  "lead": "Erstelle eine BMP aus einer PNG, wenn ein älteres Programm, eine Maschine oder ein Gerät eine Windows-Bitmap verlangt. Die App Bild schreibt sie verlustfrei.",
+  "app": "image",
+  "why": {
+    "h2": "Warum PNG in BMP umwandeln?",
+    "text": "Manche älteren Windows-Programme und kleine Geräte mit eigenem Bildschirm lesen BMP, aber kein PNG, da BMP nicht dekomprimiert werden muss. Bei der Umwandlung bleibt jeder Pixel erhalten."
+  },
+  "steps": [
+    {
+      "title": "Die PNG öffnen",
+      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.png`-Datei."
+    },
+    {
+      "title": "Als BMP speichern",
+      "text": "Wähle Datei › Speichern unter…, unter **Dateityp** **BMP-Bild (.bmp)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeder Pixel exakt: Die BMP ist unkomprimiert und verlustfrei."
+    },
+    {
+      "text": "Transparenz, gespeichert im Alphakanal der BMP."
+    },
+    {
+      "text": "Deine Bearbeitungen, mit allen sichtbaren Ebenen zu einem Bild zusammengefügt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die BMP ist unkomprimiert und benötigt 4 Byte pro Pixel. Sie ist deshalb viel größer als die PNG: Ein Bild mit 1920 × 1080 Pixeln benötigt etwa 8 MB."
+    },
+    {
+      "text": "Die App Bild schreibt eine BMP-Variante: 32 Bit mit einem Header der Version 4. Sie schreibt keine 24-Bit-, 8-Bit- oder komprimierten BMPs."
+    },
+    {
+      "text": "Eine 16-Bit-PNG wird mit 8 Bit pro Kanal geschrieben."
+    },
+    {
+      "text": "In der PNG gespeicherter Text (Titel, Autor, Software) wird nicht übernommen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wenn ein Programm transparente Bereiche falsch anzeigt",
+      "paragraphs": [
+        "Nicht jedes Programm liest den Alphakanal einer 32-Bit-BMP. Ignoriert es ihn, zeigt es transparente Bereiche in einer anderen Farbe, oft Schwarz. Gib dem Bild in diesem Fall vor dem Speichern einen deckenden Hintergrund, etwa durch eine neue, farbig gefüllte Ebene unter dem Bild."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

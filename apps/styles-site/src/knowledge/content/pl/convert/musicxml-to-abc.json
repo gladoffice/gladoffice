@@ -1,0 +1,79 @@
+{
+  "title": "MusicXML na notację ABC za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień MusicXML lub MXL na tekst ABC do wklejania, edycji i udostępniania. Głosy, akordy, słowa i repetycje zostają. W przeglądarce.",
+  "h1": "Konwersja MusicXML na ABC",
+  "lead": "Zamień partyturę z programu nutowego na ABC, tekstowy format muzyki ludowej. GladOffice zapisuje ABC 2.1 i zgłasza elementy niemieszczące się w ABC.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować MusicXML na ABC",
+    "text": "ABC to zwykły tekst: mieści się w e-mailu, poście forum lub zbiorze melodii, można go edytować dowolnym edytorem tekstu. Wielu muzyków ludowych i serwisów melodii tak udostępnia muzykę."
+  },
+  "steps": [
+    {
+      "title": "Otwórz partyturę",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.musicxml` lub `.mxl`. Dla MusicXML z nazwą `.xml` użyj Plik › Importuj…."
+    },
+    {
+      "title": "Sprawdź partyturę",
+      "text": "Przeczytaj **Raport konwersji** i popraw potrzebne elementy na pięciolinii."
+    },
+    {
+      "title": "Eksport ABC",
+      "text": "Wybierz Plik › Eksportuj › ABC…. Drugi raport wyliczy elementy niemieszczące się w ABC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nuty, pauzy, akordy, łuki przedłużające i artykulacyjne, grupy niemiarowe i przednutki każdej partii."
+    },
+    {
+      "text": "Każda partia lub pięciolinia partii fortepianu jako głos ABC z nazwą i `%%MIDI program` instrumentu. Dodatkowe głosy pięciolinii stają się nakładkami (`&`)."
+    },
+    {
+      "text": "Znaki repetycji, pierwsza i druga volta oraz segno, coda, D.C., D.S. i Fine."
+    },
+    {
+      "text": "Symbole akordów, dynamika, widełki, artykulacja, ozdobniki, oznaczenia pedału i określenia ekspresji."
+    },
+    {
+      "text": "Słowa jako wiersze `w:`, jeden na zwrotkę."
+    },
+    {
+      "text": "Tytuł, kompozytor, metrum, tonacja i tempo oraz zmiany w partyturze."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zapis nut wynika z tonacji, więc zapis enharmoniczny, np. ges w tonacji krzyżykowej, staje się fis."
+    },
+    {
+      "text": "Siła uderzenia, tremolo, oznaczenia oktawowe i słowa drugiego głosu na tej samej pięciolinii giną, a raport je wymienia."
+    },
+    {
+      "text": "Stopniowa zmiana tempa staje się zmianą tempa na jej końcu."
+    },
+    {
+      "text": "Palcowanie, glissando i niektóre rzadsze ozdobniki są pomijane przy odczycie partytury."
+    },
+    {
+      "text": "Podziały wierszy są nowe: takty są zapisywane po cztery na wiersz, głos po głosie. Układ i czcionki pliku nie zostają."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy inne programy ABC odczytają wynik?",
+      "a": "Plik jest zgodny z ABC 2.1, z jednym utworem `X:1`. Programy obsługujące wiele głosów (`V:`) czytają partytury wieloczęściowe; prostsze odtwarzacze mogą czytać tylko pierwszy głos."
+    },
+    {
+      "q": "Jak zachować tylko melodię?",
+      "a": "Usuń inne ścieżki na karcie **Ścieżki**, wyeksportuj ABC i cofnij, aby je przywrócić."
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

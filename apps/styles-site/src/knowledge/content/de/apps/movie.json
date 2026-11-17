@@ -1,0 +1,110 @@
+{
+  "title": "Videos mit Zeitleiste, Musik und Untertiteln | GladOffice",
+  "description": "Erstelle kurze Videos aus Szenen im Browser: Animiere Text und Bilder, ergänze Musik, Effekte, Stimme und Untertitel und exportiere MP4, WebM oder GIF.",
+  "h1": "Animierte Videos mit Zeitleiste und Ton erstellen",
+  "lead": "Baue ein Video aus Szenen mit Text, Bildern, Formen und Clips, ordne deren Zeiten auf einer Zeitleiste an, ergänze Musik, Soundeffekte, deine Stimme und Untertitel und exportiere MP4 oder WebM.",
+  "fan": [
+    "webm",
+    "gif",
+    "mp4",
+    "glad",
+    "srt"
+  ],
+  "glance": [
+    {
+      "label": "Neues Video",
+      "text": "16:9 mit 1920 × 1080; außerdem 9:16, 1:1, 4:5, 4:3 und 21:9"
+    },
+    {
+      "label": "Länge",
+      "text": "Je Szene 0.5 s bis 10 Minuten, das gesamte Video höchstens 30 Minuten"
+    },
+    {
+      "label": "Videoexport",
+      "text": "MP4 oder WebM in 720p, 1080p oder der Videogröße mit 30 oder 60 Bildern pro Sekunde"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Szenen auf einer Zeitleiste",
+      "text": "Die Szenen werden nacheinander abgespielt. Ziehe am Rand einer Szene, um ihre Länge festzulegen, und ziehe die Blöcke zum Umordnen. Jedes Element hat einen Zeitbalken und erscheint so nur während eines Teils seiner Szene."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animation und Übergänge",
+      "text": "Eingangs-, Hervorhebungs-, Ausgangs- und Schleifeneffekte erscheinen als Segmente in der Zeile jedes Elements. Ziehe sie, um ihr Timing zu ändern. Szenen erhalten Übergänge, und Automatisch animieren legt das Timing einer ganzen Szene für dich fest."
+    },
+    {
+      "glyph": "music",
+      "title": "Musik, Soundeffekte und Stimme",
+      "text": "Drei Tonspuren: Musik aus der Musikbibliothek oder einer eigenen Datei, integrierte Soundeffekte und Stimme, während der Videowiedergabe vom Mikrofon aufgenommen. Jeder Clip hat Lautstärke, Ein- und Ausblendungen und eine Schleife."
+    },
+    {
+      "glyph": "captions",
+      "title": "Untertitel",
+      "text": "Füge Untertitelzeilen auf einer eigenen Spur hinzu oder importiere eine `.srt`- oder `.vtt`-Datei. Sie werden in das exportierte Video eingebrannt. **Untertiteldatei** speichert zusätzlich eine `.srt` daneben."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Video- und Audioclips",
+      "text": "Eine in einer Szene platzierte Video- oder Audiodatei wird automatisch abgespielt, solange sie sichtbar ist. Trimme sie, teile sie mit S am Abspielkopf und stelle Geschwindigkeit von 0.25× bis 4×, Lautstärke sowie Ein- und Ausblendungen ein."
+    },
+    {
+      "glyph": "play",
+      "title": "Vorschau mit Ton",
+      "text": "Die Leertaste spielt das Video ab dem Abspielkopf mit Ton ab und zeigt dieselben Bilder wie der Export."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Vorlagen mit Ton",
+      "text": "Beginne mit einer Video-Vorlage im Querformat, für Mobilgeräte oder für Storys. Ihre Musik, Soundeffekte und Untertitel werden übernommen."
+    },
+    {
+      "glyph": "file-code",
+      "title": "HTML-Kompositionen für Entwickler",
+      "text": "Exportiere eine HyperFrames-Komposition (HTML) oder ein lauffähiges Remotion-Projekt, um das Video als Code weiterzubearbeiten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Der Export mischt alle Clips, Effektklänge und Musikspuren zu einer Tonspur. Dein Browser encodiert sie: AAC in MP4, wenn möglich, sonst Opus. Kann der Browser kein Audio encodieren, wird das Video ohne Ton gespeichert, mit entsprechendem Hinweis. Ein animiertes GIF hat niemals Ton."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Höchstens 64 Audioclips mit je höchstens 50 MB."
+        },
+        {
+          "text": "Drei feste Tonspuren; Spuren lassen sich nicht hinzufügen, umbenennen oder umordnen."
+        },
+        {
+          "text": "Die Geschwindigkeit eines Clips verändert auch seine Tonhöhe. Es gibt keine Zeitdehnung."
+        },
+        {
+          "text": "Kein Chroma-Key und keine Keyframes für Eigenschaften auf der Leinwand."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ist das dieselbe App, die meine MP4-Dateien abspielt?",
+      "a": "Nein. Diese App erstellt neue Videos und speichert sie als `.glad`-Projekte. Um eine vorhandene Videodatei abzuspielen, zu schneiden oder zu konvertieren, öffne sie in [Video](apps/video), der App zur Dateiwiedergabe."
+    },
+    {
+      "q": "Kann ich hier ein MP4 öffnen und bearbeiten?",
+      "a": "Nicht als eigenständige Datei. Platziere das MP4 als Clip in einer Szene und trimme, teile oder beschleunige es dort. Der Export ist ein neues Video. Dein MP4 bleibt unverändert."
+    }
+  ],
+  "related": [
+    "apps/video",
+    "apps/design",
+    "apps/svg",
+    "apps/audio"
+  ]
+}

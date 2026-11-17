@@ -1,0 +1,67 @@
+{
+  "title": "M4A na WAV za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj M4A na nieskompresowany WAV, na urządzeniu, w oryginalnej częstotliwości próbkowania, 16/24 bity. Bezpłatnie, bez wysyłania. Apple Lossless bez strat.",
+  "h1": "Konwersja M4A na WAV",
+  "lead": "Zamień M4A z iPhone lub biblioteki muzyki na WAV akceptowany przez każdy edytor.",
+  "app": "audio",
+  "why": {
+    "h2": "Po co konwertować M4A na WAV",
+    "text": "Edytory audio i wideo, samplery i narzędzia transkrypcji często wymagają WAV. Konwersja do WAV zatrzymuje dalsze straty podczas edycji, bo WAV nie jest ponownie kodowany przy zapisie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik M4A",
+      "text": "Naciśnij **Otwórz Audio** na tej stronie, wybierz Plik › Otwórz… i wskaż plik `.m4a`."
+    },
+    {
+      "title": "Zapisz jako WAV",
+      "text": "Wybierz Plik › Zapisz jako, **Dźwięk WAV, 16-bitowy (.wav)** w polu Zapisz jako typ i zapisz. Dla 24-bitowego Apple Lossless wybierz **Dźwięk WAV, 24-bitowy (.wav)**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Zdekodowany dźwięk bez dalszego usuwania danych."
+    },
+    {
+      "text": "Częstotliwość próbkowania zapisana w pliku."
+    },
+    {
+      "text": "Mono pozostaje mono, stereo pozostaje stereo."
+    },
+    {
+      "text": "M4A Apple Lossless (ALAC) pozostaje bezstratny, jeśli przeglądarka go dekoduje."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV jest znacznie większy: około 10 MB na minutę stereo przy 44.1 kHz i 16 bitach."
+    },
+    {
+      "text": "Tytuł, wykonawca, okładka i rozdziały nie są kopiowane."
+    },
+    {
+      "text": "Szczegóły usunięte przez AAC w M4A nie wracają."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Notatki głosowe i transkrypcja",
+      "paragraphs": [
+        "Dyktafon iPhone zapisuje M4A. Wiele narzędzi transkrypcji i mowy przyjmuje WAV, a Audio zachowuje nagranie mono, więc WAV jest możliwie mały. Przed zapisem możesz też wyciąć ciszę przez Efekty › Usuń ciszę."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę konwertować M4A w Firefox?",
+      "a": "Tak. Konwersja z M4A wymaga tylko dekodowania, które obecne przeglądarki zapewniają dla AAC. Tylko zapis M4A wymaga kodera AAC, którego Firefox nie ma."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/flac-to-wav",
+    "formats/m4a",
+    "formats/wav"
+  ]
+}

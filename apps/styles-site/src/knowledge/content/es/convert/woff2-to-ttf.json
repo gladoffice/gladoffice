@@ -1,0 +1,60 @@
+{
+  "title": "Convertir WOFF2 a TTF gratis para instalar la fuente | GladOffice",
+  "description": "Recupera de WOFF2 una TTF u OTF instalable en Windows, macOS o Linux. Descodificada en tu navegador. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir WOFF2 a TTF",
+  "lead": "Descomprime una fuente web WOFF2 para obtener la fuente de escritorio interior, instalarla y usarla en otros programas.",
+  "app": "font",
+  "why": {
+    "h2": "Por qué convertir WOFF2 a TTF",
+    "text": "Los sistemas operativos no instalan WOFF2 y la mayoría de los programas de escritorio no lo usan. Descomprimirlo te da la fuente TrueType u OpenType que un ordenador instala."
+  },
+  "steps": [
+    {
+      "title": "Abre tu WOFF2",
+      "text": "Pulsa **Abrir Fuente** en esta página y selecciona el `.woff2`. Se carga el descodificador WOFF2 de GladOffice y se abre Información de la fuente."
+    },
+    {
+      "title": "Guarda como TTF",
+      "text": "Elige Archivo › Guardar como y selecciona **Fuente TrueType (.ttf)**. Si tiene contornos CFF, la opción es **Fuente OpenType (.otf)**."
+    },
+    {
+      "title": "Instala la fuente",
+      "text": "Elige dónde guardarla e instala el archivo con la herramienta de fuentes del sistema."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Los contornos de todos los glifos. Las tablas transformadas `glyf` y `loca` se reconstruyen según la especificación WOFF2."
+    },
+    {
+      "text": "Todas las demás tablas: nombres, licencia, interletraje, funciones OpenType, instrucciones de ajuste y datos de fuente variable."
+    },
+    {
+      "text": "El tipo de contorno: TrueType produce TTF y CFF produce OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El archivo es mayor porque TTF no está comprimido."
+    },
+    {
+      "text": "Las tablas `glyf` y `loca` reconstruidas pueden diferir en bytes de la fuente original del WOFF2, aunque dibujen las mismas formas."
+    },
+    {
+      "text": "No puede abrirse un WOFF2 que use la transformación opcional `hmtx` o contenga una colección de fuentes."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "¿Tengo permiso para instalar una fuente web?",
+      "a": "Depende de su licencia. Muchas fuentes de código abierto lo permiten; algunas licencias comerciales de fuentes web no. Fuente muestra el texto de licencia en Información."
+    }
+  ]
+}

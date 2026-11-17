@@ -1,0 +1,67 @@
+{
+  "title": "Tukar ODT ke DOCX percuma, LibreOffice ke Word | GladOffice",
+  "description": "Tukar fail OpenDocument Text daripada LibreOffice ke Word DOCX dalam pelayar. Tanpa muat naik, akaun atau pemasangan LibreOffice.",
+  "h1": "Tukar ODT ke DOCX",
+  "lead": "Tukar dokumen LibreOffice atau OpenOffice menjadi fail Word. Penukaran menggunakan LibreOffice yang dibina untuk WebAssembly.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa menukar ODT ke DOCX",
+    "text": "ODT ialah format lalai LibreOffice Writer. Word membuka ODT, tetapi tataletak rumit boleh berubah, dan banyak pejabat, sekolah serta borang muat naik meminta DOCX."
+  },
+  "steps": [
+    {
+      "title": "Buka fail .odt",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih Fail › Buka…, atau lepaskan fail `.odt` pada tetingkap. Penukar dokumen bermula; kali pertama ia memuat turun sekitar 35 MB dan menunjukkan kemajuannya."
+    },
+    {
+      "title": "Simpan sebagai Dokumen Word",
+      "text": "Pilih Fail › Simpan Sebagai…. Dalam **Simpan sebagai jenis**, pilih Dokumen Word (.docx), kemudian pilih tempat untuk menyimpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks, gaya, jadual, imej, pengepala dan pengaki seperti yang ditulis oleh LibreOffice ke DOCX. Penukar ialah LibreOffice yang sama yang menghasilkan kebanyakan fail ODT."
+    },
+    {
+      "text": "Suntingan anda selepas membuka fail."
+    },
+    {
+      "text": "Fail `.odt` asal, yang tidak diubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ciri khusus ODF, seperti sesetengah jenis bingkai dan medan, mungkin dipermudah kerana format Word tiada padanan tepat."
+    },
+    {
+      "text": "Penukar belum menyenaraikan apa yang tidak dibawa bersama."
+    },
+    {
+      "text": "Pemisah baris dan halaman boleh beralih kerana aplikasi Dokumen menyusun halaman sendiri dan mungkin menggunakan fon yang berbeza daripada komputer anda."
+    },
+    {
+      "text": "Makro LibreOffice Basic tidak dibawa bersama."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Teruskan mengedit dalam ODT jika mahu",
+      "paragraphs": [
+        "Anda tidak perlu menukar untuk mengedit. Aplikasi Dokumen menyimpan ODT yang dibuka kembali sebagai ODT apabila anda menekan Simpan, jadi anda boleh mengerjakan fail LibreOffice dan memulangkannya dalam format asal."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-odt",
+    "convert/doc-to-docx",
+    "convert/odt-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ],
+  "faq": [
+    {
+      "q": "Adakah DOCX dibuka dengan betul dalam Word?",
+      "a": "Ya. Fail yang disimpan ialah pakej Word biasa, dan setiap penyimpanan berakhir dengan langkah pembaikan untuk keserasian Office. Semak tataletak rumit selepas menukar."
+    }
+  ]
+}

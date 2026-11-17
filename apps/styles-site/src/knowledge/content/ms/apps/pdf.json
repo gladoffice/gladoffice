@@ -1,0 +1,102 @@
+{
+  "title": "Editor PDF percuma, luar talian, tanpa muat naik | GladOffice",
+  "description": "Edit teks PDF, isi dan tandatangani borang, gabung, pisah, mampatkan, kenali teks imbasan dan tukar ke Word, Excel atau PowerPoint. Dalam pelayar.",
+  "h1": "Edit, tandatangani dan tukar PDF tanpa memuat naiknya",
+  "lead": "**Editor PDF percuma.** Ubah teks, isi dan tandatangani borang, tambah komen, gabung dan pisah fail, kenali teks imbasan dan tukar kepada Word, Excel atau PowerPoint.",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "Membuat PDF daripada",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Edit teks dan imej",
+      "text": "Klik teks sedia ada dan ubah di tempatnya, dengan mengekalkan fon asal PDF jika fon itu mempunyai huruf yang diperlukan. Pindah dan ubah saiz imej, atau tambah teks baharu di mana-mana."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komen dan tandakan",
+      "text": "Serlah, garis bawah, garis batal, komen berpin, kotak teks, petak bual, bentuk, anak panah, pen bebas dan cop seperti Diluluskan atau Sulit."
+    },
+    {
+      "glyph": "signature",
+      "title": "Isi dan tandatangani",
+      "text": "Taip dalam medan borang atau di mana-mana pada halaman tanpa medan. Lukis atau taip tandatangan anda dan letakkannya. Tambah tandatangan digital dengan ID digital anda sendiri, sahkan dokumen dan periksa tandatangan sedia ada."
+    },
+    {
+      "glyph": "combine",
+      "title": "Gabung dan pisah",
+      "text": "**Gabungkan fail** membuat satu PDF daripada PDF, imej (termasuk HEIC, AVIF, TIFF dan PSD), Word, Excel, PowerPoint, HTML dan Markdown mengikut urutan pilihan anda. **Pisah** membahagikan PDF kepada beberapa fail; **Ekstrak** menyimpan halaman terpilih sebagai fail baharu."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Susun halaman",
+      "text": "Sisip, padam, ganti, putar, pangkas dan songsangkan halaman; ubah saiz halaman; cetak beberapa halaman setiap helaian (N-up) atau potong setiap halaman menjadi grid."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Kenali teks imbasan (OCR)",
+      "text": "Jadikan imbasan boleh dicari dan disalin. Bahasa Inggeris disertakan; 20 bahasa antara muka lain dimuat turun dari laman GladOffice sendiri kali pertama anda memilihnya."
+    },
+    {
+      "glyph": "stamp",
+      "title": "Pengepala, nombor, tera air",
+      "text": "Tambah pengepala dan pengaki, nombor halaman, penomboran Bates, tera air atau latar belakang pada setiap halaman atau julat."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Lindungi dan redaksi",
+      "text": "Tetapkan atau buang kata laluan, buang teks atau kawasan sensitif secara kekal, dan bersihkan metadata tersembunyi sebelum berkongsi."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Kecilkan fail",
+      "text": "**Mampatkan** mengecilkan PDF untuk e-mel. **Kelompok** menggunakan alat halaman pada banyak PDF serentak."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Bina borang",
+      "text": "Tambah medan teks, kotak semak, butang radio, senarai, butang dan medan tandatangan; import atau eksport data borang; ratakan borang yang diisi supaya tidak boleh diubah lagi."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Navigasi dokumen panjang",
+      "text": "Edit penanda buku, pautan dan lampiran; cari seluruh fail; baca dua halaman bersebelahan atau dengan latar halaman gelap."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Ekstrak",
+      "text": "Simpan semua imej daripada PDF (melangkau ikon kecil dan pendua), atau semua teksnya, dalam satu langkah."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah ia mengedit PDF imbasan?",
+      "a": "Imbasan ialah imej halaman, jadi pada mulanya tiada teks untuk diedit. GladOffice mengesan PDF imbasan dan menawarkan **Kenali teks**, yang menambah lapisan teks boleh dicari dan disalin. Apabila anda menukar PDF imbasan kepada Word atau PowerPoint, teks dikenal pasti secara automatik."
+    },
+    {
+      "q": "Adakah redaksi selamat?",
+      "a": "Ya. Redaksi membuang teks dan imej di bawah kotak hitam daripada fail itu sendiri, bukan sekadar menutupinya. Anda boleh menyemak dengan mencari perkataan yang dibuang dalam PDF tersimpan."
+    },
+    {
+      "q": "Adakah ia membuka PDF dilindungi kata laluan?",
+      "a": "Ya, selepas anda menaip kata laluan. Kata laluan kekal pada fail apabila disimpan."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

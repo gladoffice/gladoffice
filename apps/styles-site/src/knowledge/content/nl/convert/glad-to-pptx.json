@@ -1,0 +1,82 @@
+{
+  "title": "Presentatie naar PowerPoint PPTX exporteren | GladOffice",
+  "description": "Exporteer een .glad-presentatie als bewerkbare PowerPoint met notities, overgangen en animaties. Gratis, in je browser, zonder upload. Wat wordt overgenomen.",
+  "h1": "Een presentatie als PowerPoint exporteren",
+  "lead": "Een nieuwe presentatie in GladOffice wordt als `.glad` opgeslagen. Exporteer haar als PPTX als iemand haar in PowerPoint, Keynote of Impress moet openen.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom naar PowerPoint exporteren",
+    "text": "Collega's, klanten en congresorganisatoren vragen meestal PPTX en bijna elk presentatieprogramma opent het. Het `.glad`-bestand blijft je werkkopie die alles volledig behoudt."
+  },
+  "steps": [
+    {
+      "title": "Open je presentatie",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies Bestand › Openen en selecteer het `.glad`-bestand."
+    },
+    {
+      "title": "PowerPoint exporteren",
+      "text": "Kies Bestand › Ontwerp exporteren. Bij een presentatie opent het dialoogvenster op **PowerPoint** (Bewerkbare dia's)."
+    },
+    {
+      "title": "Sla de PPTX op",
+      "text": "Druk op **Exporteren** en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Diaformaat en -volgorde, achtergronden en tekstvakken met lettertype, grootte, kleur en stijl van elk tekstsegment."
+    },
+    {
+      "text": "Afbeeldingen met uitsnede, spiegeling en rotatie. Een SVG wordt als afbeelding opgenomen met de SVG zelf ernaast."
+    },
+    {
+      "text": "Bibliotheekvormen, lijnen met pijlpunten, groepen en links."
+    },
+    {
+      "text": "Begineffecten, overgangen, Morphing en sprekersnotities."
+    },
+    {
+      "text": "Themakleuren en lettertypen van de presentatie, zodat PowerPoints tabblad Ontwerpen hetzelfde thema toont."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Andere letterdiktes dan normaal en vet worden één van die twee. Lettertypen worden niet ingebed."
+    },
+    {
+      "text": "De typemachine-animatie wordt Wissen, optellen wordt Vervagen en aanwijs- en scrolleffecten worden weggelaten."
+    },
+    {
+      "text": "Bibliotheekvormen buiten de PowerPoint-standaardvormen worden vrije vormen. Andere afbeeldingsfilters dan helderheid en contrast worden in de afbeelding verwerkt."
+    },
+    {
+      "text": "Alles wat de export niet kan schrijven, wordt in een melding geteld en nooit stilzwijgend weggelaten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ontwerpen die geen presentaties zijn",
+      "list": [
+        {
+          "text": "Ook een ontwerp dat geen presentatie is, exporteert naar PowerPoint, met één dia per pagina. Een presentatie heeft één diaformaat, dus elke dia krijgt de grootte van de eerste pagina. Pagina's met een andere hoogte worden daarin passend gemaakt."
+        },
+        {
+          "text": "Websites en appschermen exporteren niet naar PowerPoint."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een nieuwe presentatie meteen als PPTX beginnen?",
+      "a": "Ja. Het adres `gladoffice.com/new/pptx` begint een nieuwe presentatie die de eerste keer als `.pptx` wordt opgeslagen."
+    }
+  ],
+  "related": [
+    "convert/ppsx-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-pdf",
+    "formats/glad",
+    "formats/pptx"
+  ]
+}

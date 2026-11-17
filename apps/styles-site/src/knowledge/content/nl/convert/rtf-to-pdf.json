@@ -1,0 +1,71 @@
+{
+  "title": "RTF gratis naar PDF, Rich Text naar PDF | GladOffice",
+  "description": "Maak een PDF van een Rich Text Format-bestand uit WordPad, TextEdit of een rapporttool. Werkt in je browser, behoudt lettertypen en tabellen, zonder upload.",
+  "h1": "RTF naar PDF omzetten",
+  "lead": "Zet een Rich Text Format-bestand om naar een PDF met vaste pagina's. De RTF wordt binnen je browser gelezen en de PDF wordt daar geschreven.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom RTF naar PDF omzetten",
+    "text": "RTF-bestanden komen vaak uit WordPad, TextEdit of programma's die brieven, facturen en rapporten exporteren. Elk programma toont RTF iets anders en telefoons kunnen het vaak niet openen. Een PDF ziet er overal hetzelfde uit en is klaar om te versturen of af te drukken."
+  },
+  "steps": [
+    {
+      "title": "Het .rtf-bestand openen",
+      "text": "Druk op **Document openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.rtf`-bestand op het venster. Het opent via de documentconverter, die de eerste keer ongeveer 35 MB downloadt."
+    },
+    {
+      "title": "De pagina controleren",
+      "text": "Controleer **Formaat**, **Marges** en **Afdrukstand** op het tabblad Indeling, zodat de PDF het gewenste papier krijgt, zoals A4 of Letter."
+    },
+    {
+      "title": "PDF exporteren",
+      "text": "Kies Bestand › PDF exporteren en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Lettertypen, groottes, vet, cursief, kleuren en alinea-afstanden zoals LibreOffice die uit de RTF leest."
+    },
+    {
+      "text": "Tabellen en afbeeldingen, geplaatst zoals in het paginavoorbeeld."
+    },
+    {
+      "text": "Echte, selecteerbare tekst, met elk lettertype één keer ingesloten en beperkt tot de gebruikte tekens."
+    },
+    {
+      "text": "Web- en e-maillinks."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De Document-app bepaalt regel- en pagina-einden, dus die kunnen afwijken van het programma dat de RTF schreef."
+    },
+    {
+      "text": "Ingesloten OLE-objecten in de RTF kunnen als afbeelding verschijnen of helemaal niet."
+    },
+    {
+      "text": "Lettertypen die op je apparaat ontbreken, worden met een vergelijkbaar lettertype getekend en de app vermeldt ze na de export."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere manieren",
+      "paragraphs": [
+        "Gebruik de [PDF-app](apps/pdf) en Start › Bestanden combineren om meerdere RTF-bestanden, of RTF met PDF's en afbeeldingen, te combineren. Zie [RTF naar DOCX](convert/rtf-to-docx) om ook een bewerkbare kopie in Word-formaat te bewaren."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-docx",
+    "formats/rtf"
+  ],
+  "faq": [
+    {
+      "q": "Kan ik de tekst bewerken voordat ik de PDF maak?",
+      "a": "Ja. De RTF opent als bewerkbaar document. PDF exporteren gebruikt de huidige toestand; Opslaan schrijft de RTF terug als je de wijzigingen ook daar wilt bewaren."
+    }
+  ]
+}

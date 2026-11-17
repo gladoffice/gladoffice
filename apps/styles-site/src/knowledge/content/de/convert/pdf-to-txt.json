@@ -1,0 +1,71 @@
+{
+  "title": "PDF kostenlos im Browser in Text (TXT) umwandeln | GladOffice",
+  "description": "Extrahiere auf deinem Gerät Text aus einer PDF. Speichere alle Seiten als .txt oder kopiere Text ausgewählter Seiten. Scans funktionieren nach OCR. Kostenlos.",
+  "h1": "PDF in Text umwandeln",
+  "lead": "Speichere den Text einer PDF als reine `.txt`-Datei oder kopiere ihn von ausgewählten Seiten.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum PDF in reinen Text umwandeln?",
+    "text": "Reiner Text lässt sich in jedem Editor öffnen, durchsuchen, zitieren, übersetzen oder an andere Werkzeuge weitergeben. So verwendest du die Wörter eines Berichts oder Artikels am einfachsten ohne dessen Layout weiter."
+  },
+  "steps": [
+    {
+      "title": "Deine PDF öffnen",
+      "text": "Drücke auf dieser Seite **PDF öffnen** und wähle dann **PDF öffnen**, oder ziehe die `.pdf`-Datei in das Fenster."
+    },
+    {
+      "title": "Gescannte Seiten zuerst erkennen",
+      "text": "Ist die PDF ein Scan, wähle Konvertieren › Text erkennen und die Sprache. Überspringe dies bei einer PDF, deren Text du bereits auswählen kannst."
+    },
+    {
+      "title": "Die ganze PDF als Text speichern",
+      "text": "Wähle Konvertieren › In Text und den Speicherort für `<name>.txt`."
+    },
+    {
+      "title": "Oder den Text einiger Seiten übernehmen",
+      "text": "Wähle Konvertieren › Text extrahieren, wähle die Seiten und drücke **Extrahieren**. Drücke dann **Kopieren** oder **Als .txt speichern…**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Der gesamte Text der ausgewählten Seiten in der Reihenfolge, in der die PDF ihn speichert."
+    },
+    {
+      "text": "Zeilenumbrüche innerhalb jeder Seite."
+    },
+    {
+      "text": "Zeichen jeder Sprache, da die Datei als UTF-8 gespeichert wird."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Schriften, Größen, Farben, Bilder und Links entfallen; nur die Zeichen bleiben."
+    },
+    {
+      "text": "Tabellen werden zu Textzeilen ohne Zellrahmen."
+    },
+    {
+      "text": "Seiten werden durch ein Seitenvorschubzeichen in einer eigenen Zeile getrennt. Die meisten Editoren zeigen es als kleines Symbol oder Seitenumbruch."
+    },
+    {
+      "text": "Manche PDFs speichern nicht, welchen Buchstaben eine Glyphe darstellt; ihr Text ergibt falsche Zeichen."
+    },
+    {
+      "text": "Eine gescannte Seite liefert erst Text, nachdem du Text erkennen ausgeführt hast."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Welche Sprachen kann Text erkennen lesen?",
+      "a": "Englisch ist enthalten. Die anderen Oberflächensprachen werden bei der ersten Verwendung von GladOffices eigener Website heruntergeladen."
+    }
+  ]
+}

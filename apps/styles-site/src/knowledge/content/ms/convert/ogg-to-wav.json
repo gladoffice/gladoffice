@@ -1,0 +1,64 @@
+{
+  "title": "Tukar OGG ke WAV percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar Ogg Vorbis atau Ogg Opus ke WAV tanpa mampatan pada peranti anda, 16 atau 24-bit. Percuma, tanpa muat naik atau akaun. Perubahan dan jawapan soalan.",
+  "h1": "Tukar OGG ke WAV",
+  "lead": "Nyahbungkus fail Ogg menjadi WAV yang diterima oleh setiap editor audio dan video.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa menukar OGG ke WAV",
+    "text": "Kesan bunyi dan muzik daripada permainan, pustaka bunyi percuma dan projek web sering datang sebagai Ogg. Banyak editor, pensampel dan program video menerima WAV tetapi bukan Ogg."
+  },
+  "steps": [
+    {
+      "title": "Buka fail OGG anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.ogg`."
+    },
+    {
+      "title": "Simpan sebagai WAV",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio WAV, 16-bit (.wav)** dalam Simpan sebagai jenis, dan simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bunyi seperti yang dinyahkod, tanpa apa-apa lagi dibuang."
+    },
+    {
+      "text": "Kadar sampel fail Ogg Vorbis; Ogg Opus dinyahkod pada 48 kHz."
+    },
+    {
+      "text": "Setiap saluran: mono kekal mono, dan fail bunyi keliling mengekalkan semua salurannya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV berkali-kali lebih besar, sekitar 10 MB seminit untuk stereo pada 44.1 kHz dan 16 bit."
+    },
+    {
+      "text": "Komen Vorbis (tajuk, artis) tidak disalin."
+    },
+    {
+      "text": "Perincian yang ditinggalkan oleh pengekod Ogg tidak kembali."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis dan Opus",
+      "paragraphs": [
+        "Aplikasi Audio membaca kodek yang terkandung dalam fail `.ogg` dan membukanya pada kadar yang betul: fail Vorbis pada kadarnya sendiri, seperti 44.1 kHz, fail Opus pada 48 kHz. Kedua-duanya dibuka jika pelayar anda menyahkodnya; jika tidak, tab menyatakan \"Pelayar ini tidak boleh menyahkod\" berserta nama fail."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-wav",
+    "formats/ogg",
+    "formats/wav"
+  ],
+  "faq": [
+    {
+      "q": "Patutkah saya memilih 16-bit atau 24-bit?",
+      "a": "16-bit mencukupi untuk bunyi yang dinyahkod daripada Ogg. Pilih 24-bit jika editor anda memintanya."
+    }
+  ]
+}

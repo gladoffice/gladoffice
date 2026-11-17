@@ -1,0 +1,76 @@
+{
+  "title": "Markdown do PDF zdarma, se skutečným textem | GladOffice",
+  "description": "Převeď Markdown (.md) na stránkované PDF s označitelným textem, tabulkami a odkazy na svém zařízení. Zdarma v prohlížeči, bez nahrávání a účtu.",
+  "h1": "Převést Markdown do PDF",
+  "lead": "Otevři soubor `.md` jako dokument a exportuj ho jako PDF se skutečným prohledávatelným textem.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převést Markdown do PDF",
+    "text": "Markdown je prostý text s jednoduchými značkami pro nadpisy, seznamy a odkazy. Snadno se píše, ale příjemce vidí nezpracované značky. PDF ukazuje formátovaný výsledek rozdělený na stránky a všude se tiskne stejně."
+  },
+  "steps": [
+    {
+      "title": "Otevři svůj soubor Markdown",
+      "text": "Na této stránce stiskni **Otevřít Dokument**, zvol Soubor › Otevřít… a vyber soubor `.md`. Markdown se otevře v aplikaci Kód a text, která zobrazí jeho zdroj."
+    },
+    {
+      "title": "Uprav jako dokument",
+      "text": "V pruhu nad souborem stiskni **Upravit jako dokument** nebo zvol Soubor › Otevřít v › Dokument. Soubor se znovu otevře v aplikaci Dokument."
+    },
+    {
+      "title": "Exportuj PDF",
+      "text": "Zvol Soubor › Exportovat PDF a vyber místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nadpisy, tučné písmo a kurzíva, odkazy, odrážkové, číslované a úkolové seznamy, tabulky a oddělovače."
+    },
+    {
+      "text": "Vzorce vykreslené stejně jako na obrazovce."
+    },
+    {
+      "text": "Skutečný text v PDF: můžeš ho označovat, hledat a kopírovat."
+    },
+    {
+      "text": "Webové odkazy (`http`, `https` a `mailto`) zůstanou klikací."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdown se změní na stránky rozvržené aplikací Dokument s jejími písmy a rozestupy, nikoli se vzhledem webu nebo služby pro hostování kódu."
+    },
+    {
+      "text": "Každá stránka obsahuje obrázek všeho kromě textu v rozlišení 192 dpi, takže je soubor větší než PDF obsahující jen text."
+    },
+    {
+      "text": "Z nadpisů nevzniknou záložky PDF."
+    },
+    {
+      "text": "Vzorce jsou součástí obrázku stránky, takže jejich znaky nelze prohledávat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Další způsoby vytvoření PDF z Markdownu",
+      "paragraphs": [
+        "V [aplikaci Kód a text](apps/text) vytiskne Soubor › Tisk vykreslený náhled Markdownu včetně vzorců a diagramů. Tiskový dialog prohlížeče ho může uložit jako PDF.",
+        "[Aplikace PDF](apps/pdf) také přijímá Markdown přes Domů › Sloučit soubory, což se hodí ke spojení s dalšími soubory do jediného PDF. Každou stránku vykreslí jako obrázek, takže tam text nelze označovat."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu soubory Markdown pokaždé otevírat v aplikaci Dokument?",
+      "a": "Ano. Volba v nabídce Soubor › Otevřít v se pro soubory Markdown na tomto zařízení zapamatuje."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/html-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

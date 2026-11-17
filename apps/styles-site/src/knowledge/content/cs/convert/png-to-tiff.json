@@ -1,0 +1,58 @@
+{
+  "title": "PNG do TIFF zdarma a bezztrátově v prohlížeči | GladOffice",
+  "description": "Převeď PNG na nekomprimovaný TIFF pro tisk a archivaci na svém zařízení. Bezztrátově, s průhledností, bez nahrávání a účtu. Velikost a odpovědi.",
+  "h1": "Převod PNG na TIFF",
+  "lead": "Vytvoř TIFF z PNG, když tiskárna, vydavatel nebo archiv požaduje TIFF. Aplikace Obrázek ho zapíše bezztrátově.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět PNG na TIFF",
+    "text": "Tiskárny, vydavatelé a archivy faxů i dokumentů často požadují TIFF, bezztrátový formát, který jejich nástroje čtou už desítky let. Převod z PNG zachová každý pixel, takže se cestou nic neztratí."
+  },
+  "steps": [
+    {
+      "title": "Otevři PNG",
+      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.png`."
+    },
+    {
+      "title": "Ulož jako TIFF",
+      "text": "Zvol Soubor › Uložit jako…, v poli **Uložit jako typ** vyber **Obrázek TIFF (.tif)** a zvol místo uložení. Modul TIFF se při prvním použití načte."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý pixel přesně: TIFF je nekomprimovaný a bezztrátový."
+    },
+    {
+      "text": "Průhlednost uložená jako alfa kanál."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TIFF je nekomprimovaný se 4 bajty na pixel, takže je mnohem větší než PNG. Obrázek 3000 × 2000 zabere přibližně 24 MB."
+    },
+    {
+      "text": "Soubor se zapisuje s 8 bity na kanál; 16bitové PNG se omezí na 8."
+    },
+    {
+      "text": "Vrstvy se sloučí do jednoho obrázku. Pro jejich zachování použij PSD."
+    },
+    {
+      "text": "TIFF vždy uvádí 72 dpi bez ohledu na údaj v PNG; velikost tisku nastav v tiskovém nebo sazečském programu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Barevný režim pro tisk",
+      "paragraphs": [
+        "TIFF je RGB s průhledností. Některé tiskárny chtějí CMYK; aplikace Obrázek CMYK nezapisuje, takže barvy převede tiskárna nebo tvůj sazečský program."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/tiff-to-jpg",
+    "convert/png-to-psd",
+    "formats/png",
+    "formats/tiff"
+  ]
+}

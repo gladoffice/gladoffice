@@ -1,0 +1,71 @@
+{
+  "title": "FB2 na EPUB zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď FictionBook (FB2) na EPUB na vlastním zařízení. Oddíly se stanou kapitolami, poznámky a obrázky zůstanou, kódování cyrilice je podporováno. Zdarma.",
+  "h1": "Převod FB2 na EPUB",
+  "lead": "Převeď FictionBook na EPUB, který otevřou Apple Books, Kobo a většina čtecích aplikací.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět FB2 na EPUB",
+    "text": "FB2 je běžný u ruských a východoevropských knih, ale mnoho čteček a aplikací mimo tuto oblast jej neotevře. EPUB je standard, který čtou téměř všechny."
+  },
+  "steps": [
+    {
+      "title": "Vyber FB2",
+      "text": "Stiskni **Otevřít E-knihu** na této stránce a vyber `.fb2`, nebo jej přetáhni do okna GladOffice. `.fb2.zip` je třeba nejprve rozbalit; zvládne to [aplikace Archiv](apps/archive)."
+    },
+    {
+      "title": "Ulož jako EPUB",
+      "text": "Zvol Soubor › Uložit jako a vyber **E-kniha EPUB (.epub)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "Ulož EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý oddíl nejvyšší úrovně jako vlastní kapitola s názvy, motty, básněmi a citacemi."
+    },
+    {
+      "text": "Poznámky jako samostatná kapitola a odkazy na ně."
+    },
+    {
+      "text": "Obrázky uložené v FB2 zapsané do samostatných obrazových souborů."
+    },
+    {
+      "text": "Obálka, název, autoři, jazyk a datum a anotace jako popis knihy."
+    },
+    {
+      "text": "Obsah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Text v cyrilici či jiné kódové stránce se zapíše jako UTF-8, které očekává každá čtečka EPUB."
+    },
+    {
+      "text": "FB2 nemá vlastní styly, proto EPUB dostane jednoduché výchozí styly čtečky pro názvy, motta a básně."
+    },
+    {
+      "text": "Žánry, překladatelé a historie dokumentu se nepřenášejí."
+    }
+  ],
+  "faq": [
+    {
+      "q": "FB2 jinde ukazuje podivná písmena. Bude EPUB správný?",
+      "a": "Ano, pokud FB2 v prvním řádku uvádí kódovou stránku, jak je běžné. GladOffice ji přečte a zapíše EPUB v UTF-8."
+    },
+    {
+      "q": "Mohu otevřít .fbz nebo .fb2.zip?",
+      "a": "Ne přímo. Otevři `.fb2.zip` v [aplikaci Archiv](apps/archive) a dvojklikem otevři `.fb2` uvnitř; otevře se v aplikaci E-kniha, kde jej uložíš jako EPUB. `.fbz` je také ZIP, ale GladOffice tuto příponu neotevírá: nejprve přejmenuj kopii na `.zip`."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-pdf",
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "formats/fb2",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

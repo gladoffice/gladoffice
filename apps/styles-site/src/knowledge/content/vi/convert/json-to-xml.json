@@ -1,0 +1,81 @@
+{
+  "title": "Đổi JSON sang XML miễn phí, riêng tư, không tải lên | GladOffice",
+  "description": "Chuyển JSON thành XML thụt lề trong trình duyệt. Miễn phí, không tải lên. Khóa thành phần tử, khóa @ thành thuộc tính, mảng lặp và khóa bị từ chối.",
+  "h1": "Đổi JSON sang XML",
+  "lead": "Chuyển dữ liệu JSON thành XML cho hệ thống, nguồn tin hoặc quy trình nhập chỉ đọc XML. Quy tắc cố định được mô tả bên dưới.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao đổi JSON sang XML",
+    "text": "Nhiều hệ thống doanh nghiệp, định dạng văn phòng và dịch vụ web cũ vẫn nhận XML. Chuyển đổi giúp chuẩn bị dữ liệu trong JSON rồi giao đúng dạng yêu cầu."
+  },
+  "steps": [
+    {
+      "title": "Mở JSON",
+      "text": "Bấm **Mở Mã & Văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn `.json`, hoặc thả vào cửa sổ."
+    },
+    {
+      "title": "Lưu thành XML",
+      "text": "Chọn Tệp › Lưu thành…, rồi **XML (.xml)** trong Lưu dưới dạng."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "XML được ghi thành tệp mới; thẻ vẫn ở JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi khóa thành phần tử cùng tên, đối tượng lồng thành phần tử lồng."
+    },
+    {
+      "text": "Khóa bắt đầu bằng `@` thành thuộc tính, khóa `#text` thành văn bản phần tử."
+    },
+    {
+      "text": "Mảng thành phần tử lặp một lần cho mỗi mục."
+    },
+    {
+      "text": "Số và boolean được ghi dạng chữ."
+    },
+    {
+      "text": "Ký tự như `&`, `<` được thoát thành `&amp;`, `&lt;`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Đối tượng một khóa thành phần tử gốc, trừ khi khóa chứa danh sách. Trường hợp khác được bọc trong `<root>`."
+    },
+    {
+      "text": "Mảng cấp cao nhất thành phần tử `<item>` trong `<root>`. Mảng trong mảng cũng bọc bằng `<item>`."
+    },
+    {
+      "text": "`null` thành phần tử rỗng như `<note/>`."
+    },
+    {
+      "text": "Mất kiểu dữ liệu: XML lưu `3`, `true` và `\"3\"` đều dưới dạng chữ."
+    },
+    {
+      "text": "Tệp bắt đầu bằng `<?xml version=\"1.0\" encoding=\"UTF-8\"?>`, thụt lề hai dấu cách."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khóa không thể làm tên XML",
+      "paragraphs": [
+        "Tên phần tử và thuộc tính XML không chứa dấu cách, không bắt đầu bằng chữ số, gạch nối, dấu chấm hoặc `xml`. Khóa JSON như `first name` hoặc `2024` không thể thành phần tử nên không lưu gì; thanh trạng thái báo ví dụ `Không lưu thành XML: “first name” không thể là tên XML.` Hãy đổi tên các khóa đó trước."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "XML có theo lược đồ của tôi không?",
+      "a": "Bộ chuyển đổi không biết lược đồ. Nó ghi phần tử theo thứ tự và tên JSON có, nên hãy tổ chức JSON theo lược đồ yêu cầu."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/json-to-toml",
+    "formats/json",
+    "formats/xml",
+    "apps/text"
+  ]
+}

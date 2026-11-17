@@ -1,0 +1,61 @@
+{
+  "title": "Converti JPG in AVIF gratis in qualsiasi browser | GladOffice",
+  "description": "Converti foto JPG in AVIF compatti sul tuo dispositivo, in ogni browser. Qualità a scelta, 8 bit, metadati omessi. Gratis, senza account. Passaggi e risposte.",
+  "h1": "Converti JPG in AVIF",
+  "lead": "Crea versioni AVIF delle foto per un sito veloce. GladOffice include un proprio encoder AVIF, quindi funziona in qualsiasi browser.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire JPG in AVIF",
+    "text": "AVIF produce solitamente file più piccoli di JPG e WebP a parità di aspetto, quindi le pagine ricche di foto si caricano più velocemente. I browser attuali mostrano AVIF; molti programmi desktop non lo aprono ancora, quindi conserva gli originali JPG."
+  },
+  "steps": [
+    {
+      "title": "Apri il JPG",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.jpg`."
+    },
+    {
+      "title": "Salva come AVIF",
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine AVIF (.avif)** in **Tipo file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 60, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo. Il primo salvataggio AVIF carica l'encoder; una foto grande richiede pochi secondi."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L'aspetto della foto, alla qualità AVIF scelta."
+    },
+    {
+      "text": "Le modifiche apportate, unite in una sola immagine."
+    }
+  ],
+  "changes": [
+    {
+      "text": "L'AVIF usa compressione con perdita, quindi la foto viene compressa una seconda volta."
+    },
+    {
+      "text": "Viene scritto a 8 bit per canale, la stessa profondità del JPG."
+    },
+    {
+      "text": "I dati EXIF della foto (data dello scatto, fotocamera, posizione) non vengono copiati."
+    },
+    {
+      "text": "Il salvataggio richiede più tempo di JPG o WebP. Il lavoro avviene in background, quindi la pagina non si blocca."
+    },
+    {
+      "text": "La finestra Qualità misura ogni impostazione con il vero encoder, quindi su una foto grande le dimensioni del file possono richiedere un momento per apparire."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Funziona in ogni browser",
+      "paragraphs": [
+        "GladOffice non si affida al browser per scrivere AVIF. Include un proprio encoder: la versione jSquash di libavif e libaom, compilata per WebAssembly e servita dal sito di GladOffice. Si carica solo al primo salvataggio AVIF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-avif",
+    "convert/jpg-to-webp",
+    "convert/avif-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

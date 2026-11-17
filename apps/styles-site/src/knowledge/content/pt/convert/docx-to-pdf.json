@@ -1,0 +1,82 @@
+{
+  "title": "Converta Word em PDF grátis, sem envio, offline | GladOffice",
+  "description": "Converta DOCX, DOC, ODT ou RTF em PDF no navegador. Grátis, sem envio nem conta. Mantém tamanhos de página, cabeçalhos, tabelas e links, com texto selecionável.",
+  "h1": "Converta Word em PDF",
+  "lead": "**Converta documentos.** Transforme um DOCX em um PDF com a mesma aparência em qualquer dispositivo, texto selecionável e links funcionais.",
+  "app": "doc",
+  "why": {
+    "h2": "Por que enviar um PDF em vez de um arquivo Word?",
+    "text": "Um documento Word pode ficar diferente no computador de outra pessoa: uma fonte ausente, outra versão do Word ou um app de celular muda linhas e páginas de lugar. Um PDF fixa cada página, para que um currículo, uma fatura ou um contrato chegue exatamente como você o criou. PDFs também abrem em qualquer lugar sem o Word, são mais difíceis de alterar por acidente e são o que muitos formulários de candidatura, tribunais e gráficas pedem."
+  },
+  "steps": [
+    {
+      "title": "Abra seu documento Word",
+      "text": "Pressione **Abrir Documento** nesta página e escolha **Arquivo › Abrir** ou arraste o arquivo `.docx` para a página. Ele abre diagramado em páginas como será impresso. Faça agora as últimas alterações."
+    },
+    {
+      "title": "Exporte como PDF",
+      "text": "Escolha **Arquivo › Exportar PDF**. O GladOffice diagrama cada página e grava o PDF; um documento de 40 páginas leva alguns segundos em um computador recente."
+    },
+    {
+      "title": "Salve o PDF",
+      "text": "Escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Tamanho e orientação da página**, por seção: uma seção em paisagem continua em paisagem no mesmo arquivo."
+    },
+    {
+      "text": "**Margens, colunas, cor e bordas de página**, conforme a diagramação."
+    },
+    {
+      "text": "**Cabeçalhos, rodapés e números de página**, incluindo diferenças na primeira página e nas páginas pares."
+    },
+    {
+      "text": "**Tabelas, imagens, formas e marcas-d'água.**"
+    },
+    {
+      "text": "**Equações**, renderizadas com uma fonte matemática completa."
+    },
+    {
+      "text": "**Texto real**, selecionável e pesquisável, nas fontes do documento ou em equivalentes próximos (identificados no aviso de exportação)."
+    },
+    {
+      "text": "**Links da web e de e-mail** continuam clicáveis."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Ilustrações e formas** são renderizadas em uma imagem de página de 192 dpi sob o texto real: nítidas na tela e na impressão, mas não infinitamente escaláveis."
+    },
+    {
+      "text": "**A paginação** pode diferir do Word: o próprio app Documento diagrama o documento, então um documento longo com layout incomum pode ter uma quebra de linha ou de página em outro lugar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vários documentos em um PDF",
+      "paragraphs": [
+        "Use **Combinar arquivos** no [app PDF](apps/pdf): adicione arquivos Word, PDFs, imagens, planilhas e slides, coloque-os em ordem e crie um único PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que o PDF é maior que o criado pelo Word?",
+      "a": "O GladOffice renderiza cada página como uma imagem de alta resolução (192 dpi), com o texto real sobreposto. Isso mantém a aparência da página exatamente igual ao layout na tela em qualquer navegador, mas uma página com muitas ilustrações ocupa mais espaço que um PDF puramente vetorial. Se o tamanho importar, abra o PDF no [app PDF](apps/pdf) e use **Comprimir**."
+    },
+    {
+      "q": "Minhas fontes ficarão corretas?",
+      "a": "Para fontes comuns da Microsoft, o GladOffice usa fontes gratuitas com as mesmas larguras de letras (Carlito no lugar de Calibri, por exemplo), para que linhas e páginas quebrem nos mesmos pontos. Uma fonte da qual ele não tem cópia é substituída por uma semelhante, e a exportação informa qual. No Chrome e no Edge, você pode permitir que o GladOffice use as fontes instaladas no computador."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/xlsx-to-pdf",
+    "convert/pptx-to-pdf",
+    "convert/docx-to-epub",
+    "convert/md-to-pdf",
+    "apps/pdf"
+  ]
+}

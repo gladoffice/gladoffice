@@ -1,0 +1,65 @@
+{
+  "title": "PPT gratis naar PPTX omzetten, zonder upload | GladOffice",
+  "description": "Zet oude PowerPoint 97-2003 PPT-bestanden in je browser om naar PPTX. Zonder PowerPoint, upload of account. Open de PPT en kies Opslaan als PPTX.",
+  "h1": "PPT naar PPTX omzetten",
+  "lead": "Breng een oude PowerPoint 97-2003-presentatie naar het huidige formaat. GladOffice opent de PPT met de ingebouwde converter en slaat die op als PPTX.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom PPT naar PPTX omzetten",
+    "text": "PPTX is sinds 2007 het PowerPoint-formaat. Het is een open standaard die de meeste presentatieapps goed lezen en nieuwere PowerPoint-versies openen een PPT alleen in compatibiliteitsmodus, zonder hun nieuwere functies."
+  },
+  "steps": [
+    {
+      "title": "De PPT openen",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen en selecteer het bestand. De Office-converter zet het om naar PowerPoint XML; de eerste keer wordt ongeveer 35 MB gedownload."
+    },
+    {
+      "title": "Opslaan als PPTX",
+      "text": "Kies Bestand › Opslaan als. Selecteer `.pptx` in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "Kies een map en een naam die eindigt op `.pptx`. Het tabblad bewerkt vervolgens het nieuwe bestand en latere opslag behoudt het PPTX-formaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wat de converter uit de PPT leest: dit is LibreOffice's eigen PowerPoint-import, gebouwd voor de browser."
+    },
+    {
+      "text": "Elke dia die je niet bewerkt, wordt naar de PPTX geschreven zoals de converter die heeft gemaakt, zodat diamodellen, indelingen en objecten die de editor nog niet kan bewerken behouden blijven."
+    },
+    {
+      "text": "De bestandsnaam: `deck.ppt` wordt `deck.pptx`."
+    },
+    {
+      "text": "Je oorspronkelijke `.ppt` blijft ongewijzigd."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De converter vermeldt nog niet wat niet kon worden overgenomen, dus bekijk de presentatie na het openen."
+    },
+    {
+      "text": "Als de editor iets bij benadering importeert, meldt de balk boven de dia's dat en vermeldt **Details** het per dia."
+    },
+    {
+      "text": "Opslaan als toont vóór je bevestiging een waarschuwing dat het formaat wordt omgezet."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "In plaats daarvan de PPT behouden",
+      "paragraphs": [
+        "Je hoeft niet om te zetten om te kunnen bewerken. Als de converter op je apparaat ook PPT kan schrijven, blijft de presentatie een PPT: het tabblad heet `.ppt` en Opslaan schrijft opnieuw een `.ppt`. Als die alleen PPT kan lezen, opent de presentatie als een nieuwe `.pptx`-kopie en vraagt de eerste opslag waar je die wilt bewaren."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pptx",
+    "convert/key-to-pptx",
+    "formats/ppt",
+    "formats/pptx"
+  ]
+}

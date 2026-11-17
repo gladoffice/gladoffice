@@ -1,0 +1,58 @@
+{
+  "title": "Đổi PNG sang TIFF miễn phí, không mất dữ liệu | GladOffice",
+  "description": "Đổi PNG thành TIFF không nén cho in và lưu trữ trên thiết bị. Không mất dữ liệu, giữ trong suốt, không tải lên hay tài khoản. Dung lượng và giải đáp.",
+  "h1": "Đổi PNG sang TIFF",
+  "lead": "Tạo TIFF từ PNG khi nhà in, xuất bản hoặc kho lưu trữ yêu cầu. Ứng dụng Ảnh ghi không mất dữ liệu.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi PNG sang TIFF",
+    "text": "Nhà in, nhà xuất bản, fax và kho tài liệu thường cần TIFF, định dạng không mất dữ liệu mà công cụ đã đọc hàng chục năm. Đổi từ PNG giữ mọi pixel nên không mất gì."
+  },
+  "steps": [
+    {
+      "title": "Mở PNG",
+      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
+    },
+    {
+      "title": "Lưu thành TIFF",
+      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh TIFF (.tif)** trong **Lưu dưới dạng** rồi chọn nơi lưu. Mô-đun TIFF tải lần đầu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi pixel chính xác: TIFF không nén, không mất dữ liệu."
+    },
+    {
+      "text": "Độ trong suốt lưu dạng kênh alpha."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TIFF không nén, 4 byte mỗi pixel nên lớn hơn PNG nhiều. Ảnh 3000 × 2000 thành khoảng 24 MB."
+    },
+    {
+      "text": "Tệp ghi 8 bit mỗi kênh; PNG 16-bit giảm còn 8."
+    },
+    {
+      "text": "Lớp gộp thành một ảnh. Dùng PSD để giữ lớp."
+    },
+    {
+      "text": "TIFF luôn ghi 72 dpi bất kể PNG ghi gì; đặt cỡ in trong chương trình in hoặc dàn trang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Chế độ màu cho in",
+      "paragraphs": [
+        "TIFF là RGB có độ trong suốt. Một số nhà in cần CMYK; ứng dụng Ảnh không ghi CMYK nên nhà in hoặc chương trình dàn trang sẽ đổi màu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/tiff-to-jpg",
+    "convert/png-to-psd",
+    "formats/png",
+    "formats/tiff"
+  ]
+}

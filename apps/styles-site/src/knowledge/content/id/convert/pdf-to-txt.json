@@ -1,0 +1,71 @@
+{
+  "title": "Ubah PDF ke teks (TXT) gratis di browser | GladOffice",
+  "description": "Ambil teks biasa dari PDF di perangkatmu. Simpan semua halaman sebagai .txt, atau pilih halaman dan salin teks. Halaman pindai berfungsi setelah OCR. Gratis.",
+  "h1": "Ubah PDF ke teks",
+  "lead": "Simpan kata-kata PDF sebagai `.txt` biasa, atau salin dari halaman pilihan.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa mengubah PDF ke teks biasa",
+    "text": "Teks biasa terbuka di editor apa pun dan bisa dicari, dikutip, diterjemahkan, atau dimasukkan ke alat lain. Ini cara paling sederhana memakai kembali kata-kata laporan atau artikel tanpa tata letaknya."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF kamu",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF** atau jatuhkan berkas `.pdf` ke jendela."
+    },
+    {
+      "title": "Kenali halaman pindai dahulu",
+      "text": "Jika PDF hasil pindai, pilih Konversi › Kenali teks dan pilih bahasa. Lewati untuk PDF yang teksnya sudah bisa dipilih."
+    },
+    {
+      "title": "Simpan seluruh PDF sebagai teks",
+      "text": "Pilih Konversi › Ke teks, lalu pilih lokasi penyimpanan `<name>.txt`."
+    },
+    {
+      "title": "Atau ambil teks beberapa halaman",
+      "text": "Pilih Konversi › Ekstrak teks, pilih halaman, lalu tekan **Ekstrak**. Kemudian tekan **Salin**, atau **Simpan sebagai .txt…**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Semua teks halaman pilihan, sesuai urutan penyimpanan dalam PDF."
+    },
+    {
+      "text": "Pemisah baris di dalam setiap halaman."
+    },
+    {
+      "text": "Huruf bahasa apa pun, karena berkas disimpan sebagai UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Font, ukuran, warna, gambar, dan tautan hilang; hanya karakter yang tersisa."
+    },
+    {
+      "text": "Tabel menjadi baris teks, tanpa batas sel."
+    },
+    {
+      "text": "Halaman dipisahkan dengan karakter form feed pada baris tersendiri. Sebagian besar editor menampilkannya sebagai simbol kecil atau pemisah halaman."
+    },
+    {
+      "text": "Sebagian PDF tidak mencatat huruf yang diwakili setiap glif; teksnya keluar sebagai karakter salah."
+    },
+    {
+      "text": "Halaman pindai tidak menghasilkan teks sampai kamu menjalankan Kenali teks."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Bahasa apa yang bisa dibaca Kenali teks?",
+      "a": "Bahasa Inggris disertakan, dan bahasa antarmuka lain diunduh dari situs GladOffice sendiri saat pertama dipakai."
+    }
+  ]
+}

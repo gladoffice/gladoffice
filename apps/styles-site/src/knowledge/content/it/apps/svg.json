@@ -1,0 +1,123 @@
+{
+  "title": "Editor SVG vettoriale: disegna e anima | GladOffice",
+  "description": "Disegna forme e tracciati vettoriali, animali con fotogrammi chiave, crea scheletri per personaggi ed esporta SVG, PNG, Lottie, MP4 o GIF nel browser.",
+  "h1": "Disegna e anima grafica SVG nel browser",
+  "lead": "Disegna con forme, tracciati e testo, poi animali su una timeline. Il file salvato è un normale `.svg` che ogni browser mostra e riproduce e che l'editor SVG vettoriale riapre con i fotogrammi chiave.",
+  "fan": [
+    "png",
+    "gif",
+    "svg",
+    "json",
+    "mp4"
+  ],
+  "glance": [
+    {
+      "label": "Modalità",
+      "text": "**Disegna** per la grafica, **Anima** per la timeline"
+    },
+    {
+      "label": "Nuovo disegno",
+      "text": "Una tavola bianca 800 × 600 o uno dei circa 40 esempi in File › Nuovo da modello"
+    },
+    {
+      "label": "Esporta",
+      "text": "SVG statico e animato, PNG, Lottie, dotLottie, video MP4 o WebM, GIF animata e sequenza di fotogrammi"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Forme, tracciati e testo",
+      "text": "Disegna rettangoli, ellissi, linee, poligoni, tracciati a penna e testo e raggruppali. Modifica i punti di un tracciato con lo strumento Nodo, come punti angolari, morbidi o simmetrici."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Combina forme",
+      "text": "Unione, Sottrai, Interseca ed Escludi trasformano due o più forme in un tracciato, dal menu Modifica o dai pulsanti accanto ad Allinea."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Aggancio e guide",
+      "text": "Durante spostamento o ridimensionamento, bordi e centri si agganciano alle altre forme e alla tavola, con linee guida. Tieni premuto Ctrl (⌘ su Mac) per posizionare liberamente. Visualizza › Aggancia lo disattiva."
+    },
+    {
+      "glyph": "clock",
+      "title": "Animazione con fotogrammi chiave",
+      "text": "In Anima, una modifica alla testina scrive un fotogramma chiave. Posizione, rotazione, scala, opacità, colori di riempimento e traccia, larghezza della traccia, disegno della linea e forma del tracciato possono muoversi, ciascuno con la propria curva di interpolazione."
+    },
+    {
+      "glyph": "bone",
+      "title": "Ossa per i personaggi",
+      "text": "Costruisci uno scheletro con lo strumento **Osso**, collega le parti di un personaggio alle ossa e metti in posa un braccio o una gamba trascinando il bersaglio IK."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Ripeti o riproduci una volta",
+      "text": "L'impostazione **Ripeti** decide se l'animazione del file salvato si ripete all'infinito o viene riprodotta una volta fermandosi sull'ultimo fotogramma."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Importazione ed esportazione Lottie",
+      "text": "Esporta Lottie JSON o un file `.lottie` (dotLottie) per app e siti web e importa animazioni Lottie con File › Importa Lottie…."
+    },
+    {
+      "glyph": "film",
+      "title": "Video e GIF",
+      "text": "Un'animazione si esporta come video MP4 o WebM, GIF animata o ZIP di fotogrammi PNG, disegnati fotogramma per fotogramma dalla stessa timeline che vedi."
+    },
+    {
+      "glyph": "type",
+      "title": "Testo che viaggia",
+      "text": "Un'esportazione SVG può incorporare i caratteri necessari al testo o convertirlo in contorni, così appare identico su un dispositivo senza quei caratteri."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Inserisci immagini",
+      "text": "File › Inserisci immagine…, un'immagine trascinata o incollata aggiunge una PNG, JPEG, WebP, GIF o SVG. Viene conservata dentro il disegno, così il file resta unico."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvataggio ed esportazione",
+      "paragraphs": [
+        "Salva scrive un normale `.svg`. L'animazione è CSS, quindi un browser, una pagina web o un `<img>` la riproduce senza script. Il modello interno dell'editor, con fotogrammi chiave, curve di interpolazione, nomi dei livelli e ossa, viene incluso nei metadati del file.",
+        "Se un altro programma modifica il disegno, l'editor SVG vettoriale rileva che la grafica non corrisponde più al suo modello. Legge quindi il disegno attuale e segnala se ha dovuto scartare l'animazione della timeline."
+      ]
+    },
+    {
+      "h2": "Con altre app",
+      "paragraphs": [
+        "Un disegno SVG può essere inserito in un documento [Grafica](apps/design) o [Video](apps/movie) come immagine e l'animazione viene riprodotta lì. Fai clic destro e scegli **Modifica nell'editor SVG vettoriale** per cambiarlo in una scheda propria."
+      ]
+    },
+    {
+      "h2": "Limiti",
+      "list": [
+        {
+          "text": "Una tavola per file; più tavole ed esportazione della sola selezione sono previste."
+        },
+        {
+          "text": "Le sfumature si impostano con un campo angolo; le maniglie sulla tela sono previste."
+        },
+        {
+          "text": "I riempimenti possono essere assenti, a colore uniforme o a sfumatura lineare."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché il mio SVG si apre invece in Codice e testo o Immagine?",
+      "a": "Un `.svg` si apre nell'app scelta l'ultima volta per i file SVG e nell'editor SVG vettoriale la prima volta. File › Apri con passa tra editor SVG vettoriale, [Codice e testo](apps/text) per il sorgente e [Immagine](apps/image) per i pixel."
+    },
+    {
+      "q": "Perché Video e GIF sono disattivati in Esporta?",
+      "a": "Richiedono movimento. Un disegno senza fotogrammi chiave dice \"Aggiungi un'animazione per esportare video o GIF.\" Passa ad Anima e cambia prima qualcosa in un altro punto della timeline."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/movie",
+    "apps/image"
+  ]
+}

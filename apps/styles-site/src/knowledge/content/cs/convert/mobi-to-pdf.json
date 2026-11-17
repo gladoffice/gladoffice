@@ -1,0 +1,71 @@
+{
+  "title": "MOBI do PDF zdarma, bez nahrávání, i offline | GladOffice",
+  "description": "Převeď e-knihy MOBI na PDF v prohlížeči: A5, označitelný text, každá kapitola na nové stránce, připravené k tisku. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod MOBI na PDF",
+  "lead": "Převeď e-knihu MOBI na PDF s pevnými stránkami A5, které můžeš vytisknout, sdílet nebo číst na libovolném zařízení.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět MOBI na PDF",
+    "text": "Kniha MOBI se otevře hlavně na Kindle a v aplikacích pro e-knihy. PDF se otevře v každém prohlížeči a na každém telefonu i počítači a pokaždé se vytiskne se stejnými stránkami."
+  },
+  "steps": [
+    {
+      "title": "Vyber MOBI",
+      "text": "Na této stránce stiskni **Otevřít E-knihu** a vyber soubor `.mobi`, nebo ho přetáhni do okna GladOffice."
+    },
+    {
+      "title": "Ulož jako PDF",
+      "text": "Zvol Soubor › Uložit jako a vyber **Dokument PDF (.pdf)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "Ulož PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny kapitoly v původním pořadí, každá začíná na nové stránce."
+    },
+    {
+      "text": "Text jako skutečný text, který můžeš označovat, kopírovat a hledat."
+    },
+    {
+      "text": "Obrázky uložené v MOBI, nadpisy, seznamy, tučné písmo a kurzíva."
+    },
+    {
+      "text": "Název, autoři a jazyk ve vlastnostech dokumentu PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Stránky mají formát A5, černý text na bílém pozadí a písmo Carlito bez ohledu na požadavky MOBI."
+    },
+    {
+      "text": "Pokud MOBI obsahuje i novější část KF8, rozvrhne se právě ona."
+    },
+    {
+      "text": "Každá stránka se uloží jako obrázek přibližně 192 dpi s textem nad ním, takže PDF je mnohem větší než MOBI."
+    },
+    {
+      "text": "Žádné záložky PDF ani klikací odkazy."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu knihu MOBI vytisknout?",
+      "a": "Nejprve ji převeď na PDF a potom PDF vytiskni. Stránky A5 se dobře tisknou na papír A5 nebo po dvou na list A4 či Letter."
+    },
+    {
+      "q": "Proč se moje MOBI neotevře?",
+      "a": "Knihy zakoupené v obchodě obvykle mají DRM, které GladOffice neodstraňuje; zobrazí se „Tato kniha je chráněná (DRM) a nelze ji otevřít“."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/azw3-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/mobi",
+    "formats/pdf"
+  ]
+}

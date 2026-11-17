@@ -1,0 +1,60 @@
+{
+  "title": "Convertir WOFF en TTF gratuit, sans envoi | GladOffice",
+  "description": "Extrayez d’une police web WOFF le TTF ou OTF qu’elle contient, prêt à installer. Chaque table retrouve ses octets d’origine. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir WOFF en TTF",
+  "lead": "Récupérez la police de bureau contenue dans une police web WOFF. Le navigateur décompresse chaque table et GladOffice reconstruit la police à partir de celles-ci.",
+  "app": "font",
+  "why": {
+    "h2": "Pourquoi convertir WOFF en TTF",
+    "text": "WOFF est une enveloppe pour le web : les ordinateurs ne l’installent pas et les logiciels de design ne le chargent pas. Il contient une police TrueType ou OpenType ordinaire, dont chaque table est compressée avec zlib."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre WOFF",
+      "text": "Appuyez sur **Ouvrir Police** sur cette page, puis choisissez le fichier `.woff`. Le zlib du navigateur le décompresse, et la vue Informations affiche les noms et la licence de la police."
+    },
+    {
+      "title": "Enregistrez en TTF",
+      "text": "Choisissez Fichier › Enregistrer sous puis **Police TrueType (.ttf)**, ou **Police OpenType (.otf)** si c’est le seul choix pour une police à contours CFF."
+    },
+    {
+      "title": "Enregistrez le fichier",
+      "text": "Choisissez où l’enregistrer. L’onglet reste sur le WOFF et le fichier d’origine est inchangé."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les tables de la police, décompressées pour retrouver leurs octets d’origine."
+    },
+    {
+      "text": "Le type de contours : TrueType donne un TTF, CFF un OTF."
+    },
+    {
+      "text": "Les glyphes, indications d’affichage, crénage, fonctions OpenType, noms et texte de licence."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le bloc de métadonnées WOFF et le bloc de données privées sont omis ; ils ne font pas partie de la police."
+    },
+    {
+      "text": "Les sommes de contrôle des tables et l’ajustement de somme de contrôle de `head` sont réécrits pour le fichier reconstruit."
+    },
+    {
+      "text": "Le fichier est plus gros, car les tables ne sont plus compressées."
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi mon WOFF ne s’ouvre-t-il pas ?",
+      "a": "Si une table ne retrouve pas la taille indiquée dans le WOFF après décompression, l’application signale « La police est endommagée et ne peut pas être lue. »"
+    }
+  ]
+}

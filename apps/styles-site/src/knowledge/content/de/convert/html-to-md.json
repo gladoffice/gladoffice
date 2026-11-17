@@ -1,0 +1,83 @@
+{
+  "title": "HTML kostenlos in Markdown umwandeln, ohne Abruf | GladOffice",
+  "description": "Wandle HTML in Markdown um: Überschriften, Listen, Links und Tabellen bleiben, Stile und Skripte entfallen. Kostenlos im Browser, ohne externe Abrufe.",
+  "h1": "HTML in Markdown umwandeln",
+  "lead": "Wandle eine gespeicherte Webseite oder einen HTML-Export in Markdown für Notizen, Dokumentation oder statische Websites um. Skripte laufen nie; referenzierte Inhalte werden nicht abgerufen.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum HTML in Markdown umwandeln",
+    "text": "HTML-Exporte von Webseiten, Wikis und Inhaltssystemen enthalten viel Markup. Markdown erhält Text und Struktur in einer von Hand lesbaren und bearbeitbaren Form für Dokumentationswerkzeuge und Generatoren statischer Websites."
+  },
+  "steps": [
+    {
+      "title": "HTML-Datei öffnen",
+      "text": "Ziehe `.html` auf das GladOffice-Fenster oder wähle Datei › Öffnen…. Die Datei öffnet sich in Code & Text mit ihrem Quelltext."
+    },
+    {
+      "title": "In der Dokument-App öffnen",
+      "text": "Wähle Datei › Öffnen mit › Dokument. Die Seite öffnet sich erneut als Dokument."
+    },
+    {
+      "title": "Als Markdown speichern",
+      "text": "Wähle Datei › Speichern unter… und **Markdown (.md)** in der Dateitypliste."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Markdown wird als neue Datei geschrieben; der Tab bleibt beim HTML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Überschriften, Absätze, Fett- und Kursivschrift sowie Inlinecode."
+    },
+    {
+      "text": "Listen, Zitate, Codeblöcke und Tabellen."
+    },
+    {
+      "text": "Links mit ihren Adressen."
+    },
+    {
+      "text": "Bilder, die als `data:`-Adressen in der Seite gespeichert sind."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Stile entfallen: `<style>`-Elemente, verknüpfte Stylesheets sowie `style`- und `class`-Attribute."
+    },
+    {
+      "text": "Skripte, Frames, Formulare, Schaltflächen, Video, Audio, Canvas und Inline-SVG werden entfernt."
+    },
+    {
+      "text": "Über Pfad oder Webadresse verknüpfte Bilder werden zu Alternativtext. Nichts wird heruntergeladen."
+    },
+    {
+      "text": "CSS-Layouts wie Spalten, Karten und Farben werden zu einfachem Text in Lesereihenfolge."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tabellen mit verbundenen Zellen",
+      "paragraphs": [
+        "Markdown-Tabellen haben keine verbundenen Zellen. Seiten mit `colspan` oder `rowspan` öffnen sich nicht in der Dokument-App und lassen sich so nicht umwandeln. Entferne verbundene Zellen zuerst in Code & Text oder teile die Tabelle in einfachere Tabellen auf."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich eine Webseite über ihre Adresse umwandeln?",
+      "a": "Nein. Speichere sie zuerst im Browser als `.html`-Datei und öffne diese."
+    },
+    {
+      "q": "Warum öffnet meine HTML-Datei nicht in der Dokument-App?",
+      "a": "Meist liegt es an verbundenen Tabellenzellen, die Markdown nicht darstellen kann. Sehr große oder stark verschachtelte Seiten werden ebenfalls abgewiesen."
+    }
+  ],
+  "related": [
+    "convert/md-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/md",
+    "apps/doc",
+    "apps/text"
+  ]
+}

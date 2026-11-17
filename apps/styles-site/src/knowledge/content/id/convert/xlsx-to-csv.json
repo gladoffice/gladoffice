@@ -1,0 +1,86 @@
+{
+  "title": "Konversi XLSX ke CSV gratis di browser tanpa unggah | GladOffice",
+  "description": "Ekspor lembar Excel ke CSV di perangkatmu. UTF-8 yang dapat dibaca Excel, nilai sesuai tampilan, tanpa unggah atau akun. Langkah, batas, dan jawaban.",
+  "h1": "Konversi XLSX ke CSV",
+  "lead": "Ubah lembar buku kerja Excel menjadi berkas CSV yang dapat diimpor basis data, alat pengiriman surat, dan skrip.",
+  "app": "sheet",
+  "why": {
+    "h2": "Alasan mengonversi XLSX ke CSV",
+    "text": "Banyak sistem hanya mengimpor data sebagai CSV: basis data, toko daring, milis, alat perbankan dan akuntansi, serta kebanyakan bahasa pemrograman. CSV berupa teks biasa, sehingga program apa pun dapat membacanya, tetapi hanya memuat satu tabel nilai dan tidak ada yang lain."
+  },
+  "steps": [
+    {
+      "title": "Buka buku kerja kamu",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.xlsx` ke jendela."
+    },
+    {
+      "title": "Pilih lembar",
+      "text": "Klik tab lembar yang kamu inginkan. Berkas CSV menampung satu lembar, dan ekspor mengambil lembar yang aktif."
+    },
+    {
+      "title": "Ekspor CSV",
+      "text": "Pilih Berkas › Ekspor CSV… lalu pilih lokasi untuk menyimpan `<workbook name>.csv`. Buku kerja tetap terbuka sebagai `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap nilai sesuai tampilan lembar, dengan format angkanya diterapkan: tanggal, mata uang, dan persentase terbaca seperti di layar."
+    },
+    {
+      "text": "Hasil setiap rumus, termasuk saat lembar menampilkan rumus alih-alih hasil."
+    },
+    {
+      "text": "Teks dalam bahasa apa pun: berkas berupa UTF-8 dengan penanda urutan byte, sehingga Excel membacanya dengan benar."
+    },
+    {
+      "text": "Koma, tanda kutip, dan pergantian baris dalam sel: kolom tersebut diapit tanda kutip seperti yang dilakukan Excel."
+    },
+    {
+      "text": "Buku kerja itu sendiri, yang tidak diubah oleh ekspor."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lembar aktif yang diekspor. Jika ada lebih dari satu lembar, pesan status menyebut lembar yang ditulis."
+    },
+    {
+      "text": "Rumus menjadi hasilnya, dan pemformatan, sel gabungan, bagan, serta gambar tidak disertakan."
+    },
+    {
+      "text": "Pemisah selalu koma, dan baris diakhiri dengan akhir baris Windows (CRLF)."
+    },
+    {
+      "text": "Lembar dengan teks melebihi 64 juta karakter terlalu besar untuk diekspor, dan aplikasi memberitahukannya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ekspor CSV atau Simpan Sebagai",
+      "paragraphs": [
+        "Berkas › Ekspor CSV… menulis salinan dan membiarkan `.xlsx` tetap terbuka, agar kamu dapat melanjutkan pengeditan buku kerja. Fitur ini tidak menanyakan kehilangan rumus terlebih dahulu, karena item menu sudah menyebut CSV.",
+        "Berkas yang dibuka sebagai `.csv` berbeda: Simpan kembali menulis CSV, dan aplikasi memperingatkan jika buku kerja telah memuat lebih dari sekadar nilai. Lihat [CSV ke XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mendapatkan CSV dengan titik koma, bukan koma?",
+      "a": "Ekspor CSV selalu menggunakan koma. Program yang mengharapkan titik koma biasanya dapat diberi tahu pemisahnya saat mengimpor. Jika tab cocok, gunakan Berkas › Ekspor TSV…."
+    },
+    {
+      "q": "Mengapa tanggal atau angka saya terlihat berbeda dalam CSV?",
+      "a": "Seharusnya tampilannya sama seperti di layar, karena ekspor menulis teks yang ditampilkan. Nilai yang ditampilkan sebagai `1,234.50` ditulis sebagai `\"1,234.50\"`. Atur format angka biasa terlebih dahulu jika program lain memerlukan angka mentah."
+    },
+    {
+      "q": "Mengapa Ekspor CSV belum siap pada buku kerja besar?",
+      "a": "Buku kerja besar memuat barisnya di latar belakang. Ekspor menunggu sampai seluruh buku kerja dimuat dan memberitahukannya jika kamu mencoba lebih awal."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

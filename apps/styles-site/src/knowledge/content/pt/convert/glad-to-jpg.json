@@ -1,0 +1,64 @@
+{
+  "title": "Exporte um design GladOffice para JPG nítido | GladOffice",
+  "description": "Salve um design .glad, folheto ou publicação social como JPG a 1x, 2x ou 3x o tamanho. Menor que PNG e aceito em qualquer lugar. Grátis, sem envio.",
+  "h1": "Exporte um design como JPG",
+  "lead": "Salve um design `.glad` como imagem JPG, o menor arquivo de imagem que todos os sites e dispositivos aceitam.",
+  "app": "design",
+  "why": {
+    "h2": "Por que exportar um design como JPG",
+    "text": "Alguns sites e formulários só aceitam JPG, e um JPG de um design com muitas fotos é muito menor que um PNG. Ele serve para folhetos, cartazes e publicações com fotografias."
+  },
+  "steps": [
+    {
+      "title": "Abra seu design",
+      "text": "Pressione **Abrir Design** nesta página, escolha Arquivo › Abrir e selecione o arquivo; depois vá à página desejada."
+    },
+    {
+      "title": "Escolha JPG",
+      "text": "Pressione **Exportar** e selecione **JPG**. Defina Qualidade como 1x, 2x ou 3x e Páginas como **Página atual** ou **Todas**."
+    },
+    {
+      "title": "Exporte",
+      "text": "Pressione **Exportar** e escolha onde salvar. Uma página gera um `.jpg`; com Páginas definido como **Todas**, todas as páginas entram em um único ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A cor, o gradiente ou a imagem de fundo da própria página."
+    },
+    {
+      "text": "O tamanho da página multiplicado por 1, 2 ou 3."
+    },
+    {
+      "text": "Texto nas fontes do GladOffice e do dispositivo, renderizado na imagem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG tem perdas: a imagem é gravada com qualidade 0.92, difícil de distinguir do original, mas não idêntica."
+    },
+    {
+      "text": "JPG não tem transparência. Tudo que a página deixa transparente fica branco."
+    },
+    {
+      "text": "Animações mostram seu estado final."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso definir a compressão JPG?",
+      "a": "Ainda não. A qualidade é fixa em 0.92; os botões de Qualidade escolhem o tamanho da imagem."
+    },
+    {
+      "q": "Como reduzo o arquivo?",
+      "a": "Escolha Qualidade 1x, que grava a página no tamanho próprio. Você também pode reduzir o design com Arquivo › Redimensionar design antes de exportar."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

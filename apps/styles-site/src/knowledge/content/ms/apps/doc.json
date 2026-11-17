@@ -1,0 +1,113 @@
+{
+  "title": "Editor dokumen Word percuma, tanpa muat naik | GladOffice",
+  "description": "Tulis dan edit dokumen Word dalam pelayar. Buka DOCX, DOC, ODT dan RTF, jejaki perubahan dan eksport PDF, HTML atau EPUB. Tanpa muat naik atau akaun.",
+  "h1": "Tulis dan edit dokumen Word dalam pelayar",
+  "lead": "Buka fail DOCX, DOC, ODT dan RTF, edit dengan komen dan perubahan dijejaki, kemudian eksport PDF, halaman web dan e-buku.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "Turut menyimpan sebagai",
+      "text": "`txt`, `md` dan `html` melalui Fail › Simpan Sebagai…, yang hanya mengekalkan teks dan struktur asas"
+    },
+    {
+      "label": "Format lama",
+      "text": "`doc`, `odt` dan `rtf` melalui penukar dokumen, kira-kira 35 MB, dimuat turun kali pertama anda membuka atau menyimpan fail tersebut dan disimpan untuk penggunaan luar talian"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Buka dan simpan fail Word",
+      "text": "DOCX, DOCM, DOTX dan DOTM dibuka dan disimpan dalam format asal. Bahagian fail yang tidak anda sentuh ditulis semula tanpa perubahan, dan setiap simpanan diakhiri dengan langkah pembaikan untuk keserasian Office."
+    },
+    {
+      "glyph": "history",
+      "title": "Word lama, OpenDocument dan RTF",
+      "text": "Fail DOC, ODT dan RTF dibuka dan disimpan semula dalam format asal. Fail › Simpan Sebagai… menukar antara format itu dan DOCX; DOC, ODT dan RTF hanya disenaraikan apabila penukar boleh berjalan dalam pelayar anda."
+    },
+    {
+      "glyph": "download",
+      "title": "Eksport PDF, imej, halaman web dan e-buku",
+      "text": "Fail › Eksport PDF menulis PDF dengan teks sebenar yang boleh dipilih. Eksport Halaman sebagai Imej… menulis satu PNG setiap halaman, manakala Fail › Eksport menghasilkan halaman HTML, folder laman web atau buku EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komen, perubahan dijejaki dan Bandingkan",
+      "text": "Tambah komen dan balas, rekod suntingan dengan Jejak Perubahan, kemudian terima atau tolak satu demi satu atau serentak. Bandingkan menunjukkan perbezaan dengan dokumen lain, perenggan demi perenggan."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Rujukan",
+      "text": "Sisipkan jadual kandungan daripada tajuk anda, nota kaki, nota hujung, kapsyen, petikan dengan bibliografi dan indeks."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Tataletak halaman",
+      "text": "Seksyen boleh mempunyai saiz kertas dan orientasi sendiri. Lajur, pengepala dan pengaki dengan nombor halaman, warna halaman, sempadan dan tera air dipaparkan seperti cetakan."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Persamaan",
+      "text": "Sisipkan dan edit persamaan. Ia dilukis dengan Cambria Math jika tersedia pada peranti anda, atau STIX Two Math, fon matematik yang disediakan sendiri oleh GladOffice."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Fail dilindungi kata laluan",
+      "text": "Fail DOCX, DOCM, DOTX dan DOTM yang disulitkan oleh Word 2007 atau lebih baharu atau oleh LibreOffice dinyahsulit dalam pelayar selepas anda menaip kata laluan, dan mengekalkannya apabila disimpan. Skim penyulitan lain ditolak."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Makro dikekalkan, tidak pernah dijalankan",
+      "text": "Makro dalam fail DOCM atau DOTM dikekalkan sebagai data dan disimpan semula, tetapi tidak pernah dijalankan. Menyimpan sebagai DOCX membuangnya dan dialog Simpan Sebagai memberitahu anda dahulu."
+    },
+    {
+      "glyph": "type",
+      "title": "Fon pada setiap komputer",
+      "text": "Fon GladOffice kelihatan sama di mana-mana, dan fon yang dipasang pada peranti anda turut disenaraikan."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML dan teks sebagai dokumen",
+      "text": "Buka fail Markdown, HTML atau teks biasa melalui Fail › Buka dengan › Dokumen untuk mengeditnya seperti dokumen Word. Simpan menulis fail semula dalam format asal; halaman HTML menjadi HTML semantik yang ringkas."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Penulisan dan terjemahan AI",
+      "text": "Selepas anda menambah penyedia AI, pembantu menulis dan menterjemah dalam dokumen. Suntingan AI boleh dibuat asal seperti suntingan anda sendiri."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka fail Word",
+      "paragraphs": [
+        "Aplikasi Dokumen menyusun halaman sendiri dalam pelayar. Pemisah halaman boleh berada di tempat berbeza berbanding Word, paling kerap apabila fon yang dinyatakan dokumen tiada pada peranti anda.",
+        "Calibri, Cambria dan fon Office lain yang tiada dipaparkan dengan fon pengganti yang sama lebar."
+      ]
+    },
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "paragraphs": [
+        "Fail › Eksport PDF dan Cetak menulis halaman tepat seperti Pratonton Halaman. Dokumen 38 halaman dieksport ke PDF dalam kira-kira lima saat pada komputer yang tidak sibuk."
+      ]
+    },
+    {
+      "h2": "Had",
+      "paragraphs": [
+        "Dokumen yang sangat besar dibuka dalam Mod Baca; tekan Esc untuk mengeditnya. Dalam dokumen besar, ejaan tidak diperiksa semasa anda menaip sehingga anda menghidupkannya melalui Semak › Ejaan."
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

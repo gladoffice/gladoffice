@@ -1,0 +1,64 @@
+{
+  "title": "Convertir OGG a WAV gratis, sin subir archivos | GladOffice",
+  "description": "Convierte Ogg Vorbis u Ogg Opus a WAV sin compresión en tu dispositivo, de 16 o 24 bits. Gratis, sin subir archivos ni cuenta. Cambios y respuestas.",
+  "h1": "Convertir OGG a WAV",
+  "lead": "Descomprime un Ogg en un WAV que acepte cualquier editor de audio o vídeo.",
+  "app": "audio",
+  "why": {
+    "h2": "Por qué convertir OGG a WAV",
+    "text": "Los efectos y la música de juegos, bibliotecas de sonido gratuitas y proyectos web suelen venir como Ogg. Muchos editores, muestreadores y programas de vídeo aceptan WAV pero no Ogg."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo OGG",
+      "text": "Pulsa **Abrir Audio** en esta página, elige Archivo › Abrir… y selecciona el `.ogg`."
+    },
+    {
+      "title": "Guarda como WAV",
+      "text": "Elige Archivo › Guardar como, selecciona **Audio WAV, 16 bits (.wav)** en Tipo y guarda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "El sonido tal como se descodifica, sin eliminar nada más."
+    },
+    {
+      "text": "La frecuencia de muestreo de Ogg Vorbis; Ogg Opus se descodifica a 48 kHz."
+    },
+    {
+      "text": "Todos los canales: mono sigue mono y un archivo envolvente conserva todos sus canales."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El WAV es varias veces mayor, unos 10 MB por minuto para estéreo a 44.1 kHz y 16 bits."
+    },
+    {
+      "text": "No se copian los comentarios Vorbis (título, artista)."
+    },
+    {
+      "text": "El detalle omitido por el codificador Ogg no se recupera."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis y Opus",
+      "paragraphs": [
+        "Audio lee qué códec contiene un `.ogg` y lo abre con la frecuencia correcta: Vorbis a su propia frecuencia, como 44.1 kHz, y Opus a 48 kHz. Ambos se abren si tu navegador los descodifica; si no, la pestaña indica «Este navegador no puede descodificar» junto al nombre."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-wav",
+    "formats/ogg",
+    "formats/wav"
+  ],
+  "faq": [
+    {
+      "q": "¿Elijo 16 o 24 bits?",
+      "a": "16 bits bastan para sonido descodificado de Ogg. Elige 24 bits si tu editor lo pide."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Converta Markdown em Word DOCX grátis, com equações | GladOffice",
+  "description": "Transforme Markdown em documento Word no navegador. Títulos, tabelas, código, fórmulas LaTeX e diagramas Mermaid são transferidos. Sem envio.",
+  "h1": "Converta Markdown em DOCX",
+  "lead": "Transforme um arquivo Markdown em documento Word com títulos, tabelas e equações reais.",
+  "app": "text",
+  "why": {
+    "h2": "Por que converter Markdown em DOCX",
+    "text": "Markdown é rápido de escrever e é o formato de arquivos README, notas e muitas respostas de IA. Leitores fora de equipes de software, revisores que controlam alterações e muitos formulários de envio esperam um documento Word."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo Markdown",
+      "text": "Pressione **Abrir Código e texto** nesta página e escolha Arquivo › Abrir… ou arraste o arquivo `.md` para a janela. Você também pode colar Markdown em um novo documento."
+    },
+    {
+      "title": "Exporte como Word",
+      "text": "Escolha Arquivo › Exportar como Word… e selecione onde salvar o `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Títulos como títulos do Word, níveis 1 a 6."
+    },
+    {
+      "text": "Listas com marcadores, numeradas e de tarefas, citações em bloco no estilo Citação do Word e tabelas."
+    },
+    {
+      "text": "Blocos de código em fonte monoespaçada sobre fundo sombreado."
+    },
+    {
+      "text": "Fórmulas LaTeX em linha e em destaque como equações Word editáveis."
+    },
+    {
+      "text": "Diagramas Mermaid e WaveDrom como imagens, renderizados como na prévia."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Imagens vinculadas por endereço viram texto alternativo; só imagens armazenadas no arquivo como dados são incorporadas. Nada é buscado."
+    },
+    {
+      "text": "Uma fórmula que o conversor não consegue ler mantém o código LaTeX como texto."
+    },
+    {
+      "text": "Caixas de listas de tarefas viram os caracteres ☐ e ☑, não caixas clicáveis."
+    },
+    {
+      "text": "Um diagrama que não pode ser renderizado continua bloco de código."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Edite como documento primeiro",
+      "paragraphs": [
+        "Para mudar o layout antes de salvar um arquivo Word, abra o Markdown com Arquivo › Abrir com › Documento. O [app Documento](apps/doc) o mostra como documento formatado; Arquivo › Salvar como… › Documento do Word (.docx) grava o DOCX, e Salvar na aba Markdown continua gravando Markdown."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

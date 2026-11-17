@@ -1,0 +1,62 @@
+{
+  "title": "Converti BMP in JPG gratis, file più piccoli | GladOffice",
+  "description": "Converti bitmap e scansioni BMP in piccoli file JPG sul tuo dispositivo. Qualità a scelta, trasparenza su bianco. Gratis, senza account. Passaggi e risposte.",
+  "h1": "Converti BMP in JPG",
+  "lead": "Trasforma una foto o scansione BMP di grandi dimensioni in un piccolo JPG da inviare per email o caricare.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire BMP in JPG",
+    "text": "Vecchi scanner, fotocamere e programmi Windows salvano in BMP, solitamente senza alcuna compressione. Per foto e scansioni, un JPG occupa una piccola parte dello spazio e si apre ovunque, utile per i limiti di email e caricamenti."
+  },
+  "steps": [
+    {
+      "title": "Apri il BMP",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.bmp`."
+    },
+    {
+      "title": "Salva come JPEG",
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine JPEG (.jpg)** in **Tipo file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo. Il semplice File › Salva riscriverebbe il BMP."
+    },
+    {
+      "title": "Scegli la destinazione",
+      "text": "Scegli una posizione e un nome oppure lascia che il browser lo scarichi."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L'aspetto dell'immagine, alla qualità JPEG scelta."
+    },
+    {
+      "text": "Le modifiche apportate prima di salvare, come ritagli o segni coperti con il pennello."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il JPG usa una compressione con perdita. Le foto sembrano uguali, ma testo e disegni al tratto possono mostrare lievi segni lungo i bordi."
+    },
+    {
+      "text": "Le aree trasparenti di un BMP a 32 bit diventano bianche."
+    },
+    {
+      "text": "Il file diventa molto più piccolo, soprattutto per le foto."
+    },
+    {
+      "text": "Le immagini con il lato maggiore oltre 4096 pixel vengono ridimensionate a 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JPG o PNG da un BMP",
+      "paragraphs": [
+        "Scegli JPG per foto e scansioni a colori. Per screenshot, diagrammi e testo, PNG è senza perdita e spesso abbastanza piccolo: vedi [Da BMP a PNG](convert/bmp-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/png-to-jpg",
+    "convert/tiff-to-jpg",
+    "formats/bmp",
+    "formats/jpg"
+  ]
+}

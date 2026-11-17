@@ -1,0 +1,56 @@
+{
+  "title": "Tukar GIF kepada PNG percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar GIF kepada PNG tanpa kehilangan data pada peranti anda. Warna dan ketelusan kekal; bingkai animasi menjadi PNG dalam ZIP. Percuma, tanpa akaun.",
+  "h1": "Tukar GIF kepada PNG",
+  "lead": "Tukar GIF kepada PNG dengan warna yang tepat sama.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar GIF kepada PNG",
+    "text": "PNG menggantikan GIF untuk grafik pegun di web: ia juga tanpa kehilangan data, sering lebih kecil dan menyokong lebih daripada 256 warna serta ketelusan lembut selepas imej disunting. Menukar GIF pegun kepada PNG membolehkan anda terus menyunting tanpa had GIF."
+  },
+  "steps": [
+    {
+      "title": "Buka GIF",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.gif`. GIF beranimasi dibuka dengan satu lapisan bagi setiap bingkai, bingkai pertama di bawah."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Untuk satu imej, pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan. Untuk semua bingkai animasi, pilih Fail › Eksport bingkai…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap warna GIF dengan tepat, kerana PNG tidak kehilangan data."
+    },
+    {
+      "text": "Piksel lut sinar kekal lut sinar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG mengandungi satu imej. Simpan Sebagai meratakan lapisan yang kelihatan, jadi untuk animasi anda melihat bingkai teratas di atas bingkai bawah di kawasan lut sinarnya. Sembunyikan lapisan lain dahulu untuk menyimpan satu bingkai."
+    },
+    {
+      "text": "Eksport bingkai… menulis setiap lapisan sebagai `frame-001.png`, `frame-002.png` dan seterusnya dalam satu ZIP. Masa bingkai GIF tidak dikekalkan."
+    },
+    {
+      "text": "PNG mungkin sedikit lebih besar atau kecil daripada GIF, bergantung pada imej."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF beranimasi",
+      "paragraphs": [
+        "PNG mengandungi satu imej, jadi animasi tidak boleh menjadi satu PNG. Aplikasi Imej membuka GIF beranimasi dengan setiap bingkai sebagai lapisan sendiri: setiap lapisan ialah keseluruhan imej pada bingkai itu. **Fail › Eksport bingkai…** menyimpan semua lapisan sebagai fail PNG bernombor dalam satu ZIP.",
+        "Aplikasi Imej juga boleh mencipta GIF beranimasi: setiap lapisan yang kelihatan menjadi satu bingkai, berselang 100 ms dan berulang."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/bmp-to-png",
+    "formats/gif",
+    "formats/png"
+  ]
+}

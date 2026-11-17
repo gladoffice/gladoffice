@@ -1,0 +1,74 @@
+{
+  "title": "GladOffice-Design als PDF mit auswählbarem Text | GladOffice",
+  "description": "Speichere .glad-Designs, Flyer, Lebensläufe oder Poster als PDF mit auswählbarem Text und Links. Eine Seite pro Designseite. Kostenlos, ohne Upload.",
+  "h1": "Ein Design als PDF exportieren",
+  "lead": "Wandle ein `.glad`-Design in PDF zum Drucken, Versenden oder Hochladen um, mit allen Seiten in einer Datei und echtem auswählbarem Text.",
+  "app": "design",
+  "why": {
+    "h2": "Warum ein Design als PDF exportieren",
+    "text": "Druckereien, Jobportale und Formulare verlangen PDF. Es hält mehrere Seiten in einer Datei zusammen, druckt in richtiger Größe und lässt Text auswählen und durchsuchen."
+  },
+  "steps": [
+    {
+      "title": "Design öffnen",
+      "text": "Klicke hier auf **Design öffnen**, wähle Datei › Öffnen und die Datei."
+    },
+    {
+      "title": "PDF wählen",
+      "text": "Klicke auf **Exportieren** und wähle **PDF**. Bei mehreren Seiten werden **Alle** exportiert, sofern du nicht **Aktuelle Seite** wählst."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Stelle die Qualität ein, klicke auf **Exportieren** und wähle den Speicherort. Der Fortschritt wird seitenweise angezeigt."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Seite mit eigener Größe und Höhe bei 144 Pixeln pro Zoll. Ein Beitrag mit 1080 × 1080 wird zu einer quadratischen Seite von 7.5 Zoll."
+    },
+    {
+      "text": "Echter, auswählbarer und durchsuchbarer Text in seiner Schrift, deren benötigte Zeichen eingebettet werden."
+    },
+    {
+      "text": "Links auf Elementen bleiben anklickbar, etwa die E-Mail-Adresse im Lebenslauf."
+    },
+    {
+      "text": "Seitenhintergrund und alle Bilder und Formen wie auf der Zeichenfläche."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jede Seite enthält unter dem Text ein Bild des Designs. Qualität 1x bis 3x bestimmt dessen Auflösung und die Dateigröße."
+    },
+    {
+      "text": "Text in nicht einbettbaren Schriften oder unter einem späteren Element bleibt im Bild; der Hinweis nennt die Schrift."
+    },
+    {
+      "text": "Keine Schnittmarken oder Beschnittzugabe; Farben bleiben RGB."
+    },
+    {
+      "text": "Animationen, Videos und eingebettete Player laufen im PDF nicht."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zu Hause drucken",
+      "paragraphs": [
+        "Datei › Drucken… (Ctrl+P) druckt das Design mit eigener Vorschau. Drucke alle Seiten, die aktuelle Seite oder einen Bereich wie `1-3, 5`, in Farbe, Graustufen oder Schwarzweiß."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ist das PDF druckereifertig?",
+      "a": "Es enthält die Seite in exakter Größe, aber ohne Beschnittzugabe oder Schnittmarken und mit RGB-Farben. Frage die Druckerei, ob das genügt, und wähle Qualität 3x."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

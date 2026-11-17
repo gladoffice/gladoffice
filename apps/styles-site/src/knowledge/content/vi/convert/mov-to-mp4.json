@@ -1,0 +1,74 @@
+{
+  "title": "Đổi MOV sang MP4 miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi MOV iPhone và Mac thành MP4 trên thiết bị. Khi lưu cả video, hình được chép, không mã hóa lại. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi MOV sang MP4",
+  "lead": "Lưu QuickTime MOV thành MP4 được nhiều ứng dụng và trang web nhận hơn.",
+  "app": "video",
+  "why": {
+    "h2": "Vì sao đổi MOV sang MP4",
+    "text": "iPhone và bộ ghi màn hình Mac lưu video MOV. MP4 chứa cùng loại video nhưng nhiều chương trình, điện thoại và biểu mẫu tải lên nhận đuôi `.mp4` hơn."
+  },
+  "steps": [
+    {
+      "title": "Chọn MOV",
+      "text": "Bấm **Mở Video** trên trang này rồi chọn `.mov`. Tệp mở và phát trong ứng dụng Video. Bạn cũng có thể thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Đánh dấu đoạn nếu muốn",
+      "text": "Muốn chỉ giữ một đoạn, bấm **Đặt điểm đầu** và **Đặt điểm cuối** đúng lúc. Không đánh dấu thì lưu cả video."
+    },
+    {
+      "title": "Lưu thành MP4",
+      "text": "Chọn Tệp › Lưu thành, chọn **Video MP4 (.mp4)** trong Lưu dưới dạng rồi chọn nơi lưu. Thẻ vẫn ở MOV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kích thước hình video."
+    },
+    {
+      "text": "Khi lưu toàn bộ: hình H.264 hoặc H.265 và tiếng AAC được chép nguyên, không mất dữ liệu."
+    },
+    {
+      "text": "Rãnh âm thanh, chép hoặc mã hóa lại cho phù hợp MP4."
+    },
+    {
+      "text": "Thời lượng video hoặc đoạn đánh dấu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Đoạn không bắt đầu đúng khung hình chính được mã hóa lại H.264, mất chút chất lượng."
+    },
+    {
+      "text": "Trình duyệt không có WebCodecs ghi lại video khi phát: lưu mất bằng thời lượng video, hình được mã hóa lại."
+    },
+    {
+      "text": "MOV H.265 (HEVC) vẫn là H.265 trong MP4 nên chỉ phát nơi hỗ trợ H.265."
+    },
+    {
+      "text": "Chỉ có MP4 khi trình duyệt mã hóa H.264 được, kể cả khi hình được chép."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "MOV phải phát được trước",
+      "paragraphs": [
+        "Ứng dụng Video chuyển nội dung trình duyệt phát được. MOV có codec không giải mã được, như H.265 ở một số trình duyệt hoặc Apple ProRes, báo \"Không thể phát video này trong trình duyệt này\" và không chuyển ở đó được. Thử cùng tệp trong trình duyệt khác hoặc thiết bị đã ghi."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao Lưu thành không có MP4?",
+      "a": "Trình duyệt không có bộ mã hóa H.264 mà trang dùng được. Ứng dụng kiểm tra khi mở video và chỉ liệt kê loại ghi được. Thử trình duyệt khác hoặc lưu WebM."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "convert/mp4-to-mp3",
+    "formats/mov",
+    "formats/mp4"
+  ]
+}

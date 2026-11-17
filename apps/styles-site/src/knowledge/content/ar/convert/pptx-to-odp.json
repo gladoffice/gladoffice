@@ -1,0 +1,54 @@
+{
+  "title": "PowerPoint PPTX إلى OpenDocument ODP مجانًا | GladOffice",
+  "description": "حوّل عروض PowerPoint PPTX إلى OpenDocument ODP في متصفحك لاستخدام LibreOffice Impress. دون تثبيت أو رفع أو حساب. خطوات وما يتغير.",
+  "h1": "تحويل PPTX إلى ODP",
+  "lead": "احفظ عرض PowerPoint بتنسيق OpenDocument الذي يستخدمه LibreOffice Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "لماذا تحوّل PPTX إلى ODP؟",
+    "text": "ODP معيار OASIS وISO. تشترط بعض الهيئات العامة والمدارس ملفات OpenDocument، ويعمل مستخدمو LibreOffice به افتراضيًا."
+  },
+  "steps": [
+    {
+      "title": "افتح العرض",
+      "text": "اضغط **فتح العرض التقديمي** في هذه الصفحة، ثم اختر ملف › فتح وحدّد `.pptx`."
+    },
+    {
+      "title": "احفظ باسم ODP",
+      "text": "اختر ملف › حفظ باسم وحدّد `.odp` في قائمة حفظ كنوع. تعرض القائمة تنبيهًا بأن العرض يُحوّل."
+    },
+    {
+      "title": "اختر مكان الحفظ",
+      "text": "يكتب المحوّل ODP مع عرض تقدّمه. من ذلك الحين، يواصل حفظ كتابة `.odp`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "العرض كما يحفظه GladOffice إلى PowerPoint XML، ثم يحوّله تصدير LibreOffice نفسه إلى ODP."
+    },
+    {
+      "text": "ملف `.pptx` الأصلي."
+    },
+    {
+      "text": "اسم الملف مع امتداد `.odp`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "لا يظهر `.odp` إلا عندما يستطيع المحوّل كتابته في متصفحك. يستعلم مرة واحدة لمدة أقصاها 5 ثوانٍ أثناء فتح العرض."
+    },
+    {
+      "text": "يصف PowerPoint وOpenDocument الشرائح بطرق مختلفة، ولا يُبلغ المحوّل بعدُ عما لم يُنقل."
+    },
+    {
+      "text": "يُنزّل المحوّل في المرة الأولى بحجم نحو 35 MB."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "JSON kostenlos in Excel XLSX umwandeln | GladOffice",
+  "description": "Öffne JSON-Datensätze als Tabelle und speichere sie als Excel-Arbeitsmappe. Schlüssel als Kopfzeile, Zahlen mit Zahlentyp. Kostenlos, ohne Upload und Konto.",
+  "h1": "JSON in XLSX umwandeln",
+  "lead": "Öffne ein JSON-Array mit Datensätzen als Tabellenblatt, prüfe es und speichere es als Excel-Arbeitsmappe.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum JSON in XLSX umwandeln",
+    "text": "API-Daten und App-Exporte sind oft JSON, das für Excel-Nutzer schwer lesbar ist. In einer Arbeitsmappe wird jeder Datensatz zu einer sortierbaren, filterbaren und grafisch auswertbaren Zeile."
+  },
+  "steps": [
+    {
+      "title": "JSON-Datei öffnen",
+      "text": "Klicke hier auf **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… und `.json`. JSON-Dateien öffnen sich zunächst in Code & Text."
+    },
+    {
+      "title": "Als Tabellenblatt öffnen",
+      "text": "Wähle Datei › Öffnen mit › Tabellenkalkulation. Die Datensätze erscheinen als Tabelle mit Kopfzeile. GladOffice merkt sich diese Wahl für JSON."
+    },
+    {
+      "title": "Als XLSX speichern",
+      "text": "Wähle Datei › Speichern unter… und **Excel-Arbeitsmappe (.xlsx)** in der Dateitypliste."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eine Zeile pro Datensatz, mit allen Schlüsseln in der Kopfzeile in der Reihenfolge ihres ersten Auftretens."
+    },
+    {
+      "text": "Zahlen als Zahlen, `true` und `false` als WAHR und FALSCH."
+    },
+    {
+      "text": "Codes mit führenden Nullen bleiben Text."
+    },
+    {
+      "text": "Ein Array aus Arrays unverändert zeilenweise."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Verschachtelte Objekte und Listen stehen als JSON-Text in einer Zelle."
+    },
+    {
+      "text": "`null` und fehlende Schlüssel werden leere Zellen."
+    },
+    {
+      "text": "Das Blatt heißt wie die Datei, auf die erlaubten 31 Zeichen eines Blattnamens gekürzt."
+    },
+    {
+      "text": "Datumsangaben und anderer Text bleiben unveränderte Textzellen, etwa `2024-01-02`. Nur einfache Zahlen werden Zahlzellen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welches JSON als Blatt öffnet",
+      "paragraphs": [
+        "Ein Array aus Objekten, ein Array aus Arrays oder ein Objekt mit einer `rows`-Liste (oder nur einer Liste) wird zu einem Blatt. Andere JSON-Inhalte wie Einstellungen, leere Listen oder Listen einfacher Werte öffnen nicht in der Tabellenkalkulation und melden „Dieses JSON ist keine Tabelle.“ In Code & Text öffnen sie weiterhin."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich Daten bearbeiten und wieder als JSON speichern?",
+      "a": "Ja. Solange der Tab `.json` als Blatt zeigt, schreibt Speichern wieder JSON: ein Array aus Objekten mit Schlüsseln aus der ersten Zeile."
+    },
+    {
+      "q": "Wie öffne ich JSON wieder in Code & Text?",
+      "a": "Wähle Datei › Öffnen mit › Code & Text. GladOffice merkt sich die letzte Wahl je Format."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

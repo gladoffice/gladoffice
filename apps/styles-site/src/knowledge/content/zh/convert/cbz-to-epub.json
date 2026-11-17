@@ -1,0 +1,65 @@
+{
+  "title": "免费将CBZ转为固定版式EPUB漫画 | GladOffice",
+  "description": "在浏览器中将CBZ漫画转换为固定版式EPUB：每张图像一页，图像保持不变，第一页作为封面。免费，无需上传或账号。",
+  "h1": "CBZ转EPUB",
+  "lead": "将CBZ漫画转换为固定版式EPUB，供支持EPUB但不支持CBZ的阅读器和App使用。每张图像成为一页。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将CBZ转为EPUB",
+    "text": "Apple Books等许多阅读App和电子阅读器支持EPUB，但不支持CBZ。固定版式EPUB将每个漫画页面保留为完整图像，不会重新排版。"
+  },
+  "steps": [
+    {
+      "title": "选择CBZ文件",
+      "text": "点击本页的**打开电子书**，选择`.cbz`文件，或将它拖放到GladOffice窗口中。"
+    },
+    {
+      "title": "另存为EPUB",
+      "text": "选择文件 › 另存为，然后选择**EPUB电子书（.epub）**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "保存EPUB。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "所有页面图像按原文件存储在EPUB中，不重新压缩。"
+    },
+    {
+      "text": "页面按文件名排序，其中数字按数值排序。"
+    },
+    {
+      "text": "第一页作为封面。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "EPUB标记为固定版式（`rendition:layout`设为预分页，不使用跨页），每张图像对应一个XHTML页面。"
+    },
+    {
+      "text": "目录按图像文件名列出所有页面。"
+    },
+    {
+      "text": "书名使用文件名；不保留`ComicInfo.xml`中的系列、编号和创作者。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "为什么缺少一些页面？",
+      "a": "只使用扩展名为小写的图像：`.jpg`、`.jpeg`、`.png`、`.gif`、`.bmp`、`.webp`、`.svg`和`.avif`。名为`PAGE01.JPG`的页面会被跳过。"
+    },
+    {
+      "q": "能转换CBR吗？",
+      "a": "不能。CBR漫画是RAR压缩包，GladOffice不支持读取。"
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

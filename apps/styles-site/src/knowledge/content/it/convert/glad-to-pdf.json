@@ -1,0 +1,74 @@
+{
+  "title": "Esporta un progetto GladOffice in PDF | GladOffice",
+  "description": "Salva un progetto .glad, volantino, CV o poster in PDF con testo selezionabile e link cliccabili, una pagina per pagina del progetto. Gratis, senza caricamenti.",
+  "h1": "Esporta un progetto in PDF",
+  "lead": "Trasforma un progetto `.glad` in un PDF da stampare, inviare per email o caricare, con tutte le pagine in un file e vero testo selezionabile.",
+  "app": "design",
+  "why": {
+    "h2": "Perché esportare un progetto in PDF",
+    "text": "Copisterie, siti di lavoro e moduli richiedono PDF. Riunisce più pagine in un file, stampa alle dimensioni corrette e permette a chi legge di selezionare e cercare il testo."
+  },
+  "steps": [
+    {
+      "title": "Apri il progetto",
+      "text": "Premi **Apri Grafica** su questa pagina, poi scegli File › Apri e seleziona il file."
+    },
+    {
+      "title": "Scegli PDF",
+      "text": "Premi **Esporta** e seleziona **PDF**. Un progetto con più pagine le esporta **Tutte**, salvo se scegli **Pagina corrente**."
+    },
+    {
+      "title": "Esporta",
+      "text": "Imposta Qualità, premi **Esporta** e scegli dove salvare. L'avanzamento viene mostrato pagina per pagina."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni pagina con le proprie dimensioni e altezza, a 144 pixel per pollice. Un post 1080 × 1080 diventa una pagina quadrata di 7,5 pollici."
+    },
+    {
+      "text": "Testo come vero testo selezionabile e ricercabile nel proprio font, incorporato nel file come sottoinsieme."
+    },
+    {
+      "text": "I collegamenti sugli elementi restano cliccabili, ad esempio l'indirizzo email in un CV."
+    },
+    {
+      "text": "Lo sfondo della pagina e ogni immagine e forma, come disegnati nell'area di lavoro."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ogni pagina contiene un'immagine del progetto sotto il testo; Qualità da 1x a 3x ne imposta risoluzione e dimensioni del file."
+    },
+    {
+      "text": "Il testo in un font che il PDF non può incorporare o coperto da un elemento successivo resta nell'immagine e l'avviso indica il font."
+    },
+    {
+      "text": "Non vengono aggiunti indicatori di taglio né abbondanza e i colori restano RGB."
+    },
+    {
+      "text": "Animazioni, video e lettori incorporati non si riproducono nel PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Stampare a casa",
+      "paragraphs": [
+        "File › Stampa… (Ctrl+P) stampa il progetto con la propria anteprima. Puoi stampare tutte le pagine, la pagina corrente o un intervallo come `1-3, 5`, a colori, in scala di grigi o in bianco e nero."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Il PDF è pronto per una tipografia?",
+      "a": "La pagina ha dimensioni esatte, ma senza abbondanza o indicatori di taglio e con colori RGB. Chiedi alla tipografia se basta e scegli Qualità 3x."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-svg",
+    "convert/pptx-to-pdf",
+    "formats/glad",
+    "formats/pdf"
+  ]
+}

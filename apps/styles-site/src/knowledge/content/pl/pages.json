@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "title": "GladOffice Knowledge: aplikacje, formaty i konwersje | GladOffice",
+    "description": "Co robi każda aplikacja GladOffice, czym są popularne formaty, jak je otwierać i konwertować w przeglądarce bez wysyłania plików.",
+    "h1": "Aplikacje, formaty plików i konwersje",
+    "lead": "Co robi każda aplikacja GladOffice, jakie pliki otwiera i zapisuje, czym jest dany format i jak przekonwertować jeden format na inny.",
+    "sections": [
+      {
+        "h2": "Jak powstają te strony",
+        "paragraphs": [
+          "Każda strona opisuje obecne możliwości GladOffice. Planowane funkcje są oznaczone jako **wkrótce**. Informacje o tym, która aplikacja otwiera dany plik, pochodzą z samej aplikacji, więc strony i aplikacja są zgodne.",
+          "O tym, jak GladOffice obchodzi się z twoimi plikami, przeczytasz na [stronie prywatności](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "Aplikacje GladOffice: dokumenty, PDF, obrazy, muzyka | GladOffice",
+    "description": "Aplikacje GladOffice: 12 edytorów dokumentów, slajdów, PDF, projektów, rysunków, wideo, kodu, muzyki, obrazów i audio oraz 10 przeglądarek. W przeglądarce.",
+    "h1": "Aplikacje",
+    "lead": "Dwanaście edytorów i dziesięć przeglądarek, wszystko w przeglądarce internetowej. Otwórz stronę, aby zobaczyć możliwości aplikacji i formaty, które otwiera, zapisuje i konwertuje."
+  },
+  "formats": {
+    "title": "Formaty plików: czym są i jak je otwierać | GladOffice",
+    "description": "Dokumenty, arkusze, prezentacje, obrazy, audio, wideo, e-booki, archiwa i inne: czym jest każdy format i która aplikacja GladOffice go otwiera.",
+    "h1": "Formaty plików",
+    "lead": "Czym jest każdy format, co zawiera i która aplikacja GladOffice otwiera go w przeglądarce."
+  },
+  "convert": {
+    "title": "Konwersja plików za darmo, bez wysyłania | GladOffice",
+    "description": "Konwertuj dokumenty, PDF, obrazy, audio i e-booki na własnym urządzeniu. Każda strona podaje kroki oraz opisuje, co pozostaje, a co się zmienia.",
+    "h1": "Konwersje",
+    "lead": "Każda strona konwersji podaje kroki w aplikacji oraz opisuje, co pozostaje, a co się zmienia."
+  }
+}

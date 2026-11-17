@@ -1,0 +1,92 @@
+{
+  "title": "Đổi ký âm ABC sang bản nhạc PDF miễn phí | GladOffice",
+  "description": "In giai điệu ABC thành bản nhạc PDF với hợp âm, lời ca và dấu lặp. Dàn trang A4 hoặc Letter trong trình duyệt. Miễn phí, không tải lên.",
+  "h1": "Đổi ABC sang PDF",
+  "lead": "Chuyển giai điệu ký âm ABC thành bản nhạc để in. GladOffice đọc, khắc nhạc lên khuông và ghi trang PDF vectơ.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi ABC sang PDF",
+    "text": "ABC gõ nhanh, dễ chia sẻ nhưng phần lớn nhạc công đọc ký âm trên khuông. PDF in giống nhau ở mọi nơi và mở được trên mọi điện thoại hoặc máy tính bảng."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp ABC",
+      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.abc`. Giai điệu đầu tiên trong tệp được mở."
+    },
+    {
+      "title": "Kiểm tra bản nhạc",
+      "text": "Đọc **Báo cáo chuyển đổi** để biết những gì bị bỏ, rồi sửa nốt, tiêu đề hoặc tác giả nếu cần."
+    },
+    {
+      "title": "Xuất PDF",
+      "text": "Chọn Tệp › Xuất › Bản nhạc PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nốt, hợp âm trong ngoặc, dấu nối, dấu luyến, chùm ba và chùm nốt khác, nốt hoa mỹ."
+    },
+    {
+      "text": "Dấu lặp và khung thay đổi lần một, hai được in đúng cách viết, cùng segno, coda, D.C., D.S. và Fine."
+    },
+    {
+      "text": "Ký hiệu hợp âm như `\"Am\"` trên khuông và lời ca từ dòng `w:` bên dưới, hỗ trợ nhiều khổ."
+    },
+    {
+      "text": "Sắc thái, dấu tăng giảm cường độ, dấu ngắt, dấu nhấn, dấu ngân, láy rền, láy ngắn và láy vòng."
+    },
+    {
+      "text": "Tiêu đề từ `T:` và tác giả từ `C:` ở đầu trang 1."
+    },
+    {
+      "text": "Mỗi bè `V:` trên khuông riêng, đặt tên từ `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ giai điệu đầu của tệp nhiều giai điệu được in."
+    },
+    {
+      "text": "Điệu thức như Rê Dorian hoặc Sol Mixolydian được hiển thị với hóa biểu giọng trưởng hay thứ tương ứng. Các nốt giữ nguyên."
+    },
+    {
+      "text": "Các phần từ `P:` in liên tiếp theo thứ tự viết, mỗi tên phần trong một khung. Thứ tự ở phần đầu như `AABB` dùng để phát, không dùng để in."
+    },
+    {
+      "text": "Chỉ thị định dạng (`%%…`), từ chỉ khóa nhạc và dấu xuống dòng trong tệp bị bỏ qua. Ứng dụng dàn nhạc theo độ rộng tự nhiên của ô nhịp."
+    },
+    {
+      "text": "Trường thông tin như `O:`, `R:` và `N:` không được in. Ngón bấm, nốt láy cuộn (`~`) và dấu kéo vĩ bị bỏ. Báo cáo liệt kê cả hai nhóm."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khổ trang và cỡ khuông",
+      "paragraphs": [
+        "Trang là A4, hoặc Letter nếu khu vực trình duyệt dùng khổ đó, lề 15 mm và số trang ở chân mỗi trang. Một hệ khuông không bao giờ bị tách sang hai trang.",
+        "Giai điệu một hoặc hai khuông dùng khuông khoảng 5.3 mm, phù hợp đọc trên giá nhạc. Bản nhạc nhiều bè hơn dùng khuông nhỏ khoảng 3.7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tệp của tôi là tuyển tập. Có thể in mọi giai điệu không?",
+      "a": "Ứng dụng chỉ mở giai điệu đầu. Đặt từng giai điệu vào tệp riêng, xuất PDF từng tệp rồi ghép bằng công cụ ghép PDF."
+    },
+    {
+      "q": "Tôi có thể thêm đệm hợp âm vào bản in không?",
+      "a": "Có. Thêm rãnh Âm nền hoặc Bè trầm ở thẻ **Rãnh**. Rãnh phát từ ký hiệu hợp âm và in bằng màu nhạt hơn khi Tệp › Xuất › **Bản nhạc xuất kèm phần đệm** được chọn. Bỏ chọn để chỉ in giai điệu."
+    },
+    {
+      "q": "Văn bản trong PDF có tìm kiếm được không?",
+      "a": "Tiêu đề, tác giả, tên khuông và chữ khác là văn bản thật, có thể tìm và sao chép. Ký hiệu nhạc được vẽ dạng vectơ nên PDF không cần phông nhạc."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

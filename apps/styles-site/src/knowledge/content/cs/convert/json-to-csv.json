@@ -1,0 +1,75 @@
+{
+  "title": "JSON na CSV zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď seznam záznamů JSON na tabulku CSV se všemi klíči v záhlaví. Vnořené hodnoty zůstanou textem JSON. Zdarma na tvém zařízení, bez nahrávání a účtu.",
+  "h1": "Převod JSON na CSV",
+  "lead": "Převeď pole objektů JSON na soubor CSV, který lze importovat do tabulek, databází a nástrojů pro rozesílání pošty.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převádět JSON na CSV",
+    "text": "API a aplikace exportují data jako JSON, ale tabulkové programy, databáze a řada importních formulářů očekávají CSV. CSV je jedna plochá tabulka, takže se hodí pro JSON se seznamem podobných záznamů."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor JSON",
+      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.json`, nebo ho přetáhni do okna."
+    },
+    {
+      "title": "Ulož jako CSV",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **CSV, hodnoty oddělené čárkami (.csv)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "CSV se zapíše jako nový soubor; karta zůstane na tvém JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden řádek na záznam. Záhlaví obsahuje každý klíč, který se objeví v kterémkoli záznamu, v pořadí prvního výskytu."
+    },
+    {
+      "text": "Text s čárkami, uvozovkami nebo zalomením řádků zapsaný v uvozovkách podle pravidel CSV."
+    },
+    {
+      "text": "Vnořené objekty a seznamy zapsané do své buňky jako text JSON, například `[\"x\"]`."
+    },
+    {
+      "text": "Pole polí zapsané po řádcích beze změny a bez přidaného záhlaví."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Klíč chybějící v záznamu i hodnota `null` se změní na prázdnou buňku."
+    },
+    {
+      "text": "Čísla, `true` a `false` se změní na prostý text, protože CSV nemá datové typy."
+    },
+    {
+      "text": "Celá čísla delší než 15 nebo 16 číslic ztratí poslední číslice, protože se JSON načítá jako čísla JavaScriptu."
+    },
+    {
+      "text": "Soubor je v UTF-8 bez značky pořadí bajtů, s čárkami a konci řádků LF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Který JSON lze převést",
+      "paragraphs": [
+        "JSON musí obsahovat seznam záznamů: pole objektů, pole polí nebo objekt, jehož jediným seznamem jsou záznamy, například `{ \"total\": 2, \"rows\": [ … ] }`. Ostatní hodnoty tohoto objektu se pak vynechají.",
+        "Cokoli jiného, například jediný objekt nebo seznam prostých hodnot, nic nezapíše. Stavový řádek pak zobrazí `Neuloženo jako CSV: CSV vyžaduje seznam záznamů (pole objektů nebo polí).`"
+      ]
+    },
+    {
+      "h2": "Přes aplikaci Tabulka",
+      "paragraphs": [
+        "Chceš-li záznamy nejprve vidět jako tabulku, zvol Soubor › Otevřít v › Tabulka. Seznam se otevře jako list a Soubor › Exportovat CSV… ho zapíše jako CSV se značkou pořadí bajtů, kterou Excel potřebuje ke správnému zobrazení diakritiky a dalších písem. Aplikace Tabulka přijímá i objekt se seznamem `rows`, který obsahuje také další seznamy."
+      ]
+    }
+  ],
+  "related": [
+    "convert/csv-to-json",
+    "convert/json-to-xlsx",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/csv"
+  ]
+}

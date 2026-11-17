@@ -1,0 +1,75 @@
+{
+  "title": "Ubah JSON ke CSV gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Jadikan daftar rekaman JSON tabel CSV dengan header semua kunci. Nilai bersarang tetap sebagai teks JSON. Gratis, di perangkatmu, tanpa unggahan atau akun.",
+  "h1": "Ubah JSON ke CSV",
+  "lead": "Jadikan larik objek JSON sebagai CSV yang bisa diimpor spreadsheet, basis data, dan alat pengiriman surel.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa mengubah JSON ke CSV",
+    "text": "API dan aplikasi mengekspor data sebagai JSON, tetapi spreadsheet, basis data, dan banyak formulir impor mengharapkan CSV. CSV berupa satu tabel datar, sehingga cocok untuk JSON berupa daftar rekaman serupa."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas JSON kamu",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.json`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai CSV",
+      "text": "Pilih Berkas › Simpan Sebagai…, lalu **CSV, Nilai Dipisahkan Koma (.csv)** dalam daftar Simpan sebagai tipe."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "CSV ditulis sebagai berkas baru; tab tetap menampilkan JSON kamu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu baris per rekaman. Baris header memuat setiap kunci yang muncul dalam rekaman mana pun, sesuai urutan kemunculan pertama kunci."
+    },
+    {
+      "text": "Teks dengan koma, tanda kutip, atau pemisah baris, ditulis dalam tanda kutip sesuai kebutuhan CSV."
+    },
+    {
+      "text": "Objek dan daftar bersarang, ditulis ke selnya sebagai teks JSON seperti `[\"x\"]`."
+    },
+    {
+      "text": "Larik berisi larik, ditulis baris demi baris apa adanya, tanpa tambahan header."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kunci yang tidak ada dalam rekaman, serta nilai `null`, menjadi sel kosong."
+    },
+    {
+      "text": "Angka, `true`, dan `false` menjadi teks biasa, karena CSV tidak memiliki tipe."
+    },
+    {
+      "text": "Bilangan bulat lebih panjang dari 15 atau 16 digit kehilangan digit terakhirnya, karena JSON dibaca sebagai angka JavaScript."
+    },
+    {
+      "text": "Berkas memakai UTF-8 tanpa penanda urutan byte, dengan koma dan akhir baris LF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON yang bisa dikonversi",
+      "paragraphs": [
+        "JSON harus berupa daftar rekaman: larik objek, larik berisi larik, atau objek yang satu-satunya daftar di dalamnya adalah rekaman, seperti `{ \"total\": 2, \"rows\": [ … ] }`. Nilai lain dalam objek itu lalu dihilangkan.",
+        "Bentuk lain, seperti satu objek atau daftar nilai sederhana, tidak menulis apa pun. Baris status lalu berbunyi `Tidak disimpan sebagai CSV: CSV memerlukan daftar rekaman (larik objek atau larik berisi larik).`"
+      ]
+    },
+    {
+      "h2": "Melalui aplikasi Spreadsheet",
+      "paragraphs": [
+        "Untuk melihat rekaman sebagai tabel dahulu, pilih Berkas › Buka dengan › Spreadsheet. Daftar terbuka sebagai lembar, dan Berkas › Ekspor CSV… menulisnya sebagai CSV dengan penanda urutan byte, yang diperlukan Excel untuk menampilkan aksen dan aksara lain dengan benar. Aplikasi Spreadsheet juga menerima objek dengan daftar `rows` ketika objek memuat daftar lain juga."
+      ]
+    }
+  ],
+  "related": [
+    "convert/csv-to-json",
+    "convert/json-to-xlsx",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/csv"
+  ]
+}

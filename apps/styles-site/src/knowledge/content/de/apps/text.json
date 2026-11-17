@@ -1,0 +1,122 @@
+{
+  "title": "Text und Code bearbeiten, mit Markdown-Vorschau | GladOffice",
+  "description": "Bearbeite Markdown, HTML, JSON, YAML, Python und andere Textdateien im Browser. Live-Vorschau, Word- und EPUB-Export, jede Kodierung. Ohne Upload oder Konto.",
+  "h1": "Text, Markdown und Code im Browser bearbeiten",
+  "lead": "Öffne beliebige Textdateien, sieh Markdown und HTML gerendert neben dem Quelltext und exportiere Markdown als Word oder EPUB.",
+  "fan": [
+    "html",
+    "txt",
+    "md",
+    "json",
+    "py"
+  ],
+  "glance": [
+    {
+      "label": "Hebt hervor",
+      "text": "28 Sprachen, von Markdown, HTML, JSON und Python bis C, Go, Rust, SQL und LaTeX, außerdem `Dockerfile` und `Makefile` anhand des Namens"
+    },
+    {
+      "label": "Öffnet außerdem",
+      "text": "Jede andere Datei, deren Bytes Text sind, unabhängig vom Namen"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "code",
+      "title": "Syntaxhervorhebung",
+      "text": "Die Syntax wird anhand des Dateinamens gewählt. Eine Auswahl in der Symbolleiste ändert sie für Dateien ohne eindeutigen Namen. Jede Sprache wird erst geladen, wenn eine Datei dieser Sprache geöffnet wird."
+    },
+    {
+      "glyph": "eye",
+      "title": "Markdown- und HTML-Vorschau",
+      "text": "Markdown-, HTML- und SVG-Dateien zeigen neben dem Quelltext eine gerenderte Vorschau, die deiner Eingabe folgt. Die Schaltfläche **Vorschau** schaltet sie aus."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Sichere Vorschauen",
+      "text": "Skripte in der Vorschau einer HTML- oder Markdown-Datei werden nicht ausgeführt, und nichts wird von anderen Websites geladen. Ein Hinweis nennt ausgelassene Inhalte. Für den Word-Export und das Drucken gilt dieselbe Regel."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Formeln und Diagramme in Markdown",
+      "text": "Formeln mit `$…$` und `$$…$$` werden mit KaTeX dargestellt. ` ```mermaid `-Blöcke werden zu Diagrammen und ` ```wavedrom `-Blöcke zu Zeitdiagrammen. Nicht parsebare Blöcke zeigen ihren Fehler."
+    },
+    {
+      "glyph": "table",
+      "title": "CSV und TSV als Tabelle",
+      "text": "Öffne CSV oder TSV hier statt in der App Tabellenkalkulation, um den Rohtext mit Tabellenvorschau zu bearbeiten: die ersten 2,000 Zeilen, erste Zeile als Kopfzeile, Felder in Anführungszeichen und Semikolon-CSV."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Markdown und HTML in Word, Markdown in EPUB",
+      "text": "Datei › Als Word exportieren… wandelt Markdown oder HTML in eine `.docx` mit bearbeitbaren Formeln und Diagrammen als Bildern um. Datei › Als EPUB exportieren… erstellt aus derselben Datei ein E-Book."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Daten und Untertitel konvertieren",
+      "text": "Datei › Speichern unter… wandelt JSON, YAML, TOML und XML ineinander um (XML nur in JSON oder YAML), schreibt CSV aus JSON oder YAML, liest CSV und TSV in JSON, YAML oder XML ein und wandelt SRT-Untertitel in WebVTT und zurück um. Eine nicht parsebare Datei wird nicht geschrieben. Die Statuszeile nennt den Grund. Siehe [CSV in JSON](convert/csv-to-json) und [XML in YAML](convert/xml-to-yaml)."
+    },
+    {
+      "glyph": "languages",
+      "title": "Kodierungen und Zeilenenden",
+      "text": "Dateien in GBK, Big5, Shift-JIS, EUC-KR oder Windows-1252 öffnen sich lesbar. Die Statusleiste zeigt Kodierung und LF oder CRLF an. Beides sind Auswahlfelder: Öffne mit einer anderen Kodierung erneut, speichere in einer Kodierung oder wandle Zeilenenden um."
+    },
+    {
+      "glyph": "replace",
+      "title": "Suchen und ersetzen",
+      "text": "Suchen und Ersetzen mit Groß-/Kleinschreibung beachten, Ganzes Wort und regulären Ausdrücken sowie Gehe zu Zeile. Zeilen umbrechen und Rechtschreibung prüfen sind Umschalter in der Symbolleiste."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Gliederung einer Markdown-Datei",
+      "text": "**Gliederung** listet die Überschriften einer Markdown-Datei auf und springt zur gewählten Überschrift. Eine neue Datei, deren erste Zeile eine Überschrift ist, wird danach benannt und zu Markdown."
+    },
+    {
+      "glyph": "printer",
+      "title": "Drucken und als PDF speichern",
+      "text": "Datei › Drucken druckt die gerenderte Vorschau von Markdown, HTML und SVG oder bei anderen Dateien den Text selbst. Im Druckdialog deines Browsers kannst du Als PDF speichern wählen."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Unveränderte Dateien bleiben bytegenau erhalten",
+      "text": "Eine unbearbeitete Datei wird exakt so zurückgespeichert, wie sie geöffnet wurde, mit Byte-Reihenfolge-Markierung und Zeilenenden."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "KI liest und bearbeitet die Datei",
+      "text": "Nachdem du einen KI-Anbieter hinzugefügt hast, liest und bearbeitet der Assistent die offene Datei. Seine Änderungen sind gewöhnliche Bearbeitungen, die du rückgängig machen kannst."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mit anderen Apps",
+      "paragraphs": [
+        "Markdown- und HTML-Dateien öffnen sich zunächst hier. Datei › Öffnen mit › Dokument öffnet dieselbe Datei stattdessen in der [App Dokument](apps/doc), wo Markdown als formatiertes Dokument bearbeitet und wieder als Markdown gespeichert wird. CSV und TSV öffnen sich zunächst in der [App Tabellenkalkulation](apps/sheet). Öffnen mit › Code & Text zeigt ihren Text. GladOffice merkt sich deine Wahl je Format.",
+        "Klartextdateien, JSON, Code und andere Textformate öffnen sich nur hier."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Eine Markdown-Datei mit mehr als etwa 16.8 Millionen Zeichen lässt sich öffnen und bearbeiten, zeigt aber keine Vorschau."
+        },
+        {
+          "text": "Dateien, die kein Text sind, etwa Bilder oder Office-Dateien, öffnen sich hier niemals."
+        },
+        {
+          "text": "`.sh`, `.ini`, `.toml`, `.log`, `.srt` und `.vtt` öffnen sich als Klartext ohne Syntaxfarben."
+        },
+        {
+          "text": "Es gibt weder Codeformatierung noch Linter noch eine Möglichkeit, Code auszuführen."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/notebook",
+    "apps/site"
+  ]
+}

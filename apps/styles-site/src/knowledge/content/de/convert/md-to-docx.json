@@ -1,0 +1,67 @@
+{
+  "title": "Markdown gratis in Word-DOCX mit Gleichungen | GladOffice",
+  "description": "Wandle Markdown im Browser in Word um. Überschriften, Tabellen, Code, LaTeX-Formeln und Mermaid-Diagramme werden übernommen. Ohne Upload.",
+  "h1": "Markdown in DOCX umwandeln",
+  "lead": "Wandle Markdown in ein Word-Dokument mit echten Überschriften, Tabellen und Gleichungen um.",
+  "app": "text",
+  "why": {
+    "h2": "Warum Markdown in DOCX umwandeln",
+    "text": "Markdown ist schnell geschrieben und das Format von READMEs, Notizen und vielen KI-Antworten. Leser außerhalb von Softwareteams, Prüfer mit Änderungsverfolgung und viele Einreichungsformulare erwarten Word."
+  },
+  "steps": [
+    {
+      "title": "Markdown-Datei öffnen",
+      "text": "Klicke hier auf **Code & Text öffnen**, wähle Datei › Öffnen… oder ziehe `.md` auf das Fenster. Du kannst Markdown auch in ein neues Dokument einfügen."
+    },
+    {
+      "title": "Als Word exportieren",
+      "text": "Wähle Datei › Als Word exportieren… und den Speicherort für `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Überschriften als Word-Überschriften der Ebenen 1 bis 6."
+    },
+    {
+      "text": "Aufzählungen, nummerierte Listen, Aufgabenlisten, Blockzitate mit Words Formatvorlage Zitat sowie Tabellen."
+    },
+    {
+      "text": "Codeblöcke in nichtproportionaler Schrift auf schattiertem Hintergrund."
+    },
+    {
+      "text": "Inline- und abgesetzte LaTeX-Formeln als bearbeitbare Word-Gleichungen."
+    },
+    {
+      "text": "Mermaid- und WaveDrom-Diagramme als Bilder wie in der Vorschau."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Über Adressen verknüpfte Bilder werden zu Alternativtext; nur in der Datei als Daten gespeicherte Bilder werden eingebettet. Nichts wird abgerufen."
+    },
+    {
+      "text": "Nicht lesbare Formeln behalten ihren LaTeX-Quelltext als Text."
+    },
+    {
+      "text": "Aufgaben-Kontrollkästchen werden zu den Zeichen ☐ und ☑, nicht zu anklickbaren Feldern."
+    },
+    {
+      "text": "Ein nicht zeichnbares Diagramm bleibt ein Codeblock."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zuerst als Dokument bearbeiten",
+      "paragraphs": [
+        "Öffne Markdown über Datei › Öffnen mit › Dokument, um das Layout vor dem Word-Speichern zu ändern. Die [Dokument-App](apps/doc) zeigt ein formatiertes Dokument. Datei › Speichern unter… › Word-Dokument (.docx) schreibt dann DOCX; Speichern im Markdown-Tab schreibt weiterhin Markdown."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

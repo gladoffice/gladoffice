@@ -1,0 +1,78 @@
+{
+  "title": "Tukar Word DOCX kepada Markdown percuma | GladOffice",
+  "description": "Simpan dokumen Word sebagai Markdown dengan tajuk, senarai, jadual dan blok kod. Untuk README, wiki, laman statik dan alat AI. Tanpa muat naik.",
+  "h1": "Tukar DOCX kepada Markdown",
+  "lead": "Tukar dokumen Word kepada Markdown bersih untuk README, wiki atau laman statik.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar DOCX kepada Markdown",
+    "text": "Markdown ialah teks biasa yang kekal boleh dibaca dalam sebarang editor dan sesuai untuk kawalan versi. Wiki, laman dokumentasi, penjana laman statik dan banyak alat AI menerima Markdown tetapi bukan fail Word."
+  },
+  "steps": [
+    {
+      "title": "Buka fail Word",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih Fail › Buka…, atau seret dan lepaskan fail `.docx` pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai Markdown",
+      "text": "Pilih Fail › Simpan Sebagai…. Di bawah **Simpan sebagai jenis**, pilih Markdown (.md). Dialog memberi amaran bahawa format ini hanya mengekalkan teks dan struktur asas."
+    },
+    {
+      "title": "Baca nota",
+      "text": "Selepas disimpan, notis menyenaraikan perkara yang tidak dapat dimuatkan oleh Markdown. Fail Markdown ialah salinan; tab kekal pada dokumen Word anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tajuk, teks tebal, italik dan pautan."
+    },
+    {
+      "text": "Senarai berbulet dan bernombor, termasuk peringkat bersarangnya."
+    },
+    {
+      "text": "Jadual, sebagai jadual Markdown dengan baris pengepala."
+    },
+    {
+      "text": "Perenggan dalam gaya Petikan Word sebagai petikan blok, dan perenggan kod berturutan sebagai satu blok kod berpagar."
+    },
+    {
+      "text": "Persamaan paparan sebagai LaTeX antara tanda `$$`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fon, warna, saiz, susun atur halaman, pengepala dan pengaki tidak dikekalkan: Markdown tiada tempat untuknya."
+    },
+    {
+      "text": "Jadual dengan sel bercantum atau lebih daripada satu perenggan dalam sel menjadi jadual Markdown ringkas: sel tidak lagi bercantum dan hanya perenggan pertama setiap sel dikekalkan. Notis selepas menyimpan menamakan jadual itu."
+    },
+    {
+      "text": "Imej yang tidak dapat dibenamkan dalam Markdown menjadi teks alternatifnya; nota memaklumkannya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Terus bekerja dalam Markdown",
+      "paragraphs": [
+        "Selepas Simpan Sebagai, aplikasi Dokumen terus menyunting Markdown sebagai dokumen berformat dan setiap Simpan menulis Markdown. Untuk melihat dan menyunting sumber, buka fail dalam [Kod & Teks](apps/text)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Markdown jenis apa yang digunakan oleh fail?",
+      "a": "Markdown dengan jadual dan senarai tugas gaya GitHub, yang dibaca oleh kebanyakan editor, wiki dan hos kod."
+    },
+    {
+      "q": "Apa yang berlaku kepada imej saya?",
+      "a": "Imej yang boleh ditulis oleh aplikasi ke dalam fail dibenamkan sebagai data. Imej yang tidak boleh ditulis menjadi teks alternatifnya, dan notis selepas menyimpan menyenaraikannya."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/docx-to-html",
+    "convert/docx-to-txt",
+    "formats/md",
+    "formats/docx"
+  ]
+}

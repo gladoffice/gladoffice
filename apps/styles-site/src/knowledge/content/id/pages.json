@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "title": "Panduan aplikasi, format, dan konversi berkas | GladOffice",
+    "description": "Kenali aplikasi GladOffice dan format berkas, cara membukanya, serta cara mengonversi format langsung di browser tanpa mengunggah berkas.",
+    "h1": "Aplikasi, format berkas, dan konversi",
+    "lead": "Kenali fungsi setiap aplikasi GladOffice, berkas yang dapat dibuka dan disimpan, arti tiap format, serta cara mengonversi satu format ke format lain.",
+    "sections": [
+      {
+        "h2": "Cara halaman ini ditulis",
+        "paragraphs": [
+          "Setiap halaman menjelaskan kemampuan GladOffice saat ini. Fitur yang direncanakan ditandai **segera hadir**. Informasi aplikasi yang membuka suatu berkas berasal dari aplikasi itu sendiri, sehingga sesuai dengan halaman ini.",
+          "Baca cara GladOffice menangani berkasmu di [halaman privasi](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "Aplikasi dokumen, PDF, gambar, dan musik | GladOffice",
+    "description": "Semua aplikasi GladOffice: dua belas editor dokumen, slide, PDF, desain, gambar, video, kode, musik, dan suara, serta sepuluh penampil di browser.",
+    "h1": "Aplikasi",
+    "lead": "Dua belas editor dan sepuluh penampil, semuanya di browser. Buka halaman untuk mengetahui fungsi aplikasi, berkas yang dibuka dan disimpan, serta konversinya."
+  },
+  "formats": {
+    "title": "Format berkas dan cara membukanya | GladOffice",
+    "description": "Dokumen, spreadsheet, presentasi, gambar, suara, video, buku elektronik, arsip, dan lainnya: kenali format berkas dan aplikasi GladOffice yang membukanya.",
+    "h1": "Format berkas",
+    "lead": "Kenali setiap format berkas, isinya, dan aplikasi GladOffice yang membukanya di browser."
+  },
+  "convert": {
+    "title": "Konversi berkas gratis di browser tanpa unggah | GladOffice",
+    "description": "Konversi dokumen, PDF, gambar, suara, dan buku elektronik antarformat di perangkatmu. Setiap halaman menjelaskan langkah, yang dipertahankan, dan perubahan.",
+    "h1": "Konversi",
+    "lead": "Setiap halaman konversi menjelaskan langkah di aplikasi, hal yang dipertahankan, dan hal yang berubah."
+  }
+}

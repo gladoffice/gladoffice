@@ -1,0 +1,114 @@
+{
+  "title": "Design-App für Poster, Beiträge und Flyer, kostenlos | GladOffice",
+  "description": "Gestalte Beiträge, Flyer, Poster, Lebensläufe und Einladungen aus Vorlagen im Browser. Exportiere PNG, JPG, PDF, SVG oder Video. Ohne Upload oder Konto.",
+  "h1": "Beiträge, Poster und Flyer im Browser gestalten",
+  "lead": "Beginne mit einer Vorlage oder leeren Seite, platziere Text, Bilder, Formen und Diagramme und exportiere ein Bild, PDF, SVG oder Video.",
+  "fan": [
+    "svg",
+    "png",
+    "glad",
+    "jpg",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exportiert",
+      "text": "PNG, JPG, PDF, SVG, HTML, Video (MP4 oder WebM), animiertes GIF, PowerPoint (`.pptx`) und Word (`.docx`) über Datei › Design exportieren oder die Schaltfläche **Exportieren**"
+    },
+    {
+      "label": "Bildgröße",
+      "text": "1x, 2x oder 3x Seitengröße; PNG kann einen transparenten Hintergrund haben"
+    },
+    {
+      "label": "Vorlagen",
+      "text": "Fertige Vorlagen für Beiträge, Storys, Flyer, Poster, Lebensläufe, Logos, Einladungen, Karten und mehr. Die Design-Karte auf der Startseite zeigt die Anzahl"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Vorlagen in jeder Sprache",
+      "text": "Durchsuche Vorlagen nach Thema, Anlass oder Stil in jeder der 21 Oberflächensprachen. Wenn du eine Vorlage auf ein Design anwendest, bleiben deine eigenen Texte und Bilder erhalten."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Auf jede Größe anpassen",
+      "text": "Datei › Designgröße ändern bringt eine Seite in ein anderes Format, etwa einen quadratischen Beitrag in ein Story-Format."
+    },
+    {
+      "glyph": "table",
+      "title": "Serienerstellung aus einer Tabelle",
+      "text": "Schreibe Felder wie `{{Name}}` auf die Seite, füge eine CSV-Datei ein oder lade sie und erhalte eine ausgefüllte Seite je Zeile, bis zu 500 Zeilen. Praktisch für Namensschilder, Urkunden und Karten."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Bildhintergrund entfernen",
+      "text": "**Hintergrund entfernen** in der Bildsymbolleiste oder im Kontextmenü schneidet das Motiv eines Fotos auf deinem Gerät frei."
+    },
+    {
+      "glyph": "images",
+      "title": "Bildbibliothek, Symbole und QR-Codes",
+      "text": "Ersetze ein Bild aus der integrierten Bildbibliothek, füge Symbole hinzu oder erstelle einen QR-Code für einen Link oder Text."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Diagramme und Tabellen",
+      "text": "Füge Diagramme und Tabellen ein und ändere die Zahlen eines Diagramms mit **Daten bearbeiten**."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animation und Video",
+      "text": "Animiere Elemente und exportiere das Design als MP4- oder WebM-Video oder animiertes GIF in 720p, 1080p oder der Seitengröße."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Formen zeichnen und bearbeiten",
+      "text": "Zeichne mit Stift oder Textmarker und ändere Füllungen, Konturen, Schatten, Verläufe und Texturen."
+    },
+    {
+      "glyph": "layers",
+      "title": "Ebenen und Gruppen",
+      "text": "Der Bereich Ebenen listet jedes Element auf. Gruppiere Elemente, löse Gruppen auf und wähle Elemente innerhalb von Gruppen aus."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Bearbeitbarer SVG-Export",
+      "text": "Der SVG-Export schreibt Formen als Pfade und Text als echten Text."
+    },
+    {
+      "glyph": "type",
+      "title": "Schriften auf jedem Computer",
+      "text": "Die Schriftliste enthält GladOffice-Schriften, die von unserer eigenen Website geladen werden, und die Schriften auf deinem Gerät. Vorlagen verwenden nur GladOffice-Schriften, damit ein Design auf jedem Computer gleich aussieht."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Jede Seite wird zu einer PDF-Seite mit 144 Pixeln pro Zoll. Text bleibt echter, auswählbarer Text in seiner Schrift, wenn diese eingebettet werden kann. Andernfalls wird er Teil des Seitenbildes, und ein Hinweis nennt die Schrift. Links bleiben anklickbar.",
+        "HTML- und SVG-Exporte betten die benötigten Schriftdateien ein."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Darf ich die Vorlagen kommerziell nutzen?",
+      "a": "Ja. Werke aus GladOffice-Vorlagen, -Bildern und -Symbolen benötigen keine Namensnennung, auch bei kommerzieller Nutzung."
+    },
+    {
+      "q": "Kann ich ein Design als Bild kopieren?",
+      "a": "Ja. Der Exportdialog bietet für PNG und JPG **Diese Seite als Bild kopieren**, damit du die Seite in eine andere App einfügen kannst."
+    },
+    {
+      "q": "Kann ich alle Seiten auf einmal exportieren?",
+      "a": "Ja. Wähle unter Seiten **Alle**. Ein PDF enthält alle Seiten. PNG und JPG werden als ZIP mit nummerierten Bildern ausgegeben, SVG als ZIP mit Seiten."
+    }
+  ],
+  "related": [
+    "apps/site",
+    "apps/slides",
+    "apps/image",
+    "apps/svg",
+    "apps/movie"
+  ]
+}

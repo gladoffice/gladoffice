@@ -1,0 +1,78 @@
+{
+  "title": "JSON na Excel XLSX za darmo w przeglądarce | GladOffice",
+  "description": "Otwórz listę rekordów JSON jako arkusz i zapisz jako Excel. Nagłówki z kluczy, liczby jako liczby. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja JSON na XLSX",
+  "lead": "Otwórz tablicę rekordów JSON jako arkusz, sprawdź i zapisz jako skoroszyt Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować JSON na XLSX",
+    "text": "Dane z API lub eksportu aplikacji to często JSON, trudny do czytania osobom pracującym w Excel. W skoroszycie rekord to wiersz do sortowania, filtrowania i tworzenia wykresów."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik JSON",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, wybierz Plik › Otwórz… i `.json`. JSON najpierw otwiera się w Kod i tekst."
+    },
+    {
+      "title": "Otwórz jako arkusz",
+      "text": "Wybierz Plik › Otwórz za pomocą › Arkusz kalkulacyjny. Rekordy pojawią się jako tabela z nagłówkiem. GladOffice zapamięta wybór dla JSON."
+    },
+    {
+      "title": "Zapisz jako XLSX",
+      "text": "Wybierz Plik › Zapisz jako… i **Skoroszyt programu Excel (.xlsx)** na liście Zapisz jako typ."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wiersz na rekord, z nagłówkiem każdego klucza w kolejności pierwszego wystąpienia."
+    },
+    {
+      "text": "Liczby jako liczby, a `true` i `false` jako TRUE i FALSE."
+    },
+    {
+      "text": "Kody z zerami początkowymi pozostające tekstem."
+    },
+    {
+      "text": "Tablica tablic, wiersz po wierszu, bez zmian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zagnieżdżone obiekty i listy trafiają do jednej komórki jako tekst JSON."
+    },
+    {
+      "text": "`null` i brakujące klucze stają się pustymi komórkami."
+    },
+    {
+      "text": "Arkusz otrzymuje nazwę pliku, przyciętą do dozwolonych 31 znaków."
+    },
+    {
+      "text": "Daty i inny tekst pozostają komórkami tekstowymi zgodnie z zapisem, np. `2024-01-02`. Tylko zwykłe liczby stają się komórkami liczbowymi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jaki JSON otwiera się jako arkusz",
+      "paragraphs": [
+        "Tablica obiektów, tablica tablic lub obiekt z listą `rows` (albo tylko jedną listą) staje się arkuszem. Inny JSON, np. ustawienia, pusta lista lub lista prostych wartości, nie otwiera się w Arkuszu i pokazuje „Ten JSON nie jest tabelą”. Nadal otwiera się w Kod i tekst."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę edytować dane i zapisać ponownie JSON?",
+      "a": "Tak. Gdy karta pokazuje `.json` jako arkusz, Zapisz ponownie tworzy JSON: tablicę obiektów z kluczami z pierwszego wiersza."
+    },
+    {
+      "q": "Jak znów otwierać JSON w Kod i tekst?",
+      "a": "Wybierz Plik › Otwórz za pomocą › Kod i tekst. GladOffice pamięta ostatni wybór dla każdego formatu."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

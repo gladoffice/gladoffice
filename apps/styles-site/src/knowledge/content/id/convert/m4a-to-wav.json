@@ -1,0 +1,67 @@
+{
+  "title": "Ubah M4A ke WAV gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah M4A ke WAV tanpa kompresi di perangkatmu, pada laju sampel berkas sendiri, 16 atau 24-bit. Gratis, tanpa unggahan. Apple Lossless tetap lossless.",
+  "h1": "Ubah M4A ke WAV",
+  "lead": "Jadikan M4A dari iPhone atau pustaka musik sebagai WAV yang diterima editor apa pun.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah M4A ke WAV",
+    "text": "Editor audio dan video, sampler, serta alat transkripsi sering meminta WAV. Mengubah ke WAV juga menghentikan kehilangan tambahan selama mengedit, karena WAV tidak dienkode ulang saat disimpan."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas M4A kamu",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.m4a`."
+    },
+    {
+      "title": "Simpan sebagai WAV",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio WAV, 16-bit (.wav)** pada Simpan sebagai tipe, lalu simpan. Pilih **Audio WAV, 24-bit (.wav)** untuk berkas Apple Lossless 24-bit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Suara sesuai hasil dekode, tanpa ada lagi yang dihilangkan."
+    },
+    {
+      "text": "Laju sampel yang ditulis dalam berkas."
+    },
+    {
+      "text": "Mono tetap mono dan stereo tetap stereo."
+    },
+    {
+      "text": "M4A Apple Lossless (ALAC), jika bisa didekode browser, tetap lossless."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV jauh lebih besar: sekitar 10 MB per menit suara stereo pada 44.1 kHz dan 16 bit."
+    },
+    {
+      "text": "Judul, artis, gambar sampul, dan bab tidak disalin."
+    },
+    {
+      "text": "Detail yang dihilangkan M4A AAC tidak kembali."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Memo suara dan transkripsi",
+      "paragraphs": [
+        "Memo Suara iPhone berupa M4A. Banyak alat transkripsi dan ujaran menerima WAV, dan aplikasi Audio mempertahankan memo mono sebagai mono, sehingga WAV sekecil yang dimungkinkan formatnya. Kamu juga bisa memotong keheningan melalui Efek › Hapus keheningan sebelum menyimpan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengonversi M4A di Firefox?",
+      "a": "Ya. Konversi dari M4A hanya memerlukan browser untuk mendekodenya, yang dilakukan browser saat ini untuk AAC. Hanya penyimpanan sebagai M4A yang memerlukan enkoder AAC, yang tidak dimiliki Firefox."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/flac-to-wav",
+    "formats/m4a",
+    "formats/wav"
+  ]
+}

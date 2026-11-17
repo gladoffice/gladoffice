@@ -1,0 +1,79 @@
+{
+  "title": "Ubah CSV ke Excel XLSX gratis, nol di awal tetap | GladOffice",
+  "description": "Jadikan CSV buku kerja Excel di browser. Mendeteksi pemisah dan kumpulan karakter, mempertahankan kode bernol awal, membuka satu juta baris.",
+  "h1": "Ubah CSV ke XLSX",
+  "lead": "Buka CSV sebagai lembar, tambahkan rumus, pemformatan, dan grafik, lalu simpan sebagai buku kerja Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa mengubah CSV ke XLSX",
+    "text": "CSV hanya memuat nilai. Setelah menambahkan rumus, lebar kolom, warna, filter, grafik, atau lembar kedua, kamu memerlukan format buku kerja untuk menyimpannya. XLSX adalah format yang dipakai Excel dan sebagian besar program spreadsheet."
+  },
+  "steps": [
+    {
+      "title": "Buka CSV kamu",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.csv` ke jendela. Pemisah dan kumpulan karakter dideteksi otomatis."
+    },
+    {
+      "title": "Pilih Simpan Sebagai",
+      "text": "Pilih Berkas › Simpan Sebagai…. Dalam daftar **Simpan sebagai tipe**, pilih Buku Kerja Excel (.xlsx)."
+    },
+    {
+      "title": "Simpan buku kerja",
+      "text": "Pilih lokasi penyimpanan. Tab dibuka ulang pada `.xlsx` baru, dan penyimpanan berikutnya memakai berkas itu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap baris hingga 1,048,576 dan setiap kolom hingga 16,384, seperti di Excel."
+    },
+    {
+      "text": "Kode dengan nol di awal (`007`), nilai bertanda `+`, dan bilangan bulat lebih panjang dari 15 digit, yang tetap berupa teks alih-alih menjadi angka."
+    },
+    {
+      "text": "Angka biasa, termasuk desimal dan eksponen seperti `1.5e3`, yang menjadi angka yang bisa dipakai menghitung."
+    },
+    {
+      "text": "Teks dalam kumpulan karakter lama Tionghoa, Jepang, Korea, dan Eropa Barat, dibaca menjadi Unicode."
+    },
+    {
+      "text": "Kolom bertanda kutip dengan koma atau pemisah baris di dalamnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tanggal dibaca sebagai teks, bukan tanggal, sehingga mempertahankan bentuk persisnya dalam berkas."
+    },
+    {
+      "text": "Baris setelah 1,048,576 dan kolom setelah 16,384 tidak dibuka; aplikasi memberi tahu saat membuka berkas."
+    },
+    {
+      "text": "Format angka lokal lain, seperti `1.234,5`, tetap berupa teks."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Saat menyimpan CSV yang kini memuat lebih banyak",
+      "paragraphs": [
+        "Jika kamu mengedit `.csv` dan menekan Simpan, aplikasi menulis CSV lagi. Jika lembar memiliki rumus, pemformatan, atau lembar tambahan, dialog bertanya dahulu: **Simpan sebagai CSV** hanya mempertahankan nilai, **Simpan sebagai .xlsx** menyimpan buku kerja dan membuka ulang tab pada berkas itu.",
+        "Jika selalu menginginkan CSV, centang **Jangan tanya lagi** dalam dialog itu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Seberapa besar CSV yang bisa saya konversi?",
+      "a": "Hingga 1,048,576 baris per lembar. Sebagai gambaran, CSV 45 MB dengan satu juta baris menampilkan sel pertama setelah 6 hingga 8 detik di Chrome, dan berhasil disimpan serta dibuka ulang."
+    },
+    {
+      "q": "Bisakah saya menambahkan CSV ke buku kerja yang ada?",
+      "a": "Ya. Di buku kerja, pilih sel lalu pilih Data › Dari Teks/CSV. Aplikasi mengimpor hingga 50,000 sel pada pilihan tersebut."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Markdown gratis naar Word-DOCX met formules | GladOffice",
+  "description": "Maak in je browser een Word-document van Markdown. Koppen, tabellen, code, LaTeX-formules en Mermaid-diagrammen gaan mee. Zonder upload.",
+  "h1": "Markdown naar DOCX omzetten",
+  "lead": "Maak van Markdown een Word-document met echte koppen, tabellen en formules.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom Markdown naar DOCX omzetten",
+    "text": "Markdown schrijft snel en is het formaat van README-bestanden, notities en veel AI-antwoorden. Lezers buiten softwareteams, beoordelaars met wijzigingsregistratie en veel indieningsformulieren verwachten een Word-document."
+  },
+  "steps": [
+    {
+      "title": "Open het Markdown-bestand",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies Bestand › Openen… of sleep het `.md`-bestand naar het venster. Je kunt ook Markdown in een nieuw document plakken."
+    },
+    {
+      "title": "Exporteren als Word",
+      "text": "Kies Bestand › Als Word exporteren… en kies waar je de `.docx` opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Koppen als Word-koppen, niveau 1 tot 6."
+    },
+    {
+      "text": "Opsommingen, genummerde lijsten en takenlijsten, blokcitaten in de Word-stijl Citaat en tabellen."
+    },
+    {
+      "text": "Codeblokken in een lettertype met vaste tekenbreedte op een gekleurde achtergrond."
+    },
+    {
+      "text": "Inline en losstaande LaTeX-formules als bewerkbare Word-formules."
+    },
+    {
+      "text": "Mermaid- en WaveDrom-diagrammen als afbeeldingen, getekend zoals in het voorbeeld."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Via een adres gekoppelde afbeeldingen worden hun alternatieve tekst. Alleen afbeeldingen die als gegevens in het bestand staan, worden ingebed. Er wordt niets opgehaald."
+    },
+    {
+      "text": "Een formule die de converter niet kan lezen, behoudt haar LaTeX-bron als tekst."
+    },
+    {
+      "text": "Vakjes van takenlijsten worden de tekens ☐ en ☑, geen aanklikbare vakjes."
+    },
+    {
+      "text": "Een diagram dat niet kan worden getekend, blijft een codeblok."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eerst als document bewerken",
+      "paragraphs": [
+        "Open de Markdown via Bestand › Openen met › Document om de indeling vóór het opslaan als Word te wijzigen. De [app Document](apps/doc) toont haar als opgemaakt document. Bestand › Opslaan als… › Word-document (.docx) schrijft vervolgens de DOCX. Opslaan op het Markdown-tabblad blijft Markdown schrijven."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

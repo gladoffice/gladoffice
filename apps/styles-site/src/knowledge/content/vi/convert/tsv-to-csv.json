@@ -1,0 +1,63 @@
+{
+  "title": "Đổi TSV sang CSV miễn phí, tab thành dấu phẩy | GladOffice",
+  "description": "Đổi tệp phân tách bằng tab sang CSV phân tách bằng dấu phẩy trong trình duyệt. Trường có dấu phẩy được đặt dấu nháy đúng, xuất UTF-8. Miễn phí, không tải lên.",
+  "h1": "Đổi TSV sang CSV",
+  "lead": "Đổi tab giữa các trường thành dấu phẩy, dùng dấu nháy theo yêu cầu của CSV.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi TSV sang CSV",
+    "text": "Nhiều biểu mẫu nhập chỉ nhận `.csv`. Thay tab bằng dấu phẩy thủ công sẽ làm hỏng trường đã chứa dấu phẩy, như địa chỉ hoặc số có dấu phân cách hàng nghìn. Chuyển đổi đúng cách đặt những trường đó trong dấu nháy."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp TSV",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.tsv` vào cửa sổ. `.tsv` luôn mở với tab làm dấu phân cách."
+    },
+    {
+      "title": "Xuất CSV",
+      "text": "Chọn Tệp › Xuất CSV… và chọn nơi lưu `<name>.csv`. `.tsv` vẫn mở và không thay đổi."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi hàng và trường, giữ cùng thứ tự."
+    },
+    {
+      "text": "Trường chứa dấu phẩy, dấu nháy hoặc ngắt dòng được đặt trong dấu nháy để vẫn là một trường."
+    },
+    {
+      "text": "Số không ở đầu và ID dài, đã được đọc như văn bản."
+    },
+    {
+      "text": "Mọi bộ ký tự: TSV được đọc bằng mã hóa riêng, còn CSV được ghi bằng UTF-8 có dấu thứ tự byte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tab giữa các trường thành dấu phẩy."
+    },
+    {
+      "text": "Hàng kết thúc bằng ký tự xuống dòng Windows (CRLF), bất kể TSV dùng loại nào."
+    },
+    {
+      "text": "Giá trị được ghi như trang tính hiển thị: cột bạn định dạng, chẳng hạn tiền tệ, được xuất theo định dạng đó."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tệp của tôi là .txt phân tách bằng tab. Chuyển đổi thế nào?",
+      "a": "Đổi tên để kết thúc bằng `.tsv`, rồi mở. Tệp `.txt` mở trong [Mã & Văn bản](apps/text) dưới dạng văn bản thuần, không phải bảng."
+    },
+    {
+      "q": "Tôi có thể làm sạch dữ liệu trước khi chuyển đổi không?",
+      "a": "Có. Tệp là trang tính bình thường: sắp xếp, lọc, dùng Xóa trùng lặp hoặc sửa ô rồi xuất. Lưu trực tiếp `.tsv` tiếp tục ghi TSV."
+    }
+  ],
+  "related": [
+    "convert/csv-to-tsv",
+    "convert/tsv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/csv"
+  ]
+}

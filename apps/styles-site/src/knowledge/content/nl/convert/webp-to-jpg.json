@@ -1,0 +1,67 @@
+{
+  "title": "WebP gratis naar JPG omzetten, zonder upload | GladOffice",
+  "description": "Zet WebP-afbeeldingen van websites om naar JPG-bestanden die elk programma opent. Gratis, op je apparaat, zonder account. Transparantie, animatie en kwaliteit.",
+  "h1": "WebP naar JPG omzetten",
+  "lead": "Afbeeldingen die je van websites opslaat, zijn vaak WebP. Zet ze om naar JPG voor programma's en uploadformulieren die geen WebP accepteren.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom WebP naar JPG omzetten",
+    "text": "Websites leveren WebP omdat het klein is, dus een afbeelding die je van een pagina opslaat is vaak een `.webp`-bestand. Elke actuele browser toont het, maar sommige fotoprogramma's, printservices en uploadformulieren accepteren alleen JPG of PNG."
+  },
+  "steps": [
+    {
+      "title": "Het WebP-bestand openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.webp`-bestand."
+    },
+    {
+      "title": "Opslaan als JPEG",
+      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, beginnend op 90, met de grootte van het resulterende bestand. Druk op **OK** en kies vervolgens waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De afbeelding zoals die eruitziet, of de WebP nu met of zonder verlies was."
+    },
+    {
+      "text": "Ondoorzichtige kleuren, afgezien van de kleine veranderingen door JPEG-compressie."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transparante gebieden, gebruikelijk in WebP-logo's en stickers, worden wit."
+    },
+    {
+      "text": "Een geanimeerde WebP opent alleen als het eerste frame, dus de JPG is een stilstaand beeld."
+    },
+    {
+      "text": "De afbeelding wordt een tweede keer gecomprimeerd op de gekozen kwaliteit. Een WebP met verlies heeft al wat detail verloren en de JPG voegt nog wat verlies toe."
+    },
+    {
+      "text": "De JPG is vaak groter dan de WebP, omdat WebP beter comprimeert op dezelfde kwaliteit."
+    },
+    {
+      "text": "Metadata in de WebP (EXIF, XMP) worden niet gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Transparantie of animatie behouden",
+      "paragraphs": [
+        "Sla de WebP als PNG op als die een transparante achtergrond heeft: zie [WebP naar PNG](convert/webp-to-png). Geanimeerde WebP-bestanden kunnen momenteel hun beweging niet behouden in de Afbeelding-app, omdat alleen het eerste frame opent."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "formats/webp",
+    "formats/jpg"
+  ],
+  "faq": [
+    {
+      "q": "Werkt het in Safari en Firefox?",
+      "a": "Ja. Actuele versies van Chrome, Edge, Firefox en Safari decoderen WebP en elke browser schrijft JPEG."
+    }
+  ]
+}

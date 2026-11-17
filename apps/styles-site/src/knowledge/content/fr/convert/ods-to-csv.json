@@ -1,0 +1,64 @@
+{
+  "title": "ODS OpenDocument en CSV gratuit, sans LibreOffice | GladOffice",
+  "description": "Exportez une feuille OpenDocument .ods en CSV dans votre navigateur, sans LibreOffice. Sortie UTF-8, valeurs telles qu’affichées. Gratuit, sans envoi.",
+  "h1": "Convertir ODS en CSV",
+  "lead": "Prenez une feuille d’un `.ods`, par exemple un tableau public, et enregistrez-la en CSV pour une base de données, un script ou un autre logiciel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir ODS en CSV",
+    "text": "Les organismes publics publient souvent leurs tableaux en ODS, norme ouverte. Les outils de données, bases et langages de programmation lisent bien plus largement CSV qu’ODS."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez l’ODS",
+      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le `.ods` dans la fenêtre. La première fois, le convertisseur de feuilles se télécharge, environ 35 MB, avec une boîte de progression."
+    },
+    {
+      "title": "Choisissez la feuille",
+      "text": "Cliquez sur l’onglet de la feuille voulue. Un CSV ne contient qu’une feuille."
+    },
+    {
+      "title": "Exportez le CSV",
+      "text": "Choisissez Fichier › Exporter en CSV… et sélectionnez l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les valeurs telles qu’affichées, y compris les résultats de formules."
+    },
+    {
+      "text": "Le texte dans toute langue, écrit en UTF-8 avec marque d’ordre des octets."
+    },
+    {
+      "text": "Les sauts de ligne et virgules dans les cellules, entourés de guillemets pour garder un champ par cellule."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seule la feuille active est exportée."
+    },
+    {
+      "text": "Styles, cellules fusionnées, commentaires et graphiques ne font pas partie du CSV."
+    },
+    {
+      "text": "Les lignes utilisent les fins de ligne Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Comment supprimer quelques lignes de notes en haut du CSV ?",
+      "a": "Supprimez ces lignes dans la feuille avant d’exporter. L’export commence à la première ligne de la feuille."
+    },
+    {
+      "q": "Puis-je choisir le point-virgule comme séparateur ?",
+      "a": "Non, Exporter en CSV utilise toujours des virgules. Fichier › Exporter en TSV… écrit des tabulations."
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xls-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/ods",
+    "formats/csv"
+  ]
+}

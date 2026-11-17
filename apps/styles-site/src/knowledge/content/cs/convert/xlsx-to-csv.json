@@ -1,0 +1,86 @@
+{
+  "title": "XLSX na CSV zdarma, bez nahrávání | GladOffice",
+  "description": "Exportuj list Excelu do CSV na svém zařízení. UTF-8 čitelné v Excelu, hodnoty podle zobrazení, bez nahrávání a účtu. Postup, limity a odpovědi.",
+  "h1": "Převod XLSX na CSV",
+  "lead": "Převeď list sešitu Excel na soubor CSV, který mohou importovat databáze, poštovní nástroje a skripty.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět XLSX na CSV",
+    "text": "Mnoho systémů importuje data pouze jako CSV: databáze, e-shopy, e-mailové seznamy, bankovní a účetní nástroje a většina programovacích jazyků. CSV je prostý text, takže ho přečte každý program, ale obsahuje jen jednu tabulku hodnot a nic dalšího."
+  },
+  "steps": [
+    {
+      "title": "Otevři sešit",
+      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.xlsx` do okna."
+    },
+    {
+      "title": "Vyber list",
+      "text": "Klikni na kartu požadovaného listu. CSV obsahuje jeden list a export přebírá aktivní list."
+    },
+    {
+      "title": "Exportuj CSV",
+      "text": "Zvol Soubor › Exportovat CSV… a vyber, kam uložit `<workbook name>.csv`. Sešit zůstane otevřený jako `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny hodnoty podle zobrazení v listu s použitým číselným formátem: data, měny a procenta vypadají jako na obrazovce."
+    },
+    {
+      "text": "Výsledek každého vzorce, i když list místo výsledků zobrazuje vzorce."
+    },
+    {
+      "text": "Text v libovolném jazyce: soubor je v UTF-8 se značkou pořadí bajtů, takže ho Excel přečte správně."
+    },
+    {
+      "text": "Čárky, uvozovky a zalomení řádků uvnitř buňky: takové pole se uzavře do uvozovek stejným způsobem jako v Excelu."
+    },
+    {
+      "text": "Samotný sešit, který se exportem nemění."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Exportuje se jen aktivní list. Při více listech stavová zpráva uvede název zapsaného listu."
+    },
+    {
+      "text": "Vzorce se změní na výsledky a formátování, sloučené buňky, grafy a obrázky se vynechají."
+    },
+    {
+      "text": "Oddělovačem je vždy čárka a řádky končí konci řádků Windows (CRLF)."
+    },
+    {
+      "text": "List, jehož text přesáhne 64 milionů znaků, je pro export příliš velký a aplikace to oznámí."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Exportovat CSV, nebo Uložit jako",
+      "paragraphs": [
+        "Soubor › Exportovat CSV… zapíše kopii a ponechá `.xlsx` otevřené, takže můžeš v sešitu dál pracovat. Předem se neptá na ztracené vzorce, protože položka nabídky už uvádí CSV.",
+        "Soubor otevřený jako `.csv` je jiný: jeho Uložit znovu zapisuje CSV a aplikace upozorní, když sešit obsahuje víc než hodnoty. Viz [CSV do XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu získat CSV se středníky místo čárek?",
+      "a": "Exportovat CSV vždy používá čárky. V programech očekávajících středníky lze obvykle oddělovač nastavit při importu. Pokud vyhovují tabulátory, použij místo toho Soubor › Exportovat TSV…."
+    },
+    {
+      "q": "Proč moje data nebo čísla v CSV vypadají jinak?",
+      "a": "Měla by vypadat jako na obrazovce, protože export zapisuje zobrazený text. Hodnota zobrazená jako `1,234.50` se zapíše jako `\"1,234.50\"`. Pokud druhý program potřebuje prostá čísla, nejprve nastav jednoduchý číselný formát."
+    },
+    {
+      "q": "Proč Exportovat CSV ještě není připravené u velkého sešitu?",
+      "a": "Velký sešit načítá řádky na pozadí. Export čeká na načtení celého sešitu a při dřívějším pokusu to oznámí."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

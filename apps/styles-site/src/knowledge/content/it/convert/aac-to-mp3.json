@@ -1,0 +1,68 @@
+{
+  "title": "Converti AAC in MP3 gratis nel browser, senza upload | GladOffice",
+  "description": "Converti un flusso audio .aac grezzo in MP3 sul dispositivo, stereo a 192 kbit/s. Gratis, senza upload né account. Cosa cambia e risposte.",
+  "h1": "Converti AAC in MP3",
+  "lead": "Trasforma un semplice `.aac` da registratore, streaming o strumento video in MP3 riproducibile su ogni dispositivo.",
+  "app": "audio",
+  "why": {
+    "h2": "Perché convertire AAC in MP3",
+    "text": "Un semplice `.aac` è audio AAC senza contenitore. Alcuni lettori, editor e siti non lo accettano e ha poco spazio per tag. Una copia MP3 si riproduce quasi ovunque."
+  },
+  "steps": [
+    {
+      "title": "Apri il file AAC",
+      "text": "Premi **Apri Audio** su questa pagina, poi scegli File › Apri… e il `.aac`."
+    },
+    {
+      "title": "Salva in MP3",
+      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo file e salva."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L'intera durata dell'audio."
+    },
+    {
+      "text": "I canali stereo."
+    },
+    {
+      "text": "Le tue modifiche, mixate da tutte le tracce."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC viene decodificato e ricodificato in MP3 a 192 kbit/s: un secondo passaggio con perdita."
+    },
+    {
+      "text": "MP3 è a 32, 44.1 o 48 kHz; altre frequenze vengono ricampionate a 48 kHz."
+    },
+    {
+      "text": "Un flusso mono diventa MP3 stereo con lo stesso suono nei due canali."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvare un AAC nel proprio formato",
+      "paragraphs": [
+        "L'app Audio non scrive `.aac` grezzi. Se modifichi AAC e premi Salva, diventa WAV con lo stesso nome e l'originale resta intatto. Per mantenere audio AAC, salva come **Audio M4A, AAC** in un browser che codifica AAC."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "AAC è migliore di MP3?",
+      "a": "Allo stesso bitrate AAC di solito suona meglio. Converti in MP3 se serve a un dispositivo o programma, non per la qualità."
+    },
+    {
+      "q": "I tag vengono mantenuti?",
+      "a": "No. L'MP3 scritto dall'app Audio non ha tag."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/opus-to-mp3",
+    "convert/wav-to-mp3",
+    "formats/aac",
+    "formats/mp3"
+  ]
+}

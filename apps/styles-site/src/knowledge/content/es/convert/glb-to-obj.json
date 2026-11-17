@@ -1,0 +1,74 @@
+{
+  "title": "Convertir GLB a OBJ gratis, sin subir archivos | GladOffice",
+  "description": "Convierte GLB o glTF en Wavefront OBJ para programas 3D antiguos, en tu dispositivo. Conserva formas, UV y nombres. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir GLB a OBJ",
+  "lead": "Guarda un modelo GLB como OBJ para un programa o herramienta 3D que no lea glTF.",
+  "app": "model",
+  "why": {
+    "h2": "Por qué convertir GLB a OBJ",
+    "text": "OBJ es uno de los formatos de intercambio 3D más antiguos y lo leen casi todos los programas 3D, herramientas CAD y muchos scripts. Algunos no leen glTF ni GLB."
+  },
+  "steps": [
+    {
+      "title": "Elige tu GLB",
+      "text": "Pulsa **Abrir Modelo 3D** en esta página, selecciona el archivo `.glb` o un `.gltf` autónomo y comprueba que se vea bien."
+    },
+    {
+      "title": "Guarda como OBJ",
+      "text": "Elige Archivo › Guardar como, selecciona **Modelo 3D Wavefront OBJ (.obj)** en Tipo y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La geometría de cada malla, desplazada a la posición que le asigna el árbol de nodos del modelo."
+    },
+    {
+      "text": "Coordenadas de textura y normales."
+    },
+    {
+      "text": "Nombres de malla como líneas `o` y nombres de material como líneas `usemtl`."
+    },
+    {
+      "text": "Colores de vértice, escritos tras la posición de cada vértice."
+    }
+  ],
+  "changes": [
+    {
+      "text": "No se escriben archivo `.mtl` ni texturas, por lo que se pierden colores, rugosidad e imágenes de los materiales. Solo quedan sus nombres."
+    },
+    {
+      "text": "El árbol de nodos se aplana: cada malla pasa a ser un objeto en su posición, sin padres."
+    },
+    {
+      "text": "No se guardan animaciones, deformaciones esqueléticas, cámaras ni luces."
+    },
+    {
+      "text": "El archivo es texto, por lo que su geometría ocupa más que en el GLB binario."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Recuperar las texturas",
+      "paragraphs": [
+        "El OBJ conserva las coordenadas de textura y nombres de material, de modo que el modelo está preparado para recibir texturas. Crea materiales con esos nombres en tu programa 3D y vuelve a asignarles las imágenes. La aplicación Modelo 3D no permite guardar las texturas del GLB como archivos separados."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Se conserva la escala?",
+      "a": "Los números se escriben tal como están. glTF usa metros y OBJ no tiene unidad, así que establece metros al importar el OBJ."
+    },
+    {
+      "q": "¿Puedo convertir un .gltf con un archivo .bin?",
+      "a": "No. La aplicación Modelo 3D abre un archivo y ese `.gltf` necesita su `.bin`. Usa la versión GLB o un `.gltf` con los datos incrustados."
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/glb",
+    "formats/obj"
+  ]
+}

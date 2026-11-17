@@ -1,0 +1,124 @@
+{
+  "title": "Edit PowerPoint percuma dalam pelayar, luar talian | GladOffice",
+  "description": "Buka, edit dan persembahkan PPTX, PPT, ODP dan Keynote dalam pelayar. Nota dan paparan pembentang, animasi, eksport PDF dan video. Tanpa muat naik.",
+  "h1": "Cipta, edit dan persembahkan slaid dalam pelayar",
+  "lead": "Buka fail PowerPoint, OpenDocument dan Keynote, edit, persembahkan dengan nota anda, dan eksport PDF, imej, video atau halaman web.",
+  "fan": [
+    "key",
+    "ppt",
+    "pptx",
+    "odp",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Mengeksport",
+      "text": "PowerPoint (`.pptx`), edaran sebagai fail Word, PDF, PNG, JPG, video (MP4 atau WebM), GIF beranimasi, HTML, SVG dan `.glad`, melalui Fail › Eksport reka bentuk"
+    },
+    {
+      "label": "Simpan Sebagai",
+      "text": "Fail PowerPoint mengekalkan jenisnya (`.pptx`, `.pptm` atau `.ppsx`); `.ppt` dan `.odp` ditawarkan melalui penukar pejabat"
+    },
+    {
+      "label": "Format lama",
+      "text": "`.ppt`, `.odp` dan `.key` dibuka melalui penukar pejabat, kira-kira 35 MB, dimuat turun kali pertama diperlukan"
+    },
+    {
+      "label": "Templat",
+      "text": "Templat persembahan siap dalam panel Templat; kad Persembahan pada Utama menunjukkan bilangannya"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-check",
+      "title": "Menyimpan semula ke fail asal",
+      "text": "Apabila anda menyimpan `.pptx`, slaid dan objek yang tidak diubah mengekalkan bait tepatnya. Induk, tataletak, tema, carta, SmartArt, media dan objek terbenam kekal selepas proses buka dan simpan."
+    },
+    {
+      "glyph": "panel-left",
+      "title": "Jalur slaid dan nota pembentang",
+      "text": "Imej kecil bernombor berada di kiri; seret untuk menyusun semula, menggandakan atau memadam slaid. Anak tetingkap nota di bawah slaid mengandungi nota pembentang anda yang disimpan bersama persembahan."
+    },
+    {
+      "glyph": "presentation",
+      "title": "Paparan pembentang",
+      "text": "Persembahkan menunjukkan slaid semasa dan seterusnya, nota, nombor slaid dan masa berlalu, sementara penonton melihat slaid dalam tetingkap kedua."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Pen, laser dan skrin kosong",
+      "text": "Semasa tayangan, lukis pada slaid dengan pen, tunjuk dengan penuding laser atau kosongkan skrin dengan B atau W. Anda juga boleh berlatih pemasaan dan membina tayangan slaid tersuai."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animasi, peralihan dan Morf",
+      "text": "Tambah animasi masuk, penegasan, keluar dan laluan gerakan, peralihan halaman serta Morf yang menggerakkan objek sepadan dari satu slaid ke slaid seterusnya."
+    },
+    {
+      "glyph": "table",
+      "title": "Jadual, carta, SmartArt dan persamaan",
+      "text": "Sisipkan jadual dan carta, rajah SmartArt seperti Proses Asas dan Carta Organisasi, serta persamaan yang ditaip dalam LaTeX."
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Induk Slaid dan tataletak",
+      "text": "Paparan › Induk Slaid mengedit induk dan tataletaknya, dan slaid mengikutinya. Simpan sebagai templat mengekalkan rupa persembahan dalam Templat saya."
+    },
+    {
+      "glyph": "film",
+      "title": "Video dan GIF beranimasi",
+      "text": "Eksport persembahan sebagai video MP4 atau WebM, atau GIF beranimasi yang memainkan animasi dan peralihan seperti tayangan."
+    },
+    {
+      "glyph": "file-text",
+      "title": "Edaran dan imej slaid",
+      "text": "Eksport **Edaran (Word)** untuk mendapatkan `.docx` dengan imej setiap slaid di sebelah nota pembentangnya. PNG atau JPG semua slaid menjadi satu ZIP imej bernombor. Lihat [PowerPoint kepada edaran Word](convert/pptx-to-docx)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Cetak edaran dan halaman nota",
+      "text": "Cetak slaid penuh, halaman nota, rangka atau edaran dengan 1, 2, 3, 4, 6 atau 9 slaid setiap helaian."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komen dan Cari dan Ganti",
+      "text": "Tinggalkan komen pada slaid dan cari atau ganti teks di seluruh persembahan."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Gambar berpaut kekal tidak dimuatkan",
+      "text": "Membuka persembahan tidak memuatkan apa-apa dari laman lain, termasuk gambar atau video yang hanya dipautkannya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka fail PowerPoint",
+      "paragraphs": [
+        "`.pptx` dibuka terus dalam editor. Apabila sesuatu kelihatan sedikit berbeza selepas import, jalur di atas slaid menyatakannya dan **Butiran** menyenaraikan perubahan mengikut slaid. Fon yang tiada rupa tersedia turut dinamakan di situ. Calibri, Cambria, Arial, Times New Roman dan Courier New dilukis dengan rupa yang sama ukurannya.",
+        "Objek yang belum dapat diedit, seperti sesetengah carta, SmartArt tanpa lukisan tersimpan dan objek terbenam, dipaparkan sebagai imej tersimpan dan dikekalkan bait demi bait apabila disimpan."
+      ]
+    },
+    {
+      "h2": "Menyimpan dan mengeksport",
+      "paragraphs": [
+        "Persembahan baharu disimpan sebagai `.glad`, format GladOffice yang mengekalkan semua keupayaan editor. Persembahan yang dibuka dari PowerPoint disimpan sebagai PowerPoint. Anda sentiasa boleh mengeksport format yang satu lagi: PowerPoint melalui Fail › Eksport reka bentuk, atau **Fail projek** untuk `.glad`.",
+        "Sesetengah perkara hanya wujud dalam `.glad`: misalnya ketebalan fon selain biasa dan tebal, serta animasi mesin taip yang menjadi kesan sapuan dalam PowerPoint. Eksport memberitahu anda bilangan unsur yang tidak dapat ditulis."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah paparan pembentang memerlukan dua skrin?",
+      "a": "Tidak, tetapi ia direka untuk dua skrin. Paparan penonton dibuka dalam tetingkap sendiri, yang anda seret ke projektor dan tekan F di situ untuk skrin penuh."
+    },
+    {
+      "q": "Adakah eksport video mempunyai bunyi?",
+      "a": "Belum. Eksport video menulis imej sahaja, dan notis menyatakannya apabila persembahan mempunyai klip."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/doc"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Ubah PDF ke JPG gratis, halaman menjadi gambar | GladOffice",
+  "description": "Simpan halaman PDF ke JPG pada 72, 150, atau 300 dpi di perangkatmu. Pilih semua, satu halaman, atau rentang; banyak halaman jadi ZIP. Gratis, tanpa unggahan.",
+  "h1": "Ubah PDF ke JPG",
+  "lead": "Jadikan halaman PDF sebagai JPG yang bisa diposting, dikirim dalam percakapan, atau dimasukkan ke slide.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa mengubah PDF ke JPG",
+    "text": "JPG terbuka di setiap ponsel, situs, dan jejaring sosial, sementara banyak di antaranya tidak bisa menampilkan PDF. JPG juga kecil, penting ketika kamu mengirim halaman melalui pesan atau surel."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF kamu",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF** atau jatuhkan berkas `.pdf` ke jendela."
+    },
+    {
+      "title": "Pilih Konversi › Ke gambar",
+      "text": "Dialog Konversi ke gambar terbuka."
+    },
+    {
+      "title": "Pilih JPEG, resolusi, dan halaman",
+      "text": "Pilih **JPEG**, lalu 72, 150, atau 300 dpi. Pada Halaman, pilih Semua, Halaman saat ini, Terpilih, atau Rentang seperti `1-3, 5`."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan. Satu halaman disimpan sebagai `<name>-<page>.jpg`; beberapa halaman disimpan sebagai satu ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Semua yang terlihat pada halaman: teks, gambar, ilustrasi, komentar, stempel, dan bidang formulir terisi."
+    },
+    {
+      "text": "Proporsi halaman. Pada 150 dpi, halaman A4 menjadi sekitar 1240 × 1754 piksel."
+    },
+    {
+      "text": "PDF kamu, yang tidak berubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Teks menjadi piksel: kamu tidak lagi bisa memilih, mencari, atau mengeditnya dalam gambar."
+    },
+    {
+      "text": "JPEG memakai kompresi lossy. Halaman disimpan pada kualitas 90, yang bisa meninggalkan keburaman samar di sekitar teks kecil. Pilih PNG untuk teks tajam."
+    },
+    {
+      "text": "Tautan dan markah tidak berfungsi dalam gambar."
+    },
+    {
+      "text": "Halaman digambar di atas putih, karena JPEG tidak memiliki transparansi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Resolusi yang sebaiknya dipilih",
+      "paragraphs": [
+        "**72 dpi** menghasilkan berkas kecil untuk pratinjau atau thumbnail. **150 dpi**, bawaan, tajam pada sebagian besar layar dan cocok untuk percakapan serta surel. **300 dpi** untuk cetak dan memperbesar teks kecil; berkas memiliki empat kali piksel 150 dpi.",
+        "Untuk mendapatkan foto di dalam PDF pada kualitas aslinya, pakai Konversi › Ekstrak gambar. Fitur menyimpan setiap gambar sesuai penyimpanannya, dengan foto JPEG tanpa perubahan."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-png",
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

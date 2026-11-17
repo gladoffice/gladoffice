@@ -1,0 +1,61 @@
+{
+  "title": "免费将WAV转为M4A（AAC），无需上传 | GladOffice",
+  "description": "在支持AAC编码的浏览器中，于自己的设备上将WAV转为192kbit/s AAC的M4A。免费，无需上传或账号。了解保留内容与变化。",
+  "h1": "将WAV转为M4A",
+  "lead": "将WAV压缩为M4A容器中的小型AAC文件，这是Apple Music和许多手机使用的格式。编码由浏览器完成。",
+  "app": "audio",
+  "why": {
+    "h2": "为什么要将WAV转为M4A",
+    "text": "相同比特率下，AAC的音质优于MP3，M4A也是Apple设备的常用格式。WAV转为M4A后体积会缩小数倍。"
+  },
+  "steps": [
+    {
+      "title": "打开WAV文件",
+      "text": "点击本页的**打开音频**，然后选择文件 › 打开…并选取`.wav`文件。"
+    },
+    {
+      "title": "另存为M4A",
+      "text": "选择文件 › 另存为，在保存类型中选择**M4A音频，AAC（.m4a）**，然后保存。如果列表中没有M4A，说明浏览器无法编码AAC。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "完整时长，通过编辑列表告知播放器跳过编码器的起始采样。"
+    },
+    {
+      "text": "44.1或48kHz的采样率。"
+    },
+    {
+      "text": "单声道仍为单声道，立体声仍为立体声。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC是有损格式。WAV以192kbit/s编码为AAC-LC。"
+    },
+    {
+      "text": "96kHz或22.05kHz等其他采样率会重采样为48kHz。"
+    },
+    {
+      "text": "超过两个声道的WAV仅保留前两个。"
+    },
+    {
+      "text": "WAV的位深不会保留；AAC本身没有位深。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "哪些浏览器可以保存M4A",
+      "paragraphs": [
+        "音频应用向浏览器的WebCodecs编码器请求AAC，并自行写入M4A容器，将轨道描述放在声音之前，以便立即开始播放。Firefox没有AAC编码器，因此不提供M4A。缺少M4A时，MP3是最接近的选择。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-m4a",
+    "convert/m4a-to-wav",
+    "formats/wav",
+    "formats/m4a"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "title": "Tukar AZW3 kepada EPUB percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar buku Kindle AZW3 dan AZW tanpa DRM kepada EPUB dalam pelayar. Bab, kandungan, kulit, imej dan fon terbenam dikekalkan. Percuma, tanpa muat naik.",
+  "h1": "Tukar AZW3 kepada EPUB",
+  "lead": "Tukar buku Kindle AZW3 atau AZW kepada EPUB untuk pembaca e-buku lain.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa tukar AZW3 kepada EPUB",
+    "text": "AZW3 ialah format Kindle. Jika anda beralih kepada pembaca Kobo, PocketBook atau Tolino, atau membaca dalam Apple Books atau aplikasi perpustakaan, anda memerlukan EPUB. Buku yang anda buat sendiri atau peroleh tanpa DRM boleh dibawa bersama."
+  },
+  "steps": [
+    {
+      "title": "Pilih AZW3 anda",
+      "text": "Tekan **Buka E-buku** pada halaman ini, kemudian pilih fail `.azw3` atau `.azw`, atau seret dan lepaskannya pada tetingkap GladOffice."
+    },
+    {
+      "title": "Simpan sebagai EPUB",
+      "text": "Pilih Fail › Simpan Sebagai dan pilih **E-buku EPUB (.epub)**."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Simpan EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bab dengan teks, gaya dan imejnya."
+    },
+    {
+      "text": "Fon terbenam dalam buku, yang boleh dimuatkan oleh AZW3 dan dikekalkan oleh EPUB."
+    },
+    {
+      "text": "Isi kandungan dan pautan antara bab."
+    },
+    {
+      "text": "Kulit serta tajuk, pengarang, bahasa, penerbit, perihalan dan tarikh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pautan dalaman dan rujukan imej Kindle menjadi laluan fail EPUB biasa."
+    },
+    {
+      "text": "EPUB yang dihasilkan ialah EPUB 3 dengan `toc.ncx` EPUB 2, satu fail bagi setiap bab."
+    },
+    {
+      "text": "Skrip, borang, audio dan video dibuang."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Buku yang tidak boleh ditukar oleh GladOffice",
+      "list": [
+        {
+          "text": "Buku dengan DRM, termasuk kebanyakan buku kedai Kindle: \"Buku ini dilindungi (DRM) dan tidak boleh dibuka\"."
+        },
+        {
+          "text": "Buku KFX, format buku kedai Kindle yang lebih baharu: \"Buku KFX tidak disokong\"."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah sorotan Kindle saya turut dibawa?",
+      "a": "Tidak. Sorotan Kindle disimpan oleh Kindle, bukan dalam fail buku. Sorotan yang anda buat dalam aplikasi E-buku GladOffice kekal dalam pelayar dan juga tidak ditulis ke dalam fail yang ditukar."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

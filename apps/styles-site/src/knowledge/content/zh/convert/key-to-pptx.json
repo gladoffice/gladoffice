@@ -1,0 +1,77 @@
+{
+  "title": "免费将Keynote转为PowerPoint，无需Mac | GladOffice",
+  "description": "在Windows、Linux或Chromebook的浏览器中将Apple Keynote KEY转换为PowerPoint PPTX。无需Mac、上传或账号。了解步骤和限制。",
+  "h1": "Keynote转PowerPoint",
+  "lead": "在非Mac电脑上打开Apple Keynote文件，并保存为PowerPoint幻灯片。",
+  "app": "slides",
+  "why": {
+    "h2": "为什么将Keynote转为PowerPoint",
+    "text": "Keynote只能在Apple设备上运行，其`.key`格式未公开。如果别人发来Keynote幻灯片，而你使用Windows或Linux，PPTX就是你能打开、编辑和放映的版本。"
+  },
+  "steps": [
+    {
+      "title": "打开Keynote文件",
+      "text": "点击本页的**打开幻灯片**，然后选择文件 › 打开，选取`.key`。办公转换器会读取文件，并打开同名、以`.pptx`结尾的PowerPoint副本。"
+    },
+    {
+      "title": "检查幻灯片",
+      "text": "浏览各张幻灯片。幻灯片上方的提示条会列出编辑器近似导入的内容。"
+    },
+    {
+      "title": "另存为PPTX",
+      "text": "点击保存（Ctrl+S）。首次保存会询问位置，并写入`.pptx`。`.key`文件绝不会改变。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "转换器的Keynote导入功能能读取的内容：转换器是为浏览器构建的LibreOffice，其幻灯片模块包含Keynote过滤器。"
+    },
+    {
+      "text": "原始`.key`文件，不作改动。"
+    },
+    {
+      "text": "之后所有编辑都会保存为Keynote、PowerPoint和Impress都能打开的标准PowerPoint XML。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "Keynote格式未公开，因此导入是重建过程。如果可以，请将结果与原文件比较。"
+    },
+    {
+      "text": "GladOffice无法保存回`.key`。"
+    },
+    {
+      "text": "只有Apple设备才有的字体会用相似字体绘制，并在导入详情中列出。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "如果你有Mac",
+      "paragraphs": [
+        "Keynote本身可通过文件 › 导出为 › PowerPoint导出。由于Keynote了解自身格式，这是最忠实的转换方式。GladOffice适合手边没有Apple设备时使用。"
+      ]
+    },
+    {
+      "h2": "Pages和Numbers",
+      "list": [
+        {
+          "text": "目前尚不能打开Apple Pages和Numbers文件，Beta版本即将提供支持。",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "文件打不开怎么办？",
+      "a": "如果这里无法使用转换器，或转换器无法读取该文件，App会说明。此时可在Mac上从Keynote导出。"
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
+}

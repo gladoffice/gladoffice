@@ -1,0 +1,74 @@
+{
+  "title": "Convertir IPYNB a PDF gratis, sin Jupyter ni LaTeX | GladOffice",
+  "description": "Guarda Jupyter como PDF en tu navegador: texto, código, salida impresa y gráficos PNG o JPEG en páginas A4. Sin LaTeX, Python ni subir archivos.",
+  "h1": "Convertir IPYNB a PDF",
+  "lead": "Guarda un cuaderno Jupyter como PDF para imprimir o enviar. No necesitas Jupyter, Python ni LaTeX.",
+  "app": "notebook",
+  "why": {
+    "h2": "Por qué convertir un cuaderno a PDF",
+    "text": "Un PDF se abre en todas partes y se imprime siempre igual, adecuado para informes, deberes y anexos. La exportación PDF de Jupyter suele requerir LaTeX instalado, que muchos ordenadores no tienen."
+  },
+  "steps": [
+    {
+      "title": "Elige tu cuaderno",
+      "text": "Pulsa **Abrir Cuaderno** en esta página y selecciona el archivo `.ipynb`, o suéltalo en la ventana de GladOffice."
+    },
+    {
+      "title": "Guarda como PDF",
+      "text": "Elige Archivo › Guardar como y **Documento PDF (.pdf)** en la lista Tipo."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "El PDF recibe el nombre del cuaderno y el nombre de archivo del cuaderno pasa a ser el título del documento PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las celdas en orden. Las de código conservan su etiqueta `In [n]:`."
+    },
+    {
+      "text": "El texto de las celdas Markdown."
+    },
+    {
+      "text": "Código, salida impresa y trazas de error en una fuente monoespaciada."
+    },
+    {
+      "text": "Las imágenes de salida PNG y JPEG, como la mayoría de los gráficos Matplotlib."
+    },
+    {
+      "text": "Texto real y seleccionable en Noto Sans y JetBrains Mono, con fuentes alternativas para otros sistemas de escritura."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las celdas Markdown pasan a ser texto sin formato: títulos, negrita, listas y tablas pierden el formato."
+    },
+    {
+      "text": "El código no tiene colores."
+    },
+    {
+      "text": "Las salidas HTML, como tablas de datos, pasan a ser su texto sin la cuadrícula de tabla."
+    },
+    {
+      "text": "Se omiten las salidas SVG y GIF y las imágenes en celdas Markdown."
+    },
+    {
+      "text": "Las páginas son A4. No se puede elegir tamaño de página ni márgenes."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cuándo conviene usar HTML",
+      "paragraphs": [
+        "El PDF es una composición textual del cuaderno. Si necesitas Markdown con formato, código coloreado y tablas de datos, guarda el cuaderno como [HTML](convert/ipynb-to-html). Después abre la página en tu navegador e imprímela como PDF desde allí."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

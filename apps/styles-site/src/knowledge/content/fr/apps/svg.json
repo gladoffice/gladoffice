@@ -1,0 +1,123 @@
+{
+  "title": "Éditeur SVG vectoriel : dessin et animation | GladOffice",
+  "description": "Dessinez formes et tracés, animez par images clés, articulez des personnages avec des os, puis exportez en SVG, PNG, Lottie, MP4 ou GIF.",
+  "h1": "Dessinez et animez des graphiques SVG dans votre navigateur",
+  "lead": "Dessinez avec formes, tracés et texte, puis animez-les sur une chronologie. Le fichier enregistré est un `.svg` ordinaire, affichable et lisible par tous les navigateurs ; l’éditeur SVG vectoriel le rouvre avec ses images clés.",
+  "fan": [
+    "png",
+    "gif",
+    "svg",
+    "json",
+    "mp4"
+  ],
+  "glance": [
+    {
+      "label": "Modes",
+      "text": "**Création** pour le dessin, **Animer** pour la chronologie"
+    },
+    {
+      "label": "Nouveau dessin",
+      "text": "Un plan de travail blanc de 800 × 600, ou l’un des quelque 40 exemples de Fichier › Nouveau à partir d’un modèle"
+    },
+    {
+      "label": "Exportations",
+      "text": "SVG fixe et animé, PNG, Lottie, dotLottie, vidéo MP4 ou WebM, GIF animé et séquence d’images"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Formes, tracés et texte",
+      "text": "Dessinez rectangles, ellipses, lignes, polygones, tracés à la plume et texte, puis groupez-les. Modifiez les points d’un tracé avec Nœud, en points d’angle, lisses ou symétriques."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Combinez les formes",
+      "text": "Union, Soustraire, Intersection et Exclure transforment au moins deux formes en un tracé, via le menu Édition ou les boutons à côté d’Aligner."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Magnétisme et repères",
+      "text": "Pendant un déplacement ou redimensionnement, bords et centres s’alignent sur les autres formes et le plan de travail, avec des repères. Maintenez Ctrl (⌘ sur Mac) pour placer librement. Affichage › Magnétisme le désactive."
+    },
+    {
+      "glyph": "clock",
+      "title": "Animation par images clés",
+      "text": "Dans Animer, une modification à la tête de lecture écrit une image clé. Position, rotation, échelle, opacité, couleurs de fond et de contour, épaisseur du trait, dessin des lignes et forme du tracé peuvent évoluer, chacun avec sa propre courbe d’accélération."
+    },
+    {
+      "glyph": "bone",
+      "title": "Os pour les personnages",
+      "text": "Créez un squelette avec **Os**, attachez les parties d’un personnage aux os et posez un bras ou une jambe en déplaçant sa cible de cinématique inverse."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Boucle ou lecture unique",
+      "text": "Le réglage **Boucle** détermine si l’animation du fichier enregistré se répète indéfiniment ou se joue une fois et s’arrête sur la dernière image."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Importation et exportation Lottie",
+      "text": "Exportez en JSON Lottie ou en `.lottie` (dotLottie) pour applications et sites web ; importez des animations avec Fichier › Importer Lottie…."
+    },
+    {
+      "glyph": "film",
+      "title": "Vidéo et GIF",
+      "text": "Une animation s’exporte en vidéo MP4 ou WebM, GIF animé ou ZIP d’images PNG, dessiné image par image depuis la chronologie affichée."
+    },
+    {
+      "glyph": "type",
+      "title": "Du texte transportable",
+      "text": "L’exportation SVG peut incorporer les polices nécessaires au texte ou le convertir en contours pour un rendu identique sur un appareil sans ces polices."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Placez des images",
+      "text": "Fichier › Importer une image…, une image déposée ou collée ajoute une image PNG, JPEG, WebP, GIF ou SVG. Elle est intégrée au dessin : le fichier reste unique."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "Enregistrer écrit un `.svg` simple. L’animation utilise CSS : un navigateur, une page web ou un `<img>` la lit sans script. Le modèle propre à l’éditeur, avec images clés, accélérations, noms de calques et os, est stocké dans les métadonnées.",
+        "Si un autre logiciel modifie le dessin, l’éditeur SVG vectoriel détecte qu’il ne correspond plus au modèle. Il lit alors le dessin actuel et signale si l’animation de la chronologie a dû être abandonnée."
+      ]
+    },
+    {
+      "h2": "Avec les autres applications",
+      "paragraphs": [
+        "Un dessin SVG peut être placé comme image dans un document [Design](apps/design) ou [Vidéo](apps/movie), où son animation est lue. Cliquez dessus avec le bouton droit et choisissez **Modifier dans l’éditeur SVG vectoriel** pour le modifier dans un onglet distinct."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Un plan de travail par fichier ; plusieurs plans et l’exportation de la seule sélection sont prévus."
+        },
+        {
+          "text": "Les dégradés se règlent avec un champ d’angle ; des poignées sur le canevas sont prévues."
+        },
+        {
+          "text": "Les remplissages peuvent être absents, unis ou en dégradé linéaire."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi mon SVG s’ouvre-t-il dans Code et texte ou Image ?",
+      "a": "Un `.svg` s’ouvre dans l’application choisie la dernière fois pour les SVG, ou dans l’éditeur SVG vectoriel la première fois. Fichier › Ouvrir avec bascule entre l’éditeur SVG vectoriel, [Code et texte](apps/text) pour la source et [Image](apps/image) pour les pixels."
+    },
+    {
+      "q": "Pourquoi Vidéo et GIF sont-ils grisés dans Exporter ?",
+      "a": "Ils nécessitent du mouvement. Sans images clés, le dessin indique « Ajoutez une animation pour exporter en vidéo ou GIF. » Passez d’abord à Animer et modifiez un élément à un autre instant de la chronologie."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/movie",
+    "apps/image"
+  ]
+}

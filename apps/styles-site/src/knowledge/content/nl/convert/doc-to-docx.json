@@ -1,0 +1,68 @@
+{
+  "title": "DOC gratis naar DOCX omzetten, zonder upload | GladOffice",
+  "description": "Zet oude Word 97-2003-.doc-bestanden op je apparaat om naar .docx. De converter draait in je browser, dus niets wordt geüpload. Gratis, zonder account.",
+  "h1": "DOC naar DOCX omzetten",
+  "lead": "Breng een oud Word 97-2003-document over naar het huidige Word-formaat.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom DOC naar DOCX omzetten",
+    "text": "DOC is het binaire formaat dat Word tot Office 2007 gebruikte. DOCX verving het: het is een open standaard, meer programma's lezen het volledig en het bevat functies die nieuwere Word-versies toevoegen. Sommige websites en formulieren accepteren alleen DOCX."
+  },
+  "steps": [
+    {
+      "title": "Open het .doc-bestand",
+      "text": "Druk op **Document openen** op deze pagina en kies Bestand › Openen… of sleep het `.doc`-bestand naar het venster. De eerste keer downloadt de app de documentconverter van ongeveer 35 MB en toont de voortgang met een knop Annuleren."
+    },
+    {
+      "title": "Opslaan als Word-document",
+      "text": "Kies Bestand › Opslaan als…. Selecteer Word-document (.docx) bij **Opslaan als type**."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Het tabblad bewerkt nu de nieuwe `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De tekst met de opmaak, tabellen, afbeeldingen, kop- en voetteksten die LibreOffice uit een DOC-bestand leest. De converter is LibreOffice gebouwd voor WebAssembly."
+    },
+    {
+      "text": "Alles wat je na het openen hebt bewerkt."
+    },
+    {
+      "text": "Het oorspronkelijke `.doc`-bestand, dat niet verandert."
+    },
+    {
+      "text": "Een geldig Word-pakket: het opslaan eindigt met een reparatiestap voor Office-compatibiliteit."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sommige opmaakdetails kunnen van Word verschillen, omdat LibreOffice de DOC leest en de app Document vervolgens de pagina's indeelt."
+    },
+    {
+      "text": "De converter vermeldt nog niet wat niet is overgenomen. Controleer het document daarom voordat je het verstuurt."
+    },
+    {
+      "text": "Macro's worden niet overgenomen, omdat DOCX die niet kan bevatten. Sla op als Word-document met macro's (.docm) als je een bestandstype nodig hebt dat dat wel kan."
+    },
+    {
+      "text": "De geschiedenis voor ongedaan maken eindigt bij Opslaan als, omdat het tabblad opnieuw op het nieuwe bestand wordt geopend."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De eerste omzetting downloadt de converter",
+      "paragraphs": [
+        "De documentconverter is ongeveer 35 MB groot. Hij komt van de eigen website van GladOffice en wordt door je browser opgeslagen. Latere bestanden worden dus zonder download omgezet, ook offline. De volledige offline-installatie bevat hem vanaf het begin."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/rtf-to-docx",
+    "convert/doc-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/doc"
+  ]
+}

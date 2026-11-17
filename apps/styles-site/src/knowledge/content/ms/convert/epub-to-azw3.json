@@ -1,0 +1,78 @@
+{
+  "title": "Tukar EPUB kepada AZW3 untuk Kindle percuma | GladOffice",
+  "description": "Tukar EPUB kepada AZW3 dalam pelayar dan salin ke Kindle melalui kabel. Percuma, tanpa muat naik atau akaun. Bab, isi kandungan dan kulit dikekalkan.",
+  "h1": "Tukar EPUB kepada AZW3 untuk Kindle",
+  "lead": "Tukar EPUB kepada fail AZW3 yang boleh dibuka oleh Kindle apabila anda menyalinnya melalui kabel.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa tukar EPUB kepada AZW3",
+    "text": "Peranti Kindle tidak membaca EPUB yang disalin melalui kabel tetapi membaca AZW3."
+  },
+  "steps": [
+    {
+      "title": "Pilih EPUB anda",
+      "text": "Tekan **Buka E-buku** pada halaman ini, kemudian pilih fail `.epub`, atau seret dan lepaskannya pada tetingkap GladOffice. Buku dibuka untuk dibaca."
+    },
+    {
+      "title": "Simpan sebagai AZW3",
+      "text": "Pilih Fail › Simpan Sebagai dan pilih **E-buku Kindle (.azw3)**."
+    },
+    {
+      "title": "Salin ke Kindle",
+      "text": "Simpan fail, sambungkan Kindle ke komputer melalui USB dan salin `.azw3` ke peranti itu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bab dengan teks, tajuk dan helaian gaya buku."
+    },
+    {
+      "text": "Isi kandungan dan pautan antara bab."
+    },
+    {
+      "text": "Kulit, ditandakan sebagai kulit dalam pengepala buku."
+    },
+    {
+      "text": "Tajuk, pengarang, penerbit, perihalan, tarikh dan bahasa."
+    },
+    {
+      "text": "Imej JPEG, PNG, GIF dan SVG dalam bentuk asal."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Imej WebP, AVIF dan BMP dilukis semula sebagai PNG, jadi AZW3 hanya mengandungi imej JPEG, PNG, GIF dan SVG. Imej yang tidak dapat dilukis semula ditinggalkan."
+    },
+    {
+      "text": "Fon terbenam dalam EPUB ditinggalkan daripada AZW3."
+    },
+    {
+      "text": "Skrip, borang, audio, video dan bingkai terbenam dibuang; imej yang dimuatkan oleh buku daripada web ditinggalkan."
+    },
+    {
+      "text": "Pengepala menandakan fail sebagai buku, dengan jenis dokumen `EBOK`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara AZW3 dibuat",
+      "paragraphs": [
+        "GladOffice mempunyai penulis KF8 sendiri yang hanya dimuatkan apabila anda memilih AZW3. Ia menulis pangkalan data Palm dengan pengepala MOBI dan EXTH, rekod teks termampat, indeks bab dan isi kandungan serta imej. AZW3 yang ditulisnya boleh dibuka semula dalam aplikasi E-buku dengan bab, isi kandungan dan kulit yang sama."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menukar EPUB yang dibeli di kedai?",
+      "a": "Tidak jika ia mempunyai DRM. GladOffice menolak buku dilindungi dengan mesej \"Buku ini dilindungi (DRM) dan tidak boleh dibuka\". EPUB yang hanya dilindungi melalui pengaburan fon dibuka seperti biasa."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-azw3",
+    "convert/azw3-to-epub",
+    "convert/epub-to-pdf",
+    "convert/epub-to-docx",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

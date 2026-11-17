@@ -1,0 +1,74 @@
+{
+  "title": "IPYNB na PY: notatnik na skrypt Python za darmo | GladOffice",
+  "description": "Wyodrębnij kod Jupyter jako jeden .py ze znacznikami # %% i Markdown jako komentarzami. W przeglądarce, bez Jupyter i wysyłania.",
+  "h1": "Konwersja IPYNB na skrypt Python",
+  "lead": "Zamień Jupyter na `.py` do uruchamiania, przeglądu i kontroli wersji. Każda komórka pozostaje oznaczona, więc edytory mogą nadal uruchamiać je osobno.",
+  "app": "notebook",
+  "why": {
+    "h2": "Po co konwertować notatnik na skrypt",
+    "text": "Skrypt działa ze zwykłym Python, bez Jupyter. Łatwiej też porównywać i przeglądać: `.ipynb` to JSON z zapisanymi wynikami i obrazami, więc zmiany trudno czytać."
+  },
+  "steps": [
+    {
+      "title": "Wybierz notatnik",
+      "text": "Naciśnij **Otwórz Notatnik** na tej stronie, wybierz `.ipynb` lub upuść go na okno GladOffice."
+    },
+    {
+      "title": "Zapis jako skrypt Python",
+      "text": "Wybierz Plik › Zapisz jako, potem **Skrypt Python (.py)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Otwórz skrypt",
+      "text": "`.py` otrzymuje nazwę notatnika. Otwórz w [Kod i tekst](apps/text) lub swoim edytorze."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Źródło każdej komórki kodu w kolejności."
+    },
+    {
+      "text": "Granice komórek jako wiersz `# %%` przed każdą komórką kodu."
+    },
+    {
+      "text": "Komórki Markdown jako komentarze `#` pod wierszem `# %% [markdown]`."
+    },
+    {
+      "text": "Komórki surowe jako komentarze pod wierszem `# %% [raw]`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Wyniki nie są zapisywane: bez wypisanych rezultatów, tabel i wykresów."
+    },
+    {
+      "text": "Liczniki wykonania są pomijane."
+    },
+    {
+      "text": "Obrazy dołączone do komórek Markdown są pomijane."
+    },
+    {
+      "text": "Polecenia magiczne Jupyter, np. `%matplotlib inline`, i wiersze powłoki, np. `!pip install`, pozostają bez zmian. Zwykły Python ich nie uruchomi, więc usuń lub zmień przed wykonaniem skryptu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Format komórek # %%",
+      "paragraphs": [
+        "Wiersz zaczynający się `# %%` oznacza początek komórki. Python traktuje go jako komentarz, więc skrypt działa od góry do dołu jak zwykle. VS Code, Spyder i inne edytory pokazują przy znacznikach Uruchom komórkę, a Jupytext może zmienić taki plik z powrotem w notatnik."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy działa dla notatników R lub Julia?",
+      "a": "Plik zawsze ma nazwę `.py` i znaczniki `# %%`. Kod komórek jest kopiowany bez zmian, więc dla R lub Julia zmień rozszerzenie na `.r` lub `.jl`."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
+}

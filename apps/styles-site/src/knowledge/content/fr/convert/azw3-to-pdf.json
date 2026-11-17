@@ -1,0 +1,64 @@
+{
+  "title": "Convertir AZW3 en PDF gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez vos livres Kindle AZW3 et AZW sans DRM en PDF localement : pages A5, texte sélectionnable, chapitres sur de nouvelles pages. Gratuit.",
+  "h1": "Convertir AZW3 en PDF",
+  "lead": "Transformez un livre Kindle AZW3 ou AZW en PDF à lire, imprimer ou partager partout.",
+  "app": "ebook",
+  "why": {
+    "h2": "Pourquoi convertir AZW3 en PDF",
+    "text": "Peu de logiciels ouvrent l’AZW3 en dehors des appareils et applications Kindle. Un PDF s’ouvre dans tout navigateur, sur tout téléphone ou ordinateur, et conserve ses pages à l’impression."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre livre AZW3",
+      "text": "Appuyez sur **Ouvrir Livre numérique** sur cette page, puis choisissez le fichier `.azw3` ou `.azw`, ou déposez-le dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Enregistrez au format PDF",
+      "text": "Choisissez Fichier › Enregistrer sous, puis **Document PDF (.pdf)**."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Enregistrez le PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tous les chapitres, chacun commençant sur une nouvelle page."
+    },
+    {
+      "text": "Les mots sous forme de texte sélectionnable et recherchable."
+    },
+    {
+      "text": "Les images, titres, listes, tableaux, caractères gras et italiques."
+    },
+    {
+      "text": "Le titre, les auteurs et la langue dans les propriétés du PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les polices intégrées à l’AZW3 et ses styles ne sont pas utilisés : le PDF est composé en Carlito, en noir sur blanc, sur des pages A5."
+    },
+    {
+      "text": "Chaque page est également stockée sous forme d’image d’environ 192 dpi, ce qui alourdit le fichier."
+    },
+    {
+      "text": "La table des matières ne devient pas des signets PDF et les liens ne sont pas cliquables."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je convertir les livres Kindle que j’ai achetés ?",
+      "a": "Généralement non. Les achats Kindle contiennent des DRM ou sont au format KFX, et GladOffice refuse les deux : « Ce livre est protégé (DRM) et ne peut pas être ouvert » ou « Les livres KFX ne sont pas pris en charge »."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/mobi-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/azw3",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Đổi MOBI sang PDF miễn phí, dùng ngoại tuyến | GladOffice",
+  "description": "Đổi sách MOBI sang PDF trong trình duyệt: trang A5, chữ chọn được, mỗi chương ở trang mới, sẵn để in. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi MOBI sang PDF",
+  "lead": "Chuyển sách MOBI thành PDF với trang A5 cố định để in, chia sẻ hoặc đọc trên mọi thiết bị.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi MOBI sang PDF",
+    "text": "MOBI chủ yếu mở trên Kindle và ứng dụng sách. PDF mở trong mọi trình duyệt, điện thoại, máy tính, in cùng bố trí trang mỗi lần."
+  },
+  "steps": [
+    {
+      "title": "Chọn MOBI",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.mobi` hoặc thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Lưu thành PDF",
+      "text": "Chọn Tệp › Lưu thành và chọn **Tài liệu PDF (.pdf)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi chương theo thứ tự, bắt đầu trang mới."
+    },
+    {
+      "text": "Chữ thật có thể chọn, sao chép và tìm kiếm."
+    },
+    {
+      "text": "Ảnh lưu trong MOBI, tiêu đề, danh sách, chữ đậm và nghiêng."
+    },
+    {
+      "text": "Tiêu đề, tác giả, ngôn ngữ trong thuộc tính tài liệu PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang A5, chữ đen nền trắng, phông Carlito, bất kể MOBI yêu cầu gì."
+    },
+    {
+      "text": "Nếu MOBI có phần KF8 mới hơn, phần đó được dàn trang."
+    },
+    {
+      "text": "Mỗi trang lưu thành ảnh khoảng 192 dpi với chữ ở trên nên PDF lớn hơn MOBI nhiều."
+    },
+    {
+      "text": "Không có dấu trang PDF và liên kết bấm được."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể in sách MOBI không?",
+      "a": "Chuyển sang PDF trước rồi in PDF. Trang A5 in tốt trên giấy A5 hoặc hai trang một tờ A4, Letter."
+    },
+    {
+      "q": "Vì sao MOBI không mở?",
+      "a": "Sách mua ở cửa hàng thường có DRM mà GladOffice không gỡ; chúng báo \"Sách này được bảo vệ (DRM) và không thể mở\"."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/azw3-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/mobi",
+    "formats/pdf"
+  ]
+}

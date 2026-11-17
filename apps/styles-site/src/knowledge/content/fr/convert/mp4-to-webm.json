@@ -1,0 +1,72 @@
+{
+  "title": "Convertir MP4 en WebM gratuitement, sans envoi | GladOffice",
+  "description": "Réencodez un MP4 en WebM sans redevances pour votre site, sur votre appareil. Vidéo VP9, AV1 ou VP8 et son Opus. Gratuit, sans envoi de fichier ni compte.",
+  "h1": "Convertir MP4 en WebM",
+  "lead": "Créez une copie WebM d’un MP4 pour une page ou un site qui exige WebM.",
+  "app": "video",
+  "why": {
+    "h2": "Pourquoi convertir MP4 en WebM",
+    "text": "WebM n’utilise que des codecs sans redevances et se lit sans module complémentaire. Les développeurs proposent souvent WebM à côté du MP4 dans l’élément vidéo d’une page, et certains sites et outils n’acceptent que WebM."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre MP4",
+      "text": "Appuyez sur **Ouvrir Vidéo** sur cette page, puis choisissez le `.mp4`. Il s’ouvre et se lit dans Vidéo."
+    },
+    {
+      "title": "Marquez un extrait si nécessaire",
+      "text": "Appuyez sur **Définir le début** et **Définir la fin** pour ne garder qu’un extrait. Une vidéo plus courte s’encode plus vite."
+    },
+    {
+      "title": "Enregistrez au format WebM",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Vidéo WebM (.webm)** dans Type, puis l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les dimensions d’image de la vidéo."
+    },
+    {
+      "text": "La durée de la vidéo ou de l’extrait marqué."
+    },
+    {
+      "text": "Le son, réencodé en Opus si votre navigateur sait l’encoder."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebM n’accepte pas H.264 ni H.265 : ces images sont donc toujours réencodées, en VP9 si possible, sinon AV1, puis VP8. Une partie de la qualité est perdue."
+    },
+    {
+      "text": "L’AAC ne peut pas non plus entrer dans WebM. Sans encodeur Opus ou Vorbis dans le navigateur, le WebM est écrit sans son."
+    },
+    {
+      "text": "L’encodage prend du temps : aussi vite que l’appareil le permet avec WebCodecs, ou pendant toute la lecture de la vidéo sans WebCodecs."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quels navigateurs écrivent WebM",
+      "paragraphs": [
+        "À l’ouverture, Vidéo demande au navigateur s’il peut encoder VP9, VP8 ou AV1 aux dimensions de la vidéo, plafonnées à 1080p pour ce contrôle, d’abord via WebCodecs puis via l’enregistreur. WebM n’apparaît dans Enregistrer sous que si une méthode fonctionne. GIF animé reste toujours proposé."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Un WebM est-il plus petit qu’un MP4 ?",
+      "a": "Cela dépend du codec et du débit, pas du conteneur. VP9 et AV1 produisent souvent un fichier plus petit que H.264 à qualité égale, mais le réencodage perd aussi de la qualité."
+    },
+    {
+      "q": "Puis-je choisir la qualité ou le codec ?",
+      "a": "Non. Vidéo ne propose pas ce réglage. Il utilise le premier codec encodable dans l’ordre VP9, AV1, VP8."
+    }
+  ],
+  "related": [
+    "convert/webm-to-mp4",
+    "convert/mp4-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

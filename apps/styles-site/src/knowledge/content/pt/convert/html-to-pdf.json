@@ -1,0 +1,84 @@
+{
+  "title": "Converta HTML em PDF grátis e seguro no navegador | GladOffice",
+  "description": "Transforme uma página HTML salva em PDF A4 ou Carta no seu dispositivo. Scripts nunca rodam, e nada é buscado na web. Grátis, sem envio nem conta.",
+  "h1": "Converta HTML em PDF",
+  "lead": "Crie um PDF paginado a partir de um arquivo `.html`, diagramado em papel A4 ou Carta. A página é renderizada com os scripts removidos, então nada é executado nem buscado.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por que converter HTML em PDF",
+    "text": "Um arquivo HTML depende de um navegador para ter a aparência correta e se reorganiza conforme a janela. Um PDF fixa o layout em páginas do tamanho de papel, para você arquivar um recibo ou relatório, imprimir ou enviar a alguém que não deve abrir uma página web."
+  },
+  "steps": [
+    {
+      "title": "Abra Combinar arquivos",
+      "text": "Pressione **Abrir PDF** nesta página e escolha Página inicial › Combinar arquivos. A caixa de diálogo Combinar arquivos em um PDF abre. Remova da lista o PDF aberto se não quiser incluí-lo."
+    },
+    {
+      "title": "Adicione o arquivo HTML",
+      "text": "Pressione **Adicionar arquivos…** ou arraste o arquivo `.html` ou `.htm` para a caixa de diálogo."
+    },
+    {
+      "title": "Escolha o papel",
+      "text": "Em HTML e Markdown, escolha **A4** ou **Carta**."
+    },
+    {
+      "title": "Crie e salve",
+      "text": "Pressione **Criar PDF**. O PDF abre em uma nova aba; escolha Arquivo › Salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A aparência da página conforme o navegador a diagrama: texto, títulos, listas, tabelas, cores, bordas e espaçamento dos próprios atributos `style` e elementos `<style>` do arquivo."
+    },
+    {
+      "text": "Imagens PNG e JPEG incorporadas no arquivo como dados."
+    },
+    {
+      "text": "Quebras de página solicitadas pelo CSS, com linhas, imagens e linhas de tabela mantidas inteiras em vez de cortadas entre duas páginas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cada página PDF é uma imagem do HTML diagramado, renderizada a 144 dpi. O texto não pode ser selecionado nem pesquisado até você executar Converter › Reconhecer texto."
+    },
+    {
+      "text": "Os links não são clicáveis no PDF."
+    },
+    {
+      "text": "Scripts nunca rodam. Folhas de estilo vinculadas, fontes web e imagens carregadas de um caminho ou endereço web são omitidas, então uma página salva pode ficar mais simples que online."
+    },
+    {
+      "text": "Formulários, vídeos, quadros e layouts posicionados são descartados ou dispostos no fluxo normal."
+    },
+    {
+      "text": "O arquivo pode ter no máximo 5 MB e o resultado no máximo 100 páginas, com margem de meia polegada."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Outras formas de criar PDF a partir de HTML",
+      "paragraphs": [
+        "Para um PDF com texto selecionável, abra o HTML no [app Código e texto](apps/text) e escolha Arquivo › Imprimir. A caixa de diálogo de impressão do navegador pode salvá-lo como PDF. A prévia mostra a página com scripts removidos e nada carregado de outros sites.",
+        "Para editar o conteúdo antes, abra o arquivo no [app Documento](apps/doc) com Arquivo › Abrir com › Documento. Ele transforma a página em documento editável, sem o layout próprio da página web, e Arquivo › Exportar PDF grava um PDF com texto real."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso converter uma página web pelo endereço?",
+      "a": "Não. Salve primeiro a página como arquivo `.html` no navegador e depois converta o arquivo. O GladOffice não baixa páginas web."
+    },
+    {
+      "q": "Posso combinar vários arquivos HTML em um PDF?",
+      "a": "Sim. Adicione todos à caixa de diálogo Combinar arquivos, junto com PDFs ou imagens se quiser, e coloque-os em ordem."
+    }
+  ],
+  "related": [
+    "convert/md-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/pdf-to-txt",
+    "formats/html",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

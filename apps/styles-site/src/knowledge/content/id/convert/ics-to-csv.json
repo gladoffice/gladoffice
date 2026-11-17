@@ -1,0 +1,72 @@
+{
+  "title": "Ubah ICS ke CSV gratis, satu baris per acara | GladOffice",
+  "description": "Ekspor acara kalender ICS ke CSV: judul, mulai, selesai, sepanjang hari, lokasi, deskripsi, dan aturan pengulangan. Gratis, di browser, tanpa unggahan.",
+  "h1": "Ubah ICS ke CSV",
+  "lead": "Jadikan berkas kalender sebagai tabel dengan satu baris per acara, siap untuk spreadsheet atau skrip.",
+  "app": "calendar",
+  "why": {
+    "h2": "Mengapa mengubah ICS ke CSV",
+    "text": "Berkas ICS dibuat untuk program kalender, bukan untuk menghitung jam, mencantumkan pertandingan satu musim, atau mencetak jadwal. CSV terbuka di program spreadsheet apa pun serta mudah difilter dan diurutkan."
+  },
+  "steps": [
+    {
+      "title": "Buka ICS kamu",
+      "text": "Tekan **Buka Kalender & Kontak** di halaman ini, lalu pilih berkas `.ics`. Periksa acara dalam tampilan Daftar atau Bulan."
+    },
+    {
+      "title": "Simpan sebagai CSV",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **CSV, Nilai Dipisahkan Koma (.csv)**, lalu pilih lokasi penyimpanan."
+    },
+    {
+      "title": "Buka CSV",
+      "text": "Buka berkas di [aplikasi Spreadsheet](apps/sheet) atau program spreadsheet apa pun."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu baris per acara dengan kolom Judul, Mulai, Selesai, Sepanjang hari, Lokasi, Deskripsi, dan Pengulangan, di bawah baris judul dalam bahasa antarmukamu."
+    },
+    {
+      "text": "Waktu mulai dan selesai sebagai `YYYY-MM-DD HH:mm` dalam zona waktumu sendiri."
+    },
+    {
+      "text": "Acara sepanjang hari sebagai tanggal, dengan hari terakhir yang dicakup acara sebagai akhir."
+    },
+    {
+      "text": "Aturan pengulangan dalam kata-kata, seperti \"Setiap hari, 5 kali\"."
+    },
+    {
+      "text": "Koma, tanda kutip, dan pemisah baris di dalam deskripsi, diberi tanda kutip sesuai RFC 4180, dalam UTF-8 dengan penanda urutan byte agar program spreadsheet membaca aksen dengan benar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Acara berulang menjadi satu baris: tanggal satu per satu tidak dicantumkan."
+    },
+    {
+      "text": "Kejadian acara berulang yang dipindahkan mendapat baris tersendiri."
+    },
+    {
+      "text": "Penyelenggara, peserta, pengingat, dan nama zona waktu asli acara tidak diekspor."
+    },
+    {
+      "text": "Tugas dan entri jurnal dilewati, dan aturan per jam atau menit membuat Pengulangan kosong."
+    },
+    {
+      "text": "Nilai yang akan dijalankan spreadsheet sebagai rumus ditulis sebagai teks dengan apostrof di awal."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengimpor CSV ini ke Google Calendar atau Outlook?",
+      "a": "Kolomnya bukan tata letak impor yang diminta program tersebut. Untuk memindahkan acara antarprogram kalender, impor berkas ICS-nya, yang dibaca semuanya."
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

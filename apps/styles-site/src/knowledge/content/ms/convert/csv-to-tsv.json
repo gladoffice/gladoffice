@@ -1,0 +1,67 @@
+{
+  "title": "Tukar CSV kepada TSV percuma, koma kepada tab | GladOffice",
+  "description": "Tukar CSV berkoma atau bertitik koma kepada TSV bertab dalam pelayar. Medan bertanda petik dibaca dengan betul, output UTF-8. Percuma, tanpa muat naik.",
+  "h1": "Tukar CSV kepada TSV",
+  "lead": "Cipta salinan CSV yang dipisahkan tab untuk alat yang memerlukan tab atau data yang penuh dengan koma.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar CSV kepada TSV",
+    "text": "Tab jarang terdapat dalam data, jadi TSV hampir tidak memerlukan tanda petik. Ini memudahkannya ditampal ke dalam hamparan, dibaca dalam terminal dan dimuatkan ke pangkalan data serta skrip yang memisahkan baris pada tab."
+  },
+  "steps": [
+    {
+      "title": "Buka CSV",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau seret dan lepaskan fail `.csv` pada tetingkap. Koma, titik koma atau tab dikesan dan medan bertanda petik dibaca."
+    },
+    {
+      "title": "Semak lajur",
+      "text": "Pastikan setiap medan berada dalam lajurnya sendiri. Baris pertama `sep=;` dalam fail menetapkan pembatas jika tekaan salah."
+    },
+    {
+      "title": "Eksport TSV",
+      "text": "Pilih Fail › Eksport TSV… dan pilih tempat menyimpan `<name>.tsv`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap baris dan medan, dalam urutan yang sama."
+    },
+    {
+      "text": "Koma dalam medan, yang tidak lagi memerlukan tanda petik."
+    },
+    {
+      "text": "Teks dalam sebarang set aksara, ditulis sebagai UTF-8 dengan tanda tertib bait."
+    },
+    {
+      "text": "Sifar awalan dan ID panjang, yang dibaca sebagai teks."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pembatas menjadi tab, sama ada CSV menggunakan koma atau titik koma."
+    },
+    {
+      "text": "Medan yang mengandungi tab, tanda petik atau pemisah baris masih diletakkan dalam tanda petik seperti CSV; sesetengah pembaca TSV ringkas tidak menjangkakan tanda petik."
+    },
+    {
+      "text": "Baris berakhir dengan penghujung baris Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya terus menyunting TSV selepas itu?",
+      "a": "Ya. Buka fail `.tsv`; Simpan akan menulis TSV semula."
+    },
+    {
+      "q": "Seberapa besar CSV yang boleh saya tukar?",
+      "a": "Sehingga 1,048,576 baris semasa dibuka. Teks yang dieksport boleh mencapai 64 juta aksara."
+    }
+  ],
+  "related": [
+    "convert/tsv-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/csv",
+    "formats/tsv"
+  ]
+}

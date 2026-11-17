@@ -1,0 +1,127 @@
+{
+  "title": "Berkas PSD: pengertian dan cara membuka gratis | GladOffice",
+  "description": "PSD adalah format berlapis Photoshop. Buka dan edit lapisan, masker, serta mode campuran PSD gratis di browser; simpan kembali atau konversi ke PNG.",
+  "h1": "PSD",
+  "name": "Photoshop Document",
+  "lead": "PSD adalah berkas kerja Adobe Photoshop. Setiap lapisan, masker, dan pengaturan dipertahankan agar gambar dapat diedit lagi nanti.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.psd`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/vnd.adobe.photoshop`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "Adobe"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Gambar raster berlapis dengan salinan rata"
+    },
+    {
+      "label": "Ukuran terbesar",
+      "value": "30,000 × 30,000 px; gambar lebih besar memakai PSB"
+    },
+    {
+      "label": "Standar",
+      "value": "Adobe Photoshop File Formats Specification (diterbitkan Adobe, bukan standar terbuka)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas PSD",
+      "paragraphs": [
+        "PSD menyimpan gambar sebagai lapisan: piksel, teks, bentuk, grup, masker, lapisan penyesuaian, dan efek lapisan seperti bayangan. Salinan rata seluruh gambar juga disimpan agar program yang tidak memahami lapisan dapat menampilkannya.",
+        "Desainer mengirim PSD jika penerima perlu mengubah bagian-bagiannya. Jika hanya perlu melihat atau menaruh gambar di halaman, konversi ke PNG atau JPG."
+      ]
+    },
+    {
+      "h2": "Yang dipertahankan aplikasi Gambar",
+      "list": [
+        {
+          "text": "Setiap lapisan piksel pada posisinya, beserta nama, visibilitas, dan opasitas."
+        },
+        {
+          "text": "Grup, bersarang dan terlipat seperti semula, beserta mode campurannya."
+        },
+        {
+          "text": "Masker lapisan, aktif atau nonaktif, serta 16 mode campuran ditambah Teruskan."
+        },
+        {
+          "text": "Lapisan penyesuaian Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Ambang batas, Peta gradasi, dan Balikkan, yang masih dapat kamu ubah."
+        },
+        {
+          "text": "Gambar rata, ditulis dalam setiap PSD yang disimpan aplikasi Gambar untuk program yang hanya membacanya."
+        }
+      ]
+    },
+    {
+      "h2": "Yang berubah",
+      "list": [
+        {
+          "text": "Lapisan teks dan bentuk dibuka sebagai piksel. Tampilannya sama, tetapi teks tidak dapat diedit sebagai teks."
+        },
+        {
+          "text": "Efek lapisan seperti bayangan jatuh dan garis luar tidak dipertahankan."
+        },
+        {
+          "text": "Lapisan penyesuaian lain, seperti Vibrance atau Filter Foto, dihilangkan saat berkas dibuka."
+        },
+        {
+          "text": "Berkas 16-bit dan 32-bit dibuka pada 8 bit per kanal, dan gambar dengan sisi terpanjang melebihi 4096 px diperkecil."
+        },
+        {
+          "text": "`.psb` (Large Document Format) tidak termasuk berkas yang dibuka aplikasi Gambar."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka PSD beserta lapisan, grup, masker, dan mode campuran di semua browser, lalu menyimpan PSD dengan semuanya. Menyimpan PSD sebagai PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP, atau ICO."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Lapisan",
+      "Tanpa kehilangan data",
+      "Dibuka di"
+    ],
+    "rows": [
+      {
+        "label": "PSD",
+        "cells": [
+          "Ya",
+          "Ya",
+          "Photoshop dan editor pendukung lapisan"
+        ]
+      },
+      {
+        "label": "TIFF",
+        "cells": [
+          "Hanya dengan ekstensi Photoshop",
+          "Ya",
+          "Sebagian besar program gambar"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Tidak",
+          "Ya",
+          "Semua perangkat dan aplikasi"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/tiff",
+    "formats/png",
+    "formats/jpg"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "title": "Convertir MP4 a WebM gratis, sin subir archivos | GladOffice",
+  "description": "Recodifica MP4 a WebM libre de regalías para tu web, en tu dispositivo. Vídeo VP9, AV1 o VP8 con sonido Opus. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir MP4 a WebM",
+  "lead": "Crea una copia WebM de un MP4 para una página web o sitio que pida WebM.",
+  "app": "video",
+  "why": {
+    "h2": "Por qué convertir MP4 a WebM",
+    "text": "WebM solo usa códecs libres de regalías y se reproduce en navegadores sin complementos. Los desarrolladores web suelen ofrecer WebM junto a MP4 en el elemento de vídeo de una página, y algunos sitios y herramientas solo aceptan WebM."
+  },
+  "steps": [
+    {
+      "title": "Elige tu MP4",
+      "text": "Pulsa **Abrir Vídeo** en esta página y selecciona el archivo `.mp4`. Se abre y reproduce en Vídeo."
+    },
+    {
+      "title": "Marca una parte si quieres",
+      "text": "Pulsa **Establecer inicio** y **Establecer fin** para conservar solo una parte. Los vídeos más cortos se codifican antes."
+    },
+    {
+      "title": "Guarda como WebM",
+      "text": "Elige Archivo › Guardar como, selecciona **Vídeo WebM (.webm)** en Tipo y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Las dimensiones de imagen del vídeo."
+    },
+    {
+      "text": "La duración del vídeo o de la parte marcada."
+    },
+    {
+      "text": "El sonido, recodificado como Opus si tu navegador puede codificarlo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebM no admite H.264 ni H.265, por lo que esa imagen siempre se recodifica: como VP9 si el navegador lo codifica; si no, AV1 y, si tampoco, VP8. Se pierde algo de calidad."
+    },
+    {
+      "text": "El sonido AAC tampoco cabe en WebM. Si tu navegador no codifica Opus ni Vorbis, el WebM se escribe sin sonido."
+    },
+    {
+      "text": "Codificar lleva tiempo: tan rápido como permita tu dispositivo con WebCodecs, o lo que dure la reproducción en un navegador sin él."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué navegadores pueden escribir WebM",
+      "paragraphs": [
+        "Al abrir el vídeo, Vídeo pregunta al navegador si puede codificar VP9, VP8 o AV1 a sus dimensiones (como máximo 1080p para esta comprobación), primero mediante WebCodecs y después mediante su grabador. WebM solo aparece en Guardar como si uno funciona. GIF animado siempre aparece."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Un WebM es menor que un MP4?",
+      "a": "Depende del códec y la tasa de bits, no del contenedor. VP9 y AV1 suelen producir archivos menores que H.264 a igual calidad, pero recodificar también pierde calidad."
+    },
+    {
+      "q": "¿Puedo elegir la calidad o el códec?",
+      "a": "No. Vídeo no tiene ajuste de calidad ni códec. Usa el primero que codifique tu navegador, en el orden VP9, AV1, VP8."
+    }
+  ],
+  "related": [
+    "convert/webm-to-mp4",
+    "convert/mp4-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

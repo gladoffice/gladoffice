@@ -1,0 +1,71 @@
+{
+  "title": "Ubah PNG ke PSD gratis dengan lapisan | GladOffice",
+  "description": "Jadikan PNG sebagai PSD Photoshop berlapis di perangkatmu. Tambahkan gambar sebagai lapisan, transparansi tetap. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah PNG ke PSD",
+  "lead": "Buat berkas Photoshop dari satu atau lebih gambar PNG, masing-masing pada lapisan tersendiri.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah PNG ke PSD",
+    "text": "Desainer dan percetakan sering meminta PSD agar bisa memindahkan, menyembunyikan, dan mengedit bagian gambar. PSD mempertahankan lapisan terpisah; PNG adalah satu gambar datar. Menempatkan potongan PNG pada lapisan memberi mereka berkas yang bisa dikerjakan."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.png`. Berkas terbuka sebagai satu lapisan bernama **Latar**."
+    },
+    {
+      "title": "Tambahkan gambar lain sebagai lapisan",
+      "text": "Untuk menggabungkan gambar, pakai **Tambahkan gambar sebagai lapisan** dalam daftar lapisan. Setiap gambar menjadi lapisan tersendiri, dipusatkan dan diperkecil agar muat. Ganti nama, atur urutan, dan atur opasitas sesukamu."
+    },
+    {
+      "title": "Simpan sebagai PSD",
+      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar Photoshop dengan Lapisan (.psd)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap lapisan beserta nama, visibilitas, opasitas, dan pikselnya."
+    },
+    {
+      "text": "Mode campuran, masker lapisan, dan grup yang kamu tambahkan di aplikasi Gambar."
+    },
+    {
+      "text": "Transparansi setiap lapisan."
+    },
+    {
+      "text": "Salinan rata seluruh gambar, untuk program yang hanya membacanya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Satu PNG menghasilkan PSD dengan satu lapisan; PSD tidak otomatis dipecah menjadi bagian."
+    },
+    {
+      "text": "PSD memiliki 8 bit per kanal dalam RGB, dan PNG 16-bit diturunkan ke 8."
+    },
+    {
+      "text": "Gambar dengan sisi panjang lebih dari 4096 piksel diperkecil ke 4096 saat dibuka."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka PSD di tempat lain",
+      "paragraphs": [
+        "PSD ditulis dengan ag-psd, pustaka PSD sumber terbuka, dan aplikasi Gambar membacanya kembali beserta lapisan. Setiap lapisan mencakup seluruh gambar, pada offset 0, sehingga posisinya tetap dalam program apa pun yang membaca lapisan PSD."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "Apakah aplikasi Gambar memisahkan gambar saya menjadi lapisan?",
+      "a": "Tidak. PNG datar tetap satu lapisan. Kamu bisa menyalin bagian terpilih ke lapisan tersendiri dengan **Lapisan melalui salinan** sebelum menyimpan."
+    }
+  ]
+}

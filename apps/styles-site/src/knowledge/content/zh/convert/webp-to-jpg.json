@@ -1,0 +1,67 @@
+{
+  "title": "免费在浏览器中将WebP转为JPG，无需上传 | GladOffice",
+  "description": "将从网站保存的WebP图像转为各种程序可打开的JPG文件。免费，在自己的设备上运行，无需账号。了解透明度、动画和质量。",
+  "h1": "将WebP转为JPG",
+  "lead": "从网站保存的图像常为WebP。可转为JPG，用于不接受WebP的程序和上传表单。",
+  "app": "image",
+  "why": {
+    "h2": "为什么要将WebP转为JPG",
+    "text": "网站提供WebP是因为体积小，因此从页面保存的图像通常是`.webp`文件。所有当前浏览器都能显示，但部分照片程序、印刷服务和上传表单只接受JPG或PNG。"
+  },
+  "steps": [
+    {
+      "title": "打开WebP文件",
+      "text": "点击本页的**打开图像**，然后选择文件 › 打开…并选取`.webp`文件。"
+    },
+    {
+      "title": "另存为JPEG",
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**JPEG图像（.jpg）**。**质量**对话框提供1至100的滑块，初始值为90，并显示生成文件的大小。点击**确定**，再选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "图像的外观，无论WebP采用有损还是无损压缩。"
+    },
+    {
+      "text": "不透明颜色，除JPEG压缩引起的细微变化外保持不变。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP标志和贴纸中常见的透明区域会变为白色。"
+    },
+    {
+      "text": "WebP动画仅打开第一帧，因此JPG是静态图像。"
+    },
+    {
+      "text": "图像按所选质量进行第二次压缩。有损WebP已经丢失部分细节，JPG会增加少量损失。"
+    },
+    {
+      "text": "JPG通常比WebP大，因为相同质量下WebP压缩更好。"
+    },
+    {
+      "text": "不复制WebP中的元数据（EXIF、XMP）。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "保留透明度或动画",
+      "paragraphs": [
+        "如果WebP有透明背景，请改存为PNG，参见[WebP转PNG](convert/webp-to-png)。图像应用目前只打开WebP动画的第一帧，因此无法保留动态效果。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "formats/webp",
+    "formats/jpg"
+  ],
+  "faq": [
+    {
+      "q": "Safari和Firefox支持吗？",
+      "a": "支持。当前版本的Chrome、Edge、Firefox和Safari都能解码WebP，所有浏览器都能写入JPEG。"
+    }
+  ]
+}

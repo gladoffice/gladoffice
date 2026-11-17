@@ -1,0 +1,72 @@
+{
+  "title": "Converta legendas VTT em SRT grátis, sem envio | GladOffice",
+  "description": "Transforme legendas WebVTT .vtt em SubRip .srt para editores de vídeo, reprodutores e TVs. Grátis, no navegador, sem envio. O que é descartado e por quê.",
+  "h1": "Converta VTT em SRT",
+  "lead": "Transforme legendas WebVTT, por exemplo de vídeo web ou gravação, em SRT que editores de vídeo, reprodutores e TVs leem. Os blocos mantêm tempos e texto.",
+  "app": "text",
+  "why": {
+    "h2": "Por que converter VTT em SRT",
+    "text": "WebVTT é o formato de legendas da web, mas muitos editores de vídeo, reprodutores de computador, TVs e formulários de envio esperam SubRip `.srt`. SRT é o mais simples dos dois e é lido em quase qualquer lugar."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo VTT",
+      "text": "Pressione **Abrir Código e texto** nesta página, escolha Arquivo › Abrir… e selecione o `.vtt` ou arraste-o para a janela."
+    },
+    {
+      "title": "Salve como SRT",
+      "text": "Escolha Arquivo › Salvar como… e **Legendas SubRip (.srt)** na lista Tipo."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "O SRT é gravado como novo arquivo; a aba continua no seu VTT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada bloco de legenda com início e fim."
+    },
+    {
+      "text": "O texto, incluindo quebras de linha dentro de um bloco."
+    },
+    {
+      "text": "Itálico, negrito e sublinhado: `<i>`, `<b>` e `<u>`."
+    },
+    {
+      "text": "`&amp;`, `&lt;`, `&gt;` e `&nbsp;`, gravados como os caracteres que representam."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Blocos são numerados 1, 2, 3 em ordem. Identificadores dos blocos VTT são substituídos por esses números."
+    },
+    {
+      "text": "Tempos sempre têm horas e usam vírgula antes dos milissegundos: `01:02.000` vira `00:01:02,000`."
+    },
+    {
+      "text": "Configurações de blocos como `align:start` e `line:0` são descartadas, então toda legenda aparece na posição padrão do reprodutor."
+    },
+    {
+      "text": "Tags de falante como `<v Ann>` são removidas, junto com o nome. Tags de classe e temporização de karaokê também são removidas."
+    },
+    {
+      "text": "O cabeçalho `WEBVTT` e blocos `NOTE`, `STYLE` e `REGION` são descartados."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Estilos que SRT não comporta",
+      "paragraphs": [
+        "WebVTT pode posicionar um bloco, colori-lo por CSS e identificar o falante. SRT não tem nada disso, então o arquivo convertido mantém só palavras, tempos e ênfase básica. Se o falante importar, adicione o nome ao texto, por exemplo, `ANN: Hello`, antes de converter."
+      ]
+    }
+  ],
+  "related": [
+    "convert/srt-to-vtt",
+    "formats/vtt",
+    "formats/srt",
+    "formats/webm",
+    "apps/video",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "title": "Convertir WebP a PNG gratis con transparencia | GladOffice",
+  "description": "Convierte WebP a PNG en tu dispositivo y conserva el fondo transparente. Salida sin pérdidas, gratis y sin cuenta. Cambios, animación y respuestas.",
+  "h1": "Convertir WebP a PNG",
+  "lead": "Convierte WebP en PNG que conserve el fondo transparente y no pierda nada más.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir WebP a PNG",
+    "text": "Los logotipos, iconos y pegatinas guardados de webs suelen venir como WebP transparente. PNG conserva esa transparencia y se abre en casi cualquier programa, incluidos editores de imagen y programas ofimáticos antiguos que no leen WebP."
+  },
+  "steps": [
+    {
+      "title": "Abre el WebP",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.webp`. Las zonas transparentes aparecen sobre un damero."
+    },
+    {
+      "title": "Guarda como PNG",
+      "text": "Elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Tipo** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La transparencia, incluidos bordes suaves y semitransparentes."
+    },
+    {
+      "text": "Cada píxel tal como se descodifica el WebP. Uno sin pérdidas produce un PNG idéntico; uno con pérdidas conserva su aspecto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un WebP animado solo abre su primer fotograma, así que PNG es una imagen fija."
+    },
+    {
+      "text": "El PNG suele ser mayor que el WebP, a menudo varias veces para fotos."
+    },
+    {
+      "text": "No se copian los metadatos WebP (EXIF, XMP, perfil de color)."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG o JPG desde WebP",
+      "paragraphs": [
+        "Elige PNG para gráficos, capturas y cualquier imagen transparente. Elige JPG para fotos, donde produce un archivo mucho menor: consulta [WebP a JPG](convert/webp-to-jpg). JPG pone las zonas transparentes sobre blanco."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

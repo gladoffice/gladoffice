@@ -1,0 +1,60 @@
+{
+  "title": "WOFF na TTF zdarma, bez nahrávání | GladOffice",
+  "description": "Rozbal webové písmo WOFF na TTF či OTF připravené k instalaci. Každá tabulka se dekomprimuje na původní bajty. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod WOFF na TTF",
+  "lead": "Získej z webového písma WOFF zpět desktopové písmo. Prohlížeč dekomprimuje každou tabulku a GladOffice z nich písmo znovu sestaví.",
+  "app": "font",
+  "why": {
+    "h2": "Proč převádět WOFF na TTF",
+    "text": "WOFF je obal pro web: počítače ho neinstalují a návrhářské programy nenačítají. Uvnitř je běžné písmo TrueType nebo OpenType s jednotlivými tabulkami komprimovanými pomocí zlib."
+  },
+  "steps": [
+    {
+      "title": "Otevři WOFF",
+      "text": "Na této stránce stiskni **Otevřít Písmo** a vyber soubor `.woff`. Vlastní zlib prohlížeče ho rozbalí a zobrazení Informace ukáže názvy písma a licenci."
+    },
+    {
+      "title": "Ulož jako TTF",
+      "text": "Zvol Soubor › Uložit jako a vyber **Písmo TrueType (.ttf)**, případně **Písmo OpenType (.otf)**, pokud je to u písma s obrysy CFF jediná volba."
+    },
+    {
+      "title": "Ulož soubor",
+      "text": "Zvol místo uložení. Karta zůstane na WOFF a původní soubor se nezmění."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny tabulky písma dekomprimované na původní bajty."
+    },
+    {
+      "text": "Typ obrysů: z TrueType vznikne TTF, z CFF OTF."
+    },
+    {
+      "text": "Glyfy, hinting, kerning, funkce OpenType, názvy a licenční text."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Blok metadat a blok soukromých dat WOFF se vynechají; nejsou součástí písma."
+    },
+    {
+      "text": "Kontrolní součty tabulek a úprava kontrolního součtu `head` se pro znovu sestavený soubor zapíšou nově."
+    },
+    {
+      "text": "Soubor je větší, protože tabulky už nejsou komprimované."
+    }
+  ],
+  "related": [
+    "convert/woff2-to-ttf",
+    "convert/woff-to-woff2",
+    "formats/woff",
+    "formats/ttf",
+    "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Proč se můj WOFF neotevře?",
+      "a": "Když se tabulka nedekomprimuje na velikost uvedenou ve WOFF, aplikace oznámí „Písmo je poškozené a nelze ho přečíst.“"
+    }
+  ]
+}

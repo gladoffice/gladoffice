@@ -1,0 +1,74 @@
+{
+  "title": "Đổi IPYNB sang PDF miễn phí, không Jupyter hay LaTeX | GladOffice",
+  "description": "Lưu notebook Jupyter thành PDF trong trình duyệt: chữ, mã, đầu ra và biểu đồ PNG, JPEG trên A4. Không LaTeX, Python hay tải lên.",
+  "h1": "Đổi IPYNB sang PDF",
+  "lead": "Lưu notebook Jupyter thành PDF để in hoặc gửi. Không cần Jupyter, Python hay LaTeX.",
+  "app": "notebook",
+  "why": {
+    "h2": "Vì sao đổi notebook sang PDF",
+    "text": "PDF mở ở mọi nơi, in giống nhau mỗi lần, phù hợp báo cáo, bài tập và phụ lục. Xuất PDF của Jupyter thường cần cài LaTeX mà nhiều máy không có."
+  },
+  "steps": [
+    {
+      "title": "Chọn notebook",
+      "text": "Bấm **Mở Notebook** trên trang này, rồi chọn `.ipynb` hoặc thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Lưu thành PDF",
+      "text": "Chọn Tệp › Lưu thành, rồi **Tài liệu PDF (.pdf)** trong Lưu dưới dạng."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "PDF mang tên notebook, tên tệp notebook thành tiêu đề tài liệu PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi ô theo thứ tự. Ô mã giữ nhãn `In [n]:`."
+    },
+    {
+      "text": "Văn bản ô Markdown."
+    },
+    {
+      "text": "Mã, đầu ra in và dấu vết lỗi bằng phông đơn cách."
+    },
+    {
+      "text": "Ảnh đầu ra PNG, JPEG như phần lớn biểu đồ Matplotlib."
+    },
+    {
+      "text": "Chữ thật chọn được dùng Noto Sans, JetBrains Mono và phông dự phòng cho hệ chữ khác."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ô Markdown thành văn bản thuần: tiêu đề, chữ đậm, danh sách và bảng mất định dạng."
+    },
+    {
+      "text": "Mã không tô màu."
+    },
+    {
+      "text": "Đầu ra HTML như bảng dữ liệu thành chữ, không có đường lưới bảng."
+    },
+    {
+      "text": "Đầu ra SVG, GIF và ảnh trong ô Markdown bị bỏ."
+    },
+    {
+      "text": "Trang là A4. Không chọn được khổ trang hoặc lề."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khi cách dùng HTML tốt hơn",
+      "paragraphs": [
+        "PDF là bố trí văn bản của notebook. Nếu cần Markdown có định dạng, mã tô màu và bảng dữ liệu, hãy lưu [HTML](convert/ipynb-to-html). Sau đó mở trang trong trình duyệt và in thành PDF từ đó."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

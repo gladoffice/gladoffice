@@ -1,0 +1,75 @@
+{
+  "title": "TOML do YAML zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeď konfiguraci TOML na YAML se stejnými tabulkami, poli a hodnotami. Zdarma v prohlížeči, bez nahrávání. Co se stane s daty, komentáři a čísly.",
+  "h1": "Převod TOML na YAML",
+  "lead": "Převeď soubor TOML na YAML pro nástroj, který čte nastavení YAML. Tabulky se změní na vnořené mapy.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převádět TOML na YAML",
+    "text": "TOML i YAML uchovávají nastavení, ale nástroje si vybírají jeden z nich. Projekty Python a Rust používají TOML (`pyproject.toml`, `Cargo.toml`), zatímco pipeline CI, Docker Compose a Kubernetes čtou YAML."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor TOML",
+      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.toml`, nebo ho přetáhni do okna."
+    },
+    {
+      "title": "Ulož jako YAML",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **YAML (.yaml)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "YAML se zapíše jako nový soubor; karta zůstane na tvém TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny klíče a hodnoty. Oddíly `[table]` se změní na vnořené mapy a tabulky `[[array]]` na seznamy map."
+    },
+    {
+      "text": "Pořadí klíčů."
+    },
+    {
+      "text": "Víceřádkové řetězce zapsané jako bloky `|`."
+    },
+    {
+      "text": "Data a časy s časovým posunem. Místní datum jako `1979-05-27` zůstane beze změny."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentáře se vynechají, protože se soubor načítá jako data."
+    },
+    {
+      "text": "Časy dostanou milisekundy: `07:32:00` se změní na `07:32:00.000`."
+    },
+    {
+      "text": "Šestnáctková, osmičková a dvojková čísla se změní na desítková: `0xff` se zapíše jako `255`. `inf` a `nan` se změní na `.inf` a `.nan`."
+    },
+    {
+      "text": "Data se zapisují bez uvozovek. Čtečky YAML 1.1, například PyYAML, je čtou jako data; čtečky YAML 1.2 je mohou číst jako text."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Když se nic nezapíše",
+      "paragraphs": [
+        "Soubor TOML, který nelze syntakticky zpracovat, se nepřevede. Stavový řádek zobrazí `Neuloženo jako YAML:` a zprávu parseru s řádkem, abys mohl soubor opravit.",
+        "Za takovou chybu se považují celá čísla nad přibližně 9 biliard (2^53), protože je nelze přesně uchovat. Nejprve takovou hodnotu uzavři do uvozovek jako text."
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "Používá YAML odsazení dvěma mezerami?",
+      "a": "Ano. Každá úroveň je odsazená dvěma mezerami a položky seznamu začínají `- `."
+    }
+  ]
+}

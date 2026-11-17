@@ -1,0 +1,68 @@
+{
+  "title": "TTF do WOFF2 zdarma v prohlížeči | GladOffice",
+  "description": "Převeď TrueType na webové písmo WOFF2 na svém zařízení. Všechny tabulky písma zůstanou, soubor se komprimuje pomocí Brotli. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod TTF na WOFF2",
+  "lead": "Vytvoř webové písmo z TrueType pro `@font-face` svého webu.",
+  "app": "font",
+  "why": {
+    "h2": "Proč převádět TTF na WOFF2",
+    "text": "Soubor TTF není komprimovaný. WOFF2 zabalí stejné písmo pomocí Brotli, takže se stránky s ním načítají rychleji, a čte ho každý současný prohlížeč. Proto služby poskytující písma nabízejí WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Otevři TTF",
+      "text": "Na této stránce stiskni **Otevřít Písmo** a vyber soubor `.ttf`. Otevře se v zobrazení Informace s rodinou, stylem a počtem glyfů."
+    },
+    {
+      "title": "Zkontroluj licenci",
+      "text": "Přečti řádek Licence v zobrazení Informace. Některé licence desktopových písem neumožňují použití na webu."
+    },
+    {
+      "title": "Ulož jako WOFF2",
+      "text": "Zvol Soubor › Uložit jako, vyber **Webové písmo (.woff2)** a zvol místo uložení. Nový soubor dostane název písma s příponou `.woff2`; karta zůstane na tvém TTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny tabulky písma bajt po bajtu: obrysy, hinting, kerning, funkce OpenType, názvy a licence."
+    },
+    {
+      "text": "Data variabilního písma: osy a variace ve WOFF2 dál fungují."
+    },
+    {
+      "text": "Soubor je standardní WOFF2, které prohlížeče čtou."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Soubor je menší, ale ne tolik jako s kodérem společnosti Google: vlastní kompresor Brotli v GladOffice nepoužívá kontextové modelování ani vestavěný slovník."
+    },
+    {
+      "text": "Tabulky `glyf` a `loca` se ukládají bez transformace glyfů WOFF2, kterou jiné kodéry používají k další úspoře místa."
+    },
+    {
+      "text": "Žádná podmnožina: každý glyf zůstane v souboru, takže velké písmo zůstane velké."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Použij WOFF2 na svém webu",
+      "paragraphs": [
+        "Umísti soubor `.woff2` vedle šablony stylů a odkaž na něj pravidlem `@font-face` s `format(\"woff2\")`. Pro současné prohlížeče už nepotřebuješ záložní TTF."
+      ]
+    }
+  ],
+  "related": [
+    "convert/otf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/ttf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Můžu převést kolekci písem TTC?",
+      "a": "Ne. Aplikace Písmo otevírá jen jednotlivá písma a oznámí „Kolekce písem nejsou podporované.“"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "title": "Đổi WebP sang PNG miễn phí, giữ độ trong suốt | GladOffice",
+  "description": "Đổi WebP sang PNG trên thiết bị và giữ nền trong suốt. Đầu ra không mất dữ liệu, miễn phí, không tài khoản. Thay đổi, ảnh động và giải đáp.",
+  "h1": "Đổi WebP sang PNG",
+  "lead": "Đổi WebP thành PNG giữ nền trong suốt và không mất thêm dữ liệu.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao nên đổi WebP sang PNG",
+    "text": "Logo, biểu tượng và nhãn dán lưu từ trang web thường là WebP có nền trong suốt. PNG giữ độ trong suốt đó và mở trong gần như mọi chương trình, kể cả trình sửa ảnh và chương trình văn phòng cũ không đọc WebP."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp WebP",
+      "text": "Nhấn **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.webp`. Vùng trong suốt hiển thị trên nền ô bàn cờ."
+    },
+    {
+      "title": "Lưu thành PNG",
+      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh PNG (.png)** dưới **Lưu dưới dạng**, rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Độ trong suốt, gồm cả cạnh mềm, bán trong suốt."
+    },
+    {
+      "text": "Mọi pixel đúng như WebP giải mã. WebP không mất dữ liệu thành PNG giống hệt; WebP mất dữ liệu giữ diện mạo hiện có."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP động chỉ mở khung hình đầu tiên, nên PNG là ảnh tĩnh."
+    },
+    {
+      "text": "PNG thường lớn hơn WebP, thường gấp vài lần với ảnh chụp."
+    },
+    {
+      "text": "Không sao chép siêu dữ liệu trong WebP (EXIF, XMP, hồ sơ màu)."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG hay JPG từ WebP",
+      "paragraphs": [
+        "Chọn PNG cho đồ họa, ảnh chụp màn hình và mọi nội dung trong suốt. Chọn JPG cho ảnh chụp vì tệp nhỏ hơn nhiều: xem [WebP sang JPG](convert/webp-to-jpg). JPG đặt vùng trong suốt trên nền trắng."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

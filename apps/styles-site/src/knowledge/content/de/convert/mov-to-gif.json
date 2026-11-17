@@ -1,0 +1,75 @@
+{
+  "title": "MOV kostenlos in GIF umwandeln, ohne Upload | GladOffice",
+  "description": "Erstelle aus Mac-Bildschirmaufnahmen oder iPhone-MOV ein GIF in Schleife. Markiere den Ausschnitt, speichere bis 480 px breit. Kostenlos, ohne Upload und Konto.",
+  "h1": "MOV in GIF umwandeln",
+  "lead": "Wandle Bildschirmaufnahmen oder Handyclips in GIF für Tickets, Chats oder Anleitungen um.",
+  "app": "video",
+  "why": {
+    "h2": "Warum MOV in GIF umwandeln",
+    "text": "Mac-Bildschirmaufnahme und iPhone-Kamera speichern MOV. Ticketsysteme, Chats und Dokumentationsseiten zeigen GIF direkt als Bild, ohne Player und Ton. Ein kurzes GIF zeigt daher einfach einige Schritte auf dem Bildschirm."
+  },
+  "steps": [
+    {
+      "title": "Video öffnen",
+      "text": "Klicke hier auf **Video öffnen** und wähle `.mov`."
+    },
+    {
+      "title": "Gewünschte Sekunden markieren",
+      "text": "Klicke am Beginn der Aktion auf **Anfang festlegen**, am Ende auf **Ende festlegen**. Lasse die Momente weg, in denen du zu den Aufnahmesteuerungen greifst."
+    },
+    {
+      "title": "Als GIF speichern",
+      "text": "Wähle Datei › Speichern unter, unter Dateityp **Animiertes GIF (.gif)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Der markierte Teil, ein Bild je 1/15 Sekunde mit echtem Timing."
+    },
+    {
+      "text": "Die Proportionen der Aufnahme, auch iPhone-Hochformat."
+    },
+    {
+      "text": "Unbewegte Abschnitte bleiben klein: Unveränderte Bilder werden einmal als länger angezeigtes Bild gespeichert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Retina-Bildschirmaufnahmen sind breit; GIF ist höchstens 480 px breit. Aus 2880 × 1800 wird 480 × 300, sodass kleiner Text schwer lesbar wird. Nimm einen kleineren Bildschirmbereich auf, damit Text lesbar bleibt."
+    },
+    {
+      "text": "Ein Handyvideo im Hochformat 1080 × 1920 wird zu 480 × 853."
+    },
+    {
+      "text": "Jedes Bild wird auf höchstens 256 Farben reduziert."
+    },
+    {
+      "text": "Ton entfällt; GIF läuft endlos in Schleife."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wenn MOV nicht öffnet",
+      "paragraphs": [
+        "Die Video-App erstellt GIF aus dem, was dein Browser abspielt. iPhone-Video in H.265 (HEVC) läuft nur bei Unterstützung durch Browser und Gerät; ProRes läuft selten im Browser. Bei „Dieses Video kann in diesem Browser nicht abgespielt werden“ versuche einen anderen Browser oder stelle die iPhone-Kamera für H.264 auf Maximale Kompatibilität."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wie lang darf GIF sein?",
+      "a": "Es gibt kein Limit, doch jede Sekunde bringt bis zu 15 Bilder. Beschränke es auf die wenigen Sekunden, die den Punkt zeigen."
+    },
+    {
+      "q": "Bleiben Mausklicks und Hervorhebungen erhalten?",
+      "a": "Ja, alles in den Videobildern erscheint im GIF mit 15 Bildern pro Sekunde. Sehr kurzes Aufblitzen kann zwischen zwei Bilder fallen."
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mov",
+    "formats/gif"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "title": "免费将WAV转为OGG（Opus），无需上传 | GladOffice",
+  "description": "在自己的设备上将WAV转为Ogg Opus：立体声、48kHz、160kbit/s。免费，无需上传。适合游戏和网页。了解保留内容与变化。",
+  "h1": "将WAV转为OGG",
+  "lead": "将WAV压缩为小型Ogg Opus文件，用于游戏、网页或应用。",
+  "app": "audio",
+  "why": {
+    "h2": "为什么要将WAV转为OGG",
+    "text": "Ogg Opus是开放格式，无需许可费，在适中比特率下音质良好。游戏引擎和网页项目用Ogg减小下载体积，WAV转为Ogg后大小约为原来的九分之一。"
+  },
+  "steps": [
+    {
+      "title": "打开WAV文件",
+      "text": "点击本页的**打开音频**，然后选择文件 › 打开…并选取`.wav`文件。"
+    },
+    {
+      "title": "按需编辑",
+      "text": "裁剪声音的起止部分，并使用效果 › 归一化，使短音效以相同电平播放。"
+    },
+    {
+      "title": "另存为Ogg Opus",
+      "text": "选择文件 › 另存为，在保存类型中选择**Ogg Opus音频（.ogg）**，然后保存。如果列表中没有此选项，说明浏览器无法编码Opus。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "完整时长，在头部记录编码器的起始采样，供播放器跳过。"
+    },
+    {
+      "text": "立体声。"
+    },
+    {
+      "text": "你的编辑及所有轨道的混音。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opus是有损格式。WAV以160kbit/s编码。"
+    },
+    {
+      "text": "声音重采样为48kHz。"
+    },
+    {
+      "text": "单声道WAV变为立体声；超过两个声道的WAV保留前两个。"
+    },
+    {
+      "text": "内部声音是Opus，而非Vorbis：请确认游戏引擎或播放器支持Ogg Opus。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "短音效和循环",
+      "paragraphs": [
+        "Opus会添加几毫秒的起始采样。音频应用按Ogg Opus标准要求将其数量写入文件头，并在实际结尾处截断最后一页，因此遵循标准的播放器会播放准确的时长。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/ogg-to-wav",
+    "formats/wav",
+    "formats/ogg"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "title": "MXL do MusicXML zdarma v prohlížeči | GladOffice",
+  "description": "Převeď komprimovanou partituru .mxl na prostý soubor .musicxml v prohlížeči. Co převod přepisuje a jak získat původní XML beze změny.",
+  "h1": "Převést MXL do MusicXML",
+  "lead": "Převeď komprimovanou partituru `.mxl` na nekomprimovaný soubor `.musicxml`. GladOffice partituru přečte, nechá tě ji zkontrolovat či upravit a zapíše ji jako MusicXML 4.0.",
+  "app": "music",
+  "why": {
+    "h2": "Proč převést MXL do MusicXML",
+    "text": "Některé programy a skripty čtou pouze nekomprimované MusicXML. Prostý soubor `.musicxml` můžeš také otevřít v textovém editoru, porovnávat po řádcích nebo uchovávat ve správě verzí."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor MXL",
+      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.mxl`. Aplikace ho rozbalí a přečte partituru uvedenou v jeho `container.xml`."
+    },
+    {
+      "title": "Zkontroluj zprávu",
+      "text": "**Zpráva o převodu** vypíše vše, co aplikace nedokázala přenést, například prstoklad."
+    },
+    {
+      "title": "Exportuj MusicXML",
+      "text": "Zvol Soubor › Exportovat › MusicXML…. Soubor se uloží s příponou `.musicxml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny noty, pomlky, hlasy, ligatury, nepravidelná dělení a přírazy."
+    },
+    {
+      "text": "Repetice, volty a skoky, dynamika, frázovací obloučky, ozdoby, tremolo, oktávové čáry, pedálové značky, slovní označení a orientační značky."
+    },
+    {
+      "text": "Texty se slokami, slabikami a prodlužovacími čárami."
+    },
+    {
+      "text": "Název, skladatel a názvy všech partů."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Soubor se znovu zapíše jako MusicXML 4.0, nezkopíruje se z archivu."
+    },
+    {
+      "text": "Rozvržení stránek, zalomení systémů, směry nožiček, trámce, písma, barvy a klíče originálu se zpět nezapisují."
+    },
+    {
+      "text": "Part s více osnovami, například klavír, se vrátí jako jeden part pro každou osnovu."
+    },
+    {
+      "text": "Noty černých kláves se zapisují s křížky, takže b vyjde jako ais."
+    },
+    {
+      "text": "Prstoklad, glissando a další značky, které aplikace neuchovává, se vynechají."
+    },
+    {
+      "text": "Obrázky a další přídavné soubory v archivu se nezachovají."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pokud potřebuješ XML přesně beze změny",
+      "paragraphs": [
+        "Soubor `.mxl` je archiv ZIP. Chceš-li získat původní MusicXML bez jakékoli změny, přejmenuj kopii na `.zip`, otevři ji a vyjmi soubor partitury uvedený v `META-INF/container.xml`. [Aplikace Archiv](apps/archive) umí otevírat soubory ZIP.",
+        "Převáděj pomocí GladOffice, pokud chceš partituru nejprve přehrát, zkontrolovat či upravit nebo potřebuješ čistý soubor MusicXML 4.0."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč je soubor MusicXML o tolik větší?",
+      "a": "MusicXML je rozsáhlý zápis XML a MXL je toto XML komprimované v archivu ZIP. Nekomprimovaný soubor bývá několikanásobně větší."
+    },
+    {
+      "q": "Soubor MXL se neotevře. Proč?",
+      "a": "Aplikace odmítne archiv bez `META-INF/container.xml`, archiv, v němž chybí uvedená partitura, a archivy, které by se rozbalily do nebezpečně velkého objemu. Zkus partituru z původního programu exportovat znovu."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-pdf",
+    "convert/musicxml-to-mid",
+    "convert/musicxml-to-abc",
+    "formats/mxl",
+    "formats/musicxml"
+  ]
+}

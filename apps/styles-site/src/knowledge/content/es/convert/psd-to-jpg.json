@@ -1,0 +1,61 @@
+{
+  "title": "Convertir PSD a JPG gratis, sin Photoshop | GladOffice",
+  "description": "Convierte Photoshop PSD a JPG para enviar o publicar, en tu dispositivo. Capas aplanadas sobre blanco y calidad a elegir. Gratis y sin cuenta.",
+  "h1": "Convertir PSD a JPG",
+  "lead": "Crea un JPG pequeño desde Photoshop para enviar a revisión o publicar. Imagen abre el PSD sin Photoshop.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir PSD a JPG",
+    "text": "Un PSD puede ocupar cientos de megabytes y solo se abre en pocos programas. Un JPG de la imagen terminada es pequeño, se abre en cualquier teléfono u ordenador y es lo que suelen pedir clientes, imprentas y redes sociales."
+  },
+  "steps": [
+    {
+      "title": "Abre el PSD",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.psd`. Sus capas, grupos y máscaras se abren en la lista de capas."
+    },
+    {
+      "title": "Guarda como JPEG",
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Las capas visibles, combinadas con su opacidad, modos de fusión, máscaras, grupos y capas de ajuste."
+    },
+    {
+      "text": "Las ediciones que hagas en Imagen antes de guardar, como recortar o añadir texto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las zonas transparentes se vuelven blancas porque JPEG no admite transparencia. Un diseño sobre fondo transparente recibe uno blanco."
+    },
+    {
+      "text": "Todas las capas se aplanan en una imagen JPEG con pérdidas, con la calidad elegida."
+    },
+    {
+      "text": "No se conservan efectos de capa (sombras paralelas, trazos, resplandores)."
+    },
+    {
+      "text": "Los PSD de 16 y 32 bits se reducen a 8 bits por canal."
+    },
+    {
+      "text": "Los documentos grandes se reducen a 4096 píxeles en el lado mayor."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Fondo blanco o de color",
+      "paragraphs": [
+        "Imagen siempre coloca JPG sobre blanco. Para otro color de fondo, añade una **Capa nueva**, muévela abajo, rellénala de ese color y guarda. Para fondo transparente, guarda como PNG: consulta [PSD a PNG](convert/psd-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/psd",
+    "formats/jpg"
+  ]
+}

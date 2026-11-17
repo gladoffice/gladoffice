@@ -1,0 +1,62 @@
+{
+  "title": "ICS na Excel (XLSX) zdarma v prohlížeči | GladOffice",
+  "description": "Exportuj události ICS do sešitu Excel: jeden list, tučné záhlaví, řádek na událost, časy v tvém pásmu. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod ICS na Excel",
+  "lead": "Převeď kalendář na sešit Excel s řádkem na událost. GladOffice jej zapíše vlastním malým zapisovačem.",
+  "app": "calendar",
+  "why": {
+    "h2": "Proč převádět ICS na Excel",
+    "text": "Sešit je nejjednodušší způsob, jak sdílet rozvrh s lidmi s jiným kalendářem, přidat vlastní sloupce či vytisknout seznam termínů."
+  },
+  "steps": [
+    {
+      "title": "Otevři ICS",
+      "text": "Stiskni **Otevřít Kalendář a kontakty** na této stránce a vyber `.ics`. Kliknutím na událost zkontroluj podrobnosti."
+    },
+    {
+      "title": "Ulož jako XLSX",
+      "text": "Zvol Soubor › Uložit jako, vyber **Sešit Excel (.xlsx)** a místo uložení. Zapisovač sešitu se načte až nyní."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden list nazvaný Události v jazyce rozhraní, s jedním řádkem na událost."
+    },
+    {
+      "text": "Sloupce Název, Začátek, Konec, Celý den, Místo, Popis a Opakování s tučným řádkem záhlaví."
+    },
+    {
+      "text": "Sloupce přizpůsobené obsahu až do pevně dané maximální šířky."
+    },
+    {
+      "text": "Časy v tvém časovém pásmu, celodenní události jako data a pravidlo opakování slovně."
+    },
+    {
+      "text": "Víceřádkové popisy zachované v jedné buňce."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Každá buňka je textová. Data a časy jsou zapsané jako text `YYYY-MM-DD HH:mm`, nikoli jako data Excelu, takže je pro výpočty s daty musíš nejprve převést."
+    },
+    {
+      "text": "Opakovaná událost zabírá jeden řádek se svým pravidlem, ne jeden řádek pro každé datum."
+    },
+    {
+      "text": "Pořadatel, účastníci, připomenutí a úkoly se neexportují."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můžu události v Excelu seřadit podle data?",
+      "a": "Ano. Data jsou text ve tvaru `YYYY-MM-DD HH:mm`, který se i jako prostý text řadí chronologicky. Pro výpočty s daty nejprve sloupec převeď na data."
+    }
+  ],
+  "related": [
+    "convert/ics-to-csv",
+    "convert/vcf-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/ics",
+    "formats/xlsx"
+  ]
+}

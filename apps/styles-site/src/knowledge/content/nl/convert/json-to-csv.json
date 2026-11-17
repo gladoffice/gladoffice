@@ -1,0 +1,75 @@
+{
+  "title": "JSON gratis naar CSV omzetten, zonder upload | GladOffice",
+  "description": "Maak van een JSON-recordlijst een CSV-tabel met alle sleutels in de koprij. Geneste waarden blijven JSON-tekst. Gratis op je apparaat, zonder upload.",
+  "h1": "JSON naar CSV omzetten",
+  "lead": "Maak van een JSON-array met objecten een CSV-bestand dat spreadsheets, databases en mailingtools kunnen importeren.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom JSON naar CSV omzetten",
+    "text": "API's en apps exporteren gegevens als JSON, maar spreadsheets, databases en veel importformulieren verwachten CSV. CSV is één platte tabel en past dus bij JSON met een lijst vergelijkbare records."
+  },
+  "steps": [
+    {
+      "title": "Open je JSON-bestand",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies Bestand › Openen… en selecteer het `.json`-bestand, of sleep het naar het venster."
+    },
+    {
+      "title": "Opslaan als CSV",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **CSV, door komma's gescheiden waarden (.csv)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "De CSV wordt als nieuw bestand geschreven. Het tabblad blijft op je JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eén rij per record. De koprij bevat elke sleutel die in een record voorkomt, in de volgorde waarin de sleutels voor het eerst verschijnen."
+    },
+    {
+      "text": "Tekst met komma's, aanhalingstekens of regeleinden, tussen aanhalingstekens geschreven zoals CSV vereist."
+    },
+    {
+      "text": "Geneste objecten en lijsten, als JSON-tekst zoals `[\"x\"]` in hun cel geschreven."
+    },
+    {
+      "text": "Een array van arrays, ongewijzigd rij voor rij geschreven, zonder toegevoegde koprij."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een ontbrekende sleutel in een record en een `null`-waarde worden een lege cel."
+    },
+    {
+      "text": "Getallen, `true` en `false` worden platte tekst, omdat CSV geen typen heeft."
+    },
+    {
+      "text": "Gehele getallen met meer dan 15 of 16 cijfers verliezen hun laatste cijfers, omdat JSON als JavaScript-getallen wordt gelezen."
+    },
+    {
+      "text": "Het bestand is UTF-8 zonder bytevolgordemarkering, met komma's en LF-regeleinden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke JSON kan worden omgezet",
+      "paragraphs": [
+        "De JSON moet een lijst records zijn: een array van objecten, een array van arrays of een object waarvan de enige lijst de records bevat, zoals `{ \"total\": 2, \"rows\": [ … ] }`. De andere waarden van dat object worden dan weggelaten.",
+        "Bij iets anders, zoals één object of een lijst eenvoudige waarden, wordt niets geschreven. De statusregel toont dan `Niet opgeslagen als CSV: CSV vereist een lijst records (een array van objecten of arrays).`"
+      ]
+    },
+    {
+      "h2": "Via de app Spreadsheet",
+      "paragraphs": [
+        "Kies Bestand › Openen met › Spreadsheet om de records eerst als tabel te zien. De lijst opent als werkblad. Bestand › CSV exporteren… schrijft CSV met een bytevolgordemarkering, die Excel nodig heeft om accenten en andere schriften goed weer te geven. De app Spreadsheet accepteert ook een object met een `rows`-lijst als het object andere lijsten bevat."
+      ]
+    }
+  ],
+  "related": [
+    "convert/csv-to-json",
+    "convert/json-to-xlsx",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/csv"
+  ]
+}

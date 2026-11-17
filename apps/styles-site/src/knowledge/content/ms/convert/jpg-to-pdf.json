@@ -1,0 +1,68 @@
+{
+  "title": "Tukar JPG kepada PDF percuma, kualiti kekal | GladOffice",
+  "description": "Gabungkan foto JPG kepada satu PDF pada peranti anda, tanpa diubah, satu setiap halaman, bersaiz imej atau dimuatkan pada A4/Letter. Percuma, tanpa muat naik.",
+  "h1": "Tukar JPG kepada PDF",
+  "lead": "Masukkan satu atau banyak foto JPG ke dalam satu PDF, satu foto setiap halaman. Foto tidak dimampatkan semula.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa menukar JPG kepada PDF",
+    "text": "Borang, pejabat dan sekolah sering meminta satu PDF dan bukannya timbunan foto: resit, halaman bertandatangan yang anda ambil gambar, dokumen pengenalan atau kerja sekolah. PDF mengekalkan urutan halaman dan dibuka sama di mana-mana."
+  },
+  "steps": [
+    {
+      "title": "Buka Gabungkan fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Utama › Gabungkan fail. Dialog Gabungkan fail menjadi PDF dibuka. Jika PDF sudah terbuka, ia menjadi baris pertama; tekan butang Buangnya jika anda tidak mahukannya."
+    },
+    {
+      "title": "Tambah foto anda",
+      "text": "Tekan **Tambah fail…** atau lepaskan fail `.jpg` pada dialog. Seret baris mengikut urutan yang anda mahu, atau gunakan Alt+Up dan Alt+Down."
+    },
+    {
+      "title": "Pilih saiz halaman",
+      "text": "Di bawah Imej, pilih **Muatkan imej**, **A4** atau **Letter**. Untuk A4 dan Letter, anda boleh menetapkan jidar dalam milimeter."
+    },
+    {
+      "title": "Cipta dan simpan",
+      "text": "Tekan **Cipta PDF**. PDF baharu dibuka dalam tab baharu; pilih Fail › Simpan untuk menyimpannya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Data JPG itu sendiri: setiap foto diletakkan dalam PDF seperti asal, tanpa dimampatkan semula, jadi tiada kehilangan kualiti."
+    },
+    {
+      "text": "Saiz piksel penuh setiap foto."
+    },
+    {
+      "text": "Urutan baris dalam dialog, satu halaman setiap foto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Dengan **Muatkan imej**, setiap halaman mengikut saiz fotonya, menggunakan resolusi foto sendiri apabila direkodkan dalam fail, atau 96 piksel setiap inci jika tiada. Foto selebar 3000 piksel tanpa resolusi menghasilkan halaman selebar lebih 30 inci."
+    },
+    {
+      "text": "Dengan **A4** atau **Letter**, foto diskalakan supaya muat dalam jidar dan diletakkan di tengah. Foto yang lebih lebar daripada tinggi mendapat halaman landskap."
+    },
+    {
+      "text": "PDF tiada teks, hanya imej. Jalankan Tukar › Kenali teks padanya supaya dokumen yang difoto boleh dicari."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara lain menambah foto",
+      "paragraphs": [
+        "Pada halaman utama GladOffice, lepaskan foto pada kad **PDF** untuk membuka PDF baharu yang dihasilkan daripadanya dalam satu langkah, dengan pilihan lalai (setiap halaman mengikut saiz fotonya).",
+        "Untuk menambah foto kepada PDF sedia ada, bukanya dan pilih Halaman › Sisipkan. Anda memilih lokasi halaman baharu: pada awal, pada akhir, atau sebelum atau selepas sesuatu halaman."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/heic-to-jpg",
+    "convert/pdf-to-jpg",
+    "convert/webp-to-pdf",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

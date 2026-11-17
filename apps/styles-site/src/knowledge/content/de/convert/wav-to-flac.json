@@ -1,0 +1,67 @@
+{
+  "title": "WAV kostenlos und verlustfrei in FLAC umwandeln | GladOffice",
+  "description": "Komprimiere WAV auf deinem Gerät verlustfrei zu FLAC, etwa halb so groß, mit jedem Sample. 16 oder 24 Bit, bis zu 8 Kanäle. Kostenlos, ohne Upload oder Konto.",
+  "h1": "WAV in FLAC umwandeln",
+  "lead": "Verkleinere WAV-Aufnahmen auf etwa die Hälfte, ohne ein einziges Sample zu verlieren.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum WAV in FLAC umwandeln?",
+    "text": "FLAC speichert exakt dieselben Samples wie WAV auf ungefähr halbem Raum und bietet Platz für Tags und Cover. Es ist das übliche Format zum verlustfreien Aufbewahren von Aufnahmen und Musiksammlungen."
+  },
+  "steps": [
+    {
+      "title": "Deine WAV-Datei öffnen",
+      "text": "Drücke auf dieser Seite **Audio öffnen**, wähle Datei › Öffnen… und die `.wav`-Datei."
+    },
+    {
+      "title": "Als FLAC speichern",
+      "text": "Wähle Datei › Speichern unter, unter Dateityp **FLAC-Audio, 16 Bit (.flac)** und speichere."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedes Sample einer 16- oder 24-Bit-WAV, exakt."
+    },
+    {
+      "text": "Die Bittiefe: Eine 16-Bit-WAV ergibt eine 16-Bit-FLAC, eine 24-Bit-WAV eine 24-Bit-FLAC."
+    },
+    {
+      "text": "Die Abtastrate, unabhängig von ihrem Wert."
+    },
+    {
+      "text": "Jeder Kanal, bis zu acht."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Eine 32-Bit- oder Gleitkomma-WAV wird als 24-Bit-FLAC geschrieben, dem Maximum des Encoders. Signale über Vollaussteuerung werden abgeschnitten."
+    },
+    {
+      "text": "Eine 8-Bit-WAV wird als 16-Bit-FLAC geschrieben."
+    },
+    {
+      "text": "Die FLAC hat weder Tags noch Cover; ihr einziger Metadatenblock ist `STREAMINFO` mit einer MD5-Prüfsumme des Tons."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Der FLAC-Encoder",
+      "paragraphs": [
+        "Der Encoder stammt von GladOffice: Er probiert für jeden Block feste und LPC-Prädiktoren sowie Rice-Kodierung aus. Beim Dekodieren erhältst du dieselben Samples zurück. Er läuft in einem Hintergrund-Worker und wird erst beim ersten Speichern einer FLAC geladen."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "Lässt sich die FLAC überall abspielen?",
+      "a": "Sie spielt in den meisten Musikplayern und aktuellen Browsern. Manche älteren Geräte und Autoradios benötigen stattdessen MP3."
+    }
+  ]
+}

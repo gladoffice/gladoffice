@@ -1,0 +1,78 @@
+{
+  "title": "Đổi EPUB sang AZW3 cho Kindle miễn phí | GladOffice",
+  "description": "Đổi sách EPUB sang AZW3 trong trình duyệt rồi chép vào Kindle qua cáp. Miễn phí, không tải lên hay tài khoản. Giữ chương, mục lục và bìa.",
+  "h1": "Đổi EPUB sang AZW3 cho Kindle",
+  "lead": "Chuyển EPUB thành AZW3 mà Kindle mở được khi chép qua cáp.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi EPUB sang AZW3",
+    "text": "Kindle không đọc EPUB chép qua cáp nhưng đọc được AZW3."
+  },
+  "steps": [
+    {
+      "title": "Chọn EPUB",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.epub` hoặc thả vào cửa sổ GladOffice. Sách mở để đọc."
+    },
+    {
+      "title": "Lưu thành AZW3",
+      "text": "Chọn Tệp › Lưu thành và chọn **Sách điện tử Kindle (.azw3)**."
+    },
+    {
+      "title": "Chép vào Kindle",
+      "text": "Lưu tệp, kết nối Kindle với máy tính bằng USB rồi chép `.azw3` vào."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Các chương cùng văn bản, tiêu đề và biểu định kiểu của sách."
+    },
+    {
+      "text": "Mục lục và liên kết giữa các chương."
+    },
+    {
+      "text": "Bìa được đánh dấu là bìa trong phần đầu sách."
+    },
+    {
+      "text": "Tiêu đề, tác giả, nhà xuất bản, mô tả, ngày và ngôn ngữ."
+    },
+    {
+      "text": "Ảnh JPEG, PNG, GIF và SVG giữ nguyên."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP, AVIF và BMP được dựng lại thành PNG nên AZW3 chỉ chứa ảnh JPEG, PNG, GIF và SVG. Ảnh không dựng lại được bị bỏ."
+    },
+    {
+      "text": "Phông nhúng trong EPUB bị bỏ khỏi AZW3."
+    },
+    {
+      "text": "Tập lệnh, biểu mẫu, âm thanh, video và khung nhúng bị loại bỏ; ảnh sách tải từ web cũng bị bỏ."
+    },
+    {
+      "text": "Phần đầu đánh dấu tệp là sách, với loại tài liệu `EBOK`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "AZW3 được tạo như thế nào",
+      "paragraphs": [
+        "GladOffice có bộ ghi KF8 riêng, chỉ tải khi chọn AZW3. Nó ghi cơ sở dữ liệu Palm với phần đầu MOBI, EXTH, bản ghi văn bản nén, chỉ mục chương, mục lục và ảnh. AZW3 tạo ra mở lại trong ứng dụng Sách điện tử với cùng chương, mục lục và bìa."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chuyển EPUB mua ở cửa hàng không?",
+      "a": "Không nếu có DRM. GladOffice từ chối sách được bảo vệ với thông báo \"Sách này được bảo vệ (DRM) và không thể mở\". EPUB chỉ làm rối phông để bảo vệ vẫn mở bình thường."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-azw3",
+    "convert/azw3-to-epub",
+    "convert/epub-to-pdf",
+    "convert/epub-to-docx",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

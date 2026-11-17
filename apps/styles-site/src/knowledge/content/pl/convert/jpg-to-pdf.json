@@ -1,0 +1,68 @@
+{
+  "title": "JPG na PDF za darmo, bez utraty jakości | GladOffice",
+  "description": "Połącz JPG w jeden PDF na swoim urządzeniu. Zdjęcia bez zmian, po jednym na stronę, w swoim rozmiarze lub A4/Letter. Za darmo, bez wysyłania.",
+  "h1": "Konwersja JPG na PDF",
+  "lead": "Umieść jedno lub wiele JPG w jednym PDF, po zdjęciu na stronę. Zdjęcia nie są ponownie kompresowane.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować JPG na PDF",
+    "text": "Formularze, urzędy i szkoły często wymagają jednego PDF zamiast stosu zdjęć: paragonów, podpisanej strony, dokumentów tożsamości lub pracy domowej. PDF zachowuje kolejność stron i otwiera się wszędzie tak samo."
+  },
+  "steps": [
+    {
+      "title": "Otwórz Połącz pliki",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, wybierz Narzędzia główne › Połącz pliki. Otworzy się okno Łączenie plików w PDF. Jeśli PDF jest już otwarty, jest pierwszym wierszem; naciśnij jego Usuń, jeśli go nie chcesz."
+    },
+    {
+      "title": "Dodaj zdjęcia",
+      "text": "Naciśnij **Dodaj pliki…** lub upuść `.jpg` w oknie. Przeciągnij wiersze do wybranej kolejności lub użyj Alt+Up i Alt+Down."
+    },
+    {
+      "title": "Wybierz rozmiar strony",
+      "text": "W sekcji Obrazy wybierz **Dopasuj do obrazu**, **A4** lub **Letter**. Dla A4 i Letter możesz ustawić margines w milimetrach."
+    },
+    {
+      "title": "Utwórz i zapisz",
+      "text": "Naciśnij **Utwórz PDF**. Nowy PDF otworzy się na nowej karcie; wybierz Plik › Zapisz, aby go zachować."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Same dane JPG: każde zdjęcie trafia do PDF bez zmian i ponownej kompresji, więc nie traci jakości."
+    },
+    {
+      "text": "Pełny rozmiar pikselowy każdego zdjęcia."
+    },
+    {
+      "text": "Kolejność wierszy w oknie, po stronie na zdjęcie."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Przy **Dopasuj do obrazu** strona ma rozmiar zdjęcia, używając jego rozdzielczości zapisanej w pliku lub 96 pikseli na cal, gdy jej brak. Zdjęcie szerokie na 3000 pikseli bez rozdzielczości daje stronę ponad 30 cali szerokości."
+    },
+    {
+      "text": "Przy **A4** lub **Letter** zdjęcie jest dopasowywane do marginesów i centrowane. Zdjęcie szersze niż wyższe otrzymuje poziomą stronę."
+    },
+    {
+      "text": "PDF nie ma tekstu, tylko obrazy. Uruchom Konwertuj › Rozpoznaj tekst, aby sfotografowane dokumenty można było przeszukiwać."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Inne sposoby dodawania zdjęć",
+      "paragraphs": [
+        "Na stronie głównej GladOffice upuść zdjęcia na kartę **PDF**, aby w jednym kroku otworzyć nowy PDF z domyślnymi ustawieniami: każda strona w rozmiarze zdjęcia.",
+        "Aby dodać zdjęcia do istniejącego PDF, otwórz go i wybierz Strony › Wstaw. Wybierasz miejsce nowych stron: początek, koniec lub przed albo po stronie."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/heic-to-jpg",
+    "convert/pdf-to-jpg",
+    "convert/webp-to-pdf",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

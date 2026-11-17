@@ -1,0 +1,70 @@
+{
+  "title": "OBJ na GLB zdarma, bez nahrávání | GladOffice",
+  "description": "Zabal model OBJ do jediného GLB pro web, AR nebo herní engine na svém zařízení. Tvary, názvy a barvy vrcholů zůstanou. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod OBJ na GLB",
+  "lead": "Převeď Wavefront OBJ na jediný soubor GLB, který načtou webové prohlížeče modelů a herní enginy.",
+  "app": "model",
+  "why": {
+    "h2": "Proč převádět OBJ na GLB",
+    "text": "OBJ je text a jeho materiály jsou v samostatném souboru `.mtl` s obrázky vedle něj. GLB je jeden kompaktní binární soubor, který přímo načtou webové stránky, prohlížeče AR a herní enginy."
+  },
+  "steps": [
+    {
+      "title": "Vyber OBJ",
+      "text": "Na této stránce stiskni **Otevřít 3D model** a vyber soubor `.obj`. Pokud odkazuje na soubor `.mtl`, prohlížeč ho uvede pod modelem jako nenačtený."
+    },
+    {
+      "title": "Ulož jako GLB",
+      "text": "Zvol Soubor › Uložit jako, v poli Uložit jako typ vyber **Binární 3D model glTF (.glb)** a zvol místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny stěny rozdělené na trojúhelníky tam, kde měly více vrcholů."
+    },
+    {
+      "text": "Souřadnice textur a normály."
+    },
+    {
+      "text": "Názvy objektů a materiálů."
+    },
+    {
+      "text": "Barvy vrcholů, pokud je OBJ obsahuje."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Soubor `.mtl` se nečte, takže jeho barvy, lesklost a textury se do GLB nedostanou. Každý materiál je prostý bílý materiál pod původním názvem."
+    },
+    {
+      "text": "OBJ nemá jednotky a glTF čte čísla jako metry. Čísla se nemění, takže model vytvořený v centimetrech je 100krát příliš velký."
+    },
+    {
+      "text": "Čáry a body v OBJ se zapíšou jako čáry a body, nikoli plochy."
+    },
+    {
+      "text": "Před uložením vypni **Drátový model**: dokud je zapnutý, zapisuje se GLB jako čáry místo ploch."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jak zachovat materiály OBJ",
+      "paragraphs": [
+        "Aplikace 3D model otevírá pouze vybraný soubor, takže nemůže načíst soubor `.mtl` ani textury vedle OBJ. Pokud je potřebuješ v GLB, exportuj GLB z 3D programu, ze kterého model pochází, nebo v něm po převodu přidej materiály."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "convert/obj-to-stl",
+    "formats/obj",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Zůstanou části mého OBJ oddělené?",
+      "a": "Ano. Každý objekt OBJ se v GLB změní na samostatnou síť pod svým názvem a jeho skupiny materiálů zůstanou samostatnými částmi této sítě."
+    }
+  ]
+}

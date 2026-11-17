@@ -1,0 +1,75 @@
+{
+  "title": "Konversi TOML ke YAML gratis di browser tanpa unggah | GladOffice",
+  "description": "Ubah konfigurasi TOML ke YAML dengan tabel, larik, dan nilai yang sama. Gratis di browser, tanpa unggah. Pelajari hasil tanggal, komentar, dan angka.",
+  "h1": "Konversi TOML ke YAML",
+  "lead": "Ubah berkas TOML menjadi YAML untuk alat yang membaca pengaturan YAML. Tabel menjadi peta bertingkat.",
+  "app": "text",
+  "why": {
+    "h2": "Alasan mengonversi TOML ke YAML",
+    "text": "TOML dan YAML sama-sama menyimpan pengaturan, tetapi setiap alat memilih salah satunya. Proyek Python dan Rust menggunakan TOML (`pyproject.toml`, `Cargo.toml`), sedangkan pipeline CI, Docker Compose, dan Kubernetes membaca YAML."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas TOML kamu",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.toml`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai YAML",
+      "text": "Pilih Berkas › Simpan Sebagai…, lalu **YAML (.yaml)** dalam daftar Simpan sebagai tipe."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "YAML ditulis sebagai berkas baru; tab tetap pada TOML kamu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap kunci dan nilai. Bagian `[table]` menjadi peta bertingkat, dan tabel `[[array]]` menjadi daftar peta."
+    },
+    {
+      "text": "Urutan kunci."
+    },
+    {
+      "text": "String multibaris, ditulis sebagai blok `|`."
+    },
+    {
+      "text": "Tanggal dan waktu, beserta offset waktunya. Tanggal lokal seperti `1979-05-27` tetap seperti semula."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentar dihapus karena berkas dibaca sebagai data."
+    },
+    {
+      "text": "Waktu mendapat milidetik: `07:32:00` menjadi `07:32:00.000`."
+    },
+    {
+      "text": "Angka heksadesimal, oktal, dan biner menjadi desimal: `0xff` ditulis sebagai `255`. `inf` dan `nan` menjadi `.inf` dan `.nan`."
+    },
+    {
+      "text": "Tanggal ditulis tanpa tanda kutip. Pembaca YAML 1.1 seperti PyYAML membacanya sebagai tanggal; pembaca YAML 1.2 mungkin membacanya sebagai teks."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Saat tidak ada yang ditulis",
+      "paragraphs": [
+        "Berkas TOML yang tidak dapat diurai tidak dikonversi. Baris status menampilkan `Tidak disimpan sebagai YAML:` beserta pesan pengurai dan barisnya, agar kamu dapat memperbaiki berkas.",
+        "Bilangan bulat di atas sekitar 9 kuadriliun (2^53) dianggap sebagai kesalahan tersebut karena tidak dapat ditampung secara tepat. Apit nilai seperti itu dengan tanda kutip sebagai teks terlebih dahulu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "Apakah YAML menggunakan indentasi dua spasi?",
+      "a": "Ya. Setiap tingkat menjorok dua spasi, dan item daftar diawali `- `."
+    }
+  ]
+}

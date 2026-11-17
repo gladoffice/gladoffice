@@ -1,0 +1,83 @@
+{
+  "title": "Đổi MusicXML sang WAV miễn phí, âm thanh 16/24-bit | GladOffice",
+  "description": "Dựng MusicXML hoặc MXL thành WAV không nén trong trình duyệt, toàn bản phối hoặc từng phần cho DAW hay video. Miễn phí, không tải lên.",
+  "h1": "Đổi MusicXML sang WAV",
+  "lead": "Dựng bản nhạc thành âm thanh không nén cho video, phần mềm âm thanh số hoặc CD. GladOffice trình diễn bằng nhạc cụ riêng và ghi WAV 16-bit hoặc 24-bit.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi MusicXML sang WAV",
+    "text": "Trình chỉnh sửa video và phần mềm âm thanh làm việc tốt nhất với WAV không nén. Có thể hòa trộn, cắt, mã hóa sau mà không hao hụt do giải mã, mã hóa lại MP3."
+  },
+  "steps": [
+    {
+      "title": "Mở bản nhạc",
+      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.musicxml` hoặc `.mxl`."
+    },
+    {
+      "title": "Đặt bản phối",
+      "text": "Ở thẻ **Rãnh**, kiểm tra nhạc cụ, mức âm, vị trí stereo và vang từng phần. Muốn dựng riêng một phần, bấm **Phát riêng** của phần đó."
+    },
+    {
+      "title": "Xuất WAV",
+      "text": "Chọn Tệp › Xuất › WAV (16-bit)… hoặc WAV (24-bit)…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Màn trình diễn: sắc thái, dấu tăng giảm cường độ, đoạn lặp, đổi tốc độ, bàn đạp và hoa mỹ."
+    },
+    {
+      "text": "Mọi mẫu của bản dựng, làm tròn 16 hoặc 24 bit, không nén."
+    },
+    {
+      "text": "Phần kết đầy đủ đến khi nốt cuối và vang tắt."
+    },
+    {
+      "text": "Cùng âm thanh ở mọi lần xuất: tệp dựng giống nhau mỗi lần, trên mọi thiết bị."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV stereo ở 44,100 Hz."
+    },
+    {
+      "text": "Nhạc cụ là tiếng tổng hợp GladOffice, chọn theo nhạc cụ hoặc chương trình General MIDI của phần, nếu không thì piano điện."
+    },
+    {
+      "text": "Lời ca không được hát."
+    },
+    {
+      "text": "Mức âm không chuẩn hóa; bộ giới hạn mềm tổng giữ đỉnh trong phạm vi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mỗi phần một tệp",
+      "paragraphs": [
+        "Muốn hòa trộn trong chương trình khác, xuất riêng từng phần: phát riêng phần, xuất WAV rồi chuyển phần kế. Mọi tệp bắt đầu từ đầu bài nên thẳng hàng khi đặt tất cả tại mốc không.",
+        "Các phần giữ vị trí stereo, vang từ thẻ **Rãnh**. Đặt vị trí về giữa và vang bằng không trước nếu muốn phần khô, ở giữa."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Nên chọn 16-bit hay 24-bit?",
+      "a": "16-bit có chất lượng CD, mở mọi nơi. Chọn 24-bit nếu sẽ đổi mức âm hoặc xử lý tiếp."
+    },
+    {
+      "q": "Phần phát riêng còn có vang của phần khác không?",
+      "a": "Không. Khi có rãnh phát riêng, chỉ rãnh được chọn phát; mỗi rãnh gửi tiếng riêng tới bộ vang."
+    },
+    {
+      "q": "Có bao gồm tiếng đếm nhịp không?",
+      "a": "Không. Máy đếm nhịp và đếm vào chỉ để nghe trong ứng dụng, không có trong âm thanh xuất."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-wav",
+    "convert/wav-to-mp3",
+    "formats/musicxml",
+    "formats/wav"
+  ]
+}

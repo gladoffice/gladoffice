@@ -1,0 +1,62 @@
+{
+  "title": "ICS na Excel (XLSX) za darmo w przeglądarce | GladOffice",
+  "description": "Eksportuj ICS do Excel: jeden arkusz, pogrubione nagłówki, wiersz na wydarzenie, godziny w Twojej strefie. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja ICS na Excel",
+  "lead": "Zamień kalendarz na skoroszyt Excel z wierszem na wydarzenie. GladOffice zapisuje skoroszyt własnym małym modułem.",
+  "app": "calendar",
+  "why": {
+    "h2": "Po co konwertować ICS na Excel",
+    "text": "Skoroszyt ułatwia udostępnianie harmonogramu osobom bez tego samego kalendarza, dodawanie własnych kolumn lub drukowanie listy dat."
+  },
+  "steps": [
+    {
+      "title": "Otwórz ICS",
+      "text": "Naciśnij **Otwórz Kalendarz i kontakty** na tej stronie, wybierz `.ics`. Kliknij wydarzenie, aby sprawdzić szczegóły."
+    },
+    {
+      "title": "Zapisz jako XLSX",
+      "text": "Wybierz Plik › Zapisz jako, **Skoroszyt programu Excel (.xlsx)** i miejsce zapisu. Moduł zapisu wczytuje się dopiero teraz."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden arkusz Wydarzenia, nazwany w języku interfejsu, z wierszem na wydarzenie."
+    },
+    {
+      "text": "Kolumny Tytuł, Początek, Koniec, Cały dzień, Miejsce, Opis i Powtarzanie, z pogrubionym nagłówkiem."
+    },
+    {
+      "text": "Kolumny dopasowane do treści, do ustalonej maksymalnej szerokości."
+    },
+    {
+      "text": "Godziny w Twojej strefie, całodniowe wydarzenia jako daty, reguła powtarzania słownie."
+    },
+    {
+      "text": "Opisy wielowierszowe zachowane w jednej komórce."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Każda komórka jest tekstem. Daty i godziny są zapisywane jako tekst `YYYY-MM-DD HH:mm`, nie daty Excel, więc formuły dat wymagają wcześniejszej konwersji."
+    },
+    {
+      "text": "Wydarzenie cykliczne to jeden wiersz z regułą, nie osobny wiersz na datę."
+    },
+    {
+      "text": "Organizator, uczestnicy, przypomnienia i zadania nie są eksportowane."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę sortować wydarzenia po dacie w Excel?",
+      "a": "Tak. Daty są tekstem `YYYY-MM-DD HH:mm`, który sortuje się chronologicznie jako zwykły tekst. Do obliczeń najpierw skonwertuj kolumnę na daty."
+    }
+  ],
+  "related": [
+    "convert/ics-to-csv",
+    "convert/vcf-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/ics",
+    "formats/xlsx"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Ubah MP3 ke FLAC gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah MP3 ke FLAC di perangkatmu. Gratis, tanpa unggahan atau akun. Kemampuan dan batasan FLAC dari MP3, serta kapan konversi ini masuk akal.",
+  "h1": "Ubah MP3 ke FLAC",
+  "lead": "Buat salinan FLAC dari MP3 untuk program atau pustaka yang hanya menerima FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah MP3 ke FLAC",
+    "text": "Sebagian pemutar, server musik, dan program audio hanya menerima berkas lossless, dan FLAC menghentikan kehilangan tambahan jika kamu akan mengedit serta menyimpan suara berkali-kali. FLAC tidak membuat MP3 terdengar lebih baik."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MP3 kamu",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mp3`."
+    },
+    {
+      "title": "Simpan sebagai FLAC",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio FLAC, 16-bit (.flac)** pada Simpan sebagai tipe, lalu simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Suara MP3 persis sesuai hasil dekode, tanpa kehilangan tambahan."
+    },
+    {
+      "text": "Laju sampel MP3."
+    },
+    {
+      "text": "Kanal MP3: mono tetap mono."
+    }
+  ],
+  "changes": [
+    {
+      "text": "FLAC memakai 16-bit dan beberapa kali lebih besar daripada MP3."
+    },
+    {
+      "text": "Detail yang dihilangkan enkoder MP3 tidak kembali."
+    },
+    {
+      "text": "Tag ID3 dan sampul tidak disalin; FLAC hanya memiliki blok `STREAMINFO`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kapan masuk akal",
+      "paragraphs": [
+        "Ubah ke FLAC ketika program memerlukannya, atau sebagai salinan kerja yang akan kamu edit dalam beberapa sesi: menyimpan MP3 ulang setelah setiap edit menghilangkan sedikit data setiap kali, sedangkan menyimpan FLAC tidak. Untuk berkas lebih kecil atau berbagi, pertahankan MP3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah program mengetahui FLAC berasal dari MP3?",
+      "a": "Sering kali, ya. Tampilan spektrum biasanya menunjukkan frekuensi tinggi yang dipotong enkoder MP3."
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/flac-to-mp3",
+    "convert/wav-to-flac",
+    "formats/mp3",
+    "formats/flac"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Convertir Markdown en Word DOCX avec équations | GladOffice",
+  "description": "Transformez un Markdown en Word dans votre navigateur. Titres, tableaux, code, formules LaTeX et schémas Mermaid sont repris. Aucun envoi de fichier.",
+  "h1": "Convertir Markdown en DOCX",
+  "lead": "Transformez un Markdown en document Word avec de véritables titres, tableaux et équations.",
+  "app": "text",
+  "why": {
+    "h2": "Pourquoi convertir Markdown en DOCX",
+    "text": "Markdown est rapide à écrire et utilisé par les README, notes et nombreuses réponses d’IA. Les lecteurs hors équipes logicielles, les relecteurs suivant les modifications et de nombreux formulaires de dépôt attendent un document Word."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le Markdown",
+      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le `.md` dans la fenêtre. Vous pouvez aussi coller du Markdown dans un nouveau document."
+    },
+    {
+      "title": "Exportez en Word",
+      "text": "Choisissez Fichier › Exporter en Word… et sélectionnez l’emplacement du `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les titres comme titres Word, de niveau 1 à 6."
+    },
+    {
+      "text": "Les listes à puces, numérotées et de tâches, les citations au style Citation de Word et les tableaux."
+    },
+    {
+      "text": "Les blocs de code dans une police à chasse fixe sur fond ombré."
+    },
+    {
+      "text": "Les formules LaTeX en ligne et hors texte comme équations Word modifiables."
+    },
+    {
+      "text": "Les schémas Mermaid et WaveDrom comme images, dessinés comme dans l’aperçu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les images liées par adresse deviennent leur texte alternatif ; seules celles stockées comme données dans le fichier sont intégrées. Rien n’est chargé."
+    },
+    {
+      "text": "Une formule illisible par le convertisseur reste du texte source LaTeX."
+    },
+    {
+      "text": "Les cases de tâches deviennent les caractères ☐ et ☑, pas des cases cliquables."
+    },
+    {
+      "text": "Un schéma impossible à dessiner reste un bloc de code."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Modifier d’abord comme document",
+      "paragraphs": [
+        "Pour changer la mise en page avant d’enregistrer en Word, ouvrez le Markdown avec Fichier › Ouvrir avec › Document. L’[application Document](apps/doc) l’affiche mis en forme ; Fichier › Enregistrer sous… › Document Word (.docx) écrit le DOCX, tandis qu’Enregistrer sur l’onglet Markdown continue d’écrire du Markdown."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

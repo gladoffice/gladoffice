@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "title": "GladOffice Knowledge: apps, formaten en conversies | GladOffice",
+    "description": "Wat elke GladOffice-app doet, wat elk gangbaar bestandsformaat is en hoe je het opent, en hoe je formaten omzet in je browser, zonder upload.",
+    "h1": "Apps, bestandsformaten en conversies",
+    "lead": "Wat elke GladOffice-app doet, welke bestanden deze opent en bewaart, wat een bestandsformaat is en hoe je het ene formaat naar het andere omzet.",
+    "sections": [
+      {
+        "h2": "Hoe deze pagina's zijn geschreven",
+        "paragraphs": [
+          "Elke pagina beschrijft wat GladOffice nu doet. Geplande functies zijn gemarkeerd als **binnenkort**. Welke app welk bestand opent komt uit de app zelf, zodat deze pagina's en de app overeenkomen.",
+          "Lees op de [privacypagina](/privacy) hoe GladOffice met je bestanden omgaat."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "GladOffice-apps: documenten, PDF, beeld en meer | GladOffice",
+    "description": "Alle GladOffice-apps: twaalf editors voor documenten, dia’s, PDF’s, ontwerpen, tekeningen, video, code, muziek, beeld en geluid en tien viewers. In je browser.",
+    "h1": "Apps",
+    "lead": "Twaalf editors en tien viewers, allemaal in je browser. Open een pagina om te zien wat een app doet, welke bestanden deze opent en bewaart en wat deze omzet."
+  },
+  "formats": {
+    "title": "Bestandsformaten: wat ze zijn en hoe je ze opent | GladOffice",
+    "description": "Documenten, spreadsheets, presentaties, beeld, geluid, video, e-books, archieven en meer: wat elk formaat is en welke GladOffice-app het opent.",
+    "h1": "Bestandsformaten",
+    "lead": "Wat elk bestandsformaat is, wat erin zit en welke GladOffice-app het in je browser opent."
+  },
+  "convert": {
+    "title": "Gratis bestanden omzetten, zonder upload | GladOffice",
+    "description": "Zet documenten, PDF’s, afbeeldingen, geluid en e-books op je eigen apparaat om. Elke pagina bevat de stappen, wat behouden blijft en wat verandert.",
+    "h1": "Conversies",
+    "lead": "Elke conversiepagina bevat de stappen in de app, wat behouden blijft en wat verandert."
+  }
+}

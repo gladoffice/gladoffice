@@ -1,0 +1,60 @@
+{
+  "title": "PowerPoint-dia's gratis naar JPG omzetten | GladOffice",
+  "description": "Sla PPTX-dia's in je browser op als JPG-afbeeldingen. Kleiner dan PNG, op 1x, 2x of 3x het diaformaat. Gratis, zonder upload of account. Stappen en antwoorden.",
+  "h1": "PowerPoint-dia's naar JPG omzetten",
+  "lead": "Zet dia's om naar JPG-afbeeldingen die klein genoeg zijn om te e-mailen of te plaatsen.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom dia's opslaan als JPG",
+    "text": "JPG-bestanden zijn klein en elk apparaat, elke website en app accepteert ze. Ze zijn geschikt voor dia's met foto's en miniaturen voor een website, advertentie of bericht."
+  },
+  "steps": [
+    {
+      "title": "Je presentatie openen",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen, selecteer de presentatie en klik op de gewenste dia in de diazijbalk."
+    },
+    {
+      "title": "JPG kiezen",
+      "text": "Kies Bestand › Ontwerp exporteren en selecteer **JPG**. Stel Kwaliteit in op 1x, 2x of 3x en Pagina's op **Huidige pagina** of **Alle**."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren**. Eén dia geeft een `.jpg`; alle dia's geven één ZIP met `.jpg`-afbeeldingen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het uiterlijk en formaat van de dia: een 16:9-dia is 1920 × 1080 px op 1x en 3840 × 2160 op 2x."
+    },
+    {
+      "text": "De eigen achtergrondkleur of -afbeelding van de dia."
+    },
+    {
+      "text": "Tekst getekend in de lettertypen van de dia, die de export in de afbeelding verwerkt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG-compressie heeft verlies. De afbeelding wordt geschreven op kwaliteit 0.92, dus fijne tekstranden kunnen licht vervagen."
+    },
+    {
+      "text": "JPG heeft geen transparantie. Alles wat de dia doorzichtig laat, wordt met wit gevuld."
+    },
+    {
+      "text": "Met **Alle** komen de dia's als één ZIP, `deck-jpg.zip`, met daarin `deck-01.jpg`, `deck-02.jpg` enzovoort."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-png",
+    "convert/pptx-to-pdf",
+    "convert/jpg-to-pdf",
+    "formats/jpg",
+    "formats/pptx"
+  ],
+  "faq": [
+    {
+      "q": "Kan ik de JPG-kwaliteit kiezen?",
+      "a": "Nog niet. De kwaliteit staat vast op 0.92. De instelling Kwaliteit in het dialoogvenster bepaalt de afbeeldingsgrootte, van 1x tot 3x."
+    }
+  ]
+}

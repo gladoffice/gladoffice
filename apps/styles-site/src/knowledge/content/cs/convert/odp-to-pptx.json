@@ -1,0 +1,54 @@
+{
+  "title": "ODP do PPTX zdarma, LibreOffice do PowerPointu | GladOffice",
+  "description": "Převeď prezentace OpenDocument ODP na PowerPoint PPTX v prohlížeči. Bez LibreOffice či PowerPointu, nahrávání a účtu. Postup a odpovědi.",
+  "h1": "Převod ODP na PPTX",
+  "lead": "Převeď prezentaci LibreOffice Impress na soubor PowerPoint. Převod používá vestavěnou kopii převodníku LibreOffice.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převádět ODP na PPTX",
+    "text": "Mnoho kanceláří a škol pracuje v PowerPointu a některé online nástroje přijímají pouze PPTX. Impress ve výchozím nastavení ukládá ODP, takže v něm vytvořenou prezentaci je před odesláním často třeba změnit na PPTX."
+  },
+  "steps": [
+    {
+      "title": "Otevři ODP",
+      "text": "Na této stránce stiskni **Otevřít Prezentaci**, zvol Soubor › Otevřít a vyber soubor. Kancelářský převodník ho pro editor změní na XML PowerPointu; poprvé se stáhne přibližně 35 MB."
+    },
+    {
+      "title": "Ulož jako PPTX",
+      "text": "Zvol Soubor › Uložit jako a v seznamu Uložit jako typ vyber `.pptx`."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "Karta nyní upravuje PPTX; tvůj `.odp` zůstane beze změny."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Obsah, který import LibreOffice načte z ODP: převodník je LibreOffice sestavený pro prohlížeč."
+    },
+    {
+      "text": "Velikost snímku včetně 4:3 a vlastních rozměrů."
+    },
+    {
+      "text": "Každý snímek, kterého se nedotkneš, se zapíše tak, jak ho vytvořil převodník."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP a PPTX popisují snímky odlišně a převodník zatím nehlásí, co se nepřeneslo."
+    },
+    {
+      "text": "Písma, pro která aplikace nemá řez, se v editoru zobrazí podobným písmem. PPTX dál uvádí původní písmo."
+    },
+    {
+      "text": "Bez převodníku schopného zapisovat ODP na tvém zařízení se ODP otevře přímo jako nová kopie `.pptx`."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-odp",
+    "convert/odp-to-pdf",
+    "convert/ppt-to-pptx",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

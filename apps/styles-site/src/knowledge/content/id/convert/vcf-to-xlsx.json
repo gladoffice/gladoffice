@@ -1,0 +1,59 @@
+{
+  "title": "Ubah kontak VCF ke Excel (XLSX) gratis tanpa unggah | GladOffice",
+  "description": "Ekspor kontak vCard ke buku kerja Excel, satu baris per kontak. Nomor telepon tetap teks, jadi nol awal dan tanda plus utuh. Gratis di browser.",
+  "h1": "Konversi VCF ke Excel",
+  "lead": "Ubah berkas kontak menjadi buku kerja Excel dengan satu baris per kontak dan judul kolom tebal. GladOffice menulis buku kerjanya.",
+  "app": "calendar",
+  "why": {
+    "h2": "Alasan mengonversi VCF ke Excel",
+    "text": "Dalam buku kerja, kamu dapat meninjau seluruh buku alamat sekaligus, mencari duplikat, menambahkan kolom, dan membagikan daftar kepada orang yang tidak menggunakan program kontakmu."
+  },
+  "steps": [
+    {
+      "title": "Buka VCF kamu",
+      "text": "Tekan **Buka Kalender & Kontak** di halaman ini, lalu pilih berkas `.vcf` yang diekspor dari ponsel atau program kontakmu."
+    },
+    {
+      "title": "Simpan sebagai XLSX",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Buku Kerja Excel (.xlsx)**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu lembar bernama Kontak, dalam bahasa antarmukamu, dengan satu baris per kartu."
+    },
+    {
+      "text": "Kolom Nama, Organisasi, Jabatan, Telepon, Surel, Alamat, Ulang Tahun, dan Catatan, dengan baris judul kolom tebal."
+    },
+    {
+      "text": "Nomor telepon sebagai teks, sehingga nol di awal dan tanda plus tetap seperti aslinya."
+    },
+    {
+      "text": "Catatan multibaris dalam satu sel, serta karakter seperti `<` dan `&` dalam nama."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Beberapa telepon, surel, atau alamat dari satu kontak berbagi satu sel, dipisahkan titik koma, tanpa jenisnya."
+    },
+    {
+      "text": "Foto kontak dan situs web tidak ada dalam buku kerja."
+    },
+    {
+      "text": "Ulang tahun berupa teks sesuai penulisan kartu, bukan tanggal Excel."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Berapa banyak kontak yang dapat ditampung satu berkas?",
+      "a": "GladOffice tidak membatasi jumlah kartu; setiap kartu menjadi satu baris."
+    }
+  ]
+}

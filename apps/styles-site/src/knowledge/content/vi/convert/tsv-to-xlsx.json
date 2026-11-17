@@ -1,0 +1,71 @@
+{
+  "title": "Đổi TSV sang XLSX miễn phí, sang Excel | GladOffice",
+  "description": "Đổi tệp TSV phân tách bằng tab thành sổ làm việc Excel trong trình duyệt. Tab luôn chia cột, ID giữ số không ở đầu. Miễn phí và không tải lên.",
+  "h1": "Đổi TSV sang XLSX",
+  "lead": "Mở bản xuất phân tách bằng tab thành trang tính, định dạng rồi lưu thành sổ làm việc Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi TSV sang XLSX",
+    "text": "Cơ sở dữ liệu, công cụ phân tích và thiết bị phòng thí nghiệm thường xuất TSV. Ở dạng sổ làm việc, dữ liệu có thể chứa công thức, định dạng, bộ lọc, biểu đồ và thêm trang tính; đồng nghiệp mở trong Excel bằng cách nhấp đúp."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp TSV",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.tsv` vào cửa sổ."
+    },
+    {
+      "title": "Lưu thành XLSX",
+      "text": "Chọn Tệp › Lưu thành…. Trong danh sách **Lưu dưới dạng**, chọn Sổ làm việc Excel (.xlsx), rồi chọn nơi lưu."
+    },
+    {
+      "title": "Tiếp tục trong sổ làm việc",
+      "text": "Thẻ mở lại ở `.xlsx`, nên định dạng và công thức bạn thêm từ lúc này được giữ lại."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi cột được chia chính xác theo tab, kể cả khi trường chứa dấu phẩy hoặc chấm phẩy, vì `.tsv` luôn dùng tab."
+    },
+    {
+      "text": "Số thông thường thành số có thể dùng để tính toán."
+    },
+    {
+      "text": "ID mẫu, mã và số điện thoại có số không ở đầu hoặc dài hơn 15 chữ số được giữ như văn bản."
+    },
+    {
+      "text": "Tối đa 1,048,576 hàng và 16,384 cột."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ngày tháng được đọc như văn bản và giữ nguyên dạng ban đầu."
+    },
+    {
+      "text": "Số dùng dấu phẩy thập phân, như `3,14`, vẫn là văn bản."
+    },
+    {
+      "text": "Các hàng sau 1,048,576 không được mở và ứng dụng sẽ thông báo."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Nếu tôi nhấn Lưu thay vì Lưu thành thì sao?",
+      "a": "Lưu ghi lại `.tsv`. Khi trang tính có công thức hoặc định dạng, hộp thoại trước tiên đề nghị **Lưu thành .xlsx**, giống thao tác Lưu thành."
+    },
+    {
+      "q": "Tệp phân tách bằng tab nhưng kết thúc bằng .txt. Tôi phải làm gì?",
+      "a": "Đổi tên thành `.tsv` rồi mở; nếu không, `.txt` mở thành văn bản thuần trong [Mã & Văn bản](apps/text). Hoặc trong sổ làm việc đang mở, chọn Dữ liệu › Từ Văn bản/CSV, cũng nhận tệp `.txt`."
+    },
+    {
+      "q": "Tôi có thể thêm TSV vào sổ làm việc đã có không?",
+      "a": "Có. Mở sổ làm việc, chọn một ô rồi chọn Dữ liệu › Từ Văn bản/CSV. Tính năng nhập tối đa 50,000 ô."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/xlsx"
+  ]
+}

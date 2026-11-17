@@ -1,0 +1,65 @@
+{
+  "title": "Convertir CBZ en EPUB gratuit à mise en page fixe | GladOffice",
+  "description": "Convertissez vos BD CBZ en EPUB à mise en page fixe dans votre navigateur : une page par image, images intactes, première page en couverture. Gratuit.",
+  "h1": "Convertir CBZ en EPUB",
+  "lead": "Transformez une BD CBZ en EPUB à mise en page fixe pour les liseuses et applications qui lisent l’EPUB mais pas le CBZ. Chaque image devient une page.",
+  "app": "ebook",
+  "why": {
+    "h2": "Pourquoi convertir CBZ en EPUB",
+    "text": "De nombreuses applications de lecture et liseuses, comme Apple Books, ouvrent l’EPUB mais pas le CBZ. Un EPUB à mise en page fixe conserve chaque page de BD comme une image entière, sans redistribution."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre CBZ",
+      "text": "Appuyez sur **Ouvrir Livre numérique** sur cette page, puis choisissez le fichier `.cbz` ou déposez-le dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Enregistrez au format EPUB",
+      "text": "Choisissez Fichier › Enregistrer sous, puis **Livre numérique EPUB (.epub)**."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Enregistrez l’EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque image de page, stockée dans l’EPUB sous forme de fichier identique, sans recompression."
+    },
+    {
+      "text": "L’ordre des pages, triées par nom de fichier avec un tri numérique des nombres."
+    },
+    {
+      "text": "La première page comme couverture."
+    }
+  ],
+  "changes": [
+    {
+      "text": "L’EPUB est déclaré à mise en page fixe (`rendition:layout` prépaginé, sans doubles pages), avec une page XHTML par image."
+    },
+    {
+      "text": "La table des matières répertorie chaque page par le nom du fichier image."
+    },
+    {
+      "text": "Le titre est le nom du fichier ; la série, le numéro et les auteurs de `ComicInfo.xml` ne sont pas repris."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi manque-t-il des pages ?",
+      "a": "Seules les images dont l’extension est en minuscules sont utilisées : `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` et `.avif`. Une page nommée `PAGE01.JPG` est ignorée."
+    },
+    {
+      "q": "Puis-je convertir un CBR ?",
+      "a": "Non. Les BD CBR sont des archives RAR, que GladOffice ne lit pas."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

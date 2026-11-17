@@ -1,0 +1,64 @@
+{
+  "title": "Đổi EPUB sang Word (DOCX) miễn phí, không tải lên | GladOffice",
+  "description": "Đổi sách EPUB thành Word chỉnh sửa được trong trình duyệt. Mỗi chương thành Tiêu đề 1 cùng văn bản, danh sách, bảng và ảnh. Miễn phí.",
+  "h1": "Đổi EPUB sang Word",
+  "lead": "Chuyển EPUB thành DOCX để sửa hoặc mở thẳng trong ứng dụng Tài liệu. Mỗi chương thành Tiêu đề 1, theo sau là văn bản và ảnh.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi EPUB sang Word",
+    "text": "Sách điện tử được làm để đọc, không phải sửa. Dạng Word cho phép sửa chữ, trích dẫn, định dạng lại hoặc tái sử dụng trong công việc bằng mọi trình xử lý văn bản."
+  },
+  "steps": [
+    {
+      "title": "Chọn EPUB",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.epub` hoặc thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Lưu thành Word hoặc sửa ngay",
+      "text": "Chọn Tệp › Lưu thành và chọn **Tài liệu Word (.docx)**. Muốn sửa ngay, bấm **Chỉnh sửa như tài liệu**: sách mở thành tài liệu mới trong [ứng dụng Tài liệu](apps/doc)."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu DOCX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi chương thành Tiêu đề 1, tên lấy từ mục lục hoặc tiêu đề đầu chương."
+    },
+    {
+      "text": "Tiêu đề, đoạn, danh sách và bảng bên trong chương."
+    },
+    {
+      "text": "Ảnh JPEG, PNG và GIF; WebP và AVIF chuyển thành PNG để Word hiển thị."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Phông, màu, khoảng cách và bố trí của sách không được giữ. Văn bản đi qua Markdown trước khi thành Word nên dùng kiểu mặc định của tài liệu."
+    },
+    {
+      "text": "Tiêu đề 1 thứ hai trong chương thành Tiêu đề 2 để mỗi chương chỉ có một Tiêu đề 1."
+    },
+    {
+      "text": "Ảnh SVG bị bỏ; ảnh khác Word không nhận được thay bằng văn bản thay thế."
+    },
+    {
+      "text": "Bìa chỉ xuất hiện nếu một chương có hiển thị, và không có trang mục lục."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Có chuyển EPUB có DRM được không?",
+      "a": "Không. Sách được bảo vệ bị từ chối khi mở với thông báo \"Sách này được bảo vệ (DRM) và không thể mở\"."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

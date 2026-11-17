@@ -1,0 +1,72 @@
+{
+  "title": "VTT gratis naar SRT-ondertitels, zonder upload | GladOffice",
+  "description": "Zet WebVTT .vtt-ondertitels om naar SubRip .srt voor video-editors, mediaspelers en tv's. Gratis, in je browser, zonder upload. Wat wordt weggelaten en waarom.",
+  "h1": "VTT naar SRT omzetten",
+  "lead": "Zet WebVTT-ondertitels, bijvoorbeeld van een webvideo of opname, om naar een SRT-bestand dat video-editors, mediaspelers en tv's lezen. De ondertitelblokken behouden hun tijden en tekst.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom VTT naar SRT omzetten",
+    "text": "WebVTT is het ondertitelformaat van het web, maar veel video-editors, desktopspelers, tv's en uploadformulieren verwachten SubRip-bestanden (`.srt`). SRT is het eenvoudigste van de twee en wordt bijna overal gelezen."
+  },
+  "steps": [
+    {
+      "title": "Je VTT-bestand openen",
+      "text": "Druk op **Code & tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.vtt`-bestand of sleep het op het venster."
+    },
+    {
+      "title": "Opslaan als SRT",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **SubRip-ondertitels (.srt)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "De SRT wordt als nieuw bestand geschreven; het tabblad blijft op je VTT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elk ondertitelblok met zijn begin- en eindtijd."
+    },
+    {
+      "text": "De tekst, inclusief regeleinden binnen een ondertitelblok."
+    },
+    {
+      "text": "Cursief, vet en onderstrepen: `<i>`, `<b>` en `<u>`."
+    },
+    {
+      "text": "`&amp;`, `&lt;`, `&gt;` en `&nbsp;`, geschreven als de tekens waarvoor ze staan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ondertitelblokken worden op volgorde genummerd als 1, 2, 3. Identificatoren uit het VTT-bestand worden door deze nummers vervangen."
+    },
+    {
+      "text": "Tijden hebben altijd uren en gebruiken een komma vóór de milliseconden: `01:02.000` wordt `00:01:02,000`."
+    },
+    {
+      "text": "Instellingen zoals `align:start` en `line:0` worden weggelaten, dus elke ondertitel verschijnt op de standaardplek van de speler."
+    },
+    {
+      "text": "Sprekerstags zoals `<v Ann>` worden verwijderd, samen met de naam van de spreker. Ook klasse- en karaoketimingtags worden verwijderd."
+    },
+    {
+      "text": "De `WEBVTT`-header en blokken `NOTE`, `STYLE` en `REGION` worden weggelaten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opmaak die SRT niet kan bevatten",
+      "paragraphs": [
+        "WebVTT kan een ondertitelblok positioneren, met CSS kleuren en de spreker benoemen. SRT kan dit niet, dus het omgezette bestand behoudt alleen de woorden, tijden en eenvoudige nadruk. Voeg als de spreker belangrijk is vóór het omzetten de naam aan de tekst toe, bijvoorbeeld `ANN: Hello`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/srt-to-vtt",
+    "formats/vtt",
+    "formats/srt",
+    "formats/webm",
+    "apps/video",
+    "apps/text"
+  ]
+}

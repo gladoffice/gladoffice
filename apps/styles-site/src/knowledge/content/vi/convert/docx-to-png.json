@@ -1,0 +1,68 @@
+{
+  "title": "Đổi Word DOCX sang PNG miễn phí, mỗi trang một ảnh | GladOffice",
+  "description": "Lưu từng trang Word thành PNG sắc nét 192 dpi trong trình duyệt. Một trang tạo PNG, nhiều trang tạo ZIP. Không tải lên.",
+  "h1": "Đổi DOCX sang PNG",
+  "lead": "Chuyển mỗi trang Word thành ảnh PNG cho trang chiếu, trang web, trò chuyện hoặc xem trước.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi DOCX sang PNG",
+    "text": "Ảnh trang cho thấy chính xác hình thức trang trong mọi ứng dụng hiển thị ảnh: trò chuyện, trang chiếu, bài đăng mạng xã hội hoặc trang web. PNG giữ viền chữ sắc nét, không thêm độ mờ như JPEG."
+  },
+  "steps": [
+    {
+      "title": "Mở DOCX",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi mở `.docx` bằng Tệp › Mở… hoặc thả vào cửa sổ."
+    },
+    {
+      "title": "Xuất các trang",
+      "text": "Chọn Tệp › Xuất trang thành ảnh…. Ứng dụng dàn trang và vẽ từng trang."
+    },
+    {
+      "title": "Lưu kết quả",
+      "text": "Chọn nơi lưu. Tài liệu một trang tạo một `.png`; nhiều trang tạo ZIP tên `<document>-pages.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi trang theo bố trí xem trước, gồm đầu trang, chân trang, số trang, ảnh và màu trang."
+    },
+    {
+      "text": "Khổ giấy và hướng riêng mỗi trang ở 192 dpi: A4 thành khoảng 1587 × 2245 pixel."
+    },
+    {
+      "text": "Trang theo thứ tự, đánh số trong tên tệp: `<document>-01.png`, `<document>-02.png` v.v."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Văn bản thành phần của ảnh: không chọn, tìm kiếm hay chỉnh sửa được."
+    },
+    {
+      "text": "Liên kết không còn bấm được."
+    },
+    {
+      "text": "Không thể chọn riêng trang hoặc độ phân giải khác; mọi trang được ghi ở 192 dpi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Định dạng ảnh khác",
+      "paragraphs": [
+        "Muốn trang JPG hoặc chỉ vài trang, xuất PDF trước bằng Tệp › Xuất PDF, rồi mở trong [ứng dụng PDF](apps/pdf) và chuyển trang mong muốn thành ảnh ở đó. Xem [PDF sang JPG](convert/pdf-to-jpg)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Nền có trong suốt không?",
+      "a": "Không. Mỗi ảnh hiện toàn trang, gồm màu giấy, mặc định trắng trừ khi tài liệu đặt màu khác."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/pdf-to-jpg",
+    "convert/docx-to-html",
+    "formats/png",
+    "formats/docx"
+  ]
+}

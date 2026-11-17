@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "title": "Guía de aplicaciones, formatos y conversiones | GladOffice",
+    "description": "Qué hace cada aplicación de GladOffice, qué es cada formato habitual, cómo abrirlo y cómo convertir entre formatos en tu navegador sin subir archivos.",
+    "h1": "Aplicaciones, formatos de archivo y conversiones",
+    "lead": "Qué hace cada aplicación de GladOffice, qué archivos abre y guarda, qué es un formato de archivo y cómo convertir de un formato a otro.",
+    "sections": [
+      {
+        "h2": "Cómo se escriben estas páginas",
+        "paragraphs": [
+          "Cada página indica lo que GladOffice hace hoy. Las funciones previstas se marcan como **próximamente**. La información sobre qué aplicación abre cada archivo procede de la propia aplicación, así que ambas coinciden.",
+          "Puedes leer cómo GladOffice trata tus archivos en la [página de privacidad](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "Aplicaciones: documentos, PDF, imágenes y música | GladOffice",
+    "description": "Todas las aplicaciones de GladOffice: doce editores de documentos, diapositivas, PDF, diseños, dibujos, vídeo, código, música, imagen y audio, y diez visores.",
+    "h1": "Aplicaciones",
+    "lead": "Doce editores y diez visores, todos en tu navegador. Abre una página para ver qué hace una aplicación, qué archivos abre y guarda y qué convierte."
+  },
+  "formats": {
+    "title": "Formatos de archivo: qué son y cómo abrirlos | GladOffice",
+    "description": "Documentos, hojas de cálculo, presentaciones, imágenes, audio, vídeo, libros y archivos comprimidos: qué es cada formato y qué aplicación de GladOffice lo abre.",
+    "h1": "Formatos de archivo",
+    "lead": "Qué es cada formato, qué contiene y qué aplicación de GladOffice lo abre en tu navegador."
+  },
+  "convert": {
+    "title": "Convierte archivos gratis sin subirlos | GladOffice",
+    "description": "Convierte documentos, PDF, imágenes, audio y libros entre formatos en tu dispositivo. Cada página indica los pasos, qué se conserva y qué cambia.",
+    "h1": "Conversiones",
+    "lead": "Cada página de conversión incluye los pasos en la aplicación, qué se conserva y qué cambia."
+  }
+}

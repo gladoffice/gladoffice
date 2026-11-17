@@ -1,0 +1,83 @@
+{
+  "title": "MIDI na nuty PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Twórz nuty do druku z MIDI w przeglądarce. Nuty na pięcioliniach, potem na stronach A4 lub Letter jako wektorowy PDF. Bez wysyłania.",
+  "h1": "Konwersja MIDI na nuty PDF",
+  "lead": "Zamień MIDI na partyturę do druku. GladOffice zapisuje nuty na pięcioliniach, pozwala je poprawić i układa jako PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Po co tworzyć nuty z MIDI",
+    "text": "Wiele utworów jest dostępnych tylko jako MIDI. Muzyk nie przeczyta pliku MIDI, ale odczyta te same nuty na wydrukowanej partyturze."
+  },
+  "steps": [
+    {
+      "title": "Otwórz MIDI",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.mid` lub `.midi`. **Raport konwersji** wymienia nuty przesunięte na siatkę."
+    },
+    {
+      "title": "Ustaw tytuł i tonację",
+      "text": "W **Ustawieniach utworu** wpisz tytuł i kompozytora, sprawdź tonację. Początkowy tytuł to nazwa pliku; plik bez znaków przykluczowych otwiera się w C-dur."
+    },
+    {
+      "title": "Wybierz zawartość wydruku",
+      "text": "W menu Plik zaznacz lub odznacz **Eksport partytury zawiera akompaniament**. Perkusja MIDI to ścieżki akompaniamentu."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Wybierz Plik › Eksportuj › Partytura PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda wysokość, zapisana zgodnie ze znakami przykluczowymi."
+    },
+    {
+      "text": "Zmiany metrum i tonacji oraz sustain jako oznaczenia Ped."
+    },
+    {
+      "text": "Pięciolinia na ścieżkę, nazwana według ścieżki."
+    },
+    {
+      "text": "Stopa, werbel i hi-hat wydrukowane razem na jednej pięciolinii perkusyjnej."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Rytm każdej miary jest kwantowany do szesnastek lub triol szesnastkowych, więc szybka lub swobodna gra ma prostsze wartości."
+    },
+    {
+      "text": "Klucze są wybierane na podstawie nut każdej pięciolinii."
+    },
+    {
+      "text": "MIDI nie ma łuków artykulacyjnych, artykulacji ani symboli akordów, więc partytura też ich nie ma, dopóki ich nie dodasz."
+    },
+    {
+      "text": "Tempo jest drukowane tylko przy włączonym **Pokaż tempo na partyturze** w Ustawieniach utworu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jak wygląda PDF",
+      "paragraphs": [
+        "Strony to A4 albo Letter w Stanach Zjednoczonych, Kanadzie, Meksyku i innych używających go regionach, z marginesami 15 mm. Strona 1 ma tytuł na środku i kompozytora po prawej; każda ma numer u dołu, a system nigdy nie jest dzielony na dwie strony.",
+        "Nuty są wektorowe, więc drukują się ostro w każdym rozmiarze. Partytura jednej lub dwóch pięciolinii jest drukowana większa niż pełna. Tytuł to prawdziwy tekst do wyszukiwania i kopiowania."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego nuty wyglądają na przeładowane lub błędne?",
+      "a": "MIDI rejestruje granie, nie zapis. Nakładające się nuty stają się dodatkowymi głosami, a czas jest zaokrąglany do siatki. Popraw nuty na pięciolinii przed eksportem i sprawdź przesunięcia w raporcie konwersji."
+    },
+    {
+      "q": "Czy mogę wydrukować tylko melodię?",
+      "a": "Tak. Odznacz **Eksport partytury zawiera akompaniament**, aby pominąć perkusję. Aby pominąć ścieżkę nut, usuń ją na karcie **Ścieżki** przed eksportem; cofnięcie ją przywróci."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/mid",
+    "formats/pdf"
+  ]
+}

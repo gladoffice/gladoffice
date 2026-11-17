@@ -1,0 +1,71 @@
+{
+  "title": "Convertir PDF a texto (TXT) gratis en tu navegador | GladOffice",
+  "description": "Extrae texto sin formato de un PDF en tu dispositivo. Guarda todo como .txt o elige páginas y copia el texto. Las escaneadas funcionan tras OCR. Gratis.",
+  "h1": "Convertir PDF a texto",
+  "lead": "Guarda las palabras de un PDF como `.txt` sin formato o cópialas de las páginas elegidas.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por qué convertir PDF a texto sin formato",
+    "text": "El texto sin formato se abre en cualquier editor y puede buscarse, citarse, traducirse o usarse en otras herramientas. Es la forma más sencilla de reutilizar las palabras de un informe o artículo sin su diseño."
+  },
+  "steps": [
+    {
+      "title": "Abre tu PDF",
+      "text": "Pulsa **Abrir PDF** en esta página y elige **Abrir PDF** o suelta el `.pdf` en la ventana."
+    },
+    {
+      "title": "Reconoce antes las páginas escaneadas",
+      "text": "Si el PDF es un escaneo, elige Convertir › Reconocer texto y selecciona el idioma. Omite este paso si ya puedes seleccionar su texto."
+    },
+    {
+      "title": "Guarda todo el PDF como texto",
+      "text": "Elige Convertir › A texto y selecciona dónde guardar `<name>.txt`."
+    },
+    {
+      "title": "O extrae el texto de algunas páginas",
+      "text": "Elige Convertir › Extraer texto, selecciona las páginas y pulsa **Extraer**. Después pulsa **Copiar** o **Guardar como .txt…**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todo el texto de las páginas elegidas, en el orden almacenado en el PDF."
+    },
+    {
+      "text": "Los saltos de línea dentro de cada página."
+    },
+    {
+      "text": "Las letras de cualquier idioma, porque el archivo se guarda como UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Desaparecen fuentes, tamaños, colores, imágenes y enlaces; solo quedan los caracteres."
+    },
+    {
+      "text": "Las tablas pasan a ser líneas de texto sin bordes de celda."
+    },
+    {
+      "text": "Las páginas se separan con un carácter de avance de página en su propia línea. La mayoría de los editores lo muestran como un símbolo pequeño o salto de página."
+    },
+    {
+      "text": "Algunos PDF no registran qué letra representa cada glifo; su texto sale con caracteres incorrectos."
+    },
+    {
+      "text": "Una página escaneada no produce texto hasta ejecutar Reconocer texto."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "¿Qué idiomas lee Reconocer texto?",
+      "a": "El inglés está incluido y los demás idiomas de la interfaz se descargan del propio sitio de GladOffice la primera vez que los usas."
+    }
+  ]
+}

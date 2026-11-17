@@ -1,0 +1,61 @@
+{
+  "title": "免费在任何浏览器中将JPG转为AVIF，无需上传 | GladOffice",
+  "description": "在本机、任何浏览器中将JPG照片转换为紧凑AVIF。质量可选，使用8位色深，省略元数据。免费，无需账号。了解步骤和常见问题。",
+  "h1": "JPG转AVIF",
+  "lead": "为照片制作AVIF版本，加快网站加载。GladOffice自带AVIF编码器，因此任何浏览器都可使用。",
+  "app": "image",
+  "why": {
+    "h2": "为什么将JPG转为AVIF",
+    "text": "相近观感下，AVIF通常比JPG和WebP小，使照片较多的页面加载更快。当前浏览器都能显示AVIF，但许多桌面程序仍无法打开，因此请保留JPG原图。"
+  },
+  "steps": [
+    {
+      "title": "打开JPG",
+      "text": "点击本页的**打开图像**，然后选择文件 › 打开…，选取`.jpg`文件。"
+    },
+    {
+      "title": "另存为AVIF",
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**AVIF图像（.avif）**。**质量**对话框提供1至100的滑块，初始值为60，并显示生成的文件大小。点击**确定**，然后选择保存位置。首次保存AVIF会加载编码器，大照片需要数秒。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "按所选AVIF质量保留照片外观。"
+    },
+    {
+      "text": "你的所有编辑，合并为单张图像。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "AVIF为有损格式，因此照片会再次压缩。"
+    },
+    {
+      "text": "以每通道8位写入，与JPG色深相同。"
+    },
+    {
+      "text": "不复制照片的EXIF数据（拍摄日期、相机、位置）。"
+    },
+    {
+      "text": "保存比JPG或WebP更慢。工作在后台运行，页面不会卡死。"
+    },
+    {
+      "text": "质量对话框使用真实编码器测量各设置，因此大照片的文件大小可能需要稍等才会显示。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "适用于所有浏览器",
+      "paragraphs": [
+        "GladOffice不依赖浏览器写入AVIF，而是自带编码器：编译为WebAssembly的libavif和libaom的jSquash构建版本，由GladOffice自己的网站提供。仅在首次保存AVIF时加载。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-avif",
+    "convert/jpg-to-webp",
+    "convert/avif-to-jpg",
+    "formats/avif",
+    "formats/jpg"
+  ]
+}

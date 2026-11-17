@@ -1,0 +1,60 @@
+{
+  "title": "Konversi XLS ke CSV gratis, berkas Excel lama ke CSV | GladOffice",
+  "description": "Ekspor lembar Excel 97-2003 .xls ke CSV di browser. Nilai sesuai tampilan, UTF-8 dengan penanda urutan byte. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi XLS ke CSV",
+  "lead": "Keluarkan data dari buku kerja `.xls` lama menjadi berkas CSV yang dapat diimpor alat modern.",
+  "app": "sheet",
+  "why": {
+    "h2": "Alasan mengonversi XLS ke CSV",
+    "text": "Perangkat lunak bisnis lama, bank, dan sistem pemerintah sering masih mengekspor `.xls`. Basis data, skrip, dan banyak layanan web tidak membacanya, tetapi semuanya membaca CSV."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas XLS",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.xls` ke jendela. Saat pertama kali, konverter spreadsheet diunduh (sekitar 35 MB)."
+    },
+    {
+      "title": "Pilih lembar",
+      "text": "Klik tab lembar yang ingin diekspor. CSV menampung satu lembar."
+    },
+    {
+      "title": "Ekspor CSV",
+      "text": "Pilih Berkas › Ekspor CSV… lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap nilai lembar sesuai tampilannya, dengan format angka dan tanggal diterapkan."
+    },
+    {
+      "text": "Hasil rumus, dihitung ulang oleh aplikasi Spreadsheet."
+    },
+    {
+      "text": "Teks dalam bahasa apa pun: apa pun halaman kode yang digunakan berkas lama, CSV berupa UTF-8 dengan penanda urutan byte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lembar aktif yang masuk ke CSV; ekspor lembar lain satu per satu."
+    },
+    {
+      "text": "Pemformatan, sel gabungan, bagan, dan makro bukan bagian dari CSV."
+    },
+    {
+      "text": "Jika konverter tidak dapat berjalan, berkas tetap dibuka melalui pembaca yang lebih sederhana; nilai dan rumus terbawa, dan tanggal ditampilkan dalam format standar."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/ods-to-csv",
+    "formats/xls",
+    "formats/csv"
+  ],
+  "faq": [
+    {
+      "q": "Mengapa tanggal saya ditulis berbeda dalam CSV?",
+      "a": "CSV memuat apa yang ditampilkan sel. Ubah format tanggal kolom terlebih dahulu, misalnya menjadi `yyyy-mm-dd`, dan CSV akan mengikutinya."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "title": "将CBZ漫画转为Kindle用AZW3，无需上传 | GladOffice",
+  "description": "在浏览器中将CBZ漫画转换为AZW3，再通过数据线复制到Kindle。每张图像一页，保留封面。免费，无需上传。",
+  "h1": "CBZ转Kindle用AZW3",
+  "lead": "将CBZ漫画转换为可通过数据线复制到Kindle打开的AZW3文件。每张图像成为一页。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将CBZ转为AZW3",
+    "text": "Kindle设备不能打开CBZ漫画，也不能读取通过数据线复制的EPUB。AZW3是Kindle格式，可以读取通过数据线复制的文件。"
+  },
+  "steps": [
+    {
+      "title": "选择CBZ文件",
+      "text": "点击本页的**打开电子书**，选择`.cbz`文件，或将它拖放到GladOffice窗口中。"
+    },
+    {
+      "title": "另存为AZW3",
+      "text": "选择文件 › 另存为，然后选择**Kindle电子书（.azw3）**。"
+    },
+    {
+      "title": "复制到Kindle",
+      "text": "通过USB将Kindle连接到电脑，并将`.azw3`复制到Kindle。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "所有页面图像，按文件名排序，每张占一页。"
+    },
+    {
+      "text": "JPEG、PNG和GIF页面按原样保留。"
+    },
+    {
+      "text": "第一页作为封面，并在文件头中标记为封面。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP、AVIF和BMP页面会重新绘制为PNG，可能比原图更大。无法重新绘制的页面会被省略。"
+    },
+    {
+      "text": "AZW3不会标记为固定版式漫画，而是作为每页一张图像的普通电子书写入。"
+    },
+    {
+      "text": "书名使用CBZ文件名，目录按各页面文件名列出。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "为什么缺少一些页面？",
+      "a": "只使用扩展名为小写的图像。名为`PAGE01.JPG`的页面会被跳过。"
+    },
+    {
+      "q": "能将CBR转换为Kindle格式吗？",
+      "a": "不能。CBR漫画是RAR压缩包，GladOffice不支持读取。"
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

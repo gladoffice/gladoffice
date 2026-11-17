@@ -1,0 +1,65 @@
+{
+  "title": "PPT kostenlos im Browser in PPTX umwandeln | GladOffice",
+  "description": "Wandle alte PowerPoint-97–2003-PPTs im Browser in PPTX um. Ohne PowerPoint, Upload oder Konto. PPT öffnen, dann als PPTX speichern. Anleitung und Antworten.",
+  "h1": "PPT in PPTX umwandeln",
+  "lead": "Überführe eine alte PowerPoint-97–2003-Präsentation ins aktuelle Format. GladOffice öffnet die PPT mit seinem integrierten Konverter und speichert sie als PPTX.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum PPT in PPTX umwandeln?",
+    "text": "PPTX ist seit 2007 das PowerPoint-Format. Es ist ein offener Standard, den die meisten Präsentations-Apps gut lesen. Neuere PowerPoint-Versionen öffnen eine PPT nur im Kompatibilitätsmodus ohne ihre neueren Funktionen."
+  },
+  "steps": [
+    {
+      "title": "Die PPT öffnen",
+      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die Datei. Der Office-Konverter wandelt sie in PowerPoint-XML um; beim ersten Mal lädt er etwa 35 MB herunter."
+    },
+    {
+      "title": "Als PPTX speichern",
+      "text": "Wähle Datei › Speichern unter. Wähle in der Liste Dateityp `.pptx`."
+    },
+    {
+      "title": "Den Speicherort wählen",
+      "text": "Wähle einen Ordner und einen Namen mit der Endung `.pptx`. Der Tab bearbeitet anschließend die neue Datei, und spätere Speichervorgänge behalten PPTX bei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Was der Konverter aus der PPT liest: Es ist LibreOffices eigener PowerPoint-Import, für den Browser kompiliert."
+    },
+    {
+      "text": "Jede nicht bearbeitete Folie wird so in die PPTX geschrieben, wie der Konverter sie erstellt hat. Master, Layouts und Objekte, die der Editor noch nicht bearbeiten kann, bleiben dadurch erhalten."
+    },
+    {
+      "text": "Der Dateiname: Aus `deck.ppt` wird `deck.pptx`."
+    },
+    {
+      "text": "Deine ursprüngliche `.ppt` bleibt unverändert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Der Konverter listet noch nicht auf, was er nicht übernehmen konnte. Sieh dir die Präsentation deshalb nach dem Öffnen durch."
+    },
+    {
+      "text": "Importiert der Editor etwas nur näherungsweise, weist die Leiste über den Folien darauf hin; **Details** führt es nach Folie auf."
+    },
+    {
+      "text": "Speichern unter weist vor der Bestätigung darauf hin, dass das Format umgewandelt wird."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Stattdessen die PPT behalten",
+      "paragraphs": [
+        "Zum Bearbeiten musst du nicht umwandeln. Kann der Konverter auf deinem Gerät auch PPT schreiben, bleibt die Präsentation eine PPT: Der Tab heißt `.ppt`, und Speichern schreibt wieder eine `.ppt`. Kann er PPT nur lesen, öffnet sich die Präsentation als neue `.pptx`-Kopie, und beim ersten Speichern wirst du nach dem Speicherort gefragt."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pptx",
+    "convert/key-to-pptx",
+    "formats/ppt",
+    "formats/pptx"
+  ]
+}

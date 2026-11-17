@@ -1,0 +1,54 @@
+{
+  "title": "Đổi LibreOffice ODP sang PowerPoint PPTX miễn phí | GladOffice",
+  "description": "Đổi bản trình bày OpenDocument ODP thành PowerPoint PPTX trong trình duyệt. Không cần LibreOffice, PowerPoint, tải lên hay tài khoản. Các bước và giải đáp.",
+  "h1": "Đổi ODP sang PPTX",
+  "lead": "Chuyển bản trình bày LibreOffice Impress thành PowerPoint. Quá trình dùng bản tích hợp của bộ chuyển đổi LibreOffice.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao đổi ODP sang PPTX",
+    "text": "Nhiều văn phòng, trường học dùng PowerPoint, một số công cụ trực tuyến chỉ nhận PPTX. Impress mặc định lưu ODP nên bản trình bày thường cần thành PPTX trước khi gửi."
+  },
+  "steps": [
+    {
+      "title": "Mở ODP",
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn tệp. Bộ chuyển đổi văn phòng tạo XML PowerPoint cho trình chỉnh sửa; lần đầu tải khoảng 35 MB."
+    },
+    {
+      "title": "Lưu thành PPTX",
+      "text": "Chọn Tệp › Lưu thành và chọn `.pptx` trong Lưu dưới dạng."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Thẻ giờ sửa PPTX; `.odp` giữ nguyên."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nội dung bộ nhập LibreOffice đọc từ ODP: bộ chuyển đổi là LibreOffice cho trình duyệt."
+    },
+    {
+      "text": "Kích thước trang chiếu, kể cả 4:3 và cỡ tùy chỉnh."
+    },
+    {
+      "text": "Mọi trang chiếu không sửa được ghi đúng như bộ chuyển đổi tạo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP và PPTX mô tả trang chiếu khác nhau, bộ chuyển đổi chưa báo nội dung không được giữ."
+    },
+    {
+      "text": "Phông ứng dụng không có hiện bằng phông tương tự trong trình chỉnh sửa. PPTX vẫn ghi tên phông gốc."
+    },
+    {
+      "text": "Nếu thiết bị không có bộ chuyển đổi ghi được ODP, ODP mở thẳng thành bản sao `.pptx` mới."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-odp",
+    "convert/odp-to-pdf",
+    "convert/ppt-to-pptx",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

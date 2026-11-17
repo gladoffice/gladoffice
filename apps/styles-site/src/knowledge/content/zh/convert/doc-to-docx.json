@@ -1,0 +1,68 @@
+{
+  "title": "免费在浏览器中将DOC转为DOCX，无需上传 | GladOffice",
+  "description": "在本机将旧Word 97-2003的.doc文件转换为.docx。转换器在浏览器中运行，不上传任何内容。免费，无需账号。",
+  "h1": "DOC转DOCX",
+  "lead": "将旧Word 97-2003文档转换为当前Word格式。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么将DOC转为DOCX",
+    "text": "DOC是Word在Office 2007之前使用的二进制格式。DOCX取代了它：它是开放标准，更多程序能完整读取，也能存储新版Word增加的功能。有些网站和表单只接受DOCX。"
+  },
+  "steps": [
+    {
+      "title": "打开.doc文件",
+      "text": "点击本页的**打开文档**，然后选择文件 › 打开…，或将`.doc`文件拖放到窗口中。首次使用时，App会下载约35 MB的文档转换器，并显示进度和取消按钮。"
+    },
+    {
+      "title": "另存为Word文档",
+      "text": "选择文件 › 另存为…。在**保存类型**中选择Word文档（.docx）。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "选项卡现在编辑新的`.docx`。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "LibreOffice从DOC文件读取的文本、格式、表格、图像、页眉和页脚。转换器是为WebAssembly构建的LibreOffice。"
+    },
+    {
+      "text": "打开文件后所作的所有编辑。"
+    },
+    {
+      "text": "原始`.doc`文件，不会改变。"
+    },
+    {
+      "text": "有效的Word文件包：保存最后会执行Office兼容性修复步骤。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "DOC先由LibreOffice读取，再由文档App排版，因此部分版式细节可能与Word不同。"
+    },
+    {
+      "text": "转换器目前不会列出未保留的内容，请在发送前检查文档。"
+    },
+    {
+      "text": "不保留宏，因为DOCX无法存储宏。如果需要能包含宏的文件类型，请另存为启用宏的Word文档（.docm）。"
+    },
+    {
+      "text": "另存为时撤销历史会结束，因为选项卡会重新打开新文件。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "首次转换需要下载转换器",
+      "paragraphs": [
+        "文档转换器约35 MB，来自GladOffice自己的网站，并由浏览器缓存，因此之后转换无需再次下载，离线也可使用。完整离线安装从一开始就包含它。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/rtf-to-docx",
+    "convert/doc-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/doc"
+  ]
+}

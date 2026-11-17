@@ -1,0 +1,61 @@
+{
+  "title": "Converta BMP em PDF grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme BMP do Paint, scanners antigos ou ferramentas Windows em PDF no dispositivo. Uma página por imagem, sem perdas JPEG. Grátis, sem envio nem conta.",
+  "h1": "Converta BMP em PDF",
+  "lead": "Coloque imagens BMP em PDF fácil de enviar e imprimir.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por que converter BMP em PDF",
+    "text": "BMP é o formato bitmap Windows, gravado por Paint, scanners antigos e muitas ferramentas Windows. Costuma ficar sem compressão, então os arquivos são grandes, e muitos sites e celulares não aceitam. PDF é aceito em quase qualquer lugar."
+  },
+  "steps": [
+    {
+      "title": "Abra Combinar arquivos",
+      "text": "Pressione **Abrir PDF** nesta página e escolha Página inicial › Combinar arquivos. Abre a caixa Combinar arquivos em PDF. Remova o PDF aberto da lista se não quiser incluí-lo."
+    },
+    {
+      "title": "Adicione os BMP",
+      "text": "Pressione **Adicionar arquivos…** ou arraste os `.bmp` para a caixa e coloque na ordem desejada."
+    },
+    {
+      "title": "Crie e salve",
+      "text": "Escolha **Ajustar à imagem**, **A4** ou **Carta** em Imagens, pressione **Criar PDF** e escolha Arquivo › Salvar na nova aba."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada pixel do bitmap: é armazenado sem compressão JPEG, então nada se perde."
+    },
+    {
+      "text": "O tamanho total em pixels de cada imagem."
+    },
+    {
+      "text": "Uma página por BMP, na ordem da lista."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Com **Ajustar à imagem**, o tamanho da página considera 96 pixels por polegada. A resolução de impressão armazenada no BMP não é lida."
+    },
+    {
+      "text": "Seu navegador decodifica BMP. Variantes incomuns que ele não lê interrompem a conversão com uma mensagem que identifica o arquivo."
+    },
+    {
+      "text": "Uma página digitalizada em BMP não tem texto. Converter › Reconhecer texto a torna pesquisável."
+    }
+  ],
+  "faq": [
+    {
+      "q": "O PDF será menor que meus BMP?",
+      "a": "Depende da imagem. Se precisar de arquivo menor, use Página inicial › Comprimir após criar o PDF; reamostra imagens para 300, 150 ou 96 dpi."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/jpg-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/bmp",
+    "formats/pdf",
+    "apps/pdf"
+  ]
+}

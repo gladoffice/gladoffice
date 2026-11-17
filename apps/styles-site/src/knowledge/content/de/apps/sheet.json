@@ -1,0 +1,140 @@
+{
+  "title": "Excel und CSV kostenlos bearbeiten, auch offline | GladOffice",
+  "description": "Öffne, bearbeite und speichere XLSX, XLS, ODS und CSV im Browser. Formeln, Diagramme, PivotTables und PDF-Export. Ohne Upload oder Konto, auch offline.",
+  "h1": "Excel-, ODS- und CSV-Tabellen im Browser bearbeiten",
+  "lead": "Arbeite mit Formeln, Diagrammen, Tabellen und PivotTables und speichere in dieselbe Datei zurück oder exportiere PDF, CSV oder TSV.",
+  "fan": [
+    "csv",
+    "xls",
+    "xlsx",
+    "ods",
+    "tsv"
+  ],
+  "glance": [
+    {
+      "label": "Exportiert",
+      "text": "PDF, CSV und TSV des aktiven Blatts sowie eine Webseite mit allen Blättern über das Dateimenü (PDF exportieren…, CSV exportieren…, TSV exportieren…, HTML exportieren…). Drucken… druckt die Seiten des Blatts."
+    },
+    {
+      "label": "Alte Formate",
+      "text": "`.xls` und `.ods` werden über den etwa 35 MB großen Dokumentkonverter geöffnet und gespeichert. Er wird bei der ersten Nutzung oder mit der vollständigen Offline-Installation heruntergeladen."
+    },
+    {
+      "label": "Blattgröße",
+      "text": "Bis zu 1,048,576 Zeilen und 16,384 Spalten je Blatt wie in Excel. Eine Arbeitsmappendatei kann bis zu 128 MiB groß sein."
+    },
+    {
+      "label": "Erster Download",
+      "text": "Etwa 13 MB beim ersten Öffnen einer Tabelle. Danach öffnet sie sich aus dem Browsercache."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Formeln mit Neuberechnung",
+      "text": "Gib Formeln wie in Excel ein, auch dynamische Arrays wie FILTER, SORT und UNIQUE. Der Tab Formeln enthält Funktion einfügen, AutoSumme, Namens-Manager, Spur zum Vorgänger, Spur zum Nachfolger und ein Überwachungsfenster."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Diagramme und Sparklines",
+      "text": "Füge Säulen-, Balken-, Linien-, Flächen-, Kreis-, Punkt-, Netz-, Ring- und Kombinationsdiagramme oder Empfohlene Diagramme aus der Auswahl ein. Sparklines zeichnen kleine Linien-, Säulen- oder Gewinn/Verlust-Diagramme in einer Zelle."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabellen und PivotTables",
+      "text": "Formatiere einen Bereich als Excel-Tabelle, erstelle eine PivotTable oder ein PivotChart aus der Auswahl und filtere sie mit Datenschnitten und Zeitachsen."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Formatierung wie in Excel",
+      "text": "Zahlenformate, Zellformatvorlagen, Rahmen, Füllungen, verbundene Zellen, Format übertragen und Bedingte Formatierung. Zellen formatieren enthält dieselben Tabs wie Excel: Zahlen, Ausrichtung, Schrift, Rahmen, Ausfüllen und Schutz."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Daten sortieren, filtern und bereinigen",
+      "text": "Der Tab Daten enthält Sortieren, Benutzerdefiniertes Sortieren, Filter, Duplikate entfernen, Text in Spalten, Blitzvorschau, Datenüberprüfung, Konsolidieren, Teilergebnis und Zielwertsuche."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Große CSV-Dateien",
+      "text": "Eine CSV-Datei öffnet sich mit so vielen Zeilen, wie ein Blatt aufnehmen kann. Zeichensatz und Trennzeichen werden automatisch erkannt. Codes mit führenden Nullen bleiben Text."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON und HTML",
+      "text": "Eine `.json`-Liste von Datensätzen öffnet sich mit Datei › Öffnen mit als Tabellenblatt. Speichern schreibt sie wieder als JSON. Speichern unter bietet JSON für das aktive Blatt. HTML exportieren… schreibt eine Webseite mit einer Tabelle je Blatt. Siehe [XLSX in JSON](convert/xlsx-to-json) und [XLSX in HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Drucken und PDF exportieren",
+      "text": "Lege Druckbereich, Drucktitel, Ränder, Papiergröße und An Format anpassen im Tab Seitenlayout fest. Das PDF enthält echten, auswählbaren Text in den Schriften des Blatts."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Blätter und Arbeitsmappen schützen",
+      "text": "Blatt schützen, Arbeitsmappe schützen und Bearbeiten von Bereichen zulassen stehen im Tab Überprüfen, zusammen mit Notizen und Kommentaren."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Makros bleiben erhalten",
+      "text": "Eine `.xlsm`-Arbeitsmappe wird als `.xlsm` mit unveränderten Makros geöffnet und gespeichert. GladOffice führt sie niemals aus."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "KI-Prüfung, KI-Analyse und Übersetzen",
+      "text": "Nachdem du einen KI-Anbieter hinzugefügt hast, erscheinen KI-Prüfung und KI-Analyse im Tab Start und Übersetzen im Tab Überprüfen."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Bilder von anderen Websites",
+      "text": "Eine `IMAGE()`-Formel mit Verweis auf eine andere Website zeigt einen Platzhalter. Eine Arbeitsmappe veranlasst die App niemals, etwas von einer anderen Website zu laden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Beim Speichern einer `.xlsx`-Datei werden deine Änderungen in die Originaldatei geschrieben. Unveränderte Bestandteile, etwa Diagramme, die die App nicht bearbeiten kann, bleiben erhalten. Am Ende prüft eine Kompatibilitätsprüfung und korrigiert, was Excel ablehnen oder reparieren würde.",
+        "Eine `.xls`- oder `.ods`-Datei behält ihr Format: Speichern schreibt sie als `.xls` oder `.ods` zurück. Auch `.csv` und `.tsv` werden im eigenen Format gespeichert. Enthält die Arbeitsmappe mehr als Werte, fragt die App zuerst, ob du das Textformat behalten oder als `.xlsx` speichern möchtest."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "list": [
+        {
+          "text": "Eine `.xlsb`-Datei öffnet sich als neue `.xlsx`-Kopie nur mit Werten, Formeln und Datumsformaten. Andere Formatierungen werden nicht übernommen."
+        },
+        {
+          "text": "Kann der Dokumentkonverter nicht laufen, öffnet sich eine `.xls`- oder `.ods`-Datei als neue `.xlsx`-Kopie nur mit Werten, Formeln und Datumsformaten."
+        },
+        {
+          "text": "Drucken und PDF exportieren verarbeiten bis zu 50,000 Zellen auf einmal. Lege für größere Blätter einen Druckbereich fest."
+        },
+        {
+          "text": "Apple-Numbers-Dateien werden in der Beta-Version unterstützt.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funktionieren meine Formeln nach dem Speichern weiterhin in Excel?",
+      "a": "Ja. Formeln werden so gespeichert, wie Excel sie schreibt. Formeln mit dynamischen Arrays werden so markiert, dass Excel ihre Ergebnisse über mehrere Zellen ausgibt."
+    },
+    {
+      "q": "Kann ich alle Blätter in ein PDF exportieren?",
+      "a": "Exportiere jedes Blatt und verbinde die Dateien dann mit Dateien kombinieren in der [App PDF](apps/pdf)."
+    },
+    {
+      "q": "Kann ich eine CSV-Datei als Klartext ansehen?",
+      "a": "Ja. Eine `.csv`- oder `.tsv`-Datei öffnet sich standardmäßig in der App Tabellenkalkulation. Wähle Datei › Öffnen mit und [Code & Text](apps/text), um den Rohtext zu bearbeiten."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/slides",
+    "apps/pdf",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "DOCX a RTF gratis, Word a texto enriquecido online | GladOffice",
+  "description": "Guarda un DOCX como RTF para programas antiguos, WordPad o sistemas que solo aceptan RTF. En tu navegador, sin subir archivos ni cuenta.",
+  "h1": "Convertir DOCX a RTF",
+  "lead": "Guarda un documento Word en formato de texto enriquecido, que aceptan casi todos los procesadores de texto y muchos sistemas antiguos.",
+  "app": "doc",
+  "why": {
+    "h2": "Por qué convertir DOCX a RTF",
+    "text": "Algunos programas antiguos, sistemas de gestión documental y programas médicos o jurídicos importan RTF pero no DOCX. WordPad y TextEdit abren RTF y su estructura de texto sin formato facilita que otros programas lo lean."
+  },
+  "steps": [
+    {
+      "title": "Abre el archivo Word",
+      "text": "Pulsa **Abrir Documento** en esta página y elige Archivo › Abrir…, o suelta el archivo `.docx` en la ventana."
+    },
+    {
+      "title": "Guarda como formato de texto enriquecido",
+      "text": "Elige Archivo › Guardar como…. En **Tipo**, selecciona Formato de texto enriquecido (.rtf) y elige dónde guardarlo. La primera vez, el conversor de documentos descarga unos 35 MB. RTF solo aparece en la lista si el conversor puede ejecutarse en tu navegador."
+    }
+  ],
+  "kept": [
+    {
+      "text": "El texto con sus fuentes, tamaños, énfasis, colores, formato de párrafo y tablas, tal como LibreOffice los escribe en RTF."
+    },
+    {
+      "text": "Las imágenes, escritas en el archivo como texto hexadecimal."
+    },
+    {
+      "text": "Un archivo RTF estándar que empieza por `{\\rtf` y vuelve a abrirse con su texto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El RTF suele ser varias veces mayor que el DOCX si el documento contiene imágenes, porque RTF no las comprime."
+    },
+    {
+      "text": "Las funciones nuevas de Word que RTF no puede describir se simplifican u omiten y el conversor aún no las enumera."
+    },
+    {
+      "text": "Un archivo Word protegido por contraseña se guarda como RTF sin contraseña."
+    },
+    {
+      "text": "Las macros no se guardan: RTF no puede contenerlas."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF o texto sin formato",
+      "paragraphs": [
+        "Si el otro programa solo necesita las palabras, [DOCX a TXT](convert/docx-to-txt) produce un archivo menor y no necesita conversor. Elige RTF si deben conservarse fuentes, negrita y tablas."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Guardar sigue escribiendo RTF después de convertir?",
+      "a": "Sí. Tras Guardar como, la pestaña edita el archivo RTF y cada Guardar vuelve a escribir RTF mediante el conversor."
+    }
+  ],
+  "related": [
+    "convert/rtf-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-txt",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

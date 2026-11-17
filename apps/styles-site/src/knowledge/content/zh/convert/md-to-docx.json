@@ -1,0 +1,67 @@
+{
+  "title": "免费将Markdown转为Word DOCX，保留公式 | GladOffice",
+  "description": "在浏览器中将Markdown转换为Word文档，保留标题、表格、代码、LaTeX公式和Mermaid图表。无需上传。",
+  "h1": "Markdown转DOCX",
+  "lead": "将Markdown文件转换为带真实标题、表格和公式的Word文档。",
+  "app": "text",
+  "why": {
+    "h2": "为什么将Markdown转为DOCX",
+    "text": "Markdown编写快捷，是README、笔记和许多AI回答的格式。软件团队以外的读者、需要追踪更改的审阅者，以及许多提交表单则需要Word文档。"
+  },
+  "steps": [
+    {
+      "title": "打开Markdown文件",
+      "text": "点击本页的**打开代码与文本**，然后选择文件 › 打开…，或将`.md`文件拖放到窗口中。也可将Markdown粘贴到新文档。"
+    },
+    {
+      "title": "导出为Word",
+      "text": "选择文件 › 导出为Word…，然后选择`.docx`的保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "标题转换为1至6级Word标题。"
+    },
+    {
+      "text": "项目符号列表、编号列表、任务列表、使用Word引用样式的块引用，以及表格。"
+    },
+    {
+      "text": "代码块使用等宽字体和底纹背景。"
+    },
+    {
+      "text": "行内和独立LaTeX公式变为可编辑Word公式。"
+    },
+    {
+      "text": "Mermaid和WaveDrom图表按预览效果绘制为图像。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "通过地址链接的图像变为替代文本，只嵌入以数据形式存储在文件中的图像。不获取外部内容。"
+    },
+    {
+      "text": "转换器无法读取的公式保留为LaTeX源文本。"
+    },
+    {
+      "text": "任务列表复选框变为☐和☑字符，不再可点击。"
+    },
+    {
+      "text": "无法绘制的图表保留为代码块。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "先作为文档编辑",
+      "paragraphs": [
+        "如果想在保存Word前调整版式，可通过文件 › 打开方式 › 文档打开Markdown。[文档App](apps/doc)会显示带格式文档；文件 › 另存为… › Word文档（.docx）可写入DOCX，而Markdown选项卡中的保存仍会写入Markdown。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

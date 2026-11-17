@@ -1,0 +1,63 @@
+{
+  "title": "Konversi TAR ke ZIP gratis tanpa unggah atau instal | GladOffice",
+  "description": "Konversi arsip TAR ke ZIP di browser. Berkas, folder, nama panjang, dan tanggal tetap utuh; ZIP dikompresi. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi TAR ke ZIP",
+  "lead": "Ubah arsip TAR dari Linux atau macOS menjadi ZIP terkompresi yang mudah dibuka di Windows dan dikirim.",
+  "app": "archive",
+  "why": {
+    "h2": "Alasan mengonversi TAR ke ZIP",
+    "text": "TAR berasal dari Unix dan umum di Linux serta macOS. ZIP adalah format yang diharapkan kebanyakan pengguna Windows dan formulir unggahan. TAR juga tidak dikompresi, sedangkan ZIP dikompresi."
+  },
+  "steps": [
+    {
+      "title": "Pilih TAR kamu",
+      "text": "Tekan **Buka Arsip** di halaman ini, lalu pilih berkas `.tar`, atau jatuhkan ke jendela GladOffice."
+    },
+    {
+      "title": "Simpan sebagai ZIP",
+      "text": "Pilih Berkas › Simpan Sebagai dan pilih **Arsip ZIP (.zip)**."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Simpan ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap berkas dan folder, beserta jalurnya, persis hingga setiap byte."
+    },
+    {
+      "text": "Jalur panjang dari header GNU dan pax."
+    },
+    {
+      "text": "Tanggal modifikasi setiap berkas, mulai tahun 1980."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Berkas dikompresi dengan Deflate, jadi ZIP biasanya lebih kecil daripada TAR."
+    },
+    {
+      "text": "Izin, pemilik, dan grup Unix tidak dipertahankan, sehingga skrip yang dapat dieksekusi kehilangan penanda eksekusinya."
+    },
+    {
+      "text": "Tautan simbolis, tautan keras, dan entri perangkat tidak disertakan."
+    },
+    {
+      "text": "Jalur dibersihkan: tidak ada jalur absolut atau `..`, dan karakter yang tidak diizinkan Windows menjadi `_`."
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "Apakah ada batas ukuran?",
+      "a": "Ya. Satu berkas dapat diekstrak hingga 500 MB dan seluruh berkas hingga 2 GB. Berkas yang melebihi batas tercantum tetapi tidak dapat diekstrak, sehingga ZIP tidak dapat ditulis."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "title": "MP4 gratis naar MP3 omzetten, zonder upload | GladOffice",
+  "description": "Haal audio uit MP4 en sla die op je apparaat op als MP3. Trim eerst als je wilt. Stereo op 192 kbit/s. Gratis, zonder upload of account.",
+  "h1": "MP4 naar MP3 omzetten",
+  "lead": "Sla het geluid van een video, opgenomen lezing of clip op als MP3.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom MP4 naar MP3 omzetten",
+    "text": "Soms heb je alleen de audio nodig: een college voor onderweg, een interview om te transcriberen of een lied uit je eigen opname. MP3 speelt op bijna elk apparaat en is veel kleiner dan video."
+  },
+  "steps": [
+    {
+      "title": "Importeer de video-audio",
+      "text": "Druk op **Audio openen** op deze pagina, druk vervolgens op **Audio importeren** en kies je `.mp4`. Het geluid wordt een spoor met een golfvorm."
+    },
+    {
+      "title": "Trim als je wilt",
+      "text": "Selecteer een stuk op de golfvorm en gebruik **Trimmen** om alleen dat te behouden of **Verwijderen** om het weg te halen."
+    },
+    {
+      "title": "Opslaan als MP3",
+      "text": "Kies Bestand › Opslaan als, selecteer **MP3-audio (.mp3)** bij Opslaan als type en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De volledige audioduur of het behouden deel."
+    },
+    {
+      "text": "Stereogeluid als stereo; een monospoor wordt naar beide kanalen geschreven."
+    },
+    {
+      "text": "Een samplefrequentie van 32, 44.1 of 48 kHz. Geïmporteerde audio krijgt de 48 kHz van het nieuwe document."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het beeld wordt weggelaten: MP3 bevat alleen geluid."
+    },
+    {
+      "text": "De MP3 wordt gecodeerd met een constante 192 kbit/s. Video-audio is al gecomprimeerd, dus deze tweede compressie veroorzaakt wat extra verlies."
+    },
+    {
+      "text": "Surround behoudt alleen de eerste twee kanalen, links- en rechtsvoor. Spraak in het middenkanaal van een 5.1-film gaat verloren."
+    },
+    {
+      "text": "Titel, artiest en omslagafbeelding worden niet in de MP3 geschreven."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ben je de video al aan het bekijken?",
+      "paragraphs": [
+        "Een `.mp4` die je in GladOffice opent, speelt in de [app Video](apps/video). Kies daar Bestand › Openen met › Audio. Hetzelfde bestand opent dan in Audio met zijn eigen samplefrequentie. Sla het daar op als MP3. Op deze manier krijgt de MP3 de videobestandsnaam. Dit werkt ook voor `.mov` en `.m4v`, die Audio importeren niet vermeldt."
+      ]
+    },
+    {
+      "h2": "Je browser decodeert de audio",
+      "paragraphs": [
+        "De app Audio gebruikt de eigen decoder van je browser om videogeluid te lezen. Kan die de audio niet decoderen, dan verschijnt ‘Deze browser kan niet decoderen’ met de bestandsnaam. De MP3-encoder wordt met GladOffice meegeleverd en werkt in elke browser met WebAssembly."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/mp3",
+    "apps/video"
+  ],
+  "faq": [
+    {
+      "q": "Downloadt dit een video van een website?",
+      "a": "Nee. Het werkt alleen met videobestanden die al op je apparaat staan."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "免费将PDF转为可编辑PowerPoint，无需上传 | GladOffice",
+  "description": "在本机将每个PDF页面转换为可编辑PowerPoint幻灯片。文本框、表格和形状保持可编辑。免费，在浏览器中处理，无需上传。",
+  "h1": "PDF转PowerPoint",
+  "lead": "从PDF制作`.pptx`幻灯片，每页一张，文字可编辑。",
+  "app": "pdf",
+  "why": {
+    "h2": "为什么将PDF转为PowerPoint",
+    "text": "幻灯片常以PDF分享。需要重新放映、更新数据或在自己的幻灯片中复用几页时，就需要还原为幻灯片。"
+  },
+  "steps": [
+    {
+      "title": "打开PDF",
+      "text": "点击本页的**打开PDF**，然后选择**打开PDF**，或将`.pdf`文件拖放到窗口中。"
+    },
+    {
+      "title": "转换为PowerPoint",
+      "text": "选择转换 › 转为PowerPoint。你会看到当前处理的页面，也可取消。"
+    },
+    {
+      "title": "保存幻灯片",
+      "text": "选择`<name>.pptx`的保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "每页一张幻灯片，尺寸与页面相同。纵向页面生成纵向幻灯片。"
+    },
+    {
+      "text": "每个文本块成为独立文本框，保留页面上的原位置。"
+    },
+    {
+      "text": "表格成为真实PowerPoint表格，保留合并单元格和填充。"
+    },
+    {
+      "text": "填充形状，包括圆角形状，成为位于文本后方的PowerPoint形状。"
+    },
+    {
+      "text": "页面图像。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "尺寸不同于第一页的页面会缩放至第一页尺寸并居中，因为一组幻灯片只能使用一种尺寸。"
+    },
+    {
+      "text": "扫描页通过OCR识别，文本替换页面图像。如果OCR未发现文字，则保留为铺满幻灯片的图像。"
+    },
+    {
+      "text": "字体匹配到常见Windows和macOS字体，因此文本可能比PDF略宽或略窄。"
+    },
+    {
+      "text": "PDF没有动画、切换效果和演讲者备注，因此幻灯片也没有。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "支持扫描PDF吗？",
+      "a": "支持。转为PowerPoint在扫描页副本上执行OCR，并将文本放入可编辑文本框。默认识别英语和界面语言，其他语言请先执行转换 › 识别文本。"
+    },
+    {
+      "q": "能只转换几页吗？",
+      "a": "转为PowerPoint会转换整个PDF。请先通过页面 › 提取将所需页面保存为新PDF，再转换该文件。"
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

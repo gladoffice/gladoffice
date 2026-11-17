@@ -1,0 +1,53 @@
+{
+  "title": "WOFF na WOFF2 za darmo, nowsze czcionki WWW | GladOffice",
+  "description": "Zamień czcionkę WOFF w WOFF2 w przeglądarce: tabele rozpakowane z zlib i ponownie spakowane Brotli. Za darmo, bez wysyłania i konta, działa offline.",
+  "h1": "Konwersja WOFF na WOFF2",
+  "lead": "Przenieś starszą czcionkę internetową do formatu preferowanego przez dzisiejsze przeglądarki. Czcionka jest rozpakowywana i pakowana ponownie, bez zmiany żadnej tabeli.",
+  "app": "font",
+  "why": {
+    "h2": "Po co konwertować WOFF na WOFF2",
+    "text": "WOFF kompresuje każdą tabelę osobno przez zlib. WOFF2 kompresuje całą czcionkę przez Brotli i jest formatem używanym przez aktualne przeglądarki oraz serwisy czcionek. Jeśli witryna wskazuje tylko WOFF, dodanie WOFF2 pozwala przeglądarkom wybrać nowszy plik."
+  },
+  "steps": [
+    {
+      "title": "Otwórz WOFF",
+      "text": "Naciśnij **Otwórz Czcionkę** na tej stronie, a następnie wybierz plik `.woff`. Przejrzyj widok Glify, aby sprawdzić, czy czcionka zawiera znaki potrzebne w witrynie."
+    },
+    {
+      "title": "Zapisz jako WOFF2",
+      "text": "Wybierz Plik › Zapisz jako, wskaż **Czcionka internetowa (.woff2)** i wybierz miejsce zapisu. Moduł zapisu WOFF2 ładuje się dopiero teraz."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda tabela czcionki bez zmian: tabele WOFF są rozpakowywane do oryginalnych bajtów i zapisywane w tej postaci w WOFF2."
+    },
+    {
+      "text": "Kontury TrueType lub CFF, takie jak w czcionce źródłowej."
+    },
+    {
+      "text": "Nazwa czcionki, dzięki czemu reguły `@font-face` wskazujące rodzinę nadal działają."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Blok metadanych i blok danych prywatnych WOFF nie są przenoszone."
+    },
+    {
+      "text": "Stopień zmniejszenia pliku zależy od czcionki. Kompresor Brotli GladOffice i nieprzekształcone tabele konturów kompresują słabiej niż koder Google, więc zysk względem WOFF może być mały."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/otf-to-woff2",
+    "convert/woff-to-ttf",
+    "formats/woff",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Czy zachować WOFF w witrynie?",
+      "a": "Tylko dla bardzo starych przeglądarek. Wskaż WOFF2 jako pierwszy w `@font-face`; przeglądarki, które go odczytują, nigdy nie pobiorą WOFF."
+    }
+  ]
+}

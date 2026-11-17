@@ -1,0 +1,65 @@
+{
+  "title": "Tukar DOCX kepada ODT percuma, Word ke OpenDocument | GladOffice",
+  "description": "Simpan Word DOCX sebagai OpenDocument Text untuk LibreOffice atau keperluan ODF. Berjalan dalam pelayar tanpa muat naik. Percuma, tanpa akaun.",
+  "h1": "Tukar DOCX kepada ODT",
+  "lead": "Simpan dokumen Word dalam format terbuka OpenDocument. LibreOffice yang dibina untuk WebAssembly menulis ODT dalam pelayar anda.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar DOCX kepada ODT",
+    "text": "ODT ialah standard ISO dan format lalai LibreOffice. Sesetengah pentadbiran awam mewajibkan OpenDocument untuk dokumen yang diterima atau diterbitkan, dan pengguna LibreOffice mendapat hasil paling tepat dalam formatnya sendiri."
+  },
+  "steps": [
+    {
+      "title": "Buka fail Word",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih Fail › Buka…, atau seret dan lepaskan fail `.docx` pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai OpenDocument Text",
+      "text": "Pilih Fail › Simpan Sebagai…. Di bawah **Simpan sebagai jenis**, pilih OpenDocument Text (.odt). Dialog menyatakan bahawa penukar dokumen menulis format ini."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "Pada kali pertama, penukar memuat turun kira-kira 35 MB dan menunjukkan kemajuannya. Tab kemudian menyunting `.odt` baharu dan Simpan mengekalkan format itu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks, gaya, jadual, imej, pengepala dan pengaki, seperti yang ditulis oleh LibreOffice ke ODT."
+    },
+    {
+      "text": "Fail OpenDocument sebenar: ZIP dengan `mimetype` bernilai `application/vnd.oasis.opendocument.text`, yang boleh dibuka semula dengan teksnya."
+    },
+    {
+      "text": "`.docx` asal, yang tidak berubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sesetengah pemformatan mungkin berubah, seperti dinyatakan dalam dialog Simpan Sebagai, dan penukar belum menyenaraikan perkara yang tidak dipindahkan."
+    },
+    {
+      "text": "Fail Word yang memerlukan kata laluan untuk dibuka disimpan sebagai ODT tanpa kata laluan, dan aplikasi memaklumkannya."
+    },
+    {
+      "text": "Makro dalam DOCM tidak ditulis ke ODT."
+    },
+    {
+      "text": "Sejarah buat asal dan perbualan AI tab berakhir pada Simpan Sebagai kerana tab dibuka semula pada fail baharu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apabila OpenDocument Text tidak ditawarkan",
+      "paragraphs": [
+        "Simpan Sebagai hanya menyenaraikan ODT, DOC dan RTF apabila penukar dokumen boleh berjalan pada halaman. Jika tiada dalam senarai, penukar bukan sebahagian daripada salinan GladOffice ini atau tidak boleh berjalan dalam pelayar ini; DOCX, format teks dan eksport PDF masih berfungsi."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/docx-to-rtf",
+    "convert/docx-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ]
+}

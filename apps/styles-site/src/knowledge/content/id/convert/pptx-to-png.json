@@ -1,0 +1,68 @@
+{
+  "title": "Ubah slide PowerPoint ke PNG gratis hingga 3x | GladOffice",
+  "description": "Simpan slide PowerPoint PPTX sebagai PNG di browser, pada 1x, 2x, atau 3x dan dengan latar transparan jika mau. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah slide PowerPoint ke PNG",
+  "lead": "Simpan satu atau semua slide presentasi sebagai gambar PNG tajam.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa menyimpan slide sebagai PNG",
+    "text": "PNG slide bisa dimasukkan ke dokumen, situs, percakapan, atau posting sosial yang tidak menerima presentasi. PNG lossless, sehingga teks, garis, dan grafik tetap tajam, serta bisa mempertahankan transparansi."
+  },
+  "steps": [
+    {
+      "title": "Buka presentasi dan pilih slide",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih presentasi. Klik slide yang diinginkan pada panel slide."
+    },
+    {
+      "title": "Pilih PNG dan ukurannya",
+      "text": "Pilih Berkas › Ekspor desain lalu pilih **PNG**. Atur Kualitas ke 1x, 2x, atau 3x, Halaman ke **Halaman saat ini** atau **Semua**, dan centang **Latar transparan** jika perlu."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor**. Satu slide menghasilkan `.png`; semua slide menghasilkan satu ZIP berisi gambar `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel slide sesuai gambar editor, tanpa kehilangan akibat kompresi."
+    },
+    {
+      "text": "Bentuk slide. Slide 16:9 berukuran 1920 × 1080 px pada 1x, 3840 × 2160 pada 2x, dan 5760 × 3240 pada 3x."
+    },
+    {
+      "text": "Dengan **Latar transparan**, latar slide tidak disertakan dan hanya konten yang digambar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG adalah gambar datar: teks tidak lagi bisa diedit atau dipilih."
+    },
+    {
+      "text": "Dengan **Semua**, slide menjadi satu ZIP, `deck-png.zip`, berisi `deck-01.png`, `deck-02.png`, dan seterusnya."
+    },
+    {
+      "text": "Animasi tampil dalam keadaan akhir, dan video menampilkan bingkai diam."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salin slide alih-alih menyimpannya",
+      "paragraphs": [
+        "Dengan PNG atau JPG terpilih, dialog Ekspor juga memiliki **Salin halaman ini sebagai gambar**. Fitur menaruh slide saat ini di papan klip, sehingga bisa ditempel ke aplikasi lain tanpa menyimpan berkas."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-jpg",
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-mp4",
+    "convert/png-to-jpg",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Apakah font saya akan terlihat benar dalam gambar?",
+      "a": "Ya untuk font yang dimiliki aplikasi: ekspor membawa bagian font yang diperlukan slide ke gambar. Font yang tidak dimiliki aplikasi digambar dengan font serupa, seperti di editor."
+    }
+  ]
+}

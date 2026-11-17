@@ -1,0 +1,70 @@
+{
+  "title": "Exporter une création GladOffice en SVG modifiable | GladOffice",
+  "description": "Enregistrez un .glad en SVG : formes en tracés, véritable texte et polices intégrées. Net à toute taille, modifiable dans les outils vectoriels. Gratuit.",
+  "h1": "Exporter une création en SVG",
+  "lead": "Enregistrez une création en SVG, net à toute taille et ouvrable dans les navigateurs et éditeurs vectoriels, avec du texte toujours textuel.",
+  "app": "design",
+  "why": {
+    "h2": "Pourquoi exporter une création en SVG",
+    "text": "SVG est le format vectoriel du web. Un logo, une icône ou un schéma SVG s’agrandit sans flou, peut recevoir les styles d’un site et reste modifiable dans un éditeur vectoriel."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre création",
+      "text": "Appuyez sur **Ouvrir Design** sur cette page, choisissez Fichier › Ouvrir et sélectionnez le fichier, puis allez à la page souhaitée."
+    },
+    {
+      "title": "Choisissez SVG",
+      "text": "Appuyez sur **Exporter**, puis choisissez **SVG** (Vectoriel modifiable). Réglez Pages sur **Page actuelle** ou **Toutes**."
+    },
+    {
+      "title": "Exportez",
+      "text": "Appuyez sur **Exporter** et choisissez l’emplacement. Une page produit un `.svg` ; plusieurs pages produisent un ZIP de fichiers SVG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les formes comme véritables tracés, avec leurs remplissages, dégradés, contours et ombres."
+    },
+    {
+      "text": "Le texte comme véritable texte SVG, avec les fichiers de polices nécessaires intégrés pour garder le même aspect sur un autre ordinateur."
+    },
+    {
+      "text": "Les images recadrées comme sur la page, les tableaux et graphiques."
+    },
+    {
+      "text": "Les contrôles de formulaire, dessinés avec leurs libellés et leur état initial."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les éléments vidéo et audio sont omis, et les lecteurs intégrés deviennent des espaces réservés."
+    },
+    {
+      "text": "Les animations ne sont pas exportées ; la page reste fixe."
+    },
+    {
+      "text": "Une police impossible à intégrer est nommée dans l’avis après exportation ; d’autres appareils peuvent en afficher une autre."
+    },
+    {
+      "text": "Les pages du ZIP portent un numéro et un nom de page, par exemple `01-cover.svg`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi mon SVG est-il volumineux ?",
+      "a": "Il contient les fichiers de polices nécessaires au texte et ses images, afin d’être autonome. Une création avec des photos convient mieux au PNG ou au JPG."
+    },
+    {
+      "q": "Le SVG garde-t-il les filtres d’image et coins arrondis ?",
+      "a": "Oui. Les filtres d’image sont écrits sous forme de nombres dans le SVG, et les images gardent leurs coins et leur recadrage."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

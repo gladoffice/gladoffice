@@ -1,0 +1,83 @@
+{
+  "title": "Tukar MusicXML ke WAV percuma, audio 16/24-bit | GladOffice",
+  "description": "Render skor MusicXML atau MXL ke WAV tanpa mampatan dalam pelayar, seluruh campuran atau satu bahagian sekali untuk DAW atau video. Percuma, tanpa muat naik.",
+  "h1": "Tukar MusicXML ke WAV",
+  "lead": "Render skor menjadi audio tanpa mampatan untuk video, stesen kerja audio digital atau CD. GladOffice memainkan fail MusicXML dengan instrumennya sendiri dan menulis WAV 16-bit atau 24-bit.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menukar MusicXML ke WAV",
+    "text": "Editor video dan stesen kerja audio berfungsi paling baik dengan WAV tanpa mampatan. Anda boleh mencampur, memotong dan mengekodnya kemudian tanpa kehilangan akibat menyahkod dan mengekod semula MP3."
+  },
+  "steps": [
+    {
+      "title": "Buka skor",
+      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.musicxml` atau `.mxl`."
+    },
+    {
+      "title": "Tetapkan campuran",
+      "text": "Dalam tab **Trek**, semak instrumen, aras, kedudukan stereo dan gema setiap bahagian. Untuk merender satu bahagian sahaja, tekan butang **Solo**nya."
+    },
+    {
+      "title": "Eksport WAV",
+      "text": "Pilih Fail › Eksport › WAV (16-bit)… atau WAV (24-bit)…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Persembahan skor: dinamik, tanda kembangan dinamik, ulangan, perubahan tempo, pedal dan hiasan."
+    },
+    {
+      "text": "Setiap sampel render, dibundarkan kepada 16 atau 24 bit, tanpa mampatan."
+    },
+    {
+      "text": "Pengakhiran penuh, sehingga not terakhir dan gema pudar."
+    },
+    {
+      "text": "Audio yang sama pada setiap eksport: fail dirender secara serupa setiap kali dan pada setiap peranti."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV ialah stereo pada 44,100 Hz."
+    },
+    {
+      "text": "Instrumen ialah suara pensintesis GladOffice, dipilih berdasarkan instrumen bahagian atau program General MIDI, jika tiada, piano elektrik."
+    },
+    {
+      "text": "Lirik tidak dinyanyikan."
+    },
+    {
+      "text": "Aras tidak dinormalkan; pengehad lembut induk mengekalkan puncak dalam julat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Satu fail bagi setiap bahagian",
+      "paragraphs": [
+        "Untuk campuran dalam program lain, eksport setiap bahagian secara berasingan: solokan bahagian, eksport WAV, kemudian solokan bahagian seterusnya. Setiap fail bermula pada permulaan lagu, jadi bahagian sejajar apabila semuanya diletakkan pada sifar.",
+        "Bahagian mengekalkan kedudukan stereo dan gema daripada tab **Trek**. Tetapkan kedudukan stereo ke tengah dan gema ke sifar dahulu jika anda mahukan bahagian tanpa gema yang berpusat."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Patutkah saya memilih 16-bit atau 24-bit?",
+      "a": "16-bit ialah kualiti CD dan dibuka di mana-mana. Pilih 24-bit apabila anda akan mengubah aras atau memproses audio lebih lanjut."
+    },
+    {
+      "q": "Adakah bahagian solo masih mengandungi gema bahagian lain?",
+      "a": "Tidak. Apabila mana-mana trek disolokan, hanya trek solo dimainkan, dan setiap trek menghantar bunyinya sendiri ke gema."
+    },
+    {
+      "q": "Adakah trek klik disertakan?",
+      "a": "Tidak. Metronom dan kiraan masuk adalah untuk pendengaran dalam aplikasi dan tiada dalam audio yang dieksport."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-wav",
+    "convert/wav-to-mp3",
+    "formats/musicxml",
+    "formats/wav"
+  ]
+}

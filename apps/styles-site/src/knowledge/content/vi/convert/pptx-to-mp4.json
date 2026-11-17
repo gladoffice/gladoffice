@@ -1,0 +1,78 @@
+{
+  "title": "Đổi PowerPoint sang video MP4 miễn phí | GladOffice",
+  "description": "Đổi PPTX thành video MP4 hoặc WebM trong trình duyệt, có hoạt hình và chuyển tiếp, ở 720p hoặc 1080p. Miễn phí, không tải lên. Hướng dẫn và giới hạn.",
+  "h1": "Đổi PowerPoint sang video MP4",
+  "lead": "Tạo video từ bộ trang chiếu, phát hoạt hình và chuyển tiếp như khi trình chiếu.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao nên đổi bộ trang chiếu sang video",
+    "text": "Video phát được trên mọi điện thoại, TV hay trang video mà không cần phần mềm trình chiếu và tự chạy. Người dùng dùng video cho vòng lặp ở ki-ốt, bài đăng mạng xã hội, tài liệu khóa học và bài nói chia sẻ sau sự kiện."
+  },
+  "steps": [
+    {
+      "title": "Mở bộ trang chiếu",
+      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn bộ trang chiếu. Đặt thời gian trang chiếu trước nếu có trang cần hiển thị lâu hơn."
+    },
+    {
+      "title": "Chọn Video",
+      "text": "Chọn Tệp › Xuất thiết kế rồi chọn **Video**. Chọn MP4 hoặc WebM, 720p hoặc 1080p, 30 hoặc 60 fps và số giây mỗi trang chiếu: 3, 5, 8 hoặc 10."
+    },
+    {
+      "title": "Xuất",
+      "text": "Hộp thoại hiển thị thời lượng và số khung hình. Nhấn **Xuất**; nút chuyển thành thanh tiến trình có Hủy. Sau đó chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Hoạt hình, các bước xuất hiện nội dung và chuyển tiếp được phát như khi trình chiếu. Trang chiếu có thời gian riêng sẽ giữ nguyên; các trang khác kéo dài theo số giây bạn chọn, hoặc lâu hơn nếu hoạt hình cần."
+    },
+    {
+      "text": "Các đoạn video trên trang chiếu phát khung hình của chúng khi trình duyệt giải mã được."
+    },
+    {
+      "text": "Hình dạng trang chiếu: 1080p của bộ trang chiếu 16:9 là 1920 × 1080."
+    },
+    {
+      "text": "Cùng một bộ trang chiếu luôn cho cùng các khung hình."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Video chưa có âm thanh: không ghi rãnh âm thanh và thông báo nêu rõ điều đó khi bộ trang chiếu có đoạn phim."
+    },
+    {
+      "text": "Bỏ qua trang chiếu ẩn."
+    },
+    {
+      "text": "Morph phát dưới dạng mờ dần và các phép xoay 3-D được vẽ phẳng; thông báo liệt kê những hiệu ứng này."
+    },
+    {
+      "text": "Nếu trình duyệt không ghi được MP4, nó ghi WebM thay thế và thông báo cho bạn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Trình duyệt nào xuất được video",
+      "paragraphs": [
+        "Chrome, Edge, Firefox trên máy tính và Safari 26 mã hóa video bằng WebCodecs của trình duyệt, nhanh hơn thời gian thực. Các trình duyệt khác ghi theo thời gian thực bằng MediaRecorder và tiến trình có thông báo. Trình duyệt không làm được cả hai sẽ báo không thể xuất video. Không tải bộ mã hóa video nào xuống; ứng dụng dùng bộ có sẵn của trình duyệt."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MP4 hay WebM?",
+      "a": "MP4 với H.264 phát được gần như mọi nơi, gồm điện thoại và trang video. WebM là định dạng mở mà trình duyệt phát tốt. MP4 được chọn trước."
+    },
+    {
+      "q": "Chế độ giảm chuyển động có làm thay đổi video không?",
+      "a": "Không. Video luôn có đầy đủ chuyển động, bất kể thiết lập chuyển động của bạn, vì trình phát của người xem phụ trách việc đó."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-gif",
+    "convert/pptx-to-html",
+    "convert/pptx-to-pdf",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

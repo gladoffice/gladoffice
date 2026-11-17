@@ -1,0 +1,58 @@
+{
+  "title": "Ubah PNG ke TIFF gratis, lossless, di browser | GladOffice",
+  "description": "Ubah PNG ke TIFF tanpa kompresi untuk cetak dan arsip di perangkatmu. Lossless, transparansi tetap, tanpa unggahan atau akun. Ukuran berkas dan jawaban.",
+  "h1": "Ubah PNG ke TIFF",
+  "lead": "Buat TIFF dari PNG ketika percetakan, penerbit, atau arsip meminta TIFF. Aplikasi Gambar menulisnya tanpa kehilangan data.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah PNG ke TIFF",
+    "text": "Percetakan, penerbit, arsip faks, dan dokumen sering meminta TIFF, format lossless yang sudah dibaca alat mereka selama puluhan tahun. Konversi dari PNG mempertahankan setiap piksel, sehingga tidak ada yang hilang."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.png`."
+    },
+    {
+      "title": "Simpan sebagai TIFF",
+      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar TIFF (.tif)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan. Modul TIFF dimuat pada kali pertama."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel secara persis: TIFF tidak terkompresi dan lossless."
+    },
+    {
+      "text": "Transparansi, disimpan sebagai kanal alfa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TIFF tidak terkompresi, pada 4 byte per piksel, sehingga jauh lebih besar daripada PNG. Gambar 3000 × 2000 menjadi sekitar 24 MB."
+    },
+    {
+      "text": "Berkas ditulis dengan 8 bit per kanal; PNG 16-bit diturunkan ke 8."
+    },
+    {
+      "text": "Lapisan diratakan menjadi satu gambar. Pakai PSD untuk mempertahankannya."
+    },
+    {
+      "text": "TIFF selalu menyatakan 72 dpi, apa pun yang dinyatakan PNG; atur ukuran cetak di program cetak atau tata letak."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mode warna untuk cetak",
+      "paragraphs": [
+        "TIFF memakai RGB dengan transparansi. Sebagian percetakan meminta CMYK; aplikasi Gambar tidak menulis CMYK, sehingga percetakan atau program tata letakmu yang mengonversi warna."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/tiff-to-jpg",
+    "convert/png-to-psd",
+    "formats/png",
+    "formats/tiff"
+  ]
+}

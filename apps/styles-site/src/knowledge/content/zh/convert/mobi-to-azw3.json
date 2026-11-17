@@ -1,0 +1,64 @@
+{
+  "title": "免费将MOBI转为Kindle用AZW3，无需上传 | GladOffice",
+  "description": "在浏览器中将旧MOBI电子书转换为较新的Kindle格式AZW3。保留章节、目录和封面。免费，无需上传或账号。",
+  "h1": "MOBI转AZW3",
+  "lead": "将旧MOBI电子书转换为较新的Kindle格式AZW3，并通过数据线复制到Kindle。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将MOBI转为AZW3",
+    "text": "MOBI是使用简单HTML的旧Kindle格式。AZW3（KF8）是Kindle自2011年起使用的格式，能容纳更多样式。"
+  },
+  "steps": [
+    {
+      "title": "选择MOBI文件",
+      "text": "点击本页的**打开电子书**，选择`.mobi`文件，或将它拖放到GladOffice窗口中。"
+    },
+    {
+      "title": "另存为AZW3",
+      "text": "选择文件 › 另存为，然后选择**Kindle电子书（.azw3）**。"
+    },
+    {
+      "title": "复制到Kindle",
+      "text": "通过USB将Kindle连接到电脑，并将`.azw3`复制到Kindle。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "章节、文本和图像。"
+    },
+    {
+      "text": "目录和章节之间的链接。"
+    },
+    {
+      "text": "封面、书名、作者、出版商、简介、日期和语言。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "电子书按KF8结构重建：章节作为带索引的独立部件，文本存储为压缩的4096字节记录。"
+    },
+    {
+      "text": "如果MOBI已包含KF8部分，会使用该部分转换。"
+    },
+    {
+      "text": "BMP等JPEG、PNG、GIF和SVG以外的图像会重新绘制为PNG。"
+    },
+    {
+      "text": "文件头将文件标记为书籍，文档类型为`EBOK`。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "能转换带DRM的MOBI吗？",
+      "a": "不能。加密类型不为0的MOBI会在打开时被拒绝，GladOffice不会移除DRM。"
+    }
+  ],
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Convertir CSV en JSON gratuitement, sans envoi | GladOffice",
+  "description": "Transformez un tableau CSV en objets JSON nommés d’après ses en-têtes. Nombres typés, zéros initiaux conservés. Gratuit, sur votre appareil, sans compte.",
+  "h1": "Convertir CSV en JSON",
+  "lead": "Transformez un CSV en tableau JSON contenant un objet par ligne, avec les en-têtes comme clés.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir CSV en JSON",
+    "text": "Les applications web, API et programmes JavaScript lisent directement le JSON. Le CSV exige un analyseur et ne définit aucun type : chaque cellule est du texte. En JSON, chaque ligne devient un objet aux champs nommés, et les nombres sont de vrais nombres."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre CSV",
+      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.csv` dans la fenêtre. Le CSV s’ouvre dans l’application Tableur, qui détecte le séparateur et le jeu de caractères."
+    },
+    {
+      "title": "Enregistrez au format JSON",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **JSON (.json)** dans la liste **Type**."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Le JSON est écrit dans un nouveau fichier ; l’onglet reste sur votre CSV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un objet par ligne, avec les en-têtes comme clés, dans l’ordre des colonnes."
+    },
+    {
+      "text": "Les nombres sous forme de nombres JSON."
+    },
+    {
+      "text": "Les codes avec des zéros initiaux tels que `007`, et les entiers de plus de 15 chiffres, sous forme de texte pour éviter toute modification."
+    },
+    {
+      "text": "Les virgules, guillemets et sauts de ligne dans les champs entre guillemets."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les cellules vides sont omises de leur objet : les lignes peuvent donc avoir des clés différentes. Une ligne vide devient un objet vide `{}`."
+    },
+    {
+      "text": "Un en-tête vide reçoit la lettre de sa colonne (`C`), et un en-tête répété est numéroté (`Name 2`)."
+    },
+    {
+      "text": "Le JSON est indenté de deux espaces et écrit en UTF-8 sans marque d’ordre des octets."
+    },
+    {
+      "text": "Une feuille dont le JSON dépasserait 64 millions de caractères n’est pas enregistrée ; l’application indique qu’elle est trop volumineuse."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Autre méthode : Code et texte",
+      "paragraphs": [
+        "Vous pouvez aussi convertir directement le texte. Choisissez Fichier › Ouvrir avec › Code et texte, puis Fichier › Enregistrer sous… et **JSON (.json)**. Code et texte propose aussi YAML et XML.",
+        "Le résultat diffère légèrement. Code et texte écrit une cellule vide comme `null` au lieu de l’omettre, et lit `true` et `false` comme des booléens JSON. Il exige des virgules comme séparateur et interprète toute cellule d’apparence numérique comme un nombre : un identifiant de 16 chiffres ou plus perd donc ses derniers chiffres. Les codes avec des zéros initiaux restent du texte dans les deux applications."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-json",
+    "formats/csv",
+    "formats/json"
+  ]
+}

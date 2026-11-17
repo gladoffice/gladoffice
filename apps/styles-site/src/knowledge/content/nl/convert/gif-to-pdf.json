@@ -1,0 +1,65 @@
+{
+  "title": "GIF gratis naar PDF omzetten, zonder upload | GladOffice",
+  "description": "Zet GIF-beelden, grafieken en oude scans op je apparaat in een PDF. Eén pagina per GIF; animatie wordt één stilstaand beeld. Gratis, zonder upload of account.",
+  "h1": "GIF naar PDF omzetten",
+  "lead": "Maak een PDF van GIF-bestanden, zoals eenvoudige grafieken, logo's of oude gescande pagina's.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom GIF naar PDF omzetten",
+    "text": "GIF is een van de oudste webafbeeldingsformaten. Oudere scanners, faxsoftware en websites maken het nog steeds. Een PDF is makkelijker af te drukken, bij te voegen en met andere documenten te archiveren."
+  },
+  "steps": [
+    {
+      "title": "Open Bestanden combineren",
+      "text": "Druk op **PDF openen** op deze pagina en kies Start › Bestanden combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Verwijder de geopende PDF uit de lijst als je die niet wilt meenemen."
+    },
+    {
+      "title": "Voeg de GIF-bestanden toe",
+      "text": "Druk op **Bestanden toevoegen…** of sleep de `.gif`-bestanden naar het dialoogvenster en zet ze in de juiste volgorde."
+    },
+    {
+      "title": "Maken en opslaan",
+      "text": "Kies de paginagrootte bij Afbeeldingen, druk op **PDF maken** en kies Bestand › Opslaan in het nieuwe tabblad."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pixels en kleuren van de afbeelding zonder JPEG-compressie, zodat egale kleuren en scherpe randen netjes blijven."
+    },
+    {
+      "text": "De volledige pixelafmetingen van elke GIF."
+    },
+    {
+      "text": "De bestandsvolgorde, elk op een eigen pagina."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een geanimeerde GIF wordt één stilstaande pagina. De andere frames worden niet opgenomen."
+    },
+    {
+      "text": "Een kleine GIF geeft met **Aan afbeelding aanpassen** een kleine pagina, omdat de pagina met 96 pixels per inch rekent. Kies A4 of Letter om de afbeelding op papierformaat te schalen."
+    },
+    {
+      "text": "Een kleine GIF opschalen naar A4 of Letter maakt de pixels groter en kan daardoor blokkerig afdrukken."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik elk GIF-frame op een eigen pagina zetten?",
+      "a": "Niet in één stap: alleen het eerste frame komt in de PDF. De [app Afbeelding](apps/image) opent elk frame van een geanimeerde GIF als laag. Bestand › Frames exporteren… slaat ze op als PNG-bestanden in een ZIP. Pak de ZIP uit en voeg die PNG-bestanden toe aan een PDF."
+    },
+    {
+      "q": "Kan ik een GIF toevoegen aan een bestaande PDF?",
+      "a": "Ja. Open de PDF, kies Pagina's › Invoegen, voeg de GIF toe en kies waar de pagina komt."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/webp-to-pdf",
+    "convert/bmp-to-pdf",
+    "formats/gif",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

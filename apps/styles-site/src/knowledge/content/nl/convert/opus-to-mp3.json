@@ -1,0 +1,71 @@
+{
+  "title": "OPUS gratis naar MP3 omzetten, zonder upload | GladOffice",
+  "description": "Zet .opus-spraakberichten en opnamen op je eigen apparaat om naar MP3. Gratis, zonder upload of account. Wat er gebeurt met 48 kHz, mono en de bestandsgrootte.",
+  "h1": "OPUS naar MP3 omzetten",
+  "lead": "Zet een `.opus`-spraakbericht of opname om naar een MP3 die je op elke computer, telefoon of autoradio kunt afspelen.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom OPUS naar MP3 omzetten",
+    "text": "Spraakberichten uit chatapps en sommige recorders worden opgeslagen als `.opus`. Veel mediaspelers, e-mailprogramma's en oudere apparaten spelen geen Opus af, terwijl MP3 bijna overal afspeelt."
+  },
+  "steps": [
+    {
+      "title": "Je OPUS-bestand openen",
+      "text": "Druk op **Audio openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.opus`-bestand."
+    },
+    {
+      "title": "Desgewenst bewerken",
+      "text": "Knip pauzes weg via Effecten › Stilte verwijderen of maak spraak duidelijker met Effecten › Ruisonderdrukking."
+    },
+    {
+      "title": "Opslaan als MP3",
+      "text": "Kies Bestand › Opslaan als, selecteer **MP3-audio (.mp3)** bij Opslaan als type en sla op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De volledige lengte van het bericht."
+    },
+    {
+      "text": "De frequentie van 48 kHz waarop Opus altijd wordt gedecodeerd."
+    },
+    {
+      "text": "Je bewerkingen, zoals verwijderde stilte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het geluid wordt gedecodeerd en opnieuw als MP3 op 192 kbit/s gecodeerd: een tweede stap met kwaliteitsverlies."
+    },
+    {
+      "text": "Een monospraakbericht wordt een stereo-MP3 met hetzelfde geluid in beide kanalen."
+    },
+    {
+      "text": "Spraakberichten worden vaak op een lage bitsnelheid gecodeerd, dus de MP3 op 192 kbit/s is meestal meerdere keren groter dan het `.opus`-bestand."
+    },
+    {
+      "text": "Tags in de `OpusTags`-header worden niet gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Als het bestand niet opent",
+      "paragraphs": [
+        "De Audio-app decodeert Opus met je browser. Als jouw browser dat niet kan, toont het tabblad \"Deze browser kan niet decoderen\" met de bestandsnaam; probeer een andere actuele browser. Een `.opus`-bestand is een Ogg-bestand, dus hetzelfde geldt voor een `.ogg`-bestand met Opus erin."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/aac-to-mp3",
+    "formats/opus",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Kan ik meerdere spraakberichten omzetten naar één MP3?",
+      "a": "Ja. Open het eerste, druk op Samenvoegen om elk volgend bericht aan het einde toe te voegen en sla daarna op als MP3."
+    }
+  ]
+}

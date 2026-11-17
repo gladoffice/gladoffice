@@ -1,0 +1,67 @@
+{
+  "title": "FLAC gratis en verliesvrij naar WAV omzetten | GladOffice",
+  "description": "Zet FLAC op je eigen apparaat om naar WAV zonder samples te verliezen. Kies 16- of 24-bits, behoud elk kanaal en de samplefrequentie. Gratis, zonder upload.",
+  "h1": "FLAC naar WAV omzetten",
+  "lead": "Pak FLAC uit tot gewone WAV voor een editor, sampler of cd-programma. Beide formaten zijn verliesvrij.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom FLAC naar WAV omzetten",
+    "text": "Sommige audio- en video-editors, samplers en hardwarematige spelers accepteren WAV maar geen FLAC. Omdat beide verliesvrij zijn, bevat een WAV uit FLAC exact hetzelfde geluid. Het bestand is alleen groter."
+  },
+  "steps": [
+    {
+      "title": "Open je FLAC-bestand",
+      "text": "Druk op **Audio openen** op deze pagina, kies Bestand › Openen… en selecteer het `.flac`-bestand."
+    },
+    {
+      "title": "Opslaan als WAV",
+      "text": "Kies Bestand › Opslaan als, selecteer **WAV-audio, 24-bits (.wav)** bij Opslaan als type en sla het bestand op. Kies **WAV-audio, 16-bits (.wav)** voor een 16-bits FLAC, zoals een cd-rip."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke sample zonder verlies als je de bitdiepte van de FLAC kiest."
+    },
+    {
+      "text": "De samplefrequentie, ook hoge frequenties zoals 96 kHz."
+    },
+    {
+      "text": "Elk kanaal, inclusief surround."
+    },
+    {
+      "text": "De volledige duur, sample voor sample."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De WAV is ongeveer tweemaal zo groot als de FLAC, vaak meer."
+    },
+    {
+      "text": "Tags en omslagafbeelding worden niet naar de WAV gekopieerd."
+    },
+    {
+      "text": "Je kiest de bitdiepte: de app Audio ziet niet of de FLAC 16- of 24-bits is."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke bitdiepte kies je?",
+      "paragraphs": [
+        "Een FLAC van cd is 16-bits. Studio- en hogeresolutiedownloads zijn meestal 24-bits. Weet je het niet zeker, kies **WAV-audio, 24-bits**. Dat bewaart ook een 16-bits FLAC zonder verlies, maar is anderhalf keer zo groot."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom is mijn 24-bits FLAC opgeslagen als 16-bits FLAC?",
+      "a": "Je browser decodeert FLAC zonder de bitdiepte te melden, dus Opslaan schrijft 16 bits. Gebruik Bestand › Opslaan als en **WAV-audio, 24-bits** om alle 24 bits te behouden."
+    }
+  ],
+  "related": [
+    "convert/wav-to-flac",
+    "convert/flac-to-mp3",
+    "convert/m4a-to-wav",
+    "formats/flac",
+    "formats/wav"
+  ]
+}

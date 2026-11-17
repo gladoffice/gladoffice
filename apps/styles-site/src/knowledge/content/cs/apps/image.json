@@ -1,0 +1,167 @@
+{
+  "title": "Editor obrázků s vrstvami zdarma v prohlížeči | GladOffice",
+  "description": "Upravuj fotografie s vrstvami, výběry, štětci, retuší a křivkami. Otevírá PSD, HEIC, TIFF a AVIF. Zdarma, bez nahrávání a účtu, funguje offline.",
+  "h1": "Upravuj fotografie a obrázky v prohlížeči, s vrstvami",
+  "lead": "Otevři fotografii, snímek obrazovky nebo soubor Photoshop, uprav jej pomocí vrstev, výběrů, štětců a retušovacích nástrojů a ulož jako PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP nebo ICO.",
+  "fan": [
+    "webp",
+    "png",
+    "jpg",
+    "psd",
+    "heic"
+  ],
+  "glance": [
+    {
+      "label": "Ukládá jako PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` a soubory RAW z fotoaparátů (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) se otevřou a Uložit zapíše PNG vedle originálu."
+    },
+    {
+      "label": "Kvalita",
+      "text": "Uložit jako JPEG, WebP nebo AVIF požádá o kvalitu od 1 do 100 a ukáže výslednou velikost souboru. Začíná na 90, u AVIF na 60."
+    },
+    {
+      "label": "Největší obrázek",
+      "text": "4096 px na delší straně. Větší obrázek se při otevření zmenší."
+    },
+    {
+      "label": "Nový obrázek",
+      "text": "Bílý, 1200 × 800 px."
+    },
+    {
+      "label": "Také uvnitř dalších aplikací",
+      "text": "**Upravit obrázek** u obrázku v aplikacích Dokument, Tabulka, Prezentace, Návrh, Web a aplikace a PDF otevře stejný editor."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Vrstvy, masky a režimy prolnutí",
+      "text": "Přidávej, duplikuj, přeuspořádávej, skrývej a slučuj vrstvy, každou s vlastním krytím. Vrstvy mohou mít masky, 16 režimů prolnutí, skupiny a vrstvy úprav."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Výběry",
+      "text": "Obdélník, elipsa, laso, mnohoúhelníkové laso, magnetické laso, výběr podle barvy, rychlý výběr a Výběr › Vybrat objekt. Nástroj Pero kreslí cestu, která se změní na výběr, výplň nebo tah. Shift přidává do výběru, Alt odebírá."
+    },
+    {
+      "glyph": "brush",
+      "title": "Štětce a malovací nástroje",
+      "text": "Štětec, guma, rozmazání, plechovka barvy, přechod, tvary, rozostření, zostření, zesvětlení a ztmavení. Tlak pera mění velikost štětce."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Retušuj a odstraňuj objekty",
+      "text": "Klonovací razítko, retušovací štětec, bodový retušovací štětec, Záplata a Výplň podle obsahu. Obkresli objekt a vyplní se ze zbytku obrázku."
+    },
+    {
+      "glyph": "crop",
+      "title": "Ořez, transformace a deformace",
+      "text": "Ořízni na volný nebo pevný poměr stran a narovnej až o 45°. Překlop, otoč o 90°, změň měřítko nebo tažením čtyř rohů změň perspektivu. Deformace mřížkou ohýbá obrázek pomocí bodů a Filtr › Zkapalnění jej posouvá, víří, smršťuje a nafukuje."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Barevné úpravy",
+      "text": "Nabídka Obrázek obsahuje Jas a kontrast, Odstín a sytost, Křivky, Úrovně, Vyvážení barev, Černobíle, Práh, Mapa přechodu, Invertovat barvy a Odbarvit, s živým náhledem. Většina funguje i jako vrstvy úprav, které lze později měnit. Nabídka Filtr přidává Gaussovské rozostření, Doostřit, Přidat šum, Redukovat šum a Pixelizovat."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Odstraň pozadí",
+      "text": "Obrázek › Odstranit pozadí vyřízne objekt na tvém zařízení. Barvy si zachovají plné rozlišení."
+    },
+    {
+      "glyph": "type",
+      "title": "Text",
+      "text": "Klikni a piš libovolným písmem ze seznamu, v libovolné velikosti a barvě, tučně či běžně, vodorovně nebo shora dolů, s obrysem a stínem. Text vytvoří vlastní vrstvu."
+    },
+    {
+      "glyph": "file-image",
+      "title": "Soubory Photoshop s vrstvami",
+      "text": "PSD se otevře s vrstvami, skupinami, maskami a režimy prolnutí a stejně se uloží zpět, včetně sloučeného obrázku."
+    },
+    {
+      "glyph": "images",
+      "title": "Knihovna obrázků",
+      "text": "Soubor › Otevřít z knihovny obrázků hledá v knihovně GladOffice podle tématu, stylu nebo barvy a otevře obrázek na nové kartě. Obrázek › Vložit z knihovny obrázků jej přidá jako novou vrstvu."
+    },
+    {
+      "glyph": "history",
+      "title": "Panel Historie",
+      "text": "Každá změna je pojmenovaný krok a uchovává se posledních 100. Kliknutím na krok se k němu vrátíš."
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Velikost a kvalita obrázku",
+      "text": "Obrázek › Velikost obrázku… nastavuje šířku a výšku v pixelech nebo procentech, s volbou Zachovat poměr stran, a mění velikost všech vrstev v jednom kroku."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ukládání a export",
+      "list": [
+        {
+          "text": "[PNG](formats/png) zachovává průhlednost a nic neztrácí."
+        },
+        {
+          "text": "[JPEG](formats/jpg) se zapisuje na bílém pozadí, protože nemá průhlednost, v kvalitě zvolené v Uložit jako."
+        },
+        {
+          "text": "[AVIF](formats/avif) se v každém prohlížeči zapisuje vlastním kodérem GladOffice, [WebP](formats/webp) kodérem prohlížeče."
+        },
+        {
+          "text": "Každý formát kromě [PSD](formats/psd) ukládá obrázek tak, jak jej vidíš, se sloučenými vrstvami."
+        },
+        {
+          "text": "[GIF](formats/gif) mění každou viditelnou vrstvu na snímek opakující se animace, zdola nahoru, po 100 ms. Soubor › Exportovat snímky… uloží každou vrstvu jako PNG do jednoho ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) se zapisuje bez komprese, takže soubory jsou velké."
+        },
+        {
+          "text": "[ICO](formats/ico) obsahuje obrázek ve velikostech 16, 32, 48 a 256 px, vždy přizpůsobený do čtverce. [BMP](formats/bmp) je 32bitový a nekomprimovaný. TGA je 32bitový, nebo 24bitový bez průhlednosti, s kompresí opakujících se hodnot."
+        }
+      ]
+    },
+    {
+      "h2": "Podpora prohlížečů",
+      "list": [
+        {
+          "text": "HEIC se otevře v Safari a v Chrome nebo Edge na Windows či macOS. Firefox a většina prohlížečů na Linux jej neotevřou."
+        },
+        {
+          "text": "WebP se zapisuje kodérem prohlížeče, který mají Chrome, Edge a Firefox. Safari jej nemá, takže soubor obsahuje data PNG pod názvem `.webp`."
+        },
+        {
+          "text": "JPEG XL se otevře jen tam, kde jej prohlížeč dekóduje, což dnes znamená Safari."
+        }
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "Editor pracuje s 8 bity na barevný kanál. 16bitový PNG, TIFF nebo PSD se otevře s 8 bity."
+        },
+        {
+          "text": "Změněný obrázek se uloží jen se svými pixely. Údaje fotoaparátu, poloha a barevné profily se nezapisují. Nezměněný obrázek se uloží stejně jako původní soubor."
+        },
+        {
+          "text": "Animovaný WebP, PNG nebo AVIF se otevře jako první snímek. Animovaný GIF se otevře se všemi snímky, ale jejich časování se nezachová."
+        },
+        {
+          "text": "Soubor RAW z fotoaparátu se otevře jako náhledový obrázek uložený fotoaparátem, nikoli jako úplná data RAW, a editor to oznámí."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Otevírání obrázků OpenEXR a Radiance HDR se připravuje.",
+      "coming": true
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/svg"
+  ]
+}

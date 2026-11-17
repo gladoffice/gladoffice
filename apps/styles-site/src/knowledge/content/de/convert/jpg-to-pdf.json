@@ -1,0 +1,68 @@
+{
+  "title": "JPG kostenlos ohne Qualitätsverlust in PDF umwandeln | GladOffice",
+  "description": "Fasse JPG-Fotos auf deinem Gerät in einem PDF zusammen. Unverändert, eines pro Seite, in Bildgröße oder auf A4 oder Letter. Kostenlos, ohne Upload.",
+  "h1": "JPG in PDF umwandeln",
+  "lead": "Fasse ein oder mehrere JPG-Fotos in einem PDF zusammen, ein Foto pro Seite. Sie werden nicht erneut komprimiert.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum JPG in PDF umwandeln",
+    "text": "Formulare, Büros und Schulen verlangen oft ein PDF statt vieler Fotos, etwa für Belege, fotografierte Unterschriften, Ausweise oder Hausaufgaben. PDF hält Seiten in Reihenfolge und öffnet sich überall gleich."
+  },
+  "steps": [
+    {
+      "title": "Dateien kombinieren öffnen",
+      "text": "Klicke hier auf **PDF öffnen** und wähle Start › Dateien kombinieren. Der Dialog öffnet sich. Ein bereits geöffnetes PDF steht in der ersten Zeile; entferne es mit seiner Schaltfläche Entfernen, falls du es nicht brauchst."
+    },
+    {
+      "title": "Fotos hinzufügen",
+      "text": "Klicke auf **Dateien hinzufügen…** oder ziehe `.jpg`-Dateien auf den Dialog. Ordne die Zeilen durch Ziehen oder mit Alt+Up und Alt+Down."
+    },
+    {
+      "title": "Seitengröße wählen",
+      "text": "Wähle unter Bilder **An Bild anpassen**, **A4** oder **Letter**. Für A4 und Letter kannst du den Rand in Millimetern einstellen."
+    },
+    {
+      "title": "Erstellen und speichern",
+      "text": "Klicke auf **PDF erstellen**. Das neue PDF öffnet sich in einem neuen Tab; wähle Datei › Speichern."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die JPG-Daten selbst: Jedes Foto wird unverändert ins PDF eingefügt, ohne erneute Kompression und Qualitätsverlust."
+    },
+    {
+      "text": "Die vollständige Pixelgröße jedes Fotos."
+    },
+    {
+      "text": "Die Reihenfolge der Dialogzeilen, ein Foto pro Seite."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bei **An Bild anpassen** entspricht jede Seite der Fotogröße mit dessen gespeicherter Auflösung oder sonst 96 Pixeln pro Zoll. Ein 3000 Pixel breites Foto ohne Auflösungsangabe ergibt eine Seite von mehr als 30 Zoll Breite."
+    },
+    {
+      "text": "Bei **A4** oder **Letter** wird das Foto innerhalb des Rands eingepasst und zentriert. Breitere als hohe Fotos erhalten eine Querformatseite."
+    },
+    {
+      "text": "Das PDF enthält nur Bilder, keinen Text. Konvertieren › Text erkennen macht fotografierte Dokumente durchsuchbar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere Wege zum Hinzufügen von Fotos",
+      "paragraphs": [
+        "Ziehe auf der GladOffice-Startseite Fotos auf die Karte **PDF**, um in einem Schritt ein neues PDF mit Standardoptionen zu öffnen: jede Seite in Fotogröße.",
+        "Öffne zum Ergänzen eines vorhandenen PDF dieses und wähle Seiten › Einfügen. Neue Seiten kommen nach deiner Wahl an den Anfang, ans Ende oder vor beziehungsweise nach eine Seite."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/heic-to-jpg",
+    "convert/pdf-to-jpg",
+    "convert/webp-to-pdf",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

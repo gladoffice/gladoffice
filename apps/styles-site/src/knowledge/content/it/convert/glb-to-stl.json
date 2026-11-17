@@ -1,0 +1,79 @@
+{
+  "title": "Converti GLB in STL gratis per stampa 3D | GladOffice",
+  "description": "Converti GLB o glTF in STL binario per il tuo slicer. Tutte le mesh unite in posizione. Gratis, sul dispositivo, senza account. Controlla la scala.",
+  "h1": "Converti GLB in STL",
+  "lead": "Ottieni un STL stampabile da un modello GLB che hai trovato o creato.",
+  "app": "model",
+  "why": {
+    "h2": "Perché convertire GLB in STL",
+    "text": "Molti modelli online e delle app 3D sono in GLB. Gli slicer per stampanti 3D leggono STL, un semplice elenco di triangoli, quindi converti il modello prima di stamparlo."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo GLB",
+      "text": "Premi **Apri Modello 3D** su questa pagina, poi scegli il file `.glb` o un `.gltf` autonomo. Controlla la riga delle dimensioni: quei numeri saranno millimetri nello slicer."
+    },
+    {
+      "title": "Salva come STL",
+      "text": "Scegli File › Salva con nome, seleziona **Modello 3D STL (.stl)** in Tipo file e scegli dove salvare."
+    },
+    {
+      "title": "Ridimensionalo nello slicer",
+      "text": "Apri l'STL nello slicer e ridimensionalo se è troppo piccolo o troppo grande."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni triangolo di ogni mesh, nella posizione assegnata dall'albero dei nodi del modello."
+    },
+    {
+      "text": "La forma esatta: le coordinate vengono scritte così come sono."
+    },
+    {
+      "text": "Una normale per ogni triangolo, calcolata dai suoi vertici."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Materiali, texture e colori vengono omessi: STL contiene solo triangoli."
+    },
+    {
+      "text": "Tutte le mesh vengono unite in un solo STL binario; nomi e parti scompaiono."
+    },
+    {
+      "text": "glTF misura in metri e gli slicer leggono STL in millimetri, quindi un modello di 0,2 m arriva come 0,2 mm. Moltiplica la scala per 1.000 nello slicer."
+    },
+    {
+      "text": "Le animazioni non vengono salvate e linee e punti vengono omessi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Prima di stampare",
+      "paragraphs": [
+        "I modelli per schermo spesso non sono solidi chiusi: hanno fori, bordi aperti o facce corrette solo da un lato. L'app Modello 3D non controlla né ripara la mesh. Lo slicer solitamente segnala questi problemi e molti slicer possono ripararli."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso conservare i colori per una stampante multicolore?",
+      "a": "No. STL non ha colori e l'app scrive un semplice STL binario. Formati come 3MF contengono colori, ma l'app Modello 3D non li scrive."
+    },
+    {
+      "q": "Il mio GLB dice che serve un decodificatore. Cosa posso fare?",
+      "a": "È compresso con Draco, meshopt o KTX2, che l'app Modello 3D non legge. Esportalo di nuovo senza compressione dal programma che l'ha creato."
+    },
+    {
+      "q": "Un modello animato viene stampato in una posa?",
+      "a": "L'STL riceve il modello come appare nel visualizzatore, cioè nella posa senza animazione. Non puoi scegliere un altro fotogramma dell'animazione."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/glb",
+    "formats/stl"
+  ]
+}

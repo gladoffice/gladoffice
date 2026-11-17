@@ -1,0 +1,78 @@
+{
+  "title": "Ubah JSON ke Excel XLSX gratis di browser | GladOffice",
+  "description": "Buka daftar rekaman JSON sebagai spreadsheet dan simpan sebagai buku kerja Excel. Header dari kunci, angka bertipe angka. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah JSON ke XLSX",
+  "lead": "Buka larik rekaman JSON sebagai lembar, periksa, lalu simpan sebagai buku kerja Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa mengubah JSON ke XLSX",
+    "text": "Data dari API atau ekspor aplikasi sering berupa JSON, yang sulit dibaca pengguna Excel. Sebagai buku kerja, setiap rekaman menjadi baris yang bisa diurutkan, difilter, dan dibuat grafik."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas JSON kamu",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.json`. Berkas JSON dibuka di Kode & Teks dahulu."
+    },
+    {
+      "title": "Buka sebagai lembar",
+      "text": "Pilih Berkas › Buka dengan › Spreadsheet. Rekaman muncul sebagai tabel dengan baris header. GladOffice mengingat pilihan itu untuk berkas JSON."
+    },
+    {
+      "title": "Simpan sebagai XLSX",
+      "text": "Pilih Berkas › Simpan Sebagai… lalu pilih **Buku Kerja Excel (.xlsx)** dalam daftar Simpan sebagai tipe."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu baris per rekaman, dengan baris header berisi setiap kunci sesuai urutan kemunculan pertamanya."
+    },
+    {
+      "text": "Angka sebagai angka, serta `true` dan `false` sebagai TRUE dan FALSE."
+    },
+    {
+      "text": "Kode dengan nol di awal, yang tetap berupa teks."
+    },
+    {
+      "text": "Larik berisi larik, baris demi baris apa adanya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Objek dan daftar bersarang masuk ke satu sel sebagai teks JSON."
+    },
+    {
+      "text": "`null` dan kunci yang tidak ada menjadi sel kosong."
+    },
+    {
+      "text": "Lembar diberi nama sesuai berkas, dipotong hingga 31 karakter yang diperbolehkan nama lembar."
+    },
+    {
+      "text": "Tanggal dan teks lain tetap berupa sel teks seperti tertulis, misalnya `2024-01-02`. Hanya angka sederhana yang menjadi sel angka."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON yang terbuka sebagai lembar",
+      "paragraphs": [
+        "Larik objek, larik berisi larik, atau objek dengan daftar `rows` (atau hanya satu daftar) menjadi satu lembar. JSON lain, seperti berkas pengaturan, daftar kosong, atau daftar nilai sederhana, tidak terbuka di aplikasi Spreadsheet dan menampilkan \"JSON ini bukan tabel.\" Berkas tetap terbuka di Kode & Teks."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengedit data dan menyimpannya kembali sebagai JSON?",
+      "a": "Ya. Selama tab menampilkan `.json` sebagai lembar, Simpan menulisnya sebagai JSON lagi: larik objek dengan kunci dari baris pertama."
+    },
+    {
+      "q": "Bagaimana agar JSON terbuka di Kode & Teks lagi?",
+      "a": "Pilih Berkas › Buka dengan › Kode & Teks. GladOffice mengingat pilihan terakhir untuk setiap format."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

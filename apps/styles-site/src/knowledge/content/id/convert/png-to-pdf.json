@@ -1,0 +1,68 @@
+{
+  "title": "Ubah PNG ke PDF gratis, lossless, di browser | GladOffice",
+  "description": "Jadikan tangkapan layar, pindai, dan diagram PNG satu PDF di perangkatmu tanpa buram JPEG. Satu gambar per halaman, sesuai gambar atau A4/Letter. Gratis.",
+  "h1": "Ubah PNG ke PDF",
+  "lead": "Kumpulkan tangkapan layar, diagram, atau halaman pindai PNG menjadi satu PDF. Gambar tetap lossless.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa mengubah PNG ke PDF",
+    "text": "PNG adalah format umum tangkapan layar, diagram, dan halaman yang disimpan aplikasi pemindai. Mengirim sepuluh PNG merepotkan; satu PDF menjaga urutan, dicetak baik, dan diterima di tempat pengunggahan dokumen."
+  },
+  "steps": [
+    {
+      "title": "Buka Gabungkan berkas",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih Beranda › Gabungkan berkas. Dialog Gabungkan berkas menjadi PDF terbuka. Hapus PDF yang sedang terbuka dari daftar jika tidak diinginkan dalam berkas baru."
+    },
+    {
+      "title": "Tambahkan berkas PNG",
+      "text": "Tekan **Tambahkan berkas…** atau jatuhkan berkas `.png` ke dialog, lalu seret baris sesuai urutan."
+    },
+    {
+      "title": "Pilih ukuran halaman",
+      "text": "Pada Gambar, pilih **Sesuaikan dengan gambar**, **A4**, atau **Letter**, serta margin untuk A4 dan Letter."
+    },
+    {
+      "title": "Buat dan simpan",
+      "text": "Tekan **Buat PDF**. PDF terbuka di tab baru; pilih Berkas › Simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel: gambar disimpan dari pikselnya tanpa kompresi JPEG, sehingga teks dan garis tangkapan layar tetap tajam."
+    },
+    {
+      "text": "Ukuran piksel penuh setiap gambar."
+    },
+    {
+      "text": "Urutan daftar, satu halaman per gambar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Dengan **Sesuaikan dengan gambar**, ukuran halaman dihitung 96 piksel per inci. Resolusi yang disimpan dalam PNG tidak dibaca."
+    },
+    {
+      "text": "Dengan **A4** atau **Letter**, gambar lebar mendapat halaman lanskap dan diskalakan agar muat di dalam margin."
+    },
+    {
+      "text": "PDF berisi gambar lossless besar bisa berukuran besar. Beranda › Kompres menyampel ulang gambar ke 300, 150, atau 96 dpi jika memerlukan berkas lebih kecil."
+    },
+    {
+      "text": "Teks tangkapan layar adalah bagian gambar. Konversi › Kenali teks menambahkan lapisan yang bisa dicari."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-png",
+    "convert/webp-to-pdf",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya menambahkan halaman PNG ke PDF yang sudah ada?",
+      "a": "Ya. Buka PDF, pilih Halaman › Sisipkan, tambahkan PNG, lalu pilih lokasinya. Kamu juga bisa menekan + di antara dua thumbnail halaman."
+    }
+  ]
+}

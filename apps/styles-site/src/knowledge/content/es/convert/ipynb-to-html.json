@@ -1,0 +1,84 @@
+{
+  "title": "Convertir IPYNB a HTML gratis, sin Jupyter | GladOffice",
+  "description": "Convierte un cuaderno Jupyter en una página HTML para cualquier navegador, con gráficos y tablas dentro. Sin Jupyter, Python, subidas ni cuenta.",
+  "h1": "Convertir IPYNB a HTML",
+  "lead": "Convierte un cuaderno Jupyter en una página web que cualquiera pueda abrir. Los gráficos se guardan dentro, por lo que es un solo archivo que puedes enviar.",
+  "app": "notebook",
+  "why": {
+    "h2": "Por qué convertir un cuaderno a HTML",
+    "text": "Para leer un `.ipynb`, hace falta Jupyter u otro programa de cuadernos. Una página HTML se abre en cualquier navegador, ordenador o teléfono y muestra el texto, el código y los resultados en el mismo orden."
+  },
+  "steps": [
+    {
+      "title": "Elige tu cuaderno",
+      "text": "Pulsa **Abrir Cuaderno** en esta página y selecciona el archivo `.ipynb`. También puedes soltarlo en la ventana de GladOffice en cualquier momento."
+    },
+    {
+      "title": "Guarda como página web",
+      "text": "Elige Archivo › Guardar como y **Página web (.html)** en la lista Tipo."
+    },
+    {
+      "title": "Elige dónde guardarla",
+      "text": "La página recibe el nombre del cuaderno. El cuaderno no se modifica y su pestaña permanece abierta."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las celdas en orden, con las etiquetas `In [n]:` y `Out[n]:`."
+    },
+    {
+      "text": "Las celdas Markdown como texto con formato, con sus imágenes adjuntas."
+    },
+    {
+      "text": "El código coloreado para cuadernos Python, JavaScript y TypeScript."
+    },
+    {
+      "text": "Las salidas PNG, JPEG, GIF y SVG, almacenadas dentro de la página."
+    },
+    {
+      "text": "Las salidas HTML, como tablas de datos, saneadas y colocadas en la página."
+    },
+    {
+      "text": "Las trazas de error con sus colores de terminal."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Los widgets interactivos y las salidas JavaScript no funcionan. Solo aparece su representación de texto sin formato, si la tienen."
+    },
+    {
+      "text": "La página no ejecuta scripts ni carga nada de otros sitios. Se omiten las imágenes que las celdas Markdown enlazan desde la web."
+    },
+    {
+      "text": "Las fórmulas LaTeX aparecen como código fuente."
+    },
+    {
+      "text": "La página tiene su propio aspecto claro, independientemente del tema de GladOffice. En una pantalla estrecha, las etiquetas se colocan encima del código."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Un archivo, seguro de enviar",
+      "paragraphs": [
+        "La página lleva sus imágenes como datos dentro del HTML, por lo que no necesita una carpeta de imágenes al lado. También contiene una política de contenido que prohíbe scripts y peticiones externas. Quien la recibe ve los resultados sin ejecutar nada."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿El HTML mostrará las salidas si el cuaderno nunca se ejecutó?",
+      "a": "No. El conversor no ejecuta código, así que una celda sin salidas guardadas no las tendrá en la página. Ejecuta el cuaderno y guárdalo antes en Jupyter si necesitas los resultados."
+    },
+    {
+      "q": "¿Puedo ocultar el código en el HTML?",
+      "a": "Por ahora no. La página siempre muestra las celdas de código con sus salidas."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-pdf",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/html",
+    "apps/notebook"
+  ]
+}

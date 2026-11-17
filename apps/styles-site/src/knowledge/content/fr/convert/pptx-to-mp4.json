@@ -1,0 +1,78 @@
+{
+  "title": "Convertir PowerPoint en vidéo MP4 gratuitement | GladOffice",
+  "description": "Transformez un PPTX en vidéo MP4 ou WebM dans votre navigateur, avec animations et transitions, en 720p ou 1080p. Gratuit, sans envoi. Étapes et limites.",
+  "h1": "Convertir PowerPoint en vidéo MP4",
+  "lead": "Créez une vidéo de votre présentation jouant animations et transitions comme le diaporama.",
+  "app": "slides",
+  "why": {
+    "h2": "Pourquoi transformer une présentation en vidéo",
+    "text": "Une vidéo se lit seule sur téléphone, téléviseur ou site vidéo, sans logiciel de présentation. Elle sert aux boucles sur bornes, publications, supports de cours et exposés partagés après l’événement."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre présentation",
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le fichier. Réglez d’abord les durées si certaines diapositives doivent rester plus longtemps."
+    },
+    {
+      "title": "Choisissez Vidéo",
+      "text": "Choisissez Fichier › Exporter la création, puis **Vidéo**. Choisissez MP4 ou WebM, 720p ou 1080p, 30 ou 60 images/s et 3, 5, 8 ou 10 secondes par diapositive."
+    },
+    {
+      "title": "Exportez",
+      "text": "La boîte indique durée et nombre d’images. Appuyez sur **Exporter** : le bouton devient une barre de progression avec Annuler. Choisissez ensuite l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animations, apparitions successives et transitions comme dans le diaporama. Une diapositive ayant sa propre durée la garde ; les autres utilisent la durée choisie, prolongée si leurs animations l’exigent."
+    },
+    {
+      "text": "Les clips vidéo des diapositives jouent leurs images si le navigateur sait les décoder."
+    },
+    {
+      "text": "Les proportions : une présentation 16:9 en 1080p donne 1920 × 1080."
+    },
+    {
+      "text": "La même présentation produit toujours les mêmes images."
+    }
+  ],
+  "changes": [
+    {
+      "text": "La vidéo n’a pas encore de son : aucune piste audio n’est écrite, et l’avis le signale si la présentation contient des clips."
+    },
+    {
+      "text": "Les diapositives masquées sont ignorées."
+    },
+    {
+      "text": "Morphose devient un fondu et les rotations 3D sont dessinées à plat ; l’avis les signale."
+    },
+    {
+      "text": "Si le navigateur ne peut pas écrire MP4, il écrit WebM et vous le signale."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quels navigateurs exportent de la vidéo",
+      "paragraphs": [
+        "Chrome, Edge, Firefox sur ordinateur et Safari 26 utilisent WebCodecs pour encoder plus vite que le temps réel. Les autres enregistrent en temps réel via MediaRecorder, comme l’indique la progression. Si aucune méthode n’est possible, le navigateur signale qu’il ne peut pas exporter. Aucun encodeur n’est téléchargé : celui du navigateur est utilisé."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MP4 ou WebM ?",
+      "a": "MP4 H.264 se lit presque partout, y compris sur téléphone et sites vidéo. WebM est un format ouvert bien lu par les navigateurs. MP4 est sélectionné initialement."
+    },
+    {
+      "q": "La réduction des mouvements modifie-t-elle la vidéo ?",
+      "a": "Non. La vidéo contient toujours tous les mouvements, quel que soit votre réglage, car leur gestion revient au lecteur du destinataire."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-gif",
+    "convert/pptx-to-html",
+    "convert/pptx-to-pdf",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

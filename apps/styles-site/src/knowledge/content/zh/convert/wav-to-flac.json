@@ -1,0 +1,67 @@
+{
+  "title": "免费无损将WAV转为FLAC，无需上传 | GladOffice",
+  "description": "在自己的设备上将WAV压缩为无损FLAC，大小约减半，保留每个采样。支持16或24位、最多8声道。免费，无需上传或账号。",
+  "h1": "将WAV转为FLAC",
+  "lead": "将WAV录音缩小至约一半大小，不丢失任何采样。",
+  "app": "audio",
+  "why": {
+    "h2": "为什么要将WAV转为FLAC",
+    "text": "FLAC以大约一半空间存储与WAV完全相同的采样，还能容纳标签和封面。它是无损保存录音和音乐收藏的常用格式。"
+  },
+  "steps": [
+    {
+      "title": "打开WAV文件",
+      "text": "点击本页的**打开音频**，然后选择文件 › 打开…并选取`.wav`文件。"
+    },
+    {
+      "title": "另存为FLAC",
+      "text": "选择文件 › 另存为，在保存类型中选择**FLAC音频，16位（.flac）**，然后保存。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "精确保留16位或24位WAV的每个采样。"
+    },
+    {
+      "text": "位深：16位WAV生成16位FLAC，24位WAV生成24位FLAC。"
+    },
+    {
+      "text": "任何采样率都保留。"
+    },
+    {
+      "text": "每个声道，最多八个。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "32位或浮点WAV写为24位FLAC，这是编码器支持的最高位深。超出满刻度的声音会削波。"
+    },
+    {
+      "text": "8位WAV写为16位FLAC。"
+    },
+    {
+      "text": "FLAC不含标签或封面；唯一的元数据块是`STREAMINFO`，包含声音的MD5校验和。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "FLAC编码器",
+      "paragraphs": [
+        "编码器由GladOffice自行提供：为每个块尝试固定预测器、LPC预测器和Rice编码。解码文件会还原相同采样。编码器在后台工作线程中运行，仅在首次保存FLAC时加载。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "FLAC可以在所有地方播放吗？",
+      "a": "大多数音乐播放器和当前浏览器可以播放。部分旧设备和车载音响需要改用MP3。"
+    }
+  ]
+}

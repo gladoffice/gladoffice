@@ -1,0 +1,65 @@
+{
+  "title": "Convertir PPT a PPTX gratis, sin subir archivos | GladOffice",
+  "description": "Convierte PPT de PowerPoint 97-2003 a PPTX en tu navegador. Sin PowerPoint, subir archivos ni cuenta. Abre PPT y guarda como PPTX. Pasos y respuestas.",
+  "h1": "Convertir PPT a PPTX",
+  "lead": "Pasa una presentación de PowerPoint 97-2003 al formato actual. GladOffice abre PPT con su conversor integrado y lo guarda como PPTX.",
+  "app": "slides",
+  "why": {
+    "h2": "Por qué convertir PPT a PPTX",
+    "text": "PPTX es el formato de PowerPoint desde 2007. Es un estándar abierto que la mayoría de las aplicaciones de diapositivas leen bien, y PowerPoint nuevo solo abre PPT en modo de compatibilidad, sin sus funciones recientes."
+  },
+  "steps": [
+    {
+      "title": "Abre el PPT",
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir y selecciona el archivo. El conversor ofimático lo transforma en XML PowerPoint; la primera vez se descarga, unos 35 MB."
+    },
+    {
+      "title": "Guarda como PPTX",
+      "text": "Elige Archivo › Guardar como. En la lista Tipo, selecciona `.pptx`."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "Elige una carpeta y un nombre terminado en `.pptx`. La pestaña pasa a editar el archivo nuevo y los siguientes guardados mantienen PPTX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Lo que el conversor lee del PPT: es la importación PowerPoint de LibreOffice, compilada para el navegador."
+    },
+    {
+      "text": "Cada diapositiva que no edites se escribe en el PPTX tal como la creó el conversor, conservando patrones, diseños y objetos que el editor aún no puede editar."
+    },
+    {
+      "text": "El nombre de archivo: `deck.ppt` pasa a `deck.pptx`."
+    },
+    {
+      "text": "Tu `.ppt` original queda como estaba."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El conversor aún no enumera lo que no pudo conservar, así que recorre la presentación tras abrirla."
+    },
+    {
+      "text": "Si el editor importa algo de forma aproximada, la franja sobre las diapositivas lo indica y **Detalles** lo enumera por diapositiva."
+    },
+    {
+      "text": "Guardar como avisa de que el formato se convierte antes de confirmar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Conservar PPT",
+      "paragraphs": [
+        "No necesitas convertir para editar. Si el conversor también puede escribir PPT en tu dispositivo, la presentación sigue como PPT: la pestaña se llama `.ppt` y Guardar vuelve a escribir `.ppt`. Si solo puede leer PPT, se abre como copia `.pptx` nueva y el primer Guardar pregunta dónde ponerla."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pptx",
+    "convert/key-to-pptx",
+    "formats/ppt",
+    "formats/pptx"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "title": "XLSX kostenlos in XLS für alte Excel-Versionen | GladOffice",
+  "description": "Speichere Excel als Excel-97–2003-Datei (.xls) für alte Software, die kein .xlsx liest. Läuft im Browser über LibreOffice. Kostenlos, ohne Upload.",
+  "h1": "XLSX in XLS umwandeln",
+  "lead": "Speichere eine Arbeitsmappe im alten Excel-97–2003-Format für Programme und Systeme, die nur `.xls` akzeptieren. LibreOffice für das Web schreibt die Datei.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum XLSX in XLS umwandeln?",
+    "text": "Manche älteren Buchhaltungsprogramme, Uploadformulare und Maschinen lesen noch nur das binäre Format `.xls`, das Excel vor 2007 verwendete. Behalte für alles andere `.xlsx`: Es bietet mehr Zeilen und neuere Funktionen."
+  },
+  "steps": [
+    {
+      "title": "Deine Arbeitsmappe öffnen",
+      "text": "Drücke auf dieser Seite **Tabellenkalkulation öffnen**, wähle Datei › Öffnen… oder ziehe die `.xlsx`-Datei in das Fenster."
+    },
+    {
+      "title": "XLS unter Speichern unter wählen",
+      "text": "Wähle Datei › Speichern unter…. Wähle in der Liste **Dateityp** Excel-97–2003-Arbeitsmappe (.xls)."
+    },
+    {
+      "title": "Die Datei speichern",
+      "text": "Wähle den Speicherort. Beim ersten Mal wird der Konverter heruntergeladen (etwa 35 MB). Der Tab arbeitet anschließend mit der `.xls`, und Speichern schreibt weiterhin `.xls`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedes Blatt mit seinen Werten und Formeln in einer echten Excel-97-Datei, die sich wieder öffnen lässt."
+    },
+    {
+      "text": "Zellformatierung, von LibreOffice in das alte Format geschrieben."
+    },
+    {
+      "text": "Die ursprüngliche `.xlsx`, die unverändert bleibt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ein `.xls`-Blatt enthält höchstens 65.536 Zeilen und 256 Spalten. Darüber hinausgehende Daten passen nicht hinein."
+    },
+    {
+      "text": "In Excel 2007 und später hinzugefügte Funktionen wie dynamische Arrays funktionieren nicht in alten Excel-Versionen."
+    },
+    {
+      "text": "Manche Formatierungen können sich ändern; der Dialog Speichern unter weist darauf hin, dass der Dokumentkonverter dieses Format schreibt."
+    },
+    {
+      "text": "Der Konverter listet noch nicht auf, was er nicht übernehmen konnte."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Warum fehlt XLS in der Liste Speichern unter?",
+      "a": "Die App bietet `.xls` nur an, wenn der Dokumentkonverter es auf dieser Seite schreiben kann. Während die Arbeitsmappe öffnet, fragt sie den Konverter bis zu 5 Sekunden lang ab."
+    }
+  ]
+}

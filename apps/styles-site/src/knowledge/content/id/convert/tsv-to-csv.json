@@ -1,0 +1,63 @@
+{
+  "title": "Konversi TSV ke CSV gratis tanpa unggah | GladOffice",
+  "description": "Ubah berkas berpemisah tab ke CSV berpemisah koma di browser. Kolom berkoma diberi tanda kutip dengan benar, hasil UTF-8. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi TSV ke CSV",
+  "lead": "Ubah tab di antara kolom menjadi koma, dengan tanda kutip yang diperlukan CSV.",
+  "app": "sheet",
+  "why": {
+    "h2": "Alasan mengonversi TSV ke CSV",
+    "text": "Banyak formulir impor hanya menerima `.csv`. Mengganti tab dengan koma secara manual merusak kolom yang sudah berisi koma, seperti alamat atau angka dengan pemisah ribuan. Konversi yang benar mengapit kolom tersebut dengan tanda kutip."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas TSV",
+      "text": "Tekan **Buka Spreadsheet** di halaman ini, lalu pilih Berkas › Buka… atau jatuhkan berkas `.tsv` ke jendela. `.tsv` selalu dibuka dengan tab sebagai pemisah."
+    },
+    {
+      "title": "Ekspor CSV",
+      "text": "Pilih Berkas › Ekspor CSV… lalu pilih lokasi untuk menyimpan `<name>.csv`. `.tsv` tetap terbuka dan tidak berubah."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap baris dan kolom, dalam urutan yang sama."
+    },
+    {
+      "text": "Kolom yang berisi koma, tanda kutip, atau pergantian baris kini diapit tanda kutip agar tetap menjadi satu kolom."
+    },
+    {
+      "text": "Nol di awal dan ID panjang, yang dibaca sebagai teks."
+    },
+    {
+      "text": "Set karakter apa pun: TSV dibaca dalam pengodeannya sendiri dan CSV ditulis sebagai UTF-8 dengan penanda urutan byte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tab di antara kolom menjadi koma."
+    },
+    {
+      "text": "Baris diakhiri dengan akhir baris Windows (CRLF), apa pun yang digunakan TSV."
+    },
+    {
+      "text": "Nilai ditulis sesuai tampilan lembar: kolom yang kamu format, misalnya sebagai mata uang, diekspor dalam bentuk tersebut."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Berkas saya berupa .txt berpemisah tab. Bagaimana mengonversinya?",
+      "a": "Ubah namanya agar berakhiran `.tsv`, lalu buka. Berkas `.txt` dibuka di [Kode & Teks](apps/text) sebagai teks biasa, bukan tabel."
+    },
+    {
+      "q": "Bisakah saya membersihkan data sebelum konversi?",
+      "a": "Ya. Berkas ini adalah lembar biasa: urutkan, filter, gunakan Hapus Duplikat, atau edit sel, lalu ekspor. Menyimpan pada `.tsv` itu sendiri kembali menulis TSV."
+    }
+  ],
+  "related": [
+    "convert/csv-to-tsv",
+    "convert/tsv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/csv"
+  ]
+}

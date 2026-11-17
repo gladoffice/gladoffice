@@ -1,0 +1,85 @@
+{
+  "title": "Đổi MXL sang MusicXML miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển bản nhạc .mxl nén thành .musicxml thường trong trình duyệt. Xem nội dung được viết lại và cách lấy XML gốc nguyên vẹn.",
+  "h1": "Đổi MXL sang MusicXML",
+  "lead": "Chuyển bản nhạc `.mxl` nén thành `.musicxml` không nén. GladOffice đọc, cho kiểm tra hoặc sửa rồi ghi MusicXML 4.0.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi MXL sang MusicXML",
+    "text": "Một số chương trình, tập lệnh chỉ đọc MusicXML không nén. `.musicxml` thường còn mở được trong trình soạn thảo văn bản, so sánh từng dòng hoặc quản lý phiên bản."
+  },
+  "steps": [
+    {
+      "title": "Mở MXL",
+      "text": "Bấm **Mở Âm nhạc & Bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mxl`. Ứng dụng giải nén và đọc bản nhạc được nêu trong `container.xml`."
+    },
+    {
+      "title": "Kiểm tra báo cáo",
+      "text": "**Báo cáo chuyển đổi** liệt kê nội dung không chuyển được, như ngón bấm."
+    },
+    {
+      "title": "Xuất MusicXML",
+      "text": "Chọn Tệp › Xuất › MusicXML…. Tệp lưu với đuôi `.musicxml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi nốt, dấu lặng, bè, dấu nối, chùm nốt và nốt hoa mỹ."
+    },
+    {
+      "text": "Đoạn lặp, khung thay đổi, bước nhảy, sắc thái, dấu luyến, hoa mỹ, vê nốt, đường quãng tám, bàn đạp, chữ và mốc tập."
+    },
+    {
+      "text": "Lời ca cùng khổ, âm tiết và đường ngân."
+    },
+    {
+      "text": "Tiêu đề, tác giả và tên từng phần."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tệp được ghi lại thành MusicXML 4.0, không chép nguyên ra khỏi kho."
+    },
+    {
+      "text": "Bố trí trang, ngắt hệ khuông, hướng đuôi nốt, nhóm móc, phông, màu và khóa nhạc gốc không ghi lại."
+    },
+    {
+      "text": "Phần nhiều khuông như piano trở thành mỗi khuông một phần."
+    },
+    {
+      "text": "Nốt phím đen viết bằng dấu thăng nên Si giáng thành La thăng."
+    },
+    {
+      "text": "Ngón bấm, vuốt nốt và ký hiệu ứng dụng không lưu được bị bỏ."
+    },
+    {
+      "text": "Không giữ ảnh và tệp bổ sung khác trong kho."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nếu cần XML nguyên trạng",
+      "paragraphs": [
+        "`.mxl` là kho ZIP. Muốn MusicXML gốc không đổi, đổi đuôi bản sao thành `.zip`, mở rồi lấy tệp nhạc được nêu trong `META-INF/container.xml`. [Ứng dụng Tệp lưu trữ](apps/archive) mở ZIP được.",
+        "Chuyển bằng GladOffice khi muốn phát, kiểm tra hoặc sửa bản nhạc trước, hoặc cần MusicXML 4.0 gọn gàng."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao MusicXML lớn hơn nhiều?",
+      "a": "MusicXML là XML dài dòng; MXL là XML đó nén trong ZIP. Tệp không nén thường lớn gấp nhiều lần."
+    },
+    {
+      "q": "MXL không mở. Vì sao?",
+      "a": "Ứng dụng từ chối kho thiếu `META-INF/container.xml`, thiếu bản nhạc được nêu hoặc giải nén ra kích thước không an toàn. Thử xuất lại từ chương trình gốc."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-pdf",
+    "convert/musicxml-to-mid",
+    "convert/musicxml-to-abc",
+    "formats/mxl",
+    "formats/musicxml"
+  ]
+}

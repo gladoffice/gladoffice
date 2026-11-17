@@ -1,0 +1,75 @@
+{
+  "title": "Tukar SVG kepada JPG percuma dengan latar putih | GladOffice",
+  "description": "Tukar lukisan dan logo SVG kepada JPG pada peranti anda. Kawasan lut sinar menjadi putih, kualiti pilihan anda. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar SVG kepada JPG",
+  "lead": "Tukar SVG kepada JPG untuk borang, kedai percetakan dan program yang memerlukan format foto biasa. Pelayar merender lukisan.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar SVG kepada JPG",
+    "text": "Sesetengah borang muat naik, pasaran dalam talian dan perkhidmatan cetakan hanya menerima JPG. JPG tiada ketelusan, jadi lukisan mendapat latar legap, seperti yang sering dijangka oleh perkhidmatan tersebut."
+  },
+  "steps": [
+    {
+      "title": "Buka SVG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.svg`. Secara lalai, ia dibuka dalam editor Vektor SVG."
+    },
+    {
+      "title": "Beralih ke aplikasi Imej",
+      "text": "Pilih Fail › Buka dengan › Imej. Lukisan dirender sebagai imej."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, bersama saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan. Fail › Simpan sahaja akan menulis PNG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rupa lukisan seperti yang dirender oleh pelayar anda."
+    },
+    {
+      "text": "Saiz yang dinyatakan oleh lebar dan tinggi SVG, sehingga 4096 piksel pada sisi panjang."
+    },
+    {
+      "text": "Suntingan yang anda tambah dalam aplikasi Imej, seperti lapisan latar berwarna."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kawasan lut sinar menjadi putih."
+    },
+    {
+      "text": "JPG kehilangan data pada sebarang kualiti. Tepi bentuk dan teks yang tajam mungkin menunjukkan kesan samar; PNG mengekalkannya bersih."
+    },
+    {
+      "text": "Imej terdiri daripada piksel dan menjadi kabur apabila dibesarkan."
+    },
+    {
+      "text": "Fon dan imej yang dipautkan dari luar SVG tidak dimuatkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Logo dan seni garis",
+      "paragraphs": [
+        "JPEG dibuat untuk foto. Warna rata dan tepi tajam, seperti kebanyakan logo dan ikon SVG, lebih baik dimampatkan dan lebih bersih sebagai PNG. Gunakan JPG hanya apabila penerima memintanya; jika tidak, lihat [SVG kepada PNG](convert/svg-to-png)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya memilih latar selain putih?",
+      "a": "Ya. Tambah **Lapisan baharu**, alihkannya di bawah lukisan, isi dengan warna anda, kemudian simpan sebagai JPEG."
+    },
+    {
+      "q": "Apakah saiz JPG yang terhasil?",
+      "a": "Lebar dan tinggi yang dinyatakan SVG, sehingga 4096 piksel pada sisi panjang. Imej › Saiz imej… boleh mengubahnya selepas SVG dibuka, tetapi piksel yang dibesarkan kelihatan lembut; untuk JPG lebih besar yang tajam, tingkatkan lebar dan tinggi dalam SVG dahulu."
+    }
+  ],
+  "related": [
+    "convert/svg-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/svg",
+    "formats/jpg"
+  ]
+}

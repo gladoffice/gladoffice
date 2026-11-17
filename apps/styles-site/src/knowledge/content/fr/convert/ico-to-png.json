@@ -1,0 +1,56 @@
+{
+  "title": "Convertir ICO en PNG gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez une icône Windows ou un favicon ICO en PNG transparent sur votre appareil. Gratuit, sans envoi ni compte. Dimensions obtenues, étapes et réponses.",
+  "h1": "Convertir ICO en PNG",
+  "lead": "Extrayez un PNG d’une icône Windows ou d’un favicon. L’application Image ouvre le `.ico` et l’enregistre en PNG en conservant sa transparence.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir ICO en PNG",
+    "text": "Un ICO contient une ou plusieurs petites images d’icône, utilisées par Windows ou comme favicons de sites. La plupart des logiciels d’image, éditeurs de documents et sites acceptent plutôt le PNG : il vous en faut donc un pour réutiliser l’icône dans un document ou une création."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez l’icône",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.ico`."
+    },
+    {
+      "title": "Enregistrez-la",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image PNG (.png)** dans **Type**, puis l’emplacement. Fichier › Enregistrer réécrirait simplement un ICO."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La transparence : les zones transparentes autour de l’icône le restent."
+    },
+    {
+      "text": "Les pixels de l’image d’icône ouverte par votre navigateur, sans perte."
+    },
+    {
+      "text": "Ses dimensions : le PNG garde la taille de cette image de l’icône, sans agrandissement."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le PNG contient une image. Un ICO avec plusieurs tailles, par exemple 16, 32 et 256 pixels, ne fournit que celle choisie par le navigateur pour le décodage."
+    },
+    {
+      "text": "Pour recréer un ICO, Enregistrer sous **Icône Windows (.ico)** écrit l’image à 16, 32, 48 et 256 px ; une petite icône est agrandie pour les grandes tailles."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Petites icônes",
+      "paragraphs": [
+        "Beaucoup de favicons ne mesurent que 16 ou 32 pixels de large, et le PNG garde cette taille, trop petite pour l’impression ou les gros boutons. Image › Taille de l’image… peut l’agrandir, mais les pixels deviennent flous ou visibles ; une icône source plus grande donne un meilleur résultat."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/svg-to-png",
+    "convert/gif-to-png",
+    "formats/ico",
+    "formats/png",
+    "convert/png-to-ico"
+  ]
+}

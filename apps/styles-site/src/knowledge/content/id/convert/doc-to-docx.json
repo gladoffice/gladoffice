@@ -1,0 +1,68 @@
+{
+  "title": "Ubah DOC ke DOCX gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Jadikan berkas .doc Word 97-2003 lama sebagai .docx di perangkatmu. Konverter berjalan di browser, jadi tidak ada unggahan. Gratis, tanpa akun.",
+  "h1": "Ubah DOC ke DOCX",
+  "lead": "Pindahkan dokumen Word 97-2003 lama ke format Word saat ini.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah DOC ke DOCX",
+    "text": "DOC adalah format biner yang dipakai Word hingga Office 2007. DOCX menggantikannya: standar terbuka, lebih banyak program membacanya secara penuh, dan memuat fitur yang ditambahkan versi Word baru. Sebagian situs dan formulir hanya menerima DOCX."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas .doc",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih Berkas › Buka…, atau jatuhkan berkas `.doc` ke jendela. Pada kali pertama, aplikasi mengunduh konverter dokumen, sekitar 35 MB, dan menampilkan progresnya dengan tombol Batal."
+    },
+    {
+      "title": "Simpan sebagai Dokumen Word",
+      "text": "Pilih Berkas › Simpan Sebagai…. Pada **Simpan sebagai tipe**, pilih Dokumen Word (.docx)."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Tab kini mengedit `.docx` baru."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks, beserta pemformatan, tabel, gambar, header, dan footer yang dibaca LibreOffice dari berkas DOC. Konverternya adalah LibreOffice yang dibangun untuk WebAssembly."
+    },
+    {
+      "text": "Semua yang kamu edit setelah membuka berkas."
+    },
+    {
+      "text": "Berkas `.doc` asli, yang tidak berubah."
+    },
+    {
+      "text": "Paket Word yang valid: penyimpanan diakhiri langkah perbaikan untuk kompatibilitas Office."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Beberapa detail tata letak bisa berbeda dari Word, karena DOC dibaca oleh LibreOffice lalu ditata oleh aplikasi Dokumen."
+    },
+    {
+      "text": "Konverter belum mencantumkan hal yang tidak terbawa, jadi periksa dokumen sebelum mengirimnya."
+    },
+    {
+      "text": "Makro tidak dibawa, karena DOCX tidak bisa memuatnya. Simpan sebagai Dokumen Word dengan Makro (.docm) jika memerlukan jenis berkas yang bisa."
+    },
+    {
+      "text": "Riwayat urungkan berakhir saat Simpan Sebagai, karena tab dibuka ulang pada berkas baru."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Konversi pertama mengunduh konverter",
+      "paragraphs": [
+        "Konverter dokumen berukuran sekitar 35 MB. Konverter berasal dari situs GladOffice sendiri dan disimpan oleh browser, sehingga berkas berikutnya dikonversi tanpa unduhan, juga saat luring. Instalasi luring lengkap sudah menyertakannya sejak awal."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/rtf-to-docx",
+    "convert/doc-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/doc"
+  ]
+}

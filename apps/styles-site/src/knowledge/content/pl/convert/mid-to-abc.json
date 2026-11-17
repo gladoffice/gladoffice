@@ -1,0 +1,76 @@
+{
+  "title": "MIDI na notację ABC za darmo w przeglądarce | GladOffice",
+  "description": "Zamień MIDI na tekst notacji ABC. Nuty kwantowane do siatki szesnastek, każde przesunięcie w raporcie, bez wysyłania. Za darmo.",
+  "h1": "Konwersja MIDI na ABC",
+  "lead": "Zamień nuty MIDI na notację ABC, tekstową partyturę do czytania, edycji i udostępniania. Konwersja zgłasza każdą nutę, którą musiała przesunąć.",
+  "app": "music",
+  "why": {
+    "h2": "Po co konwertować MIDI na ABC",
+    "text": "MIDI czyta tylko oprogramowanie. ABC zapisuje ten sam utwór tekstem, z długościami nut, taktami i tonacją, więc można go czytać, ręcznie poprawiać i publikować w miejscach udostępniania melodii."
+  },
+  "steps": [
+    {
+      "title": "Otwórz MIDI",
+      "text": "Naciśnij **Otwórz Muzykę i nuty** na tej stronie, wybierz Plik › Otwórz… i `.mid` lub `.midi`. Nuty pojawią się na pięcioliniach, po jednej na ścieżkę i kanał."
+    },
+    {
+      "title": "Uporządkuj zapis",
+      "text": "Przeczytaj **Raport konwersji**. Ustaw tonację w **Ustawieniach utworu**, jeśli jej brakowało, i popraw nuty na pięciolinii."
+    },
+    {
+      "title": "Eksport ABC",
+      "text": "Wybierz Plik › Eksportuj › ABC…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda wysokość dźwięku. Import nigdy nie zmienia wysokości ani nie dodaje nut."
+    },
+    {
+      "text": "Zdarzenia tempa, metrum i znaków przykluczowych oraz zmiany w utworze."
+    },
+    {
+      "text": "Każda ścieżka jako głos ABC z nazwą i wierszem `%%MIDI program` dla instrumentu."
+    },
+    {
+      "text": "Akordy, gdy nuty zaczynają się i kończą razem; inne nakładające się nuty stają się nakładanymi głosami (`&`)."
+    },
+    {
+      "text": "Pedał sustain jako znaki `!ped!` i `!ped-up!`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Każda miara jest kwantowana do szesnastek lub triol szesnastkowych, zależnie od lepszego dopasowania. Nuty przesunięte o więcej niż trzydziestodwójkę są oznaczane w raporcie."
+    },
+    {
+      "text": "Siła uderzenia nut ginie: ABC nie ma pola na siłę grania każdej nuty."
+    },
+    {
+      "text": "Plik bez znaków przykluczowych jest zapisywany w `K:C`, a zapis nut wynika z tonacji."
+    },
+    {
+      "text": "Stopa, werbel i hi-hat z kanału perkusji są głosami perkusyjnymi na `%%MIDI channel 10`; inne bębny nie są importowane."
+    },
+    {
+      "text": "Zmiany programu po pierwszej nucie ścieżki, inne kontrolery i pitch bend są pomijane i zgłaszane."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego ABC wygląda bardziej skomplikowanie niż zagrana melodia?",
+      "a": "Grane nuty rzadko trwają dokładnie ćwierćnutę lub ósemkę. Import dopasowuje je do siatki szesnastek i zapisuje wynik jako nuty połączone łukami i pauzy, gdzie potrzeba. Popraw rytm na pięciolinii przed eksportem, aby zapis był czytelniejszy."
+    },
+    {
+      "q": "Czy powtórzenia są zapisane znakami repetycji?",
+      "a": "Nie. MIDI odgrywa wszystko, więc ABC zawiera pełny zapis każdego przebiegu. Przed eksportem możesz dodać repetycje w edytorze."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

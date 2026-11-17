@@ -1,0 +1,67 @@
+{
+  "title": "HEICをJPGに無料変換、アップロード不要 | GladOffice",
+  "description": "iPhoneのHEIC写真を手元の機器上でJPGに変換します。解像度を保持。無料でアップロード・アカウント不要です。手順、対応ブラウザー、疑問への回答を紹介します。",
+  "h1": "HEICをJPGに変換",
+  "lead": "**画像を変換。**iPhoneの写真を、Windows、サイト、メール、古いアプリでも開けるJPGにします。",
+  "app": "image",
+  "why": {
+    "h2": "HEICを変換する理由",
+    "text": "2017年のiOS 11以降、iPhoneとiPadは既定でHEIC（High Efficiency Image Container）に写真を保存します。同画質のJPGの約半分のサイズになりますが、互換性に難点があります。多くのサイトはHEICのアップロードを拒否し、Windowsは追加の拡張なしでは表示できず、古い写真・Officeソフトも対応していません。"
+  },
+  "steps": [
+    {
+      "title": "HEIC写真を開く",
+      "text": "このページの**画像を開く**を押し、**ファイル › 開く**を選ぶか`.heic`をページにドロップします。必要なら先に回転、トリミング、補正を行います。"
+    },
+    {
+      "title": "JPEGで保存する",
+      "text": "**ファイル › 名前を付けて保存…**の**ファイルの種類**で**JPEG画像（.jpg）**を選びます。**品質**ダイアログに、1〜100のスライダー（初期値90）と出力サイズを表示します。**OK**を押します。単に**保存**するとPNGになるため、「名前を付けて保存」を使ってください。"
+    },
+    {
+      "title": "保存先を選ぶ",
+      "text": "ブラウザーがフォルダーを尋ねるか、ファイルをダウンロードします。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "**幅と高さ**：写真の全解像度を保持します。"
+    },
+    {
+      "text": "**向き**：HEIC内の回転と反転を適用し、どこでも正しい向きにします。"
+    },
+    {
+      "text": "**元の写真**：HEICは変更せず、「名前を付けて保存」で新しいファイルを作ります。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "**画質**：JPEGは非可逆圧縮です。初期値90では劣化が目立ちにくく、下げるとファイルを小さくできます。"
+    },
+    {
+      "text": "**Live Photoの動き、連写、深度**は保持しません。主画像の静止画だけを変換します。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "HEICを開けるブラウザー",
+      "paragraphs": [
+        "特許対象コードやLGPLコードを含めないため、GladOfficeはブラウザーやシステムの既存デコーダーを使います。SafariはHEICを開けます。WindowsとmacOSのChromeやEdgeはシステムのHEVC機能を使います。FirefoxやほとんどのLinuxでは開けません。",
+        "ブラウザーが写真をデコードできない場合、GladOfficeは「Safari、またはWindowsやmacOSのChromeかEdgeで画像を開いてください」と表示します。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "iPhoneでHEIC写真を撮らないようにするには？",
+      "a": "iPhoneの「設定 › カメラ › フォーマット」で**互換性優先**を選ぶと、新しい写真はJPGになります。"
+    }
+  ],
+  "related": [
+    "convert/heic-to-png",
+    "convert/jpg-to-pdf",
+    "convert/webp-to-jpg",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "convert/psd-to-png"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Tukar notasi ABC kepada MIDI percuma | GladOffice",
+  "description": "Tukar lagu ABC kepada MIDI untuk dimainkan pada papan kekunci muzik atau penjujuk. Ulangan dan bahagian dimainkan mengikut urutan. Percuma, tanpa muat naik.",
+  "h1": "Tukar ABC kepada MIDI",
+  "lead": "Tukar lagu dalam notasi ABC kepada fail MIDI. GladOffice membaca lagu, memainkannya dengan ulangan dan bahagiannya, kemudian menulis fail MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa tukar ABC kepada MIDI",
+    "text": "ABC mudah ditaip dan dikongsi, tetapi papan kekunci muzik, penjujuk dan aplikasi latihan memainkan MIDI. Penukaran membolehkan anda mendengar lagu pada sebarang kelajuan atau memuatkannya dalam stesen kerja audio digital."
+  },
+  "steps": [
+    {
+      "title": "Buka fail ABC",
+      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.abc`. Lagu pertama dalam fail dibuka."
+    },
+    {
+      "title": "Tambah iringan jika anda mahu",
+      "text": "Simbol kord dalam lagu tidak berbunyi sendiri. Untuk mendengarnya dalam fail MIDI, tambah trek Pad atau Garis bes pada tab **Trek**."
+    },
+    {
+      "title": "Eksport MIDI",
+      "text": "Pilih Fail › Eksport › MIDI…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, kord dalam kurungan, ikatan not, triplet dan tuplet lain, not hias dan irama tidak sekata seperti `>`."
+    },
+    {
+      "text": "Ulangan, pengakhiran pertama dan kedua, serta urutan main bahagian daripada baris `P:` pengepala, ditulis sepenuhnya mengikut cara dimainkan."
+    },
+    {
+      "text": "Tempo daripada `Q:`, meter, tonaliti dan perubahan dalam lagu."
+    },
+    {
+      "text": "Setiap suara `V:` sebagai trek MIDI tersendiri, dengan alat muzik daripada `%%MIDI program`. Suara pada `%%MIDI channel 10` menjadi trek dram pada saluran 10."
+    },
+    {
+      "text": "Dinamik dan aksen seperti `!f!` dan `!>!` sebagai halaju not."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lagu pertama dalam fail yang mengandungi beberapa lagu ditukar."
+    },
+    {
+      "text": "Simbol kord seperti `\"Am\"` tidak ditulis dalam fail MIDI."
+    },
+    {
+      "text": "Lirik daripada baris `w:` tidak dimasukkan dalam fail MIDI."
+    },
+    {
+      "text": "Suara tanpa `%%MIDI program` dimainkan sebagai program 0, piano besar akustik, seperti pemain ABC."
+    },
+    {
+      "text": "Hiasan roll (`~`), tanda gesekan busur dan penjarian digugurkan dan disenaraikan dalam laporan penukaran."
+    },
+    {
+      "text": "Suara dram yang mencampurkan beberapa dram menggunakan alat daripada dram pertamanya, dan fail MIDI menulis semua pukulan pada kekunci dram itu. Laporan penukaran menamakan suara tersebut."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Fail saya ialah buku lagu dengan banyak lagu. Bagaimana saya menukar semuanya?",
+      "a": "Aplikasi hanya membuka lagu pertama. Letakkan setiap lagu yang anda mahu dalam fail berasingan dan tukar satu demi satu."
+    },
+    {
+      "q": "Bolehkah saya memperlahankan lagu untuk latihan?",
+      "a": "Ya. Ubah tempo dalam medan BPM pada bar main balik sebelum mengeksport, dan fail MIDI akan menggunakan tempo baharu."
+    }
+  ],
+  "related": [
+    "convert/abc-to-pdf",
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "formats/abc",
+    "formats/mid"
+  ]
+}

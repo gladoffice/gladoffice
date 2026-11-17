@@ -1,0 +1,54 @@
+{
+  "title": "Ubah PPTX ke ODP gratis, PowerPoint ke OpenDocument | GladOffice",
+  "description": "Ubah PPTX PowerPoint ke OpenDocument ODP di browser untuk LibreOffice Impress. Tanpa instalasi, unggahan, atau akun. Langkah dan perubahan.",
+  "h1": "Ubah PPTX ke ODP",
+  "lead": "Simpan presentasi PowerPoint dalam format OpenDocument yang dipakai LibreOffice Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa mengubah PPTX ke ODP",
+    "text": "ODP adalah standar OASIS dan ISO. Sebagian badan publik dan sekolah mewajibkan OpenDocument, dan pengguna LibreOffice memakainya secara bawaan."
+  },
+  "steps": [
+    {
+      "title": "Buka presentasimu",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih Berkas › Buka dan pilih `.pptx`."
+    },
+    {
+      "title": "Simpan Sebagai ODP",
+      "text": "Pilih Berkas › Simpan Sebagai lalu pilih `.odp` dalam daftar Simpan sebagai tipe. Daftar menampilkan peringatan bahwa presentasi dikonversi."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Konverter menulis ODP sambil menampilkan progresnya. Setelah itu, Simpan terus menulis `.odp`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Presentasi sebagaimana disimpan GladOffice ke XML PowerPoint, lalu diubah menjadi ODP oleh ekspor milik LibreOffice."
+    },
+    {
+      "text": "Berkas `.pptx` asli."
+    },
+    {
+      "text": "Nama berkas, dengan ekstensi `.odp`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.odp` hanya dicantumkan jika konverter bisa menulisnya di browsermu. Pemeriksaan dilakukan sekali, selama maksimal 5 detik, saat presentasi dibuka."
+    },
+    {
+      "text": "PowerPoint dan OpenDocument menjelaskan slide secara berbeda, dan konverter belum melaporkan hal yang tidak terbawa."
+    },
+    {
+      "text": "Pada kali pertama, konverter diunduh, sekitar 35 MB."
+    }
+  ],
+  "related": [
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/odp-to-pdf",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

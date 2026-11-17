@@ -1,0 +1,85 @@
+{
+  "title": "Tukar MIDI kepada MusicXML percuma dalam pelayar | GladOffice",
+  "description": "Tukar fail MIDI kepada skor MusicXML untuk MuseScore, Finale, Sibelius atau Dorico. Not dikuantumkan dan setiap perubahan dilaporkan. Tanpa muat naik.",
+  "h1": "Tukar MIDI kepada MusicXML",
+  "lead": "Tukar not fail MIDI kepada skor bertulis yang boleh dibuka oleh program notasi. Penukaran melaporkan setiap not yang perlu dipindahkannya.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menukar MIDI kepada MusicXML",
+    "text": "Fail MIDI menyatakan kekunci yang ditekan dan masanya, tetapi bukan cara muzik ditulis. Program notasi mengimport MusicXML sebagai skor lengkap, dengan panjang not, ikatan, suara dan tanda nada yang sudah ditentukan."
+  },
+  "steps": [
+    {
+      "title": "Buka fail MIDI",
+      "text": "Tekan **Buka Muzik & Skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. Not muncul pada staf, satu staf setiap trek dan saluran."
+    },
+    {
+      "title": "Baca laporan dan kemaskan",
+      "text": "**Laporan penukaran** menyenaraikan not yang dipindahkan ke grid dan apa-apa yang dibuang, mengikut trek dan bar. Betulkan not pada staf, atau tetapkan tonaliti dalam **Tetapan lagu** jika fail tiada tonaliti."
+    },
+    {
+      "title": "Eksport MusicXML",
+      "text": "Pilih Fail › Eksport › MusicXML…. Buka fail `.musicxml` dalam program notasi anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap pic. Pengimport tidak pernah mengubah pic atau menambah not."
+    },
+    {
+      "text": "Peristiwa tempo, tanda masa dan tanda nada, serta anakrusis yang ditandakan dengan jelas dalam fail."
+    },
+    {
+      "text": "Not yang bermula dan berakhir bersama menjadi satu kord; not bertindih masuk ke dalam sehingga lapan suara."
+    },
+    {
+      "text": "Pedal penahan sebagai tanda Ped. dan tanda pelepasan, pada masa tepatnya."
+    },
+    {
+      "text": "Nama trek, dan halaju setiap not sebagai kelantangan main balik dalam MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap detik dikuantumkan kepada not perenam belas atau triplet not perenam belas, mengikut yang paling sesuai dengan not. Not yang dipindahkan lebih daripada satu not pertiga puluh dua ditandakan dalam laporan."
+    },
+    {
+      "text": "Panjang not ditulis sebagai nilai not terbesar, diikat merentasi detik dan garis bar apabila perlu."
+    },
+    {
+      "text": "Fail tanpa tanda nada ditulis dalam C major. MusicXML yang dieksport menamakan setiap not kekunci hitam sebagai syap, contohnya A syap untuk B flet."
+    },
+    {
+      "text": "Dram bes, dram snare dan hi-hat daripada saluran dram ditulis sebagai not; dram lain tidak dibawa masuk."
+    },
+    {
+      "text": "Klef, palang not dan arah tangkai ditentukan oleh program notasi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pengkuantuman: tindakan aplikasi terhadap masa tidak tepat",
+      "paragraphs": [
+        "Not yang dimainkan pada papan kekunci jarang jatuh tepat pada detik. Untuk setiap detik not suku, pengimport mengukur jarak not daripada grid not perenam belas dan grid triplet perenam belas lalu menggunakan yang paling sesuai, dengan irama biasa jika seri. Kemudian ia mengalihkan permulaan dan penghujung setiap not ke grid itu.",
+        "Tiada nilai lebih halus daripada not perenam belas atau triplet perenam belas dihasilkan daripada import MIDI. Rangkaian pantas seperti not pertiga puluh dua digabungkan pada grid, dan not yang panjangnya mengecil menjadi sifar diberi satu langkah grid; kedua-duanya dilaporkan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa bahagian tangan kiri saya menunjukkan beberapa suara?",
+      "a": "Not yang bertindih tanpa bermula dan berakhir bersama tidak boleh berkongsi tangkai, jadi ia masuk ke suara berasingan. Permainan legato sering menghasilkan pertindihan sedemikian."
+    },
+    {
+      "q": "Adakah alat muzik dikekalkan?",
+      "a": "Setiap trek mengekalkan nama dan alat muzik pertamanya, dan bahagian MusicXML menamakan alat muzik itu. Perubahan program kemudian dibuang."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

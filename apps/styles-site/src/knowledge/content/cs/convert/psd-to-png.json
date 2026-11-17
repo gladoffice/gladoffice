@@ -1,0 +1,66 @@
+{
+  "title": "PSD do PNG zdarma, bez Photoshopu | GladOffice",
+  "description": "Převeď Photoshop PSD na PNG na svém zařízení bez Photoshopu. Vrstvy, masky a režimy prolnutí se sloučí, průhlednost zůstane. Zdarma, bez účtu.",
+  "h1": "Převod PSD na PNG",
+  "lead": "Získej PNG ze souboru Photoshop bez Photoshopu. Aplikace Obrázek otevře PSD s vrstvami a uloží obrázek jako PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět PSD na PNG",
+    "text": "Návrháři předávají soubory PSD, ale prohlížeče, kancelářské programy a většina webů je neumějí zobrazit. PNG hotového obrázku se otevře všude a zachová průhledné pozadí."
+  },
+  "steps": [
+    {
+      "title": "Otevři PSD",
+      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.psd`. Vrstvy se objeví v seznamu vrstev se svými názvy."
+    },
+    {
+      "title": "Vyber, co bude vidět",
+      "text": "Vrstvy, které v PNG nechceš, skryj pomocí **Skrýt vrstvu** v seznamu vrstev. Skryté vrstvy se z obrázku vynechají."
+    },
+    {
+      "title": "Ulož jako PNG",
+      "text": "Zvol Soubor › Uložit jako…, v **Uložit jako typ** vyber **Obrázek PNG (.png)** a zvol místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Viditelné vrstvy sloučené s jejich krytím, režimy prolnutí, maskami vrstev, skupinami a vrstvami úprav."
+    },
+    {
+      "text": "Průhlednost: oblasti nepokryté žádnou vrstvou zůstanou v PNG průhledné."
+    },
+    {
+      "text": "Vrstvy umístěné s posunem skončí na správném místě."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Efekty vrstev (styly vrstev jako vržené stíny, tahy a záře) se nezachovají, takže PNG může vypadat jinak než ve Photoshopu."
+    },
+    {
+      "text": "16bitová a 32bitová PSD se omezí na 8 bitů na kanál."
+    },
+    {
+      "text": "Velké dokumenty se zmenší na 4096 pixelů na delší straně a s nimi i všechny vrstvy."
+    },
+    {
+      "text": "Samotné vrstvy se sloučí do jednoho obrázku; PNG vrstvy nemá."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bez Photoshopu v každém prohlížeči",
+      "paragraphs": [
+        "GladOffice čte PSD vlastním modulem PSD (ag-psd), poskytovaným z vlastního webu GladOffice a načteným při prvním otevření PSD. Běží na pozadí, takže velký soubor zabere několik sekund bez zamrznutí stránky.",
+        "Pokud máš GladOffice nainstalované jako aplikaci, soubory PSD se otevírají i ze správce souborů počítače."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-jpg",
+    "convert/png-to-psd",
+    "convert/tiff-to-png",
+    "formats/psd",
+    "formats/png"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Ubah EPUB ke Word (DOCX) gratis, tanpa unggahan | GladOffice",
+  "description": "Ubah buku EPUB menjadi dokumen Word yang bisa diedit di browser. Setiap bab menjadi Judul 1 beserta teks, daftar, tabel, dan gambarnya. Gratis.",
+  "h1": "Ubah EPUB ke Word",
+  "lead": "Jadikan EPUB sebagai DOCX yang bisa diedit, atau buka langsung di aplikasi Dokumen. Setiap bab menjadi Judul 1 diikuti teks dan gambarnya.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa mengubah EPUB ke Word",
+    "text": "Buku elektronik dibuat untuk dibaca, bukan diedit. Sebagai dokumen Word, kamu bisa mengoreksi teks, mengutip, memformat ulang, atau memakainya kembali dalam karyamu, di pengolah kata apa pun."
+  },
+  "steps": [
+    {
+      "title": "Pilih EPUB kamu",
+      "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.epub`, atau jatuhkan ke jendela GladOffice."
+    },
+    {
+      "title": "Simpan sebagai Word, atau edit sekarang",
+      "text": "Pilih Berkas › Simpan Sebagai, lalu pilih **Dokumen Word (.docx)**. Untuk langsung mengedit, tekan **Edit sebagai dokumen**: buku terbuka sebagai dokumen baru di [aplikasi Dokumen](apps/doc)."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Simpan DOCX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap bab sebagai Judul 1, dengan judul diambil dari daftar isi atau judul bagian pertamanya."
+    },
+    {
+      "text": "Judul bagian, paragraf, daftar, dan tabel di dalam bab."
+    },
+    {
+      "text": "Gambar JPEG, PNG, dan GIF; gambar WebP dan AVIF diubah menjadi PNG agar bisa ditampilkan Word."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Font, warna, spasi, dan tata letak buku tidak dipertahankan. Teks melalui Markdown dalam perjalanan ke Word, sehingga memakai gaya bawaan dokumen."
+    },
+    {
+      "text": "Judul 1 kedua di dalam bab menjadi Judul 2, sehingga setiap bab memiliki satu Judul 1."
+    },
+    {
+      "text": "Gambar SVG tidak disertakan, dan gambar lain yang tidak diterima Word diganti dengan teks alternatifnya."
+    },
+    {
+      "text": "Sampul hanya muncul jika suatu bab menampilkannya, dan tidak ada halaman daftar isi."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah buku EPUB dengan DRM bisa dikonversi?",
+      "a": "Tidak. Buku terlindungi ditolak saat dibuka, dengan pesan \"Buku ini dilindungi (DRM) dan tidak bisa dibuka\"."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

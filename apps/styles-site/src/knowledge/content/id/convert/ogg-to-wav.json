@@ -1,0 +1,64 @@
+{
+  "title": "Ubah OGG ke WAV gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah Ogg Vorbis atau Ogg Opus ke WAV tanpa kompresi di perangkatmu, 16 atau 24-bit. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
+  "h1": "Ubah OGG ke WAV",
+  "lead": "Uraikan Ogg menjadi WAV yang diterima setiap editor audio dan video.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah OGG ke WAV",
+    "text": "Efek suara dan musik dari game, pustaka suara gratis, serta proyek web sering berupa Ogg. Banyak editor, sampler, dan program video menerima WAV tetapi tidak Ogg."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas OGG kamu",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.ogg`."
+    },
+    {
+      "title": "Simpan sebagai WAV",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio WAV, 16-bit (.wav)** pada Simpan sebagai tipe, lalu simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Suara sesuai hasil dekode, tanpa ada lagi yang dihilangkan."
+    },
+    {
+      "text": "Laju sampel Ogg Vorbis; Ogg Opus didekode pada 48 kHz."
+    },
+    {
+      "text": "Setiap kanal: mono tetap mono, dan berkas surround mempertahankan semua kanalnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV berkali-kali lebih besar, sekitar 10 MB per menit untuk stereo pada 44.1 kHz dan 16 bit."
+    },
+    {
+      "text": "Komentar Vorbis (judul, artis) tidak disalin."
+    },
+    {
+      "text": "Detail yang dihilangkan enkoder Ogg tidak kembali."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis dan Opus",
+      "paragraphs": [
+        "Aplikasi Audio membaca codec dalam `.ogg` dan membukanya pada laju yang tepat: Vorbis pada lajunya sendiri, seperti 44.1 kHz, Opus pada 48 kHz. Keduanya terbuka jika browser mendekodenya; jika tidak, tab menyatakan \"Browser ini tidak bisa mendekode\" beserta nama berkas."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-wav",
+    "formats/ogg",
+    "formats/wav"
+  ],
+  "faq": [
+    {
+      "q": "Sebaiknya memilih 16-bit atau 24-bit?",
+      "a": "16-bit cukup untuk suara hasil dekode Ogg. Pilih 24-bit jika editormu memintanya."
+    }
+  ]
+}

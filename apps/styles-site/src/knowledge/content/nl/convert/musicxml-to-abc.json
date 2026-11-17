@@ -1,0 +1,79 @@
+{
+  "title": "MusicXML gratis naar ABC-notatie omzetten | GladOffice",
+  "description": "Maak ABC-tekst van MusicXML of MXL om te plakken, bewerken en delen. Stemmen, akkoorden, liedtekst en herhalingen gaan mee. In je browser.",
+  "h1": "MusicXML naar ABC omzetten",
+  "lead": "Maak van een partituur uit een notatieprogramma ABC-notatie, het plattetekst-muziekformaat voor volksmelodieën. GladOffice schrijft ABC 2.1 en meldt alles wat ABC niet kan bevatten.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MusicXML naar ABC omzetten",
+    "text": "ABC is platte tekst: het past in een e-mail, forumbericht of melodieverzameling en is in elke teksteditor te bewerken. Veel volksmuzikanten en melodiesites delen zo muziek."
+  },
+  "steps": [
+    {
+      "title": "Open de partituur",
+      "text": "Druk op **Muziek & bladmuziek openen** op deze pagina, kies Bestand › Openen… en selecteer het `.musicxml`- of `.mxl`-bestand. Gebruik voor MusicXML met extensie `.xml` Bestand › Importeren…."
+    },
+    {
+      "title": "Controleer de partituur",
+      "text": "Lees het **Omzettingsrapport** en corrigeer waar nodig op de notenbalk."
+    },
+    {
+      "title": "ABC exporteren",
+      "text": "Kies Bestand › Exporteren › ABC…. Een tweede rapport vermeldt wat ABC niet kan bevatten."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Noten, rusten, akkoorden, overbindingen, legatobogen, antimetrische figuren en voorslagen van elke partij."
+    },
+    {
+      "text": "Elke partij of elke balk van een pianopartij als ABC-stem met naam en een `%%MIDI program`-regel voor het instrument. Extra stemmen op een balk worden overlays (`&`)."
+    },
+    {
+      "text": "Herhalingstekens, eerste en tweede eindes en segno, coda, D.C., D.S. en Fine."
+    },
+    {
+      "text": "Akkoordsymbolen, dynamiek, crescendo- en decrescendotekens, articulaties, versieringen, pedaaltekens en voordrachtsaanwijzingen."
+    },
+    {
+      "text": "Liedtekst als `w:`-regels, één per couplet."
+    },
+    {
+      "text": "Titel, componist, maatsoort, toonsoort en tempo en wijzigingen in de partituur."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nootnamen volgen de toonsoort, dus een enharmonische spelling zoals ges in een kruistoonsoort wordt fis."
+    },
+    {
+      "text": "Aanslagsterktes, tremolo, octaaflijnen en liedtekst van een tweede stem op dezelfde balk gaan verloren en staan in het rapport."
+    },
+    {
+      "text": "Een geleidelijke tempowijziging wordt een tempowisseling aan het einde."
+    },
+    {
+      "text": "Vingerzetting, glissando en sommige zeldzamere versieringen worden bij het lezen weggelaten."
+    },
+    {
+      "text": "Regeleinden worden opnieuw bepaald: vier maten per regel, stem voor stem. De bestandsindeling en lettertypen blijven niet behouden."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kunnen andere ABC-programma's het resultaat lezen?",
+      "a": "Het bestand volgt ABC 2.1 met één melodie genummerd `X:1`. Programma's met ondersteuning voor meerdere stemmen (`V:`) lezen meerstemmige partituren. Eenvoudigere spelers lezen mogelijk alleen de eerste stem."
+    },
+    {
+      "q": "Hoe behoud ik alleen de melodie?",
+      "a": "Verwijder de andere sporen in **Sporen**, exporteer ABC en maak daarna ongedaan om ze terug te krijgen."
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

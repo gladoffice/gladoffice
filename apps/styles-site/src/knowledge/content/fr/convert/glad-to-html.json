@@ -1,0 +1,92 @@
+{
+  "title": "Exporter un site GladOffice en HTML et CSS | GladOffice",
+  "description": "Exportez un site ou une application .glad en dossier HTML, CSS, polices et images, ou en HTML unique. Adaptatif, sans JavaScript de mise en page. Gratuit.",
+  "h1": "Exporter un site en HTML",
+  "lead": "Transformez un site ou une application conçu dans GladOffice en véritable HTML et CSS à publier chez tout hébergeur web.",
+  "app": "site",
+  "why": {
+    "h2": "Pourquoi exporter une création en HTML",
+    "text": "Un hébergeur sert du HTML, pas des fichiers de création. L’exportation fournit un site fonctionnel, une page de destination ou un prototype cliquable ouvrable dans tout navigateur."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre création",
+      "text": "Appuyez sur **Ouvrir Site web et application** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le `.glad`. Vérifiez d’autres largeurs avec le sélecteur Ordinateur, Tablette et Téléphone de la barre supérieure."
+    },
+    {
+      "title": "Choisissez HTML",
+      "text": "Appuyez sur **Exporter**, puis choisissez **HTML**. Sélectionnez **Dossier de site (.zip)**, proposé par défaut pour les sites et applications, ou **Fichier HTML unique**."
+    },
+    {
+      "title": "Exportez",
+      "text": "Appuyez sur **Exporter** et choisissez l’emplacement. Décompressez le ZIP et ouvrez `index.html` pour voir le site."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les pages, avec des liens relatifs fonctionnels entre elles."
+    },
+    {
+      "text": "Les pages à disposition automatique se réorganisent avec flexbox et des requêtes média aux largeurs de tablette et de téléphone."
+    },
+    {
+      "text": "Les polices, images et clips, copiés dans le dossier avec leurs licences."
+    },
+    {
+      "text": "Les apparitions au défilement, effets au survol et animations, ainsi que les couleurs claires et sombres."
+    },
+    {
+      "text": "Les contrôles de formulaire comme véritables champs HTML étiquetés, fonctionnant sans JavaScript."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les pages sans disposition automatique sont mises à l’échelle par CSS, pas réorganisées. **Rendre la page adaptative** permet de les convertir d’abord."
+    },
+    {
+      "text": "**Mise en page exacte** exporte chaque page pixel pour pixel, sans adaptation."
+    },
+    {
+      "text": "Les formulaires n’ont ni envoi ni validation : vous devez les raccorder vous-même."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Contenu du dossier de site",
+      "paragraphs": [
+        "`index.html` et un HTML par autre page, `css/site.css` pour les styles communs et une feuille de style par page, `js/site.js` pour les animations, `tokens.css` pour les couleurs et polices, ainsi que `fonts/` et `assets/` avec uniquement les fichiers utilisés. Un README décrit pages, textes, liens, couleurs et polices pour un développeur ou un agent d’IA qui reprend le site."
+      ]
+    },
+    {
+      "h2": "Code sémantique avec votre propre IA",
+      "paragraphs": [
+        "Si vous avez ajouté un fournisseur d’IA, l’export HTML propose **Générer du code sémantique**. Cette option lui envoie la description de la création et une image de sa première page, puis ouvre le HTML produit dans un nouvel onglet Code et texte. Sans clé, le bouton n’apparaît pas."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "La mise en page utilise-t-elle JavaScript ?",
+      "a": "Non. La taille et l’échelle de chaque page reposent sur du CSS pur dès le premier affichage. Le script joue uniquement les animations et lit l’échelle calculée."
+    },
+    {
+      "q": "Quelle langue la page déclare-t-elle ?",
+      "a": "La langue du texte de la création, détectée sans IA, pour permettre aux lecteurs d’écran et moteurs de recherche de la lire correctement."
+    },
+    {
+      "q": "Puis-je exporter une création qui n’est pas un site ?",
+      "a": "Oui. Affiches, présentations et autres créations s’exportent aussi en HTML, par défaut dans un fichier unique."
+    },
+    {
+      "q": "Les vidéos et cartes intégrées fonctionnent-elles après exportation ?",
+      "a": "Oui. Dans le site exporté, elles se chargent depuis leurs propres sites, comme les autres contenus intégrés du web. Dans l’éditeur, elles ne se chargent qu’après un appui sur Aperçu."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

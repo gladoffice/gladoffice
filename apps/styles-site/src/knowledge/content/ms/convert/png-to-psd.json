@@ -1,0 +1,71 @@
+{
+  "title": "Tukar PNG kepada PSD berlapis percuma | GladOffice",
+  "description": "Tukar PNG kepada PSD Photoshop berlapis pada peranti anda. Tambah imej sebagai lapisan, kekalkan ketelusan. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar PNG kepada PSD",
+  "lead": "Buat fail Photoshop daripada satu atau beberapa imej PNG, setiap satu pada lapisannya sendiri.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar PNG kepada PSD",
+    "text": "Pereka dan kedai percetakan sering meminta PSD supaya mereka boleh mengalih, menyembunyikan dan menyunting bahagian imej. PSD mengekalkan lapisan berasingan; PNG ialah satu imej rata. Meletakkan bahagian PNG pada lapisan memberikan fail yang boleh mereka olah."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.png`. Ia dibuka sebagai satu lapisan bernama **Latar belakang**."
+    },
+    {
+      "title": "Tambah imej lain sebagai lapisan",
+      "text": "Untuk menggabungkan imej, gunakan **Tambah imej sebagai lapisan** dalam senarai lapisan. Setiap imej menjadi lapisan sendiri, diletakkan di tengah dan dikecilkan supaya muat. Namakan semula, susun dan tetapkan kelegapan mengikut keperluan."
+    },
+    {
+      "title": "Simpan sebagai PSD",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej Photoshop dengan Lapisan (.psd)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap lapisan dengan nama, keterlihatan, kelegapan dan pikselnya."
+    },
+    {
+      "text": "Mod adunan, topeng lapisan dan kumpulan yang anda tambah dalam aplikasi Imej."
+    },
+    {
+      "text": "Ketelusan setiap lapisan."
+    },
+    {
+      "text": "Salinan rata keseluruhan imej, untuk program yang hanya membaca bahagian itu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Satu PNG menghasilkan PSD dengan satu lapisan; PSD tidak dipecahkan kepada bahagian secara automatik."
+    },
+    {
+      "text": "PSD menggunakan 8 bit setiap saluran dalam RGB, dan PNG 16 bit dikurangkan kepada 8."
+    },
+    {
+      "text": "Imej yang sisi panjangnya melebihi 4096 piksel dikecilkan kepada 4096 apabila dibuka."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka PSD di tempat lain",
+      "paragraphs": [
+        "PSD ditulis dengan ag-psd, pustaka PSD sumber terbuka, dan aplikasi Imej membacanya semula bersama lapisan. Setiap lapisan meliputi seluruh imej pada ofset 0, jadi kedudukannya kekal dalam mana-mana program yang membaca lapisan PSD."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "Adakah aplikasi Imej memisahkan imej saya kepada lapisan?",
+      "a": "Tidak. PNG rata kekal satu lapisan. Anda boleh menyalin bahagian yang dipilih ke lapisan sendiri dengan **Lapisan melalui salinan** sebelum menyimpan."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Converta GLB em STL grátis para impressão 3D | GladOffice",
+  "description": "Transforme GLB ou glTF em STL binário para seu fatiador, no seu dispositivo. Todas as malhas unidas no lugar. Grátis, sem envio nem conta. Confira a escala.",
+  "h1": "Converta GLB em STL",
+  "lead": "Obtenha um STL imprimível a partir de um modelo GLB que você encontrou ou criou.",
+  "app": "model",
+  "why": {
+    "h2": "Por que converter GLB em STL",
+    "text": "Muitos modelos online e de apps 3D vêm em GLB. Fatiadores de impressoras 3D leem STL, uma lista simples de triângulos, então você converte o modelo antes de imprimir."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu GLB",
+      "text": "Pressione **Abrir Modelo 3D** nesta página e selecione o arquivo `.glb` ou um `.gltf` autocontido. Confira a linha de tamanho: esses números serão milímetros no fatiador."
+    },
+    {
+      "title": "Salve como STL",
+      "text": "Escolha Arquivo › Salvar como, selecione **Modelo 3D STL (.stl)** em Tipo e escolha onde salvar."
+    },
+    {
+      "title": "Ajuste a escala no fatiador",
+      "text": "Abra o STL no fatiador e ajuste a escala se estiver pequeno ou grande demais."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada triângulo de cada malha, na posição definida pela árvore de nós do modelo."
+    },
+    {
+      "text": "A forma exata: as coordenadas são gravadas como estão."
+    },
+    {
+      "text": "Uma normal para cada triângulo, calculada a partir de seus vértices."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Materiais, texturas e cores são omitidos: STL contém apenas triângulos."
+    },
+    {
+      "text": "Todas as malhas são unidas em um STL binário; nomes e partes desaparecem."
+    },
+    {
+      "text": "glTF usa metros e fatiadores leem STL como milímetros, então um modelo de 0.2 m chega com 0.2 mm. Multiplique a escala por 1,000 no fatiador."
+    },
+    {
+      "text": "Animações não são salvas, e linhas e pontos são omitidos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Antes de imprimir",
+      "paragraphs": [
+        "Modelos feitos para telas muitas vezes não são sólidos fechados: têm furos, bordas abertas ou faces que só parecem corretas de um lado. O app Modelo 3D não verifica nem repara a malha. O fatiador costuma informar esses problemas, e muitos fatiadores podem repará-los."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso manter as cores para uma impressora multicolorida?",
+      "a": "Não. STL não tem cores, e o app grava um STL binário simples. Formatos como 3MF comportam cores, mas o app Modelo 3D não os grava."
+    },
+    {
+      "q": "Meu GLB diz que precisa de um decodificador. O que posso fazer?",
+      "a": "Ele está comprimido com Draco, meshopt ou KTX2, que o app Modelo 3D não consegue ler. Exporte novamente sem compressão no programa que o criou."
+    },
+    {
+      "q": "Um modelo animado é impresso em uma pose?",
+      "a": "O STL recebe o modelo como o visualizador o mostra, que é sua pose sem animação. Você não pode escolher outro quadro da animação."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/glb",
+    "formats/stl"
+  ]
+}

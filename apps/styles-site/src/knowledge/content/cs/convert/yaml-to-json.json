@@ -1,0 +1,75 @@
+{
+  "title": "YAML do JSON zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeď YAML na JSON s vyřešenými kotvami a zachovaným pořadím klíčů. Zdarma v prohlížeči, bez nahrávání. Komentáře, data a vícedokumentové soubory.",
+  "h1": "Převod YAML na JSON",
+  "lead": "Převeď konfigurační nebo datový soubor YAML na JSON pro API, skript nebo nástroj, který čte jen JSON.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převádět YAML na JSON",
+    "text": "JSON čte každý programovací jazyk a většina webových nástrojů bez další knihovny. Převod také přesně ukáže význam YAML: které hodnoty jsou čísla, které text a co zastupuje každý alias."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor YAML",
+      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.yaml` nebo `.yml`, nebo ho přetáhni do okna."
+    },
+    {
+      "title": "Ulož jako JSON",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **JSON (.json)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "JSON se zapíše jako nový soubor; karta zůstane na tvém YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny mapy, seznamy a hodnoty s pořadím klíčů."
+    },
+    {
+      "text": "Čísla, `true`, `false` a `null` (také zapisované jako `~`). Šestnáctková a osmičková čísla se změní na svou desítkovou hodnotu."
+    },
+    {
+      "text": "Kotvy a aliasy: každý `*alias` se nahradí úplnou kopií obsahu svého `&anchor`."
+    },
+    {
+      "text": "JSON odsazené dvěma mezerami."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentáře se ztratí, protože JSON je nemá."
+    },
+    {
+      "text": "Data jako `2024-01-02` zůstanou textem. `yes`, `no`, `on` a `off` také zůstanou textem, ne pravdivostními hodnotami, jak stanovuje YAML 1.2."
+    },
+    {
+      "text": "`.inf` a `.nan` se změní na `null`, protože je JSON nemůže obsahovat."
+    },
+    {
+      "text": "Soubor s více dokumenty oddělenými `---` se nepřevede. Stavový řádek to oznámí a uvede číslo řádku."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Více dokumentů v jednom souboru",
+      "paragraphs": [
+        "Manifesty Kubernetes často obsahují více dokumentů oddělených řádky `---`. JSON má jednu hodnotu na soubor, takže převod takový soubor odmítne místo zachování jediného dokumentu. Zkopíruj každý dokument do vlastního souboru a potom je převeď jednotlivě. Jediné `---` úplně na začátku souboru nevadí."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-yaml",
+    "convert/yaml-to-toml",
+    "convert/toml-to-json",
+    "formats/yaml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Co se stane, když můj YAML obsahuje chybu?",
+      "a": "Nic se nezapíše. Stavový řádek zobrazí `Neuloženo jako JSON:` a zprávu parseru s řádkem, na kterém se zastavil."
+    }
+  ]
+}

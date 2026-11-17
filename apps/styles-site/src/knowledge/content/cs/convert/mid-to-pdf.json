@@ -1,0 +1,83 @@
+{
+  "title": "MIDI na noty PDF zdarma, bez nahrávání | GladOffice",
+  "description": "Vytvoř tisknutelné noty z MIDI v prohlížeči. Noty se umístí do osnov a rozvrhnou na stránky A4 či Letter jako vektorové PDF. Bez nahrávání.",
+  "h1": "Převést MIDI na noty PDF",
+  "lead": "Převeď soubor MIDI na partituru, kterou můžeš vytisknout. GladOffice zapíše noty do osnov, nechá tě je opravit a rozvrhne je do PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Proč vytvořit noty z MIDI",
+    "text": "Mnoho skladeb je dostupných jen jako soubory MIDI. Hudebník nemůže číst soubor MIDI, ale stejné noty v tištěné partituře přečte."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor MIDI",
+      "text": "Na této stránce stiskni **Otevřít Hudbu a noty**, zvol Soubor › Otevřít… a vyber soubor `.mid` nebo `.midi`. **Zpráva o převodu** vypíše noty posunuté na mřížku."
+    },
+    {
+      "title": "Nastav název a tóninu",
+      "text": "V **Nastavení skladby** zadej název a skladatele a zkontroluj tóninu. Výchozím názvem je název souboru a soubor bez předznamenání se otevře v C dur."
+    },
+    {
+      "title": "Vyber, co vytisknout",
+      "text": "V nabídce Soubor zaškrtni nebo zruš **Exporty partitury zahrnují doprovod**. Bicí ze souboru MIDI jsou doprovodné stopy."
+    },
+    {
+      "title": "Exportuj PDF",
+      "text": "Zvol Soubor › Exportovat › Partitura PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny výšky tónů, pojmenované podle předznamenání."
+    },
+    {
+      "text": "Změny taktového označení, změny tóniny a pravý pedál jako značky Ped."
+    },
+    {
+      "text": "Jedna osnova pro každou stopu, pojmenovaná podle ní."
+    },
+    {
+      "text": "Velký buben, malý buben a hi-hat vytištěné společně v jedné bicí osnově."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Rytmy se kvantizují na šestnáctiny nebo šestnáctinové trioly v každé době, takže rychlá či volná hra se zapíše jednoduššími hodnotami."
+    },
+    {
+      "text": "Klíče se volí podle not v jednotlivých osnovách."
+    },
+    {
+      "text": "Soubory MIDI nemají frázovací obloučky, artikulaci ani akordové značky, takže v partituře nejsou, dokud je nepřidáš."
+    },
+    {
+      "text": "Tempové označení se vytiskne pouze tehdy, když je v Nastavení skladby zapnuté **Zobrazit tempo v partituře**."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jak PDF vypadá",
+      "paragraphs": [
+        "Stránky mají formát A4, případně Letter ve Spojených státech, Kanadě, Mexiku a dalších oblastech, které ho používají, s okraji 15 mm. Stránka 1 začíná názvem uprostřed a skladatelem vpravo, každá stránka má dole číslo a žádný systém se nerozdělí mezi dvě stránky.",
+        "Noty jsou vektorové, takže se vytisknou ostře v libovolné velikosti. Partitura s jednou či dvěma osnovami se tiskne větší než úplná partitura. Název je skutečný text, který můžeš hledat a kopírovat."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč noty vypadají přeplněně nebo chybně?",
+      "a": "Soubor MIDI zaznamenává hru, ne notový zápis. Překrývající se noty vytvoří další hlasy a časování se zaokrouhlí na mřížku. Před exportem oprav noty v osnově a ve zprávě o převodu zkontroluj posunuté noty."
+    },
+    {
+      "q": "Můžu vytisknout jen melodii?",
+      "a": "Ano. Zruš zaškrtnutí **Exporty partitury zahrnují doprovod**, aby se vynechaly bicí. Chceš-li vynechat notovou stopu, před exportem ji odstraň na kartě **Stopy**; příkaz Zpět ji obnoví."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/mid",
+    "formats/pdf"
+  ]
+}

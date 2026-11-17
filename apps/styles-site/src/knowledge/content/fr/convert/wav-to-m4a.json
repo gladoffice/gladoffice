@@ -1,0 +1,61 @@
+{
+  "title": "Convertir WAV en M4A (AAC) gratuit, sans envoi | GladOffice",
+  "description": "Convertissez WAV en M4A AAC à 192 kbit/s sur votre appareil, dans les navigateurs qui encodent AAC. Gratuit, sans envoi ni compte. Éléments conservés.",
+  "h1": "Convertir WAV en M4A",
+  "lead": "Compressez un WAV en petit fichier AAC dans un conteneur M4A, le format d’Apple Music et de nombreux téléphones. Votre navigateur assure l’encodage.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir WAV en M4A",
+    "text": "AAC sonne mieux que MP3 au même débit, et M4A est le format habituel sur les appareils Apple. Un WAV devient plusieurs fois plus petit en M4A."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier WAV",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.wav`."
+    },
+    {
+      "title": "Enregistrez en M4A",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Audio M4A, AAC (.m4a)** dans Type, puis enregistrez. Si M4A n’est pas dans la liste, votre navigateur ne peut pas encoder AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La durée complète, avec une liste d’édition indiquant aux lecteurs d’ignorer les échantillons de démarrage de l’encodeur."
+    },
+    {
+      "text": "Une fréquence d’échantillonnage de 44.1 ou 48 kHz."
+    },
+    {
+      "text": "Le mono reste mono et la stéréo reste stéréo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC est avec perte. Le WAV est encodé en AAC-LC à 192 kbit/s."
+    },
+    {
+      "text": "Les autres fréquences, comme 96 kHz ou 22.05 kHz, sont rééchantillonnées à 48 kHz."
+    },
+    {
+      "text": "Un WAV de plus de deux canaux ne conserve que les deux premiers."
+    },
+    {
+      "text": "La profondeur de bits du WAV n’est pas conservée ; AAC n’en a pas en propre."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quels navigateurs peuvent enregistrer en M4A",
+      "paragraphs": [
+        "L’application Audio demande de l’AAC à l’encodeur WebCodecs de votre navigateur et écrit elle-même le conteneur M4A, en plaçant la description de piste avant le son pour que la lecture commence aussitôt. Firefox n’a pas d’encodeur AAC et ne propose pas M4A. Quand M4A est absent, MP3 est le choix le plus proche."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-m4a",
+    "convert/m4a-to-wav",
+    "formats/wav",
+    "formats/m4a"
+  ]
+}

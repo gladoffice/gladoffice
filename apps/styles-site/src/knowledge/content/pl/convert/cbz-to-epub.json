@@ -1,0 +1,65 @@
+{
+  "title": "CBZ na EPUB za darmo, komiksy o stałym układzie | GladOffice",
+  "description": "Konwertuj CBZ na EPUB o stałym układzie w przeglądarce: strona na obraz, obrazy bez zmian, pierwsza strona okładką. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja CBZ na EPUB",
+  "lead": "Zamień komiks CBZ na EPUB o stałym układzie do czytników i aplikacji obsługujących EPUB, ale nie CBZ. Każdy obraz staje się stroną.",
+  "app": "ebook",
+  "why": {
+    "h2": "Po co konwertować CBZ na EPUB",
+    "text": "Wiele aplikacji i czytników, np. Apple Books, otwiera EPUB, ale nie CBZ. EPUB o stałym układzie zachowuje każdą stronę komiksu jako cały obraz zamiast dopasowywać treść."
+  },
+  "steps": [
+    {
+      "title": "Wybierz CBZ",
+      "text": "Naciśnij **Otwórz E-book** na tej stronie, wybierz `.cbz` albo upuść go na okno GladOffice."
+    },
+    {
+      "title": "Zapisz jako EPUB",
+      "text": "Wybierz Plik › Zapisz jako i **E-book EPUB (.epub)**."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Zapisz EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy obraz strony, zapisany w EPUB jako ten sam plik, bez ponownej kompresji."
+    },
+    {
+      "text": "Kolejność stron według nazw plików, z liczbami traktowanymi jako liczby."
+    },
+    {
+      "text": "Pierwsza strona jako okładka."
+    }
+  ],
+  "changes": [
+    {
+      "text": "EPUB ma oznaczenie stałego układu (`rendition:layout` pre-paginated, bez rozkładówek), po jednej stronie XHTML na obraz."
+    },
+    {
+      "text": "Spis treści wymienia każdą stronę według nazwy pliku obrazu."
+    },
+    {
+      "text": "Tytułem jest nazwa pliku; seria, numer i twórcy z `ComicInfo.xml` nie są przenoszeni."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego brakuje niektórych stron?",
+      "a": "Używane są tylko obrazy z rozszerzeniem małymi literami: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` i `.avif`. Strona `PAGE01.JPG` jest pomijana."
+    },
+    {
+      "q": "Czy mogę skonwertować CBR?",
+      "a": "Nie. Komiksy CBR to archiwa RAR, których GladOffice nie czyta."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

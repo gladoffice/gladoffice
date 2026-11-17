@@ -1,0 +1,59 @@
+{
+  "title": "MP3 na M4A (AAC) za darmo w przeglądarce | GladOffice",
+  "description": "Konwertuj MP3 na M4A z AAC 192 kbit/s na swoim urządzeniu w przeglądarkach kodujących AAC. Za darmo, bez wysyłania. Obsługa i zmiany.",
+  "h1": "Konwersja MP3 na M4A",
+  "lead": "Utwórz kopię M4A z MP3 dla Apple lub programu wymagającego AAC. Kodowanie AAC wykonuje przeglądarka.",
+  "app": "audio",
+  "why": {
+    "h2": "Po co konwertować MP3 na M4A",
+    "text": "Apple Music, iTunes oraz niektóre aplikacje i usługi wolą AAC w M4A. M4A standardowo mieści też znaczniki i rozdziały. Konwersja MP3 nie poprawia brzmienia, więc rób to tylko gdy wymagane jest M4A."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik MP3",
+      "text": "Naciśnij **Otwórz Audio** na tej stronie, wybierz Plik › Otwórz… i wskaż plik `.mp3`."
+    },
+    {
+      "title": "Zapisz jako M4A",
+      "text": "Wybierz Plik › Zapisz jako, **Dźwięk M4A, AAC (.m4a)** w polu Zapisz jako typ i zapisz. Jeśli M4A nie ma na liście, przeglądarka nie koduje AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pełna długość: lista edycji w M4A nakazuje odtwarzaczom pominąć początkowe próbki kodera."
+    },
+    {
+      "text": "Częstotliwość 44.1 lub 48 kHz; inne są przepróbkowywane do 48 kHz."
+    },
+    {
+      "text": "Mono pozostaje mono, stereo pozostaje stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 jest dekodowany i ponownie kodowany jako AAC-LC przy 192 kbit/s: drugi stratny etap."
+    },
+    {
+      "text": "Znacznik ID3 i okładka nie są kopiowane do M4A."
+    },
+    {
+      "text": "Plik ma rozmiar zbliżony do MP3 192 kbit/s i większy niż MP3 o niższym bitrate."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Które przeglądarki zapisują M4A",
+      "paragraphs": [
+        "AAC koduje koder audio WebCodecs przeglądarki, a Audio sam zapisuje kontener M4A. Firefox nie ma kodera AAC, więc nie oferuje M4A; w innych przeglądarkach zależy to od koderów systemu. Audio sprawdza przed wyświetleniem formatu, więc M4A pojawia się w Zapisz jako tylko tam, gdzie działa.",
+        "Gdy brak M4A, zapisz MP3 lub FLAC albo otwórz plik w innej przeglądarce."
+      ]
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/mp3-to-ogg",
+    "formats/mp3",
+    "formats/m4a"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "PNG na ICO za darmo, favicon w przeglądarce | GladOffice",
+  "description": "Utwórz ikonę Windows lub favicon (ICO) z PNG na swoim urządzeniu, w rozmiarach 16, 32, 48 i 256 px, z przezroczystością. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja PNG na ICO",
+  "lead": "Zamień logo lub obraz w plik `.ico` na favicon witryny lub ikonę Windows.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować PNG na ICO",
+    "text": "Windows używa ICO jako ikon programów, folderów i skrótów, a wiele witryn nadal udostępnia `favicon.ico`. Jeden ICO zawiera tę samą ikonę w kilku rozmiarach, więc każde miejsce może wyświetlić pasujący rozmiar."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PNG",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.png`."
+    },
+    {
+      "title": "Jeśli chcesz, przytnij do kwadratu",
+      "text": "Ikona jest kwadratowa. Użyj narzędzia Kadruj z ustawieniem **Proporcje** 1:1, aby wybrać potrzebny fragment; w przeciwnym razie cały obraz zostanie dopasowany do kwadratu."
+    },
+    {
+      "title": "Zapisz jako ICO",
+      "text": "Wybierz Plik › Zapisz jako…, wskaż **Ikona Windows (.ico)** w polu **Zapisz jako typ** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Przezroczystość: każdy rozmiar w ICO jest zapisany jako PNG z kanałem alfa."
+    },
+    {
+      "text": "Cztery rozmiary w jednym pliku: 16, 32, 48 i 256 px."
+    },
+    {
+      "text": "Kształt obrazu: jest skalowany do każdego kwadratu, nigdy rozciągany."
+    },
+    {
+      "text": "Twoje zmiany, ze wszystkimi widocznymi warstwami spłaszczonymi do ikony."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Obraz niekwadratowy otrzymuje przezroczyste pasy u góry i dołu lub po lewej i prawej."
+    },
+    {
+      "text": "Każdy rozmiar to wysokiej jakości przeskalowanie obrazu. Drobne szczegóły i cienki tekst znikają przy 16 px, więc najlepiej sprawdza się proste logo."
+    },
+    {
+      "text": "Obraz mniejszy niż 256 px jest powiększany do rozmiaru 256 px i wygląda w nim nieostro."
+    },
+    {
+      "text": "Rozmiary są stałe: nie można dodać 24, 64 ani 128 px ani pominąć rozmiaru."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Używanie ICO jako favicon",
+      "paragraphs": [
+        "Nadaj plikowi nazwę `favicon.ico` i umieść go w głównym folderze witryny lub wskaż go na stronach łączem z atrybutem `rel` równym `icon`. Współczesne przeglądarki obsługują też PNG jako favicon, ale wiele narzędzi nadal najpierw szuka `favicon.ico`."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy ICO działa w starszych wersjach Windows?",
+      "a": "Obrazy w ICO są zapisane jako PNG, co obsługują Windows Vista i nowsze. Windows XP i starsze programy odczytujące tylko ikony bitmapowe mogą ich nie wyświetlać."
+    },
+    {
+      "q": "Czy mogę ponownie otworzyć ICO i go zmienić?",
+      "a": "Tak. Aplikacja Obraz otwiera ICO jako jeden obraz, w rozmiarze wybranym przez przeglądarkę. Do zmian zachowaj PNG i twórz z niego nowy ICO, aby zaczynać od większego obrazu."
+    }
+  ],
+  "related": [
+    "convert/ico-to-png",
+    "convert/png-to-bmp",
+    "convert/svg-to-png",
+    "formats/png",
+    "formats/ico"
+  ]
+}

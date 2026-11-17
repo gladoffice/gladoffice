@@ -1,0 +1,69 @@
+{
+  "title": "OGG gratis naar MP3 omzetten, zonder upload | GladOffice",
+  "description": "Zet OGG met Vorbis- of Opus-geluid op je eigen apparaat om naar MP3, in 192 kbit/s stereo. Gratis, zonder upload of account. Wijzigingen en antwoorden.",
+  "h1": "OGG naar MP3 omzetten",
+  "lead": "Zet een Ogg Vorbis- of Ogg Opus-bestand om naar een MP3 die elke speler accepteert.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom OGG naar MP3 omzetten",
+    "text": "Ogg-bestanden komen uit games, vrije software, browsers en spraakapps. Veel autoradio's, oudere spelers en sommige programma's spelen ze niet af, terwijl MP3 bijna overal afspeelt."
+  },
+  "steps": [
+    {
+      "title": "Je OGG-bestand openen",
+      "text": "Druk op **Audio openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.ogg`-bestand. Ogg Vorbis en Ogg Opus openen als je browser ze kan decoderen."
+    },
+    {
+      "title": "Opslaan als MP3",
+      "text": "Kies Bestand › Opslaan als, selecteer **MP3-audio (.mp3)** bij Opslaan als type en sla op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De volledige lengte van het geluid."
+    },
+    {
+      "text": "De samplefrequentie van een Ogg Vorbis-bestand op 32, 44.1 of 48 kHz. Ogg Opus is altijd 48 kHz en blijft 48 kHz."
+    },
+    {
+      "text": "Stereokanalen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het geluid wordt gedecodeerd en opnieuw als MP3 op 192 kbit/s gecodeerd: een tweede stap met kwaliteitsverlies."
+    },
+    {
+      "text": "De Vorbis-opmerkingen (titel, artiest) worden niet naar de MP3 gekopieerd."
+    },
+    {
+      "text": "Een monobestand wordt een stereo-MP3; een bestand met meer dan twee kanalen behoudt de eerste twee."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis of Opus als inhoud",
+      "paragraphs": [
+        "Een `.ogg`-bestand kan Vorbis- of Opus-geluid bevatten; de Audio-app leest op de eerste pagina van het bestand welke codec het is en gebruikt de juiste samplefrequentie. Je hoeft niet te weten welke het is om het om te zetten."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mijn OGG-bestand opent niet. Waarom?",
+      "a": "De Audio-app decodeert Ogg met je browser. Als de browser het niet kan decoderen, toont het tabblad \"Deze browser kan niet decoderen\" met de bestandsnaam. Probeer een andere actuele browser."
+    },
+    {
+      "q": "Is de MP3 groter dan de OGG?",
+      "a": "Vaak wel. Ogg-bestanden worden meestal gecodeerd op lagere bitsnelheden dan 192 kbit/s, de vaste snelheid van de MP3."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-wav",
+    "convert/opus-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/m4a-to-mp3",
+    "formats/ogg",
+    "formats/mp3"
+  ]
+}

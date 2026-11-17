@@ -1,0 +1,126 @@
+{
+  "title": "Soạn bản nhạc miễn phí, không tải tệp lên | GladOffice",
+  "description": "Soạn và phát bản nhạc trong trình duyệt. Mở MusicXML, MIDI, ABC, thêm hợp âm, nhạc đệm và xuất MP3, WAV, FLAC hoặc bản nhạc PDF.",
+  "h1": "Soạn, phát và chuyển đổi bản nhạc trong trình duyệt",
+  "lead": "Viết nốt trên khuông, thêm ký hiệu hợp âm và ban nhạc đệm, nghe ngay kết quả. Mở tệp MusicXML, MIDI, ABC và xuất âm thanh hoặc bản nhạc để in.",
+  "fan": [
+    "musicxml",
+    "abc",
+    "mid",
+    "mp3",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Xuất qua menu Tệp",
+      "text": "MusicXML, MIDI, ABC, WAV (16 hoặc 24-bit), MP3, FLAC, bản nhạc PDF và ảnh bản nhạc SVG hoặc PNG. Ogg (Opus) và M4A (AAC) xuất hiện khi trình duyệt mã hóa được."
+    },
+    {
+      "label": "Tệp của bạn",
+      "text": "Bài nhạc lưu thành `.gladmusic`. MusicXML, MIDI hoặc ABC đã mở trở thành bài `.gladmusic` mới cùng tên, nên tệp gốc không bao giờ bị ghi đè."
+    },
+    {
+      "label": "Thư viện nhạc",
+      "text": "Hơn 1,300 bản nhạc sẵn để mở thành bản sao, gồm tác phẩm cổ điển từ nguồn thuộc phạm vi công cộng."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pencil-line",
+      "title": "Viết nốt trên khuông",
+      "text": "Nhấp vào khuông hoặc gõ A đến G để viết nốt, chọn trường độ bằng phím 1 đến 7. Hỗ trợ dấu nối, chùm ba, dấu chấm dôi, hợp âm chung thân nốt và tối đa tám bè trên một khuông."
+    },
+    {
+      "glyph": "layers",
+      "title": "Hợp âm với ban nhạc đệm",
+      "text": "Gõ ký hiệu hợp âm như Am7 hoặc D/F# phía trên ô nhịp. Các rãnh âm nền, hợp âm rải, bè trầm và trống phát theo hợp âm đó; bạn có thể chuyển bất kỳ rãnh nào thành nốt để chỉnh sửa."
+    },
+    {
+      "glyph": "lightbulb",
+      "title": "Gợi ý hợp âm từ giai điệu",
+      "text": "**Gợi ý hợp âm** đề xuất hợp âm cho các ô nhịp đã chọn hoặc cả bài. Tính năng dựa trên quy tắc, không dùng AI; không có gì thay đổi đến khi bạn nhấn **Chấp nhận**."
+    },
+    {
+      "glyph": "piano",
+      "title": "85 nhạc cụ, phát trong trình duyệt",
+      "text": "Mỗi rãnh chọn một nhạc cụ và có thể đổi âm sắc, mức âm, vị trí stereo và vang. Đại dương cầm cùng nhiều âm sắc nhạc cụ mộc được dựng lại từ bản ghi đã phân tích; không tải tệp âm thanh để phát chúng."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Dấu nhắc lại, khung kết và chuyển đoạn",
+      "text": "Bản nhạc giữ dấu nhắc lại, khung kết thứ nhất và thứ hai, D.C., D.S., segno và coda như đã viết. Phát nhạc tuân theo chúng; **Lặp** lặp lại các ô nhịp đã chọn."
+    },
+    {
+      "glyph": "music-4",
+      "title": "Cường độ, dấu luyến và nốt hoa mỹ",
+      "text": "Tab **Ký hiệu** thêm dấu luyến, cường độ, dấu tăng giảm dần, trill, turn, mordent, tremolo, đường quãng tám, pizz., arco và lời chỉ dẫn biểu cảm. Lời bài hát hiện dưới khuông."
+    },
+    {
+      "glyph": "arrow-up-down",
+      "title": "Chuyển giọng và đổi điệu tính",
+      "text": "**Chuyển giọng** dịch cả bài hoặc vùng chọn theo quãng bất kỳ đến một quãng tám. Cài đặt bài nhạc đổi điệu tính, số chỉ nhịp, nhịp lấy đà và thêm thay đổi điệu tính, nhịp, nhịp độ ở ô nhịp chỉ định."
+    },
+    {
+      "glyph": "metronome",
+      "title": "Máy đếm nhịp và đếm vào",
+      "text": "Máy đếm nhịp gõ từng phách khi bài phát; một hoặc hai ô nhịp đếm vào phát trước khi bắt đầu."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Bàn phím piano trên màn hình",
+      "text": "Hiện bàn phím dưới bản nhạc và nhấp phím để viết nốt đó. Shift rồi nhấp thêm nốt vào hợp âm."
+    },
+    {
+      "glyph": "library",
+      "title": "Thư viện bản nhạc có sẵn",
+      "text": "Tìm thư viện nhạc theo từ hoặc thẻ, nghe bản nhạc rồi mở bản sao để sửa. Tệp bản nhạc mang giấy phép CC0, tự do sử dụng cho mọi mục đích."
+    },
+    {
+      "glyph": "printer",
+      "title": "In bản nhạc",
+      "text": "**Bản nhạc PDF…** dàn nhạc trên trang A4 hoặc Letter với tiêu đề, nhà soạn nhạc và số trang. Bạn chọn có in các rãnh đệm hay không."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI đọc và sửa bản nhạc",
+      "text": "Khi đã cấu hình nhà cung cấp AI, trợ lý có thể đọc, viết và kiểm tra bản nhạc. Mỗi thay đổi AI là một bước có thể hoàn tác."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mở tệp ký âm khác",
+      "paragraphs": [
+        "Khi bạn mở MusicXML, MIDI hoặc ABC, ứng dụng chuyển thành bản nhạc riêng và hiện **Báo cáo chuyển đổi** về mọi mục không thể giữ nguyên chính xác, theo bè và ô nhịp. Không bao giờ tự thêm hoặc sửa nốt.",
+        "Tệp `.xml` thông thường mở trong ứng dụng Mã & Văn bản từ Trang chủ. Để mở MusicXML lưu dưới đuôi `.xml`, dùng Tệp › Nhập… trong ứng dụng Âm nhạc & Bản nhạc."
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "paragraphs": [
+        "Ứng dụng không mở tệp âm thanh: MP3, WAV và định dạng âm thanh khác mở trong [ứng dụng Âm thanh](apps/audio). Ứng dụng không chuyển bản ghi thành nốt nhạc.",
+        "Lời bài hát được giữ và in, nhưng âm sắc nhạc cụ không hát lời. Với tệp MuseScore `.mscz`, hãy xuất MusicXML từ MuseScore rồi mở tệp đó."
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Sắp có tính năng mở tệp MuseScore `.mscz`.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể mở MIDI và xem thành bản nhạc không?",
+      "a": "Có. Ứng dụng đọc MIDI chuẩn loại 0 và 1, rồi viết nốt trên khuông. Nốt được đặt trên lưới nốt móc kép hoặc chùm ba, nên phần trình diễn được ghi trông gọn hơn so với âm thanh thực tế."
+    },
+    {
+      "q": "Có phần đệm như nhạc nền không?",
+      "a": "Có. Bài mới bắt đầu với tám ô nhịp hợp âm và ban nhạc gồm âm nền, hợp âm rải, bè trầm, trống đã phát, nên bạn chỉ cần viết giai điệu."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/movie",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "Đổi HEIC sang PNG miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi ảnh HEIC iPhone thành PNG không mất dữ liệu trên thiết bị. Miễn phí, không tải lên hay tài khoản. Áp dụng hướng ảnh, bỏ dữ liệu vị trí.",
+  "h1": "Đổi HEIC sang PNG",
+  "lead": "Chuyển ảnh HEIC iPhone thành PNG không giảm thêm chất lượng.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi HEIC sang PNG",
+    "text": "Nhiều trang web, chương trình Windows và ứng dụng cũ không nhận HEIC. PNG mở gần như mọi nơi, không mất dữ liệu nên ảnh không hao hụt thêm khi lưu, sửa rồi lưu lại. Chọn PNG nếu còn chỉnh ảnh; chọn JPG nếu cần tệp nhỏ."
+  },
+  "steps": [
+    {
+      "title": "Mở ảnh",
+      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.heic` hoặc `.heif`. Tên thẻ lập tức có đuôi `.png` vì ứng dụng Ảnh mở HEIC nhưng không ghi được."
+    },
+    {
+      "title": "Lưu ảnh",
+      "text": "Chọn Tệp › Lưu. HEIC mở trong ứng dụng Ảnh được lưu PNG. Tệp › Lưu thành… với **Ảnh PNG (.png)** trong **Lưu dưới dạng** cho cùng kết quả."
+    },
+    {
+      "title": "Chọn nơi đặt tệp",
+      "text": "Nếu trình duyệt cho GladOffice ghi tệp, bạn chọn nơi và tên. Nếu không, PNG được tải xuống."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi pixel đúng như giải mã, không mất thêm: PNG không mất dữ liệu."
+    },
+    {
+      "text": "Xoay và lật của ảnh được áp vào pixel để PNG đúng chiều."
+    },
+    {
+      "text": "Vùng cắt máy ảnh lưu trong tệp (khẩu độ sạch)."
+    },
+    {
+      "text": "Ảnh ghép từ ô, như iPhone lưu, được ghép lại đúng thứ tự."
+    },
+    {
+      "text": "Kích thước pixel, tối đa 4096 pixel ở cạnh dài. Ảnh iPhone 12 megapixel (4032 × 3024) giữ nguyên cỡ."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ảnh cạnh dài vượt 4096 pixel, như ảnh 48 megapixel, bị thu xuống 4096 khi mở."
+    },
+    {
+      "text": "Màu giữ ở 8 bit mỗi kênh. Độ sâu bổ sung của ảnh 10-bit hoặc HDR không được giữ."
+    },
+    {
+      "text": "Chỉ ảnh chính trong tệp được mở. Ảnh khác trong cùng HEIC như bản đồ độ sâu bị bỏ."
+    },
+    {
+      "text": "Siêu dữ liệu ảnh (ngày chụp, máy ảnh, vị trí) không được chép: PNG chỉ ghi từ pixel."
+    },
+    {
+      "text": "PNG thường lớn gấp nhiều lần HEIC vì tệp ảnh chụp không mất dữ liệu có dung lượng lớn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Trình duyệt nào mở được HEIC",
+      "paragraphs": [
+        "Safari tự mở HEIC. Chrome, Edge trên Windows và macOS giải mã qua hỗ trợ HEVC hệ thống, được bộ đọc HEIF riêng của GladOffice đọc. Firefox và phần lớn trình duyệt Linux không có bộ HEVC. Khi đó ảnh không mở và ứng dụng báo: \"Trình duyệt này không mở được ảnh HEIC. Mở ảnh trong Safari, hoặc Chrome hay Edge trên Windows hoặc macOS.\"",
+        "GladOffice không cung cấp bộ giải mã HEVC riêng nên không mở được HEIC nếu trình duyệt không mở được."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ảnh iPhone có tạo PNG trong suốt không?",
+      "a": "Không. Ảnh máy chụp không có vùng trong suốt nên PNG hoàn toàn đục. Bạn có thể xóa vùng bằng công cụ ứng dụng Ảnh trước khi lưu."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/png-to-jpg",
+    "formats/heic",
+    "formats/png",
+    "apps/image"
+  ]
+}

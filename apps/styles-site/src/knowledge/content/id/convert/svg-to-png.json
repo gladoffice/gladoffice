@@ -1,0 +1,75 @@
+{
+  "title": "Ubah SVG ke PNG gratis dengan transparansi | GladOffice",
+  "description": "Ubah grafik vektor SVG ke PNG di perangkatmu dengan latar transparan. Gratis, tanpa akun. Ukuran hasil, font, langkah, dan jawaban.",
+  "h1": "Ubah SVG ke PNG",
+  "lead": "Jadikan logo, ikon, atau gambar SVG sebagai PNG untuk dokumen, slide, dan situs yang tidak menerima SVG. Gambar dirender oleh browsermu.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah SVG ke PNG",
+    "text": "SVG adalah format vektor: bentuk dijelaskan sebagai teks, tajam pada ukuran apa pun. Banyak formulir unggahan, situs sosial, program surel, dan program perkantoran lama hanya menerima gambar piksel, seperti PNG. PNG juga mempertahankan latar transparan SVG."
+  },
+  "steps": [
+    {
+      "title": "Buka SVG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.svg`. SVG terbuka di editor SVG Vektor secara bawaan, untuk diedit sebagai gambar vektor."
+    },
+    {
+      "title": "Beralih ke aplikasi Gambar",
+      "text": "Pilih Berkas › Buka dengan › Gambar. Gambar vektor dirender menjadi gambar piksel, dan GladOffice mengingat pilihan untuk berkas SVG."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih Berkas › Simpan, atau Berkas › Simpan Sebagai… dengan **Gambar PNG (.png)**. SVG yang dibuka di aplikasi Gambar disimpan sebagai PNG, dengan nama sama berakhiran `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparansi: area yang tidak tertutupi gambar tetap transparan."
+    },
+    {
+      "text": "Tampilan gambar sesuai hasil render browser: bentuk, warna, gradien, dan gambar tertanam."
+    },
+    {
+      "text": "Ukuran yang dinyatakan SVG pada lebar dan tingginya, hingga 4096 piksel pada sisi panjang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG tersusun dari piksel. Terlihat tajam pada ukurannya sendiri dan buram ketika diperbesar, berbeda dari SVG."
+    },
+    {
+      "text": "SVG tanpa ukuran yang dinyatakan mungkin menghasilkan ukuran pilihan browser; aplikasi Gambar memakai 512 piksel jika browser tidak memberikannya."
+    },
+    {
+      "text": "Animasi dan bagian interaktif SVG tidak dipertahankan; kamu mendapat satu gambar diam."
+    },
+    {
+      "text": "Font dan gambar yang ditautkan SVG dari luar berkas tidak dimuat, sehingga teks memakai font terinstal di perangkatmu."
+    },
+    {
+      "text": "PNG memakai ukuran asli SVG. Gambar › Ukuran gambar… bisa memperbesarnya setelah SVG dibuka, tetapi itu memperbesar piksel, bukan gambar vektor, sehingga tepian melembut."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mendapatkan PNG lebih besar",
+      "paragraphs": [
+        "PNG sebesar lebar dan tinggi yang ditulis dalam SVG. Untuk gambar lebih besar yang tetap tajam, ubah kedua nilai itu di aplikasi Kode & Teks dahulu (biarkan `viewBox` apa adanya), simpan, lalu buka SVG dengan aplikasi Gambar."
+      ]
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Mengapa teks PNG saya memakai font berbeda?",
+      "a": "Browser yang merender SVG sebagai gambar tidak memuat font tertaut dari luar berkas. Teks memakai font cadangan terinstal di perangkatmu, kecuali font ditanam dalam SVG atau teks diubah menjadi jalur."
+    }
+  ]
+}

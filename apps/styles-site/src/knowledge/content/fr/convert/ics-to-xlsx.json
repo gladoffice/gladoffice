@@ -1,0 +1,62 @@
+{
+  "title": "Convertir ICS en Excel XLSX gratuitement | GladOffice",
+  "description": "Exportez les événements ICS en classeur Excel : une feuille, en-têtes gras, une ligne par événement, heures dans votre fuseau. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir ICS en Excel",
+  "lead": "Transformez un calendrier en classeur Excel avec une ligne par événement. GladOffice utilise son propre petit outil d’écriture de classeurs.",
+  "app": "calendar",
+  "why": {
+    "h2": "Pourquoi convertir ICS en Excel",
+    "text": "Un classeur permet facilement de partager un planning avec des personnes utilisant un autre calendrier, d’ajouter vos propres colonnes ou d’imprimer une liste de dates."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre ICS",
+      "text": "Appuyez sur **Ouvrir Calendrier et contacts** sur cette page, puis choisissez le `.ics`. Cliquez sur un événement pour vérifier ses détails."
+    },
+    {
+      "title": "Enregistrez au format XLSX",
+      "text": "Choisissez Fichier › Enregistrer sous, sélectionnez **Classeur Excel (.xlsx)**, puis l’emplacement. L’outil d’écriture ne se charge qu’à ce moment-là."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Une feuille nommée Événements dans la langue de l’interface, avec une ligne par événement."
+    },
+    {
+      "text": "Les colonnes Titre, Début, Fin, Journée entière, Lieu, Description et Récurrence, avec des en-têtes en gras."
+    },
+    {
+      "text": "Des colonnes ajustées au contenu, jusqu’à une largeur maximale fixe."
+    },
+    {
+      "text": "Les heures dans votre fuseau, les événements d’une journée sous forme de dates et la règle de récurrence en mots."
+    },
+    {
+      "text": "Les descriptions multilignes conservées dans une cellule."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Toutes les cellules sont du texte. Dates et heures sont écrites en texte `YYYY-MM-DD HH:mm`, pas comme dates Excel : il faut les convertir avant d’utiliser des formules de date."
+    },
+    {
+      "text": "Un événement récurrent occupe une ligne avec sa règle, pas une ligne par date."
+    },
+    {
+      "text": "Organisateur, participants, rappels et tâches ne sont pas exportés."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je trier les événements par date dans Excel ?",
+      "a": "Oui. Le texte `YYYY-MM-DD HH:mm` se trie chronologiquement comme texte ordinaire. Pour les calculs de dates, convertissez d’abord la colonne en dates."
+    }
+  ],
+  "related": [
+    "convert/ics-to-csv",
+    "convert/vcf-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/ics",
+    "formats/xlsx"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Converti IPYNB in PY: notebook in script Python | GladOffice",
+  "description": "Estrai il codice Jupyter in un file .py con marcatori di cella # %% e Markdown come commenti. Nel browser, senza Jupyter o caricamenti.",
+  "h1": "Converti IPYNB in uno script Python",
+  "lead": "Trasforma un notebook Jupyter in un file `.py` da eseguire, revisionare e tenere sotto controllo di versione. Ogni cella resta marcata, così gli editor possono ancora eseguirla separatamente.",
+  "app": "notebook",
+  "why": {
+    "h2": "Perché convertire un notebook in script",
+    "text": "Uno script si esegue con il solo Python, senza Jupyter. È anche più facile da confrontare e revisionare: il file `.ipynb` è JSON con output e immagini salvati, quindi le sue modifiche sono difficili da leggere."
+  },
+  "steps": [
+    {
+      "title": "Scegli il notebook",
+      "text": "Premi **Apri Notebook** su questa pagina, poi scegli il file `.ipynb` oppure trascinalo nella finestra di GladOffice."
+    },
+    {
+      "title": "Salva come script Python",
+      "text": "Scegli File › Salva con nome, poi **Script Python (.py)** nell'elenco Tipo file."
+    },
+    {
+      "title": "Apri lo script",
+      "text": "Il file `.py` prende il nome del notebook. Aprilo nell'[app Codice e testo](apps/text) o nel tuo editor."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Il sorgente di ogni cella di codice, in ordine."
+    },
+    {
+      "text": "I confini delle celle, come riga `# %%` prima di ogni cella di codice."
+    },
+    {
+      "text": "Le celle Markdown, come commenti `#` sotto una riga `# %% [markdown]`."
+    },
+    {
+      "text": "Le celle grezze, come commenti sotto una riga `# %% [raw]`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gli output non vengono scritti: niente risultati stampati, tabelle o grafici."
+    },
+    {
+      "text": "I contatori di esecuzione vengono rimossi."
+    },
+    {
+      "text": "Le immagini allegate alle celle Markdown vengono omesse."
+    },
+    {
+      "text": "Le istruzioni magiche Jupyter come `%matplotlib inline` e le righe shell come `!pip install` restano invariate. Il solo Python non le può eseguire, quindi rimuovile o modificale prima di eseguire lo script."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Il formato di celle # %%",
+      "paragraphs": [
+        "Una riga che inizia con `# %%` segna l'inizio di una cella. Python la tratta come commento, quindi lo script si esegue dall'alto al basso come al solito. VS Code, Spyder e altri editor mostrano un comando Esegui cella per ogni marcatore e Jupytext può riconvertire il file in notebook."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funziona con notebook R o Julia?",
+      "a": "Il file si chiama sempre `.py`, con marcatori `# %%`. Il codice di ogni cella viene copiato invariato, quindi per un notebook R o Julia rinomina il file in `.r` o `.jl`."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
+}

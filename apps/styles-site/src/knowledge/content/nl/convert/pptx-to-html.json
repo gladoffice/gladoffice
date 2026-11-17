@@ -1,0 +1,89 @@
+{
+  "title": "PowerPoint gratis naar HTML, zonder upload, offline | GladOffice",
+  "description": "Zet PPTX om naar één HTML-bestand dat de dia's in elke browser afspeelt, met animaties en overgangen. Gratis, zonder upload of account. Stappen en toetsen.",
+  "h1": "PowerPoint naar HTML omzetten",
+  "lead": "Maak een webpagina die je presentatie in elke browser toont, met animaties en overgangen, zonder presentatiesoftware nodig te hebben.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom een presentatie naar HTML omzetten",
+    "text": "Een HTML-bestand opent in elke browser op elk apparaat. Je kunt het op een website, intranet of leerplatform zetten of als één bestand versturen dat zichzelf presenteert."
+  },
+  "steps": [
+    {
+      "title": "Je presentatie openen",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen en selecteer de presentatie."
+    },
+    {
+      "title": "HTML kiezen",
+      "text": "Kies Bestand › Ontwerp exporteren en selecteer **HTML** (Presentatie met animaties). Voor een presentatie is **Eén HTML-bestand** geselecteerd; kies **Websitemap (.zip)** als je afzonderlijke bestanden wilt."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren** en kies waar je wilt opslaan. Open het bestand in een browser om te presenteren."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke dia met haar animaties, opbouwstappen en overgangen en de geluiden die daarbij afspelen."
+    },
+    {
+      "text": "Lettertypen, afbeeldingen en videoclips in het ene bestand, zodat het offline en op een andere computer werkt."
+    },
+    {
+      "text": "Links naar andere dia's en websites."
+    },
+    {
+      "text": "De taal van de diatekst, opgegeven voor schermlezers en zoekmachines."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Morphing wordt buiten de eigen diavoorstelling van de editor als vervaging afgespeeld."
+    },
+    {
+      "text": "De pagina toont één dia tegelijk op een zwarte achtergrond, geschaald naar het venster, met een dunne voortgangsbalk."
+    },
+    {
+      "text": "Eén bestand met video's kan groot zijn, omdat alles erin zit."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Het HTML-bestand presenteren",
+      "list": [
+        {
+          "text": "Volgende dia: Right arrow, Space, Page Down, Enter of een klik op de rechterkant van de pagina."
+        },
+        {
+          "text": "Vorige dia: Left arrow, Page Up, Backspace of een klik op de linkerkant van de pagina."
+        },
+        {
+          "text": "Eerste en laatste dia: Home en End. Volledig scherm: F."
+        },
+        {
+          "text": "Veeg op een telefoon of tablet naar links of rechts."
+        },
+        {
+          "text": "Voeg `#5` aan het adres toe om bij dia 5 te beginnen."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wat is het verschil tussen één bestand en een websitemap?",
+      "a": "Het ene bestand bevat alles in één `.html`. De map is een ZIP met `index.html`, CSS, scripts, lettertypen en afbeeldingen als aparte bestanden, wat gemakkelijker te bewerken is."
+    },
+    {
+      "q": "Respecteren animaties verminderde beweging?",
+      "a": "Standaard wel. De geëxporteerde pagina leest de bewegingsinstelling van de kijker en toont minder beweging als die daarom vraagt."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

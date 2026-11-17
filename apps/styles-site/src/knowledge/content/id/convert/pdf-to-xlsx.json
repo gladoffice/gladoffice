@@ -1,0 +1,73 @@
+{
+  "title": "Ubah PDF ke Excel gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Jadikan tabel PDF sel Excel di perangkatmu. Angka, persentase, dan mata uang menjadi angka asli. Gratis, di browser, tanpa unggahan.",
+  "h1": "Ubah PDF ke Excel",
+  "lead": "Ambil tabel dari PDF ke buku kerja `.xlsx` yang bisa kamu urutkan dan pakai menghitung.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa mengubah PDF ke Excel",
+    "text": "Laporan rekening, daftar harga, dan laporan sering diterima sebagai PDF. Menyalin tabelnya manual lambat dan rawan kesalahan. Dalam spreadsheet, kamu bisa mengurutkan, memfilter, dan menjumlahkan angka."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF kamu",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF**, atau jatuhkan berkas `.pdf` ke jendela."
+    },
+    {
+      "title": "Konversi ke Excel",
+      "text": "Pilih Konversi › Ke Excel. Kamu melihat halaman yang sedang dikonversi, dan bisa membatalkan."
+    },
+    {
+      "title": "Simpan buku kerja",
+      "text": "Pilih lokasi penyimpanan `<name>.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabel menjadi kisi sel, dengan sel gabungan, batas, dan isian sel."
+    },
+    {
+      "text": "Angka, persentase, dan jumlah bertanda mata uang menjadi angka asli dengan format angka sesuai, sehingga rumus bisa memakainya."
+    },
+    {
+      "text": "Kode dengan nol di awal, nomor telepon, dan tanggal tetap sebagai teks, persis seperti tercetak."
+    },
+    {
+      "text": "Teks di luar tabel, dalam kolom A, sesuai urutan halaman."
+    },
+    {
+      "text": "Header dan footer halaman berulang, sebagai header dan footer cetak setiap lembar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap halaman menjadi lembar tersendiri, bernama Halaman 1, Halaman 2, dan seterusnya."
+    },
+    {
+      "text": "Laporan rekening dengan tabel yang berlanjut di beberapa halaman dengan kolom sama masuk ke satu lembar, tanpa baris header berulang."
+    },
+    {
+      "text": "Halaman pindai tidak dikenali: halaman tersebut mendapat catatan satu baris, bukan sel. Jalankan Konversi › Kenali teks dahulu."
+    },
+    {
+      "text": "Gambar, grafik, dan ilustrasi tidak disertakan, dan total berupa angka biasa, bukan rumus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara tabel ditemukan",
+      "paragraphs": [
+        "PDF tidak memiliki tabel, hanya teks dan garis pada posisi di halaman. Konverter menemukan tabel dari batas yang digambar, atau dari teks yang sejajar dalam kolom jika tidak ada batas. Konverter lebih memilih melewatkan tabel daripada memotong teks biasa menjadi sel, sehingga tabel yang ditata longgar mungkin tetap menjadi baris teks dalam kolom A.",
+        "Jika PDF sama sekali tidak memiliki tabel, buku kerja memuat teksnya dalam kolom A."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

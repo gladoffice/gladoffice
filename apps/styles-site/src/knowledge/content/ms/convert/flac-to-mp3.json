@@ -1,0 +1,69 @@
+{
+  "title": "Tukar FLAC kepada MP3 percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar FLAC tanpa kehilangan data kepada MP3 pada peranti anda, stereo 192 kbit/s. Percuma, tanpa muat naik. Perubahan kadar resolusi tinggi, tag dan kulit.",
+  "h1": "Tukar FLAC kepada MP3",
+  "lead": "Cipta salinan kecil FLAC tanpa kehilangan data untuk telefon, kereta atau pemain yang tidak menerima FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa tukar FLAC kepada MP3",
+    "text": "FLAC mengekalkan setiap sampel tetapi memerlukan ruang berkali-kali lebih besar daripada MP3. Sesetengah stereo kereta, pemain lama dan laman web tidak menerima FLAC. Salinan MP3 dimainkan di mana-mana dan menggunakan kurang ruang telefon, sementara FLAC kekal sebagai fail induk anda."
+  },
+  "steps": [
+    {
+      "title": "Buka fail FLAC anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.flac`."
+    },
+    {
+      "title": "Sunting jika anda mahu",
+      "text": "Pangkas senyap pada awal atau akhir, atau gunakan Kesan › Padankan kelantangan supaya beberapa trek dimainkan pada aras yang sama."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis, kemudian simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Keseluruhan tempoh, dengan lengah pengekod dan pelapik MP3 direkodkan supaya pemain memangkasnya."
+    },
+    {
+      "text": "Kadar sampel 44.1 atau 48 kHz, kadar kebanyakan fail muzik FLAC."
+    },
+    {
+      "text": "Kedua-dua saluran stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 menggunakan mampatan dengan kehilangan data pada kadar tetap 192 kbit/s. FLAC kekal tanpa kehilangan data."
+    },
+    {
+      "text": "FLAC resolusi tinggi pada 88.2, 96 atau 192 kHz disampel semula kepada 48 kHz."
+    },
+    {
+      "text": "Audio 24 bit dikodkan seperti audio lain: MP3 tiada kedalaman bit untuk dikekalkan."
+    },
+    {
+      "text": "Tag (tajuk, artis, album, nombor trek) dan imej kulit tidak disalin ke MP3."
+    },
+    {
+      "text": "FLAC keliling hanya mengekalkan dua saluran pertamanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pustaka muzik anda",
+      "paragraphs": [
+        "Oleh sebab tag dan kulit tidak dipindahkan, aplikasi pustaka muzik akan menyenaraikan MP3 baharu mengikut nama failnya. Tambah semula tajuk, artis dan kulit dalam aplikasi itu, atau gunakan nama fail yang menjelaskan treknya."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/flac",
+    "formats/mp3"
+  ]
+}

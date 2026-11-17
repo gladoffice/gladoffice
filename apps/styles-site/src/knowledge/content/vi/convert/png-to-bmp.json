@@ -1,0 +1,61 @@
+{
+  "title": "Đổi PNG sang BMP miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi PNG thành bitmap BMP 32-bit trên thiết bị cho chương trình, thiết bị cần BMP. Không mất dữ liệu, giữ độ trong suốt. Miễn phí, không tài khoản.",
+  "h1": "Đổi PNG sang BMP",
+  "lead": "Tạo BMP từ PNG khi chương trình cũ, máy móc hoặc thiết bị cần bitmap Windows. Ứng dụng Ảnh ghi không mất dữ liệu.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi PNG sang BMP",
+    "text": "Một số chương trình Windows cũ và thiết bị nhỏ có màn hình riêng đọc BMP nhưng không PNG vì BMP không cần giải nén. Chuyển đổi giữ mọi pixel."
+  },
+  "steps": [
+    {
+      "title": "Mở PNG",
+      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`."
+    },
+    {
+      "title": "Lưu thành BMP",
+      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh BMP (.bmp)** trong **Lưu dưới dạng** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi pixel chính xác: BMP không nén, không mất dữ liệu."
+    },
+    {
+      "text": "Độ trong suốt lưu trong kênh alpha BMP."
+    },
+    {
+      "text": "Chỉnh sửa, gộp mọi lớp hiện thành một ảnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "BMP không nén, 4 byte mỗi pixel nên lớn hơn PNG nhiều: ảnh 1920 × 1080 khoảng 8 MB."
+    },
+    {
+      "text": "Ứng dụng Ảnh ghi một loại BMP: 32-bit, phần đầu phiên bản 4. Không ghi BMP 24-bit, 8-bit hoặc có nén."
+    },
+    {
+      "text": "PNG 16-bit ghi ở 8 bit mỗi kênh."
+    },
+    {
+      "text": "Chữ lưu trong PNG (tiêu đề, tác giả, phần mềm) không được chép."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khi chương trình hiển thị sai vùng trong suốt",
+      "paragraphs": [
+        "Không phải chương trình nào cũng đọc alpha BMP 32-bit. Chương trình bỏ qua sẽ hiện vùng trong bằng màu khác, thường đen. Nếu vậy, thêm nền đặc trước khi lưu: ví dụ tạo lớp mới tô màu rồi đưa xuống dưới ảnh."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

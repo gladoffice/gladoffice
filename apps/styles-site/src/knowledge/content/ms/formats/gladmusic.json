@@ -1,0 +1,135 @@
+{
+  "title": "Fail GLADMUSIC: format lagu GladOffice | GladOffice",
+  "description": "Fail .gladmusic ialah lagu GladOffice: not, kord, trek, alat muzik dan campuran dalam JSON boleh baca. Ketahui kandungan dan cara membuka atau menukarnya.",
+  "h1": "GLADMUSIC",
+  "name": "Skor muzik GladOffice",
+  "lead": "`.gladmusic` ialah fail yang disimpan oleh aplikasi Muzik & Skor. Ia mengandungi seluruh lagu, daripada not dan simbol kord hingga setiap tetapan alat muzik, supaya main baliknya sama di mana-mana.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.gladmusic`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.music+json`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Teks JSON UTF-8 dengan JSON Schema yang diterbitkan"
+    },
+    {
+      "label": "Versi",
+      "value": "Skema 1 hingga 4; setiap fail menggunakan versi terendah yang dapat memuatkannya"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan fail .gladmusic",
+      "list": [
+        {
+          "text": "Tajuk, penggubah, tempo, tonaliti dan tanda masa."
+        },
+        {
+          "text": "Bahagian bar dan urutan main, supaya korus boleh ditulis sekali dan dimainkan beberapa kali."
+        },
+        {
+          "text": "Trek not dengan notnya, serta trek iringan (pad, arpeggio, bes, dram) yang dimainkan daripada simbol kord."
+        },
+        {
+          "text": "Alat muzik setiap trek dengan setiap parameter bunyi, serta aras, pan, gema, bisu dan solo, ditambah gema dan pemampatan induk."
+        },
+        {
+          "text": "Benih untuk setiap nilai rawak bunyi, supaya fail yang sama menghasilkan audio yang sama pada sebarang peranti."
+        },
+        {
+          "text": "Tanda seperti dinamik, slur, hiasan dan pedal, serta lirik dengan sehingga lapan rangkap."
+        }
+      ]
+    },
+    {
+      "h2": "Mengapa menggunakan format sendiri",
+      "paragraphs": [
+        "MusicXML, MIDI dan ABC masing-masing hanya menyimpan sebahagian lagu GladOffice. Tiada satu pun menyimpan simbol kord yang menggerakkan kumpulan muzik iringan, tetapan pensintesis atau campuran. `.gladmusic` mengekalkan semuanya, dan aplikasi mengeksport format lain apabila anda memerlukannya.",
+        "JSON ditulis dengan kunci dalam susunan tetap dan setiap not pada satu baris, supaya dua versi lagu mudah dibandingkan melalui perbezaan teks. Semakan ketat menolak fail dengan kunci tidak dikenali atau nilai mustahil dan menyatakan lokasi ralat."
+      ]
+    },
+    {
+      "h2": "Program lain",
+      "paragraphs": [
+        "Karya dalam pustaka muzik ialah fail `.gladmusic`, dan fail skornya berlesen CC0. Baris perintah GladOffice dan pelayan MCP-nya membaca, menyunting, menyemak dan merender fail `.gladmusic` untuk ejen AI pada komputer anda sendiri, menggunakan kod yang sama seperti aplikasi."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "music",
+      "text": "Membuka, memainkan, menyunting dan menyimpan lagu, serta mengeksport MusicXML, MIDI, ABC, audio atau skor PDF."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Not",
+      "Kord menggerakkan kumpulan muzik",
+      "Tetapan alat muzik dan campuran"
+    ],
+    "rows": [
+      {
+        "label": "GLADMUSIC",
+        "cells": [
+          "Ya",
+          "Ya",
+          "Ya"
+        ]
+      },
+      {
+        "label": "MusicXML",
+        "cells": [
+          "Ya",
+          "Tidak",
+          "Tidak"
+        ]
+      },
+      {
+        "label": "MIDI",
+        "cells": [
+          "Ya, seperti dimainkan",
+          "Tidak",
+          "Nombor program sahaja"
+        ]
+      },
+      {
+        "label": "ABC",
+        "cells": [
+          "Ya",
+          "Tidak",
+          "Nombor program sahaja"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Adakah .gladmusic sama seperti .glad?",
+      "a": "Tidak. `.glad` ialah fail aplikasi Reka Bentuk dan Persembahan. `.gladmusic` hanya untuk aplikasi Muzik & Skor."
+    },
+    {
+      "q": "Bolehkah saya menyunting fail .gladmusic dalam penyunting teks?",
+      "a": "Ya, ia JSON. Aplikasi menyemak fail dengan ketat apabila membukanya dan menyatakan lokasi sebarang ralat, jadi patuhi skema yang diterbitkan."
+    },
+    {
+      "q": "Adakah GladOffice lama boleh membuka fail saya?",
+      "a": "Aplikasi menyimpan skema terendah yang dapat memuatkan lagu anda. Fail yang memerlukan skema lebih baharu ditolak oleh aplikasi lama dengan mesej versi tidak disokong, dan bukannya dibuka secara salah."
+    }
+  ],
+  "related": [
+    "formats/musicxml",
+    "formats/mid",
+    "formats/abc",
+    "formats/glad"
+  ]
+}

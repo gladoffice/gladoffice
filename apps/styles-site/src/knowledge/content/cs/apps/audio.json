@@ -1,0 +1,125 @@
+{
+  "title": "Zvukový editor zdarma, i offline, bez nahrávání | GladOffice",
+  "description": "Stříhej, ořezávej, nahrávej, čisti a mixuj zvuk v prohlížeči. Otevři MP3, WAV, M4A, FLAC, OGG; ulož MP3, WAV, FLAC, M4A, Ogg Opus. Bez nahrávání na server.",
+  "h1": "Upravuj, nahrávej a převáděj zvuk v prohlížeči",
+  "lead": "Stříhej a ořezávej nahrávky, odstraňuj šum, sjednoť hlasitost, mixuj stopy a ukládej jako MP3, WAV, FLAC, M4A nebo Ogg Opus.",
+  "fan": [
+    "wav",
+    "flac",
+    "mp3",
+    "m4a",
+    "ogg"
+  ],
+  "glance": [
+    {
+      "label": "Otevře zvuk videa",
+      "text": "Zvuk souboru `mp4`, `webm`, `mov` nebo `m4v` přes Soubor › Otevřít v › Audio"
+    },
+    {
+      "label": "Nový dokument",
+      "text": "Prázdné stereo při 48 kHz, ukládané jako WAV"
+    },
+    {
+      "label": "Načítá se při použití",
+      "text": "Kodéry MP3, FLAC, M4A a Ogg se načítají až při ukládání v daném formátu"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Vyjmi, kopíruj, vlož a ořízni",
+      "text": "Tažením po stopě vyber časový úsek. Fungují na něj Vyjmout, Kopírovat, Vložit, Odstranit, Oříznout (ponechá jen výběr), Rozdělit v místě kurzoru a Ztišit. Každou úpravu lze vrátit zpět."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Průběh vlny s přiblížením",
+      "text": "Každá stopa ukazuje průběh vlny pod časovým pravítkem. Přibližuj, oddaluj, posouvej a z panelu přehrávání výběr přehraj, pozastav nebo opakuj ve smyčce."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Efekty s náhledem",
+      "text": "Zesílení, Normalizace, Postupné zesílení, Postupné zeslabení, pětipásmový ekvalizér a Obrátit, pro výběr nebo celou stopu. Každý efekt má tlačítko Náhled a tvoří jeden krok zpět."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Sjednocení hlasitosti",
+      "text": "Uprav nahrávku na cílovou hlasitost v LUFS od -36 do -6, měřenou s prahováním podle ITU-R BS.1770. Výchozí cíl je -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Redukce šumu",
+      "text": "Vyber úsek, kde zní jen šum na pozadí, vytvoř z něj profil šumu a poté tento šum v celé nahrávce potlač o 6 až 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, výška tónu a ticho",
+      "text": "Změň rychlost od 50 do 200 procent bez změny výšky tónu, posuň výšku až o 12 půltónů oběma směry a odstraň tiché úseky delší než nastavená délka."
+    },
+    {
+      "glyph": "mic",
+      "title": "Nahrávej z mikrofonu",
+      "text": "Nahrávat vloží novou stopu na pozici kurzoru a během nahrávání ukazuje měřič úrovně. Prohlížeč požádá o mikrofon až po stisknutí Nahrávat."
+    },
+    {
+      "glyph": "layers",
+      "title": "Stopy a automatické ztišení",
+      "text": "Přidávej stopy, importuj do nich zvuk a nastavuj jejich hlasitost, ztlumení a sólo. Automatické ztišení ztiší ostatní stopy, když zní hlasová stopa, s nastavením míry, náběhu a doběhu."
+    },
+    {
+      "glyph": "combine",
+      "title": "Spoj soubory",
+      "text": "Spojit přidá další zvukový soubor za konec stopy. Soubor s jinou vzorkovací frekvencí se převzorkuje na frekvenci dokumentu."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Převáděj mezi formáty",
+      "text": "Otevři soubor a zvol Soubor › Uložit jako pro zápis do WAV, FLAC, MP3, M4A nebo Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ukládání a export",
+      "list": [
+        {
+          "text": "**WAV**: nekomprimovaný PCM, 16 nebo 24 bitů, všechny kanály a vzorkovací frekvence dokumentu."
+        },
+        {
+          "text": "**FLAC**: bezeztrátový, 16bitový, nebo 24bitový, pokud soubor pochází z 24bitového WAV či WAV s plovoucí řádovou čárkou."
+        },
+        {
+          "text": "**MP3**: stereo, konstantních 192 kbit/s, při 32, 44,1 nebo 48 kHz."
+        },
+        {
+          "text": "**M4A**: AAC-LC při 192 kbit/s, mono nebo stereo, při 44,1 nebo 48 kHz."
+        },
+        {
+          "text": "MP3 a M4A s jinou vzorkovací frekvencí se převzorkují na 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus**: stereo při 160 kbit/s a 48 kHz."
+        },
+        {
+          "text": "Žádný formát nedostane název, interpreta, album ani obrázek obalu: aplikace zapisuje jen zvuk. Soubor otevřený a uložený beze změn se zapíše beze změn i se svými značkami."
+        }
+      ]
+    },
+    {
+      "h2": "Podpora prohlížečů",
+      "paragraphs": [
+        "Aplikace Audio otevírá soubory vlastním dekodérem prohlížeče, kromě WAV, který čte sama. U souboru, který prohlížeč nedokáže dekódovat, zobrazí hlášení „Tento prohlížeč nedokáže dekódovat“ s názvem souboru.",
+        "M4A a Ogg Opus se zapisují zvukovým kodérem WebCodecs prohlížeče. Pokud formát nelze zapsat, například M4A ve Firefox, vynechá se v seznamu Uložit jako; WAV, FLAC a MP3 zůstávají dostupné."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Co se stane, když uložím soubor, který aplikace neumí zapsat zpět?",
+      "a": "Soubor AAC nebo formát, který tvůj prohlížeč neumí kódovat, se změní na WAV stejného názvu. Karta jej označí jako neuložený a původní soubor se nezmění."
+    }
+  ],
+  "related": [
+    "apps/music",
+    "apps/video",
+    "apps/movie"
+  ]
+}

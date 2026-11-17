@@ -1,0 +1,65 @@
+{
+  "title": "GIF kostenlos in PDF umwandeln, ohne Upload | GladOffice",
+  "description": "Fasse GIF-Bilder, Diagramme und alte Scans auf deinem Gerät in PDF zusammen. Eine Seite pro GIF, Animationen als Standbild. Kostenlos, ohne Upload und Konto.",
+  "h1": "GIF in PDF umwandeln",
+  "lead": "Wandle GIF-Dateien, etwa einfache Diagramme, Logos oder alte Scans, in ein PDF um.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum GIF in PDF umwandeln",
+    "text": "GIF ist eines der ältesten Web-Bildformate; ältere Scanner, Faxprogramme und Websites erzeugen es weiterhin. PDF lässt sich leichter drucken, anhängen und mit anderen Dokumenten ablegen."
+  },
+  "steps": [
+    {
+      "title": "Dateien kombinieren öffnen",
+      "text": "Klicke hier auf **PDF öffnen** und wähle Start › Dateien kombinieren. Der Dialog zum Kombinieren in einer PDF-Datei öffnet sich. Entferne das geöffnete PDF aus der Liste, falls du es nicht brauchst."
+    },
+    {
+      "title": "GIF-Dateien hinzufügen",
+      "text": "Klicke auf **Dateien hinzufügen…** oder ziehe die `.gif`-Dateien auf den Dialog und ordne sie an."
+    },
+    {
+      "title": "Erstellen und speichern",
+      "text": "Wähle unter Bilder die Seitengröße, klicke auf **PDF erstellen** und im neuen Tab auf Datei › Speichern."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pixel und Farben ohne JPEG-Kompression, sodass Farbflächen und scharfe Kanten sauber bleiben."
+    },
+    {
+      "text": "Die vollständige Pixelgröße jedes GIF."
+    },
+    {
+      "text": "Dateireihenfolge, jeweils eine Seite."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ein animiertes GIF wird zu einer unbewegten Seite; die übrigen Bilder werden nicht übernommen."
+    },
+    {
+      "text": "Ein kleines GIF ergibt mit **An Bild anpassen** eine kleine Seite, da 96 Pixel pro Zoll berechnet werden. Wähle A4 oder Letter, um es auf Papiergröße zu skalieren."
+    },
+    {
+      "text": "Beim Vergrößern eines kleinen GIF auf A4 oder Letter werden die Pixel größer; gedruckt kann es deshalb grob wirken."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich jedes GIF-Bild auf eine eigene Seite setzen?",
+      "a": "Nicht in einem Schritt: Nur das erste Bild kommt ins PDF. Die [Bild-App](apps/image) öffnet jedes Animationsbild als Ebene; Datei › Einzelbilder exportieren… speichert sie als PNG-Dateien in einem ZIP. Entpacke es und füge die PNG-Dateien einem PDF hinzu."
+    },
+    {
+      "q": "Kann ich GIF zu einem vorhandenen PDF hinzufügen?",
+      "a": "Ja. Öffne das PDF, wähle Seiten › Einfügen, füge das GIF hinzu und bestimme die Position der Seite."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/webp-to-pdf",
+    "convert/bmp-to-pdf",
+    "formats/gif",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

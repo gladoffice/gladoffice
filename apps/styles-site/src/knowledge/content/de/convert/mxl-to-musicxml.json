@@ -1,0 +1,85 @@
+{
+  "title": "MXL kostenlos in MusicXML umwandeln | GladOffice",
+  "description": "Wandle komprimierte .mxl-Partituren im Browser in .musicxml um. Was neu geschrieben wird und wie du das ursprüngliche XML unverändert erhältst.",
+  "h1": "MXL in MusicXML umwandeln",
+  "lead": "Wandle eine komprimierte `.mxl`-Partitur in unkomprimiertes `.musicxml` um. GladOffice liest sie, lässt sie prüfen oder bearbeiten und schreibt MusicXML 4.0.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MXL in MusicXML umwandeln",
+    "text": "Manche Programme und Skripte lesen nur unkomprimiertes MusicXML. Eine `.musicxml`-Datei lässt sich auch im Texteditor öffnen, zeilenweise vergleichen oder versionieren."
+  },
+  "steps": [
+    {
+      "title": "MXL-Datei öffnen",
+      "text": "Klicke hier auf **Musik & Noten öffnen**, wähle Datei › Öffnen… und `.mxl`. Die App entpackt sie und liest die in `container.xml` genannte Partitur."
+    },
+    {
+      "title": "Bericht prüfen",
+      "text": "Der **Umwandlungsbericht** listet nicht übernommene Inhalte wie Fingersätze."
+    },
+    {
+      "title": "MusicXML exportieren",
+      "text": "Wähle Datei › Exportieren › MusicXML…. Die Datei wird mit `.musicxml` gespeichert."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle Noten, Pausen, Stimmen, Haltebögen, N-tolen und Vorschläge."
+    },
+    {
+      "text": "Wiederholungen, Klammern, Sprünge, Dynamik, Bindebögen, Verzierungen, Tremolo, Oktavlinien, Pedalzeichen, Wörter und Probenzeichen."
+    },
+    {
+      "text": "Liedtext mit Strophen, Silben und Verlängerungslinien."
+    },
+    {
+      "text": "Titel, Komponist und Namen der Parts."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Datei wird als MusicXML 4.0 neu geschrieben, nicht aus dem Archiv kopiert."
+    },
+    {
+      "text": "Seitenlayout, Systemumbrüche, Halsrichtungen, Balken, Schriften, Farben und Schlüssel des Originals werden nicht zurückgeschrieben."
+    },
+    {
+      "text": "Ein Part mit mehreren Systemen, etwa Klavier, wird zu einem Part pro System."
+    },
+    {
+      "text": "Töne schwarzer Tasten werden mit Kreuz geschrieben, etwa Ais statt B."
+    },
+    {
+      "text": "Fingersätze, Glissando und andere nicht unterstützte Zeichen entfallen."
+    },
+    {
+      "text": "Bilder und weitere Zusatzdateien des Archivs bleiben nicht erhalten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wenn du das XML exakt unverändert brauchst",
+      "paragraphs": [
+        "`.mxl` ist ein ZIP-Archiv. Benenne für unverändertes MusicXML eine Kopie in `.zip` um, öffne sie und entnimm die in `META-INF/container.xml` genannte Partiturdatei. Die [Archiv-App](apps/archive) öffnet ZIP.",
+        "Nutze die GladOffice-Umwandlung zum vorherigen Spielen, Prüfen oder Bearbeiten oder wenn du sauberes MusicXML 4.0 brauchst."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum ist die MusicXML-Datei so viel größer?",
+      "a": "MusicXML ist ausführliches XML; MXL komprimiert es in einem ZIP-Archiv. Unkomprimiert ist die Datei oft um ein Vielfaches größer."
+    },
+    {
+      "q": "Warum öffnet die MXL-Datei nicht?",
+      "a": "Die App weist Archive ohne `META-INF/container.xml`, ohne die darin genannte Partitur oder mit unsicher großer entpackter Größe ab. Exportiere die Partitur im Ursprungsprogramm erneut."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-pdf",
+    "convert/musicxml-to-mid",
+    "convert/musicxml-to-abc",
+    "formats/mxl",
+    "formats/musicxml"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "title": "Convertir JSON en CSV gratuitement, sans envoi | GladOffice",
+  "description": "Transformez des enregistrements JSON en tableau CSV avec tous les champs en en-tête. Valeurs imbriquées en texte JSON. Gratuit, sur votre appareil, sans compte.",
+  "h1": "Convertir JSON en CSV",
+  "lead": "Transformez un tableau d’objets JSON en CSV importable par les tableurs, bases de données et outils de publipostage.",
+  "app": "text",
+  "why": {
+    "h2": "Pourquoi convertir JSON en CSV",
+    "text": "Les API et applications exportent en JSON, mais les tableurs, bases et nombreux formulaires attendent du CSV. Le CSV est un tableau plat : il convient donc aux listes d’enregistrements JSON similaires."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre JSON",
+      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.json`, ou déposez-le dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez au format CSV",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **CSV, valeurs séparées par des virgules (.csv)** dans la liste Type."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Le CSV est écrit dans un nouveau fichier ; l’onglet reste sur votre JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Une ligne par enregistrement. L’en-tête contient toutes les clés rencontrées, dans leur ordre de première apparition."
+    },
+    {
+      "text": "Le texte contenant virgules, guillemets ou sauts de ligne, placé entre guillemets selon les règles CSV."
+    },
+    {
+      "text": "Les objets et listes imbriqués, écrits dans leur cellule comme texte JSON, par exemple `[\"x\"]`."
+    },
+    {
+      "text": "Un tableau de tableaux, écrit ligne par ligne tel quel, sans ajout d’en-tête."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Une clé absente d’un enregistrement ou une valeur `null` devient une cellule vide."
+    },
+    {
+      "text": "Les nombres, `true` et `false` deviennent du texte brut, car CSV ne définit pas de types."
+    },
+    {
+      "text": "Les entiers de plus de 15 ou 16 chiffres perdent leurs derniers chiffres, car le JSON est lu avec les nombres JavaScript."
+    },
+    {
+      "text": "Le fichier est en UTF-8 sans marque d’ordre des octets, avec des virgules et des fins de ligne LF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON accepté pour la conversion",
+      "paragraphs": [
+        "Le JSON doit être une liste d’enregistrements : tableau d’objets, tableau de tableaux ou objet dont l’unique liste contient les enregistrements, comme `{ \"total\": 2, \"rows\": [ … ] }`. Les autres valeurs de cet objet sont alors omises.",
+        "Tout autre contenu, comme un objet unique ou une liste de valeurs simples, n’est pas enregistré. La barre d’état indique alors `Non enregistré en CSV : le CSV nécessite une liste d’enregistrements (tableau d’objets ou de tableaux).`"
+      ]
+    },
+    {
+      "h2": "Passer par l’application Tableur",
+      "paragraphs": [
+        "Pour voir d’abord les enregistrements comme tableau, choisissez Fichier › Ouvrir avec › Tableur. La liste s’ouvre comme feuille, et Fichier › Exporter en CSV… écrit un CSV avec marque d’ordre des octets, nécessaire à Excel pour lire correctement accents et autres écritures. Tableur accepte aussi un objet contenant une liste `rows`, même s’il contient d’autres listes."
+      ]
+    }
+  ],
+  "related": [
+    "convert/csv-to-json",
+    "convert/json-to-xlsx",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/csv"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "WebP kostenlos im Browser in JPG umwandeln | GladOffice",
+  "description": "Wandle von Websites gespeicherte WebP-Bilder in JPG um, die jedes Programm öffnet. Kostenlos auf deinem Gerät, ohne Konto. Transparenz, Animation und Qualität.",
+  "h1": "WebP in JPG umwandeln",
+  "lead": "Von Websites gespeicherte Bilder liegen oft als WebP vor. Wandle sie für Programme und Uploadformulare, die kein WebP akzeptieren, in JPG um.",
+  "app": "image",
+  "why": {
+    "h2": "Warum WebP in JPG umwandeln?",
+    "text": "Websites liefern WebP aus, weil es klein ist. Ein von einer Seite gespeichertes Bild ist deshalb oft eine `.webp`-Datei. Jeder aktuelle Browser zeigt sie an, doch manche Fotoprogramme, Druckdienste und Uploadformulare akzeptieren nur JPG oder PNG."
+  },
+  "steps": [
+    {
+      "title": "Die WebP-Datei öffnen",
+      "text": "Drücke auf dieser Seite **Bild öffnen**, wähle Datei › Öffnen… und die `.webp`-Datei."
+    },
+    {
+      "title": "Als JPEG speichern",
+      "text": "Wähle Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücke **OK** und wähle den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Das Aussehen des Bildes, ob die WebP verlustbehaftet oder verlustfrei war."
+    },
+    {
+      "text": "Deckende Farben, abgesehen von kleinen Änderungen durch die JPEG-Komprimierung."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transparente Bereiche, häufig bei WebP-Logos und Stickern, werden weiß."
+    },
+    {
+      "text": "Von einer animierten WebP wird nur das erste Einzelbild geöffnet; die JPG ist deshalb ein Standbild."
+    },
+    {
+      "text": "Das Bild wird bei der gewählten Qualität ein zweites Mal komprimiert. Eine verlustbehaftete WebP hat bereits Details verloren, und JPG fügt weitere kleine Verluste hinzu."
+    },
+    {
+      "text": "Die JPG ist oft größer als die WebP, da WebP bei gleicher Qualität besser komprimiert."
+    },
+    {
+      "text": "Metadaten der WebP (EXIF, XMP) werden nicht übernommen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Transparenz oder Animation behalten",
+      "paragraphs": [
+        "Hat die WebP einen transparenten Hintergrund, speichere sie stattdessen als PNG: siehe [WebP in PNG](convert/webp-to-png). Animierte WebP-Dateien können ihre Bewegung derzeit in der App Bild nicht behalten, da nur das erste Einzelbild geöffnet wird."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "formats/webp",
+    "formats/jpg"
+  ],
+  "faq": [
+    {
+      "q": "Funktioniert es in Safari und Firefox?",
+      "a": "Ja. Aktuelle Versionen von Chrome, Edge, Firefox und Safari dekodieren WebP, und jeder Browser schreibt JPEG."
+    }
+  ]
+}

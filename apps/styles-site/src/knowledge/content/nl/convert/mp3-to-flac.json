@@ -1,0 +1,64 @@
+{
+  "title": "MP3 gratis naar FLAC omzetten, zonder upload | GladOffice",
+  "description": "Zet MP3 op je apparaat om naar FLAC. Gratis, zonder upload of account. Wat een FLAC uit MP3 wel en niet kan en wanneer het zinvol is.",
+  "h1": "MP3 naar FLAC omzetten",
+  "lead": "Maak een FLAC-kopie van MP3 voor een programma of bibliotheek die alleen FLAC accepteert.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom MP3 naar FLAC omzetten",
+    "text": "Sommige spelers, muziekservers en audioprogramma's accepteren alleen verliesvrije bestanden. FLAC voorkomt verder verlies als je vaak bewerkt en opslaat. Het maakt MP3 niet beter van klank."
+  },
+  "steps": [
+    {
+      "title": "Open je MP3-bestand",
+      "text": "Druk op **Audio openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mp3`-bestand."
+    },
+    {
+      "title": "Opslaan als FLAC",
+      "text": "Kies Bestand › Opslaan als, selecteer **FLAC-audio, 16-bits (.flac)** bij Opslaan als type en sla het bestand op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het MP3-geluid precies zoals het decodeert, zonder verder verlies."
+    },
+    {
+      "text": "De samplefrequentie van de MP3."
+    },
+    {
+      "text": "De kanalen van de MP3: mono blijft mono."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De FLAC is 16-bits en meerdere keren groter dan de MP3."
+    },
+    {
+      "text": "Details die de MP3-encoder heeft weggelaten, komen niet terug."
+    },
+    {
+      "text": "De ID3-tag en omslag worden niet gekopieerd. De FLAC bevat alleen het blok `STREAMINFO`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wanneer het zinvol is",
+      "paragraphs": [
+        "Zet om naar FLAC als een programma dat vereist of als werkkopie voor meerdere bewerksessies. MP3 na elke bewerking opslaan verliest telkens iets, FLAC niet. Bewaar de MP3 voor een kleiner bestand of om te delen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan een programma zien dat de FLAC uit MP3 komt?",
+      "a": "Vaak wel. Spectrumweergaven tonen meestal de hoge frequenties die de MP3-encoder heeft afgesneden."
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/flac-to-mp3",
+    "convert/wav-to-flac",
+    "formats/mp3",
+    "formats/flac"
+  ]
+}

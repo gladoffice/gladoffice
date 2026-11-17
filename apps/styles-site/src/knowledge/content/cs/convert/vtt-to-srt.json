@@ -1,0 +1,72 @@
+{
+  "title": "Titulky VTT do SRT zdarma, bez nahrávání | GladOffice",
+  "description": "Převeď titulky WebVTT .vtt na SubRip .srt pro video editory, přehrávače a televizory. Zdarma v prohlížeči, bez nahrávání. Co se vynechá a proč.",
+  "h1": "Převod VTT na SRT",
+  "lead": "Převeď titulky WebVTT, například z webového videa či záznamu, na SRT, které čtou video editory, přehrávače médií a televizory. Titulky si zachovají časy i text.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převádět VTT na SRT",
+    "text": "WebVTT je formát titulků pro web, ale mnoho video editorů, desktopových přehrávačů, televizorů a nahrávacích formulářů očekává soubory SubRip `.srt`. SRT je jednodušší z obou a čte se téměř všude."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor VTT",
+      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.vtt`, nebo ho přetáhni do okna."
+    },
+    {
+      "title": "Ulož jako SRT",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **Titulky SubRip (.srt)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "SRT se zapíše jako nový soubor; karta zůstane na tvém VTT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý titulek s časem začátku a konce."
+    },
+    {
+      "text": "Text včetně zalomení řádků uvnitř titulku."
+    },
+    {
+      "text": "Kurzíva, tučné písmo a podtržení: `<i>`, `<b>` a `<u>`."
+    },
+    {
+      "text": "`&amp;`, `&lt;`, `&gt;` a `&nbsp;` zapsané jako znaky, které zastupují."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Titulky dostanou čísla 1, 2, 3 v pořadí. Identifikátory titulků z VTT se nahradí těmito čísly."
+    },
+    {
+      "text": "Časy vždy obsahují hodiny a před milisekundami používají čárku: `01:02.000` se změní na `00:01:02,000`."
+    },
+    {
+      "text": "Nastavení titulků jako `align:start` a `line:0` se vynechá, takže každý titulek bude na výchozím místě přehrávače."
+    },
+    {
+      "text": "Značky mluvčího jako `<v Ann>` se odstraní i se jménem mluvčího. Odstraní se také značky tříd a karaoke časování."
+    },
+    {
+      "text": "Hlavička `WEBVTT` a bloky `NOTE`, `STYLE` a `REGION` se vynechají."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Stylování, které SRT nedokáže uchovat",
+      "paragraphs": [
+        "WebVTT umí určit pozici titulku, obarvit ho pomocí CSS a pojmenovat mluvčího. SRT nic z toho nemá, takže převedený soubor zachová jen slova, časy a základní zvýraznění. Pokud je mluvčí důležitý, před převodem přidej jméno do textu, například `ANN: Hello`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/srt-to-vtt",
+    "formats/vtt",
+    "formats/srt",
+    "formats/webm",
+    "apps/video",
+    "apps/text"
+  ]
+}

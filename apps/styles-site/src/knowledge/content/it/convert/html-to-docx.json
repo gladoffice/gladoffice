@@ -1,0 +1,70 @@
+{
+  "title": "Converti HTML in Word DOCX gratis, layout mantenuto | GladOffice",
+  "description": "Trasforma HTML in Word modificabile nel browser. Titoli, tabelle ed elenchi diventano contenuti Word. Senza caricamenti né risorse scaricate.",
+  "h1": "Converti HTML in DOCX",
+  "lead": "Trasforma una pagina web salvata o un rapporto HTML in un documento Word modificabile.",
+  "app": "text",
+  "why": {
+    "h2": "Perché convertire HTML in DOCX",
+    "text": "Rapporti, fatture e risposte IA sono spesso in HTML. Per modificarli in Word, aggiungere commenti o passarli a chi lavora con Word, ti serve un DOCX."
+  },
+  "steps": [
+    {
+      "title": "Apri il file .html",
+      "text": "Premi **Apri Codice e testo** su questa pagina, poi scegli File › Apri… oppure trascina il file `.html` o `.htm` nella finestra. Codice e testo mostra il sorgente e un'anteprima."
+    },
+    {
+      "title": "Esporta come Word",
+      "text": "Scegli File › Esporta come Word… e scegli dove salvare il `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Titoli, paragrafi, elenchi e tabelle, come veri contenuti Word modificabili."
+    },
+    {
+      "text": "Schede, righe di dati chiave e sfondi pagina, ricostruiti come contenuti Word."
+    },
+    {
+      "text": "Ciò che Word non può esprimere, come sfumature, icone e riquadri decorati, come immagini al posto giusto."
+    },
+    {
+      "text": "Immagini memorizzate nella pagina come dati."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Non viene caricato nulla da internet, quindi mancano immagini, font e fogli di stile collegati dalla pagina ad altri siti."
+    },
+    {
+      "text": "Gli script non vengono eseguiti, quindi il contenuto che uno script creerebbe non compare nel documento."
+    },
+    {
+      "text": "La conversione è a senso unico: il documento Word è un nuovo file e l'HTML resta com'era."
+    },
+    {
+      "text": "La pagina viene impaginata alla larghezza di un foglio A4, adattandovi i layout larghi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Modificare la pagina come documento",
+      "paragraphs": [
+        "Puoi anche aprire il file con File › Apri con › Documento. L'[app Documento](apps/doc) legge la struttura testuale della pagina (titoli, elenchi, tabelle, collegamenti) e rimuove stili, script e immagini collegate. Una pagina con tabelle a celle unite non si apre così; usa Esporta come Word."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso convertire una pagina direttamente da un sito?",
+      "a": "No. Salva prima la pagina dal browser come file HTML, poi aprilo in Codice e testo. GladOffice non recupera pagine da internet."
+    }
+  ],
+  "related": [
+    "convert/docx-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/docx",
+    "apps/doc"
+  ]
+}

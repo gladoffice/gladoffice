@@ -1,0 +1,61 @@
+{
+  "title": "Converta WAV em M4A (AAC) grátis, sem envio | GladOffice",
+  "description": "Converta WAV em M4A com AAC a 192 kbit/s no dispositivo, em navegadores que codificam AAC. Grátis, sem envio nem conta. O que fica e o que muda.",
+  "h1": "Converta WAV em M4A",
+  "lead": "Comprima WAV em um pequeno arquivo AAC num contêiner M4A, o formato do Apple Music e de muitos celulares. O navegador faz a codificação.",
+  "app": "audio",
+  "why": {
+    "h2": "Por que converter WAV em M4A",
+    "text": "AAC soa melhor que MP3 na mesma taxa de bits, e M4A é o formato habitual em dispositivos Apple. WAV fica várias vezes menor como M4A."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo WAV",
+      "text": "Pressione **Abrir Áudio** nesta página, escolha Arquivo › Abrir… e selecione o `.wav`."
+    },
+    {
+      "title": "Salve como M4A",
+      "text": "Escolha Arquivo › Salvar como, selecione **Áudio M4A, AAC (.m4a)** em Tipo e salve. Se M4A não aparecer na lista, o navegador não consegue codificar AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A duração completa, com uma lista de edição que informa aos reprodutores para ignorar as amostras iniciais do codificador."
+    },
+    {
+      "text": "Uma taxa de amostragem de 44.1 ou 48 kHz."
+    },
+    {
+      "text": "Mono continua mono e estéreo continua estéreo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC tem perdas. O WAV é codificado como AAC-LC a 192 kbit/s."
+    },
+    {
+      "text": "Outras taxas de amostragem, como 96 kHz ou 22.05 kHz, são reamostradas para 48 kHz."
+    },
+    {
+      "text": "Um WAV com mais de dois canais mantém apenas os dois primeiros."
+    },
+    {
+      "text": "A profundidade de bits do WAV não é transferida; AAC não tem uma própria."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quais navegadores salvam M4A",
+      "paragraphs": [
+        "O app Áudio solicita AAC ao codificador WebCodecs do navegador e grava o contêiner M4A, com a descrição da faixa antes do som para a reprodução começar imediatamente. Firefox não tem codificador AAC e não oferece M4A. Onde M4A estiver ausente, MP3 é a opção mais próxima."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-m4a",
+    "convert/m4a-to-wav",
+    "formats/wav",
+    "formats/m4a"
+  ]
+}

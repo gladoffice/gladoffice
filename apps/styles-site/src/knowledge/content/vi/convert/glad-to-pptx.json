@@ -1,0 +1,82 @@
+{
+  "title": "Xuất bản trình bày GladOffice sang PowerPoint PPTX | GladOffice",
+  "description": "Xuất bản trình bày .glad thành PowerPoint chỉnh sửa được, có ghi chú, chuyển tiếp và hoạt ảnh. Miễn phí trong trình duyệt, không tải lên.",
+  "h1": "Xuất bản trình bày thành PowerPoint",
+  "lead": "Bản trình bày mới trong GladOffice lưu thành `.glad`. Xuất PPTX khi người khác cần mở bằng PowerPoint, Keynote hoặc Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "Vì sao xuất sang PowerPoint",
+    "text": "PPTX là định dạng đồng nghiệp, khách hàng và ban tổ chức hội nghị thường yêu cầu, được hầu hết chương trình trình chiếu mở. `.glad` vẫn là bản làm việc giữ đầy đủ chi tiết."
+  },
+  "steps": [
+    {
+      "title": "Mở bản trình bày",
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở và chọn `.glad`."
+    },
+    {
+      "title": "Xuất PowerPoint",
+      "text": "Chọn Tệp › Xuất thiết kế. Với bản trình bày, hộp mở ở **PowerPoint** (Trang chiếu chỉnh sửa được)."
+    },
+    {
+      "title": "Lưu PPTX",
+      "text": "Bấm **Xuất** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kích thước, thứ tự trang chiếu, nền và hộp chữ cùng phông, cỡ, màu, kiểu của từng đoạn chữ."
+    },
+    {
+      "text": "Ảnh cùng cắt xén, lật và xoay; SVG vào dưới dạng ảnh kèm chính SVG bên cạnh."
+    },
+    {
+      "text": "Hình dạng thư viện, đường có đầu mũi tên, nhóm và liên kết."
+    },
+    {
+      "text": "Hoạt ảnh xuất hiện, chuyển tiếp, Biến hình và ghi chú diễn giả."
+    },
+    {
+      "text": "Màu và phông chủ đề để thẻ Thiết kế trong PowerPoint hiện cùng chủ đề."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Độ đậm phông ngoài thường và đậm chuyển thành một trong hai; phông không được nhúng."
+    },
+    {
+      "text": "Hoạt ảnh máy đánh chữ thành quét, đếm tăng thành mờ dần; hiệu ứng rê chuột và cuộn bị bỏ."
+    },
+    {
+      "text": "Hình thư viện ngoài bộ sẵn của PowerPoint thành hình tự do; bộ lọc ảnh ngoài độ sáng và tương phản được áp thẳng vào ảnh."
+    },
+    {
+      "text": "Mọi thứ không xuất được đều được đếm trong thông báo, không âm thầm bỏ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Thiết kế không phải bản trình bày",
+      "list": [
+        {
+          "text": "Thiết kế không phải bản trình bày cũng xuất PowerPoint, mỗi trang một trang chiếu. Bản trình bày chỉ có một kích thước nên mọi trang chiếu lấy cỡ trang đầu; trang có chiều cao khác được co giãn vừa."
+        },
+        {
+          "text": "Trang web và màn hình ứng dụng không xuất PowerPoint."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể tạo bản trình bày mới dạng PPTX ngay không?",
+      "a": "Có. Địa chỉ `gladoffice.com/new/pptx` tạo bản trình bày mới có lần lưu đầu là `.pptx`."
+    }
+  ],
+  "related": [
+    "convert/ppsx-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-pdf",
+    "formats/glad",
+    "formats/pptx"
+  ]
+}

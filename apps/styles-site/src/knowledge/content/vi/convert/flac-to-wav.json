@@ -1,0 +1,67 @@
+{
+  "title": "Đổi FLAC sang WAV miễn phí, không mất dữ liệu | GladOffice",
+  "description": "Đổi FLAC sang WAV không mất mẫu trên thiết bị. Chọn 16-bit hoặc 24-bit, giữ mọi kênh và tần số lấy mẫu. Miễn phí, không tải lên.",
+  "h1": "Đổi FLAC sang WAV",
+  "lead": "Giải nén FLAC thành WAV thông thường cho trình chỉnh sửa, máy lấy mẫu hoặc chương trình CD. Cả hai đều không mất dữ liệu.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao đổi FLAC sang WAV",
+    "text": "Một số trình chỉnh sửa âm thanh, video, máy lấy mẫu và thiết bị phát nhận WAV nhưng không nhận FLAC. Vì cả hai không mất dữ liệu, WAV từ FLAC chứa chính xác cùng âm thanh, chỉ lớn hơn."
+  },
+  "steps": [
+    {
+      "title": "Mở FLAC",
+      "text": "Bấm **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn `.flac`."
+    },
+    {
+      "title": "Lưu thành WAV",
+      "text": "Chọn Tệp › Lưu thành, chọn **Âm thanh WAV, 24-bit (.wav)** trong Lưu dưới dạng rồi lưu. Chọn **Âm thanh WAV, 16-bit (.wav)** cho FLAC 16-bit, chẳng hạn bản trích từ CD."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi mẫu không mất dữ liệu khi chọn đúng độ sâu bit của FLAC."
+    },
+    {
+      "text": "Tần số lấy mẫu, kể cả mức cao như 96 kHz."
+    },
+    {
+      "text": "Mọi kênh, kể cả âm thanh vòm."
+    },
+    {
+      "text": "Toàn bộ thời lượng, nguyên từng mẫu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV có dung lượng khoảng gấp đôi FLAC, thường còn hơn."
+    },
+    {
+      "text": "Thẻ thông tin và ảnh bìa không được sao chép vào WAV."
+    },
+    {
+      "text": "Bạn chọn độ sâu bit: ứng dụng Âm thanh không biết FLAC là 16-bit hay 24-bit."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Chọn độ sâu bit nào",
+      "paragraphs": [
+        "FLAC từ CD là 16-bit; bản phòng thu và tải độ phân giải cao thường 24-bit. Nếu không chắc, chọn **Âm thanh WAV, 24-bit**: nó cũng giữ FLAC 16-bit không mất dữ liệu nhưng dung lượng gấp rưỡi."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao FLAC 24-bit lại lưu thành FLAC 16-bit?",
+      "a": "Trình duyệt giải mã FLAC mà không cho biết độ sâu bit nên Lưu ghi 16 bit. Dùng Tệp › Lưu thành và **Âm thanh WAV, 24-bit** để giữ đủ 24 bit."
+    }
+  ],
+  "related": [
+    "convert/wav-to-flac",
+    "convert/flac-to-mp3",
+    "convert/m4a-to-wav",
+    "formats/flac",
+    "formats/wav"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "Convertir JSON en Excel XLSX gratuitement | GladOffice",
+  "description": "Ouvrez des enregistrements JSON comme feuille et enregistrez-les en classeur Excel. Clés en en-tête, nombres typés. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir JSON en XLSX",
+  "lead": "Ouvrez un tableau d’enregistrements JSON comme feuille, vérifiez-le, puis enregistrez un classeur Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir JSON en XLSX",
+    "text": "Les données d’API et exports d’applications sont souvent du JSON, difficile à lire pour les utilisateurs d’Excel. Dans un classeur, chaque enregistrement devient une ligne à trier, filtrer ou représenter graphiquement."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre JSON",
+      "text": "Appuyez sur **Ouvrir Tableur** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.json`. Les JSON s’ouvrent d’abord dans Code et texte."
+    },
+    {
+      "title": "Ouvrez-le comme feuille",
+      "text": "Choisissez Fichier › Ouvrir avec › Tableur. Les enregistrements apparaissent dans un tableau avec en-tête. GladOffice mémorise ce choix pour les JSON."
+    },
+    {
+      "title": "Enregistrez au format XLSX",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Classeur Excel (.xlsx)** dans la liste Type."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Une ligne par enregistrement, avec toutes les clés en en-tête dans l’ordre de leur première apparition."
+    },
+    {
+      "text": "Les nombres comme nombres, et `true` et `false` comme TRUE et FALSE."
+    },
+    {
+      "text": "Les codes avec des zéros initiaux, qui restent du texte."
+    },
+    {
+      "text": "Un tableau de tableaux, ligne par ligne tel quel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les objets et listes imbriqués entrent dans une cellule comme texte JSON."
+    },
+    {
+      "text": "`null` et les clés absentes deviennent des cellules vides."
+    },
+    {
+      "text": "La feuille reprend le nom du fichier, limité aux 31 caractères autorisés pour un nom de feuille."
+    },
+    {
+      "text": "Dates et autres textes restent tels quels dans des cellules textuelles, par exemple `2024-01-02`. Seuls les nombres simples deviennent des cellules numériques."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON ouvrable comme feuille",
+      "paragraphs": [
+        "Un tableau d’objets, un tableau de tableaux ou un objet avec une liste `rows`, ou une seule liste, devient une feuille. Tout autre JSON, comme un fichier de paramètres, une liste vide ou de valeurs simples, est refusé par Tableur avec « Ce JSON n’est pas un tableau. ». Il s’ouvre toujours dans Code et texte."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je modifier les données puis les réenregistrer en JSON ?",
+      "a": "Oui. Tant que l’onglet affiche le `.json` comme feuille, Enregistrer réécrit du JSON : un tableau d’objets dont les clés viennent de la première ligne."
+    },
+    {
+      "q": "Comment rouvrir les JSON dans Code et texte par défaut ?",
+      "a": "Choisissez Fichier › Ouvrir avec › Code et texte. GladOffice mémorise le dernier choix pour chaque format."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-json",
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/json",
+    "formats/xlsx"
+  ]
+}

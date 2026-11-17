@@ -1,0 +1,81 @@
+{
+  "title": "Converta XML em JSON grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme XML em JSON com atributos como chaves @name e elementos repetidos como arrays. Grátis, sem envio. Regras exatas de mapeamento e descartes.",
+  "h1": "Converta XML em JSON",
+  "lead": "Transforme XML, feed ou exportação em JSON para usar em script ou app web. O mapeamento segue regras fixas, mostradas abaixo.",
+  "app": "text",
+  "why": {
+    "h2": "Por que converter XML em JSON",
+    "text": "Muitos sistemas antigos, feeds e exportações produzem XML, enquanto a maioria das APIs web e códigos JavaScript trabalha com JSON. Converter evita percorrer a árvore XML no código."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo XML",
+      "text": "Pressione **Abrir Código e texto** nesta página, escolha Arquivo › Abrir… e selecione o `.xml` ou arraste-o para a janela."
+    },
+    {
+      "title": "Salve como JSON",
+      "text": "Escolha Arquivo › Salvar como… e **JSON (.json)** na lista Tipo."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "O JSON é gravado como novo arquivo; a aba continua no seu XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "O elemento raiz como a única chave do objeto JSON."
+    },
+    {
+      "text": "Atributos como chaves que começam com `@`: `id=\"1\"` vira `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Elementos filhos pelo nome. Elementos de mesmo nome viram array."
+    },
+    {
+      "text": "Texto como string simples para elemento só de texto ou como `#text` ao lado de atributos e filhos."
+    },
+    {
+      "text": "Seções CDATA como parte do texto do elemento."
+    },
+    {
+      "text": "Prefixos de namespace nos nomes, como `dc:title`, e atributos `xmlns` como chaves `@xmlns`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Todos os valores são strings. `<count>3</count>` vira `\"3\"`, não o número 3."
+    },
+    {
+      "text": "Comentários, instruções de processamento e declaração de tipo de documento são descartados."
+    },
+    {
+      "text": "Espaços e quebras de linha ao redor do texto são removidos."
+    },
+    {
+      "text": "Em conteúdo misto, como um parágrafo com `<b>` dentro, os trechos de texto são unidos em um `#text`, e sua posição entre elementos filhos é perdida."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Um elemento ou um array",
+      "paragraphs": [
+        "Um elemento que aparece uma vez vira objeto ou string. Quando o mesmo nome aparece duas ou mais vezes sob um pai, vira array. Assim, dois XMLs de mesma estrutura podem gerar JSONs diferentes: uma lista com um `<book>` gera objeto; com dois, gera array. O código que lê o JSON deve aceitar ambos."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "O que acontece se o XML não for bem formado?",
+      "a": "Nada é gravado. A linha de status informa `Não salvo como JSON:` com a mensagem do analisador do navegador, que indica linha e coluna."
+    }
+  ]
+}

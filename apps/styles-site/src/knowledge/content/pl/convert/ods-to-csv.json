@@ -1,0 +1,64 @@
+{
+  "title": "ODS na CSV za darmo, arkusze OpenDocument | GladOffice",
+  "description": "Eksportuj arkusz OpenDocument (.ods) do CSV w przeglądarce, bez LibreOffice. UTF-8 i wartości takie jak na ekranie. Za darmo, bez wysyłania.",
+  "h1": "Konwersja ODS na CSV",
+  "lead": "Wybierz jeden arkusz pliku `.ods`, na przykład tabelę danych publicznych, i zapisz go jako CSV dla bazy danych, skryptu lub innego programu.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować ODS na CSV",
+    "text": "Instytucje publiczne często publikują tabele jako ODS, ponieważ jest to otwarty standard. Narzędzia do danych, bazy danych i języki programowania znacznie częściej obsługują CSV niż ODS."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik ODS",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.ods` w oknie. Za pierwszym razem pobiera się konwerter arkuszy (około 35 MB), a okno pokazuje postęp."
+    },
+    {
+      "title": "Wybierz arkusz",
+      "text": "Kliknij kartę potrzebnego arkusza. CSV mieści jeden arkusz."
+    },
+    {
+      "title": "Eksportuj CSV",
+      "text": "Wybierz Plik › Eksportuj CSV… i wskaż miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wszystkie wartości arkusza w wyświetlanej postaci, w tym wyniki formuł."
+    },
+    {
+      "text": "Tekst w dowolnym języku, zapisany jako UTF-8 ze znacznikiem kolejności bajtów."
+    },
+    {
+      "text": "Podziały wierszy i przecinki wewnątrz komórek, ujęte w cudzysłowy, aby każda komórka pozostała jednym polem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Eksportowany jest tylko aktywny arkusz."
+    },
+    {
+      "text": "CSV nie zawiera stylów, scalonych komórek, komentarzy ani wykresów."
+    },
+    {
+      "text": "Wiersze kończą się znakami Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "CSV ma na początku kilka wierszy uwag. Jak je usunąć?",
+      "a": "Usuń te wiersze z arkusza przed eksportem. Eksport zapisuje arkusz od pierwszego wiersza."
+    },
+    {
+      "q": "Czy mogę wybrać średnik jako separator?",
+      "a": "Nie, Eksportuj CSV zawsze używa przecinków. Plik › Eksportuj TSV… zapisuje zamiast nich tabulatory."
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xls-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/ods",
+    "formats/csv"
+  ]
+}

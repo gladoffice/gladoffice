@@ -1,0 +1,61 @@
+{
+  "title": "Converta PNG em BMP grátis no navegador, sem envio | GladOffice",
+  "description": "Converta PNG em bitmaps BMP de 32 bits no dispositivo, para programas e aparelhos que pedem BMP. Sem perdas, com transparência. Grátis, sem conta.",
+  "h1": "Converta PNG em BMP",
+  "lead": "Crie um BMP de um PNG quando um programa antigo, máquina ou dispositivo pede bitmap Windows. O app Imagem o grava sem perdas.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter PNG em BMP",
+    "text": "Alguns programas Windows antigos e dispositivos pequenos com telas próprias leem BMP, mas não PNG, pois BMP não precisa de descompressão. A conversão preserva cada pixel."
+  },
+  "steps": [
+    {
+      "title": "Abra o PNG",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.png`."
+    },
+    {
+      "title": "Salve como BMP",
+      "text": "Escolha Arquivo › Salvar como…, selecione **Imagem BMP (.bmp)** em **Tipo** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada pixel exatamente: o BMP é sem compressão e sem perdas."
+    },
+    {
+      "text": "Transparência, armazenada no canal alfa do BMP."
+    },
+    {
+      "text": "Suas edições, com todas as camadas visíveis achatadas em uma imagem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O BMP não é comprimido, com 4 bytes por pixel, então é muito maior que PNG: uma imagem de 1920 × 1080 tem cerca de 8 MB."
+    },
+    {
+      "text": "O app Imagem grava um tipo de BMP: 32 bits com cabeçalho versão 4. Não grava BMP de 24 bits, 8 bits nem comprimido."
+    },
+    {
+      "text": "Um PNG de 16 bits é gravado com 8 bits por canal."
+    },
+    {
+      "text": "Texto armazenado no PNG (título, autor, software) não é copiado."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quando um programa mostra áreas transparentes incorretamente",
+      "paragraphs": [
+        "Nem todo programa lê o canal alfa de um BMP de 32 bits. Um que o ignora mostra as áreas transparentes em outra cor, muitas vezes preto. Se isso ocorrer, dê à imagem um fundo sólido antes de salvar: por exemplo, uma nova camada preenchida com cor e movida para baixo da imagem."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

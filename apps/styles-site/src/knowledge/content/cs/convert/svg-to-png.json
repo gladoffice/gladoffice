@@ -1,0 +1,75 @@
+{
+  "title": "SVG do PNG zdarma, se zachováním průhlednosti | GladOffice",
+  "description": "Převeď vektorovou grafiku SVG na PNG na svém zařízení s průhledným pozadím. Zdarma, bez účtu. Výsledné rozměry, písma, postup a odpovědi.",
+  "h1": "Převod SVG na PNG",
+  "lead": "Převeď logo, ikonu nebo kresbu SVG na PNG pro dokumenty, prezentace a weby, které nepřijímají SVG. Kresbu vykreslí prohlížeč.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět SVG na PNG",
+    "text": "SVG je vektorový formát: tvary popsané textem, ostré v libovolné velikosti. Mnoho nahrávacích formulářů, sociálních sítí, e-mailových programů a starších kancelářských programů přijímá jen pixelové obrázky, například PNG. PNG také zachovává průhledné pozadí SVG."
+  },
+  "steps": [
+    {
+      "title": "Otevři SVG",
+      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.svg`. SVG se ve výchozím nastavení otevře v editoru Vektor SVG pro úpravy kresby."
+    },
+    {
+      "title": "Přejdi do aplikace Obrázek",
+      "text": "Zvol Soubor › Otevřít v › Obrázek. Kresba se vykreslí jako obrázek a GladOffice si tuto volbu pro soubory SVG zapamatuje."
+    },
+    {
+      "title": "Ulož jako PNG",
+      "text": "Zvol Soubor › Uložit nebo Soubor › Uložit jako… s **Obrázek PNG (.png)**. SVG otevřené v aplikaci Obrázek se uloží jako PNG pod stejným názvem s příponou `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Průhlednost: oblasti nepokryté kresbou zůstanou průhledné."
+    },
+    {
+      "text": "Vzhled kresby podle vykreslení v prohlížeči: tvary, barvy, přechody a vložené obrázky."
+    },
+    {
+      "text": "Rozměry uvedené v šířce a výšce SVG, nejvýše 4096 pixelů na delší straně."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG se skládá z pixelů. Ve vlastní velikosti vypadá ostře a při zvětšení rozmazaně, na rozdíl od SVG."
+    },
+    {
+      "text": "SVG bez uvedených rozměrů může mít velikost zvolenou prohlížečem; pokud prohlížeč žádnou neposkytne, aplikace Obrázek použije 512 pixelů."
+    },
+    {
+      "text": "Animace a interaktivní části SVG se nezachovají; dostaneš jeden nehybný obrázek."
+    },
+    {
+      "text": "Písma a obrázky, na které SVG odkazuje mimo soubor, se nenačítají, takže text používá písma nainstalovaná na zařízení."
+    },
+    {
+      "text": "PNG má vlastní rozměry SVG. Obrázek › Velikost obrázku… ho po otevření SVG může zvětšit, ale tím se zvětší pixely, ne kresba, takže okraje změknou."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jak získat větší PNG",
+      "paragraphs": [
+        "PNG je tak velké, jaká šířka a výška je zapsaná v SVG. Pro větší obrázek, který zůstane ostrý, nejprve změň obě hodnoty v aplikaci Kód a text (`viewBox` ponech beze změny), ulož a potom otevři SVG v aplikaci Obrázek."
+      ]
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Proč text v mém PNG používá jiné písmo?",
+      "a": "Prohlížeč při vykreslování SVG jako obrázku nenačítá písma odkazovaná mimo soubor. Text použije náhradní písma nainstalovaná na zařízení, pokud písmo není vložené do SVG nebo text převedený na křivky."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "title": "GIF kostenlos in PNG umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle GIF auf deinem Gerät verlustfrei in PNG um. Farben und Transparenz bleiben; Animationsbilder als PNG im ZIP. Kostenlos, ohne Konto.",
+  "h1": "GIF in PNG umwandeln",
+  "lead": "Wandle GIF in PNG mit exakt denselben Farben um.",
+  "app": "image",
+  "why": {
+    "h2": "Warum GIF in PNG umwandeln",
+    "text": "PNG hat GIF für unbewegte Webgrafiken abgelöst: Es ist ebenfalls verlustfrei, oft kleiner und erlaubt nach Bearbeitungen mehr als 256 Farben sowie weiche Transparenz. Mit PNG kannst du ohne die GIF-Grenzen weiterarbeiten."
+  },
+  "steps": [
+    {
+      "title": "GIF öffnen",
+      "text": "Klicke hier auf **Bild öffnen**, wähle dann Datei › Öffnen… und die `.gif`-Datei. Ein animiertes GIF öffnet sich mit einer Ebene pro Einzelbild, das erste unten."
+    },
+    {
+      "title": "Als PNG speichern",
+      "text": "Wähle für ein Bild Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort. Für alle Animationsbilder wähle stattdessen Datei › Einzelbilder exportieren…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede GIF-Farbe exakt, da PNG verlustfrei ist."
+    },
+    {
+      "text": "Transparente Pixel bleiben transparent."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG enthält ein Bild. Speichern unter führt sichtbare Ebenen zusammen: Bei Animationen liegt das oberste Bild über den unteren, die an transparenten Stellen durchscheinen. Blende andere Ebenen aus, um ein einzelnes Bild zu speichern."
+    },
+    {
+      "text": "Einzelbilder exportieren… schreibt jede Ebene als `frame-001.png`, `frame-002.png` usw. in ein ZIP. Die GIF-Anzeigedauern bleiben nicht erhalten."
+    },
+    {
+      "text": "PNG kann je nach Bild etwas größer oder kleiner als GIF sein."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Animierte GIFs",
+      "paragraphs": [
+        "PNG enthält ein Bild; eine Animation kann daher nicht zu einem einzelnen PNG werden. Die Bild-App öffnet jedes GIF-Einzelbild als eigene Ebene mit dem vollständigen Bild dieses Zeitpunkts. **Datei › Einzelbilder exportieren…** speichert alle Ebenen als nummerierte PNG-Dateien in einem ZIP.",
+        "Die Bild-App kann auch animierte GIFs erstellen: Jede sichtbare Ebene wird zu einem Einzelbild mit 100 ms Abstand, in Schleife."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/bmp-to-png",
+    "formats/gif",
+    "formats/png"
+  ]
+}

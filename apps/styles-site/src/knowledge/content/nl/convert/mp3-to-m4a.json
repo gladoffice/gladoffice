@@ -1,0 +1,59 @@
+{
+  "title": "MP3 gratis naar M4A (AAC) omzetten in je browser | GladOffice",
+  "description": "Zet MP3 op je apparaat om naar M4A met AAC op 192 kbit/s in browsers met AAC-encoder. Gratis, zonder upload. Welke browsers werken en wat verandert.",
+  "h1": "MP3 naar M4A omzetten",
+  "lead": "Maak een M4A-kopie van MP3 voor een Apple-apparaat of programma dat AAC vraagt. Je browser doet de AAC-codering.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom MP3 naar M4A omzetten",
+    "text": "Apple Music, iTunes en sommige apps en diensten geven de voorkeur aan AAC in M4A. M4A bewaart ook tags en hoofdstukken op een standaardmanier. MP3 omzetten verbetert de klank niet, dus doe het alleen als M4A vereist is."
+  },
+  "steps": [
+    {
+      "title": "Open je MP3-bestand",
+      "text": "Druk op **Audio openen** op deze pagina, kies Bestand › Openen… en selecteer het `.mp3`-bestand."
+    },
+    {
+      "title": "Opslaan als M4A",
+      "text": "Kies Bestand › Opslaan als, selecteer **M4A-audio, AAC (.m4a)** bij Opslaan als type en sla het bestand op. Ontbreekt M4A, dan kan je browser AAC niet coderen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De volledige duur: een bewerkingslijst in de M4A vertelt spelers de opstartsamples van de encoder over te slaan."
+    },
+    {
+      "text": "Een samplefrequentie van 44.1 of 48 kHz. Andere frequenties worden omgezet naar 48 kHz."
+    },
+    {
+      "text": "Mono blijft mono en stereo blijft stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De MP3 wordt gedecodeerd en opnieuw gecodeerd als AAC-LC met 192 kbit/s: een tweede stap met kwaliteitsverlies."
+    },
+    {
+      "text": "De ID3-tag en omslagafbeelding worden niet naar de M4A gekopieerd."
+    },
+    {
+      "text": "Het bestand is ongeveer even groot als een MP3 van 192 kbit/s en groter dan een MP3 met lagere bitsnelheid."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke browsers M4A kunnen opslaan",
+      "paragraphs": [
+        "De WebCodecs-audioencoder van je browser doet de AAC-codering. De app Audio schrijft zelf de M4A-container. Firefox heeft geen AAC-encoder en biedt dus geen M4A. In andere browsers hangt het af van de encoders op je systeem. De app Audio controleert dit voordat het formaat wordt vermeld. M4A verschijnt dus alleen in Opslaan als waar het werkt.",
+        "Waar M4A ontbreekt, sla je op als MP3 of FLAC of open je het bestand in een andere browser."
+      ]
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/mp3-to-ogg",
+    "formats/mp3",
+    "formats/m4a"
+  ]
+}

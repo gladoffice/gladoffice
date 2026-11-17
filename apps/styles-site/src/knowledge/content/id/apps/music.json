@@ -1,0 +1,126 @@
+{
+  "title": "Editor partitur dan notasi musik gratis | GladOffice",
+  "description": "Tulis dan putar partitur di browser. Buka MusicXML, MIDI, ABC, tambahkan akor dan pengiring, lalu ekspor MP3, WAV, FLAC, atau partitur PDF.",
+  "h1": "Tulis, putar, dan konversi partitur di browser",
+  "lead": "Tulis not pada paranada, tambahkan simbol akor dan grup pengiring, lalu dengarkan hasilnya langsung. Buka berkas MusicXML, MIDI, dan ABC, lalu ekspor audio atau partitur siap cetak.",
+  "fan": [
+    "musicxml",
+    "abc",
+    "mid",
+    "mp3",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Ekspor melalui Berkas",
+      "text": "MusicXML, MIDI, ABC, WAV (16 atau 24-bit), MP3, FLAC, partitur PDF, dan gambar partitur SVG atau PNG. Ogg (Opus) dan M4A (AAC) tersedia jika browser dapat mengenkodenya."
+    },
+    {
+      "label": "Berkasmu sendiri",
+      "text": "Lagu disimpan sebagai `.gladmusic`. Berkas MusicXML, MIDI, atau ABC yang dibuka menjadi lagu `.gladmusic` baru dengan nama yang sama, sehingga berkas asli tidak pernah ditimpa."
+    },
+    {
+      "label": "Pustaka musik",
+      "text": "Lebih dari 1,300 karya siap pakai untuk dibuka sebagai salinan, termasuk karya klasik dari sumber domain publik."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pencil-line",
+      "title": "Tulis not pada paranada",
+      "text": "Klik paranada atau ketik A hingga G untuk menulis not, lalu pilih durasinya dengan tombol 1 hingga 7. Mendukung tanda ikat, triol, titik, akor pada satu tangkai, dan hingga delapan suara pada satu paranada."
+    },
+    {
+      "glyph": "layers",
+      "title": "Akor dengan grup pengiring",
+      "text": "Ketik simbol akor seperti Am7 atau D/F# di atas birama. Trek pad, arpeggio, bas, dan drum mengikuti akor itu; kamu dapat mengubahnya menjadi not untuk diedit."
+    },
+    {
+      "glyph": "lightbulb",
+      "title": "Saran akor dari melodi",
+      "text": "**Sarankan akor** mengusulkan akor untuk birama pilihan atau seluruh lagu. Fitur ini memakai aturan, bukan AI; tidak ada yang berubah sebelum kamu menekan **Terima**."
+    },
+    {
+      "glyph": "piano",
+      "title": "85 instrumen, dimainkan di browser",
+      "text": "Setiap trek memilih instrumen dan dapat mengubah suara, level, pan, serta reverb-nya. Grand piano dan banyak suara akustik dibuat ulang dari rekaman yang dianalisis; tidak ada berkas audio yang diunduh untuk memainkannya."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Pengulangan, akhiran, dan lompatan",
+      "text": "Partitur mempertahankan tanda ulang, akhiran pertama dan kedua, D.C., D.S., segno, serta coda sesuai tulisan. Pemutaran mengikutinya, dan **Ulangi** mengulang birama pilihan."
+    },
+    {
+      "glyph": "music-4",
+      "title": "Dinamika, legato, dan ornamen",
+      "text": "Tab **Tanda** menambahkan legato, dinamika, hairpin, trill, turn, mordent, tremolo, garis oktaf, pizz. dan arco, serta kata ekspresi. Lirik ditampilkan di bawah paranada."
+    },
+    {
+      "glyph": "arrow-up-down",
+      "title": "Transposisi dan ubah nada dasar",
+      "text": "**Transposisi** memindahkan seluruh lagu atau pilihan dengan interval apa pun hingga satu oktaf. Pengaturan lagu mengubah nada dasar, tanda birama, dan birama awal, serta menambahkan perubahan nada dasar, birama, dan tempo pada birama tertentu."
+    },
+    {
+      "glyph": "metronome",
+      "title": "Metronom dan hitungan awal",
+      "text": "Metronom berbunyi pada setiap ketukan selama lagu diputar, dan hitungan awal satu atau dua birama berbunyi sebelum lagu dimulai."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Keyboard piano di layar",
+      "text": "Tampilkan keyboard di bawah partitur dan klik tuts untuk menulis notnya. Shift dan klik menambahkan not ke akor."
+    },
+    {
+      "glyph": "library",
+      "title": "Pustaka karya siap pakai",
+      "text": "Cari pustaka musik dengan kata atau tag, dengarkan karya, dan buka salinan untuk mengubahnya. Berkas partitur berlisensi CC0, bebas untuk penggunaan apa pun."
+    },
+    {
+      "glyph": "printer",
+      "title": "Cetak partitur",
+      "text": "**Partitur PDF…** menata musik pada halaman A4 atau Letter dengan judul, komposer, dan nomor halaman. Kamu memilih apakah trek pengiring ikut dicetak."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI membaca dan mengedit partitur",
+      "text": "Dengan penyedia AI yang dikonfigurasi, asisten dapat membaca, menulis, dan memeriksa partitur. Setiap perubahan AI menjadi satu langkah yang dapat kamu urungkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Membuka berkas notasi lain",
+      "paragraphs": [
+        "Saat kamu membuka MusicXML, MIDI, atau ABC, aplikasi mengonversinya ke partitur internal dan menampilkan **Laporan konversi** tentang hal yang tidak dapat dipindahkan secara tepat, menurut bagian dan birama. Not tidak pernah dibuat-buat atau dikoreksi.",
+        "Berkas `.xml` biasa dibuka di aplikasi Kode & Teks dari Beranda. Untuk membuka MusicXML yang disimpan sebagai `.xml`, gunakan Berkas › Impor… di aplikasi Musik & Partitur."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "paragraphs": [
+        "Aplikasi tidak membuka berkas audio: MP3, WAV, dan format audio lain dibuka di [aplikasi Audio](apps/audio). Aplikasi tidak mengubah rekaman menjadi not.",
+        "Lirik dipertahankan dan dicetak, tetapi suara instrumen tidak menyanyikannya. Untuk berkas MuseScore `.mscz`, ekspor MusicXML dari MuseScore, lalu buka hasilnya."
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Dukungan untuk membuka berkas MuseScore `.mscz` segera hadir.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah aku membuka MIDI dan melihatnya sebagai partitur?",
+      "a": "Bisa. Aplikasi membaca MIDI standar tipe 0 dan 1, lalu menulis not pada paranada. Not ditempatkan pada kisi not seperenambelas atau triol, sehingga rekaman permainan tampak lebih rapi daripada bunyinya."
+    },
+    {
+      "q": "Apakah ada pengiring seperti trek iringan?",
+      "a": "Ada. Lagu baru dimulai dengan delapan birama akor serta grup pad, arpeggio, bas, dan drum yang sudah bermain, sehingga kamu cukup menulis melodinya."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/movie",
+    "apps/text"
+  ]
+}

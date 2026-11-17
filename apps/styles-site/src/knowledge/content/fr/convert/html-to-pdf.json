@@ -1,0 +1,84 @@
+{
+  "title": "Convertir HTML en PDF gratuit dans votre navigateur | GladOffice",
+  "description": "Transformez un HTML enregistré en PDF A4 ou Lettre US sur votre appareil. Aucun script exécuté ni chargement depuis le web. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir HTML en PDF",
+  "lead": "Créez un PDF paginé sur papier A4 ou Lettre US à partir d’un `.html`. Les scripts sont supprimés avant le rendu : rien ne s’exécute ni n’est chargé.",
+  "app": "pdf",
+  "why": {
+    "h2": "Pourquoi convertir HTML en PDF",
+    "text": "L’apparence d’un HTML dépend du navigateur et s’adapte à la fenêtre. Un PDF fixe la mise en page sur des feuilles de papier, pour archiver un reçu ou rapport, l’imprimer ou l’envoyer à quelqu’un qui ne doit pas ouvrir de page web."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez Combiner des fichiers",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez Accueil › Combiner des fichiers. La boîte de dialogue Combiner des fichiers en PDF s’ouvre. Retirez le PDF ouvert de la liste si vous ne le souhaitez pas."
+    },
+    {
+      "title": "Ajoutez le HTML",
+      "text": "Appuyez sur **Ajouter des fichiers…** ou déposez le `.html` ou `.htm` dans la boîte de dialogue."
+    },
+    {
+      "title": "Choisissez le papier",
+      "text": "Sous HTML et Markdown, choisissez **A4** ou **Lettre US**."
+    },
+    {
+      "title": "Créez et enregistrez",
+      "text": "Appuyez sur **Créer un PDF**. Le PDF s’ouvre dans un nouvel onglet ; choisissez Fichier › Enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L’apparence de la page composée par votre navigateur : texte, titres, listes, tableaux, couleurs, bordures et espacements issus des attributs `style` et éléments `<style>` du fichier."
+    },
+    {
+      "text": "Les images PNG et JPEG intégrées au fichier sous forme de données."
+    },
+    {
+      "text": "Les sauts de page demandés par CSS, avec lignes, images et rangées de tableau gardées entières plutôt que coupées entre deux pages."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chaque page PDF est une image du HTML mis en page, dessinée à 144 dpi. Le texte n’est ni sélectionnable ni recherchable avant Convertir › Reconnaître le texte."
+    },
+    {
+      "text": "Les liens ne sont pas cliquables dans le PDF."
+    },
+    {
+      "text": "Aucun script ne s’exécute. Les styles liés, polices web et images chargées par chemin ou adresse web sont omis : une page enregistrée peut donc paraître plus simple qu’en ligne."
+    },
+    {
+      "text": "Les formulaires, vidéos, cadres et éléments positionnés sont supprimés ou replacés dans le flux normal."
+    },
+    {
+      "text": "Le fichier est limité à 5 MB et le résultat à 100 pages, avec une marge d’un demi-pouce."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Autres façons de créer un PDF à partir de HTML",
+      "paragraphs": [
+        "Pour un PDF à texte sélectionnable, ouvrez le HTML dans l’[application Code et texte](apps/text) et choisissez Fichier › Imprimer. La boîte d’impression du navigateur permet alors de l’enregistrer en PDF. L’aperçu montre la page sans scripts ni ressources d’autres sites.",
+        "Pour modifier le contenu d’abord, ouvrez le fichier dans l’[application Document](apps/doc) avec Fichier › Ouvrir avec › Document. Elle le transforme en document modifiable sans la mise en page web d’origine ; Fichier › Exporter en PDF produit ensuite du véritable texte."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je convertir une page à partir de son adresse ?",
+      "a": "Non. Enregistrez d’abord la page en `.html` dans votre navigateur, puis convertissez ce fichier. GladOffice ne télécharge pas de pages web."
+    },
+    {
+      "q": "Puis-je réunir plusieurs HTML dans un PDF ?",
+      "a": "Oui. Ajoutez-les tous à Combiner des fichiers, avec des PDF ou images si vous le souhaitez, puis classez-les."
+    }
+  ],
+  "related": [
+    "convert/md-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/pdf-to-txt",
+    "formats/html",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

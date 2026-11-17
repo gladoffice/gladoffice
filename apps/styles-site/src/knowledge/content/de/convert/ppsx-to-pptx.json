@@ -1,0 +1,75 @@
+{
+  "title": "PPSX gratis in PPTX: PowerPoint-Show bearbeiten | GladOffice",
+  "description": "Wandle eine PowerPoint-Bildschirmpräsentation (PPSX) im Browser in eine bearbeitbare PPTX um. Kostenlos, ohne Upload oder Konto. Oder bearbeite die PPSX direkt.",
+  "h1": "PPSX in PPTX umwandeln",
+  "lead": "Eine PPSX startet in PowerPoint als Bildschirmpräsentation. Öffne sie in GladOffice zum Bearbeiten und exportiere dann eine PPTX, die stattdessen im Editor öffnet.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum PPSX in PPTX umwandeln?",
+    "text": "Eine PPSX startet in PowerPoint direkt die Vorführung, was beim Wiederverwenden oder Ändern von Folien stört. Eine PPTX enthält dieselbe Präsentation und öffnet sich zum Bearbeiten."
+  },
+  "steps": [
+    {
+      "title": "Die PPSX öffnen",
+      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die Datei. Sie öffnet sich im Editor, nicht als Vorführung."
+    },
+    {
+      "title": "PowerPoint exportieren",
+      "text": "Wähle Datei › Design exportieren. **PowerPoint** ist das erste Format und bereits ausgewählt."
+    },
+    {
+      "title": "Die PPTX speichern",
+      "text": "Drücke **Exportieren** und wähle den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Foliengröße und -reihenfolge, Hintergründe sowie Textfelder mit der Formatierung jedes Textabschnitts."
+    },
+    {
+      "text": "Bilder mit Zuschnitt, Spiegelung und Drehung, Formen sowie Linien mit Pfeilspitzen."
+    },
+    {
+      "text": "Links, Eingangsanimationen, Übergänge und Vortragsnotizen."
+    },
+    {
+      "text": "Die Farben und Schriften des Designs."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Der Export schreibt aus den Folien ein neues Paket. Master- und Layoutformen werden daher zu gewöhnlichen Formen auf jeder Folie."
+    },
+    {
+      "text": "Eine Form mit Text wird zu einer Gruppe aus Form und Textfeld."
+    },
+    {
+      "text": "Alles, was der Export nicht schreiben kann, wird in einem Hinweis gezählt, etwa „3 Elemente konnten nicht nach PowerPoint exportiert werden“."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eine PPSX bearbeiten und als Bildschirmpräsentation behalten",
+      "paragraphs": [
+        "Wenn du nur die Vorführung ändern möchtest, brauchst du keine PPTX. Bearbeite die Folien und drücke Speichern: Die Datei bleibt eine `.ppsx` und startet in PowerPoint weiterhin als Vorführung. Unberührte Folien behalten ihren exakten Inhalt."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich stattdessen .ppsx in .pptx umbenennen?",
+      "a": "PowerPoint akzeptiert das meist, da die Inhalte gleich sind. GladOffice wandelt nicht durch Umbenennen um: Eine dort gespeicherte Datei behält immer die Erweiterung ihres Formats."
+    },
+    {
+      "q": "Warum steht PPTX bei einer PPSX nicht in der Liste Speichern unter?",
+      "a": "Speichern unter behält den eigenen Typ einer PowerPoint-Datei bei und bietet zusätzlich PPT und ODP über den Konverter. Eine neue PPTX entsteht über Datei › Design exportieren › PowerPoint."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

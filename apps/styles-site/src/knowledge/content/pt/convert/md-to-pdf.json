@@ -1,0 +1,76 @@
+{
+  "title": "Converta Markdown em PDF grátis, com texto real | GladOffice",
+  "description": "Transforme Markdown (.md) em PDF paginado com texto selecionável, tabelas e links no seu dispositivo. Grátis, no navegador, sem envio nem conta.",
+  "h1": "Converta Markdown em PDF",
+  "lead": "Abra um arquivo `.md` como documento e exporte como PDF com texto real pesquisável.",
+  "app": "doc",
+  "why": {
+    "h2": "Por que converter Markdown em PDF",
+    "text": "Markdown é texto simples com marcas para títulos, listas e links. É fácil de escrever, mas quem recebe vê as marcas brutas. Um PDF mostra o resultado formatado com páginas e é impresso da mesma forma em qualquer lugar."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo Markdown",
+      "text": "Pressione **Abrir Documento** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.md`. Markdown abre no app Código e texto, que mostra o código-fonte."
+    },
+    {
+      "title": "Edite como documento",
+      "text": "Pressione **Editar como documento** na faixa acima do arquivo ou escolha Arquivo › Abrir com › Documento. O arquivo reabre no app Documento."
+    },
+    {
+      "title": "Exporte o PDF",
+      "text": "Escolha Arquivo › Exportar PDF e selecione onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Títulos, negrito e itálico, links, listas com marcadores, numeradas e de tarefas, tabelas e divisores."
+    },
+    {
+      "text": "Fórmulas, renderizadas como aparecem na tela."
+    },
+    {
+      "text": "Texto real no PDF: você pode selecionar, pesquisar e copiar."
+    },
+    {
+      "text": "Links da web (`http`, `https` e `mailto`) continuam clicáveis."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O Markdown vira páginas diagramadas pelo app Documento, com suas fontes e espaçamento, não a aparência de um site ou serviço de hospedagem de código."
+    },
+    {
+      "text": "Cada página contém uma imagem de 192 dpi de tudo exceto o texto, então o arquivo é maior que um PDF só de texto."
+    },
+    {
+      "text": "Títulos não viram marcadores de PDF."
+    },
+    {
+      "text": "Fórmulas fazem parte da imagem da página, então seus caracteres não são pesquisáveis."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Outras formas de criar PDF a partir de Markdown",
+      "paragraphs": [
+        "No [app Código e texto](apps/text), Arquivo › Imprimir imprime a prévia renderizada do Markdown, com fórmulas e diagramas. A caixa de diálogo de impressão do navegador pode salvá-la como PDF.",
+        "O [app PDF](apps/pdf) também aceita Markdown em Página inicial › Combinar arquivos, útil para juntá-lo em um PDF com outros arquivos. Ele renderiza cada página como imagem, então o texto não é selecionável ali."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso fazer o app Documento abrir arquivos Markdown sempre?",
+      "a": "Sim. Sua escolha em Arquivo › Abrir com é lembrada para arquivos Markdown neste dispositivo."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/html-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "title": "Ubah PSD ke PNG gratis tanpa Photoshop | GladOffice",
+  "description": "Ubah PSD Photoshop ke PNG di perangkatmu tanpa Photoshop. Lapisan, masker, dan mode campuran diratakan, transparansi tetap. Gratis, tanpa akun.",
+  "h1": "Ubah PSD ke PNG",
+  "lead": "Dapatkan PNG dari Photoshop tanpa Photoshop. Aplikasi Gambar membuka PSD beserta lapisannya dan menyimpan gambar sebagai PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah PSD ke PNG",
+    "text": "Desainer menyerahkan PSD, tetapi browser, program perkantoran, dan kebanyakan situs tidak bisa menampilkannya. PNG dari gambar jadi terbuka di mana saja dan mempertahankan latar transparan."
+  },
+  "steps": [
+    {
+      "title": "Buka PSD",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.psd`. Lapisannya muncul dalam daftar lapisan beserta namanya."
+    },
+    {
+      "title": "Pilih yang ditampilkan",
+      "text": "Sembunyikan lapisan yang tidak diinginkan dalam PNG dengan **Sembunyikan lapisan** pada daftar lapisan. Lapisan tersembunyi tidak disertakan dalam gambar."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Lapisan terlihat, digabung dengan opasitas, mode campuran, masker lapisan, grup, dan lapisan penyesuaiannya."
+    },
+    {
+      "text": "Transparansi: area yang tidak ditutupi lapisan mana pun tetap transparan dalam PNG."
+    },
+    {
+      "text": "Lapisan yang ditempatkan pada offset berada di posisi yang tepat."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Efek lapisan (gaya lapisan seperti bayangan jatuh, garis tepi, dan cahaya) tidak dipertahankan, sehingga PNG mungkin terlihat berbeda dari hasil Photoshop."
+    },
+    {
+      "text": "PSD 16-bit dan 32-bit diturunkan ke 8 bit per kanal."
+    },
+    {
+      "text": "Dokumen besar diperkecil ke 4096 piksel pada sisi panjang, beserta setiap lapisannya."
+    },
+    {
+      "text": "Lapisannya sendiri diratakan menjadi satu gambar; PNG tidak memiliki lapisan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tanpa Photoshop, di browser apa pun",
+      "paragraphs": [
+        "GladOffice membaca PSD dengan modul PSD-nya sendiri (ag-psd), disajikan dari situs GladOffice sendiri dan dimuat saat pertama membuka PSD. Modul berjalan di latar belakang, sehingga berkas besar memerlukan beberapa detik tanpa membekukan halaman.",
+        "Jika kamu menginstal GladOffice sebagai aplikasi, PSD juga terbuka dari pengelola berkas komputer."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-jpg",
+    "convert/png-to-psd",
+    "convert/tiff-to-png",
+    "formats/psd",
+    "formats/png"
+  ]
+}

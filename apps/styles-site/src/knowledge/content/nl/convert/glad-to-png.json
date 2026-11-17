@@ -1,0 +1,71 @@
+{
+  "title": "GladOffice-ontwerp naar PNG met transparantie | GladOffice",
+  "description": "Sla een .glad-ontwerp, poster of bericht op als PNG op 1x, 2x of 3x, zo nodig met transparante achtergrond. Gratis, in je browser, zonder upload.",
+  "h1": "Een ontwerp als PNG exporteren",
+  "lead": "Maak van een `.glad`-ontwerp een PNG-afbeelding voor het web, een chat of drukwerk. Je kiest de grootte en of de achtergrond behouden blijft.",
+  "app": "design",
+  "why": {
+    "h2": "Waarom een ontwerp als PNG exporteren",
+    "text": "Sociale sites, chats en documenten accepteren afbeeldingen, geen ontwerpbestanden. PNG houdt tekst en randen scherp zonder compressieartefacten en kan een transparante achtergrond hebben, nodig voor logo's en stickers."
+  },
+  "steps": [
+    {
+      "title": "Open je ontwerp",
+      "text": "Druk op **Ontwerp openen** op deze pagina, kies Bestand › Openen en selecteer het `.glad`-bestand. Ga daarna naar de gewenste pagina."
+    },
+    {
+      "title": "Kies PNG",
+      "text": "Druk rechtsboven op **Exporteren** en kies **PNG**. Stel Kwaliteit in op 1x, 2x of 3x. De knop toont de grootte in pixels. Vink **Transparante achtergrond** aan om de pagina-achtergrond weg te laten."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren** en kies waar je het opslaat. Met Pagina's op **Alle** komen alle pagina's als genummerde PNG-bestanden in één ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De pagina precies zoals het canvas die tekent: de export gebruikt dezelfde renderer."
+    },
+    {
+      "text": "De paginagrootte maal 1, 2 of 3. Een bericht van 1080 × 1080 op 2x is 2160 × 2160 px."
+    },
+    {
+      "text": "Transparantie waar de pagina geen eigen achtergrond heeft, of overal met **Transparante achtergrond**."
+    },
+    {
+      "text": "Tekst in GladOffice-lettertypen en lettertypen op je apparaat, in de afbeelding getekend."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een PNG bevat geen animatie. De pagina toont haar eindtoestand. Gebruik Video of Geanimeerde GIF voor beweging."
+    },
+    {
+      "text": "Tekst wordt pixels en is niet meer bewerkbaar. Bewaar het `.glad`-bestand voor wijzigingen."
+    },
+    {
+      "text": "Meerdere pagina's worden één ZIP met genummerde PNG-bestanden, zoals `poster-01.png`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kopiëren in plaats van opslaan",
+      "paragraphs": [
+        "**Deze pagina als afbeelding kopiëren** in het exportdialoogvenster zet de pagina als PNG op het klembord. Plak haar in een chat, e-mail of document zonder eerst een bestand op te slaan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik op een andere grootte exporteren dan het ontwerp?",
+      "a": "Wijzig eerst het ontwerpformaat via Bestand › Ontwerpformaat wijzigen en exporteer daarna. Kwaliteit vermenigvuldigt alleen de grootte."
+    }
+  ],
+  "related": [
+    "convert/glad-to-jpg",
+    "convert/glad-to-pdf",
+    "convert/glad-to-svg",
+    "formats/glad",
+    "formats/png"
+  ]
+}

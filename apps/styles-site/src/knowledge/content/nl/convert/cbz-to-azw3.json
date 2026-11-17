@@ -1,0 +1,65 @@
+{
+  "title": "CBZ-strips naar AZW3 voor Kindle omzetten | GladOffice",
+  "description": "Zet CBZ-strips en manga om naar AZW3 in je browser en kopieer ze via een kabel naar je Kindle. Eén pagina per afbeelding, omslag behouden. Gratis.",
+  "h1": "CBZ naar AZW3 voor Kindle omzetten",
+  "lead": "Maak van een CBZ-strip een AZW3-bestand dat een Kindle opent nadat je het via een kabel hebt gekopieerd. Elke afbeelding wordt één pagina.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom CBZ naar AZW3 omzetten",
+    "text": "Kindle-apparaten openen geen CBZ-strips en lezen ook geen via een kabel gekopieerde EPUB. AZW3 is een Kindle-formaat dat ze wel lezen uit een via een kabel gekopieerd bestand."
+  },
+  "steps": [
+    {
+      "title": "Kies je CBZ",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.cbz`-bestand, of sleep het naar het GladOffice-venster."
+    },
+    {
+      "title": "Opslaan als AZW3",
+      "text": "Kies Bestand › Opslaan als en selecteer **Kindle-e-book (.azw3)**."
+    },
+    {
+      "title": "Kopieer het naar de Kindle",
+      "text": "Sluit de Kindle via USB aan op je computer en kopieer de `.azw3` ernaartoe."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pagina-afbeelding, op bestandsnaam gesorteerd, één per pagina."
+    },
+    {
+      "text": "JPEG-, PNG- en GIF-pagina's ongewijzigd."
+    },
+    {
+      "text": "De eerste pagina als omslag, in de headers als omslag gemarkeerd."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP-, AVIF- en BMP-pagina's worden opnieuw getekend als PNG, waardoor ze groter kunnen worden dan het origineel. Een pagina die niet opnieuw kan worden getekend, wordt weggelaten."
+    },
+    {
+      "text": "De AZW3 wordt niet gemarkeerd als strip met vaste opmaak, maar geschreven als gewoon boek met één afbeelding per pagina."
+    },
+    {
+      "text": "De titel is de bestandsnaam van de CBZ en de inhoudsopgave vermeldt elke pagina met haar bestandsnaam."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom ontbreken sommige pagina's?",
+      "a": "Alleen afbeeldingen met een extensie in kleine letters worden gebruikt. Een pagina met de naam `PAGE01.JPG` wordt overgeslagen."
+    },
+    {
+      "q": "Kan ik een CBR omzetten voor mijn Kindle?",
+      "a": "Nee. CBR-strips zijn RAR-archieven, die GladOffice niet leest."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "title": "Đổi JPG sang BMP miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi ảnh JPG thành bitmap BMP trên thiết bị cho chương trình và thiết bị cũ cần BMP. Miễn phí, không tải lên hay tài khoản. Thay đổi và giải đáp.",
+  "h1": "Đổi JPG sang BMP",
+  "lead": "Tạo BMP từ ảnh JPG khi chương trình hoặc thiết bị chỉ đọc bitmap Windows.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi JPG sang BMP",
+    "text": "Một số chương trình cũ và thiết bị màn hình nhỏ không giải mã JPEG, yêu cầu BMP. BMP lưu nguyên pixel đã giải mã nên thiết bị không cần giải nén."
+  },
+  "steps": [
+    {
+      "title": "Mở JPG",
+      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.jpg` hoặc `.jpeg`. Nếu thiết bị có màn hình nhỏ, chọn Ảnh › Kích thước ảnh… để chỉnh vừa."
+    },
+    {
+      "title": "Lưu thành BMP",
+      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh BMP (.bmp)** trong **Lưu dưới dạng** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi pixel đúng như JPG giải mã, không mất thêm."
+    },
+    {
+      "text": "Mọi cắt xén, đổi cỡ hoặc chỉnh sửa trước khi lưu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "BMP không nén, 4 byte mỗi pixel nên lớn hơn JPG nhiều lần: ảnh 4000 × 3000 khoảng 48 MB."
+    },
+    {
+      "text": "Chuyển đổi không khôi phục chi tiết nén JPG đã bỏ; dấu vết nén vẫn còn trong BMP."
+    },
+    {
+      "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) không được sao chép."
+    },
+    {
+      "text": "BMP luôn 32-bit với phần đầu phiên bản 4; ứng dụng Ảnh không ghi BMP 24-bit, 8-bit hoặc có nén."
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/png-to-bmp",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/bmp"
+  ]
+}

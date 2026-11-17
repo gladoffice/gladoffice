@@ -1,0 +1,79 @@
+{
+  "title": "JSON kostenlos in YAML umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle JSON in YAML mit gleichen Schlüsseln, Werten und Reihenfolgen um. Kostenlos im Browser, ohne Upload. Änderungen und Unterschiede zwischen YAML-Lesern.",
+  "h1": "JSON in YAML umwandeln",
+  "lead": "Wandle JSON in YAML für Konfigurationen, CI-Pipelines oder Kubernetes-Manifeste um. Die Schlüsselreihenfolge bleibt erhalten.",
+  "app": "text",
+  "why": {
+    "h2": "Warum JSON in YAML umwandeln",
+    "text": "Viele Werkzeuge verwenden YAML-Einstellungen, etwa Docker Compose, Kubernetes, GitHub Actions und OpenAPI. YAML ist leichter lesbar als JSON, braucht meist keine Klammern oder Anführungszeichen und erlaubt Kommentare."
+  },
+  "steps": [
+    {
+      "title": "JSON-Datei öffnen",
+      "text": "Klicke hier auf **Code & Text öffnen**, wähle Datei › Öffnen… und `.json`, oder ziehe die Datei auf das Fenster."
+    },
+    {
+      "title": "Als YAML speichern",
+      "text": "Wähle Datei › Speichern unter… und **YAML (.yaml)** in der Dateitypliste."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Der Tab zeigt anschließend die neue YAML-Datei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle Schlüssel und Werte mit derselben Verschachtelung."
+    },
+    {
+      "text": "Die Reihenfolge der Schlüssel."
+    },
+    {
+      "text": "Zahlen, `true`, `false` und `null` als YAML-Werte desselben Typs."
+    },
+    {
+      "text": "Arrays als `- `-Listen und Objekte als eingerückte Blöcke mit zwei Leerzeichen je Ebene."
+    },
+    {
+      "text": "Text mit Zeilenumbrüchen als `|`-Block, damit jede Zeile lesbar bleibt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Langer Text wird über mehrere Zeilen umgebrochen. Der Wert bleibt gleich."
+    },
+    {
+      "text": "Text wie `yes` und Datumsangaben wie `2024-01-02` werden ohne Anführungszeichen geschrieben. YAML-1.2-Leser behandeln sie als Text, YAML-1.1-Leser wie PyYAML dagegen `yes` als wahr und das Datum als Datumswert."
+    },
+    {
+      "text": "Ganze Zahlen mit mehr als 15 oder 16 Stellen verlieren die letzten Stellen, da JSON als JavaScript-Zahlen gelesen wird."
+    },
+    {
+      "text": "Die Datei wird als UTF-8 mit LF-Zeilenenden geschrieben."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kommentare",
+      "paragraphs": [
+        "JSON hat keine Kommentare, daher hat YAML zunächst ebenfalls keine. Füge nach der Umwandlung in Code & Text `#`-Kommentare hinzu.",
+        "JSON mit vorhandenen Kommentaren, wie in manchen Editor-Einstellungen, ist kein gültiges JSON und wird nicht umgewandelt. Entferne zuerst die Kommentare."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Was passiert bei einem Fehler im JSON?",
+      "a": "Nichts wird geschrieben. Die Statuszeile zeigt `Nicht als YAML gespeichert:` gefolgt von der Parsermeldung, damit du den Fehler finden und beheben kannst."
+    }
+  ],
+  "related": [
+    "convert/yaml-to-json",
+    "convert/json-to-toml",
+    "convert/json-to-xml",
+    "formats/json",
+    "formats/yaml",
+    "apps/text"
+  ]
+}

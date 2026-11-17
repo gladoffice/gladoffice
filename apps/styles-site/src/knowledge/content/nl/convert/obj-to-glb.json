@@ -1,0 +1,70 @@
+{
+  "title": "OBJ gratis naar GLB omzetten, zonder upload | GladOffice",
+  "description": "Verpak een OBJ-model in één GLB voor web, AR of een game-engine op je eigen apparaat. Vormen, namen en vertexkleuren blijven. Gratis, zonder upload of account.",
+  "h1": "OBJ naar GLB omzetten",
+  "lead": "Zet een Wavefront OBJ om naar één GLB-bestand dat webviewers en game-engines laden.",
+  "app": "model",
+  "why": {
+    "h2": "Waarom OBJ naar GLB omzetten",
+    "text": "Een OBJ is tekst; de materialen staan in een apart `.mtl`-bestand met afbeeldingen ernaast. Een GLB is één compact binair bestand dat webpagina's, AR-viewers en game-engines direct laden."
+  },
+  "steps": [
+    {
+      "title": "Je OBJ kiezen",
+      "text": "Druk op **3D-model openen** op deze pagina en kies het `.obj`-bestand. Als het naar een `.mtl`-bestand verwijst, vermeldt de viewer dat onder het model als niet geladen."
+    },
+    {
+      "title": "Opslaan als GLB",
+      "text": "Kies Bestand › Opslaan als, selecteer **glTF binair 3D-model (.glb)** bij Opslaan als type en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elk vlak, in driehoeken verdeeld als het meer hoeken had."
+    },
+    {
+      "text": "Textuurcoördinaten en normalen."
+    },
+    {
+      "text": "Objectnamen en materiaalnamen."
+    },
+    {
+      "text": "Vertexkleuren, als de OBJ die bevat."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Het `.mtl`-bestand wordt niet gelezen, dus de kleuren, glans en texturen ervan komen niet in de GLB. Elk materiaal wordt effen wit onder zijn oude naam."
+    },
+    {
+      "text": "OBJ heeft geen eenheden en glTF leest getallen als meters. De getallen veranderen niet, dus een model dat in centimeters is gemaakt, is 100 keer te groot."
+    },
+    {
+      "text": "Lijnen en punten in de OBJ worden als lijnen en punten geschreven, niet als oppervlakken."
+    },
+    {
+      "text": "Schakel **Draadmodel** uit voordat je opslaat: zolang het aanstaat, wordt de GLB als lijnen geschreven in plaats van oppervlakken."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De materialen van de OBJ behouden",
+      "paragraphs": [
+        "De 3D-model-app opent alleen het bestand dat je kiest en kan daardoor het `.mtl`-bestand of de texturen naast de OBJ niet meenemen. Als je die in de GLB nodig hebt, exporteer je de GLB vanuit het 3D-programma waarin het model is gemaakt, of voeg je de materialen na de omzetting in dat programma toe."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "convert/obj-to-stl",
+    "formats/obj",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Blijven de onderdelen van mijn OBJ gescheiden?",
+      "a": "Ja. Elk object van de OBJ wordt een eigen mesh in de GLB, onder zijn naam, en de materiaalgroepen blijven aparte onderdelen van die mesh."
+    }
+  ]
+}

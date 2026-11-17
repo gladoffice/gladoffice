@@ -1,0 +1,102 @@
+{
+  "title": "Darmowy edytor PDF offline, bez wysyłania | GladOffice",
+  "description": "Edytuj tekst PDF, wypełniaj i podpisuj formularze, scalaj, dziel, kompresuj, rozpoznawaj skany, konwertuj do Word, Excel i PowerPoint. W przeglądarce.",
+  "h1": "Edytuj, podpisuj i konwertuj PDF bez wysyłania",
+  "lead": "**Darmowy edytor PDF.** Zmieniaj tekst, wypełniaj i podpisuj formularze, dodawaj komentarze, scalaj i dziel pliki, rozpoznawaj skany, konwertuj do Word, Excel lub PowerPoint.",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "Tworzy PDF z",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Edycja tekstu i obrazów",
+      "text": "Kliknij istniejący tekst i zmień go w miejscu, zachowując czcionkę PDF, jeśli zawiera potrzebne litery. Przesuwaj i skaluj obrazy lub dodawaj nowy tekst gdziekolwiek."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komentowanie i oznaczanie",
+      "text": "Wyróżnienia, podkreślenia, przekreślenia, przypięte komentarze, pola tekstowe, objaśnienia, kształty, strzałki, odręczne pióro i stemple, np. Zatwierdzono lub Poufne."
+    },
+    {
+      "glyph": "signature",
+      "title": "Wypełnianie i podpisywanie",
+      "text": "Pisz w polach formularza lub w dowolnym miejscu strony bez pól. Narysuj lub wpisz podpis i umieść go. Dodawaj podpisy cyfrowe własnym identyfikatorem cyfrowym, certyfikuj dokument i sprawdzaj istniejące podpisy."
+    },
+    {
+      "glyph": "combine",
+      "title": "Scalanie i dzielenie",
+      "text": "**Połącz pliki** tworzy jeden PDF z PDF, obrazów (także HEIC, AVIF, TIFF i PSD), Word, Excel, PowerPoint, HTML i Markdown, w wybranej kolejności. **Podziel** rozcina PDF na kilka plików; **Wyodrębnij** zapisuje wybrane strony jako nowy plik."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Porządkowanie stron",
+      "text": "Wstawiaj, usuwaj, zastępuj, obracaj, przycinaj i odwracaj kolejność stron; zmieniaj rozmiar strony; drukuj wiele stron na arkuszu (N-up) lub dziel każdą na siatkę."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Rozpoznawanie skanowanego tekstu (OCR)",
+      "text": "Umożliwiaj przeszukiwanie i kopiowanie skanów. Angielski jest wbudowany; pozostałe 20 języków interfejsu pobiera się z witryny GladOffice przy pierwszym wyborze."
+    },
+    {
+      "glyph": "stamp",
+      "title": "Nagłówki, numery i znaki wodne",
+      "text": "Dodawaj nagłówki i stopki, numery stron, numerację Bates, znak wodny lub tło na wszystkich stronach albo w wybranym zakresie."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Ochrona i redagowanie",
+      "text": "Ustawiaj lub usuwaj hasło, trwale usuwaj wrażliwy tekst lub obszary i czyść ukryte metadane przed udostępnieniem."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Zmniejszanie plików",
+      "text": "**Kompresuj** zmniejsza PDF do e-maila. **Przetwarzanie wsadowe** stosuje narzędzia stron do wielu PDF jednocześnie."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Tworzenie formularzy",
+      "text": "Dodawaj pola tekstowe, wyboru, opcji, listy, przyciski i pola podpisu; importuj lub eksportuj dane formularza; spłaszcz wypełniony formularz, aby nie dało się go zmienić."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Nawigacja w długich dokumentach",
+      "text": "Edytuj zakładki, linki i załączniki; przeszukuj cały plik; czytaj dwie strony obok siebie lub na ciemnym tle strony."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Wyodrębnianie",
+      "text": "Zapisz wszystkie obrazy z PDF (pomijając drobne ikony i duplikaty) lub cały tekst w jednym kroku."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy można edytować zeskanowany PDF?",
+      "a": "Skan to obraz strony, więc początkowo nie ma tekstu do edycji. GladOffice wykrywa skany PDF i proponuje **Rozpoznaj tekst**, dodające warstwę do wyszukiwania i kopiowania. Przy konwersji skanu PDF do Word lub PowerPoint tekst jest rozpoznawany automatycznie."
+    },
+    {
+      "q": "Czy redagowanie jest bezpieczne?",
+      "a": "Tak. Redagowanie usuwa tekst i obrazy pod czarnym prostokątem z samego pliku, a nie tylko je zasłania. Możesz to sprawdzić, szukając usuniętych słów w zapisanym PDF."
+    },
+    {
+      "q": "Czy otwiera PDF chronione hasłem?",
+      "a": "Tak, po wpisaniu hasła. Hasło pozostaje w pliku przy zapisie."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

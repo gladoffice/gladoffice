@@ -1,0 +1,85 @@
+{
+  "title": "Convertir MXL a MusicXML gratis en tu navegador | GladOffice",
+  "description": "Convierte una partitura .mxl comprimida a .musicxml en tu navegador. Qué reescribe la conversión y cómo obtener el XML original sin cambios.",
+  "h1": "Convertir MXL a MusicXML",
+  "lead": "Convierte una partitura `.mxl` comprimida en un `.musicxml` sin comprimir. GladOffice lee la partitura, permite revisarla o editarla y la escribe como MusicXML 4.0.",
+  "app": "music",
+  "why": {
+    "h2": "Por qué convertir MXL a MusicXML",
+    "text": "Algunos programas y scripts solo leen MusicXML sin comprimir. Un `.musicxml` sencillo también puede abrirse en un editor de texto, compararse línea a línea o guardarse en control de versiones."
+  },
+  "steps": [
+    {
+      "title": "Abre el archivo MXL",
+      "text": "Pulsa **Abrir Música y partituras** en esta página, elige Archivo › Abrir… y selecciona el `.mxl`. La aplicación lo descomprime y lee la partitura indicada en su `container.xml`."
+    },
+    {
+      "title": "Comprueba el informe",
+      "text": "El **Informe de conversión** enumera lo que no se pudo conservar, como la digitación."
+    },
+    {
+      "title": "Exporta MusicXML",
+      "text": "Elige Archivo › Exportar › MusicXML…. El archivo se guarda con extensión `.musicxml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las notas, silencios, voces, ligaduras de prolongación, grupos irregulares y notas de adorno."
+    },
+    {
+      "text": "Repeticiones, casillas y saltos, dinámicas, ligaduras de expresión, adornos, trémolo, líneas de octava, marcas de pedal, palabras y marcas de ensayo."
+    },
+    {
+      "text": "Las letras con sus estrofas, sílabas y líneas de prolongación."
+    },
+    {
+      "text": "El título, compositor y nombre de cada parte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El archivo se vuelve a escribir como MusicXML 4.0, no se copia del archivo comprimido."
+    },
+    {
+      "text": "No se vuelven a escribir el diseño de página, saltos de sistema, direcciones de plica, barras de unión, fuentes, colores ni claves del original."
+    },
+    {
+      "text": "Una parte con varios pentagramas, como piano, vuelve como una parte por pentagrama."
+    },
+    {
+      "text": "Las notas de tecla negra se escriben como sostenidos, por lo que si bemol sale como la sostenido."
+    },
+    {
+      "text": "Se omiten digitación, glissando y otras marcas que la aplicación no admite."
+    },
+    {
+      "text": "No se conservan imágenes ni otros archivos adicionales del archivo comprimido."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Si necesitas el XML exactamente como está",
+      "paragraphs": [
+        "Un `.mxl` es un archivo ZIP. Para obtener el MusicXML original sin cambios, cambia una copia a `.zip`, ábrela y extrae la partitura que indica `META-INF/container.xml`. La [aplicación Archivo](apps/archive) puede abrir ZIP.",
+        "Convierte con GladOffice si quieres reproducir, revisar o editar primero la partitura, o si necesitas un MusicXML 4.0 limpio."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué el MusicXML es mucho mayor?",
+      "a": "MusicXML es XML extenso y MXL es ese XML comprimido en un ZIP. El archivo sin comprimir suele ser varias veces mayor."
+    },
+    {
+      "q": "El MXL no se abre. ¿Por qué?",
+      "a": "La aplicación rechaza archivos sin `META-INF/container.xml`, aquellos cuya partitura indicada falta y los que se descomprimirían a un tamaño inseguro. Prueba a exportar la partitura de nuevo desde su programa."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-pdf",
+    "convert/musicxml-to-mid",
+    "convert/musicxml-to-abc",
+    "formats/mxl",
+    "formats/musicxml"
+  ]
+}

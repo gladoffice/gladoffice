@@ -1,0 +1,62 @@
+{
+  "title": "MSG kostenlos in EML umwandeln, Anhänge erhalten | GladOffice",
+  "description": "Wandle Outlook-MSG in standardkonformes EML für Thunderbird, Apple Mail und andere Programme um. Anhänge und Bilder bleiben. Kostenlos im Browser.",
+  "h1": "MSG in EML umwandeln",
+  "lead": "Wandle eine Outlook-Nachricht samt Anhängen in eine standardisierte E-Mail-Datei für jedes Mailprogramm um.",
+  "app": "email",
+  "why": {
+    "h2": "Warum MSG in EML umwandeln",
+    "text": "MSG ist Outlooks Binärformat; nur wenige andere Programme lesen es. EML ist der Internetstandard für einzelne Nachrichten. Thunderbird, Apple Mail und viele Archivwerkzeuge öffnen es; es bleibt als Text lesbar."
+  },
+  "steps": [
+    {
+      "title": "MSG öffnen",
+      "text": "Klicke hier auf **E-Mail öffnen** und wähle `.msg`. Der Outlook-Leser wird mitgeladen; die Nachricht öffnet sich mit Kopfdaten, Inhalt und Anhängen."
+    },
+    {
+      "title": "Als EML speichern",
+      "text": "Wähle Datei › Speichern unter, **E-Mail-Nachricht (.eml)** und den Speicherort. Die neue Datei trägt den MSG-Namen mit `.eml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Von, An, Cc, Betreff und Sendedatum."
+    },
+    {
+      "text": "Klartext- und HTML-Inhalt als Alternativen, wie Mailprogramme es erwarten."
+    },
+    {
+      "text": "Jeder Anhang Byte für Byte, mit Name und Typ."
+    },
+    {
+      "text": "Im HTML-Inhalt angezeigte Bilder, über ihre Content-ID verknüpft."
+    },
+    {
+      "text": "Angehängte E-Mails jeweils als `.eml` in der neuen Nachricht."
+    },
+    {
+      "text": "Akzente und nichtlateinische Namen in UTF-8 mit standardisiert codierten Kopfdaten und Dateinamen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nur fünf Kopffelder werden geschrieben. Bcc, Reply-To, Message-ID und der Antwortverlauf entfallen."
+    },
+    {
+      "text": "Outlook-spezifische Daten wie Kategorien, Kennzeichnungen und Nachverfolgungstermine bleiben nicht erhalten."
+    },
+    {
+      "text": "Nur als komprimiertes RTF gespeicherter Inhalt geht verloren, da die E-Mail-App ihn nicht liest."
+    },
+    {
+      "text": "Das Datum wird in GMT geschrieben."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Ubah PDF ke PNG gratis, gambar tajam tanpa unggahan | GladOffice",
+  "description": "Simpan halaman PDF sebagai PNG lossless berteks tajam pada 72, 150, atau 300 dpi. Pilih halaman; beberapa menjadi satu ZIP. Gratis, di browser, tanpa unggahan.",
+  "h1": "Ubah PDF ke PNG",
+  "lead": "Jadikan halaman PDF sebagai PNG dengan teks dan garis tajam, untuk dokumentasi, slide, atau pekerjaan desain.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa mengubah PDF ke PNG",
+    "text": "PNG lossless: teks, garis tipis, dan diagram tetap tajam tanpa keburaman di sekitar tepi. Ini menjadikannya pilihan lebih baik daripada JPG untuk halaman teks, grafik, denah, dan tangkapan layar."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF kamu",
+      "text": "Tekan **Buka PDF** di halaman ini, lalu pilih **Buka PDF** atau jatuhkan berkas `.pdf` ke jendela."
+    },
+    {
+      "title": "Pilih Konversi › Ke gambar",
+      "text": "Dialog Konversi ke gambar terbuka dengan **PNG** sudah terpilih."
+    },
+    {
+      "title": "Pilih resolusi dan halaman",
+      "text": "Pilih 72, 150, atau 300 dpi. Pada Halaman, pilih Semua, Halaman saat ini, Terpilih, atau Rentang seperti `2-4`."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan. Satu halaman disimpan sebagai `<name>-<page>.png`; beberapa halaman sebagai `<name>-images.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel persis sesuai gambar: PNG tidak menambahkan keburaman kompresi."
+    },
+    {
+      "text": "Teks, gambar, ilustrasi, komentar, stempel, dan bidang formulir terisi, sesuai hasil cetak halaman."
+    },
+    {
+      "text": "Proporsi halaman, pada resolusi pilihanmu. Halaman Letter pada 300 dpi berukuran 2550 × 3300 piksel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG halaman penuh lebih besar daripada JPG, terutama untuk halaman dengan foto."
+    },
+    {
+      "text": "Latar halaman putih, bukan transparan, bahkan di bagian halaman PDF yang tidak memiliki isian."
+    },
+    {
+      "text": "Teks dalam gambar tidak lagi bisa dipilih atau dicari."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gambar halaman atau gambar di dalamnya",
+      "paragraphs": [
+        "Ke gambar menggambar seluruh halaman. Jika hanya ingin foto dan grafik yang ditempatkan dalam PDF, pilih Konversi › Ekstrak gambar. Fitur menyimpan setiap gambar dalam formatnya sendiri (foto JPEG tanpa perubahan, gambar lain sebagai PNG), bisa melewati ikon kecil, dan menyimpan satu salinan gambar berulang. Kamu juga bisa memilih **Ubah semua ke PNG** di sana.",
+        "Untuk menyalin satu gambar, pilih alat Pilih, klik gambar, lalu pilih **Salin gambar** atau **Simpan gambar sebagai…** dari menunya."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Resolusi mana yang sebaiknya dipilih untuk cetak?",
+      "a": "Pilih 300 dpi. 150 dpi, bawaan, cukup untuk layar, dan 72 dpi menghasilkan pratinjau kecil."
+    }
+  ]
+}

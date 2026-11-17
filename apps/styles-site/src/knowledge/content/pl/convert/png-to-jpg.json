@@ -1,0 +1,73 @@
+{
+  "title": "PNG na JPG za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj PNG na mniejsze JPG na swoim urządzeniu. Przezroczyste obszary stają się białe; wybierasz jakość. Za darmo, bez wysyłania i konta. Instrukcja.",
+  "h1": "Konwersja PNG na JPG",
+  "lead": "Utwórz mniejszy JPG ze zrzutu ekranu, skanu lub zdjęcia PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować PNG na JPG",
+    "text": "PNG zachowuje dokładnie każdy piksel, przez co zdjęcia i skany są duże. JPG znacznie mocniej kompresuje zdjęcia, a niektóre formularze i strony przesyłania plików przyjmują tylko JPG. Zachowaj PNG dla zrzutów ekranu z tekstem, logo i wszystkiego z przezroczystymi obszarami."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PNG",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.png`. Przed konwersją możesz go przyciąć lub zamalować fragmenty."
+    },
+    {
+      "title": "Zapisz jako JPEG",
+      "text": "Wybierz Plik › Zapisz jako… i **Obraz JPEG (.jpg)** w polu **Zapisz jako typ**. Okno **Jakość** pokazuje suwak od 1 do 100, początkowo 90, i wynikowy rozmiar pliku. Naciśnij **OK** i wybierz miejsce zapisu."
+    },
+    {
+      "title": "Pracuj dalej na JPG",
+      "text": "Karta pokazuje teraz nowy plik `.jpg`, a kolejne Zapisz zapisze zmiany w nim."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kolory każdego nieprzezroczystego piksela, poza drobnymi zmianami wprowadzanymi przez kompresję JPEG."
+    },
+    {
+      "text": "Wszystko, co zmienisz w aplikacji Obraz przed zapisaniem: kadrowanie, malowanie, tekst, inne warstwy. Widoczne warstwy są spłaszczane do jednego obrazu JPG."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Przezroczyste i półprzezroczyste obszary są wypełniane bielą, ponieważ JPEG nie obsługuje przezroczystości."
+    },
+    {
+      "text": "Kompresja JPEG jest stratna przy każdej jakości. Przy ostrych krawędziach tekstu i linii mogą pojawić się delikatne bloki lub obwódki, bardziej widoczne przy niższej jakości."
+    },
+    {
+      "text": "PNG z 16 bitami na kanał jest zapisywany z 8, bo tyle obsługuje JPEG."
+    },
+    {
+      "text": "Tekst zapisany w PNG (tytuł, autor, program) nie jest kopiowany do JPG."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kiedy PNG jest lepszym wyborem",
+      "paragraphs": [
+        "Zrzut ekranu z tekstem, wykres lub logo często jest mniejszy jako PNG niż JPG i pozostaje idealnie ostry. Obraz z przezroczystym tłem traci przezroczystość w JPG. Dla takich obrazów zachowaj PNG lub wypróbuj WebP, który jest mniejszy i zachowuje przezroczystość: zobacz [PNG na WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę zamiast tego zmienić rozszerzenie pliku z .png na .jpg?",
+      "a": "Zmiana nazwy nie konwertuje obrazu. GladOffice nie zapisze obrazu z rozszerzeniem innego formatu; wybierz format w polu **Zapisz jako typ**."
+    },
+    {
+      "q": "Czy mogę też zmniejszyć obraz w pikselach?",
+      "a": "Tak. Przed zapisem wybierz Obraz › Rozmiar obrazu… i ustaw nową szerokość i wysokość w pikselach lub procentach. Możesz też go przyciąć."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-png",
+    "convert/png-to-webp",
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/png",
+    "formats/jpg"
+  ]
+}

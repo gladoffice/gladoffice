@@ -1,0 +1,72 @@
+{
+  "title": "Đổi truyện CBZ sang PDF miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi truyện CBZ sang PDF trên thiết bị, mỗi ảnh một trang theo thứ tự tên. Miễn phí, không tải lên hay tài khoản. Các bước, giới hạn và giải đáp.",
+  "h1": "Đổi CBZ sang PDF",
+  "lead": "Chuyển truyện CBZ thành PDF với mỗi ảnh một trang, mở được trong mọi trình đọc PDF và in được.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi CBZ sang PDF",
+    "text": "Trình đọc truyện mở CBZ nhưng hầu hết chương trình khác và nhiều máy tính bảng không mở. PDF mở trong mọi trình duyệt, trình đọc PDF và dễ in hoặc chia sẻ."
+  },
+  "steps": [
+    {
+      "title": "Chọn CBZ",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.cbz` hoặc thả vào cửa sổ GladOffice. Lật trang để kiểm tra thứ tự."
+    },
+    {
+      "title": "Lưu thành PDF",
+      "text": "Chọn Tệp › Lưu thành và chọn **Tài liệu PDF (.pdf)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi ảnh trang, mỗi ảnh một trang PDF."
+    },
+    {
+      "text": "Thứ tự trang theo tên tệp, số được so sánh theo giá trị (`2` trước `10`)."
+    },
+    {
+      "text": "Toàn bộ ảnh: mỗi ảnh được co giãn vừa trang và căn giữa, không cắt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mọi trang là A5 dọc. Ảnh có tỷ lệ khác, như trang đôi, có khoảng trắng xung quanh."
+    },
+    {
+      "text": "Ảnh được dựng lại thành JPEG khoảng 192 dpi cho trang A5 (khoảng 1118 × 1588 pixel), nên bản quét rất lớn mất chi tiết và trang PNG không còn chất lượng không mất dữ liệu."
+    },
+    {
+      "text": "Không có lớp văn bản: PDF chỉ chứa ảnh nên không tìm kiếm được."
+    },
+    {
+      "text": "Tiêu đề PDF là tên tệp; `ComicInfo.xml` không được đọc."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao thiếu một số trang?",
+      "a": "Chỉ ảnh có phần mở rộng chữ thường (`.jpg`, `.png`, `.webp` v.v.) được dùng nên trang tên `PAGE01.JPG` bị bỏ qua. Đổi tên tệp đó trong ZIP rồi thử lại."
+    },
+    {
+      "q": "Tôi có thể đổi CBR sang PDF không?",
+      "a": "Không. Truyện CBR là kho RAR; GladOffice không đọc RAR."
+    },
+    {
+      "q": "Tôi có thể chọn khổ trang hoặc chất lượng ảnh không?",
+      "a": "Không. Trang luôn là A5 và ảnh được ghi thành JPEG ở chất lượng 92."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-epub",
+    "convert/cbz-to-azw3",
+    "convert/jpg-to-pdf",
+    "formats/cbz",
+    "formats/pdf",
+    "apps/ebook"
+  ]
+}

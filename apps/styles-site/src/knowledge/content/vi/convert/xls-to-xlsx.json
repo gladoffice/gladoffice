@@ -1,0 +1,69 @@
+{
+  "title": "Đổi XLS sang XLSX miễn phí, giữ kiểu định dạng | GladOffice",
+  "description": "Đổi tệp Excel 97-2003 .xls cũ sang .xlsx trong trình duyệt. Giữ kiểu ô, ô hợp nhất và độ rộng cột. Miễn phí, không tải lên, ngoại tuyến sau lần đầu.",
+  "h1": "Đổi XLS sang XLSX",
+  "lead": "Đưa sổ làm việc Excel 97–2003 cũ sang định dạng hiện hành. Việc chuyển đổi dùng LibreOffice được biên dịch cho web.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi XLS sang XLSX",
+    "text": "Định dạng `.xls` chỉ có tối đa 65,536 hàng, 256 cột và không chứa được tính năng Excel mới hơn. XLSX chứa một triệu hàng, là chuẩn mở và được các chương trình khác, dịch vụ trực tuyến đọc ổn định hơn."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp XLS",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xls` vào cửa sổ. Lần đầu, ứng dụng tải bộ chuyển đổi bảng tính xuống (khoảng 35 MB) và hiển thị tiến trình."
+    },
+    {
+      "title": "Chọn Lưu thành",
+      "text": "Chọn Tệp › Lưu thành…. Trong danh sách **Lưu dưới dạng**, chọn Sổ làm việc Excel (.xlsx)."
+    },
+    {
+      "title": "Lưu tệp mới",
+      "text": "Chọn nơi lưu. Thẻ mở lại ở `.xlsx` và các lần lưu sau giữ định dạng đó."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi trang tính cùng giá trị và công thức."
+    },
+    {
+      "text": "Kiểu ô như chữ đậm và màu tô, ô hợp nhất và độ rộng cột, vì LibreOffice đọc tệp."
+    },
+    {
+      "text": "Các chỉnh sửa của bạn: có thể thay đổi sổ làm việc trước khi lưu thành `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Không giữ macro VBA trong `.xls` vì tệp `.xlsx` không chứa được macro."
+    },
+    {
+      "text": "Bộ chuyển đổi chưa liệt kê những gì không chuyển được, nên hãy kiểm tra biểu đồ và định dạng đặc biệt sau khi chuyển đổi."
+    },
+    {
+      "text": "Khi bộ chuyển đổi không chạy được, tệp mở thành `.xlsx` mới chỉ có giá trị, công thức và định dạng ngày tháng, không có kiểu định dạng của tệp."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Về bộ chuyển đổi",
+      "paragraphs": [
+        "Định dạng Office cũ đi qua LibreOffice được biên dịch thành WebAssembly, phục vụ từ trang của chính GladOffice và chạy trong khung ẩn của trình duyệt. Nó được tải xuống ở lần đầu cần dùng, lưu lại trong trình duyệt và hoạt động ngoại tuyến từ đó. Bản cài ngoại tuyến đầy đủ tải sẵn bộ chuyển đổi.",
+        "Một hộp phía trên trang tính hiển thị quá trình tải xuống và chuyển đổi. Nhấn Hủy để dừng."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xls-to-csv",
+    "convert/xlsx-to-xls",
+    "convert/ods-to-xlsx",
+    "convert/xlsb-to-xlsx",
+    "formats/xls"
+  ],
+  "faq": [
+    {
+      "q": "Sau khi chuyển đổi, tệp có mở được trong Excel hiện tại không?",
+      "a": "Có. Mọi sổ làm việc đã lưu đều qua kiểm tra tương thích để sửa những gì Excel sẽ từ chối hoặc tự sửa."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "title": "Ubah MP3 ke M4A (AAC) gratis di browser | GladOffice",
+  "description": "Ubah MP3 ke M4A dengan AAC pada 192 kbit/s di perangkatmu, di browser yang mengenkode AAC. Gratis, tanpa unggahan. Browser yang mendukung dan perubahan.",
+  "h1": "Ubah MP3 ke M4A",
+  "lead": "Buat salinan M4A dari MP3 untuk perangkat Apple atau program yang meminta AAC. Browsermu melakukan pengodean AAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah MP3 ke M4A",
+    "text": "Apple Music, iTunes, dan sebagian aplikasi serta layanan lebih memilih AAC dalam M4A. M4A juga memuat tag dan bab dengan cara standar. Mengonversi MP3 tidak membuatnya terdengar lebih baik, jadi lakukan hanya jika M4A diperlukan."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas MP3 kamu",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.mp3`."
+    },
+    {
+      "title": "Simpan sebagai M4A",
+      "text": "Pilih Berkas › Simpan Sebagai, pilih **Audio M4A, AAC (.m4a)** pada Simpan sebagai tipe, lalu simpan. Jika M4A tidak ada dalam daftar, browser tidak bisa mengenkode AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Seluruh durasi: daftar edit dalam M4A memberi tahu pemutar untuk melewati sampel awal enkoder."
+    },
+    {
+      "text": "Laju sampel 44.1 atau 48 kHz; laju lain disampel ulang ke 48 kHz."
+    },
+    {
+      "text": "Mono tetap mono dan stereo tetap stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 didekode lalu dienkode ulang sebagai AAC-LC pada 192 kbit/s: tahap lossy kedua."
+    },
+    {
+      "text": "Tag ID3 dan gambar sampul tidak disalin ke M4A."
+    },
+    {
+      "text": "Ukuran berkas hampir sama dengan MP3 192 kbit/s, dan lebih besar daripada MP3 dengan laju bit lebih rendah."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Browser yang bisa menyimpan M4A",
+      "paragraphs": [
+        "Pengodean AAC dilakukan oleh enkoder audio WebCodecs browser, dan aplikasi Audio menulis wadah M4A sendiri. Firefox tidak memiliki enkoder AAC, sehingga tidak menawarkan M4A; di browser lain bergantung pada enkoder yang disediakan sistem. Aplikasi Audio memeriksa sebelum mencantumkan format, sehingga M4A muncul dalam Simpan Sebagai hanya jika berfungsi.",
+        "Jika M4A tidak tersedia, simpan sebagai MP3 atau FLAC, atau buka berkas di browser lain."
+      ]
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/mp3-to-ogg",
+    "formats/mp3",
+    "formats/m4a"
+  ]
+}

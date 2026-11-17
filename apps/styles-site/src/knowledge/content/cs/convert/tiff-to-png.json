@@ -1,0 +1,64 @@
+{
+  "title": "TIFF do PNG zdarma a bezztrátově v každém prohlížeči | GladOffice",
+  "description": "Převeď TIFF na bezztrátové PNG na svém zařízení se zachováním průhlednosti. V každém prohlížeči, použije se největší stránka. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod TIFF na PNG",
+  "lead": "Převeď TIFF na bezztrátové PNG, které přijmou prohlížeče, kancelářské programy i weby. GladOffice čte TIFF samo, takže funguje v každém prohlížeči.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět TIFF na PNG",
+    "text": "TIFF i PNG jsou bezztrátové, ale prohlížeče, weby a většina programů zobrazují PNG. PNG bývá menší než nekomprimovaný TIFF a zachovává průhlednost."
+  },
+  "steps": [
+    {
+      "title": "Otevři TIFF",
+      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.tif` nebo `.tiff`. Modul TIFF se při prvním použití načte."
+    },
+    {
+      "title": "Ulož jako PNG",
+      "text": "Zvol Soubor › Uložit jako…, v **Uložit jako typ** vyber **Obrázek PNG (.png)** a zvol místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý pixel největší stránky TIFF bezztrátově, s 8 bity na kanál."
+    },
+    {
+      "text": "Průhlednost, pokud má TIFF alfa kanál."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Převede se jen největší stránka vícestránkového TIFF."
+    },
+    {
+      "text": "16bitový TIFF se změní na 8bitové PNG, takže se ztratí dodatečná tonální hloubka pro úpravy fotografií."
+    },
+    {
+      "text": "Obrázky s delší stranou přes 4096 pixelů se zmenší na 4096."
+    },
+    {
+      "text": "Tagy TIFF, například rozlišení (dpi), EXIF a barevné profily, se nekopírují."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG, nebo JPG z TIFF",
+      "paragraphs": [
+        "PNG je vhodný cíl pro čárovou kresbu, skeny textu, snímky obrazovky a cokoli průhledného, protože zachovává každý pixel. U barevných fotografií a skenů fotografií je JPG mnohonásobně menší: viz [TIFF do JPG](convert/tiff-to-jpg)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-jpg",
+    "convert/png-to-tiff",
+    "convert/psd-to-png",
+    "formats/tiff",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Bude PNG menší než TIFF?",
+      "a": "Obvykle ano, pokud byl TIFF nekomprimovaný, protože PNG komprimuje bezztrátově. Už komprimovaný TIFF může mít podobnou výslednou velikost."
+    }
+  ]
+}

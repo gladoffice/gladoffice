@@ -1,0 +1,60 @@
+{
+  "title": "Converta WOFF2 em TTF grátis e instale a fonte | GladOffice",
+  "description": "Transforme fonte web WOFF2 em TTF (ou OTF) para instalar no Windows, macOS ou Linux. Decodificada no navegador. Grátis, sem envio nem conta.",
+  "h1": "Converta WOFF2 em TTF",
+  "lead": "Descompacte uma fonte web WOFF2 na fonte para computador que contém, para instalar e usar em outros programas.",
+  "app": "font",
+  "why": {
+    "h2": "Por que converter WOFF2 em TTF",
+    "text": "Sistemas operacionais não instalam WOFF2, e a maioria dos programas de computador não os usa. Descompactar fornece a fonte TrueType ou OpenType que o computador instala."
+  },
+  "steps": [
+    {
+      "title": "Abra seu WOFF2",
+      "text": "Pressione **Abrir Fonte** nesta página e escolha o `.woff2`. O decodificador WOFF2 do GladOffice carrega junto, e a visualização Informações da fonte abre."
+    },
+    {
+      "title": "Salve como TTF",
+      "text": "Escolha Arquivo › Salvar como e selecione **Fonte TrueType (.ttf)**. Se a fonte tiver contornos CFF, a opção será **Fonte OpenType (.otf)**."
+    },
+    {
+      "title": "Instale a fonte",
+      "text": "Escolha onde salvar e instale o arquivo salvo com a ferramenta de fontes do sistema."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Os contornos de todos os glifos. Tabelas `glyf` e `loca` transformadas são reconstruídas conforme a especificação WOFF2."
+    },
+    {
+      "text": "Todas as outras tabelas: nomes, licença, kerning, recursos OpenType, hinting e dados de fonte variável."
+    },
+    {
+      "text": "O tipo de contorno: fonte TrueType gera TTF, fonte CFF gera OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O arquivo é maior, pois TTF não é comprimido."
+    },
+    {
+      "text": "Tabelas `glyf` e `loca` reconstruídas podem ter bytes diferentes da fonte usada para criar WOFF2, mas desenham as mesmas formas."
+    },
+    {
+      "text": "WOFF2 com transformação opcional `hmtx` ou coleção de fontes não pode ser aberto."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Posso instalar uma fonte web?",
+      "a": "Depende da licença da fonte. Muitas fontes de código aberto permitem; algumas licenças comerciais de fontes web não. O app Fonte mostra o texto da licença na visualização Informações."
+    }
+  ]
+}

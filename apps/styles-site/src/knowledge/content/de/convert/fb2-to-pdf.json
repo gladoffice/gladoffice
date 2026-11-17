@@ -1,0 +1,70 @@
+{
+  "title": "FB2 kostenlos in PDF umwandeln, ohne Upload | GladOffice",
+  "description": "Wandle FictionBook (FB2) im Browser in PDF um: A5-Seiten, auswählbarer lateinischer und kyrillischer Text, Anmerkungen am Ende. Kostenlos, ohne Upload, offline.",
+  "h1": "FB2 in PDF umwandeln",
+  "lead": "Wandle ein FB2-Buch in ein PDF um, das auf jedem Gerät öffnet und feste A5-Seiten druckt.",
+  "app": "ebook",
+  "why": {
+    "h2": "Warum FB2 in PDF umwandeln",
+    "text": "Außer E-Book-Apps öffnen nur wenige Programme FB2. PDF öffnet sich überall, behält beim Drucken seine Seiten und lässt sich leicht an Menschen ohne E-Book-Reader schicken."
+  },
+  "steps": [
+    {
+      "title": "FB2 auswählen",
+      "text": "Klicke hier auf **E-Book öffnen** und wähle die `.fb2`-Datei aus, oder ziehe sie auf das GladOffice-Fenster. Entpacke `.fb2.zip` zuerst in der [Archiv-App](apps/archive)."
+    },
+    {
+      "title": "Als PDF speichern",
+      "text": "Wähle Datei › Speichern unter und **PDF-Dokument (.pdf)**."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Speichere die PDF-Datei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeder Abschnitt als Kapitel auf einer neuen Seite, mit Überschriften, Mottos und Gedichten."
+    },
+    {
+      "text": "Anmerkungen als eigener Teil am Ende."
+    },
+    {
+      "text": "Die in FB2 gespeicherten Bilder."
+    },
+    {
+      "text": "Auswählbarer Text in Carlito, einer Schrift mit lateinischen, griechischen und kyrillischen Zeichen."
+    },
+    {
+      "text": "Titel, Autoren und Sprache in den PDF-Eigenschaften."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seiten haben A5, schwarz auf weiß. Ein Absatz wird ganz auf die nächste Seite verschoben statt geteilt, außer er ist höher als eine Seite."
+    },
+    {
+      "text": "Annotation, Genres und weitere Angaben aus dem FB2-Titelblock werden nicht gedruckt."
+    },
+    {
+      "text": "Anmerkungsverweise sind im PDF nicht anklickbar; PDF-Lesezeichen gibt es nicht."
+    },
+    {
+      "text": "Jede Seite ist zusätzlich ein Bild mit etwa 192 dpi. Das PDF ist daher viel größer als FB2."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wird kyrillischer Text richtig ausgegeben?",
+      "a": "Ja. Die FB2-Codepage, etwa windows-1251, wird aus der ersten Zeile gelesen. Das PDF wird in Carlito mit kyrillischen Zeichen gesetzt."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-epub",
+    "convert/epub-to-pdf",
+    "convert/mobi-to-pdf",
+    "convert/azw3-to-pdf",
+    "formats/fb2",
+    "formats/pdf"
+  ]
+}

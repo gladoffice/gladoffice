@@ -1,0 +1,125 @@
+{
+  "title": "Éditeur audio gratuit, hors ligne, sans envoi | GladOffice",
+  "description": "Coupez, enregistrez, nettoyez et mixez du son dans le navigateur. Ouvrez MP3, WAV, M4A, FLAC et OGG ; exportez en MP3, WAV, FLAC, M4A ou Ogg Opus, sans envoi.",
+  "h1": "Modifiez, enregistrez et convertissez du son dans votre navigateur",
+  "lead": "Coupez et rognez des enregistrements, réduisez le bruit, harmonisez le niveau sonore, mixez des pistes et enregistrez en MP3, WAV, FLAC, M4A ou Ogg Opus.",
+  "fan": [
+    "wav",
+    "flac",
+    "mp3",
+    "m4a",
+    "ogg"
+  ],
+  "glance": [
+    {
+      "label": "Ouverture du son des vidéos",
+      "text": "Le son d’un fichier `mp4`, `webm`, `mov` ou `m4v`, via Fichier › Ouvrir avec › Audio"
+    },
+    {
+      "label": "Nouveau document",
+      "text": "Stéréo vide à 48 kHz, enregistrée en WAV"
+    },
+    {
+      "label": "Chargement à la demande",
+      "text": "Les encodeurs MP3, FLAC, M4A et Ogg ne se chargent que lors de l’enregistrement dans le format concerné"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Couper, copier, coller et rogner",
+      "text": "Faites glisser sur une piste pour sélectionner une durée. Couper, Copier, Coller, Supprimer, Rogner (ne garder que la sélection), Scinder au curseur et Silence s’y appliquent ; chaque modification peut être annulée."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Forme d’onde avec zoom",
+      "text": "Chaque piste affiche sa forme d’onde sous une règle temporelle. Zoomez, dézoomez, faites défiler, lisez, mettez en pause ou bouclez la sélection depuis la barre de lecture."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Effets avec aperçu",
+      "text": "Gain, Normaliser, Fondu entrant, Fondu sortant, Égaliseur à cinq bandes et Inverser s’appliquent à la sélection ou à toute la piste. Chaque effet dispose d’un bouton Aperçu et constitue une étape d’annulation."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Harmonisation du niveau sonore",
+      "text": "Amenez un enregistrement à un niveau cible en LUFS, de -36 à -6, mesuré avec le filtrage par seuil de la norme ITU-R BS.1770. La cible par défaut est de -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Réduction du bruit",
+      "text": "Sélectionnez un passage ne contenant que le bruit de fond, capturez son profil, puis réduisez ce bruit dans l’enregistrement de 6 à 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, hauteur et silence",
+      "text": "Modifiez la vitesse de 50 à 200 pour cent sans changer la hauteur, transposez jusqu’à 12 demi-tons dans chaque sens et supprimez les passages silencieux dépassant la durée définie."
+    },
+    {
+      "glyph": "mic",
+      "title": "Enregistrement au microphone",
+      "text": "Enregistrer ajoute une piste au curseur et affiche un indicateur de niveau pendant la prise. Le navigateur ne demande l’accès au microphone que lorsque vous appuyez sur Enregistrer."
+    },
+    {
+      "glyph": "layers",
+      "title": "Pistes et atténuation automatique",
+      "text": "Ajoutez des pistes, importez du son et réglez le volume, la sourdine et le solo de chacune. L’atténuation automatique baisse les autres pistes pendant la voix, avec réglage de l’intensité, de l’attaque et du relâchement."
+    },
+    {
+      "glyph": "combine",
+      "title": "Assemblage de fichiers",
+      "text": "Joindre ajoute un autre fichier sonore à la fin de la piste. Un fichier dont la fréquence d’échantillonnage diffère est rééchantillonné à celle du document."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Conversion entre formats",
+      "text": "Ouvrez un fichier et choisissez Fichier › Enregistrer sous pour l’écrire en WAV, FLAC, MP3, M4A ou Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Enregistrement et exportation",
+      "list": [
+        {
+          "text": "**WAV** : PCM non compressé, 16 ou 24 bits, avec tous les canaux et la fréquence d’échantillonnage du document."
+        },
+        {
+          "text": "**FLAC** : sans perte, 16 bits, ou 24 bits si le fichier provient d’un WAV 24 bits ou à virgule flottante."
+        },
+        {
+          "text": "**MP3** : stéréo, débit constant de 192 kbit/s, à 32, 44.1 ou 48 kHz."
+        },
+        {
+          "text": "**M4A** : AAC-LC à 192 kbit/s, mono ou stéréo, à 44.1 ou 48 kHz."
+        },
+        {
+          "text": "Les MP3 et M4A à une autre fréquence d’échantillonnage sont rééchantillonnés à 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus** : stéréo à 160 kbit/s et 48 kHz."
+        },
+        {
+          "text": "Aucun format ne reçoit de titre, artiste, album ou pochette : l’application écrit uniquement le son. Un fichier ouvert puis enregistré sans modification est réécrit à l’identique, avec ses métadonnées."
+        }
+      ]
+    },
+    {
+      "h2": "Prise en charge des navigateurs",
+      "paragraphs": [
+        "L’application Audio ouvre les fichiers avec le décodeur du navigateur, sauf les WAV qu’elle lit elle-même. Si le navigateur ne peut pas décoder un fichier, le message « Ce navigateur ne peut pas décoder » apparaît avec son nom.",
+        "Les M4A et Ogg Opus sont écrits avec l’encodeur audio WebCodecs du navigateur. Si un format ne peut pas être écrit, comme M4A dans Firefox, il est absent de la liste Enregistrer sous ; WAV, FLAC et MP3 restent disponibles."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Que se passe-t-il si j’enregistre un fichier dans un format que l’application ne peut pas réécrire ?",
+      "a": "Un fichier AAC, ou un format que votre navigateur ne peut pas encoder, devient un WAV du même nom. L’onglet le signale comme non enregistré et le fichier d’origine reste intact."
+    }
+  ],
+  "related": [
+    "apps/music",
+    "apps/video",
+    "apps/movie"
+  ]
+}

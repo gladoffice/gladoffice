@@ -1,0 +1,82 @@
+{
+  "title": "将GladOffice幻灯片导出为PowerPoint PPTX | GladOffice",
+  "description": "将.glad幻灯片导出为可编辑PowerPoint文件，包含备注、切换效果和动画。免费，在浏览器中处理，无需上传。了解保留内容。",
+  "h1": "将幻灯片导出为PowerPoint",
+  "lead": "GladOffice中新建的幻灯片保存为`.glad`。如果他人需要在PowerPoint、Keynote或Impress中打开，请导出为PPTX。",
+  "app": "slides",
+  "why": {
+    "h2": "为什么导出为PowerPoint",
+    "text": "同事、客户和会议组织者通常要求PPTX，几乎所有幻灯片程序都能打开。`.glad`文件仍作为保留全部效果的工作副本。"
+  },
+  "steps": [
+    {
+      "title": "打开幻灯片",
+      "text": "点击本页的**打开幻灯片**，然后选择文件 › 打开，选取`.glad`文件。"
+    },
+    {
+      "title": "导出PowerPoint",
+      "text": "选择文件 › 导出设计。对于幻灯片，对话框默认选中**PowerPoint**（可编辑幻灯片）。"
+    },
+    {
+      "title": "保存PPTX",
+      "text": "点击**导出**并选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "幻灯片尺寸、顺序、背景，以及文本框中各段文字的字体、字号、颜色和样式。"
+    },
+    {
+      "text": "图像及其裁剪、翻转和旋转；SVG以图像形式写入，同时附带SVG本身。"
+    },
+    {
+      "text": "素材库形状、带箭头的线条、组和链接。"
+    },
+    {
+      "text": "进入动画、切换效果、平滑切换和演讲者备注。"
+    },
+    {
+      "text": "幻灯片的主题颜色和字体，使PowerPoint的设计选项卡显示相同主题。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "常规和粗体以外的字重会归为这两种之一，且不嵌入字体。"
+    },
+    {
+      "text": "打字机动画变为擦除动画，数字递增变为淡入，悬停和滚动效果会被省略。"
+    },
+    {
+      "text": "不属于PowerPoint预设的素材库形状变为自由形状，亮度和对比度以外的图像滤镜会直接融入图像。"
+    },
+    {
+      "text": "导出无法写入的内容都会计入提示，绝不会悄悄丢弃。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "非幻灯片设计",
+      "list": [
+        {
+          "text": "非幻灯片设计也可导出为PowerPoint，每个页面对应一张幻灯片。幻灯片只能使用一种尺寸，因此所有幻灯片采用第一页的尺寸，其他高度的页面会缩放适应。"
+        },
+        {
+          "text": "网站和App界面不能导出为PowerPoint。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "能直接新建PPTX幻灯片吗？",
+      "a": "可以。地址`gladoffice.com/new/pptx`会新建一组幻灯片，首次保存时使用`.pptx`。"
+    }
+  ],
+  "related": [
+    "convert/ppsx-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-pdf",
+    "formats/glad",
+    "formats/pptx"
+  ]
+}

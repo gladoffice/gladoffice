@@ -1,0 +1,70 @@
+{
+  "title": "Projekt GladOffice na SVG, edytowalne wektory | GladOffice",
+  "description": "Zapisz projekt .glad jako SVG: kształty jako ścieżki, prawdziwy tekst, osadzone czcionki. Ostry w każdej skali, edytowalny. Za darmo, bez wysyłania.",
+  "h1": "Eksport projektu jako SVG",
+  "lead": "Zapisz projekt jako SVG, ostry w każdym rozmiarze, otwierany w przeglądarkach i edytorach wektorowych, z tekstem nadal będącym tekstem.",
+  "app": "design",
+  "why": {
+    "h2": "Po co eksportować projekt jako SVG",
+    "text": "SVG to wektorowy format internetu. Logo, ikona lub diagram SVG skaluje się bez rozmycia, może otrzymywać style witryny i podlegać dalszej edycji wektorowej."
+  },
+  "steps": [
+    {
+      "title": "Otwórz projekt",
+      "text": "Naciśnij **Otwórz Projekt** na tej stronie, wybierz Plik › Otwórz i wskaż plik, potem przejdź do wybranej strony."
+    },
+    {
+      "title": "Wybierz SVG",
+      "text": "Naciśnij **Eksportuj** i wybierz **SVG** (Edytowalna grafika wektorowa). Ustaw Strony na **Bieżąca strona** lub **Wszystkie**."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Naciśnij **Eksportuj** i wybierz miejsce zapisu. Jedna strona daje `.svg`, wiele ZIP z plikami SVG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kształty jako prawdziwe ścieżki z wypełnieniami, gradientami, obrysami i cieniami."
+    },
+    {
+      "text": "Tekst jako prawdziwy tekst SVG, z osadzonymi potrzebnymi czcionkami, aby wyglądał tak samo na innym komputerze."
+    },
+    {
+      "text": "Obrazy przycięte jak na stronie, tabele i wykresy."
+    },
+    {
+      "text": "Kontrolki formularzy narysowane z etykietami i początkowym stanem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elementy wideo i audio są pomijane, a osadzone odtwarzacze stają się symbolami zastępczymi."
+    },
+    {
+      "text": "Animacje nie są eksportowane; strona jest nieruchoma."
+    },
+    {
+      "text": "Czcionka niemożliwa do osadzenia jest wymieniana po eksporcie; inne urządzenia mogą pokazać inną."
+    },
+    {
+      "text": "Strony w ZIP mają numer i nazwę strony, np. `01-cover.svg`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego mój SVG jest duży?",
+      "a": "Zawiera potrzebne czcionki i obrazy, więc jest samowystarczalny. Projekt ze zdjęciami lepiej zapisać jako PNG lub JPG."
+    },
+    {
+      "q": "Czy SVG zachowuje filtry obrazów i zaokrąglone rogi?",
+      "a": "Tak. Filtry obrazów są zapisane jako liczby w SVG, a obrazy zachowują rogi i kadrowanie."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

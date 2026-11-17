@@ -1,0 +1,62 @@
+{
+  "title": "MSG gratis naar EML omzetten, met bijlagen | GladOffice",
+  "description": "Maak van Outlook-MSG een standaard-EML voor Thunderbird, Apple Mail en andere programma's. Bijlagen en afbeeldingen blijven behouden. Gratis, in je browser.",
+  "h1": "MSG naar EML omzetten",
+  "lead": "Maak van een Outlook-bericht een standaard-e-mailbestand dat elk e-mailprogramma opent. Het bericht wordt met bijlagen omgezet.",
+  "app": "email",
+  "why": {
+    "h2": "Waarom MSG naar EML omzetten",
+    "text": "MSG is het eigen binaire formaat van Outlook dat weinig andere programma's lezen. EML is de internetstandaard voor één bericht: Thunderbird, Apple Mail en veel archieftools openen het en het blijft als tekst leesbaar."
+  },
+  "steps": [
+    {
+      "title": "Open je MSG",
+      "text": "Druk op **E-mail openen** op deze pagina en kies het `.msg`-bestand. De Outlook-lezer wordt mee geladen en het bericht opent met kopgegevens, inhoud en bijlagen."
+    },
+    {
+      "title": "Opslaan als EML",
+      "text": "Kies Bestand › Opslaan als, selecteer **E-mailbericht (.eml)** en kies waar je het opslaat. Het nieuwe bestand krijgt de MSG-bestandsnaam met `.eml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Van, Aan, Cc, Onderwerp en de verzenddatum."
+    },
+    {
+      "text": "De plattetekst- en HTML-inhoud als alternatieven, zoals e-mailprogramma's verwachten."
+    },
+    {
+      "text": "Elke bijlage byte voor byte, met naam en type."
+    },
+    {
+      "text": "Afbeeldingen in de HTML-inhoud, gekoppeld via hun inhouds-ID."
+    },
+    {
+      "text": "Aan het bericht gehechte e-mails, elk als `.eml` in het nieuwe bestand."
+    },
+    {
+      "text": "Accenten en niet-Latijnse namen, geschreven in UTF-8 met standaard gecodeerde kopvelden en bestandsnamen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Er worden slechts vijf kopvelden geschreven. Bcc, Reply-To, Message-ID en de antwoordthread worden niet overgenomen."
+    },
+    {
+      "text": "Outlook-specifieke gegevens zoals categorieën, vlaggen en opvolgdatums blijven niet behouden."
+    },
+    {
+      "text": "Inhoud die alleen als gecomprimeerde RTF is opgeslagen, gaat verloren omdat de app E-mail die niet leest."
+    },
+    {
+      "text": "De datum wordt in GMT geschreven."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

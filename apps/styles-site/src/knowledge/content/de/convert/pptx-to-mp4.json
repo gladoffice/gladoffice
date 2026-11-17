@@ -1,0 +1,78 @@
+{
+  "title": "PowerPoint kostenlos in MP4-Video umwandeln | GladOffice",
+  "description": "Wandle PPTX im Browser in MP4- oder WebM-Video mit Animationen und Übergängen in 720p oder 1080p um. Kostenlos, ohne Upload. Anleitung und Einschränkungen.",
+  "h1": "PowerPoint in MP4-Video umwandeln",
+  "lead": "Erstelle ein Video deiner Präsentation, das Animationen und Übergänge wie die Bildschirmpräsentation abspielt.",
+  "app": "slides",
+  "why": {
+    "h2": "Warum eine Präsentation in Video umwandeln?",
+    "text": "Ein Video spielt auf jedem Telefon, Fernseher oder Videoportal ohne Präsentationssoftware und läuft selbstständig. Es eignet sich für Kiosk-Endlosschleifen, soziale Beiträge, Kursmaterial und nachträglich geteilte Vorträge."
+  },
+  "steps": [
+    {
+      "title": "Deine Präsentation öffnen",
+      "text": "Drücke auf dieser Seite **Präsentation öffnen**, wähle Datei › Öffnen und die Präsentation. Lege zuerst die Anzeigedauer der Folien fest, wenn einige länger sichtbar bleiben sollen."
+    },
+    {
+      "title": "Video wählen",
+      "text": "Wähle Datei › Design exportieren und **Video**. Wähle MP4 oder WebM, 720p oder 1080p, 30 oder 60 Bilder/s und die Sekunden pro Folie: 3, 5, 8 oder 10."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Der Dialog zeigt Dauer und Anzahl der Einzelbilder. Drücke **Exportieren**; die Schaltfläche wird zu einem Fortschrittsbalken mit Abbrechen. Wähle anschließend den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animationen, schrittweise Einblendungen und Übergänge wie bei der Vorführung. Eine Folie mit eigener Anzeigedauer behält sie; die übrigen dauern die gewählten Sekunden pro Folie, bei Bedarf länger für ihre Animationen."
+    },
+    {
+      "text": "Videoclips auf den Folien spielen ihre eigenen Einzelbilder ab, wenn der Browser sie dekodieren kann."
+    },
+    {
+      "text": "Die Folienproportionen: 1080p einer 16:9-Präsentation ergibt 1920 × 1080."
+    },
+    {
+      "text": "Dieselbe Präsentation ergibt immer dieselben Einzelbilder."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Das Video hat noch keinen Ton: Es wird keine Audiospur geschrieben; bei Präsentationen mit Clips weist ein Hinweis darauf hin."
+    },
+    {
+      "text": "Ausgeblendete Folien werden übersprungen."
+    },
+    {
+      "text": "Morphen wird als Überblenden abgespielt und 3D-Drehungen werden flach gezeichnet; der Hinweis nennt sie."
+    },
+    {
+      "text": "Kann der Browser kein MP4 schreiben, schreibt er stattdessen WebM und informiert dich darüber."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welche Browser Video exportieren können",
+      "paragraphs": [
+        "Chrome, Edge und Firefox auf dem Desktop sowie Safari 26 kodieren Video mit WebCodecs des Browsers, schneller als in Echtzeit. Andere Browser zeichnen es mit MediaRecorder in Echtzeit auf; die Fortschrittsanzeige weist darauf hin. Kann ein Browser beides nicht, meldet er, dass er kein Video exportieren kann. Es wird kein Videoencoder heruntergeladen; verwendet wird der eigene des Browsers."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MP4 oder WebM?",
+      "a": "MP4 mit H.264 spielt fast überall, auch auf Telefonen und Videoportalen. WebM ist ein offenes Format, das Browser gut abspielen. MP4 ist vorausgewählt."
+    },
+    {
+      "q": "Verändert reduzierte Bewegung das Video?",
+      "a": "Nein. Das Video enthält unabhängig von deiner Bewegungseinstellung immer die vollständige Bewegung, da der Player des Betrachters dafür zuständig ist."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-gif",
+    "convert/pptx-to-html",
+    "convert/pptx-to-pdf",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

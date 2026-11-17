@@ -1,0 +1,63 @@
+{
+  "title": "TSV do CSV zdarma, tabulátory na čárky | GladOffice",
+  "description": "Převeď soubor oddělený tabulátory na CSV s čárkami v prohlížeči. Pole s čárkami se správně uzavřou do uvozovek, výstup UTF-8. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod TSV na CSV",
+  "lead": "Změň tabulátory mezi poli na čárky se správným použitím uvozovek pro CSV.",
+  "app": "sheet",
+  "why": {
+    "h2": "Proč převádět TSV na CSV",
+    "text": "Mnoho importních formulářů přijímá jen `.csv`. Ruční nahrazení tabulátorů čárkami poruší každé pole, které už čárku obsahuje, například adresu nebo číslo s oddělovači tisíců. Skutečný převod taková pole uzavře do uvozovek."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor TSV",
+      "text": "Na této stránce stiskni **Otevřít Tabulku** a zvol Soubor › Otevřít…, nebo přetáhni soubor `.tsv` do okna. `.tsv` se vždy otevírá s tabulátorem jako oddělovačem."
+    },
+    {
+      "title": "Exportuj CSV",
+      "text": "Zvol Soubor › Exportovat CSV… a vyber, kam uložit `<name>.csv`. `.tsv` zůstane otevřené a beze změny."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý řádek a pole ve stejném pořadí."
+    },
+    {
+      "text": "Pole obsahující čárky, uvozovky nebo zalomení řádků, nyní v uvozovkách, aby zůstala jedním polem."
+    },
+    {
+      "text": "Úvodní nuly a dlouhé identifikátory načtené jako text."
+    },
+    {
+      "text": "Libovolná znaková sada: TSV se načte ve vlastním kódování a CSV se zapíše v UTF-8 se značkou pořadí bajtů."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tabulátory mezi poli se změní na čárky."
+    },
+    {
+      "text": "Řádky končí konci řádků Windows (CRLF) bez ohledu na to, co používalo TSV."
+    },
+    {
+      "text": "Hodnoty se zapisují podle zobrazení v listu: sloupec naformátovaný například jako měna se exportuje v této podobě."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Můj soubor je .txt oddělený tabulátory. Jak ho převedu?",
+      "a": "Přejmenuj ho na příponu `.tsv` a otevři. Soubor `.txt` se otevírá v [aplikaci Kód a text](apps/text) jako prostý text, ne jako tabulka."
+    },
+    {
+      "q": "Můžu data před převodem vyčistit?",
+      "a": "Ano. Soubor je běžný list: seřaď, filtruj, použij Odebrat duplicity nebo uprav buňky a potom exportuj. Uložit přímo na `.tsv` znovu zapíše TSV."
+    }
+  ],
+  "related": [
+    "convert/csv-to-tsv",
+    "convert/tsv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/csv"
+  ]
+}

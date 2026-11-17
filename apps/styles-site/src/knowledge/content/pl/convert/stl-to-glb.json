@@ -1,0 +1,67 @@
+{
+  "title": "STL na GLB za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień siatkę STL w GLB do internetu, AR lub silnika gry na swoim urządzeniu. Obejrzyj model, zachowaj każdy trójkąt. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja STL na GLB",
+  "lead": "Utwórz GLB z pliku do druku 3D, aby strony internetowe, przeglądarki AR i silniki gier mogły go wyświetlać.",
+  "app": "model",
+  "why": {
+    "h2": "Po co konwertować STL na GLB",
+    "text": "STL powstał dla drukarek 3D. Internetowe przeglądarki 3D, AR na telefonach i silniki gier wczytują glTF, a GLB to jego postać jednoplikowa. Konwersja pozwala pokazać część do wydruku na stronie lub w scenie."
+  },
+  "steps": [
+    {
+      "title": "Wybierz STL",
+      "text": "Naciśnij **Otwórz Model 3D** na tej stronie, a następnie wybierz plik `.stl`, binarny lub tekstowy. Obróć go i sprawdź pod nim rozmiar oraz liczbę trójkątów."
+    },
+    {
+      "title": "Zapisz jako GLB",
+      "text": "Wybierz Plik › Zapisz jako, wskaż **Binarny model 3D glTF (.glb)** w polu Zapisz jako typ i wybierz miejsce zapisu. Karta pozostaje przy STL."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy trójkąt o dokładnie tych samych współrzędnych."
+    },
+    {
+      "text": "Wektory normalne określające kierunek każdej ściany."
+    },
+    {
+      "text": "Kolory, jeśli binarny STL je zawiera, jako kolory wierzchołków."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Rozmiar nie jest przeliczany. Liczby w STL zwykle oznaczają milimetry, a glTF odczytuje metry, więc część o długości 120 mm ma w GLB 120 m. Przeskaluj ją przez 0.001 w programie, który jej używa."
+    },
+    {
+      "text": "GLB otrzymuje zwykły szary materiał widoczny w przeglądarce: jasnoszary, matowy, widoczny z obu stron."
+    },
+    {
+      "text": "Cały STL staje się jedną siatką. STL nie ma części ani nazw do zachowania."
+    },
+    {
+      "text": "Wyłącz **Szkielet** przed zapisem: gdy jest włączony, GLB zapisuje się jako linie zamiast powierzchni."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Popraw skalę w programie używającym GLB",
+      "paragraphs": [
+        "Aplikacja Model 3D zapisuje liczby bez zmian. W przeglądarce internetowej, aplikacji AR lub silniku gry ustaw skalę modelu na 0.001, jeśli STL był w milimetrach, lub 0.01, jeśli był w centymetrach. Wiersz rozmiaru w aplikacji Model 3D pokazuje liczby zapisane w pliku, więc możesz rozpoznać jednostkę."
+      ]
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/stl",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Czy GLB jest mniejszy niż STL?",
+      "a": "W porównaniu z tekstowym STL tak: GLB zapisuje liczby binarnie. W porównaniu z binarnym STL jest nieco większy, ponieważ zapisuje normalną dla każdego narożnika trójkąta, podczas gdy STL zapisuje jedną na trójkąt."
+    }
+  ]
+}

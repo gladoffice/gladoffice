@@ -1,0 +1,77 @@
+{
+  "title": "Tukar MP4 ke MP3 percuma, tanpa muat naik | GladOffice",
+  "description": "Ambil bunyi video MP4 dan simpan sebagai MP3 pada peranti anda. Pangkas dahulu jika mahu. Stereo 192 kbit/s. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar MP4 ke MP3",
+  "lead": "Simpan bunyi video, rakaman ceramah atau klip sebagai MP3.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa menukar MP4 ke MP3",
+    "text": "Anda mungkin hanya memerlukan bunyi video: kuliah untuk didengar dalam perjalanan, temu bual untuk ditranskripsikan, atau lagu daripada rakaman sendiri. MP3 dimainkan pada hampir setiap peranti dan jauh lebih kecil daripada video."
+  },
+  "steps": [
+    {
+      "title": "Import bunyi video",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian tekan **Import audio** dan pilih `.mp4` anda. Bunyinya menjadi trek dengan bentuk gelombang."
+    },
+    {
+      "title": "Pangkas jika mahu",
+      "text": "Pilih bahagian pada bentuk gelombang dan gunakan **Pangkas** untuk mengekalkannya sahaja, atau **Padam** untuk membuangnya."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio MP3 (.mp3)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tempoh penuh bunyi, atau bahagian yang anda kekalkan."
+    },
+    {
+      "text": "Bunyi stereo sebagai stereo; trek mono ditulis ke kedua-dua saluran."
+    },
+    {
+      "text": "Kadar sampel 32, 44.1 atau 48 kHz. Bunyi yang diimport mengambil kadar 48 kHz dokumen baharu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Imej ditinggalkan: MP3 hanya menyimpan bunyi."
+    },
+    {
+      "text": "MP3 dikodkan pada kadar tetap 192 kbit/s. Bunyi dalam video sudah dimampatkan, jadi pemampatan kedua ini menyebabkan sedikit lagi kehilangan."
+    },
+    {
+      "text": "Bunyi keliling hanya mengekalkan dua saluran pertama, hadapan kiri dan kanan. Pertuturan dalam saluran tengah filem 5.1 hilang."
+    },
+    {
+      "text": "Tajuk, artis dan imej kulit album tidak ditulis ke MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sedang menonton video itu?",
+      "paragraphs": [
+        "Fail `.mp4` yang anda buka dalam GladOffice dimainkan dalam [aplikasi Video](apps/video). Pilih Fail › Buka dengan › Audio di situ, dan fail yang sama dibuka dalam aplikasi Audio dengan kadar sampelnya sendiri. Simpan sebagai MP3 dari situ; apabila dibuka begini, MP3 mengambil nama fail video. Ini juga berfungsi untuk fail `.mov` dan `.m4v`, yang tidak disenaraikan oleh Import audio."
+      ]
+    },
+    {
+      "h2": "Pelayar anda menyahkod bunyi",
+      "paragraphs": [
+        "Aplikasi Audio menggunakan penyahkod pelayar anda sendiri untuk membaca bunyi video. Fail yang bunyinya tidak dapat dinyahkod memaparkan \"Pelayar ini tidak boleh menyahkod\" berserta nama fail. Pengekod MP3 disertakan bersama GladOffice dan berfungsi dalam setiap pelayar dengan WebAssembly."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/mp3",
+    "apps/video"
+  ],
+  "faq": [
+    {
+      "q": "Adakah ini memuat turun video daripada laman web?",
+      "a": "Tidak. Ia hanya berfungsi pada fail video yang sudah ada pada peranti anda."
+    }
+  ]
+}

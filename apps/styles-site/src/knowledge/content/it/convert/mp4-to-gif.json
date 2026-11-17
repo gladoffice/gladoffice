@@ -1,0 +1,84 @@
+{
+  "title": "Converti MP4 in GIF gratis nel browser | GladOffice",
+  "description": "Crea una GIF animata da una parte di un MP4 sul tuo dispositivo. Fino a 480 px di larghezza, 15 fotogrammi al secondo, in ciclo. Gratis, senza filigrana.",
+  "h1": "Converti MP4 in GIF",
+  "lead": "Scegli pochi secondi di video e trasformali in una GIF ciclica per una chat, un documento o una segnalazione di errore.",
+  "app": "video",
+  "why": {
+    "h2": "Perché creare una GIF da un MP4",
+    "text": "Una GIF si riproduce da sola, senza lettore né suono, e quasi ogni chat, forum ed editor di documenti la mostra come immagine. È quindi il modo abituale di condividere una breve clip, una reazione o alcuni passaggi sullo schermo."
+  },
+  "steps": [
+    {
+      "title": "Apri il video",
+      "text": "Premi **Apri Video** su questa pagina e scegli il file `.mp4`."
+    },
+    {
+      "title": "Trova il momento",
+      "text": "Riproduci il video oppure usa **Fotogramma precedente** e **Fotogramma successivo** per fermarti esattamente all'inizio della clip."
+    },
+    {
+      "title": "Segna la parte",
+      "text": "Premi **Imposta inizio**, vai alla fine della clip e premi **Imposta fine**. La parte appare sulla sequenza temporale."
+    },
+    {
+      "title": "Salva come GIF",
+      "text": "Scegli File › Salva con nome, seleziona **GIF animata (.gif)** in Tipo file e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni momento della parte, un fotogramma ogni 1/15 di secondo."
+    },
+    {
+      "text": "I tempi: la GIF dura quanto la parte."
+    },
+    {
+      "text": "La forma dell'immagine. Un video largo fino a 480 px mantiene le dimensioni."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un video più largo viene ridotto a 480 px: un video 1920 × 1080 diventa una GIF 480 × 270."
+    },
+    {
+      "text": "Un video a 30 o 60 fotogrammi al secondo diventa 15 fotogrammi al secondo."
+    },
+    {
+      "text": "Ogni fotogramma ha massimo 256 colori, quindi le sfumature uniformi possono mostrare bande."
+    },
+    {
+      "text": "Non c'è audio: GIF non può contenerlo."
+    },
+    {
+      "text": "La GIF si ripete all'infinito."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mantieni piccola la GIF",
+      "paragraphs": [
+        "Una GIF comprime molto meno di un MP4 e l'app Video non impone limiti di durata. Ogni secondo di video aggiunge fino a 15 fotogrammi, quindi segna solo i secondi necessari. I fotogrammi invariati sono memorizzati una volta sola, utile per registrazioni schermo e scene statiche."
+      ]
+    },
+    {
+      "h2": "Ti serve invece un solo fotogramma?",
+      "paragraphs": [
+        "Premi **Salva fotogramma come PNG** per salvare quello sullo schermo alle dimensioni complete del video oppure aprilo nell'[app Immagine](apps/image) per ritagliarlo o salvarlo in JPG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ogni browser crea GIF?",
+      "a": "Sì, ogni browser che riproduce l'MP4. La GIF viene scritta da un piccolo encoder incluso in GladOffice, non dal browser, quindi GIF animata compare sempre in Salva con nome."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-gif",
+    "convert/mp4-to-webm",
+    "formats/mp4",
+    "formats/gif"
+  ]
+}

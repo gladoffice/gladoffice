@@ -1,0 +1,77 @@
+{
+  "title": "WAV na MP3 za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj WAV na MP3 lokalnie: stereo, 192 kbit/s, zachowana częstotliwość próbkowania. Za darmo, bez wysyłania i konta. Instrukcja, zmiany i odpowiedzi.",
+  "h1": "Konwersja WAV na MP3",
+  "lead": "Zmniejsz duże nagranie WAV na tyle, by je wysłać lub umieścić w internecie.",
+  "app": "audio",
+  "why": {
+    "h2": "Po co konwertować WAV na MP3",
+    "text": "WAV przechowuje każdą próbkę bez kompresji: około 10 MB na minutę dźwięku stereo w jakości CD. MP3 przy 192 kbit/s zajmuje około 1.4 MB na minutę i odtwarza się na niemal każdym urządzeniu, więc jest typowym wyborem do udostępniania, podcastów i witryn."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik WAV",
+      "text": "Naciśnij **Otwórz Audio** na tej stronie, wybierz Plik › Otwórz… i wskaż plik `.wav`."
+    },
+    {
+      "title": "Zapisz jako MP3",
+      "text": "Wybierz Plik › Zapisz jako, wskaż **Dźwięk MP3 (.mp3)** w polu Zapisz jako typ i zapisz."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cała długość dźwięku, bez ciszy dodanej na początku lub końcu: MP3 zapisuje opóźnienie i dopełnienie kodera, aby odtwarzacze je przycinały."
+    },
+    {
+      "text": "Częstotliwość próbkowania 32, 44.1 lub 48 kHz."
+    },
+    {
+      "text": "Oba kanały stereofonicznego WAV."
+    },
+    {
+      "text": "Twoje zmiany: zapisany MP3 jest miksem wszystkich ścieżek z ich głośnością, wyciszeniem i trybem solo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 jest stratny. Plik jest kodowany ze stałą przepływnością 192 kbit/s, a część szczegółów znika bezpowrotnie."
+    },
+    {
+      "text": "Każda inna częstotliwość próbkowania, np. 96 kHz, jest zmieniana na 48 kHz."
+    },
+    {
+      "text": "Monofoniczny WAV staje się MP3 stereo z tym samym dźwiękiem w obu kanałach."
+    },
+    {
+      "text": "WAV z więcej niż dwoma kanałami zachowuje tylko dwa pierwsze."
+    },
+    {
+      "text": "Głębia bitowa 24-bitowego lub zmiennoprzecinkowego WAV nie jest przenoszona: MP3 nie ma własnej głębi bitowej."
+    },
+    {
+      "text": "Tagi WAV, takie jak tytuł w bloku `LIST`, nie są zapisywane w MP3."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Koder MP3",
+      "paragraphs": [
+        "Aplikacja Audio używa własnego małego kodera MP3, skompilowanego do WebAssembly i ładowanego z własnej witryny GladOffice przy pierwszym zapisie MP3. Działa w procesie roboczym w tle, więc edytor pozostaje responsywny podczas kodowania długiego pliku. Działa w każdej aktualnej przeglądarce."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/wav-to-flac",
+    "convert/wav-to-m4a",
+    "convert/flac-to-mp3",
+    "formats/wav",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę połączyć kilka plików WAV w jeden MP3?",
+      "a": "Tak. Otwórz pierwszy plik, naciskaj Połącz, aby dodać kolejne na końcu, a następnie zapisz jako MP3."
+    }
+  ]
+}

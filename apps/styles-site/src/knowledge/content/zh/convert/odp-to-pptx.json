@@ -1,0 +1,54 @@
+{
+  "title": "免费将ODP转为PPTX，LibreOffice转PowerPoint | GladOffice",
+  "description": "在浏览器中将OpenDocument ODP幻灯片转换为PowerPoint PPTX。无需LibreOffice、PowerPoint、上传或账号。了解步骤和常见问题。",
+  "h1": "ODP转PPTX",
+  "lead": "将LibreOffice Impress幻灯片转换为PowerPoint文件，使用内置的LibreOffice转换器副本。",
+  "app": "slides",
+  "why": {
+    "h2": "为什么将ODP转为PPTX",
+    "text": "许多办公室和学校使用PowerPoint，一些在线工具只接受PPTX。Impress默认保存ODP，因此在那里制作的幻灯片常需先转为PPTX再发送。"
+  },
+  "steps": [
+    {
+      "title": "打开ODP",
+      "text": "点击本页的**打开幻灯片**，然后选择文件 › 打开，选取文件。办公转换器将它转换为编辑器使用的PowerPoint XML，首次使用需下载约35 MB。"
+    },
+    {
+      "title": "另存为PPTX",
+      "text": "选择文件 › 另存为，并在保存类型列表中选择`.pptx`。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "选项卡现在编辑PPTX，原`.odp`保持不变。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "LibreOffice从ODP导入的内容，转换器是为浏览器构建的LibreOffice。"
+    },
+    {
+      "text": "幻灯片尺寸，包括4:3和自定义尺寸。"
+    },
+    {
+      "text": "未经编辑的幻灯片会按转换器生成的结果写入。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP和PPTX描述幻灯片的方式不同，转换器目前不会报告未保留的内容。"
+    },
+    {
+      "text": "App没有的字体在编辑器中以相似字体显示，PPTX仍记录原字体名称。"
+    },
+    {
+      "text": "如果设备上没有能写入ODP的转换器，ODP会直接作为新的`.pptx`副本打开。"
+    }
+  ],
+  "related": [
+    "convert/pptx-to-odp",
+    "convert/odp-to-pdf",
+    "convert/ppt-to-pptx",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

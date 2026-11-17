@@ -1,0 +1,63 @@
+{
+  "title": "Convertir XLSX a XLS gratis para Excel antiguo | GladOffice",
+  "description": "Guarda Excel como .xls de Excel 97-2003 para programas antiguos que no leen .xlsx. Funciona en tu navegador mediante LibreOffice. Gratis, sin subir archivos.",
+  "h1": "Convertir XLSX a XLS",
+  "lead": "Guarda un libro en el formato Excel 97–2003 para programas y sistemas que solo aceptan `.xls`. LibreOffice compilado para la web escribe el archivo.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir XLSX a XLS",
+    "text": "Algunos programas contables antiguos, formularios y máquinas aún solo leen el `.xls` binario que Excel usaba antes de 2007. Para lo demás, conserva `.xlsx`: admite más filas y funciones recientes."
+  },
+  "steps": [
+    {
+      "title": "Abre tu libro",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el `.xlsx` en la ventana."
+    },
+    {
+      "title": "Elige XLS en Guardar como",
+      "text": "Elige Archivo › Guardar como…. En **Tipo**, selecciona Libro de Excel 97–2003 (.xls)."
+    },
+    {
+      "title": "Guarda el archivo",
+      "text": "Elige dónde guardarlo. La primera vez se descarga el conversor (unos 35 MB). La pestaña pasa a trabajar en el `.xls` y Guardar sigue escribiendo `.xls`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las hojas con sus valores y fórmulas, en un archivo Excel 97 real que vuelve a abrirse."
+    },
+    {
+      "text": "El formato de celdas, escrito por LibreOffice en el formato antiguo."
+    },
+    {
+      "text": "El `.xlsx` original, que no se modifica."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Una hoja `.xls` admite como máximo 65,536 filas y 256 columnas, así que los datos posteriores no caben."
+    },
+    {
+      "text": "Las funciones añadidas en Excel 2007 y posteriores, como matrices dinámicas, no funcionan en versiones antiguas de Excel."
+    },
+    {
+      "text": "Parte del formato puede cambiar; Guardar como indica que el conversor de documentos escribe este formato."
+    },
+    {
+      "text": "El conversor aún no enumera lo que no pudo conservar."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué falta XLS en Guardar como?",
+      "a": "La aplicación solo ofrece `.xls` si el conversor de documentos puede escribirlo en esta página. Consulta al conversor durante un máximo de 5 segundos al abrir el libro."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "title": "Word-Dokumente kostenlos im Browser bearbeiten | GladOffice",
+  "description": "Schreibe und bearbeite Word-Dokumente im Browser. Öffne DOCX, DOC, ODT und RTF, verfolge Änderungen und exportiere PDF, HTML oder EPUB. Ohne Upload oder Konto.",
+  "h1": "Word-Dokumente im Browser schreiben und bearbeiten",
+  "lead": "Öffne DOCX-, DOC-, ODT- und RTF-Dateien, bearbeite sie mit Kommentaren und Änderungsverfolgung und exportiere PDF, Webseiten und E-Books.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "Speichert auch als",
+      "text": "`txt`, `md` und `html` über Datei › Speichern unter…; dabei bleiben nur Text und Grundstruktur erhalten"
+    },
+    {
+      "label": "Alte Formate",
+      "text": "`doc`, `odt` und `rtf` laufen über den etwa 35 MB großen Dokumentkonverter. Er wird beim ersten Öffnen oder Speichern einer solchen Datei heruntergeladen und für die Offline-Nutzung aufbewahrt"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Word-Dateien öffnen und speichern",
+      "text": "DOCX, DOCM, DOTX und DOTM werden im eigenen Format geöffnet und gespeichert. Unberührte Dateibestandteile werden unverändert zurückgeschrieben. Jeder Speichervorgang endet mit einem Reparaturschritt für die Office-Kompatibilität."
+    },
+    {
+      "glyph": "history",
+      "title": "Altes Word, OpenDocument und RTF",
+      "text": "DOC-, ODT- und RTF-Dateien werden in ihrem eigenen Format geöffnet und zurückgespeichert. Datei › Speichern unter… wandelt zwischen ihnen und DOCX um. DOC, ODT und RTF werden nur aufgeführt, wenn der Konverter in deinem Browser laufen kann."
+    },
+    {
+      "glyph": "download",
+      "title": "PDF, Bilder, Webseiten und E-Books exportieren",
+      "text": "Datei › PDF exportieren schreibt ein PDF mit echtem, auswählbarem Text. Seiten als Bilder exportieren… schreibt ein PNG je Seite. Datei › Exportieren erstellt eine HTML-Seite, einen Website-Ordner oder ein EPUB-Buch."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Kommentare, Änderungsverfolgung und Vergleichen",
+      "text": "Kommentiere und antworte, zeichne Bearbeitungen mit Änderungen nachverfolgen auf und nimm sie einzeln oder alle zusammen an oder lehne sie ab. Vergleichen zeigt Absatz für Absatz die Unterschiede zu einem anderen Dokument."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Referenzen",
+      "text": "Füge ein Inhaltsverzeichnis aus deinen Überschriften, Fußnoten, Endnoten, Beschriftungen, Quellenangaben mit Literaturverzeichnis und ein Stichwortverzeichnis ein."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Seitenlayout",
+      "text": "Abschnitte können eigene Papiergrößen und Ausrichtungen haben. Spalten, Kopf- und Fußzeilen mit Seitenzahlen, Seitenfarbe, Rahmen und Wasserzeichen werden wie im Ausdruck angezeigt."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Formeln",
+      "text": "Füge Formeln ein und bearbeite sie. Sie werden mit Cambria Math dargestellt, wenn die Schrift auf deinem Gerät vorhanden ist, sonst mit STIX Two Math, einer von GladOffice selbst bereitgestellten Mathematikschrift."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Passwortgeschützte Dateien",
+      "text": "DOCX-, DOCM-, DOTX- und DOTM-Dateien, die mit Word 2007 oder neuer oder mit LibreOffice verschlüsselt wurden, werden nach der Passworteingabe im Browser entschlüsselt und behalten das Passwort beim Speichern. Andere Verschlüsselungsverfahren werden abgelehnt."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Makros bleiben erhalten, laufen aber nie",
+      "text": "Makros in DOCM- oder DOTM-Dateien bleiben als Daten erhalten und werden zurückgespeichert, aber niemals ausgeführt. Speichern als DOCX entfernt sie. Der Dialog Speichern unter weist vorher darauf hin."
+    },
+    {
+      "glyph": "type",
+      "title": "Schriften auf jedem Computer",
+      "text": "GladOffice-Schriften sehen überall gleich aus. Auch die auf deinem Gerät installierten Schriften werden aufgelistet."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML und Text als Dokumente",
+      "text": "Öffne eine Markdown-, HTML- oder Klartextdatei mit Datei › Öffnen mit › Dokument, um sie wie ein Word-Dokument zu bearbeiten. Speichern schreibt die Datei in ihrem eigenen Format zurück. Eine HTML-Seite wird als schlichtes, semantisches HTML zurückgeschrieben."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "KI-Schreiben und Übersetzen",
+      "text": "Nachdem du einen KI-Anbieter hinzugefügt hast, schreibt und übersetzt der Assistent im Dokument. KI-Bearbeitungen lassen sich wie deine eigenen rückgängig machen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Word-Dateien öffnen",
+      "paragraphs": [
+        "Die App Dokument berechnet das Seitenlayout selbst in deinem Browser. Seitenumbrüche können an anderen Stellen liegen als in Word, meist wenn eine im Dokument genannte Schrift auf deinem Gerät fehlt.",
+        "Fehlende Calibri-, Cambria- und andere Office-Schriften werden mit Ersatzschriften gleicher Breite dargestellt."
+      ]
+    },
+    {
+      "h2": "Speichern und exportieren",
+      "paragraphs": [
+        "Datei › PDF exportieren und Drucken schreiben die Seiten genau wie in der Seitenvorschau. Ein Dokument mit 38 Seiten wird auf einem sonst nicht ausgelasteten Computer in etwa fünf Sekunden als PDF exportiert."
+      ]
+    },
+    {
+      "h2": "Grenzen",
+      "paragraphs": [
+        "Ein sehr großes Dokument öffnet sich im Lesemodus. Drücke Esc zum Bearbeiten. In großen Dokumenten wird die Rechtschreibung während der Eingabe erst geprüft, wenn du dies unter Überprüfen › Rechtschreibung einschaltest."
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

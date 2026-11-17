@@ -1,0 +1,78 @@
+{
+  "title": "Ubah notasi ABC ke MusicXML gratis, tanpa unggahan | GladOffice",
+  "description": "Jadikan lagu ABC sebagai MusicXML untuk MuseScore, Finale, Sibelius, atau Dorico. Not, simbol akor, lirik, dan pengulangan ikut dibawa. Berjalan di browser.",
+  "h1": "Ubah ABC ke MusicXML",
+  "lead": "Pindahkan lagu dari notasi ABC ke program notasi. GladOffice membaca lagu ABC dan menulis partitur MusicXML 4.0, disertai laporan hal yang tidak bisa dibawa.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah ABC ke MusicXML",
+    "text": "Banyak lagu rakyat dibagikan sebagai teks ABC, tetapi program notasi seperti MuseScore, Finale, Sibelius, dan Dorico tidak membuka berkas ABC. Semuanya mengimpor MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas ABC",
+      "text": "Tekan **Buka Musik & Partitur** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.abc`. Lagu pertama dalam berkas dibuka."
+    },
+    {
+      "title": "Baca laporannya",
+      "text": "**Laporan konversi** mencantumkan hal yang didekati atau dihilangkan, berdasarkan suara dan birama."
+    },
+    {
+      "title": "Ekspor MusicXML",
+      "text": "Pilih Berkas › Ekspor › MusicXML…. Buka berkas `.musicxml` di program notasimu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, akor dalam tanda kurung, ikatan nada, legato, triol dan tuplet lain, serta not hias."
+    },
+    {
+      "text": "Tanda pengulangan, akhiran pertama dan kedua, serta segno, coda, D.C., D.S., dan Fine."
+    },
+    {
+      "text": "Simbol akor sebagai harmoni MusicXML, serta lirik dari baris `w:` dengan bait, tanda hubung, dan suku kata yang dipanjangkan."
+    },
+    {
+      "text": "Dinamika, tanda crescendo dan diminuendo, artikulasi, fermata, trill, mordent, dan turn."
+    },
+    {
+      "text": "Judul, komponis, tempo, metrum, dan tangga nada, serta perubahan di dalam lagu."
+    },
+    {
+      "text": "Setiap suara `V:` sebagai bagian MusicXML tersendiri, dengan instrumen dari `%%MIDI program`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lagu pertama dari berkas berisi beberapa lagu yang dikonversi."
+    },
+    {
+      "text": "Bagian dari `P:` ditulis lengkap sesuai urutan putarnya, seperti `AABB`, dan label bagiannya tidak dipertahankan."
+    },
+    {
+      "text": "Modus seperti D dorian ditulis dengan tanda mula tangga nada mayor atau minor yang sesuai. Notnya tetap sama."
+    },
+    {
+      "text": "Not tuts hitam ditulis sebagai kres dalam MusicXML, jadi B mol menjadi A kres. Program notasi bisa menuliskannya ulang."
+    },
+    {
+      "text": "Simbol akor ditempatkan pada ketukan utuh, dan teks simbol dipertahankan seperti aslinya."
+    },
+    {
+      "text": "Arahan pemformatan, kata kunci tanda kunci, kolom informasi seperti `O:` dan `R:`, penjarian, roll (`~`), dan tanda gesekan dihilangkan."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Berkas saya berisi banyak lagu. Bagaimana cara mengonversi semuanya?",
+      "a": "Aplikasi hanya membuka lagu pertama. Letakkan setiap lagu dalam berkas tersendiri, lalu konversi satu per satu."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

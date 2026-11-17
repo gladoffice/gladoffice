@@ -1,0 +1,55 @@
+{
+  "title": "Konversi WebP ke PNG gratis, transparansi utuh | GladOffice",
+  "description": "Konversi WebP ke PNG di perangkatmu dengan latar transparan tetap utuh. Hasil lossless, gratis, tanpa akun. Perubahan, animasi, dan jawaban.",
+  "h1": "Konversi WebP ke PNG",
+  "lead": "Ubah WebP menjadi PNG yang mempertahankan latar transparannya tanpa kehilangan tambahan.",
+  "app": "image",
+  "why": {
+    "h2": "Alasan mengonversi WebP ke PNG",
+    "text": "Logo, ikon, dan stiker yang disimpan dari situs web sering berupa WebP dengan latar transparan. PNG mempertahankan transparansi itu dan dapat dibuka di hampir setiap program, termasuk editor gambar lama dan program kantor yang tidak membaca WebP."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas WebP",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih Berkas › Buka… dan pilih berkas `.webp`. Area transparan ditampilkan pada pola papan catur."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih Berkas › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai tipe**, lalu pilih lokasi penyimpanannya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparansi, termasuk tepi halus yang setengah transparan."
+    },
+    {
+      "text": "Setiap piksel persis seperti hasil dekode WebP. WebP lossless menjadi PNG identik; WebP lossy mempertahankan tampilan yang ada."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP animasi hanya membuka bingkai pertamanya, sehingga PNG menjadi gambar diam."
+    },
+    {
+      "text": "PNG biasanya lebih besar daripada WebP, sering kali beberapa kali lipat untuk foto."
+    },
+    {
+      "text": "Metadata dalam WebP (EXIF, XMP, profil warna) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG atau JPG dari WebP",
+      "paragraphs": [
+        "Pilih PNG untuk grafis, tangkapan layar, dan apa pun yang transparan. Pilih JPG untuk foto karena menghasilkan berkas yang jauh lebih kecil: lihat [WebP ke JPG](convert/webp-to-jpg). JPG menempatkan area transparan pada warna putih."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

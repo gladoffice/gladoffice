@@ -1,0 +1,71 @@
+{
+  "title": "Eksport reka bentuk GladOffice kepada PNG | GladOffice",
+  "description": "Simpan reka bentuk, poster atau siaran .glad sebagai PNG pada 1x, 2x atau 3x, dengan latar lut sinar jika diperlukan. Percuma dalam pelayar, tanpa muat naik.",
+  "h1": "Eksport reka bentuk sebagai PNG",
+  "lead": "Tukar reka bentuk `.glad` kepada PNG untuk web, sembang atau cetakan. Anda memilih saiz dan sama ada latar dikekalkan.",
+  "app": "design",
+  "why": {
+    "h2": "Mengapa eksport reka bentuk sebagai PNG",
+    "text": "Laman sosial, sembang dan dokumen menerima imej, bukan fail reka bentuk. PNG mengekalkan ketajaman teks dan tepi tanpa artifak mampatan serta boleh mempunyai latar lut sinar yang diperlukan oleh logo dan pelekat."
+  },
+  "steps": [
+    {
+      "title": "Buka reka bentuk anda",
+      "text": "Tekan **Buka Reka Bentuk** pada halaman ini, kemudian pilih Fail › Buka dan pilih fail `.glad`, lalu pergi ke halaman yang dikehendaki."
+    },
+    {
+      "title": "Pilih PNG",
+      "text": "Tekan **Eksport** di bahagian kanan atas dan pilih **PNG**. Tetapkan Kualiti kepada 1x, 2x atau 3x; butang menunjukkan saiz dalam piksel. Tandakan **Latar belakang lut sinar** untuk meninggalkan latar halaman."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport** dan pilih tempat simpanan. Dengan Halaman ditetapkan kepada **Semua**, setiap halaman dimasukkan ke dalam satu ZIP fail PNG bernombor."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Halaman tepat seperti yang dilukis oleh kanvas: eksport menggunakan pemapar yang sama."
+    },
+    {
+      "text": "Saiz halaman didarab 1, 2 atau 3. Siaran 1080 × 1080 pada 2x ialah 2160 × 2160 px."
+    },
+    {
+      "text": "Ketelusan di tempat halaman tidak mempunyai latarnya sendiri, atau di seluruh latar dengan **Latar belakang lut sinar**."
+    },
+    {
+      "text": "Teks dalam fon GladOffice dan fon pada peranti anda, dilukis ke dalam imej."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animasi tiada dalam PNG; halaman menunjukkan keadaan akhirnya. Gunakan Video atau GIF Beranimasi untuk gerakan."
+    },
+    {
+      "text": "Teks menjadi piksel dan tidak lagi boleh disunting. Simpan fail `.glad` untuk membuat perubahan."
+    },
+    {
+      "text": "Beberapa halaman menjadi satu ZIP fail PNG bernombor, seperti `poster-01.png`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salin dan bukannya simpan",
+      "paragraphs": [
+        "**Salin halaman ini sebagai imej** dalam dialog Eksport meletakkan halaman pada papan klip sebagai PNG. Tampalkannya ke sembang, e-mel atau dokumen tanpa perlu menyimpan fail dahulu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mengeksport saiz yang berbeza daripada reka bentuk?",
+      "a": "Ubah saiz reka bentuk dahulu melalui Fail › Ubah saiz reka bentuk, kemudian eksport. Kualiti hanya menggandakan saiz."
+    }
+  ],
+  "related": [
+    "convert/glad-to-jpg",
+    "convert/glad-to-pdf",
+    "convert/glad-to-svg",
+    "formats/glad",
+    "formats/png"
+  ]
+}

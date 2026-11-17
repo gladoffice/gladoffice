@@ -1,0 +1,63 @@
+{
+  "title": "Converta TAR em ZIP grátis, sem envio nem instalação | GladOffice",
+  "description": "Converta pacotes TAR em ZIP no navegador. Arquivos, pastas, nomes longos e datas mantidos; o ZIP é comprimido. Grátis, sem envio nem conta.",
+  "h1": "Converta TAR em ZIP",
+  "lead": "Transforme um pacote TAR de Linux ou macOS em ZIP comprimido, fácil de abrir no Windows e enviar.",
+  "app": "archive",
+  "why": {
+    "h2": "Por que converter TAR em ZIP",
+    "text": "TAR vem do Unix e é comum no Linux e macOS. ZIP é o que a maioria das pessoas no Windows e dos formulários de envio espera. TAR também não é comprimido, enquanto ZIP é."
+  },
+  "steps": [
+    {
+      "title": "Escolha seu TAR",
+      "text": "Pressione **Abrir Arquivos compactados** nesta página, selecione o arquivo `.tar` ou arraste-o para a janela do GladOffice."
+    },
+    {
+      "title": "Salve como ZIP",
+      "text": "Escolha Arquivo › Salvar como e selecione **Arquivo compactado ZIP (.zip)**."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "Salve o ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos os arquivos e pastas com seus caminhos, byte por byte."
+    },
+    {
+      "text": "Caminhos longos de cabeçalhos GNU e pax."
+    },
+    {
+      "text": "A data de modificação de cada arquivo, a partir de 1980."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Os arquivos são comprimidos com Deflate, então ZIP costuma ser menor que TAR."
+    },
+    {
+      "text": "Permissões, proprietários e grupos Unix não são mantidos, então um script executável perde sua marca de executável."
+    },
+    {
+      "text": "Links simbólicos, links físicos e entradas de dispositivos são omitidos."
+    },
+    {
+      "text": "Caminhos são higienizados: sem caminhos absolutos nem `..`, e caracteres não permitidos pelo Windows viram `_`."
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "Há limite de tamanho?",
+      "a": "Sim. Um arquivo pode descompactar para 500 MB, e todos juntos para 2 GB. Um arquivo acima do limite é listado, mas não pode ser descompactado, e o ZIP não pode ser gravado."
+    }
+  ]
+}

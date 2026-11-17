@@ -1,0 +1,58 @@
+{
+  "title": "免费将RTF转为DOCX，在线富文本转Word | GladOffice",
+  "description": "在浏览器中将WordPad、TextEdit或其他程序的富文本格式文件转为Word DOCX。免费，无需上传或账号。",
+  "h1": "将RTF转为DOCX",
+  "lead": "将富文本格式文件转为Word文档。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么要将RTF转为DOCX",
+    "text": "许多程序将信函和报告导出为RTF，WordPad和TextEdit也保存此格式。RTF自2008年以来没有变化，以冗长的十六进制文本存储图像，支持的Word功能较少。DOCX通常更小，也是大多数人期待收到的格式。"
+  },
+  "steps": [
+    {
+      "title": "打开.rtf文件",
+      "text": "点击本页的**打开文档**，然后选择文件 › 打开…，或将`.rtf`文件拖入窗口。文件通过文档转换器打开，首次会下载约35MB。"
+    },
+    {
+      "title": "另存为Word文档",
+      "text": "选择文件 › 另存为…。在**保存类型**中选择Word文档（.docx），再选择保存位置。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "LibreOffice从RTF读取的文本及其字体、字号、粗体、斜体、颜色和段落格式。"
+    },
+    {
+      "text": "表格和图像。在DOCX中，图像以图像文件存储，通常能大幅减小文件体积。"
+    },
+    {
+      "text": "原始`.rtf`保持不变。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "部分程序嵌入RTF的对象（例如OLE对象）可能转为图像，也可能被丢弃。"
+    },
+    {
+      "text": "转换器暂时不会列出未保留的内容。"
+    },
+    {
+      "text": "另存为后，标签页改为编辑DOCX，撤销历史重新开始。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "来自WordPad和TextEdit的RTF",
+      "paragraphs": [
+        "Windows上的WordPad和macOS上的TextEdit将带格式的文本保存为RTF。这些文件包含简单格式，通常转为DOCX后没有可见变化。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-rtf",
+    "convert/doc-to-docx",
+    "convert/rtf-to-pdf",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

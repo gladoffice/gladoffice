@@ -1,0 +1,67 @@
+{
+  "title": "Tukar FLAC kepada WAV tanpa kehilangan data | GladOffice",
+  "description": "Tukar FLAC kepada WAV tanpa kehilangan sampel pada peranti anda. Pilih 16 atau 24 bit, kekalkan semua saluran dan kadar sampel. Percuma, tanpa muat naik.",
+  "h1": "Tukar FLAC kepada WAV",
+  "lead": "Ekstrak FLAC menjadi WAV biasa untuk editor, pensampel atau program CD. Kedua-dua format tidak kehilangan data.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa tukar FLAC kepada WAV",
+    "text": "Sesetengah editor audio, editor video, pensampel dan pemain perkakasan menerima WAV tetapi bukan FLAC. Oleh sebab kedua-duanya tidak kehilangan data, WAV daripada FLAC mengandungi bunyi yang tepat sama; cuma lebih besar."
+  },
+  "steps": [
+    {
+      "title": "Buka fail FLAC anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.flac`."
+    },
+    {
+      "title": "Simpan sebagai WAV",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio WAV, 24-bit (.wav)** di bawah Simpan sebagai jenis, kemudian simpan. Pilih **Audio WAV, 16-bit (.wav)** untuk FLAC 16 bit, seperti fail yang disalin daripada CD."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap sampel, tanpa kehilangan data, apabila anda memilih kedalaman bit FLAC."
+    },
+    {
+      "text": "Kadar sampel, termasuk kadar resolusi tinggi seperti 96 kHz."
+    },
+    {
+      "text": "Setiap saluran, termasuk bunyi keliling."
+    },
+    {
+      "text": "Keseluruhan tempoh, sampel demi sampel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV kira-kira dua kali saiz FLAC, dan sering lebih besar lagi."
+    },
+    {
+      "text": "Tag dan imej kulit tidak disalin ke WAV."
+    },
+    {
+      "text": "Anda memilih kedalaman bit: aplikasi Audio tidak mengetahui sama ada FLAC ialah 16 atau 24 bit."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kedalaman bit yang patut dipilih",
+      "paragraphs": [
+        "FLAC daripada CD ialah 16 bit; muat turun studio dan resolusi tinggi biasanya 24 bit. Jika tidak pasti, pilih **Audio WAV, 24-bit**: ia juga menyimpan FLAC 16 bit tanpa kehilangan data, pada satu setengah kali saiznya."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa FLAC 24 bit saya disimpan sebagai FLAC 16 bit?",
+      "a": "Pelayar anda menyahkod FLAC tanpa menyatakan kedalaman bitnya, jadi Simpan menulis 16 bit. Gunakan Fail › Simpan Sebagai dan **Audio WAV, 24-bit** untuk mengekalkan semua 24 bit."
+    }
+  ],
+  "related": [
+    "convert/wav-to-flac",
+    "convert/flac-to-mp3",
+    "convert/m4a-to-wav",
+    "formats/flac",
+    "formats/wav"
+  ]
+}

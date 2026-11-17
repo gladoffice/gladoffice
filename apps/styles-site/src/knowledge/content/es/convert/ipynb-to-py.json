@@ -1,0 +1,74 @@
+{
+  "title": "Convertir IPYNB a PY: cuaderno a script Python | GladOffice",
+  "description": "Extrae el código de Jupyter como un .py con marcadores # %% y Markdown como comentarios. En tu navegador, sin Jupyter ni subir archivos.",
+  "h1": "Convertir IPYNB a un script Python",
+  "lead": "Convierte un cuaderno Jupyter en un `.py` que puedas ejecutar, revisar y guardar en control de versiones. Cada celda sigue marcada para que los editores puedan ejecutarlo celda por celda.",
+  "app": "notebook",
+  "why": {
+    "h2": "Por qué convertir un cuaderno a script",
+    "text": "Un script se ejecuta con Python normal, sin Jupyter. También resulta más fácil de comparar y revisar: el `.ipynb` es JSON con salidas e imágenes guardadas, por lo que cuesta leer sus cambios."
+  },
+  "steps": [
+    {
+      "title": "Elige tu cuaderno",
+      "text": "Pulsa **Abrir Cuaderno** en esta página y selecciona el archivo `.ipynb`, o suéltalo en la ventana de GladOffice."
+    },
+    {
+      "title": "Guarda como script Python",
+      "text": "Elige Archivo › Guardar como y **Script Python (.py)** en la lista Tipo."
+    },
+    {
+      "title": "Abre el script",
+      "text": "El archivo `.py` recibe el nombre del cuaderno. Ábrelo en [Código y texto](apps/text) o en tu propio editor."
+    }
+  ],
+  "kept": [
+    {
+      "text": "El código fuente de todas las celdas de código, en orden."
+    },
+    {
+      "text": "Los límites de celda, como una línea `# %%` antes de cada celda de código."
+    },
+    {
+      "text": "Las celdas Markdown como comentarios `#` bajo una línea `# %% [markdown]`."
+    },
+    {
+      "text": "Las celdas sin formato como comentarios bajo una línea `# %% [raw]`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "No se escriben salidas: ni resultados impresos, tablas ni gráficos."
+    },
+    {
+      "text": "Se descartan los contadores de ejecución."
+    },
+    {
+      "text": "Se omiten las imágenes adjuntas a celdas Markdown."
+    },
+    {
+      "text": "Las órdenes mágicas de Jupyter, como `%matplotlib inline`, y las líneas de shell, como `!pip install`, quedan tal como están. Python normal no puede ejecutarlas, así que elimínalas o cámbialas antes de ejecutar el script."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "El formato de celdas # %%",
+      "paragraphs": [
+        "Una línea que empieza por `# %%` marca el inicio de una celda. Python la trata como comentario y el script se ejecuta de arriba abajo como siempre. VS Code, Spyder y otros editores muestran un control Ejecutar celda en cada marcador, y Jupytext puede convertir ese archivo de nuevo en un cuaderno."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Funciona con cuadernos R o Julia?",
+      "a": "El archivo siempre se llama `.py`, con marcadores `# %%`. El código de cada celda se copia tal como está, por lo que para un cuaderno R o Julia debes cambiar la extensión a `.r` o `.jl`."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-pdf",
+    "formats/ipynb",
+    "formats/py",
+    "apps/notebook"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "title": "JPG do WebP zdarma pro rychlejší webové stránky | GladOffice",
+  "description": "Převeď fotografie JPG na WebP pro svůj web na vlastním zařízení. Obvykle menší při podobném vzhledu, volitelná kvalita. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převést JPG do WebP",
+  "lead": "Vytvoř verze fotografií ve formátu WebP pro web nebo obchod.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převést JPG do WebP",
+    "text": "WebP obvykle vytváří menší soubor než JPG při stejném vzhledu, takže se stránky načítají rychleji. Všechny současné prohlížeče WebP zobrazují a většina nástrojů pro tvorbu webů a redakčních systémů ho přijímá."
+  },
+  "steps": [
+    {
+      "title": "Otevři JPG",
+      "text": "Na této stránce stiskni **Otevřít Obrázek**, zvol Soubor › Otevřít… a vyber soubor `.jpg`. Pokud stránka potřebuje jiný tvar, teď obrázek ořízni."
+    },
+    {
+      "title": "Ulož jako WebP",
+      "text": "Zvol Soubor › Uložit jako… a v poli **Uložit jako typ** vyber **Obrázek WebP (.webp)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 90 a velikost výsledného souboru. Stiskni **OK** a zvol místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vzhled fotografie při zvolené kvalitě."
+    },
+    {
+      "text": "Všechny ořezy, retuše a text přidané před uložením."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP je ztrátový: fotografie se znovu komprimuje, takže ztratí trochu dalších detailů."
+    },
+    {
+      "text": "Soubor zapíše vlastní kodér WebP v prohlížeči. Chrome, Edge a Firefox ho mají. Safari ho nemá: tam soubor obsahuje data PNG s názvem `.webp`, proto pro tento převod použij jiný prohlížeč."
+    },
+    {
+      "text": "Data EXIF fotografie (datum pořízení, fotoaparát, poloha) se nekopírují, takže se nedostanou ani na tvůj web."
+    },
+    {
+      "text": "Fotografie s delší stranou přes 4096 pixelů se při otevření zmenší na 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "WebP nebo AVIF pro web",
+      "paragraphs": [
+        "AVIF obvykle vytváří ještě menší soubory než WebP a současné prohlížeče ho zobrazují, ale ukládání trvá déle a otevře ho méně programů. Viz [JPG do AVIF](convert/jpg-to-avif). WebP je jistější volba, pokud soubor budou otevírat i jiné programy."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-webp",
+    "convert/jpg-to-avif",
+    "convert/webp-to-jpg",
+    "formats/webp",
+    "formats/jpg"
+  ]
+}

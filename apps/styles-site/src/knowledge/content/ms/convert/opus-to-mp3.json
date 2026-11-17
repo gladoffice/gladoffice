@@ -1,0 +1,71 @@
+{
+  "title": "Tukar OPUS ke MP3 percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar mesej suara dan rakaman .opus ke MP3 pada peranti anda. Percuma, tanpa muat naik atau akaun. Kesan pada kadar 48 kHz, mono dan saiz fail.",
+  "h1": "Tukar OPUS ke MP3",
+  "lead": "Tukar mesej suara atau rakaman `.opus` menjadi MP3 yang boleh dimainkan pada sebarang komputer, telefon atau stereo kereta.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa menukar OPUS ke MP3",
+    "text": "Mesej suara daripada aplikasi sembang dan sesetengah perakam disimpan sebagai `.opus`. Banyak pemain media, program e-mel dan peranti lama tidak memainkan Opus, manakala MP3 dimainkan hampir di mana-mana."
+  },
+  "steps": [
+    {
+      "title": "Buka fail OPUS anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.opus`."
+    },
+    {
+      "title": "Edit jika mahu",
+      "text": "Buang jeda dengan Kesan › Buang senyap, atau jelaskan pertuturan dengan Kesan › Pengurangan hingar."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih Fail › Simpan Sebagai, pilih **Audio MP3 (.mp3)** dalam Simpan sebagai jenis, dan simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tempoh penuh mesej."
+    },
+    {
+      "text": "Kadar 48 kHz yang sentiasa digunakan untuk menyahkod Opus."
+    },
+    {
+      "text": "Suntingan anda, seperti bahagian senyap yang dibuang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bunyi dinyahkod dan dikodkan semula sebagai MP3 pada 192 kbit/s: langkah kedua yang kehilangan data."
+    },
+    {
+      "text": "Mesej suara mono menjadi MP3 stereo dengan bunyi yang sama pada kedua-dua saluran."
+    },
+    {
+      "text": "Mesej suara sering dikodkan pada kadar bit rendah, jadi MP3 192 kbit/s biasanya beberapa kali lebih besar daripada fail `.opus`."
+    },
+    {
+      "text": "Tag dalam pengepala `OpusTags` tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jika fail tidak dibuka",
+      "paragraphs": [
+        "Aplikasi Audio menyahkod Opus dengan pelayar anda. Jika pelayar anda tidak boleh, tab menyatakan \"Pelayar ini tidak boleh menyahkod\" berserta nama fail; cuba pelayar semasa yang lain. Fail `.opus` ialah fail Ogg, jadi perkara yang sama berlaku pada fail `.ogg` yang mengandungi Opus."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/aac-to-mp3",
+    "formats/opus",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menukar beberapa mesej suara menjadi satu MP3?",
+      "a": "Ya. Buka yang pertama, tekan Sambung untuk menambah setiap yang seterusnya selepas penghujung, kemudian simpan sebagai MP3."
+    }
+  ]
+}

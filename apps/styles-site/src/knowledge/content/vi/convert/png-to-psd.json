@@ -1,0 +1,71 @@
+{
+  "title": "Đổi PNG sang PSD miễn phí, có lớp, không tải lên | GladOffice",
+  "description": "Chuyển PNG thành Photoshop PSD nhiều lớp trên thiết bị. Thêm ảnh thành lớp, giữ trong suốt. Miễn phí, không tải lên hay tài khoản. Các bước và giải đáp.",
+  "h1": "Đổi PNG sang PSD",
+  "lead": "Tạo tệp Photoshop từ một hoặc nhiều PNG, mỗi ảnh một lớp.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao đổi PNG sang PSD",
+    "text": "Nhà thiết kế, nhà in thường cần PSD để di chuyển, ẩn và sửa các phần ảnh. PSD giữ lớp riêng; PNG là ảnh phẳng. Đặt các mảnh PNG trên lớp cho họ tệp làm việc được."
+  },
+  "steps": [
+    {
+      "title": "Mở PNG",
+      "text": "Bấm **Mở Ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn `.png`. Tệp mở thành một lớp tên **Nền**."
+    },
+    {
+      "title": "Thêm ảnh thành lớp",
+      "text": "Để ghép ảnh, dùng **Thêm ảnh thành lớp** trong danh sách lớp. Mỗi ảnh thành lớp riêng, căn giữa và thu vừa. Đổi tên, thứ tự, độ mờ đục tùy ý."
+    },
+    {
+      "title": "Lưu thành PSD",
+      "text": "Chọn Tệp › Lưu thành…, chọn **Ảnh Photoshop có lớp (.psd)** trong **Lưu dưới dạng** rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi lớp cùng tên, hiển thị, độ mờ đục và pixel."
+    },
+    {
+      "text": "Chế độ hòa trộn, mặt nạ lớp và nhóm bạn thêm trong Ảnh."
+    },
+    {
+      "text": "Độ trong suốt từng lớp."
+    },
+    {
+      "text": "Bản gộp toàn ảnh cho chương trình chỉ đọc phần đó."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Một PNG tạo PSD một lớp; PSD không tự chia thành phần."
+    },
+    {
+      "text": "PSD dùng RGB 8 bit mỗi kênh, PNG 16-bit giảm còn 8."
+    },
+    {
+      "text": "Ảnh cạnh dài vượt 4096 pixel bị thu xuống 4096 khi mở."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mở PSD ở nơi khác",
+      "paragraphs": [
+        "PSD được ghi bằng ag-psd, thư viện PSD nguồn mở; ứng dụng Ảnh đọc lại cùng lớp. Mỗi lớp phủ toàn ảnh ở độ lệch 0 nên giữ vị trí trong mọi chương trình đọc lớp PSD."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "Ứng dụng Ảnh có tách ảnh thành lớp không?",
+      "a": "Không. PNG phẳng vẫn một lớp. Bạn có thể chép vùng chọn thành lớp riêng bằng **Tạo lớp bằng sao chép** trước lưu."
+    }
+  ]
+}

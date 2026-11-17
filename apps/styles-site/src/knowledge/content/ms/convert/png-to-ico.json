@@ -1,0 +1,78 @@
+{
+  "title": "Tukar PNG ke ICO percuma, favicon dalam pelayar | GladOffice",
+  "description": "Hasilkan ikon Windows atau favicon (ICO) daripada PNG pada peranti anda, dengan saiz 16, 32, 48 dan 256 px serta ketelusan. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar PNG ke ICO",
+  "lead": "Tukar logo atau imej menjadi fail `.ico` untuk favicon laman web atau ikon Windows.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa menukar PNG ke ICO",
+    "text": "Windows menggunakan fail ICO untuk ikon program, folder dan pintasan, dan banyak laman web masih menyediakan `favicon.ico`. Satu ICO menyimpan ikon yang sama pada beberapa saiz supaya setiap tempat boleh memaparkan saiz yang sesuai."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.png`."
+    },
+    {
+      "title": "Jadikannya segi empat sama jika mahu",
+      "text": "Ikon berbentuk segi empat sama. Gunakan alat Pangkas dengan **Nisbah aspek** 1:1 untuk memilih bahagian yang anda mahu; jika tidak, seluruh imej dimuatkan dalam segi empat sama."
+    },
+    {
+      "title": "Simpan sebagai ICO",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Ikon Windows (.ico)** dalam **Simpan sebagai jenis**, dan pilih tempat untuk menyimpannya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ketelusan: setiap saiz dalam ICO disimpan sebagai PNG dengan saluran alfanya."
+    },
+    {
+      "text": "Empat saiz dalam satu fail: 16, 32, 48 dan 256 px."
+    },
+    {
+      "text": "Bentuk imej: ia diskalakan untuk muat dalam setiap segi empat sama, tidak pernah diregangkan."
+    },
+    {
+      "text": "Suntingan anda, dengan semua lapisan kelihatan diratakan menjadi ikon."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Imej yang bukan segi empat sama mendapat jalur lut sinar di atas dan bawah, atau kiri dan kanan."
+    },
+    {
+      "text": "Setiap saiz ialah hasil ubah saiz imej berkualiti tinggi. Perincian halus dan teks nipis hilang pada 16 px, jadi logo ringkas paling sesuai."
+    },
+    {
+      "text": "Imej yang lebih kecil daripada 256 px dibesarkan untuk saiz 256 px dan kelihatan lembut di situ."
+    },
+    {
+      "text": "Saiz ditetapkan: anda tidak boleh menambah 24, 64 atau 128 px, atau membuang sesuatu saiz."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menggunakan ICO sebagai favicon",
+      "paragraphs": [
+        "Namakan fail `favicon.ico` dan letakkannya dalam folder teratas laman web anda, atau rujuknya dari halaman anda dengan pautan yang `rel`nya ialah `icon`. Pelayar semasa turut menerima PNG sebagai favicon, tetapi banyak alat masih mencari `favicon.ico` dahulu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah ICO berfungsi pada versi Windows lama?",
+      "a": "Imej disimpan sebagai PNG dalam ICO, yang dibaca oleh Windows Vista dan versi lebih baharu. Windows XP dan program lama yang hanya membaca ikon peta bit mungkin tidak memaparkannya."
+    },
+    {
+      "q": "Bolehkah saya membuka ICO semula dan mengubahnya?",
+      "a": "Ya. Aplikasi Imej membuka ICO sebagai satu imej, pada saiz pilihan pelayar anda. Untuk perubahan, simpan PNG anda dan hasilkan ICO baharu daripadanya, supaya anda bermula dengan imej yang lebih besar."
+    }
+  ],
+  "related": [
+    "convert/ico-to-png",
+    "convert/png-to-bmp",
+    "convert/svg-to-png",
+    "formats/png",
+    "formats/ico"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "title": "Convertir CBZ a EPUB gratis, cómics de diseño fijo | GladOffice",
+  "description": "Convierte cómics CBZ a EPUB de diseño fijo en tu navegador: una página por imagen, imágenes intactas y primera página como portada. Gratis y sin cuenta.",
+  "h1": "Convertir CBZ a EPUB",
+  "lead": "Convierte un cómic CBZ en un EPUB de diseño fijo para lectores y aplicaciones que leen EPUB pero no CBZ. Cada imagen se convierte en una página.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por qué convertir CBZ a EPUB",
+    "text": "Muchas aplicaciones y lectores, como Apple Books, abren EPUB pero no CBZ. Un EPUB de diseño fijo conserva cada página del cómic como una imagen completa en lugar de redistribuirla."
+  },
+  "steps": [
+    {
+      "title": "Elige tu CBZ",
+      "text": "Pulsa **Abrir Libro electrónico** en esta página y selecciona el archivo `.cbz`, o suéltalo en la ventana de GladOffice."
+    },
+    {
+      "title": "Guarda como EPUB",
+      "text": "Elige Archivo › Guardar como y selecciona **Libro electrónico EPUB (.epub)**."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "Guarda el EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las imágenes de página, guardadas en el EPUB como el mismo archivo, sin volver a comprimirlas."
+    },
+    {
+      "text": "El orden de las páginas, por nombre de archivo y tratando los números como números."
+    },
+    {
+      "text": "La primera página como portada."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El EPUB se marca como diseño fijo (`rendition:layout` pre-paginado, sin páginas enfrentadas), con una página XHTML por imagen."
+    },
+    {
+      "text": "El índice enumera todas las páginas por el nombre de archivo de su imagen."
+    },
+    {
+      "text": "El título es el nombre de archivo; no se conservan la serie, el número ni los creadores de `ComicInfo.xml`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué faltan algunas páginas?",
+      "a": "Solo se usan imágenes cuya extensión está en minúsculas: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` y `.avif`. Se omite una página llamada `PAGE01.JPG`."
+    },
+    {
+      "q": "¿Puedo convertir un CBR?",
+      "a": "No. Los cómics CBR son archivos RAR, que GladOffice no lee."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

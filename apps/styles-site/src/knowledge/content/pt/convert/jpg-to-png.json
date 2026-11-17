@@ -1,0 +1,60 @@
+{
+  "title": "Converta JPG em PNG grátis, sem perdas, no navegador | GladOffice",
+  "description": "Converta fotos JPG em PNG sem perdas no seu dispositivo, sem perdas extras em edições futuras. Grátis, sem envio nem conta. Mudanças, etapas e respostas.",
+  "h1": "Converta JPG em PNG",
+  "lead": "Salve um JPG como PNG para que novas edições não acrescentem mais compressão.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter JPG em PNG",
+    "text": "Cada vez que um JPG é editado e salvo, ele é comprimido novamente e perde um pouco mais de detalhe. PNG é sem perdas, então você pode editar e salvar quantas vezes quiser. PNG também comporta transparência, necessária para um logotipo ou recorte sobre fundo transparente."
+  },
+  "steps": [
+    {
+      "title": "Abra o JPG",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.jpg` ou `.jpeg`."
+    },
+    {
+      "title": "Remova o fundo se precisar de transparência",
+      "text": "Um JPG não tem áreas transparentes. Para criá-las, apague-as ou use **Remover fundo** antes de salvar."
+    },
+    {
+      "title": "Salve como PNG",
+      "text": "Escolha Arquivo › Salvar como…, selecione **Imagem PNG (.png)** em **Tipo** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada pixel exatamente como o JPG é decodificado, sem perda adicional."
+    },
+    {
+      "text": "Transparência que você adicionar no app Imagem, como um fundo apagado ou removido."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O PNG costuma ser várias vezes maior que o JPG. A conversão não recupera detalhes removidos pela compressão JPG."
+    },
+    {
+      "text": "Imagens com mais de 4096 pixels no lado maior são reduzidas a 4096 ao abrir."
+    },
+    {
+      "text": "Os dados EXIF da foto (data, câmera, localização) não são copiados para o PNG."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG ou manter o JPG",
+      "paragraphs": [
+        "Converta se for continuar editando a imagem, precisar de transparência ou um programa pedir PNG. Se só quiser compartilhar ou enviar uma foto, o JPG é menor e tem a mesma aparência.",
+        "Para uma imagem que precisa ficar pequena e manter transparência, WebP faz as duas coisas: veja [PNG para WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/heic-to-png",
+    "formats/jpg",
+    "formats/png"
+  ]
+}

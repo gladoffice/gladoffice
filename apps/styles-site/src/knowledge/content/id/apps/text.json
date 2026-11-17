@@ -1,0 +1,122 @@
+{
+  "title": "Editor teks dan kode gratis, pratinjau Markdown | GladOffice",
+  "description": "Edit Markdown, HTML, JSON, YAML, Python, dan teks lain di browser. Pratinjau langsung, ekspor Word dan EPUB, berbagai pengodean. Tanpa unggah atau akun.",
+  "h1": "Edit teks, Markdown, dan kode di browser",
+  "lead": "Buka berkas teks apa pun, lihat Markdown dan HTML dirender di samping sumber, lalu ekspor Markdown ke Word atau EPUB.",
+  "fan": [
+    "html",
+    "txt",
+    "md",
+    "json",
+    "py"
+  ],
+  "glance": [
+    {
+      "label": "Pewarnaan sintaks",
+      "text": "28 bahasa, dari Markdown, HTML, JSON, dan Python hingga C, Go, Rust, SQL, dan LaTeX, serta `Dockerfile` dan `Makefile` berdasarkan nama"
+    },
+    {
+      "label": "Juga membuka",
+      "text": "Berkas lain apa pun yang byte-nya berupa teks, apa pun namanya"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "code",
+      "title": "Penyorotan sintaks",
+      "text": "Sintaks dipilih dari nama berkas, dan pemilih di bilah alat dapat mengubahnya untuk berkas yang namanya tidak menjelaskan jenisnya. Setiap bahasa hanya dimuat saat berkas bahasa itu dibuka."
+    },
+    {
+      "glyph": "eye",
+      "title": "Pratinjau Markdown dan HTML",
+      "text": "Berkas Markdown, HTML, dan SVG menampilkan pratinjau hasil render di samping sumber yang mengikuti pengetikanmu. Tombol **Pratinjau** menonaktifkannya."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Pratinjau aman",
+      "text": "Skrip dalam HTML atau Markdown yang dipratinjau tidak berjalan, dan tidak ada yang dimuat dari situs lain; catatan menjelaskan apa yang dihilangkan. Ekspor Word dan pencetakan mengikuti aturan yang sama."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Rumus dan diagram dalam Markdown",
+      "text": "Rumus `$…$` dan `$$…$$` dirender dengan KaTeX. Blok ` ```mermaid ` menjadi diagram, dan blok ` ```wavedrom ` menjadi diagram waktu; blok yang tidak dapat diurai menampilkan kesalahannya."
+    },
+    {
+      "glyph": "table",
+      "title": "CSV dan TSV sebagai tabel",
+      "text": "Buka CSV atau TSV di sini, bukan aplikasi Spreadsheet, untuk mengedit teks mentah dengan pratinjau tabel: 2,000 baris pertama, baris pertama sebagai header, bidang bertanda kutip, serta CSV bertitik koma."
+    },
+    {
+      "glyph": "file-down",
+      "title": "Markdown dan HTML ke Word, Markdown ke EPUB",
+      "text": "Berkas › Ekspor sebagai Word… mengubah Markdown atau HTML menjadi `.docx` dengan persamaan yang dapat diedit dan diagram sebagai gambar. Berkas › Ekspor sebagai EPUB… membuat buku elektronik dari berkas yang sama."
+    },
+    {
+      "glyph": "arrow-left-right",
+      "title": "Konversi data dan subtitel",
+      "text": "Berkas › Simpan Sebagai… mengonversi JSON, YAML, TOML, dan XML satu sama lain (XML hanya ke JSON atau YAML), menulis CSV dari JSON atau YAML, membaca CSV dan TSV ke JSON, YAML, atau XML, serta mengubah subtitel SRT ke WebVTT dan sebaliknya. Berkas yang gagal diurai tidak ditulis; baris status menjelaskan alasannya. Lihat [CSV ke JSON](convert/csv-to-json) dan [XML ke YAML](convert/xml-to-yaml)."
+    },
+    {
+      "glyph": "languages",
+      "title": "Pengodean dan akhir baris",
+      "text": "Berkas GBK, Big5, Shift-JIS, EUC-KR, atau Windows-1252 dibuka dengan teks terbaca. Bilah status menampilkan pengodean dan LF atau CRLF, keduanya dapat dipilih: buka ulang atau simpan dengan pengodean lain, atau konversi akhir baris."
+    },
+    {
+      "glyph": "replace",
+      "title": "Cari dan ganti",
+      "text": "Cari dan Ganti dengan kecocokan huruf besar-kecil, kata utuh, dan ekspresi reguler, serta Buka baris. Bungkus baris dan Periksa ejaan dapat diaktifkan di bilah alat."
+    },
+    {
+      "glyph": "list-tree",
+      "title": "Kerangka berkas Markdown",
+      "text": "**Kerangka** mencantumkan judul Markdown dan melompat ke judul pilihanmu. Berkas baru yang baris pertamanya judul diberi nama sesuai judul itu dan menjadi Markdown."
+    },
+    {
+      "glyph": "printer",
+      "title": "Cetak dan simpan sebagai PDF",
+      "text": "Berkas › Cetak mencetak pratinjau hasil render Markdown, HTML, dan SVG, atau teksnya sendiri untuk berkas lain. Pada dialog cetak browser, kamu dapat memilih simpan sebagai PDF."
+    },
+    {
+      "glyph": "file-check",
+      "title": "Berkas tanpa pengeditan tetap sama byte demi byte",
+      "text": "Berkas yang tidak kamu edit disimpan kembali persis seperti saat dibuka, beserta penanda urutan byte dan akhir barisnya."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI membaca dan mengedit berkas",
+      "text": "Setelah kamu menambahkan penyedia AI, asisten membaca dan mengedit berkas yang terbuka. Pengeditannya adalah pengeditan biasa yang dapat kamu urungkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Dengan aplikasi lain",
+      "paragraphs": [
+        "Markdown dan HTML pertama kali dibuka di sini. Berkas › Buka dengan › Dokumen membuka berkas yang sama di [aplikasi Dokumen](apps/doc), tempat Markdown diedit sebagai dokumen berformat dan disimpan kembali sebagai Markdown. CSV dan TSV pertama kali dibuka di [aplikasi Spreadsheet](apps/sheet); Buka dengan › Kode & Teks menampilkan teksnya. GladOffice mengingat pilihanmu untuk tiap format.",
+        "Berkas teks biasa, JSON, kode, dan format teks lainnya hanya dibuka di sini."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Markdown yang lebih panjang dari sekitar 16.8 juta karakter dapat dibuka dan diedit, tetapi tidak menampilkan pratinjau."
+        },
+        {
+          "text": "Berkas bukan teks, seperti gambar atau berkas Office, tidak pernah dibuka di sini."
+        },
+        {
+          "text": "`.sh`, `.ini`, `.toml`, `.log`, `.srt`, dan `.vtt` dibuka sebagai teks biasa tanpa warna sintaks."
+        },
+        {
+          "text": "Tidak ada pemformat kode, linter, atau cara menjalankan kode."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/notebook",
+    "apps/site"
+  ]
+}

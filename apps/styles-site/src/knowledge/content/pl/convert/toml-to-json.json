@@ -1,0 +1,78 @@
+{
+  "title": "TOML na JSON za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień TOML, np. pyproject.toml lub Cargo.toml, w JSON. Za darmo, bez wysyłania. Co dzieje się z tabelami, datami, ułamkami i komentarzami w JSON?",
+  "h1": "Konwersja TOML na JSON",
+  "lead": "Zamień plik ustawień TOML w JSON dla skryptu, API lub narzędzia odczytującego JSON. Tabele stają się zagnieżdżonymi obiektami.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować TOML na JSON",
+    "text": "TOML to format ustawień projektów Python (`pyproject.toml`), pakietów Rust (`Cargo.toml`) i wielu innych narzędzi. JSON łatwiej przetwarzać w innych programach i wyraźnie pokazuje zagnieżdżenie tabel TOML."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik TOML",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.toml` lub upuść go w oknie."
+    },
+    {
+      "title": "Zapisz jako JSON",
+      "text": "Wybierz Plik › Zapisz jako…, a następnie **JSON (.json)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "JSON jest zapisywany jako nowy plik; karta pozostaje przy TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabele takie jak `[tool.poetry]` jako zagnieżdżone obiekty, a tablice tabel (`[[bin]]`) jako tablice obiektów."
+    },
+    {
+      "text": "Ciągi znaków, liczby całkowite, wartości logiczne i tablice."
+    },
+    {
+      "text": "Kolejność kluczy w każdej tabeli."
+    },
+    {
+      "text": "Klucze z kropkami i tabele śródliniowe, które stają się zwykłymi zagnieżdżonymi obiektami."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentarze znikają, ponieważ JSON ich nie obsługuje."
+    },
+    {
+      "text": "Daty i czasy stają się tekstem w formacie ISO, z dodanymi milisekundami: `2024-01-02T10:00:00Z` staje się `\"2024-01-02T10:00:00.000Z\"`."
+    },
+    {
+      "text": "Liczba zmiennoprzecinkowa bez części ułamkowej traci `.0`: `1.0` staje się `1`."
+    },
+    {
+      "text": "`inf` i `nan` stają się `null`, ponieważ JSON nie może ich zawierać."
+    },
+    {
+      "text": "Liczby całkowitej większej niż 9,007,199,254,740,991 nie da się odczytać dokładnie, więc plik nie jest konwertowany, a wiersz stanu wskazuje numer wiersza."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Daty nie mają typu w JSON",
+      "paragraphs": [
+        "TOML ma rzeczywiste wartości daty i czasu: daty z czasem i przesunięciem strefowym, lokalne daty z czasem, lokalne daty i lokalne czasy. JSON nie ma żadnego z tych typów, więc każdy staje się ciągiem znaków. Program odczytujący JSON otrzymuje tekst i musi sam rozpoznać datę. Konwersja JSON z powrotem do TOML zapisuje te wartości jako ciągi w cudzysłowach, a nie daty."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-toml",
+    "convert/yaml-to-toml",
+    "convert/yaml-to-json",
+    "formats/toml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Co się stanie, jeśli mój TOML zawiera błąd?",
+      "a": "Nic nie zostaje zapisane. Wiersz stanu pokazuje `Nie zapisano jako JSON:` z komunikatem parsera, który wskazuje wiersz i kolumnę."
+    }
+  ]
+}

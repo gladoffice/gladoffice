@@ -1,0 +1,78 @@
+{
+  "title": "TOML do JSON zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeď TOML, například pyproject.toml či Cargo.toml, na JSON. Zdarma, bez nahrávání. Jak dopadnou tabulky, data, desetinná čísla a komentáře.",
+  "h1": "Převod TOML na JSON",
+  "lead": "Převeď nastavení TOML na JSON pro skript, API nebo nástroj, který čte JSON. Tabulky se změní na vnořené objekty.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převádět TOML na JSON",
+    "text": "TOML je formát nastavení projektů Python (`pyproject.toml`), balíčků Rust (`Cargo.toml`) a řady dalších nástrojů. JSON se snáze zpracovává v jiných programech a přehledně ukazuje vnoření tabulek TOML."
+  },
+  "steps": [
+    {
+      "title": "Otevři soubor TOML",
+      "text": "Na této stránce stiskni **Otevřít Kód a text**, zvol Soubor › Otevřít… a vyber soubor `.toml`, nebo ho přetáhni do okna."
+    },
+    {
+      "title": "Ulož jako JSON",
+      "text": "Zvol Soubor › Uložit jako… a v seznamu Uložit jako typ vyber **JSON (.json)**."
+    },
+    {
+      "title": "Vyber místo uložení",
+      "text": "JSON se zapíše jako nový soubor; karta zůstane na tvém TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabulky jako `[tool.poetry]` jako vnořené objekty a pole tabulek (`[[bin]]`) jako pole objektů."
+    },
+    {
+      "text": "Řetězce, celá čísla, booleovské hodnoty a pole."
+    },
+    {
+      "text": "Pořadí klíčů uvnitř každé tabulky."
+    },
+    {
+      "text": "Klíče oddělené tečkami a řádkové tabulky, které se změní na běžné vnořené objekty."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentáře se ztratí, protože JSON je nemá."
+    },
+    {
+      "text": "Data a časy se změní na text ve formátu ISO s přidanými milisekundami: `2024-01-02T10:00:00Z` se změní na `\"2024-01-02T10:00:00.000Z\"`."
+    },
+    {
+      "text": "Číslo s plovoucí desetinnou čárkou bez zlomkové části ztratí `.0`: `1.0` se změní na `1`."
+    },
+    {
+      "text": "`inf` a `nan` se změní na `null`, protože je JSON nemůže obsahovat."
+    },
+    {
+      "text": "Celé číslo větší než 9 007 199 254 740 991 nelze přesně načíst, takže se soubor nepřevede a stavový řádek uvede číslo řádku."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Data nemají v JSON vlastní typ",
+      "paragraphs": [
+        "TOML má skutečné hodnoty data a času: datum a čas s časovým posunem, místní datum a čas, místní datum a místní čas. JSON nic z toho nemá, takže se každá hodnota změní na řetězec. Program čtoucí JSON dostane text a musí datum sám rozpoznat. Převod JSON zpět do TOML zapíše tyto hodnoty jako řetězce v uvozovkách, ne jako data."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-toml",
+    "convert/yaml-to-toml",
+    "convert/yaml-to-json",
+    "formats/toml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Co se stane, když můj TOML obsahuje chybu?",
+      "a": "Nic se nezapíše. Stavový řádek zobrazí `Neuloženo jako JSON:` a zprávu parseru s řádkem a sloupcem."
+    }
+  ]
+}
