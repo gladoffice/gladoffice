@@ -141,8 +141,7 @@ export const PRESENTATION_KEYS = {
   ],
   'packages/ai-web/src/locales/zh.ts': ['editor_slides'],
   'packages/artboard/src/i18n/locales/zh.ts': [
-    'Presentation 16:9',
-    'Presentation 4:3',
+    '{size} presentation',
     'Presentation with animations',
     'Presentation',
     'Downloading the presentation converter… {percent}',
