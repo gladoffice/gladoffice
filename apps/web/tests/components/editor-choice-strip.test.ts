@@ -51,3 +51,39 @@ it('the editor choice strip appears once Save As gives the file a Markdown name'
   flushSync()
   expect(target.querySelector('[data-editor-strip="markdown"]')).not.toBeNull()
 })
+
+it('Dismiss closes the editor choice strip for this tab', () => {
+  const tab = new Tab('t2', 'code', 'Notes.md', file('Notes.md'), false)
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(EditorChoiceStrip, { target, props: { tab } })
+  flushSync()
+  const strip = target.querySelector('[data-editor-strip="markdown"]')!
+  strip.querySelector<HTMLButtonElement>('button[aria-label="dismiss"]')!.click()
+  flushSync()
+  expect(target.querySelector('[data-editor-strip]')).toBeNull()
+})
+
+it('the import strip shows its details, hides them, and Dismiss closes it', async () => {
+  const { default: ImportStrip } = await import('../../src/components/ImportStrip.svelte')
+  const tab = new Tab('t3', 'slides', 'Deck.pptx', undefined, false)
+  tab.importSummary = {
+    compat: [],
+    items: [{ code: 'text.bullet', severity: 'approx', slide: 0, count: 1 }],
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(ImportStrip, { target, props: { tab } })
+  flushSync()
+  const strip = () => target.querySelector('[data-import-strip]')
+  const details = () =>
+    [...strip()!.querySelectorAll('button')].find((b) => b.hasAttribute('aria-expanded'))!
+  expect(strip()!.querySelector('.import-strip-details')).toBeNull()
+  details().click()
+  flushSync()
+  expect(strip()!.querySelector('.import-strip-details')?.textContent).toContain('importText')
+  details().click()
+  flushSync()
+  expect(strip()!.querySelector('.import-strip-details')).toBeNull()
+  strip()!.querySelector<HTMLButtonElement>('button[aria-label="dismiss"]')!.click()
+  flushSync()
+  expect(strip()).toBeNull()
+})

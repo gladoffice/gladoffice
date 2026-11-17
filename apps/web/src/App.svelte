@@ -9,15 +9,13 @@
     ai,
     activeTab,
     broadcast,
-    openFiles,
-    saveTab,
     activate,
     panelOrder,
-    fileMenuNew,
     fileMenuState,
   } from './lib/workspace.svelte'
   import { messageForError, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
   import { newRoute } from './new-links'
+  import { shellKeydown } from './shell-keys'
   import { kindKey, pageTitle } from './doc-name'
   import Header from './components/Header.svelte'
   import Home from './components/Home.svelte'
@@ -190,34 +188,9 @@
     if (link) ui.templateLink = link
     activate(link ? 'home' : route, false)
   }
-
-  function keydown(event: KeyboardEvent): void {
-    // an editor that handled the key itself (Code's own Ctrl+P) wins
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.defaultPrevented) return
-    const key = event.key.toLowerCase()
-    const tab = activeTab()
-    if (key === 'o') {
-      event.preventDefault()
-      void openFiles()
-    } else if (key === 's' && tab) {
-      event.preventDefault()
-      void saveTab(tab, event.shiftKey)
-    } else if (key === 'p' && !event.shiftKey && tab) {
-      // the active editor prints, not the shell
-      event.preventDefault()
-      tab.send({ type: 'print' })
-    } else if (key === 'k') {
-      event.preventDefault()
-      ui.paletteOpen = true
-    } else if (key === 'n' && !event.shiftKey && platform.app && tab) {
-      // File › New's key, which only the app receives (docs/spec/shell.md, Keys a browser keeps)
-      event.preventDefault()
-      void fileMenuNew(tab, false)
-    }
-  }
 </script>
 
-<svelte:window onkeydown={keydown} onhashchange={followHash} />
+<svelte:window onkeydown={shellKeydown} onhashchange={followHash} />
 
 <Header onAiSettings={() => (ui.aiOpen = true)} onAbout={() => (ui.aboutOpen = true)} />
 <!-- After the header: on phones the notices are a strip above the editor (panels.css) -->

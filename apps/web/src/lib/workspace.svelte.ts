@@ -42,7 +42,13 @@ export {
   downloadCaption,
 } from './workspace/tabs'
 export { type EditorModule, mountInPage } from './workspace/editor'
-export { openFile, openFiles, openFilesIn, acceptDroppedFiles } from './workspace/open'
+export {
+  openFile,
+  openFiles,
+  openFilesIn,
+  openFromSystem,
+  acceptDroppedFiles,
+} from './workspace/open'
 export {
   refreshRecent,
   clearRecent,

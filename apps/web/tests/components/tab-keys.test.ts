@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: Apache-2.0
+// Tab gestures and keys (docs/spec/shell.md, Header › Tabs): a middle click or Delete
+// closes a tab, Arrow keys, Home and End switch tabs, Ctrl+Shift+Arrow, Home and End move
+// the focused tab, and both follow the reading direction.
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
+
+const f = vi.hoisted(() => ({
+  files: {
+    save: vi.fn(async (file: unknown) => file),
+    recent: vi.fn(async () => []),
+    lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
+  },
+  askSaveFormat: vi.fn(),
+}))
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: {
+    settings: { get: async (_key: string, fallback: unknown) => fallback, set: async () => {} },
+    autosave: {
+      put: async () => {},
+      remove: async () => {},
+      get: async () => {},
+      list: async () => [],
+    },
+    files: f.files,
+  },
+}))
+vi.mock('../../src/lib/theme.svelte', () => ({
+  theme: { choice: 'light', effective: 'light' },
+  toggleTheme: vi.fn(),
+}))
+vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
+vi.mock('../../src/lib/dialogs.svelte', () => ({ askSaveFormat: f.askSaveFormat }))
+vi.mock('../../src/lib/ui.svelte', () => ({ ui: {} }))
+vi.mock('../../src/i18n/runtime.svelte', () => ({
+  t: (key: string) => key,
+  currentLang: () => 'en',
+}))
+vi.mock('../../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
+
+const workspace = await import('../../src/lib/workspace.svelte')
+const { default: Header } = await import('../../src/components/Header.svelte')
+
+let component: ReturnType<typeof mount> | undefined
+afterEach(async () => {
+  for (const tab of [...workspace.workspace.tabs]) {
+    tab.dirty = false
+    await workspace.closeTab(tab)
+  }
+  if (component) await unmount(component)
+  component = undefined
+  document.body.replaceChildren()
+})
+
+function strip(kinds: ('docs' | 'sheets' | 'code' | 'pdf')[]) {
+  const tabs = kinds.map((kind) => workspace.createTab(kind, undefined, undefined, false))
+  workspace.activate(tabs[0]!.id, false)
+  component = mount(Header, { target: document.body, props: { onAiSettings() {}, onAbout() {} } })
+  flushSync()
+  return tabs
+}
+const button = (tab: { id: string }) => document.getElementById(`tab-${tab.id}`)!
+const order = () => workspace.workspace.tabs.map((tab) => tab.id)
+afterEach(() => {
+  document.dir = ''
+})
+
+it('a middle click closes the tab under the pointer', async () => {
+  const [a, b] = strip(['docs', 'sheets'])
+  button(b!).dispatchEvent(new MouseEvent('auxclick', { button: 1, bubbles: true }))
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toEqual([a]))
+  // another button does nothing
+  button(a!).dispatchEvent(new MouseEvent('auxclick', { button: 2, bubbles: true }))
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  expect(workspace.workspace.tabs).toEqual([a])
+})
+
+it('Delete closes the focused tab', async () => {
+  const [a, b] = strip(['docs', 'sheets'])
+  button(a!).dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }))
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toEqual([b]))
+  expect(workspace.workspace.active).toBe(b!.id)
+})
+
+it('Arrow keys, Home and End switch tabs and wrap at the ends', () => {
+  const [a, b, c] = strip(['docs', 'sheets', 'code'])
+  const key = (tab: { id: string }, name: string) => {
+    button(tab).dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }))
+    flushSync()
+  }
+  key(a!, 'ArrowRight')
+  expect(workspace.workspace.active).toBe(b!.id)
+  expect(document.activeElement).toBe(button(b!))
+  key(b!, 'End')
+  expect(workspace.workspace.active).toBe(c!.id)
+  key(c!, 'ArrowRight')
+  expect(workspace.workspace.active).toBe(a!.id)
+  key(a!, 'ArrowLeft')
+  expect(workspace.workspace.active).toBe(c!.id)
+  key(c!, 'Home')
+  expect(workspace.workspace.active).toBe(a!.id)
+  // right to left: ArrowLeft goes to the next tab
+  document.dir = 'rtl'
+  key(a!, 'ArrowLeft')
+  expect(workspace.workspace.active).toBe(b!.id)
+})
+
+it('Ctrl+Shift+Home and End move the focused tab to the ends, and Arrow keys follow the reading direction', async () => {
+  const [a, b, c] = strip(['docs', 'sheets', 'code'])
+  const move = async (tab: { id: string }, key: string) => {
+    button(tab).dispatchEvent(
+      new KeyboardEvent('keydown', { key, ctrlKey: true, shiftKey: true, bubbles: true }),
+    )
+    flushSync()
+    await vi.waitFor(() => expect(document.activeElement).toBe(button(tab)))
+  }
+  await move(a!, 'End')
+  expect(order()).toEqual([b!.id, c!.id, a!.id])
+  await move(a!, 'Home')
+  expect(order()).toEqual([a!.id, b!.id, c!.id])
+  await move(c!, 'ArrowLeft')
+  expect(order()).toEqual([a!.id, c!.id, b!.id])
+  // right to left: ArrowLeft moves forward
+  document.dir = 'rtl'
+  await move(a!, 'ArrowLeft')
+  expect(order()).toEqual([c!.id, a!.id, b!.id])
+  // the strip moves, the panels keep their order
+  expect(workspace.panelOrder().map((tab) => tab.id)).toEqual([a!.id, b!.id, c!.id])
+})
