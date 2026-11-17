@@ -1,0 +1,1023 @@
+{
+  "area": "audio",
+  "strict": false,
+  "sources": [
+    {
+      "id": "audio-ops",
+      "files": [
+        "packages/audio-core/src/ops.ts"
+      ],
+      "pattern": "^  (?!properties)([a-zA-Z]+): \\{",
+      "flags": "m",
+      "prefix": "op.",
+      "min": 24
+    },
+    {
+      "id": "toolbar-edits",
+      "files": [
+        "apps/audio/src/AudioEditor.svelte"
+      ],
+      "pattern": "\\{ key: '(\\w+)', run:",
+      "prefix": "toolbar.",
+      "min": 8
+    },
+    {
+      "id": "effects-menu",
+      "files": [
+        "apps/audio/src/effects.ts"
+      ],
+      "pattern": "id: '(\\w+)',\\s+op:",
+      "prefix": "effect.",
+      "min": 12
+    },
+    {
+      "id": "save-formats",
+      "files": [
+        "apps/audio/src/formats.ts"
+      ],
+      "pattern": "\\{ id: '(\\w+)', extensions",
+      "prefix": "save-as.",
+      "min": 7
+    },
+    {
+      "id": "agent-tools",
+      "files": [
+        "apps/audio/src/agent/surface.ts"
+      ],
+      "pattern": "name: '(audio_\\w+)'",
+      "prefix": "agent.",
+      "min": 3
+    }
+  ],
+  "commands": [
+    {
+      "id": "op.select",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "op.cut",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/ops.test.ts › a batch applies as one undo step or not at all",
+        "apps/audio/tests/agent.test.ts › audio_apply cuts and fades through the editor's undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.copy",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/edit.test.ts › cut removes the range and paste inserts it at the cursor"
+      ],
+      "status": "partial",
+      "note": "copy is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.paste",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/edit.test.ts › cut removes the range and paste inserts it at the cursor"
+      ],
+      "status": "partial",
+      "note": "paste is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.delete",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/edit.test.ts › delete, split, silence and insert"
+      ],
+      "status": "partial",
+      "note": "delete is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.trim",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_apply trims and normalizes a WAV",
+        "packages/audio-core/tests/edit.test.ts › trim keeps only the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.split",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/edit.test.ts › delete, split, silence and insert"
+      ],
+      "status": "partial",
+      "note": "split is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.crossfade",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/ops.test.ts › crossfade overlaps the sound on both sides of the point and shortens the track"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.join",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/ops.test.ts › crossfade overlaps the sound on both sides of the point and shortens the track"
+      ],
+      "status": "partial",
+      "note": "join is only the setup of the crossfade test (its result is implied by the later length); no test asserts the joined samples or the resampling of a file at another rate"
+    },
+    {
+      "id": "op.silence",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/edit.test.ts › delete, split, silence and insert"
+      ],
+      "status": "partial",
+      "note": "silence is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.gain",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › gain and normalize reach the asked peak"
+      ],
+      "status": "partial",
+      "note": "gain is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.normalize",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/ops.test.ts › a batch applies as one undo step or not at all",
+        "packages/cli/tests/audio.test.ts › audio_apply trims and normalizes a WAV"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.fadeIn",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/ops.test.ts › a batch applies as one undo step or not at all"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.fadeOut",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › fades start and end at zero"
+      ],
+      "status": "partial",
+      "note": "fadeOut is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.loudnessMatch",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › loudness match lands within 0.5 LU of the target"
+      ],
+      "status": "partial",
+      "note": "loudnessMatch is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.noiseReduction",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › noise reduction lowers the noise floor and keeps the tone"
+      ],
+      "status": "partial",
+      "note": "noiseReduction (the noise profile from the selection) is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.removeSilence",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › remove silence drops quiet stretches longer than the minimum"
+      ],
+      "status": "partial",
+      "note": "removeSilence is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.eq",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › the EQ boosts its band and leaves the others"
+      ],
+      "status": "partial",
+      "note": "eq is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.tempo",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › tempo changes the length and keeps the pitch of a sine"
+      ],
+      "status": "partial",
+      "note": "tempo is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.pitch",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › pitch moves a sine's frequency and keeps the length"
+      ],
+      "status": "partial",
+      "note": "pitch is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.reverse",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › reverse turns the samples round"
+      ],
+      "status": "partial",
+      "note": "reverse is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.addTrack",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/edit.test.ts › tracks are added, changed and removed as undo steps"
+      ],
+      "status": "partial",
+      "note": "addTrack (with file: a decoded sound) is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.removeTrack",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/edit.test.ts › tracks are added, changed and removed as undo steps"
+      ],
+      "status": "partial",
+      "note": "removeTrack is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "op.setTrack",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/edit.test.ts › tracks are added, changed and removed as undo steps",
+        "packages/audio-core/tests/mix.test.ts › ducking lowers the other tracks while the voice sounds"
+      ],
+      "status": "partial",
+      "note": "setTrack (name, volume, mute, solo, ducking) is tested on the AudioDoc/effects function; not through the op (field names, seconds to frames, defaults)"
+    },
+    {
+      "id": "toolbar.cut",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "e2e/web/audio.spec.ts › a WAV opens, cuts a part, undoes and saves as FLAC",
+        "apps/audio/tests/editor.test.ts › Paste is enabled after Cut and after Copy"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.copy",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Paste is enabled after Cut and after Copy"
+      ],
+      "status": "partial",
+      "note": "the button only checked to enable Paste; the clipboard content is asserted only through Ctrl+C"
+    },
+    {
+      "id": "toolbar.paste",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a 24-bit FLAC saves back at 24 bits"
+      ],
+      "status": "partial",
+      "note": "pasting is checked through Ctrl+V (doubleByPaste); the button itself only for being enabled"
+    },
+    {
+      "id": "toolbar.delete",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "toolbar.trim",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "toolbar.split",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Split is enabled only inside the sound and marks where the clips meet"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.join",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Join cancelled while decoding joins nothing and leaves the history unchanged"
+      ],
+      "status": "partial",
+      "note": "only the cancelled path; a completed Join appending the file is untested in the editor"
+    },
+    {
+      "id": "toolbar.silence",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › focus returns to the editor when a command disables the focused button"
+      ],
+      "status": "partial",
+      "note": "Silence is clicked for its focus behaviour; the silenced samples are not asserted"
+    },
+    {
+      "id": "effect.gain",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › gain and normalize reach the asked peak",
+        "apps/audio/tests/editor.test.ts › Preview runs the effect on the selected part, wherever it starts"
+      ],
+      "status": "partial",
+      "note": "the dialog previews Gain; Apply of Gain and the resulting level are not asserted in the editor"
+    },
+    {
+      "id": "effect.normalize",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › gain and normalize reach the asked peak"
+      ],
+      "status": "partial",
+      "note": "normalize is tested in audio-core; the Effects dialog running it with its settings is not"
+    },
+    {
+      "id": "effect.fadeIn",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › fades start and end at zero"
+      ],
+      "status": "partial",
+      "note": "fade in is tested in audio-core; the Effects dialog running it with its settings is not"
+    },
+    {
+      "id": "effect.fadeOut",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › fades start and end at zero"
+      ],
+      "status": "partial",
+      "note": "fade out is tested in audio-core; the Effects dialog running it with its settings is not"
+    },
+    {
+      "id": "effect.crossfade",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Crossfade blends the parts at the cursor in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.loudness",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › loudness match lands within 0.5 LU of the target"
+      ],
+      "status": "partial",
+      "note": "loudness match is tested in audio-core; the Effects dialog running it with its settings is not"
+    },
+    {
+      "id": "effect.noise",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › noise reduction is two numbered steps in a dialog that leaves the waveform free",
+        "packages/audio-core/tests/effects.test.ts › noise reduction lowers the noise floor and keeps the tone"
+      ],
+      "status": "partial",
+      "note": "the dialog steps and profile are tested; the reduced sound after Apply in the editor is not"
+    },
+    {
+      "id": "effect.removeSilence",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › remove silence drops quiet stretches longer than the minimum"
+      ],
+      "status": "partial",
+      "note": "remove silence is tested in audio-core; the Effects dialog running it with its settings is not"
+    },
+    {
+      "id": "effect.tempo",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › an effect shows Applying with the share done and its result is one undo step",
+        "packages/audio-core/tests/effects.test.ts › tempo changes the length and keeps the pitch of a sine"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.pitch",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › pitch moves a sine's frequency and keeps the length"
+      ],
+      "status": "partial",
+      "note": "pitch is tested in audio-core; the Effects dialog running it with its settings is not"
+    },
+    {
+      "id": "effect.eq",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › the EQ boosts its band and leaves the others"
+      ],
+      "status": "partial",
+      "note": "EQ (five bands) is tested in audio-core; the Effects dialog running it with its settings is not"
+    },
+    {
+      "id": "effect.reverse",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "packages/audio-core/tests/effects.test.ts › reverse turns the samples round"
+      ],
+      "status": "partial",
+      "note": "reverse is tested in audio-core; the Effects dialog running it with its settings is not"
+    },
+    {
+      "id": "save-as.wav",
+      "surface": "file",
+      "defined": "apps/audio/src/formats.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Save on an Ogg Vorbis file is Save As to Ogg Opus with a notice",
+        "apps/audio/tests/editor.test.ts › the File row has File and Quick access"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save-as.wav24",
+      "surface": "file",
+      "defined": "apps/audio/src/formats.ts",
+      "tests": [],
+      "status": "missing"
+    },
+    {
+      "id": "save-as.flac",
+      "surface": "file",
+      "defined": "apps/audio/src/formats.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a 24-bit FLAC saves back at 24 bits",
+        "e2e/web/audio.spec.ts › a WAV opens, cuts a part, undoes and saves as FLAC"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save-as.flac24",
+      "surface": "file",
+      "defined": "apps/audio/src/formats.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a 24-bit FLAC saves back at 24 bits"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save-as.mp3",
+      "surface": "file",
+      "defined": "apps/audio/src/formats.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Save As MP3 takes the given bitrate",
+        "e2e/web/audio.spec.ts › Save As MP3 at 128 kbit/s"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "save-as.m4a",
+      "surface": "file",
+      "defined": "apps/audio/src/formats.ts",
+      "tests": [
+        "apps/audio/tests/m4a-empty.test.ts › an empty document saves as an M4A file even when the encoder gives no packet",
+        "apps/audio/tests/muxers.test.ts › the M4A writer nests its boxes and points stco at the packets"
+      ],
+      "status": "partial",
+      "note": "only an empty document and the box writer; an M4A of real sound decoding back is untested"
+    },
+    {
+      "id": "save-as.ogg",
+      "surface": "file",
+      "defined": "apps/audio/src/formats.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Save on an Ogg Vorbis file is Save As to Ogg Opus with a notice",
+        "apps/audio/tests/formats.test.ts › an empty recording saves as a valid Ogg Opus of zero length"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.audio_read",
+      "surface": "ai-tool",
+      "defined": "apps/audio/src/agent/surface.ts",
+      "tests": [
+        "apps/audio/tests/agent.test.ts › audio_read describes tracks, selection and loudness without samples"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.audio_apply",
+      "surface": "ai-tool",
+      "defined": "apps/audio/src/agent/surface.ts",
+      "tests": [
+        "apps/audio/tests/agent.test.ts › audio_apply cuts and fades through the editor's undo",
+        "apps/audio/tests/agent.test.ts › deleting most of a track asks first"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.audio_check",
+      "surface": "ai-tool",
+      "defined": "apps/audio/src/agent/surface.ts",
+      "tests": [
+        "apps/audio/tests/agent.test.ts › audio_read describes tracks, selection and loudness without samples"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "agent.guide",
+      "surface": "ai-tool",
+      "defined": "apps/audio/src/agent/surface.ts",
+      "tests": [
+        "apps/audio/tests/agent.test.ts › audio_read describes tracks, selection and loudness without samples"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.open",
+      "surface": "file",
+      "defined": "apps/audio/src/mount.svelte.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › an empty or damaged file says so, a codec the browser lacks says the browser cannot decode it",
+        "e2e/web/audio.spec.ts › a WAV opens, cuts a part, undoes and saves as FLAC"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.save",
+      "surface": "file",
+      "defined": "apps/audio/src/mount.svelte.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Save As in another format leaves the editor's name and format for the next Save",
+        "apps/audio/tests/editor.test.ts › Save stays enabled after undoing every edit until the file is saved, as the tab says"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.save-as",
+      "surface": "file",
+      "defined": "apps/audio/src/mount.svelte.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Save As in another format leaves the editor's name and format for the next Save"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "file.save-notice-muted",
+      "surface": "file",
+      "defined": "apps/audio/src/mount.svelte.ts",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a save says how many muted tracks were left out of the file"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "quick.undo",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "e2e/web/audio.spec.ts › a WAV opens, cuts a part, undoes and saves as FLAC",
+        "packages/audio-core/tests/edit.test.ts › undo restores the samples without copying the file"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "quick.redo",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "e2e/web/audio.spec.ts › a WAV opens, cuts a part, undoes and saves as FLAC"
+      ],
+      "status": "partial",
+      "note": "only that Redo becomes enabled; the redone samples are not asserted in the editor",
+      "manual": true
+    },
+    {
+      "id": "toolbar.record",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › record adds a track",
+        "apps/audio/tests/editor.test.ts › the first recording takes the empty track as Recording 1; Stop ends it; the time runs"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "toolbar.addTrack",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a save says how many muted tracks were left out of the file"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "toolbar.importAudio",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Import shows Decoding… with Cancel, and Cancel adds no track",
+        "e2e/web/audio-long-actions.spec.ts › Import shows Decoding… and Cancel adds no track"
+      ],
+      "status": "partial",
+      "note": "only the cancelled path; a completed import adding a track with the decoded sound is untested",
+      "manual": true
+    },
+    {
+      "id": "toolbar.zoomIn",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a selection plays as a loop"
+      ],
+      "status": "partial",
+      "note": "used as a setup step; the zoom level after it is not asserted",
+      "manual": true
+    },
+    {
+      "id": "toolbar.zoomOut",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › zooming out stops where the whole sound fits"
+      ],
+      "status": "partial",
+      "note": "the limit is tested on fitZoom; the button changing the zoom is not asserted",
+      "manual": true
+    },
+    {
+      "id": "toolbar.zoomFit",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a single track fills the height; a click on the ruler seeks; Zoom to fit shows it all"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "toolbar.cancelTask",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Cancel during an effect terminates its Worker and leaves the sound and the history unchanged",
+        "e2e/web/audio-long-actions.spec.ts › an audio effect shows its share done and Cancel leaves the sound and undo unchanged"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "transport.play",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Play mixes several tracks after showing Working…, one plain track at once",
+        "apps/audio/tests/editor.test.ts › with a selection Play stops at its end"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "transport.stop",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › the first recording takes the empty track as Recording 1; Stop ends it; the time runs"
+      ],
+      "status": "partial",
+      "note": "Stop is tested ending a recording; Stop during playback (playhead back, sources silenced) is not",
+      "manual": true
+    },
+    {
+      "id": "transport.loop",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Loop turned on or off while playing takes effect at once",
+        "apps/audio/tests/editor.test.ts › a selection plays as a loop"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "ruler.seek",
+      "surface": "toolbar",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a single track fills the height; a click on the ruler seeks; Zoom to fit shows it all"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "waveform.select",
+      "surface": "canvas",
+      "defined": "apps/audio/src/Track.svelte",
+      "tests": [
+        "e2e/web/audio.spec.ts › a WAV opens, cuts a part, undoes and saves as FLAC"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "waveform.clickWhilePlaying",
+      "surface": "canvas",
+      "defined": "apps/audio/src/Track.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a click on the waveform while playing plays from there"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "waveform.wheel",
+      "surface": "canvas",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "Ctrl/Cmd+wheel zooms around the pointer, the wheel scrolls",
+      "manual": true
+    },
+    {
+      "id": "track.volume",
+      "surface": "track",
+      "defined": "apps/audio/src/Track.svelte",
+      "tests": [
+        "packages/audio-core/tests/mix.test.ts › tracks mix with volume, mute and solo"
+      ],
+      "status": "partial",
+      "note": "the mix is tested; the volume slider writing setTrack is not",
+      "manual": true
+    },
+    {
+      "id": "track.mute",
+      "surface": "track",
+      "defined": "apps/audio/src/Track.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a save says how many muted tracks were left out of the file"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "track.solo",
+      "surface": "track",
+      "defined": "apps/audio/src/Track.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a save says how many muted tracks were left out of the file"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "track.ducking",
+      "surface": "track",
+      "defined": "apps/audio/src/Track.svelte",
+      "tests": [
+        "packages/audio-core/tests/mix.test.ts › ducking lowers the other tracks while the voice sounds"
+      ],
+      "status": "partial",
+      "note": "the ducking mix is tested; the track button turning it on and off is not",
+      "manual": true
+    },
+    {
+      "id": "track.remove",
+      "surface": "track",
+      "defined": "apps/audio/src/Track.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Play mixes several tracks after showing Working…, one plain track at once",
+        "packages/audio-core/tests/edit.test.ts › tracks are added, changed and removed as undo steps"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.effect.preview",
+      "surface": "dialog",
+      "defined": "apps/audio/src/EffectDialog.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Preview runs the effect on the selected part, wherever it starts"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.effect.apply",
+      "surface": "dialog",
+      "defined": "apps/audio/src/EffectDialog.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › an effect shows Applying with the share done and its result is one undo step"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.effect.cancel",
+      "surface": "dialog",
+      "defined": "apps/audio/src/EffectDialog.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › the effect dialog takes the keyboard: focus, Tab, Enter and Escape"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.effect.takeProfile",
+      "surface": "dialog",
+      "defined": "apps/audio/src/EffectDialog.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › noise reduction is two numbered steps in a dialog that leaves the waveform free"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.bitrate",
+      "surface": "dialog",
+      "defined": "apps/audio/src/BitrateDialog.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Save As MP3 and Opus asks the bitrate, 192 and 160 kbit/s at first"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.opening.cancel",
+      "surface": "dialog",
+      "defined": "apps/audio/src/Opening.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Cancel while opening rejects as a cancellation that says the opening was cancelled",
+        "e2e/web/audio-long-actions.spec.ts › opening a FLAC shows Decoding… and Cancel leaves the panel with Try again"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "key.space",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › Space presses a focused button and Play/Pause keeps the focus"
+      ],
+      "status": "partial",
+      "note": "Space on a focused button is tested; Space on the waveform toggling playback is not",
+      "manual": true
+    },
+    {
+      "id": "key.arrows",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › arrows move the cursor and Shift with arrows, Home and End extends the selection"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "key.homeEnd",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › arrows move the cursor and Shift with arrows, Home and End extends the selection"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "key.escape",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › arrows move the cursor and Shift with arrows, Home and End extends the selection"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "key.delete",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "Delete and Backspace remove the selection",
+      "manual": true
+    },
+    {
+      "id": "key.selectAll",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a 24-bit FLAC saves back at 24 bits"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "key.cut",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [],
+      "status": "missing",
+      "manual": true
+    },
+    {
+      "id": "key.copy",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a 24-bit FLAC saves back at 24 bits"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "key.paste",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › a 24-bit FLAC saves back at 24 bits"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "key.undo",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/editor.test.ts › after undo the cursor stays within the sound",
+        "apps/audio/tests/editor.test.ts › an effect shows Applying with the share done and its result is one undo step"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "key.redo",
+      "surface": "shortcut",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [],
+      "status": "missing",
+      "note": "Ctrl/Cmd+Y and Ctrl/Cmd+Shift+Z",
+      "manual": true
+    }
+  ]
+}
