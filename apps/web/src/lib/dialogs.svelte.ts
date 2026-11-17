@@ -6,7 +6,8 @@ export type CloseAnswer = 'cancel' | 'discard' | 'save'
 
 /** The shell dialogs; their components show whichever request is pending. */
 export const dialogs = $state<{
-  close?: { name: string; answer(value: CloseAnswer): void }
+  /** `kind`: the tab's kind, whose colour fills the primary button */
+  close?: { name: string; kind?: string; answer(value: CloseAnswer): void }
   saveReady?: { name: string; start(): void; cancel(): void }
   confirm?: { title: string; message: string; confirm: string; answer(value: boolean): void }
   bridge?: { name: string; answer(allowed: boolean): void }
@@ -84,10 +85,11 @@ export function askSaveFormat(
   })
 }
 
-export function askClose(name: string): Promise<CloseAnswer> {
+export function askClose(name: string, kind?: string): Promise<CloseAnswer> {
   return new Promise((resolve) => {
     dialogs.close = {
       name,
+      ...(kind ? { kind } : {}),
       answer(value) {
         dialogs.close = undefined
         resolve(value)

@@ -6,7 +6,6 @@
   --accent-soft: #e8f0fb;
   --gladoffice-home: #f8fafc;
   --gladoffice-shadow: 0 5px 22px rgb(29 44 86 / 5%);
-  --gladoffice-focus: #3276cd;
   /* Docs, Sheets and PDF; the other kinds' colours are shared tokens
      (packages/ui/src/tokens.css, Kind colours) */
   --gladoffice-docs: #3f63d8;
@@ -28,7 +27,6 @@
   --accent-soft: #1e3a5f;
   --gladoffice-home: #191c23;
   --gladoffice-shadow: 0 5px 22px rgb(0 0 0 / 15%);
-  --gladoffice-focus: #6ea8f0;
   --gladoffice-docs: #9cb1ff;
   --gladoffice-sheets: #88cbb4;
   --gladoffice-pdf: #e49ca8;
@@ -40,7 +38,6 @@
     --accent-soft: #1e3a5f;
     --gladoffice-home: #191c23;
     --gladoffice-shadow: 0 5px 22px rgb(0 0 0 / 15%);
-    --gladoffice-focus: #6ea8f0;
     --gladoffice-docs: #9cb1ff;
     --gladoffice-sheets: #88cbb4;
     --gladoffice-pdf: #e49ca8;

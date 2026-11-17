@@ -2,7 +2,7 @@
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
-import { fallbackFileApis, fileMenuItem, closeActive } from './helpers'
+import { fallbackFileApis, fileMenuItem, closeActive, pickMenu } from './helpers'
 import { cell, openSheet } from './sheets-helpers'
 
 async function openText(page: Page, info: TestInfo, format: 'csv' | 'tsv') {
@@ -168,7 +168,7 @@ test('a Save As CSV writes a copy and the tab keeps both sheets and its xlsx', a
   await expect(frame.getByRole('tab', { name: 'Second', exact: true })).toBeVisible()
   await fileMenuItem(page, /^Save As…/)
   const chooser = page.locator('#save-format-dialog')
-  await chooser.locator('select').selectOption('csv')
+  await pickMenu(chooser, 'csv')
   await chooser.getByRole('button', { name: 'Save', exact: true }).click()
   // two sheets: the loss warning asks first
   const warning = frame.getByRole('dialog', { name: 'Save as CSV?' })

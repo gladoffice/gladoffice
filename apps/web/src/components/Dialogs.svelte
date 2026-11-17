@@ -2,6 +2,9 @@
 <script lang="ts">
   import { t } from '../i18n/runtime.svelte'
   import { saveFormatLabel } from '../save-format-label'
+  import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
+  import '@gladoffice/ui/form-controls.css'
+  import '@gladoffice/ui/menu-select.css'
   import type { SaveFormat } from '@gladoffice/platform'
   import type { ShellKey } from '../i18n/en'
   import { dialogs, type CloseAnswer } from '../lib/dialogs.svelte'
@@ -63,11 +66,14 @@
       ? (lossyNotices[format.mimeType.split('/')[0]!] ?? notices.lossy)
       : format.notice && notices[format.notice]
   const chosenNotice = $derived(chosenFormat && noticeKey(chosenFormat))
+  // a dialog that serves one editor fills its primary button with that kind's colour
+  // (shell.md, UI consistency); the kind's class sets --file-color (home.css)
+  const kindClass = (kind: string | undefined) => (kind ? `kind-dialog ${kind}` : '')
 </script>
 
 <dialog
   id="close-dialog"
-  class="shell-dialog"
+  class="shell-dialog {kindClass(dialogs.close?.kind)}"
   bind:this={closeDialog}
   onclose={() => dialogs.close?.answer((closeDialog!.returnValue || 'cancel') as CloseAnswer)}
 >
@@ -152,23 +158,28 @@
 
 <dialog
   id="save-format-dialog"
-  class="shell-dialog"
+  class="shell-dialog {kindClass(dialogs.saveFormat?.kind)}"
   aria-labelledby="save-format-title"
   bind:this={formatDialog}
   onclose={() =>
     dialogs.saveFormat?.answer(formatDialog!.returnValue === 'save' ? chosenFormat : undefined)}
 >
-  <form method="dialog">
+  <form method="dialog" class="gladoffice-form">
     <h2 id="save-format-title">{t('saveFormatTitle')}</h2>
     {#if dialogs.saveFormat}
-      <label class="save-format-field">
-        <span>{t('saveFormatLabel')}</span>
-        <select bind:value={dialogs.saveFormat.selected}>
-          {#each dialogs.saveFormat.formats as format (format.id)}
-            <option value={format.id}>{formatLabel(format)}</option>
-          {/each}
-        </select>
-      </label>
+      {@const request = dialogs.saveFormat}
+      <div class="save-format-field" data-value={request.selected}>
+        <span aria-hidden="true">{t('saveFormatLabel')}</span>
+        <!-- a long list: the shared menu, which no webview cuts off (shell.md, UI consistency) -->
+        <MenuSelect
+          label={t('saveFormatLabel')}
+          value={request.selected}
+          options={() =>
+            request.formats.map((format) => ({ value: format.id, label: formatLabel(format) }))}
+          onPick={(id) => (request.selected = id)}
+          >{chosenFormat ? formatLabel(chosenFormat) : ''}</MenuSelect
+        >
+      </div>
       <p class="save-format-notice" role="status">
         {chosenNotice ? t(chosenNotice) : ''}
       </p>

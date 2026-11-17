@@ -295,21 +295,10 @@
   margin-top: 15px;
   font-size: 13px;
 }
-.save-format-field select {
-  font: inherit;
-  min-width: 0;
-  max-width: 100%;
-  text-overflow: ellipsis;
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-}
-.save-format-field select:focus-visible {
-  outline: 2px solid var(--gladoffice-focus);
-  outline-offset: 2px;
+/* the type menu fills the row; its look is @gladoffice/ui menu-select.css */
+.save-format-field .menu-select,
+.save-format-field .menu-select > button {
+  width: 100%;
 }
 .shell-dialog p.save-format-notice {
   min-height: 1.7em;

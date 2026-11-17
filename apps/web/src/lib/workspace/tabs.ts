@@ -76,7 +76,7 @@ export async function closeTab(tab: Tab, options: { discard?: boolean } = {}): P
     closing = true
     const answer = options.discard
       ? 'discard'
-      : await askClose(tab.title).finally(() => (closing = false))
+      : await askClose(tab.title, tab.kind).finally(() => (closing = false))
     closing = false
     if (
       answer === 'cancel' ||

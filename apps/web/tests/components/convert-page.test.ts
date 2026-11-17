@@ -76,13 +76,41 @@ const rows = (target: HTMLElement) =>
     [...row.querySelectorAll('span')].map((span) => span.textContent!.trim()),
   )
 const values = (select: HTMLSelectElement) => [...select.options].map((option) => option.value)
+/** a format menu (the shared MenuSelect): its chosen value, its entries and a pick */
+const formatMenu = (menu: HTMLElement) => {
+  const open = () => {
+    fireEvent.click(menu.querySelector('button[aria-haspopup]')!)
+    flushSync()
+    return [...menu.querySelectorAll<HTMLElement>('[role="option"]')]
+  }
+  const close = () => {
+    if (menu.querySelector('[role="listbox"]')) open()
+  }
+  return {
+    get value() {
+      return menu.dataset.value
+    },
+    get label() {
+      return menu.querySelector('button[aria-haspopup]')!.textContent!.trim()
+    },
+    values() {
+      const entries = open().map((option) => option.dataset.value)
+      close()
+      return entries
+    },
+    pick(ext: string) {
+      fireEvent.click(open().find((option) => option.dataset.value === ext)!)
+      flushSync()
+    },
+  }
+}
 
 it('one format for all marks the files that cannot be written in it', async () => {
   const target = show('to=pdf')
   await add(target, 'report.docx', 'song.mp3', 'blob.bin')
   // the route chose One format for all, PDF
   expect(target.querySelector<HTMLInputElement>('[data-convert-mode="all"]')!.checked).toBe(true)
-  expect(target.querySelector<HTMLSelectElement>('[data-convert-all-target]')!.value).toBe('pdf')
+  expect(target.querySelector<HTMLElement>('[data-convert-all-target]')!.dataset.value).toBe('pdf')
   expect(rows(target)).toEqual([
     ['report.docx', 'Document', 'PDF Document (.pdf)'],
     ['song.mp3', 'Audio', 'Cannot be converted to PDF Document (.pdf)'],
@@ -111,23 +139,21 @@ it('a format per type offers only each category’s real targets', async () => {
     true,
   )
   const menu = (category: string) =>
-    target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
+    formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!)
   expect(target.querySelectorAll('[data-convert-target]')).toHaveLength(3)
-  expect(values(menu('audio'))).toEqual(['wav', 'flac', 'mp3', 'm4a', 'ogg'])
-  expect(values(menu('images'))).toContain('webp')
-  expect(values(menu('images'))).not.toContain('docx')
-  expect(values(menu('docs'))).toContain('pdf')
-  expect(values(menu('docs'))).not.toContain('mp3')
+  expect(menu('audio').values()).toEqual(['wav', 'flac', 'mp3', 'm4a', 'ogg'])
+  expect(menu('images').values()).toContain('webp')
+  expect(menu('images').values()).not.toContain('docx')
+  expect(menu('docs').values()).toContain('pdf')
+  expect(menu('docs').values()).not.toContain('mp3')
   // each starts at its first target that is not the files' own format
   expect(menu('audio').value).toBe('wav')
   expect(menu('images').value).not.toBe('png')
   expect(menu('docs').value).not.toBe('docx')
   // the label names the type as Save As does
-  expect(menu('audio').selectedOptions[0]!.textContent).toBe('WAV Audio, 16-bit (.wav)')
+  expect(menu('audio').label).toBe('WAV Audio, 16-bit (.wav)')
   // the chosen targets go to the runner
-  menu('images').value = 'webp'
-  fireEvent.change(menu('images'))
-  flushSync()
+  menu('images').pick('webp')
   fireEvent.click(target.querySelector('[data-convert-run]')!)
   await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
   const [jobs] = vi.mocked(engine.convertFiles).mock.calls[0]!
@@ -137,13 +163,8 @@ it('a format per type offers only each category’s real targets', async () => {
 it('options show only for chosen targets that have them', async () => {
   const target = show()
   await add(target, 'report.docx', 'photo.png', 'song.wav')
-  const menu = (category: string) =>
-    target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
-  const choose = (category: string, ext: string) => {
-    menu(category).value = ext
-    fireEvent.change(menu(category))
-    flushSync()
-  }
+  const choose = (category: string, ext: string) =>
+    formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!).pick(ext)
   const has = (selector: string) => target.querySelector(selector) !== null
   choose('docs', 'pdf')
   choose('audio', 'flac')
@@ -186,7 +207,7 @@ it("the route's to and from preselect the target and the accepted types", async 
   const input = () => target.querySelector<HTMLInputElement>('[data-convert-input]')!
   expect(input().accept).toBe('.docx,.md')
   expect(target.querySelector<HTMLInputElement>('[data-convert-mode="all"]')!.checked).toBe(true)
-  expect(target.querySelector<HTMLSelectElement>('[data-convert-all-target]')!.value).toBe('pdf')
+  expect(target.querySelector<HTMLElement>('[data-convert-all-target]')!.dataset.value).toBe('pdf')
   await unmount(component!)
   target.remove()
   // unknown values are ignored: no preselection, every opened type accepted
@@ -221,12 +242,8 @@ it('the page shows progress at once, and Cancel exports nothing', async () => {
 it('Settings is collapsed and shows only for targets with options', async () => {
   const target = show()
   await add(target, 'report.docx', 'deck.pptx')
-  const choose = (category: string, ext: string) => {
-    const menu = target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
-    menu.value = ext
-    fireEvent.change(menu)
-    flushSync()
-  }
+  const choose = (category: string, ext: string) =>
+    formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!).pick(ext)
   const settings = () => target.querySelector<HTMLDetailsElement>('[data-convert-settings]')
   const groups = () =>
     [...target.querySelectorAll<HTMLElement>('[data-convert-group]')].map(
@@ -252,12 +269,8 @@ it('Settings is collapsed and shows only for targets with options', async () => 
 it("Settings starts at each group's defaults and passes the chosen values to the run", async () => {
   const target = show()
   await add(target, 'report.docx', 'deck.pptx', 'scan.pdf')
-  const choose = (category: string, ext: string) => {
-    const menu = target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
-    menu.value = ext
-    fireEvent.change(menu)
-    flushSync()
-  }
+  const choose = (category: string, ext: string) =>
+    formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!).pick(ext)
   choose('docs', 'epub')
   choose('slides', 'gif')
   choose('pdf', 'jpg')
