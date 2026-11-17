@@ -462,6 +462,7 @@ export default {
   'Zoom level': 'Nivel de zoom',
   'Fit width': 'Ajustar al ancho',
   'Could not load template': 'No se pudo cargar la plantilla',
+  Retry: 'Reintentar',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'No se pudieron descargar {count} imágenes. Comprueba la conexión y vuelve a abrir la plantilla.',
   '{count} pages': '{count} páginas',

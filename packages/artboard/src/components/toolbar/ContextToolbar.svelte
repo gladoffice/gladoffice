@@ -217,13 +217,17 @@
         </IconBtn>
       </span>
       {#if editor.copiedStyle}
-        <IconBtn label={t('Paste style (Ctrl+Alt+V)')} onclick={pasteStyleAction}>
+        <IconBtn
+          label={t('Paste style (Ctrl+Alt+V)')}
+          data-command="toolbar.context.Paste style (Ctrl+Alt+V)"
+          onclick={pasteStyleAction}
+        >
           <Icon icon={PaintBucket} size={15} />
         </IconBtn>
       {/if}
       <Popover align="end" width={224}>
         {#snippet trigger(open)}
-          <IconBtn label={t('Opacity')} active={open}>
+          <IconBtn label={t('Opacity')} active={open} data-command="toolbar.context.Opacity">
             <Icon icon={Blend} size={15} />
           </IconBtn>
         {/snippet}
@@ -231,6 +235,7 @@
           <div class="panel">
             <SliderRow
               label={t('Opacity')}
+              command="toolbar.context.Opacity"
               display="{Math.round(first.opacity * 100)}%"
               value={Math.round(first.opacity * 100)}
               min={0}
@@ -268,6 +273,7 @@
           <button
             type="button"
             data-toolbar-position
+            data-command="toolbar.context.Position"
             title={t('Position, alignment & layer order')}
             class="{GHOST_BTN} {open ? 'open' : ''}"
           >
@@ -290,6 +296,7 @@
                 <button
                   type="button"
                   title={t('Distribute horizontally')}
+                  data-command="toolbar.context.Distribute H"
                   class={DISTRIBUTE}
                   onclick={() => editor.distributeSelection('h')}
                 >
@@ -299,6 +306,7 @@
                 <button
                   type="button"
                   title={t('Distribute vertically')}
+                  data-command="toolbar.context.Distribute V"
                   class={DISTRIBUTE}
                   onclick={() => editor.distributeSelection('v')}
                 >
@@ -334,6 +342,7 @@
                 />
                 <NumberField
                   label={t('W')}
+                  command="toolbar.context.W"
                   value={shownBox!.width}
                   min={1}
                   width={56}
@@ -341,6 +350,7 @@
                 />
                 <NumberField
                   label={t('H')}
+                  command="toolbar.context.H"
                   value={shownBox!.height}
                   min={1}
                   width={56}
@@ -348,6 +358,7 @@
                 />
                 <NumberField
                   label={t('Rotate')}
+                  command="toolbar.context.Rotate"
                   value={first.rotation}
                   min={-360}
                   max={360}

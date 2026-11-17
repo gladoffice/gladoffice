@@ -32,10 +32,23 @@
     </label>
     <label class="field">
       <span class="field-label">{t('Number of rows')}</span>
-      <input class="size-count" type="number" min="1" max="75" data-table-rows bind:value={rows} />
+      <input
+        class="size-count"
+        type="number"
+        min="1"
+        max="75"
+        data-table-rows
+        data-command="dialog.insert-table.rows"
+        bind:value={rows}
+      />
     </label>
     <div class="actions">
-      <button type="button" class="cancel" onclick={onClose}>{t('Cancel')}</button>
+      <button
+        type="button"
+        class="cancel"
+        onclick={onClose}
+        data-command="dialog.insert-table.Cancel">{t('Cancel')}</button
+      >
       <button type="submit" class="insert">{t('Insert')}</button>
     </div>
   </form>

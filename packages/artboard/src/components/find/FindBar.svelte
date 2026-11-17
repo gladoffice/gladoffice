@@ -56,7 +56,9 @@
   /** the next (or previous) match after the one shown, wrapping around */
   const step = (by: 1 | -1) => {
     if (!matches.length) return
-    show((at + by + matches.length) % matches.length)
+    // nothing shown yet (at -1): next is the first match, previous the last
+    const from = at < 0 && by < 0 ? 0 : at
+    show((from + by + matches.length) % matches.length)
   }
 
   function replaceOne() {
@@ -104,15 +106,26 @@
       placeholder={t('Find')}
       aria-label={t('Find')}
       data-find-query
+      data-command="find.Find"
       class={FIELD}
     />
     <span class="find-count" data-find-count>
       {query ? `${at >= 0 ? at + 1 : 0} / ${matches.length}` : ''}
     </span>
-    <IconBtn label={t('Find previous')} disabled={!matches.length} onclick={() => step(-1)}>
+    <IconBtn
+      label={t('Find previous')}
+      data-command="find.Find previous"
+      disabled={!matches.length}
+      onclick={() => step(-1)}
+    >
       <Icon icon={ChevronUp} size={15} />
     </IconBtn>
-    <IconBtn label={t('Find next')} disabled={!matches.length} onclick={() => step(1)}>
+    <IconBtn
+      label={t('Find next')}
+      data-command="find.Find next"
+      disabled={!matches.length}
+      onclick={() => step(1)}
+    >
       <Icon icon={ChevronDown} size={15} />
     </IconBtn>
     <IconBtn label={t('Close')} onclick={() => (ui.find = null)}>
@@ -126,10 +139,15 @@
         placeholder={t('Replace with')}
         aria-label={t('Replace with')}
         data-find-replacement
+        data-command="find.Replace with"
         class={FIELD}
       />
-      <button type="button" class={BTN} disabled={!matches.length} onclick={replaceOne}
-        >{t('Replace')}</button
+      <button
+        type="button"
+        class={BTN}
+        data-command="find.Replace"
+        disabled={!matches.length}
+        onclick={replaceOne}>{t('Replace')}</button
       >
       <button
         type="button"
@@ -147,8 +165,11 @@
       ><input type="checkbox" bind:checked={wholeWords} /> {t('Whole words only')}</label
     >
     {#if ui.find === 'find'}
-      <button type="button" class="button" onclick={() => (ui.find = 'replace')}
-        >{t('Replace…')}</button
+      <button
+        type="button"
+        class="button"
+        data-command="find.Replace…"
+        onclick={() => (ui.find = 'replace')}>{t('Replace…')}</button
       >
     {/if}
   </div>

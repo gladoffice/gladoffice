@@ -437,6 +437,7 @@
             type="button"
             title={t('Remove shades')}
             aria-label={t('Remove shades')}
+            data-command="panel.design.Remove shades"
             class="remove-ramp"
             onclick={() => editor.removeRamp(ramp.base)}
           >
@@ -447,6 +448,7 @@
       <button
         type="button"
         data-make-shades
+        data-command="panel.design.Make shades from the selection"
         class="make-shades"
         disabled={!selectionColour}
         onclick={() => selectionColour && editor.addRamp(selectionColour)}

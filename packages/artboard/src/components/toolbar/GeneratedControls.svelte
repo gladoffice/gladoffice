@@ -79,7 +79,12 @@
   <ColorPickerPopover label="Icon color" value={g.color} onChange={color('color')} />
   <Popover width={220}>
     {#snippet trigger(open)}
-      <button type="button" title={t('Line weight')} class="line-weight {open ? 'open' : ''}">
+      <button
+        type="button"
+        title={t('Line weight')}
+        data-command="toolbar.generated.Line weight"
+        class="line-weight {open ? 'open' : ''}"
+      >
         {t('Line weight')}
         {g.strokeWidth}
       </button>
@@ -92,6 +97,7 @@
           max={4}
           step={0.25}
           label={t('Line weight')}
+          command="toolbar.generated.Line weight"
           onChange={(v) => edit({ strokeWidth: v }, true)}
         />
       </div>
@@ -104,6 +110,7 @@
       value={draft}
       oninput={(e) => (draft = e.currentTarget.value)}
       aria-label={t('QR code link or text')}
+      data-command="toolbar.generated.QR code link or text"
       placeholder={t('QR code link or text')}
       onblur={commit}
       onkeydown={(e) => {

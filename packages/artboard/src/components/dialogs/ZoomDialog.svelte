@@ -60,6 +60,7 @@
           type="button"
           aria-pressed={picked.includes(item.id)}
           data-zoom-pick={item.id}
+          data-command="dialog.zoom.pick"
           onclick={() => toggle(item.id)}
           class="zoom-pick"
           class:on={picked.includes(item.id)}
@@ -75,10 +76,13 @@
       {/each}
     </div>
     <div class="actions">
-      <button type="button" class="cancel" onclick={close}>{t('Cancel')}</button>
+      <button type="button" class="cancel" onclick={close} data-command="dialog.zoom.Cancel"
+        >{t('Cancel')}</button
+      >
       <button
         type="button"
         data-zoom-insert
+        data-command="dialog.zoom.Insert"
         disabled={!picked.length || busy}
         class="zoom-insert"
         onclick={() => void insert()}>{t('Insert')}</button

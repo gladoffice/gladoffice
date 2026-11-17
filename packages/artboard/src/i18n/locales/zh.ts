@@ -454,6 +454,7 @@ export default {
   'Zoom level': '缩放级别',
   'Fit width': '适应宽度',
   'Could not load template': '无法加载模板',
+  Retry: '重试',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '有{count}张图片无法下载。请检查网络连接并重新打开模板。',
   '{count} pages': '{count}页',

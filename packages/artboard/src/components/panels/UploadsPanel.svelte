@@ -243,6 +243,7 @@
       type="file"
       accept="image/*,{mediaAccept()},.json,application/json"
       data-uploads-input
+      data-command="panel.uploads.Upload images, video or audio"
       multiple
       class="uploads-input"
       onchange={(e) => {
@@ -312,6 +313,7 @@
           tabindex="0"
           class="upload"
           data-upload={item.media?.kind ?? 'image'}
+          data-command="panel.uploads.insert"
           aria-label={item.media
             ? `${item.media.kind === 'video' ? t('Video') : t('Audio')}${item.media.name ? `: ${item.media.name}` : ''}`
             : undefined}
@@ -349,6 +351,7 @@
             type="button"
             title={t('Remove upload')}
             aria-label={t('Remove upload')}
+            data-command="panel.uploads.Remove upload"
             onclick={(e) => {
               e.stopPropagation()
               save(items.filter((it) => it.id !== item.id))
@@ -378,6 +381,7 @@
         onclick={() => compositionInput?.click()}
         class="import-hyperframes"
         data-import-hyperframes
+        data-command="panel.uploads.Import HyperFrames composition"
       >
         <Icon icon={Clapperboard} size={14} />
         {t('Import HyperFrames composition')}
@@ -387,6 +391,7 @@
         type="file"
         accept=".html,.htm,.zip,text/html,application/zip"
         data-hyperframes-input
+        data-command="panel.uploads.Import HyperFrames composition"
         class="uploads-input"
         onchange={(e) => {
           const file = e.currentTarget.files?.[0]

@@ -459,6 +459,7 @@ export default {
   'Zoom level': 'Tingkat zoom',
   'Fit width': 'Sesuaikan lebar',
   'Could not load template': 'Tidak dapat memuat template',
+  Retry: 'Coba lagi',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} gambar tidak dapat diunduh. Periksa koneksi dan buka kembali templat.',
   '{count} pages': '{count} halaman',

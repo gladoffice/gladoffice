@@ -153,7 +153,11 @@
 />
 
 <div class="font-size">
-  <IconBtn label={t('Decrease font size')} onclick={() => stepFont(ids, -1)}>
+  <IconBtn
+    label={t('Decrease font size')}
+    data-command="toolbar.text.Decrease font size"
+    onclick={() => stepFont(ids, -1)}
+  >
     <Icon icon={Minus} size={14} />
   </IconBtn>
   <NumberField
@@ -205,7 +209,11 @@
 <!-- PowerPoint's Text Highlight Color: its fifteen colours, or none -->
 <Popover width={196}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Text highlight color')} active={open || !!shown.highlight}>
+    <IconBtn
+      label={t('Text highlight color')}
+      data-command="toolbar.text.Text highlight color"
+      active={open || !!shown.highlight}
+    >
       <span class="highlight" data-highlight-button>
         <Icon icon={Highlighter} size={14} />
         <span class="highlight-bar" style:background={shown.highlight || 'transparent'}></span>
@@ -219,6 +227,7 @@
           type="button"
           aria-label={color}
           data-highlight={color}
+          data-command="toolbar.text.Text highlight color"
           class="highlight-swatch"
           style:background={color}
           onclick={() => {
@@ -231,6 +240,7 @@
     <button
       type="button"
       class="no-highlight"
+      data-command="toolbar.text.No color"
       onclick={() => {
         styleText(ids, { highlight: '' })
         close()
@@ -241,13 +251,22 @@
 
 <ToolbarDivider />
 
-<IconBtn label={t('Bold')} active={bold} onclick={() => toggleText(ids, tx, 'bold')}>
+<IconBtn
+  label={t('Bold')}
+  data-command="toolbar.text.Bold"
+  active={bold}
+  onclick={() => toggleText(ids, tx, 'bold')}
+>
   <Icon icon={Bold} size={15} />
 </IconBtn>
 <!-- weight and width: a variable font draws any of them (fonts.md, Italics and variable axes) -->
 <Popover width={236}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Weight and width')} active={open || stretch !== 100}>
+    <IconBtn
+      label={t('Weight and width')}
+      data-command="toolbar.text.Weight and width"
+      active={open || stretch !== 100}
+    >
       <Icon icon={UnfoldHorizontal} size={15} />
     </IconBtn>
   {/snippet}
@@ -255,6 +274,7 @@
     <div class="panel" data-font-axes>
       <SliderRow
         label={t('Weight')}
+        command="toolbar.text.Weight"
         display={String(weight)}
         value={weight}
         min={weightRange[0]!}
@@ -265,6 +285,7 @@
       {#if widthRange}
         <SliderRow
           label={t('Width')}
+          command="toolbar.text.Width"
           display="{stretch}%"
           value={Math.min(widthRange[1], Math.max(widthRange[0], stretch))}
           min={widthRange[0]}
@@ -280,6 +301,7 @@
 </Popover>
 <IconBtn
   label={t('Italic')}
+  data-command="toolbar.text.Italic"
   active={shown.italic === true}
   onclick={() => toggleText(ids, tx, 'italic')}
 >
@@ -287,6 +309,7 @@
 </IconBtn>
 <IconBtn
   label={t('Underline')}
+  data-command="toolbar.text.Underline"
   active={shown.underline === true}
   onclick={() => toggleText(ids, tx, 'underline')}
 >
@@ -294,6 +317,7 @@
 </IconBtn>
 <IconBtn
   label={t('Strikethrough')}
+  data-command="toolbar.text.Strikethrough"
   active={shown.strike === true}
   onclick={() => toggleText(ids, tx, 'strike')}
 >
@@ -301,6 +325,7 @@
 </IconBtn>
 <IconBtn
   label={t('Superscript')}
+  data-command="toolbar.text.Superscript"
   active={shown.baseline === 'super'}
   onclick={() => toggleText(ids, tx, 'superscript')}
 >
@@ -308,13 +333,18 @@
 </IconBtn>
 <IconBtn
   label={t('Subscript')}
+  data-command="toolbar.text.Subscript"
   active={shown.baseline === 'sub'}
   onclick={() => toggleText(ids, tx, 'subscript')}
 >
   <Icon icon={Subscript} size={15} />
 </IconBtn>
 {#if hasRuns}
-  <IconBtn label={t('Clear formatting')} onclick={() => clearFormatting(ids)}>
+  <IconBtn
+    label={t('Clear formatting')}
+    data-command="toolbar.text.Clear formatting"
+    onclick={() => clearFormatting(ids)}
+  >
     <Icon icon={RemoveFormatting} size={15} />
   </IconBtn>
 {/if}
@@ -328,6 +358,7 @@
 </IconBtn>
 <IconBtn
   label={t('Decrease list level')}
+  data-command="toolbar.text.Decrease list level"
   disabled={!para.level}
   onclick={() => indentText(ids, -1)}
 >
@@ -335,6 +366,7 @@
 </IconBtn>
 <IconBtn
   label={t('Increase list level')}
+  data-command="toolbar.text.Increase list level"
   disabled={(para.level ?? 0) >= 8}
   onclick={() => indentText(ids, 1)}
 >
@@ -356,7 +388,11 @@
 <!-- PowerPoint's Text Direction and Columns -->
 <Popover width={208}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Text direction')} active={open || !!tx.vertical}>
+    <IconBtn
+      label={t('Text direction')}
+      data-command="toolbar.text.Text direction"
+      active={open || !!tx.vertical}
+    >
       <Icon icon={MoveVertical} size={15} />
     </IconBtn>
   {/snippet}
@@ -366,6 +402,7 @@
         <button
           type="button"
           data-direction={d.value}
+          data-command="toolbar.text.Text direction"
           aria-pressed={(tx.vertical ?? 'horizontal') === d.value}
           class="direction {(tx.vertical ?? 'horizontal') === d.value ? 'picked' : 'unpicked'}"
           onclick={() => {
@@ -383,6 +420,7 @@
         <button
           type="button"
           data-paragraph-direction={d.rtl ? 'rtl' : 'ltr'}
+          data-command={d.rtl ? 'toolbar.text.Right-to-left' : 'toolbar.text.Left-to-right'}
           aria-pressed={!!para.rtl === d.rtl}
           class="direction {!!para.rtl === d.rtl ? 'picked' : 'unpicked'}"
           onclick={() => {
@@ -401,7 +439,11 @@
 </Popover>
 <Popover width={208}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Columns')} active={open || (tx.columns ?? 1) > 1}>
+    <IconBtn
+      label={t('Columns')}
+      data-command="toolbar.text.Columns"
+      active={open || (tx.columns ?? 1) > 1}
+    >
       <Icon icon={Columns2} size={15} />
     </IconBtn>
   {/snippet}
@@ -412,6 +454,7 @@
           <button
             type="button"
             data-columns={n}
+            data-command="toolbar.text.Columns"
             aria-pressed={(tx.columns ?? 1) === n}
             class="column-count {(tx.columns ?? 1) === n ? 'columns-on' : 'columns-off'}"
             onclick={() =>
@@ -427,6 +470,7 @@
       {#if (tx.columns ?? 1) > 1}
         <SliderRow
           label={t('Spacing')}
+          command="toolbar.text.Spacing"
           display="{Math.round((tx.columnGap ?? 0) / 2)} pt"
           value={Math.round((tx.columnGap ?? 0) / 2)}
           min={0}
@@ -442,7 +486,11 @@
 
 <Popover width={236}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Line height & letter spacing')} active={open}>
+    <IconBtn
+      label={t('Line height & letter spacing')}
+      data-command="toolbar.text.Line height & letter spacing"
+      active={open}
+    >
       <Icon icon={UnfoldVertical} size={15} />
     </IconBtn>
   {/snippet}
@@ -450,6 +498,7 @@
     <div class="panel">
       <SliderRow
         label={t('Line height')}
+        command="toolbar.text.Line height"
         display={tx.lineHeight.toFixed(2)}
         value={tx.lineHeight}
         min={0.7}
@@ -459,6 +508,7 @@
       />
       <SliderRow
         label={t('Letter spacing')}
+        command="toolbar.text.Letter spacing"
         display="{(shown.letterSpacing ?? tx.letterSpacing).toFixed(3)}em"
         value={shown.letterSpacing ?? tx.letterSpacing}
         min={-0.05}
@@ -469,6 +519,7 @@
       <!-- PowerPoint's paragraph spacing, in points (2 px a point) -->
       <SliderRow
         label={t('Space before')}
+        command="toolbar.text.Space before"
         display="{Math.round((para.spaceBefore ?? 0) / 2)} pt"
         value={Math.round((para.spaceBefore ?? 0) / 2)}
         min={0}
@@ -478,6 +529,7 @@
       />
       <SliderRow
         label={t('Space after')}
+        command="toolbar.text.Space after"
         display="{Math.round((para.spaceAfter ?? 0) / 2)} pt"
         value={Math.round((para.spaceAfter ?? 0) / 2)}
         min={0}
@@ -490,6 +542,7 @@
 
 <IconBtn
   label={t('Uppercase')}
+  data-command="toolbar.text.Uppercase"
   active={uppercase}
   onclick={() => styleText(ids, { textTransform: uppercase ? 'none' : 'uppercase' })}
 >
@@ -497,6 +550,7 @@
 </IconBtn>
 <IconBtn
   label={t('Bulleted list')}
+  data-command="toolbar.text.Bulleted list"
   active={tx.listStyle === 'bullet'}
   onclick={() => set({ listStyle: tx.listStyle === 'bullet' ? 'none' : 'bullet' })}
 >
@@ -504,6 +558,7 @@
 </IconBtn>
 <IconBtn
   label={t('Numbered list')}
+  data-command="toolbar.text.Numbered list"
   active={tx.listStyle === 'number'}
   onclick={() => set({ listStyle: tx.listStyle === 'number' ? 'none' : 'number' })}
 >
@@ -512,7 +567,11 @@
 <!-- PowerPoint's Bullets and Numbering gallery -->
 <Popover width={248}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Bullets and numbering')} active={open}>
+    <IconBtn
+      label={t('Bullets and numbering')}
+      data-command="toolbar.text.Bullets and numbering"
+      active={open}
+    >
       <Icon icon={ChevronDown} size={13} />
     </IconBtn>
   {/snippet}
@@ -524,6 +583,7 @@
           <button
             type="button"
             data-bullet={b}
+            data-command="toolbar.text.Bullets and numbering"
             aria-pressed={tx.listStyle === 'bullet' && (tx.bulletChar ?? '•') === b}
             class="bullet {tx.listStyle === 'bullet' && (tx.bulletChar ?? '•') === b
               ? 'list-on'
@@ -538,6 +598,7 @@
           <button
             type="button"
             data-number-style={style}
+            data-command="toolbar.text.Bullets and numbering"
             aria-pressed={tx.listStyle === 'number' && (tx.numberStyle ?? 'arabicPeriod') === style}
             class="number-style {tx.listStyle === 'number' &&
             (tx.numberStyle ?? 'arabicPeriod') === style
@@ -555,6 +616,8 @@
             type="number"
             min="1"
             class="number-input"
+            data-command="toolbar.text.Bullets and numbering"
+            data-list-field="start"
             value={tx.numberStart ?? 1}
             onchange={(e) =>
               set({ numberStart: Math.max(1, Math.round(Number(e.currentTarget.value) || 1)) })}
@@ -566,6 +629,7 @@
           <span>{t('Color')}</span>
           <ColorPickerPopover
             label="Color"
+            command="toolbar.text.Bullets and numbering"
             value={tx.bulletColor ?? tx.color}
             onChange={(fill) => {
               if (typeof fill === 'string') set({ bulletColor: fill })
@@ -580,6 +644,8 @@
             max="400"
             step="5"
             class="number-input"
+            data-command="toolbar.text.Bullets and numbering"
+            data-list-field="size"
             value={tx.bulletSize ?? 100}
             onchange={(e) =>
               set({

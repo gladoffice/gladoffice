@@ -460,6 +460,7 @@ export default {
   'Zoom level': 'ज़ूम स्तर',
   'Fit width': 'चौड़ाई में फ़िट करें',
   'Could not load template': 'टेम्पलेट लोड नहीं हो सका',
+  Retry: 'फिर से कोशिश करें',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} इमेज डाउनलोड नहीं हो सकीं। कनेक्शन जाँचें और टेम्पलेट फिर से खोलें।',
   '{count} pages': '{count} पेज',

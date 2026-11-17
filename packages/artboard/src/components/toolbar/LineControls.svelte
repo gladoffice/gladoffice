@@ -76,6 +76,7 @@
   title={t('Line kind')}
   aria-label={t('Line kind')}
   data-line-kind
+  data-command="toolbar.line.Line kind"
   value={l.strokeKind ?? ''}
   onchange={(e) => {
     const value = e.currentTarget.value

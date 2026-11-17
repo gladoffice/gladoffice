@@ -6,7 +6,8 @@
     onChange,
     disabled = false,
   }: {
-    options: { value: T; label: string; title?: string }[]
+    /** `command`: the option's coverage id, as `data-command` (docs/testing/coverage.md) */
+    options: { value: T; label: string; title?: string; command?: string }[]
     value: T
     onChange: (v: T) => void
     disabled?: boolean
@@ -18,6 +19,7 @@
     <button
       type="button"
       title={o.title}
+      data-command={o.command}
       aria-pressed={value === o.value}
       {disabled}
       onclick={() => onChange(o.value)}
