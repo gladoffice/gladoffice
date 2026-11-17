@@ -18,7 +18,7 @@
   import { copiedSlides } from '../../store/slideClipboard'
   import { createImage } from '../../utils/factory'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
   import { layoutsOf, nextLayout } from '../../layouts/layouts'

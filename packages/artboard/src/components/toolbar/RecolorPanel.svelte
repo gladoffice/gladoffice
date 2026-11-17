@@ -17,7 +17,7 @@
   } from '../../utils/recolor'
   import { colorKey } from '../../utils/color'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
 
   // swatches stay put while open (keyed by the color they started as), so a

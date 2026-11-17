@@ -3,7 +3,7 @@
   import { ChevronDown, ChevronUp } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import { NOTES } from './paneSize'
   import Splitter from './Splitter.svelte'

@@ -25,7 +25,7 @@
   } from '../../icons/library'
   import { createIconImage, createQrImage, paintAccent } from '../../utils/generated'
   import { designScale, insertElements } from '../actions'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { FEATURED_ICONS } from './featuredIcons'
 
   const MAX_RESULTS = 120

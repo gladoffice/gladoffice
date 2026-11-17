@@ -3,7 +3,7 @@
   import { Play, Volume2 } from 'lucide'
   import type { MediaElement } from '../../types'
   import { t } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { mediaIsStill, mediaUi, players, showMedia } from '../../media/playing.svelte'
   import { canvasHost } from './host'
   import { clipSettings, isVideo } from '../../video/model'

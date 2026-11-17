@@ -3,7 +3,7 @@
   import { MessageSquare } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
 
   /**
    * Comments (docs/spec/editors.md): a badge where each comment sits, on the editing

@@ -3,7 +3,7 @@
   import { Eraser, Highlighter, PenLine, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import { HIGHLIGHTER_WIDTHS, PEN_COLORS, PEN_WIDTHS, READY_PENS, type Pen } from '../../utils/ink'
 

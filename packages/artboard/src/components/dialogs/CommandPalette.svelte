@@ -3,7 +3,7 @@
   import { Search, X } from 'lucide'
   import { platformShortcuts } from '@gladoffice/i18n'
   import { t, locale } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import { buildCommands, matchCommand, type Command } from './commands'
 

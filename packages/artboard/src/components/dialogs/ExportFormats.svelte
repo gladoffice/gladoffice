@@ -2,7 +2,7 @@
 <script lang="ts">
   import { t } from '../../i18n'
   import type { DocKind } from '../../types'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import { DEVELOPER, HTML_CAPTION, type Format, type FormatTile } from './export-formats'
 

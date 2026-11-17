@@ -15,7 +15,7 @@
   import { mayHoldTable } from '../../slides/paste-route'
   import { toast } from '../overlays.svelte'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import Switch from '../ui/Switch.svelte'
 

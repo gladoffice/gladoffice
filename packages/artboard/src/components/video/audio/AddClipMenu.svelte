@@ -23,7 +23,7 @@
   } from '../../../video/clips'
   import { CLIP_MAX_BYTES, videoLength } from '../../../video/model'
   import { toast } from '../../overlays.svelte'
-  import Icon from '../../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import {
     canRecordVoice,
     deniedMicrophone,

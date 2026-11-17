@@ -8,7 +8,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { linkTarget, normalizeLinkUrl } from '../../utils/links'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
 

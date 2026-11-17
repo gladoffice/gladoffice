@@ -5,7 +5,7 @@
   import { t } from '../../i18n'
   import { bulkPages, pageFields, parseCsv, toRecords } from '../../utils/bulk'
   import { toast } from '../overlays.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
 
