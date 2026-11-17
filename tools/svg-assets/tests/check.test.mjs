@@ -447,16 +447,44 @@ test('a drawing that spans less than 80 % of its box on both axes fails', () => 
   assert.ok(!make(1000).errors.some((e) => e.rule === 'padding'))
 })
 
-test('a long prop held in a hand warns', () => {
-  const sword = withMeta(
-    (m) => (m.bones['x-sword'] = { parent: 'hand-r', pivot: [540, 540], tip: [560, 800] }),
+test('a long prop held in a hand warns unless it points down in setup and the walk poses', () => {
+  const lance = withMeta(
+    (m) => (m.bones['x-sword'] = { parent: 'hand-r', pivot: [540, 540], tip: [800, 560] }),
   )
-  const r = checkAsset(sword, PERSON_FILE)
+  const r = checkAsset(lance, PERSON_FILE)
   assert.ok(r.warnings.some((w) => w.rule === 'held-prop' && w.message.includes('x-sword')))
+  const down = withMeta(
+    (m) => (m.bones['x-sword'] = { parent: 'hand-r', pivot: [540, 540], tip: [470, 800] }),
+  )
+  assert.ok(!checkAsset(down, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
   const knife = withMeta(
     (m) => (m.bones['x-knife'] = { parent: 'hand-r', pivot: [540, 540], tip: [545, 600] }),
   )
   assert.ok(!checkAsset(knife, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
+})
+
+test('shaded-game warns on a flat value spread and on no outline', () => {
+  const flat = [
+    { id: 'primary', color: '#808080', tones: { shade: '#707070' } },
+    { id: 'secondary', color: '#ADB7D6' },
+    { id: 'accent', color: '#E47869' },
+    { id: 'outline', color: '#183E37' },
+  ]
+  const body = `<rect x="20" y="20" width="960" height="960" fill="#808080" data-gladoffice-swatch="primary"/><circle cx="500" cy="500" r="40" fill="#707070" data-gladoffice-swatch="primary.shade"/><circle cx="300" cy="300" r="40" fill="#ADB7D6" data-gladoffice-swatch="secondary"/><circle cx="700" cy="700" r="40" fill="#E47869" data-gladoffice-swatch="accent"/>`
+  const r = checkAsset(
+    asset({
+      id: 'symbols-tile-shaded-game',
+      category: 'symbols',
+      style: 'shaded-game',
+      view: 'icon',
+      size: null,
+      swatches: flat,
+      body,
+    }),
+    'symbols-tile-shaded-game.svg',
+  )
+  assert.ok(r.warnings.some((w) => w.rule === 'value-spread' && w.message.includes('primary')))
+  assert.ok(r.warnings.some((w) => w.rule === 'shaded-outline'))
 })
 
 test('a character-large or character-small humanoid fills the box instead of 2 mm per unit', () => {

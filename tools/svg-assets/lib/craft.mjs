@@ -10,6 +10,8 @@ import { SWEEP, poseMatrices, poseValues } from './pose.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 import { descendants } from './xml.mjs'
 
+/** Shaded-game: the least L* between a material's lightest and darkest tone. */
+const VALUE_SPREAD = 30
 /** How far a foot's lowest point may sit from the ground (setup and contact poses). */
 const GROUND_SLACK = 3
 /** A limb drawn bent less than this (degrees) is straight, whichever way it bends. */
@@ -310,6 +312,29 @@ export function checkCraft({ m, shapes, error, warn }) {
       if (tone === 'light' && l <= base)
         warn('tone-ramp', `${s.id}.light (${colour}) is not lighter than ${s.id} (${s.color})`)
     }
+  }
+
+  // Shaded-game value spread and silhouette outline (A/B review, 2026-11-17): a material's
+  // lightest and darkest tones differ by at least VALUE_SPREAD L*, and the figure is outlined.
+  if (m.style === 'shaded-game') {
+    for (const s of Array.isArray(m.swatches) ? m.swatches : []) {
+      const tones = [s?.color, ...Object.values(s?.tones ?? {})].filter((c) =>
+        /^#[0-9a-f]{6}$/i.test(c ?? ''),
+      )
+      if (tones.length < 2 || s.id === 'outline') continue
+      const ls = tones.map(lightness)
+      const spread = Math.max(...ls) - Math.min(...ls)
+      if (spread < VALUE_SPREAD)
+        warn(
+          'value-spread',
+          `${s.id}'s tones span ${spread.toFixed(0)} L*; shaded-game needs at least ${VALUE_SPREAD} between the light and the shade of a material`,
+        )
+    }
+    if (!shapes.some((s) => s.stroked))
+      warn(
+        'shaded-outline',
+        'shaded-game draws a silhouette outline by default (the outline swatch, 4–8 units); this drawing has none',
+      )
   }
 
   // far-tone (C11): in a side view the far limbs are darker than the near ones.

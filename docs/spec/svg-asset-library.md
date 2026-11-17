@@ -192,7 +192,10 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   box; 6 for a busy scene), round caps and joins, all lines in the `outline` swatch; fill
   little or none: at most two flat fill swatches as colour patches behind the lines.
   Do: continuous confident lines, open ends, the same weight for big and small things.
-  Don't: two weights, hatching, a fill under every shape, gradients.
+  Don't: two weights, hatching, a fill under every shape, gradients. **Limb roots**
+  (Astra A/B, 2026-11-17): arms and legs start under the jacket's or the hem's outline
+  (the sleeve and trouser lines continue the body's contour); a limb root is never drawn
+  as a circle (it reads as a shoulder pad and closes a loop between the thighs).
 - **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14–18
   for the silhouette, 8–10 inside), round shapes, bright saturated fills, one flat shade
   tone, big expressive heads and eyes; characters 3–4.5 heads tall. Do: squash-friendly
@@ -202,8 +205,11 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   character in vector: base colours with `linearGradient` shading
   (`gradientUnits="userSpaceOnUse"`), highlight shapes (a lighter tone, `opacity`),
   core-shadow shapes (a darker tone) and a rim light on the edge away from the light
-  (light from the upper left), an optional dark outline (`outline` swatch, 4–8). Each
-  gradient stop names a swatch tone. Characters 5–7 heads tall, heroic; creatures with
+  (light from the upper left), a dark silhouette outline by default (`outline` swatch,
+  4–8; checker `shaded-outline` warns without one), and a clear value spread: a material's
+  lightest and darkest tones differ by at least 30 L* (`value-spread` warning; Astra A/B,
+  2026-11-17: low-contrast greyish metal blurred at 240 px). Each gradient stop names a
+  swatch tone. The package carries the style's golden asset to compare against. Characters 5–7 heads tall, heroic; creatures with
   readable silhouettes. Do: one light direction for every part, shading drawn per part so
   it rotates with the part, rim light on the far side. Don't: blur, filters, glows,
   radial gradients, more than three tones per material, shading that crosses a joint.
@@ -428,8 +434,16 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
 - **Held props** (P1 review, 2026-11-16: the knight's sword swung forward like a lance in
   the walk): a prop held in a hand (`x-` bone on `hand-l`/`hand-r`) turns with the arm in
   every motion. A long one (more than 1.5 forearms: a sword, a staff, a spear) on a walking
-  character is drawn sheathed or slung (its bone on `chest` or `hips`), or the asset ships
-  walk overrides that keep it pointing down; the checker warns (`held-prop`).
+  character is drawn sheathed or slung (its bone on `chest` or `hips`), **or** held in the
+  hand pointing down (both are fine; Astra A/B, 2026-11-17). The walk plays each key and
+  its mirror, so the swinging arm turns a held prop through about 65°: draw it angled
+  15–25° backward from straight down so it stays down through the whole swing (a pose
+  override cannot fix both halves: the mirror moves it to the other hand). The checker
+  warns (`held-prop`) when the prop points away from down (outside 45–135°) in the setup
+  pose or a shipped walk pose or its mirror.
+- **Limbs taper** (Astra A/B, 2026-11-17): wider at the root, narrower toward the hand and
+  foot, with a calf and a forearm shape; never equal-width tubes. The taper is inside the
+  segments; at each joint the two widths match (within 15 %). [review]
 - A creature that fits neither rig (a bird, a fish, a snake, a slime) uses `rig: "parts"`
   with its own bones and hints.
 
@@ -824,7 +838,8 @@ document opened from an asset (section 11):
 - `a posed preview stands on its lowest foot`
 - `a gradient-filled shape may have an outline stroke`
 - `a drawing that spans less than 80 % of its box on both axes fails`
-- `a long prop held in a hand warns`
+- `a long prop held in a hand warns unless it points down in setup and the walk poses`
+- `shaded-game warns on a flat value spread and on no outline`
 - `a move between subpaths draws nothing, and Z draws the closing edge`
 - `the joint-recipe references pass with no joint or held-prop problem`
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
