@@ -8,6 +8,7 @@
  * every function receives its runtime and state explicitly.
  */
 import { isDefaultFormat } from '@univerjs/core'
+import { TableManager } from '@univerjs/preset-sheets-table'
 import { formatForMeasure } from './numfmt-fix'
 import type {
   AddPivotOperation,
@@ -296,6 +297,26 @@ export function applyAiTableColumnDelete(
   })
 }
 
+/** Renames a live Univer table's columns from `from` (0-based in the table) on. */
+function renameLiveTableColumns(
+  runtime: UniverRuntime,
+  tableName: string,
+  from: number,
+  names: readonly string[],
+): void {
+  const workbook = runtime.univerAPI.getActiveWorkbook()
+  const info = workbook?.getTableInfoByName?.(tableName)
+  if (!workbook || !info) return
+  const table = runtime.univer
+    .__getInjector()
+    .get(TableManager)
+    .getTableById(workbook.getId(), info.id)
+  names.forEach((name, offset) => {
+    const column = table?.getTableColumnByIndex(from + offset)
+    if (column) column.fromJSON({ ...column.toJSON(), displayName: name })
+  })
+}
+
 export function applyAiTableColumnAdd(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
@@ -325,6 +346,14 @@ export function applyAiTableColumnAdd(
         .getRange(tableEntry.area.startRow, sheetCol + i)
         .setValue(newCols[insertTableCol - 1 + i] ?? '')
     }
+    // The live table draws its header from its own column names, which the inserted
+    // columns got generated (Column4): give them the requested names, as the save does.
+    renameLiveTableColumns(
+      runtime,
+      op.tableName,
+      insertTableCol - 1,
+      newCols.slice(insertTableCol - 1, insertTableCol - 1 + count),
+    )
     updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
       area: { ...tableEntry.area, endColumn: tableEntry.area.endColumn + count },
       columnNames: newCols,
