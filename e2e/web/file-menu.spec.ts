@@ -236,7 +236,7 @@ for (const width of [1280, 768, 390])
             expect(
               (await trigger.evaluate((el) => getComputedStyle(el).fontFamily)).replace(/"/g, ''),
             ).toBe(
-              'Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif',
+              'system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Helvetica Neue, Arial, sans-serif',
             )
             await expect(trigger).toHaveCSS('line-height', 'normal')
             await expect(trigger).toHaveCSS('padding', '5px 14px')
