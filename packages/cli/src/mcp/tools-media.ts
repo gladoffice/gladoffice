@@ -329,7 +329,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A WAV or FLAC file as the Audio editor AI sees it: rate, channels, length, and per track its id, clips, loudness (LUFS), peak, quiet stretches and sections (consecutive parts of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
+      'A WAV or FLAC file as the Audio editor AI sees it: rate, channels, length, and per track its id, clips, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
     positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
   },
   {

@@ -120,6 +120,27 @@ describe('audio command', () => {
     expect(codes).not.toContain('leading-silence')
   })
 
+  it('audio_apply inserts a built-in sound effect', async () => {
+    const path = voice(dir, 'sfx.wav')
+    const out = join(dir, 'with-sfx.wav')
+    const r = await call('audio_apply', {
+      file: path,
+      ops: [{ op: 'insertSound', sound: 'coin', at: 0.25 }],
+      out,
+    })
+    expect(r.isError, r.text).toBe(false)
+    const wav = readWav(readFileSync(out))
+    // longer by the sound, and the sound is heard in the first half second of silence
+    expect(wav.channels[0]!.length).toBeGreaterThan(3 * RATE)
+    expect(peak(wav.channels.map((c) => c.subarray(RATE / 4, RATE / 2)))).toBeGreaterThan(0.05)
+    const bad = await call('audio_apply', {
+      file: path,
+      ops: [{ op: 'insertSound', sound: 'koin' }],
+    })
+    expect(bad.isError).toBe(true)
+    expect(bad.text).toContain('coin')
+  })
+
   it('audio_render writes FLAC and MP3', async () => {
     const path = voice(dir, 'render.wav')
     const flac = join(dir, 'render.flac')

@@ -17,6 +17,8 @@ export default {
   recordingLevel: 'ระดับไมโครโฟน',
   addTrack: 'เพิ่มแทร็ก',
   importAudio: 'นำเข้าเสียง',
+  soundEffects: 'เอฟเฟกต์เสียง',
+  playSound: 'เล่น {name}',
   zoomIn: 'ซูมเข้า',
   zoomOut: 'ซูมออก',
   play: 'เล่น',
