@@ -1,0 +1,67 @@
+{
+  "title": "Convertir STL en GLB gratuit, sans envoi | GladOffice",
+  "description": "Transformez un maillage STL en GLB pour le web, la RA ou un moteur de jeu, sur votre appareil. Aperçu du modèle, tous les triangles gardés. Gratuit.",
+  "h1": "Convertir STL en GLB",
+  "lead": "Créez un GLB à partir d’un fichier d’impression 3D pour l’afficher dans des pages web, visualiseurs de réalité augmentée et moteurs de jeu.",
+  "app": "model",
+  "why": {
+    "h2": "Pourquoi convertir STL en GLB",
+    "text": "STL est conçu pour les imprimantes 3D. Les visualiseurs 3D web, la réalité augmentée sur téléphone et les moteurs de jeu chargent glTF, dont GLB est la forme en un seul fichier. La conversion permet de montrer une pièce imprimable sur une page web ou dans une scène."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre STL",
+      "text": "Appuyez sur **Ouvrir Modèle 3D** sur cette page, puis sélectionnez le fichier `.stl`, binaire ou texte. Faites-le pivoter et vérifiez les dimensions et le nombre de triangles indiqués dessous."
+    },
+    {
+      "title": "Enregistrez en GLB",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Modèle 3D glTF binaire (.glb)** dans Type de fichier, puis choisissez où l’enregistrer. L’onglet reste sur votre STL."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque triangle, aux mêmes coordonnées exactes."
+    },
+    {
+      "text": "Les normales qui indiquent l’orientation de chaque face."
+    },
+    {
+      "text": "Les couleurs, lorsqu’un STL binaire en contient, sous forme de couleurs de sommets."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les dimensions ne sont pas converties. Les nombres STL sont généralement en millimètres et glTF les lit en mètres : une pièce de 120 mm mesure donc 120 m dans le GLB. Appliquez une échelle de 0.001 dans le programme qui l’utilise."
+    },
+    {
+      "text": "Le GLB reçoit le matériau gris uni affiché par le visualiseur : gris clair, mat, visible des deux côtés."
+    },
+    {
+      "text": "Le STL entier devient un seul maillage. STL ne contient ni pièces ni noms à conserver."
+    },
+    {
+      "text": "Désactivez **Fil de fer** avant d’enregistrer : tant qu’il est activé, le GLB est écrit sous forme de lignes plutôt que de surfaces."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Corrigez l’échelle là où vous utilisez le GLB",
+      "paragraphs": [
+        "L’application Modèle 3D écrit les nombres tels quels. Dans un visualiseur web, une application de réalité augmentée ou un moteur de jeu, réglez l’échelle du modèle sur 0.001 si le STL était en millimètres, ou 0.01 s’il était en centimètres. La ligne des dimensions de l’application Modèle 3D affiche les nombres contenus dans le fichier, ce qui permet d’identifier le cas."
+      ]
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/stl",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Le GLB est-il plus petit que le STL ?",
+      "a": "Par rapport à un STL texte, oui : GLB stocke les nombres en binaire. Par rapport à un STL binaire, il est un peu plus gros, car il stocke une normale à chaque sommet d’un triangle, là où STL en stocke une par triangle."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "title": "Convertir CBZ en PDF gratuitement dans le navigateur | GladOffice",
+  "description": "Convertissez vos BD CBZ en PDF sur votre appareil, une page par image, dans l’ordre des noms. Gratuit, sans envoi ni compte. Étapes, limites et réponses.",
+  "h1": "Convertir CBZ en PDF",
+  "lead": "Transformez une BD CBZ en PDF avec une page par image, ouvrable dans tout lecteur PDF et imprimable.",
+  "app": "ebook",
+  "why": {
+    "h2": "Pourquoi convertir CBZ en PDF",
+    "text": "Les lecteurs de BD ouvrent le CBZ, mais la plupart des autres logiciels et de nombreuses tablettes ne le font pas. Un PDF s’ouvre dans tout navigateur ou lecteur PDF, et s’imprime ou se partage facilement."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre CBZ",
+      "text": "Appuyez sur **Ouvrir Livre numérique** sur cette page, puis choisissez le fichier `.cbz` ou déposez-le dans la fenêtre de GladOffice. Parcourez les pages pour vérifier leur ordre."
+    },
+    {
+      "title": "Enregistrez au format PDF",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Document PDF (.pdf)**."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Enregistrez le PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les images, à raison d’une par page PDF."
+    },
+    {
+      "text": "L’ordre des pages, triées par nom de fichier avec un tri numérique (`2` avant `10`)."
+    },
+    {
+      "text": "L’image entière : chaque image est ajustée et centrée sur la page, jamais recadrée."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Toutes les pages sont en A5 portrait. Les images d’autres proportions, comme les doubles pages, sont entourées d’espace blanc."
+    },
+    {
+      "text": "Les images sont redessinées en JPEG à environ 192 dpi pour une page A5, soit environ 1118 × 1588 pixels. Les très grands scans perdent donc des détails et les pages PNG perdent leur qualité sans perte."
+    },
+    {
+      "text": "Il n’y a pas de couche de texte : le PDF ne contient que des images et n’est donc pas recherchable."
+    },
+    {
+      "text": "Le titre du PDF est le nom du fichier ; `ComicInfo.xml` n’est pas lu."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi manque-t-il des pages ?",
+      "a": "Seules les images avec une extension en minuscules (`.jpg`, `.png`, `.webp`, etc.) sont utilisées : une page nommée `PAGE01.JPG` est ignorée. Renommez ces fichiers dans le ZIP et réessayez."
+    },
+    {
+      "q": "Puis-je convertir un CBR en PDF ?",
+      "a": "Non. Les BD CBR sont des archives RAR, et GladOffice ne lit pas le RAR."
+    },
+    {
+      "q": "Puis-je choisir la taille des pages ou la qualité des images ?",
+      "a": "Non. Les pages sont toujours en A5 et les images sont écrites en JPEG avec une qualité de 92."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-epub",
+    "convert/cbz-to-azw3",
+    "convert/jpg-to-pdf",
+    "formats/cbz",
+    "formats/pdf",
+    "apps/ebook"
+  ]
+}

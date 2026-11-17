@@ -1,0 +1,74 @@
+{
+  "title": "IPYNB를 PDF로 무료 변환, Jupyter나 LaTeX 없이 | GladOffice",
+  "description": "브라우저에서 Jupyter 노트북을 PDF로 저장하세요. 텍스트, 코드, 출력, PNG 또는 JPEG 차트를 A4 페이지에 담습니다. LaTeX, Python, 업로드가 필요 없습니다.",
+  "h1": "IPYNB를 PDF로 변환",
+  "lead": "Jupyter 노트북을 인쇄하거나 보낼 수 있는 PDF로 저장하세요. Jupyter, Python, LaTeX가 필요 없습니다.",
+  "app": "notebook",
+  "why": {
+    "h2": "노트북을 PDF로 변환하는 이유",
+    "text": "PDF는 어디서나 열리고 매번 동일하게 인쇄되므로 보고서, 과제, 부록에 적합합니다. Jupyter 자체 PDF 내보내기에는 보통 많은 컴퓨터에 설치되어 있지 않은 LaTeX가 필요합니다."
+  },
+  "steps": [
+    {
+      "title": "노트북 선택",
+      "text": "이 페이지에서 **노트북 열기**를 누른 뒤 `.ipynb` 파일을 선택하거나 GladOffice 창에 놓으세요."
+    },
+    {
+      "title": "PDF로 저장",
+      "text": "파일 › 다른 이름으로 저장…을 선택한 뒤 파일 형식 목록에서 **PDF 문서 (.pdf)**를 고르세요."
+    },
+    {
+      "title": "저장 위치 선택",
+      "text": "PDF 이름은 노트북 이름을 따르며 노트북의 파일 이름이 PDF 문서 제목이 됩니다."
+    }
+  ],
+  "kept": [
+    {
+      "text": "모든 셀을 순서대로 유지합니다. 코드 셀은 `In [n]:` 레이블을 유지합니다."
+    },
+    {
+      "text": "Markdown 셀의 텍스트."
+    },
+    {
+      "text": "고정폭 글꼴로 표시한 코드, 출력, 오류 추적 정보."
+    },
+    {
+      "text": "대부분의 Matplotlib 차트 같은 PNG 및 JPEG 출력 이미지."
+    },
+    {
+      "text": "Noto Sans와 JetBrains Mono의 선택 가능한 실제 텍스트 및 다른 문자 체계용 대체 글꼴."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdown 셀은 일반 텍스트가 되며 제목, 굵게, 목록, 표의 서식이 사라집니다."
+    },
+    {
+      "text": "코드에 색상을 적용하지 않습니다."
+    },
+    {
+      "text": "데이터 표 같은 HTML 출력은 표 눈금선 없이 텍스트가 됩니다."
+    },
+    {
+      "text": "SVG 및 GIF 출력과 Markdown 셀의 이미지는 제외합니다."
+    },
+    {
+      "text": "페이지는 A4입니다. 용지 크기나 여백을 선택할 수 없습니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "HTML 경로가 더 나을 때",
+      "paragraphs": [
+        "PDF는 노트북을 텍스트 위주로 배치합니다. 서식 있는 Markdown, 색상 있는 코드, 데이터 표가 필요하면 대신 [HTML](convert/ipynb-to-html)로 저장하세요. 그런 다음 브라우저에서 페이지를 열고 PDF로 인쇄하세요."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

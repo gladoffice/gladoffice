@@ -29,11 +29,13 @@ interface Props {
   page: PageEntry<'convert'>
 }
 const { lang, page } = Astro.props
-const { data } = pageIn(page, lang)
+const { data, translated } = pageIn(page, lang)
+/** the apps' names in the page's language, English on a fallback page (Languages) */
+const names = translated ? lang : 'en'
 const s = knowledgeStrings(lang)
 const { from: a, to: b } = MODEL.pair(page)
 const slug = data.app as AppSlug
-const name = APPS.nameOf(slug)
+const name = APPS.nameOf(slug, names)
 const from = page.id
 const url = (id: string) => absolute(pathOf(id, lang))
 const button = { href: APPS.newLink(slug), label: fill(s.openApp, { app: name }) }
@@ -41,15 +43,15 @@ const spell = (ext: string) => [ext, ...Object.entries(ALIASES).filter(([, to]) 
 const glance = [
   { label: s.glanceFrom, html: chips(spell(a), lang) },
   { label: s.glanceTo, html: chips([b], lang) },
-  { label: s.glanceApp, html: appLink(slug, lang, from) },
+  { label: s.glanceApp, html: appLink(slug, lang, from, names) },
   { label: s.glanceUploads, html: s.glanceUploadsNone },
 ]
 const faq = faqItems(data.faq, lang, from)
-const related = data.related.map((id) => relatedCard(id, lang, from))
+const related = data.related.map((id) => relatedCard(id, lang, from, names))
 const seeAlso = [`formats/${a}`, `formats/${b}`, `apps/${slug}`]
   // generated links: only to the pages that exist
   .filter((id) => !data.related.includes(id) && CONTENT.byId.has(id))
-  .map((id) => relatedCard(id, lang, from))
+  .map((id) => relatedCard(id, lang, from, names))
 const label = conversionName(page.key, lang)
 // the other conversions from the same source (Conversion diagrams)
 const siblings = MODEL.conversionsFrom(a).filter((p) => p.id !== page.id)

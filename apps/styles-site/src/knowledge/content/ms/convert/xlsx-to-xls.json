@@ -1,0 +1,63 @@
+{
+  "title": "Tukar XLSX kepada XLS percuma untuk Excel lama | GladOffice",
+  "description": "Simpan Excel sebagai Excel 97-2003 .xls untuk perisian lama yang tidak membaca .xlsx. Berjalan dalam pelayar melalui LibreOffice. Percuma, tanpa muat naik.",
+  "h1": "Tukar XLSX kepada XLS",
+  "lead": "Simpan buku kerja dalam format Excel 97–2003 lama untuk program dan sistem yang hanya menerima `.xls`. LibreOffice yang dibina untuk web menulis fail.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar XLSX kepada XLS",
+    "text": "Sesetengah program perakaunan lama, borang muat naik dan mesin masih hanya membaca `.xls` binari yang digunakan Excel sebelum 2007. Untuk kegunaan lain, kekalkan `.xlsx`: ia menyimpan lebih banyak baris dan ciri baharu."
+  },
+  "steps": [
+    {
+      "title": "Buka buku kerja anda",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.xlsx` pada tetingkap."
+    },
+    {
+      "title": "Pilih XLS dalam Simpan Sebagai",
+      "text": "Pilih Fail › Simpan Sebagai…. Dalam senarai **Simpan sebagai jenis**, pilih Buku Kerja Excel 97–2003 (.xls)."
+    },
+    {
+      "title": "Simpan fail",
+      "text": "Pilih tempat simpanan. Pada kali pertama, penukar dimuat turun (kira-kira 35 MB). Tab kemudian menggunakan `.xls`, dan Simpan terus menulis `.xls`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap helaian dengan nilai dan formulanya, dalam fail Excel 97 sebenar yang boleh dibuka semula."
+    },
+    {
+      "text": "Pemformatan sel, ditulis oleh LibreOffice ke format lama."
+    },
+    {
+      "text": "Fail `.xlsx` asal, yang tidak berubah."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Helaian `.xls` menyimpan paling banyak 65,536 baris dan 256 lajur, jadi data selepas itu tidak muat."
+    },
+    {
+      "text": "Fungsi yang ditambah dalam Excel 2007 dan kemudian, seperti tatasusunan dinamik, tidak berfungsi dalam versi Excel lama."
+    },
+    {
+      "text": "Sesetengah pemformatan mungkin berubah; dialog Simpan Sebagai menyatakan penukar dokumen menulis format ini."
+    },
+    {
+      "text": "Penukar belum menyenaraikan apa yang tidak dapat dibawa."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Mengapa XLS tiada dalam senarai Simpan Sebagai?",
+      "a": "Aplikasi menawarkan `.xls` hanya apabila penukar dokumen boleh menulisnya pada halaman ini. Ia bertanya kepada penukar ketika buku kerja dibuka, sehingga 5 saat."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "title": "OBJ do STL zdarma pro 3D tisk, bez nahrávání | GladOffice",
+  "description": "Převeďte OBJ na binární STL pro slicer na svém zařízení. Stěny se rozdělí na trojúhelníky, objekty se sloučí. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod OBJ na STL",
+  "lead": "Vytvořte tisknutelné STL z Wavefront OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Proč převádět OBJ na STL",
+    "text": "3D programy a skenery často exportují OBJ. STL je formát, který čte každý slicer pro 3D tiskárny, a binární STL je kompaktní a jednoduché."
+  },
+  "steps": [
+    {
+      "title": "Vyberte OBJ",
+      "text": "Na této stránce stiskněte **Otevřít 3D model** a vyberte soubor `.obj`. Soubor `.mtl` nepotřebujete: STL nemá materiály."
+    },
+    {
+      "title": "Zkontrolujte rozměry a trojúhelníky",
+      "text": "Řádek pod modelem ukazuje šířku, výšku a hloubku, které slicer čte jako milimetry, a počet trojúhelníků."
+    },
+    {
+      "title": "Uložte jako STL",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **3D model STL (.stl)** a místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny stěny rozdělené na trojúhelníky tam, kde měly více než tři vrcholy."
+    },
+    {
+      "text": "Souřadnice beze změny, každý objekt na svém místě."
+    },
+    {
+      "text": "Všechny objekty sloučené do jednoho binárního STL."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Názvy objektů a materiálů, texturové souřadnice a barvy vrcholů se vynechají: STL obsahuje jen trojúhelníky."
+    },
+    {
+      "text": "Normály pro hladké stínování se nahradí jednou plochou normálou pro každý trojúhelník. Tvar zůstane stejný."
+    },
+    {
+      "text": "Čáry a body v OBJ se vynechají."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jednotky",
+      "paragraphs": [
+        "OBJ ani STL neukládají jednotku. Čísla se přenesou beze změny a slicery je čtou jako milimetry. Model vytvořený v metrech nebo centimetrech přijde příliš malý; ve sliceru ho zvětšete 1 000krát nebo 10krát."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "Opravuje aplikace díry v síti?",
+      "a": "Ne. Převádí síť tak, jak je. Slicer oznámí otevřené hrany a obvykle je dokáže opravit."
+    }
+  ]
+}

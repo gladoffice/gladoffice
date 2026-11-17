@@ -4,6 +4,8 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bone, makeProject, rect } from '../../bones/testing'
+import { readSvgFile } from '../../io/svg-file'
+import { PERSON } from '../../library/testing'
 import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
@@ -169,5 +171,30 @@ describe('Bones panel', () => {
     // the target bone stays
     expect(editor.document.project.bones!.foot).toBeDefined()
     expect(view.queryByRole('button', { name: 'Flip bend of shin IK' })).toBeNull()
+  })
+
+  it('the Motion menu applies a motion at the playhead in one undo step', () => {
+    const { editor, view } = setup(readSvgFile(PERSON, 'person.svg').project)
+    expect(view.queryByRole('button', { name: 'Motion' })).not.toBeNull()
+    editor.playback.seek(250)
+    view.getByRole('button', { name: 'Motion' }).click()
+    flushSync()
+    const items = view.getAllByRole('menuitem').map((item) => item.textContent)
+    expect(items).toEqual(['Idle', 'Walk', 'Run', 'Wave', 'Sit', 'Jump', 'Talk'])
+    view.getByRole('menuitem', { name: 'Walk' }).click()
+    flushSync()
+    expect(view.queryByRole('menu')).toBeNull()
+    expect(editor.mode.mode).toBe('animate')
+    const times = editor.document.project.tracks.flatMap((track) =>
+      track.keyframes.map((k) => k.time),
+    )
+    expect(Math.min(...times)).toBe(250)
+    editor.document.undo()
+    expect(editor.document.project.tracks).toEqual([])
+  })
+
+  it('offers no Motion menu without a standard rig', () => {
+    const { view } = setup(leg())
+    expect(view.queryByRole('button', { name: 'Motion' })).toBeNull()
   })
 })

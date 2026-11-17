@@ -1,0 +1,65 @@
+{
+  "title": "Ubah komik CBZ ke AZW3 untuk Kindle tanpa unggahan | GladOffice",
+  "description": "Ubah komik dan manga CBZ ke AZW3 di browser, lalu salin ke Kindle melalui kabel. Satu halaman per gambar, sampul dipertahankan. Gratis, tanpa unggahan.",
+  "h1": "Ubah CBZ ke AZW3 untuk Kindle",
+  "lead": "Jadikan komik CBZ sebagai berkas AZW3 yang dibuka Kindle setelah Anda salin melalui kabel. Setiap gambar menjadi satu halaman.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa mengubah CBZ ke AZW3",
+    "text": "Perangkat Kindle tidak membuka komik CBZ, dan juga tidak membaca EPUB yang disalin melalui kabel. AZW3 adalah format Kindle yang bisa dibaca dari berkas yang disalin melalui kabel."
+  },
+  "steps": [
+    {
+      "title": "Pilih CBZ Anda",
+      "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.cbz`, atau jatuhkan ke jendela GladOffice."
+    },
+    {
+      "title": "Simpan sebagai AZW3",
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Buku Elektronik Kindle (.azw3)**."
+    },
+    {
+      "title": "Salin ke Kindle",
+      "text": "Hubungkan Kindle ke komputer melalui USB, lalu salin `.azw3` ke sana."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap gambar halaman, sesuai urutan nama berkas, satu per halaman."
+    },
+    {
+      "text": "Halaman JPEG, PNG, dan GIF apa adanya."
+    },
+    {
+      "text": "Halaman pertama sebagai sampul, ditandai sebagai sampul pada header."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman WebP, AVIF, dan BMP digambar ulang sebagai PNG, yang bisa membuatnya lebih besar daripada aslinya. Halaman yang tidak bisa digambar ulang dihilangkan."
+    },
+    {
+      "text": "AZW3 tidak ditandai sebagai komik bertata letak tetap: ditulis sebagai buku biasa dengan satu gambar per halaman."
+    },
+    {
+      "text": "Judulnya adalah nama berkas CBZ, dan daftar isi mencantumkan setiap halaman menurut nama berkasnya."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa ada halaman yang hilang?",
+      "a": "Hanya gambar dengan ekstensi huruf kecil yang dipakai. Halaman bernama `PAGE01.JPG` dilewati."
+    },
+    {
+      "q": "Bisakah saya mengonversi CBR untuk Kindle?",
+      "a": "Tidak. Komik CBR adalah arsip RAR, yang tidak dibaca GladOffice."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

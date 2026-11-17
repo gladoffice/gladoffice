@@ -1,0 +1,62 @@
+{
+  "title": "Convertir MSG a EML gratis conservando adjuntos | GladOffice",
+  "description": "Convierte Outlook MSG a EML estándar para Thunderbird, Apple Mail y otros programas. Conserva adjuntos e imágenes. Gratis, en tu navegador.",
+  "h1": "Convertir MSG a EML",
+  "lead": "Convierte un mensaje Outlook en un archivo de correo estándar que abra cualquier programa de correo. El mensaje se convierte con sus adjuntos.",
+  "app": "email",
+  "why": {
+    "h2": "Por qué convertir MSG a EML",
+    "text": "MSG es el formato binario propio de Outlook y pocos otros programas lo leen. EML es el estándar de Internet para un mensaje: lo abren Thunderbird, Apple Mail y muchas herramientas de archivo, y sigue siendo legible como texto."
+  },
+  "steps": [
+    {
+      "title": "Abre tu MSG",
+      "text": "Pulsa **Abrir Correo electrónico** en esta página y selecciona el archivo `.msg`. Se carga el lector Outlook y el mensaje se abre con sus cabeceras, cuerpo y adjuntos."
+    },
+    {
+      "title": "Guarda como EML",
+      "text": "Elige Archivo › Guardar como…, selecciona **Mensaje de correo electrónico (.eml)** y elige dónde guardarlo. El nuevo archivo conserva el nombre del MSG con `.eml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De, Para, Cc, Asunto y la fecha de envío."
+    },
+    {
+      "text": "El cuerpo de texto sin formato y el HTML como alternativas, tal como esperan los programas de correo."
+    },
+    {
+      "text": "Todos los adjuntos, byte por byte, con su nombre y tipo."
+    },
+    {
+      "text": "Las imágenes mostradas dentro del cuerpo HTML, enlazadas por su identificador de contenido."
+    },
+    {
+      "text": "Los correos adjuntos al mensaje, cada uno como `.eml` dentro del nuevo."
+    },
+    {
+      "text": "Las tildes y nombres no latinos, escritos en UTF-8 con cabeceras y nombres de archivo codificados según el estándar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Solo se escriben cinco cabeceras. No se conservan Cco, Reply-To, Message-ID ni el hilo de respuestas."
+    },
+    {
+      "text": "No se conservan datos exclusivos de Outlook como categorías, marcas y fechas de seguimiento."
+    },
+    {
+      "text": "Se pierde un cuerpo almacenado solo como RTF comprimido, porque Correo electrónico no lo lee."
+    },
+    {
+      "text": "La fecha se escribe en GMT."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

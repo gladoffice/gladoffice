@@ -1,0 +1,75 @@
+{
+  "title": "Convertir SVG en JPG gratuit, sur fond blanc | GladOffice",
+  "description": "Convertissez dessins et logos SVG en JPG sur votre appareil. Zones transparentes sur fond blanc, qualité au choix. Gratuit, sans compte ni envoi.",
+  "h1": "Convertir SVG en JPG",
+  "lead": "Transformez un SVG en JPG pour les formulaires, imprimeurs et programmes qui demandent un format photo classique. Le navigateur effectue le rendu du dessin.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir SVG en JPG",
+    "text": "Certains formulaires d’envoi, places de marché et services d’impression n’acceptent que le JPG. Un JPG n’a pas de transparence : le dessin reçoit donc un fond opaque, ce qui correspond souvent aux attentes de ces services."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le SVG",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.svg`. Il s’ouvre par défaut dans l’éditeur SVG vectoriel."
+    },
+    {
+      "title": "Passez à l’application Image",
+      "text": "Choisissez Fichier › Ouvrir avec › Image. Le dessin est rendu sous forme d’image."
+    },
+    {
+      "title": "Enregistrez en JPEG",
+      "text": "Choisissez Fichier › Enregistrer sous… puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte de dialogue **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez où l’enregistrer. Un simple Fichier › Enregistrer écrirait un PNG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L’aspect du dessin tel que votre navigateur le rend."
+    },
+    {
+      "text": "Les dimensions indiquées par la largeur et la hauteur du SVG, jusqu’à 4096 pixels sur le côté le plus long."
+    },
+    {
+      "text": "Les modifications ajoutées dans l’application Image, comme un calque de fond coloré."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les zones transparentes deviennent blanches."
+    },
+    {
+      "text": "Le JPG utilise une compression avec perte à toute qualité. Les contours nets des formes et du texte peuvent présenter de légères marques ; PNG les garde nets."
+    },
+    {
+      "text": "L’image est faite de pixels et devient floue à l’agrandissement."
+    },
+    {
+      "text": "Les polices et images liées à l’extérieur du SVG ne sont pas chargées."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Logos et dessins au trait",
+      "paragraphs": [
+        "JPEG est conçu pour les photos. Les aplats de couleur et les contours nets, courants dans les logos et icônes SVG, se compressent mieux et restent plus nets en PNG. Utilisez JPG seulement si le destinataire le demande ; sinon, voir [SVG en PNG](convert/svg-to-png)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je choisir un fond autre que blanc ?",
+      "a": "Oui. Ajoutez un **Nouveau calque**, placez-le sous le dessin, remplissez-le de votre couleur, puis enregistrez en JPEG."
+    },
+    {
+      "q": "Quelles seront les dimensions du JPG ?",
+      "a": "La largeur et la hauteur indiquées dans le SVG, jusqu’à 4096 pixels sur le côté le plus long. Image › Taille de l’image… permet de les modifier après l’ouverture du SVG, mais les pixels agrandis perdent leur netteté ; pour un grand JPG net, augmentez d’abord la largeur et la hauteur dans le SVG."
+    }
+  ],
+  "related": [
+    "convert/svg-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/svg",
+    "formats/jpg"
+  ]
+}

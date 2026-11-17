@@ -1,0 +1,67 @@
+{
+  "title": "Converti CSV in TSV gratis, da virgole a tabulazioni | GladOffice",
+  "description": "Converti CSV con virgole o punti e virgola in TSV nel browser. Campi tra virgolette interpretati, output UTF-8. Gratis, senza caricamenti o account.",
+  "h1": "Converti CSV in TSV",
+  "lead": "Crea una copia del CSV separata da tabulazioni, per strumenti che le richiedono o per dati pieni di virgole.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire CSV in TSV",
+    "text": "Le tabulazioni sono rare nei dati, quindi TSV richiede pochissime virgolette. È più facile da incollare in un foglio di calcolo, leggere in un terminale e caricare in database e script che dividono le righe sulle tabulazioni."
+  },
+  "steps": [
+    {
+      "title": "Apri il CSV",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… oppure trascina il file `.csv` nella finestra. Virgole, punti e virgola o tabulazioni vengono rilevati e i campi tra virgolette interpretati."
+    },
+    {
+      "title": "Controlla le colonne",
+      "text": "Verifica che ogni campo sia nella propria colonna. Una prima riga `sep=;` nel file imposta il delimitatore se il rilevamento è errato."
+    },
+    {
+      "title": "Esporta TSV",
+      "text": "Scegli File › Esporta TSV… e scegli dove salvare `<name>.tsv`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni riga e campo, nello stesso ordine."
+    },
+    {
+      "text": "Le virgole all'interno dei campi, che non richiedono più virgolette."
+    },
+    {
+      "text": "Il testo in qualsiasi set di caratteri, scritto in UTF-8 con indicatore dell'ordine dei byte."
+    },
+    {
+      "text": "Zeri iniziali e ID lunghi, letti come testo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il delimitatore diventa una tabulazione, sia che il CSV usasse virgole sia punti e virgola."
+    },
+    {
+      "text": "Un campo che contiene una tabulazione, una virgoletta o un'interruzione di riga resta tra virgolette, come in CSV; alcuni lettori TSV semplici non le prevedono."
+    },
+    {
+      "text": "Le righe terminano con interruzioni di riga Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso continuare a lavorare sul TSV dopo?",
+      "a": "Sì. Apri il file `.tsv`; il comando Salva scrive di nuovo TSV."
+    },
+    {
+      "q": "Quanto può essere grande il CSV da convertire?",
+      "a": "Fino a 1.048.576 righe all'apertura. Il testo esportato può raggiungere 64 milioni di caratteri."
+    }
+  ],
+  "related": [
+    "convert/tsv-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/csv",
+    "formats/tsv"
+  ]
+}

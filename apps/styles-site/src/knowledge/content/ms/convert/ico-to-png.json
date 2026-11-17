@@ -1,0 +1,56 @@
+{
+  "title": "Tukar ICO kepada PNG percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar ikon Windows atau favicon (ICO) kepada PNG dengan ketelusan pada peranti anda. Percuma, tanpa muat naik atau akaun. Saiz yang diperoleh dan langkahnya.",
+  "h1": "Tukar ICO kepada PNG",
+  "lead": "Dapatkan PNG daripada ikon Windows atau favicon laman web. Aplikasi Imej membuka `.ico` dan menyimpannya sebagai PNG dengan ketelusannya.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa menukar ICO kepada PNG",
+    "text": "Fail ICO mengandungi satu atau lebih imej kecil ikon, yang digunakan oleh Windows dan sebagai favicon laman web. Kebanyakan program imej, penyunting dokumen dan laman web menerima PNG, jadi anda memerlukan PNG untuk menggunakan semula ikon dalam dokumen atau reka bentuk."
+  },
+  "steps": [
+    {
+      "title": "Buka ikon",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.ico`."
+    },
+    {
+      "title": "Simpan ikon",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, kemudian pilih lokasi simpanan. Fail › Simpan biasa akan menulis ICO semula."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ketelusan: bahagian lut sinar di sekeliling ikon kekal lut sinar."
+    },
+    {
+      "text": "Piksel imej ikon yang dibuka oleh pelayar anda, tanpa kehilangan data."
+    },
+    {
+      "text": "Saiz pikselnya: PNG sebesar imej itu dalam ikon, bukan dibesarkan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG mengandungi satu imej. ICO dengan beberapa saiz (contohnya 16, 32 dan 256 piksel) hanya menghasilkan imej yang dipilih oleh pelayar anda untuk dinyahkod."
+    },
+    {
+      "text": "Untuk menghasilkan ICO semula kemudian, Simpan Sebagai **Ikon Windows (.ico)** menulis imej pada saiz 16, 32, 48 dan 256 px; ikon kecil dibesarkan untuk saiz yang lebih besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ikon kecil",
+      "paragraphs": [
+        "Banyak favicon hanya selebar 16 atau 32 piksel, dan PNG mempunyai saiz yang sama, terlalu kecil untuk cetakan atau butang besar. Imej › Saiz gambar… boleh membesarkannya, tetapi piksel yang dibesarkan kelihatan kabur atau berpetak; ikon sumber yang lebih besar memberikan hasil lebih baik."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/svg-to-png",
+    "convert/gif-to-png",
+    "formats/ico",
+    "formats/png",
+    "convert/png-to-ico"
+  ]
+}

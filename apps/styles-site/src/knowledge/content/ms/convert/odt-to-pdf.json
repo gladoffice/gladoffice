@@ -1,0 +1,74 @@
+{
+  "title": "Tukar ODT OpenDocument ke PDF percuma dalam talian | GladOffice",
+  "description": "Hasilkan PDF daripada dokumen .odt LibreOffice atau OpenOffice dalam pelayar tanpa memasang LibreOffice. Teks boleh dipilih, tanpa muat naik, percuma.",
+  "h1": "Tukar ODT ke PDF",
+  "lead": "Tukar fail OpenDocument Text menjadi PDF pada komputer tanpa LibreOffice.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa menukar ODT ke PDF",
+    "text": "Bukan semua orang mempunyai program yang membuka ODT, dan ODT boleh kelihatan berbeza dalam Word. PDF memaparkan halaman yang sama kepada setiap pembaca dan diterima oleh kebanyakan borang, portal serta pencetak."
+  },
+  "steps": [
+    {
+      "title": "Buka fail .odt",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih Fail › Buka…, atau lepaskan fail `.odt` pada tetingkap. Penukar dokumen, LibreOffice yang dibina untuk WebAssembly, membacanya; kali pertama ia memuat turun sekitar 35 MB."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Pilih Fail › Eksport PDF dan pilih tempat untuk menyimpan. PDF mengandungi halaman yang ditunjukkan oleh Paparan › Pratonton Halaman."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Saiz dan orientasi kertas setiap seksyen dalam satu fail."
+    },
+    {
+      "text": "Pengepala dan pengaki dengan nombor halamannya, termasuk halaman pertama dan genap yang berbeza."
+    },
+    {
+      "text": "Jadual, imej, bentuk, tera air dan warna halaman."
+    },
+    {
+      "text": "Teks boleh dipilih dan dicari serta pautan web boleh diklik."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman disusun oleh aplikasi Dokumen, bukan LibreOffice, jadi pemisah baris atau halaman mungkin berada di tempat berbeza berbanding LibreOffice Writer."
+    },
+    {
+      "text": "Ciri ODF tanpa padanan Word mungkin dipermudah semasa ODT dibaca."
+    },
+    {
+      "text": "Fon yang tiada pada peranti anda dilukis dengan fon serupa, yang dinamakan dalam notis selepas eksport."
+    },
+    {
+      "text": "Tiada penanda buku PDF dihasilkan daripada tajuk."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Fon dalam dokumen LibreOffice",
+      "paragraphs": [
+        "Dokumen LibreOffice sering menggunakan Liberation Sans, Liberation Serif atau Carlito. GladOffice menyertakan fon ini dan membenamkannya dalam PDF, jadi dokumen sedemikian mengekalkan lebar teksnya."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mengedit dokumen sebelum mengeksport?",
+      "a": "Ya. ODT dibuka sebagai dokumen boleh edit. Simpan menulis perubahan anda kembali ke ODT, dan Eksport PDF menggunakan apa yang anda lihat."
+    },
+    {
+      "q": "Bolehkah saya menggabungkan beberapa fail ODT dalam satu PDF?",
+      "a": "Ya. Dalam [aplikasi PDF](apps/pdf), pilih Laman Utama › Gabung fail dan tambah fail ODT; ia turut menerima DOCX, DOC dan RTF."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/odt-to-docx",
+    "formats/odt"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "title": "ICO na PNG zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte ikonu Windows či favicon (ICO) na PNG s průhledností na vlastním zařízení. Zdarma, bez nahrávání a účtu. Výsledná velikost, postup a odpovědi.",
+  "h1": "Převod ICO na PNG",
+  "lead": "Získejte PNG z ikony Windows nebo favicon webu. Aplikace Obrázek otevře `.ico` a uloží jej jako PNG s průhledností.",
+  "app": "image",
+  "why": {
+    "h2": "Proč převádět ICO na PNG",
+    "text": "ICO obsahuje jeden či více malých obrázků ikony pro Windows a webové favicony. Většina obrazových programů, editorů dokumentů a webů přijímá PNG, takže pro další použití ikony v dokumentu či návrhu potřebujete PNG."
+  },
+  "steps": [
+    {
+      "title": "Otevřete ikonu",
+      "text": "Stiskněte **Otevřít Obrázek** na této stránce, zvolte Soubor › Otevřít… a vyberte `.ico`."
+    },
+    {
+      "title": "Uložte soubor",
+      "text": "Zvolte Soubor › Uložit jako…, v **Uložit jako typ** vyberte **Obrázek PNG (.png)** a místo uložení. Samotné Soubor › Uložit by znovu zapsalo ICO."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Průhlednost: průhledné části kolem ikony zůstanou průhledné."
+    },
+    {
+      "text": "Pixely obrázku ikony otevřeného prohlížečem, beze ztráty."
+    },
+    {
+      "text": "Pixelové rozměry: PNG má velikost daného obrázku v ikoně, nezvětšuje se."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG obsahuje jeden obrázek. ICO s více velikostmi, například 16, 32 a 256 pixelů, poskytne jen tu, kterou prohlížeč zvolí k dekódování."
+    },
+    {
+      "text": "Pro pozdější tvorbu ICO volba Uložit jako **Ikona Windows (.ico)** zapíše obrázek při 16, 32, 48 a 256 px; malá ikona se pro větší rozměry zvětší."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Malé ikony",
+      "paragraphs": [
+        "Mnoho faviconů má šířku jen 16 či 32 pixelů a PNG stejnou, což je málo pro tisk či velká tlačítka. Obrázek › Velikost obrázku jej zvětší, ale pixely pak působí neostře či kostičkovaně; větší zdrojová ikona dá lepší výsledek."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/svg-to-png",
+    "convert/gif-to-png",
+    "formats/ico",
+    "formats/png",
+    "convert/png-to-ico"
+  ]
+}

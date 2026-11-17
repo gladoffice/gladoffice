@@ -1,0 +1,76 @@
+{
+  "title": "Đổi MIDI sang ký âm ABC miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển MIDI thành ký âm ABC. Nốt được căn theo lưới móc kép, mọi nốt bị dịch được báo cáo. Miễn phí, không tải lên.",
+  "h1": "Đổi MIDI sang ABC",
+  "lead": "Chuyển nốt MIDI thành ký âm ABC, bản nhạc văn bản thuần để đọc, sửa và chia sẻ. Quá trình báo mọi nốt phải dịch chuyển.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi MIDI sang ABC",
+    "text": "MIDI chỉ phần mềm đọc được. ABC ghi cùng giai điệu thành chữ với trường độ, ô nhịp và giọng để bạn đọc, sửa tay, đăng nơi chia sẻ nhạc."
+  },
+  "steps": [
+    {
+      "title": "Mở MIDI",
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Nốt hiện trên khuông, mỗi rãnh và kênh một khuông."
+    },
+    {
+      "title": "Chỉnh lại",
+      "text": "Đọc **Báo cáo chuyển đổi**. Đặt giọng trong **Cài đặt bài hát** nếu tệp chưa có, sửa nốt trên khuông."
+    },
+    {
+      "title": "Xuất ABC",
+      "text": "Chọn Tệp › Xuất › ABC…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi cao độ. Bộ nhập không đổi cao độ hoặc thêm nốt."
+    },
+    {
+      "text": "Sự kiện tốc độ, số chỉ nhịp, hóa biểu và thay đổi trong bản nhạc."
+    },
+    {
+      "text": "Mỗi rãnh thành bè ABC có tên và dòng `%%MIDI program` chỉ nhạc cụ."
+    },
+    {
+      "text": "Hợp âm khi nốt cùng bắt đầu, kết thúc; nốt chồng khác thành bè phủ (`&`)."
+    },
+    {
+      "text": "Bàn đạp ngân thành dấu `!ped!` và `!ped-up!`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mỗi phách được căn thành nốt móc kép hoặc chùm ba móc kép, tùy cách khớp hơn. Nốt dịch quá một nốt móc ba được đánh dấu trong báo cáo."
+    },
+    {
+      "text": "Mất lực nhấn nốt: ABC không có trường biểu thị từng nốt chơi mạnh đến đâu."
+    },
+    {
+      "text": "Tệp không có hóa biểu được ghi `K:C`, nốt được viết theo giọng."
+    },
+    {
+      "text": "Trống bass, snare và hi-hat trên kênh trống được ghi thành bè trống ở `%%MIDI channel 10`; trống khác không nhập."
+    },
+    {
+      "text": "Đổi chương trình sau nốt đầu rãnh, bộ điều khiển khác và uốn cao độ bị bỏ, có báo cáo."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao ABC phức tạp hơn giai điệu tôi chơi?",
+      "a": "Nốt chơi thật hiếm kéo dài đúng một nốt đen hoặc móc đơn. Bộ nhập căn theo lưới móc kép rồi viết dấu nối, dấu lặng khi cần. Sửa nhịp trên khuông trước khi xuất để kết quả gọn hơn."
+    },
+    {
+      "q": "Đoạn lặp có thành dấu lặp không?",
+      "a": "Không. MIDI phát toàn bộ nên ABC viết đầy đủ mọi lượt. Bạn có thể thêm dấu lặp trong trình chỉnh sửa trước khi xuất."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

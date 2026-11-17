@@ -1,0 +1,68 @@
+{
+  "title": "Converta slides PowerPoint em PNG grátis, até 3x | GladOffice",
+  "description": "Salve slides PowerPoint PPTX como PNG no navegador, a 1x, 2x ou 3x, com fundo transparente se quiser. Grátis, sem envio nem conta.",
+  "h1": "Converta slides PowerPoint em PNG",
+  "lead": "Salve um ou todos os slides de uma apresentação como PNGs nítidos.",
+  "app": "slides",
+  "why": {
+    "h2": "Por que salvar slides como PNG",
+    "text": "Um PNG de slide entra em documento, site, conversa ou publicação social onde uma apresentação não cabe. PNG é sem perdas, então texto, linhas e gráficos continuam nítidos, e ele pode manter transparência."
+  },
+  "steps": [
+    {
+      "title": "Abra sua apresentação e vá a um slide",
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione a apresentação. Clique no slide desejado na faixa de slides."
+    },
+    {
+      "title": "Escolha PNG e o tamanho",
+      "text": "Escolha Arquivo › Exportar design e selecione **PNG**. Defina Qualidade como 1x, 2x ou 3x, Páginas como **Página atual** ou **Todas**, e marque **Fundo transparente** se precisar."
+    },
+    {
+      "title": "Exporte",
+      "text": "Pressione **Exportar**. Um slide gera um `.png`; todos geram um ZIP de imagens `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada pixel do slide como o editor o desenha, sem perda de compressão."
+    },
+    {
+      "text": "As proporções do slide. Um slide 16:9 tem 1920 × 1080 px a 1x, 3840 × 2160 a 2x e 5760 × 3240 a 3x."
+    },
+    {
+      "text": "Com **Fundo transparente**, o fundo do slide é omitido, e só o conteúdo é desenhado."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG é uma imagem plana: o texto deixa de ser editável ou selecionável."
+    },
+    {
+      "text": "Com **Todas**, os slides vêm em um ZIP, `deck-png.zip`, contendo `deck-01.png`, `deck-02.png` e assim por diante."
+    },
+    {
+      "text": "Animações mostram o estado final, e vídeos mostram um quadro estático."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Copie um slide em vez de salvar",
+      "paragraphs": [
+        "Com PNG ou JPG selecionado, a caixa de diálogo Exportar também tem **Copiar esta página como imagem**. Ela coloca o slide atual na área de transferência, para colar em outro app sem salvar arquivo."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-jpg",
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-mp4",
+    "convert/png-to-jpg",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Minhas fontes ficarão corretas na imagem?",
+      "a": "Sim, para fontes disponíveis no app: a exportação transfere para a imagem as partes de fontes necessárias ao slide. Fontes ausentes são renderizadas com uma semelhante, como no editor."
+    }
+  ]
+}

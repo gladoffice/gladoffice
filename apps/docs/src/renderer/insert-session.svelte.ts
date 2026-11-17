@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { onMount, untrack } from 'svelte'
+import { untrack } from 'svelte'
 import type { Editor } from '@tiptap/core'
 import type { Lang } from '@gladoffice/i18n'
-import {
-  getActiveSubEditor,
-  subscribeSubEditorState,
-} from '@gladoffice/docs-core/editor/active-editor'
+import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
+import { createEditorSession } from './format-dialog-session.svelte'
 export interface InsertDialogProps {
   editor: Editor
   lang: Lang
@@ -26,59 +24,28 @@ export function createInsertSession(
   const documentKey = untrack(key)
   let baseline = target.state
   let ownerDoc = owner.state.doc
-  let revision = $state(0)
-  let disposed = false
-  function valid() {
-    return (
-      !disposed &&
-      canEdit() &&
-      main() === owner &&
+  const session = createEditorSession({
+    main,
+    canEdit,
+    owner,
+    target,
+    followsActive: !mainOnly,
+    unchanged: () =>
       key() === documentKey &&
-      !owner.isDestroyed &&
-      owner.isEditable &&
-      !target.isDestroyed &&
-      target.isEditable &&
-      (mainOnly || (getActiveSubEditor() ?? owner) === target) &&
       owner.state.doc === ownerDoc &&
       target.state.doc === baseline.doc &&
-      target.state.selection.eq(baseline.selection)
-    )
-  }
-  const writable = $derived.by(() => {
-    void revision
-    return valid()
-  })
-  onMount(() => {
-    const refresh = () => {
-      revision++
-    }
-    const editors = new Set([owner, target])
-    for (const editor of editors) {
-      editor.on('transaction', refresh)
-      editor.on('update', refresh)
-      editor.on('destroy', refresh)
-    }
-    const unsubscribe = subscribeSubEditorState(refresh)
-    return () => {
-      disposed = true
-      unsubscribe()
-      for (const editor of editors) {
-        editor.off('transaction', refresh)
-        editor.off('update', refresh)
-        editor.off('destroy', refresh)
-      }
-    }
+      target.state.selection.eq(baseline.selection),
   })
   return {
     target,
-    valid,
+    valid: session.valid,
     acceptOwnChange() {
       baseline = target.state
       ownerDoc = owner.state.doc
-      revision++
+      session.refresh()
     },
     get writable() {
-      return writable
+      return session.writable
     },
   }
 }

@@ -4,7 +4,12 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { musicLibraryOut, writeMusicLibrary, writeSvgSamples } from '../config/music-library'
+import {
+  musicLibraryOut,
+  writeMusicLibrary,
+  writeSvgLibrary,
+  writeSvgSamples,
+} from '../config/music-library'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   allowSiteFetch,
@@ -63,6 +68,45 @@ describe('template site build', () => {
     // no samples yet: no folder
     const none = join(root, 'dist', 'templates', 'svg')
     expect(writeSvgSamples(join(root, 'missing'), none)).toBe(0)
+    expect(() => readdirSync(none)).toThrow()
+  })
+
+  it('writes the svg library beside the svg samples', () => {
+    // docs/spec/svg-asset-library.md, 14: the whole folder into the template files' svg/library/
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-svg-library-'))
+    const library = join(root, 'library')
+    mkdirSync(join(library, 'files', 'thumbs'), { recursive: true })
+    mkdirSync(join(library, 'translations'))
+    writeFileSync(join(library, 'index.json'), '{}')
+    writeFileSync(join(library, 'files', 'objects-a-flat-cut.svg'), '<svg/>')
+    writeFileSync(join(library, 'files', 'thumbs', 'objects-a-flat-cut.webp'), 'RIFF')
+    writeFileSync(join(library, 'translations', 'pending.json'), '{}')
+    const samples = join(root, 'samples')
+    mkdirSync(samples)
+    writeFileSync(join(samples, 'svg-ball.svg'), '<svg/>')
+    for (const svg of [join(root, 'dist-tmpl', 'svg'), join(root, 'dist', 'templates', 'svg')]) {
+      // the samples first, as a build writes them, then the library inside their folder
+      writeSvgSamples(samples, svg)
+      const out = join(svg, 'library')
+      expect(writeSvgLibrary(library, out)).toBe(4)
+      expect(readdirSync(svg, { recursive: true }).map(String).sort()).toEqual([
+        'library',
+        'library/files',
+        'library/files/objects-a-flat-cut.svg',
+        'library/files/thumbs',
+        'library/files/thumbs/objects-a-flat-cut.webp',
+        'library/index.json',
+        'library/translations',
+        'library/translations/pending.json',
+        'svg-ball.svg',
+      ])
+    }
+    // a build without the pack: no folder and no error, also when the folder is empty
+    const none = join(root, 'dist', 'templates', 'svg', 'library')
+    expect(writeSvgLibrary(join(root, 'missing'), none)).toBe(0)
+    expect(() => readdirSync(none)).toThrow()
+    mkdirSync(join(root, 'empty'))
+    expect(writeSvgLibrary(join(root, 'empty'), none)).toBe(0)
     expect(() => readdirSync(none)).toThrow()
   })
 

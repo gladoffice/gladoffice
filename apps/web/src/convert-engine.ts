@@ -6,6 +6,7 @@
  */
 import type { EditorKind, OfficeFile } from '@gladoffice/platform'
 import type { ConversionTarget } from '@gladoffice/platform/conversions'
+import type { ExportOptionGroup, ExportSettings } from '@gladoffice/platform/export-settings'
 
 export interface ConvertJob {
   file: File
@@ -26,6 +27,8 @@ export interface ConvertSettings {
   pdf?: { pageSize: 'fit' | 'a4' | 'letter'; margin: number }
   /** kbit/s, Audio's MP3 and Ogg */
   bitrate?: number
+  /** Settings: a former dialog export's chosen values, per option group (10.7) */
+  export?: Partial<Record<ExportOptionGroup, ExportSettings>>
 }
 
 export interface ConvertedFile {
@@ -42,6 +45,8 @@ export interface ConvertEngine {
       signal?: AbortSignal
       settings?: ConvertSettings
       progress?: (current: number, total: number, name: string) => void
+      /** the running file's export progress (pages or frames), when it reports one */
+      fileProgress?: (done: number, total?: number) => void
     },
   ): Promise<{
     files: ConvertedFile[]

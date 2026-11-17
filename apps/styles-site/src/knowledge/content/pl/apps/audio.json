@@ -1,0 +1,125 @@
+{
+  "title": "Darmowy edytor audio online i offline | GladOffice",
+  "description": "Wycinaj, przycinaj, nagrywaj, oczyszczaj i miksuj. Otwórz MP3, WAV, M4A, FLAC, OGG; zapisz MP3, WAV, FLAC, M4A, Ogg Opus. W przeglądarce, bez wysyłania.",
+  "h1": "Edytuj, nagrywaj i konwertuj dźwięk w przeglądarce",
+  "lead": "Wycinaj i przycinaj nagrania, usuwaj szum, wyrównuj głośność, miksuj ścieżki i zapisuj jako MP3, WAV, FLAC, M4A lub Ogg Opus.",
+  "fan": [
+    "wav",
+    "flac",
+    "mp3",
+    "m4a",
+    "ogg"
+  ],
+  "glance": [
+    {
+      "label": "Otwiera dźwięk z wideo",
+      "text": "Dźwięk pliku `mp4`, `webm`, `mov` lub `m4v` przez Plik › Otwórz w edytorze › Audio"
+    },
+    {
+      "label": "Nowy dokument",
+      "text": "Puste stereo 48 kHz, zapisywane jako WAV"
+    },
+    {
+      "label": "Wczytywane przy użyciu",
+      "text": "Kodery MP3, FLAC, M4A i Ogg są wczytywane dopiero podczas zapisu w danym formacie"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Wycinanie, kopiowanie, wklejanie i przycinanie",
+      "text": "Przeciągnij po ścieżce, aby zaznaczyć przedział czasu. Polecenia Wytnij, Kopiuj, Wklej, Usuń, Przytnij (zostaw tylko zaznaczenie), Podziel (w miejscu kursora) i Cisza działają na tym zaznaczeniu, a każdą zmianę można cofnąć."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Przebieg fali z powiększeniem",
+      "text": "Każda ścieżka pokazuje przebieg fali pod linijką czasu. Powiększaj, pomniejszaj, przewijaj oraz odtwarzaj, wstrzymuj lub zapętlaj zaznaczenie z paska sterowania odtwarzaniem."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Efekty z odsłuchem",
+      "text": "Wzmocnienie, Normalizuj, Wejście, Wyjście, EQ z pięcioma pasmami i Odwróć działają na zaznaczeniu lub całej ścieżce. Każdy efekt ma przycisk Podgląd i stanowi jeden krok cofania."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Dopasowanie głośności",
+      "text": "Doprowadź nagranie do docelowej głośności w LUFS, od -36 do -6, mierzonej z bramkowaniem ITU-R BS.1770. Domyślny cel to -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Redukcja szumów",
+      "text": "Zaznacz fragment, w którym słychać tylko szum tła, pobierz z niego profil szumu, a następnie zredukuj ten szum w całym nagraniu o 6 do 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, wysokość dźwięku i cisza",
+      "text": "Zmieniaj prędkość od 50 do 200 procent bez zmiany wysokości, przesuwaj wysokość o maksymalnie 12 półtonów w obu kierunkach i usuwaj ciche fragmenty dłuższe niż ustawiony czas."
+    },
+    {
+      "glyph": "mic",
+      "title": "Nagrywanie z mikrofonu",
+      "text": "Nagrywaj dodaje nową ścieżkę w miejscu kursora i pokazuje miernik poziomu podczas nagrywania. Przeglądarka prosi o dostęp do mikrofonu dopiero po naciśnięciu Nagrywaj."
+    },
+    {
+      "glyph": "layers",
+      "title": "Ścieżki i automatyczne ściszanie",
+      "text": "Dodawaj ścieżki, importuj dźwięk na ścieżkę i ustawiaj jej głośność, wyciszenie oraz solo. Automatyczne ściszanie obniża głośność innych ścieżek, gdy słychać ścieżkę głosową; możesz ustawić jego wielkość oraz czas narastania i zanikania."
+    },
+    {
+      "glyph": "combine",
+      "title": "Łączenie plików",
+      "text": "Połącz dodaje kolejny plik dźwiękowy na końcu ścieżki. Plik o innej częstotliwości próbkowania jest przepróbkowywany do częstotliwości dokumentu."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Konwersja między formatami",
+      "text": "Otwórz plik i wybierz Plik › Zapisz jako…, aby zapisać go jako WAV, FLAC, MP3, M4A lub Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zapisywanie i eksport",
+      "list": [
+        {
+          "text": "**WAV**: nieskompresowany PCM, 16- lub 24-bitowy, wszystkie kanały i częstotliwość próbkowania dokumentu."
+        },
+        {
+          "text": "**FLAC**: bezstratny, 16-bitowy lub 24-bitowy, gdy plik pochodzi z 24-bitowego lub zmiennoprzecinkowego WAV."
+        },
+        {
+          "text": "**MP3**: stereo, stałe 192 kbit/s, przy 32, 44.1 lub 48 kHz."
+        },
+        {
+          "text": "**M4A**: AAC-LC przy 192 kbit/s, mono lub stereo, przy 44.1 lub 48 kHz."
+        },
+        {
+          "text": "MP3 i M4A o innej częstotliwości próbkowania są przepróbkowywane do 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus**: stereo przy 160 kbit/s i 48 kHz."
+        },
+        {
+          "text": "Żaden format nie otrzymuje tytułu, wykonawcy, albumu ani okładki: aplikacja zapisuje tylko dźwięk. Plik otwarty i zapisany bez zmian jest zapisywany niezmieniony, wraz ze znacznikami."
+        }
+      ]
+    },
+    {
+      "h2": "Obsługa w przeglądarkach",
+      "paragraphs": [
+        "Aplikacja Audio otwiera plik dekoderem przeglądarki, z wyjątkiem WAV, który odczytuje samodzielnie. Jeśli przeglądarka nie może zdekodować pliku, pojawia się komunikat „Ta przeglądarka nie może zdekodować pliku” z nazwą pliku.",
+        "M4A i Ogg Opus są zapisywane koderem audio WebCodecs przeglądarki. Jeśli formatu nie można zapisać, np. M4A w Firefox, nie ma go na liście Zapisz jako; WAV, FLAC i MP3 pozostają dostępne."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Co się dzieje, gdy zapisuję plik, którego aplikacja nie może zapisać w pierwotnym formacie?",
+      "a": "Plik AAC lub format, którego przeglądarka nie umie kodować, staje się plikiem WAV o tej samej nazwie. Karta pokazuje go jako niezapisany, a oryginał nie jest zmieniany."
+    }
+  ],
+  "related": [
+    "apps/music",
+    "apps/video",
+    "apps/movie"
+  ]
+}

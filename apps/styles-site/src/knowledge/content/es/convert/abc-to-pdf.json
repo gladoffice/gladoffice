@@ -1,0 +1,92 @@
+{
+  "title": "Convierte ABC a partitura PDF gratis | GladOffice",
+  "description": "Imprime ABC como partitura PDF con acordes, letras y repeticiones, en páginas A4 o Carta desde tu navegador. Gratis, sin subir archivos.",
+  "h1": "Convierte ABC a PDF",
+  "lead": "Convierte notación ABC en partitura imprimible. GladOffice lee la melodía, la compone en pentagramas y escribe páginas PDF vectoriales.",
+  "app": "music",
+  "why": {
+    "h2": "Por qué convertir ABC a PDF",
+    "text": "ABC se escribe y comparte rápido, pero la mayoría de los músicos lee pentagramas. PDF se imprime igual en todas partes y se abre en cualquier móvil o tableta."
+  },
+  "steps": [
+    {
+      "title": "Abre el ABC",
+      "text": "Pulsa **Abrir Música y partituras** en esta página, elige Archivo › Abrir… y selecciona el `.abc`. Se abre la primera melodía."
+    },
+    {
+      "title": "Revisa la partitura",
+      "text": "Lee el **Informe de conversión** para ver omisiones y corrige notas, título o compositor si hace falta."
+    },
+    {
+      "title": "Exporta PDF",
+      "text": "Elige Archivo › Exportar › Partitura en PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Notas, acordes entre corchetes, ligaduras de prolongación y expresión, tresillos y otros grupos irregulares y notas de adorno."
+    },
+    {
+      "text": "Signos de repetición y primera y segunda casilla, impresos como están escritos, y segno, coda, D.C., D.S. y Fine."
+    },
+    {
+      "text": "Símbolos como `\"Am\"` sobre el pentagrama y letras de `w:` debajo, con varias estrofas."
+    },
+    {
+      "text": "Dinámicas, reguladores, staccato, acentos, calderones, trinos, mordentes y grupetos."
+    },
+    {
+      "text": "Título de `T:` y compositor de `C:`, arriba de la página 1."
+    },
+    {
+      "text": "Cada voz `V:` en su pentagrama, con nombre de `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Solo se imprime la primera melodía si hay varias."
+    },
+    {
+      "text": "Un modo como re dórico o sol mixolidio se muestra con la armadura de la tonalidad mayor o menor equivalente. Las notas no cambian."
+    },
+    {
+      "text": "Las partes de `P:` se imprimen en orden escrito, cada una con su nombre en un recuadro. El orden de cabecera, como `AABB`, se usa para reproducir, no para imprimir."
+    },
+    {
+      "text": "Se ignoran directivas de formato (`%%…`), palabras de clave y saltos de línea. La aplicación distribuye la música según las anchuras naturales de los compases."
+    },
+    {
+      "text": "No se imprimen campos como `O:`, `R:` y `N:`. Se descartan digitaciones, adornos roll (`~`) e indicaciones de arco. El informe enumera ambos grupos."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tamaño de página y pentagrama",
+      "paragraphs": [
+        "Las páginas son A4, o Carta donde lo use la región del navegador, con márgenes de 15 mm y número al pie. Un sistema nunca se divide entre páginas.",
+        "Una melodía de uno o dos pentagramas usa un tamaño de unos 5.3 mm, adecuado para atril. Las partituras con más voces usan unos 3.7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mi archivo es una colección. ¿Puedo imprimir todas las melodías?",
+      "a": "La aplicación solo abre la primera. Pon cada melodía en su archivo, exporta un PDF de cada una y únelos con una herramienta para combinar PDF."
+    },
+    {
+      "q": "¿Puedo añadir acompañamiento de acordes a la impresión?",
+      "a": "Sí. Añade Colchón armónico o Línea de bajo en **Pistas**. Toca según los acordes y se imprime en tinta más clara mientras Archivo › Exportar › **Las partituras exportadas incluyen el acompañamiento** esté marcado. Desmárcalo para imprimir solo la melodía."
+    },
+    {
+      "q": "¿Se puede buscar texto en el PDF?",
+      "a": "Título, compositor, nombres de pentagramas y otras palabras son texto real que puedes buscar y copiar. Los símbolos musicales son formas vectoriales, así que no necesita fuente musical."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

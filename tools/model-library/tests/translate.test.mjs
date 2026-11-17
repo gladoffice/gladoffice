@@ -2,10 +2,12 @@
 // The model library's translation tool (docs/spec/scene3d.md, Model library): batches,
 // merging finished batches, and the check.
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   checkProblems,
   entryProblems,
@@ -14,10 +16,16 @@ import {
   mergeBatch,
   mergeFrom,
   readSamples,
+  readSvgLibrary,
   SAMPLE_RULES,
   sourceHash,
+  SVG_LIBRARY,
+  SVG_LIBRARY_RULES,
   TARGETS,
 } from '../translate.mjs'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const TOOL = join(HERE, '..', 'translate.mjs')
 
 const model = (id, name, tags) => ({ id, name, tags, category: 'furniture' })
 const catalogue = {
@@ -194,5 +202,97 @@ test('--samples exports the SVG samples with their own rules (svg-editor.md, Sam
   } finally {
     rmSync(out, { recursive: true, force: true })
     rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("--svg-library exports, merges and checks the library's names and tags like the samples'", () => {
+  assert.ok(SVG_LIBRARY.replaceAll('\\', '/').endsWith('apps/svg/library'))
+  assert.match(SVG_LIBRARY_RULES[0], /SVG asset/)
+  assert.ok(
+    SVG_LIBRARY_RULES.every((rule) => !/3D model|Kenney|SVG drawing or animation/.test(rule)),
+  )
+  assert.match(SVG_LIBRARY_RULES.at(-1), /merge --svg-library /)
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-svg-library-'))
+  const library = join(root, 'library')
+  const out = join(root, 'batches')
+  cpSync(join(HERE, 'fixtures', 'svg-library'), library, { recursive: true })
+  const dir = join(library, 'translations')
+  const run = (...args) => spawnSync(process.execPath, [TOOL, ...args], { encoding: 'utf8' })
+  try {
+    const catalogue = readSvgLibrary(library)
+    assert.deepEqual(
+      catalogue.models.map((asset) => [asset.id, asset.name, asset.category]),
+      [
+        ['cat-sitting', 'Sitting cat', 'animals'],
+        ['teacher-pointing', 'Teacher', 'people'],
+      ],
+    )
+    // every language pending and nothing translated: check passes, export writes all of it
+    assert.equal(run('check', `--svg-library=${library}`).status, 0)
+    assert.equal(run('export', out, `--svg-library=${library}`).status, 0)
+    const fr = JSON.parse(readFileSync(join(out, 'fr.json'), 'utf8'))
+    assert.deepEqual(fr.rules, SVG_LIBRARY_RULES)
+    assert.deepEqual(fr.entries.slice(0, 2), [
+      {
+        kind: 'name',
+        id: 'cat-sitting',
+        en: 'Sitting cat',
+        category: 'animals',
+        translation: null,
+      },
+      {
+        kind: 'name',
+        id: 'teacher-pointing',
+        en: 'Teacher',
+        category: 'people',
+        translation: null,
+      },
+    ])
+    assert.deepEqual(
+      fr.entries.slice(2).map((entry) => [entry.id, entry.models]),
+      [
+        ['cat', ['Sitting cat']],
+        ['pet', ['Sitting cat']],
+        ['person', ['Teacher']],
+        ['school', ['Teacher']],
+      ],
+    )
+    // French merged: the samples' shape, sorted, and off the pending list
+    const words = {
+      'Sitting cat': 'Chat assis',
+      Teacher: 'Enseignante',
+      cat: 'chat',
+      pet: 'animal de compagnie',
+      person: 'personne',
+      school: 'école',
+    }
+    writeFileSync(join(out, 'fr.json'), JSON.stringify(fill(fr, (e) => words[e.en])))
+    for (const lang of TARGETS) if (lang !== 'fr') rmSync(join(out, `${lang}.json`))
+    assert.deepEqual(mergeFrom(out, { catalogue, dir }), { merged: ['fr'], problems: [] })
+    const text = readFileSync(join(dir, 'fr.json'), 'utf8')
+    assert.deepEqual(JSON.parse(text), {
+      license: 'SPDX-License-Identifier: MIT',
+      names: { 'cat-sitting': 'Chat assis', 'teacher-pointing': 'Enseignante' },
+      source: {
+        'cat-sitting': sourceHash('Sitting cat'),
+        'teacher-pointing': sourceHash('Teacher'),
+      },
+      tags: { cat: 'chat', person: 'personne', pet: 'animal de compagnie', school: 'école' },
+    })
+    assert.ok(!JSON.parse(readFileSync(join(dir, 'pending.json'), 'utf8')).pending.includes('fr'))
+    assert.equal(run('check', `--svg-library=${library}`).status, 0)
+    // a renamed asset makes French stale; check names it
+    const index = JSON.parse(readFileSync(join(library, 'index.json'), 'utf8'))
+    index.assets[1].name = 'Teacher pointing'
+    writeFileSync(join(library, 'index.json'), JSON.stringify(index))
+    const stale = run('check', `--svg-library=${library}`)
+    assert.equal(stale.status, 1)
+    assert.match(stale.stderr, /fr name teacher-pointing: stale/)
+    // no index (the pack not fetched): check fails and says so
+    const none = run('check', `--svg-library=${join(root, 'none')}`)
+    assert.equal(none.status, 1)
+    assert.match(none.stderr, /index\.json/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
   }
 })

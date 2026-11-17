@@ -2,8 +2,11 @@
 /**
  * Count up (docs/spec/editors.md, Count up): the first number of a short text rolls from 0
  * to its value, keeping how it is written (prefix, suffix, separators, decimals, digits'
- * script). The value at a time is a function of that time alone, so any frame can be drawn.
+ * script), with the step's easing (docs/spec/motion/effects.md, 2.1). The value at a time
+ * is a function of that time alone, so any frame can be drawn.
  */
+import { easing, STEPPED_FPS, type Ease } from './easing'
+import { countUp } from './effects/count-up'
 
 /** the zero of each decimal-digit script the counter knows (Unicode `Nd` blocks) */
 const ZEROS = [
@@ -197,37 +200,59 @@ function format(token: CountToken, value: number): string {
   return latin.replace(/[0-9]/g, (d) => String.fromCodePoint(token.zero + Number(d)))
 }
 
-/** eased out: fast at first, settling on the value */
-const ease = (t: number) => 1 - Math.pow(1 - t, 3)
+/**
+ * The curve a count up counts with: the step's easing, else the effect's own (`classic`,
+ * eased out); a stepped rate (`on-twos`) keeps the effect's curve, as its fade does
+ */
+function countEasing(spec?: string): Ease {
+  return easing(spec && !(spec in STEPPED_FPS) ? spec : (countUp.easing as string))
+}
 
 /** The number at time `t` (0–1) of its count, written as the text writes it. */
-function numberAt(token: CountToken, t: number): string {
+function numberAt(token: CountToken, t: number, ease: Ease): string {
   return format(token, token.value * ease(Math.min(1, Math.max(0, t))))
 }
 
-/** The text at time `t` (0–1) of a count up: its own text from t = 1 on. */
-export function countUpAt(text: string, t: number): string {
+/** The text at time `t` (0–1) of a count up eased by `spec`: its own text from t = 1 on. */
+export function countUpAt(text: string, t: number, spec?: string): string {
   const token = countToken(text)
   if (!token || t >= 1) return text
-  return text.slice(0, token.start) + numberAt(token, t) + text.slice(token.end)
+  return text.slice(0, token.start) + numberAt(token, t, countEasing(spec)) + text.slice(token.end)
 }
 
 /**
- * The frames a player shows (one each 1/60 s of `duration`): the number as written
- * (`number`, which the player finds in the element's text) and what stands in its place.
+ * The frames a player shows (one each 1/60 s of `duration`, eased by the step's easing
+ * `spec`): the number as written (`number`, which the player finds in the element's text)
+ * and what stands in its place.
  */
 export function countUpFrames(
   text: string,
   duration: number,
+  spec?: string,
 ): { number: string; frames: string[] } | null {
   const token = countToken(text)
   if (!token) return null
+  const ease = countEasing(spec)
   const number = text.slice(token.start, token.end)
   const n = Math.max(2, Math.round((duration / 1000) * 60) + 1)
   const frames = Array.from({ length: n }, (_, i) =>
-    i === n - 1 ? number : numberAt(token, i / (n - 1)),
+    i === n - 1 ? number : numberAt(token, i / (n - 1), ease),
   )
   return { number, frames }
+}
+
+/**
+ * The number a count up shows `local` ms into its run of `duration` ms: the frame begun by
+ * then, the number as written once it has played (the player picks the same frame)
+ */
+export function countFrame(
+  count: { number: string; frames: string[] },
+  local: number,
+  duration: number,
+): string {
+  const last = count.frames.length - 1
+  if (local >= duration || last < 0) return count.number
+  return count.frames[Math.min(last, Math.max(0, Math.floor((local / duration) * last)))]!
 }
 
 /**

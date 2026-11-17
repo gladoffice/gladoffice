@@ -1,0 +1,73 @@
+{
+  "title": "Converta PDF em Excel grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme tabelas de PDF em células Excel no dispositivo. Números, percentuais e moedas viram valores numéricos. Grátis, no navegador, sem envio.",
+  "h1": "Converta PDF em Excel",
+  "lead": "Extraia tabelas de um PDF para uma pasta de trabalho `.xlsx` para ordenar e calcular.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por que converter PDF em Excel",
+    "text": "Extratos bancários, listas de preços e relatórios costumam chegar como PDF. Copiar tabelas à mão é lento e sujeito a erros. Em uma planilha, você pode ordenar, filtrar e somar os números."
+  },
+  "steps": [
+    {
+      "title": "Abra seu PDF",
+      "text": "Pressione **Abrir PDF** nesta página e escolha **Abrir PDF** ou arraste o arquivo `.pdf` para a janela."
+    },
+    {
+      "title": "Converta para Excel",
+      "text": "Escolha Converter › Para Excel. Você vê qual página está sendo convertida e pode cancelar."
+    },
+    {
+      "title": "Salve a pasta de trabalho",
+      "text": "Escolha onde salvar `<name>.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabelas viram grades de células, com células mescladas, bordas e preenchimentos."
+    },
+    {
+      "text": "Números, percentuais e valores com símbolo de moeda viram valores numéricos com formato correspondente, para que fórmulas funcionem com eles."
+    },
+    {
+      "text": "Códigos com zeros iniciais, telefones e datas continuam texto, exatamente como impressos."
+    },
+    {
+      "text": "Texto fora das tabelas, na coluna A, na ordem das páginas."
+    },
+    {
+      "text": "Cabeçalhos e rodapés repetidos, como cabeçalho e rodapé de impressão de cada planilha."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cada página vira uma planilha própria, chamada Página 1, Página 2 e assim por diante."
+    },
+    {
+      "text": "Um extrato cuja tabela continua por várias páginas com as mesmas colunas fica em uma planilha, sem a linha de cabeçalho repetida."
+    },
+    {
+      "text": "Páginas digitalizadas não são reconhecidas: recebem uma nota de uma linha em vez de células. Execute Converter › Reconhecer texto primeiro."
+    },
+    {
+      "text": "Imagens, gráficos e desenhos são omitidos, e totais são números simples, não fórmulas."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Como as tabelas são encontradas",
+      "paragraphs": [
+        "Um PDF não tem tabelas, apenas texto e linhas em posições na página. O conversor encontra uma tabela pelas bordas desenhadas ou pelo texto alinhado em colunas quando não há bordas. Ele prefere deixar de detectar uma tabela a dividir texto comum em células, então uma tabela com disposição pouco regular pode permanecer como linhas de texto na coluna A.",
+        "Se o PDF não tiver nenhuma tabela, a pasta de trabalho contém seu texto na coluna A."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

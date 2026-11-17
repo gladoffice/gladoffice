@@ -1,0 +1,64 @@
+{
+  "title": "TIFF gratis en verliesvrij naar PNG in elke browser | GladOffice",
+  "description": "Zet TIFF op je eigen apparaat om naar verliesvrije PNG, met behoud van transparantie. Werkt in elke browser, grootste pagina. Gratis, zonder upload of account.",
+  "h1": "TIFF naar PNG omzetten",
+  "lead": "Zet een TIFF om naar een verliesvrije PNG die browsers, Office-programma's en websites accepteren. GladOffice leest de TIFF zelf, dus het werkt in elke browser.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom TIFF naar PNG omzetten",
+    "text": "TIFF en PNG zijn beide verliesvrij, maar PNG wordt getoond door browsers, websites en de meeste programma's. PNG-bestanden zijn meestal kleiner dan ongecomprimeerde TIFF en behouden transparantie."
+  },
+  "steps": [
+    {
+      "title": "De TIFF openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.tif`- of `.tiff`-bestand. De TIFF-module wordt de eerste keer geladen."
+    },
+    {
+      "title": "Opslaan als PNG",
+      "text": "Kies Bestand › Opslaan als…, selecteer **PNG-afbeelding (.png)** bij **Opslaan als type** en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pixel van de grootste TIFF-pagina, zonder verlies, op 8 bits per kanaal."
+    },
+    {
+      "text": "Transparantie, als de TIFF een alfakanaal heeft."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen de grootste pagina van een TIFF met meerdere pagina's wordt omgezet."
+    },
+    {
+      "text": "Een 16-bits TIFF wordt een 8-bits PNG, waardoor de extra toondiepte voor fotobewerking verloren gaat."
+    },
+    {
+      "text": "Afbeeldingen met een lange zijde groter dan 4096 pixels worden verkleind tot 4096."
+    },
+    {
+      "text": "TIFF-tags zoals resolutie (dpi), EXIF en kleurprofielen worden niet gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG of JPG van een TIFF",
+      "paragraphs": [
+        "PNG is het juiste doelformaat voor lijntekeningen, tekstscans, schermafbeeldingen en alles met transparantie, omdat elke pixel behouden blijft. Voor kleurenfoto's en fotoscans is een JPG vele malen kleiner: zie [TIFF naar JPG](convert/tiff-to-jpg)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-jpg",
+    "convert/png-to-tiff",
+    "convert/psd-to-png",
+    "formats/tiff",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Wordt de PNG kleiner dan de TIFF?",
+      "a": "Meestal wel als de TIFF ongecomprimeerd was, omdat PNG zonder verlies comprimeert. Een TIFF die al gecomprimeerd was, kan ongeveer even groot uitvallen."
+    }
+  ]
+}

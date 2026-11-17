@@ -1,0 +1,56 @@
+{
+  "title": "Tukar PNG ke AVIF percuma, kekalkan ketelusan | GladOffice",
+  "description": "Tukar PNG ke AVIF kecil pada peranti anda, ketelusan dikekalkan. Dalam sebarang pelayar, kualiti pilihan anda. Percuma, tanpa akaun. Jawapan soalan.",
+  "h1": "Tukar PNG ke AVIF",
+  "lead": "Kecilkan grafik dan tangkapan skrin PNG menjadi AVIF sambil mengekalkan latar belakang lut sinar.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa menukar PNG ke AVIF",
+    "text": "Fail PNG foto, ilustrasi dan tangkapan skrin besar adalah berat. AVIF mengekalkan ketelusan dan biasanya menghasilkan fail jauh lebih kecil, yang membantu pada laman web dan dalam aplikasi."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.png`."
+    },
+    {
+      "title": "Simpan sebagai AVIF",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej AVIF (.avif)** dalam **Simpan sebagai jenis**. Dialog **Kualiti** memaparkan peluncur 1 hingga 100, bermula pada 60, dengan saiz fail yang dihasilkannya. Tekan **OK**, kemudian pilih tempat untuk menyimpan. Pengekod dimuatkan pada penyimpanan AVIF pertama dan imej besar mengambil beberapa saat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ketelusan: pengekod menerima setiap piksel dengan nilai alfanya."
+    },
+    {
+      "text": "Semua lapisan kelihatan, diratakan menjadi satu imej."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AVIF kehilangan data, pada kualiti pilihan anda (60 pada awalnya). Teks tajam dan garis halus mungkin menjadi lembut."
+    },
+    {
+      "text": "PNG 16-bit ditulis dengan 8 bit bagi setiap saluran."
+    },
+    {
+      "text": "Teks yang disimpan dalam PNG (tajuk, pengarang, perisian) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Grafik, tangkapan skrin dan foto",
+      "paragraphs": [
+        "AVIF memberikan manfaat terbesar pada foto dan ilustrasi lembut. Untuk tangkapan skrin tepat piksel, ikon dan seni piksel, PNG tanpa kehilangan data mungkin lebih baik dikekalkan kerana AVIF yang kehilangan data tidak tepat.",
+        "Program yang belum membaca AVIF masih boleh menggunakan PNG, jadi simpan PNG sebagai fail asal."
+      ]
+    }
+  ],
+  "related": [
+    "convert/jpg-to-avif",
+    "convert/png-to-webp",
+    "convert/avif-to-png",
+    "formats/png",
+    "formats/avif"
+  ]
+}

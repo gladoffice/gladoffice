@@ -1,0 +1,68 @@
+{
+  "title": "Convertir Word DOCX en PNG, une image par page | GladOffice",
+  "description": "Enregistrez chaque page Word en image PNG nette à 192 dpi dans votre navigateur. Une page produit un PNG, plusieurs pages un ZIP. Aucun envoi de fichier.",
+  "h1": "Convertir DOCX en PNG",
+  "lead": "Transformez chaque page Word en image PNG pour des diapositives, sites, conversations ou aperçus.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir DOCX en PNG",
+    "text": "Une image de page en montre exactement l’aspect dans toute application affichant des images : conversation, diapositive, publication ou page web. Le PNG garde les contours du texte nets, sans le flou ajouté par le JPEG."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre DOCX",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis ouvrez votre `.docx` avec Fichier › Ouvrir… ou en le déposant dans la fenêtre."
+    },
+    {
+      "title": "Exportez les pages",
+      "text": "Choisissez Fichier › Exporter les pages en images…. L’application met les pages en forme et les dessine une à une."
+    },
+    {
+      "title": "Enregistrez le résultat",
+      "text": "Choisissez l’emplacement. Un document d’une page produit un `.png` ; un document plus long produit un ZIP nommé `<document>-pages.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque page telle qu’affichée dans l’aperçu, avec en-têtes, pieds de page, numéros, images et couleur de page."
+    },
+    {
+      "text": "Le format et l’orientation de chaque page, à 192 dpi : une page A4 devient une image d’environ 1587 × 2245 pixels."
+    },
+    {
+      "text": "Les pages dans l’ordre, numérotées dans les noms de fichiers : `<document>-01.png`, `<document>-02.png`, etc."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le texte fait partie de l’image : il n’est plus sélectionnable, recherchable ou modifiable."
+    },
+    {
+      "text": "Les liens ne sont plus cliquables."
+    },
+    {
+      "text": "Vous ne pouvez choisir ni certaines pages ni une autre résolution : toutes sont écrites à 192 dpi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Autres formats d’image",
+      "paragraphs": [
+        "Pour obtenir des pages JPG ou seulement certaines pages, exportez d’abord un PDF avec Fichier › Exporter en PDF, ouvrez-le dans l’[application PDF](apps/pdf), puis convertissez les pages voulues en images. Voir [PDF vers JPG](convert/pdf-to-jpg)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Les arrière-plans sont-ils transparents ?",
+      "a": "Non. Chaque image montre la page entière, y compris la couleur du papier, blanche sauf si le document en définit une autre."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/pdf-to-jpg",
+    "convert/docx-to-html",
+    "formats/png",
+    "formats/docx"
+  ]
+}

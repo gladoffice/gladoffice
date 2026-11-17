@@ -1,0 +1,79 @@
+{
+  "title": "Convertir MusicXML en notation ABC gratuitement | GladOffice",
+  "description": "Transformez une partition MusicXML ou MXL en texte ABC à coller, modifier et partager. Voix, accords, paroles et reprises conservés. Dans votre navigateur.",
+  "h1": "Convertir MusicXML en ABC",
+  "lead": "Transformez une partition en notation ABC, format musical textuel utilisé pour les airs traditionnels. GladOffice écrit de l’ABC 2.1 et signale les éléments impossibles à conserver.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir MusicXML en ABC",
+    "text": "ABC est du texte brut : il tient dans un e-mail, un message de forum ou un recueil et se modifie dans tout éditeur. De nombreux musiciens traditionnels et sites partagent ainsi leurs airs."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez la partition",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.musicxml` ou `.mxl`. Pour un MusicXML nommé `.xml`, utilisez Fichier › Importer…."
+    },
+    {
+      "title": "Vérifiez la partition",
+      "text": "Lisez le **Rapport de conversion** et effectuez les corrections nécessaires sur la portée."
+    },
+    {
+      "title": "Exportez l’ABC",
+      "text": "Choisissez Fichier › Exporter › ABC…. Un deuxième rapport répertorie les éléments impossibles à conserver en ABC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les notes, silences, accords, liaisons de prolongation et de phrasé, divisions irrégulières et petites notes de chaque partie."
+    },
+    {
+      "text": "Chaque partie, ou portée de piano, comme voix ABC avec son nom et une ligne `%%MIDI program` pour l’instrument. Les voix supplémentaires d’une portée deviennent des recouvrements (`&`)."
+    },
+    {
+      "text": "Les reprises, premières et deuxièmes fins, ainsi que segno, coda, D.C., D.S. et Fine."
+    },
+    {
+      "text": "Les symboles d’accords, nuances, soufflets, articulations, ornements, marques de pédale et indications d’expression."
+    },
+    {
+      "text": "Les paroles en lignes `w:`, une par couplet."
+    },
+    {
+      "text": "Le titre, le compositeur, la mesure, la tonalité, le tempo et leurs changements dans la partition."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les notes sont écrites selon la tonalité : une orthographe enharmonique comme sol bémol dans une tonalité à dièses devient fa dièse."
+    },
+    {
+      "text": "Les vélocités, trémolos, lignes d’octave et paroles d’une deuxième voix sur la même portée sont perdus et signalés."
+    },
+    {
+      "text": "Un changement progressif de tempo devient un changement à son terme."
+    },
+    {
+      "text": "Doigtés, glissandos et certains ornements rares sont omis à la lecture de la partition."
+    },
+    {
+      "text": "Les sauts de ligne sont recréés : quatre mesures par ligne, voix par voix. Mise en page et polices d’origine ne sont pas conservées."
+    }
+  ],
+  "faq": [
+    {
+      "q": "D’autres logiciels ABC peuvent-ils lire le résultat ?",
+      "a": "Le fichier suit ABC 2.1 avec un air numéroté `X:1`. Les logiciels gérant plusieurs voix (`V:`) lisent les partitions à plusieurs parties ; les lecteurs plus simples peuvent ne lire que la première voix."
+    },
+    {
+      "q": "Comment garder uniquement la mélodie ?",
+      "a": "Supprimez les autres pistes dans **Pistes**, exportez l’ABC, puis annulez pour les rétablir."
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

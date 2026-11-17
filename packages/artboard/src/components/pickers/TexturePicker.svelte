@@ -12,7 +12,7 @@
   import { makeRamp } from '../../utils/ramp'
   import { t } from '../../i18n'
   import { designScale } from '../actions'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import SliderRow from '../toolbar/SliderRow.svelte'
   import HexAlphaPicker from './HexAlphaPicker.svelte'

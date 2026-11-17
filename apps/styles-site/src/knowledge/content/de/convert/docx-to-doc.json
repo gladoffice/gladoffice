@@ -1,0 +1,71 @@
+{
+  "title": "DOCX kostenlos in DOC für Word 97–2003 umwandeln | GladOffice",
+  "description": "Speichern Sie DOCX im alten Word-97-2003-Format .doc für ältere Word-Versionen und Systeme, die nur DOC annehmen. Im Browser, kostenlos, ohne Upload.",
+  "h1": "DOCX in DOC umwandeln",
+  "lead": "Speichern Sie ein Dokument im Binärformat von Word 97 bis 2003. LibreOffice für WebAssembly schreibt die DOC-Datei im Browser.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum DOCX in DOC umwandeln",
+    "text": "Word 2003 und ältere Versionen öffnen DOCX nicht ohne Erweiterung. Einige ältere Dokumentensysteme, Gerichte und Unternehmen verlangen weiterhin `.doc`-Dateien."
+  },
+  "steps": [
+    {
+      "title": "DOCX öffnen",
+      "text": "Klicken Sie hier auf **Dokument öffnen** und öffnen Sie Ihre `.docx` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
+    },
+    {
+      "title": "Als Word-97–2003-Dokument speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** Word-97–2003-Dokument (.doc). Der Dialog weist darauf hin, dass der Dokumentkonverter dieses Format schreibt."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Beim ersten Mal lädt der Konverter etwa 35 MB herunter und zeigt den Fortschritt. Danach bearbeitet der Tab die `.doc`-Datei; Speichern schreibt weiterhin DOC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text, Formatvorlagen, Tabellen, Bilder, Kopf- und Fußzeilen, die Word 97–2003 unterstützt, wie LibreOffice sie schreibt."
+    },
+    {
+      "text": "Eine echte Word-97–2003-Datei als OLE-Verbunddatei, die sich mit ihrem Text erneut öffnen lässt."
+    },
+    {
+      "text": "Lesbarer Text auch nach wiederholter Umwandlung zwischen DOC und DOCX."
+    },
+    {
+      "text": "Die ursprüngliche `.docx` bleibt unverändert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Funktionen ab Word 2007, etwa neuere Diagramme, SmartArt und manche Texteffekte, werden vereinfacht oder zu Bildern."
+    },
+    {
+      "text": "Ein passwortgeschütztes Dokument wird ohne Passwort als DOC gespeichert."
+    },
+    {
+      "text": "Der Konverter listet noch nicht auf, was nicht übernommen wurde."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wenn das Format nicht angeboten wird",
+      "paragraphs": [
+        "Speichern unter… listet DOC, ODT und RTF nur auf, wenn der Dokumentkonverter auf der Seite laufen kann. Fehlen sie, ist er in dieser GladOffice-Version nicht enthalten oder läuft nicht in diesem Browser. DOCX, Textformate und PDF-Export funktionieren weiterhin."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Sollte ich eine DOCX-Kopie behalten?",
+      "a": "Ja, wenn das Dokument neuere Word-Funktionen nutzt. DOC kann nicht alle aufnehmen; DOCX bleibt daher die vollständige Version."
+    }
+  ],
+  "related": [
+    "convert/doc-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-rtf",
+    "formats/doc",
+    "formats/docx"
+  ]
+}

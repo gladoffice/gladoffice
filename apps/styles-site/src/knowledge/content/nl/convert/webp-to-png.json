@@ -1,0 +1,55 @@
+{
+  "title": "WebP gratis naar PNG met behoud van transparantie | GladOffice",
+  "description": "Zet WebP op je apparaat om naar PNG met behoud van de transparante achtergrond. Verliesvrij, gratis, zonder account. Wijzigingen, animatie en antwoorden.",
+  "h1": "WebP naar PNG omzetten",
+  "lead": "Zet een WebP om naar een PNG die de transparante achtergrond behoudt en niets meer verliest.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom WebP naar PNG omzetten",
+    "text": "Logo's, pictogrammen en stickers die je van websites opslaat, zijn vaak WebP met een transparante achtergrond. PNG behoudt die transparantie en opent in bijna elk programma, inclusief oudere afbeeldingseditors en Office-programma's die geen WebP lezen."
+  },
+  "steps": [
+    {
+      "title": "Het WebP-bestand openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.webp`-bestand. Transparante gebieden verschijnen op een dambordpatroon."
+    },
+    {
+      "title": "Opslaan als PNG",
+      "text": "Kies Bestand › Opslaan als…, selecteer **PNG-afbeelding (.png)** bij **Opslaan als type** en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparantie, inclusief zachte, halftransparante randen."
+    },
+    {
+      "text": "Elke pixel precies zoals de WebP wordt gedecodeerd. Een verliesvrije WebP wordt een identieke PNG; een WebP met verlies behoudt het huidige uiterlijk."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een geanimeerde WebP opent alleen als het eerste frame, dus de PNG is een stilstaand beeld."
+    },
+    {
+      "text": "De PNG is meestal groter dan de WebP, voor foto's vaak meerdere keren."
+    },
+    {
+      "text": "Metadata in de WebP (EXIF, XMP, kleurprofiel) worden niet gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG of JPG van een WebP",
+      "paragraphs": [
+        "Kies PNG voor illustraties, schermafbeeldingen en alles met transparantie. Kies JPG voor foto's, waarvoor het een veel kleiner bestand geeft: zie [WebP naar JPG](convert/webp-to-jpg). JPG zet transparante gebieden op wit."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-jpg",
+    "convert/png-to-webp",
+    "convert/jpg-to-png",
+    "formats/webp",
+    "formats/png"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "Convertir Excel XLSX en tableau HTML gratuit | GladOffice",
+  "description": "Exportez un classeur Excel en page web, un tableau par feuille : valeurs affichées, cellules fusionnées, polices, fonds et bordures. Gratuit, sans script.",
+  "h1": "Convertir XLSX en HTML",
+  "lead": "Transformez un classeur Excel en une page HTML avec un titre et un tableau pour chaque feuille. La page n’a pas de scripts et ne charge rien d’autres sites.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir XLSX en HTML",
+    "text": "Une page web s’ouvre dans tout navigateur, sur tout téléphone, sans Excel. Vous pouvez mettre le tableau sur un site, le joindre à un e-mail ou le garder comme copie des données en lecture seule."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre classeur",
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre."
+    },
+    {
+      "title": "Exportez le HTML",
+      "text": "Choisissez Fichier › Exporter en HTML… puis où enregistrer `<workbook name>.html`. Le classeur reste ouvert en `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les feuilles visibles, chacune sous un titre portant son nom, dans l’ordre du classeur."
+    },
+    {
+      "text": "Les valeurs telles qu’affichées par la feuille, avec les formats numériques appliqués, et les résultats des formules plutôt que les formules."
+    },
+    {
+      "text": "Les cellules fusionnées, largeurs de colonne et quadrillages."
+    },
+    {
+      "text": "Le gras, l’italique, le soulignement, la taille et couleur de police, les couleurs de fond, l’alignement, le renvoi à la ligne et les bordures de cellule."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les feuilles masquées et feuilles de graphique sont omises, tout comme les images et graphiques."
+    },
+    {
+      "text": "Le tableau est fixe : aucune formule, aucun tri ni filtre ne fonctionne dans la page."
+    },
+    {
+      "text": "La page nomme les polices des cellules mais ne les incorpore pas : un navigateur sans une de ces polices en affiche donc une autre."
+    },
+    {
+      "text": "Une feuille dont la plage utilisée dépasse 50,000 cellules ne peut pas être exportée, et l’application indique qu’une feuille est trop grande."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Une page sûre à partager",
+      "paragraphs": [
+        "La page est un seul fichier `.html` contenant ses styles. Elle n’a ni scripts ni adresses d’autres sites : elle s’ouvre donc hors ligne et ne charge rien quand quelqu’un la consulte. Un texte comme `<b>` dans une cellule est affiché comme texte, pas interprété comme HTML."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je exporter une seule feuille ?",
+      "a": "L’export prend toutes les feuilles visibles. Les feuilles masquées sont omises : une feuille masquée avant l’export ne figurera donc pas dans la page."
+    },
+    {
+      "q": "Pourquoi Exporter en HTML n’est-il pas prêt sur un gros classeur ?",
+      "a": "Un gros classeur charge ses lignes en arrière-plan. L’export attend que tout le classeur soit chargé et le signale si vous essayez plus tôt."
+    },
+    {
+      "q": "La page fonctionne-t-elle sur téléphone ?",
+      "a": "Oui. La page définit une zone d’affichage mobile, et une feuille plus large que l’écran défile horizontalement dans sa propre section."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

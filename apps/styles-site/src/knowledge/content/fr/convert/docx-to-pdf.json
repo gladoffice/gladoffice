@@ -1,0 +1,82 @@
+{
+  "title": "Convertir Word en PDF gratuit, sans envoi de fichier | GladOffice",
+  "description": "Convertissez DOCX, DOC, ODT ou RTF en PDF dans le navigateur. Gratuit, sans envoi ni compte. Pages, en-têtes, tableaux, liens et texte sélectionnable conservés.",
+  "h1": "Convertir Word en PDF",
+  "lead": "**Convertissez des documents.** Transformez un DOCX en PDF identique sur tous les appareils, avec du texte sélectionnable et des liens actifs.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi envoyer un PDF plutôt qu’un fichier Word ?",
+    "text": "Un document Word peut changer d’aspect sur un autre ordinateur : une police absente, une autre version de Word ou une application mobile déplace les lignes et les pages. Le PDF fixe chaque page : un CV, une facture ou un contrat arrive tel que vous l’avez créé. Il s’ouvre aussi partout sans Word, est moins facile à modifier par erreur et correspond au format demandé par de nombreux formulaires, tribunaux et imprimeurs."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre document Word",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez **Fichier › Ouvrir…** ou déposez le fichier `.docx` sur la page. Il s’ouvre avec sa mise en page d’impression. Effectuez vos dernières modifications."
+    },
+    {
+      "title": "Exportez au format PDF",
+      "text": "Choisissez **Fichier › Exporter en PDF**. GladOffice met chaque page en forme et écrit le PDF ; un document de 40 pages prend quelques secondes sur un ordinateur récent."
+    },
+    {
+      "title": "Enregistrez le PDF",
+      "text": "Choisissez l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Format et orientation des pages**, par section : une section paysage reste en paysage dans le même fichier."
+    },
+    {
+      "text": "**Marges, colonnes, couleur et bordures des pages**, telles que mises en page."
+    },
+    {
+      "text": "**En-têtes, pieds de page et numéros**, y compris les variantes de première page et de pages paires."
+    },
+    {
+      "text": "**Tableaux, images, formes et filigranes.**"
+    },
+    {
+      "text": "**Équations**, dessinées avec une police mathématique complète."
+    },
+    {
+      "text": "**Véritable texte**, sélectionnable et recherchable, dans les polices du document ou des équivalents proches, indiqués dans l’avis d’exportation."
+    },
+    {
+      "text": "**Les liens web et e-mail** restent cliquables."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Illustrations et formes** sont dessinées dans une image de page à 192 dpi sous le véritable texte : nettes à l’écran et à l’impression, mais pas agrandissables à l’infini."
+    },
+    {
+      "text": "**La pagination** peut différer de Word : l’application Document effectue elle-même la mise en page, donc un document long à disposition inhabituelle peut avoir des sauts de ligne ou de page différents."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Plusieurs documents dans un PDF",
+      "paragraphs": [
+        "Utilisez **Combiner** dans l’[application PDF](apps/pdf) : ajoutez des fichiers Word, PDF, images, feuilles de calcul et diapositives, classez-les, puis créez un seul PDF."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi le PDF est-il plus gros que celui produit par Word ?",
+      "a": "GladOffice dessine chaque page comme une image haute résolution à 192 dpi, surmontée du véritable texte. La page garde ainsi exactement la mise en page affichée dans tout navigateur, mais les nombreuses illustrations occupent plus de place que dans un PDF purement vectoriel. Si la taille importe, ouvrez le PDF dans l’[application PDF](apps/pdf) et utilisez **Compresser**."
+    },
+    {
+      "q": "Mes polices auront-elles le bon aspect ?",
+      "a": "Pour les polices Microsoft courantes, GladOffice utilise des polices libres de mêmes largeurs de caractères, par exemple Carlito pour Calibri, afin de conserver les sauts de ligne et de page. Une police absente est remplacée par une police proche, précisée à l’exportation. Dans Chrome et Edge, vous pouvez autoriser GladOffice à utiliser les polices installées sur votre ordinateur."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/xlsx-to-pdf",
+    "convert/pptx-to-pdf",
+    "convert/docx-to-epub",
+    "convert/md-to-pdf",
+    "apps/pdf"
+  ]
+}

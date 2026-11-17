@@ -1,0 +1,56 @@
+{
+  "title": "Convertir OTF en WOFF2 gratuit, contours CFF gardés | GladOffice",
+  "description": "Transformez une police OpenType OTF en WOFF2 web dans votre navigateur. Contours CFF, fonctions et axes variables conservés tels quels. Gratuit, sans compte.",
+  "h1": "Convertir OTF en WOFF2",
+  "lead": "Créez une police web depuis une OpenType à contours PostScript (CFF). Les contours passent dans le WOFF2 sans modification.",
+  "app": "font",
+  "why": {
+    "h2": "Pourquoi convertir OTF en WOFF2",
+    "text": "Les navigateurs peuvent charger un OTF, mais il n’est pas compressé. WOFF2 place la même police OpenType dans un flux Brotli, accélérant les pages. Les fonderies fournissent souvent OTF pour l’impression, alors que le web nécessite WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre OTF",
+      "text": "Appuyez sur **Ouvrir Police** sur cette page, puis choisissez le `.otf`. Vérifiez-le dans la vue Aperçu de 12 à 96 px, avec un curseur par axe pour une police variable."
+    },
+    {
+      "title": "Enregistrez au format WOFF2",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Police web (.woff2)**. Sélectionnez l’emplacement ; l’onglet reste sur l’OTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les contours CFF ou CFF2 inchangés. WOFF2 ne définit aucune transformation CFF : aucun encodeur ne les modifie."
+    },
+    {
+      "text": "Les tables de mise en page OpenType (`GSUB`, `GPOS`) : ligatures, crénage, petites capitales et variantes."
+    },
+    {
+      "text": "La variante de police : le WOFF2 déclare contenir une OpenType CFF et se décode en OTF."
+    },
+    {
+      "text": "Les noms, la version et le texte de licence."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le fichier est compressé en Brotli par le compresseur de GladOffice, moins compact que l’encodeur Google."
+    },
+    {
+      "text": "Tous les glyphes restent : aucun sous-ensemble n’est créé, donc une police couvrant de nombreuses écritures reste volumineuse."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Cela fonctionne-t-il avec les OTF variables ?",
+      "a": "Oui. Les tables de variation sont copiées avec le reste : les axes continuent de fonctionner dans le navigateur."
+    }
+  ]
+}

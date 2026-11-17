@@ -546,6 +546,25 @@
                   empty: t('ribbonSvgAssetsEmpty'),
                   failed: t('ribbonSvgAssetsFailed'),
                   loading: t('ribbonSvgAssetsLoading'),
+                  style: t('ribbonSvgAssetsStyle'),
+                  category: t('ribbonSvgAssetsCategory'),
+                  allStyles: t('ribbonSvgAssetsAllStyles'),
+                  allCategories: t('ribbonSvgAssetsAllCategories'),
+                  styles: {
+                    'flat-cut': t('ribbonSvgAssetsStyleFlatCut'),
+                    'mono-line': t('ribbonSvgAssetsStyleMonoLine'),
+                    'rounded-cartoon': t('ribbonSvgAssetsStyleRoundedCartoon'),
+                    'shaded-game': t('ribbonSvgAssetsStyleShadedGame'),
+                  },
+                  categories: {
+                    people: t('ribbonSvgAssetsCategoryPeople'),
+                    animals: t('ribbonSvgAssetsCategoryAnimals'),
+                    objects: t('ribbonSvgAssetsCategoryObjects'),
+                    vehicles: t('ribbonSvgAssetsCategoryVehicles'),
+                    buildings: t('ribbonSvgAssetsCategoryBuildings'),
+                    nature: t('ribbonSvgAssetsCategoryNature'),
+                    symbols: t('ribbonSvgAssetsCategorySymbols'),
+                  },
                 }}
                 busy={assetBusy}
                 onpick={(asset) => void pickSvgAsset(asset)}

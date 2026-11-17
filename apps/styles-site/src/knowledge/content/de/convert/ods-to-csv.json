@@ -1,0 +1,64 @@
+{
+  "title": "OpenDocument ODS gratis in CSV, ohne LibreOffice | GladOffice",
+  "description": "Exportieren Sie ein OpenDocument-Blatt (.ods) im Browser als CSV, ohne LibreOffice. UTF-8, Werte wie angezeigt. Kostenlos, ohne Upload.",
+  "h1": "ODS in CSV umwandeln",
+  "lead": "Speichern Sie ein Blatt aus `.ods`, etwa eine öffentliche Datentabelle, als CSV für Datenbank, Skript oder anderes Programm.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum ODS in CSV umwandeln",
+    "text": "Öffentliche Stellen veröffentlichen Tabellen oft im offenen Standard ODS. Datenwerkzeuge, Datenbanken und Programmiersprachen lesen CSV jedoch wesentlich häufiger."
+  },
+  "steps": [
+    {
+      "title": "ODS-Datei öffnen",
+      "text": "Klicken Sie hier auf **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie `.ods` auf das Fenster. Beim ersten Mal lädt der Tabellenkonverter etwa 35 MB herunter; ein Dialog zeigt den Fortschritt."
+    },
+    {
+      "title": "Blatt wählen",
+      "text": "Klicken Sie auf den Reiter des gewünschten Blatts. CSV enthält ein Blatt."
+    },
+    {
+      "title": "CSV exportieren",
+      "text": "Wählen Sie Datei › CSV exportieren… und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle angezeigten Werte einschließlich Formelergebnissen."
+    },
+    {
+      "text": "Text jeder Sprache als UTF-8 mit Byte-Reihenfolge-Markierung."
+    },
+    {
+      "text": "Zeilenumbrüche und Kommas in Zellen, in Anführungszeichen, damit jede Zelle ein Feld bleibt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nur das aktive Blatt wird exportiert."
+    },
+    {
+      "text": "Stile, verbundene Zellen, Kommentare und Diagramme gehören nicht zu CSV."
+    },
+    {
+      "text": "Zeilen enden mit Windows-Zeilenenden (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "CSV hat oben einige Hinweiszeilen. Wie entferne ich sie?",
+      "a": "Löschen Sie diese Zeilen vor dem Export im Blatt. Der Export beginnt mit der ersten Zeile."
+    },
+    {
+      "q": "Kann ich Semikolons als Trennzeichen wählen?",
+      "a": "Nein. CSV exportieren verwendet immer Kommas. Datei › TSV exportieren… schreibt stattdessen Tabulatoren."
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xls-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/ods",
+    "formats/csv"
+  ]
+}

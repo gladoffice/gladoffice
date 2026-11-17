@@ -1,0 +1,78 @@
+{
+  "title": "TOML kostenlos im Browser in JSON umwandeln | GladOffice",
+  "description": "TOML wie pyproject.toml oder Cargo.toml in JSON umwandeln. Kostenlos, ohne Upload. Was mit Tabellen, Datumswerten, Gleitkommazahlen und Kommentaren passiert.",
+  "h1": "TOML in JSON umwandeln",
+  "lead": "Wandeln Sie eine TOML-Einstellungsdatei in JSON für ein Skript, eine API oder ein Werkzeug um, das JSON liest. Tabellen werden zu verschachtelten Objekten.",
+  "app": "text",
+  "why": {
+    "h2": "Warum TOML in JSON umwandeln?",
+    "text": "TOML ist das Einstellungsformat von Python-Projekten (`pyproject.toml`), Rust-Paketen (`Cargo.toml`) und vielen anderen Werkzeugen. JSON lässt sich in anderen Programmen leichter verarbeiten und zeigt die Verschachtelung von TOML-Tabellen deutlich."
+  },
+  "steps": [
+    {
+      "title": "Ihre TOML-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.toml`-Datei, oder ziehen Sie sie in das Fenster."
+    },
+    {
+      "title": "Als JSON speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und dann **JSON (.json)** in der Liste Dateityp."
+    },
+    {
+      "title": "Den Speicherort wählen",
+      "text": "Die JSON wird als neue Datei geschrieben; der Tab bleibt bei Ihrer TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabellen wie `[tool.poetry]` als verschachtelte Objekte und Tabellenarrays (`[[bin]]`) als Arrays aus Objekten."
+    },
+    {
+      "text": "Zeichenfolgen, Ganzzahlen, boolesche Werte und Arrays."
+    },
+    {
+      "text": "Die Reihenfolge der Schlüssel innerhalb jeder Tabelle."
+    },
+    {
+      "text": "Punktgetrennte Schlüssel und Inline-Tabellen, die zu gewöhnlichen verschachtelten Objekten werden."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kommentare gehen verloren, da JSON keine kennt."
+    },
+    {
+      "text": "Datums- und Zeitwerte werden zu Text im ISO-Format mit hinzugefügten Millisekunden: Aus `2024-01-02T10:00:00Z` wird `\"2024-01-02T10:00:00.000Z\"`."
+    },
+    {
+      "text": "Eine Gleitkommazahl ohne Nachkommastellen verliert ihr `.0`: Aus `1.0` wird `1`."
+    },
+    {
+      "text": "`inf` und `nan` werden zu `null`, da JSON sie nicht darstellen kann."
+    },
+    {
+      "text": "Eine Ganzzahl über 9.007.199.254.740.991 lässt sich nicht exakt lesen. Die Datei wird dann nicht umgewandelt, und die Statuszeile nennt die Zeile."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Datumswerte haben in JSON keinen eigenen Typ",
+      "paragraphs": [
+        "TOML besitzt echte Datums- und Zeitwerte: Datum/Uhrzeit mit Zeitzonenversatz, lokale Datums- und Uhrzeitwerte, lokale Datumswerte und lokale Uhrzeiten. JSON kennt keinen dieser Typen, daher wird jeder zu einer Zeichenfolge. Ein Programm, das die JSON liest, erhält Text und muss das Datum selbst interpretieren. Beim Zurückwandeln von JSON nach TOML werden diese Werte als Zeichenfolgen in Anführungszeichen geschrieben, nicht als Datumswerte."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-toml",
+    "convert/yaml-to-toml",
+    "convert/yaml-to-json",
+    "formats/toml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Was passiert bei einem Fehler in meiner TOML?",
+      "a": "Es wird nichts geschrieben. Die Statuszeile zeigt `Nicht als JSON gespeichert:` mit der Parsermeldung, die Zeile und Spalte nennt."
+    }
+  ]
+}

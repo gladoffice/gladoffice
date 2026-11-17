@@ -61,6 +61,20 @@ resize`, `a plain rounded rectangle's handle starts at adj 12000`, `a picture cu
 rounded rectangle has circular corners`, `a plain rounded rectangle saves as roundRect
 with adj 12000 and comes back the same`, `bubble, ticket and bookmark corners stay
 circular`.
+- **Corner radius is a picture's field** (decided 2026-11-17): `radius` (px or
+  `'circle'`) belongs to pictures (Design styles › Pictures cut to a shape) and form
+  controls only. A shape has none: the Properties panel shows no radius for it, the design
+  ops do not take it, PowerPoint's `roundRect` imports as `rounded-rect` with its `adjust`,
+  and no renderer reads it. A shape's rounded corners come from its outline:
+  `shapeId: 'rounded-rect'` (12 % of the shorter side), with `adjust.adj` for another size
+  (`adj = radius ÷ min(width, height) × 100000`). So that a stray `radius` never passes as
+  rounded corners, the template validator and `design_check` reject `radius` on any element
+  but a picture or a form control, and addElement and updateElement reject it on a shape,
+  each with a message that points to `shapeId "rounded-rect"`. The templates that carried
+  it on shapes (1,552 elements in 177 templates, all reviewed as rendered, square or by
+  their own outline) dropped the field; their pictures are unchanged. Acceptance:
+  `the validator rejects radius on a shape and points to rounded-rect`, `addElement and
+updateElement reject radius on a shape and point to rounded-rect`.
 - **Transitions:** Apply to all pages copies the page's transition to every page.
 - **Charts:** Switch Row/Column swaps categories and series.
 - **Acceptance:** `superscript and subscript`, `slide number field`, `a text box takes

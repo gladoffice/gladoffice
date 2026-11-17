@@ -1,0 +1,67 @@
+{
+  "title": "Đổi M4A sang WAV miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi M4A sang WAV không nén trên thiết bị, giữ tần số lấy mẫu, 16 hoặc 24-bit. Miễn phí, không tải lên. Apple Lossless vẫn không mất dữ liệu.",
+  "h1": "Đổi M4A sang WAV",
+  "lead": "Chuyển M4A từ iPhone hoặc thư viện nhạc thành WAV mà mọi trình chỉnh sửa nhận.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao đổi M4A sang WAV",
+    "text": "Trình chỉnh sửa âm thanh, video, máy lấy mẫu và công cụ chép lời thường cần WAV. Chuyển WAV còn tránh mất thêm dữ liệu khi sửa vì WAV không mã hóa lại lúc lưu."
+  },
+  "steps": [
+    {
+      "title": "Mở M4A",
+      "text": "Bấm **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn `.m4a`."
+    },
+    {
+      "title": "Lưu dưới dạng WAV",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh WAV 16 bit (.wav)** trong Loại tệp rồi lưu. Chọn **Âm thanh WAV 24 bit (.wav)** cho Apple Lossless 24-bit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Âm thanh đúng như giải mã, không bỏ thêm gì."
+    },
+    {
+      "text": "Tần số lấy mẫu ghi trong tệp."
+    },
+    {
+      "text": "Mono vẫn mono, stereo vẫn stereo."
+    },
+    {
+      "text": "M4A Apple Lossless (ALAC), nếu trình duyệt giải mã được, vẫn không mất dữ liệu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV lớn hơn nhiều: khoảng 10 MB mỗi phút stereo 44.1 kHz, 16 bit."
+    },
+    {
+      "text": "Tiêu đề, nghệ sĩ, ảnh bìa và chương không được sao chép."
+    },
+    {
+      "text": "Chi tiết AAC M4A đã bỏ không trở lại."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ghi âm giọng nói và chép lời",
+      "paragraphs": [
+        "Ghi âm trên iPhone là M4A. Nhiều công cụ chép lời và giọng nói nhận WAV; ứng dụng Âm thanh giữ bản mono là mono nên WAV nhỏ nhất có thể. Bạn cũng có thể cắt khoảng lặng bằng Hiệu ứng › Xóa khoảng lặng trước khi lưu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chuyển M4A trong Firefox không?",
+      "a": "Có. Chuyển từ M4A chỉ cần trình duyệt giải mã, điều trình duyệt hiện nay làm được với AAC. Chỉ lưu thành M4A mới cần bộ mã hóa AAC mà Firefox thiếu."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/flac-to-wav",
+    "formats/m4a",
+    "formats/wav"
+  ]
+}

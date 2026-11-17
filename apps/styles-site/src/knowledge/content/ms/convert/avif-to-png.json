@@ -1,0 +1,58 @@
+{
+  "title": "Tukar AVIF kepada PNG dan kekalkan ketelusan | GladOffice",
+  "description": "Tukar AVIF kepada PNG tanpa kehilangan data pada peranti anda dan kekalkan latar lut sinar. Percuma, tanpa akaun. Sokongan pelayar, HDR dan perubahan lain.",
+  "h1": "Tukar AVIF kepada PNG",
+  "lead": "Tukar imej AVIF kepada PNG yang mengekalkan ketelusan dan boleh dibuka hampir di mana-mana.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar AVIF kepada PNG",
+    "text": "Grafik dan potongan imej AVIF daripada laman web sering mempunyai latar lut sinar. PNG mengekalkannya tanpa kehilangan data dan boleh dibuka dalam editor imej, program pejabat dan alat reka bentuk yang belum membaca AVIF."
+  },
+  "steps": [
+    {
+      "title": "Buka fail AVIF",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.avif`. Kawasan lut sinar dipaparkan pada corak papan dam."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ketelusan, termasuk tepi lembut."
+    },
+    {
+      "text": "Setiap piksel seperti yang dinyahkod oleh pelayar anda, tanpa kehilangan lanjut."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Warna dikekalkan pada 8 bit setiap saluran, jadi AVIF 10 bit, 12 bit atau HDR kehilangan kedalaman tambahan dan julat kecerahannya."
+    },
+    {
+      "text": "AVIF beranimasi hanya dibuka sebagai bingkai pertamanya."
+    },
+    {
+      "text": "PNG berkali-kali lebih besar daripada AVIF, terutama untuk foto."
+    },
+    {
+      "text": "Metadata dalam AVIF (EXIF, XMP) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apabila pelayar anda tidak boleh membuka AVIF",
+      "paragraphs": [
+        "Aplikasi Imej menggunakan penyahkod AVIF pelayar anda. Chrome, Edge, Firefox dan Safari semasa mempunyainya; dalam pelayar lama, fail tidak dibuka. GladOffice menyediakan pengekod AVIF sendiri, jadi menyimpan sebagai AVIF berfungsi di mana-mana."
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-jpg",
+    "convert/png-to-avif",
+    "convert/webp-to-png",
+    "formats/avif",
+    "formats/png"
+  ]
+}

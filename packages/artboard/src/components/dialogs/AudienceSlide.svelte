@@ -8,6 +8,7 @@
   import ShowSlide from '../show/ShowSlide.svelte'
   import type { ShowStep } from '../show/stage'
   import type { ShowTools } from '../show/tools.svelte'
+  import { fieldKey } from '../../calc/live.svelte'
 
   /**
    * What the audience sees in its own window during presenter view: the current slide,
@@ -62,6 +63,8 @@
   $effect(() => {
     const onResize = () => (size = { w: win.innerWidth, h: win.innerHeight })
     const keys = (e: KeyboardEvent) => {
+      // a key typed into a number input on the slide is the input's
+      if (fieldKey(e)) return
       if (e.key === 'f' || e.key === 'F') void win.document.documentElement.requestFullscreen?.()
       else onKey(e)
     }

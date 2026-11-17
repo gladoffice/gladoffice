@@ -1,0 +1,78 @@
+{
+  "title": "EPUBをKindle用AZW3に無料変換 | GladOffice",
+  "description": "ブラウザーでEPUBをAZW3に変換し、ケーブルでKindleにコピーできます。章、目次、表紙を保持。無料で、アップロードやアカウントは不要です。",
+  "h1": "EPUBをKindle用AZW3に変換",
+  "lead": "EPUBを、ケーブルでコピーするとKindleで開けるAZW3に変換します。",
+  "app": "ebook",
+  "why": {
+    "h2": "EPUBをAZW3に変換する理由",
+    "text": "Kindle端末はケーブルでコピーしたEPUBを読めませんが、AZW3は読めます。"
+  },
+  "steps": [
+    {
+      "title": "EPUBを選ぶ",
+      "text": "このページの**電子書籍を開く**を押し、`.epub`を選ぶかGladOfficeのウィンドウにドロップします。本を読める状態で開きます。"
+    },
+    {
+      "title": "AZW3で保存する",
+      "text": "「ファイル › 名前を付けて保存…」で**Kindle電子書籍(.azw3)**を選びます。"
+    },
+    {
+      "title": "Kindleにコピーする",
+      "text": "保存後、KindleをUSBでコンピューターに接続し、`.azw3`をコピーします。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "章のテキスト、見出し、本のスタイルシートを保持します。"
+    },
+    {
+      "text": "目次と章間のリンクを保持します。"
+    },
+    {
+      "text": "表紙を保持し、本のヘッダーにも表紙として指定します。"
+    },
+    {
+      "text": "タイトル、著者、出版社、説明、日付、言語を保持します。"
+    },
+    {
+      "text": "JPEG、PNG、GIF、SVG画像をそのまま保持します。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebP、AVIF、BMPはPNGに描き直すため、AZW3内の画像はJPEG、PNG、GIF、SVGだけになります。描き直せない画像は省略します。"
+    },
+    {
+      "text": "EPUBに埋め込まれたフォントはAZW3に含めません。"
+    },
+    {
+      "text": "スクリプト、フォーム、音声、動画、埋め込みフレームを削除し、ウェブから読み込む画像は省略します。"
+    },
+    {
+      "text": "ヘッダーの文書タイプを`EBOK`にして、本として指定します。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "AZW3を作る仕組み",
+      "paragraphs": [
+        "GladOfficeは独自のKF8書き出し機能を持ち、AZW3を選んだときだけ読み込みます。MOBIとEXTHヘッダー、圧縮テキストレコード、章と目次のインデックス、画像を持つPalmデータベースを書き出します。電子書籍アプリで再び開くと、同じ章、目次、表紙を表示します。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ストアで購入したEPUBを変換できますか？",
+      "a": "DRM付きはできません。GladOfficeは保護された本を「この電子書籍はDRMで保護されているため開けません」と表示して拒否します。フォントの難読化だけを使うEPUBは通常どおり開けます。"
+    }
+  ],
+  "related": [
+    "convert/mobi-to-azw3",
+    "convert/azw3-to-epub",
+    "convert/epub-to-pdf",
+    "convert/epub-to-docx",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

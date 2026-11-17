@@ -621,6 +621,18 @@ export default {
   'bones.ikDrivenTrack':
     'Решается через IK: эта дорожка поворота игнорируется, пока существует ограничение',
   'bones.showBones': 'Показать кости',
+  // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
+  'bones.motion': 'Движение',
+  'bones.motionHint': 'Движение: анимируйте персонажа от указателя воспроизведения',
+  'bones.motion.idle': 'Ожидание',
+  'bones.motion.walk': 'Ходьба',
+  'bones.motion.run': 'Бег',
+  'bones.motion.wave': 'Приветствие',
+  'bones.motion.sit': 'Сидение',
+  'bones.motion.jump': 'Прыжок',
+  'bones.motion.talk': 'Разговор',
+  // Swatch panel (docs/spec/svg-asset-library.md, 12)
+  'swatches.panel': 'Образцы',
   'bones.load.malformedBones': 'Некорректный «project.bones» проигнорирован.',
   'bones.load.malformedBone': 'Некорректная кость «{id}» проигнорирована.',
   'bones.load.malformedIk': 'Некорректный «project.ik» проигнорирован.',

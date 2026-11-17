@@ -1,0 +1,68 @@
+{
+  "title": "DOC kostenlos in DOCX umwandeln, ohne Upload | GladOffice",
+  "description": "Wandeln Sie alte Word-97-2003-Dateien (.doc) lokal in .docx um. Der Konverter läuft im Browser; nichts wird hochgeladen. Kostenlos, ohne Konto.",
+  "h1": "DOC in DOCX umwandeln",
+  "lead": "Überführen Sie ein altes Word-97-2003-Dokument in das aktuelle Word-Format.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum DOC in DOCX umwandeln",
+    "text": "DOC ist das Binärformat, das Word bis Office 2007 verwendete. DOCX löste es ab: Es ist ein offener Standard, wird von mehr Programmen vollständig gelesen und enthält Funktionen neuerer Word-Versionen. Einige Websites und Formulare akzeptieren nur DOCX."
+  },
+  "steps": [
+    {
+      "title": ".doc-Datei öffnen",
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.doc`-Datei auf das Fenster. Beim ersten Mal lädt die App den etwa 35 MB großen Dokumentkonverter herunter und zeigt den Fortschritt mit einer Schaltfläche Abbrechen."
+    },
+    {
+      "title": "Als Word-Dokument speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** Word-Dokument (.docx)."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Der Tab bearbeitet jetzt die neue `.docx`-Datei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text mit Formatierung, Tabellen, Bildern, Kopf- und Fußzeilen, die LibreOffice aus DOC liest. Der Konverter ist LibreOffice für WebAssembly."
+    },
+    {
+      "text": "Alle Bearbeitungen nach dem Öffnen."
+    },
+    {
+      "text": "Die ursprüngliche `.doc`-Datei bleibt unverändert."
+    },
+    {
+      "text": "Ein gültiges Word-Paket: Das Speichern endet mit einem Reparaturschritt für Office-Kompatibilität."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Einige Layoutdetails können von Word abweichen, da LibreOffice die DOC-Datei liest und anschließend die Dokument-App den Seitenumbruch berechnet."
+    },
+    {
+      "text": "Der Konverter listet noch nicht auf, was nicht übernommen wurde. Prüfen Sie das Dokument vor dem Versenden."
+    },
+    {
+      "text": "Makros werden nicht übernommen, da DOCX sie nicht enthalten kann. Speichern Sie als Word-Dokument mit Makros (.docm), wenn Sie einen dafür geeigneten Dateityp brauchen."
+    },
+    {
+      "text": "Die Rückgängig-Historie endet beim Speichern unter…, da der Tab die neue Datei öffnet."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Die erste Umwandlung lädt den Konverter herunter",
+      "paragraphs": [
+        "Der Dokumentkonverter ist etwa 35 MB groß. Er kommt von der GladOffice-Website und wird im Browser gespeichert. Weitere Dateien lassen sich daher ohne Download umwandeln, auch offline. Die vollständige Offline-Installation enthält ihn bereits."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/rtf-to-docx",
+    "convert/doc-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/doc"
+  ]
+}

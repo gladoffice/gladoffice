@@ -1,0 +1,67 @@
+{
+  "title": "Convertir WebP a JPG gratis, sin subir archivos | GladOffice",
+  "description": "Convierte WebP guardados de sitios web a JPG que abra cualquier programa. Gratis, en tu dispositivo y sin cuenta. Transparencia, animación y calidad.",
+  "h1": "Convertir WebP a JPG",
+  "lead": "Las imágenes guardadas de webs suelen venir como WebP. Conviértelas a JPG para programas y formularios que no aceptan WebP.",
+  "app": "image",
+  "why": {
+    "h2": "Por qué convertir WebP a JPG",
+    "text": "Las webs sirven WebP por su tamaño pequeño, así que una imagen guardada suele ser `.webp`. Todos los navegadores actuales lo muestran, pero algunos programas de fotos, imprentas y formularios solo aceptan JPG o PNG."
+  },
+  "steps": [
+    {
+      "title": "Abre el WebP",
+      "text": "Pulsa **Abrir Imagen** en esta página, elige Archivo › Abrir… y selecciona el `.webp`."
+    },
+    {
+      "title": "Guarda como JPEG",
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Guardar como tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La imagen tal como se ve, tanto si el WebP tenía pérdidas como si no."
+    },
+    {
+      "text": "Los colores opacos, salvo los pequeños cambios de la compresión JPEG."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las zonas transparentes, habituales en logotipos y pegatinas WebP, se vuelven blancas."
+    },
+    {
+      "text": "Un WebP animado solo abre su primer fotograma, así que JPG es una imagen fija."
+    },
+    {
+      "text": "La imagen se comprime por segunda vez, con la calidad elegida. Un WebP con pérdidas ya perdió detalle y el JPG añade algo más de pérdida."
+    },
+    {
+      "text": "El JPG suele ser mayor que el WebP porque WebP comprime mejor a igual calidad."
+    },
+    {
+      "text": "No se copian los metadatos WebP (EXIF, XMP)."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Conservar transparencia o animación",
+      "paragraphs": [
+        "Si el WebP tiene fondo transparente, guarda como PNG: consulta [WebP a PNG](convert/webp-to-png). Los WebP animados no conservan hoy su movimiento en Imagen porque solo se abre el primer fotograma."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "formats/webp",
+    "formats/jpg"
+  ],
+  "faq": [
+    {
+      "q": "¿Funciona en Safari y Firefox?",
+      "a": "Sí. Chrome, Edge, Firefox y Safari actuales descodifican WebP y cualquier navegador escribe JPEG."
+    }
+  ]
+}

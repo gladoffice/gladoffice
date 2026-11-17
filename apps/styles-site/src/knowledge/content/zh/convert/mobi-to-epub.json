@@ -1,0 +1,79 @@
+{
+  "title": "免费在浏览器中将MOBI转为EPUB，无需上传 | GladOffice",
+  "description": "在本机将MOBI电子书转换为Kobo、Apple Books等阅读器使用的EPUB。保留章节、目录、封面和图像。免费，无需注册账号。",
+  "h1": "MOBI转EPUB",
+  "lead": "将旧Kindle MOBI电子书转换为几乎所有其他阅读器和阅读应用都能打开的EPUB。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将MOBI转为EPUB",
+    "text": "MOBI主要由Kindle读取。Kobo和PocketBook阅读器、Apple Books、Google Play Books及大多数图书馆应用需要开放电子书标准EPUB。"
+  },
+  "steps": [
+    {
+      "title": "选择MOBI文件",
+      "text": "点击本页的**打开电子书**，选择`.mobi`文件，或将它拖放到GladOffice窗口中。转换前请检查阅读效果。"
+    },
+    {
+      "title": "另存为EPUB",
+      "text": "选择文件 › 另存为，然后选择**EPUB电子书(.epub)**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "保存EPUB。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "章节及其中的文本、图像和样式。"
+    },
+    {
+      "text": "目录，同时提供EPUB 3目录页和供旧阅读器使用的EPUB 2 `toc.ncx`。"
+    },
+    {
+      "text": "章节之间的链接和网页链接。"
+    },
+    {
+      "text": "封面，声明方式使EPUB 2和EPUB 3阅读器都能找到。"
+    },
+    {
+      "text": "书名、作者、语言、标识符、出版商、简介和日期。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "如果MOBI也包含较新的KF8部分，会从包含较新版式的KF8部分转换。"
+    },
+    {
+      "text": "书中每节成为EPUB中的独立章节文件。"
+    },
+    {
+      "text": "移除脚本、表单、音频和视频。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "生成哪种EPUB",
+      "paragraphs": [
+        "GladOffice使用自己的写入器生成EPUB 3：首先写入未压缩的`mimetype`文件，然后是容器、带书籍详情的包、目录页和每章一个文件。包内文件列表、阅读顺序和目录页保持一致，列出所有章节。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "为什么MOBI打不开？",
+      "a": "大多数在商店购买的MOBI带有DRM，GladOffice不会移除，会显示“此书受DRM保护，无法打开”。损坏的文件会显示“无法读取此书”。"
+    },
+    {
+      "q": "会保留互联网图像吗？",
+      "a": "不会。GladOffice从不获取书籍指向的网络内容。MOBI内嵌图像会保留，链接到网络的图像会被省略。"
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/fb2-to-epub",
+    "convert/mobi-to-azw3",
+    "convert/mobi-to-pdf",
+    "formats/mobi",
+    "formats/epub"
+  ]
+}

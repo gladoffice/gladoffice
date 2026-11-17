@@ -1,0 +1,64 @@
+{
+  "title": "EPUB na Word (DOCX) zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte EPUB na upravitelný dokument Word v prohlížeči. Každá kapitola se stane Nadpisem 1 s textem, seznamy, tabulkami a obrázky. Zdarma.",
+  "h1": "Převod EPUB na Word",
+  "lead": "Převeďte EPUB na upravitelný DOCX nebo jej otevřete přímo v aplikaci Dokument. Každá kapitola se stane Nadpisem 1 následovaným textem a obrázky.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět EPUB na Word",
+    "text": "E-kniha je určená ke čtení, ne k úpravám. Jako dokument Word umožní opravit text, citovat, přeformátovat či znovu použít obsah ve vlastní práci v libovolném textovém procesoru."
+  },
+  "steps": [
+    {
+      "title": "Vyberte EPUB",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.epub`, nebo jej přetáhněte do okna GladOffice."
+    },
+    {
+      "title": "Uložte jako Word nebo upravte hned",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Dokument Wordu (.docx)**. Pro okamžité úpravy místo toho stiskněte **Upravit jako dokument**: kniha se otevře jako nový dokument v [aplikaci Dokument](apps/doc)."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Uložte DOCX."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každá kapitola jako Nadpis 1 s názvem převzatým z obsahu nebo prvního nadpisu."
+    },
+    {
+      "text": "Nadpisy, odstavce, seznamy a tabulky uvnitř kapitol."
+    },
+    {
+      "text": "Obrázky JPEG, PNG a GIF; WebP a AVIF se změní na PNG, aby je Word zobrazil."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Písma, barvy, mezery a rozložení knihy se nezachovají. Text cestou do Word prochází Markdown, takže převezme výchozí styly dokumentu."
+    },
+    {
+      "text": "Druhý Nadpis 1 uvnitř kapitoly se změní na Nadpis 2, aby každá kapitola měla jeden Nadpis 1."
+    },
+    {
+      "text": "Obrázky SVG se vynechají a ostatní obrázky nepodporované Word se nahradí alternativním textem."
+    },
+    {
+      "text": "Obálka se objeví jen tehdy, pokud ji zobrazuje kapitola, a stránka obsahu chybí."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Převádí knihy EPUB s DRM?",
+      "a": "Ne. Chráněné knihy se při otevření odmítnou s hlášením „Tato kniha je chráněná (DRM) a nelze ji otevřít“."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

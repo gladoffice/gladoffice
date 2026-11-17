@@ -35,10 +35,9 @@ export interface Picture {
   rect: { x: number; y: number; w: number; h: number }
 }
 
-/** a layer's pictures: its own, a count up's for each text it shows, a boil's frames */
+/** a layer's pictures: its own and a boil's frames */
 export interface LayerPictures {
   picture: Picture | null
-  texts?: Map<string, Picture>
   boil?: Map<number, Picture>
 }
 
@@ -173,7 +172,7 @@ function paintMask(ctx: Ctx2D, m: SoftMask, at: Mat) {
 
 /**
  * the picture a draw op shows: a sample, its shape stroked as far as it is drawn, a boil
- * frame, a count up's number, or its own
+ * frame, or its own
  */
 function pictureOf(op: DrawOp, page: DrawnPage): Picture | null | undefined {
   const layer = page.layers[op.layer]
@@ -182,7 +181,6 @@ function pictureOf(op: DrawOp, page: DrawnPage): Picture | null | undefined {
   const box = vector && page.meta.targets[vector.id]?.box
   if (vector && box && layer?.picture) return vectorPicture(vector, box, layer.picture, op.vector!)
   if (op.boil !== undefined && layer?.boil?.has(op.boil)) return layer.boil.get(op.boil)
-  if (op.text !== undefined && layer?.texts?.has(op.text)) return layer.texts.get(op.text)
   return layer?.picture
 }
 

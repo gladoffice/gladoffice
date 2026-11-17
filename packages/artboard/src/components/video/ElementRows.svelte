@@ -19,7 +19,7 @@
   import { sceneEdges, segmentSpan, type EffectSegment, type ElementRow } from '../../video/rows'
   import { tick } from 'svelte'
   import { DiamondPlus, Ellipsis } from 'lucide'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { drag } from './drag'
   import { iconOf, labelOf } from '../panels/elementLabel'
   import { clock, timeline } from './state.svelte'

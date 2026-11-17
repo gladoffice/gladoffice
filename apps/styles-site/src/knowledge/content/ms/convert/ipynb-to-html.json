@@ -1,0 +1,84 @@
+{
+  "title": "Tukar IPYNB kepada HTML percuma, tanpa Jupyter | GladOffice",
+  "description": "Tukar buku nota Jupyter kepada satu halaman HTML dengan carta dan jadual, boleh dibuka dalam sebarang pelayar. Tanpa Jupyter, Python, muat naik atau akaun.",
+  "h1": "Tukar IPYNB kepada HTML",
+  "lead": "Tukar buku nota Jupyter kepada halaman web yang boleh dibuka oleh sesiapa sahaja. Carta disimpan dalam halaman, jadi ia satu fail yang boleh anda hantar.",
+  "app": "notebook",
+  "why": {
+    "h2": "Mengapa menukar buku nota kepada HTML",
+    "text": "Untuk membaca fail `.ipynb`, orang memerlukan Jupyter atau program buku nota lain. Halaman HTML boleh dibuka dalam setiap pelayar, pada sebarang komputer atau telefon, dan memaparkan teks, kod dan hasil dalam urutan sama."
+  },
+  "steps": [
+    {
+      "title": "Pilih buku nota anda",
+      "text": "Tekan **Buka Buku nota** pada halaman ini, kemudian pilih fail `.ipynb`. Anda juga boleh melepaskannya pada tetingkap GladOffice pada bila-bila masa."
+    },
+    {
+      "title": "Simpan sebagai halaman web",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **Halaman Web (.html)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi simpanan",
+      "text": "Halaman dinamakan mengikut buku nota. Buku nota itu sendiri tidak diubah, dan tabnya kekal terbuka."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap sel mengikut urutan, dengan label `In [n]:` dan `Out[n]:`."
+    },
+    {
+      "text": "Sel Markdown sebagai teks berformat, dengan imej yang dilampirkan."
+    },
+    {
+      "text": "Kod berwarna untuk buku nota Python, JavaScript dan TypeScript."
+    },
+    {
+      "text": "Output PNG, JPEG, GIF dan SVG, disimpan dalam halaman."
+    },
+    {
+      "text": "Output HTML seperti jadual data, dibersihkan dan diletakkan dalam halaman."
+    },
+    {
+      "text": "Jejak balik ralat dengan warna terminalnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Widget interaktif dan output JavaScript tidak berfungsi. Hanya bentuk teks biasanya dipaparkan, jika ada."
+    },
+    {
+      "text": "Halaman tidak menjalankan skrip atau memuatkan apa-apa daripada laman lain. Imej yang dipautkan oleh sel Markdown dari web ditinggalkan."
+    },
+    {
+      "text": "Formula LaTeX dipaparkan sebagai teks sumbernya."
+    },
+    {
+      "text": "Halaman mempunyai penampilan cerahnya sendiri, sama tanpa mengira tema yang anda gunakan dalam GladOffice. Pada skrin sempit, label beralih ke atas kod."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Satu fail, selamat dihantar",
+      "paragraphs": [
+        "Halaman membawa imejnya sebagai data dalam fail HTML, jadi tiada folder imej yang perlu disimpan bersamanya. Ia juga mengandungi dasar kandungan yang melarang skrip dan permintaan luar. Penerima anda melihat hasil tanpa menjalankan apa-apa."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah HTML memaparkan output jika buku nota belum pernah dijalankan?",
+      "a": "Tidak. Penukar tidak menjalankan kod, jadi sel tanpa output tersimpan tiada output dalam halaman. Jalankan buku nota dan simpannya dalam Jupyter dahulu jika anda memerlukan hasilnya."
+    },
+    {
+      "q": "Bolehkah saya menyembunyikan kod dalam HTML?",
+      "a": "Belum boleh. Halaman sentiasa memaparkan sel kod dengan outputnya."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-pdf",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/html",
+    "apps/notebook"
+  ]
+}

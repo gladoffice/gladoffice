@@ -56,6 +56,42 @@ describe('the conversion table', () => {
     expect(page).not.toMatch(/@gladoffice\/(audio|image-editor)/)
   })
 
+  it("only the PDF editor's Combine files is still a dialog-only target", () => {
+    // every other dialog export has a headless entry (conversions.md 10.7)
+    const dialogOnly = conversions.flatMap(({ kind, targets }) =>
+      targets.filter((target) => target.via === 'ui').map((target) => `${kind}:${target.id}`),
+    )
+    expect(dialogOnly).toEqual(['pdf:pdf'])
+  })
+
+  it('every dialog export names its option group', () => {
+    const groups = conversions.flatMap(({ kind, targets }) =>
+      targets.flatMap((target) =>
+        target.options ? [`${kind}:${target.id}:${target.options}`] : [],
+      ),
+    )
+    expect(groups.sort()).toEqual(
+      [
+        'docs:epub:epub',
+        'code:epub:epub',
+        ...['slides', 'design'].flatMap((kind) => [
+          `${kind}:jpeg:images`,
+          `${kind}:mp4:video`,
+          `${kind}:webm:video`,
+          `${kind}:gif:gif`,
+        ]),
+        'pdf:jpeg:images',
+        'svg:mp4:video',
+        'svg:webm:video',
+        'svg:gif:gif',
+      ].sort(),
+    )
+    // a video export needs the browser's encoder, probed when the batch runs
+    for (const { targets } of conversions)
+      for (const target of targets)
+        if (target.options === 'video') expect(target.needs, target.id).toBe('video-encoder')
+  })
+
   it('every target extension has a Save as type label', () => {
     const missing = conversions.flatMap(({ kind, targets }) =>
       targets

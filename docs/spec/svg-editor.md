@@ -111,6 +111,9 @@ Alpha ships it on, with no Preview label. With it off:
   it imports the markup, keeping what the editor does not model, so changes made in
   another app win over a stale model (a notice says when timeline animation was dropped).
   An opened file saved without edits returns its original bytes.
+- **Library assets:** an SVG with `<gladoffice:asset>` metadata and no editor metadata
+  opens rigged (bones, IK, swatches; svg-asset-library.md, 11); the model keeps the
+  optional `swatches` and `asset` fields, and the Bones panel offers the rig's motions.
 - **Loop or play once:** the file's CSS animations repeat forever unless the document's
   **Loop** is off (`loop: false` in the model; absent means on, so older files loop):
   then each animation runs once and stops on its last frame

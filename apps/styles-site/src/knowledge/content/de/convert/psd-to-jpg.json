@@ -1,0 +1,61 @@
+{
+  "title": "PSD kostenlos ohne Photoshop in JPG umwandeln | GladOffice",
+  "description": "Erstellen Sie lokal eine JPG-Vorschau aus Photoshop-PSD zum Mailen oder Posten. Ebenen auf Weiß reduziert, Qualität wählbar. Kostenlos, ohne Konto.",
+  "h1": "PSD in JPG umwandeln",
+  "lead": "Erstellen Sie aus einer Photoshop-Datei eine kleine JPG zur Prüfung oder zum Veröffentlichen. Die App Bild öffnet die PSD ohne Photoshop.",
+  "app": "image",
+  "why": {
+    "h2": "Warum PSD in JPG umwandeln?",
+    "text": "Eine PSD kann Hunderte Megabyte groß sein und lässt sich nur in wenigen Programmen öffnen. Eine JPG des fertigen Bildes ist klein, öffnet sich auf jedem Telefon oder Computer und ist das Format, das Kunden, Druckereien und soziale Netzwerke meist verlangen."
+  },
+  "steps": [
+    {
+      "title": "Die PSD öffnen",
+      "text": "Drücken Sie auf dieser Seite **Bild öffnen**, wählen Sie Datei › Öffnen… und die `.psd`-Datei. Ihre Ebenen, Gruppen und Masken erscheinen in der Ebenenliste."
+    },
+    {
+      "title": "Als JPEG speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücken Sie **OK** und wählen Sie den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die sichtbaren Ebenen, kombiniert mit ihrer Deckkraft, ihren Mischmodi, Masken, Gruppen und Einstellungsebenen."
+    },
+    {
+      "text": "Bearbeitungen, die Sie vor dem Speichern in der App Bild vornehmen, etwa Zuschnitt oder hinzugefügter Text."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transparente Bereiche werden weiß, da JPEG keine Transparenz unterstützt. Ein Design auf transparentem Hintergrund erhält einen weißen."
+    },
+    {
+      "text": "Alle Ebenen werden bei der gewählten Qualität zu einem verlustbehafteten JPEG-Bild zusammengefügt."
+    },
+    {
+      "text": "Ebeneneffekte (Schlagschatten, Konturen, Schein) bleiben nicht erhalten."
+    },
+    {
+      "text": "16- und 32-Bit-PSDs werden auf 8 Bit pro Kanal reduziert."
+    },
+    {
+      "text": "Große Dokumente werden auf 4096 Pixel an der längeren Seite verkleinert."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Weißer oder farbiger Hintergrund",
+      "paragraphs": [
+        "Die App Bild setzt eine JPG immer auf Weiß. Für eine andere Hintergrundfarbe fügen Sie eine **Neue Ebene** hinzu, verschieben Sie sie ganz nach unten, füllen Sie sie mit der Farbe und speichern Sie. Speichern Sie für einen transparenten Hintergrund stattdessen als PNG: siehe [PSD in PNG](convert/psd-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/psd",
+    "formats/jpg"
+  ]
+}

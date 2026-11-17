@@ -11,6 +11,7 @@ import {
   type ChartData,
   type ImageFilters,
   type Page,
+  type ShapeElement,
   type TableCell,
   type TableRow,
   type TextElement,
@@ -176,6 +177,25 @@ function mark(el: CanvasElement, before: Look) {
   )
   if ([...after.runs].some((s) => !before.runs.has(s))) changed.push(RUNS as never)
   markCustom(el, ...changed)
+  if (el.type === 'shape' && el.swatch) dropSwatchRefs(el, changed)
+}
+
+/**
+ * A native SVG asset's shape recoloured by hand leaves its swatch: the fill's (and the
+ * gradient stops') or the outline's reference goes (docs/spec/svg-asset-library.md, 11).
+ */
+function dropSwatchRefs(el: ShapeElement, changed: readonly string[]) {
+  const fill = changed.includes('fill')
+  const stroke = changed.includes('stroke') || changed.includes('strokeGradient')
+  if (!fill && !stroke) return
+  const swatch = { ...el.swatch }
+  if (fill) {
+    delete swatch.fill
+    delete swatch.stops
+  }
+  if (stroke) delete swatch.stroke
+  if (Object.keys(swatch).length) el.swatch = swatch
+  else delete el.swatch
 }
 
 /** add property names to an element's or a page's custom list, once each */

@@ -6,7 +6,7 @@ import { createDocument, createPage, createShape, createText } from '../../utils
 import { samplePage } from '../../animation/sample'
 import { buildTimeline } from '../../animation/timeline'
 import { documentSeed } from '../../animation/random'
-import { frameTime, frameCount, pageTexts, planVideo } from './plan'
+import { frameTime, frameCount, planVideo } from './plan'
 import { splitLayers } from './split'
 import {
   IDENTITY,
@@ -207,7 +207,6 @@ describe('frameScene', () => {
   }
   const inputs: PageInput[] = plan.pages.map((p) => ({
     meta: metaOf(doc.pages[p.index]!),
-    texts: pageTexts(doc.pages[p.index]!),
   }))
   const input = (i: number) => inputs[i]!
   const fps = 30
@@ -250,11 +249,7 @@ describe('frameScene', () => {
     expect(frameScene(plan, start + 700, input).map((p) => p.page)).toEqual([1])
   })
 
-  it('a count up shows the number the sampler counts', () => {
-    const start = plan.pages[1]!.start
-    const op = frameScene(plan, start + 800, input)
-      .at(-1)!
-      .ops.find((o) => o.layer === 1)
+  it('a count up draws its glyphs at the number the sampler counts', () => {
     const want = samplePage(pages[1]!, 800, {
       width: 1920,
       height: 1080,
@@ -262,8 +257,14 @@ describe('frameScene', () => {
     }).get('count')!.text
     expect(want).toBeDefined()
     expect(want).not.toBe('1,250 users')
-    // the layer has no text variants in this meta: the picture is the element's own
-    expect(op?.text).toBeUndefined()
+    // its layer is drawn from its glyphs (glyphs.ts) while it counts, at the page's time
+    const p = plan.pages[1]!
+    const { meta } = splitLayers(pages[1]!, 1920, 1080, p.timeline, p.clicks)
+    const layer = meta.layers.findIndex((l) => l.chain.at(-1) === 'count')
+    const op = frameScene(plan, p.start + 800, (i) => (i === 1 ? { meta } : input(i)))
+      .at(-1)!
+      .ops.find((o) => o.layer === layer)
+    expect(op?.glyphs).toBe(800)
   })
 })
 
@@ -316,7 +317,7 @@ describe('a wipe on a group (docs/spec/motion.md, 2.1)', () => {
     const plan = planVideo(doc, { pages: [0], perPage: 6000 })
     const p = plan.pages[0]!
     const meta = splitLayers(pages[0]!, 1920, 1080, p.timeline, p.clicks, true).meta
-    const input = { meta, texts: pageTexts(pages[0]!) }
+    const input = { meta }
     const children = meta.layers.flatMap((l, i) => (l.chain[0] === 'third' ? [i] : []))
     expect(children).toHaveLength(3)
     const ops = (t: number) =>
@@ -370,7 +371,7 @@ describe('a wipe on a group (docs/spec/motion.md, 2.1)', () => {
     const plan = planVideo(doc, { pages: [0], perPage: 2000 })
     const p = plan.pages[0]!
     const meta = splitLayers(pages[0]!, 1920, 1080, p.timeline, p.clicks, true).meta
-    const input = { meta, texts: pageTexts(pages[0]!) }
+    const input = { meta }
     // the group is one layer here: its children do not move on their own
     const layer = meta.layers.findIndex((l) => l.chain.join() === 'g')
     const at = (t: number) =>

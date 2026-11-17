@@ -1,0 +1,125 @@
+{
+  "title": "Chỉnh sửa âm thanh miễn phí, dùng ngoại tuyến | GladOffice",
+  "description": "Cắt, ghi, làm sạch và trộn âm thanh trong trình duyệt. Mở MP3, WAV, M4A, FLAC, OGG; lưu thành MP3, WAV, FLAC, M4A hoặc Ogg Opus. Không tải lên.",
+  "h1": "Chỉnh sửa, ghi và chuyển đổi âm thanh trong trình duyệt",
+  "lead": "Cắt và tỉa bản ghi, khử nhiễu, cân bằng độ lớn, trộn các rãnh và lưu thành MP3, WAV, FLAC, M4A hoặc Ogg Opus.",
+  "fan": [
+    "wav",
+    "flac",
+    "mp3",
+    "m4a",
+    "ogg"
+  ],
+  "glance": [
+    {
+      "label": "Mở âm thanh video",
+      "text": "Âm thanh của tệp `mp4`, `webm`, `mov` hoặc `m4v`, qua Tệp › Mở bằng › Âm thanh"
+    },
+    {
+      "label": "Tài liệu mới",
+      "text": "Âm thanh stereo trống ở 48 kHz, lưu thành WAV"
+    },
+    {
+      "label": "Tải khi sử dụng",
+      "text": "Bộ mã hóa MP3, FLAC, M4A và Ogg chỉ được tải khi bạn lưu ở định dạng đó"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Cắt, sao chép, dán và tỉa",
+      "text": "Kéo trên một rãnh để chọn khoảng thời gian. Có thể Cắt, Sao chép, Dán, Xóa, Cắt gọn (chỉ giữ vùng chọn), Tách tại con trỏ và Khoảng lặng trên vùng đó; mọi chỉnh sửa đều hoàn tác được."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Dạng sóng có thu phóng",
+      "text": "Mỗi rãnh hiển thị dạng sóng dưới thước thời gian. Phóng to, thu nhỏ, cuộn và phát, tạm dừng hoặc lặp vùng chọn từ thanh điều khiển phát."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Hiệu ứng có nghe thử",
+      "text": "Độ khuếch đại, Chuẩn hóa, Mờ dần vào, Mờ dần ra, EQ năm dải và Đảo ngược, áp dụng cho vùng chọn hoặc toàn bộ rãnh. Mỗi hiệu ứng có nút Xem trước và là một bước hoàn tác."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Cân bằng độ lớn",
+      "text": "Đưa bản ghi về độ lớn mục tiêu theo LUFS, từ -36 đến -6, đo theo ITU-R BS.1770 với cơ chế loại trừ theo ngưỡng. Mục tiêu mặc định là -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Giảm tiếng ồn",
+      "text": "Chọn đoạn chỉ có tiếng ồn nền, lấy mẫu nhiễu từ đó, rồi giảm nhiễu ấy trên toàn bản ghi từ 6 đến 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Nhịp độ, cao độ và khoảng lặng",
+      "text": "Đổi tốc độ từ 50 đến 200 phần trăm mà không đổi cao độ, tăng hoặc giảm cao độ tới 12 nửa cung, và bỏ các đoạn yên lặng dài hơn thời lượng bạn đặt."
+    },
+    {
+      "glyph": "mic",
+      "title": "Ghi từ micrô",
+      "text": "Ghi âm đặt rãnh mới tại con trỏ và hiển thị đồng hồ mức âm trong khi ghi. Trình duyệt chỉ xin quyền micrô khi bạn nhấn Ghi âm."
+    },
+    {
+      "glyph": "layers",
+      "title": "Rãnh và tự động hạ âm lượng",
+      "text": "Thêm rãnh, nhập âm thanh vào rãnh, đặt âm lượng, tắt tiếng và phát riêng từng rãnh. Tự động hạ âm lượng giảm các rãnh khác khi rãnh giọng nói phát, với mức giảm, thời gian bắt đầu và thời gian phục hồi."
+    },
+    {
+      "glyph": "combine",
+      "title": "Ghép tệp",
+      "text": "Ghép thêm tệp âm thanh khác vào sau cuối rãnh. Tệp có tần số lấy mẫu khác được lấy mẫu lại theo tần số của tài liệu."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Chuyển đổi giữa các định dạng",
+      "text": "Mở tệp và chọn Tệp › Lưu dưới dạng… để ghi thành WAV, FLAC, MP3, M4A hoặc Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "list": [
+        {
+          "text": "**WAV**: PCM không nén, 16-bit hoặc 24-bit, mọi kênh và tần số lấy mẫu của tài liệu."
+        },
+        {
+          "text": "**FLAC**: không mất dữ liệu, 16-bit hoặc 24-bit nếu tệp xuất phát từ WAV 24-bit hoặc dấu phẩy động."
+        },
+        {
+          "text": "**MP3**: stereo, tốc độ bit cố định 192 kbit/s, ở 32, 44.1 hoặc 48 kHz."
+        },
+        {
+          "text": "**M4A**: AAC-LC ở 192 kbit/s, mono hoặc stereo, ở 44.1 hoặc 48 kHz."
+        },
+        {
+          "text": "MP3 và M4A có tần số lấy mẫu khác đều được lấy mẫu lại về 48 kHz."
+        },
+        {
+          "text": "**Ogg Opus**: stereo ở 160 kbit/s và 48 kHz."
+        },
+        {
+          "text": "Không định dạng nào được thêm tiêu đề, nghệ sĩ, album hay ảnh bìa: ứng dụng chỉ ghi âm thanh. Tệp bạn mở rồi lưu mà không thay đổi được ghi lại nguyên trạng, cùng các thẻ của nó."
+        }
+      ]
+    },
+    {
+      "h2": "Hỗ trợ trình duyệt",
+      "paragraphs": [
+        "Ứng dụng Âm thanh mở tệp bằng bộ giải mã của trình duyệt, trừ WAV do ứng dụng tự đọc. Tệp trình duyệt không giải mã được sẽ hiện thông báo \"Trình duyệt này không thể giải mã\" kèm tên tệp.",
+        "M4A và Ogg Opus được ghi bằng bộ mã hóa âm thanh WebCodecs của trình duyệt. Định dạng không ghi được, như M4A trong Firefox, sẽ không xuất hiện trong danh sách Lưu dưới dạng; WAV, FLAC và MP3 vẫn có."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Điều gì xảy ra khi tôi lưu tệp mà ứng dụng không thể ghi lại?",
+      "a": "Tệp AAC hoặc định dạng trình duyệt không mã hóa được sẽ thành WAV cùng tên. Tab hiển thị trạng thái chưa lưu, và tệp gốc không thay đổi."
+    }
+  ],
+  "related": [
+    "apps/music",
+    "apps/video",
+    "apps/movie"
+  ]
+}

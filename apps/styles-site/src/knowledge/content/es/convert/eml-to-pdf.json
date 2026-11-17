@@ -1,0 +1,73 @@
+{
+  "title": "Convertir EML a PDF gratis, sin subir archivos | GladOffice",
+  "description": "Guarda un correo EML como PDF con asunto, cabeceras, nombres de adjuntos y texto. Creado en tu dispositivo con texto real que permite búsquedas. Gratis.",
+  "h1": "Convertir EML a PDF",
+  "lead": "Convierte un correo guardado en un PDF que puedas archivar, imprimir o reenviar.",
+  "app": "email",
+  "why": {
+    "h2": "Por qué convertir EML a PDF",
+    "text": "Un EML necesita un programa de correo para abrirse y su aspecto depende de ese programa. Un PDF se abre en cualquier dispositivo, se imprime igual en todas partes y puede archivarse con tus otros documentos."
+  },
+  "steps": [
+    {
+      "title": "Abre tu EML",
+      "text": "Pulsa **Abrir Correo electrónico** en esta página y selecciona el archivo `.eml`. El mensaje se abre con sus cabeceras, cuerpo y adjuntos."
+    },
+    {
+      "title": "Guarda como PDF",
+      "text": "Elige Archivo › Guardar como… y selecciona **Documento PDF (.pdf)**. El generador de PDF se carga solo entonces."
+    },
+    {
+      "title": "Guarda también los adjuntos",
+      "text": "El PDF solo enumera los nombres de los adjuntos. Pulsa **Guardar** junto a cada adjunto que quieras conservar con él."
+    }
+  ],
+  "kept": [
+    {
+      "text": "El asunto como título, seguido de De, Para, Cc y la fecha escrita en tu idioma."
+    },
+    {
+      "text": "Los nombres de los adjuntos en una línea."
+    },
+    {
+      "text": "El texto del mensaje: el cuerpo de texto sin formato o, si no lo hay, el texto del cuerpo HTML, con sus párrafos y saltos de línea."
+    },
+    {
+      "text": "Texto real en Noto Sans y sus fuentes alternativas para otros sistemas de escritura, que puedes buscar y copiar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "No se conserva el diseño HTML: no se dibujan colores, columnas, tablas ni imágenes del cuerpo. El PDF contiene solo el texto."
+    },
+    {
+      "text": "Los enlaces pasan a ser texto sin formato: se conservan las palabras del enlace, pero no su dirección web."
+    },
+    {
+      "text": "Los adjuntos no se incluyen dentro del PDF."
+    },
+    {
+      "text": "Las páginas son A4 con márgenes fijos. No se puede elegir el tamaño de papel."
+    },
+    {
+      "text": "Otras cabeceras, como Reply-To y Message-ID, no aparecen en el PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Funciona con chino, árabe u otros sistemas de escritura?",
+      "a": "Sí. El PDF usa Noto Sans con fuentes alternativas para otros sistemas de escritura. Se omite cualquier carácter que ninguna fuente pueda dibujar."
+    },
+    {
+      "q": "¿Puedo convertir varios correos en un solo PDF?",
+      "a": "No en un solo paso. Guarda cada mensaje como PDF y únelos con Inicio › Crear › Combinar en la [aplicación PDF](apps/pdf)."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

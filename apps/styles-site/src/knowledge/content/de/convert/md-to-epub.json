@@ -1,0 +1,83 @@
+{
+  "title": "Markdown kostenlos in EPUB umwandeln, ohne Pandoc | GladOffice",
+  "description": "Erstellen Sie aus Markdown ein EPUB-E-Book mit Kapiteln und Inhaltsverzeichnis. Kostenlos im Browser, ohne Pandoc, Upload oder Konto.",
+  "h1": "Markdown in EPUB umwandeln",
+  "lead": "Machen Sie aus Markdown-Notizen, einem Handbuch oder einer Geschichte ein E-Book. Jede Überschrift der obersten Ebene beginnt ein Kapitel; die Überschriften bilden das Inhaltsverzeichnis.",
+  "app": "text",
+  "why": {
+    "h2": "Warum EPUB aus Markdown erstellen",
+    "text": "EPUB passt sich jedem Bildschirm an und öffnet in E-Readern und Lese-Apps, die Ihre Position speichern und die Textgröße ändern lassen. Markdown eignet sich als Quelle, da seine Überschriften bereits die Buchstruktur beschreiben."
+  },
+  "steps": [
+    {
+      "title": "Markdown-Datei öffnen",
+      "text": "Klicken Sie hier auf **Code & Text öffnen** und öffnen Sie `.md` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
+    },
+    {
+      "title": "Überschriften prüfen",
+      "text": "Zeigen Sie sie mit Gliederung an. Jede `#`-Überschrift beginnt ein neues Kapitel."
+    },
+    {
+      "title": "Als EPUB exportieren",
+      "text": "Wählen Sie Datei › Als EPUB exportieren."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Das Buch heißt wie die Markdown-Datei. Ihre `.md` bleibt geöffnet und unverändert."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kapitel: Jede Überschrift 1 beginnt eines. Text vor der ersten Überschrift 1 wird zu einem eigenen Kapitel."
+    },
+    {
+      "text": "Ein Inhaltsverzeichnis mit Überschrift 1 und Überschrift 2."
+    },
+    {
+      "text": "Absätze, Hervorhebungen, Listen, Zitate, Tabellen und Codeblöcke als Buchtext."
+    },
+    {
+      "text": "Ein Cover, wenn die Datei vor jeglichem Text mit einem Bild beginnt."
+    },
+    {
+      "text": "Links zu Webseiten und E-Mail-Adressen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nur als `data:`-Adressen in Markdown gespeicherte Bilder kommen ins Buch. Über Dateipfad oder Webadresse verknüpfte Bilder werden zu Alternativtext."
+    },
+    {
+      "text": "Der Titel ist der Dateiname. Kein Autor wird gesetzt."
+    },
+    {
+      "text": "Die Buchsprache wird auf Ihre GladOffice-Oberflächensprache gesetzt."
+    },
+    {
+      "text": "Links zu anderen Dateien verlieren ihre Adresse. Skripte, Formulare, eingebettetes Video und Audio sowie Stilelemente werden entfernt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was das EPUB enthält",
+      "paragraphs": [
+        "Die Datei ist EPUB 3 mit zusätzlichem EPUB-2-Inhaltsverzeichnis, damit auch ältere Reader die Kapitel auflisten. Jedes Kapitel ist eine separate Seite im Buch.",
+        "Für Kindle öffnen Sie EPUB in der [E-Book-App](apps/ebook) und speichern Sie als AZW3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum fehlt Als EPUB exportieren im Menü Datei?",
+      "a": "Es erscheint nur bei Markdown-Dateien (`.md` oder `.markdown`). Speichern Sie eine in Markdown geschriebene `.txt` zuerst über Datei › Speichern unter… mit einem `.md`-Namen."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

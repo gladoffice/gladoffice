@@ -1,0 +1,66 @@
+{
+  "title": "Tukar PSD kepada PNG percuma tanpa Photoshop | GladOffice",
+  "description": "Tukar PSD Photoshop kepada PNG pada peranti anda tanpa Photoshop. Lapisan, topeng dan mod adunan diratakan, ketelusan kekal. Percuma, tanpa akaun.",
+  "h1": "Tukar PSD kepada PNG",
+  "lead": "Dapatkan PNG daripada fail Photoshop tanpa Photoshop. Aplikasi Imej membuka PSD bersama lapisannya dan menyimpan imej sebagai PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar PSD kepada PNG",
+    "text": "Pereka menyerahkan fail PSD, tetapi pelayar, program pejabat dan kebanyakan laman web tidak boleh memaparkannya. PNG imej siap dibuka di mana-mana dan mengekalkan latar lut sinar."
+  },
+  "steps": [
+    {
+      "title": "Buka PSD",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.psd`. Lapisannya muncul dalam senarai lapisan dengan nama masing-masing."
+    },
+    {
+      "title": "Pilih apa yang dipaparkan",
+      "text": "Sembunyikan lapisan yang tidak dikehendaki dalam PNG dengan **Sembunyikan lapisan** dalam senarai lapisan. Lapisan tersembunyi tidak disertakan dalam imej."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Lapisan yang kelihatan, digabungkan dengan kelegapan, mod adunan, topeng lapisan, kumpulan dan lapisan pelarasannya."
+    },
+    {
+      "text": "Ketelusan: kawasan yang tidak diliputi sebarang lapisan kekal lut sinar dalam PNG."
+    },
+    {
+      "text": "Lapisan yang diletakkan pada ofset berada di tempat yang betul."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kesan lapisan (gaya lapisan seperti bayang jatuh, strok dan cahaya) tidak dikekalkan, jadi PNG mungkin berbeza daripada Photoshop."
+    },
+    {
+      "text": "PSD 16 bit dan 32 bit dikurangkan kepada 8 bit setiap saluran."
+    },
+    {
+      "text": "Dokumen besar dikecilkan kepada 4096 piksel pada sisi panjang, bersama setiap lapisan."
+    },
+    {
+      "text": "Lapisan sendiri diratakan menjadi satu imej; PNG tiada lapisan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tanpa Photoshop, dalam sebarang pelayar",
+      "paragraphs": [
+        "GladOffice membaca PSD dengan modul PSD sendiri (ag-psd), disediakan dari laman GladOffice sendiri dan dimuatkan ketika anda pertama kali membuka PSD. Ia berjalan di latar belakang, jadi fail besar mengambil beberapa saat tanpa membekukan halaman.",
+        "Jika anda memasang GladOffice sebagai aplikasi, fail PSD juga dibuka daripada pengurus fail komputer anda."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-jpg",
+    "convert/png-to-psd",
+    "convert/tiff-to-png",
+    "formats/psd",
+    "formats/png"
+  ]
+}

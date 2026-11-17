@@ -1,0 +1,74 @@
+{
+  "title": "EPUB na PDF za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj EPUB na PDF na swoim urządzeniu: A5, zaznaczalny tekst, rozdziały od nowej strony. Za darmo, bez wysyłania i konta, offline.",
+  "h1": "Konwersja EPUB na PDF",
+  "lead": "Zamień EPUB na PDF ze stałymi stronami A5, wyglądającymi tak samo przy otwarciu i druku. Tekst pozostaje prawdziwy, do zaznaczania i wyszukiwania.",
+  "app": "ebook",
+  "why": {
+    "h2": "Po co konwertować EPUB na PDF",
+    "text": "EPUB dopasowuje się do ekranu, więc nie ma stałych stron. PDF ma stałe strony, wyglądające tak samo w każdej przeglądarce i na papierze, i otwiera się na urządzeniach bez czytnika e-booków."
+  },
+  "steps": [
+    {
+      "title": "Wybierz EPUB",
+      "text": "Naciśnij **Otwórz E-book** na tej stronie, wybierz `.epub` lub upuść go na okno GladOffice."
+    },
+    {
+      "title": "Zapisz jako PDF",
+      "text": "Wybierz Plik › Zapisz jako… i **Dokument PDF (.pdf)**. Strony są układane kolejno; długa książka zajmuje chwilę."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Zapisz PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wszystkie rozdziały w kolejności, każdy od nowej strony."
+    },
+    {
+      "text": "Słowa jako prawdziwy tekst do zaznaczania, kopiowania i wyszukiwania."
+    },
+    {
+      "text": "Nagłówki, akapity, listy, tabele, pogrubienie i kursywa."
+    },
+    {
+      "text": "Obrazy książki."
+    },
+    {
+      "text": "Tytuł, autorzy i język we właściwościach dokumentu PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Strony to A5 (148 × 210 mm), czarny tekst na białym, czcionką Carlito. Własne czcionki i arkusze stylów książki nie są używane."
+    },
+    {
+      "text": "Akapit lub obraz przechodzi w całości na następną stronę zamiast się dzielić, chyba że jest wyższy niż strona."
+    },
+    {
+      "text": "Każda strona jest zapisana jako obraz (około 192 dpi, JPEG) z tekstem na wierzchu, więc PDF jest większy niż EPUB."
+    },
+    {
+      "text": "Spis treści nie staje się zakładkami PDF, a linków w PDF nie można klikać."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego PDF jest większy niż EPUB?",
+      "a": "Każda strona jest też obrazem, aby wyglądała dokładnie jak ułożona. [Aplikacja PDF](apps/pdf) może zmniejszyć plik opcją Kompresuj."
+    },
+    {
+      "q": "Czy konwertuje EPUB z DRM?",
+      "a": "Nie. Chronione książki są odrzucane przy otwarciu, więc nie można ich konwertować."
+    }
+  ],
+  "related": [
+    "convert/epub-to-docx",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/epub",
+    "formats/pdf"
+  ]
+}

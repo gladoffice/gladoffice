@@ -1,0 +1,81 @@
+{
+  "title": "免费在浏览器中将HEIC转为PNG，无需上传 | GladOffice",
+  "description": "在本机将iPhone HEIC照片转换为无损PNG。免费，无需上传或注册账号。应用方向，省略位置数据。了解步骤和常见问题。",
+  "h1": "HEIC转PNG",
+  "lead": "将iPhone HEIC照片转换为PNG，不再产生画质损失。",
+  "app": "image",
+  "why": {
+    "h2": "为什么将HEIC转为PNG",
+    "text": "许多网站、Windows程序和旧应用不接受HEIC。PNG几乎随处都能打开，并采用无损压缩，因此保存、编辑和再次保存不会进一步损失图像。需要继续编辑照片时选PNG，需要小文件时选JPG。"
+  },
+  "steps": [
+    {
+      "title": "打开照片",
+      "text": "点击本页的**打开图片**，然后选择文件 › 打开…，选取`.heic`或`.heif`文件。选项卡名称会立即以`.png`结尾，因为图片应用可以打开HEIC，但不写入HEIC。"
+    },
+    {
+      "title": "保存",
+      "text": "选择文件 › 保存。在图片应用中打开的HEIC会保存为PNG。使用文件 › 另存为…，在**保存类型**中选择**PNG图片(.png)**也有相同效果。"
+    },
+    {
+      "title": "选择存放位置",
+      "text": "如果浏览器允许GladOffice写入文件，你可以选择位置和名称；否则会下载PNG。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "照片解码后的每个像素，不再产生损失，因为PNG是无损的。"
+    },
+    {
+      "text": "照片的旋转和镜像会应用到像素，使PNG方向正确。"
+    },
+    {
+      "text": "相机在文件中存储的裁剪范围（有效图像区域）。"
+    },
+    {
+      "text": "iPhone等设备按分块存储的照片，会按顺序重新拼合。"
+    },
+    {
+      "text": "像素尺寸，长边最多4096像素。1200万像素的iPhone照片（4032 × 3024）保留原尺寸。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "长边超过4096像素的照片，例如4800万像素照片，会在打开时缩小到4096。"
+    },
+    {
+      "text": "色彩以每通道8位保留，10位或HDR照片的额外色深不会保留。"
+    },
+    {
+      "text": "只打开文件的主要图像。同一HEIC中存储的其他图像，例如深度图，会被省略。"
+    },
+    {
+      "text": "不复制照片元数据（拍摄日期、相机、位置），PNG只根据像素写入。"
+    },
+    {
+      "text": "PNG通常比HEIC大数倍，因为照片的无损文件较大。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "哪些浏览器能打开HEIC",
+      "paragraphs": [
+        "Safari可以自行打开HEIC。Windows和macOS上的Chrome与Edge通过系统HEVC支持解码，由GladOffice自己的HEIF读取器读取。Firefox和大多数Linux浏览器没有HEVC解码器，无法打开照片，应用会提示：“此浏览器无法打开HEIC图像。请在Safari，或Windows、macOS上的Chrome或Edge中打开图片。”",
+        "GladOffice不自带HEVC解码器，因此浏览器不支持时，它也无法打开HEIC。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "iPhone照片会生成透明PNG吗？",
+      "a": "不会。相机照片没有透明区域，因此PNG完全不透明。你可以先用图片应用的工具擦除部分内容，再保存。"
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/png-to-jpg",
+    "formats/heic",
+    "formats/png",
+    "apps/image"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "ODS gratis naar CSV, OpenDocument naar CSV | GladOffice",
+  "description": "Exporteer in je browser een werkblad uit een OpenDocument-spreadsheet (.ods) naar CSV, zonder LibreOffice. UTF-8, waarden zoals getoond. Gratis, zonder upload.",
+  "h1": "ODS naar CSV omzetten",
+  "lead": "Neem één werkblad uit een `.ods`-bestand, zoals een openbare gegevenstabel, en sla het op als CSV voor een database, script of ander programma.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom ODS naar CSV omzetten",
+    "text": "Overheidsinstanties publiceren tabellen vaak als ODS omdat het een open standaard is. Datatools, databases en programmeertalen ondersteunen CSV veel breder dan ODS."
+  },
+  "steps": [
+    {
+      "title": "Het ODS-bestand openen",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.ods`-bestand op het venster. De eerste keer wordt de spreadsheetconverter gedownload (ongeveer 35 MB) en toont een vak de voortgang."
+    },
+    {
+      "title": "Het werkblad kiezen",
+      "text": "Klik op het tabblad van het werkblad dat je nodig hebt. Een CSV bevat één werkblad."
+    },
+    {
+      "title": "CSV exporteren",
+      "text": "Kies Bestand › CSV exporteren… en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke waarde van het werkblad zoals weergegeven, inclusief formuleresultaten."
+    },
+    {
+      "text": "Tekst in elke taal, geschreven als UTF-8 met een bytevolgordemarkering."
+    },
+    {
+      "text": "Regeleinden en komma's in cellen, tussen aanhalingstekens zodat elke cel één veld blijft."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen het actieve werkblad wordt geëxporteerd."
+    },
+    {
+      "text": "Stijlen, samengevoegde cellen, opmerkingen en grafieken maken geen deel uit van CSV."
+    },
+    {
+      "text": "Rijen eindigen met Windows-regeleinden (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "De CSV heeft bovenaan enkele regels met notities. Hoe verwijder ik die?",
+      "a": "Verwijder die rijen in het werkblad voordat je exporteert. De export schrijft het werkblad vanaf de eerste rij."
+    },
+    {
+      "q": "Kan ik puntkomma's als scheidingsteken kiezen?",
+      "a": "Nee, CSV exporteren gebruikt altijd komma's. Bestand › TSV exporteren… schrijft in plaats daarvan tabs."
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xls-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/ods",
+    "formats/csv"
+  ]
+}

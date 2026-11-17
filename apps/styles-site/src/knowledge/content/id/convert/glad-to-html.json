@@ -1,0 +1,92 @@
+{
+  "title": "Ekspor desain situs GladOffice ke HTML dan CSS | GladOffice",
+  "description": "Ekspor desain situs atau aplikasi .glad sebagai folder HTML, CSS, font, dan gambar, atau satu berkas HTML. Responsif, tata letak tanpa JavaScript. Gratis.",
+  "h1": "Ekspor desain situs sebagai HTML",
+  "lead": "Jadikan situs atau aplikasi yang Anda desain di GladOffice sebagai HTML dan CSS nyata yang bisa ditempatkan di hosting web mana pun.",
+  "app": "site",
+  "why": {
+    "h2": "Mengapa mengekspor desain sebagai HTML",
+    "text": "Hosting web menyajikan HTML, bukan berkas desain. Ekspor menghasilkan situs yang berfungsi, halaman arahan, atau prototipe yang bisa diklik dan dibuka siapa pun di browser."
+  },
+  "steps": [
+    {
+      "title": "Buka desain Anda",
+      "text": "Tekan **Buka Situs Web & Aplikasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.glad`. Periksa pada lebar lain dengan pengalih Desktop, Tablet, dan Ponsel di bilah atas."
+    },
+    {
+      "title": "Pilih HTML",
+      "text": "Tekan **Ekspor** lalu pilih **HTML**. Pilih **Folder situs (.zip)**, bawaan untuk situs dan aplikasi, atau **Satu berkas HTML**."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan. Ekstrak ZIP lalu buka `index.html` untuk melihat situs."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap halaman, dengan tautan antarhalaman yang berfungsi sebagai tautan relatif."
+    },
+    {
+      "text": "Halaman dengan tata letak otomatis mengalir ulang memakai flexbox dan kueri media pada lebar tablet serta ponsel."
+    },
+    {
+      "text": "Font, gambar, dan klip, disalin ke folder dengan lisensinya dipertahankan."
+    },
+    {
+      "text": "Efek tampil saat gulir, efek saat ditunjuk, dan animasi, serta warna terang dan gelap."
+    },
+    {
+      "text": "Kontrol formulir sebagai input HTML nyata berlabel yang berfungsi tanpa JavaScript."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman tanpa tata letak otomatis diskalakan ke jendela dengan CSS, bukan dialirkan ulang. **Jadikan halaman responsif** mengonversinya dahulu."
+    },
+    {
+      "text": "**Tata letak persis** mengekspor setiap halaman piksel demi piksel, bukan responsif."
+    },
+    {
+      "text": "Formulir tidak memiliki pengiriman atau validasi; Anda menghubungkannya sendiri."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Isi folder situs",
+      "paragraphs": [
+        "`index.html` dan satu berkas HTML per halaman lain, `css/site.css` dengan gaya bersama serta lembar gaya per halaman, `js/site.js` untuk gerakan, `tokens.css` dengan warna dan font desain, serta `fonts/` dan `assets/` yang hanya memuat berkas yang dipakai halaman. README menjelaskan halaman, teks, tautan, warna, dan font, untuk pengembang atau agen AI yang melanjutkan pembuatannya."
+      ]
+    },
+    {
+      "h2": "Kode semantik dengan AI Anda sendiri",
+      "paragraphs": [
+        "Jika sudah menambahkan penyedia AI, ekspor HTML memiliki **Buat kode semantik**. Fitur ini mengirim deskripsi desain dan gambar halaman pertama ke penyedia Anda, lalu membuka HTML yang ditulisnya di tab Kode & Teks baru. Tanpa kunci, tombol tidak muncul."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah JavaScript dipakai untuk tata letak?",
+      "a": "Tidak. Ukuran dan skala setiap halaman memakai CSS murni sejak penggambaran pertama. Skrip hanya menjalankan gerakan dan membaca kembali skalanya."
+    },
+    {
+      "q": "Bahasa apa yang dideklarasikan halaman?",
+      "a": "Bahasa teks desain, dideteksi tanpa AI, sehingga pembaca layar dan mesin pencari membacanya dengan benar."
+    },
+    {
+      "q": "Bisakah saya mengekspor desain yang bukan situs?",
+      "a": "Ya. Poster, presentasi, dan desain lain juga mengekspor HTML, sebagai satu berkas secara bawaan."
+    },
+    {
+      "q": "Apakah video dan peta tertanam berfungsi dalam ekspor?",
+      "a": "Ya. Di situs hasil ekspor, keduanya dimuat dari situsnya sendiri, seperti sematan di web. Di editor, keduanya baru dimuat setelah Anda menekan Pratinjau."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

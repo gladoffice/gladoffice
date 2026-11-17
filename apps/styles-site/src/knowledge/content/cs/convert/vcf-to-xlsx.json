@@ -1,0 +1,59 @@
+{
+  "title": "Kontakty VCF do Excelu (XLSX) zdarma | GladOffice",
+  "description": "Exportujte kontakty vCard do sešitu Excel, řádek na kontakt. Telefonní čísla zůstanou textem, takže zachovají úvodní nuly a plusy. Zdarma v prohlížeči.",
+  "h1": "Převést VCF do Excelu",
+  "lead": "Převeďte soubor kontaktů na sešit Excel s jedním řádkem na kontakt a tučným záhlavím. Sešit zapisuje GladOffice.",
+  "app": "calendar",
+  "why": {
+    "h2": "Proč převést VCF do Excelu",
+    "text": "V sešitu můžete projít celý adresář najednou, najít duplicity, přidat sloupce a sdílet seznam s lidmi, kteří nepoužívají váš kontaktní program."
+  },
+  "steps": [
+    {
+      "title": "Otevřete VCF",
+      "text": "Na této stránce stiskněte **Otevřít Kalendář a kontakty** a vyberte soubor `.vcf` exportovaný z telefonu či kontaktního programu."
+    },
+    {
+      "title": "Uložte jako XLSX",
+      "text": "Zvolte Soubor › Uložit jako…, vyberte **Sešit Excelu (.xlsx)** a zvolte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden list s názvem Kontakty v jazyce rozhraní, jeden řádek na vizitku."
+    },
+    {
+      "text": "Sloupce Jméno, Organizace, Pracovní pozice, Telefony, E-maily, Adresy, Narozeniny a Poznámka s tučným záhlavím."
+    },
+    {
+      "text": "Telefonní čísla jako text, takže úvodní nuly a plusy zůstanou podle zápisu."
+    },
+    {
+      "text": "Víceřádkové poznámky v jedné buňce a znaky jako `<` a `&` ve jménech."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Více telefonů, e-mailů nebo adres jednoho kontaktu sdílí buňku, oddělené středníky, bez uvedení typu."
+    },
+    {
+      "text": "Fotografie kontaktů a weby nejsou v sešitu."
+    },
+    {
+      "text": "Narozeniny jsou text podle zápisu vizitky, ne data Excelu."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Kolik kontaktů může jeden soubor obsahovat?",
+      "a": "GladOffice neomezuje počet vizitek; z každé vznikne řádek."
+    }
+  ]
+}

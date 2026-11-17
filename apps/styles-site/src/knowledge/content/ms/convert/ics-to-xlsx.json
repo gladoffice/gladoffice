@@ -1,0 +1,62 @@
+{
+  "title": "Tukar ICS kepada Excel (XLSX) percuma dalam pelayar | GladOffice",
+  "description": "Eksport acara ICS kepada buku kerja Excel: satu helaian, pengepala tebal, sebaris setiap acara, masa dalam zon waktu anda. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar ICS kepada Excel",
+  "lead": "Tukar fail kalendar kepada buku kerja Excel dengan satu baris setiap acara. GladOffice menulis buku kerja menggunakan penulis kecilnya sendiri.",
+  "app": "calendar",
+  "why": {
+    "h2": "Mengapa menukar ICS kepada Excel",
+    "text": "Buku kerja ialah cara paling mudah untuk berkongsi jadual dengan orang yang tidak menggunakan kalendar sama, menambah lajur anda sendiri atau mencetak senarai tarikh."
+  },
+  "steps": [
+    {
+      "title": "Buka ICS anda",
+      "text": "Tekan **Buka Kalendar & kenalan** pada halaman ini, kemudian pilih fail `.ics`. Klik acara untuk menyemak butirannya."
+    },
+    {
+      "title": "Simpan sebagai XLSX",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Buku Kerja Excel (.xlsx)** dan pilih lokasi simpanan. Penulis buku kerja hanya dimuatkan pada waktu ini."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu helaian bernama Acara, dalam bahasa antara muka anda, dengan satu baris setiap acara."
+    },
+    {
+      "text": "Lajur Tajuk, Mula, Tamat, Sepanjang hari, Lokasi, Perihalan dan Ulangan, dengan baris pengepala tebal."
+    },
+    {
+      "text": "Saiz lajur disesuaikan dengan kandungannya, sehingga lebar maksimum tetap."
+    },
+    {
+      "text": "Masa dalam zon waktu anda, acara sepanjang hari sebagai tarikh, dan aturan ulangan dalam perkataan."
+    },
+    {
+      "text": "Perihalan berbilang baris, dikekalkan dalam satu sel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap sel ialah teks. Tarikh dan masa ditulis sebagai teks `YYYY-MM-DD HH:mm`, bukan tarikh Excel, jadi formula tarikh memerlukannya ditukar terlebih dahulu."
+    },
+    {
+      "text": "Acara berulang menjadi satu baris dengan aturannya, bukan satu baris setiap tarikh."
+    },
+    {
+      "text": "Penganjur, peserta, peringatan dan tugasan tidak dieksport."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mengisih acara mengikut tarikh dalam Excel?",
+      "a": "Ya. Tarikh ialah teks dalam bentuk `YYYY-MM-DD HH:mm`, yang diisih mengikut urutan tarikh sebagai teks biasa. Untuk pengiraan tarikh, tukar lajur kepada tarikh terlebih dahulu."
+    }
+  ],
+  "related": [
+    "convert/ics-to-csv",
+    "convert/vcf-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/ics",
+    "formats/xlsx"
+  ]
+}

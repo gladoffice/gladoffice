@@ -1,0 +1,73 @@
+{
+  "title": "Converti EML in PDF gratis, senza caricamenti | GladOffice",
+  "description": "Salva un'email EML in PDF con oggetto, intestazioni, nomi degli allegati e testo. Creato sul dispositivo con vero testo ricercabile. Gratis, senza caricamenti.",
+  "h1": "Converti EML in PDF",
+  "lead": "Trasforma un'email salvata in un PDF da archiviare, stampare o inoltrare.",
+  "app": "email",
+  "why": {
+    "h2": "Perché convertire EML in PDF",
+    "text": "Un file EML richiede un programma di posta per aprirlo e il suo aspetto dipende da quel programma. Un PDF si apre su qualsiasi dispositivo, si stampa uguale ovunque e si archivia insieme agli altri documenti."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo EML",
+      "text": "Premi **Apri Email** su questa pagina, poi scegli il file `.eml`. Il messaggio si apre con intestazioni, corpo e allegati."
+    },
+    {
+      "title": "Salva come PDF",
+      "text": "Scegli File › Salva con nome e seleziona **Documento PDF (.pdf)**. Il modulo di scrittura PDF viene caricato solo ora."
+    },
+    {
+      "title": "Salva anche gli allegati",
+      "text": "Il PDF elenca gli allegati solo per nome. Premi **Salva** accanto a ogni allegato che vuoi conservare insieme al PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L'oggetto come titolo, poi Da, A, Cc e la data scritta nella tua lingua."
+    },
+    {
+      "text": "I nomi degli allegati, su una riga."
+    },
+    {
+      "text": "Il testo del messaggio: il corpo in testo semplice oppure il testo del corpo HTML se manca quello semplice, con paragrafi e interruzioni di riga."
+    },
+    {
+      "text": "Vero testo in Noto Sans e nei suoi font alternativi per altri sistemi di scrittura, ricercabile e copiabile."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il layout HTML non viene conservato: colori, colonne, tabelle e immagini nel corpo non vengono disegnati. Il PDF contiene solo testo."
+    },
+    {
+      "text": "I collegamenti diventano testo semplice: restano le parole del collegamento, non l'indirizzo web sottostante."
+    },
+    {
+      "text": "Gli allegati non vengono inseriti nel PDF."
+    },
+    {
+      "text": "Le pagine sono A4 con margini fissi. Non si può scegliere il formato carta."
+    },
+    {
+      "text": "Altre intestazioni, come Reply-To e Message-ID, non sono incluse nel PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funziona per cinese, arabo o altri sistemi di scrittura?",
+      "a": "Sì. Il PDF usa Noto Sans con font alternativi per altri sistemi di scrittura. Un carattere che nessun font può rendere viene omesso."
+    },
+    {
+      "q": "Posso trasformare più email in un unico PDF?",
+      "a": "Non in un solo passaggio. Salva ogni messaggio in PDF, poi uniscili con Home › Crea › Combina nell'[app PDF](apps/pdf)."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "CSV na Excel XLSX za darmo, zera zachowane | GladOffice",
+  "description": "Zamień CSV na skoroszyt Excel w przeglądarce. Wykrywanie separatora i zestawu znaków, zachowanie zer początkowych, otwieranie miliona wierszy.",
+  "h1": "Konwersja CSV na XLSX",
+  "lead": "Otwórz CSV jako arkusz, dodaj formuły, formatowanie i wykresy, zapisz jako skoroszyt Excel.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować CSV na XLSX",
+    "text": "CSV zawiera tylko wartości. Po dodaniu formuł, szerokości kolumn, kolorów, filtrów, wykresów lub drugiego arkusza potrzebujesz formatu skoroszytu, aby je zachować. XLSX jest używany przez Excel i większość arkuszy kalkulacyjnych."
+  },
+  "steps": [
+    {
+      "title": "Otwórz CSV",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, wybierz Plik › Otwórz… lub upuść `.csv` na okno. Separator i zestaw znaków są wykrywane automatycznie."
+    },
+    {
+      "title": "Wybierz Zapisz jako",
+      "text": "Wybierz Plik › Zapisz jako… Na liście **Zapisz jako typ** wskaż Skoroszyt programu Excel (.xlsx)."
+    },
+    {
+      "title": "Zapisz skoroszyt",
+      "text": "Wybierz miejsce zapisu. Karta otworzy nowy `.xlsx`, a kolejne zapisy trafią do niego."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy wiersz do 1,048,576 i każda kolumna do 16,384, jak w programie Excel."
+    },
+    {
+      "text": "Kody z zerami początkowymi (`007`), wartości ze znakiem `+` i liczby całkowite ponad 15-cyfrowe pozostają tekstem zamiast liczbami."
+    },
+    {
+      "text": "Zwykłe liczby, także dziesiętne i wykładnicze, np. `1.5e3`, stają się liczbami do obliczeń."
+    },
+    {
+      "text": "Tekst w starszych chińskich, japońskich, koreańskich i zachodnioeuropejskich zestawach znaków, odczytany do Unicode."
+    },
+    {
+      "text": "Pola w cudzysłowach zawierające przecinki lub podziały wierszy."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Daty są odczytywane jako tekst, nie daty, więc zachowują dokładny zapis z pliku."
+    },
+    {
+      "text": "Wiersze powyżej 1,048,576 i kolumny powyżej 16,384 nie są otwierane; aplikacja informuje o tym przy otwarciu."
+    },
+    {
+      "text": "Formaty liczb innych ustawień regionalnych, np. `1.234,5`, pozostają tekstem."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gdy zapisujesz CSV zawierający teraz więcej",
+      "paragraphs": [
+        "Jeśli edytujesz `.csv` i naciśniesz Zapisz, aplikacja ponownie zapisuje CSV. Gdy arkusz ma formuły, formatowanie lub dodatkowe arkusze, najpierw pyta: **Zapisz jako CSV** zachowuje tylko wartości, **Zapisz jako .xlsx** zapisuje skoroszyt i otwiera go na karcie.",
+        "Jeśli zawsze chcesz CSV, zaznacz **Nie pytaj ponownie** w tym oknie."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jak duży CSV mogę skonwertować?",
+      "a": "Do 1,048,576 wierszy na arkusz. Orientacyjnie: CSV 45 MB z milionem wierszy pokazał pierwsze komórki po 6 do 8 sekundach w Chrome i dał się zapisać oraz ponownie otworzyć."
+    },
+    {
+      "q": "Czy mogę dodać CSV do istniejącego skoroszytu?",
+      "a": "Tak. W skoroszycie wybierz komórkę i Dane › Z pliku tekstowego/CSV. Importuje do 50,000 komórek w zaznaczonym miejscu."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-csv",
+    "convert/tsv-to-xlsx",
+    "convert/csv-to-pdf",
+    "convert/csv-to-tsv",
+    "formats/csv"
+  ]
+}

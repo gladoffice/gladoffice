@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import type { CanvasElement } from '../../types'
+  import type { CanvasElement, TextElement } from '../../types'
   import ElementNode from './ElementNode.svelte'
   import ImageBody from './ImageBody.svelte'
   import LineBody from './LineBody.svelte'
@@ -21,11 +21,20 @@
   import { PROMPTS } from '../../layouts/layouts'
   import { t } from '../../i18n'
   import { clipShapeCss } from '../../animation/clip-shape'
+  import { calcLive } from '../../calc/live.svelte'
+  import { isResult } from '../../calc/model'
+  import { mediaIsStill } from '../../media/playing.svelte'
 
   /** `siblings`: the list `el` is drawn in (a hover fill follows the button it lies on) */
   let { el, siblings }: { el: CanvasElement; siblings?: readonly CanvasElement[] } = $props()
   const number = pageNumber()
   const prompts = promptsShown()
+  // in the show a result counts over the typed values (docs/spec/editors/presentation.md,
+  // Interactive slides); everywhere else it shows its stored text
+  const live = mediaIsStill() ? undefined : calcLive()
+  /** a text as it shows: a page number field filled, a result counted in the show */
+  const shownText = (t: TextElement): TextElement =>
+    live && isResult(t) ? { ...t, text: live.text(t) } : t.field ? withPageNumber(t, number?.()) : t
 
   // PowerPoint's glow and soft edges on shapes and pictures (docs/spec/editors.md, effects)
   const fx = $derived(el.type === 'shape' || el.type === 'image' ? el : null)
@@ -108,7 +117,7 @@
         <TextBody el={{ ...el, text: t(PROMPTS[el.placeholder]) }} />
       </div>
     {:else if el.type === 'text'}
-      <TextBody el={bare(el.field ? withPageNumber(el, number?.()) : el)} />
+      <TextBody el={bare(shownText(el))} />
     {:else if el.type === 'image' || el.type === 'shape'}
       <div
         style:width="100%"

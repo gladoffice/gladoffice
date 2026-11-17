@@ -1,0 +1,68 @@
+{
+  "title": "AAC gratis naar MP3 omzetten, zonder upload | GladOffice",
+  "description": "Zet een losse .aac-audiostream op je eigen apparaat om naar MP3 met 192 kbit/s stereo. Gratis, zonder upload of account. Wat verandert en antwoorden.",
+  "h1": "AAC naar MP3 omzetten",
+  "lead": "Maak van een los `.aac`-bestand uit een recorder, stream of videoprogramma een MP3 die op elk apparaat afspeelt.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom AAC naar MP3 omzetten",
+    "text": "Een los `.aac`-bestand is AAC-audio zonder container. Sommige spelers, editors en websites accepteren het niet, en er is weinig ruimte voor tags. Een MP3-kopie speelt bijna overal af."
+  },
+  "steps": [
+    {
+      "title": "Open je AAC-bestand",
+      "text": "Druk op **Audio openen** op deze pagina, kies Bestand › Openen… en selecteer het `.aac`-bestand."
+    },
+    {
+      "title": "Opslaan als MP3",
+      "text": "Kies Bestand › Opslaan als…, selecteer **MP3-audio (.mp3)** bij Opslaan als type en sla het bestand op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De volledige duur van de audio."
+    },
+    {
+      "text": "Stereokanalen."
+    },
+    {
+      "text": "Je bewerkingen, gemixt uit alle sporen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De AAC wordt gedecodeerd en opnieuw gecodeerd als MP3 met 192 kbit/s: een tweede stap met kwaliteitsverlies."
+    },
+    {
+      "text": "De MP3 gebruikt 32, 44.1 of 48 kHz; andere frequenties worden omgezet naar 48 kHz."
+    },
+    {
+      "text": "Een monostream wordt een stereo-MP3 met hetzelfde geluid in beide kanalen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Een AAC-bestand rechtstreeks opslaan",
+      "paragraphs": [
+        "De app Audio schrijft geen losse `.aac`-bestanden. Als je een AAC-bestand bewerkt en op Opslaan drukt, wordt het een WAV met dezelfde naam en blijft het origineel ongewijzigd. Om AAC-audio te behouden, sla je het op als **M4A-audio, AAC** in een browser die AAC kan coderen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is AAC beter dan MP3?",
+      "a": "Bij dezelfde bitsnelheid klinkt AAC meestal beter. Zet om naar MP3 als een apparaat of programma dat nodig heeft, niet voor de kwaliteit."
+    },
+    {
+      "q": "Blijven tags behouden?",
+      "a": "Nee. De MP3 die de app Audio schrijft, heeft geen tags."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/opus-to-mp3",
+    "convert/wav-to-mp3",
+    "formats/aac",
+    "formats/mp3"
+  ]
+}

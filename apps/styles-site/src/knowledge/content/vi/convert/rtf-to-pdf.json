@@ -1,0 +1,71 @@
+{
+  "title": "Đổi RTF sang PDF miễn phí trong trình duyệt | GladOffice",
+  "description": "Tạo PDF từ tệp Rich Text Format của WordPad, TextEdit hoặc công cụ báo cáo. Chạy trong trình duyệt, giữ phông chữ và bảng, không tải lên.",
+  "h1": "Đổi RTF sang PDF",
+  "lead": "Đổi tệp Rich Text Format thành PDF có trang cố định. RTF được đọc và PDF được ghi ngay trong trình duyệt.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao nên đổi RTF sang PDF",
+    "text": "Tệp RTF thường đến từ WordPad, TextEdit hoặc chương trình xuất thư, hóa đơn và báo cáo. Mỗi chương trình hiển thị RTF hơi khác nhau, còn điện thoại thường không mở được. PDF trông giống nhau mọi nơi và sẵn sàng để gửi hoặc in."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp .rtf",
+      "text": "Nhấn **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.rtf` vào cửa sổ. Tệp mở qua bộ chuyển đổi tài liệu, tải xuống khoảng 35 MB ở lần đầu."
+    },
+    {
+      "title": "Kiểm tra trang",
+      "text": "Trên thẻ Bố trí, kiểm tra **Kích thước**, **Lề** và **Hướng** để PDF có khổ giấy mong muốn, như A4 hoặc Letter."
+    },
+    {
+      "title": "Xuất PDF",
+      "text": "Chọn Tệp › Xuất PDF rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Phông chữ, cỡ chữ, chữ đậm, nghiêng, màu sắc và khoảng cách đoạn văn, theo cách LibreOffice đọc từ RTF."
+    },
+    {
+      "text": "Bảng và ảnh được đặt như trên bản xem trước trang."
+    },
+    {
+      "text": "Văn bản thực, chọn được; mỗi phông được nhúng một lần và chỉ gồm các ký tự đã dùng."
+    },
+    {
+      "text": "Liên kết web và email."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ứng dụng Tài liệu quyết định ngắt dòng và ngắt trang, nên chúng có thể khác với chương trình đã ghi RTF."
+    },
+    {
+      "text": "Đối tượng OLE nhúng trong RTF có thể xuất hiện thành ảnh hoặc không xuất hiện."
+    },
+    {
+      "text": "Phông thiếu trên thiết bị được vẽ bằng phông tương tự và ứng dụng nêu tên chúng sau khi xuất."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Các cách khác",
+      "paragraphs": [
+        "Để kết hợp nhiều tệp RTF hoặc RTF với PDF và ảnh, dùng [ứng dụng PDF](apps/pdf) và Trang đầu › Gộp tệp. Để giữ thêm một bản có thể sửa ở định dạng Word, xem [RTF sang DOCX](convert/rtf-to-docx)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-docx",
+    "formats/rtf"
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể sửa văn bản trước khi tạo PDF không?",
+      "a": "Có. RTF mở thành tài liệu có thể sửa. Xuất PDF dùng trạng thái hiện tại; Lưu ghi lại RTF nếu bạn cũng muốn giữ chỉnh sửa ở đó."
+    }
+  ]
+}

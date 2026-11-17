@@ -1,0 +1,81 @@
+{
+  "title": "XML na JSON za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień XML w JSON z atrybutami jako kluczami @name i powtarzanymi elementami jako tablicami. Za darmo, bez wysyłania. Dokładne reguły i pomijane dane.",
+  "h1": "Konwersja XML na JSON",
+  "lead": "Zamień plik XML, kanał danych lub eksport w JSON do użycia w skrypcie lub aplikacji internetowej. Przekształcenie stosuje stałe reguły opisane poniżej.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować XML na JSON",
+    "text": "Wiele starszych systemów, kanałów danych i eksportów tworzy XML, podczas gdy większość internetowych API i kodu JavaScript pracuje z JSON. Konwersja oszczędza przechodzenia drzewa XML w kodzie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik XML",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.xml` lub upuść go w oknie."
+    },
+    {
+      "title": "Zapisz jako JSON",
+      "text": "Wybierz Plik › Zapisz jako…, a następnie **JSON (.json)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "JSON jest zapisywany jako nowy plik; karta pozostaje przy XML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Element główny jako jedyny klucz obiektu JSON."
+    },
+    {
+      "text": "Atrybuty jako klucze zaczynające się od `@`: `id=\"1\"` staje się `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Elementy podrzędne według nazw. Elementy o tej samej nazwie stają się tablicą."
+    },
+    {
+      "text": "Tekst jako zwykły ciąg dla elementu zawierającego tylko tekst lub jako `#text` obok atrybutów i elementów podrzędnych."
+    },
+    {
+      "text": "Sekcje CDATA jako część tekstu elementu."
+    },
+    {
+      "text": "Prefiksy przestrzeni nazw w nazwach, takie jak `dc:title`, i atrybuty `xmlns` jako klucze `@xmlns`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Każda wartość jest ciągiem znaków. `<count>3</count>` staje się `\"3\"`, a nie liczbą 3."
+    },
+    {
+      "text": "Komentarze, instrukcje przetwarzania i deklaracja typu dokumentu są usuwane."
+    },
+    {
+      "text": "Spacje i podziały wierszy wokół tekstu są przycinane."
+    },
+    {
+      "text": "W treści mieszanej, np. akapicie z `<b>` wewnątrz, fragmenty tekstu są łączone w jedno `#text`, a ich położenie między elementami podrzędnymi zostaje utracone."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jeden element czy tablica",
+      "paragraphs": [
+        "Element występujący raz staje się obiektem lub ciągiem znaków. Gdy ta sama nazwa pojawia się co najmniej dwa razy pod jednym elementem nadrzędnym, staje się tablicą. Dwa pliki XML o tej samej strukturze mogą więc dać różny JSON: lista z jednym `<book>` daje obiekt, a z dwoma tablicę. Kod odczytujący JSON powinien akceptować oba warianty."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-xml",
+    "convert/yaml-to-json",
+    "convert/json-to-yaml",
+    "formats/xml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Co się stanie, jeśli XML nie jest poprawnie zbudowany?",
+      "a": "Nic nie zostaje zapisane. Wiersz stanu pokazuje `Nie zapisano jako JSON:` z komunikatem parsera przeglądarki, który wskazuje wiersz i kolumnę."
+    }
+  ]
+}

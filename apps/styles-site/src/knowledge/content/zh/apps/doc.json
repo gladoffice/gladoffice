@@ -1,0 +1,113 @@
+{
+  "title": "免费的浏览器Word文档编辑器，无需上传 | GladOffice",
+  "description": "在浏览器中撰写和编辑Word文档。打开DOCX、DOC、ODT和RTF，追踪修订，并导出PDF、HTML或EPUB。无需上传或注册账号。",
+  "h1": "在浏览器中撰写和编辑Word文档",
+  "lead": "打开DOCX、DOC、ODT和RTF文件，使用批注和修订进行编辑，并导出PDF、网页和电子书。",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "还可另存为",
+      "text": "通过文件 › 另存为…保存为`txt`、`md`和`html`，仅保留文本和基本结构"
+    },
+    {
+      "label": "旧格式",
+      "text": "`doc`、`odt`和`rtf`通过文档转换器处理，约35 MB，首次打开或保存这类文件时下载，并保留供离线使用"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "打开和保存Word文件",
+      "text": "DOCX、DOCM、DOTX和DOTM可按原格式打开和保存。文件中未修改的部分会原样写回，每次保存最后都会执行修复步骤，以兼容Office。"
+    },
+    {
+      "glyph": "history",
+      "title": "旧版Word、OpenDocument和RTF",
+      "text": "DOC、ODT和RTF文件可打开并按原格式保存。文件 › 另存为…可在这些格式与DOCX之间转换；只有转换器可在你的浏览器中运行时，才会列出DOC、ODT和RTF。"
+    },
+    {
+      "glyph": "download",
+      "title": "导出PDF、图像、网页和电子书",
+      "text": "文件 › 导出PDF生成包含真实、可选文本的PDF。将页面导出为图片…为每页生成一个PNG，文件 › 导出则可生成HTML页面、网站文件夹或EPUB书籍。"
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "批注、修订和比较",
+      "text": "添加和回复批注，用修订记录编辑，再逐项或一次性接受、拒绝。比较功能逐段显示与另一份文档的差异。"
+    },
+    {
+      "glyph": "book-open",
+      "title": "引用",
+      "text": "根据标题插入目录，并添加脚注、尾注、题注、带参考文献的引文和索引。"
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "页面版式",
+      "text": "各节可使用不同的纸张大小和方向。分栏、带页码的页眉页脚、页面颜色、边框和水印均按打印效果显示。"
+    },
+    {
+      "glyph": "sigma",
+      "title": "公式",
+      "text": "插入和编辑公式。如果设备安装了Cambria Math，就使用它绘制；否则使用GladOffice自行提供的数学字体STIX Two Math。"
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "受密码保护的文件",
+      "text": "由Word 2007或更新版本，或LibreOffice加密的DOCX、DOCM、DOTX和DOTM文件，会在你输入密码后在浏览器中解密，并在保存时保留密码。不接受其他加密方案。"
+    },
+    {
+      "glyph": "shield-check",
+      "title": "保留宏，但从不运行",
+      "text": "DOCM或DOTM文件中的宏作为数据保留并写回，但不会运行。另存为DOCX会移除宏，另存为对话框会事先提示。"
+    },
+    {
+      "glyph": "type",
+      "title": "各台电脑上的字体",
+      "text": "GladOffice字体在各处显示一致，也会列出设备上安装的字体。"
+    },
+    {
+      "glyph": "file-code",
+      "title": "将Markdown、HTML和文本作为文档编辑",
+      "text": "通过文件 › 打开方式 › 文档打开Markdown、HTML或纯文本文件，即可像Word文档一样编辑。保存时按原格式写回，HTML页面会保存为简洁的语义化HTML。"
+    },
+    {
+      "glyph": "sparkles",
+      "title": "AI写作和翻译",
+      "text": "添加AI提供商后，助手即可在文档中写作和翻译。AI的编辑和你自己的编辑一样可以撤销。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "打开Word文件",
+      "paragraphs": [
+        "文档应用在浏览器中自行进行页面排版。分页位置可能与Word不同，最常见的原因是设备上没有文档指定的字体。",
+        "缺少Calibri、Cambria和其他Office字体时，会使用字宽相同的替代字体显示。"
+      ]
+    },
+    {
+      "h2": "保存与导出",
+      "paragraphs": [
+        "文件 › 导出PDF和打印会按页面预览中所见的样子生成页面。在空闲电脑上，一份38页文档约五秒即可导出为PDF。"
+      ]
+    },
+    {
+      "h2": "限制",
+      "paragraphs": [
+        "非常大的文档会在阅读视图中打开，按Esc即可编辑。大型文档默认不在输入时检查拼写，需在审阅 › 拼写检查下开启。"
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

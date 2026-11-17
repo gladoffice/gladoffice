@@ -13,6 +13,7 @@ import {
   type ConversionCategory,
   type ConversionTarget,
 } from '@gladoffice/platform/conversions'
+import { EXPORT_OPTIONS, type ExportOptionGroup } from '@gladoffice/platform/export-settings'
 
 /** a file's way to one target: through this kind's Save As, Export or a dedicated converter */
 export interface Choice {
@@ -77,6 +78,47 @@ export function firstTarget(files: readonly Listed[], targets: readonly string[]
   return targets.find((ext) => !own.has(ext)) ?? targets[0] ?? ''
 }
 
+/**
+ * "A format per type": each category's most useful common targets, best first (conversions.md,
+ * 10.2). A category not listed, or whose preferences all fall away, starts at its first real target.
+ */
+const START_ORDER: Partial<Record<ConversionCategory, readonly string[]>> = {
+  docs: ['pdf', 'docx'],
+  sheets: ['xlsx', 'pdf'],
+  slides: ['pdf', 'pptx'],
+  design: ['pdf', 'png'],
+  pdf: ['docx', 'png'],
+  code: ['pdf'],
+  images: ['png', 'jpg'],
+  audio: ['mp3', 'wav'],
+  music: ['mp3', 'pdf'],
+  ebook: ['epub', 'pdf'],
+  font: ['woff2', 'ttf'],
+  email: ['pdf'],
+  calendar: ['xlsx', 'csv'],
+  notebook: ['pdf', 'html'],
+  video: ['mp4', 'webm'],
+  paged: ['pdf'],
+  cad: ['pdf', 'svg'],
+}
+
+/**
+ * a category menu's start: its first preference (START_ORDER) that some listed file really
+ * writes (not only through an editor's dialog) and that not every file already is, else the
+ * menu's first such target
+ */
+export function startTarget(files: readonly Listed[], menu: readonly string[]): string {
+  const real = (ext: string) =>
+    files.some((listed) => {
+      const via = choiceFor(listed, ext)?.target.via
+      return !!via && via !== 'ui'
+    })
+  const allOwn = (ext: string) => files.every((listed) => extensionOf(listed.file.name) === ext)
+  const usable = (ext: string) => menu.includes(ext) && real(ext) && !allOwn(ext)
+  const preferred = START_ORDER[files[0]?.category as ConversionCategory] ?? []
+  return preferred.find(usable) ?? menu.find(usable) ?? menu.find(real) ?? menu[0] ?? ''
+}
+
 /** the mode a list starts in: per type once two categories are listed, unless the route chose a target */
 export const startMode = (files: readonly Listed[], routeTarget?: string): Mode =>
   routeTarget || categoriesOf(files).length < 2 ? 'all' : 'per-type'
@@ -116,17 +158,24 @@ interface Options {
   pdfPage: boolean
   /** Audio's MP3 or Ogg: its Bitrate */
   bitrate?: { ext: string; choices: number[]; start: number }
+  /** a former dialog export's option groups (Settings, 10.7), in `EXPORT_OPTIONS` order */
+  groups: ExportOptionGroup[]
 }
 
 export function optionsOf(jobs: readonly Choice[]): Options {
-  const options: Options = { resize: false, pdfPage: false }
+  const options: Options = { resize: false, pdfPage: false, groups: [] }
+  const groups = new Set<ExportOptionGroup>()
   for (const { target } of jobs) {
+    if (target.via === 'export' && target.options) groups.add(target.options)
     if (target.via === 'picture-batch') options.resize = true
     if (target.via === 'pictures-to-pdf') options.pdfPage = true
     const { quality, bitrate } = target.settings ?? {}
     if (quality) options.quality = { ext: target.ext, ...quality }
     if (bitrate) options.bitrate = { ext: target.ext, ...bitrate }
   }
+  options.groups = (Object.keys(EXPORT_OPTIONS) as ExportOptionGroup[]).filter((group) =>
+    groups.has(group),
+  )
   return options
 }
 

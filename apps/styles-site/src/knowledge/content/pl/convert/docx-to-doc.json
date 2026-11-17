@@ -1,0 +1,71 @@
+{
+  "title": "DOCX na DOC za darmo, dla Word 97-2003 | GladOffice",
+  "description": "Zapisz DOCX w starym formacie Word 97-2003 .doc dla starszych wersji Word i systemów przyjmujących tylko DOC. W przeglądarce, za darmo, bez wysyłania.",
+  "h1": "Konwersja DOCX na DOC",
+  "lead": "Zapisz dokument w binarnym formacie Word 97 do 2003. LibreOffice skompilowany do WebAssembly zapisuje DOC w przeglądarce.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować DOCX na DOC",
+    "text": "Word 2003 i starszy nie otwierają DOCX bez dodatku, a niektóre starsze systemy dokumentowe, sądy i firmy nadal wymagają `.doc`."
+  },
+  "steps": [
+    {
+      "title": "Otwórz DOCX",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie i otwórz `.docx` przez Plik › Otwórz… lub upuść na okno."
+    },
+    {
+      "title": "Zapisz jako Dokument programu Word 97-2003",
+      "text": "Wybierz Plik › Zapisz jako… W polu **Zapisz jako typ** wybierz Dokument programu Word 97–2003 (.doc). Okno informuje, że format zapisuje konwerter dokumentów."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Za pierwszym razem konwerter pobiera około 35 MB i pokazuje postęp. Karta edytuje następnie `.doc`, a Zapisz nadal zapisuje DOC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tekst, style, tabele, obrazy, nagłówki i stopki mieszczące się w programie Word 97-2003, zgodnie z zapisem LibreOffice."
+    },
+    {
+      "text": "Prawdziwy Word 97-2003, plik złożony OLE, który otwiera się ponownie z tekstem."
+    },
+    {
+      "text": "Czytelny tekst po wielokrotnych konwersjach między DOC i DOCX."
+    },
+    {
+      "text": "Oryginalny `.docx`, który pozostaje bez zmian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Funkcje dodane w programie Word 2007 i później, np. nowsze wykresy, SmartArt i niektóre efekty tekstu, są upraszczane lub zmieniane w obrazy."
+    },
+    {
+      "text": "Dokument chroniony hasłem zapisuje się jako DOC bez hasła."
+    },
+    {
+      "text": "Konwerter jeszcze nie wylicza elementów, których nie przeniósł."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gdy format nie jest dostępny",
+      "paragraphs": [
+        "Zapisz jako pokazuje DOC, ODT i RTF tylko wtedy, gdy konwerter może działać na stronie. Ich brak oznacza, że konwertera nie ma w tej kopii GladOffice lub nie działa w przeglądarce; DOCX, formaty tekstowe i eksport PDF nadal działają."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy zachować kopię DOCX?",
+      "a": "Tak, jeśli dokument używa nowszych funkcji Word. DOC nie mieści wszystkich, więc DOCX pozostaje pełną wersją."
+    }
+  ],
+  "related": [
+    "convert/doc-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-rtf",
+    "formats/doc",
+    "formats/docx"
+  ]
+}

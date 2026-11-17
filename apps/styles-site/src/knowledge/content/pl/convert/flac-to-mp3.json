@@ -1,0 +1,69 @@
+{
+  "title": "FLAC na MP3 za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj bezstratny FLAC na MP3 stereo 192 kbit/s na swoim urządzeniu. Za darmo, bez wysyłania. Częstotliwości hi-res, znaczniki i okładki.",
+  "h1": "Konwersja FLAC na MP3",
+  "lead": "Utwórz małą kopię bezstratnego FLAC dla telefonu, samochodu lub odtwarzacza bez obsługi FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Po co konwertować FLAC na MP3",
+    "text": "FLAC zachowuje każdą próbkę, ale zajmuje kilka razy więcej miejsca niż MP3. Niektóre radia samochodowe, starsze odtwarzacze i witryny nie akceptują FLAC. Kopia MP3 gra wszędzie i zajmuje mniej telefonu, a FLAC pozostaje oryginałem wzorcowym."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik FLAC",
+      "text": "Naciśnij **Otwórz Audio** na tej stronie, wybierz Plik › Otwórz… i wskaż plik `.flac`."
+    },
+    {
+      "title": "Edytuj, jeśli chcesz",
+      "text": "Przytnij ciszę na początku lub końcu albo użyj Efekty › Dopasowanie głośności, aby ścieżki grały na tym samym poziomie."
+    },
+    {
+      "title": "Zapisz jako MP3",
+      "text": "Wybierz Plik › Zapisz jako…, wskaż **Audio MP3 (.mp3)** w polu Zapisz jako typ i zapisz."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pełna długość, z zapisanym opóźnieniem kodera MP3 i dopełnieniem, aby odtwarzacze je przycinały."
+    },
+    {
+      "text": "Częstotliwość 44.1 lub 48 kHz, typowa dla muzycznych FLAC."
+    },
+    {
+      "text": "Oba kanały stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 jest stratny, ze stałym bitrate 192 kbit/s. FLAC pozostaje bezstratny."
+    },
+    {
+      "text": "FLAC wysokiej rozdzielczości 88.2, 96 lub 192 kHz jest przepróbkowywany do 48 kHz."
+    },
+    {
+      "text": "Dźwięk 24-bitowy jest kodowany tak jak każdy inny: MP3 nie ma głębi bitowej do zachowania."
+    },
+    {
+      "text": "Znaczniki (tytuł, wykonawca, album, numer utworu) i okładka nie są kopiowane do MP3."
+    },
+    {
+      "text": "Wielokanałowy FLAC zachowuje tylko dwa pierwsze kanały."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Twoja biblioteka muzyki",
+      "paragraphs": [
+        "Ponieważ znaczniki i okładka nie są przenoszone, biblioteka muzyki pokaże nowy MP3 według nazwy pliku. Dodaj tytuł, wykonawcę i okładkę w tej aplikacji albo zachowaj nazwę opisującą utwór."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/flac",
+    "formats/mp3"
+  ]
+}

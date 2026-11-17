@@ -1,0 +1,74 @@
+{
+  "title": "IPYNBをPDFに無料変換、JupyterやLaTeX不要 | GladOffice",
+  "description": "ブラウザーでJupyterノートブックをPDF保存します。本文、コード、出力、PNGやJPEGのグラフをA4に配置。LaTeX、Python、アップロードは不要です。",
+  "h1": "IPYNBをPDFに変換",
+  "lead": "Jupyterノートブックを印刷や送付用のPDFにします。Jupyter、Python、LaTeXは不要です。",
+  "app": "notebook",
+  "why": {
+    "h2": "ノートブックをPDFに変換する理由",
+    "text": "PDFはどこでも開け、毎回同じように印刷できるため、レポート、課題、付録に適しています。Jupyter標準のPDF書き出しは、多くの機器にないLaTeXのインストールを通常必要とします。"
+  },
+  "steps": [
+    {
+      "title": "ノートブックを選ぶ",
+      "text": "このページの**ノートブックを開く**を押し、`.ipynb`を選ぶかGladOfficeのウィンドウにドロップします。"
+    },
+    {
+      "title": "PDFで保存する",
+      "text": "「ファイル › 名前を付けて保存…」の「ファイルの種類」で**PDFドキュメント(.pdf)**を選びます。"
+    },
+    {
+      "title": "保存先を選ぶ",
+      "text": "PDFの名前はノートブックに基づき、ファイル名をPDFの文書タイトルにも使います。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "全セルの順序を保持し、コードセルの`In [n]:`ラベルも残します。"
+    },
+    {
+      "text": "Markdownセルのテキストを保持します。"
+    },
+    {
+      "text": "コード、表示出力、エラーのトレースバックを等幅フォントにします。"
+    },
+    {
+      "text": "多くのMatplotlibグラフなど、PNGとJPEGの出力画像を保持します。"
+    },
+    {
+      "text": "Noto SansとJetBrains Mono、他の文字体系の代替フォントで、選択できる実際のテキストを作ります。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "Markdownはプレーンテキストになり、見出し、太字、リスト、表の書式は失われます。"
+    },
+    {
+      "text": "コードは色分けしません。"
+    },
+    {
+      "text": "データ表などのHTML出力は、表の罫線なしのテキストになります。"
+    },
+    {
+      "text": "SVGとGIFの出力、Markdownセル内の画像は省略します。"
+    },
+    {
+      "text": "用紙はA4です。用紙サイズや余白は選べません。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "HTML経由が適している場合",
+      "paragraphs": [
+        "このPDFはノートブックのテキストを配置したものです。Markdownの書式、コードの色分け、データ表が必要なら、[HTML](convert/ipynb-to-html)で保存してください。そのページをブラウザーで開き、PDFに印刷できます。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

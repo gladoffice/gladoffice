@@ -1,0 +1,73 @@
+{
+  "title": "Converti MusicXML in MIDI gratis nel browser | GladOffice",
+  "description": "Trasforma MusicXML o MXL in MIDI per tastiera, sequencer o DAW. Ritornelli, dinamiche e pedale vengono eseguiti. Sul tuo dispositivo, senza caricamenti.",
+  "h1": "Converti MusicXML in MIDI",
+  "lead": "Trasforma uno spartito scritto in un'esecuzione MIDI. GladOffice esegue ritornelli, dinamiche e abbellimenti dello spartito e li scrive come eventi MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Perché convertire MusicXML in MIDI",
+    "text": "Sequencer, workstation audio digitali, pianoforti digitali e app per esercitarsi leggono MIDI, non MusicXML. MIDI permette anche di riprodurre lo spartito con i tuoi suoni strumentali."
+  },
+  "steps": [
+    {
+      "title": "Apri lo spartito",
+      "text": "Premi **Apri Musica e spartiti** su questa pagina, poi scegli File › Apri… e seleziona il file `.musicxml` o `.mxl`. Per un MusicXML chiamato `.xml`, usa File › Importa…."
+    },
+    {
+      "title": "Ascoltalo per intero",
+      "text": "Premi **Riproduci** per sentire cosa conterrà il MIDI."
+    },
+    {
+      "title": "Esporta MIDI",
+      "text": "Scegli File › Esporta › MIDI…. Un breve rapporto elenca ciò che MIDI non può contenere."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni nota con i tempi esatti e tempo, metro e tonalità, inclusi cambi di tempo, rit. e accel. graduali a passi e corone."
+    },
+    {
+      "text": "Ritornelli, volte, D.C. e D.S., scritti per intero nell'ordine di esecuzione."
+    },
+    {
+      "text": "Dinamiche e accenti come velocity delle note e pedale di risonanza come controller 64."
+    },
+    {
+      "text": "Trilli, gruppetti e tremoli come note eseguite; il pizzicato passa la traccia al suono Archi pizzicati per quelle note."
+    },
+    {
+      "text": "Una traccia MIDI per parte, con un programma General MIDI per lo strumento; la batteria va sul canale 10."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Legature di frase e di valore, voci, articolazioni, indicazioni espressive e altra notazione diventano solo esecuzione; l'aspetto scritto scompare."
+    },
+    {
+      "text": "Sigle degli accordi e testi non vengono scritti nel MIDI."
+    },
+    {
+      "text": "MIDI ha 16 canali e uno è per la batteria, quindi uno spartito con oltre 15 parti ad altezza determinata non può essere esportato in MIDI."
+    },
+    {
+      "text": "Il file è MIDI di tipo 1 a 480 tick per semiminima."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Perché il MIDI suona diverso in un altro programma?",
+      "a": "MIDI memorizza solo il numero dello strumento e ogni programma ha i propri suoni. Le voci del sintetizzatore di GladOffice non fanno parte del file."
+    },
+    {
+      "q": "L'esportazione dice che ci sono troppe tracce. Cosa faccio?",
+      "a": "MIDI ha 15 canali per strumenti ad altezza determinata. Elimina o unisci parti nella scheda **Tracce** finché ne restano 15 o meno oppure esporta ogni gruppo separatamente."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-mp3",
+    "convert/abc-to-mid",
+    "formats/musicxml",
+    "formats/mid"
+  ]
+}

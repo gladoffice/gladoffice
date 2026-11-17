@@ -31,7 +31,9 @@ describe('brand wordmark', () => {
     for (const lang of ['en', 'ja', 'ar'] as const) {
       const file = lang === 'en' ? 'about.html' : `${lang}/about.html`
       const pill = new JSDOM(files[file]!).window.document.querySelector('a.site-nav-open')!
-      expect(unmark(pill.firstElementChild!.innerHTML), file).toBe(brandHtml(SITE_DICTIONARIES[lang]!.openApp))
+      expect(unmark(pill.firstElementChild!.innerHTML), file).toBe(
+        brandHtml(SITE_DICTIONARIES[lang]!.openApp),
+      )
       expect(pill.getAttribute('data-label'), file).toBe(
         brandText(SITE_DICTIONARIES[lang]!.openApp),
       )
@@ -90,7 +92,10 @@ describe('brand wordmark', () => {
     }
     // the Knowledge intro line, and both sites' layouts load the rules and preload the fonts
     const line = read('apps/styles-site/src/knowledge/components/GladLine.astro')
-    expect(line).toContain('brandHtml(renderText(s.introLead')
+    // (since 5e06c57ffd the line goes through a local renderText wrapper that resolves no page ids)
+    expect(line).toContain('const text = (t: string) => renderText(t')
+    // the logo link (owner, 2026-11-17) wraps {brand} before brandHtml sees the line
+    expect(line).toMatch(/brandHtml\(\s*text\(s\.introLead\)/)
     for (const layout of [
       'apps/styles-site/src/layouts/Page.astro',
       'apps/styles-site/src/knowledge/layouts/KnowledgePage.astro',
@@ -113,7 +118,7 @@ describe('brand wordmark', () => {
       expect(data.length, file).toBeLessThan(1024)
     }
   })
-  it('the wordmark in the static pages\' text keeps the text colour', () => {
+  it("the wordmark in the static pages' text keeps the text colour", () => {
     const css = read('apps/web/site/site.css')
     expect(css).toMatch(/main \.gladoffice-wordmark\s*\{\s*color:\s*inherit;/)
   })

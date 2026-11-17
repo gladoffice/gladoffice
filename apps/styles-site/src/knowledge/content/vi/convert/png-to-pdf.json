@@ -1,0 +1,68 @@
+{
+  "title": "Đổi PNG sang PDF miễn phí, không mất dữ liệu | GladOffice",
+  "description": "Đưa ảnh màn hình, bản quét, sơ đồ PNG vào một PDF trên thiết bị, không mờ JPEG. Mỗi ảnh một trang, vừa ảnh hoặc A4, Letter. Miễn phí, không tải lên.",
+  "h1": "Đổi PNG sang PDF",
+  "lead": "Gom ảnh màn hình, sơ đồ hoặc trang quét PNG vào một PDF. Ảnh vẫn không mất dữ liệu.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao đổi PNG sang PDF",
+    "text": "PNG thường dùng cho ảnh màn hình, sơ đồ, trang từ ứng dụng quét. Gửi mười PNG bất tiện; một PDF giữ thứ tự, in tốt và được nhận nơi tải tài liệu lên."
+  },
+  "steps": [
+    {
+      "title": "Mở Gộp tệp",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Gộp tệp. Hộp Gộp các tệp thành PDF mở ra. Xóa PDF đang mở khỏi danh sách nếu không muốn đưa vào tệp mới."
+    },
+    {
+      "title": "Thêm PNG",
+      "text": "Bấm **Thêm tệp…** hoặc thả `.png` vào hộp rồi kéo hàng sắp thứ tự."
+    },
+    {
+      "title": "Chọn khổ trang",
+      "text": "Trong Ảnh chọn **Vừa với hình ảnh**, **A4** hoặc **Letter**, và lề cho A4, Letter."
+    },
+    {
+      "title": "Tạo và lưu",
+      "text": "Bấm **Tạo PDF**. PDF mở ở thẻ mới; chọn Tệp › Lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi pixel: ảnh lưu từ pixel không nén JPEG nên chữ, nét trong ảnh màn hình vẫn sắc."
+    },
+    {
+      "text": "Toàn bộ kích thước pixel của mọi ảnh."
+    },
+    {
+      "text": "Thứ tự danh sách, mỗi ảnh một trang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Với **Vừa với hình ảnh**, cỡ trang tính 96 pixel mỗi inch. Không đọc độ phân giải lưu trong PNG."
+    },
+    {
+      "text": "Với **A4** hoặc **Letter**, ảnh rộng nhận trang ngang, co vừa trong lề."
+    },
+    {
+      "text": "PDF ảnh lớn không mất dữ liệu có thể nặng. Trang đầu › Nén lấy mẫu lại về 300, 150 hoặc 96 dpi nếu cần nhỏ hơn."
+    },
+    {
+      "text": "Chữ trong ảnh màn hình thuộc ảnh. Chuyển đổi › Nhận dạng văn bản thêm lớp tìm kiếm được."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-png",
+    "convert/webp-to-pdf",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể thêm trang PNG vào PDF có sẵn không?",
+      "a": "Có. Mở PDF, chọn Trang › Chèn, thêm PNG và chọn vị trí. Cũng có thể bấm + giữa hai hình thu nhỏ trang."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "免费在浏览器中将OGG转为WAV，无需上传 | GladOffice",
+  "description": "在本机将Ogg Vorbis或Ogg Opus转换为16位或24位未压缩WAV。免费，无需上传或注册账号。了解变化和常见问题。",
+  "h1": "OGG转WAV",
+  "lead": "将Ogg解码为所有音频和视频编辑器都接受的WAV。",
+  "app": "audio",
+  "why": {
+    "h2": "为什么将OGG转为WAV",
+    "text": "游戏、免费音效库和网页项目中的音效与音乐常使用Ogg。许多编辑器、采样器和视频程序接受WAV，但不接受Ogg。"
+  },
+  "steps": [
+    {
+      "title": "打开OGG文件",
+      "text": "点击本页的**打开音频**，然后选择文件 › 打开…，选取`.ogg`文件。"
+    },
+    {
+      "title": "另存为WAV",
+      "text": "选择文件 › 另存为，在保存类型中选择**WAV音频，16位(.wav)**，然后保存。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "解码后的声音，不再丢弃内容。"
+    },
+    {
+      "text": "Ogg Vorbis文件的采样率，Ogg Opus按48 kHz解码。"
+    },
+    {
+      "text": "所有通道，单声道仍为单声道，环绕声文件保留全部通道。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV会大很多倍，44.1 kHz、16位立体声每分钟约10 MB。"
+    },
+    {
+      "text": "不复制Vorbis注释（标题、艺术家）。"
+    },
+    {
+      "text": "无法恢复Ogg编码器已丢弃的细节。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis和Opus",
+      "paragraphs": [
+        "音频应用读取`.ogg`内的编解码器，并以正确采样率打开：Vorbis采用原采样率，例如44.1 kHz，Opus采用48 kHz。浏览器能解码时两者均可打开，否则选项卡显示“此浏览器无法解码”及文件名。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-wav",
+    "formats/ogg",
+    "formats/wav"
+  ],
+  "faq": [
+    {
+      "q": "应该选16位还是24位？",
+      "a": "16位足以存储从Ogg解码的声音。编辑器要求24位时再选24位。"
+    }
+  ]
+}

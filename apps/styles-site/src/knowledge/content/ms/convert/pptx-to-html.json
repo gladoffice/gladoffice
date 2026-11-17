@@ -1,0 +1,89 @@
+{
+  "title": "Tukar PowerPoint kepada HTML percuma, luar talian | GladOffice",
+  "description": "Tukar PPTX kepada satu HTML yang memainkan slaid dalam sebarang pelayar, dengan animasi dan peralihan. Percuma, tanpa muat naik atau akaun. Langkah dan kekunci.",
+  "h1": "Tukar PowerPoint kepada HTML",
+  "lead": "Buat halaman web yang mempersembahkan slaid dalam sebarang pelayar, dengan animasi dan peralihannya, tanpa perisian persembahan.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa tukar persembahan kepada HTML",
+    "text": "Fail HTML dibuka dalam setiap pelayar pada setiap peranti. Letakkannya pada laman web, intranet atau platform pembelajaran, atau hantar sebagai satu fail yang boleh membuat persembahan sendiri."
+  },
+  "steps": [
+    {
+      "title": "Buka persembahan anda",
+      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih persembahan."
+    },
+    {
+      "title": "Pilih HTML",
+      "text": "Pilih Fail › Eksport reka bentuk dan pilih **HTML** (Persembahan dengan animasi). Bagi persembahan, **Fail HTML tunggal** dipilih; pilih **Folder tapak web (.zip)** jika anda mahu fail berasingan."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport** dan pilih tempat simpanan. Buka fail dalam pelayar untuk membuat persembahan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap slaid dengan animasi, kemunculan unsur secara berperingkat, peralihan dan bunyi yang dimainkan bersamanya."
+    },
+    {
+      "text": "Fon, imej dan klip video dibawa dalam satu fail, jadi ia berfungsi di luar talian dan pada komputer lain."
+    },
+    {
+      "text": "Pautan ke slaid lain dan laman web."
+    },
+    {
+      "text": "Bahasa teks slaid, diisytiharkan untuk pembaca skrin dan enjin carian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Morph dimainkan sebagai pudar di luar tayangan editor sendiri."
+    },
+    {
+      "text": "Halaman menunjukkan satu slaid pada satu masa berlatar hitam, diskalakan mengikut tetingkap, dengan bar kemajuan nipis."
+    },
+    {
+      "text": "Satu fail dengan video boleh besar kerana semuanya berada di dalamnya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mempersembahkan fail HTML",
+      "list": [
+        {
+          "text": "Slaid seterusnya: Right arrow, Space, Page Down, Enter atau klik di sebelah kanan halaman."
+        },
+        {
+          "text": "Slaid sebelumnya: Left arrow, Page Up, Backspace atau klik di sebelah kiri halaman."
+        },
+        {
+          "text": "Slaid pertama dan terakhir: Home dan End. Skrin penuh: F."
+        },
+        {
+          "text": "Pada telefon atau tablet, leret ke kiri atau kanan."
+        },
+        {
+          "text": "Tambah `#5` pada alamat untuk bermula pada slaid 5."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah beza satu fail dengan folder laman web?",
+      "a": "Satu fail mengandungi semuanya dalam satu `.html`. Folder ialah ZIP dengan `index.html`, CSS, skrip, fon dan imej sebagai fail berasingan, yang lebih mudah disunting."
+    },
+    {
+      "q": "Adakah animasi mematuhi tetapan kurangkan gerakan?",
+      "a": "Secara lalai, ya. Halaman yang dieksport membaca tetapan gerakan penonton dan mengurangkan gerakan apabila diminta."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

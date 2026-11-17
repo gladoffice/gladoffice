@@ -1,0 +1,76 @@
+{
+  "title": "Convertir MIDI a notación ABC gratis en tu navegador | GladOffice",
+  "description": "Convierte MIDI a notación ABC textual. Las notas se cuantizan a semicorcheas, se informa de cada nota desplazada y no se sube nada. Gratis.",
+  "h1": "Convertir MIDI a ABC",
+  "lead": "Convierte las notas de un MIDI a notación ABC, una partitura de texto que puedes leer, editar y compartir. La conversión informa de cada nota que ha tenido que desplazar.",
+  "app": "music",
+  "why": {
+    "h2": "Por qué convertir MIDI a ABC",
+    "text": "Un MIDI solo puede leerlo un programa. ABC escribe la misma melodía como texto, con duraciones, compases y tonalidad, para que puedas leerla, corregirla a mano y publicarla donde se comparten melodías."
+  },
+  "steps": [
+    {
+      "title": "Abre el archivo MIDI",
+      "text": "Pulsa **Abrir Música y partituras** en esta página, elige Archivo › Abrir… y selecciona el archivo `.mid` o `.midi`. Las notas aparecen en pentagramas, uno por pista y canal."
+    },
+    {
+      "title": "Ajusta la partitura",
+      "text": "Lee el **Informe de conversión**. Establece la tonalidad en **Ajustes de la canción** si el archivo no la tenía y corrige las notas en el pentagrama."
+    },
+    {
+      "title": "Exporta ABC",
+      "text": "Elige Archivo › Exportar › ABC…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las alturas. El importador nunca cambia una altura ni añade una nota."
+    },
+    {
+      "text": "Los eventos de tempo, indicación de compás y armadura, y sus cambios dentro de la pieza."
+    },
+    {
+      "text": "Cada pista como voz ABC con su nombre y una línea `%%MIDI program` para su instrumento."
+    },
+    {
+      "text": "Acordes donde las notas empiezan y terminan juntas; otras notas solapadas pasan a ser voces superpuestas (`&`)."
+    },
+    {
+      "text": "El pedal de resonancia como marcas `!ped!` y `!ped-up!`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cada pulso se cuantiza a semicorcheas o tresillos de semicorchea, según encaje mejor. El informe señala las notas desplazadas más de una fusa."
+    },
+    {
+      "text": "Se pierden las velocidades de pulsación: ABC no tiene un campo para la fuerza con que se toca cada nota."
+    },
+    {
+      "text": "Un archivo sin armadura se escribe en `K:C` y las notas se escriben según la tonalidad."
+    },
+    {
+      "text": "Bombo, caja y charles del canal de percusión se escriben como voces de percusión en `%%MIDI channel 10`; no se importan otros instrumentos de percusión."
+    },
+    {
+      "text": "Los cambios de programa posteriores a la primera nota de una pista, otros controladores y la inflexión de tono se omiten y se indican en el informe."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué el ABC parece más complicado que la melodía que toqué?",
+      "a": "Las notas tocadas rara vez duran exactamente una negra o corchea. El importador las ajusta a una cuadrícula de semicorcheas y escribe el resultado como notas ligadas y silencios cuando hace falta. Corrige el ritmo en el pentagrama antes de exportar para un resultado más limpio."
+    },
+    {
+      "q": "¿Las repeticiones se escriben con signos de repetición?",
+      "a": "No. Un MIDI reproduce todo, así que el ABC tiene cada pasada escrita por completo. Puedes añadir signos de repetición en el editor antes de exportar."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-abc",
+    "formats/mid",
+    "formats/abc"
+  ]
+}

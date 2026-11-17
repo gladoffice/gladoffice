@@ -1,0 +1,70 @@
+{
+  "title": "MusicXML gratis naar MP3 omzetten, hoor je partituur | GladOffice",
+  "description": "Beluister MusicXML of MXL en sla op als MP3. Instrumenten in je browser spelen dynamiek, herhalingen en pedaal. Gratis, zonder upload of account.",
+  "h1": "MusicXML naar MP3 omzetten",
+  "lead": "Hoor een partituur voordat iemand haar speelt. GladOffice voert MusicXML of MXL met eigen instrumenten uit en slaat de uitvoering op als MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Waarom MusicXML naar MP3 omzetten",
+    "text": "Met MP3 kan iedereen de partituur horen: koorleden die hun partij leren, een band die een arrangement controleert of een docent die een oefening deelt. Ze hebben geen notatieprogramma nodig om te luisteren."
+  },
+  "steps": [
+    {
+      "title": "Open de partituur",
+      "text": "Druk op **Muziek en partituren openen** op deze pagina, kies Bestand › Openen… en selecteer het `.musicxml`- of `.mxl`-bestand."
+    },
+    {
+      "title": "Luister en stel het geluid in",
+      "text": "Druk op **Afspelen**. Kies in **Sporen** een ander instrument voor een partij of verander niveau, panorama of galm."
+    },
+    {
+      "title": "Exporteer de MP3",
+      "text": "Kies Bestand › Exporteren › MP3…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dynamiek van pppp tot ffff, accenten zoals sfz en fp en crescendo- en diminuendotekens als luidheidsveranderingen."
+    },
+    {
+      "text": "Herhalingen, eindes en sprongen in volgorde, tempowisselingen, rit., accel. en fermates."
+    },
+    {
+      "text": "Sustainpedaal, trillers, dubbelslagen, tremolo's, gebroken akkoorden en pizzicato."
+    },
+    {
+      "text": "Het instrument van elke partij als het bestand een General MIDI-programma noemt. Slagwerkpartijen krijgen passende drumklanken."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een partij zonder herkenbaar instrument speelt op elektrische piano. Verander dit in **Sporen**."
+    },
+    {
+      "text": "Partijen staan als een ensemble opgesteld: violen links, altviolen rechts, cello's en bassen nabij het midden, elk met wat galm."
+    },
+    {
+      "text": "Liedtekst wordt niet gezongen. De koorklank zingt alleen klinkers."
+    },
+    {
+      "text": "De MP3 is stereo op 192 kbit/s en 44,100 Hz."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een oefenopname voor één partij maken?",
+      "a": "Ja. Zet die partij op solo of verhoog haar niveau en verlaag de andere in **Sporen**. Exporteer daarna. De rendering volgt dempen, solo en de niveaus."
+    },
+    {
+      "q": "Kan ik het tempo vóór het exporteren wijzigen?",
+      "a": "Ja. Stel het tempo in het BPM-veld van de afspeelbalk in of voeg bij **Nummerinstellingen** een tempowisseling op een maat toe. De MP3 volgt die."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-wav",
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-mid",
+    "formats/musicxml",
+    "formats/mp3"
+  ]
+}

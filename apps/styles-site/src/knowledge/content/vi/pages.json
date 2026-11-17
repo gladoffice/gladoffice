@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "title": "Kiến thức: ứng dụng, định dạng, chuyển đổi | GladOffice",
+    "description": "Tìm hiểu từng ứng dụng GladOffice, các định dạng tệp phổ biến, cách mở và chuyển đổi ngay trong trình duyệt mà không tải tệp lên.",
+    "h1": "Ứng dụng, định dạng tệp và chuyển đổi",
+    "lead": "Từng ứng dụng GladOffice làm được gì, mở và lưu những tệp nào, định dạng tệp là gì và cách chuyển từ định dạng này sang định dạng khác.",
+    "sections": [
+      {
+        "h2": "Cách biên soạn các trang này",
+        "paragraphs": [
+          "Mỗi trang mô tả những gì GladOffice làm được hiện nay. Tính năng dự kiến được đánh dấu **sắp có**. Thông tin ứng dụng nào mở tệp nào lấy từ chính ứng dụng, nên các trang này khớp với ứng dụng.",
+          "Bạn có thể đọc cách GladOffice xử lý tệp của bạn trên [trang quyền riêng tư](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "Ứng dụng: tài liệu, PDF, ảnh và âm nhạc | GladOffice",
+    "description": "Các ứng dụng GladOffice: 12 trình chỉnh sửa tài liệu, trang chiếu, PDF, thiết kế, bản vẽ, video, mã, nhạc, ảnh, âm thanh và 10 trình xem trong trình duyệt.",
+    "h1": "Ứng dụng",
+    "lead": "Mười hai trình chỉnh sửa và mười trình xem, tất cả trong trình duyệt. Mở một trang để xem ứng dụng làm được gì, mở và lưu tệp nào, chuyển đổi những gì."
+  },
+  "formats": {
+    "title": "Định dạng tệp: đặc điểm và cách mở | GladOffice",
+    "description": "Tài liệu, bảng tính, bản trình bày, ảnh, âm thanh, video, sách điện tử, tệp lưu trữ và hơn thế: từng định dạng là gì, ứng dụng GladOffice nào mở được.",
+    "h1": "Định dạng tệp",
+    "lead": "Từng định dạng tệp là gì, bên trong có gì và ứng dụng GladOffice nào mở được ngay trong trình duyệt."
+  },
+  "convert": {
+    "title": "Chuyển đổi tệp miễn phí, không tải lên | GladOffice",
+    "description": "Chuyển đổi tài liệu, PDF, ảnh, âm thanh và sách điện tử ngay trên thiết bị. Mỗi trang có các bước, những gì được giữ lại và những gì thay đổi.",
+    "h1": "Chuyển đổi",
+    "lead": "Mỗi trang chuyển đổi có các bước trong ứng dụng, những gì được giữ lại và những gì thay đổi."
+  }
+}

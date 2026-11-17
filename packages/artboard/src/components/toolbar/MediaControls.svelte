@@ -6,7 +6,7 @@
   import type { MediaElement } from '../../types'
   import { t } from '../../i18n'
   import { currentFrame, mediaUi } from '../../media/playing.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'

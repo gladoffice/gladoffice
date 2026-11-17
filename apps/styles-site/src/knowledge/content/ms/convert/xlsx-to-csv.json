@@ -1,0 +1,86 @@
+{
+  "title": "Tukar XLSX kepada CSV percuma dalam pelayar | GladOffice",
+  "description": "Eksport helaian Excel kepada CSV pada peranti anda. UTF-8 yang dibaca semula Excel, nilai seperti dipaparkan, tanpa muat naik atau akaun. Langkah dan had.",
+  "h1": "Tukar XLSX kepada CSV",
+  "lead": "Tukar helaian buku kerja Excel kepada CSV yang boleh diimport oleh pangkalan data, alat kiriman dan skrip.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar XLSX kepada CSV",
+    "text": "Banyak sistem mengimport data hanya sebagai CSV: pangkalan data, kedai dalam talian, senarai kiriman, alat perbankan dan perakaunan serta kebanyakan bahasa pengaturcaraan. CSV ialah teks biasa, jadi mana-mana program boleh membacanya, tetapi ia hanya menyimpan satu jadual nilai."
+  },
+  "steps": [
+    {
+      "title": "Buka buku kerja anda",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.xlsx` pada tetingkap."
+    },
+    {
+      "title": "Pilih helaian",
+      "text": "Klik tab helaian yang dikehendaki. CSV menyimpan satu helaian, dan eksport mengambil helaian aktif."
+    },
+    {
+      "title": "Eksport CSV",
+      "text": "Pilih Fail › Eksport CSV… dan pilih tempat menyimpan `<workbook name>.csv`. Buku kerja kekal terbuka sebagai `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap nilai seperti dipaparkan helaian, dengan format nombornya: tarikh, mata wang dan peratus dibaca seperti pada skrin."
+    },
+    {
+      "text": "Hasil setiap formula, walaupun helaian memaparkan formula dan bukannya hasil."
+    },
+    {
+      "text": "Teks dalam sebarang bahasa: fail ialah UTF-8 dengan tanda tertib bait supaya Excel membacanya dengan betul."
+    },
+    {
+      "text": "Koma, tanda petik dan pemisah baris dalam sel: medan sedemikian dipetik seperti cara Excel memetiknya."
+    },
+    {
+      "text": "Buku kerja sendiri, yang tidak diubah oleh eksport."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya helaian aktif dieksport. Jika ada beberapa helaian, mesej status menamakan helaian yang ditulis."
+    },
+    {
+      "text": "Formula menjadi hasilnya, dan pemformatan, sel bercantum, carta serta imej ditinggalkan."
+    },
+    {
+      "text": "Pembatas sentiasa koma, dan baris berakhir dengan pengakhiran baris Windows (CRLF)."
+    },
+    {
+      "text": "Helaian dengan teks melebihi 64 juta aksara terlalu besar untuk dieksport, dan aplikasi memaklumkannya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eksport CSV atau Simpan Sebagai",
+      "paragraphs": [
+        "Fail › Eksport CSV… menulis salinan dan membiarkan `.xlsx` terbuka supaya anda boleh terus menyunting buku kerja. Ia tidak bertanya tentang formula yang hilang terlebih dahulu kerana item menu sudah menyatakan CSV.",
+        "Fail yang anda buka sebagai `.csv` berbeza: Simpan menulis CSV semula, dan aplikasi memberi amaran apabila buku kerja mengandungi lebih daripada nilai. Lihat [CSV kepada XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mendapatkan CSV dengan koma bernoktah dan bukan koma?",
+      "a": "Eksport CSV sentiasa menggunakan koma. Program yang memerlukan koma bernoktah biasanya membolehkan anda menetapkan pembatas ketika import. Jika tab sesuai, gunakan Fail › Eksport TSV…."
+    },
+    {
+      "q": "Mengapa tarikh atau nombor saya kelihatan berbeza dalam CSV?",
+      "a": "Ia sepatutnya kelihatan seperti pada skrin kerana eksport menulis teks yang dipaparkan. Nilai `1,234.50` ditulis sebagai `\"1,234.50\"`. Tetapkan format nombor biasa dahulu jika program lain memerlukan nombor mentah."
+    },
+    {
+      "q": "Mengapa Eksport CSV belum tersedia pada buku kerja besar?",
+      "a": "Buku kerja besar memuatkan baris di latar belakang. Eksport menunggu sehingga seluruh buku kerja dimuatkan dan memaklumkannya jika anda mencuba lebih awal."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

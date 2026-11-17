@@ -1,0 +1,61 @@
+{
+  "title": "BMP kostenlos in PDF umwandeln, ohne Upload | GladOffice",
+  "description": "Wandeln Sie BMP-Bilder aus Paint, Scannern oder Windows-Tools lokal in PDF um. Eine Seite pro Bild, ohne JPEG-Verlust. Gratis, ohne Upload oder Konto.",
+  "h1": "BMP in PDF umwandeln",
+  "lead": "Fassen Sie BMP-Bilder in einer PDF-Datei zusammen, die sich leicht versenden und drucken lässt.",
+  "app": "pdf",
+  "why": {
+    "h2": "Warum BMP in PDF umwandeln",
+    "text": "BMP ist das Windows-Bitmapformat aus Paint, älteren Scannern und vielen Windows-Tools. BMP-Dateien sind meist unkomprimiert und daher groß; viele Websites und Handys akzeptieren sie nicht. PDF wird fast überall akzeptiert."
+  },
+  "steps": [
+    {
+      "title": "Kombinieren öffnen",
+      "text": "Klicken Sie hier auf **PDF öffnen** und wählen Sie Start › Kombinieren. Der Dialog „Dateien zu einer PDF kombinieren“ öffnet sich. Entfernen Sie das geöffnete PDF aus der Liste, falls Sie es nicht brauchen."
+    },
+    {
+      "title": "BMP-Dateien hinzufügen",
+      "text": "Klicken Sie auf **Dateien hinzufügen…** oder ziehen Sie die `.bmp`-Dateien auf den Dialog und ordnen Sie sie an."
+    },
+    {
+      "title": "Erstellen und speichern",
+      "text": "Wählen Sie unter Bilder **An Bild anpassen**, **A4** oder **Letter**, klicken Sie auf **PDF erstellen** und im neuen Tab auf Datei › Speichern."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jedes Pixel der Bitmap: Die Speicherung erfolgt ohne JPEG-Kompression, also ohne Verlust."
+    },
+    {
+      "text": "Die vollständige Pixelgröße jedes Bildes."
+    },
+    {
+      "text": "Eine Seite pro BMP, in der Reihenfolge der Liste."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bei **An Bild anpassen** wird die Seitengröße mit 96 Pixeln pro Zoll berechnet. Die im BMP gespeicherte Druckauflösung wird nicht gelesen."
+    },
+    {
+      "text": "Ihr Browser decodiert das BMP. Ungewöhnliche Varianten, die er nicht lesen kann, stoppen die Umwandlung mit einer Meldung, die die Datei nennt."
+    },
+    {
+      "text": "Eine gescannte BMP-Seite enthält keinen Text. Konvertieren › Text erkennen macht sie durchsuchbar."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wird das PDF kleiner als meine BMP-Dateien?",
+      "a": "Das hängt vom Bild ab. Für eine kleinere Datei wählen Sie nach der PDF-Erstellung Start › Komprimieren; dabei werden Bilder auf 300, 150 oder 96 dpi umgerechnet."
+    }
+  ],
+  "related": [
+    "convert/png-to-pdf",
+    "convert/jpg-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/bmp",
+    "formats/pdf",
+    "apps/pdf"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "HEIC gratis naar PDF omzetten, zonder upload | GladOffice",
+  "description": "Zet iPhone-HEIC-foto's op je apparaat in één PDF, één per pagina, op fotoformaat of passend op A4 of Letter. Gratis, zonder upload of account.",
+  "h1": "HEIC naar PDF omzetten",
+  "lead": "Maak van één of meer iPhone-foto's één PDF, één foto per pagina, zonder ze eerst naar JPG om te zetten.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom HEIC naar PDF omzetten",
+    "text": "iPhones slaan foto's op als HEIC, dat veel uploadformulieren en Windows-computers niet accepteren. Gefotografeerde bonnetjes, ondertekende pagina's en identiteitsdocumenten worden meestal als één PDF gevraagd."
+  },
+  "steps": [
+    {
+      "title": "Open Combineren",
+      "text": "Druk op **PDF openen** op deze pagina en kies Start › Combineren. Het dialoogvenster Bestanden combineren tot een PDF opent."
+    },
+    {
+      "title": "Voeg je foto's toe",
+      "text": "Druk op **Bestanden toevoegen…** of sleep de `.heic`- of `.heif`-bestanden naar het dialoogvenster. Sleep de rijen daarna in de gewenste volgorde. Kies bij Afbeeldingen **Aan afbeelding aanpassen**, **A4** of **Letter**."
+    },
+    {
+      "title": "Maken en opslaan",
+      "text": "Druk op **PDF maken**. De nieuwe PDF opent in een nieuw tabblad. Kies Bestand › Opslaan om hem te bewaren."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**De volledige resolutie** van elke foto en de rijvolgorde, één pagina per foto."
+    },
+    {
+      "text": "**Je foto's**: de HEIC-bestanden worden gelezen, nooit gewijzigd."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**HEIC vereist de decoder van je browser.** GladOffice gebruikt de HEVC-decoder van je browser of systeem: Safari en Chrome of Edge op Windows en macOS. Elders, zoals Firefox of Linux, wordt de foto niet toegevoegd en vermeldt het dialoogvenster waarom."
+    },
+    {
+      "text": "**De foto wordt als pixels opgeslagen**, niet als gecomprimeerde HEIC-gegevens. De PDF is daarom meestal groter dan de HEIC-bestanden."
+    },
+    {
+      "text": "Bij **Aan afbeelding aanpassen** krijgt elke pagina het fotoformaat op 96 pixels per inch. Een iPhone-foto van 4032 pixels breed maakt een pagina van 42 inch breed. Kies A4 of Letter voor afdrukbare pagina's."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "convert/heic-to-png",
+    "formats/heic",
+    "formats/pdf"
+  ]
+}

@@ -2,8 +2,17 @@
 <script lang="ts">
   import { fontStack } from '@gladoffice/fonts/fallback'
   import type { FormControlElement } from '../../types'
+  import { calcLive } from '../../calc/live.svelte'
+  import { isNumberInput } from '../../calc/model'
+  import { mediaIsStill } from '../../media/playing.svelte'
 
   let { el }: { el: FormControlElement } = $props()
+  /**
+   * In the show a number input takes typing (docs/spec/editors/presentation.md,
+   * Interactive slides); thumbnails stay pictures.
+   */
+  const show = mediaIsStill() ? undefined : calcLive()
+  const live = $derived(show && isNumberInput(el) ? show : undefined)
   const id = $derived(`form-${el.id}`)
   const toggle = $derived(el.control === 'checkbox' || el.control === 'radio')
   const fieldStyle = $derived(
@@ -14,13 +23,16 @@
   )
 </script>
 
-<!-- The design is selectable as one element; only an exported page accepts form input. -->
+<!-- The design is selectable as one element; only an exported page (and a number input in
+     the show) accepts form input. `inert` as an attribute: a bound `inert` sets only the
+     property. -->
 <div
   class="artboard-form"
-  inert
+  {@attach (node) => void node.toggleAttribute('inert', !live)}
+  data-show-input={live ? '' : undefined}
   style:width="100%"
   style:height="100%"
-  style:pointer-events="none"
+  style:pointer-events={live ? 'auto' : 'none'}
   style:font-family={fontStack(el.fontFamily)}
   style:font-size="{el.fontSize}px"
   style:font-weight={el.fontWeight}
@@ -72,9 +84,14 @@
             type={el.control}
             name={el.fieldName}
             placeholder={el.placeholder}
-            value={el.value}
+            value={live && isNumberInput(el) ? live.value(el) : el.value}
             step={el.control === 'number' ? el.step : undefined}
-            style={fieldStyle}
+            min={el.control === 'number' ? el.min : undefined}
+            max={el.control === 'number' ? el.max : undefined}
+            style="{fieldStyle}{live ? ';cursor:text' : ''}"
+            oninput={live
+              ? (e) => live.type(el.fieldName, (e.currentTarget as HTMLInputElement).value)
+              : undefined}
           />
         {/if}
       {/if}

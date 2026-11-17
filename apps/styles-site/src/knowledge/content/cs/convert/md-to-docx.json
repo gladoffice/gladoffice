@@ -1,0 +1,67 @@
+{
+  "title": "Markdown do Word DOCX zdarma, včetně rovnic | GladOffice",
+  "description": "Převeďte Markdown na dokument Word v prohlížeči. Přenesou se nadpisy, tabulky, kód, vzorce LaTeX a diagramy Mermaid. Bez nahrávání.",
+  "h1": "Převést Markdown do DOCX",
+  "lead": "Převeďte soubor Markdown na dokument Word se skutečnými nadpisy, tabulkami a rovnicemi.",
+  "app": "text",
+  "why": {
+    "h2": "Proč převést Markdown do DOCX",
+    "text": "Markdown se rychle píše a používá se v souborech README, poznámkách a mnoha odpovědích AI. Čtenáři mimo softwarové týmy, recenzenti sledující změny a řada formulářů pro odevzdání očekávají dokument Word."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor Markdown",
+      "text": "Na této stránce stiskněte **Otevřít Kód a text** a zvolte Soubor › Otevřít…, nebo do okna přetáhněte soubor `.md`. Markdown můžete také vložit do nového dokumentu."
+    },
+    {
+      "title": "Exportujte jako Word",
+      "text": "Zvolte Soubor › Exportovat jako Word… a vyberte místo pro `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nadpisy jako nadpisy Wordu, úrovně 1 až 6."
+    },
+    {
+      "text": "Odrážkové, číslované a úkolové seznamy, blokové citace ve stylu Citace ve Wordu a tabulky."
+    },
+    {
+      "text": "Bloky kódu v neproporcionálním písmu na stínovaném pozadí."
+    },
+    {
+      "text": "Řádkové i samostatné vzorce LaTeX jako upravitelné rovnice Wordu."
+    },
+    {
+      "text": "Diagramy Mermaid a WaveDrom jako obrázky vykreslené stejně jako v náhledu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Obrázky odkazované adresou se změní na alternativní text; vloží se jen obrázky uložené v souboru jako data. Nic se nestahuje."
+    },
+    {
+      "text": "Vzorec, který převodník nedokáže přečíst, si zachová zdroj LaTeX jako text."
+    },
+    {
+      "text": "Políčka úkolových seznamů se změní na znaky ☐ a ☑, nikoli klikací políčka."
+    },
+    {
+      "text": "Diagram, který nelze vykreslit, zůstane blokem kódu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Nejprve upravte jako dokument",
+      "paragraphs": [
+        "Chcete-li před uložením souboru Word změnit rozvržení, otevřete Markdown přes Soubor › Otevřít v editoru › Dokument. [Aplikace Dokument](apps/doc) ho zobrazí jako formátovaný dokument; Soubor › Uložit jako… › Dokument Wordu (.docx) potom zapíše DOCX, zatímco Uložit na kartě Markdown dál zapisuje Markdown."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

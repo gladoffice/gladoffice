@@ -128,7 +128,7 @@ describe('3D clips in the video export', () => {
     const el = model(ANIMATED, { time: { start: 500 }, turn: 30 })
     const doc = video([el])
     const { plan, meta } = layersOf(doc)
-    const input = { meta, texts: new Map<string, string>() }
+    const input = { meta }
     const opOf = (local: number) =>
       sampleAt(plan, 0, input, local).ops.find((o) => meta.layers[o.layer]?.media === 'm')
     expect(opOf(1500)?.clip).toBe(1)
@@ -190,6 +190,6 @@ function frameJob(doc: ArtboardDocument, el: Model3dElement) {
     finish: async () => ({ blob: new Blob(), ext: 'webm' }),
     cancel: async () => {},
   }
-  const job = { plan, fps: 4, width: 320, height: 180, placements: [], texts: [[]] }
+  const job = { plan, fps: 4, width: 320, height: 180, placements: [] }
   return [job, source, canvas, sink] as const
 }

@@ -1,0 +1,67 @@
+{
+  "title": "Markdown na Word DOCX za darmo, z równaniami | GladOffice",
+  "description": "Zamień Markdown na Word w przeglądarce. Nagłówki, tabele, kod, wzory LaTeX i diagramy Mermaid są przenoszone. Bez wysyłania.",
+  "h1": "Konwersja Markdown na DOCX",
+  "lead": "Zamień Markdown na Word z prawdziwymi nagłówkami, tabelami i równaniami.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować Markdown na DOCX",
+    "text": "Markdown szybko się pisze; to format README, notatek i wielu odpowiedzi AI. Czytelnicy spoza zespołów programistycznych, recenzenci śledzący zmiany i wiele formularzy oczekują Word."
+  },
+  "steps": [
+    {
+      "title": "Otwórz Markdown",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, wybierz Plik › Otwórz… lub upuść `.md` na okno. Możesz też wkleić Markdown do nowego dokumentu."
+    },
+    {
+      "title": "Eksportuj jako Word",
+      "text": "Wybierz Plik › Eksportuj jako Word… i miejsce zapisu `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nagłówki jako nagłówki Word poziomów 1 do 6."
+    },
+    {
+      "text": "Listy punktowane, numerowane i zadań, cytaty blokowe w stylu Cytat programu Word oraz tabele."
+    },
+    {
+      "text": "Bloki kodu czcionką o stałej szerokości na cieniowanym tle."
+    },
+    {
+      "text": "Wzory LaTeX w wierszu i blokowe jako edytowalne równania Word."
+    },
+    {
+      "text": "Diagramy Mermaid i WaveDrom jako obrazy rysowane jak w podglądzie."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Obrazy podlinkowane adresem stają się tekstem alternatywnym; osadzane są tylko obrazy zapisane w pliku jako dane. Nic nie jest pobierane."
+    },
+    {
+      "text": "Wzór nieczytelny dla konwertera zachowuje źródło LaTeX jako tekst."
+    },
+    {
+      "text": "Pola listy zadań stają się znakami ☐ i ☑, nie klikalnymi polami."
+    },
+    {
+      "text": "Diagram niemożliwy do narysowania pozostaje blokiem kodu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Najpierw edytuj jako dokument",
+      "paragraphs": [
+        "Aby zmienić układ przed zapisem Word, otwórz Markdown przez Plik › Otwórz w edytorze › Dokument. [Dokument](apps/doc) pokazuje go z formatowaniem; Plik › Zapisz jako… › Dokument programu Word (.docx) zapisuje DOCX, a Zapisz na karcie Markdown nadal zapisuje Markdown."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/html-to-docx",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/docx"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "title": "Convertir HTML en Markdown gratuit, sans chargement | GladOffice",
+  "description": "Transformez une page HTML en Markdown : titres, listes, liens et tableaux gardés, styles et scripts supprimés. Gratuit, dans le navigateur, sans chargement.",
+  "h1": "Convertir HTML en Markdown",
+  "lead": "Transformez une page web enregistrée ou un export HTML en Markdown pour vos notes, documentation ou site statique. Aucun script ne s’exécute et aucune ressource référencée n’est chargée.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir HTML en Markdown",
+    "text": "Les exports HTML de pages, wikis et systèmes de contenu sont remplis de balises. Markdown garde texte et structure sous une forme lisible et modifiable à la main, acceptée par les outils documentaires et générateurs de sites statiques."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre HTML",
+      "text": "Déposez le `.html` dans la fenêtre de GladOffice ou choisissez Fichier › Ouvrir…. Il s’ouvre dans Code et texte, qui affiche son code source."
+    },
+    {
+      "title": "Ouvrez-le dans Document",
+      "text": "Choisissez Fichier › Ouvrir avec › Document. La page se rouvre comme document."
+    },
+    {
+      "title": "Enregistrez au format Markdown",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Markdown (.md)** dans la liste Type de fichier."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "Le Markdown est écrit dans un nouveau fichier ; l’onglet reste sur votre HTML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les titres, paragraphes, caractères gras, italiques et code en ligne."
+    },
+    {
+      "text": "Les listes, citations, blocs de code et tableaux."
+    },
+    {
+      "text": "Les liens avec leurs adresses."
+    },
+    {
+      "text": "Les images stockées dans la page sous forme d’adresses `data:`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les styles sont supprimés : éléments `<style>`, feuilles de style liées, attributs `style` et `class`."
+    },
+    {
+      "text": "Scripts, cadres, formulaires, boutons, vidéo, audio, canevas et SVG intégrés sont supprimés."
+    },
+    {
+      "text": "Une image liée par chemin ou adresse web devient son texte alternatif. Rien n’est téléchargé."
+    },
+    {
+      "text": "Les mises en page CSS, comme les colonnes, cartes et couleurs, deviennent du texte simple dans l’ordre de lecture."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tableaux à cellules fusionnées",
+      "paragraphs": [
+        "Les tableaux Markdown ne gèrent pas les cellules fusionnées. Une page utilisant `colspan` ou `rowspan` ne s’ouvre pas dans Document et ne peut donc pas être convertie ainsi. Supprimez d’abord les fusions dans Code et texte, ou divisez le tableau en tableaux plus simples."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je convertir une page à partir de son adresse ?",
+      "a": "Non. Enregistrez d’abord la page en `.html` dans votre navigateur, puis ouvrez ce fichier."
+    },
+    {
+      "q": "Pourquoi mon HTML ne s’ouvre-t-il pas dans Document ?",
+      "a": "La raison la plus fréquente est un tableau à cellules fusionnées, impossible à représenter en Markdown. Une page trop volumineuse ou trop profondément imbriquée est aussi refusée."
+    }
+  ],
+  "related": [
+    "convert/md-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/md",
+    "apps/doc",
+    "apps/text"
+  ]
+}

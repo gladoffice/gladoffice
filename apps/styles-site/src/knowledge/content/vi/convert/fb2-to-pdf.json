@@ -1,0 +1,70 @@
+{
+  "title": "Đổi FB2 sang PDF miễn phí, không tải lên | GladOffice",
+  "description": "Đổi sách FictionBook (FB2) sang PDF trong trình duyệt: trang A5, chữ Latin và Cyrillic chọn được, ghi chú ở cuối. Miễn phí, không tải lên, ngoại tuyến.",
+  "h1": "Đổi FB2 sang PDF",
+  "lead": "Chuyển sách FB2 thành PDF mở trên mọi thiết bị và in với trang A5 cố định.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi FB2 sang PDF",
+    "text": "Ít chương trình ngoài ứng dụng sách điện tử mở FB2. PDF mở ở mọi nơi, giữ trang khi in và dễ gửi cho người không có trình đọc sách."
+  },
+  "steps": [
+    {
+      "title": "Chọn FB2",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.fb2` hoặc thả vào cửa sổ GladOffice. Giải nén `.fb2.zip` trước trong [ứng dụng Tệp nén](apps/archive)."
+    },
+    {
+      "title": "Lưu dưới dạng PDF",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Tài liệu PDF (.pdf)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi mục thành chương bắt đầu trang mới cùng tiêu đề, đề từ và thơ."
+    },
+    {
+      "text": "Ghi chú thành phần riêng ở cuối."
+    },
+    {
+      "text": "Ảnh lưu bên trong FB2."
+    },
+    {
+      "text": "Văn bản chọn được bằng Carlito, phông có chữ Latin, Hy Lạp và Cyrillic."
+    },
+    {
+      "text": "Tiêu đề, tác giả và ngôn ngữ trong thuộc tính PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang A5, chữ đen nền trắng. Đoạn được chuyển nguyên sang trang sau thay vì tách, trừ khi cao hơn một trang."
+    },
+    {
+      "text": "Phần giới thiệu, thể loại và chi tiết khác từ khối tiêu đề FB2 không được in."
+    },
+    {
+      "text": "Tham chiếu ghi chú không bấm được và không có dấu trang PDF."
+    },
+    {
+      "text": "Mỗi trang còn là ảnh khoảng 192 dpi nên PDF lớn hơn FB2 nhiều."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Chữ Cyrillic có hiển thị đúng không?",
+      "a": "Có. Bảng mã FB2 như windows-1251 được đọc từ dòng đầu; PDF dùng Carlito có chữ Cyrillic."
+    }
+  ],
+  "related": [
+    "convert/fb2-to-epub",
+    "convert/epub-to-pdf",
+    "convert/mobi-to-pdf",
+    "convert/azw3-to-pdf",
+    "formats/fb2",
+    "formats/pdf"
+  ]
+}

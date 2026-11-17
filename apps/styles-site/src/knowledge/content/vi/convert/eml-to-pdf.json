@@ -1,0 +1,73 @@
+{
+  "title": "Đổi EML sang PDF miễn phí trong trình duyệt | GladOffice",
+  "description": "Lưu email EML thành PDF có chủ đề, đầu thư, tên đính kèm và nội dung. Tạo trên thiết bị với chữ thật tìm kiếm được. Miễn phí, không tải lên.",
+  "h1": "Đổi EML sang PDF",
+  "lead": "Chuyển email đã lưu thành PDF để lưu hồ sơ, in hoặc chuyển tiếp.",
+  "app": "email",
+  "why": {
+    "h2": "Vì sao đổi EML sang PDF",
+    "text": "EML cần chương trình thư để mở và hình thức tùy chương trình. PDF mở trên mọi thiết bị, in như nhau ở mọi nơi và có thể lưu cùng tài liệu khác."
+  },
+  "steps": [
+    {
+      "title": "Mở EML",
+      "text": "Bấm **Mở Email** trên trang này rồi chọn `.eml`. Thư mở cùng đầu thư, nội dung và đính kèm."
+    },
+    {
+      "title": "Lưu dưới dạng PDF",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Tài liệu PDF (.pdf)**. Bộ ghi PDF chỉ tải lúc này."
+    },
+    {
+      "title": "Lưu cả đính kèm",
+      "text": "PDF chỉ liệt kê tên đính kèm. Bấm **Lưu** cạnh từng đính kèm muốn giữ cùng PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chủ đề làm tiêu đề, rồi Từ, Đến, Cc và ngày được viết theo ngôn ngữ của bạn."
+    },
+    {
+      "text": "Tên đính kèm trên một dòng."
+    },
+    {
+      "text": "Văn bản thư: phần nội dung thuần hoặc chữ từ HTML nếu không có bản thuần, cùng các đoạn và xuống dòng."
+    },
+    {
+      "text": "Văn bản thật dùng Noto Sans và phông dự phòng theo hệ chữ, có thể tìm và sao chép."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bố trí HTML không được giữ: màu, cột, bảng và ảnh trong thư không được vẽ. PDF chỉ chứa chữ."
+    },
+    {
+      "text": "Liên kết thành văn bản thuần: giữ chữ của liên kết, không giữ địa chỉ web phía sau."
+    },
+    {
+      "text": "Đính kèm không được đưa vào PDF."
+    },
+    {
+      "text": "Trang A4 với lề cố định. Không chọn được khổ giấy."
+    },
+    {
+      "text": "Đầu thư khác như Reply-To và Message-ID không có trong PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Có hỗ trợ tiếng Trung, Ả Rập hoặc hệ chữ khác không?",
+      "a": "Có. PDF dùng Noto Sans cùng phông dự phòng cho hệ chữ khác. Ký tự không phông nào vẽ được sẽ bị bỏ."
+    },
+    {
+      "q": "Tôi có thể chuyển nhiều email thành một PDF không?",
+      "a": "Không trong một bước. Lưu từng thư thành PDF rồi ghép bằng Trang đầu › Tạo › Gộp tệp trong [ứng dụng PDF](apps/pdf)."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

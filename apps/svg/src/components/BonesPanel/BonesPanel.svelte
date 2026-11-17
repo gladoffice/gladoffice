@@ -12,6 +12,8 @@
   } from '../../store/bone-commands'
   import { getEditor } from '../../store/editor.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
+  import { motionsFor } from '../../library/motion'
+  import MotionMenu from './MotionMenu.svelte'
   import { boneEntries, boneParts } from './tree'
 
   /**
@@ -28,6 +30,7 @@
   const selectedParts = $derived(new Set(editor.selection.selectedIds))
   const selectedId = $derived(editor.selection.selectedBoneId)
   const constraints = $derived(project.ik ?? [])
+  const motions = $derived(motionsFor(project))
   const targetIds = $derived(new Set(validIk(project).map((constraint) => constraint.targetId)))
   let renaming = $state<{ id: BoneId; value: string } | null>(null)
   let draggedId = $state<BoneId | null>(null)
@@ -237,6 +240,9 @@
       {/each}
     </div>
     <div class="bones-actions">
+      {#if motions.length > 0}
+        <MotionMenu {motions} />
+      {/if}
       <button
         type="button"
         disabled={!selectedId}

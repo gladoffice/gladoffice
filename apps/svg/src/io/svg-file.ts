@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { msg, type TranslationMessage } from '../i18n'
+import { readAssetMetadata, rigAsset } from '../library/asset-import'
+import { ASSET_NAMESPACE } from '../library/index'
 import type { Project } from '../model/types'
 import { measureMarkupBBox, releaseMarkupMeasurements } from '../utils/svg-measure'
 import { exportAnimatedSvg } from './animated-svg-export'
@@ -112,10 +114,10 @@ function withoutMetadata(document: Document, element: Element): string {
   return new XMLSerializer().serializeToString(document)
 }
 
-function importedProject(text: string, fileName: string): OpenedSvg {
+function importedProject(text: string, fileName: string, boneGroups = false): OpenedSvg {
   const result = (() => {
     try {
-      return importSvg(text, { measureBBox: measureMarkupBBox })
+      return importSvg(text, { measureBBox: measureMarkupBBox, boneGroups })
     } finally {
       // The measurer mounts the imported document off-screen; drop it once done.
       releaseMarkupMeasurements()
@@ -130,12 +132,30 @@ function importedProject(text: string, fileName: string): OpenedSvg {
 }
 
 /**
+ * A library asset (docs/spec/svg-asset-library.md, 11) opens rigged: its bone groups become
+ * groups attached to the bones of its metadata, which is not kept in the drawing.
+ */
+function openedAsset(document: Document, element: Element, text: string, fileName: string) {
+  const meta = readAssetMetadata(element.textContent ?? '')
+  if (!meta) return importedProject(text, fileName)
+  const [x = 0, y = 0] = (document.documentElement.getAttribute('viewBox') ?? '')
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number)
+  const opened = importedProject(withoutMetadata(document, element), fileName, true)
+  const origin = { x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 }
+  return { ...opened, project: rigAsset(opened.project, meta, origin) }
+}
+
+/**
  * Opens an `.svg`: the project model from its GladOffice metadata when that is
  * present and valid, otherwise an import of the SVG itself.
  */
 export function readSvgFile(text: string, fileName: string): OpenedSvg {
   const document = parse(text)
   const element = document?.getElementsByTagNameNS(GLADOFFICE_SVG_NAMESPACE, 'svg')[0]
+  const asset = document?.getElementsByTagNameNS(ASSET_NAMESPACE, 'asset')[0]
+  if (document && !element && asset) return openedAsset(document, asset, text, fileName)
   if (!document || !element) return importedProject(text, fileName)
   let stale: Project | null = null
   if (element.getAttribute('version') === FORMAT_VERSION) {

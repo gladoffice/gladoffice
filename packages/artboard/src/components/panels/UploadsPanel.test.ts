@@ -66,3 +66,31 @@ it('Import HyperFrames composition sits under For developers', () => {
   expect(nodes.map((n) => n.hasAttribute('data-import-hyperframes'))).toEqual([false, true])
   panel.unmount()
 })
+
+it('an uploaded SVG library asset inserts as native elements on a click', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { resolve } = await import('node:path')
+  const svg = readFileSync(
+    resolve(process.cwd(), 'src/media/fixtures/objects-crate-shaded-game.svg'),
+    'utf8',
+  )
+  editor.loadDoc(createDocument({ width: 1000, height: 800 }))
+  const panel = render(UploadsPanel)
+  flushSync()
+  const input = panel.container.querySelector<HTMLInputElement>('[data-uploads-input]')!
+  const file = new File([svg], 'crate.svg', { type: 'image/svg+xml' })
+  Object.defineProperty(input, 'files', { value: [file], configurable: true })
+  await fireEvent.change(input)
+  const tile = await vi.waitFor(() => {
+    const el = panel.container.querySelector<HTMLElement>('[data-upload="image"]')
+    if (!el) throw new Error('no upload yet')
+    return el
+  })
+  expect(tile.draggable).toBe(false)
+  await fireEvent.click(tile)
+  await vi.waitFor(() => expect(editor.doc.pages[0]!.elements).toHaveLength(1))
+  const group = editor.doc.pages[0]!.elements[0]!
+  expect(group).toMatchObject({ type: 'group', name: 'Crate' })
+  expect(editor.selection).toEqual([group.id])
+  panel.unmount()
+})

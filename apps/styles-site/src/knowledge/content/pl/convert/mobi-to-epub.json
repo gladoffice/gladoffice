@@ -1,0 +1,79 @@
+{
+  "title": "MOBI na EPUB za darmo online, bez wysyłania | GladOffice",
+  "description": "Konwertuj MOBI na EPUB na swoim urządzeniu dla Kobo, Apple Books i innych czytników. Rozdziały, spis treści, okładka i obrazy zostają. Za darmo, bez konta.",
+  "h1": "Konwersja MOBI na EPUB",
+  "lead": "Zamień starą książkę Kindle MOBI na EPUB otwierany przez prawie każdy inny czytnik i aplikację do czytania.",
+  "app": "ebook",
+  "why": {
+    "h2": "Po co konwertować MOBI na EPUB",
+    "text": "MOBI czytają głównie Kindle. Kobo, PocketBook, Apple Books, Google Play Books i większość aplikacji bibliotecznych oczekują EPUB, otwartego standardu e-booków."
+  },
+  "steps": [
+    {
+      "title": "Wybierz MOBI",
+      "text": "Naciśnij **Otwórz E-book** na tej stronie, wybierz `.mobi` lub upuść na okno GladOffice. Przed konwersją sprawdź czytelność."
+    },
+    {
+      "title": "Zapisz jako EPUB",
+      "text": "Wybierz Plik › Zapisz jako… i **E-book EPUB (.epub)**."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Zapisz EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rozdziały z tekstem, obrazami i stylami."
+    },
+    {
+      "text": "Spis treści jako strona EPUB 3 i `toc.ncx` EPUB 2 dla starszych czytników."
+    },
+    {
+      "text": "Linki między rozdziałami i linki do witryn."
+    },
+    {
+      "text": "Okładka zadeklarowana tak, aby znalazły ją czytniki EPUB 2 i EPUB 3."
+    },
+    {
+      "text": "Tytuł, autorzy, język, identyfikator, wydawca, opis i data."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MOBI zawierający też nowszą część KF8 jest konwertowany z KF8, gdzie znajduje się nowszy układ."
+    },
+    {
+      "text": "Każda sekcja książki staje się osobnym plikiem rozdziału w EPUB."
+    },
+    {
+      "text": "Skrypty, formularze, audio i wideo są usuwane."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jaki EPUB otrzymasz",
+      "paragraphs": [
+        "GladOffice zapisuje EPUB 3 własnym modułem: najpierw nieskompresowany `mimetype`, kontener, pakiet z danymi książki, spis treści i plik na rozdział. Lista plików, kolejność czytania i spis treści są zgodne, a każdy rozdział jest wymieniony."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego mój MOBI się nie otwiera?",
+      "a": "Większość MOBI ze sklepów ma DRM, którego GladOffice nie usuwa; pokazują „Ta książka jest chroniona (DRM) i nie można jej otworzyć”. Uszkodzony plik pokazuje „Nie udało się odczytać tej książki”."
+    },
+    {
+      "q": "Czy obrazy z internetu są zachowywane?",
+      "a": "Nie. GladOffice nigdy nie pobiera niczego wskazanego przez książkę w internecie. Obrazy wewnątrz MOBI zostają, podlinkowane online są pomijane."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/fb2-to-epub",
+    "convert/mobi-to-azw3",
+    "convert/mobi-to-pdf",
+    "formats/mobi",
+    "formats/epub"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "title": "Tukar JPG kepada PNG percuma, tanpa kehilangan data | GladOffice",
+  "description": "Tukar foto JPG kepada PNG tanpa kehilangan data pada peranti anda supaya suntingan lanjut tidak mengurangkan kualiti. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar JPG kepada PNG",
+  "lead": "Simpan JPG sebagai PNG supaya suntingan lanjut tidak menambah mampatan.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa menukar JPG kepada PNG",
+    "text": "Setiap kali JPG disunting dan disimpan, ia dimampatkan semula dan kehilangan sedikit lagi butiran. PNG tanpa kehilangan data, jadi anda boleh menyunting dan menyimpannya sekerap yang anda mahu. PNG juga boleh menyimpan ketelusan, yang diperlukan untuk logo atau potongan imej pada latar belakang lut sinar."
+  },
+  "steps": [
+    {
+      "title": "Buka JPG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.jpg` atau `.jpeg`."
+    },
+    {
+      "title": "Alih keluar latar belakang jika anda memerlukan ketelusan",
+      "text": "JPG tiada kawasan lut sinar. Untuk mendapatkannya, padam kawasan itu atau gunakan **Alih keluar latar belakang** sebelum menyimpan."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, dan pilih lokasi simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel tepat seperti JPG dinyahkod, tanpa kehilangan tambahan."
+    },
+    {
+      "text": "Ketelusan yang anda tambah dalam aplikasi Imej, seperti latar belakang yang dipadam atau dibuang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG biasanya beberapa kali lebih besar daripada JPG. Penukaran tidak mengembalikan butiran yang dibuang oleh mampatan JPG."
+    },
+    {
+      "text": "Imej yang sisi panjangnya melebihi 4096 piksel dikecilkan kepada 4096 apabila dibuka."
+    },
+    {
+      "text": "Data EXIF foto (tarikh diambil, kamera, lokasi) tidak disalin ke dalam PNG."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG, atau kekalkan JPG",
+      "paragraphs": [
+        "Tukar apabila anda akan terus menyunting imej, memerlukan ketelusan, atau program meminta PNG. Jika anda hanya mahu berkongsi atau memuat naik foto, JPG lebih kecil dan kelihatan sama.",
+        "Untuk imej yang mesti kekal kecil dan mengekalkan ketelusan, WebP melakukan kedua-duanya: lihat [PNG kepada WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/heic-to-png",
+    "formats/jpg",
+    "formats/png"
+  ]
+}

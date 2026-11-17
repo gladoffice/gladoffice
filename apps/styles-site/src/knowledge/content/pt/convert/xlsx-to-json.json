@@ -1,0 +1,78 @@
+{
+  "title": "Converta Excel XLSX em JSON grátis no navegador | GladOffice",
+  "description": "Salve planilha Excel como array JSON de registros com chaves da primeira linha. Resultados de fórmulas e números tipados, sem envio nem conta. Etapas e limites.",
+  "h1": "Converta XLSX em JSON",
+  "lead": "Transforme uma planilha Excel em array JSON com um objeto por linha, pronto para app web ou script.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por que converter XLSX em JSON",
+    "text": "Listas mantidas no Excel costumam acabar no código: produtos, traduções, dados de teste, configurações. Programas leem JSON diretamente, mas `.xlsx` precisa de uma biblioteca de planilhas para leitura."
+  },
+  "steps": [
+    {
+      "title": "Abra sua pasta de trabalho",
+      "text": "Pressione **Abrir Planilha** nesta página e escolha Arquivo › Abrir… ou arraste o `.xlsx` para a janela; depois clique na aba desejada. JSON contém uma planilha, a ativa."
+    },
+    {
+      "title": "Salve como JSON",
+      "text": "Escolha Arquivo › Salvar Como… e selecione **JSON (.json)** na lista **Salvar como tipo**."
+    },
+    {
+      "title": "Confirme e salve",
+      "text": "Se a pasta de trabalho tiver fórmulas, formatação ou outras planilhas, uma caixa de diálogo pergunta antes: pressione **Salvar como JSON**. Depois escolha onde salvar. O JSON é gravado como novo arquivo; a aba continua na pasta de trabalho."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Um objeto por linha do intervalo usado, com chaves do texto da primeira linha."
+    },
+    {
+      "text": "O resultado de cada fórmula, mesmo quando a planilha mostra fórmulas em vez de resultados."
+    },
+    {
+      "text": "Números como números JSON, e TRUE e FALSE como `true` e `false`."
+    },
+    {
+      "text": "Texto em qualquer idioma, gravado em UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Só a planilha ativa é salva. Formatação, células mescladas, gráficos, imagens e as próprias fórmulas são omitidos."
+    },
+    {
+      "text": "Números são salvos como valor, não como a célula exibe: `95.5%` vira `0.955`, e `1,200` vira `1200`."
+    },
+    {
+      "text": "Uma data é número na planilha, então é salva como esse número, a contagem de dias usada pelo Excel."
+    },
+    {
+      "text": "Células vazias são omitidas do objeto, e uma linha vazia vira `{}`. Um cabeçalho vazio recebe a letra da coluna; um repetido é numerado (`Name 2`)."
+    },
+    {
+      "text": "Uma planilha cujo JSON passaria de 64 milhões de caracteres não é salva, e o app informa que é grande demais."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que Salvar Como JSON não está pronto em uma pasta de trabalho grande?",
+      "a": "Uma pasta de trabalho grande carrega linhas em segundo plano. Salvar como JSON espera até tudo carregar e informa se você tentar antes."
+    },
+    {
+      "q": "Posso editar o JSON como tabela e salvar novamente?",
+      "a": "Sim. Abra o `.json` com Arquivo › Abrir com › Planilha; ele abre como planilha, e Salvar grava JSON novamente."
+    },
+    {
+      "q": "O que significa a caixa de diálogo antes de salvar?",
+      "a": "Ela avisa que JSON mantém só os valores da planilha atual. **Salvar como .xlsx** mantém a pasta de trabalho, e **Não perguntar novamente** desativa o aviso."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

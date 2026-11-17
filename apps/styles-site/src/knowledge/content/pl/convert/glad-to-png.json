@@ -1,0 +1,71 @@
+{
+  "title": "Projekt GladOffice na PNG z przezroczystością | GladOffice",
+  "description": "Zapisz projekt .glad, plakat lub post jako PNG w 1x, 2x lub 3x, opcjonalnie z przezroczystym tłem. Za darmo w przeglądarce, bez wysyłania.",
+  "h1": "Eksport projektu jako PNG",
+  "lead": "Zamień projekt `.glad` na PNG do internetu, czatu lub druku. Wybierasz rozmiar i zachowanie tła.",
+  "app": "design",
+  "why": {
+    "h2": "Po co eksportować projekt jako PNG",
+    "text": "Serwisy społecznościowe, czaty i dokumenty przyjmują obrazy, nie pliki projektów. PNG zachowuje ostrość tekstu i krawędzi bez artefaktów kompresji oraz umożliwia przezroczyste tło potrzebne logo i naklejkom."
+  },
+  "steps": [
+    {
+      "title": "Otwórz projekt",
+      "text": "Naciśnij **Otwórz Projekt** na tej stronie, wybierz Plik › Otwórz…, wskaż `.glad` i przejdź do wybranej strony."
+    },
+    {
+      "title": "Wybierz PNG",
+      "text": "Naciśnij **Eksportuj** u góry po prawej i wybierz **PNG**. Ustaw Jakość na 1x, 2x lub 3x; przycisk pokazuje rozmiar w pikselach. Zaznacz **Przezroczyste tło**, aby pominąć tło strony."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Naciśnij **Eksportuj** i wybierz miejsce zapisu. Gdy Strony to **Wszystkie**, każda strona trafia do jednego ZIP z numerowanymi PNG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Strona dokładnie tak, jak rysuje ją obszar roboczy: eksport używa tego samego renderera."
+    },
+    {
+      "text": "Rozmiar strony pomnożony przez 1, 2 lub 3. Post 1080 × 1080 przy 2x daje 2160 × 2160 px."
+    },
+    {
+      "text": "Przezroczystość tam, gdzie strona nie ma własnego tła, lub całego tła przy **Przezroczyste tło**."
+    },
+    {
+      "text": "Tekst w czcionkach GladOffice i z urządzenia, narysowany w obrazie."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG nie zawiera animacji; strona pokazuje stan końcowy. Do ruchu użyj Wideo lub Animowany GIF."
+    },
+    {
+      "text": "Tekst staje się pikselami i nie jest już edytowalny. Zachowaj `.glad` do zmian."
+    },
+    {
+      "text": "Wiele stron trafia do jednego ZIP z numerowanymi PNG, np. `poster-01.png`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kopiowanie zamiast zapisywania",
+      "paragraphs": [
+        "**Kopiuj tę stronę jako obraz** w oknie Eksportuj umieszcza stronę w schowku jako PNG. Wklej do czatu, e-maila lub dokumentu bez wcześniejszego zapisu pliku."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę eksportować rozmiar inny niż projekt?",
+      "a": "Najpierw zmień rozmiar projektu przez Plik › Zmień rozmiar projektu, potem eksportuj. Jakość tylko mnoży rozmiar."
+    }
+  ],
+  "related": [
+    "convert/glad-to-jpg",
+    "convert/glad-to-pdf",
+    "convert/glad-to-svg",
+    "formats/glad",
+    "formats/png"
+  ]
+}

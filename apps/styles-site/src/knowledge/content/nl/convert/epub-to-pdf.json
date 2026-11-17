@@ -1,0 +1,74 @@
+{
+  "title": "EPUB gratis naar PDF omzetten, zonder upload | GladOffice",
+  "description": "Zet EPUB op je apparaat om naar PDF: A5-pagina's, selecteerbare tekst en elk hoofdstuk op een nieuwe pagina. Gratis, zonder upload of account, ook offline.",
+  "h1": "EPUB naar PDF omzetten",
+  "lead": "Maak van EPUB een PDF met vaste A5-pagina's die overal hetzelfde openen en afdrukken. De tekst blijft echte tekst die je kunt selecteren en doorzoeken.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom EPUB naar PDF omzetten",
+    "text": "EPUB past de indeling aan elk scherm aan en heeft dus geen vaste pagina's. PDF heeft vaste pagina's die in elke viewer en op papier hetzelfde ogen en opent op apparaten zonder e-bookreader."
+  },
+  "steps": [
+    {
+      "title": "Kies je EPUB",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.epub`-bestand, of sleep het naar het GladOffice-venster."
+    },
+    {
+      "title": "Opslaan als PDF",
+      "text": "Kies Bestand › Opslaan als… en selecteer **PDF-document (.pdf)**. De pagina's worden achtereenvolgens ingedeeld. Een lang boek duurt even."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de PDF op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle hoofdstukken in volgorde, elk op een nieuwe pagina."
+    },
+    {
+      "text": "De woorden als echte tekst die je kunt selecteren, kopiëren en doorzoeken."
+    },
+    {
+      "text": "Koppen, alinea's, lijsten, tabellen, vet en cursief."
+    },
+    {
+      "text": "De afbeeldingen van het boek."
+    },
+    {
+      "text": "Titel, auteurs en taal in de documenteigenschappen van de PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pagina's zijn A5 (148 × 210 mm), met zwarte tekst op wit in Carlito. De eigen lettertypen en stijlbladen van het boek worden niet gebruikt."
+    },
+    {
+      "text": "Een alinea of afbeelding gaat in haar geheel naar de volgende pagina in plaats van te splitsen, tenzij ze hoger is dan een pagina."
+    },
+    {
+      "text": "Elke pagina wordt als afbeelding opgeslagen (ongeveer 192 dpi, JPEG) met tekst erbovenop. Daardoor is de PDF groter dan de EPUB."
+    },
+    {
+      "text": "De inhoudsopgave wordt geen PDF-bladwijzers en links zijn in de PDF niet aanklikbaar."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Waarom is de PDF groter dan de EPUB?",
+      "a": "Elke pagina wordt ook als afbeelding opgeslagen zodat die er precies uitziet zoals ingedeeld. De [app PDF](apps/pdf) kan het bestand verkleinen met Comprimeren."
+    },
+    {
+      "q": "Zet het EPUB-boeken met DRM om?",
+      "a": "Nee. Beveiligde boeken worden bij het openen geweigerd en kunnen dus niet worden omgezet."
+    }
+  ],
+  "related": [
+    "convert/epub-to-docx",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/epub",
+    "formats/pdf"
+  ]
+}

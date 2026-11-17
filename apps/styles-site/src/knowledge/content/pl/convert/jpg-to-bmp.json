@@ -1,0 +1,50 @@
+{
+  "title": "JPG na BMP za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj JPG na bitmapy BMP na swoim urządzeniu dla starszych programów i sprzętu wymagającego BMP. Za darmo, bez wysyłania i konta. Zmiany i odpowiedzi.",
+  "h1": "Konwersja JPG na BMP",
+  "lead": "Utwórz BMP ze zdjęcia JPG, gdy program lub urządzenie czyta tylko bitmapy Windows.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować JPG na BMP",
+    "text": "Niektóre starsze programy i urządzenia z małymi ekranami nie dekodują JPEG i wymagają BMP. BMP zapisuje zdekodowane piksele bez zmian, więc urządzenie nie musi dekompresować."
+  },
+  "steps": [
+    {
+      "title": "Otwórz JPG",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, wybierz Plik › Otwórz… i `.jpg` lub `.jpeg`. Dla małego ekranu wybierz Obraz › Rozmiar obrazu…, aby dopasować obraz."
+    },
+    {
+      "title": "Zapisz jako BMP",
+      "text": "Wybierz Plik › Zapisz jako…, **Obraz BMP (.bmp)** w polu **Zapisz jako typ** i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy piksel dokładnie jak po dekodowaniu JPG, bez dalszych strat."
+    },
+    {
+      "text": "Kadrowanie, zmiana rozmiaru i retusz wykonane przed zapisem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "BMP jest nieskompresowany, 4 bajty na piksel, więc wielokrotnie większy niż JPG: zdjęcie 4000 × 3000 to około 48 MB."
+    },
+    {
+      "text": "Konwersja nie przywraca szczegółów usuniętych przez JPG; jego artefakty pozostają w BMP."
+    },
+    {
+      "text": "Dane EXIF zdjęcia (data, aparat, lokalizacja) nie są kopiowane."
+    },
+    {
+      "text": "BMP zawsze jest 32-bitowy z nagłówkiem wersji 4; Obraz nie zapisuje 24-bitowego, 8-bitowego ani skompresowanego BMP."
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/png-to-bmp",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/bmp"
+  ]
+}

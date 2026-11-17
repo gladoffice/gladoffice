@@ -1,0 +1,167 @@
+{
+  "title": "Chỉnh sửa ảnh miễn phí có lớp trong trình duyệt | GladOffice",
+  "description": "Sửa ảnh với lớp, vùng chọn, cọ, công cụ chỉnh sửa và đường cong. Mở PSD, HEIC, TIFF, AVIF. Miễn phí, không tải lên, không tài khoản, dùng ngoại tuyến.",
+  "h1": "Chỉnh sửa ảnh trong trình duyệt, có lớp",
+  "lead": "Mở ảnh, ảnh chụp màn hình hoặc tệp Photoshop, chỉnh sửa bằng lớp, vùng chọn, cọ và công cụ chỉnh sửa, rồi lưu thành PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP hoặc ICO.",
+  "fan": [
+    "webp",
+    "png",
+    "jpg",
+    "psd",
+    "heic"
+  ],
+  "glance": [
+    {
+      "label": "Lưu dưới dạng PNG",
+      "text": "`svg`, `heic`, `heif`, `jxl` và tệp RAW máy ảnh (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) mở được; Lưu ghi PNG bên cạnh tệp gốc."
+    },
+    {
+      "label": "Chất lượng",
+      "text": "Lưu dưới dạng JPEG, WebP hoặc AVIF yêu cầu chất lượng từ 1 đến 100 và hiển thị kích thước tệp tạo ra. Bắt đầu ở 90, hoặc 60 với AVIF."
+    },
+    {
+      "label": "Ảnh lớn nhất",
+      "text": "Cạnh dài 4096 px. Ảnh lớn hơn được thu nhỏ khi mở."
+    },
+    {
+      "label": "Ảnh mới",
+      "text": "Trắng, 1200 × 800 px."
+    },
+    {
+      "label": "Cũng có trong ứng dụng khác",
+      "text": "**Chỉnh sửa hình ảnh** trên ảnh trong các ứng dụng Tài liệu, Bảng tính, Bản trình bày, Thiết kế, Trang web và ứng dụng và PDF mở cùng trình chỉnh sửa này."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layers",
+      "title": "Lớp, mặt nạ và chế độ hòa trộn",
+      "text": "Thêm, nhân bản, đổi thứ tự, ẩn và gộp lớp, mỗi lớp có độ mờ đục riêng. Lớp có thể có mặt nạ, 16 chế độ hòa trộn, nhóm và lớp điều chỉnh."
+    },
+    {
+      "glyph": "lasso",
+      "title": "Vùng chọn",
+      "text": "Hình chữ nhật, elip, dây chọn, Lasso đa giác, Lasso từ tính, chọn theo màu, chọn nhanh và Chọn › Chọn chủ thể. Công cụ Bút vẽ đường dẫn có thể thành vùng chọn, vùng tô hoặc nét viền. Shift thêm vào vùng chọn, Alt bớt đi."
+    },
+    {
+      "glyph": "brush",
+      "title": "Cọ và công cụ tô vẽ",
+      "text": "Cọ, tẩy, làm nhòe, thùng sơn, chuyển sắc, hình dạng, làm mờ, làm nét, làm sáng và làm tối. Áp lực bút thay đổi cỡ cọ."
+    },
+    {
+      "glyph": "bandage",
+      "title": "Chỉnh sửa và xóa vật thể",
+      "text": "Cọ nhân bản, cọ chữa lành, cọ chữa lành điểm, Vá và Tô theo nội dung. Vẽ quanh một vật để lấp vùng đó bằng phần còn lại của ảnh."
+    },
+    {
+      "glyph": "crop",
+      "title": "Cắt, biến đổi và uốn",
+      "text": "Cắt theo tỷ lệ tự do hoặc cố định, làm thẳng tới 45°. Lật, xoay 90°, đổi tỷ lệ hoặc kéo bốn góc để đổi phối cảnh. Biến dạng lưới bẻ cong ảnh bằng lưới điểm; Bộ lọc › Hóa lỏng đẩy, xoáy, co và phồng ảnh."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Điều chỉnh màu",
+      "text": "Menu Ảnh có Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Ngưỡng, Bản đồ chuyển màu, Đảo ngược màu và Khử bão hòa, với xem trước trực tiếp. Hầu hết cũng dùng được dưới dạng lớp điều chỉnh có thể đổi sau. Menu Bộ lọc thêm Làm mờ Gaussian, Mặt nạ làm nét, Thêm nhiễu, Giảm nhiễu và Pixel hóa."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Xóa nền",
+      "text": "Ảnh › Xóa nền tách chủ thể ngay trên thiết bị. Màu sắc giữ nguyên độ phân giải đầy đủ."
+    },
+    {
+      "glyph": "type",
+      "title": "Văn bản",
+      "text": "Nhấp để gõ bằng bất kỳ phông nào trong danh sách, với cỡ và màu bất kỳ, đậm hoặc thường, ngang hoặc từ trên xuống, kèm viền và bóng. Văn bản trở thành lớp riêng."
+    },
+    {
+      "glyph": "file-image",
+      "title": "Tệp Photoshop cùng các lớp",
+      "text": "PSD mở với các lớp, nhóm, mặt nạ và chế độ hòa trộn, rồi lưu lại như vậy, kèm ảnh đã gộp phẳng."
+    },
+    {
+      "glyph": "images",
+      "title": "Thư viện ảnh",
+      "text": "Tệp › Mở từ thư viện ảnh tìm trong thư viện GladOffice theo chủ đề, phong cách hoặc màu và mở ảnh trong tab mới. Ảnh › Chèn từ thư viện ảnh thêm ảnh thành lớp mới."
+    },
+    {
+      "glyph": "history",
+      "title": "Bảng lịch sử",
+      "text": "Mỗi thay đổi là một bước có tên; 100 bước gần nhất được giữ lại. Nhấp một bước để quay về đó."
+    },
+    {
+      "glyph": "maximize-2",
+      "title": "Kích thước và chất lượng ảnh",
+      "text": "Ảnh › Kích thước ảnh… đặt chiều rộng và cao bằng pixel hoặc phần trăm, có Giữ tỷ lệ, và đổi kích thước mọi lớp trong một bước."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lưu và xuất",
+      "list": [
+        {
+          "text": "[PNG](formats/png) giữ độ trong suốt và không mất dữ liệu."
+        },
+        {
+          "text": "[JPEG](formats/jpg) được ghi trên nền trắng vì không hỗ trợ độ trong suốt, theo chất lượng bạn chọn trong Lưu dưới dạng."
+        },
+        {
+          "text": "[AVIF](formats/avif) được ghi bằng bộ mã hóa riêng của GladOffice trong mọi trình duyệt, còn [WebP](formats/webp) dùng bộ mã hóa của trình duyệt."
+        },
+        {
+          "text": "Mọi định dạng trừ [PSD](formats/psd) lưu ảnh như bạn thấy, với các lớp gộp phẳng."
+        },
+        {
+          "text": "[GIF](formats/gif) biến mỗi lớp đang hiện thành một khung của hoạt ảnh lặp, từ dưới lên, cách nhau 100 ms. Tệp › Xuất các lớp thành hình ảnh… lưu mỗi lớp thành PNG trong một ZIP."
+        },
+        {
+          "text": "[TIFF](formats/tiff) được ghi không nén nên tệp lớn."
+        },
+        {
+          "text": "[ICO](formats/ico) chứa ảnh ở 16, 32, 48 và 256 px, mỗi ảnh vừa một hình vuông. [BMP](formats/bmp) là 32-bit và không nén. TGA là 32-bit, hoặc 24-bit nếu không có độ trong suốt, mã hóa theo độ dài chuỗi."
+        }
+      ]
+    },
+    {
+      "h2": "Hỗ trợ trình duyệt",
+      "list": [
+        {
+          "text": "HEIC mở trong Safari, và Chrome hoặc Edge trên Windows hay macOS. Firefox và hầu hết trình duyệt Linux không mở được."
+        },
+        {
+          "text": "WebP được ghi bằng bộ mã hóa của trình duyệt, có trong Chrome, Edge và Firefox. Safari không có nên tệp nhận dữ liệu PNG dưới tên `.webp`."
+        },
+        {
+          "text": "JPEG XL chỉ mở ở trình duyệt giải mã được, hiện nay là Safari."
+        }
+      ]
+    },
+    {
+      "h2": "Giới hạn",
+      "list": [
+        {
+          "text": "Trình chỉnh sửa dùng 8 bit mỗi kênh màu. PNG, TIFF hoặc PSD 16-bit mở ở 8 bit."
+        },
+        {
+          "text": "Ảnh đã thay đổi chỉ lưu các pixel. Không ghi dữ liệu máy ảnh, vị trí và cấu hình màu. Ảnh chưa thay đổi được lưu như tệp gốc."
+        },
+        {
+          "text": "WebP, PNG hoặc AVIF động mở ở khung đầu tiên. GIF động mở với mọi khung, nhưng không giữ thời gian từng khung."
+        },
+        {
+          "text": "Tệp RAW máy ảnh mở bằng ảnh xem trước máy ảnh lưu bên trong, không phải toàn bộ dữ liệu RAW; trình chỉnh sửa có thông báo."
+        }
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "Sắp có tính năng mở ảnh OpenEXR và Radiance HDR.",
+      "coming": true
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/pdf",
+    "apps/svg"
+  ]
+}

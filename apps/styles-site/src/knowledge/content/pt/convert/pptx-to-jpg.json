@@ -1,0 +1,60 @@
+{
+  "title": "Converta slides PowerPoint em JPG grátis, sem envio | GladOffice",
+  "description": "Salve slides PPTX como JPG no navegador. Arquivos menores que PNG, a 1x, 2x ou 3x o tamanho do slide. Grátis, sem envio nem conta. Etapas e respostas.",
+  "h1": "Converta slides PowerPoint em JPG",
+  "lead": "Transforme slides em JPGs pequenos o bastante para enviar por e-mail ou publicar.",
+  "app": "slides",
+  "why": {
+    "h2": "Por que salvar slides como JPG",
+    "text": "JPGs são pequenos, e qualquer dispositivo, site e app os aceita. Servem para slides com fotos e miniaturas para sites, anúncios ou mensagens."
+  },
+  "steps": [
+    {
+      "title": "Abra sua apresentação",
+      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione a apresentação; depois clique no slide desejado na faixa de slides."
+    },
+    {
+      "title": "Escolha JPG",
+      "text": "Escolha Arquivo › Exportar design e selecione **JPG**. Defina Qualidade como 1x, 2x ou 3x e Páginas como **Página atual** ou **Todas**."
+    },
+    {
+      "title": "Exporte",
+      "text": "Pressione **Exportar**. Um slide gera um `.jpg`; todos geram um ZIP de imagens `.jpg`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A aparência e o tamanho do slide: um slide 16:9 tem 1920 × 1080 px a 1x e 3840 × 2160 a 2x."
+    },
+    {
+      "text": "A cor ou imagem de fundo do próprio slide."
+    },
+    {
+      "text": "Texto renderizado nas fontes do slide, que a exportação transfere para a imagem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "A compressão JPG tem perdas. A imagem é gravada com qualidade 0.92, então bordas finas de texto podem mostrar leve desfoque."
+    },
+    {
+      "text": "JPG não tem transparência. Tudo que o slide deixa transparente é preenchido com branco."
+    },
+    {
+      "text": "Com **Todas**, os slides vêm em um ZIP, `deck-jpg.zip`, contendo `deck-01.jpg`, `deck-02.jpg` e assim por diante."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-png",
+    "convert/pptx-to-pdf",
+    "convert/jpg-to-pdf",
+    "formats/jpg",
+    "formats/pptx"
+  ],
+  "faq": [
+    {
+      "q": "Posso escolher a qualidade JPG?",
+      "a": "Ainda não. A qualidade é fixa em 0.92. O ajuste Qualidade na caixa de diálogo define o tamanho da imagem, de 1x a 3x."
+    }
+  ]
+}

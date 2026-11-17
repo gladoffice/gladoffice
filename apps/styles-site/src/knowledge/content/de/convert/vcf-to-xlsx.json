@@ -1,0 +1,59 @@
+{
+  "title": "VCF-Kontakte kostenlos in Excel (XLSX) umwandeln | GladOffice",
+  "description": "vCard-Kontakte als Excel-Arbeitsmappe mit einer Zeile pro Kontakt exportieren. Telefonnummern bleiben Text, führende Nullen und Pluszeichen erhalten. Kostenlos.",
+  "h1": "VCF in Excel umwandeln",
+  "lead": "Wandeln Sie eine Kontaktdatei in eine Excel-Arbeitsmappe mit einer Zeile pro Kontakt und fetten Überschriften um. GladOffice schreibt die Arbeitsmappe.",
+  "app": "calendar",
+  "why": {
+    "h2": "Warum VCF in Excel umwandeln?",
+    "text": "In einer Arbeitsmappe können Sie ein ganzes Adressbuch auf einmal prüfen, Duplikate finden, Spalten hinzufügen und die Liste mit Menschen teilen, die Ihr Kontaktprogramm nicht verwenden."
+  },
+  "steps": [
+    {
+      "title": "Ihre VCF öffnen",
+      "text": "Drücken Sie auf dieser Seite **Kalender & Kontakte öffnen** und wählen Sie die von Ihrem Telefon oder Kontaktprogramm exportierte `.vcf`-Datei."
+    },
+    {
+      "title": "Als XLSX speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, **Excel-Arbeitsmappe (.xlsx)** und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ein Blatt namens Kontakte in Ihrer Oberflächensprache, mit einer Zeile pro Karte."
+    },
+    {
+      "text": "Die Spalten Name, Organisation, Berufsbezeichnung, Telefonnummern, E-Mails, Adressen, Geburtstag und Notiz, mit fett formatierter Kopfzeile."
+    },
+    {
+      "text": "Telefonnummern als Text, sodass führende Nullen und Pluszeichen wie geschrieben erhalten bleiben."
+    },
+    {
+      "text": "Mehrzeilige Notizen in einer Zelle sowie Zeichen wie `<` und `&` in Namen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mehrere Telefonnummern, E-Mails oder Adressen eines Kontakts teilen sich jeweils eine Zelle, durch Semikolons getrennt und ohne ihre Typen."
+    },
+    {
+      "text": "Kontaktfotos und Websites sind nicht in der Arbeitsmappe enthalten."
+    },
+    {
+      "text": "Geburtstage sind Text wie in der Karte, keine Excel-Datumswerte."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Wie viele Kontakte kann eine Datei enthalten?",
+      "a": "GladOffice begrenzt die Zahl der Karten nicht; jede Karte wird zu einer Zeile."
+    }
+  ]
+}

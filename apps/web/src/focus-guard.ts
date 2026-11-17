@@ -6,6 +6,10 @@
 // focus() is ignored: a library refocusing its hidden input after a selection
 // update (Univer does, ~150 ms after a ribbon press) would otherwise pull focus
 // out of the shell's menus, palette and dialogs.
+// A focus the shell hands over shows no focus ring (docs/spec/shell.md, Focus).
+
+/** `focusVisible` is in every engine but not yet in TypeScript's DOM types */
+type RinglessFocusOptions = FocusOptions & { focusVisible?: boolean }
 
 export function installFocusGuard(
   win: Window & typeof globalThis,
@@ -23,7 +27,10 @@ export function installFocusGuard(
   const proto = win.HTMLElement.prototype
   const native = proto.focus
   proto.focus = function (this: HTMLElement, options?: FocusOptions) {
-    if (frameHasFocus() || pressing || handingOver) native.call(this, options)
+    // a new frame takes a script's first focus as keyboard focus (Chromium, WebKit); the
+    // shell's hand-over is not the user's keyboard focus, so it shows no ring
+    if (handingOver) native.call(this, { ...options, focusVisible: false } as RinglessFocusOptions)
+    else if (frameHasFocus() || pressing) native.call(this, options)
   }
   win.addEventListener('pointerdown', press, true)
   win.addEventListener('keydown', press, true)

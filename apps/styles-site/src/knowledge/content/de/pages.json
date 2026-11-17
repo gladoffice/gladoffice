@@ -1,0 +1,35 @@
+{
+  "hub": {
+    "title": "GladOffice-Wissen: Apps, Dateiformate, Konvertierung | GladOffice",
+    "description": "Was jede GladOffice-App kann, was gängige Dateiformate sind und wie Sie sie öffnen und im Browser ineinander umwandeln. Ohne Upload.",
+    "h1": "Apps, Dateiformate und Konvertierungen",
+    "lead": "Was jede GladOffice-App kann, welche Dateien sie öffnet und speichert, was ein Dateiformat ist und wie Sie ein Format in ein anderes umwandeln.",
+    "sections": [
+      {
+        "h2": "Wie diese Seiten entstehen",
+        "paragraphs": [
+          "Jede Seite beschreibt, was GladOffice heute kann. Geplante Funktionen sind als **in Vorbereitung** gekennzeichnet. Welche App welche Datei öffnet, stammt aus der App selbst. So stimmen diese Seiten mit der App überein.",
+          "Wie GladOffice mit Ihren Dateien umgeht, erfahren Sie auf der [Datenschutzseite](/privacy)."
+        ]
+      }
+    ]
+  },
+  "apps": {
+    "title": "GladOffice-Apps: Dokumente, PDFs, Bilder und mehr | GladOffice",
+    "description": "Alle GladOffice-Apps: zwölf Editoren für Dokumente, Folien, PDF, Design, Zeichnungen, Video, Code, Musik, Bilder und Ton sowie zehn Betrachter. Im Browser.",
+    "h1": "Apps",
+    "lead": "Zwölf Editoren und zehn Betrachter, alle im Browser. Öffnen Sie eine Seite, um zu sehen, was eine App kann, welche Dateien sie öffnet und speichert und was sie konvertiert."
+  },
+  "formats": {
+    "title": "Dateiformate: Bedeutung und Öffnen | GladOffice",
+    "description": "Dokumente, Tabellen, Präsentationen, Bilder, Ton, Video, E-Books, Archive und mehr: was jedes Dateiformat ist und welche GladOffice-App es öffnet.",
+    "h1": "Dateiformate",
+    "lead": "Was jedes Dateiformat ist, was darin steckt und welche GladOffice-App es im Browser öffnet."
+  },
+  "convert": {
+    "title": "Dateien kostenlos konvertieren, ohne Upload | GladOffice",
+    "description": "Wandeln Sie Dokumente, PDFs, Bilder, Ton und E-Books lokal zwischen Formaten um. Jede Seite erklärt die Schritte, was bleibt und was sich ändert.",
+    "h1": "Konvertierungen",
+    "lead": "Jede Konvertierungsseite beschreibt die Schritte in der App, was erhalten bleibt und was sich ändert."
+  }
+}

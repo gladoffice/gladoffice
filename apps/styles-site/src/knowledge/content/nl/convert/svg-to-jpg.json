@@ -1,0 +1,75 @@
+{
+  "title": "SVG gratis naar JPG, op een witte achtergrond | GladOffice",
+  "description": "Zet SVG-tekeningen en logo's op je eigen apparaat om naar JPG. Transparante delen worden wit, je kiest de kwaliteit. Gratis, zonder upload of account.",
+  "h1": "SVG naar JPG omzetten",
+  "lead": "Zet een SVG om naar JPG voor formulieren, drukkerijen en programma's die een gewoon fotoformaat willen. De browser rendert de tekening.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom SVG naar JPG omzetten",
+    "text": "Sommige uploadformulieren, marktplaatsen en printservices accepteren alleen JPG. Een JPG heeft geen transparantie, dus de tekening krijgt een effen achtergrond, wat zulke diensten vaak verwachten."
+  },
+  "steps": [
+    {
+      "title": "De SVG openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.svg`-bestand. Het opent standaard in de SVG-vectoreditor."
+    },
+    {
+      "title": "Overschakelen naar de Afbeelding-app",
+      "text": "Kies Bestand › Openen met › Afbeelding. De tekening wordt als afbeelding gerenderd."
+    },
+    {
+      "title": "Opslaan als JPEG",
+      "text": "Kies Bestand › Opslaan als… en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, beginnend op 90, met de grootte van het resulterende bestand. Druk op **OK** en kies vervolgens waar je wilt opslaan. Gewoon Bestand › Opslaan zou een PNG schrijven."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het uiterlijk van de tekening zoals je browser die rendert."
+    },
+    {
+      "text": "De afmetingen die de SVG in de breedte en hoogte opgeeft, tot 4096 pixels aan de lange zijde."
+    },
+    {
+      "text": "Bewerkingen die je in de Afbeelding-app toevoegt, zoals een gekleurde achtergrondlaag."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transparante gebieden worden wit."
+    },
+    {
+      "text": "De JPG heeft op elke kwaliteit verlies. Scherpe randen van vormen en tekst kunnen lichte artefacten vertonen; PNG houdt ze schoon."
+    },
+    {
+      "text": "De afbeelding bestaat uit pixels en vervaagt bij vergroting."
+    },
+    {
+      "text": "Lettertypen en afbeeldingen die van buiten de SVG worden gekoppeld, worden niet geladen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Logo's en lijntekeningen",
+      "paragraphs": [
+        "JPEG is gemaakt voor foto's. Vlakke kleuren en scherpe randen, zoals in de meeste SVG-logo's en pictogrammen, comprimeren beter en blijven schoner als PNG. Gebruik JPG alleen als de bestemming erom vraagt; zie anders [SVG naar PNG](convert/svg-to-png)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik een andere achtergrondkleur dan wit kiezen?",
+      "a": "Ja. Voeg een **Nieuwe laag** toe, verplaats die onder de tekening, vul die met je kleur en sla daarna op als JPEG."
+    },
+    {
+      "q": "Hoe groot wordt de JPG?",
+      "a": "De breedte en hoogte die de SVG opgeeft, tot 4096 pixels aan de lange zijde. Afbeelding › Afbeeldingsgrootte… kan dit na het openen van de SVG wijzigen, maar vergrote pixels zien er zacht uit; verhoog voor een scherpe grotere JPG eerst de breedte en hoogte in de SVG."
+    }
+  ],
+  "related": [
+    "convert/svg-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/svg",
+    "formats/jpg"
+  ]
+}

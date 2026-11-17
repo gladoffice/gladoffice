@@ -1,0 +1,73 @@
+{
+  "title": "Tukar MusicXML ke MIDI percuma dalam pelayar | GladOffice",
+  "description": "Tukar skor MusicXML atau MXL ke MIDI untuk papan nada, penjujuk atau DAW. Ulangan, dinamik dan pedal dimainkan penuh. Pada peranti anda, tanpa muat naik.",
+  "h1": "Tukar MusicXML ke MIDI",
+  "lead": "Tukar skor bertulis menjadi persembahan MIDI. GladOffice memainkan ulangan, dinamik dan hiasan skor sepenuhnya dan menulisnya sebagai peristiwa MIDI.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menukar MusicXML ke MIDI",
+    "text": "Penjujuk, stesen kerja audio digital, piano digital dan aplikasi latihan membaca MIDI, bukan MusicXML. MIDI juga membolehkan anda memainkan skor dengan bunyi instrumen sendiri."
+  },
+  "steps": [
+    {
+      "title": "Buka skor",
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.musicxml` atau `.mxl`. Untuk fail MusicXML bernama `.xml`, gunakan Fail › Import…."
+    },
+    {
+      "title": "Mainkan hingga habis",
+      "text": "Tekan **Main** untuk mendengar kandungan fail MIDI nanti."
+    },
+    {
+      "title": "Eksport MIDI",
+      "text": "Pilih Fail › Eksport › MIDI…. Laporan ringkas menyenaraikan apa yang tidak boleh disimpan oleh MIDI."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap not dengan masa tepatnya, serta tempo, meter dan tonaliti, termasuk perubahan tempo, rit. dan accel. beransur-ansur secara berperingkat serta fermata."
+    },
+    {
+      "text": "Ulangan, akhiran, D.C. dan D.S., ditulis penuh mengikut urutan permainan."
+    },
+    {
+      "text": "Dinamik dan aksen sebagai halaju not, serta pedal penahan sebagai pengawal 64."
+    },
+    {
+      "text": "Tril, turn dan tremolo sebagai not yang dimainkannya; pizzicato menukar trek kepada bunyi Tali Pizzicato untuk not tersebut."
+    },
+    {
+      "text": "Satu trek MIDI bagi setiap bahagian, dengan program General MIDI untuk instrumennya; dram menggunakan saluran 10."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Slur, ikatan not, suara, artikulasi, perkataan ekspresi dan notasi lain hanya menjadi persembahan; rupa bertulis hilang."
+    },
+    {
+      "text": "Simbol kord dan lirik tidak ditulis ke fail MIDI."
+    },
+    {
+      "text": "MIDI mempunyai 16 saluran dan satu untuk dram, jadi skor dengan lebih daripada 15 bahagian berpic tidak boleh dieksport ke MIDI."
+    },
+    {
+      "text": "Fail ini ialah MIDI jenis 1 pada 480 detik per not suku."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa fail MIDI saya berbunyi berbeza dalam program lain?",
+      "a": "MIDI hanya menyimpan nombor instrumen, dan setiap program mempunyai bunyinya sendiri. Suara pensintesis GladOffice bukan sebahagian daripada fail."
+    },
+    {
+      "q": "Eksport menyatakan terlalu banyak trek. Apa yang boleh saya lakukan?",
+      "a": "MIDI mempunyai 15 saluran untuk instrumen berpic. Padam atau gabungkan bahagian dalam tab **Trek** sehingga tinggal 15 atau kurang, atau eksport setiap kumpulan bahagian secara berasingan."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-mp3",
+    "convert/abc-to-mid",
+    "formats/musicxml",
+    "formats/mid"
+  ]
+}

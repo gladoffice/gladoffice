@@ -8,7 +8,7 @@ import { sampleTimeline } from '../animation/sample'
 import { reduceTimeline } from '../animation/reduce'
 import { motionCategory } from '../animation/catalogue'
 import { modeForKind } from '../animation/auto'
-import { pageTexts, planVideo } from '../export/video/plan'
+import { planVideo } from '../export/video/plan'
 import { sampleAt } from '../export/video/scene'
 import { splitLayers } from '../export/video/split'
 import { panelTemplates } from '../components/panels/panelTemplates'
@@ -94,7 +94,7 @@ describe('element times', () => {
     const plan = planVideo(doc, { pages: [0], perPage: 3000 })
     const p = plan.pages[0]!
     const { meta } = splitLayers(scene, 1920, 1080, p.timeline, p.clicks)
-    const input = { meta, texts: pageTexts(scene) }
+    const input = { meta }
     const drawn = (local: number) =>
       sampleAt(plan, 0, input, local).ops.map((op) => meta.layers[op.layer]!.chain)
     const has = (local: number) => drawn(local).some((chain) => chain.includes(timed.id))

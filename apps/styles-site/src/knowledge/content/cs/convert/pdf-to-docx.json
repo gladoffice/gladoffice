@@ -1,0 +1,92 @@
+{
+  "title": "PDF do Wordu zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Převeďte PDF na upravitelný Word na svém zařízení. Tabulky, seznamy, sloupce a obrázky se obnoví, skeny se rozpoznají. Zdarma, bez nahrávání.",
+  "h1": "Převést PDF do Wordu",
+  "lead": "Vytvořte upravitelný `.docx` z PDF. Aplikace PDF znovu sestaví odstavce, tabulky a seznamy.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převést PDF do Wordu",
+    "text": "PDF je určené ke čtení a tisku, ne k přepisování. Když potřebujete změnit smlouvu, znovu použít zprávu nebo aktualizovat starý formulář, dokument Word umožní textu při úpravách znovu plynout."
+  },
+  "steps": [
+    {
+      "title": "Otevřete PDF",
+      "text": "Na této stránce stiskněte **Otevřít PDF** a potom zvolte **Otevřít PDF**, nebo přetáhněte soubor `.pdf` do okna. Chráněné PDF se nejprve zeptá na heslo."
+    },
+    {
+      "title": "Převeďte do Wordu",
+      "text": "Zvolte Převod › Do Wordu (také v Domů › Exportovat). Během převodu vidíte zpracovávanou stránku a tlačítko Zrušit."
+    },
+    {
+      "title": "Uložte soubor Word",
+      "text": "Vyberte, kam uložit `<name>.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text jako skutečné odstavce s velikostí písma, tučným řezem, podtržením, přeškrtnutím a zvýrazněním."
+    },
+    {
+      "text": "Tabulky s ohraničením i bez něj včetně sloučených buněk a stínování buněk."
+    },
+    {
+      "text": "Odrážkové a číslované seznamy jako skutečné seznamy Wordu až do hloubky tří úrovní."
+    },
+    {
+      "text": "Stránky se dvěma či více sloupci v pořadí čtení."
+    },
+    {
+      "text": "Obrázky umístěné v textu nebo plovoucí vedle něj."
+    },
+    {
+      "text": "Poznámky pod čarou, opakovaná záhlaví a zápatí a webové odkazy jako poznámky pod čarou, záhlaví, zápatí a hypertextové odkazy Wordu."
+    },
+    {
+      "text": "Arabský a hebrejský text ve správném pořadí a čínský, japonský a korejský text bez přidaných mezer."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Prohlížeč nedokáže číst písma v počítači, takže převodník předpokládá běžná písma Windows a macOS. Písmo chybějící ve Wordu se nahradí písmem se stejnými šířkami znaků, pokud je takové známé."
+    },
+    {
+      "text": "Zalomení řádků a stránek může být jinde než v PDF, protože Word text znovu rozvrhne."
+    },
+    {
+      "text": "Čísla stránek vytištěná na stránkách se odstraní; zápatí „Stránka N z M“ se změní na pole čísla stránky."
+    },
+    {
+      "text": "Naskenované stránky se rozpoznají pomocí OCR. Rozpoznaný text je upravitelný, ale nezachová původní typografii a nahradí obrázky dané stránky."
+    },
+    {
+      "text": "Formulářová pole se změní na prostý text: vyplněné hodnoty zůstanou jako text, prázdná pole se vynechají."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Naskenovaná PDF",
+      "paragraphs": [
+        "Do Wordu najde stránky s obrázkem, ale bez textu, a před vytvořením souboru Word spustí OCR na dočasné kopii. Čte angličtinu a jazyk rozhraní. U dokumentu v jiném jazyce nejprve spusťte Převod › Rozpoznat text a vyberte jazyk tam; stránky, které už text mají, zůstanou beze změny.",
+        "Stránka, na které OCR nenajde žádná slova, si ponechá obrázek. Data OCR pocházejí z vlastního webu GladOffice a načtou se jen tehdy, když je stránka potřebuje."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu převést PDF chráněné heslem?",
+      "a": "Ano, jakmile ho otevřete pomocí hesla. Soubor Word heslo nemá."
+    },
+    {
+      "q": "Mohu převést jen některé stránky?",
+      "a": "Do Wordu vždy převádí celé PDF. Chcete-li převést několik stránek, nejprve je uložte jako nové PDF přes Stránky › Extrahovat a potom převeďte tento soubor."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-pptx",
+    "convert/pdf-to-txt",
+    "convert/docx-to-pdf",
+    "formats/pdf",
+    "formats/docx"
+  ]
+}

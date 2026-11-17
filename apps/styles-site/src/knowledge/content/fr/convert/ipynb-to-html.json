@@ -1,0 +1,84 @@
+{
+  "title": "Convertir IPYNB en HTML gratuit, sans Jupyter | GladOffice",
+  "description": "Transformez un carnet Jupyter en une page HTML lisible dans tout navigateur, graphiques et tableaux intégrés. Sans Jupyter, Python, envoi ni compte.",
+  "h1": "Convertir IPYNB en HTML",
+  "lead": "Transformez un carnet Jupyter en page web ouvrable par tous. Les graphiques sont intégrés à la page : vous n’avez qu’un fichier à envoyer.",
+  "app": "notebook",
+  "why": {
+    "h2": "Pourquoi convertir un carnet en HTML",
+    "text": "Pour lire un `.ipynb`, il faut Jupyter ou un autre logiciel de carnets. Une page HTML s’ouvre dans tout navigateur, sur ordinateur ou téléphone, avec texte, code et résultats dans le même ordre."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre carnet",
+      "text": "Appuyez sur **Ouvrir Carnet** sur cette page, puis choisissez le `.ipynb`. Vous pouvez aussi le déposer à tout moment dans la fenêtre de GladOffice."
+    },
+    {
+      "title": "Enregistrez comme page web",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Page web (.html)** dans la liste Type de fichier."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "La page reprend le nom du carnet. Le carnet lui-même reste inchangé et son onglet reste ouvert."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les cellules dans l’ordre, avec les étiquettes `In [n]:` et `Out[n]:`."
+    },
+    {
+      "text": "Les cellules Markdown comme texte mis en forme, avec leurs images jointes."
+    },
+    {
+      "text": "Le code coloré des carnets Python, JavaScript et TypeScript."
+    },
+    {
+      "text": "Les sorties PNG, JPEG, GIF et SVG, intégrées à la page."
+    },
+    {
+      "text": "Les sorties HTML, comme les tableaux de données, nettoyées et insérées dans la page."
+    },
+    {
+      "text": "Les traces d’erreur avec leurs couleurs de terminal."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les widgets interactifs et sorties JavaScript ne fonctionnent pas. Seule leur version en texte brut apparaît, si elle existe."
+    },
+    {
+      "text": "La page n’exécute aucun script et ne charge rien depuis d’autres sites. Les images web liées par les cellules Markdown sont omises."
+    },
+    {
+      "text": "Les formules LaTeX apparaissent sous forme de code source."
+    },
+    {
+      "text": "La page utilise son propre thème clair, quel que soit celui de GladOffice. Sur petit écran, les étiquettes passent au-dessus du code."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Un fichier autonome à envoyer",
+      "paragraphs": [
+        "La page contient ses images sous forme de données HTML : aucun dossier d’images ne doit l’accompagner. Elle inclut aussi une politique de contenu interdisant scripts et requêtes externes. Le destinataire voit les résultats sans exécuter quoi que ce soit."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Le HTML affichera-t-il les résultats d’un carnet jamais exécuté ?",
+      "a": "Non. Le convertisseur n’exécute pas le code : une cellule sans sorties enregistrées n’en aura pas dans la page. Si vous avez besoin des résultats, exécutez et enregistrez d’abord le carnet dans Jupyter."
+    },
+    {
+      "q": "Puis-je masquer le code dans le HTML ?",
+      "a": "Pas actuellement. La page affiche toujours les cellules de code avec leurs sorties."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-pdf",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/html",
+    "apps/notebook"
+  ]
+}

@@ -16,6 +16,7 @@ import {
 import { shapeById } from '../../data/shapes'
 import { shownName, t } from '../../i18n'
 import type { CanvasElement } from '../../types'
+import { isResult } from '../../calc/model'
 
 const ICONS: Record<CanvasElement['type'], IconNode> = {
   text: Type,
@@ -35,6 +36,7 @@ export const iconOf = (el: CanvasElement): IconNode => ICONS[el.type] ?? Shapes
 
 export function labelOf(el: CanvasElement): string {
   if (el.name) return shownName(el.name)
+  if (isResult(el)) return t('Calculated result')
   if (el.type === 'text') {
     const text = el.text.trim().replace(/\s+/g, ' ')
     if (!text) return t('Text')

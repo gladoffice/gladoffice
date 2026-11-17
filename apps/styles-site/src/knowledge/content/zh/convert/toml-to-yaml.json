@@ -1,0 +1,75 @@
+{
+  "title": "免费在浏览器中将TOML转为YAML，无需上传 | GladOffice",
+  "description": "将TOML配置文件转为YAML，保留相同的表、数组和值。免费，在浏览器中运行，无需上传。了解日期、注释和数字的变化。",
+  "h1": "将TOML转为YAML",
+  "lead": "将TOML文件转为YAML，供读取YAML设置的工具使用。表会变为嵌套映射。",
+  "app": "text",
+  "why": {
+    "h2": "为什么要将TOML转为YAML",
+    "text": "TOML和YAML都能保存设置，但工具各有选择。Python和Rust项目使用TOML（`pyproject.toml`、`Cargo.toml`），而CI流水线、Docker Compose和Kubernetes读取YAML。"
+  },
+  "steps": [
+    {
+      "title": "打开TOML文件",
+      "text": "点击本页的**打开代码与文本**，然后选择文件 › 打开…并选取`.toml`文件，或将文件拖入窗口。"
+    },
+    {
+      "title": "另存为YAML",
+      "text": "选择文件 › 另存为…，再在保存类型列表中选择**YAML (.yaml)**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "YAML写入新文件；标签页仍停留在TOML。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "每个键和值。`[table]`区段变为嵌套映射，`[[array]]`表变为映射列表。"
+    },
+    {
+      "text": "键的顺序。"
+    },
+    {
+      "text": "多行字符串，写为`|`块。"
+    },
+    {
+      "text": "日期和时间及其时间偏移。`1979-05-27`等本地日期保持不变。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "注释被丢弃，因为文件作为数据读取。"
+    },
+    {
+      "text": "时间增加毫秒：`07:32:00`变为`07:32:00.000`。"
+    },
+    {
+      "text": "十六进制、八进制和二进制数变为十进制：`0xff`写为`255`。`inf`和`nan`变为`.inf`和`.nan`。"
+    },
+    {
+      "text": "日期不加引号写入。PyYAML等YAML 1.1读取器会将其读取为日期；YAML 1.2读取器可能将其读取为文本。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "不会写入文件的情况",
+      "paragraphs": [
+        "无法解析的TOML文件不会转换。状态行显示`未保存为YAML：`及解析器消息和行号，便于修复文件。",
+        "超过约9千万亿（2^53）的整数也属于这类错误，因为无法精确表示。请先给这些值加引号，作为文本。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "YAML使用两个空格缩进吗？",
+      "a": "是的。每层缩进两个空格，列表项以`- `开头。"
+    }
+  ]
+}

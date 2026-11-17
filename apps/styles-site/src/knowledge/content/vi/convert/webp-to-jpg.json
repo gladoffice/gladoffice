@@ -1,0 +1,67 @@
+{
+  "title": "Đổi WebP sang JPG miễn phí, không tải lên | GladOffice",
+  "description": "Đổi ảnh WebP lưu từ trang web thành JPG mà mọi chương trình mở được. Miễn phí, ngay trên thiết bị, không tài khoản. Độ trong suốt, ảnh động và chất lượng.",
+  "h1": "Đổi WebP sang JPG",
+  "lead": "Ảnh lưu từ trang web thường ở dạng WebP. Đổi chúng sang JPG cho chương trình và biểu mẫu tải lên không nhận WebP.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao nên đổi WebP sang JPG",
+    "text": "Trang web cung cấp WebP vì dung lượng nhỏ, nên ảnh bạn lưu từ trang thường là tệp `.webp`. Mọi trình duyệt hiện nay hiển thị được, nhưng một số chương trình ảnh, dịch vụ in và biểu mẫu tải lên chỉ nhận JPG hoặc PNG."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp WebP",
+      "text": "Nhấn **Mở Hình ảnh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.webp`."
+    },
+    {
+      "title": "Lưu dưới dạng JPEG",
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh JPEG (.jpg)** dưới **Loại tệp**. Hộp thoại **Chất lượng** có thanh trượt từ 1 đến 100, bắt đầu ở 90, kèm dung lượng tệp sẽ tạo. Nhấn **OK**, rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Diện mạo của ảnh, dù WebP mất dữ liệu hay không mất dữ liệu."
+    },
+    {
+      "text": "Màu không trong suốt, ngoại trừ những thay đổi nhỏ do nén JPEG."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Vùng trong suốt, thường có trong logo và nhãn dán WebP, thành trắng."
+    },
+    {
+      "text": "WebP động chỉ mở khung hình đầu tiên, nên JPG là ảnh tĩnh."
+    },
+    {
+      "text": "Ảnh được nén lần thứ hai ở chất lượng bạn chọn. WebP mất dữ liệu đã mất một số chi tiết, và JPG làm mất thêm một ít."
+    },
+    {
+      "text": "JPG thường lớn hơn WebP vì WebP nén tốt hơn ở cùng chất lượng."
+    },
+    {
+      "text": "Không sao chép siêu dữ liệu trong WebP (EXIF, XMP)."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Giữ độ trong suốt hoặc chuyển động",
+      "paragraphs": [
+        "Nếu WebP có nền trong suốt, hãy lưu thành PNG: xem [WebP sang PNG](convert/webp-to-png). Hiện tệp WebP động không giữ được chuyển động trong ứng dụng Hình ảnh vì chỉ mở khung hình đầu tiên."
+      ]
+    }
+  ],
+  "related": [
+    "convert/webp-to-png",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "formats/webp",
+    "formats/jpg"
+  ],
+  "faq": [
+    {
+      "q": "Có hoạt động trong Safari và Firefox không?",
+      "a": "Có. Phiên bản hiện tại của Chrome, Edge, Firefox và Safari giải mã WebP, và mọi trình duyệt đều ghi JPEG."
+    }
+  ]
+}

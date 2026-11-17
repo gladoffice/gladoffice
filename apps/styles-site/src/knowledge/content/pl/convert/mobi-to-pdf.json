@@ -1,0 +1,71 @@
+{
+  "title": "MOBI na PDF za darmo, bez wysyłania, offline | GladOffice",
+  "description": "Konwertuj MOBI na PDF w przeglądarce: A5, zaznaczalny tekst, każdy rozdział od nowej strony, gotowy do druku. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja MOBI na PDF",
+  "lead": "Zamień MOBI na PDF ze stałymi stronami A5 do druku, udostępniania i czytania na dowolnym urządzeniu.",
+  "app": "ebook",
+  "why": {
+    "h2": "Po co konwertować MOBI na PDF",
+    "text": "MOBI otwiera się głównie na Kindle i w aplikacjach e-booków. PDF otwiera się w każdej przeglądarce, telefonie i komputerze oraz za każdym razem drukuje te same strony."
+  },
+  "steps": [
+    {
+      "title": "Wybierz MOBI",
+      "text": "Naciśnij **Otwórz E-book** na tej stronie, wybierz `.mobi` lub upuść go na okno GladOffice."
+    },
+    {
+      "title": "Zapisz jako PDF",
+      "text": "Wybierz Plik › Zapisz jako… i **Dokument PDF (.pdf)**."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Zapisz PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy rozdział w kolejności, od nowej strony."
+    },
+    {
+      "text": "Tekst jako prawdziwy tekst do zaznaczania, kopiowania i wyszukiwania."
+    },
+    {
+      "text": "Obrazy zapisane w MOBI, nagłówki, listy, pogrubienie i kursywa."
+    },
+    {
+      "text": "Tytuł, autorzy i język we właściwościach dokumentu PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Strony A5, czarno na białym, czcionką Carlito, niezależnie od ustawień MOBI."
+    },
+    {
+      "text": "Jeśli MOBI ma też nowszą część KF8, układana jest właśnie ona."
+    },
+    {
+      "text": "Każda strona jest zapisana jako obraz około 192 dpi z tekstem na wierzchu, więc PDF jest znacznie większy niż MOBI."
+    },
+    {
+      "text": "Bez zakładek PDF i klikalnych linków."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę wydrukować MOBI?",
+      "a": "Najpierw skonwertuj do PDF, potem go wydrukuj. Strony A5 dobrze drukują się na A5 lub po dwie na arkuszu A4 albo Letter."
+    },
+    {
+      "q": "Dlaczego MOBI się nie otwiera?",
+      "a": "Książki kupione w sklepie zwykle mają DRM, którego GladOffice nie usuwa; pokazują „Ta książka jest chroniona (DRM) i nie można jej otworzyć”."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/azw3-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/mobi",
+    "formats/pdf"
+  ]
+}

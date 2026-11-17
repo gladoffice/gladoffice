@@ -1,0 +1,63 @@
+{
+  "title": "XLSX na XLS za darmo, dla starszego Excela | GladOffice",
+  "description": "Zapisz skoroszyt jako Excel 97-2003 .xls dla starszych programów nieodczytujących .xlsx. Działa w przeglądarce przez LibreOffice. Za darmo, bez wysyłania.",
+  "h1": "Konwersja XLSX na XLS",
+  "lead": "Zapisz skoroszyt w starym formacie Excel 97–2003 dla programów i systemów przyjmujących tylko `.xls`. Plik zapisuje LibreOffice przygotowany dla przeglądarki.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować XLSX na XLS",
+    "text": "Niektóre starsze programy księgowe, formularze przesyłania i maszyny nadal odczytują tylko binarny `.xls`, używany przez Excel przed 2007 rokiem. Do wszystkiego innego zachowaj `.xlsx`: mieści więcej wierszy i nowsze funkcje."
+  },
+  "steps": [
+    {
+      "title": "Otwórz skoroszyt",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.xlsx` w oknie."
+    },
+    {
+      "title": "Wybierz XLS w Zapisz jako",
+      "text": "Wybierz Plik › Zapisz jako… Na liście **Zapisz jako typ** wskaż Skoroszyt programu Excel 97–2003 (.xls)."
+    },
+    {
+      "title": "Zapisz plik",
+      "text": "Wybierz miejsce zapisu. Za pierwszym razem pobiera się konwerter (około 35 MB). Karta pracuje potem na `.xls`, a Zapisz nadal zapisuje `.xls`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy arkusz z wartościami i formułami, w prawdziwym pliku Excel 97, który można ponownie otworzyć."
+    },
+    {
+      "text": "Formatowanie komórek, zapisane przez LibreOffice w starym formacie."
+    },
+    {
+      "text": "Oryginalny `.xlsx`, który pozostaje bez zmian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Arkusz `.xls` mieści najwyżej 65,536 wierszy i 256 kolumn, więc dalsze dane się nie mieszczą."
+    },
+    {
+      "text": "Funkcje dodane w programie Excel 2007 i nowszych, takie jak tablice dynamiczne, nie działają w starych wersjach Excela."
+    },
+    {
+      "text": "Część formatowania może się zmienić; okno Zapisz jako zaznacza, że ten format zapisuje konwerter dokumentów."
+    },
+    {
+      "text": "Konwerter nie podaje jeszcze listy elementów, których nie udało się przenieść."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego na liście Zapisz jako nie ma XLS?",
+      "a": "Aplikacja oferuje `.xls` tylko wtedy, gdy konwerter dokumentów potrafi go zapisać na tej stronie. Pyta konwerter podczas otwierania skoroszytu, przez najwyżej 5 sekund."
+    }
+  ]
+}

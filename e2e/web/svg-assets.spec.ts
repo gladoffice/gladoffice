@@ -3,11 +3,12 @@
 // places an asset as an SVG picture in Design and Video; an animated one plays on the canvas,
 // is a still in a PNG export and moves in a video export. The assets are not templates: the
 // gallery does not list them, and Home's SVG Vector card counts them and opens them.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
+import { recolourSwatch } from '../../packages/ui/src/swatches'
 import { dropFile, editor, fallbackFileApis, featureSvg, featureSvgOff, repoRoot } from './helpers'
 
 test.setTimeout(240_000)
@@ -27,6 +28,22 @@ const assets = (
 ).samples
 const BALL = assets.find((asset) => asset.id === 'svg-bouncing-ball')!
 
+/**
+ * The library pack (svg-asset-library.md, Import into the library): not in git, so a build
+ * without `bun run assets:fetch` has an empty library. Its assets follow the samples in the
+ * picker; Home's count is the samples' manifest alone.
+ */
+const LIBRARY_INDEX = join(repoRoot, 'apps/svg/library/index.json')
+const library = existsSync(LIBRARY_INDEX)
+  ? (
+      JSON.parse(readFileSync(LIBRARY_INDEX, 'utf8')) as {
+        assets: { id: string; name: string; category: string; style: string; rig: string }[]
+      }
+    ).assets
+  : []
+/** the tiles the picker shows with no search: the samples, then the library's assets */
+const pickerCount = assets.length + library.length
+
 /** the pictures on the editing canvas */
 const pictures = (frame: FrameLocator) =>
   frame.locator('.artboard-viewport [data-el-type="image"]:not([data-page-thumb] *)')
@@ -36,7 +53,7 @@ async function insertBall(frame: FrameLocator) {
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
   await frame.locator('[data-svg-assets-toggle]').click()
   const picker = frame.locator('[data-svg-assets]')
-  await expect(picker.locator('[data-svg-asset]')).toHaveCount(assets.length)
+  await expect(picker.locator('[data-svg-asset]')).toHaveCount(pickerCount)
   await picker.getByRole('searchbox', { name: 'Search SVG assets' }).fill('bouncing ball')
   const tile = picker.locator(`[data-svg-asset="${BALL.id}"]`)
   await expect(picker.locator('[data-svg-asset]')).toHaveCount(1)
@@ -136,6 +153,90 @@ test.describe('the SVG assets source', () => {
   })
 })
 
+test.describe('SVG library assets go in as native elements', () => {
+  test.skip(!featureSvg, featureSvgOff)
+
+  test('a library asset inserts as native shapes and recolours by swatch', async ({ page }) => {
+    const crate = readFileSync(
+      join(repoRoot, 'packages/artboard/src/media/fixtures/objects-crate-shaded-game.svg'),
+    )
+    await page.goto('/')
+    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    const frame = await editor(page, 'design')
+    await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+    await frame.locator('[data-uploads-input]').setInputFiles({
+      name: 'crate.svg',
+      mimeType: 'image/svg+xml',
+      buffer: crate,
+    })
+    await frame.locator('[data-upload="image"]').first().click()
+    // four freeform shapes (the box, the lid, its knob, a rule), no picture
+    const canvas = frame.locator('.artboard-viewport')
+    const shapes = canvas.locator('[data-el-type="shape"]:not([data-page-thumb] *)')
+    await expect(shapes).toHaveCount(4)
+    await expect(pictures(frame)).toHaveCount(0)
+    await expect(canvas.locator('[data-el-type="group"]:not([data-page-thumb] *)')).toHaveCount(2)
+    // the asset group is selected: its swatches are in the toolbar
+    const swatches = frame.locator('[data-asset-swatches]')
+    await expect(swatches.locator('[data-asset-swatch]')).toHaveCount(4)
+    await swatches.locator('[data-asset-swatch="wood"] button[title="wood"]').click()
+    await frame.locator('.hex-input').fill('#2f6b57')
+    // the box names wood's shade: it takes the shade of the new colour
+    const shade = recolourSwatch(
+      { id: 'wood', color: '#A0522D', tones: { shade: '#6B3410' } },
+      '#2f6b57',
+    ).tones!.shade!
+    await expect(shapes.locator(`path[fill="${shade}"]`)).toHaveCount(1)
+  })
+})
+
+/** a rigged humanoid of the library; without the pack the test below is skipped */
+const humanoid = library.find((asset) => asset.rig === 'humanoid-v1')
+
+test.describe('the SVG library in the SVG assets source', () => {
+  test.skip(!featureSvg, featureSvgOff)
+  test.skip(!humanoid, 'no rigged humanoid in apps/svg/library (run bun run assets:fetch)')
+
+  test('a library asset inserts natively and opens rigged', async ({ page }) => {
+    const asset = humanoid!
+    await page.goto('/')
+    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    const frame = await editor(page, 'design')
+    await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+    await frame.locator('[data-svg-assets-toggle]').click()
+    const picker = frame.locator('[data-svg-assets]')
+    await expect(picker.locator(`[data-svg-asset="${asset.id}"]`)).toBeVisible()
+    // its style and category find it; a sample has neither
+    await picker.locator('[data-svg-assets-style]').selectOption(asset.style)
+    await picker.locator('[data-svg-assets-category]').selectOption(asset.category)
+    await expect(picker.locator(`[data-svg-asset="${assets[0]!.id}"]`)).toHaveCount(0)
+    await picker.getByRole('searchbox', { name: 'Search SVG assets' }).fill(asset.name)
+    const tile = picker.locator(`[data-svg-asset="${asset.id}"]`)
+    await expect(tile).toContainText(asset.name)
+    await expect(tile.locator('img')).toHaveJSProperty('complete', true)
+    await tile.click()
+    // native: the asset group of bone groups with freeform shapes, no picture
+    const canvas = frame.locator('.artboard-viewport')
+    await expect
+      .poll(() => canvas.locator('[data-el-type="shape"]:not([data-page-thumb] *)').count())
+      .toBeGreaterThan(4)
+    await expect(pictures(frame)).toHaveCount(0)
+    await expect(frame.locator('[data-asset-swatches] [data-asset-swatch]').first()).toBeVisible()
+
+    // the SVG Vector editor opens it rigged: the rig's bones and the Motion menu
+    await page.goto('/#/new/svg?assets')
+    const dialog = page.getByRole('dialog', { name: 'SVG assets' })
+    await dialog.getByRole('searchbox', { name: 'Search SVG assets' }).fill(asset.name)
+    await dialog.locator(`[data-svg-asset="${asset.id}"]`).click()
+    const svg = await editor(page, 'svg')
+    await expect(page.locator('.tab[aria-selected="true"]')).toContainText(asset.name)
+    await svg.getByRole('tab', { name: 'Bones' }).click()
+    for (const bone of ['root', 'hips', 'head'])
+      await expect(svg.locator(`[data-bone-row="${bone}"]`)).toBeAttached()
+    await expect(svg.getByRole('button', { name: 'Motion' })).toBeVisible()
+  })
+})
+
 test.describe('the SVG assets are not templates', () => {
   test.skip(!featureSvg, featureSvgOff)
 
@@ -160,7 +261,7 @@ test.describe('the SVG assets are not templates', () => {
     await expect(count).toHaveAttribute('href', '#/new/svg?assets')
     await count.click()
     const dialog = page.getByRole('dialog', { name: 'SVG assets' })
-    await expect(dialog.locator('[data-svg-asset]')).toHaveCount(assets.length)
+    await expect(dialog.locator('[data-svg-asset]')).toHaveCount(pickerCount)
     await dialog.locator(`[data-svg-asset="${BALL.id}"]`).click()
     await editor(page, 'svg')
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText(BALL.name)

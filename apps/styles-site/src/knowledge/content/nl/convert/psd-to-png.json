@@ -1,0 +1,66 @@
+{
+  "title": "PSD gratis naar PNG omzetten, zonder Photoshop | GladOffice",
+  "description": "Zet Photoshop PSD op je eigen apparaat om naar PNG, zonder Photoshop. Lagen, maskers en overvloeimodi worden samengevoegd; transparantie blijft. Gratis.",
+  "h1": "PSD naar PNG omzetten",
+  "lead": "Haal een PNG uit een Photoshop-bestand zonder Photoshop. De Afbeelding-app opent de PSD met de lagen en slaat de afbeelding op als PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom PSD naar PNG omzetten",
+    "text": "Ontwerpers leveren PSD-bestanden aan, maar browsers, Office-programma's en de meeste websites kunnen ze niet tonen. Een PNG van de voltooide afbeelding opent overal en behoudt een transparante achtergrond."
+  },
+  "steps": [
+    {
+      "title": "De PSD openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.psd`-bestand. De lagen verschijnen met hun namen in de lagenlijst."
+    },
+    {
+      "title": "Kiezen wat zichtbaar is",
+      "text": "Verberg de lagen die je niet in de PNG wilt met **Laag verbergen** in de lagenlijst. Verborgen lagen worden uit de afbeelding weggelaten."
+    },
+    {
+      "title": "Opslaan als PNG",
+      "text": "Kies Bestand › Opslaan als…, selecteer **PNG-afbeelding (.png)** bij **Opslaan als type** en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De zichtbare lagen, gecombineerd met hun dekking, overvloeimodi, laagmaskers, groepen en aanpassingslagen."
+    },
+    {
+      "text": "Transparantie: gebieden die geen laag bedekt, blijven transparant in de PNG."
+    },
+    {
+      "text": "Lagen die verschoven zijn geplaatst, komen op de juiste plek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Laageffecten (laagstijlen zoals slagschaduwen, omlijningen en gloed) blijven niet behouden, dus de PNG kan er anders uitzien dan in Photoshop."
+    },
+    {
+      "text": "16-bits en 32-bits PSD's worden teruggebracht tot 8 bits per kanaal."
+    },
+    {
+      "text": "Grote documenten worden verkleind tot 4096 pixels aan de lange zijde, met alle lagen mee."
+    },
+    {
+      "text": "De lagen zelf worden samengevoegd tot één afbeelding; PNG heeft geen lagen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zonder Photoshop, in elke browser",
+      "paragraphs": [
+        "GladOffice leest PSD met een eigen PSD-module (ag-psd), aangeboden vanaf de eigen site van GladOffice en geladen wanneer je voor het eerst een PSD opent. Die draait op de achtergrond, zodat een groot bestand enkele seconden duurt zonder de pagina te blokkeren.",
+        "Als je GladOffice als app hebt geïnstalleerd, openen PSD-bestanden ook vanuit het bestandsbeheer van je computer."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-jpg",
+    "convert/png-to-psd",
+    "convert/tiff-to-png",
+    "formats/psd",
+    "formats/png"
+  ]
+}

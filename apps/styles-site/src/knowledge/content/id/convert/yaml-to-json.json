@@ -1,0 +1,75 @@
+{
+  "title": "Konversi YAML ke JSON gratis di browser tanpa unggah | GladOffice",
+  "description": "Ubah YAML ke JSON dengan jangkar diuraikan dan urutan kunci utuh. Gratis di browser, tanpa unggah. Penanganan komentar, tanggal, dan berkas multidokumen.",
+  "h1": "Konversi YAML ke JSON",
+  "lead": "Ubah berkas konfigurasi atau data YAML menjadi JSON untuk API, skrip, atau alat yang hanya membaca JSON.",
+  "app": "text",
+  "why": {
+    "h2": "Alasan mengonversi YAML ke JSON",
+    "text": "JSON dibaca oleh setiap bahasa pemrograman dan kebanyakan alat web tanpa pustaka tambahan. Konversi juga menunjukkan arti persis berkas YAML: nilai mana yang berupa angka, mana yang berupa teks, dan apa yang diwakili setiap alias."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas YAML Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.yaml` atau `.yml`, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Simpan sebagai JSON",
+      "text": "Pilih File › Simpan Sebagai…, lalu **JSON (.json)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "JSON ditulis sebagai berkas baru; tab tetap pada YAML Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap pemetaan, daftar, dan nilai, beserta urutan kuncinya."
+    },
+    {
+      "text": "Angka, `true`, `false`, dan `null` (juga ditulis `~`). Angka heksadesimal dan oktal menjadi nilai desimalnya."
+    },
+    {
+      "text": "Jangkar dan alias: setiap `*alias` diganti dengan salinan lengkap isi `&anchor`-nya."
+    },
+    {
+      "text": "JSON dengan indentasi dua spasi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentar hilang karena JSON tidak memilikinya."
+    },
+    {
+      "text": "Tanggal seperti `2024-01-02` tetap berupa teks. `yes`, `no`, `on`, dan `off` juga tetap berupa teks, bukan benar atau salah, sesuai definisi YAML 1.2."
+    },
+    {
+      "text": "`.inf` dan `.nan` menjadi `null`, karena JSON tidak dapat menampungnya."
+    },
+    {
+      "text": "Berkas dengan beberapa dokumen yang dipisahkan `---` tidak dikonversi. Baris status memberitahukannya dan menunjukkan barisnya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Beberapa dokumen dalam satu berkas",
+      "paragraphs": [
+        "Manifes Kubernetes sering memuat beberapa dokumen yang dipisahkan baris `---`. JSON memiliki satu nilai per berkas, sehingga konversi menolak berkas seperti itu alih-alih hanya menyimpan satu dokumen. Salin setiap dokumen ke berkas tersendiri, lalu konversi masing-masing. Satu `---` di bagian paling atas berkas tidak menjadi masalah."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-yaml",
+    "convert/yaml-to-toml",
+    "convert/toml-to-json",
+    "formats/yaml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Apa yang terjadi jika YAML saya mengandung kesalahan?",
+      "a": "Tidak ada yang ditulis. Baris status menampilkan `Tidak disimpan sebagai JSON:` dengan pesan pengurai dan baris tempat penguraian berhenti."
+    }
+  ]
+}

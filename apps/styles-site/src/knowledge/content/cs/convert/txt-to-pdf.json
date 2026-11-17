@@ -1,0 +1,51 @@
+{
+  "title": "TXT na PDF zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte prostý text na PDF se skutečným označitelným textem na svém zařízení. Případně nejprve nastavte písmo a stránku. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod TXT na PDF",
+  "lead": "Otevřete prostý soubor `.txt` jako dokument, případně mu nastavte písmo a velikost stránky a exportujte ho jako PDF, jehož text lze hledat a kopírovat.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět TXT na PDF",
+    "text": "Textový soubor nemá stránku, písmo ani okraje: každý program ho zobrazuje jinak a mnoho formulářů a tiskáren chce PDF. PDF zafixuje stránky, aby se text všude stejně tiskl a četl."
+  },
+  "steps": [
+    {
+      "title": "Otevřete textový soubor",
+      "text": "Přetáhněte soubor `.txt` do okna GladOffice nebo zvolte Soubor › Otevřít…. Otevře se v aplikaci Kód a text."
+    },
+    {
+      "title": "Otevřete v aplikaci Dokument",
+      "text": "Zvolte Soubor › Otevřít v editoru › Dokument. Každý řádek se změní na odstavec. Pokud chcete, vyberte teď písmo, velikost nebo rozvržení stránky."
+    },
+    {
+      "title": "Exportujte jako PDF",
+      "text": "Zvolte **Soubor › Exportovat PDF** a vyberte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Každý řádek** v původním pořadí včetně prázdných řádků."
+    },
+    {
+      "text": "**Skutečný text** v PDF: lze ho označovat, hledat a kopírovat."
+    },
+    {
+      "text": "**Libovolná znaková sada** souboru: čte se UTF-8, UTF-16 i starší kódování."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Dlouhé řádky se zalomí** na okraji stránky: textový soubor nemá šířku řádku, stránka ano."
+    },
+    {
+      "text": "**Stránka a písmo odpovídají výchozímu nastavení aplikace Dokument**, dokud je nezměníte."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/md-to-pdf",
+    "convert/docx-to-txt",
+    "formats/txt",
+    "formats/pdf"
+  ]
+}

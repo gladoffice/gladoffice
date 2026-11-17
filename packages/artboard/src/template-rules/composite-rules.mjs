@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Element masks and blend modes (docs/spec/motion/masks-blend.md): what an element's
-// `clipShape` and `blend` and a keyframe's clip fields may be. Plain JavaScript: the
+// `clipShape` and `blend` and a keyframe's clip fields may be, and which elements take a
+// corner `radius` (docs/spec/editors/design-editing.md). Plain JavaScript: the
 // template validator (validate-rules.mjs) runs it in Node, the editor (animation/clip-shape.ts,
 // the .glad reader, the ops) bundles it.
 
@@ -122,6 +123,10 @@ export function keyframeClipsProblem(list) {
   return null
 }
 
+/** a corner radius rounds a picture (and a form control); a shape is rounded by its outline */
+export const RADIUS_HINT =
+  'radius is for pictures: for rounded corners use shapeId "rounded-rect" (12 % of the shorter side)'
+
 /** an element's animations, as a list */
 const animationsOf = (el) => [el.animation, ...(el.animations ?? [])].filter(Boolean)
 
@@ -130,7 +135,7 @@ const blendsInside = (el) =>
   (el.children ?? []).some((c) => c.blend !== undefined || blendsInside(c))
 
 /**
- * The validator's checks of an element's clipShape and blend: errors, and a warning when a
+ * The validator's checks of an element's clipShape, blend and corner radius: errors, and a warning when a
  * clipped or animated group holds a blended element (the preview mixes it with the group's
  * own parts only, 10.2)
  */
@@ -141,6 +146,8 @@ export function checkComposite(el, where, errors, warnings) {
   }
   const blend = blendProblem(el.blend, el.type)
   if (blend) errors.push(`${where}: ${blend}`)
+  if (el.radius !== undefined && el.type !== 'image' && el.type !== 'form')
+    errors.push(`${where}: ${RADIUS_HINT}`)
   if (
     el.type === 'group' &&
     (el.clipShape !== undefined || animationsOf(el).length) &&

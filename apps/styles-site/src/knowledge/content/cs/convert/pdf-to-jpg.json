@@ -1,0 +1,71 @@
+{
+  "title": "PDF na JPG zdarma, stránky na obrázky, bez nahrávání | GladOffice",
+  "description": "Uložte stránky PDF jako JPG při 72, 150 či 300 dpi na svém zařízení. Vyberte všechny, jednu nebo rozsah; více stránek dostanete v ZIP. Zdarma, bez nahrávání.",
+  "h1": "Převod PDF na JPG",
+  "lead": "Převeďte stránky PDF na obrázky JPG, které můžete zveřejnit, poslat v chatu nebo vložit do snímku.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převádět PDF na JPG",
+    "text": "JPG se otevře na každém telefonu, webu a sociální síti, zatímco mnohé z nich neumějí zobrazit PDF. Soubory JPG jsou také malé, což je důležité při odesílání stránky zprávou nebo e-mailem."
+  },
+  "steps": [
+    {
+      "title": "Otevřete PDF",
+      "text": "Na této stránce stiskněte **Otevřít PDF** a potom zvolte **Otevřít PDF**, nebo přetáhněte soubor `.pdf` do okna."
+    },
+    {
+      "title": "Zvolte Převod › Do obrázků",
+      "text": "Otevře se dialog Převést na obrázky."
+    },
+    {
+      "title": "Vyberte JPEG, rozlišení a stránky",
+      "text": "Zvolte **JPEG** a potom 72, 150 nebo 300 dpi. V části Stránky zvolte Všechny, Aktuální stránka, Vybrané nebo Rozsah, například `1-3, 5`."
+    },
+    {
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a zvolte místo uložení. Jedna stránka se uloží jako `<name>-<page>.jpg`; více stránek se uloží jako jeden soubor ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vše, co na stránce vidíte: text, obrázky, kresby, komentáře, razítka a vyplněná formulářová pole."
+    },
+    {
+      "text": "Poměr stran stránky. Při 150 dpi se stránka A4 změní na přibližně 1240 × 1754 pixelů."
+    },
+    {
+      "text": "Vaše PDF, které se nemění."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Text se změní na pixely: v obrázku ho už nemůžete označovat, hledat ani upravovat."
+    },
+    {
+      "text": "JPEG je ztrátový. Stránky se ukládají s kvalitou 90, což může zanechat jemné rozmazání kolem drobného textu. Pro ostrý text zvolte PNG."
+    },
+    {
+      "text": "Odkazy a záložky v obrázku nefungují."
+    },
+    {
+      "text": "Stránky se vykreslují na bílé, protože JPEG nemá průhlednost."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jaké rozlišení zvolit",
+      "paragraphs": [
+        "**72 dpi** vytvoří malé soubory pro náhled či miniaturu. Výchozích **150 dpi** je ostrých na většině obrazovek a stačí pro chat a e-mail. **300 dpi** je pro tisk a přiblížení drobného textu; soubory mají čtyřnásobek pixelů oproti 150 dpi.",
+        "Chcete-li získat fotografie uvnitř PDF v původní kvalitě, použijte místo toho Převod › Extrahovat obrázky. Uloží každý obrázek tak, jak je uložený, a fotografie JPEG ponechá beze změny."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-png",
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

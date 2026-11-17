@@ -1,0 +1,85 @@
+{
+  "title": "Tukar Excel XLSX ke PDF percuma, teks boleh dipilih | GladOffice",
+  "description": "Eksport Excel kepada PDF dalam pelayar. Kawasan cetakan, tajuk, pengepala dan skala dipatuhi, teks boleh dicari serta fon terbenam. Tanpa muat naik.",
+  "h1": "Tukar Excel kepada PDF",
+  "lead": "Tukar helaian buku kerja `.xlsx` kepada PDF dengan tataletak seperti cetakan. Teks dalam PDF ialah teks sebenar yang boleh dipilih dan dicari.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar hamparan kepada PDF",
+    "text": "PDF kelihatan sama pada setiap skrin dan pencetak serta tidak boleh diubah secara tidak sengaja. Laporan, invois dan senarai harga biasanya dihantar sebagai PDF supaya pembaca tidak memerlukan Excel dan melihat halaman seperti yang anda susun."
+  },
+  "steps": [
+    {
+      "title": "Buka buku kerja anda",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.xlsx` pada tetingkap, lalu klik tab helaian yang dikehendaki."
+    },
+    {
+      "title": "Sediakan halaman",
+      "text": "Pada tab Susun Atur Halaman, semak Orientasi, Saiz, Jidar, Kawasan Cetakan dan Skala agar Muat. Persediaan halaman buku kerja sendiri digunakan seperti asal."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Pilih Fail › Eksport PDF… dan pilih tempat menyimpan fail."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kawasan cetakan, tajuk cetakan yang berulang pada setiap halaman, penskalaan dan muat halaman, garis grid dan tajuk apabila ditetapkan untuk dicetak."
+    },
+    {
+      "text": "Pengepala dan pengaki dengan imej, nombor dan bilangan halaman, serta pengepala berbeza bagi halaman pertama dan genap."
+    },
+    {
+      "text": "Isian, sempadan, carta dan imej tepat seperti dilukis."
+    },
+    {
+      "text": "Lebar lajur Excel: teks panjang tidak melebarkan lajur, dan teks tidak berbalut melimpah ke sel jiran kosong seperti pada skrin."
+    },
+    {
+      "text": "Teks sebenar dalam fon helaian, dibenamkan supaya PDF kelihatan sama di mana-mana, serta boleh dicari."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya helaian aktif dieksport."
+    },
+    {
+      "text": "Paling banyak 50,000 sel dalam satu eksport. Helaian lebih besar memerlukan Kawasan Cetakan lebih kecil, dan aplikasi memaklumkannya."
+    },
+    {
+      "text": "Setiap halaman ialah imej isian, garis, carta dan imej dengan teks di atasnya, jadi fail lebih besar daripada yang dibuat daripada teks dan garis sahaja."
+    },
+    {
+      "text": "Teks diputar atau menegak dan teks dalam carta kekal sebahagian imej halaman, jadi tidak boleh dipilih."
+    },
+    {
+      "text": "Fon yang tidak boleh dibenamkan oleh GladOffice digantikan dengan fon Liberation atau Carlito serupa, dan mesej status menamakannya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara halaman dibahagikan",
+      "paragraphs": [
+        "Baris tidak pernah dipisahkan merentas halaman. Lajur yang tidak muat pada lebar halaman pergi ke halaman tambahan, ke bawah dahulu kemudian melintang, seperti lalai cetakan Excel. Setiap kawasan cetakan memulakan halaman baharu.",
+        "Untuk memuatkan helaian lebar pada lebih sedikit halaman, tetapkan Susun Atur Halaman › Skala agar Muat › Lebar kepada 1 halaman, atau tukar Orientasi kepada Landskap."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bagaimana memasukkan setiap helaian buku kerja ke satu PDF?",
+      "a": "Eksport setiap helaian dengan Fail › Eksport PDF…, kemudian gabungkan fail dengan Gabung fail dalam [aplikasi PDF](apps/pdf). Aplikasi PDF juga boleh menerima `.xlsx` terus dan menukarnya dengan cara sama."
+    },
+    {
+      "q": "Apakah saiz kertas PDF?",
+      "a": "Saiz yang ditetapkan dalam buku kerja. Buku kerja tanpa saiz kertas menggunakan A4 potret pada 100 %. Ubah melalui Susun Atur Halaman › Saiz."
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

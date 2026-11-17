@@ -1,0 +1,92 @@
+{
+  "title": "Đổi PDF sang Word miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển PDF thành Word chỉnh sửa được trên thiết bị. Dựng lại bảng, danh sách, cột, ảnh và nhận dạng trang quét. Miễn phí, không tải lên.",
+  "h1": "Đổi PDF sang Word",
+  "lead": "Tạo `.docx` chỉnh sửa được từ PDF. Ứng dụng PDF dựng lại đoạn, bảng và danh sách.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao đổi PDF sang Word",
+    "text": "PDF dành cho đọc, in, không phải viết lại. Khi cần sửa hợp đồng, dùng lại báo cáo hoặc cập nhật biểu mẫu cũ, Word giúp chữ tự dàn lại khi sửa."
+  },
+  "steps": [
+    {
+      "title": "Mở PDF",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn **Mở PDF** hoặc thả `.pdf` vào cửa sổ. PDF được bảo vệ hỏi mật khẩu trước."
+    },
+    {
+      "title": "Chuyển sang Word",
+      "text": "Chọn Chuyển đổi › Sang Word (cũng ở Trang đầu › Xuất). Khi chạy, bạn thấy trang đang chuyển và nút Hủy."
+    },
+    {
+      "title": "Lưu Word",
+      "text": "Chọn nơi lưu `<name>.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chữ thành đoạn thật với cỡ phông, đậm, gạch chân, gạch ngang và tô sáng."
+    },
+    {
+      "text": "Bảng có hoặc không viền, gồm ô gộp và màu nền ô."
+    },
+    {
+      "text": "Danh sách dấu đầu dòng, đánh số thành danh sách Word thật, tối đa ba cấp."
+    },
+    {
+      "text": "Trang hai hoặc nhiều cột theo thứ tự đọc."
+    },
+    {
+      "text": "Ảnh đặt trong chữ hoặc nổi bên cạnh."
+    },
+    {
+      "text": "Chú thích cuối trang, đầu trang và chân trang lặp lại, cùng liên kết web được giữ thành chú thích cuối trang, đầu trang, chân trang và siêu liên kết trong Word."
+    },
+    {
+      "text": "Tiếng Ả Rập, Do Thái đúng thứ tự; tiếng Trung, Nhật, Hàn không có khoảng trắng thừa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trình duyệt không đọc được phông trên máy tính, nên bộ chuyển đổi giả định các phông phổ biến của Windows và macOS. Nếu biết phông tương đương có cùng độ rộng ký tự, ứng dụng sẽ dùng phông đó để thay phông bị thiếu trong Word."
+    },
+    {
+      "text": "Ngắt dòng, trang có thể ở chỗ khác PDF vì Word dàn chữ lại."
+    },
+    {
+      "text": "Số trang in trên trang bị bỏ; chân trang \"Trang N trên M\" thành trường số trang."
+    },
+    {
+      "text": "Trang quét được nhận dạng OCR. Chữ nhận dạng sửa được nhưng không giữ kiểu chữ gốc, thay ảnh của trang đó."
+    },
+    {
+      "text": "Trường biểu mẫu thành văn bản thuần: giữ giá trị đã điền dạng chữ, bỏ trường trống."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PDF quét",
+      "paragraphs": [
+        "Sang Word tìm các trang có ảnh nhưng không có văn bản và chạy OCR trên bản sao tạm trước khi tạo tệp Word. Tính năng đọc tiếng Anh và ngôn ngữ giao diện. Với tài liệu bằng ngôn ngữ khác, hãy chạy Chuyển đổi › Nhận dạng văn bản trước và chọn ngôn ngữ tại đó; các trang đã có văn bản được giữ nguyên.",
+        "Trang mà OCR không tìm thấy từ nào vẫn giữ ảnh. Dữ liệu OCR đến từ trang của GladOffice và chỉ được tải khi có trang cần dùng."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể chuyển PDF có mật khẩu không?",
+      "a": "Có, sau khi mở bằng mật khẩu. Word không có mật khẩu."
+    },
+    {
+      "q": "Tôi có thể chỉ chuyển vài trang không?",
+      "a": "Sang Word luôn chuyển cả PDF. Muốn vài trang, lưu chúng thành PDF mới bằng Trang › Trích xuất rồi chuyển tệp đó."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-pptx",
+    "convert/pdf-to-txt",
+    "convert/docx-to-pdf",
+    "formats/pdf",
+    "formats/docx"
+  ]
+}

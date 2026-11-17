@@ -1,0 +1,70 @@
+{
+  "title": "Ubah OBJ ke GLB gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Kemas model OBJ ke satu GLB untuk web, AR, atau mesin game di perangkat Anda. Bentuk, nama, dan warna verteks tetap. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah OBJ ke GLB",
+  "lead": "Jadikan Wavefront OBJ sebagai satu berkas GLB yang dimuat penampil web dan mesin game.",
+  "app": "model",
+  "why": {
+    "h2": "Mengapa mengubah OBJ ke GLB",
+    "text": "OBJ berupa teks, dan materialnya berada dalam `.mtl` terpisah dengan gambar di sampingnya. GLB berupa satu berkas biner ringkas yang dimuat langsung oleh halaman web, penampil AR, dan mesin game."
+  },
+  "steps": [
+    {
+      "title": "Pilih OBJ Anda",
+      "text": "Tekan **Buka Model 3D** di halaman ini, lalu pilih berkas `.obj`. Jika merujuk `.mtl`, penampil mencantumkannya di bawah model sebagai tidak dimuat."
+    },
+    {
+      "title": "Simpan sebagai GLB",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Model 3D Biner glTF (.glb)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap permukaan, dipecah menjadi segitiga jika memiliki lebih banyak sudut."
+    },
+    {
+      "text": "Koordinat tekstur dan normal."
+    },
+    {
+      "text": "Nama objek dan nama material."
+    },
+    {
+      "text": "Warna verteks, jika OBJ memilikinya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Berkas `.mtl` tidak dibaca, sehingga warna, kilap, dan teksturnya tidak masuk ke GLB. Setiap material menjadi putih polos dengan nama lamanya."
+    },
+    {
+      "text": "OBJ tidak memiliki satuan, dan glTF membaca angka sebagai meter. Angka tidak diubah, sehingga model yang dibuat dalam sentimeter menjadi 100 kali terlalu besar."
+    },
+    {
+      "text": "Garis dan titik dalam OBJ ditulis sebagai garis dan titik, bukan permukaan."
+    },
+    {
+      "text": "Nonaktifkan **Kerangka kawat** sebelum menyimpan: saat aktif, GLB ditulis sebagai garis, bukan permukaan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mempertahankan material OBJ",
+      "paragraphs": [
+        "Aplikasi Model 3D hanya membuka berkas yang dipilih, sehingga tidak bisa membawa `.mtl` atau tekstur di samping OBJ. Jika memerlukannya dalam GLB, ekspor GLB dari program 3D asal model, atau tambahkan material dalam program itu setelah konversi."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "convert/obj-to-stl",
+    "formats/obj",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Apakah bagian OBJ saya tetap terpisah?",
+      "a": "Ya. Setiap objek OBJ menjadi mesh tersendiri dalam GLB, dengan namanya, dan grup material tetap menjadi bagian terpisah dalam mesh tersebut."
+    }
+  ]
+}

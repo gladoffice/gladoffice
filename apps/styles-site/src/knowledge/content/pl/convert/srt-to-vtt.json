@@ -1,0 +1,82 @@
+{
+  "title": "Napisy SRT na VTT za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień napisy SubRip .srt na WebVTT .vtt do odtwarzaczy HTML5. Za darmo, w przeglądarce, bez wysyłania. Czasy, kursywa i podziały wierszy bez zmian.",
+  "h1": "Konwersja SRT na VTT",
+  "lead": "Zamień napisy SubRip na WebVTT, format napisów odtwarzany przez przeglądarki za pomocą elementu HTML `<track>`. Czasy i tekst pozostają takie same.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować SRT na VTT",
+    "text": "SRT to najpopularniejszy plik napisów, ale przeglądarki nie odtwarzają go na stronie. Element HTML `<track>` odczytuje WebVTT, więc wideo w witrynie wymaga napisów `.vtt`."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik SRT",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.srt` lub upuść go w oknie."
+    },
+    {
+      "title": "Zapisz jako VTT",
+      "text": "Wybierz Plik › Zapisz jako…, a następnie **Napisy WebVTT (.vtt)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "VTT jest zapisywany jako nowy plik; karta pozostaje przy SRT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy napis z czasem początku i końca, z dokładnością do milisekundy."
+    },
+    {
+      "text": "Tekst, w tym podziały wierszy wewnątrz napisu."
+    },
+    {
+      "text": "Kursywa, pogrubienie i podkreślenie: `<i>`, `<b>` i `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Plik zaczyna się od wiersza `WEBVTT`, wymaganego przez WebVTT."
+    },
+    {
+      "text": "Czasy mają kropkę przed milisekundami: `00:00:01,000` staje się `00:00:01.000`."
+    },
+    {
+      "text": "Numery napisów są usuwane. W WebVTT są opcjonalne."
+    },
+    {
+      "text": "`<font color>` i inne znaczniki są usuwane, więc kolory znikają. Tekst wewnątrz nich pozostaje."
+    },
+    {
+      "text": "Kody położenia, takie jak `{\\an8}`, nie są konwertowane i pozostają w tekście. Usuń je lub ręcznie ustaw położenie `line:` dla napisu."
+    },
+    {
+      "text": "Plik jest zapisywany jako UTF-8, niezależnie od kodowania SRT."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Stare pliki SRT w innych kodowaniach",
+      "paragraphs": [
+        "Wiele plików SRT zapisano w starszym kodowaniu, takim jak Windows-1252, GB18030 lub Big5. Aplikacja Kod i tekst wykrywa kodowanie przy otwarciu pliku i pokazuje je na pasku stanu. Jeśli litery wyglądają źle, użyj wyboru kodowania na pasku stanu, aby przed konwersją ponownie otworzyć plik we właściwym kodowaniu. VTT zawsze ma UTF-8, którego oczekują przeglądarki."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jak użyć pliku VTT na stronie internetowej?",
+      "a": "Dodaj element `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` wewnątrz elementu `<video>`. Przeglądarka wyświetli napisy w odpowiednich momentach."
+    },
+    {
+      "q": "Co jeśli mój plik SRT ma uszkodzony napis?",
+      "a": "Blok bez prawidłowego wiersza czasu jest pomijany. Pozostałe napisy są konwertowane."
+    }
+  ],
+  "related": [
+    "convert/vtt-to-srt",
+    "formats/srt",
+    "formats/vtt",
+    "formats/mp4",
+    "apps/video",
+    "apps/text"
+  ]
+}

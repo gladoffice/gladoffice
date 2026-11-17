@@ -1,0 +1,56 @@
+{
+  "title": "OTF na WOFF2 za darmo, bez zmiany konturów CFF | GladOffice",
+  "description": "Zamień czcionkę OpenType OTF w internetową WOFF2 w przeglądarce. Kontury CFF, funkcje i osie zmienności bez zmian. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja OTF na WOFF2",
+  "lead": "Utwórz czcionkę internetową z czcionki OpenType o konturach PostScript (CFF). Kontury trafiają do WOFF2 bez zmian.",
+  "app": "font",
+  "why": {
+    "h2": "Po co konwertować OTF na WOFF2",
+    "text": "Przeglądarki mogą wczytać OTF, ale nie jest on skompresowany. WOFF2 zawiera tę samą czcionkę OpenType w strumieniu Brotli, więc strony ładują się szybciej. Studia projektujące kroje często dostarczają OTF do druku, podczas gdy w internecie potrzebujesz WOFF2."
+  },
+  "steps": [
+    {
+      "title": "Otwórz OTF",
+      "text": "Naciśnij **Otwórz Czcionkę** na tej stronie, a następnie wybierz plik `.otf`. W widoku Próbka sprawdź ją w rozmiarach od 12 do 96 px; czcionka zmienna ma suwak dla każdej osi."
+    },
+    {
+      "title": "Zapisz jako WOFF2",
+      "text": "Wybierz Plik › Zapisz jako…, a następnie **Czcionka internetowa (.woff2)**. Wybierz miejsce zapisu; karta nadal pracuje na OTF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kontury CFF lub CFF2 bez zmian. WOFF2 nie definiuje transformacji CFF, więc żaden koder ich nie zmienia."
+    },
+    {
+      "text": "Tabele układu OpenType (`GSUB`, `GPOS`): ligatury, kerning, kapitaliki i warianty znaków."
+    },
+    {
+      "text": "Odmiana czcionki: WOFF2 informuje, że zawiera czcionkę OpenType CFF, i dekoduje się z powrotem do OTF."
+    },
+    {
+      "text": "Nazwy, wersja i tekst licencji."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Plik jest kompresowany metodą Brotli przy użyciu własnego kompresora GladOffice, który kompresuje słabiej niż koder Google."
+    },
+    {
+      "text": "Każdy glif zostaje zachowany: nie jest wybierany podzbiór, więc czcionka obsługująca wiele systemów pisma pozostaje duża."
+    }
+  ],
+  "related": [
+    "convert/ttf-to-woff2",
+    "convert/woff-to-woff2",
+    "convert/woff2-to-ttf",
+    "formats/otf",
+    "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Czy to działa ze zmiennymi czcionkami OTF?",
+      "a": "Tak. Tabele zmienności są kopiowane wraz z resztą, więc osie nadal działają w przeglądarce."
+    }
+  ]
+}

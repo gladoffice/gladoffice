@@ -1,0 +1,77 @@
+{
+  "title": "Tukar M4A kepada MP3 percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar M4A daripada iPhone, iTunes atau Voice Memos kepada MP3 pada peranti anda, pada 192 kbit/s. Percuma, tanpa muat naik atau akaun. Perubahan dan jawapan.",
+  "h1": "Tukar M4A kepada MP3",
+  "lead": "Tukar M4A daripada iPhone, perakam suara atau pustaka muzik kepada MP3 yang boleh dimainkan di mana-mana.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa menukar M4A kepada MP3",
+    "text": "Peranti Apple menyimpan muzik dan Voice Memos sebagai M4A. Sesetengah pemain lama, stereo kereta, laman web dan program menerima MP3 tetapi bukan M4A, jadi salinan MP3 lebih mudah dikongsi."
+  },
+  "steps": [
+    {
+      "title": "Buka fail M4A anda",
+      "text": "Tekan **Buka Audio** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.m4a`."
+    },
+    {
+      "title": "Sunting jika mahu",
+      "text": "Pangkas permulaan dan penghujung rakaman, atau gunakan Kesan › Pengurangan hingar pada hingar latar belakang."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis, dan simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tempoh penuh bunyi."
+    },
+    {
+      "text": "Kadar sampel 44.1 atau 48 kHz."
+    },
+    {
+      "text": "Saluran stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "M4A AAC dinyahkod dan dikodkan semula sebagai MP3 pada 192 kbit/s: langkah kedua yang menyebabkan kehilangan data, lalu sedikit lagi butiran hilang."
+    },
+    {
+      "text": "Rakaman mono, seperti memo suara, menjadi MP3 stereo dengan bunyi sama dalam kedua-dua saluran."
+    },
+    {
+      "text": "Tajuk, artis dan imej kulit tidak disalin."
+    },
+    {
+      "text": "Bab dalam M4A buku audio tidak dikekalkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Fail M4A yang boleh dibuka",
+      "paragraphs": [
+        "Aplikasi Audio membuka M4A menggunakan penyahkod pelayar anda. Fail M4A dengan AAC boleh dibuka dalam pelayar semasa. Fail yang dibeli dengan perlindungan salinan (`.m4p`) tidak boleh dibuka.",
+        "Jika fail tidak boleh dibuka, tab memaparkan \"Pelayar ini tidak dapat menyahkod\" bersama nama fail."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah MP3 atau M4A lebih berkualiti?",
+      "a": "Pada kadar bit sama, AAC dalam M4A biasanya berbunyi lebih baik. Menukar M4A kepada MP3 tidak menambah baik apa-apa; lakukannya apabila peranti atau laman memerlukan MP3."
+    },
+    {
+      "q": "Apakah kadar bit MP3?",
+      "a": "192 kbit/s, malar, dalam stereo. Ini lebih tinggi daripada banyak memo suara, jadi MP3 mungkin lebih besar daripada M4A."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-wav",
+    "convert/mp3-to-m4a",
+    "convert/aac-to-mp3",
+    "convert/mp4-to-mp3",
+    "formats/m4a",
+    "formats/mp3"
+  ]
+}

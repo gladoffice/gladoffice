@@ -1,0 +1,71 @@
+{
+  "title": "OPUS na MP3 zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte hlasové zprávy a nahrávky .opus na MP3 na svém zařízení. Zdarma, bez nahrávání a účtu. Co se stane s 48 kHz, monem a velikostí souboru.",
+  "h1": "Převod OPUS na MP3",
+  "lead": "Převeďte hlasovou zprávu nebo nahrávku `.opus` na MP3 pro přehrání na libovolném počítači, telefonu či autorádiu.",
+  "app": "audio",
+  "why": {
+    "h2": "Proč převádět OPUS na MP3",
+    "text": "Hlasové zprávy z chatovacích aplikací a některých záznamníků se ukládají jako `.opus`. Mnoho přehrávačů médií, e-mailových programů a starších zařízení Opus nepřehraje, zatímco MP3 hraje téměř všude."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor OPUS",
+      "text": "Stiskněte **Otevřít Zvuk** na této stránce, zvolte Soubor › Otevřít… a vyberte soubor `.opus`."
+    },
+    {
+      "title": "Případně upravte zvuk",
+      "text": "Vystřihněte pauzy přes Efekty › Odstranit ticho nebo zlepšete srozumitelnost řeči přes Efekty › Redukce šumu."
+    },
+    {
+      "title": "Uložte jako MP3",
+      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Celá délka zprávy."
+    },
+    {
+      "text": "Frekvence 48 kHz, při které se Opus vždy dekóduje."
+    },
+    {
+      "text": "Vaše úpravy, například odstraněné ticho."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zvuk se dekóduje a znovu zakóduje jako MP3 při 192 kbit/s: druhý ztrátový krok."
+    },
+    {
+      "text": "Monofonní hlasová zpráva se změní na stereofonní MP3 se stejným zvukem v obou kanálech."
+    },
+    {
+      "text": "Hlasové zprávy bývají kódované s nízkým datovým tokem, takže MP3 při 192 kbit/s je obvykle několikanásobně větší než soubor `.opus`."
+    },
+    {
+      "text": "Tagy v hlavičce `OpusTags` se nekopírují."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pokud se soubor neotevře",
+      "paragraphs": [
+        "Aplikace Zvuk dekóduje Opus pomocí prohlížeče. Pokud to váš prohlížeč neumí, karta zobrazí „Tento prohlížeč nedokáže dekódovat“ a název souboru; zkuste jiný současný prohlížeč. Soubor `.opus` je soubor Ogg, takže totéž platí pro `.ogg` obsahující Opus."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/aac-to-mp3",
+    "formats/opus",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Mohu převést více hlasových zpráv do jednoho MP3?",
+      "a": "Ano. Otevřete první, stiskněte Spojit a přidejte každou další za konec, potom uložte jako MP3."
+    }
+  ]
+}

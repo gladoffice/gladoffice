@@ -1,0 +1,75 @@
+{
+  "title": "Tukar SVG kepada PNG percuma, kekalkan ketelusan | GladOffice",
+  "description": "Tukar grafik vektor SVG kepada PNG pada peranti anda dengan latar lut sinar. Percuma, tanpa akaun. Saiz hasil, fon, langkah dan jawapan.",
+  "h1": "Tukar SVG kepada PNG",
+  "lead": "Tukar logo, ikon atau lukisan SVG kepada PNG untuk dokumen, slaid dan laman yang tidak menerima SVG. Lukisan dirender oleh pelayar anda.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar SVG kepada PNG",
+    "text": "SVG ialah format vektor: bentuk diterangkan sebagai teks, tajam pada sebarang saiz. Banyak borang muat naik, laman sosial, program e-mel dan program pejabat lama hanya menerima imej piksel seperti PNG. PNG turut mengekalkan latar lut sinar SVG."
+  },
+  "steps": [
+    {
+      "title": "Buka SVG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.svg`. SVG dibuka dalam editor Vektor SVG secara lalai untuk disunting sebagai lukisan."
+    },
+    {
+      "title": "Beralih ke aplikasi Imej",
+      "text": "Pilih Fail › Buka dengan › Imej. Lukisan dirender sebagai imej, dan GladOffice mengingati pilihan itu untuk fail SVG."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih Fail › Simpan, atau Fail › Simpan Sebagai… dengan **Imej PNG (.png)**. SVG yang dibuka dalam aplikasi Imej disimpan sebagai PNG dengan nama sama dan `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ketelusan: kawasan yang tidak diliputi lukisan kekal lut sinar."
+    },
+    {
+      "text": "Rupa lukisan seperti yang dirender oleh pelayar: bentuk, warna, kecerunan dan imej terbenam."
+    },
+    {
+      "text": "Saiz yang dinyatakan oleh lebar dan tinggi SVG, sehingga 4096 piksel pada sisi panjang."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG terdiri daripada piksel. Ia tajam pada saiz sendiri dan kabur apabila dibesarkan, tidak seperti SVG."
+    },
+    {
+      "text": "SVG tanpa saiz yang dinyatakan mungkin keluar pada saiz pilihan pelayar; aplikasi Imej menggunakan 512 piksel jika pelayar tidak memberikannya."
+    },
+    {
+      "text": "Animasi dan bahagian interaktif SVG tidak dikekalkan; anda mendapat satu imej pegun."
+    },
+    {
+      "text": "Fon dan imej yang dipautkan oleh SVG di luar fail tidak dimuatkan, jadi teks menggunakan fon yang dipasang pada peranti anda."
+    },
+    {
+      "text": "PNG mempunyai saiz SVG sendiri. Imej › Saiz gambar… boleh membesarkannya selepas SVG dibuka, tetapi itu membesarkan piksel, bukan lukisan, jadi tepi menjadi lembut."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mendapatkan PNG lebih besar",
+      "paragraphs": [
+        "PNG sebesar lebar dan tinggi yang ditulis dalam SVG. Untuk imej lebih besar yang kekal tajam, ubah dua nilai itu dalam aplikasi Kod & Teks dahulu (kekalkan `viewBox`), simpan, kemudian buka SVG dengan aplikasi Imej."
+      ]
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Mengapa teks dalam PNG menggunakan fon lain?",
+      "a": "Pelayar yang merender SVG sebagai imej tidak memuatkan fon yang dipautkan dari luar fail. Teks menggunakan fon pada peranti anda sebagai gantian, melainkan fon dibenamkan dalam SVG atau teks ditukar kepada laluan."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "Tukar HEIC kepada PNG percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar foto HEIC iPhone kepada PNG tanpa kehilangan data pada peranti anda. Percuma, tanpa akaun. Orientasi digunakan, lokasi ditinggalkan. Langkah dan jawapan.",
+  "h1": "Tukar HEIC kepada PNG",
+  "lead": "Tukar foto HEIC iPhone kepada PNG tanpa kehilangan kualiti lanjut.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa tukar HEIC kepada PNG",
+    "text": "Banyak laman web, program Windows dan aplikasi lama tidak menerima HEIC. PNG boleh dibuka hampir di mana-mana dan tidak kehilangan data, jadi tiada kehilangan tambahan apabila disimpan, disunting dan disimpan lagi. Pilih PNG untuk terus menyunting foto; pilih JPG apabila memerlukan fail kecil."
+  },
+  "steps": [
+    {
+      "title": "Buka foto anda",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.heic` atau `.heif`. Nama tab terus berakhir dengan `.png` kerana aplikasi Imej membuka HEIC tetapi tidak menulisnya."
+    },
+    {
+      "title": "Simpan foto",
+      "text": "Pilih Fail › Simpan. HEIC yang dibuka dalam aplikasi Imej disimpan sebagai PNG. Fail › Simpan Sebagai… dengan **Imej PNG (.png)** di bawah **Simpan sebagai jenis** melakukan perkara yang sama."
+    },
+    {
+      "title": "Pilih destinasi",
+      "text": "Jika pelayar membenarkan GladOffice menulis fail, anda memilih tempat dan nama. Jika tidak, PNG dimuat turun."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel foto seperti yang dinyahkod, tanpa kehilangan lanjut: PNG tidak kehilangan data."
+    },
+    {
+      "text": "Putaran dan pembalikan foto, digunakan pada piksel supaya PNG tegak dengan betul."
+    },
+    {
+      "text": "Pemangkasan yang disimpan oleh kamera dalam fail (apertur bersih)."
+    },
+    {
+      "text": "Foto yang terdiri daripada jubin, seperti yang disimpan oleh iPhone, dicantumkan semula mengikut urutan."
+    },
+    {
+      "text": "Saiz piksel, sehingga 4096 piksel pada sisi panjang. Foto iPhone 12 megapiksel (4032 × 3024) mengekalkan saiznya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Foto yang sisi panjangnya melebihi 4096 piksel, seperti tangkapan 48 megapiksel, dikecilkan kepada 4096 semasa dibuka."
+    },
+    {
+      "text": "Warna dikekalkan pada 8 bit setiap saluran. Kedalaman tambahan foto 10 bit atau HDR tidak dikekalkan."
+    },
+    {
+      "text": "Hanya imej utama fail dibuka. Imej lain dalam HEIC yang sama, seperti peta kedalaman, ditinggalkan."
+    },
+    {
+      "text": "Metadata foto (tarikh diambil, kamera, lokasi) tidak disalin: PNG ditulis daripada piksel sahaja."
+    },
+    {
+      "text": "PNG biasanya berkali-kali lebih besar daripada HEIC kerana fail foto tanpa kehilangan data adalah besar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pelayar yang boleh membuka HEIC",
+      "paragraphs": [
+        "Safari membuka HEIC sendiri. Chrome dan Edge pada Windows dan macOS menyahkodnya melalui sokongan HEVC sistem, dibaca oleh pembaca HEIF GladOffice sendiri. Firefox dan kebanyakan pelayar Linux tiada penyahkod HEVC. Foto tidak dibuka di situ dan aplikasi menyatakan: \"Pelayar ini tidak boleh membuka imej HEIC. Buka imej dalam Safari, atau dalam Chrome atau Edge pada Windows atau macOS.\"",
+        "GladOffice tidak menyediakan penyahkod HEVC sendiri, jadi tidak boleh membuka HEIC jika pelayar tidak boleh."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah foto iPhone menghasilkan PNG lut sinar?",
+      "a": "Tidak. Foto kamera tiada kawasan lut sinar, jadi PNG legap sepenuhnya. Anda boleh memadam bahagian dengan alat aplikasi Imej sebelum menyimpan."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/png-to-jpg",
+    "formats/heic",
+    "formats/png",
+    "apps/image"
+  ]
+}

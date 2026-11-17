@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { Search, SlidersHorizontal, X } from 'lucide'
-  import Icon from '../components/ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { t } from '../i18n'
 
   /** The style picker's header: title, search, Filters, Not sure? and close */

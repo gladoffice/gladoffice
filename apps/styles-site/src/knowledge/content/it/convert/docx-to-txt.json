@@ -1,0 +1,74 @@
+{
+  "title": "Converti Word DOCX in testo TXT gratis, UTF-8 | GladOffice",
+  "description": "Salva il testo Word in un file .txt UTF-8: una riga per paragrafo, celle delle tabelle separate da tabulazioni, eliminazioni omesse. Nel browser.",
+  "h1": "Converti DOCX in TXT",
+  "lead": "Estrai solo le parole da un documento Word. L'app Documento scrive un file di testo semplice UTF-8.",
+  "app": "doc",
+  "why": {
+    "h2": "Perché convertire DOCX in TXT",
+    "text": "Il testo semplice si apre in ogni editor e sistema ed è accettato da molti moduli, database, script, strumenti per sottotitoli e contatori di parole. Non contiene formattazione nascosta o metadati."
+  },
+  "steps": [
+    {
+      "title": "Apri il tuo DOCX",
+      "text": "Premi **Apri Documento** su questa pagina, poi apri il `.docx` con File › Apri… oppure trascinalo nella finestra."
+    },
+    {
+      "title": "Salva come Testo semplice",
+      "text": "Scegli File › Salva con nome…. In **Tipo di file**, seleziona Testo normale (.txt). La finestra avverte che si conservano solo testo e struttura di base."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "Scegli dove salvare. Il file di testo viene scritto come copia; la scheda resta sul documento Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Il testo di ogni paragrafo, titolo e voce di elenco, ciascuno su una riga."
+    },
+    {
+      "text": "Le tabelle, una riga per riga di tabella con celle separate da tabulazioni, per incollarle in un foglio di calcolo."
+    },
+    {
+      "text": "Le interruzioni di riga all'interno di un paragrafo."
+    },
+    {
+      "text": "Ogni sistema di scrittura e lingua, codificati in UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tutta la formattazione, le immagini, le intestazioni e i piè di pagina vengono rimossi."
+    },
+    {
+      "text": "Le eliminazioni registrate nelle revisioni vengono omesse, quindi il testo si legge come se tutte le modifiche fossero accettate."
+    },
+    {
+      "text": "Punti elenco e numeri degli elenchi non vengono scritti come caratteri."
+    },
+    {
+      "text": "Le righe terminano con LF, l'interruzione di riga di Linux e macOS; il Blocco note delle versioni attuali di Windows la legge."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Testo con un po' di struttura",
+      "paragraphs": [
+        "Se vuoi conservare titoli, elenchi e collegamenti come marcatori leggibili, salva invece in Markdown; vedi [Da DOCX a Markdown](convert/docx-to-md). Se font e grassetto devono restare ma il file dev'essere semplice, vedi [Da DOCX a RTF](convert/docx-to-rtf)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Quale codifica usa il file TXT?",
+      "a": "UTF-8 senza indicatore dell'ordine dei byte, che rappresenta ogni lingua. Per salvare in un'altra codifica, apri il TXT in [Codice e testo](apps/text) e sceglila in Salva con codifica."
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/docx-to-rtf",
+    "convert/docx-to-html",
+    "formats/txt",
+    "formats/docx"
+  ]
+}

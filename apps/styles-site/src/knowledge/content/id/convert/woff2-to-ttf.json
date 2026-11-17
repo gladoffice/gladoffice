@@ -1,0 +1,60 @@
+{
+  "title": "Konversi WOFF2 ke TTF gratis, lalu pasang font | GladOffice",
+  "description": "Ubah font web WOFF2 kembali ke TTF atau OTF yang dapat dipasang di Windows, macOS, atau Linux. Didekode di browser. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi WOFF2 ke TTF",
+  "lead": "Ekstrak font web WOFF2 menjadi font desktop di dalamnya, agar Anda dapat memasang dan menggunakannya di program lain.",
+  "app": "font",
+  "why": {
+    "h2": "Alasan mengonversi WOFF2 ke TTF",
+    "text": "Sistem operasi tidak memasang berkas WOFF2, dan kebanyakan program desktop tidak dapat menggunakannya. Ekstraksi memberikan font TrueType atau OpenType yang dapat dipasang komputer."
+  },
+  "steps": [
+    {
+      "title": "Buka WOFF2 Anda",
+      "text": "Tekan **Buka Font** di halaman ini, lalu pilih berkas `.woff2`. Dekoder WOFF2 GladOffice dimuat bersamanya, lalu tampilan Info font terbuka."
+    },
+    {
+      "title": "Simpan sebagai TTF",
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Font TrueType (.ttf)**. Jika font memiliki garis bentuk CFF, pilihannya adalah **Font OpenType (.otf)**."
+    },
+    {
+      "title": "Pasang font",
+      "text": "Pilih lokasi penyimpanan, lalu pasang berkas yang disimpan menggunakan alat font sistem Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Garis bentuk setiap glif. Tabel `glyf` dan `loca` yang ditransformasi dibangun ulang sesuai spesifikasi WOFF2."
+    },
+    {
+      "text": "Semua tabel lainnya: nama, lisensi, kerning, fitur OpenType, hinting, dan data font variabel."
+    },
+    {
+      "text": "Jenis garis bentuk: font TrueType menghasilkan TTF dan font CFF menghasilkan OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Berkas lebih besar karena TTF tidak dikompresi."
+    },
+    {
+      "text": "Byte tabel `glyf` dan `loca` yang dibangun ulang mungkin berbeda dari font asal WOFF2, meskipun menggambar bentuk yang sama."
+    },
+    {
+      "text": "WOFF2 yang menggunakan transformasi `hmtx` opsional atau memuat koleksi font tidak dapat dibuka."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Apakah saya boleh memasang font web?",
+      "a": "Itu bergantung pada lisensi font. Banyak font sumber terbuka mengizinkannya; sebagian lisensi font web komersial tidak. Aplikasi Font menampilkan teks lisensi pada tampilan Info."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "PDF do textu (TXT) zdarma v prohlížeči | GladOffice",
+  "description": "Získejte prostý text z PDF na svém zařízení. Uložte vše jako .txt nebo vyberte stránky a text zkopírujte. Naskenované stránky fungují po OCR. Zdarma.",
+  "h1": "Převést PDF na text",
+  "lead": "Uložte slova z PDF jako prostý soubor `.txt` nebo je zkopírujte z vybraných stránek.",
+  "app": "pdf",
+  "why": {
+    "h2": "Proč převést PDF na prostý text",
+    "text": "Prostý text se otevře v každém editoru a lze ho hledat, citovat, překládat nebo předat dalším nástrojům. Je to nejjednodušší způsob, jak znovu použít slova ze zprávy či článku bez jejich rozvržení."
+  },
+  "steps": [
+    {
+      "title": "Otevřete PDF",
+      "text": "Na této stránce stiskněte **Otevřít PDF** a potom zvolte **Otevřít PDF**, nebo přetáhněte soubor `.pdf` do okna."
+    },
+    {
+      "title": "Nejprve rozpoznejte naskenované stránky",
+      "text": "Pokud je PDF sken, zvolte Převod › Rozpoznat text a vyberte jazyk. U PDF, jehož text už můžete označovat, tento krok přeskočte."
+    },
+    {
+      "title": "Uložte celé PDF jako text",
+      "text": "Zvolte Převod › Do textu a vyberte, kam uložit `<name>.txt`."
+    },
+    {
+      "title": "Nebo získejte text některých stránek",
+      "text": "Zvolte Převod › Extrahovat text, vyberte stránky a stiskněte **Extrahovat**. Potom stiskněte **Kopírovat** nebo **Uložit jako .txt…**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Veškerý text vybraných stránek v pořadí, v jakém ho PDF ukládá."
+    },
+    {
+      "text": "Zalomení řádků uvnitř každé stránky."
+    },
+    {
+      "text": "Znaky libovolného jazyka, protože se soubor ukládá v UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Písma, velikosti, barvy, obrázky a odkazy zmizí; zůstanou jen znaky."
+    },
+    {
+      "text": "Tabulky se změní na řádky textu bez ohraničení buněk."
+    },
+    {
+      "text": "Stránky odděluje znak posunu stránky na samostatném řádku. Většina editorů ho zobrazí jako malý symbol nebo zalomení stránky."
+    },
+    {
+      "text": "Některá PDF nezaznamenávají, jakému písmenu odpovídá každý glyf; jejich text se získá s chybnými znaky."
+    },
+    {
+      "text": "Naskenovaná stránka neposkytne text, dokud na ní nespustíte Rozpoznat text."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Které jazyky umí Rozpoznat text číst?",
+      "a": "Angličtina je zahrnutá a ostatní jazyky rozhraní se při prvním použití stáhnou z vlastního webu GladOffice."
+    }
+  ]
+}

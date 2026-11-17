@@ -1,0 +1,92 @@
+{
+  "title": "Tukar PDF ke Word percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar PDF ke Word boleh edit pada peranti anda. Jadual, senarai, lajur dan imej dibina semula, halaman imbasan dikenal pasti. Percuma, tanpa muat naik.",
+  "h1": "Tukar PDF ke Word",
+  "lead": "Hasilkan `.docx` boleh edit daripada PDF. Aplikasi PDF membina semula perenggan, jadual dan senarai.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa menukar PDF ke Word",
+    "text": "PDF dibuat untuk dibaca dan dicetak, bukan ditulis semula. Apabila anda perlu mengubah kontrak, menggunakan semula laporan atau mengemas kini borang lama, dokumen Word membolehkan teks mengalir semula semasa anda mengeditnya."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF anda",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih **Buka PDF**, atau lepaskan fail `.pdf` pada tetingkap. PDF dilindungi meminta kata laluannya dahulu."
+    },
+    {
+      "title": "Tukar ke Word",
+      "text": "Pilih Tukar › Ke Word (juga pada Laman Utama › Eksport). Semasa ia berjalan, anda melihat halaman yang sedang ditukar dan butang Batal."
+    },
+    {
+      "title": "Simpan fail Word",
+      "text": "Pilih tempat untuk menyimpan `<name>.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks sebagai perenggan sebenar, dengan saiz fon, tebal, garis bawah, garis potong dan sorotan."
+    },
+    {
+      "text": "Jadual dengan atau tanpa sempadan, termasuk sel digabungkan dan lorekan sel."
+    },
+    {
+      "text": "Senarai berbulet dan bernombor sebagai senarai Word sebenar hingga tiga aras."
+    },
+    {
+      "text": "Halaman dua lajur atau lebih, mengikut urutan bacaan."
+    },
+    {
+      "text": "Imej, diletakkan dalam teks atau terapung di sebelahnya."
+    },
+    {
+      "text": "Nota kaki, pengepala dan pengaki berulang serta pautan web, sebagai nota kaki, pengepala, pengaki dan hiperpautan Word."
+    },
+    {
+      "text": "Teks Arab dan Ibrani dalam urutan yang betul, serta teks Cina, Jepun dan Korea tanpa ruang tambahan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pelayar tidak boleh membaca fon pada komputer anda, jadi penukar mengandaikan fon Windows dan macOS yang biasa. Fon yang tiada dalam Word digantikan dengan fon yang mempunyai lebar huruf sama jika padanan diketahui."
+    },
+    {
+      "text": "Pemisah baris dan halaman boleh berada di tempat lain berbanding PDF kerana Word menyusun semula teks."
+    },
+    {
+      "text": "Nombor halaman yang dicetak pada halaman dibuang; pengaki \"Halaman N daripada M\" menjadi medan nombor halaman."
+    },
+    {
+      "text": "Halaman imbasan dikenal pasti dengan OCR. Teks yang dikenal pasti boleh diedit tetapi tidak mengekalkan tipografi asal, dan menggantikan imej halaman itu."
+    },
+    {
+      "text": "Medan borang menjadi teks biasa: nilai yang diisi dikekalkan sebagai teks, medan kosong ditinggalkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PDF imbasan",
+      "paragraphs": [
+        "Ke Word mencari halaman yang mempunyai imej tetapi tiada teks dan menjalankan OCR pada salinan sementara sebelum membina fail Word. Ia membaca bahasa Inggeris dan bahasa antara muka. Untuk dokumen dalam bahasa lain, jalankan Tukar › Kenali teks dahulu dan pilih bahasa di situ; halaman yang sudah mempunyai teks dibiarkan seadanya.",
+        "Halaman yang tiada perkataan ditemui oleh OCR mengekalkan imejnya. Data OCR datang daripada laman GladOffice sendiri dan hanya dimuatkan apabila halaman memerlukannya."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menukar PDF yang dilindungi kata laluan?",
+      "a": "Ya, selepas anda membukanya dengan kata laluan. Fail Word tiada kata laluan."
+    },
+    {
+      "q": "Bolehkah saya menukar beberapa halaman sahaja?",
+      "a": "Ke Word sentiasa menukar seluruh PDF. Untuk menukar beberapa halaman, simpannya sebagai PDF baharu dahulu melalui Halaman › Ekstrak, kemudian tukar fail itu."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-pptx",
+    "convert/pdf-to-txt",
+    "convert/docx-to-pdf",
+    "formats/pdf",
+    "formats/docx"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "title": "Converti PowerPoint in HTML gratis, anche offline | GladOffice",
+  "description": "Trasforma PPTX in un HTML per presentare in ogni browser, con animazioni e transizioni. Gratis, senza caricamenti o account. Passaggi e tasti.",
+  "h1": "Converti PowerPoint in HTML",
+  "lead": "Crea una pagina web che presenta le diapositive in ogni browser con animazioni e transizioni, senza software per presentazioni.",
+  "app": "slides",
+  "why": {
+    "h2": "Perché trasformare una presentazione in HTML",
+    "text": "Un HTML si apre in ogni browser e dispositivo. Puoi metterlo su un sito, una intranet o una piattaforma didattica oppure inviarlo come unico file che presenta da sé."
+  },
+  "steps": [
+    {
+      "title": "Apri la presentazione",
+      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona la presentazione."
+    },
+    {
+      "title": "Scegli HTML",
+      "text": "Scegli File › Esporta design e seleziona **HTML** (Presentazione con animazioni). Per una presentazione è selezionato **File HTML unico**; scegli **Cartella del sito web (.zip)** se vuoi file separati."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta** e scegli dove salvare. Apri il file in un browser per presentare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni diapositiva con animazioni, comparsa progressiva degli elementi, transizioni e relativi suoni."
+    },
+    {
+      "text": "Font, immagini e clip video contenuti nell'unico file, per funzionare offline e su un altro computer."
+    },
+    {
+      "text": "Collegamenti ad altre diapositive e siti web."
+    },
+    {
+      "text": "La lingua del testo delle diapositive, dichiarata per lettori di schermo e motori di ricerca."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Morphing viene eseguito come dissolvenza fuori dalla presentazione dell'editor."
+    },
+    {
+      "text": "La pagina mostra una diapositiva per volta su sfondo nero, adattata alla finestra, con una sottile barra d'avanzamento."
+    },
+    {
+      "text": "Un file singolo con video può essere grande, perché contiene tutto."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Presentare il file HTML",
+      "list": [
+        {
+          "text": "Diapositiva successiva: Freccia destra, Barra spaziatrice, PgGiù, Invio oppure clic sul lato destro della pagina."
+        },
+        {
+          "text": "Diapositiva precedente: Freccia sinistra, PgSu, Backspace oppure clic sul lato sinistro della pagina."
+        },
+        {
+          "text": "Prima e ultima diapositiva: Home ed End. Schermo intero: F."
+        },
+        {
+          "text": "Su telefono o tablet, scorri a sinistra o destra."
+        },
+        {
+          "text": "Aggiungi `#5` all'indirizzo per iniziare dalla diapositiva 5."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Qual è la differenza tra file singolo e cartella sito?",
+      "a": "Il file singolo contiene tutto in un `.html`. La cartella è uno ZIP con `index.html`, CSS, script, font e immagini come file separati, più facili da modificare."
+    },
+    {
+      "q": "Le animazioni rispettano la riduzione del movimento?",
+      "a": "Per impostazione predefinita sì. La pagina esportata legge l'impostazione di movimento di chi guarda e riduce il movimento quando richiesto."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

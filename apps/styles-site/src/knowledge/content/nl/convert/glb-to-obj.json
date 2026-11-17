@@ -1,0 +1,74 @@
+{
+  "title": "GLB gratis naar OBJ omzetten, zonder upload | GladOffice",
+  "description": "Maak op je apparaat van GLB of glTF een Wavefront OBJ voor oudere 3D-programma's. Vormen, UV's en namen blijven behouden. Gratis, zonder upload of account.",
+  "h1": "GLB naar OBJ omzetten",
+  "lead": "Sla een GLB-model op als OBJ voor een 3D-programma of tool die glTF niet leest.",
+  "app": "model",
+  "why": {
+    "h2": "Waarom GLB naar OBJ omzetten",
+    "text": "OBJ is een van de oudste 3D-uitwisselingsformaten. Bijna elk 3D-programma, elke CAD-tool en veel scripts lezen het. Sommige daarvan lezen geen glTF of GLB."
+  },
+  "steps": [
+    {
+      "title": "Kies je GLB",
+      "text": "Druk op **3D-model openen** op deze pagina, kies het `.glb`-bestand of een zelfstandig `.gltf`-bestand en controleer of het er goed uitziet."
+    },
+    {
+      "title": "Opslaan als OBJ",
+      "text": "Kies Bestand › Opslaan als…, selecteer **Wavefront OBJ 3D-model (.obj)** bij Opslaan als type en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De geometrie van elk mesh, verplaatst naar de plek die de knooppuntstructuur van het model aangeeft."
+    },
+    {
+      "text": "Textuurcoördinaten en normalen."
+    },
+    {
+      "text": "Meshnamen als `o`-regels en materiaalnamen als `usemtl`-regels."
+    },
+    {
+      "text": "Vertexkleuren, geschreven na elke vertexpositie."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Er wordt geen `.mtl`-bestand geschreven en geen texturen. Kleuren, ruwheid en afbeeldingen van materialen gaan daardoor verloren. Alleen hun namen blijven."
+    },
+    {
+      "text": "De knooppuntstructuur wordt afgevlakt: elk mesh wordt een object op zijn plek, zonder bovenliggende objecten."
+    },
+    {
+      "text": "Animaties, skins, camera's en lichten worden niet opgeslagen."
+    },
+    {
+      "text": "Het bestand is tekst, dus de geometrie neemt meer ruimte in dan in de binaire GLB."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De texturen terugkrijgen",
+      "paragraphs": [
+        "De OBJ bewaart textuurcoördinaten en materiaalnamen, zodat het model klaar is voor texturen. Maak in je 3D-programma materialen met die namen en wijs de afbeeldingen opnieuw toe. De app 3D-model kan de GLB-texturen niet als afzonderlijke bestanden opslaan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Blijft de schaal behouden?",
+      "a": "De getallen worden ongewijzigd geschreven. glTF rekent in meters en OBJ heeft geen eenheid, dus stel bij het importeren van OBJ de eenheid in op meters."
+    },
+    {
+      "q": "Kan ik een .gltf met een .bin-bestand omzetten?",
+      "a": "Nee. De app 3D-model opent één bestand en zo'n `.gltf` heeft zijn `.bin` nodig. Gebruik de GLB-versie of een `.gltf` met ingebedde gegevens."
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/glb",
+    "formats/obj"
+  ]
+}

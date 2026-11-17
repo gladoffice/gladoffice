@@ -12,7 +12,7 @@
   } from 'lucide';
   import { buildHeadingOutline, type HeadingNode } from '@/app/navigation/heading-outline';
   import HeadingOutline from '@/web-svelte/HeadingOutline.svelte';
-  import Icon from '@/web-svelte/Icon.svelte';
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { lang, t, watch } from '@/web-svelte/reactive';
   import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
   import { documentStore } from '@/app/stores/documentStore';

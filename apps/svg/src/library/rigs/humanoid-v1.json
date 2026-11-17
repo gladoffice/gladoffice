@@ -1,0 +1,291 @@
+{
+  "id": "humanoid-v1",
+  "views": ["side", "front", "three-quarter"],
+  "scale": {
+    "mmPerUnit": 2,
+    "box": [1000, 1000],
+    "ground": 940
+  },
+  "bones": {
+    "root": {
+      "parent": null,
+      "required": true,
+      "parts": false
+    },
+    "hips": {
+      "parent": "root",
+      "required": true,
+      "parts": false,
+      "dir": -90,
+      "tol": 20,
+      "next": "spine"
+    },
+    "spine": {
+      "parent": "hips",
+      "required": true,
+      "parts": false,
+      "dir": -90,
+      "tol": 20,
+      "next": "chest"
+    },
+    "chest": {
+      "parent": "spine",
+      "required": true,
+      "parts": true,
+      "dir": -90,
+      "tol": 20,
+      "next": "neck"
+    },
+    "neck": {
+      "parent": "chest",
+      "required": true,
+      "parts": false,
+      "dir": -90,
+      "tol": 30,
+      "next": "head"
+    },
+    "head": {
+      "parent": "neck",
+      "required": true,
+      "parts": true,
+      "dir": -90,
+      "tol": 30,
+      "tip": true
+    },
+    "upper-arm-l": {
+      "parent": "chest",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 25,
+      "next": "forearm-l"
+    },
+    "forearm-l": {
+      "parent": "upper-arm-l",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 30,
+      "next": "hand-l"
+    },
+    "hand-l": {
+      "parent": "forearm-l",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 35,
+      "tip": true
+    },
+    "thigh-l": {
+      "parent": "hips",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 15,
+      "next": "shin-l"
+    },
+    "shin-l": {
+      "parent": "thigh-l",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 15,
+      "next": "foot-l"
+    },
+    "foot-l": {
+      "parent": "shin-l",
+      "required": true,
+      "parts": true,
+      "dir": 0,
+      "tol": 30,
+      "dirFront": 90,
+      "tolFront": 45,
+      "tip": true
+    },
+    "upper-arm-r": {
+      "parent": "chest",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 25,
+      "next": "forearm-r"
+    },
+    "forearm-r": {
+      "parent": "upper-arm-r",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 30,
+      "next": "hand-r"
+    },
+    "hand-r": {
+      "parent": "forearm-r",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 35,
+      "tip": true
+    },
+    "thigh-r": {
+      "parent": "hips",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 15,
+      "next": "shin-r"
+    },
+    "shin-r": {
+      "parent": "thigh-r",
+      "required": true,
+      "parts": true,
+      "dir": 90,
+      "tol": 15,
+      "next": "foot-r"
+    },
+    "foot-r": {
+      "parent": "shin-r",
+      "required": true,
+      "parts": true,
+      "dir": 0,
+      "tol": 30,
+      "dirFront": 90,
+      "tolFront": 45,
+      "tip": true
+    }
+  },
+  "ik": [
+    {
+      "id": "leg-l-ik",
+      "bones": ["thigh-l", "shin-l"],
+      "target": "foot-l-target",
+      "bend": "knee-forward"
+    },
+    {
+      "id": "arm-l-ik",
+      "bones": ["upper-arm-l", "forearm-l"],
+      "target": "hand-l-target",
+      "bend": "elbow-back"
+    },
+    {
+      "id": "leg-r-ik",
+      "bones": ["thigh-r", "shin-r"],
+      "target": "foot-r-target",
+      "bend": "knee-forward"
+    },
+    {
+      "id": "arm-r-ik",
+      "bones": ["upper-arm-r", "forearm-r"],
+      "target": "hand-r-target",
+      "bend": "elbow-back"
+    }
+  ],
+  "poses": {
+    "walk-contact": {
+      "views": ["side", "three-quarter"],
+      "contact": ["foot-l", "foot-r"],
+      "bones": {
+        "thigh-r": -28,
+        "shin-r": 6,
+        "foot-r": -14,
+        "thigh-l": 22,
+        "shin-l": 14,
+        "foot-l": 0,
+        "upper-arm-r": 18,
+        "forearm-r": -10,
+        "upper-arm-l": -18,
+        "forearm-l": -22,
+        "spine": -2,
+        "head": 2
+      },
+      "hips.y": 0.07
+    },
+    "walk-down": {
+      "views": ["side", "three-quarter"],
+      "contact": ["foot-l", "foot-r"],
+      "bones": {
+        "thigh-r": -30,
+        "shin-r": 38,
+        "foot-r": -6,
+        "thigh-l": 16,
+        "shin-l": 30,
+        "foot-l": 20,
+        "upper-arm-r": 16,
+        "forearm-r": -16,
+        "upper-arm-l": -18,
+        "forearm-l": -34,
+        "spine": -3
+      },
+      "hips.y": 0.09
+    },
+    "walk-passing": {
+      "views": ["side", "three-quarter"],
+      "contact": ["foot-r"],
+      "bones": {
+        "thigh-r": 0,
+        "shin-r": 2,
+        "foot-r": 0,
+        "thigh-l": -32,
+        "shin-l": 68,
+        "foot-l": -10,
+        "upper-arm-r": 2,
+        "forearm-r": -14,
+        "upper-arm-l": -2,
+        "forearm-l": -18,
+        "spine": -1
+      },
+      "hips.y": 0.035
+    },
+    "walk-up": {
+      "views": ["side", "three-quarter"],
+      "contact": ["foot-r"],
+      "bones": {
+        "thigh-r": 14,
+        "shin-r": 10,
+        "foot-r": 16,
+        "thigh-l": -30,
+        "shin-l": 34,
+        "foot-l": -8,
+        "upper-arm-r": -14,
+        "forearm-r": -26,
+        "upper-arm-l": 12,
+        "forearm-l": -14,
+        "spine": -1
+      },
+      "hips.y": 0.03
+    },
+    "wave": {
+      "views": ["side", "front", "three-quarter"],
+      "contact": ["foot-l", "foot-r"],
+      "bones": {
+        "upper-arm-r": -135,
+        "forearm-r": -60,
+        "hand-r": -10,
+        "head": -6
+      },
+      "bonesFront": {
+        "upper-arm-r": 120,
+        "forearm-r": 70,
+        "hand-r": 10,
+        "head": -6
+      }
+    },
+    "sit": {
+      "views": ["side", "three-quarter"],
+      "contact": ["foot-l", "foot-r"],
+      "bones": {
+        "thigh-l": -88,
+        "thigh-r": -88,
+        "shin-l": 88,
+        "shin-r": 88,
+        "foot-l": 0,
+        "foot-r": 0,
+        "upper-arm-l": -20,
+        "upper-arm-r": -20,
+        "forearm-l": -50,
+        "forearm-r": -50
+      },
+      "hips.y": 0.45,
+      "hips.x": -0.45
+    }
+  }
+}

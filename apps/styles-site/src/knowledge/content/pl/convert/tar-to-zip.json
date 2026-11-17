@@ -1,0 +1,63 @@
+{
+  "title": "TAR na ZIP za darmo, bez wysyłania i instalacji | GladOffice",
+  "description": "Konwertuj archiwa TAR na ZIP w przeglądarce. Zachowane pliki, foldery, długie nazwy i daty; ZIP jest skompresowany. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja TAR na ZIP",
+  "lead": "Zamień archiwum TAR z Linux lub macOS w skompresowany ZIP, który łatwo otworzyć w Windows i wysłać.",
+  "app": "archive",
+  "why": {
+    "h2": "Po co konwertować TAR na ZIP",
+    "text": "TAR pochodzi z Uniksa i jest popularny w Linux i macOS. ZIP to format oczekiwany przez większość użytkowników Windows i formularzy przesyłania plików. TAR nie jest też skompresowany, podczas gdy ZIP jest."
+  },
+  "steps": [
+    {
+      "title": "Wybierz TAR",
+      "text": "Naciśnij **Otwórz Archiwum** na tej stronie, a następnie wybierz plik `.tar` lub upuść go w oknie GladOffice."
+    },
+    {
+      "title": "Zapisz jako ZIP",
+      "text": "Wybierz Plik › Zapisz jako… i **Archiwum ZIP (.zip)**."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Zapisz ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy plik i folder wraz ze ścieżką, bajt po bajcie."
+    },
+    {
+      "text": "Długie ścieżki z nagłówków GNU i pax."
+    },
+    {
+      "text": "Data modyfikacji każdego pliku, od 1980 wzwyż."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pliki są kompresowane metodą Deflate, więc ZIP jest zwykle mniejszy niż TAR."
+    },
+    {
+      "text": "Uprawnienia, właściciele i grupy uniksowe nie są zachowywane, więc wykonywalny skrypt traci oznaczenie wykonywalności."
+    },
+    {
+      "text": "Łącza symboliczne, dowiązania twarde i wpisy urządzeń są pomijane."
+    },
+    {
+      "text": "Ścieżki są oczyszczane: bez ścieżek bezwzględnych i `..`, a znaki niedozwolone w Windows stają się `_`."
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "Czy jest limit rozmiaru?",
+      "a": "Tak. Jeden plik może po rozpakowaniu mieć 500 MB, a wszystkie razem 2 GB. Plik przekraczający limit jest na liście, ale nie można go rozpakować, przez co nie można zapisać ZIP."
+    }
+  ]
+}

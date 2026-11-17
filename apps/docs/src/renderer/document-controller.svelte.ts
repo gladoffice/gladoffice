@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Lang } from '@gladoffice/i18n'
 import type { DocsHost } from '../web/host'
+import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import { TextSelection } from '@tiptap/pm/state'
 import { type Block } from '@gladoffice/docx-engine'
 import { type MarginHandlers } from '@gladoffice/docs-core/editor/margin-annotations'
@@ -259,8 +260,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     serializeDocument,
     captureSaveReceipt,
     /** File › Export's file for the workspace control (docs/spec/agent-rpc.md). */
-    exportFile: (format: DocsExportFormat, onPage?: ExportProgress) =>
-      exportFileImpl(fileCtxRef.current, format, onPage),
+    exportFile: (format: DocsExportFormat, onPage?: ExportProgress, settings?: ExportSettings) =>
+      exportFileImpl(fileCtxRef.current, format, onPage, settings),
     initializeDocument,
     pickDocumentImage,
     adoptSavedFile,

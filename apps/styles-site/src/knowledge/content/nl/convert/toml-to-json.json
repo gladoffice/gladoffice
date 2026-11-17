@@ -1,0 +1,78 @@
+{
+  "title": "TOML gratis naar JSON omzetten, zonder upload | GladOffice",
+  "description": "Zet een TOML-bestand zoals pyproject.toml of Cargo.toml om naar JSON. Gratis, zonder upload. Hoe tabellen, datums, kommagetallen en opmerkingen eruit komen.",
+  "h1": "TOML naar JSON omzetten",
+  "lead": "Zet een TOML-instellingenbestand om naar JSON voor een script, API of tool die JSON leest. Tabellen worden geneste objecten.",
+  "app": "text",
+  "why": {
+    "h2": "Waarom TOML naar JSON omzetten",
+    "text": "TOML is het instellingenformaat van Python-projecten (`pyproject.toml`), Rust-pakketten (`Cargo.toml`) en veel andere tools. JSON is gemakkelijker te verwerken in andere programma's en toont de nesting van TOML-tabellen duidelijk."
+  },
+  "steps": [
+    {
+      "title": "Je TOML-bestand openen",
+      "text": "Druk op **Code en tekst openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.toml`-bestand of sleep het op het venster."
+    },
+    {
+      "title": "Opslaan als JSON",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **JSON (.json)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "De JSON wordt als nieuw bestand geschreven; het tabblad blijft op je TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabellen zoals `[tool.poetry]` als geneste objecten en arrays van tabellen (`[[bin]]`) als arrays van objecten."
+    },
+    {
+      "text": "Tekenreeksen, gehele getallen, booleaanse waarden en arrays."
+    },
+    {
+      "text": "De volgorde van de sleutels binnen elke tabel."
+    },
+    {
+      "text": "Sleutels met punten en inline-tabellen, die gewone geneste objecten worden."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opmerkingen gaan verloren, omdat JSON die niet heeft."
+    },
+    {
+      "text": "Datums en tijden worden tekst in ISO-vorm, met toegevoegde milliseconden: `2024-01-02T10:00:00Z` wordt `\"2024-01-02T10:00:00.000Z\"`."
+    },
+    {
+      "text": "Een kommagetal zonder iets achter de punt verliest zijn `.0`: `1.0` wordt `1`."
+    },
+    {
+      "text": "`inf` en `nan` worden `null`, omdat JSON die niet kan bevatten."
+    },
+    {
+      "text": "Een geheel getal groter dan 9,007,199,254,740,991 kan niet exact worden gelezen, dus het bestand wordt niet omgezet en de statusregel vermeldt de regel."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Datums hebben geen type in JSON",
+      "paragraphs": [
+        "TOML heeft echte datum- en tijdwaarden: datum-tijden met tijdzoneverschil, lokale datum-tijden, lokale datums en lokale tijden. JSON heeft geen van deze typen, dus elke waarde wordt een tekenreeks. Een programma dat de JSON leest, krijgt tekst en moet de datum zelf ontleden. Bij terugzetten van de JSON naar TOML worden die waarden geschreven als tekenreeksen tussen aanhalingstekens, niet als datums."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-toml",
+    "convert/yaml-to-toml",
+    "convert/yaml-to-json",
+    "formats/toml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Wat gebeurt er als mijn TOML een fout bevat?",
+      "a": "Er wordt niets geschreven. De statusregel toont `Niet opgeslagen als JSON:` met de melding van de parser, die de regel en kolom vermeldt."
+    }
+  ]
+}

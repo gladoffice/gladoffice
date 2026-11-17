@@ -20,7 +20,6 @@ import {
 import { errorMessage } from '@/app/error-message';
 import { uiStore } from '@/app/stores/uiStore';
 import i18n, { t } from 'i18next';
-import { officeOcrLanguages } from '@/engine/ocr/languages';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
 
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
@@ -105,8 +104,12 @@ export const convertActions = {
     // An unencrypted copy: the converter never needs the document password.
     const bytes = await readDocument('toOffice', (doc) => doc.saveWithoutSecurity());
     if (!bytes || !source.isCurrent()) return false;
-    // Loaded on first use: the converter and its worker stay out of the editor's first download.
-    const { pdfToOffice } = await import('@/engine/convert/office');
+    // Loaded on first use: the converter and its worker, and the OCR language map, stay out of
+    // the editor's first download.
+    const [{ pdfToOffice }, { ocrLanguagesFor }] = await Promise.all([
+      import('@/engine/convert/office'),
+      import('@gladoffice/i18n/ocr-languages'),
+    ]);
     if (!source.isCurrent()) return false;
     const result = await withCancellableBusy('toOffice', (options) =>
       pdfToOffice(bytes, target, {
@@ -115,7 +118,7 @@ export const convertActions = {
           options.onProgress?.(page, total);
           dest.onProgress?.(page, total);
         },
-        ocrLangs: officeOcrLanguages(i18n.language),
+        ocrLangs: ocrLanguagesFor(i18n.language),
       }),
     );
     if (!result || !source.isCurrent()) return false;
@@ -135,6 +138,10 @@ export const convertActions = {
     quality?: number;
     deliver?: Deliver;
     onProgress?: ExportProgress;
+    /** every page in one zip `<name>-<zipSuffix>.zip`, even one page (conversions.md 10.7) */
+    zipSuffix?: string;
+    /** JPEG or nothing: no PNG when the browser cannot encode JPEG */
+    requireJpeg?: boolean;
   }): Promise<boolean> {
     const source = captureCopySource();
     if (!source) return false;
@@ -150,6 +157,8 @@ export const convertActions = {
           let bytes: Uint8Array | null = null;
           if (opts.format === 'jpeg')
             bytes = await encodeJpegInBrowser(rgba, p.width, p.height, opts.quality ?? 90);
+          if (!bytes && opts.requireJpeg)
+            throw new Error('This browser cannot encode JPEG pictures.');
           const ext = bytes ? 'jpg' : 'png';
           if (!bytes) bytes = await encodeRgbaAsPng({ rgba, width: p.width, height: p.height });
           out[`${source.name}-${p.pageIndex + 1}.${ext}`] = bytes;
@@ -164,14 +173,15 @@ export const convertActions = {
     if (!files || !source.isCurrent()) return false;
     const deliver = opts.deliver ?? saveAs;
     const names = Object.keys(files);
-    if (names.length === 1) {
+    if (names.length === 1 && !opts.zipSuffix) {
       const name = names[0]!;
       const ext = name.split('.').pop()!;
       return (await deliver(name, files[name]!, [{ name: ext.toUpperCase(), extensions: [ext] }]))
         .ok;
     }
     const zip = zipSync(files, { level: 0 });
-    return (await deliver(`${source.name}-images.zip`, zip, [ZIP_FILTER])).ok;
+    return (await deliver(`${source.name}-${opts.zipSuffix ?? 'images'}.zip`, zip, [ZIP_FILTER]))
+      .ok;
   },
 
   async text(pages?: number[]): Promise<string | null> {

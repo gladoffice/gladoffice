@@ -1,0 +1,71 @@
+{
+  "title": "Ubah RTF ke PDF gratis, Rich Text ke PDF di browser | GladOffice",
+  "description": "Buat PDF dari Rich Text Format milik WordPad, TextEdit, atau alat laporan. Berjalan di browser, mempertahankan font dan tabel, tanpa unggahan.",
+  "h1": "Ubah RTF ke PDF",
+  "lead": "Jadikan Rich Text Format sebagai PDF dengan halaman tetap. RTF dibaca dan PDF ditulis di dalam browser Anda.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah RTF ke PDF",
+    "text": "RTF sering berasal dari WordPad, TextEdit, atau program yang mengekspor surat, faktur, dan laporan. Setiap program menampilkan RTF sedikit berbeda, dan ponsel sering tidak bisa membukanya. PDF terlihat sama di mana saja dan siap dikirim atau dicetak."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas .rtf",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih File › Buka…, atau jatuhkan berkas `.rtf` ke jendela. Berkas terbuka melalui konverter dokumen, yang mengunduh sekitar 35 MB pada kali pertama."
+    },
+    {
+      "title": "Periksa halaman",
+      "text": "Pada tab Tata Letak, periksa **Ukuran**, **Margin**, dan **Orientasi**, agar PDF memakai kertas yang Anda inginkan, seperti A4 atau Letter."
+    },
+    {
+      "title": "Ekspor PDF",
+      "text": "Pilih File › Ekspor PDF lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Font, ukuran, huruf tebal, miring, warna, dan spasi paragraf, sesuai hasil baca LibreOffice dari RTF."
+    },
+    {
+      "text": "Tabel dan gambar, ditempatkan seperti pada pratinjau halaman."
+    },
+    {
+      "text": "Teks asli yang bisa dipilih, dengan setiap font ditanam sekali dan dibatasi pada karakter yang dipakai."
+    },
+    {
+      "text": "Tautan web dan surel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pemisah baris dan halaman ditentukan aplikasi Dokumen, sehingga bisa berbeda dari program yang menulis RTF."
+    },
+    {
+      "text": "Objek OLE tertanam dalam RTF mungkin muncul sebagai gambar atau tidak sama sekali."
+    },
+    {
+      "text": "Font yang tidak ada di perangkat Anda digambar dengan font serupa, dan aplikasi menyebutkannya setelah ekspor."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara lain",
+      "paragraphs": [
+        "Untuk menggabungkan beberapa RTF, atau RTF dengan PDF dan gambar, pakai [aplikasi PDF](apps/pdf) dan Beranda › Gabung file. Untuk juga menyimpan salinan yang bisa diedit dalam format Word, lihat [RTF ke DOCX](convert/rtf-to-docx)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-docx",
+    "formats/rtf"
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengedit teks sebelum membuat PDF?",
+      "a": "Ya. RTF terbuka sebagai dokumen yang bisa diedit. Ekspor PDF memakai keadaan saat ini; Simpan menulis RTF kembali jika ingin mempertahankan edit di sana juga."
+    }
+  ]
+}

@@ -56,6 +56,7 @@ test('rejects pictures and font files in new commits, not the ones that stay', (
     'packages/artboard/fonts/b.woff2',
     'packages/model-library/files/models/kenney-a.glb',
     'packages/model-library/catalogue.json',
+    'apps/svg/library/index.json',
     'docs/shot.jpg',
   ])
   const result = check('--base', base)
@@ -65,6 +66,7 @@ test('rejects pictures and font files in new commits, not the ones that stay', (
     .filter((line) => line.startsWith('  '))
     .map((line) => line.trim().split(':')[0])
   assert.deepEqual(named, [
+    'apps/svg/library/index.json',
     'docs/shot.jpg',
     'packages/artboard/fonts/b.woff2',
     'packages/fonts/hosted/inter/a.woff2',

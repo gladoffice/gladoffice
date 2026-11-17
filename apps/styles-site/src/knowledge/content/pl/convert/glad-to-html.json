@@ -1,0 +1,92 @@
+{
+  "title": "Eksport projektu witryny GladOffice do HTML i CSS | GladOffice",
+  "description": "Eksportuj projekt .glad witryny lub aplikacji jako folder HTML, CSS, czcionek i obrazów albo pojedynczy HTML. Responsywny, układ bez JavaScript. Za darmo.",
+  "h1": "Eksport projektu witryny jako HTML",
+  "lead": "Zamień witrynę lub aplikację zaprojektowaną w GladOffice na prawdziwy HTML i CSS do umieszczenia na dowolnym hostingu.",
+  "app": "site",
+  "why": {
+    "h2": "Po co eksportować projekt jako HTML",
+    "text": "Hosting udostępnia HTML, nie pliki projektów. Eksport daje działającą witrynę, stronę docelową lub klikalny prototyp, który każdy otworzy w przeglądarce."
+  },
+  "steps": [
+    {
+      "title": "Otwórz projekt",
+      "text": "Naciśnij **Otwórz Witrynę i aplikację** na tej stronie, wybierz Plik › Otwórz… i wskaż `.glad`. Sprawdź inne szerokości przełącznikiem Komputer, Tablet i Telefon na górnym pasku."
+    },
+    {
+      "title": "Wybierz HTML",
+      "text": "Naciśnij **Eksportuj** i wybierz **HTML**. Wybierz **Folder witryny (.zip)**, domyślny dla witryn i aplikacji, lub **Pojedynczy plik HTML**."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Naciśnij **Eksportuj** i wybierz miejsce zapisu. Wypakuj ZIP i otwórz `index.html`, aby zobaczyć witrynę."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda strona z działającymi względnymi linkami między stronami."
+    },
+    {
+      "text": "Strony z układem automatycznym dopasowują się przez flexbox i zapytania o media do szerokości tabletu i telefonu."
+    },
+    {
+      "text": "Czcionki, obrazy i klipy skopiowane do folderu z zachowaniem licencji."
+    },
+    {
+      "text": "Efekty pojawiania przy przewijaniu, najechaniu i animacje oraz jasne i ciemne kolory."
+    },
+    {
+      "text": "Kontrolki formularzy jako prawdziwe pola HTML z etykietami, działające bez JavaScript."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Strony bez układu automatycznego skalują się do okna przez CSS, zamiast zmieniać układ. **Włącz responsywność strony** najpierw je konwertuje."
+    },
+    {
+      "text": "**Dokładny układ** eksportuje każdą stronę piksel w piksel zamiast responsywnie."
+    },
+    {
+      "text": "Formularze nie mają wysyłania ani walidacji; podłączasz je sam."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zawartość folderu witryny",
+      "paragraphs": [
+        "`index.html` i HTML dla każdej pozostałej strony, `css/site.css` ze wspólnymi stylami i arkusz na stronę, `js/site.js` dla ruchu, `tokens.css` z kolorami i czcionkami projektu oraz `fonts/` i `assets/` tylko z używanymi plikami. README opisuje strony, teksty, linki, kolory i czcionki dla programisty lub agenta AI rozwijającego projekt."
+      ]
+    },
+    {
+      "h2": "Semantyczny kod z własnym AI",
+      "paragraphs": [
+        "Po dodaniu dostawcy AI eksport HTML ma opcję **Generuj kod semantyczny**. Wysyła opis projektu i obraz pierwszej strony do dostawcy oraz otwiera wygenerowany HTML na nowej karcie Kod i tekst. Bez klucza przycisk nie jest widoczny."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy układ używa JavaScript?",
+      "a": "Nie. Rozmiar i skala każdej strony to czysty CSS od pierwszego rysowania. Skrypt tylko odtwarza ruch i odczytuje skalę."
+    },
+    {
+      "q": "Jaki język deklaruje strona?",
+      "a": "Język tekstu projektu, wykrywany bez AI, aby czytniki ekranu i wyszukiwarki czytały poprawnie."
+    },
+    {
+      "q": "Czy mogę eksportować projekt niebędący witryną?",
+      "a": "Tak. Plakaty, prezentacje i inne projekty też eksportują HTML, domyślnie jako pojedynczy plik."
+    },
+    {
+      "q": "Czy osadzone filmy i mapy działają w eksporcie?",
+      "a": "Tak. W wyeksportowanej witrynie pobierają się z własnych witryn, jak osadzona treść w internecie. W edytorze wczytują się dopiero po naciśnięciu Podgląd."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

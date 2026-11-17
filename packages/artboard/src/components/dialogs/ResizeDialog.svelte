@@ -9,7 +9,7 @@
   import { resizedCopy } from '../../utils/resize'
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import Segmented from '../ui/Segmented.svelte'

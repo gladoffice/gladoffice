@@ -1,0 +1,69 @@
+{
+  "title": "Đổi CSV sang JSON miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển CSV thành danh sách bản ghi JSON, khóa từ hàng tiêu đề. Gán kiểu cho số, giữ số 0 đầu. Miễn phí trên thiết bị, không tải lên, không cần tài khoản.",
+  "h1": "Đổi CSV sang JSON",
+  "lead": "Chuyển CSV thành mảng JSON, mỗi hàng một đối tượng, khóa lấy từ hàng tiêu đề.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao đổi CSV sang JSON",
+    "text": "Ứng dụng web, API và mã JavaScript đọc trực tiếp JSON, còn CSV cần bộ phân tích và không có kiểu dữ liệu: mọi ô là văn bản. Trong JSON, mỗi hàng thành đối tượng có trường mang tên, số giữ kiểu số."
+  },
+  "steps": [
+    {
+      "title": "Mở CSV",
+      "text": "Bấm **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.csv` vào cửa sổ. CSV mở trong ứng dụng Bảng tính, tự nhận diện dấu phân tách và bộ ký tự."
+    },
+    {
+      "title": "Lưu dưới dạng JSON",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **JSON (.json)** trong danh sách **Loại tệp**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "JSON được ghi thành tệp mới; thẻ vẫn ở CSV."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mỗi hàng một đối tượng, hàng tiêu đề làm khóa theo thứ tự cột."
+    },
+    {
+      "text": "Số dưới dạng số JSON."
+    },
+    {
+      "text": "Mã có số 0 đầu như `007` và số nguyên dài hơn 15 chữ số được giữ dạng văn bản để không thay đổi."
+    },
+    {
+      "text": "Dấu phẩy, dấu nháy và xuống dòng trong trường có dấu nháy."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ô trống bị bỏ khỏi đối tượng nên các hàng có thể có khóa khác nhau. Hàng trống thành đối tượng rỗng `{}`."
+    },
+    {
+      "text": "Tiêu đề trống được đặt theo chữ cột (`C`), tiêu đề lặp được đánh số (`Name 2`)."
+    },
+    {
+      "text": "JSON thụt lề hai dấu cách, ghi UTF-8 không có dấu thứ tự byte."
+    },
+    {
+      "text": "Trang tính có JSON vượt 64 triệu ký tự không được lưu; ứng dụng báo trang tính quá lớn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cách khác: Mã và văn bản",
+      "paragraphs": [
+        "Bạn cũng có thể chuyển trực tiếp văn bản. Chọn Tệp › Mở bằng › Mã và văn bản, rồi Tệp › Lưu dưới dạng… và **JSON (.json)**. Mã và văn bản còn cung cấp YAML và XML.",
+        "Kết quả khác đôi chút. Mã và văn bản ghi ô trống thành `null` thay vì bỏ, đọc `true` và `false` thành giá trị boolean JSON. Ứng dụng cần dấu phẩy phân tách và đọc mọi ô giống số thành số, nên mã dài từ 16 chữ số mất các chữ số cuối. Cả hai ứng dụng đều giữ mã có số 0 đầu dưới dạng văn bản."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-json",
+    "formats/csv",
+    "formats/json"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "title": "PowerPoint na podklady Word zdarma, bez nahrávání | GladOffice",
+  "description": "Exportujte PPTX jako dokument Word s obrázkem každého snímku vedle poznámek lektora. Zdarma v prohlížeči, bez nahrávání. Co podklady obsahují a co ne.",
+  "h1": "Převést PPTX na podklady Word",
+  "lead": "Vytvořte dokument Word z prezentace: tabulku s každým snímkem jako obrázkem a poznámkami lektora vedle něj.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převést PowerPoint do Wordu",
+    "text": "Podklady umožní publiku sledovat přednášku a zapisovat si poznámky; soubor Word se snadno tiskne, komentuje a posílá. Přednášející je také používají ke zkoušce s poznámkami vedle jednotlivých snímků."
+  },
+  "steps": [
+    {
+      "title": "Otevřete prezentaci",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte soubor `.pptx`, nebo ho přetáhněte do okna."
+    },
+    {
+      "title": "Vyberte Podklady pro posluchače (Word)",
+      "text": "Zvolte Soubor › Exportovat návrh nebo stiskněte **Exportovat** vpravo nahoře a vyberte **Podklady pro posluchače (Word)**."
+    },
+    {
+      "title": "Exportujte",
+      "text": "Stiskněte **Exportovat** a vyberte, kam uložit `<name>-handouts.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každý snímek v původním pořadí jako jeden řádek dvousloupcové tabulky s tenkými šedými okraji."
+    },
+    {
+      "text": "V levém sloupci číslo snímku („Snímek 3“) nad obrázkem snímku širokým 960 pixelů a zobrazeným na šířku tří palců."
+    },
+    {
+      "text": "V pravém sloupci poznámky řečníka k danému snímku, jeden odstavec na řádek."
+    },
+    {
+      "text": "Název prezentace jako nadpis nahoře."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Snímky jsou obrázky. Jejich text nelze ve Wordu upravovat, hledat ani kopírovat."
+    },
+    {
+      "text": "Poznámky lektora se přenesou jako prostý text bez tučného písma, seznamů nebo dalšího formátování."
+    },
+    {
+      "text": "Skryté snímky se zahrnou. Animace a video se zobrazí jako nehybný obrázek."
+    },
+    {
+      "text": "Exportuje se celá prezentace: nelze vybrat rozsah snímků ani více snímků na řádek."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Podklady, nebo upravitelný text",
+      "paragraphs": [
+        "Tento export vytváří stejný druh podkladů jako „Vytvořit podklady v aplikaci Microsoft Word“ v PowerPointu: obrázky snímků, ne upravitelný text snímků. Pro soubor, který lidé mohou měnit, exportujte prezentaci jako [PDF](convert/pptx-to-pdf) a převeďte PDF do Wordu v [aplikaci PDF](apps/pdf), nebo ponechte text přímo v prezentaci.",
+        "Chcete-li místo toho vytisknout podklady s více snímky na listu, použijte Soubor › Tisk… a vyberte Podklady s 1, 2, 3, 4, 6 nebo 9 snímky na list."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Co když snímek nemá poznámky?",
+      "a": "Jeho řádek dál obsahuje obrázek snímku a buňka poznámek zůstane prázdná, takže na výtisku bude místo pro ruční psaní."
+    },
+    {
+      "q": "Proč se export ptá na písma?",
+      "a": "Obrázky snímků se vykreslují pomocí písem prezentace. Pokud některá nelze stáhnout, aplikace se zeptá, zda to zkusit později nebo exportovat s náhradními písmy."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-png",
+    "convert/pdf-to-docx",
+    "formats/pptx",
+    "formats/docx",
+    "apps/slides"
+  ]
+}

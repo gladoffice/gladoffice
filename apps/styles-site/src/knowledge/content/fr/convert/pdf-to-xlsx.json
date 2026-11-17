@@ -1,0 +1,73 @@
+{
+  "title": "Convertir PDF en Excel gratuitement, sans envoi | GladOffice",
+  "description": "Transformez les tableaux PDF en cellules Excel sur votre appareil. Nombres, pourcentages et montants deviennent numériques. Gratuit, sans envoi.",
+  "h1": "Convertir PDF en Excel",
+  "lead": "Extrayez les tableaux d’un PDF dans un classeur `.xlsx` à trier et utiliser pour vos calculs.",
+  "app": "pdf",
+  "why": {
+    "h2": "Pourquoi convertir PDF en Excel",
+    "text": "Relevés bancaires, tarifs et rapports arrivent souvent en PDF. Recopier leurs tableaux est lent et source d’erreurs. Un tableur permet de trier, filtrer et additionner les nombres."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre PDF",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir un PDF** ou déposez le `.pdf` dans la fenêtre."
+    },
+    {
+      "title": "Convertissez en Excel",
+      "text": "Choisissez Convertir › Vers Excel. La page en cours de conversion s’affiche et vous pouvez annuler."
+    },
+    {
+      "title": "Enregistrez le classeur",
+      "text": "Choisissez l’emplacement de `<name>.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les tableaux deviennent des grilles de cellules avec fusions, bordures et remplissages."
+    },
+    {
+      "text": "Nombres, pourcentages et montants avec symbole monétaire deviennent des nombres avec un format adapté, utilisables dans les formules."
+    },
+    {
+      "text": "Codes avec zéros initiaux, numéros de téléphone et dates restent du texte, exactement comme imprimés."
+    },
+    {
+      "text": "Le texte hors tableaux, en colonne A dans l’ordre des pages."
+    },
+    {
+      "text": "Les en-têtes et pieds de page répétés, comme en-têtes et pieds d’impression de chaque feuille."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chaque page devient une feuille, nommée Page 1, Page 2, etc."
+    },
+    {
+      "text": "Un relevé dont le tableau continue sur plusieurs pages avec les mêmes colonnes va sur une seule feuille, sans répétition des en-têtes."
+    },
+    {
+      "text": "Les pages numérisées ne sont pas reconnues : elles reçoivent une note d’une ligne au lieu de cellules. Lancez d’abord Convertir › Reconnaître le texte."
+    },
+    {
+      "text": "Images, graphiques et dessins sont omis, et les totaux sont de simples nombres, pas des formules."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Détection des tableaux",
+      "paragraphs": [
+        "Un PDF n’a pas de tableaux, seulement du texte et des lignes positionnés. Le convertisseur repère les tableaux grâce aux bordures dessinées ou à l’alignement du texte en colonnes. Il préfère manquer un tableau que découper du texte ordinaire en cellules : un tableau peu aligné peut donc rester en lignes de texte en colonne A.",
+        "Si le PDF ne contient aucun tableau, le classeur place son texte en colonne A."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

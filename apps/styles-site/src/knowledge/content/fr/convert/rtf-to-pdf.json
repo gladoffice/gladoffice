@@ -1,0 +1,71 @@
+{
+  "title": "Convertir RTF en PDF gratuit dans le navigateur | GladOffice",
+  "description": "Créez un PDF à partir d’un RTF de WordPad, TextEdit ou d’un outil de rapports. Dans votre navigateur, avec polices et tableaux conservés, sans envoi.",
+  "h1": "Convertir RTF en PDF",
+  "lead": "Transformez un fichier Rich Text Format en PDF aux pages fixes. Le RTF est lu et le PDF écrit dans votre navigateur.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir RTF en PDF",
+    "text": "Les RTF proviennent souvent de WordPad, TextEdit ou de programmes qui exportent lettres, factures et rapports. Chaque programme affiche le RTF un peu différemment, et les téléphones ne peuvent souvent pas l’ouvrir. Un PDF a le même aspect partout et est prêt à être envoyé ou imprimé."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier .rtf",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.rtf` dans la fenêtre. Il s’ouvre via le convertisseur de documents, qui télécharge environ 35 Mo la première fois."
+    },
+    {
+      "title": "Vérifiez la page",
+      "text": "Dans l’onglet Disposition, vérifiez **Taille**, **Marges** et **Orientation** pour que le PDF utilise le papier souhaité, comme A4 ou Lettre US."
+    },
+    {
+      "title": "Exportez le PDF",
+      "text": "Choisissez Fichier › Exporter en PDF et sélectionnez où l’enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les polices, tailles, gras, italique, couleurs et espacements des paragraphes, tels que LibreOffice les lit dans le RTF."
+    },
+    {
+      "text": "Les tableaux et images, placés comme dans l’aperçu de la page."
+    },
+    {
+      "text": "Du vrai texte sélectionnable, avec chaque police incorporée une seule fois et limitée aux caractères utilisés."
+    },
+    {
+      "text": "Les liens web et de messagerie."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les sauts de ligne et de page sont déterminés par l’application Document et peuvent donc différer de ceux du programme qui a créé le RTF."
+    },
+    {
+      "text": "Les objets OLE intégrés au RTF peuvent apparaître sous forme d’image ou pas du tout."
+    },
+    {
+      "text": "Les polices absentes de votre appareil sont remplacées par une police similaire, et l’application les signale après l’export."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Autres méthodes",
+      "paragraphs": [
+        "Pour combiner plusieurs RTF, ou des RTF avec des PDF et images, utilisez [l’application PDF](apps/pdf) et Accueil › Combiner. Pour garder aussi une copie modifiable au format Word, voir [RTF en DOCX](convert/rtf-to-docx)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-docx",
+    "formats/rtf"
+  ],
+  "faq": [
+    {
+      "q": "Puis-je modifier le texte avant de créer le PDF ?",
+      "a": "Oui. Le RTF s’ouvre comme document modifiable. Exporter en PDF utilise l’état actuel ; Enregistrer réécrit le RTF si vous voulez aussi y conserver les modifications."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "HEIC gratis naar PNG omzetten, zonder upload | GladOffice",
+  "description": "Zet iPhone-HEIC-foto's op je apparaat om naar verliesvrije PNG. Gratis, zonder upload of account. Oriëntatie toegepast, locatiegegevens weggelaten.",
+  "h1": "HEIC naar PNG omzetten",
+  "lead": "Maak van iPhone-HEIC-foto's PNG-bestanden zonder verder kwaliteitsverlies.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom HEIC naar PNG omzetten",
+    "text": "Veel websites, Windows-programma's en oudere apps accepteren geen HEIC. PNG opent bijna overal en is verliesvrij, dus de afbeelding verliest niets extra als je haar opslaat, bewerkt en opnieuw opslaat. Kies PNG om verder aan de foto te werken en JPG voor een klein bestand."
+  },
+  "steps": [
+    {
+      "title": "Open je foto",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies Bestand › Openen… en selecteer het `.heic`- of `.heif`-bestand. De tabbladnaam eindigt meteen op `.png`, omdat de app Afbeelding HEIC opent maar niet schrijft."
+    },
+    {
+      "title": "Sla het op",
+      "text": "Kies Bestand › Opslaan. Een in de app Afbeelding geopende HEIC wordt als PNG opgeslagen. Bestand › Opslaan als… met **PNG-afbeelding (.png)** bij **Opslaan als type** doet hetzelfde."
+    },
+    {
+      "title": "Kies de bestemming",
+      "text": "Als je browser GladOffice bestanden laat schrijven, kies je locatie en naam. Anders wordt de PNG gedownload."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke gedecodeerde pixel van de foto, zonder verder verlies: PNG is verliesvrij."
+    },
+    {
+      "text": "Draaiing en spiegeling van de foto, toegepast op de pixels, zodat de PNG rechtop staat."
+    },
+    {
+      "text": "De uitsnede die de camera in het bestand opsloeg (clean aperture)."
+    },
+    {
+      "text": "Uit tegels opgebouwde foto's, zoals iPhones ze opslaan, worden in de juiste volgorde samengevoegd."
+    },
+    {
+      "text": "De pixelafmetingen, tot 4096 pixels aan de langste zijde. Een iPhone-foto van 12 megapixels (4032 × 3024) behoudt zijn grootte."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Foto's met meer dan 4096 pixels aan de langste zijde, zoals opnamen van 48 megapixels, worden bij het openen verkleind tot 4096."
+    },
+    {
+      "text": "Kleuren blijven behouden met 8 bits per kanaal. De extra diepte van een 10-bits- of HDR-foto blijft niet behouden."
+    },
+    {
+      "text": "Alleen de primaire afbeelding van het bestand opent. Andere beelden in dezelfde HEIC, zoals een dieptekaart, worden weggelaten."
+    },
+    {
+      "text": "De fotometadata (opnamedatum, camera, locatie) worden niet gekopieerd: de PNG wordt alleen uit pixels geschreven."
+    },
+    {
+      "text": "De PNG is meestal meerdere keren groter dan de HEIC, omdat verliesvrije fotobestanden groot zijn."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welke browsers HEIC kunnen openen",
+      "paragraphs": [
+        "Safari opent HEIC zelf. Chrome en Edge op Windows en macOS decoderen het via HEVC-ondersteuning van het systeem, gelezen door de eigen HEIF-lezer van GladOffice. Firefox en de meeste Linux-browsers hebben geen HEVC-decoder. Daar opent de foto niet en meldt de app: ‘Deze browser kan geen HEIC-afbeeldingen openen. Open de afbeelding in Safari of in Chrome of Edge op Windows of macOS.’",
+        "GladOffice levert geen eigen HEVC-decoder mee en kan HEIC dus niet openen waar de browser dat niet kan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wordt een iPhone-foto een transparante PNG?",
+      "a": "Nee. Een camerafoto heeft geen transparante gebieden, dus de PNG is volledig ondoorzichtig. Je kunt vóór het opslaan delen wissen met de tools van de app Afbeelding."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/png-to-jpg",
+    "formats/heic",
+    "formats/png",
+    "apps/image"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Đổi HEIC sang PDF miễn phí trong trình duyệt | GladOffice",
+  "description": "Đưa ảnh HEIC iPhone vào một PDF trên thiết bị, mỗi ảnh một trang, vừa ảnh hoặc A4, Letter. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi HEIC sang PDF",
+  "lead": "Chuyển một hay nhiều ảnh iPhone thành một PDF, mỗi ảnh một trang, không cần đổi JPG trước.",
+  "app": "pdf",
+  "why": {
+    "h2": "Vì sao đổi HEIC sang PDF",
+    "text": "iPhone lưu ảnh HEIC mà nhiều biểu mẫu tải lên và máy Windows không nhận. Biên nhận, trang đã ký và giấy tờ định danh chụp lại thường được yêu cầu dưới dạng một PDF."
+  },
+  "steps": [
+    {
+      "title": "Mở Gộp tệp",
+      "text": "Bấm **Mở PDF** trên trang này, rồi chọn Trang đầu › Gộp tệp. Hộp Gộp các tệp thành PDF mở ra."
+    },
+    {
+      "title": "Thêm ảnh",
+      "text": "Bấm **Thêm tệp…** hoặc thả `.heic`, `.heif` vào hộp, rồi kéo hàng theo thứ tự muốn. Trong Hình ảnh, chọn **Vừa với hình ảnh**, **A4** hoặc **Letter**."
+    },
+    {
+      "title": "Tạo và lưu",
+      "text": "Bấm **Tạo PDF**. PDF mới mở ở thẻ mới; chọn Tệp › Lưu để giữ."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Độ phân giải đầy đủ** của mọi ảnh và thứ tự hàng, mỗi ảnh một trang."
+    },
+    {
+      "text": "**Ảnh gốc**: HEIC chỉ được đọc, không bao giờ bị sửa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**HEIC cần bộ giải mã trình duyệt.** GladOffice dùng bộ HEVC của trình duyệt hoặc hệ thống: Safari, Chrome hoặc Edge trên Windows, macOS. Ở nơi khác như Firefox hoặc Linux, ảnh không được thêm và hộp nêu lý do."
+    },
+    {
+      "text": "**Ảnh được lưu dạng pixel**, không phải dữ liệu nén HEIC nên PDF thường lớn hơn các HEIC."
+    },
+    {
+      "text": "Với **Vừa với hình ảnh**, mỗi trang có kích thước ảnh ở 96 pixel mỗi inch; ảnh iPhone rộng 4032 pixel tạo trang rộng 42 inch. Chọn A4 hoặc Letter để có trang dễ in."
+    }
+  ],
+  "related": [
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "convert/heic-to-png",
+    "formats/heic",
+    "formats/pdf"
+  ]
+}

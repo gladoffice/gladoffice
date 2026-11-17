@@ -1,0 +1,74 @@
+{
+  "title": "Word-DOCX gratis in TXT-Klartext (UTF-8) | GladOffice",
+  "description": "Speichern Sie Word-Text als UTF-8-.txt: eine Zeile pro Absatz, Tabellenzellen mit Tabulatoren getrennt, Löschungen ausgelassen. Im Browser.",
+  "h1": "DOCX in TXT umwandeln",
+  "lead": "Extrahieren Sie nur die Wörter aus einem Word-Dokument. Die Dokument-App schreibt eine reine UTF-8-Textdatei.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum DOCX in TXT umwandeln",
+    "text": "Klartext öffnet sich in jedem Editor und auf jedem System. Viele Formulare, Datenbanken, Skripte, Untertitelprogramme und Wortzähler erwarten ihn. Er enthält keine versteckte Formatierung oder Metadaten."
+  },
+  "steps": [
+    {
+      "title": "DOCX öffnen",
+      "text": "Klicken Sie hier auf **Dokument öffnen** und öffnen Sie Ihre `.docx` über Datei › Öffnen… oder durch Ziehen auf das Fenster."
+    },
+    {
+      "title": "Als Nur Text speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** Nur Text (.txt). Der Dialog warnt, dass nur Text und Grundstruktur erhalten bleiben."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Wählen Sie den Speicherort. Die Textdatei wird als Kopie geschrieben; der Tab bleibt beim Word-Dokument."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text jedes Absatzes, jeder Überschrift und jedes Listeneintrags, jeweils eine Zeile."
+    },
+    {
+      "text": "Tabellen mit einer Textzeile pro Tabellenzeile und Tabulatoren zwischen den Zellen, zum Einfügen in eine Tabellenkalkulation."
+    },
+    {
+      "text": "Zeilenumbrüche innerhalb eines Absatzes."
+    },
+    {
+      "text": "Alle Schriften und Sprachen, als UTF-8 codiert."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Formatierung, Bilder sowie Kopf- und Fußzeilen entfallen vollständig."
+    },
+    {
+      "text": "Nachverfolgte Löschungen entfallen; der Text liest sich wie nach Annahme aller Änderungen."
+    },
+    {
+      "text": "Aufzählungszeichen und Listennummern werden nicht als Zeichen geschrieben."
+    },
+    {
+      "text": "Zeilen enden mit LF, dem Zeilenende von Linux und macOS. Der Editor aktueller Windows-Versionen liest es."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Text mit etwas Struktur",
+      "paragraphs": [
+        "Wenn Überschriften, Listen und Links als lesbare Markierungen bleiben sollen, speichern Sie stattdessen als Markdown; siehe [DOCX in Markdown](convert/docx-to-md). Für eine einfache Datei mit Schriften und Fettdruck siehe [DOCX in RTF](convert/docx-to-rtf)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Welche Codierung verwendet die TXT-Datei?",
+      "a": "UTF-8 ohne Byte-Reihenfolge-Markierung, das jede Sprache unterstützt. Öffnen Sie TXT für eine andere Codierung in [Code & Text](apps/text) und wählen Sie sie unter Mit Codierung speichern."
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/docx-to-rtf",
+    "convert/docx-to-html",
+    "formats/txt",
+    "formats/docx"
+  ]
+}

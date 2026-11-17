@@ -1,0 +1,81 @@
+{
+  "title": "JSON kostenlos in XML umwandeln, ohne Upload | GladOffice",
+  "description": "Wandeln Sie JSON im Browser in eingerücktes XML um. Kostenlos, ohne Upload. Schlüssel als Elemente, @ als Attribute, wiederholte Arrays und unzulässige Namen.",
+  "h1": "JSON in XML umwandeln",
+  "lead": "Wandeln Sie JSON-Daten in XML für Systeme, Feeds oder Importe um, die nur XML lesen. Die festen Regeln stehen unten.",
+  "app": "text",
+  "why": {
+    "h2": "Warum JSON in XML umwandeln",
+    "text": "Viele Geschäftssysteme, Office-Formate und ältere Webdienste verwenden weiterhin XML. Sie können die Daten in JSON vorbereiten und in der erwarteten Form übergeben."
+  },
+  "steps": [
+    {
+      "title": "JSON-Datei öffnen",
+      "text": "Klicken Sie hier auf **Code & Text öffnen**, wählen Sie Datei › Öffnen… und `.json`, oder ziehen Sie die Datei auf das Fenster."
+    },
+    {
+      "title": "Als XML speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und **XML (.xml)** in der Dateitypliste."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "XML wird als neue Datei geschrieben; der Tab bleibt beim JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeder Schlüssel als gleichnamiges Element, verschachtelte Objekte als verschachtelte Elemente."
+    },
+    {
+      "text": "Mit `@` beginnende Schlüssel als Attribute, `#text` als Elementtext."
+    },
+    {
+      "text": "Arrays als pro Eintrag wiederholtes Element."
+    },
+    {
+      "text": "Zahlen und Wahrheitswerte als Text."
+    },
+    {
+      "text": "Zeichen wie `&` und `<`, maskiert als `&amp;` und `&lt;`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ein Objekt mit einem Schlüssel wird zum Wurzelelement, sofern der Schlüssel keine Liste enthält. Alles andere wird in `<root>` eingeschlossen."
+    },
+    {
+      "text": "Ein Array auf oberster Ebene wird zu `<item>`-Elementen in `<root>`. Ein Array innerhalb eines Arrays wird ebenfalls in `<item>` eingeschlossen."
+    },
+    {
+      "text": "`null` wird zum leeren Element, etwa `<note/>`."
+    },
+    {
+      "text": "Typen gehen verloren: XML speichert `3`, `true` und `\"3\"` alle als Text."
+    },
+    {
+      "text": "Die Datei beginnt mit `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` und wird mit zwei Leerzeichen eingerückt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Schlüssel, die keine XML-Namen sein können",
+      "paragraphs": [
+        "XML-Element- und Attributnamen dürfen keine Leerzeichen enthalten und weder mit Ziffer, Bindestrich oder Punkt noch mit `xml` beginnen. JSON-Schlüssel wie `first name` oder `2024` können keine Elemente werden. Es wird nichts gespeichert; die Statuszeile meldet etwa `Nicht als XML gespeichert: „first name“ kann kein XML-Name sein.` Benennen Sie solche Schlüssel zuerst im JSON um."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Entspricht XML meinem Schema?",
+      "a": "Der Konverter kennt keine Schemas. Er schreibt die Elemente mit den Namen und in der Reihenfolge Ihres JSON. Strukturiere dieses daher so, wie das Schema es erwartet."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/json-to-toml",
+    "formats/json",
+    "formats/xml",
+    "apps/text"
+  ]
+}

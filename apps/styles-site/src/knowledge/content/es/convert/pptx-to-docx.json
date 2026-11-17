@@ -1,0 +1,80 @@
+{
+  "title": "Convertir PowerPoint a documentos Word gratis | GladOffice",
+  "description": "Exporta PPTX como Word con la imagen de cada diapositiva junto a sus notas del orador. Gratis, en tu navegador, sin subir archivos. Contenido y límites.",
+  "h1": "Convertir PPTX a documentos Word",
+  "lead": "Crea un documento Word desde una presentación: una tabla con cada diapositiva como imagen y sus notas del orador al lado.",
+  "app": "slides",
+  "why": {
+    "h2": "Por qué convertir PowerPoint a Word",
+    "text": "Los documentos para el público permiten seguir una charla y tomar notas; Word es fácil de imprimir, comentar o enviar. Los oradores también los usan para ensayar con las notas junto a cada diapositiva."
+  },
+  "steps": [
+    {
+      "title": "Abre tu presentación",
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el `.pptx`, o suéltalo en la ventana."
+    },
+    {
+      "title": "Elige Documentos (Word)",
+      "text": "Elige Archivo › Exportar diseño, o pulsa **Exportar** arriba a la derecha, y selecciona **Documentos (Word)**."
+    },
+    {
+      "title": "Exporta",
+      "text": "Pulsa **Exportar** y elige dónde guardar `<name>-handouts.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las diapositivas en orden, cada una como fila de una tabla de dos columnas con bordes grises finos."
+    },
+    {
+      "text": "En la columna izquierda, el número («Diapositiva 3») sobre una imagen de la diapositiva de 960 píxeles de ancho, mostrada a tres pulgadas de ancho."
+    },
+    {
+      "text": "En la derecha, las notas del orador, un párrafo por línea."
+    },
+    {
+      "text": "El nombre de la presentación como título al principio."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las diapositivas son imágenes. Su texto no puede editarse, buscarse ni copiarse en Word."
+    },
+    {
+      "text": "Las notas vienen como texto sencillo, sin negrita, listas ni otro formato."
+    },
+    {
+      "text": "Se incluyen las diapositivas ocultas. Animaciones y vídeo aparecen como imagen fija."
+    },
+    {
+      "text": "Se exporta toda la presentación: no puedes elegir un intervalo ni varias diapositivas por fila."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Documentos o texto editable",
+      "paragraphs": [
+        "Esta exportación crea el tipo de documento de «Crear documentos en Microsoft Word» de PowerPoint: imágenes de diapositivas, no su texto editable. Para un archivo modificable, exporta la presentación como [PDF](convert/pptx-to-pdf) y conviértelo a Word en [PDF](apps/pdf), o conserva el texto en la propia presentación.",
+        "Para imprimir documentos con varias diapositivas por hoja, usa Archivo › Imprimir… y elige Documentos con 1, 2, 3, 4, 6 o 9 diapositivas por hoja."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Y si una diapositiva no tiene notas?",
+      "a": "Su fila conserva la imagen y la celda de notas queda vacía, dejando espacio para escribir a mano en la impresión."
+    },
+    {
+      "q": "¿Por qué la exportación pregunta por las fuentes?",
+      "a": "Las imágenes de diapositivas se dibujan con las fuentes de la presentación. Si algunas no pueden descargarse, la aplicación pregunta si quieres reintentarlo después o exportar con fuentes alternativas."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-png",
+    "convert/pdf-to-docx",
+    "formats/pptx",
+    "formats/docx",
+    "apps/slides"
+  ]
+}

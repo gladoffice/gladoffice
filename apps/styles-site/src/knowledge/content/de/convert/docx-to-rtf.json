@@ -1,0 +1,67 @@
+{
+  "title": "Word-DOCX gratis online in RTF (Rich Text) | GladOffice",
+  "description": "Speichern Sie Word DOCX als Rich Text Format für ältere Programme, WordPad oder Systeme, die nur RTF annehmen. Im Browser, ohne Upload und Konto.",
+  "h1": "DOCX in RTF umwandeln",
+  "lead": "Speichern Sie ein Word-Dokument als Rich Text Format, das fast jede Textverarbeitung und viele ältere Systeme akzeptieren.",
+  "app": "doc",
+  "why": {
+    "h2": "Warum DOCX in RTF umwandeln",
+    "text": "Einige ältere Programme, Dokumentenverwaltungen und medizinische oder juristische Anwendungen importieren RTF, aber nicht DOCX. WordPad und TextEdit öffnen RTF; seine Klartextstruktur lässt sich von anderer Software leicht lesen."
+  },
+  "steps": [
+    {
+      "title": "Word-Datei öffnen",
+      "text": "Klicken Sie hier auf **Dokument öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.docx`-Datei auf das Fenster."
+    },
+    {
+      "title": "Als Rich Text Format speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** Rich Text Format (.rtf) und den Speicherort. Beim ersten Mal lädt der Dokumentkonverter etwa 35 MB herunter. RTF erscheint nur, wenn der Konverter in Ihrem Browser laufen kann."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text mit Schriften, Größen, Hervorhebungen, Farben, Absatzformatierung und Tabellen, wie LibreOffice ihn in RTF schreibt."
+    },
+    {
+      "text": "Bilder, als hexadezimaler Text in die Datei geschrieben."
+    },
+    {
+      "text": "Eine standardkonforme RTF-Datei, die mit `{\\rtf` beginnt und sich mit ihrem Text erneut öffnen lässt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Mit Bildern ist RTF oft um ein Vielfaches größer als DOCX, da RTF sie nicht komprimiert."
+    },
+    {
+      "text": "Neuere Word-Funktionen, die RTF nicht beschreiben kann, werden vereinfacht oder weggelassen; der Konverter listet sie noch nicht auf."
+    },
+    {
+      "text": "Eine passwortgeschützte Word-Datei wird ohne Passwort als RTF gespeichert."
+    },
+    {
+      "text": "Makros werden nicht gespeichert: RTF kann sie nicht enthalten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "RTF oder Klartext",
+      "paragraphs": [
+        "Braucht das andere Programm nur die Wörter, erzeugt [DOCX in TXT](convert/docx-to-txt) eine kleinere Datei ohne Konverter. Wählen Sie RTF, wenn Schriften, Fettdruck und Tabellen erhalten bleiben müssen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Schreibt Speichern nach der Umwandlung weiterhin RTF?",
+      "a": "Ja. Nach Speichern unter… bearbeitet der Tab die RTF-Datei; jedes Speichern schreibt sie erneut über den Konverter."
+    }
+  ],
+  "related": [
+    "convert/rtf-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-txt",
+    "formats/rtf",
+    "formats/docx"
+  ]
+}

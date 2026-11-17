@@ -1,0 +1,81 @@
+{
+  "title": "Ubah TAR.GZ, TGZ, dan GZ ke ZIP gratis | GladOffice",
+  "description": "Ubah .tar.gz, .tgz, dan .gz ke ZIP di browser. Semua berkas dan folder TAR dipertahankan beserta tanggalnya. Gratis, tanpa unggahan atau instalasi.",
+  "h1": "Ubah TAR.GZ dan GZ ke ZIP",
+  "lead": "Jadikan arsip `.tar.gz` atau `.tgz`, atau berkas `.gz` tunggal, sebagai ZIP yang terbuka di komputer apa pun.",
+  "app": "archive",
+  "why": {
+    "h2": "Mengapa mengubah TAR.GZ ke ZIP",
+    "text": "`.tar.gz` adalah cara umum berbagi kode sumber dan perangkat lunak Linux. Banyak pengguna Windows dan formulir unggahan mengharapkan ZIP."
+  },
+  "steps": [
+    {
+      "title": "Pilih berkas Anda",
+      "text": "Tekan **Buka Arsip** di halaman ini, lalu pilih berkas `.tar.gz`, `.tgz`, atau `.gz`, atau jatuhkan ke jendela GladOffice. TAR di dalamnya ditampilkan sebagai berkas dan foldernya."
+    },
+    {
+      "title": "Simpan sebagai ZIP",
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Arsip ZIP (.zip)**."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Simpan ZIP. Hanya ekstensi terakhir yang diganti, sehingga `photos.tar.gz` diberi nama `photos.tar.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Untuk `.tar.gz` atau `.tgz`: setiap berkas dan folder TAR, beserta jalur dan isinya."
+    },
+    {
+      "text": "Tanggal perubahan TAR, mulai 1980."
+    },
+    {
+      "text": "Untuk `.gz` tunggal: satu berkas di dalamnya, dengan nama yang disimpan pada header gzip, atau nama berkas tanpa `.gz`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Izin Unix, pemilik, dan tautan dalam TAR tidak dipertahankan."
+    },
+    {
+      "text": "Berkas `.gz` tunggal diberi tanggal konversi; tanggal pada header gzip tidak dipakai."
+    },
+    {
+      "text": "Setiap berkas dikompresi sendiri dengan Deflate, bukan seluruh TAR sekaligus seperti pada `.tar.gz`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "`.tar.gz` atau `.tgz` yang terurai menjadi lebih dari 2 GB ditolak: \"Arsip ini terlalu besar untuk dibuka.\""
+        },
+        {
+          "text": "Berkas `.gz` tunggal yang terurai menjadi lebih dari 500 MB ditampilkan tetapi tidak bisa diuraikan atau dikonversi."
+        },
+        {
+          "text": "`.tar.bz2` dan `.tar.xz` tidak terbuka."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": ".gz saya memuat satu berkas. Apakah perlu ZIP?",
+      "a": "Sering kali tidak. Buka `.gz` lalu tekan **Ekstrak** untuk mengambil berkasnya, atau klik dua kali untuk membukanya di aplikasinya."
+    },
+    {
+      "q": "Apakah GladOffice mengenali TAR di dalam .gz dengan nama lain?",
+      "a": "Ya. Apa pun nama berkasnya, jika data hasil uraian adalah TAR, data ditampilkan sebagai arsip beserta seluruh berkasnya."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/7z-to-zip",
+    "formats/gz",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

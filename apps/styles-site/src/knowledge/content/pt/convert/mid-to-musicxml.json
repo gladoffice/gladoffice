@@ -1,0 +1,85 @@
+{
+  "title": "Converta MIDI em MusicXML grátis no navegador | GladOffice",
+  "description": "Transforme MIDI em partitura MusicXML para MuseScore, Finale, Sibelius ou Dorico. As notas são quantizadas e cada alteração é relatada. Sem envio.",
+  "h1": "Converta MIDI em MusicXML",
+  "lead": "Transforme as notas de um MIDI em partitura escrita que programas de notação podem abrir. A conversão relata cada nota que precisou mover.",
+  "app": "music",
+  "why": {
+    "h2": "Por que converter MIDI em MusicXML",
+    "text": "Um MIDI informa quais teclas são pressionadas e quando, mas não como a música é escrita. Programas de notação importam MusicXML como partitura completa, com durações, ligaduras de prolongamento, vozes e armaduras já determinadas."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo MIDI",
+      "text": "Pressione **Abrir Música e partituras** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.mid` ou `.midi`. As notas aparecem em pautas, uma por faixa e canal."
+    },
+    {
+      "title": "Leia o relatório e ajuste",
+      "text": "O **Relatório de conversão** lista notas movidas para a grade e tudo que foi descartado, por faixa e compasso. Corrija notas na pauta ou defina a tonalidade em **Configurações da música** se o arquivo não tiver uma."
+    },
+    {
+      "title": "Exporte MusicXML",
+      "text": "Escolha Arquivo › Exportar › MusicXML…. Abra o arquivo `.musicxml` no programa de notação."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as alturas. O importador nunca muda uma altura nem adiciona uma nota."
+    },
+    {
+      "text": "Eventos de andamento, fórmula de compasso e armadura, e anacruses que o arquivo marca claramente."
+    },
+    {
+      "text": "Notas que começam e terminam juntas viram um acorde; notas sobrepostas são distribuídas em até oito vozes."
+    },
+    {
+      "text": "O pedal de sustentação como marcas Ped. e de liberação, nos instantes exatos."
+    },
+    {
+      "text": "Nomes das faixas e a velocidade de cada nota como seu volume de reprodução no MusicXML."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Cada tempo é quantizado em semicolcheias ou tercinas de semicolcheia, conforme o melhor ajuste às notas. Notas movidas por mais de uma fusa são sinalizadas no relatório."
+    },
+    {
+      "text": "As durações são escritas com os maiores valores notados, ligados através de tempos e barras de compasso quando necessário."
+    },
+    {
+      "text": "Um arquivo sem armadura é escrito em dó maior. O MusicXML exportado nomeia todas as notas de teclas pretas como sustenidos, por exemplo, lá sustenido para si bemol."
+    },
+    {
+      "text": "Bumbo, caixa e chimbal do canal de bateria são escritos como notas; outros instrumentos de bateria não são importados."
+    },
+    {
+      "text": "Claves, barras de união e direções das hastes ficam a cargo do programa de notação."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quantização: o que o app faz com tempos imprecisos",
+      "paragraphs": [
+        "Notas tocadas em um teclado raramente caem exatamente no tempo. Para cada tempo de semínima, o importador mede a distância das notas até uma grade de semicolcheias e uma de tercinas de semicolcheia e usa a que melhor se ajusta, preferindo a divisão regular em caso de empate. Depois move o início e o fim de cada nota para essa grade.",
+        "Nada mais curto que uma semicolcheia ou tercina de semicolcheia sai de uma importação MIDI. Passagens rápidas, como fusas, são agrupadas na grade, e uma nota cuja duração se reduz a zero recebe um passo da grade; ambos os casos são relatados."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que minha parte de mão esquerda mostra várias vozes?",
+      "a": "Notas que se sobrepõem sem começar e terminar juntas não podem compartilhar uma haste, então vão para vozes separadas. Tocar em legato costuma criar essas sobreposições."
+    },
+    {
+      "q": "Os instrumentos são transferidos?",
+      "a": "Cada faixa mantém o nome e o primeiro instrumento, e a parte MusicXML identifica esse instrumento. Mudanças de programa posteriores são descartadas."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-mid",
+    "convert/mid-to-pdf",
+    "convert/mid-to-abc",
+    "formats/mid",
+    "formats/musicxml"
+  ]
+}

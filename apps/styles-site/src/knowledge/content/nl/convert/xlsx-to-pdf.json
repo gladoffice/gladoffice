@@ -1,0 +1,85 @@
+{
+  "title": "Excel XLSX gratis naar PDF, selecteerbare tekst | GladOffice",
+  "description": "Exporteer Excel naar PDF in je browser. Met afdrukbereik, titels, kopteksten, Aanpassen aan pagina, doorzoekbare tekst en ingesloten lettertypen. Zonder upload.",
+  "h1": "Excel naar PDF omzetten",
+  "lead": "Zet een werkblad van een `.xlsx`-werkmap om naar een PDF zoals die zou worden afgedrukt. De tekst in de PDF is echte tekst die je kunt selecteren en doorzoeken.",
+  "app": "sheet",
+  "why": {
+    "h2": "Waarom een spreadsheet naar PDF omzetten",
+    "text": "Een PDF ziet er op elk scherm en elke printer hetzelfde uit en kan niet per ongeluk worden gewijzigd. Rapporten, facturen en prijslijsten worden meestal als PDF verstuurd, zodat de lezer geen Excel nodig heeft en de pagina's ziet zoals jij ze hebt opgemaakt."
+  },
+  "steps": [
+    {
+      "title": "Je werkmap openen",
+      "text": "Druk op **Spreadsheet openen** op deze pagina, kies vervolgens Bestand › Openen… of sleep het `.xlsx`-bestand op het venster en klik op het tabblad van het gewenste werkblad."
+    },
+    {
+      "title": "De pagina's instellen",
+      "text": "Controleer Afdrukstand, Formaat, Marges, Afdrukbereik en Aanpassen aan pagina op het tabblad Pagina-indeling. De eigen pagina-instellingen van de werkmap worden ongewijzigd gebruikt."
+    },
+    {
+      "title": "PDF exporteren",
+      "text": "Kies Bestand › PDF exporteren… en kies waar je het bestand wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het afdrukbereik, afdruktitels die op elke pagina worden herhaald, schaling en passend maken op de pagina, rasterlijnen en koppen wanneer die zijn ingesteld om af te drukken."
+    },
+    {
+      "text": "Kop- en voetteksten met hun afbeeldingen, paginanummers en aantal pagina's en afwijkende kopteksten voor de eerste en even pagina's."
+    },
+    {
+      "text": "Vullingen, randen, grafieken en afbeeldingen precies zoals getekend."
+    },
+    {
+      "text": "De kolombreedtes van Excel: lange tekst maakt een kolom nooit breder en tekst zonder terugloop loopt door in lege buurcellen, zoals op het scherm."
+    },
+    {
+      "text": "Echte tekst in de lettertypen van het werkblad, ingesloten zodat de PDF er overal hetzelfde uitziet, en doorzoekbaar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Alleen het actieve werkblad wordt geëxporteerd."
+    },
+    {
+      "text": "Er gaan maximaal 50,000 cellen in één export. Een groter werkblad heeft een kleiner Afdrukbereik nodig en de app meldt dat."
+    },
+    {
+      "text": "Elke pagina is een afbeelding van vullingen, lijnen, grafieken en afbeeldingen met de tekst eroverheen, dus het bestand is groter dan een bestand met alleen tekst en lijnen."
+    },
+    {
+      "text": "Gedraaide of verticale tekst en de tekst in grafieken blijven deel van de pagina-afbeelding en kunnen daarom niet worden geselecteerd."
+    },
+    {
+      "text": "Een lettertype dat GladOffice niet kan insluiten, wordt vervangen door een vergelijkbare variant van Liberation of Carlito en de statusmelding vermeldt het."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Hoe de pagina's worden verdeeld",
+      "paragraphs": [
+        "Rijen worden nooit over pagina's verdeeld. Kolommen die niet over de breedte op een pagina passen, gaan naar volgende pagina's, eerst naar beneden en dan opzij, zoals Excel standaard afdrukt. Elk afdrukbereik begint op een nieuwe pagina.",
+        "Stel Pagina-indeling › Aanpassen aan pagina › Breedte in op 1 pagina of wijzig Afdrukstand naar Liggend om een breed werkblad op minder pagina's te laten passen."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Hoe zet ik elk werkblad van een werkmap in één PDF?",
+      "a": "Exporteer elk werkblad via Bestand › PDF exporteren… en voeg de bestanden daarna samen met Combineren in de [PDF-app](apps/pdf). De PDF-app kan ook direct `.xlsx`-bestanden aannemen en op dezelfde manier omzetten."
+    },
+    {
+      "q": "Welk papierformaat gebruikt de PDF?",
+      "a": "Het formaat dat in de werkmap is ingesteld. Een werkmap zonder papierformaat gebruikt A4 staand op 100 %. Wijzig dit via Pagina-indeling › Formaat."
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

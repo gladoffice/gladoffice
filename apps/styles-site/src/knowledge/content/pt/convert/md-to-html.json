@@ -1,0 +1,79 @@
+{
+  "title": "Converta Markdown em HTML grátis, sem envio | GladOffice",
+  "description": "Transforme Markdown em página HTML simples e independente com títulos, listas, tabelas e links. Grátis, no navegador, sem envio nem conta.",
+  "h1": "Converta Markdown em HTML",
+  "lead": "Transforme um arquivo `.md` em uma página HTML que você pode abrir em qualquer navegador ou colar em um site. A página contém estrutura limpa, sem estilos.",
+  "app": "doc",
+  "why": {
+    "h2": "Por que converter Markdown em HTML",
+    "text": "Markdown é fácil de escrever, mas navegadores, ferramentas de e-mail e a maioria dos sistemas de conteúdo aceitam HTML. A conversão fornece os mesmos títulos, listas, links e tabelas como elementos HTML."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo Markdown",
+      "text": "Arraste o arquivo `.md` para a janela do GladOffice ou escolha Arquivo › Abrir…. Ele abre no app Código e texto, que mostra o código-fonte."
+    },
+    {
+      "title": "Mude para o app Documento",
+      "text": "Pressione **Editar como documento** na faixa acima do texto. O arquivo reabre no app Documento."
+    },
+    {
+      "title": "Salve como página web",
+      "text": "Escolha Arquivo › Salvar Como… e **Página da Web (.html)** na lista Salvar como tipo. A lista avisa que esse formato preserva apenas o texto e a estrutura básica."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "O HTML é gravado como um novo arquivo; a aba continua no seu Markdown."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Títulos, parágrafos, negrito, itálico e código em linha."
+    },
+    {
+      "text": "Listas com marcadores, numeradas e de tarefas."
+    },
+    {
+      "text": "Tabelas, citações e blocos de código."
+    },
+    {
+      "text": "Links com seus endereços."
+    }
+  ],
+  "changes": [
+    {
+      "text": "A página não tem folha de estilo. Ela aparece nas fontes padrão do navegador, pronta para seu próprio CSS."
+    },
+    {
+      "text": "O título da página é o nome do arquivo sem `.md`."
+    },
+    {
+      "text": "Os metadados iniciais do arquivo (o bloco entre linhas `---`) não são gravados."
+    },
+    {
+      "text": "O que o app Documento não consegue manter em HTML é descartado ou reduzido a texto, e um aviso após salvar lista esses itens."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Outras formas de compartilhar Markdown",
+      "paragraphs": [
+        "Para manter a aparência da prévia, imprima em PDF: no app Código e texto, escolha Arquivo › Imprimir…. Para um arquivo Word, use Arquivo › Exportar como Word ([Markdown para DOCX](convert/md-to-docx)). Para um e-book, use Arquivo › Exportar como EPUB ([Markdown para EPUB](convert/md-to-epub))."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que muda para o app Documento?",
+      "a": "O app Código e texto edita o código-fonte Markdown e não grava HTML a partir dele. O app Documento lê o Markdown como documento e salva em outros formatos, incluindo HTML."
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}

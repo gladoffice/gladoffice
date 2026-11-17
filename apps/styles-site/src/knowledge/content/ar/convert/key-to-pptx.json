@@ -1,0 +1,77 @@
+{
+  "title": "تحويل Keynote إلى PowerPoint مجانًا دون Mac | GladOffice",
+  "description": "حوّل ملفات Apple Keynote KEY إلى PowerPoint PPTX على Windows أو Linux أو Chromebook في متصفحك. دون Mac أو رفع أو حساب. خطوات وقيود.",
+  "h1": "تحويل Keynote إلى PowerPoint",
+  "lead": "افتح ملف Apple Keynote على كمبيوتر غير Mac واحفظه كعرض PowerPoint.",
+  "app": "slides",
+  "why": {
+    "h2": "لماذا تحوّل Keynote إلى PowerPoint؟",
+    "text": "يعمل Keynote على أجهزة Apple فقط وتنسيقه `.key` غير منشور. إذا أرسل لك شخص عرض Keynote وأنت تستخدم Windows أو Linux، فإن PPTX هو النسخة التي يمكنك فتحها وتحريرها وتقديمها."
+  },
+  "steps": [
+    {
+      "title": "افتح ملف Keynote",
+      "text": "اضغط **فتح العرض التقديمي** في هذه الصفحة، ثم اختر ملف › فتح… وحدّد `.key`. يقرؤه محوّل ملفات المكتب ويفتح نسخة PowerPoint باسم الملف تنتهي بـ`.pptx`."
+    },
+    {
+      "title": "افحص الشرائح",
+      "text": "تصفّح العرض. يسرد الشريط فوق الشرائح ما استورده المحرّر بصورة تقريبية."
+    },
+    {
+      "title": "احفظ كـPPTX",
+      "text": "اضغط حفظ (Ctrl+S). يسأل الحفظ الأول عن المكان ويكتب `.pptx`. لا يتغير ملف `.key` مطلقًا."
+    }
+  ],
+  "kept": [
+    {
+      "text": "ما يقرؤه استيراد Keynote في المحوّل: المحوّل LibreOffice مبني للمتصفح، وتضم وحدة العروض التقديمية فيه مرشّح Keynote."
+    },
+    {
+      "text": "ملف `.key` الأصلي، دون مساس."
+    },
+    {
+      "text": "يُحفظ كل ما تحرّره بعدها كـPowerPoint XML قياسي يفتحه Keynote وPowerPoint وImpress."
+    }
+  ],
+  "changes": [
+    {
+      "text": "تنسيق Keynote غير متاح علنًا، لذا يعتمد الاستيراد على إعادة بنائه. قارن النتيجة بالأصل إن استطعت."
+    },
+    {
+      "text": "لا يستطيع GladOffice إعادة الحفظ إلى `.key`."
+    },
+    {
+      "text": "تُرسم الخطوط الموجودة على أجهزة Apple فقط بخط مشابه، وتُذكر أسماؤها في تفاصيل الاستيراد."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "إذا كان لديك Mac",
+      "paragraphs": [
+        "يصدّر Keynote نفسه PowerPoint من ملف › تصدير إلى › PowerPoint. هذا التحويل الأكثر وفاءً للأصل، لأن Keynote يعرف تنسيقه. يفيدك GladOffice عندما لا يتوفر جهاز Apple بين يديك."
+      ]
+    },
+    {
+      "h2": "Pages وNumbers",
+      "list": [
+        {
+          "text": "لا تُفتح ملفات Apple Pages وNumbers بعدُ؛ سيأتي دعمها في إصدار Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ماذا لو لم يفتح الملف؟",
+      "a": "إذا لم يتوفر المحوّل هنا أو لم يستطع قراءة الملف، يخبرك التطبيق بذلك. يكون التصدير من Keynote على Mac هو الحل عندها."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pptx",
+    "convert/odp-to-pptx",
+    "convert/pptx-to-pdf",
+    "formats/key",
+    "formats/pptx"
+  ]
+}

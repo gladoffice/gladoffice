@@ -1,0 +1,70 @@
+{
+  "title": "Converta MP3 em OGG (Opus) grátis no navegador | GladOffice",
+  "description": "Converta MP3 em Ogg com som Opus a 160 kbit/s no dispositivo. Grátis, sem envio nem conta. Por que é Opus, não Vorbis, e o que muda.",
+  "h1": "Converta MP3 em OGG",
+  "lead": "Crie uma cópia Ogg de um MP3 para um jogo, página web ou programa que pede Ogg. O app Áudio grava Ogg Opus com o codificador do navegador.",
+  "app": "audio",
+  "why": {
+    "h2": "Por que converter MP3 em OGG",
+    "text": "Alguns motores de jogos, softwares livres e projetos web preferem Ogg por não ter taxas de licença. Ogg Opus também mantém bom som em taxas de bits menores que MP3."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo MP3",
+      "text": "Pressione **Abrir Áudio** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.mp3`."
+    },
+    {
+      "title": "Salve como Ogg Opus",
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio Ogg Opus (.ogg)** em Salvar como tipo e salve. Se não estiver na lista, o navegador não pode codificar Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A duração completa: o cabeçalho Ogg registra as amostras iniciais do codificador para os reprodutores ignorá-las."
+    },
+    {
+      "text": "Som estéreo."
+    },
+    {
+      "text": "Suas edições, mixadas de todas as faixas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O som interno é Opus, não Vorbis. Reprodutores que só conhecem Ogg Vorbis não conseguem reproduzi-lo."
+    },
+    {
+      "text": "O MP3 é decodificado e codificado novamente como Opus a 160 kbit/s: uma segunda etapa com perdas."
+    },
+    {
+      "text": "O som é reamostrado para 48 kHz, a taxa que Opus sempre usa."
+    },
+    {
+      "text": "Um MP3 mono vira Ogg Opus estéreo."
+    },
+    {
+      "text": "A etiqueta ID3 não é copiada; as etiquetas Ogg identificam apenas o codificador, GladOffice."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quais navegadores salvam Ogg Opus",
+      "paragraphs": [
+        "A codificação Opus é feita pelo codificador de áudio WebCodecs do navegador, e o app Áudio grava as páginas Ogg. O app verifica o codificador antes de listar o formato, então **Áudio Ogg Opus (.ogg)** só aparece em Salvar Como onde funciona."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "O OGG será menor que o MP3?",
+      "a": "Um pouco, se o MP3 for de 192 kbit/s; maior, se o MP3 tiver uma taxa de bits menor."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-m4a",
+    "formats/ogg",
+    "formats/opus"
+  ]
+}

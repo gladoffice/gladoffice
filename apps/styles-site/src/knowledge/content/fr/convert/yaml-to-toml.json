@@ -1,0 +1,75 @@
+{
+  "title": "Convertir YAML en TOML gratuit, sans envoi | GladOffice",
+  "description": "Transformez YAML en tables TOML dans votre navigateur. Gratuit, sans envoi. Traitement des ancres, valeurs nulles, dates, commentaires et multidocuments.",
+  "h1": "Convertir YAML en TOML",
+  "lead": "Transférez les paramètres d’un YAML vers TOML, par exemple si un outil change son format de configuration. Les dictionnaires deviennent des tables TOML.",
+  "app": "text",
+  "why": {
+    "h2": "Pourquoi convertir YAML en TOML",
+    "text": "Certains outils acceptent les deux formats, et certains projets passent de YAML à TOML car ce dernier réserve moins de surprises : l’indentation ne change pas le sens et chaque valeur a un type explicite."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier YAML",
+      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.yaml` ou `.yml`, ou déposez-le dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez en TOML",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **TOML (.toml)** dans la liste Type de fichier."
+    },
+    {
+      "title": "Choisissez où l’enregistrer",
+      "text": "Le TOML est écrit dans un nouveau fichier ; l’onglet reste sur votre YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les dictionnaires comme sections `[table]`, et les listes de dictionnaires comme `[[array of tables]]`."
+    },
+    {
+      "text": "Les chaînes, nombres, booléens et listes."
+    },
+    {
+      "text": "Les ancres et alias, résolus : chaque alias devient une copie complète de la valeur ancrée."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les commentaires sont perdus. Ajoutez-les de nouveau avec `#` dans le TOML."
+    },
+    {
+      "text": "Les clés ayant la valeur `null` ou `~` sont omises, car TOML n’a pas de valeur nulle."
+    },
+    {
+      "text": "Les dates YAML sont lues comme texte : elles deviennent donc des chaînes entre guillemets, pas des dates TOML."
+    },
+    {
+      "text": "Dans chaque table, les valeurs simples précèdent les sous-tables : les clés peuvent donc changer de place."
+    },
+    {
+      "text": "Un fichier contenant plusieurs documents séparés par `---` n’est pas converti."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Le YAML qui ne peut pas devenir TOML",
+      "paragraphs": [
+        "TOML exige une table à la racine. Un YAML ayant une liste à la racine, comme `- one` et `- two`, ne peut pas être écrit en TOML : rien n’est enregistré, et la ligne d’état affiche `Non enregistré en TOML : Le TOML nécessite un objet au niveau supérieur.`"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Que se passe-t-il si mon YAML contient une erreur ?",
+      "a": "Rien n’est écrit. La ligne d’état affiche `Non enregistré en TOML :` suivi du message de l’analyseur et de la ligne."
+    }
+  ]
+}

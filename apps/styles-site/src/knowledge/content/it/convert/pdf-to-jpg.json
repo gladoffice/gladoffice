@@ -1,0 +1,71 @@
+{
+  "title": "Converti PDF in JPG gratis, pagine in immagini | GladOffice",
+  "description": "Salva pagine PDF in JPG a 72, 150 o 300 dpi sul tuo dispositivo. Scegli tutte le pagine, una o un intervallo; più pagine in ZIP. Gratis, senza caricamenti.",
+  "h1": "Converti PDF in JPG",
+  "lead": "Trasforma pagine PDF in JPG da pubblicare, inviare in chat o inserire in una diapositiva.",
+  "app": "pdf",
+  "why": {
+    "h2": "Perché convertire PDF in JPG",
+    "text": "Un JPG si apre su ogni telefono, sito e social network, mentre molti non visualizzano PDF. I JPG sono anche piccoli, utile per inviare una pagina per messaggio o email."
+  },
+  "steps": [
+    {
+      "title": "Apri il PDF",
+      "text": "Premi **Apri PDF** su questa pagina, poi scegli **Apri PDF** oppure trascina il file `.pdf` nella finestra."
+    },
+    {
+      "title": "Scegli Converti › In immagini",
+      "text": "Si apre la finestra Converti in immagini."
+    },
+    {
+      "title": "Scegli JPEG, risoluzione e pagine",
+      "text": "Scegli **JPEG**, poi 72, 150 o 300 dpi. In Pagine scegli Tutte, Pagina corrente, Selezionate o un Intervallo come `1-3, 5`."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta** e scegli dove salvare. Una pagina si salva come `<name>-<page>.jpg`; più pagine come unico ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tutto ciò che vedi sulla pagina: testo, immagini, disegni, commenti, timbri e campi modulo compilati."
+    },
+    {
+      "text": "Le proporzioni della pagina. A 150 dpi una pagina A4 diventa circa 1240 × 1754 pixel."
+    },
+    {
+      "text": "Il PDF, che non viene modificato."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il testo diventa pixel: non puoi più selezionarlo, cercarlo o modificarlo nell'immagine."
+    },
+    {
+      "text": "JPEG usa compressione con perdita. Le pagine si salvano con qualità 90, che può lasciare una lieve sfocatura attorno al testo piccolo. Scegli PNG per testo nitido."
+    },
+    {
+      "text": "Collegamenti e segnalibri non funzionano in un'immagine."
+    },
+    {
+      "text": "Le pagine sono disegnate su bianco, perché JPEG non ha trasparenza."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quale risoluzione scegliere",
+      "paragraphs": [
+        "**72 dpi** produce file piccoli per anteprime o miniature. **150 dpi**, predefinito, è nitido sulla maggior parte degli schermi e adatto a chat ed email. **300 dpi** è per stampa e ingrandimento del testo piccolo; i file hanno quattro volte i pixel di 150 dpi.",
+        "Per estrarre le foto interne a un PDF alla qualità originale, usa invece Converti › Estrai immagini. Salva ogni immagine come memorizzata, con foto JPEG invariate."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-png",
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-docx",
+    "convert/jpg-to-png",
+    "formats/jpg",
+    "formats/pdf"
+  ]
+}

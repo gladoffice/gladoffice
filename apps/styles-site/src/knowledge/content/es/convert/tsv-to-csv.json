@@ -1,0 +1,63 @@
+{
+  "title": "Convertir TSV a CSV gratis, tabulaciones a comas | GladOffice",
+  "description": "Convierte archivos con tabulaciones a CSV con comas en tu navegador. Campos con comas entre comillas correctas y salida UTF-8. Gratis y sin cuenta.",
+  "h1": "Convertir TSV a CSV",
+  "lead": "Cambia las tabulaciones entre campos por comas, con las comillas necesarias para CSV.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir TSV a CSV",
+    "text": "Muchos formularios de importación solo aceptan `.csv`. Sustituir tabulaciones por comas a mano rompe cualquier campo que ya tenga comas, como una dirección o un número con separadores de millares. Una conversión real pone esos campos entre comillas."
+  },
+  "steps": [
+    {
+      "title": "Abre el TSV",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el `.tsv` en la ventana. Un `.tsv` siempre se abre con tabulación como delimitador."
+    },
+    {
+      "title": "Exporta CSV",
+      "text": "Elige Archivo › Exportar CSV… y selecciona dónde guardar `<name>.csv`. El `.tsv` sigue abierto y sin cambios."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las filas y campos, en el mismo orden."
+    },
+    {
+      "text": "Los campos con comas, comillas o saltos de línea, ahora entre comillas para seguir siendo un campo."
+    },
+    {
+      "text": "Ceros iniciales e identificadores largos, que se leyeron como texto."
+    },
+    {
+      "text": "Cualquier codificación: TSV se lee en la suya y CSV se escribe como UTF-8 con marca de orden de bytes."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Las tabulaciones entre campos pasan a comas."
+    },
+    {
+      "text": "Las filas terminan con finales de línea Windows (CRLF), sea cual sea el TSV."
+    },
+    {
+      "text": "Los valores se escriben como los muestra la hoja: una columna a la que apliques formato, por ejemplo moneda, se exporta así."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mi archivo es .txt separado por tabulaciones. ¿Cómo lo convierto?",
+      "a": "Cambia su extensión a `.tsv` y ábrelo. Un `.txt` se abre en [Código y texto](apps/text) como texto sencillo, no como tabla."
+    },
+    {
+      "q": "¿Puedo limpiar los datos antes de convertir?",
+      "a": "Sí. El archivo es una hoja normal: ordena, filtra, usa Quitar duplicados o edita celdas y exporta. Guardar sobre el propio `.tsv` vuelve a escribir TSV."
+    }
+  ],
+  "related": [
+    "convert/csv-to-tsv",
+    "convert/tsv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/csv"
+  ]
+}

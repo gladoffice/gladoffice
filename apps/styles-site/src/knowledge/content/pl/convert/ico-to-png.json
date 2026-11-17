@@ -1,0 +1,56 @@
+{
+  "title": "ICO na PNG za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj ikonę Windows lub favicon ICO na PNG z przezroczystością na swoim urządzeniu. Za darmo, bez wysyłania i konta. Rozmiar, kroki i odpowiedzi.",
+  "h1": "Konwersja ICO na PNG",
+  "lead": "Uzyskaj PNG z ikony Windows lub favicon witryny. Aplikacja Obraz otwiera `.ico` i zapisuje PNG z przezroczystością.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować ICO na PNG",
+    "text": "ICO zawiera jeden lub więcej małych obrazów ikony dla Windows lub favicon witryny. Większość programów obrazów, edytorów dokumentów i witryn przyjmuje PNG, więc do ponownego użycia ikony w dokumencie lub projekcie potrzebujesz PNG."
+  },
+  "steps": [
+    {
+      "title": "Otwórz ikonę",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, wybierz Plik › Otwórz… i wskaż `.ico`."
+    },
+    {
+      "title": "Zapisz",
+      "text": "Wybierz Plik › Zapisz jako…, **Obraz PNG (.png)** w polu **Zapisz jako typ** i miejsce zapisu. Zwykłe Plik › Zapisz ponownie zapisałoby ICO."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Przezroczystość: przezroczyste obszary wokół ikony pozostają takie same."
+    },
+    {
+      "text": "Piksele obrazu ikony otwartego przez przeglądarkę, bez strat."
+    },
+    {
+      "text": "Rozmiar pikselowy: PNG jest tak duży jak ten obraz w ikonie, bez powiększenia."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG zawiera jeden obraz. ICO z kilkoma rozmiarami, np. 16, 32 i 256 pikseli, daje tylko obraz wybrany do dekodowania przez przeglądarkę."
+    },
+    {
+      "text": "Aby później odtworzyć ICO, Zapisz jako **Ikona systemu Windows (.ico)** zapisuje obraz w 16, 32, 48 i 256 px; mała ikona jest powiększana dla większych rozmiarów."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Małe ikony",
+      "paragraphs": [
+        "Wiele favicon ma tylko 16 lub 32 piksele szerokości, a PNG zachowuje rozmiar, zbyt mały do druku i dużych przycisków. Obraz › Rozmiar obrazu… może powiększyć, ale piksele wyglądają miękko lub blokowo; większa ikona źródłowa daje lepszy wynik."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/svg-to-png",
+    "convert/gif-to-png",
+    "formats/ico",
+    "formats/png",
+    "convert/png-to-ico"
+  ]
+}

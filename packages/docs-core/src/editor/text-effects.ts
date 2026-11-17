@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { TextEffect, TextGlow } from '@gladoffice/docx-engine'
-import { hexColor } from './text-color'
+import { hexAlphaCss, hexColor } from './text-color'
 
 const TEXT_EFFECTS: ReadonlySet<string> = new Set(['outline', 'emboss', 'imprint', 'shadow'])
 
@@ -27,16 +27,9 @@ export function textEffectDecls(effect: TextEffect): string[] {
   }
 }
 
-function cssColor(hex: string, alpha: number | undefined): string {
-  const n = parseInt(hex, 16)
-  return alpha !== undefined && alpha < 1
-    ? `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`
-    : `#${hex}`
-}
-
 /** two blur layers: one Gaussian alone fades far below Word's dense halo */
 export function glowDecl(glow: TextGlow): string {
-  const c = cssColor(glow.color, glow.alpha)
+  const c = hexAlphaCss(glow.color, glow.alpha)
   return `text-shadow:0 0 ${glow.radiusPt / 2}pt ${c},0 0 ${glow.radiusPt}pt ${c}`
 }
 

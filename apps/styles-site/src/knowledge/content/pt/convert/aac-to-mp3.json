@@ -1,0 +1,68 @@
+{
+  "title": "Converta AAC em MP3 grátis no navegador, sem envio | GladOffice",
+  "description": "Converta um fluxo bruto .aac em MP3 no seu dispositivo, estéreo a 192 kbit/s. Grátis, sem envio nem conta. O que muda e respostas.",
+  "h1": "Converta AAC em MP3",
+  "lead": "Transforme um `.aac` avulso de gravador, transmissão ou ferramenta de vídeo em MP3 que toca em qualquer dispositivo.",
+  "app": "audio",
+  "why": {
+    "h2": "Por que converter AAC em MP3",
+    "text": "Um `.aac` avulso é som AAC sem contêiner. Alguns players, editores e sites não aceitam, e há pouco espaço para tags. Uma cópia MP3 toca em quase qualquer lugar."
+  },
+  "steps": [
+    {
+      "title": "Abra seu AAC",
+      "text": "Pressione **Abrir Áudio** nesta página, escolha Arquivo › Abrir… e selecione o `.aac`."
+    },
+    {
+      "title": "Salve como MP3",
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio MP3 (.mp3)** em Salvar como tipo e salve."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toda a duração do som."
+    },
+    {
+      "text": "Canais estéreo."
+    },
+    {
+      "text": "Suas edições, mixadas de todas as faixas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AAC é decodificado e codificado novamente como MP3 a 192 kbit/s: uma segunda etapa com perdas."
+    },
+    {
+      "text": "MP3 fica em 32, 44.1 ou 48 kHz; qualquer outra taxa é reamostrada para 48 kHz."
+    },
+    {
+      "text": "Um fluxo mono vira MP3 estéreo com o mesmo som nos dois canais."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvar AAC como está",
+      "paragraphs": [
+        "O app Áudio não grava `.aac` avulsos. Se você editar AAC e pressionar Salvar, ele vira WAV de mesmo nome, mantendo o original intacto. Para manter som AAC, salve como **Áudio M4A, AAC** em navegador que codifique AAC."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "AAC é melhor que MP3?",
+      "a": "Na mesma taxa de bits, AAC costuma soar melhor. Converta em MP3 quando um dispositivo ou programa precisar, não pela qualidade."
+    },
+    {
+      "q": "As tags são mantidas?",
+      "a": "Não. O MP3 gravado pelo app Áudio não tem tags."
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/opus-to-mp3",
+    "convert/wav-to-mp3",
+    "formats/aac",
+    "formats/mp3"
+  ]
+}

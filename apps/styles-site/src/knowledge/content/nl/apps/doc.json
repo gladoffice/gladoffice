@@ -1,0 +1,113 @@
+{
+  "title": "Gratis Word-editor in je browser, zonder upload | GladOffice",
+  "description": "Schrijf en bewerk Word-documenten in je browser. Open DOCX, DOC, ODT en RTF, houd wijzigingen bij en exporteer PDF, HTML of EPUB. Zonder upload of account.",
+  "h1": "Schrijf en bewerk Word-documenten in je browser",
+  "lead": "Open DOCX-, DOC-, ODT- en RTF-bestanden, bewerk ze met opmerkingen en bijgehouden wijzigingen en exporteer PDF, webpagina's en e-books.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "Slaat ook op als",
+      "text": "`txt`, `md` en `html` via Bestand › Opslaan als…; deze behouden alleen tekst en basisstructuur"
+    },
+    {
+      "label": "Oude formaten",
+      "text": "`doc`, `odt` en `rtf` gaan via de documentconverter, ongeveer 35 MB, die bij het eerste openen of opslaan van zo'n bestand wordt gedownload en offline bewaard"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Word-bestanden openen en opslaan",
+      "text": "DOCX, DOCM, DOTX en DOTM worden geopend en opgeslagen in hun eigen formaat. Onaangeraakte bestandsonderdelen worden ongewijzigd teruggeschreven en elke opslag eindigt met een herstelstap voor Office-compatibiliteit."
+    },
+    {
+      "glyph": "history",
+      "title": "Oude Word-bestanden, OpenDocument en RTF",
+      "text": "DOC-, ODT- en RTF-bestanden worden geopend en opnieuw opgeslagen in hun eigen formaat. Bestand › Opslaan als… converteert tussen deze formaten en DOCX; DOC, ODT en RTF staan alleen in de lijst als de converter in je browser kan draaien."
+    },
+    {
+      "glyph": "download",
+      "title": "PDF, afbeeldingen, webpagina's en e-books exporteren",
+      "text": "Bestand › PDF exporteren schrijft een PDF met echte, selecteerbare tekst. Pagina's exporteren als afbeeldingen… schrijft één PNG per pagina en Bestand › Exporteren maakt een HTML-pagina, websitemap of EPUB-boek."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Opmerkingen, wijzigingen bijhouden en Vergelijken",
+      "text": "Plaats opmerkingen en antwoorden, leg bewerkingen vast met Wijzigingen bijhouden en accepteer of weiger ze vervolgens afzonderlijk of allemaal tegelijk. Vergelijken toont de verschillen met een ander document, alinea voor alinea."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Verwijzingen",
+      "text": "Voeg een inhoudsopgave op basis van koppen, voetnoten, eindnoten, bijschriften, bronverwijzingen met bibliografie en een index in."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Pagina-indeling",
+      "text": "Secties kunnen een eigen papierformaat en afdrukstand hebben. Kolommen, kop- en voetteksten met paginanummers, paginakleur, randen en watermerken verschijnen zoals ze worden afgedrukt."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Vergelijkingen",
+      "text": "Voeg vergelijkingen in en bewerk ze. Ze worden getekend met Cambria Math als je apparaat dat heeft, anders met STIX Two Math, een wiskundelettertype dat GladOffice zelf levert."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Bestanden met wachtwoordbeveiliging",
+      "text": "DOCX-, DOCM-, DOTX- en DOTM-bestanden die zijn versleuteld door Word 2007 of later of door LibreOffice worden na het invoeren van het wachtwoord in je browser ontsleuteld en behouden het bij opslaan. Andere versleutelingsmethoden worden geweigerd."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Macro's behouden, nooit uitgevoerd",
+      "text": "Macro's in een DOCM- of DOTM-bestand blijven als gegevens behouden en worden terug opgeslagen, maar nooit uitgevoerd. Opslaan als DOCX verwijdert ze; het dialoogvenster Opslaan als meldt dit vooraf."
+    },
+    {
+      "glyph": "type",
+      "title": "Lettertypen op elke computer",
+      "text": "GladOffice-lettertypen zien er overal hetzelfde uit; ook de geïnstalleerde lettertypen op je apparaat staan in de lijst."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML en tekst als documenten",
+      "text": "Open een Markdown-, HTML- of tekstbestand via Bestand › Openen met › Document om het als Word-document te bewerken. Opslaan schrijft het terug in het eigen formaat; een HTML-pagina komt terug als eenvoudige, semantische HTML."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Schrijven en vertalen met AI",
+      "text": "Nadat je een AI-provider hebt toegevoegd, schrijft en vertaalt de assistent in het document. AI-bewerkingen kun je net als je eigen bewerkingen ongedaan maken."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Word-bestanden openen",
+      "paragraphs": [
+        "De app Document maakt zelf de pagina-indeling, in je browser. Pagina-einden kunnen op een andere plaats vallen dan in Word, meestal als een lettertype uit het document niet op je apparaat staat.",
+        "Ontbrekende Calibri-, Cambria- en andere Office-lettertypen worden weergegeven met vervangers met dezelfde breedte."
+      ]
+    },
+    {
+      "h2": "Opslaan en exporteren",
+      "paragraphs": [
+        "Bestand › PDF exporteren en Afdrukken schrijven de pagina's exact zoals het paginavoorbeeld ze toont. Een document van 38 pagina's wordt op een verder ongebruikte computer in ongeveer vijf seconden naar PDF geëxporteerd."
+      ]
+    },
+    {
+      "h2": "Beperkingen",
+      "paragraphs": [
+        "Een zeer groot document opent in Leesmodus; druk op Esc om te bewerken. In grote documenten wordt tijdens het typen geen spelling gecontroleerd totdat je dit inschakelt onder Controleren › Spelling."
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

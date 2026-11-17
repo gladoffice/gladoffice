@@ -1,0 +1,74 @@
+{
+  "title": "Word-DOCX gratis naar HTML of een website omzetten | GladOffice",
+  "description": "Maak van Word een webpagina die op het origineel lijkt, met lettertypen en afbeeldingen in één HTML-bestand of een websitemap. Zonder upload.",
+  "h1": "DOCX naar HTML omzetten",
+  "lead": "Publiceer een Word-document als webpagina. De app Document schrijft één HTML-bestand met afbeeldingen en lettertypen erin of een map die klaar is voor een website.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom DOCX naar HTML omzetten",
+    "text": "Een webpagina opent in elke browser op elk apparaat zonder download of kantoorprogramma. Handleidingen, beleidsregels, nieuwsbrieven en rapporten worden vaak in Word geschreven en daarna op een website of intranet gepubliceerd."
+  },
+  "steps": [
+    {
+      "title": "Open het Word-bestand",
+      "text": "Druk op **Document openen** op deze pagina, kies Bestand › Openen… of sleep het `.docx`-bestand naar het venster."
+    },
+    {
+      "title": "Kies de HTML-export",
+      "text": "Kies Bestand › Exporteren › **HTML (één bestand)** voor één `.html`-bestand of **HTML (map met website .zip)** voor een ZIP met `index.html`, stijlbladen, afbeeldingen en lettertypen in mappen."
+    },
+    {
+      "title": "Sla het bestand op",
+      "text": "Kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Het uiterlijk van de tekst: lettertypen, groottes, kleuren, afstanden en uitlijning worden als stijlen in de pagina geschreven, zodat er geen ander bestand nodig is."
+    },
+    {
+      "text": "Afbeeldingen als gegevens in het HTML-bestand of als bestanden in een map `assets`."
+    },
+    {
+      "text": "De lettertypen waarmee het document wordt weergegeven, ingebed in de pagina of in een map `fonts`, zodat de pagina er op computers zonder die lettertypen hetzelfde uitziet."
+    },
+    {
+      "text": "Koppen, lijsten, tabellen en links."
+    },
+    {
+      "text": "De taal van de tekst in `<html lang>` en de rechts-naar-linksrichting voor Arabisch of Hebreeuws."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De pagina is één lange kolom zonder pagina-einden; kop- en voetteksten worden weggelaten."
+    },
+    {
+      "text": "Bijgehouden verwijderingen worden weggelaten en opmerkingen worden niet getoond."
+    },
+    {
+      "text": "Ingebedde lettertypen maken het bestand groter dan alleen de tekst."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Schone HTML om te bewerken",
+      "paragraphs": [
+        "De export behoudt het uiterlijk van het document. Wil je eenvoudige, semantische HTML om in een websitebouwer te plakken of met de hand te bewerken, kies dan Bestand › Opslaan als… › Webpagina (.html). Die pagina bewaart alleen de tekst en basisstructuur."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Welke HTML-export moet ik kiezen?",
+      "a": "Kies **HTML (één bestand)** om één bestand te e-mailen of uploaden. Kies **HTML (map met website .zip)** om de pagina op een webserver te plaatsen, waar de browser stijlbladen en afbeeldingen kan cachen."
+    }
+  ],
+  "related": [
+    "convert/html-to-docx",
+    "convert/docx-to-md",
+    "convert/docx-to-epub",
+    "convert/docx-to-pdf",
+    "formats/html"
+  ]
+}

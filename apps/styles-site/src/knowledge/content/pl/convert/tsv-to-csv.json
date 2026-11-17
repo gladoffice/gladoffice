@@ -1,0 +1,63 @@
+{
+  "title": "TSV na CSV za darmo, tabulatory na przecinki | GladOffice",
+  "description": "Zamień plik z tabulatorami w CSV rozdzielany przecinkami w przeglądarce. Pola z przecinkami w cudzysłowach, wynik UTF-8. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja TSV na CSV",
+  "lead": "Zamień tabulatory między polami na przecinki, z cudzysłowami wymaganymi przez CSV.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować TSV na CSV",
+    "text": "Wiele formularzy importu przyjmuje tylko `.csv`. Ręczne zastąpienie tabulatorów przecinkami uszkadza każde pole już zawierające przecinek, np. adres lub liczbę z separatorami tysięcy. Prawdziwa konwersja ujmuje takie pola w cudzysłowy."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik TSV",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.tsv` w oknie. `.tsv` zawsze otwiera się z tabulatorem jako separatorem."
+    },
+    {
+      "title": "Eksportuj CSV",
+      "text": "Wybierz Plik › Eksportuj CSV… i wskaż miejsce zapisu `<name>.csv`. `.tsv` pozostaje otwarty i niezmieniony."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy wiersz i pole w tej samej kolejności."
+    },
+    {
+      "text": "Pola zawierające przecinki, cudzysłowy lub podziały wierszy, teraz ujęte w cudzysłowy, aby pozostały pojedynczymi polami."
+    },
+    {
+      "text": "Zera początkowe i długie identyfikatory odczytane jako tekst."
+    },
+    {
+      "text": "Dowolny zestaw znaków: TSV jest odczytywany we własnym kodowaniu, a CSV zapisywany jako UTF-8 ze znacznikiem kolejności bajtów."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tabulatory między polami stają się przecinkami."
+    },
+    {
+      "text": "Wiersze kończą się znakami końca wiersza Windows (CRLF), niezależnie od tych użytych w TSV."
+    },
+    {
+      "text": "Wartości są zapisywane tak, jak wyświetla je arkusz: kolumna sformatowana np. jako waluta jest eksportowana w tej postaci."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mój plik to .txt rozdzielany tabulatorami. Jak go przekonwertować?",
+      "a": "Zmień rozszerzenie na `.tsv`, a następnie otwórz plik. Plik `.txt` otwiera się w [Kod i tekst](apps/text) jako zwykły tekst, nie jako tabela."
+    },
+    {
+      "q": "Czy mogę uporządkować dane przed konwersją?",
+      "a": "Tak. Plik jest zwykłym arkuszem: sortuj, filtruj, użyj Usuń duplikaty lub edytuj komórki, a potem eksportuj. Zapisz na samym `.tsv` ponownie zapisuje TSV."
+    }
+  ],
+  "related": [
+    "convert/csv-to-tsv",
+    "convert/tsv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/tsv",
+    "formats/csv"
+  ]
+}

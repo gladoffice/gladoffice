@@ -1,0 +1,59 @@
+{
+  "title": "Converta MP3 em M4A (AAC) grátis no navegador | GladOffice",
+  "description": "Converta MP3 em M4A com AAC a 192 kbit/s no dispositivo, em navegadores que codificam AAC. Grátis, sem envio. Navegadores compatíveis e mudanças.",
+  "h1": "Converta MP3 em M4A",
+  "lead": "Crie uma cópia M4A de um MP3 para um dispositivo Apple ou programa que pede AAC. O navegador faz a codificação AAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Por que converter MP3 em M4A",
+    "text": "Apple Music, iTunes e alguns apps e serviços preferem AAC em arquivos M4A. M4A também contém etiquetas e capítulos de forma padronizada. Converter MP3 não melhora o som, então faça isso só quando M4A for necessário."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo MP3",
+      "text": "Pressione **Abrir Áudio** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.mp3`."
+    },
+    {
+      "title": "Salve como M4A",
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio M4A, AAC (.m4a)** em Salvar como tipo e salve. Se M4A não aparecer na lista, o navegador não pode codificar AAC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A duração completa: uma lista de edição no M4A informa aos reprodutores para ignorar as amostras iniciais do codificador."
+    },
+    {
+      "text": "Uma taxa de amostragem de 44.1 ou 48 kHz; outras taxas são reamostradas para 48 kHz."
+    },
+    {
+      "text": "Mono continua mono e estéreo continua estéreo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O MP3 é decodificado e codificado novamente como AAC-LC a 192 kbit/s: uma segunda etapa com perdas."
+    },
+    {
+      "text": "A etiqueta ID3 e a imagem da capa não são copiadas para o M4A."
+    },
+    {
+      "text": "O arquivo tem aproximadamente o tamanho de um MP3 a 192 kbit/s e é maior que um MP3 de taxa de bits menor."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quais navegadores salvam M4A",
+      "paragraphs": [
+        "A codificação AAC é feita pelo codificador de áudio WebCodecs do navegador, e o app Áudio grava o contêiner M4A. Firefox não tem codificador AAC, então não oferece M4A; em outros navegadores, depende dos codificadores fornecidos pelo sistema. O app Áudio verifica antes de listar o formato, então M4A só aparece em Salvar Como onde funciona.",
+        "Onde M4A estiver ausente, salve como MP3 ou FLAC ou abra o arquivo em outro navegador."
+      ]
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/mp3-to-ogg",
+    "formats/mp3",
+    "formats/m4a"
+  ]
+}

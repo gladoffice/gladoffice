@@ -1,0 +1,68 @@
+{
+  "title": "Tukar OBJ ke STL percuma untuk cetakan 3D | GladOffice",
+  "description": "Tukar OBJ menjadi STL binari untuk penghiris pada peranti anda. Muka dibahagi kepada segi tiga, semua objek digabung. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar OBJ ke STL",
+  "lead": "Hasilkan STL boleh cetak daripada Wavefront OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Mengapa menukar OBJ ke STL",
+    "text": "Program 3D dan pengimbas sering mengeksport OBJ. STL ialah format yang dibaca oleh setiap penghiris pencetak 3D, dan STL binari adalah padat serta ringkas."
+  },
+  "steps": [
+    {
+      "title": "Pilih OBJ anda",
+      "text": "Tekan **Buka Model 3D** pada halaman ini, kemudian pilih fail `.obj`. Anda tidak memerlukan fail `.mtl`nya: STL tiada bahan."
+    },
+    {
+      "title": "Semak saiz dan segi tiga",
+      "text": "Baris di bawah model menunjukkan lebar, tinggi dan kedalaman, yang dibaca oleh penghiris sebagai milimeter, serta bilangan segi tiga."
+    },
+    {
+      "title": "Simpan sebagai STL",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Model 3D STL (.stl)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap muka, dibahagikan kepada segi tiga jika mempunyai lebih daripada tiga sudut."
+    },
+    {
+      "text": "Koordinat seadanya, dengan setiap objek di tempatnya."
+    },
+    {
+      "text": "Semua objek, digabungkan dalam satu STL binari."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nama objek dan bahan, koordinat tekstur serta warna bucu ditinggalkan: STL hanya menyimpan segi tiga."
+    },
+    {
+      "text": "Normal pelorekan licin digantikan dengan satu normal rata bagi setiap segi tiga. Bentuk kekal sama."
+    },
+    {
+      "text": "Garis dan titik dalam OBJ ditinggalkan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Unit",
+      "paragraphs": [
+        "OBJ dan STL tidak menyimpan unit. Nombor dipindahkan tanpa perubahan, dan penghiris membacanya sebagai milimeter. Model yang dibuat dalam meter atau sentimeter tiba terlalu kecil; skalakannya dalam penghiris sebanyak 1,000 atau 10 kali."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "Adakah aplikasi membaiki lubang dalam jejaring?",
+      "a": "Tidak. Ia menukar jejaring seadanya. Penghiris anda melaporkan tepi terbuka dan biasanya boleh membaikinya."
+    }
+  ]
+}

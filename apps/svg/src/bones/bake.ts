@@ -41,7 +41,23 @@ function frameTimes(fps: number, durationMs: number): number[] {
   return times
 }
 
-function reproduces(samples: BoneSample[], from: number, to: number): boolean {
+/** How far a dropped sample may lie from the line between the kept ones. */
+export interface ThinTolerance {
+  rotation: number
+  position: number
+}
+
+const BAKE_TOLERANCE: ThinTolerance = {
+  rotation: ROTATION_TOLERANCE,
+  position: POSITION_TOLERANCE,
+}
+
+function reproduces(
+  samples: BoneSample[],
+  from: number,
+  to: number,
+  tolerance: ThinTolerance,
+): boolean {
   const left = samples[from]
   const right = samples[to]
   const span = right.timeMs - left.timeMs
@@ -49,20 +65,23 @@ function reproduces(samples: BoneSample[], from: number, to: number): boolean {
     const sample = samples[index]
     const progress = span > 0 ? (sample.timeMs - left.timeMs) / span : 0
     const at = (key: keyof BoneLocal) => left[key] + (right[key] - left[key]) * progress
-    if (Math.abs(at('rotation') - sample.rotation) > ROTATION_TOLERANCE) return false
-    if (Math.abs(at('x') - sample.x) > POSITION_TOLERANCE) return false
-    if (Math.abs(at('y') - sample.y) > POSITION_TOLERANCE) return false
+    if (Math.abs(at('rotation') - sample.rotation) > tolerance.rotation) return false
+    if (Math.abs(at('x') - sample.x) > tolerance.position) return false
+    if (Math.abs(at('y') - sample.y) > tolerance.position) return false
   }
   return true
 }
 
 /** Drops every sample a linear interpolation between the kept ones reproduces within tolerance. */
-function thin(samples: BoneSample[]): BoneSample[] {
+export function thinSamples(
+  samples: BoneSample[],
+  tolerance: ThinTolerance = BAKE_TOLERANCE,
+): BoneSample[] {
   if (samples.length <= 2) return samples
   const kept = [samples[0]]
   let anchor = 0
   for (let index = 2; index < samples.length; index += 1) {
-    if (reproduces(samples, anchor, index)) continue
+    if (reproduces(samples, anchor, index, tolerance)) continue
     anchor = index - 1
     kept.push(samples[anchor])
   }
@@ -84,7 +103,7 @@ function bakedSamples(
     const rotation = local.rotation + 360 * Math.round((previous - local.rotation) / 360)
     samples.push({ timeMs, x: local.x, y: local.y, rotation })
   }
-  return thin(samples)
+  return thinSamples(samples)
 }
 
 /** How a bone moves over the animation: static, its own keyframes, or baked per frame (IK). */

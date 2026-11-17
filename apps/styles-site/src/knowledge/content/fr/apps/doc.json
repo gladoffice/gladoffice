@@ -1,0 +1,113 @@
+{
+  "title": "Éditeur Word gratuit dans votre navigateur | GladOffice",
+  "description": "Rédigez et modifiez des documents Word. Ouvrez DOCX, DOC, ODT et RTF, suivez les modifications et exportez en PDF, HTML ou EPUB. Sans téléversement ni compte.",
+  "h1": "Rédigez et modifiez des documents Word dans votre navigateur",
+  "lead": "Ouvrez des fichiers DOCX, DOC, ODT et RTF, modifiez-les avec des commentaires et le suivi des modifications, puis exportez en PDF, pages web ou livres numériques.",
+  "fan": [
+    "odt",
+    "doc",
+    "docx",
+    "pdf",
+    "rtf"
+  ],
+  "glance": [
+    {
+      "label": "Autres formats d’enregistrement",
+      "text": "`txt`, `md` et `html` via Fichier › Enregistrer sous…, qui ne conservent que le texte et la structure de base"
+    },
+    {
+      "label": "Anciens formats",
+      "text": "`doc`, `odt` et `rtf` passent par le convertisseur de documents, d’environ 35 Mo, téléchargé à la première ouverture ou au premier enregistrement dans ces formats et conservé hors ligne"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "file-text",
+      "title": "Ouvrez et enregistrez des fichiers Word",
+      "text": "Les DOCX, DOCM, DOTX et DOTM s’ouvrent et s’enregistrent dans leur format. Les parties non modifiées sont réécrites à l’identique et chaque enregistrement se termine par une étape de réparation pour la compatibilité Office."
+    },
+    {
+      "glyph": "history",
+      "title": "Anciens Word, OpenDocument et RTF",
+      "text": "Les fichiers DOC, ODT et RTF s’ouvrent et se réenregistrent dans leur format. Fichier › Enregistrer sous… les convertit entre eux et en DOCX ; DOC, ODT et RTF n’apparaissent que si le convertisseur peut fonctionner dans votre navigateur."
+    },
+    {
+      "glyph": "download",
+      "title": "Exportez en PDF, images, pages web et livres numériques",
+      "text": "Fichier › Exporter en PDF crée un PDF avec du vrai texte sélectionnable. Exporter les pages en images… écrit un PNG par page, et Fichier › Exporter produit une page HTML, un dossier de site web ou un livre EPUB."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Commentaires, suivi des modifications et comparaison",
+      "text": "Commentez et répondez, consignez les changements avec Suivi des modifications, puis acceptez-les ou refusez-les un à un ou tous ensemble. Comparer affiche les différences avec un autre document, paragraphe par paragraphe."
+    },
+    {
+      "glyph": "book-open",
+      "title": "Références",
+      "text": "Insérez une table des matières issue des titres, des notes de bas de page et de fin, des légendes, des citations avec bibliographie et un index."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Mise en page",
+      "text": "Chaque section peut avoir son format de papier et son orientation. Colonnes, en-têtes et pieds de page avec numéros, couleur de page, bordures et filigranes s’affichent comme à l’impression."
+    },
+    {
+      "glyph": "sigma",
+      "title": "Équations",
+      "text": "Insérez et modifiez des équations. Elles utilisent Cambria Math si elle est disponible sur votre appareil, sinon STIX Two Math, une police mathématique servie par GladOffice."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Fichiers protégés par mot de passe",
+      "text": "Les DOCX, DOCM, DOTX et DOTM chiffrés par Word 2007 ou ultérieur ou par LibreOffice sont déchiffrés dans votre navigateur après saisie du mot de passe, qui est conservé à l’enregistrement. Les autres méthodes de chiffrement sont refusées."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Macros conservées, jamais exécutées",
+      "text": "Les macros des DOCM et DOTM sont conservées comme données et réenregistrées, mais jamais exécutées. L’enregistrement en DOCX les supprime ; la boîte de dialogue Enregistrer sous vous en avertit d’abord."
+    },
+    {
+      "glyph": "type",
+      "title": "Des polices sur chaque ordinateur",
+      "text": "Les polices GladOffice ont le même rendu partout ; les polices installées sur votre appareil sont également proposées."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Markdown, HTML et texte comme documents",
+      "text": "Ouvrez un fichier Markdown, HTML ou texte brut via Fichier › Ouvrir avec › Document pour le modifier comme un document Word. Enregistrer le réécrit dans son format ; une page HTML est réécrite en HTML simple et sémantique."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Rédaction et traduction par IA",
+      "text": "Après l’ajout d’un fournisseur d’IA, l’assistant rédige et traduit dans le document. Ses modifications peuvent être annulées comme les vôtres."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ouverture des fichiers Word",
+      "paragraphs": [
+        "L’application Document effectue elle-même la mise en page dans votre navigateur. Les sauts de page peuvent différer de Word, surtout si une police du document manque sur votre appareil.",
+        "Calibri, Cambria et les autres polices Office manquantes sont remplacées par des polices de même largeur."
+      ]
+    },
+    {
+      "h2": "Enregistrement et exportation",
+      "paragraphs": [
+        "Fichier › Exporter en PDF et Imprimer écrivent les pages exactement comme dans l’aperçu. Un document de 38 pages s’exporte en PDF en environ cinq secondes sur un ordinateur au repos."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "paragraphs": [
+        "Un document très volumineux s’ouvre en Mode Lecture ; appuyez sur Échap pour le modifier. Dans les grands documents, l’orthographe n’est pas vérifiée pendant la saisie avant activation sous Révision › Orthographe."
+      ]
+    }
+  ],
+  "related": [
+    "apps/pdf",
+    "apps/text",
+    "apps/ebook",
+    "apps/sheet",
+    "apps/slides"
+  ]
+}

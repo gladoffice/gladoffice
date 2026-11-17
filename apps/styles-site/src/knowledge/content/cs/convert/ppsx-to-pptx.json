@@ -1,0 +1,75 @@
+{
+  "title": "PPSX do PPTX zdarma, upravte prezentaci PowerPoint | GladOffice",
+  "description": "Převeďte předvádění PowerPoint (PPSX) na upravitelné PPTX v prohlížeči. Zdarma, bez nahrávání a účtu. Nebo upravte PPSX a ponechte ho jako předvádění.",
+  "h1": "Převod PPSX na PPTX",
+  "lead": "PPSX se v PowerPointu spustí jako předvádění. Otevřete ho v GladOffice, upravte a potom exportujte PPTX, které se místo toho otevře v editoru.",
+  "app": "slides",
+  "why": {
+    "h2": "Proč převádět PPSX na PPTX",
+    "text": "PPSX se v PowerPointu otevře přímo jako předvádění, což překáží při opětovném použití nebo úpravách snímků. PPTX obsahuje stejnou prezentaci a otevírá se pro úpravy."
+  },
+  "steps": [
+    {
+      "title": "Otevřete PPSX",
+      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte soubor. Otevře se v editoru, ne jako předvádění."
+    },
+    {
+      "title": "Exportujte PowerPoint",
+      "text": "Zvolte Soubor › Exportovat návrh. **PowerPoint** je první formát a už je vybraný."
+    },
+    {
+      "title": "Uložte PPTX",
+      "text": "Stiskněte **Exportovat** a vyberte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Velikost a pořadí snímků, pozadí a textová pole se stylem každého úseku textu."
+    },
+    {
+      "text": "Obrázky s ořezem, převrácením a otočením, tvary a čáry s šipkami."
+    },
+    {
+      "text": "Odkazy, vstupní animace, přechody a poznámky řečníka."
+    },
+    {
+      "text": "Barvy a písma motivu."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Export zapíše nový balíček ze snímků, takže tvary předloh a rozvržení se změní na běžné tvary na jednotlivých snímcích."
+    },
+    {
+      "text": "Tvar s textem se změní na skupinu tvaru a textového pole."
+    },
+    {
+      "text": "Vše, co export nedokáže zapsat, se započítá v oznámení, například „3 prvky se nepodařilo exportovat do PowerPointu“."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Úpravy PPSX se zachováním předvádění",
+      "paragraphs": [
+        "Pokud chcete předvádění jen změnit, PPTX nepotřebujete. Upravte snímky a stiskněte Uložit: soubor zůstane `.ppsx`, takže se v PowerPointu dál spustí jako předvádění, a snímky, kterých jste se nedotkli, zachovají přesný obsah."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu místo toho přejmenovat .ppsx na .pptx?",
+      "a": "PowerPoint to obvykle přijme, protože obsah je stejný. GladOffice nepřevádí přejmenováním: soubor v něm uložený si vždy zachovává příponu svého formátu."
+    },
+    {
+      "q": "Proč PPTX není v nabídce Uložit jako u PPSX?",
+      "a": "Uložit jako zachovává vlastní typ souboru PowerPoint a navíc nabízí PPT a ODP přes převodník. Nové PPTX vytvoříte přes Soubor › Exportovat návrh › PowerPoint."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-pdf",
+    "convert/ppt-to-pptx",
+    "convert/glad-to-pptx",
+    "formats/ppsx",
+    "formats/pptx"
+  ]
+}

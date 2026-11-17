@@ -1,0 +1,69 @@
+{
+  "title": "Ubah OGG ke MP3 gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah OGG dengan suara Vorbis atau Opus ke MP3 di perangkat Anda, pada 192 kbit/s stereo. Gratis, tanpa unggahan atau akun. Perubahan dan jawaban.",
+  "h1": "Ubah OGG ke MP3",
+  "lead": "Jadikan Ogg Vorbis atau Ogg Opus sebagai MP3 yang diterima setiap pemutar.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah OGG ke MP3",
+    "text": "Ogg berasal dari game, perangkat lunak bebas, browser, dan aplikasi suara. Banyak stereo mobil, pemutar lama, serta sebagian program tidak memutarnya, sedangkan MP3 diputar hampir di mana saja."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas OGG Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.ogg`. Ogg Vorbis maupun Ogg Opus terbuka jika browser mendekodenya."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** pada Simpan sebagai jenis, lalu simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Seluruh durasi suara."
+    },
+    {
+      "text": "Laju sampel Ogg Vorbis pada 32, 44.1, atau 48 kHz. Ogg Opus selalu 48 kHz dan tetap 48 kHz."
+    },
+    {
+      "text": "Kanal stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Suara didekode lalu dienkode ulang sebagai MP3 pada 192 kbit/s: tahap lossy kedua."
+    },
+    {
+      "text": "Komentar Vorbis (judul, artis) tidak disalin ke MP3."
+    },
+    {
+      "text": "Berkas mono menjadi MP3 stereo; berkas dengan lebih dari dua kanal mempertahankan dua yang pertama."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Vorbis atau Opus di dalamnya",
+      "paragraphs": [
+        "`.ogg` bisa memuat suara Vorbis atau Opus; aplikasi Audio membaca jenisnya dari halaman pertama berkas dan memakai laju sampel yang tepat. Anda tidak perlu tahu jenisnya untuk mengonversi."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa OGG saya tidak terbuka?",
+      "a": "Aplikasi Audio mendekode Ogg dengan browser. Jika browser tidak bisa mendekodenya, tab menyatakan \"Browser ini tidak dapat mendekode\" beserta nama berkas. Coba browser terkini lainnya."
+    },
+    {
+      "q": "Apakah MP3 lebih besar daripada OGG?",
+      "a": "Sering kali, ya. Ogg biasanya dienkode pada laju bit lebih rendah daripada 192 kbit/s, laju tetap MP3."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-wav",
+    "convert/opus-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/m4a-to-mp3",
+    "formats/ogg",
+    "formats/mp3"
+  ]
+}

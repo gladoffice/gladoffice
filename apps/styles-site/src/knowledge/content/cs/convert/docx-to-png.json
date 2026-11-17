@@ -1,0 +1,68 @@
+{
+  "title": "Word DOCX na PNG zdarma, obrázek pro každou stránku | GladOffice",
+  "description": "Uložte každou stránku Word jako ostrý PNG při 192 dpi v prohlížeči. Jedna stránka vytvoří PNG, více stránek ZIP. Bez nahrávání.",
+  "h1": "Převod DOCX na PNG",
+  "lead": "Převeďte každou stránku Word na obrázek PNG pro prezentace, weby, chat či náhled.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět DOCX na PNG",
+    "text": "Obrázek stránky ukazuje přesný vzhled v každé aplikaci zobrazující obrázky: v chatu, na snímku, v příspěvku či na webu. PNG zachová ostré hrany textu bez rozmazání přidávaného JPEG."
+  },
+  "steps": [
+    {
+      "title": "Otevřete DOCX",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce a otevřete `.docx` přes Soubor › Otevřít… nebo přetažením do okna."
+    },
+    {
+      "title": "Exportujte stránky",
+      "text": "Zvolte Soubor › Exportovat stránky jako obrázky…. Aplikace stránky rozvrhne a každou vykreslí."
+    },
+    {
+      "title": "Uložte výsledek",
+      "text": "Vyberte místo uložení. Jednostránkový dokument vytvoří jeden `.png`; delší vytvoří ZIP nazvaný `<document>-pages.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Každá stránka podle náhledu se záhlavím, zápatím, čísly stránek, obrázky a barvou stránky."
+    },
+    {
+      "text": "Vlastní velikost a orientace papíru každé stránky při 192 dpi: A4 vytvoří přibližně 1587 × 2245 pixelů."
+    },
+    {
+      "text": "Stránky v pořadí, očíslované v názvech: `<document>-01.png`, `<document>-02.png` a tak dále."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Text se stane součástí obrázku: nelze jej označit, hledat ani upravovat."
+    },
+    {
+      "text": "Odkazy už nejsou klikatelné."
+    },
+    {
+      "text": "Nemůžete vybrat jednotlivé stránky ani jiné rozlišení; každá se zapisuje při 192 dpi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Další formáty obrázků",
+      "paragraphs": [
+        "Pro stránky JPG nebo jen vybrané stránky nejprve exportujte PDF přes Soubor › Exportovat PDF, otevřete je v [aplikaci PDF](apps/pdf) a požadované stránky tam převeďte na obrázky. Viz [PDF na JPG](convert/pdf-to-jpg)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jsou pozadí průhledná?",
+      "a": "Ne. Každý obrázek ukazuje celou stránku včetně barvy papíru, která je bílá, pokud dokument neurčuje jinou."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/pdf-to-jpg",
+    "convert/docx-to-html",
+    "formats/png",
+    "formats/docx"
+  ]
+}

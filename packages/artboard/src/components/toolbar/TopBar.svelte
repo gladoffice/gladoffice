@@ -12,7 +12,7 @@
   import { t } from '../../i18n'
   import { locale } from '../../i18n/locale.svelte'
   import { getEditorConfig } from '../config'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'

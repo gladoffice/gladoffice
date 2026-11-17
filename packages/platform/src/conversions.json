@@ -86,7 +86,8 @@
         {
           "id": "epub",
           "ext": "epub",
-          "via": "ui"
+          "via": "export",
+          "options": "epub"
         }
       ]
     },
@@ -259,47 +260,53 @@
           "via": "export"
         },
         {
+          "id": "jpeg",
+          "ext": "jpg",
+          "via": "export",
+          "options": "images"
+        },
+        {
+          "id": "svg",
+          "ext": "svg",
+          "via": "export"
+        },
+        {
+          "id": "html",
+          "ext": "html",
+          "via": "export"
+        },
+        {
+          "id": "mp4",
+          "ext": "mp4",
+          "via": "export",
+          "needs": "video-encoder",
+          "options": "video"
+        },
+        {
+          "id": "webm",
+          "ext": "webm",
+          "via": "export",
+          "needs": "video-encoder",
+          "options": "video"
+        },
+        {
+          "id": "gif",
+          "ext": "gif",
+          "via": "export",
+          "options": "gif"
+        },
+        {
+          "id": "glad",
+          "ext": "glad",
+          "via": "export"
+        },
+        {
           "id": "docx",
           "ext": "docx",
           "via": "export",
           "docKind": [
             "design"
           ]
-        },
-        {
-          "id": "jpeg",
-          "ext": "jpg",
-          "via": "ui"
-        },
-        {
-          "id": "svg",
-          "ext": "svg",
-          "via": "ui"
-        },
-        {
-          "id": "html",
-          "ext": "html",
-          "via": "ui"
-        },
-        {
-          "id": "mp4",
-          "ext": "mp4",
-          "via": "ui"
-        },
-        {
-          "id": "webm",
-          "ext": "webm",
-          "via": "ui"
-        },
-        {
-          "id": "gif",
-          "ext": "gif",
-          "via": "ui"
-        },
-        {
-          "id": "glad",
-          "ext": "glad",
-          "via": "ui"
         }
       ]
     },
@@ -334,6 +341,12 @@
           "via": "export"
         },
         {
+          "id": "jpeg",
+          "ext": "jpg",
+          "via": "export",
+          "options": "images"
+        },
+        {
           "id": "png",
           "ext": "png",
           "via": "export"
@@ -342,11 +355,6 @@
           "id": "txt",
           "ext": "txt",
           "via": "export"
-        },
-        {
-          "id": "jpeg",
-          "ext": "jpg",
-          "via": "ui"
         },
         {
           "id": "pdf",
@@ -431,42 +439,63 @@
           ]
         },
         {
+          "id": "jpeg",
+          "ext": "jpg",
+          "via": "export",
+          "options": "images"
+        },
+        {
+          "id": "svg",
+          "ext": "svg",
+          "via": "export"
+        },
+        {
+          "id": "html",
+          "ext": "html",
+          "via": "export"
+        },
+        {
+          "id": "mp4",
+          "ext": "mp4",
+          "via": "export",
+          "needs": "video-encoder",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ],
+          "options": "video"
+        },
+        {
+          "id": "webm",
+          "ext": "webm",
+          "via": "export",
+          "needs": "video-encoder",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ],
+          "options": "video"
+        },
+        {
+          "id": "gif",
+          "ext": "gif",
+          "via": "export",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ],
+          "options": "gif"
+        },
+        {
           "id": "docx",
           "ext": "docx",
           "via": "export",
           "docKind": [
             "design"
           ]
-        },
-        {
-          "id": "jpeg",
-          "ext": "jpg",
-          "via": "ui"
-        },
-        {
-          "id": "svg",
-          "ext": "svg",
-          "via": "ui"
-        },
-        {
-          "id": "html",
-          "ext": "html",
-          "via": "ui"
-        },
-        {
-          "id": "mp4",
-          "ext": "mp4",
-          "via": "ui"
-        },
-        {
-          "id": "webm",
-          "ext": "webm",
-          "via": "ui"
-        },
-        {
-          "id": "gif",
-          "ext": "gif",
-          "via": "ui"
         }
       ]
     },
@@ -620,7 +649,7 @@
         {
           "id": "docx",
           "ext": "docx",
-          "via": "ui",
+          "via": "export",
           "from": [
             "md",
             "html",
@@ -631,11 +660,12 @@
         {
           "id": "epub",
           "ext": "epub",
-          "via": "ui",
+          "via": "export",
           "from": [
             "md",
             "markdown"
-          ]
+          ],
+          "options": "epub"
         }
       ]
     },
@@ -898,27 +928,32 @@
         {
           "id": "lottie",
           "ext": "json",
-          "via": "ui"
+          "via": "export"
         },
         {
           "id": "dotlottie",
           "ext": "lottie",
-          "via": "ui"
+          "via": "export"
         },
         {
           "id": "mp4",
           "ext": "mp4",
-          "via": "ui"
+          "via": "export",
+          "needs": "video-encoder",
+          "options": "video"
         },
         {
           "id": "webm",
           "ext": "webm",
-          "via": "ui"
+          "via": "export",
+          "needs": "video-encoder",
+          "options": "video"
         },
         {
           "id": "gif",
           "ext": "gif",
-          "via": "ui"
+          "via": "export",
+          "options": "gif"
         }
       ]
     },

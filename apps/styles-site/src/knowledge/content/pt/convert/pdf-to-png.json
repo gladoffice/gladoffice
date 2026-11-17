@@ -1,0 +1,74 @@
+{
+  "title": "Converta PDF em PNG grátis, com imagens nítidas | GladOffice",
+  "description": "Salve páginas PDF como PNG sem perdas, com texto nítido, a 72, 150 ou 300 dpi. Escolha as páginas; várias vêm em um ZIP. Grátis, no navegador, sem envio.",
+  "h1": "Converta PDF em PNG",
+  "lead": "Transforme páginas PDF em PNGs com texto e linhas nítidos para documentação, slides ou trabalho de design.",
+  "app": "pdf",
+  "why": {
+    "h2": "Por que converter PDF em PNG",
+    "text": "PNG é sem perdas: texto, linhas finas e diagramas continuam nítidos, sem desfoque nas bordas. Por isso é melhor que JPG para páginas de texto, gráficos, plantas e capturas de tela."
+  },
+  "steps": [
+    {
+      "title": "Abra seu PDF",
+      "text": "Pressione **Abrir PDF** nesta página e escolha **Abrir PDF** ou arraste o arquivo `.pdf` para a janela."
+    },
+    {
+      "title": "Escolha Converter › Para imagens",
+      "text": "A caixa de diálogo Converter em imagens abre com **PNG** já selecionado."
+    },
+    {
+      "title": "Escolha resolução e páginas",
+      "text": "Escolha 72, 150 ou 300 dpi. Em Páginas, escolha Todas, Página atual, Selecionadas ou um Intervalo como `2-4`."
+    },
+    {
+      "title": "Exporte",
+      "text": "Pressione **Exportar** e escolha onde salvar. Uma página é salva como `<name>-<page>.png`; várias são salvas como `<name>-images.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada pixel exatamente como renderizado: PNG não acrescenta desfoque de compressão."
+    },
+    {
+      "text": "Texto, imagens, desenhos, comentários, carimbos e campos de formulário preenchidos, como a página é impressa."
+    },
+    {
+      "text": "As proporções da página, na resolução escolhida. Uma página Carta a 300 dpi tem 2550 × 3300 pixels."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNGs de páginas completas são maiores que JPGs, principalmente em páginas com fotos."
+    },
+    {
+      "text": "O fundo da página é branco, não transparente, mesmo onde a página PDF não tem preenchimento."
+    },
+    {
+      "text": "O texto na imagem deixa de ser selecionável ou pesquisável."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Imagens das páginas ou imagens internas",
+      "paragraphs": [
+        "Para imagens renderiza páginas inteiras. Se quiser apenas fotos e gráficos inseridos no PDF, escolha Converter › Extrair imagens. Ele salva cada imagem no próprio formato (fotos JPEG intactas, outras imagens como PNG), pode ignorar ícones minúsculos e mantém uma cópia das imagens repetidas. Você também pode escolher **Converter tudo para PNG** ali.",
+        "Para copiar uma imagem, escolha a ferramenta Selecionar, clique na imagem e escolha **Copiar imagem** ou **Salvar imagem como…** no menu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Qual resolução devo escolher para imprimir?",
+      "a": "Escolha 300 dpi. 150 dpi, o padrão, basta para telas, e 72 dpi gera prévias pequenas."
+    }
+  ]
+}

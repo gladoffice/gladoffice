@@ -1,0 +1,70 @@
+{
+  "title": "HTML na Word DOCX za darmo, zachowany układ | GladOffice",
+  "description": "Zamień HTML lub raport na edytowalny Word w przeglądarce. Nagłówki, tabele i listy stają się treścią Word. Bez wysyłania i pobierania zewnętrznych treści.",
+  "h1": "Konwersja HTML na DOCX",
+  "lead": "Zamień zapisaną stronę internetową lub raport HTML na edytowalny dokument Word.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować HTML na DOCX",
+    "text": "Raporty, faktury i odpowiedzi AI często mają postać HTML. Aby edytować w programie Word, komentować lub przekazać osobie pracującej w programie Word, potrzebujesz DOCX."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik .html",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, wybierz Plik › Otwórz… lub upuść `.html` albo `.htm` na okno. Kod i tekst pokazuje źródło i podgląd."
+    },
+    {
+      "title": "Eksportuj jako Word",
+      "text": "Wybierz Plik › Eksportuj jako Word… i miejsce zapisu `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nagłówki, akapity, listy i tabele jako prawdziwa edytowalna treść Word."
+    },
+    {
+      "text": "Karty, wiersze kluczowych liczb i tła stron odtworzone jako treść Word."
+    },
+    {
+      "text": "Elementy niemożliwe do wyrażenia w programie Word, np. gradienty, ikony i ozdobne ramki, jako obrazy we właściwym miejscu."
+    },
+    {
+      "text": "Obrazy zapisane wewnątrz strony jako dane."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nic nie jest pobierane z internetu, więc brak obrazów, czcionek i arkuszy stylów podlinkowanych z innych witryn."
+    },
+    {
+      "text": "Skrypty nie działają, więc w dokumencie nie ma treści tworzonych przez skrypt."
+    },
+    {
+      "text": "Konwersja jest jednokierunkowa: Word to nowy plik, a HTML pozostaje bez zmian."
+    },
+    {
+      "text": "Strona jest układana na szerokość A4, więc szerokie układy są dopasowywane."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Edycja strony jako dokumentu",
+      "paragraphs": [
+        "Możesz też otworzyć plik przez Plik › Otwórz w edytorze › Dokument. [Aplikacja Dokument](apps/doc) czyta strukturę tekstu (nagłówki, listy, tabele, linki), pomijając style, skrypty i podlinkowane obrazy. Strona z tabelami ze scalonymi komórkami nie otwiera się tą metodą; użyj Eksportuj jako Word."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę konwertować stronę bezpośrednio z witryny?",
+      "a": "Nie. Najpierw zapisz stronę z przeglądarki jako HTML, a potem otwórz plik w Kod i tekst. GladOffice nie pobiera stron z internetu."
+    }
+  ],
+  "related": [
+    "convert/docx-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/docx",
+    "apps/doc"
+  ]
+}

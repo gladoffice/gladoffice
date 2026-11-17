@@ -1,0 +1,67 @@
+{
+  "title": "Đổi HEIC sang JPG miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi ảnh HEIC iPhone sang JPG trên thiết bị. Miễn phí, không tải lên, không cần tài khoản. Cạnh dài tối đa 4096 px. Các bước, trình duyệt hỗ trợ và giải đáp.",
+  "h1": "Đổi HEIC sang JPG",
+  "lead": "**Chuyển đổi ảnh.** Chuyển ảnh iPhone thành JPG mở được mọi nơi: Windows, trang web, email và ứng dụng cũ.",
+  "app": "image",
+  "why": {
+    "h2": "Vì sao chuyển HEIC?",
+    "text": "Từ iOS 11 năm 2017, iPhone và iPad mặc định lưu ảnh dưới dạng HEIC (High Efficiency Image Container). Dung lượng chỉ bằng khoảng một nửa JPG cùng chất lượng. Hạn chế là khả năng tương thích: nhiều trang web từ chối nhận tệp HEIC tải lên, Windows cần phần mở rộng bổ sung để hiển thị, còn phần mềm ảnh và văn phòng cũ không nhận dạng được."
+  },
+  "steps": [
+    {
+      "title": "Mở ảnh HEIC",
+      "text": "Bấm **Mở Hình ảnh** trên trang này, rồi chọn **Tệp › Mở…** hoặc thả `.heic` lên trang. Bạn có thể xoay, cắt hoặc chỉnh ảnh trước."
+    },
+    {
+      "title": "Lưu dưới dạng JPEG",
+      "text": "Chọn **Tệp › Lưu dưới dạng…** rồi chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp; bấm **OK**. Chỉ **Lưu** ảnh HEIC sẽ ghi PNG nên hãy dùng Lưu dưới dạng."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Trình duyệt hỏi thư mục hoặc tải tệp xuống."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Chiều rộng và cao**: tối đa 4096 pixel ở cạnh dài. Ảnh lớn hơn, như ảnh 48 megapixel, được thu nhỏ về kích thước này khi mở."
+    },
+    {
+      "text": "**Hướng**: phép xoay và lật lưu trong HEIC được áp dụng để ảnh đúng chiều ở mọi nơi."
+    },
+    {
+      "text": "**Bản gốc**: HEIC giữ nguyên; Lưu dưới dạng ghi tệp mới."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Chất lượng**: JPEG mất dữ liệu. Hộp Chất lượng bắt đầu ở 90, mức khó thấy hao hụt; giảm để có tệp nhỏ hơn."
+    },
+    {
+      "text": "**Chuyển động Live Photo, chụp liên tiếp và độ sâu** không được giữ. Chỉ ảnh tĩnh chính được chuyển."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Trình duyệt nào mở được HEIC",
+      "paragraphs": [
+        "Để không dùng mã có bằng sáng chế và mã LGPL, GladOffice giải mã HEIC bằng bộ giải mã trình duyệt hoặc hệ thống đã có. Safari mở HEIC. Chrome và Edge trên Windows, macOS giải mã nhờ hỗ trợ HEVC của hệ thống. Firefox và phần lớn hệ thống Linux không làm được.",
+        "Khi trình duyệt không giải mã được, GladOffice báo: \"Mở ảnh trong Safari, hoặc Chrome hay Edge trên Windows hoặc macOS.\""
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Làm sao ngừng chụp HEIC trên iPhone?",
+      "a": "Trên iPhone, mở Cài đặt › Camera › Định dạng rồi chọn **Tương thích nhất**. Ảnh mới sẽ là JPG."
+    }
+  ],
+  "related": [
+    "convert/heic-to-png",
+    "convert/jpg-to-pdf",
+    "convert/webp-to-jpg",
+    "convert/png-to-jpg",
+    "convert/jpg-to-webp",
+    "convert/psd-to-png"
+  ]
+}

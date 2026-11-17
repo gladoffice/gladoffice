@@ -1,0 +1,64 @@
+{
+  "title": "Converti ODS in CSV gratis, fogli OpenDocument | GladOffice",
+  "description": "Esporta un foglio OpenDocument (.ods) in CSV nel browser, senza LibreOffice. Output UTF-8, valori come visualizzati. Gratis, senza caricamenti.",
+  "h1": "Converti ODS in CSV",
+  "lead": "Prendi un foglio di un `.ods`, ad esempio una tabella di dati pubblici, e salvalo in CSV per un database, uno script o un altro programma.",
+  "app": "sheet",
+  "why": {
+    "h2": "Perché convertire ODS in CSV",
+    "text": "Gli enti pubblici pubblicano spesso tabelle in ODS perché è uno standard aperto. Strumenti per dati, database e linguaggi di programmazione leggono CSV molto più diffusamente di ODS."
+  },
+  "steps": [
+    {
+      "title": "Apri il file ODS",
+      "text": "Premi **Apri Foglio di calcolo** su questa pagina, poi scegli File › Apri… oppure trascina il file `.ods` nella finestra. La prima volta viene scaricato il convertitore di fogli (circa 35 MB) e un riquadro mostra l'avanzamento."
+    },
+    {
+      "title": "Scegli il foglio",
+      "text": "Fai clic sulla scheda del foglio desiderato. Un CSV contiene un solo foglio."
+    },
+    {
+      "title": "Esporta CSV",
+      "text": "Scegli File › Esporta CSV… e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni valore del foglio come visualizzato, inclusi i risultati delle formule."
+    },
+    {
+      "text": "Testo in qualsiasi lingua, scritto in UTF-8 con indicatore dell'ordine dei byte."
+    },
+    {
+      "text": "Interruzioni di riga e virgole nelle celle, racchiuse tra virgolette affinché ogni cella resti un campo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Viene esportato solo il foglio attivo."
+    },
+    {
+      "text": "Stili, celle unite, commenti e grafici non fanno parte di un CSV."
+    },
+    {
+      "text": "Le righe terminano con interruzioni di riga Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Il CSV ha alcune righe di note all'inizio. Come le rimuovo?",
+      "a": "Elimina quelle righe nel foglio prima dell'esportazione. L'esportazione scrive il foglio dalla prima riga."
+    },
+    {
+      "q": "Posso scegliere il punto e virgola come delimitatore?",
+      "a": "No, Esporta CSV usa sempre virgole. File › Esporta TSV… scrive invece tabulazioni."
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xls-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/ods",
+    "formats/csv"
+  ]
+}

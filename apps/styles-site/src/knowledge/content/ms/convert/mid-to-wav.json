@@ -1,0 +1,86 @@
+{
+  "title": "Tukar MIDI kepada WAV percuma, 16 atau 24-bit | GladOffice",
+  "description": "Render fail MIDI kepada WAV tanpa mampatan dalam pelayar, pada 16 atau 24 bit. Sesuai untuk suntingan, adunan atau CD. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar MIDI kepada WAV",
+  "lead": "Render not fail MIDI menjadi audio tanpa mampatan. GladOffice memainkannya dengan alat muzik sendiri dan menulis fail WAV 16-bit atau 24-bit.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menukar MIDI kepada WAV",
+    "text": "Penyunting audio, penyunting video dan stesen kerja audio digital menerima WAV tanpa masalah, dan WAV tiada kehilangan mampatan. Ia pilihan biasa apabila audio akan disunting, diadun atau dikodkan semula kemudian."
+  },
+  "steps": [
+    {
+      "title": "Buka fail MIDI",
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.mid` atau `.midi`. Baca **Laporan penukaran** jika muncul."
+    },
+    {
+      "title": "Semak bunyi",
+      "text": "Tekan **Main**. Ubah alat muzik, aras trek atau dengungan induk dalam **Tetapan lagu** jika mahu."
+    },
+    {
+      "title": "Eksport WAV",
+      "text": "Pilih Fail › Eksport › WAV (16-bit)… untuk CD dan kebanyakan kegunaan, atau WAV (24-bit)… untuk suntingan lanjut."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap pic dan halaju, perubahan tempo dan pedal penahan."
+    },
+    {
+      "text": "Alat muzik pertama setiap trek, dipetakan kepada salah satu suara aplikasi."
+    },
+    {
+      "text": "Bunyi penuh hasil render tanpa mampatan: WAV mengandungi sampel tepat yang dihasilkan pensintesis, dibundarkan kepada 16 atau 24 bit."
+    },
+    {
+      "text": "Penghujung: fail berterusan sehingga not terakhir lenyap dan hujung dengungan tamat."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WAV ialah PCM stereo pada 44,100 Hz."
+    },
+    {
+      "text": "Not diletakkan pada grid not perenam belas atau triplet perenam belas semasa import, jadi masa persembahan yang dimainkan menjadi tepat."
+    },
+    {
+      "text": "Lenturan pic, aftertouch, perubahan program kemudian dan pengawal selain pedal penahan dibuang."
+    },
+    {
+      "text": "Daripada saluran dram, hanya dram bes, dram snare dan hi-hat dimainkan."
+    },
+    {
+      "text": "Aras tidak dinormalkan. Adunan dimainkan mengikut tetapan, dengan pengehad lembut induk mengekalkan puncak dalam julat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "16-bit atau 24-bit",
+      "paragraphs": [
+        "WAV 16-bit berkualiti CD dan boleh dibuka di mana-mana. 24-bit mengekalkan lebih banyak butiran pada bahagian perlahan dan menyediakan ruang apabila anda mengubah aras kemudian dalam penyunting. Kedua-duanya sama panjang dan sama bunyi; fail 24-bit lebih besar sebanyak separuh lagi.",
+        "Jika anda mahu fail lebih kecil tanpa sebarang kehilangan data, pilih FLAC (tanpa kehilangan data)…: ia dinyahkod kepada sampel yang tepat sama dengan WAV 24-bit."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Seberapa besarkah fail WAV?",
+      "a": "Kira-kira 10.6 MB seminit pada 16 bit dan kira-kira 16 MB seminit pada 24 bit, kerana WAV ialah stereo tanpa mampatan pada 44,100 Hz."
+    },
+    {
+      "q": "Adakah WAV merangkumi metronom?",
+      "a": "Tidak. Metronom dan kiraan masuk hanya untuk mendengar dalam aplikasi."
+    },
+    {
+      "q": "Bolehkah saya mengeksport beberapa trek sahaja?",
+      "a": "Ya. Bisukan trek yang tidak diingini, atau solokan trek yang diingini, sebelum mengeksport. Render mengikut bisu dan solo seperti konsol adunan."
+    }
+  ],
+  "related": [
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-wav",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/wav"
+  ]
+}

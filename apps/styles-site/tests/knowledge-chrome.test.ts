@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Knowledge pages' top bar (docs/spec/knowledge-site.md, Rules › Knowledge menu).
+// The Knowledge pages' top bar (docs/spec/knowledge-site.md, Rules › Knowledge menu) and their
+// interface strings in every language (Languages).
 import { execFileSync } from 'node:child_process'
 import { expect, it } from 'vitest'
+import en from '../src/knowledge/i18n/en'
+import { DICTIONARIES } from '../src/knowledge/i18n/strings'
+import { linkTargets } from '../src/knowledge/lib/text'
 import { REPO } from '../src/lib/paths.mjs'
+import { SITE_LANGS } from '../src/lib/types'
 
 it('the Knowledge link has a menu of Apps, File formats and Conversions on Knowledge pages only', () => {
   // the bars as the build renders them: the shell's Svelte components on the server, under Bun
@@ -41,4 +46,27 @@ it('the Knowledge link has a menu of Apps, File formats and Conversions on Knowl
   // the style site's bar (and the static pages', built the same way) has no menu
   expect(bars.styles).not.toContain('site-nav-more')
   expect(bars.styles).not.toContain('site-nav-group')
+})
+
+it("every language has the Knowledge interface strings, with English's placeholders and marks", () => {
+  /** what a translation keeps: the placeholders, the bold and code marks and the link targets */
+  const marks = (text: string) => ({
+    placeholders: [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))].sort(),
+    bold: text.split('**').length - 1,
+    code: text.split('`').length - 1,
+    links: linkTargets(text),
+  })
+  const missing: string[] = []
+  for (const lang of SITE_LANGS) {
+    if (lang === 'en') continue
+    const dictionary = DICTIONARIES[lang]
+    if (!dictionary) {
+      missing.push(lang)
+      continue
+    }
+    expect(Object.keys(dictionary).sort(), lang).toEqual(Object.keys(en).sort())
+    for (const [key, text] of Object.entries(en))
+      expect(marks(dictionary[key as keyof typeof en]!), `${lang} ${key}`).toEqual(marks(text))
+  }
+  expect(missing, 'languages without src/knowledge/i18n/<lang>.ts').toEqual([])
 })

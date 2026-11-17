@@ -1,0 +1,114 @@
+{
+  "title": "Fail GIF: cara membuat atau menukarnya | GladOffice",
+  "description": "GIF ialah format imej lama untuk animasi kecil, terhad kepada 256 warna. Ketahui batasannya dan buat atau tukar GIF percuma dalam pelayar, tanpa muat naik.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF ialah format imej dari tahun 1980-an yang masih digunakan untuk animasi pendek berulang.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "CompuServe"
+    },
+    {
+      "label": "Keluaran pertama",
+      "value": "1987; versi semasa, GIF89a, pada 1989"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Imej palet tanpa kehilangan data dengan pemampatan LZW, satu atau lebih bingkai"
+    },
+    {
+      "label": "Piawaian",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail GIF",
+      "paragraphs": [
+        "GIF menyimpan setiap piksel sebagai nombor dalam palet sehingga 256 warna, dan memampatkan nombor itu tanpa kehilangan data. Imej dengan sedikit warna rata kekal tajam dan kecil. Foto kehilangan warna dan menunjukkan jalur atau titik (penditeran).",
+        "GIF89a menambah bingkai dengan lengah masa, bilangan ulangan dan satu warna palet lut sinar. Itulah sebab GIF menjadi format untuk animasi pendek, walaupun format video dan WebP animasi menghasilkan fail jauh lebih kecil hari ini."
+      ]
+    },
+    {
+      "h2": "Batasan",
+      "list": [
+        {
+          "text": "Paling banyak 256 warna dalam setiap bingkai."
+        },
+        {
+          "text": "Ketelusan sama ada hidup atau mati bagi setiap piksel: tiada tepi lembut, jadi imej potongan pada halaman gelap boleh menunjukkan pinggir cerah."
+        },
+        {
+          "text": "Lengah bingkai dikira dalam perseratus saat."
+        }
+      ]
+    },
+    {
+      "h2": "Cara aplikasi Imej mengendalikan GIF",
+      "paragraphs": [
+        "GIF pegun dibuka sebagai satu imej. GIF animasi dibuka dengan satu lapisan setiap bingkai, bingkai pertama di bawah; setiap lapisan ialah seluruh imej seperti yang kelihatan pada bingkai itu. Lengah bingkai dan bilangan ulangan tidak dikekalkan. Fail › Eksport lapisan sebagai imej… menyimpan lapisan sebagai `frame-001.png`, `frame-002.png` dan seterusnya, dalam satu ZIP.",
+        "Menyimpan sebagai GIF menukar lapisan kepada bingkai. Satu lapisan kelihatan menghasilkan imej pegun. Beberapa lapisan kelihatan menghasilkan animasi, satu bingkai setiap lapisan dari bawah ke atas, setiap satunya dilukis di atas bingkai sebelumnya, berselang 100 ms, berulang selamanya. Setiap bingkai mendapat palet sendiri sehingga 256 warna, dan ketelusan sama ada hidup atau mati bagi setiap piksel."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Membuka GIF animasi dengan satu lapisan setiap bingkai, mengeksport bingkai sebagai fail PNG, dan menyimpan GIF dengan menukar setiap lapisan kelihatan kepada bingkai animasi."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Warna",
+      "Ketelusan",
+      "Animasi"
+    ],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": [
+          "Sehingga 256 setiap bingkai",
+          "Hidup atau mati",
+          "Ya"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Jutaan",
+          "Licin",
+          "Hanya sebagai APNG"
+        ]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Jutaan",
+          "Licin",
+          "Ya"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mengubah kelajuan animasi?",
+      "a": "Tidak. Setiap bingkai yang ditulis oleh aplikasi Imej berlangsung 100 ms, jadi sepuluh bingkai dimainkan dalam satu saat, tanpa mengira pemasaan GIF yang anda buka."
+    }
+  ]
+}

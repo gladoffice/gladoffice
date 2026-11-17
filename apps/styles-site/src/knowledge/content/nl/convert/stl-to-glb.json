@@ -1,0 +1,67 @@
+{
+  "title": "STL gratis naar GLB omzetten, zonder upload | GladOffice",
+  "description": "Zet een STL-mesh op je apparaat om naar GLB voor web, AR of een game-engine. Bekijk het model eerst, behoud elke driehoek. Gratis, zonder upload of account.",
+  "h1": "STL naar GLB omzetten",
+  "lead": "Maak een GLB van een 3D-printbestand zodat webpagina's, AR-viewers en game-engines het kunnen tonen.",
+  "app": "model",
+  "why": {
+    "h2": "Waarom STL naar GLB omzetten",
+    "text": "STL is gemaakt voor 3D-printers. Webviewers voor 3D, AR op telefoons en game-engines laden glTF en GLB is de versie daarvan in één bestand. Door om te zetten kun je een afdrukbaar onderdeel op een webpagina of in een scène tonen."
+  },
+  "steps": [
+    {
+      "title": "Je STL kiezen",
+      "text": "Druk op **3D-model openen** op deze pagina en kies het `.stl`-bestand, binair of tekst. Draai het rond en controleer de afmetingen en het aantal driehoeken eronder."
+    },
+    {
+      "title": "Opslaan als GLB",
+      "text": "Kies Bestand › Opslaan als…, selecteer **glTF-binair 3D-model (.glb)** bij Opslaan als type en kies waar je wilt opslaan. Het tabblad blijft op je STL."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke driehoek, op precies dezelfde coördinaten."
+    },
+    {
+      "text": "De normalen die aangeven welke kant elk vlak op wijst."
+    },
+    {
+      "text": "Kleuren, als een binaire STL die bevat, als vertexkleuren."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De afmetingen worden niet omgerekend. STL-getallen zijn meestal millimeters en glTF leest meters, dus een onderdeel van 120 mm is 120 m lang in de GLB. Schaal het met 0.001 in het programma dat het gebruikt."
+    },
+    {
+      "text": "De GLB krijgt het effen grijze materiaal dat de viewer toont: lichtgrijs, mat en van beide kanten zichtbaar."
+    },
+    {
+      "text": "De hele STL wordt één mesh. STL heeft geen onderdelen of namen om te bewaren."
+    },
+    {
+      "text": "Schakel **Draadmodel** uit voordat je opslaat: zolang het aanstaat, wordt de GLB als lijnen geschreven in plaats van oppervlakken."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De schaal aanpassen waar je de GLB gebruikt",
+      "paragraphs": [
+        "De 3D-model-app schrijft de getallen ongewijzigd. Stel in een webviewer, AR-app of game-engine de schaal van het model in op 0.001 als de STL in millimeters was of op 0.01 als die in centimeters was. De regel met afmetingen in de 3D-model-app toont de getallen uit het bestand, zodat je kunt bepalen welke het zijn."
+      ]
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/stl",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Is de GLB kleiner dan de STL?",
+      "a": "Vergeleken met een tekst-STL wel: GLB slaat getallen binair op. Vergeleken met een binaire STL is die iets groter, omdat GLB een normaal voor elke hoek van een driehoek opslaat, terwijl STL er één per driehoek opslaat."
+    }
+  ]
+}

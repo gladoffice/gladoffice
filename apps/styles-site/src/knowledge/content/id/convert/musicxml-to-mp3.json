@@ -1,0 +1,70 @@
+{
+  "title": "Ubah MusicXML ke MP3 gratis, dengarkan partitur | GladOffice",
+  "description": "Dengarkan partitur MusicXML atau MXL dan simpan sebagai MP3. Dinamika, pengulangan, dan pedal dimainkan instrumen di browser. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah MusicXML ke MP3",
+  "lead": "Dengarkan partitur sebelum dimainkan orang. GladOffice memainkan MusicXML atau MXL dengan instrumen sendiri dan menyimpan permainan sebagai MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MusicXML ke MP3",
+    "text": "MP3 memungkinkan siapa pun mendengar partitur: anggota paduan suara mempelajari bagiannya, band memeriksa aransemen, atau guru berbagi latihan. Mereka tidak memerlukan program notasi untuk mendengar."
+  },
+  "steps": [
+    {
+      "title": "Buka partitur",
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.musicxml` atau `.mxl`."
+    },
+    {
+      "title": "Dengarkan dan atur suara",
+      "text": "Tekan **Putar**. Di tab **Trek**, pilih instrumen lain untuk suatu bagian, atau ubah level, pan, maupun reverberasinya."
+    },
+    {
+      "title": "Ekspor MP3",
+      "text": "Pilih File › Ekspor › MP3…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dinamika dari pppp hingga ffff, aksen seperti sfz dan fp, serta tanda crescendo dan diminuendo, sebagai perubahan kenyaringan."
+    },
+    {
+      "text": "Pengulangan, akhiran, dan lompatan, dimainkan berurutan; perubahan tempo, rit., accel., dan fermata."
+    },
+    {
+      "text": "Pedal sustain, trill, turn, tremolo, akor arpegio, dan pizzicato."
+    },
+    {
+      "text": "Instrumen setiap bagian jika berkas menyebut program General MIDI; bagian perkusi mendapatkan suara drum yang sesuai."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bagian tanpa instrumen yang dikenali aplikasi dimainkan dengan piano elektrik. Ubah di tab **Trek**."
+    },
+    {
+      "text": "Bagian ditempatkan seperti ansambel: biola di kiri, viola di kanan, cello dan bas dekat tengah, masing-masing dengan sedikit reverberasi."
+    },
+    {
+      "text": "Lirik tidak dinyanyikan. Suara paduan suara hanya menyanyikan vokal."
+    },
+    {
+      "text": "MP3 berupa stereo pada 192 kbit/s dan 44,100 Hz."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya membuat trek latihan untuk satu bagian?",
+      "a": "Ya. Aktifkan solo pada bagian itu, atau naikkan levelnya dan turunkan yang lain di tab **Trek**, lalu ekspor. Render mengikuti bisukan, solo, dan level."
+    },
+    {
+      "q": "Bisakah saya mengubah tempo sebelum ekspor?",
+      "a": "Ya. Atur tempo pada kolom BPM di kontrol pemutaran, atau tambahkan perubahan tempo pada birama dalam **Pengaturan lagu**; MP3 mengikutinya."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-wav",
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-mid",
+    "formats/musicxml",
+    "formats/mp3"
+  ]
+}

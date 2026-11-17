@@ -1,0 +1,70 @@
+{
+  "title": "Converta HTML em Word DOCX grátis, mantendo o layout | GladOffice",
+  "description": "Transforme uma página ou relatório HTML em Word editável no navegador. Títulos, tabelas e listas viram conteúdo Word. Sem envio, nada é carregado.",
+  "h1": "Converta HTML em DOCX",
+  "lead": "Transforme uma página web salva ou um relatório HTML em um documento Word que você pode editar.",
+  "app": "text",
+  "why": {
+    "h2": "Por que converter HTML em DOCX",
+    "text": "Relatórios, faturas e respostas de IA costumam vir como HTML. Para editar no Word, adicionar comentários ou entregá-los a alguém que trabalha no Word, você precisa de DOCX."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo .html",
+      "text": "Pressione **Abrir Código e texto** nesta página e escolha Arquivo › Abrir… ou arraste o arquivo `.html` ou `.htm` para a janela. Código e texto mostra o código-fonte e uma prévia."
+    },
+    {
+      "title": "Exporte como Word",
+      "text": "Escolha Arquivo › Exportar como Word… e selecione onde salvar o `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Títulos, parágrafos, listas e tabelas como conteúdo Word real que você pode editar."
+    },
+    {
+      "text": "Cartões, linhas de indicadores e fundos de página, reconstruídos como conteúdo Word."
+    },
+    {
+      "text": "O que o Word não consegue representar, como gradientes, ícones e caixas decoradas, como imagens no lugar certo."
+    },
+    {
+      "text": "Imagens armazenadas na página como dados."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nada é carregado da internet, então imagens, fontes e folhas de estilo às quais a página faz referência em outros sites ficam ausentes."
+    },
+    {
+      "text": "Scripts não são executados, então o conteúdo que um script criaria não aparece no documento."
+    },
+    {
+      "text": "A conversão é de mão única: o documento Word é um novo arquivo, e o HTML permanece como estava."
+    },
+    {
+      "text": "A página é diagramada na largura de uma página A4, então layouts largos são ajustados a ela."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Edite a página como documento",
+      "paragraphs": [
+        "Você também pode abrir o arquivo com Arquivo › Abrir com › Documento. O [app Documento](apps/doc) lê a estrutura textual da página (títulos, listas, tabelas, links) e descarta os estilos, scripts e imagens vinculadas. Uma página com células mescladas nas tabelas não abre dessa forma; use Exportar como Word para ela."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso converter uma página diretamente de um site?",
+      "a": "Não. Salve primeiro a página no navegador como arquivo HTML e abra esse arquivo em Código e texto. O GladOffice não busca páginas na internet."
+    }
+  ],
+  "related": [
+    "convert/docx-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/docx",
+    "apps/doc"
+  ]
+}

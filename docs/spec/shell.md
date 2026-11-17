@@ -222,6 +222,20 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | DjVu & XPS    | `#E0ACE3`   | `#8F5194`     | `#7A3D7F`    | `#E0ACE3`    | `#EFC7F0`   |
   | CAD drawing   | `#FEACA1`   | `#A84C43`     | `#913831`    | `#FEACA1`    | `#FFC8BF`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
+  | Batch convert | rainbow     | `#2E7D32`     | `#1B5E20`    | `#81C784`    | `#A5D6A7`   |
+
+  **Batch convert is a rainbow** (owner, 2026-11-17): its tile is a 135° linear gradient
+  red → orange → yellow → green → blue → violet (`--kind-convert-1` … `-6` and
+  `--kind-convert-tile`), light `#E53935 #F57C00 #F4B400 #43A047 #1E88E5 #8E24AA`, dark
+  `#EF5350 #FB8C00 #F9B300 #43A047 #1E88E5 #AB47BC` (the end stops reach 3:1 on the surface
+  in both themes), with the white glyph like every editor tile. Where one solid colour is
+  needed (the card's hover border, text, the accent) it takes the gradient's middle, green:
+  `--kind-convert` `#43A047` and the accents in the table. Its glyph is our own (icons.ts,
+  `convertArcs`): two semicircular arcs with a gap at each side, the upper one going over and
+  pointing forward (down on the right), the lower one coming back (up on the left), each
+  with its own arrowhead, so it does not read as a browser reload. Other viewers stays
+  neutral. Test: `Batch convert is a rainbow with a green fallback in both themes`
+  (`apps/web/tests/kind-colours.test.ts`).
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
@@ -1769,7 +1783,8 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 
 - **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
   `description_convert` "Convert many files at once: documents, sheets, pictures, sound and
-  more", `lucide` `files` icon, neutral like Other viewers), a link to `#/convert`. No format
+  more"), a link to `#/convert`. Its colour is a **rainbow** and its icon two arcs that convert
+  back and forth (owner, 2026-11-17; Kind colours below). No format
   bubbles, no template count; Hide and Move like the other cards; a layout saved before it
   existed gets it after Other viewers. Other viewers and Batch convert are the two **page
   cards**: each is one entry of `homePageCards` in `apps/web/src/shell-registry.ts` (`id`,
@@ -2283,11 +2298,12 @@ shows no busy ring while the save type or the file picker is open`
 
 Status messages, errors and offers such as "Update ready · Reload" appear in one live
 region (`#notices`, `aria-live="polite"`; each notice is `role="status"`, or `alert` for
-an error). Plain status messages leave after 7 s; errors and notices with actions (one
-or more buttons) stay until dismissed. A notice never takes focus. The shell's own notices are worded when
+an error). Plain status messages leave after 7 s; errors, notices with actions (one
+or more buttons) and notices that name what an import left out stay until dismissed: the
+user must not miss them, and a slow opening could outlast the timer. A notice never takes focus. The shell's own notices are worded when
 shown, so one that stays follows a language switch; a note an editor already translated
-is shown as written. Test: `a notice that stays follows a language switch; an editor
-note stays as written`.
+is shown as written. Tests: `a notice that stays follows a language switch; an editor
+note stays as written`, `a plain notice leaves after 7 s; one asked to stay waits to be dismissed`.
 
 - **Wide windows:** a stack at the bottom inline-end corner, over the page.
 - **Phones (650px and narrower):** a strip between the header and the editor, in the
@@ -2554,6 +2570,19 @@ editor reaches it: the shell asks for the focus right after `initialize`, and th
 takes it before it reports `mounted`, not a round trip later (`apps/web/src/editor-runtime.ts`;
 `apps/web/tests/editor-runtime-focus.test.ts` `a focus asked while the editor loads is taken
 as it mounts, before mounted`).
+A focus the shell hands over shows no focus ring: it is not the user's keyboard focus. The
+hand-over in an island's frame focuses with `focusVisible: false` (`apps/web/src/focus-guard.ts`);
+an editor mounted in the page follows the shell's own focus, which a pointer press leaves
+without a ring. A new frame takes a script's first focus as keyboard focus in Chromium and
+WebKit, so the PDF editor's page stage, which keeps the browser's own ring, showed it around
+the whole document on open (2026-11-17). The editor still holds the focus, so its shortcuts
+work at once, and a focus the user moves with Tab shows its ring as before; the Audio editor,
+whose whole editor takes the keys, showed none and now draws an inset ring in its accent.
+Acceptance: `a focus handed over shows no focus ring` (`apps/web/tests/focus-guard.test.ts`);
+E2E `e2e/web/focus-on-open.spec.ts`: `<card> opens without a focus ring and Tab shows one`
+over Home's create cards, the Other viewers page and Batch convert, `<kind> opens a file
+without a focus ring and Tab shows one` over the viewers, `PDF keys work right after opening
+without a focus ring` and `PDF Tab back into the page stage shows its ring`.
 
 ## Stored data from older versions
 

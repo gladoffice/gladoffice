@@ -1,0 +1,114 @@
+{
+  "title": "Soubor GIF: co je a jak ho vytvořit či převést | GladOffice",
+  "description": "GIF je starý obrazový formát pro malé animace s limitem 256 barev. Poznejte omezení a vytvořte či převeďte GIF zdarma v prohlížeči, bez nahrávání.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF je obrazový formát z 80. let 20. století, který se stále používá pro krátké animace ve smyčce.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Typ média",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Autor",
+      "value": "CompuServe"
+    },
+    {
+      "label": "První vydání",
+      "value": "1987; současná verze GIF89a v roce 1989"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Bezztrátový paletový obrázek s kompresí LZW, jeden či více snímků"
+    },
+    {
+      "label": "Standard",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor GIF",
+      "paragraphs": [
+        "GIF ukládá každý pixel jako index do palety až 256 barev a tato čísla komprimuje bezztrátově. Obrázky s málo jednolitými barvami zůstávají ostré a malé. Fotografie ztrácejí barvy a vykazují pruhy nebo tečky (dithering).",
+        "GIF89a přidal snímky s prodlevou, počet opakování a jednu průhlednou barvu palety. Proto se GIF stal formátem krátkých animací, přestože dnešní videoformáty a animované WebP vytvářejí mnohem menší soubory."
+      ]
+    },
+    {
+      "h2": "Omezení",
+      "list": [
+        {
+          "text": "Nejvýše 256 barev v každém snímku."
+        },
+        {
+          "text": "Průhlednost je u každého pixelu zapnutá, nebo vypnutá: bez měkkých okrajů, takže výřez na tmavé stránce může mít světlý lem."
+        },
+        {
+          "text": "Prodlevy snímků se počítají v setinách sekundy."
+        }
+      ]
+    },
+    {
+      "h2": "Co aplikace Obrázek dělá s GIF",
+      "paragraphs": [
+        "Nehybný GIF se otevře jako jeden obrázek. Animovaný GIF se otevře s jednou vrstvou pro každý snímek, první snímek dole; každá vrstva je celý obrázek podle vzhledu daného snímku. Prodlevy snímků a počet opakování se nezachovají. Soubor › Exportovat vrstvy jako obrázky uloží vrstvy jako `frame-001.png`, `frame-002.png` a tak dále v jednom ZIP.",
+        "Ukládání jako GIF mění vrstvy na snímky. Jedna viditelná vrstva vytvoří nehybný obrázek. Více viditelných vrstev vytvoří animaci, jeden snímek na vrstvu zdola nahoru, každý vykreslený přes předchozí snímky s odstupem 100 ms a nekonečným opakováním. Každý snímek dostane vlastní paletu až 256 barev a průhlednost je u každého pixelu zapnutá, nebo vypnutá."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Otevírá animovaný GIF s jednou vrstvou na snímek, exportuje snímky jako PNG a ukládá GIF, přičemž každou viditelnou vrstvu mění na snímek animace."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formát",
+      "Barvy",
+      "Průhlednost",
+      "Animace"
+    ],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": [
+          "Až 256 na snímek",
+          "Zapnuto nebo vypnuto",
+          "Ano"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Miliony",
+          "Plynulá",
+          "Jen jako APNG"
+        ]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Miliony",
+          "Plynulá",
+          "Ano"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Mohu změnit rychlost animace?",
+      "a": "Ne. Každý snímek zapsaný aplikací Obrázek trvá 100 ms, takže za sekundu se přehraje deset snímků bez ohledu na časování otevřeného GIF."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Đổi GLB sang OBJ miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển GLB hoặc glTF thành Wavefront OBJ cho chương trình 3D cũ ngay trên thiết bị. Giữ hình dạng, UV và tên. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi GLB sang OBJ",
+  "lead": "Lưu mô hình GLB thành OBJ cho chương trình hoặc công cụ 3D không đọc glTF.",
+  "app": "model",
+  "why": {
+    "h2": "Vì sao đổi GLB sang OBJ",
+    "text": "OBJ là một trong các định dạng trao đổi 3D lâu đời nhất, được hầu hết chương trình 3D, công cụ CAD và nhiều tập lệnh đọc. Một số không đọc glTF hoặc GLB."
+  },
+  "steps": [
+    {
+      "title": "Chọn GLB",
+      "text": "Bấm **Mở Mô hình 3D** trên trang này, rồi chọn `.glb` hoặc `.gltf` tự chứa đầy đủ dữ liệu, kiểm tra hình hiển thị đúng."
+    },
+    {
+      "title": "Lưu dưới dạng OBJ",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Mô hình 3D Wavefront OBJ (.obj)** trong Loại tệp rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Hình học của mọi lưới, đặt đúng vị trí theo cây nút của mô hình."
+    },
+    {
+      "text": "Tọa độ kết cấu và pháp tuyến."
+    },
+    {
+      "text": "Tên lưới thành dòng `o`, tên vật liệu thành dòng `usemtl`."
+    },
+    {
+      "text": "Màu đỉnh được ghi sau vị trí mỗi đỉnh."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Không ghi `.mtl` hay ảnh kết cấu nên mất màu, độ nhám và ảnh vật liệu. Chỉ còn tên."
+    },
+    {
+      "text": "Cây nút được làm phẳng: mỗi lưới thành đối tượng tại chỗ, không có nút cha."
+    },
+    {
+      "text": "Không lưu hoạt ảnh, lớp da, camera và đèn."
+    },
+    {
+      "text": "Tệp là văn bản nên hình học chiếm nhiều chỗ hơn GLB nhị phân."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Khôi phục ảnh kết cấu",
+      "paragraphs": [
+        "OBJ giữ tọa độ kết cấu và tên vật liệu nên mô hình sẵn sàng nhận kết cấu. Trong chương trình 3D, tạo vật liệu theo các tên đó và gán lại ảnh. Ứng dụng Mô hình 3D không có cách lưu ảnh kết cấu GLB thành tệp riêng."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Tỷ lệ có được giữ không?",
+      "a": "Các số được ghi nguyên. glTF tính bằng mét, OBJ không có đơn vị nên hãy đặt đơn vị mét khi nhập OBJ."
+    },
+    {
+      "q": "Có thể chuyển .gltf kèm .bin không?",
+      "a": "Không. Ứng dụng Mô hình 3D mở một tệp, trong khi `.gltf` đó cần `.bin`. Dùng bản GLB hoặc `.gltf` có dữ liệu nhúng."
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/glb",
+    "formats/obj"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "title": "STL na OBJ za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień siatkę STL w Wavefront OBJ do programów 3D na swoim urządzeniu. Zachowaj każdy trójkąt, normalne i kolory. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja STL na OBJ",
+  "lead": "Zapisz plik do druku 3D jako OBJ dla programu 3D, narzędzia do gier lub skryptu odczytującego OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Po co konwertować STL na OBJ",
+    "text": "OBJ to popularny format wymiany między programami 3D. Może zawierać współrzędne tekstur i nazwy materiałów, których nie obsługuje STL. Niektóre narzędzia importują OBJ, ale nie STL."
+  },
+  "steps": [
+    {
+      "title": "Wybierz STL",
+      "text": "Naciśnij **Otwórz Model 3D** na tej stronie, a następnie wybierz plik `.stl`, binarny lub tekstowy. Pojawi się na szaro lub we własnych kolorach, jeśli je zawiera."
+    },
+    {
+      "title": "Zapisz jako OBJ",
+      "text": "Wybierz Plik › Zapisz jako…, **Model 3D Wavefront OBJ (.obj)** w polu Zapisz jako typ i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy trójkąt o tych samych współrzędnych."
+    },
+    {
+      "text": "Normalna każdego trójkąta, zapisana dla każdego jego narożnika."
+    },
+    {
+      "text": "Kolory kolorowego STL jako kolory wierzchołków po każdej pozycji."
+    }
+  ],
+  "changes": [
+    {
+      "text": "STL zapisuje narożniki każdego trójkąta osobno i tak samo robi OBJ: narożnik wspólny dla sześciu trójkątów jest zapisywany sześć razy. OBJ jest większy niż potrzeba, a program 3D może pokazywać ściany jako niepołączone, dopóki nie scalisz wierzchołków."
+    },
+    {
+      "text": "OBJ jest tekstowy, więc jest kilka razy większy niż binarny STL."
+    },
+    {
+      "text": "Nie jest zapisywany materiał ani plik `.mtl`: szarość pokazywana w przeglądarce nie jest częścią OBJ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jednostki pozostają bez zmian",
+      "paragraphs": [
+        "Ani STL, ani OBJ nie zapisuje jednostki, a liczby są przenoszone bez zmian. Jeśli STL był w milimetrach, ustaw milimetry przy imporcie OBJ."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego mój OBJ ma widoczne płaskie ściany?",
+      "a": "STL ma jedną normalną na trójkąt, a OBJ je zachowuje, więc każdy trójkąt jest cieniowany płasko. Po imporcie użyj wygładzonego cieniowania w swoim programie 3D."
+    },
+    {
+      "q": "Czy mogę dodać tekstury do OBJ?",
+      "a": "Nie w GladOffice. OBJ nie ma współrzędnych tekstur, ponieważ STL ich nie zawiera. Najpierw rozwiń model UV w programie 3D."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/stl",
+    "formats/obj"
+  ]
+}

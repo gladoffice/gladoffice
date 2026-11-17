@@ -1,0 +1,75 @@
+{
+  "title": "TOML na YAML za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień konfigurację TOML w YAML z tymi samymi tabelami, tablicami i wartościami. Za darmo, w przeglądarce, bez wysyłania. Co z datami, komentarzami i liczbami?",
+  "h1": "Konwersja TOML na YAML",
+  "lead": "Zamień plik TOML w YAML dla narzędzia odczytującego ustawienia YAML. Tabele stają się zagnieżdżonymi mapami.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować TOML na YAML",
+    "text": "TOML i YAML przechowują ustawienia, ale narzędzia wybierają jeden z nich. Projekty Python i Rust używają TOML (`pyproject.toml`, `Cargo.toml`), a potoki CI, Docker Compose i Kubernetes odczytują YAML."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik TOML",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.toml` lub upuść go w oknie."
+    },
+    {
+      "title": "Zapisz jako YAML",
+      "text": "Wybierz Plik › Zapisz jako…, potem **YAML (.yaml)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "YAML jest zapisywany jako nowy plik; karta pozostaje przy TOML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy klucz i wartość. Sekcje `[table]` stają się zagnieżdżonymi mapami, a tabele `[[array]]` listami map."
+    },
+    {
+      "text": "Kolejność kluczy."
+    },
+    {
+      "text": "Wielowierszowe ciągi znaków, zapisane jako bloki `|`."
+    },
+    {
+      "text": "Daty i czasy wraz z przesunięciem strefowym. Lokalna data taka jak `1979-05-27` pozostaje bez zmian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentarze są usuwane, ponieważ plik jest odczytywany jako dane."
+    },
+    {
+      "text": "Czasy zyskują milisekundy: `07:32:00` staje się `07:32:00.000`."
+    },
+    {
+      "text": "Liczby szesnastkowe, ósemkowe i binarne stają się dziesiętne: `0xff` jest zapisywane jako `255`. `inf` i `nan` stają się `.inf` i `.nan`."
+    },
+    {
+      "text": "Daty są zapisywane bez cudzysłowów. Czytniki YAML 1.1, takie jak PyYAML, odczytują je jako daty; czytniki YAML 1.2 mogą odczytać je jako tekst."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kiedy nic nie zostaje zapisane",
+      "paragraphs": [
+        "Plik TOML, którego nie da się przeanalizować, nie jest konwertowany. Wiersz stanu pokazuje `Nie zapisano jako YAML:` z komunikatem parsera i numerem wiersza, aby umożliwić poprawienie pliku.",
+        "Liczby całkowite większe niż około 9 biliardów (2^53) są traktowane jako taki błąd, ponieważ nie da się ich przechować dokładnie. Najpierw ujmij taką wartość w cudzysłowy jako tekst."
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/toml",
+    "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "Czy YAML używa wcięć po dwie spacje?",
+      "a": "Tak. Każdy poziom ma wcięcie dwóch spacji, a elementy list zaczynają się od `- `."
+    }
+  ]
+}

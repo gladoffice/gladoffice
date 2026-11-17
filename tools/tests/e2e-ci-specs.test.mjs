@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The specs each CI browser run leaves out (e2e/web/ci-specs.ts; docs/spec/quality.md, CI).
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { NEEDS_BASELINES, NEEDS_PICTURES, NEEDS_SERVERS, ignoredSpecs } from '../../e2e/web/ci-specs.ts'
 
@@ -11,6 +11,17 @@ const workflow = (name) => readFileSync(new URL(`.github/workflows/${name}`, rep
 test('every spec the CI runs leave out exists', () => {
   for (const spec of [...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES])
     assert.ok(existsSync(new URL(`e2e/web/${spec}`, repo)), spec)
+})
+
+test('every spec that loads the render harness is a server spec', () => {
+  const dir = new URL('e2e/web/', repo)
+  const harness = readdirSync(dir).filter(
+    (name) =>
+      name.endsWith('.spec.ts') &&
+      readFileSync(new URL(name, dir), 'utf8').includes('GLADOFFICE_RENDER_URL'),
+  )
+  assert.ok(harness.length > 0)
+  for (const spec of harness) assert.ok(NEEDS_SERVERS.includes(spec), spec)
 })
 
 test('a push run leaves out the picture, server and baseline specs, the nightly run the server and baseline specs', () => {

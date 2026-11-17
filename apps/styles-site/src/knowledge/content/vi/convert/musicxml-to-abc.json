@@ -1,0 +1,79 @@
+{
+  "title": "Đổi MusicXML sang ký âm ABC miễn phí, không tải lên | GladOffice",
+  "description": "Chuyển MusicXML hoặc MXL thành ký âm ABC để dán, sửa và chia sẻ. Giữ bè, hợp âm, lời ca và dấu lặp. Chạy trong trình duyệt.",
+  "h1": "Đổi MusicXML sang ABC",
+  "lead": "Chuyển bản nhạc từ chương trình soạn nhạc thành ABC, định dạng văn bản thuần dùng cho dân ca. GladOffice ghi ABC 2.1 và báo mọi thứ ABC không chứa được.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi MusicXML sang ABC",
+    "text": "ABC là văn bản thuần: vừa email, bài đăng diễn đàn hoặc tuyển tập, sửa được trong mọi trình soạn thảo. Nhiều nhạc công dân gian và trang giai điệu chia sẻ cách này."
+  },
+  "steps": [
+    {
+      "title": "Mở bản nhạc",
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.musicxml` hoặc `.mxl`. Với MusicXML mang tên `.xml`, dùng Tệp › Nhập…."
+    },
+    {
+      "title": "Kiểm tra bản nhạc",
+      "text": "Đọc **Báo cáo chuyển đổi** và sửa những gì cần trên khuông."
+    },
+    {
+      "title": "Xuất ABC",
+      "text": "Chọn Tệp › Xuất › ABC…. Báo cáo thứ hai liệt kê nội dung ABC không chứa được."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nốt, dấu lặng, hợp âm, dấu nối, dấu luyến, chùm nốt và nốt hoa mỹ của mọi phần."
+    },
+    {
+      "text": "Mỗi phần hoặc mỗi khuông của phần piano thành bè ABC có tên và dòng `%%MIDI program` chỉ nhạc cụ. Bè bổ sung trên khuông thành bè phủ (`&`)."
+    },
+    {
+      "text": "Dấu lặp, khung thay đổi lần một và hai, segno, coda, D.C., D.S. và Fine."
+    },
+    {
+      "text": "Ký hiệu hợp âm, sắc thái, dấu tăng giảm cường độ, cách nhấn, hoa mỹ, dấu bàn đạp và từ diễn cảm."
+    },
+    {
+      "text": "Lời ca thành dòng `w:`, mỗi khổ một dòng."
+    },
+    {
+      "text": "Tiêu đề, tác giả, số chỉ nhịp, giọng, tốc độ và thay đổi trong bản nhạc."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nốt được viết theo giọng nên cách viết đồng âm như Sol giáng trong giọng thăng thành Fa thăng."
+    },
+    {
+      "text": "Lực nhấn nốt, vê nốt, đường quãng tám và lời ca bè thứ hai trên cùng khuông bị mất, được liệt kê trong báo cáo."
+    },
+    {
+      "text": "Thay đổi tốc độ dần thành thay đổi tại điểm kết thúc."
+    },
+    {
+      "text": "Ngón bấm, vuốt nốt và vài hoa mỹ hiếm bị bỏ khi đọc."
+    },
+    {
+      "text": "Ngắt dòng mới: mỗi dòng bốn ô nhịp, từng bè. Không giữ bố trí và phông của tệp."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Chương trình ABC khác có đọc kết quả không?",
+      "a": "Tệp theo ABC 2.1, một giai điệu số `X:1`. Chương trình hỗ trợ nhiều bè (`V:`) đọc bản nhiều phần; trình phát đơn giản có thể chỉ đọc bè đầu."
+    },
+    {
+      "q": "Làm sao chỉ giữ giai điệu?",
+      "a": "Xóa rãnh khác ở thẻ **Rãnh**, xuất ABC rồi hoàn tác để khôi phục."
+    }
+  ],
+  "related": [
+    "convert/abc-to-musicxml",
+    "convert/mid-to-abc",
+    "convert/musicxml-to-pdf",
+    "formats/musicxml",
+    "formats/abc"
+  ]
+}

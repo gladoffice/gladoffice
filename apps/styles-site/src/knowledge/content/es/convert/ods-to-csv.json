@@ -1,0 +1,64 @@
+{
+  "title": "Convertir ODS a CSV gratis, hojas OpenDocument | GladOffice",
+  "description": "Exporta una hoja OpenDocument (.ods) a CSV en tu navegador, sin LibreOffice. Salida UTF-8 y valores como se muestran. Gratis, sin subir archivos.",
+  "h1": "Convertir ODS a CSV",
+  "lead": "Toma una hoja de un `.ods`, como una tabla de datos públicos, y guárdala como CSV para una base de datos, un script u otro programa.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir ODS a CSV",
+    "text": "Los organismos públicos suelen publicar tablas ODS porque es un estándar abierto. Las herramientas de datos, bases de datos y lenguajes de programación leen CSV mucho más ampliamente que ODS."
+  },
+  "steps": [
+    {
+      "title": "Abre el archivo ODS",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el `.ods` en la ventana. La primera vez se descarga el conversor de hojas de cálculo (unos 35 MB) y un cuadro muestra el progreso."
+    },
+    {
+      "title": "Elige la hoja",
+      "text": "Haz clic en la pestaña de la hoja que necesitas. Un CSV contiene una hoja."
+    },
+    {
+      "title": "Exporta CSV",
+      "text": "Elige Archivo › Exportar CSV… y selecciona dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos los valores de la hoja tal como se muestran, incluidos los resultados de fórmulas."
+    },
+    {
+      "text": "Texto en cualquier idioma, escrito como UTF-8 con marca de orden de bytes."
+    },
+    {
+      "text": "Saltos de línea y comas dentro de celdas, entre comillas para que cada celda siga siendo un campo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Solo se exporta la hoja activa."
+    },
+    {
+      "text": "Estilos, celdas combinadas, comentarios y gráficos no forman parte de CSV."
+    },
+    {
+      "text": "Las filas terminan con finales de línea Windows (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "El CSV tiene notas al principio. ¿Cómo las quito?",
+      "a": "Elimina esas filas en la hoja antes de exportar. La exportación escribe la hoja desde la primera fila."
+    },
+    {
+      "q": "¿Puedo elegir punto y coma como delimitador?",
+      "a": "No, Exportar CSV siempre usa comas. Archivo › Exportar TSV… escribe tabulaciones."
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xls-to-csv",
+    "convert/xlsx-to-csv",
+    "formats/ods",
+    "formats/csv"
+  ]
+}

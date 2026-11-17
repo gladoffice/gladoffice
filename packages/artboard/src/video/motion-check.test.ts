@@ -255,6 +255,47 @@ describe('warnings', () => {
     expect(of(d, 'hard-cuts')).toHaveLength(1)
   })
 
+  it('grid-push between pages with the same ground warns', () => {
+    const grid = { effect: 'grid-push', duration: 800 } as Page['transition']
+    const ground = (fill: string) =>
+      createShape({ id: 'g', deco: 'ground', x: 0, y: 0, width: W, height: H, fill })
+    const scene = (over: Partial<Scene> = {}): Scene => ({
+      advanceAfter: 2000,
+      elements: [mover('m', 0, 1500)],
+      ...over,
+    })
+    // the same page background
+    const same = of(doc([scene(), scene({ transition: grid }), endCard()]), 'same-ground-grid-push')
+    expect(same).toHaveLength(1)
+    expect(same[0]).toMatchObject({ level: 'warn', scene: 1, time: 2000 })
+    // the same ground element's fill over different backgrounds, case aside
+    const filled = (bg: string, fill: string, tr?: Page['transition']): Scene =>
+      scene({
+        background: bg,
+        elements: [ground(fill), mover('m', 0, 1500)],
+        ...(tr ? { transition: tr } : {}),
+      })
+    expect(
+      of(
+        doc([filled('#000000', '#BFE0CF'), filled('#ffffff', '#bfe0cf', grid), endCard()]),
+        'same-ground-grid-push',
+      ),
+    ).toHaveLength(1)
+    // different grounds, or another transition, do not warn
+    expect(
+      of(
+        doc([scene(), scene({ background: '#12494f', transition: grid }), endCard()]),
+        'same-ground-grid-push',
+      ),
+    ).toHaveLength(0)
+    expect(
+      of(
+        doc([scene(), scene({ transition: { effect: 'push', duration: 600 } }), endCard()]),
+        'same-ground-grid-push',
+      ),
+    ).toHaveLength(0)
+  })
+
   it('few camera kinds and the same move three shots in a row warn', () => {
     const pushed = (): Scene => ({
       advanceAfter: 2000,

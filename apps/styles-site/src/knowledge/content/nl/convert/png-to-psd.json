@@ -1,0 +1,71 @@
+{
+  "title": "PNG gratis naar PSD met lagen, zonder upload | GladOffice",
+  "description": "Zet PNG op je eigen apparaat om naar Photoshop PSD met lagen. Voeg afbeeldingen als lagen toe, behoud transparantie. Gratis, zonder upload of account.",
+  "h1": "PNG naar PSD omzetten",
+  "lead": "Maak een Photoshop-bestand van een of meer PNG-afbeeldingen, elk op een eigen laag.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom PNG naar PSD omzetten",
+    "text": "Ontwerpers en drukkerijen vragen vaak om een PSD zodat ze delen van een afbeelding kunnen verplaatsen, verbergen en bewerken. Een PSD bewaart aparte lagen; een PNG is één samengevoegde afbeelding. Door je PNG-onderdelen op lagen te zetten, geef je ze een bestand waarmee ze kunnen werken."
+  },
+  "steps": [
+    {
+      "title": "De PNG openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.png`-bestand. Het opent als één laag met de naam **Achtergrond**."
+    },
+    {
+      "title": "Meer afbeeldingen als lagen toevoegen",
+      "text": "Gebruik **Afbeelding als laag toevoegen** in de lagenlijst om afbeeldingen te combineren. Elke afbeelding wordt een eigen laag, gecentreerd en verkleind om te passen. Hernoem, wijzig de volgorde en stel de dekking naar wens in."
+    },
+    {
+      "title": "Opslaan als PSD",
+      "text": "Kies Bestand › Opslaan als…, selecteer **Photoshop-afbeelding met lagen (.psd)** bij **Opslaan als type** en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke laag met haar naam, zichtbaarheid, dekking en pixels."
+    },
+    {
+      "text": "Overvloeimodi, laagmaskers en groepen die je in de Afbeelding-app toevoegt."
+    },
+    {
+      "text": "Transparantie van elke laag."
+    },
+    {
+      "text": "Een samengevoegde kopie van de hele afbeelding voor programma's die alleen die lezen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Eén PNG geeft een PSD met één laag; de PSD wordt niet automatisch in onderdelen gesplitst."
+    },
+    {
+      "text": "De PSD heeft 8 bits per kanaal in RGB en een 16-bits PNG wordt teruggebracht tot 8."
+    },
+    {
+      "text": "Afbeeldingen met een lange zijde groter dan 4096 pixels worden bij het openen verkleind tot 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De PSD elders openen",
+      "paragraphs": [
+        "De PSD wordt geschreven met ag-psd, een opensource-PSD-bibliotheek, en de Afbeelding-app leest die terug met de lagen. Elke laag beslaat de hele afbeelding, met verschuiving 0, zodat lagen op hun plek blijven in elk programma dat PSD-lagen leest."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "Verdeelt de Afbeelding-app mijn afbeelding in lagen?",
+      "a": "Nee. Een samengevoegde PNG blijft één laag. Je kunt een geselecteerd deel vóór het opslaan naar een eigen laag kopiëren via **Laag via kopiëren**."
+    }
+  ]
+}

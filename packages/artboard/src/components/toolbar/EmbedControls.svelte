@@ -4,7 +4,7 @@
   import type { EmbedElement } from '../../types'
   import { t } from '../../i18n'
   import { embedUi } from '../../embed/preview.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
 
   /**

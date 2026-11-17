@@ -1,0 +1,56 @@
+{
+  "title": "Converta PNG em AVIF grátis, com transparência | GladOffice",
+  "description": "Converta PNG em AVIF pequeno no dispositivo, com transparência. Funciona em qualquer navegador, com qualidade à escolha. Grátis, sem conta. Respostas.",
+  "h1": "Converta PNG em AVIF",
+  "lead": "Reduza gráficos PNG e capturas de tela para AVIF e mantenha o fundo transparente.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter PNG em AVIF",
+    "text": "PNGs de fotos, ilustrações e grandes capturas de tela são pesados. AVIF mantém a transparência e costuma gerar um arquivo muito menor, o que ajuda em sites e apps."
+  },
+  "steps": [
+    {
+      "title": "Abra o PNG",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.png`."
+    },
+    {
+      "title": "Salve como AVIF",
+      "text": "Escolha Arquivo › Salvar Como… e selecione **Imagem AVIF (.avif)** em **Salvar como tipo**. A caixa de diálogo **Qualidade** mostra um controle de 1 a 100, inicialmente em 60, com o tamanho do arquivo gerado. Pressione **OK** e escolha onde salvar. O codificador carrega no primeiro salvamento AVIF, e uma imagem grande leva alguns segundos."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparência: o codificador recebe cada pixel com seu valor alfa."
+    },
+    {
+      "text": "Todas as camadas visíveis, achatadas em uma imagem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O AVIF tem perdas, na qualidade escolhida (60 inicialmente). Texto nítido e linhas finas podem ficar menos definidos."
+    },
+    {
+      "text": "Um PNG de 16 bits é gravado com 8 bits por canal."
+    },
+    {
+      "text": "Texto armazenado no PNG (título, autor, software) não é copiado."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gráficos, capturas de tela e fotos",
+      "paragraphs": [
+        "AVIF traz o maior ganho em fotos e ilustrações suaves. Para capturas de tela com pixels exatos, ícones e pixel art, PNG sem perdas pode ser o melhor arquivo para guardar, pois AVIF com perdas não é exato.",
+        "Programas que ainda não leem AVIF podem usar o PNG, então guarde-o como original."
+      ]
+    }
+  ],
+  "related": [
+    "convert/jpg-to-avif",
+    "convert/png-to-webp",
+    "convert/avif-to-png",
+    "formats/png",
+    "formats/avif"
+  ]
+}

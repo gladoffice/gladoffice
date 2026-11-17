@@ -1,0 +1,60 @@
+{
+  "title": "JPG gratis en verliesvrij naar PNG omzetten | GladOffice",
+  "description": "Zet JPG-foto's op je apparaat om naar verliesvrije PNG, zodat latere bewerkingen geen extra verlies geven. Gratis, zonder upload of account. Stappen en uitleg.",
+  "h1": "JPG naar PNG omzetten",
+  "lead": "Sla JPG op als PNG zodat verdere bewerkingen geen extra compressie toevoegen.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom JPG naar PNG omzetten",
+    "text": "Elke keer dat een JPG wordt bewerkt en opgeslagen, wordt die opnieuw gecomprimeerd en verliest hij wat detail. PNG is verliesvrij, dus je kunt zo vaak bewerken en opslaan als je wilt. PNG kan ook transparantie bevatten, nodig voor een logo of vrijstaand beeld op een doorzichtige achtergrond."
+  },
+  "steps": [
+    {
+      "title": "Open de JPG",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies Bestand › Openen… en selecteer het `.jpg`- of `.jpeg`-bestand."
+    },
+    {
+      "title": "Verwijder de achtergrond als je transparantie nodig hebt",
+      "text": "JPG heeft geen transparante gebieden. Wis delen of gebruik **Achtergrond verwijderen** vóór het opslaan om transparantie te krijgen."
+    },
+    {
+      "title": "Opslaan als PNG",
+      "text": "Kies Bestand › Opslaan als…, selecteer **PNG-afbeelding (.png)** bij **Opslaan als type** en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pixel precies zoals de JPG decodeert, zonder verder verlies."
+    },
+    {
+      "text": "Transparantie die je in de app Afbeelding toevoegt, zoals een gewiste of verwijderde achtergrond."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De PNG is meestal meerdere keren groter dan de JPG. Omzetten herstelt geen details die JPG-compressie heeft verwijderd."
+    },
+    {
+      "text": "Afbeeldingen met meer dan 4096 pixels aan de langste zijde worden bij het openen verkleind tot 4096."
+    },
+    {
+      "text": "De EXIF-gegevens van de foto (opnamedatum, camera, locatie) worden niet naar de PNG gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG of de JPG behouden",
+      "paragraphs": [
+        "Zet om als je de afbeelding verder wilt bewerken, transparantie nodig hebt of een programma PNG vraagt. Wil je alleen een foto delen of uploaden, dan is JPG kleiner en ziet die er hetzelfde uit.",
+        "Voor een afbeelding die klein moet blijven én transparant moet zijn, kan WebP beide: zie [PNG naar WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/heic-to-png",
+    "formats/jpg",
+    "formats/png"
+  ]
+}

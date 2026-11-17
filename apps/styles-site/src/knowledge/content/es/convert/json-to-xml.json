@@ -1,0 +1,81 @@
+{
+  "title": "Conversor JSON a XML gratis, sin subir archivos | GladOffice",
+  "description": "Convierte JSON a XML con sangría en tu navegador. Gratis. Claves como elementos, claves @ como atributos, matrices repetidas y claves rechazadas.",
+  "h1": "Convertir JSON a XML",
+  "lead": "Convierte datos JSON en un archivo XML para un sistema, una fuente de datos o una importación que solo lea XML. Las reglas son fijas y se describen abajo.",
+  "app": "text",
+  "why": {
+    "h2": "Por qué convertir JSON a XML",
+    "text": "Muchos sistemas empresariales, formatos ofimáticos y servicios web antiguos aún aceptan XML. La conversión permite preparar los datos en JSON y entregarlos en el formato esperado."
+  },
+  "steps": [
+    {
+      "title": "Abre tu archivo JSON",
+      "text": "Pulsa **Abrir Código y texto** en esta página, elige Archivo › Abrir… y selecciona el archivo `.json`, o suéltalo en la ventana."
+    },
+    {
+      "title": "Guarda como XML",
+      "text": "Elige Archivo › Guardar como… y **XML (.xml)** en la lista Guardar como tipo."
+    },
+    {
+      "title": "Elige dónde guardarlo",
+      "text": "El XML se escribe como archivo nuevo; la pestaña sigue en tu JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada clave como elemento con ese nombre, con objetos anidados como elementos anidados."
+    },
+    {
+      "text": "Las claves que empiezan por `@` como atributos y una clave `#text` como texto del elemento."
+    },
+    {
+      "text": "Las matrices, como el elemento repetido una vez por cada elemento de la matriz."
+    },
+    {
+      "text": "Números y booleanos, escritos como texto."
+    },
+    {
+      "text": "Caracteres como `&` y `<`, escapados como `&amp;` y `&lt;`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un objeto con una clave pasa a ser el elemento raíz, salvo que esa clave contenga una lista. Cualquier otra estructura se envuelve en un elemento `<root>`."
+    },
+    {
+      "text": "Una matriz en el nivel superior pasa a ser elementos `<item>` dentro de `<root>`. Una matriz dentro de otra también se envuelve en `<item>`."
+    },
+    {
+      "text": "`null` pasa a ser un elemento vacío, como `<note/>`."
+    },
+    {
+      "text": "Se pierden los tipos: XML guarda `3`, `true` y `\"3\"` como texto."
+    },
+    {
+      "text": "El archivo empieza por `<?xml version=\"1.0\" encoding=\"UTF-8\"?>` y tiene sangría de dos espacios."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Claves que no pueden ser nombres XML",
+      "paragraphs": [
+        "Los nombres de elementos y atributos XML no pueden contener espacios, empezar por un dígito, guion o punto, ni empezar por `xml`. Una clave JSON como `first name` o `2024` no puede ser un elemento, así que no se guarda nada y la línea de estado muestra, por ejemplo, `No se guardó como XML: «first name» no puede ser un nombre XML.` Cambia antes esos nombres de clave en el JSON."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿El XML sigue mi esquema?",
+      "a": "El conversor no conoce esquemas. Escribe los elementos en el orden y con los nombres de tu JSON, así que dale al JSON la estructura que exige el esquema."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/json-to-toml",
+    "formats/json",
+    "formats/xml",
+    "apps/text"
+  ]
+}

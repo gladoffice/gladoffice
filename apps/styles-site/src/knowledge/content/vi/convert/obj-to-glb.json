@@ -1,0 +1,70 @@
+{
+  "title": "Đổi OBJ sang GLB miễn phí trong trình duyệt | GladOffice",
+  "description": "Đóng gói OBJ thành một GLB cho web, AR hoặc engine trò chơi trên thiết bị. Giữ hình dạng, tên và màu đỉnh. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi OBJ sang GLB",
+  "lead": "Chuyển Wavefront OBJ thành một GLB mà trình xem web và engine trò chơi nạp được.",
+  "app": "model",
+  "why": {
+    "h2": "Vì sao đổi OBJ sang GLB",
+    "text": "OBJ là văn bản, vật liệu nằm trong `.mtl` riêng với ảnh bên cạnh. GLB là một tệp nhị phân gọn để trang web, trình xem AR và engine trò chơi nạp trực tiếp."
+  },
+  "steps": [
+    {
+      "title": "Chọn OBJ",
+      "text": "Bấm **Mở Mô hình 3D** trên trang này rồi chọn `.obj`. Nếu nêu `.mtl`, trình xem liệt kê dưới mô hình là chưa tải."
+    },
+    {
+      "title": "Lưu dưới dạng GLB",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Mô hình 3D glTF nhị phân (.glb)** trong Loại tệp rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi mặt, chia thành tam giác nếu có nhiều đỉnh hơn."
+    },
+    {
+      "text": "Tọa độ kết cấu và pháp tuyến."
+    },
+    {
+      "text": "Tên đối tượng và vật liệu."
+    },
+    {
+      "text": "Màu đỉnh nếu OBJ có."
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.mtl` không được đọc nên màu, độ bóng và kết cấu không vào GLB. Mỗi vật liệu thành trắng đơn sắc dưới tên cũ."
+    },
+    {
+      "text": "OBJ không có đơn vị, glTF đọc số bằng mét. Số không đổi nên mô hình làm bằng centimét lớn gấp 100 lần."
+    },
+    {
+      "text": "Đường và điểm OBJ được ghi thành đường, điểm, không phải bề mặt."
+    },
+    {
+      "text": "Tắt **Khung dây** trước khi lưu: khi bật, GLB được ghi thành đường thay vì mặt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Để giữ vật liệu OBJ",
+      "paragraphs": [
+        "Ứng dụng Mô hình 3D chỉ mở tệp đã chọn nên không lấy `.mtl` hay ảnh kết cấu cạnh OBJ. Nếu cần chúng trong GLB, xuất GLB từ chương trình 3D gốc hoặc thêm vật liệu trong chương trình đó sau chuyển đổi."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "convert/obj-to-stl",
+    "formats/obj",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Các phần OBJ có giữ riêng không?",
+      "a": "Có. Mỗi đối tượng thành lưới riêng trong GLB dưới tên của nó, các nhóm vật liệu vẫn là phần riêng của lưới đó."
+    }
+  ]
+}
