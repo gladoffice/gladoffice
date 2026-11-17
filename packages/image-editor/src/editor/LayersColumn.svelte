@@ -128,7 +128,7 @@
     border-radius: var(--radius-6, 6px);
   }
   li.pe-active {
-    background: var(--bg-selected, var(--bg-hover));
+    background: var(--bg-selected);
   }
   .pe-layers :global(.pe-layer-name) {
     flex: 1;
