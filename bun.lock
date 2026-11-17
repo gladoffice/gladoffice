@@ -55,8 +55,10 @@
       "name": "@gladoffice/audio",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/artboard": "*",
         "@gladoffice/audio-core": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "lucide": "^1.48.0",

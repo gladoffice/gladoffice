@@ -266,3 +266,27 @@ test('music: the library button sits right after quick access', async ({ page })
   await library.click()
   await expect(page.locator('dialog.music-library')).toBeVisible({ timeout: 30_000 })
 })
+
+// docs/spec/shell.md, Editor families › Library button
+test('audio: the library button sits right after quick access', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="audio"]')
+  const row = root.locator('.gladoffice-file-row')
+  await expect(row.locator('.gladoffice-quick-access')).toBeVisible()
+  const library = row.locator('[data-au-sounds]')
+  await expect(library).toHaveClass(/gladoffice-library-button/)
+  await expect(library).toHaveAttribute('title', 'Sound effects')
+  // the next thing after Quick access in the row
+  expect(
+    await row.evaluate((el) => {
+      const quick = el.querySelector('.gladoffice-quick-access')!
+      return !!quick.nextElementSibling?.querySelector('[data-au-sounds]')
+    }),
+  ).toBe(true)
+  const quick = (await row.locator('.gladoffice-quick-access').boundingBox())!
+  const box = (await library.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(quick.x + quick.width - 1)
+  expect(box.x - (quick.x + quick.width)).toBeLessThan(16)
+})

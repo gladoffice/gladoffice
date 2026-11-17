@@ -119,14 +119,34 @@ on import.
 - The File row (File menu: Open, Save, Save As; Quick access: Save, Undo, Redo; Save is
   enabled while the tab says it has unsaved changes, so from the first edit until a save,
   also after undoing back to the saved sound), and in the same row right after Quick
-  access the toolbar (owner, 2026-11-17): one row, the SVG family's menus and 28 px icon
-  toolbar buttons with tooltips, in groups parted by dividers (shell.md, Editor families);
-  every command stays, one with no obvious icon in a menu. On a narrow window the trailing
-  groups fold into the More (…) menu; the row never wraps. Then the tracks with their waveforms (peaks drawn on a canvas, zoom and scroll, a
-  time ruler), and a transport (play, pause, stop, loop the selection, the time). A file
-  opens with the whole sound fitting the width; an empty document shows ten seconds; Zoom
-  out stops there. Times read "1:05.250", and "1:00:00.000" from an hour on; the ruler
-  writes "0:00.5", "0:02", "1:00:00".
+  access (with its divider) the toolbar (owner, 2026-11-17): one row, the SVG family's
+  menus and 28 px icon toolbar buttons (shell.md, Editor families). In order:
+  1. **Sound effects**, the shared library button (Sound effects, below).
+  2. The menus **Edit** (Cut, Copy, Paste, Delete with their shortcuts; then Trim, Split,
+     Join, Silence) and **Effects** (the effects, each opening its dialog). Trim, Join and
+     Silence have no obvious icon, so they live only in Edit; Effects is a list.
+  3. Icon buttons for the clipboard and the cut: Cut, Copy, Paste, Delete, Split
+     (scissors, copy, clipboard, bin, split square).
+  4. **Record** (a circle; pressed while recording, its name then "Stop recording"), with
+     the microphone meter beside it while it records.
+  5. **Add track** (a list with a plus) and **Import audio** (import).
+  6. **Zoom out**, **Zoom in**, **Zoom to fit** (magnifiers, expand).
+
+  Each icon button has its name as its accessible name and tooltip, with its shortcut
+  where it has one ("Cut (Ctrl+X)"); groups are parted by the shared divider. Every
+  command keeps its enabled state: the range commands need a selection, Paste a
+  clipboard, Split a point inside a clip, and nothing but Add track, Record and the
+  zooms runs while a command works (the Effects rows are disabled then). After the
+  toolbar, the status ("Working…", "Applying Gain…" with its Cancel) and a command's
+  message, cut short with an ellipsis when the row is full. On a narrow window the
+  trailing groups fold into the **More** (…) menu at the toolbar's end
+  (`ToolbarOverflow`), which lists their commands as rows, in order and parted by
+  dividers (the menus group, last to fold, lists Edit's and Effects' rows); the row
+  never wraps. Then the tracks with their waveforms (peaks drawn on a canvas, zoom and
+  scroll, a time ruler), and a transport (play, pause, stop, loop the selection, the
+  time). A file opens with the whole sound fitting the width; an empty document shows
+  ten seconds; Zoom out stops there. Times read "1:05.250", and "1:00:00.000" from an
+  hour on; the ruler writes "0:00.5", "0:02", "1:00:00".
 - **Where am I** (owner decision #16, A-N1, A-N3, A-N8, 2026-11-14). An empty track
   shows one line in its waveform area: "Open a sound file, import one into a track, or
   record." (`emptyTrack`; it takes no clicks, the track still selects). Beside the time,
@@ -190,6 +210,31 @@ on import.
   command: the next click on a button clears it.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
+- **Sound effects** (owner decisions, 2026-11-17): the **Sound effects** library button
+  right after Quick access (shell.md, Editor families › Library button: a speaker icon, the
+  label hidden at 760 px and narrower, the tooltip and name "Sound effects") opens a small popover (titled Sound effects, below the
+  button; Escape or a click outside closes it, the focus back on the button) with the 22
+  built-in synthesized sounds (sound-effects.md, Sounds). Import audio stays as it was: one
+  click opens the file chooser. Each sound is a row: a play
+  button ("Play Applause") that previews it once through its own player (the transport
+  and the playhead stay where they are), then the sound's name and its length ("0.6s",
+  the UI language's unit format). The names are the artboard dictionary's `|sound` keys
+  (`SOUND_LABELS`, `@gladoffice/artboard/sound/labels`), read from that dictionary
+  (`sound/label-names.ts`, which fetches only the UI language's artboard locale chunk),
+  never copied into the Audio dictionaries, sorted in the UI language. Choosing a sound
+  runs the `insertSound` op (AI, below): the sound is rendered at the document's sample
+  rate and goes in as an ordinary clip at the playhead (the cursor when stopped) on the
+  selected track, what follows moving later, as Paste does; with no track, a new track
+  named after the sound. One undo step; the inserted clip is selected and from then on is
+  sound like any other (cut, gain, fades…). The popover's code and the sound names load
+  when it first opens; the synthesizer (`@gladoffice/music-core/sfx`) when a sound is
+  first previewed or inserted. Acceptance (`apps/audio/tests/editor.test.ts`): `Sound
+  effects lists the built-in sounds with their lengths; Import audio still opens the file
+  chooser`, `a sound
+  effect goes in at the cursor as one undo step and is selected`, `the sound names come
+  from the artboard dictionary in the UI language`, `a preview plays the sound without
+  moving the playhead`; E2E (`e2e/web/audio.spec.ts`): `a built-in sound effect goes in
+  as a clip and undo takes it out`.
 - **View** (owner decision #25, A-N7, A-N9 part, 2026-11-14): a document of one track
   gives it the free height of the editor, its waveform drawn at that height (several
   tracks keep 96 px each and scroll); a click on the time ruler places the cursor there
@@ -265,7 +310,17 @@ user's.
   after the end), `silence`, `gain`,
   `normalize`, `fadeIn`, `fadeOut`, `loudnessMatch`, `noiseReduction`, `removeSilence`,
   `tempo`, `pitch`, `eq`, `reverse`, `addTrack`, `removeTrack`, `setTrack` (volume, mute,
-  solo, ducking), `select`. Ranges are in seconds; each op validates its input against
+  solo, ducking), `select`, `insertSound` (a built-in sound effect by its id from
+  sound-effects.md, Sounds, at `at` seconds, by default the cursor, on the track, by
+  default the selected one; what follows moves later; in a document without tracks a new
+  track named `name`, by default the sound's English name; owner decision, 2026-11-17).
+  `insertSound` loads the synthesizer with the batch that needs it and renders the sound at
+  the document's rate, a mono clip heard on every channel. The op module imports no list of
+  sounds, so the Audio editor's first open carries none (the ids chunk is shared with the
+  artboard; check-web-build's request budget): the schema asks only for a string, and the
+  id is checked once the synthesizer has loaded, an unknown one refused with a did-you-mean
+  and the list of ids. The agent surface and the CLI, which load later, pass the ids to
+  `audioOpCatalogBody(sfxIds)`, so their guide and MCP schema list them as an enum. Ranges are in seconds; each op validates its input against
   its JSON schema and the document and names what was wrong (the field, the track's end).
   An op without `track`, `from` and `to` acts on the selection, else on the whole selected
   track. A batch runs on a copy of the track list and commits as one undo step; noise
@@ -326,7 +381,11 @@ without samples`, `audio_apply cuts and fades through the editor's undo`, `delet
 of a track asks first`, `the agent loads on the first call`;
 `packages/cli/tests/audio.test.ts`: `audio_read describes a WAV`, `audio_apply trims and
 normalizes a WAV`, `audio_render writes FLAC and MP3`, `audio_render writes MP3 at the
-bitrate asked, 192 kbit/s by default`, `the audio guide lists every op`.
+bitrate asked, 192 kbit/s by default`, `the audio guide lists every op`,
+`audio_apply inserts a built-in sound effect`;
+`packages/audio-core/tests/ops.test.ts`: `insertSound puts a built-in sound in at the
+cursor as one undo step, or on a new track`; `apps/audio/tests/agent.test.ts`:
+`audio_apply inserts a built-in sound by id through the editor's undo`.
 
 ## Linked tabs
 
@@ -387,7 +446,8 @@ to stereo with the centre and surrounds at -3 dB and no LFE`
 - `opus-empty.test.ts`: `an empty recording saves as a valid Ogg Opus of zero length`
 
 `apps/audio/tests/`: `an MP3 the decoder gives with its encoder delay and padding is
-trimmed to its length`, `the File row has File and Quick access`, `Save As lists only the
+trimmed to its length`, `the File row has File and Quick access`, `the File row holds the
+whole toolbar: Sound effects, Edit and Effects, then the icon groups`, `Save As lists only the
 formats this browser encodes`, `a selection plays as a loop`, `record adds a track`,
 `a 24-bit FLAC saves back at 24 bits`, `Save on an Ogg Vorbis file is Save As to Ogg
 Opus with a notice`, `an .opus file saves back as .opus`, `Save As offers Ogg Opus only

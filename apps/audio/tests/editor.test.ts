@@ -148,6 +148,16 @@ const button = (name: string) =>
     (b) => b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
   )!
 
+/** a row of the Edit menu, the menu opened (docs/spec/audio.md, Editor) */
+function editRow(name: string) {
+  if (!host.querySelector('[data-au-edit][aria-expanded="true"]'))
+    host.querySelector<HTMLButtonElement>('[data-au-edit]')!.click()
+  flushSync()
+  return [...host.querySelectorAll<HTMLButtonElement>('.gladoffice-menu [role="menuitem"]')].find(
+    (row) => row.querySelector('.gladoffice-menu-label')?.textContent?.trim() === name,
+  )!
+}
+
 beforeEach(() => {
   sources.length = 0
   buffers.length = 0
@@ -174,6 +184,48 @@ afterEach(() => {
 })
 
 describe('audio editor', () => {
+  it('the File row holds the whole toolbar: Sound effects, Edit and Effects, then the icon groups', async () => {
+    await open(wavFile())
+    const row = host.querySelector<HTMLElement>('.gladoffice-file-row')!
+    expect(host.querySelectorAll('.gladoffice-file-row')).toHaveLength(1)
+    expect(host.querySelector('.au-toolbar')).toBeNull()
+    expect(row.querySelector('.gladoffice-quick-access-separator')).not.toBeNull()
+    // Sound effects right after Quick access
+    const quick = row.querySelector('.gladoffice-quick-access')!
+    expect(quick.nextElementSibling?.querySelector('[data-au-sounds]')).not.toBeNull()
+    expect(
+      [...row.querySelectorAll('.gladoffice-menubar-button')].map((b) => b.textContent?.trim()),
+    ).toEqual(['Edit', 'Effects'])
+    expect(
+      [...row.querySelectorAll<HTMLElement>('[data-toolbar-group]')].map(
+        (group) => group.dataset.toolbarGroup,
+      ),
+    ).toEqual(['menus', 'edit', 'record', 'tracks', 'zoom'])
+    const tools = [...row.querySelectorAll<HTMLButtonElement>('.gladoffice-tool-button')].filter(
+      (b) => !b.hidden,
+    )
+    expect(tools.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Cut',
+      'Copy',
+      'Paste',
+      'Delete',
+      'Split',
+      'Record',
+      'Add track',
+      'Import audio',
+      'Zoom out',
+      'Zoom in',
+      'Zoom to fit',
+    ])
+    for (const tool of tools) expect(tool.title).toMatch(tool.getAttribute('aria-label')!)
+    expect(button('Cut').title).toMatch(/^Cut \((Ctrl\+X|⌘X)\)$/)
+    expect(button('Record').getAttribute('aria-pressed')).toBe('false')
+    // the commands keep their enabled state: no selection, no range commands
+    expect(button('Cut').disabled).toBe(true)
+    expect(editRow('Trim').disabled).toBe(true)
+    expect(editRow('Join').disabled).toBe(false)
+  })
+
   it('the File row has File and Quick access', async () => {
     const ctx = await open()
     expect(host.querySelector('.gladoffice-file-row .gladoffice-file-menu-trigger')).not.toBeNull()
@@ -733,9 +785,9 @@ describe('audio editor usability', () => {
   it('Space presses a focused button and Play/Pause keeps the focus', async () => {
     const ctx = await open(wavFile())
     press('a', { ctrlKey: true })
-    const silence = button('Silence')
-    silence.focus()
-    const event = press(' ', {}, silence)
+    const cut = button('Cut')
+    cut.focus()
+    const event = press(' ', {}, cut)
     expect(event.defaultPrevented).toBe(false)
     expect(ctx.onPlaying).not.toHaveBeenCalled()
     const play = button('Play')
@@ -911,7 +963,7 @@ describe('audio editor usability', () => {
     effects.focus()
     effects.click()
     flushSync()
-    const focused = () => document.activeElement?.textContent
+    const focused = () => document.activeElement?.textContent?.trim()
     expect(focused()).toBe('Gain')
     const menu = host.querySelector<HTMLElement>('[role="menu"]')!
     press('ArrowDown', {}, menu)
@@ -1386,13 +1438,15 @@ describe('audio long actions', () => {
     const resolve = stubSlowDecoder([new Float32Array(RATE).fill(0.25)])
     const ctx = await open(wavFile())
     pickNext(mp3())
-    button('Join').click()
+    editRow('Join').click()
     await vi.waitFor(() => {
       flushSync()
       expect(status()).toBe('Decoding…')
     })
     // the edits wait while it decodes
-    expect(button('Join').disabled).toBe(true)
+    expect(editRow('Join').disabled).toBe(true)
+    host.querySelector<HTMLButtonElement>('[data-au-edit]')!.click()
+    flushSync()
     button('Cancel').click()
     resolve()
     await new Promise((done) => setTimeout(done, 150))
@@ -1400,7 +1454,7 @@ describe('audio long actions', () => {
     expect(host.querySelector('.au-live .au-status')).toBeNull()
     expect(ctx.onDirty).not.toHaveBeenCalled()
     expect(button('Undo').disabled).toBe(true)
-    expect(button('Join').disabled).toBe(false)
+    expect(editRow('Join').disabled).toBe(false)
   })
 
   it('opening a file the browser decodes shows Decoding… with Cancel in front of the loading screen', async () => {
@@ -1452,5 +1506,104 @@ describe('audio long actions', () => {
     expect(ctx.onOpeningProgress).toHaveBeenLastCalledWith(false)
     expect(host.childElementCount).toBe(0)
     expect(ctx.onTitle).not.toHaveBeenCalled()
+  })
+})
+
+/** the Sound effects popover, once its lazy part has arrived */
+async function openSounds(name = 'Sound effects') {
+  button(name).click()
+  return vi.waitFor(() => {
+    flushSync()
+    const pop = host.querySelector<HTMLElement>(`[role="dialog"][aria-label="${name}"]`)
+    expect(pop?.querySelectorAll('[data-sfx]')).toHaveLength(22)
+    return pop!
+    // the first open compiles the lazy part and the artboard dictionary
+  }, 20_000)
+}
+
+describe('audio sound effects', () => {
+  it('Sound effects lists the built-in sounds with their lengths; Import audio still opens the file chooser', async () => {
+    stubDecoder([new Float32Array(RATE).fill(0.25)])
+    const ctx = await open(wavFile())
+    const pop = await openSounds()
+    const arrow = pop.querySelector<HTMLElement>('[data-sfx="arrow"]')!
+    expect(arrow.textContent).toContain('Arrow')
+    expect(arrow.textContent).toContain('0.6')
+    expect(arrow.querySelector('button[aria-label="Play Arrow"]')).not.toBeNull()
+    // sorted by name in the UI language
+    const names = [...pop.querySelectorAll('[data-sfx-name]')].map((n) => n.textContent ?? '')
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')))
+    // Escape closes it, the focus back on Sound effects
+    press('Escape', {}, pop)
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.activeElement).toBe(button('Sound effects'))
+    // Import audio is the file import in one click, as before: a new track
+    const tracks = host.querySelectorAll('canvas.au-wave').length
+    pickNext(new File([new Uint8Array(writeWav([new Float32Array(RATE)], RATE))], 'more.wav'))
+    button('Import audio').click()
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
+    flushSync()
+    expect(host.querySelectorAll('canvas.au-wave')).toHaveLength(tracks + 1)
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  it('a sound effect goes in at the cursor as one undo step and is selected', async () => {
+    const { renderSfx } = await import('@gladoffice/music-core/sfx')
+    const click = renderSfx('click', RATE).length
+    const ctx = await open(wavFile())
+    const length = () => host.querySelector('[aria-label="Playback"]')!.textContent
+    selectFrames(RATE, RATE)
+    const pop = await openSounds()
+    pop.querySelector<HTMLButtonElement>('[data-sfx="click"] [data-sfx-insert]')!.click()
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
+    flushSync()
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    expect(length()).toContain(`Length ${clock(2 + click / RATE)}`)
+    // the clip is selected: from the cursor to its end
+    expect(length()).toContain(clock(1))
+    expect(length()).toContain(clock(1 + click / RATE))
+    // one undo step takes it out
+    press('z', { ctrlKey: true })
+    flushSync()
+    expect(length()).toContain('Length 0:02.000')
+    expect(button('Undo').disabled).toBe(true)
+  })
+
+  it('the sound names come from the artboard dictionary in the UI language', async () => {
+    const ctx = context(wavFile())
+    ctx.lang = 'de'
+    host = document.body.appendChild(document.createElement('div'))
+    handle = await mountEditor(host, ctx)
+    flushSync()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(button('Soundeffekte')).toBeDefined()
+    })
+    button('Soundeffekte').click()
+    // the artboard dictionary's German for `Applause|sound`, not a copy in Audio's own
+    await vi.waitFor(() => {
+      flushSync()
+      const name = host.querySelector('[data-sfx="applause"] [data-sfx-name]')?.textContent
+      expect(name).toBe('Applaus')
+    }, 20_000)
+  })
+
+  it('a preview plays the sound without moving the playhead', async () => {
+    await open(wavFile())
+    selectFrames(RATE, RATE)
+    const time = () => host.querySelector('.au-time')!.textContent
+    const before = time()
+    const pop = await openSounds()
+    const played = sources.length
+    pop
+      .querySelector<HTMLButtonElement>('[data-sfx="chime"] button[aria-label="Play Chime"]')!
+      .click()
+    await vi.waitFor(() => expect(sources.length).toBe(played + 1))
+    flushSync()
+    // mono, on its own player: the transport is not playing
+    expect(buffers.at(-1)).toBe(1)
+    expect(button('Play')).toBeDefined()
+    expect(time()).toBe(before)
+    expect(host.querySelector('[role="dialog"]')).not.toBeNull()
   })
 })
