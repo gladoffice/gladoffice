@@ -1,0 +1,53 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The library button right after Quick access (docs/spec/shell.md, Editor families ›
+     Library button): Music's library button is the reference. -->
+<script lang="ts">
+  import type { Snippet } from 'svelte'
+  import '../menu-bar.css'
+
+  let {
+    label,
+    tooltip,
+    icon,
+    href,
+    onclick,
+    disabled = false,
+    data,
+  }: {
+    /** the short label beside the icon */
+    label: string
+    /** the tooltip and accessible name */
+    tooltip: string
+    /** the inside of a stroked 24-unit `<svg>` */
+    icon: Snippet
+    /** an address makes the button a link (docs/spec/shell.md, Links to routes) */
+    href?: string
+    onclick?: (event: MouseEvent) => void
+    disabled?: boolean
+    /** a data attribute name put on the button, as `data-<name>` */
+    data?: string
+  } = $props()
+
+  const hook = $derived(data ? { [`data-${data}`]: '' } : {})
+</script>
+
+{#snippet body()}
+  <svg viewBox="0 0 24 24" aria-hidden="true">{@render icon()}</svg>
+  <span class="gladoffice-library-button-label">{label}</span>
+{/snippet}
+
+{#if href}
+  <a class="gladoffice-library-button" {href} aria-label={tooltip} title={tooltip} {onclick} {...hook}
+    >{@render body()}</a
+  >
+{:else}
+  <button
+    type="button"
+    class="gladoffice-library-button"
+    aria-label={tooltip}
+    title={tooltip}
+    {disabled}
+    {onclick}
+    {...hook}>{@render body()}</button
+  >
+{/if}
