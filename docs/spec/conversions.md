@@ -412,7 +412,8 @@ exports as an HTML page`.
 - **All pages as one ZIP**: PNG and JPG export of more than one page gives one ZIP
   (`fflate`) of `<name>-01.png` …; a single page is still one picture.
 - **Design → PowerPoint**: a design that is not a deck exports `.pptx` with one slide per
-  page at the page's size (the existing PPTX saver).
+  page at the page's size in inches: a design px is 9525 EMU, a deck's 6350
+  ([editors/design.md](editors/design.md), PDF and print page size).
 - **Design → Word** in the Export dialog: phase 2 of
   [design-docx-export.md](design-docx-export.md) (the menu entry, loading the document's
   fonts first, progress per page).
@@ -446,7 +447,8 @@ As built (2026-11-12):
   past 99 pages.
 - A presentation has one slide size: Design → PowerPoint gives every slide the first
   page's size, and a page of another height is fitted to it with the layout-aware resize
-  (`slidesOfOneSize`, `packages/artboard/src/export/pptx-pages.ts`). PowerPoint is offered
+  (`pptxDocument`, `packages/artboard/src/export/pptx-pages.ts`, which also scales a
+  design's px to PowerPoint's). PowerPoint is offered
   for designs (not websites and apps) when the host can write it, as for decks.
 - Word is offered for designs (not decks, websites and apps); see
   [design-docx-export.md](design-docx-export.md), Status.

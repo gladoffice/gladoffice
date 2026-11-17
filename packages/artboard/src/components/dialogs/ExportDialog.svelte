@@ -311,8 +311,8 @@
       if (format === 'pptx') {
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
-        const { slidesOfOneSize } = await import('../../export/pptx-pages')
-        const { bytes, skipped } = await config.toPptx(slidesOfOneSize(doc))
+        const { pptxDocument } = await import('../../export/pptx-pages')
+        const { bytes, skipped } = await config.toPptx(pptxDocument(doc))
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',

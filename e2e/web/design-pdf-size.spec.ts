@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // PDF page size (docs/spec/editors/design.md, PDF and print page size): a design is CSS px,
 // 96 to the inch, so its paper presets export at their real size; a deck keeps PowerPoint's
-// slide size; the page picture keeps 288 dpi at the default 2× quality.
+// slide size; the page picture keeps 288 dpi at the default 2× quality; the rulers read the
+// same inches.
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -86,4 +87,35 @@ test("a deck's PDF page is its PowerPoint slide size", async ({ page }, info) =>
   const got = measure(await exportPdf(page, info, paper('deck', 1920, 1080), 'deck-16x9'))
   expect([got.width, got.height]).toEqual([960, 540])
   expect(got.dpi).toBeGreaterThanOrEqual(287.5)
+})
+
+/** the inch labels of the page's top and side rulers, shown from the canvas menu */
+async function rulerLabels(page: Page, doc: ArtboardDocument, name: string) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await dropFile(
+    page,
+    `${name}.glad`,
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, doc.kind === 'deck' ? 'slides' : 'design')
+  await frame.locator('.artboard-viewport').click({ button: 'right', position: { x: 8, y: 8 } })
+  await frame.getByRole('menuitem', { name: 'Show ruler' }).click()
+  await expect(frame.locator('[data-ruler]')).toBeVisible()
+  return {
+    top: await frame.locator('.ruler-top .tick-label').allTextContents(),
+    side: await frame.locator('.ruler-side .tick-label').allTextContents(),
+  }
+}
+
+test("a design's ruler is in real inches, a deck's in PowerPoint's", async ({ page }) => {
+  // A4 is 8.27 × 11.69 in: 4 in to each side of the centre across, 5 down
+  const a4 = await rulerLabels(page, paper('design', 794, 1123), 'ruler-a4')
+  expect(Math.max(...a4.top.map(Number))).toBe(4)
+  expect(Math.max(...a4.side.map(Number))).toBe(5)
+  // a 16:9 slide is 13.333 × 7.5 in
+  const deck = await rulerLabels(page, paper('deck', 1920, 1080), 'ruler-deck')
+  expect(Math.max(...deck.top.map(Number))).toBe(6)
+  expect(Math.max(...deck.side.map(Number))).toBe(3)
 })

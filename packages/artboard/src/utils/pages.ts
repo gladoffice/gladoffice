@@ -4,7 +4,7 @@ import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../types'
 import { resolveKind } from '../export/html/kind'
 
 /** a deck's page px an inch: a slide px is 6350 EMU (PowerPoint's), an inch 914400 */
-export const PX_PER_INCH = 144
+const PX_PER_INCH = 144
 
 /** CSS px an inch: designs, websites, apps and videos are drawn in CSS px */
 const CSS_PX_PER_INCH = 96
