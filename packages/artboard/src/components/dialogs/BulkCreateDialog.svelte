@@ -118,17 +118,19 @@
       {t('Keep the original page with the {{fields}}')}
     </label>
 
-    <button
-      type="button"
-      disabled={!rows.length || !matched.length}
-      onclick={create}
-      class="create"
-      data-command="dialog.bulk.Create pages"
-    >
-      {rows.length && matched.length
-        ? t('Create {count} pages', { count: rows.length })
-        : t('Paste data with matching column names')}
-    </button>
+    <div class="gladoffice-dialog-actions">
+      <button
+        type="button"
+        disabled={!rows.length || !matched.length}
+        onclick={create}
+        class="gladoffice-dialog-primary"
+        data-command="dialog.bulk.Create pages"
+      >
+        {rows.length && matched.length
+          ? t('Create {count} pages', { count: rows.length })
+          : t('Paste data with matching column names')}
+      </button>
+    </div>
   {/if}
 </Modal>
 
@@ -262,28 +264,6 @@
 
   .check {
     accent-color: var(--color-brand-600);
-  }
-
-  .create {
-    margin-top: 1rem;
-    width: 100%;
-    border-radius: 0.75rem;
-    background-color: var(--color-brand-600);
-    padding-block: 0.625rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    font-weight: 600;
-    color: var(--color-on-brand);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .create:hover {
-      background-color: var(--color-brand-700);
-    }
   }
 
   .field-code {

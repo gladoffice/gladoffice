@@ -42,14 +42,11 @@
         bind:value={rows}
       />
     </label>
-    <div class="actions">
-      <button
-        type="button"
-        class="cancel"
-        onclick={onClose}
-        data-command="dialog.insert-table.Cancel">{t('Cancel')}</button
+    <div class="gladoffice-dialog-actions">
+      <button type="button" onclick={onClose} data-command="dialog.insert-table.Cancel"
+        >{t('Cancel')}</button
       >
-      <button type="submit" class="insert">{t('Insert')}</button>
+      <button type="submit" class="gladoffice-dialog-primary">{t('Insert')}</button>
     </div>
   </form>
 </Modal>
@@ -84,40 +81,5 @@
     padding-block: 0.25rem;
     text-align: right;
     font-variant-numeric: tabular-nums;
-  }
-
-  .actions {
-    margin-top: 0.5rem;
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-
-  .cancel {
-    border-radius: 0.5rem;
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    color: var(--color-ink-600);
-  }
-
-  @media (hover: hover) {
-    .cancel:hover {
-      background-color: var(--color-ink-100);
-    }
-  }
-
-  .insert {
-    border-radius: 0.5rem;
-    background-color: var(--color-brand-600);
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    font-weight: 600;
-    color: var(--color-on-brand);
-  }
-
-  @media (hover: hover) {
-    .insert:hover {
-      background-color: var(--color-brand-700);
-    }
   }
 </style>

@@ -433,15 +433,15 @@
     {/if}
   </div>
   {#snippet footer()}
-    <div class="music-actions" data-music-actions>
+    <div class="gladoffice-dialog-actions music-actions" data-music-actions>
       <span role="status" class="music-progress" data-music-progress>{progressText}</span>
-      <button type="button" class="cancel" onclick={close}>{t('Cancel')}</button>
+      <button type="button" onclick={close}>{t('Cancel')}</button>
       <button
         type="button"
         data-music-apply
         disabled={!chosen || busy}
         aria-busy={busy}
-        class="music-apply"
+        class="gladoffice-dialog-primary"
         onclick={() => void apply()}>{busy ? t('Rendering…') : t('Apply')}</button
       >
     </div>
@@ -669,12 +669,7 @@
   }
 
   .music-actions {
-    display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
   }
 
   .music-progress {
@@ -684,36 +679,6 @@
     line-height: calc(1 / 0.75);
     color: var(--color-ink-500);
     font-variant-numeric: tabular-nums;
-  }
-
-  .cancel {
-    cursor: pointer;
-    border-radius: 0.5rem;
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    color: var(--color-ink-600);
-  }
-
-  @media (hover: hover) {
-    .cancel:hover {
-      background-color: var(--color-ink-100);
-    }
-  }
-
-  .music-apply {
-    cursor: pointer;
-    border-radius: 0.5rem;
-    background-color: var(--color-brand-600);
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    font-weight: 600;
-    color: var(--color-on-brand);
-  }
-
-  @media (hover: hover) {
-    .music-apply:hover {
-      background-color: var(--color-brand-700);
-    }
   }
 
   .num {
