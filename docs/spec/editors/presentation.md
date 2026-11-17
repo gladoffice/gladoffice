@@ -336,7 +336,7 @@ loan, a savings plan, a quick what-if.
   audience window share them (typing in either updates both). The next-slide preview uses
   the same values. While an input has the focus the show's keys (arrows, Space, Page
   keys, B, W, numbers, Home, End, …) do not fire; Escape leaves the input, and the next
-  Escape ends the show as usual. A click or tap on an input never advances the slide.
+  Escape ends the show as usual. A click or tap on an input never advances the slide. With the pen on, the ink layer covers the slide and takes the press, as for every other element; Escape in real full screen is the browser's own and ends the full screen.
 - **Exports:**
   - PNG, JPG, SVG, PDF and print draw the inputs with their defaults and the results'
     stored text: still pictures of the defaults.
