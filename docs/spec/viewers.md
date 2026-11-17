@@ -122,10 +122,15 @@ function mountViewer(
 - A viewer's tab is never unsaved (`onDirty` is never called with `true`, apart from the
   e-book reader's notes, which live in browser storage, not in the file) and gets no
   recovery copy.
-- A viewer kind has no new document: `#/new/<viewer>` and choosing a viewer on the Other
+- A viewer kind has no new document (DjVu/XPS `#/new/paged` included: nothing writes a
+  blank DjVu or XPS): `#/new/<viewer>` and choosing a viewer on the Other
   viewers page ask for a file with that viewer's extensions; cancelling leaves the page as
-  it was. The Video viewer's link is `#/new/player`: `#/new/video` makes a new video
-  document ([video.md](video.md), 2).
+  it was. A browser shows a file picker only right after a click or key, so a viewer's link
+  that arrives without one (typed, pasted, opened from another page or app) shows the
+  Other viewers page (`#/viewers`) instead, where the viewer's button asks for the file
+  (test `a viewer's new link without a click opens the Other viewers page`,
+  `e2e/web/new-links.spec.ts`). The Video viewer's link is `#/new/player`: `#/new/video`
+  makes a new video document ([video.md](video.md), 2).
 - A file that cannot be read gets the tab's failure panel through
   `EditorContext.onOpenFailed` with the viewer's reason in the UI language.
 
