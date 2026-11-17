@@ -166,11 +166,11 @@
           "time": 750,
           "pose": "wave",
           "values": {
-            "forearm-r": -45,
+            "forearm-r": -80,
             "hand-r": -20
           },
           "valuesFront": {
-            "forearm-r": 45,
+            "forearm-r": 90,
             "hand-r": 20
           },
           "contact": ["foot-l", "foot-r"]
@@ -179,11 +179,11 @@
           "time": 1000,
           "pose": "wave",
           "values": {
-            "forearm-r": -5,
+            "forearm-r": -40,
             "hand-r": 0
           },
           "valuesFront": {
-            "forearm-r": 5,
+            "forearm-r": 50,
             "hand-r": 0
           },
           "contact": ["foot-l", "foot-r"]
@@ -192,11 +192,11 @@
           "time": 1250,
           "pose": "wave",
           "values": {
-            "forearm-r": -45,
+            "forearm-r": -80,
             "hand-r": -20
           },
           "valuesFront": {
-            "forearm-r": 45,
+            "forearm-r": 90,
             "hand-r": 20
           },
           "contact": ["foot-l", "foot-r"]
@@ -205,11 +205,11 @@
           "time": 1500,
           "pose": "wave",
           "values": {
-            "forearm-r": -5,
+            "forearm-r": -40,
             "hand-r": 0
           },
           "valuesFront": {
-            "forearm-r": 5,
+            "forearm-r": 50,
             "hand-r": 0
           },
           "contact": ["foot-l", "foot-r"]

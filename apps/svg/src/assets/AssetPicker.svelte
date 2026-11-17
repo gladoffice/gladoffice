@@ -2,13 +2,35 @@
 <script lang="ts">
   // The SVG assets picker (docs/spec/svg-editor.md, SVG assets): a searchable grid of
   // thumbnails with names and tags, shared by the artboard editors, Docs and the shell. The
-  // manifest and thumbnails load when it mounts, never before; the host passes its strings.
-  import { loadSvgAssets, searchSvgAssets, type SvgAsset } from '../samples'
+  // manifest, the library's index and the thumbnails load when it mounts, never before; the
+  // host passes its strings. With library assets, a Style and a Category select filter
+  // together with the search (svg-asset-library.md, Import into the library).
+  import {
+    SVG_ASSET_CATEGORIES,
+    SVG_ASSET_STYLES,
+    loadSvgAssets,
+    searchSvgAssets,
+    type SvgAsset,
+    type SvgAssetCategory,
+    type SvgAssetStyle,
+  } from '../samples'
 
   interface Props {
     /** the interface language */
     lang: string
-    labels: { search: string; empty: string; failed: string; loading: string }
+    labels: {
+      search: string
+      empty: string
+      failed: string
+      loading: string
+      /** the selects' labels and their first options */
+      style: string
+      category: string
+      allStyles: string
+      allCategories: string
+      styles: Record<SvgAssetStyle, string>
+      categories: Record<SvgAssetCategory, string>
+    }
     /** the asset being placed: its tile shows busy and the others wait */
     busy?: string | null
     onpick: (asset: SvgAsset) => void
@@ -18,6 +40,8 @@
   let assets = $state.raw<SvgAsset[] | null>(null)
   let failed = $state(false)
   let query = $state('')
+  let style = $state<SvgAssetStyle | ''>('')
+  let category = $state<SvgAssetCategory | ''>('')
 
   $effect(() => {
     let alive = true
@@ -34,7 +58,15 @@
     }
   })
 
-  const shown = $derived(assets ? searchSvgAssets(assets, query) : [])
+  const hasLibrary = $derived(!!assets?.some((asset) => asset.library))
+  const shown = $derived(
+    assets
+      ? searchSvgAssets(assets, query).filter(
+          (asset) =>
+            (!style || asset.style === style) && (!category || asset.category === category),
+        )
+      : [],
+  )
 </script>
 
 <div class="svg-assets" data-svg-assets aria-busy={!!busy || (!assets && !failed)}>
@@ -46,6 +78,32 @@
     bind:value={query}
     data-svg-assets-search
   />
+  {#if hasLibrary}
+    <div class="filters">
+      <select
+        aria-label={labels.style}
+        title={labels.style}
+        bind:value={style}
+        data-svg-assets-style
+      >
+        <option value="">{labels.allStyles}</option>
+        {#each SVG_ASSET_STYLES as id (id)}
+          <option value={id}>{labels.styles[id]}</option>
+        {/each}
+      </select>
+      <select
+        aria-label={labels.category}
+        title={labels.category}
+        bind:value={category}
+        data-svg-assets-category
+      >
+        <option value="">{labels.allCategories}</option>
+        {#each SVG_ASSET_CATEGORIES as id (id)}
+          <option value={id}>{labels.categories[id]}</option>
+        {/each}
+      </select>
+    </div>
+  {/if}
   {#if failed}
     <p class="note">{labels.failed}</p>
   {:else if !assets}
@@ -94,6 +152,23 @@
     font: inherit;
     font-size: 13px;
   }
+  .filters {
+    display: flex;
+    gap: 8px;
+  }
+  .filters select {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 28px;
+    padding: 0 4px;
+    border: 1px solid var(--color-border-default);
+    border-radius: 6px;
+    background: var(--bg-content);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
   .note {
     margin: 8px 0;
     font-size: 12px;
@@ -120,6 +195,7 @@
     color: inherit;
     font: inherit;
     text-align: left;
+    cursor: pointer;
   }
   .tile:hover:not(:disabled) {
     border-color: var(--color-border-brand);

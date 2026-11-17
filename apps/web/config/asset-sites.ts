@@ -4,7 +4,12 @@
 // office converter's files (docs/spec/architecture.md, Templates, Pictures site, Fonts site).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { musicLibraryOut, writeMusicLibrary, writeSvgSamples } from './music-library'
+import {
+  musicLibraryOut,
+  writeMusicLibrary,
+  writeSvgLibrary,
+  writeSvgSamples,
+} from './music-library'
 import {
   allowSiteFetch,
   allowTemplateImages,
@@ -30,6 +35,7 @@ import {
   repoRoot,
   sparse,
   styleData,
+  svgLibrary,
   svgSamples,
   templatePictures,
   templateSiteDir,
@@ -58,8 +64,9 @@ export function writeAssetSites(): void {
     )
     const models = writeModelLibrary(resolve(templateSiteDir, 'models'))
     const samples = writeSvgSamples(svgSamples, resolve(templateSiteDir, 'svg'))
+    const svgAssets = writeSvgLibrary(svgLibrary, resolve(templateSiteDir, 'svg', 'library'))
     console.log(
-      `\nTemplate site for ${templatesUrl}: ${count + styles + music + models + samples} files in ${templateSiteDir}`,
+      `\nTemplate site for ${templatesUrl}: ${count + styles + music + models + samples + svgAssets} files in ${templateSiteDir}`,
     )
   }
   if (imagesUrls) {
@@ -101,8 +108,9 @@ export function writeLastFiles(): void {
     )
     const models = writeModelLibrary(resolve(outDir, ownTemplates, 'models'))
     const samples = writeSvgSamples(svgSamples, resolve(outDir, ownTemplates, 'svg'))
+    const svgAssets = writeSvgLibrary(svgLibrary, resolve(outDir, ownTemplates, 'svg', 'library'))
     console.log(
-      `Templates: ${count + styles} files, the music library's ${music}, the model library's ${models} and the SVG samples' ${samples} in ${resolve(outDir, ownTemplates)}`,
+      `Templates: ${count + styles} files, the music library's ${music}, the model library's ${models}, the SVG samples' ${samples} and the SVG library's ${svgAssets} in ${resolve(outDir, ownTemplates)}`,
     )
   }
   // The font files, when there is no font site: written last for the same reasons.
