@@ -1,0 +1,64 @@
+{
+  "title": "Convertir MP3 en FLAC gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez un MP3 en FLAC sur votre appareil. Gratuit, sans envoi ni compte. Ce qu’un FLAC issu d’un MP3 permet ou non, et quand la conversion est utile.",
+  "h1": "Convertir MP3 en FLAC",
+  "lead": "Créez une copie FLAC d’un MP3 pour un logiciel ou une bibliothèque qui n’accepte que le FLAC.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir MP3 en FLAC",
+    "text": "Certains lecteurs, serveurs musicaux et logiciels audio n’acceptent que les fichiers sans perte. FLAC évite aussi d’autres pertes lors de multiples retouches et enregistrements. Il n’améliore pas le son du MP3."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre MP3",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.mp3`."
+    },
+    {
+      "title": "Enregistrez au format FLAC",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio FLAC, 16 bits (.flac)** dans Type de fichier, puis enregistrez."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le son du MP3 exactement tel que décodé, sans perte supplémentaire."
+    },
+    {
+      "text": "La fréquence d’échantillonnage du MP3."
+    },
+    {
+      "text": "Les canaux du MP3 : le mono reste mono."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le FLAC est en 16 bits et plusieurs fois plus volumineux que le MP3."
+    },
+    {
+      "text": "Les détails supprimés par l’encodeur MP3 ne reviennent pas."
+    },
+    {
+      "text": "Les métadonnées ID3 et la pochette ne sont pas copiées ; le FLAC ne possède que son bloc `STREAMINFO`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quand cette conversion est utile",
+      "paragraphs": [
+        "Convertissez en FLAC si un logiciel l’exige ou pour une copie de travail à modifier en plusieurs sessions : réenregistrer un MP3 perd un peu de qualité à chaque fois, contrairement au FLAC. Pour réduire la taille ou partager, gardez le MP3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Un logiciel peut-il reconnaître un FLAC issu d’un MP3 ?",
+      "a": "Souvent oui. Les vues spectrales révèlent généralement les hautes fréquences coupées par l’encodeur MP3."
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/flac-to-mp3",
+    "convert/wav-to-flac",
+    "formats/mp3",
+    "formats/flac"
+  ]
+}

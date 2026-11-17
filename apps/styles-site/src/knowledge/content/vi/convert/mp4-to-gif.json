@@ -1,0 +1,84 @@
+{
+  "title": "Đổi MP4 sang GIF miễn phí trong trình duyệt | GladOffice",
+  "description": "Tạo GIF động từ đoạn MP4 trên thiết bị. Rộng tối đa 480 px, 15 khung mỗi giây, lặp lại. Miễn phí, không tải lên hay hình mờ.",
+  "h1": "Đổi MP4 sang GIF",
+  "lead": "Chọn vài giây video rồi chuyển thành GIF lặp cho trò chuyện, tài liệu hoặc báo lỗi.",
+  "app": "video",
+  "why": {
+    "h2": "Vì sao tạo GIF từ MP4",
+    "text": "GIF tự phát không cần trình phát hay tiếng; gần như mọi ứng dụng trò chuyện, diễn đàn và trình sửa tài liệu hiển thị như ảnh. Vì vậy nó thường dùng để chia sẻ đoạn ngắn, phản ứng hoặc vài bước trên màn hình."
+  },
+  "steps": [
+    {
+      "title": "Mở video",
+      "text": "Bấm **Mở Video** trên trang này rồi chọn `.mp4`."
+    },
+    {
+      "title": "Tìm thời điểm",
+      "text": "Phát video hoặc dùng **Khung hình trước**, **Khung hình sau** để dừng đúng nơi đoạn nên bắt đầu."
+    },
+    {
+      "title": "Đánh dấu đoạn",
+      "text": "Bấm **Đặt điểm bắt đầu**, chuyển tới chỗ kết thúc rồi bấm **Đặt điểm kết thúc**. Đoạn hiện trên dòng thời gian."
+    },
+    {
+      "title": "Lưu dưới dạng GIF",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **GIF động (.gif)** trong Loại tệp rồi chọn nơi lưu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi khoảnh khắc của đoạn, mỗi 1/15 giây một khung."
+    },
+    {
+      "text": "Thời gian: GIF dài bằng đoạn."
+    },
+    {
+      "text": "Tỷ lệ ảnh. Video rộng tối đa 480 px giữ cỡ."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Video rộng hơn bị thu về 480 px: 1920 × 1080 thành GIF 480 × 270."
+    },
+    {
+      "text": "Video 30 hoặc 60 khung mỗi giây thành 15 khung mỗi giây."
+    },
+    {
+      "text": "Mỗi khung tối đa 256 màu nên chuyển sắc mượt có thể thành dải."
+    },
+    {
+      "text": "Không tiếng: GIF không chứa được âm thanh."
+    },
+    {
+      "text": "GIF lặp mãi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Giữ GIF nhỏ",
+      "paragraphs": [
+        "GIF nén kém MP4 nhiều, ứng dụng Video không giới hạn thời lượng. Mỗi giây thêm tối đa 15 khung nên chỉ đánh dấu đoạn cần. Khung không đổi lưu một lần, giúp giảm dung lượng bản ghi màn hình và cảnh tĩnh."
+      ]
+    },
+    {
+      "h2": "Chỉ cần một khung tĩnh?",
+      "paragraphs": [
+        "Bấm **Lưu khung hình dưới dạng PNG** để lưu khung đang hiện ở kích thước đầy đủ, hoặc mở trong [ứng dụng Hình ảnh](apps/image) để cắt hay lưu JPG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mọi trình duyệt đều tạo GIF được?",
+      "a": "Có, mọi trình duyệt phát MP4 được. GIF do bộ mã hóa nhỏ đi kèm GladOffice ghi, không phải trình duyệt, nên GIF động luôn có trong Lưu dưới dạng."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-gif",
+    "convert/mp4-to-webm",
+    "formats/mp4",
+    "formats/gif"
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "title": "GIF-Datei: Bedeutung, Erstellen und Umwandeln | GladOffice",
+  "description": "GIF ist das alte Bildformat für kleine Animationen, begrenzt auf 256 Farben. Seine Grenzen kennenlernen und GIF gratis im Browser erstellen oder konvertieren.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF ist ein Bildformat aus den 1980er-Jahren, das weiterhin für kurze Animationen in Endlosschleife verwendet wird.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "CompuServe"
+    },
+    {
+      "label": "Erstveröffentlichung",
+      "value": "1987; die aktuelle Version GIF89a erschien 1989"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Verlustfreies Palettenbild mit LZW-Komprimierung und einem oder mehreren Einzelbildern"
+    },
+    {
+      "label": "Standard",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine GIF-Datei ist",
+      "paragraphs": [
+        "GIF speichert jeden Pixel als Index in einer Palette mit bis zu 256 Farben und komprimiert diese Zahlen verlustfrei. Bilder mit wenigen flächigen Farben bleiben scharf und klein. Fotos verlieren Farben und zeigen Farbstufen oder Punktmuster (Dithering).",
+        "GIF89a ergänzte Einzelbilder mit Verzögerung, eine Wiederholungszahl und eine transparente Palettenfarbe. Deshalb wurde GIF zum Format für kurze Animationen, obwohl Videoformate und animiertes WebP heute deutlich kleinere Dateien erzeugen."
+      ]
+    },
+    {
+      "h2": "Einschränkungen",
+      "list": [
+        {
+          "text": "Höchstens 256 Farben pro Einzelbild."
+        },
+        {
+          "text": "Transparenz ist für jeden Pixel ein- oder ausgeschaltet: keine weichen Kanten, sodass ein freigestelltes Motiv auf dunkler Seite einen hellen Saum zeigen kann."
+        },
+        {
+          "text": "Bildverzögerungen werden in Hundertstelsekunden gezählt."
+        }
+      ]
+    },
+    {
+      "h2": "Was die App Bild mit GIF macht",
+      "paragraphs": [
+        "Ein statisches GIF öffnet sich als ein Bild. Ein animiertes GIF öffnet sich mit einer Ebene pro Einzelbild, das erste ganz unten. Jede Ebene ist das gesamte Bild zu diesem Zeitpunkt. Bildverzögerungen und Wiederholungszahl bleiben nicht erhalten. Datei › Ebenen als Bilder exportieren… speichert die Ebenen als `frame-001.png`, `frame-002.png` und so weiter in einer ZIP.",
+        "Beim Speichern als GIF werden Ebenen zu Einzelbildern. Eine sichtbare Ebene ergibt ein Standbild. Mehrere sichtbare Ebenen ergeben eine Animation, je eine Ebene pro Bild von unten nach oben, jeweils über die vorherigen Bilder gezeichnet, mit 100 ms Abstand und Endlosschleife. Jedes Einzelbild erhält eine eigene Palette mit bis zu 256 Farben; Transparenz ist pro Pixel ein- oder ausgeschaltet."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Öffnet animiertes GIF mit einer Ebene pro Einzelbild, exportiert Einzelbilder als PNG-Dateien und speichert GIF, wobei jede sichtbare Ebene zu einem Animationsbild wird."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Farben",
+      "Transparenz",
+      "Animation"
+    ],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": [
+          "Bis zu 256 pro Einzelbild",
+          "Ein oder aus",
+          "Ja"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Millionen",
+          "Stufenlos",
+          "Nur als APNG"
+        ]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Millionen",
+          "Stufenlos",
+          "Ja"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Kann ich die Animationsgeschwindigkeit ändern?",
+      "a": "Nein. Jedes von der App Bild geschriebene Einzelbild dauert 100 ms. Zehn Bilder spielen daher in einer Sekunde, unabhängig vom Zeitablauf des geöffneten GIFs."
+    }
+  ]
+}

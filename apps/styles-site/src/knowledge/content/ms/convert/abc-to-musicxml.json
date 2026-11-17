@@ -1,0 +1,78 @@
+{
+  "title": "Tukar notasi ABC kepada MusicXML percuma | GladOffice",
+  "description": "Tukar lagu ABC kepada MusicXML untuk MuseScore, Finale, Sibelius atau Dorico. Not, simbol kord, lirik dan ulangan dikekalkan. Berjalan dalam pelayar anda.",
+  "h1": "Tukar ABC kepada MusicXML",
+  "lead": "Pindahkan lagu daripada notasi ABC ke program notasi. GladOffice membaca lagu ABC dan menulis skor MusicXML 4.0, dengan laporan tentang apa-apa yang tidak dapat dipindahkan.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa tukar ABC kepada MusicXML",
+    "text": "Banyak lagu rakyat dikongsi sebagai teks ABC, tetapi program notasi seperti MuseScore, Finale, Sibelius dan Dorico tidak membuka fail ABC. Semuanya mengimport MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Buka fail ABC",
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.abc`. Lagu pertama dalam fail dibuka."
+    },
+    {
+      "title": "Baca laporan",
+      "text": "**Laporan penukaran** menyenaraikan perkara yang dianggarkan atau ditinggalkan, mengikut suara dan bar."
+    },
+    {
+      "title": "Eksport MusicXML",
+      "text": "Pilih Fail › Eksport › MusicXML…. Buka fail `.musicxml` dalam program notasi anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, kord dalam kurungan, ikatan not, slur, triplet dan tuplet lain, serta not hias."
+    },
+    {
+      "text": "Tanda ulangan, pengakhiran pertama dan kedua, serta segno, coda, D.C., D.S. dan Fine."
+    },
+    {
+      "text": "Simbol kord sebagai harmoni MusicXML dan lirik daripada baris `w:` dengan rangkap, sempang dan suku kata yang dipanjangkan."
+    },
+    {
+      "text": "Dinamik, tanda kresendo dan dekresendo, artikulasi, fermata, trill, mordent dan turn."
+    },
+    {
+      "text": "Tajuk, penggubah, tempo, meter dan tonaliti, serta perubahan dalam lagu."
+    },
+    {
+      "text": "Setiap suara `V:` sebagai bahagian MusicXML tersendiri, dengan alat muzik daripada `%%MIDI program`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya lagu pertama dalam fail yang mengandungi beberapa lagu ditukar."
+    },
+    {
+      "text": "Bahagian daripada `P:` ditulis sepenuhnya mengikut urutan main, seperti `AABB`, dan label bahagian tidak dikekalkan."
+    },
+    {
+      "text": "Mod seperti D Dorian ditulis dengan tanda nada bagi nada major atau minor yang sepadan. Not tidak berubah."
+    },
+    {
+      "text": "Not kekunci hitam ditulis sebagai syap dalam MusicXML, jadi B flet menjadi A syap. Program notasi boleh mengejanya semula."
+    },
+    {
+      "text": "Simbol kord diletakkan pada detik penuh dan teks simbol dikekalkan seperti yang ditulis."
+    },
+    {
+      "text": "Arahan pemformatan, perkataan klef, medan maklumat seperti `O:` dan `R:`, penjarian, hiasan roll (`~`) dan tanda gesekan busur ditinggalkan."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Fail saya ialah buku lagu dengan banyak lagu. Bagaimana saya menukar semuanya?",
+      "a": "Aplikasi hanya membuka lagu pertama. Letakkan setiap lagu dalam fail berasingan dan tukar satu demi satu."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

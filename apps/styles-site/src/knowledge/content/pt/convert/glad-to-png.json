@@ -1,0 +1,71 @@
+{
+  "title": "Exporte um design GladOffice para PNG transparente | GladOffice",
+  "description": "Salve um design .glad, cartaz ou publicação social como PNG a 1x, 2x ou 3x, com fundo transparente se precisar. Grátis, no navegador, sem envio.",
+  "h1": "Exporte um design como PNG",
+  "lead": "Transforme um design `.glad` em imagem PNG para a web, uma conversa ou impressão. Você escolhe o tamanho e se o fundo é mantido.",
+  "app": "design",
+  "why": {
+    "h2": "Por que exportar um design como PNG",
+    "text": "Redes sociais, conversas e documentos aceitam imagens, não arquivos de design. PNG mantém texto e bordas nítidos sem artefatos de compressão e pode ter fundo transparente, necessário para logotipos e adesivos."
+  },
+  "steps": [
+    {
+      "title": "Abra seu design",
+      "text": "Pressione **Abrir Design** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.glad`; depois vá à página desejada."
+    },
+    {
+      "title": "Escolha PNG",
+      "text": "Pressione **Exportar** no canto superior direito e selecione **PNG**. Defina Qualidade como 1x, 2x ou 3x; o botão mostra o tamanho em pixels. Marque **Fundo transparente** para omitir o fundo da página."
+    },
+    {
+      "title": "Exporte",
+      "text": "Pressione **Exportar** e escolha onde salvar. Com Páginas definido como **Todas**, todas as páginas entram em um ZIP de arquivos PNG numerados."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A página exatamente como aparece na tela de desenho: a exportação usa o mesmo renderizador."
+    },
+    {
+      "text": "O tamanho da página multiplicado por 1, 2 ou 3. Uma publicação de 1080 × 1080 a 2x tem 2160 × 2160 px."
+    },
+    {
+      "text": "Transparência onde a página não tem fundo próprio ou em toda a área com **Fundo transparente**."
+    },
+    {
+      "text": "Texto nas fontes do GladOffice e nas fontes do dispositivo, renderizado na imagem."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Animações não entram em um PNG; a página mostra seu estado final. Use Vídeo ou GIF animado para movimento."
+    },
+    {
+      "text": "O texto vira pixels e deixa de ser editável. Guarde o arquivo `.glad` para alterações."
+    },
+    {
+      "text": "Várias páginas vêm em um ZIP de arquivos PNG numerados, como `poster-01.png`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Copie em vez de salvar",
+      "paragraphs": [
+        "**Copiar esta página como imagem** na caixa de diálogo Exportar coloca a página na área de transferência como PNG. Cole-a em uma conversa, e-mail ou documento sem salvar um arquivo antes."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso exportar em um tamanho diferente do design?",
+      "a": "Redimensione primeiro o design com Arquivo › Redimensionar design e depois exporte. Qualidade apenas multiplica o tamanho."
+    }
+  ],
+  "related": [
+    "convert/glad-to-jpg",
+    "convert/glad-to-pdf",
+    "convert/glad-to-svg",
+    "formats/glad",
+    "formats/png"
+  ]
+}

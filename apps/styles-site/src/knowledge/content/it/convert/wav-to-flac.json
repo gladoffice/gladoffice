@@ -1,0 +1,67 @@
+{
+  "title": "Converti WAV in FLAC gratis e senza perdita | GladOffice",
+  "description": "Comprimi WAV in FLAC senza perdita sul dispositivo, circa metà spazio, ogni campione conservato. 16 o 24 bit, fino a 8 canali. Gratis, senza caricamenti.",
+  "h1": "Converti WAV in FLAC",
+  "lead": "Riduci registrazioni WAV a circa metà spazio senza perdere un solo campione.",
+  "app": "audio",
+  "why": {
+    "h2": "Perché convertire WAV in FLAC",
+    "text": "FLAC conserva gli stessi identici campioni di WAV in circa metà spazio e prevede tag e copertina. È il formato abituale per conservare registrazioni e raccolte musicali senza perdita."
+  },
+  "steps": [
+    {
+      "title": "Apri il file WAV",
+      "text": "Premi **Apri Audio** su questa pagina, poi scegli File › Apri… e seleziona il file `.wav`."
+    },
+    {
+      "title": "Salva come FLAC",
+      "text": "Scegli File › Salva con nome, seleziona **Audio FLAC, 16 bit (.flac)** in Tipo di file e salva."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni campione di un WAV a 16 o 24 bit, esattamente."
+    },
+    {
+      "text": "La profondità in bit: un WAV a 16 bit produce FLAC a 16 bit, un WAV a 24 bit FLAC a 24 bit."
+    },
+    {
+      "text": "La frequenza di campionamento, qualunque sia."
+    },
+    {
+      "text": "Ogni canale, fino a otto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un WAV a 32 bit o in virgola mobile viene scritto in FLAC a 24 bit, il massimo dell'encoder. L'audio oltre il fondo scala viene tagliato."
+    },
+    {
+      "text": "Un WAV a 8 bit viene scritto in FLAC a 16 bit."
+    },
+    {
+      "text": "Il FLAC non ha tag né copertina; il solo blocco metadati è `STREAMINFO` con somma MD5 dell'audio."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "L'encoder FLAC",
+      "paragraphs": [
+        "L'encoder è di GladOffice: prova predittori fissi e LPC e codifica Rice per ogni blocco. Decodificare il file restituisce gli stessi campioni. Opera in un worker in background e si carica solo al primo salvataggio FLAC."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "Il FLAC si riproduce ovunque?",
+      "a": "Si riproduce nella maggior parte dei lettori musicali e browser attuali. Alcuni vecchi dispositivi e autoradio richiedono invece MP3."
+    }
+  ]
+}

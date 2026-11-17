@@ -1,0 +1,71 @@
+{
+  "title": "免费将DOCX转Word 97-2003用DOC | GladOffice",
+  "description": "将Word DOCX保存为旧Word 97-2003的.doc格式，供旧版Word和只接受DOC的系统使用。在浏览器中处理，免费，无需上传。",
+  "h1": "DOCX转DOC",
+  "lead": "将文档保存为Word 97至2003的二进制格式。为WebAssembly构建的LibreOffice会在浏览器中写入DOC。",
+  "app": "doc",
+  "why": {
+    "h2": "为什么将DOCX转为DOC",
+    "text": "Word 2003及更早版本需要附加组件才能打开DOCX，一些旧文档系统、法院和公司仍要求`.doc`文件。"
+  },
+  "steps": [
+    {
+      "title": "打开DOCX",
+      "text": "点击本页的**打开文档**，通过文件 › 打开…打开`.docx`，或将它拖放到窗口中。"
+    },
+    {
+      "title": "另存为Word 97-2003文档",
+      "text": "选择文件 › 另存为…。在**保存类型**中选择Word 97–2003文档（.doc）。对话框会说明此格式由文档转换器写入。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "首次使用时，转换器会下载约35 MB并显示进度。之后选项卡编辑`.doc`，保存时继续写入DOC。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "Word 97-2003格式可存储的文本、样式、表格、图像、页眉和页脚，由LibreOffice写入。"
+    },
+    {
+      "text": "真实的Word 97-2003文件，即OLE复合文件，重新打开后文本仍在。"
+    },
+    {
+      "text": "在DOC和DOCX之间反复转换后仍可读的文本。"
+    },
+    {
+      "text": "原始`.docx`，不会改变。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "Word 2007及后续版本添加的功能，例如新版图表、SmartArt和部分文字效果，会被简化或转换为图像。"
+    },
+    {
+      "text": "受密码保护的文档保存为DOC后不再带密码。"
+    },
+    {
+      "text": "转换器目前不会列出未保留的内容。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "未提供该格式时",
+      "paragraphs": [
+        "只有文档转换器能在页面上运行时，另存为才会列出DOC、ODT和RTF。如果这些格式缺失，说明此GladOffice副本未包含转换器，或转换器无法在当前浏览器中运行；DOCX、文本格式和PDF导出仍可使用。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "应该保留DOCX副本吗？",
+      "a": "如果文档使用较新的Word功能，就应该保留。DOC无法容纳所有这些功能，因此DOCX仍是完整版本。"
+    }
+  ],
+  "related": [
+    "convert/doc-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-rtf",
+    "formats/doc",
+    "formats/docx"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "PDF na PowerPoint za darmo, edytowalne slajdy | GladOffice",
+  "description": "Zamień każdą stronę PDF w edytowalny slajd PowerPoint na swoim urządzeniu. Pola tekstowe, tabele i kształty pozostają edytowalne. Bezpłatnie, lokalnie.",
+  "h1": "Konwersja PDF na PowerPoint",
+  "lead": "Utwórz z PDF prezentację `.pptx`, po jednym slajdzie na stronę, z edytowalnym tekstem.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować PDF na PowerPoint",
+    "text": "Prezentacje są często udostępniane jako PDF. Gdy chcesz pokazać je ponownie, zaktualizować liczbę lub użyć kilku stron we własnej prezentacji, potrzebujesz ich znów w postaci slajdów."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PDF",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, a następnie wybierz **Otwórz PDF** lub upuść plik `.pdf` w oknie."
+    },
+    {
+      "title": "Konwertuj na PowerPoint",
+      "text": "Wybierz Konwertuj › Do PowerPoint. Zobaczysz numer konwertowanej strony i możesz anulować operację."
+    },
+    {
+      "title": "Zapisz prezentację",
+      "text": "Wybierz miejsce zapisu `<name>.pptx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeden slajd na stronę, o rozmiarze strony. Strona pionowa daje pionowy slajd."
+    },
+    {
+      "text": "Każdy blok tekstu staje się osobnym polem tekstowym w miejscu zajmowanym na stronie."
+    },
+    {
+      "text": "Tabele stają się prawdziwymi tabelami PowerPoint, ze scalonymi komórkami i wypełnieniami."
+    },
+    {
+      "text": "Wypełnione kształty, w tym zaokrąglone, stają się kształtami PowerPoint umieszczonymi za tekstem."
+    },
+    {
+      "text": "Obrazy na stronie."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Strony o rozmiarze innym niż pierwsza są skalowane do jej rozmiaru i centrowane, ponieważ prezentacja ma jeden rozmiar slajdów."
+    },
+    {
+      "text": "Zeskanowane strony są rozpoznawane przez OCR, a tekst zastępuje obraz strony. Strona, na której OCR nie znajdzie słów, pozostaje jednym obrazem na cały slajd."
+    },
+    {
+      "text": "Czcionki są dopasowywane do typowych czcionek Windows i macOS, więc tekst może być nieco szerszy lub węższy niż w PDF."
+    },
+    {
+      "text": "PDF nie zawiera animacji, przejść ani notatek prelegenta, więc prezentacja też ich nie ma."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy to działa ze zeskanowanym PDF?",
+      "a": "Tak. Do PowerPoint uruchamia OCR na kopii zeskanowanych stron i umieszcza tekst w edytowalnych polach tekstowych. Odczytuje angielski i język interfejsu; dla innego języka najpierw uruchom Konwertuj › Rozpoznaj tekst."
+    },
+    {
+      "q": "Czy mogę konwertować tylko kilka stron?",
+      "a": "Do PowerPoint konwertuje cały PDF. Najpierw zapisz potrzebne strony jako nowy PDF za pomocą Strony › Wyodrębnij, a następnie skonwertuj ten plik."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "convert/pptx-to-pdf",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

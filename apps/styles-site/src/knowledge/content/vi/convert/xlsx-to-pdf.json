@@ -1,0 +1,85 @@
+{
+  "title": "Đổi Excel XLSX sang PDF miễn phí, chữ chọn được | GladOffice",
+  "description": "Xuất trang Excel sang PDF trong trình duyệt. Giữ vùng in, tiêu đề, đầu trang, co giãn vừa trang; văn bản tìm được và phông nhúng. Không tải lên.",
+  "h1": "Đổi Excel sang PDF",
+  "lead": "Đổi một trang tính của sổ `.xlsx` thành PDF có bố cục như khi in. Văn bản trong PDF là văn bản thực, chọn và tìm kiếm được.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi bảng tính sang PDF",
+    "text": "PDF trông giống nhau trên mọi màn hình, máy in và không thể vô tình sửa đổi. Báo cáo, hóa đơn và bảng giá thường gửi dạng PDF để người đọc không cần Excel và nhìn thấy trang đúng như bạn bố trí."
+  },
+  "steps": [
+    {
+      "title": "Mở sổ làm việc",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xlsx` vào cửa sổ, sau đó nhấp thẻ trang tính mong muốn."
+    },
+    {
+      "title": "Thiết lập trang",
+      "text": "Trên thẻ Bố cục trang, kiểm tra Hướng giấy, Khổ giấy, Căn lề, Vùng in và Thu phóng cho vừa. Thiết lập trang riêng của sổ làm việc được dùng nguyên trạng."
+    },
+    {
+      "title": "Xuất PDF",
+      "text": "Chọn Tệp › Xuất PDF… rồi chọn nơi lưu tệp."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Vùng in, tiêu đề in lặp trên mỗi trang, tỷ lệ và co giãn vừa trang, đường lưới và tiêu đề hàng cột khi được đặt để in."
+    },
+    {
+      "text": "Đầu trang và chân trang cùng ảnh, số trang và tổng số trang, cũng như đầu trang riêng cho trang đầu và trang chẵn."
+    },
+    {
+      "text": "Màu tô, đường viền, biểu đồ và ảnh đúng như được vẽ."
+    },
+    {
+      "text": "Độ rộng cột Excel: văn bản dài không bao giờ làm rộng cột, và văn bản không xuống dòng tràn sang ô trống bên cạnh như trên màn hình."
+    },
+    {
+      "text": "Văn bản thực dùng phông của trang tính, được nhúng để PDF trông giống nhau mọi nơi và tìm kiếm được."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Chỉ xuất trang tính đang hoạt động."
+    },
+    {
+      "text": "Tối đa 50,000 ô trong một lần xuất. Trang tính lớn hơn cần Vùng in nhỏ hơn và ứng dụng sẽ thông báo."
+    },
+    {
+      "text": "Mỗi trang là ảnh của màu tô, đường nét, biểu đồ và ảnh, với văn bản đặt lên trên, nên tệp lớn hơn loại chỉ tạo từ văn bản và đường nét."
+    },
+    {
+      "text": "Văn bản xoay hoặc dọc và văn bản trong biểu đồ vẫn thuộc ảnh trang, nên không chọn được."
+    },
+    {
+      "text": "Phông GladOffice không nhúng được sẽ được thay bằng kiểu chữ Liberation hoặc Carlito tương tự và thông báo trạng thái nêu tên phông."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cách chia trang",
+      "paragraphs": [
+        "Hàng không bao giờ bị chia qua các trang. Cột không vừa chiều ngang trang chuyển sang các trang tiếp theo, theo chiều dọc trước rồi ngang, như Excel in mặc định. Mỗi vùng in bắt đầu một trang mới.",
+        "Để trang tính rộng vừa ít trang hơn, đặt Bố cục trang › Thu phóng cho vừa › Chiều rộng thành 1 trang, hoặc đổi Hướng giấy sang Ngang."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Làm sao đưa mọi trang tính của sổ vào một PDF?",
+      "a": "Xuất từng trang tính bằng Tệp › Xuất PDF…, rồi nối tệp bằng Gộp tệp trong [ứng dụng PDF](apps/pdf). Ứng dụng PDF cũng nhận trực tiếp tệp `.xlsx` và chuyển đổi theo cùng cách."
+    },
+    {
+      "q": "PDF dùng khổ giấy nào?",
+      "a": "Khổ đã đặt trong sổ làm việc. Sổ không có khổ giấy dùng A4 dọc ở 100 %. Đổi bằng Bố cục trang › Khổ giấy."
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

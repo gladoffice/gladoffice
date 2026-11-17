@@ -1,0 +1,78 @@
+{
+  "title": "Convertir Excel XLSX en JSON gratuit | GladOffice",
+  "description": "Enregistrez une feuille Excel en tableau JSON d’objets, avec la première ligne comme clés. Résultats des formules et nombres typés, sans envoi ni compte.",
+  "h1": "Convertir XLSX en JSON",
+  "lead": "Transformez une feuille d’un classeur Excel en tableau JSON contenant un objet par ligne, prêt pour une application web ou un script.",
+  "app": "sheet",
+  "why": {
+    "h2": "Pourquoi convertir XLSX en JSON",
+    "text": "Les listes conservées dans Excel finissent souvent dans du code : produits, traductions, données de test, paramètres. Les programmes lisent directement JSON, alors qu’un `.xlsx` nécessite une bibliothèque de tableur."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre classeur",
+      "text": "Appuyez sur **Ouvrir Feuille de calcul** sur cette page, puis choisissez Fichier › Ouvrir… ou déposez le fichier `.xlsx` dans la fenêtre, puis cliquez sur l’onglet de la feuille souhaitée. JSON contient une seule feuille, la feuille active."
+    },
+    {
+      "title": "Enregistrez en JSON",
+      "text": "Choisissez Fichier › Enregistrer sous… puis **JSON (.json)** dans la liste **Type de fichier**."
+    },
+    {
+      "title": "Confirmez et enregistrez",
+      "text": "Si le classeur contient des formules, une mise en forme ou d’autres feuilles, une boîte de dialogue demande confirmation : appuyez sur **Enregistrer en JSON**. Choisissez ensuite où l’enregistrer. Le JSON est écrit dans un nouveau fichier ; l’onglet reste sur votre classeur."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un objet par ligne de la plage utilisée, avec le texte de la première ligne comme clés."
+    },
+    {
+      "text": "Le résultat de chaque formule, même si la feuille affiche les formules plutôt que leurs résultats."
+    },
+    {
+      "text": "Les nombres comme nombres JSON, et VRAI et FAUX comme `true` et `false`."
+    },
+    {
+      "text": "Le texte dans toute langue, écrit en UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seule la feuille active est enregistrée. Mise en forme, cellules fusionnées, graphiques, images et formules elles-mêmes sont omis."
+    },
+    {
+      "text": "Les nombres sont enregistrés selon leur valeur, pas leur affichage : `95.5%` devient `0.955`, et `1,200` devient `1200`."
+    },
+    {
+      "text": "Une date est un nombre dans un tableur : elle est donc enregistrée comme ce nombre, le décompte de jours utilisé par Excel."
+    },
+    {
+      "text": "Les cellules vides sont omises de leur objet, et une ligne vide devient `{}`. Un en-tête vide reçoit la lettre de sa colonne, un en-tête répété est numéroté (`Name 2`)."
+    },
+    {
+      "text": "Une feuille dont le JSON dépasserait 64 millions de caractères n’est pas enregistrée, et l’application indique qu’elle est trop grande."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi Enregistrer en JSON n’est-il pas prêt sur un gros classeur ?",
+      "a": "Un gros classeur charge ses lignes en arrière-plan. L’enregistrement en JSON attend que tout le classeur soit chargé et le signale si vous essayez plus tôt."
+    },
+    {
+      "q": "Puis-je modifier le JSON comme tableau puis le réenregistrer ?",
+      "a": "Oui. Ouvrez le `.json` avec Fichier › Ouvrir avec › Feuille de calcul ; il s’ouvre comme feuille, et Enregistrer réécrit du JSON."
+    },
+    {
+      "q": "Que signifie la boîte de dialogue avant l’enregistrement ?",
+      "a": "Elle avertit que JSON ne garde que les valeurs de la feuille active. **Enregistrer en .xlsx** garde plutôt le classeur, et **Ne plus demander** désactive l’avertissement."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

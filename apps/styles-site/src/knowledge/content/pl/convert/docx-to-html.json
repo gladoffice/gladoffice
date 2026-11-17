@@ -1,0 +1,74 @@
+{
+  "title": "Word DOCX na HTML za darmo, plik lub witryna | GladOffice",
+  "description": "Zamień Word na stronę wyglądającą jak oryginał, z czcionkami i obrazami w jednym HTML lub folderze witryny. Bez wysyłania.",
+  "h1": "Konwersja DOCX na HTML",
+  "lead": "Opublikuj Word jako stronę internetową. Aplikacja Dokument zapisuje jeden HTML z obrazami i czcionkami wewnątrz albo gotowy folder witryny.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować DOCX na HTML",
+    "text": "Strona otwiera się w każdej przeglądarce na dowolnym urządzeniu bez pobierania i programu biurowego. Instrukcje, regulaminy, biuletyny i raporty często powstają w programie Word, a potem trafiają do witryny lub intranetu."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik Word",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz Plik › Otwórz… lub upuść `.docx` na okno."
+    },
+    {
+      "title": "Wybierz eksport HTML",
+      "text": "Wybierz Plik › Eksportuj › **HTML (pojedynczy plik)** dla jednego `.html` lub **HTML (folder witryny .zip)** dla ZIP z `index.html`, arkuszami stylów, obrazami i czcionkami w folderach."
+    },
+    {
+      "title": "Zapisz plik",
+      "text": "Wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Wygląd tekstu: czcionki, rozmiary, kolory, odstępy i wyrównanie są zapisane w stronie jako style, więc nie potrzebuje innego pliku."
+    },
+    {
+      "text": "Obrazy wewnątrz HTML jako dane lub jako pliki w folderze `assets`."
+    },
+    {
+      "text": "Czcionki używane do rysowania dokumentu, osadzone w stronie lub folderze `fonts`, aby strona wyglądała tak samo na komputerach bez nich."
+    },
+    {
+      "text": "Nagłówki, listy, tabele i linki."
+    },
+    {
+      "text": "Język tekstu w `<html lang>` i kierunek od prawej do lewej dla arabskiego lub hebrajskiego."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Strona to jedna długa kolumna bez podziałów stron; nagłówki i stopki są pomijane."
+    },
+    {
+      "text": "Śledzone usunięcia są pomijane, a komentarze nie są pokazywane."
+    },
+    {
+      "text": "Osadzone czcionki powiększają plik względem samego tekstu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Prosty HTML do edycji",
+      "paragraphs": [
+        "Eksport zachowuje wygląd dokumentu. Jeśli chcesz prosty, semantyczny HTML do kreatora witryn lub ręcznej edycji, wybierz zamiast tego Plik › Zapisz jako… › Strona internetowa (.html). Zachowuje tylko tekst i podstawową strukturę."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Który eksport HTML wybrać?",
+      "a": "Wybierz **HTML (pojedynczy plik)** do wysłania e-mailem lub przesłania jednego pliku. Wybierz **HTML (folder witryny .zip)** na serwer, gdzie przeglądarka może buforować style i obrazy."
+    }
+  ],
+  "related": [
+    "convert/html-to-docx",
+    "convert/docx-to-md",
+    "convert/docx-to-epub",
+    "convert/docx-to-pdf",
+    "formats/html"
+  ]
+}

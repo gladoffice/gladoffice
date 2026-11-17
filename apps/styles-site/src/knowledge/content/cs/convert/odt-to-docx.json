@@ -1,0 +1,67 @@
+{
+  "title": "ODT do DOCX zdarma, z LibreOffice do Wordu | GladOffice",
+  "description": "Převeďte dokument OpenDocument Text z LibreOffice na Word DOCX v prohlížeči. Bez nahrávání, účtu a instalace LibreOffice.",
+  "h1": "Převod ODT na DOCX",
+  "lead": "Převeďte dokument LibreOffice nebo OpenOffice na soubor Word. Převod používá LibreOffice sestavený pro WebAssembly.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět ODT na DOCX",
+    "text": "ODT je výchozí formát LibreOffice Writer. Word ODT otevře, ale složitá rozvržení se mohou změnit a mnoho kanceláří, škol a nahrávacích formulářů vyžaduje DOCX."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor .odt",
+      "text": "Na této stránce stiskněte **Otevřít Dokument** a zvolte Soubor › Otevřít…, nebo přetáhněte soubor `.odt` do okna. Spustí se převodník dokumentů; poprvé stáhne přibližně 35 MB a ukáže průběh."
+    },
+    {
+      "title": "Uložte jako Dokument Word",
+      "text": "Zvolte Soubor › Uložit jako…. V poli **Uložit jako typ** vyberte Dokument Wordu (.docx) a potom zvolte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text, styly, tabulky, obrázky, záhlaví a zápatí tak, jak je LibreOffice zapisuje do DOCX. Převodník je stejný LibreOffice, ve kterém vznikla většina souborů ODT."
+    },
+    {
+      "text": "Úpravy provedené po otevření."
+    },
+    {
+      "text": "Původní `.odt`, který se nemění."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Funkce dostupné jen v ODF, například některé typy rámců a polí, se mohou zjednodušit, protože formát Wordu nemá přesný protějšek."
+    },
+    {
+      "text": "Konvertor zatím nevypisuje, co se nepřeneslo."
+    },
+    {
+      "text": "Zalomení řádků a stránek se mohou posunout, protože aplikace Dokument rozvrhuje stránky sama a může používat jiná písma než váš počítač."
+    },
+    {
+      "text": "Makra LibreOffice Basic se nepřenášejí."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pokud chcete, pokračujte v úpravách ODT",
+      "paragraphs": [
+        "Kvůli úpravám nemusíte převádět. Po stisknutí Uložit zapíše aplikace Dokument otevřené ODT zpět jako ODT, takže můžete pracovat se souborem LibreOffice a vrátit ho ve vlastním formátu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-odt",
+    "convert/doc-to-docx",
+    "convert/odt-to-pdf",
+    "formats/odt",
+    "formats/docx"
+  ],
+  "faq": [
+    {
+      "q": "Otevře se DOCX ve Wordu správně?",
+      "a": "Ano. Uložený soubor je běžný balíček Word a každé uložení končí opravou pro kompatibilitu s Office. Po převodu zkontrolujte složitá rozvržení."
+    }
+  ]
+}

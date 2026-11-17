@@ -1,0 +1,70 @@
+{
+  "title": "Tukar HTML kepada Word DOCX, kekalkan susun atur | GladOffice",
+  "description": "Tukar halaman atau laporan HTML kepada Word boleh sunting dalam pelayar. Tajuk, jadual dan senarai menjadi kandungan Word. Tanpa muat naik atau muatan luar.",
+  "h1": "Tukar HTML kepada DOCX",
+  "lead": "Tukar halaman web tersimpan atau laporan HTML kepada dokumen Word yang boleh disunting.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa tukar HTML kepada DOCX",
+    "text": "Laporan, invois dan jawapan AI sering datang sebagai HTML. Untuk menyuntingnya dalam Word, menambah komen atau menyerahkannya kepada pengguna Word, anda memerlukan DOCX."
+  },
+  "steps": [
+    {
+      "title": "Buka fail .html",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka…, atau seret dan lepaskan fail `.html` atau `.htm` pada tetingkap. Kod & Teks menunjukkan sumber dan pratonton."
+    },
+    {
+      "title": "Eksport sebagai Word",
+      "text": "Pilih Fail › Eksport sebagai Word… dan pilih tempat menyimpan `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tajuk, perenggan, senarai dan jadual sebagai kandungan Word sebenar yang boleh disunting."
+    },
+    {
+      "text": "Kad, baris angka utama dan latar halaman, dibina semula sebagai kandungan Word."
+    },
+    {
+      "text": "Perkara yang tidak dapat diwakili oleh Word seperti kecerunan, ikon dan kotak berhias, sebagai imej pada tempat yang betul."
+    },
+    {
+      "text": "Imej yang disimpan dalam halaman sebagai data."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tiada apa-apa dimuatkan daripada internet, jadi imej, fon dan helaian gaya yang dipautkan pada laman lain tidak disertakan."
+    },
+    {
+      "text": "Skrip tidak berjalan, jadi kandungan yang sepatutnya dibina oleh skrip tiada dalam dokumen."
+    },
+    {
+      "text": "Penukaran sehala: dokumen Word ialah fail baharu dan HTML tidak berubah."
+    },
+    {
+      "text": "Halaman disusun mengikut lebar A4, jadi susun atur lebar disesuaikan dengannya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Menyunting halaman sebagai dokumen",
+      "paragraphs": [
+        "Anda juga boleh membuka fail melalui Fail › Buka dengan › Dokumen. [Aplikasi Dokumen](apps/doc) membaca struktur teks halaman (tajuk, senarai, jadual, pautan) dan membuang gaya, skrip serta imej terpaut. Halaman dengan sel jadual bercantum tidak dibuka dengan cara ini; gunakan Eksport sebagai Word."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menukar halaman terus daripada laman web?",
+      "a": "Tidak. Simpan halaman daripada pelayar sebagai HTML dahulu, kemudian buka fail itu dalam Kod & Teks. GladOffice tidak mengambil halaman daripada internet."
+    }
+  ],
+  "related": [
+    "convert/docx-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/docx",
+    "apps/doc"
+  ]
+}

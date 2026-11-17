@@ -1,0 +1,83 @@
+{
+  "title": "Đổi MIDI sang bản nhạc PDF miễn phí, không tải lên | GladOffice",
+  "description": "Tạo bản nhạc để in từ MIDI trong trình duyệt. Nốt đặt trên khuông rồi dàn trang A4 hoặc Letter thành PDF vectơ. Không tải lên.",
+  "h1": "Đổi MIDI sang bản nhạc PDF",
+  "lead": "Chuyển MIDI thành bản nhạc để in. GladOffice viết nốt lên khuông, cho sửa rồi dàn thành PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao tạo bản nhạc từ MIDI",
+    "text": "Nhiều bài chỉ có tệp MIDI. Nhạc công không đọc được tệp MIDI nhưng đọc được cùng nốt trên bản nhạc in."
+  },
+  "steps": [
+    {
+      "title": "Mở MIDI",
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. **Báo cáo chuyển đổi** liệt kê nốt được dịch vào lưới."
+    },
+    {
+      "title": "Đặt tiêu đề và giọng",
+      "text": "Trong **Cài đặt bài hát**, nhập tiêu đề, tác giả và kiểm tra giọng. Tiêu đề ban đầu là tên tệp; tệp không có hóa biểu mở ở Đô trưởng."
+    },
+    {
+      "title": "Chọn nội dung in",
+      "text": "Trong menu Tệp, chọn hoặc bỏ **Bản nhạc xuất ra bao gồm phần đệm**. Trống của MIDI là rãnh đệm."
+    },
+    {
+      "title": "Xuất PDF",
+      "text": "Chọn Tệp › Xuất › Bản nhạc PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi cao độ được viết theo hóa biểu."
+    },
+    {
+      "text": "Thay đổi số chỉ nhịp, giọng và bàn đạp ngân thành dấu Ped."
+    },
+    {
+      "text": "Mỗi rãnh một khuông, đặt theo tên rãnh."
+    },
+    {
+      "text": "Trống bass, snare và hi-hat in chung trên một khuông bộ gõ."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Nhịp được căn thành móc kép hoặc chùm ba móc kép theo phách, nên lối chơi nhanh hoặc tự do thành giá trị đơn giản hơn."
+    },
+    {
+      "text": "Khóa nhạc được chọn từ nốt của từng khuông."
+    },
+    {
+      "text": "MIDI không có dấu luyến, cách nhấn hay ký hiệu hợp âm nên bản nhạc chưa có cho đến khi bạn thêm."
+    },
+    {
+      "text": "Chỉ in tốc độ khi bật **Hiện tốc độ trên bản nhạc** trong Thiết lập bài nhạc."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Hình thức PDF",
+      "paragraphs": [
+        "Trang A4 hoặc Letter ở Hoa Kỳ, Canada, Mexico và khu vực dùng Letter, lề 15 mm. Trang 1 có tiêu đề giữa, tác giả bên phải; mỗi trang có số ở chân, hệ khuông không bao giờ tách giữa hai trang.",
+        "Ký âm là vectơ nên in sắc nét mọi cỡ. Bản một hoặc hai khuông in lớn hơn tổng phổ. Tiêu đề là chữ thật tìm và sao chép được."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao bản nhạc trông rối hoặc sai?",
+      "a": "MIDI ghi lại cách chơi, không phải cách viết. Nốt chồng thành bè bổ sung, thời điểm làm tròn theo lưới. Sửa trên khuông trước khi xuất, xem báo cáo để biết nốt bị dịch."
+    },
+    {
+      "q": "Tôi có thể chỉ in giai điệu không?",
+      "a": "Có. Bỏ **Bản nhạc xuất ra bao gồm phần đệm** để bỏ trống. Muốn bỏ rãnh nốt, xóa trong thẻ **Rãnh** trước khi xuất; hoàn tác sẽ khôi phục."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/mid",
+    "formats/pdf"
+  ]
+}

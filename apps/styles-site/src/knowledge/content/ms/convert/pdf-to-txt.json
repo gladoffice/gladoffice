@@ -1,0 +1,71 @@
+{
+  "title": "Tukar PDF ke teks (TXT) percuma dalam pelayar | GladOffice",
+  "description": "Ambil teks PDF pada peranti anda. Simpan semua halaman sebagai .txt, atau pilih halaman dan salin teks. Halaman imbasan berfungsi selepas OCR. Percuma.",
+  "h1": "Tukar PDF ke teks",
+  "lead": "Simpan perkataan PDF sebagai fail `.txt` biasa, atau salin daripada halaman pilihan.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa menukar PDF ke teks biasa",
+    "text": "Teks biasa dibuka dalam sebarang editor dan boleh dicari, dipetik, diterjemah atau dimasukkan ke alat lain. Inilah cara paling mudah menggunakan semula perkataan laporan atau artikel tanpa tataletaknya."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF anda",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih **Buka PDF** atau lepaskan fail `.pdf` pada tetingkap."
+    },
+    {
+      "title": "Kenali halaman imbasan dahulu",
+      "text": "Jika PDF ialah imbasan, pilih Tukar › Kenali teks dan pilih bahasa. Langkau langkah ini untuk PDF yang teksnya sudah boleh anda pilih."
+    },
+    {
+      "title": "Simpan seluruh PDF sebagai teks",
+      "text": "Pilih Tukar › Ke teks dan pilih tempat untuk menyimpan `<name>.txt`."
+    },
+    {
+      "title": "Atau ambil teks beberapa halaman",
+      "text": "Pilih Tukar › Ekstrak teks, pilih halaman dan tekan **Ekstrak**. Kemudian tekan **Salin**, atau **Simpan sebagai .txt…**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Semua teks halaman pilihan, mengikut urutan yang disimpan oleh PDF."
+    },
+    {
+      "text": "Pemisah baris dalam setiap halaman."
+    },
+    {
+      "text": "Huruf sebarang bahasa kerana fail disimpan sebagai UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Fon, saiz, warna, imej dan pautan hilang; hanya aksara kekal."
+    },
+    {
+      "text": "Jadual menjadi baris teks tanpa sempadan sel."
+    },
+    {
+      "text": "Halaman dipisahkan oleh aksara suapan borang pada baris tersendiri. Kebanyakan editor memaparkannya sebagai simbol kecil atau pemisah halaman."
+    },
+    {
+      "text": "Sesetengah PDF tidak merekodkan huruf bagi setiap glif; teksnya keluar sebagai aksara yang salah."
+    },
+    {
+      "text": "Halaman imbasan tidak menghasilkan teks sehingga anda menjalankan Kenali teks padanya."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Bahasa manakah yang boleh dibaca oleh Kenali teks?",
+      "a": "Bahasa Inggeris disertakan, dan bahasa antara muka lain dimuat turun daripada laman GladOffice sendiri pada penggunaan pertama."
+    }
+  ]
+}

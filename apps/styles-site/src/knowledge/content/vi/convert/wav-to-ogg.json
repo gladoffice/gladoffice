@@ -1,0 +1,65 @@
+{
+  "title": "Đổi WAV sang OGG (Opus) miễn phí, không tải lên | GladOffice",
+  "description": "Đổi WAV sang Ogg Opus trên thiết bị: stereo, 48 kHz, 160 kbit/s. Miễn phí, không tải lên. Phù hợp trò chơi và trang web. Nội dung giữ lại và thay đổi.",
+  "h1": "Đổi WAV sang OGG",
+  "lead": "Nén WAV thành tệp Ogg Opus nhỏ cho trò chơi, trang web hoặc ứng dụng.",
+  "app": "audio",
+  "why": {
+    "h2": "Vì sao nên đổi WAV sang OGG",
+    "text": "Ogg Opus là định dạng mở, không mất phí giấy phép và nghe hay ở tốc độ bit vừa phải. Engine trò chơi và dự án web dùng Ogg để giảm dung lượng tải xuống; WAV còn khoảng một phần chín dung lượng."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp WAV",
+      "text": "Nhấn **Mở Âm thanh** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.wav`."
+    },
+    {
+      "title": "Chỉnh sửa nếu muốn",
+      "text": "Cắt âm thanh đến đúng điểm đầu và cuối, rồi dùng Hiệu ứng › Chuẩn hóa để các âm thanh ngắn phát cùng mức âm lượng."
+    },
+    {
+      "title": "Lưu dưới dạng Ogg Opus",
+      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh Ogg Opus (.ogg)** dưới Loại tệp rồi lưu. Nếu không có trong danh sách, trình duyệt của bạn không mã hóa được Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toàn bộ thời lượng, với các mẫu khởi động của bộ mã hóa được ghi trong phần đầu để trình phát bỏ qua."
+    },
+    {
+      "text": "Âm thanh stereo."
+    },
+    {
+      "text": "Các chỉnh sửa và bản trộn mọi rãnh của bạn."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opus mất dữ liệu. WAV được mã hóa ở 160 kbit/s."
+    },
+    {
+      "text": "Âm thanh được lấy mẫu lại về 48 kHz."
+    },
+    {
+      "text": "WAV mono thành stereo; WAV có hơn hai kênh giữ hai kênh đầu."
+    },
+    {
+      "text": "Âm thanh bên trong là Opus, không phải Vorbis: hãy kiểm tra engine trò chơi hoặc trình phát có phát Ogg Opus không."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Âm thanh ngắn và vòng lặp",
+      "paragraphs": [
+        "Opus thêm vài mili giây mẫu khởi động. Ứng dụng Âm thanh ghi số mẫu đó vào phần đầu tệp theo chuẩn Ogg Opus và cắt trang cuối ở điểm kết thúc thực, nên trình phát tuân thủ chuẩn sẽ phát đúng thời lượng."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/ogg-to-wav",
+    "formats/wav",
+    "formats/ogg"
+  ]
+}

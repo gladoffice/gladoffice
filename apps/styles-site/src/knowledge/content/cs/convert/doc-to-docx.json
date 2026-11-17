@@ -1,0 +1,68 @@
+{
+  "title": "DOC na DOCX zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte staré soubory Word 97–2003 .doc na .docx na vlastním zařízení. Konvertor běží v prohlížeči, nic se nenahrává. Zdarma, bez účtu.",
+  "h1": "Převod DOC na DOCX",
+  "lead": "Převeďte starý dokument Word 97–2003 do současného formátu Word.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět DOC na DOCX",
+    "text": "DOC je binární formát používaný ve Word do Office 2007. Nahradil jej DOCX: je otevřeným standardem, více programů jej plně čte a podporuje funkce novějších verzí Word. Některé weby a formuláře přijímají jen DOCX."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor .doc",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce, zvolte Soubor › Otevřít… nebo přetáhněte `.doc` do okna. Poprvé aplikace stáhne konvertor dokumentů, přibližně 35 MB, a ukáže průběh s tlačítkem Zrušit."
+    },
+    {
+      "title": "Uložte jako Dokument Word",
+      "text": "Zvolte Soubor › Uložit jako…. V **Uložit jako typ** vyberte Dokument Wordu (.docx)."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Karta nyní upravuje nový `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text s formátováním, tabulkami, obrázky, záhlavím a zápatím, které LibreOffice přečte z DOC. Konvertor je LibreOffice sestavený pro WebAssembly."
+    },
+    {
+      "text": "Vše, co jste po otevření upravili."
+    },
+    {
+      "text": "Původní `.doc`, který se nezmění."
+    },
+    {
+      "text": "Platný balíček Word: ukládání končí opravou pro kompatibilitu s Office."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Některé detaily rozložení se mohou lišit od Word, protože DOC čte LibreOffice a pak jej rozvrhuje aplikace Dokument."
+    },
+    {
+      "text": "Konvertor zatím nevypisuje, co se nepřeneslo, proto dokument před odesláním zkontrolujte."
+    },
+    {
+      "text": "Makra se nepřenášejí, protože je DOCX nemůže obsahovat. Pokud potřebujete typ, který je podporuje, uložte Dokument Wordu s podporou maker (.docm)."
+    },
+    {
+      "text": "Historie zpět končí při Uložit jako, protože karta znovu otevře nový soubor."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "První převod stáhne konvertor",
+      "paragraphs": [
+        "Konvertor dokumentů má asi 35 MB. Pochází z vlastního webu GladOffice a prohlížeč jej uloží, takže další soubory převádí bez stahování, i offline. Úplná offline instalace jej obsahuje od začátku."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/rtf-to-docx",
+    "convert/doc-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/doc"
+  ]
+}

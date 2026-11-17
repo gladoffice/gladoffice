@@ -1,0 +1,71 @@
+{
+  "title": "Convertir DOCX en DOC gratuit pour Word 97-2003 | GladOffice",
+  "description": "Enregistrez un DOCX au format Word 97-2003 .doc pour les anciennes versions de Word et systèmes exigeant du DOC. Gratuit, dans votre navigateur, sans envoi.",
+  "h1": "Convertir DOCX en DOC",
+  "lead": "Enregistrez un document au format binaire de Word 97 à 2003. LibreOffice, compilé pour WebAssembly, écrit le DOC dans votre navigateur.",
+  "app": "doc",
+  "why": {
+    "h2": "Pourquoi convertir DOCX en DOC",
+    "text": "Word 2003 et les versions antérieures n’ouvrent pas le DOCX sans module complémentaire. Certains anciens systèmes documentaires, tribunaux et entreprises demandent encore des fichiers `.doc`."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre DOCX",
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis ouvrez votre `.docx` avec Fichier › Ouvrir… ou en le déposant dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez comme document Word 97-2003",
+      "text": "Choisissez Fichier › Enregistrer sous…. Dans **Type de fichier**, sélectionnez Document Word 97–2003 (.doc). La boîte de dialogue précise que ce format est écrit par le convertisseur de documents."
+    },
+    {
+      "title": "Choisissez l’emplacement",
+      "text": "La première fois, le convertisseur télécharge environ 35 MB et affiche sa progression. L’onglet modifie ensuite le `.doc`, et Enregistrer continue d’écrire du DOC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le texte, les styles, tableaux, images, en-têtes et pieds de page pris en charge par Word 97-2003, tels que LibreOffice les écrit."
+    },
+    {
+      "text": "Un véritable fichier Word 97-2003, au format composé OLE, qui se rouvre avec son texte."
+    },
+    {
+      "text": "Un texte lisible après plusieurs allers-retours entre DOC et DOCX."
+    },
+    {
+      "text": "Le `.docx` original, qui reste inchangé."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les fonctions ajoutées à partir de Word 2007, comme les graphiques récents, SmartArt et certains effets de texte, sont simplifiées ou converties en images."
+    },
+    {
+      "text": "Un document protégé par mot de passe est enregistré en DOC sans son mot de passe."
+    },
+    {
+      "text": "Le convertisseur ne répertorie pas encore les éléments non conservés."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Si le format n’est pas proposé",
+      "paragraphs": [
+        "Enregistrer sous ne propose DOC, ODT et RTF que si le convertisseur peut fonctionner sur la page. S’ils manquent, le convertisseur est absent de cette copie de GladOffice ou incompatible avec ce navigateur. DOCX, les formats texte et l’export PDF restent disponibles."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dois-je garder une copie DOCX ?",
+      "a": "Oui, si le document utilise des fonctions récentes de Word. Le DOC ne peut pas toutes les conserver : le DOCX reste donc la version complète."
+    }
+  ],
+  "related": [
+    "convert/doc-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-rtf",
+    "formats/doc",
+    "formats/docx"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "title": "Gratis PDF-editor, werkt offline, zonder upload | GladOffice",
+  "description": "Bewerk PDF-tekst, vul en onderteken formulieren, voeg samen, splits, comprimeer, herken scans en zet om naar Word, Excel of PowerPoint. In je browser.",
+  "h1": "Bewerk, onderteken en converteer PDF's zonder upload",
+  "lead": "**Gratis PDF-editor.** Wijzig tekst, vul en onderteken formulieren, voeg opmerkingen toe, voeg bestanden samen of splits ze, herken gescande tekst en zet om naar Word, Excel of PowerPoint.",
+  "fan": [
+    "docx",
+    "xlsx",
+    "pdf",
+    "pptx",
+    "jpg"
+  ],
+  "glance": [
+    {
+      "label": "Maakt PDF's van",
+      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-line",
+      "title": "Tekst en afbeeldingen bewerken",
+      "text": "Klik in bestaande tekst en wijzig die op dezelfde plaats, met behoud van het PDF-lettertype waar het de letters bevat. Verplaats afbeeldingen en wijzig hun grootte of voeg overal nieuwe tekst toe."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Opmerkingen en markeringen",
+      "text": "Markeren, onderstrepen, doorhalen, vastgezette opmerkingen, tekstvakken, toelichtingen, vormen, pijlen, vrije pen en stempels zoals Goedgekeurd of Vertrouwelijk."
+    },
+    {
+      "glyph": "signature",
+      "title": "Invullen en ondertekenen",
+      "text": "Typ in formuliervelden of overal op een pagina zonder velden. Teken of typ je handtekening en plaats die. Voeg digitale handtekeningen toe met je eigen digitale ID, certificeer een document en controleer bestaande handtekeningen."
+    },
+    {
+      "glyph": "combine",
+      "title": "Samenvoegen en splitsen",
+      "text": "**Combineren** maakt één PDF van PDF's, afbeeldingen (waaronder HEIC, AVIF, TIFF en PSD), Word-, Excel-, PowerPoint-, HTML- en Markdown-bestanden in de gekozen volgorde. **Splitsen** verdeelt een PDF in meerdere bestanden; **Extraheren** bewaart gekozen pagina's als nieuw bestand."
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Pagina's ordenen",
+      "text": "Voeg pagina's in, verwijder, vervang, draai, snijd bij en keer hun volgorde om; wijzig het paginaformaat; druk meerdere pagina's per vel af (N-up) of snijd elke pagina in een raster."
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Gescande tekst herkennen (OCR)",
+      "text": "Maak scans doorzoekbaar en kopieerbaar. Engels is ingebouwd; de andere 20 interfacetalen worden bij de eerste keuze van de eigen website van GladOffice gedownload."
+    },
+    {
+      "glyph": "stamp",
+      "title": "Kopteksten, nummers en watermerken",
+      "text": "Voeg kop- en voetteksten, paginanummers, Bates-nummering, een watermerk of achtergrond toe aan alle pagina's of een bereik."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Beveiligen en weglakken",
+      "text": "Stel een wachtwoord in of verwijder het, verwijder gevoelige tekst of gebieden definitief en wis verborgen metagegevens vóór het delen."
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Bestanden verkleinen",
+      "text": "**Comprimeren** verkleint een PDF voor e-mail. **Batch** past paginagereedschappen op meerdere PDF's tegelijk toe."
+    },
+    {
+      "glyph": "text-cursor-input",
+      "title": "Formulieren maken",
+      "text": "Voeg tekstvelden, selectievakjes, keuzerondjes, lijsten, knoppen en handtekeningvelden toe; importeer of exporteer formuliergegevens; maak een ingevuld formulier plat zodat het niet meer gewijzigd kan worden."
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Door lange documenten navigeren",
+      "text": "Bewerk bladwijzers, koppelingen en bijlagen; doorzoek het hele bestand; lees twee pagina's naast elkaar of met een donkere pagina-achtergrond."
+    },
+    {
+      "glyph": "image-down",
+      "title": "Extraheren",
+      "text": "Sla alle afbeeldingen uit een PDF (zonder kleine pictogrammen en duplicaten) of alle tekst in één stap op."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan de app een gescande PDF bewerken?",
+      "a": "Een scan is een pagina-afbeelding, dus aanvankelijk is er geen tekst om te bewerken. GladOffice herkent gescande PDF's en biedt **Tekst herkennen** aan, dat een doorzoekbare, kopieerbare tekstlaag toevoegt. Als je een gescande PDF omzet naar Word of PowerPoint wordt de tekst automatisch herkend."
+    },
+    {
+      "q": "Is weglakken veilig?",
+      "a": "Ja. Weglakken verwijdert tekst en afbeeldingen onder het zwarte vak uit het bestand zelf in plaats van ze alleen te bedekken. Je kunt dit controleren door in de opgeslagen PDF naar de verwijderde woorden te zoeken."
+    },
+    {
+      "q": "Opent de app PDF's met wachtwoordbeveiliging?",
+      "a": "Ja, nadat je het wachtwoord hebt ingevoerd. Het wachtwoord blijft op het bestand bij het opslaan."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/sheet",
+    "apps/slides",
+    "apps/image",
+    "apps/ebook"
+  ]
+}

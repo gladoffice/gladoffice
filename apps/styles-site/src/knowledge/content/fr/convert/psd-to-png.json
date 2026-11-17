@@ -1,0 +1,66 @@
+{
+  "title": "Convertir PSD en PNG gratuit, sans Photoshop | GladOffice",
+  "description": "Convertissez des PSD Photoshop en PNG sur votre appareil, sans Photoshop. Calques, masques et modes de fusion aplatis, transparence conservée. Gratuit.",
+  "h1": "Convertir PSD en PNG",
+  "lead": "Obtenez un PNG à partir d’un fichier Photoshop sans Photoshop. L’application Image ouvre le PSD avec ses calques et enregistre l’image en PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir PSD en PNG",
+    "text": "Les graphistes livrent des PSD, mais les navigateurs, logiciels bureautiques et la plupart des sites ne peuvent pas les afficher. Un PNG de l’image finale s’ouvre partout et garde un fond transparent."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le PSD",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.psd`. Ses calques apparaissent avec leur nom dans la liste des calques."
+    },
+    {
+      "title": "Choisissez les éléments visibles",
+      "text": "Masquez les calques à exclure du PNG avec **Masquer le calque** dans la liste des calques. Les calques masqués sont absents de l’image."
+    },
+    {
+      "title": "Enregistrez en PNG",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image PNG (.png)** dans **Type de fichier**, puis choisissez où enregistrer le fichier."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les calques visibles, combinés avec leur opacité, modes de fusion, masques de calque, groupes et calques de réglage."
+    },
+    {
+      "text": "La transparence : les zones qu’aucun calque ne couvre restent transparentes dans le PNG."
+    },
+    {
+      "text": "Les calques décalés restent à la bonne position."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les effets de calque (styles comme les ombres portées, contours et lueurs) ne sont pas conservés : le PNG peut donc différer du rendu de Photoshop."
+    },
+    {
+      "text": "Les PSD de 16 et 32 bits sont réduits à 8 bits par canal."
+    },
+    {
+      "text": "Les grands documents et tous leurs calques sont réduits à 4096 pixels sur le côté le plus long."
+    },
+    {
+      "text": "Les calques eux-mêmes sont aplatis en une seule image ; PNG n’a pas de calques."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sans Photoshop, dans tout navigateur",
+      "paragraphs": [
+        "GladOffice lit les PSD avec son propre module PSD (ag-psd), fourni par son propre site et chargé à la première ouverture d’un PSD. Il s’exécute en arrière-plan : un gros fichier prend quelques secondes sans bloquer la page.",
+        "Si vous avez installé GladOffice comme application, les PSD s’ouvrent aussi depuis le gestionnaire de fichiers de votre ordinateur."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-jpg",
+    "convert/png-to-psd",
+    "convert/tiff-to-png",
+    "formats/psd",
+    "formats/png"
+  ]
+}

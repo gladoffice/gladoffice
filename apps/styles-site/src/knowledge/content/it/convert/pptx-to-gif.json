@@ -1,0 +1,62 @@
+{
+  "title": "Converti PowerPoint in GIF animata gratis | GladOffice",
+  "description": "Trasforma PPTX in GIF animata ciclica nel browser, con animazioni e transizioni. Scegli dimensioni e fotogrammi al secondo. Gratis, senza caricamenti o account.",
+  "h1": "Converti PowerPoint in GIF animata",
+  "lead": "Crea una GIF ciclica delle diapositive, riproducibile ovunque si usino immagini, con le animazioni originali.",
+  "app": "slides",
+  "why": {
+    "h2": "Perché creare una GIF delle diapositive",
+    "text": "Una GIF animata si riproduce da sola in email, chat, documenti e pagine web che non accettano video e si ripete all'infinito. È adatta a una breve sequenza di poche diapositive."
+  },
+  "steps": [
+    {
+      "title": "Apri la presentazione",
+      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona la presentazione. Per una GIF breve, vai a una sola diapositiva oppure nascondi quelle non necessarie."
+    },
+    {
+      "title": "Scegli GIF animata",
+      "text": "Scegli File › Esporta design e seleziona **GIF animata**. Scegli risoluzione 360, 480 o 720, 10 o 15 fps, secondi per diapositiva e Pagine."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta** e scegli dove salvare il `.gif`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animazioni e transizioni, eseguite come durante la presentazione."
+    },
+    {
+      "text": "La forma della diapositiva alla risoluzione scelta per il lato corto."
+    },
+    {
+      "text": "Un ciclo infinito, come di solito nelle GIF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Una GIF ha massimo 256 colori per fotogramma, quindi foto e sfumature mostrano bande."
+    },
+    {
+      "text": "Niente suono: GIF non può contenere audio."
+    },
+    {
+      "text": "Le GIF crescono rapidamente. La finestra avverte oltre circa 15 MB e suggerisce invece un video."
+    },
+    {
+      "text": "I fotogrammi invariati vengono uniti in uno più lungo, mantenendo piccole le diapositive statiche."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-png",
+    "convert/pptx-to-html",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Come mantengo piccola la GIF?",
+      "a": "Usa 360 o 480 e 10 fps, esporta solo le diapositive necessarie e riduci i secondi per diapositiva."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "title": "MSG na EML za darmo, z załącznikami | GladOffice",
+  "description": "Zamień Outlook MSG na standardowy EML dla Thunderbird, Apple Mail i innych programów. Załączniki i obrazy zostają. Za darmo w przeglądarce.",
+  "h1": "Konwersja MSG na EML",
+  "lead": "Zamień wiadomość Outlook na standardowy plik e-mail otwierany przez każdy program pocztowy. Wiadomość konwertuje się z załącznikami.",
+  "app": "email",
+  "why": {
+    "h2": "Po co konwertować MSG na EML",
+    "text": "MSG to własny binarny format Outlook, czytany przez niewiele innych programów. EML to internetowy standard jednej wiadomości: otwierają go Thunderbird, Apple Mail i wiele narzędzi archiwizacji, a pozostaje czytelny jako tekst."
+  },
+  "steps": [
+    {
+      "title": "Otwórz MSG",
+      "text": "Naciśnij **Otwórz Pocztę** na tej stronie i wybierz `.msg`. Wczyta się moduł Outlook, a wiadomość otworzy się z nagłówkami, treścią i załącznikami."
+    },
+    {
+      "title": "Zapisz jako EML",
+      "text": "Wybierz Plik › Zapisz jako…, **Wiadomość e-mail (.eml)** i miejsce zapisu. Nowy plik ma nazwę MSG z `.eml`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Od, Do, DW, Temat i data wysłania wiadomości."
+    },
+    {
+      "text": "Treść tekstowa i HTML jako warianty, zgodnie z oczekiwaniem programów pocztowych."
+    },
+    {
+      "text": "Każdy załącznik, bajt w bajt, z nazwą i typem."
+    },
+    {
+      "text": "Obrazy wewnątrz HTML powiązane identyfikatorem zawartości."
+    },
+    {
+      "text": "E-maile dołączone do wiadomości, każdy jako `.eml` wewnątrz nowej."
+    },
+    {
+      "text": "Znaki diakrytyczne i nazwy niełacińskie zapisane w UTF-8 ze standardowo kodowanymi nagłówkami i nazwami plików."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Zapisywanych jest tylko pięć nagłówków. Bcc, Reply-To, Message-ID i wątek odpowiedzi nie są przenoszone."
+    },
+    {
+      "text": "Dane tylko Outlook, np. kategorie, flagi i daty monitów, nie są zachowywane."
+    },
+    {
+      "text": "Treść zapisana tylko jako skompresowany RTF ginie, ponieważ Poczta jej nie czyta."
+    },
+    {
+      "text": "Data jest zapisywana w GMT."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/eml",
+    "apps/email"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Tukar RTF kepada PDF percuma dalam pelayar | GladOffice",
+  "description": "Buat PDF daripada Rich Text Format WordPad, TextEdit atau alat laporan. Berjalan dalam pelayar, mengekalkan fon dan jadual, tanpa muat naik.",
+  "h1": "Tukar RTF kepada PDF",
+  "lead": "Tukar fail Rich Text Format kepada PDF dengan halaman tetap. RTF dibaca dan PDF ditulis dalam pelayar anda.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar RTF kepada PDF",
+    "text": "Fail RTF sering datang daripada WordPad, TextEdit atau program yang mengeksport surat, invois dan laporan. Setiap program memaparkan RTF sedikit berbeza, dan telefon sering tidak boleh membukanya. PDF kelihatan sama di mana-mana dan sedia dihantar atau dicetak."
+  },
+  "steps": [
+    {
+      "title": "Buka fail .rtf",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian pilih Fail › Buka…, atau lepaskan fail `.rtf` pada tetingkap. Ia dibuka melalui penukar dokumen, yang memuat turun kira-kira 35 MB pada kali pertama."
+    },
+    {
+      "title": "Semak halaman",
+      "text": "Pada tab Tataletak, semak **Saiz**, **Jidar** dan **Orientasi**, supaya PDF menggunakan kertas yang dikehendaki, seperti A4 atau Letter."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Pilih Fail › Eksport PDF dan pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Fon, saiz, tebal, condong, warna dan jarak perenggan, seperti yang dibaca oleh LibreOffice daripada RTF."
+    },
+    {
+      "text": "Jadual dan imej, diletakkan seperti dalam pratonton halaman."
+    },
+    {
+      "text": "Teks sebenar yang boleh dipilih, dengan setiap fon dibenamkan sekali dan dipotong kepada aksara yang digunakan."
+    },
+    {
+      "text": "Pautan web dan e-mel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pemisah baris dan halaman ditentukan oleh aplikasi Dokumen, jadi mungkin berbeza daripada program yang menulis RTF."
+    },
+    {
+      "text": "Objek OLE terbenam dalam RTF mungkin muncul sebagai imej atau langsung tidak muncul."
+    },
+    {
+      "text": "Fon yang tiada pada peranti anda dilukis dengan fon serupa, dan aplikasi menamakannya selepas eksport."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara lain",
+      "paragraphs": [
+        "Untuk menggabungkan beberapa RTF, atau RTF dengan PDF dan imej, gunakan [aplikasi PDF](apps/pdf) dan Laman Utama › Gabung fail. Untuk turut menyimpan salinan boleh sunting dalam format Word, lihat [RTF kepada DOCX](convert/rtf-to-docx)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/odt-to-pdf",
+    "convert/rtf-to-docx",
+    "formats/rtf"
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menyunting teks sebelum membuat PDF?",
+      "a": "Ya. RTF dibuka sebagai dokumen boleh sunting. Eksport PDF menggunakan keadaan semasa; Simpan menulis RTF semula jika anda mahu menyimpan suntingan di situ juga."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "WebP gratis naar PDF omzetten, zonder upload | GladOffice",
+  "description": "Zet WebP-afbeeldingen van websites op je apparaat om naar PDF. Eén afbeelding per pagina, zonder extra compressie, passend, A4 of Letter. Gratis, zonder upload.",
+  "h1": "WebP naar PDF omzetten",
+  "lead": "Zet WebP-afbeeldingen, zoals afbeeldingen opgeslagen van webpagina's, in een PDF die je kunt afdrukken, versturen of uploaden.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom WebP naar PDF omzetten",
+    "text": "Veel websites leveren hun afbeeldingen als WebP, dus een afbeelding die je van een pagina opslaat eindigt vaak op `.webp`. Uploadformulieren, printers en oudere programma's weigeren vaak WebP maar accepteren PDF."
+  },
+  "steps": [
+    {
+      "title": "Combineren openen",
+      "text": "Druk op **PDF openen** op deze pagina en kies vervolgens Start › Combineren. Het dialoogvenster Bestanden combineren tot een PDF opent. Verwijder de geopende PDF uit de lijst als je die niet wilt."
+    },
+    {
+      "title": "De WebP-bestanden toevoegen",
+      "text": "Druk op **Bestanden toevoegen…** of sleep de `.webp`-bestanden op het dialoogvenster. Sleep de rijen in de juiste volgorde."
+    },
+    {
+      "title": "Het paginaformaat kiezen",
+      "text": "Kies bij Afbeeldingen **Aan afbeelding aanpassen**, **A4** of **Letter**."
+    },
+    {
+      "title": "Maken en opslaan",
+      "text": "Druk op **PDF maken** en kies vervolgens Bestand › Opslaan in het nieuwe tabblad."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De afbeelding zoals je browser die toont, op de volledige pixelafmetingen."
+    },
+    {
+      "text": "De gedecodeerde pixels gaan zonder JPEG-compressie de PDF in, zodat geen nieuw verlies wordt toegevoegd."
+    },
+    {
+      "text": "WebP-bestanden met en zonder verlies werken allebei."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een geanimeerde WebP geeft één stilstaande pagina: de browser levert één frame."
+    },
+    {
+      "text": "Een WebP met verlies behoudt de lichte vervaging die die al had; omzetten kan geen details terugbrengen."
+    },
+    {
+      "text": "Met **Aan afbeelding aanpassen** rekent het paginaformaat met 96 pixels per inch."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Welke browsers kunnen WebP naar PDF omzetten?",
+      "a": "Actuele versies van Chrome, Edge, Firefox en Safari decoderen allemaal WebP, dus de omzetting werkt in elk daarvan."
+    },
+    {
+      "q": "Kan ik WebP met JPG en PNG combineren in één PDF?",
+      "a": "Ja. Het dialoogvenster Combineren accepteert PNG-, JPEG-, GIF-, BMP- en WebP-afbeeldingen samen, naast PDF's en Office-bestanden."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/png-to-pdf",
+    "convert/gif-to-pdf",
+    "formats/webp",
+    "formats/pdf",
+    "apps/image"
+  ]
+}

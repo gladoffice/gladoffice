@@ -1,0 +1,65 @@
+{
+  "title": "Đổi CBZ sang EPUB miễn phí, bố trí cố định | GladOffice",
+  "description": "Đổi truyện CBZ sang EPUB bố trí cố định trong trình duyệt: mỗi ảnh một trang, ảnh giữ nguyên, trang đầu làm bìa. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi CBZ sang EPUB",
+  "lead": "Chuyển truyện CBZ thành EPUB bố trí cố định cho máy đọc và ứng dụng đọc EPUB nhưng không đọc CBZ. Mỗi ảnh thành một trang.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi CBZ sang EPUB",
+    "text": "Nhiều ứng dụng và máy đọc, như Apple Books, mở EPUB nhưng không mở CBZ. EPUB bố trí cố định giữ nguyên mỗi trang truyện thành một ảnh thay vì dàn lại."
+  },
+  "steps": [
+    {
+      "title": "Chọn CBZ",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.cbz` hoặc thả vào cửa sổ GladOffice."
+    },
+    {
+      "title": "Lưu dưới dạng EPUB",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Sách điện tử EPUB (.epub)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi ảnh trang được lưu trong EPUB thành chính tệp đó, không nén lại."
+    },
+    {
+      "text": "Thứ tự trang theo tên tệp, số được so sánh theo giá trị số."
+    },
+    {
+      "text": "Trang đầu làm bìa."
+    }
+  ],
+  "changes": [
+    {
+      "text": "EPUB được đánh dấu bố trí cố định (`rendition:layout` đã phân trang, không trang đôi), mỗi ảnh một trang XHTML."
+    },
+    {
+      "text": "Mục lục liệt kê từng trang theo tên tệp ảnh."
+    },
+    {
+      "text": "Tiêu đề là tên tệp; bộ truyện, số tập và người sáng tác trong `ComicInfo.xml` không được chuyển theo."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao thiếu một số trang?",
+      "a": "Chỉ ảnh có phần mở rộng chữ thường được dùng: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` và `.avif`. Trang tên `PAGE01.JPG` bị bỏ qua."
+    },
+    {
+      "q": "Tôi có thể chuyển CBR không?",
+      "a": "Không. Truyện CBR là kho RAR mà GladOffice không đọc."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-azw3",
+    "convert/epub-to-pdf",
+    "formats/cbz",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "title": "YAML na JSON za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień YAML w JSON z rozwiniętymi kotwicami i kolejnością kluczy. Za darmo, lokalnie. Obsługa komentarzy, dat i plików wielodokumentowych.",
+  "h1": "Konwersja YAML na JSON",
+  "lead": "Zamień konfigurację lub dane YAML w JSON dla API, skryptu lub narzędzia, które odczytuje tylko JSON.",
+  "app": "text",
+  "why": {
+    "h2": "Po co konwertować YAML na JSON",
+    "text": "Każdy język programowania i większość narzędzi internetowych odczytuje JSON bez dodatkowej biblioteki. Konwersja pokazuje też dokładne znaczenie YAML: które wartości są liczbami, które tekstem i co oznacza każdy alias."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik YAML",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.yaml` lub `.yml` albo upuść go w oknie."
+    },
+    {
+      "title": "Zapisz jako JSON",
+      "text": "Wybierz Plik › Zapisz jako…, a następnie **JSON (.json)** na liście Zapisz jako typ."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "JSON jest zapisywany jako nowy plik; karta pozostaje przy YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każde mapowanie, lista i wartość, wraz z kolejnością kluczy."
+    },
+    {
+      "text": "Liczby, `true`, `false` i `null` (zapisywane też jako `~`). Liczby szesnastkowe i ósemkowe stają się wartościami dziesiętnymi."
+    },
+    {
+      "text": "Kotwice i aliasy: każdy `*alias` jest zastępowany pełną kopią zawartości jego `&anchor`."
+    },
+    {
+      "text": "JSON z wcięciami po dwie spacje."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komentarze znikają, ponieważ JSON ich nie obsługuje."
+    },
+    {
+      "text": "Daty takie jak `2024-01-02` pozostają tekstem. `yes`, `no`, `on` i `off` także pozostają tekstem, a nie prawdą lub fałszem, zgodnie z YAML 1.2."
+    },
+    {
+      "text": "`.inf` i `.nan` stają się `null`, ponieważ JSON nie może ich zawierać."
+    },
+    {
+      "text": "Plik z kilkoma dokumentami rozdzielonymi `---` nie jest konwertowany. Wiersz stanu informuje o tym i wskazuje numer wiersza."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kilka dokumentów w jednym pliku",
+      "paragraphs": [
+        "Manifesty Kubernetes często zawierają kilka dokumentów rozdzielonych wierszami `---`. JSON ma jedną wartość na plik, więc konwersja odrzuca taki plik zamiast zachować tylko jeden dokument. Skopiuj każdy dokument do osobnego pliku, a następnie przekonwertuj każdy z nich. Pojedyncze `---` na samym początku pliku jest dozwolone."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-yaml",
+    "convert/yaml-to-toml",
+    "convert/toml-to-json",
+    "formats/yaml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Co się stanie, jeśli mój YAML zawiera błąd?",
+      "a": "Nic nie zostaje zapisane. Wiersz stanu pokazuje `Nie zapisano jako JSON:` z komunikatem parsera i wierszem, na którym się zatrzymał."
+    }
+  ]
+}

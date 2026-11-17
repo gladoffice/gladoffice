@@ -1,0 +1,66 @@
+{
+  "title": "Converti PSD in PNG gratis, senza Photoshop | GladOffice",
+  "description": "Converti PSD Photoshop in PNG sul tuo dispositivo senza Photoshop. Livelli, maschere e metodi di fusione uniti, trasparenza conservata. Gratis, senza account.",
+  "h1": "Converti PSD in PNG",
+  "lead": "Ricava un PNG da un file Photoshop senza Photoshop. L'app Immagine apre il PSD con i livelli e salva l'immagine in PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire PSD in PNG",
+    "text": "I grafici consegnano PSD, ma browser, programmi per ufficio e la maggior parte dei siti non li mostrano. Un PNG dell'immagine finale si apre ovunque e mantiene lo sfondo trasparente."
+  },
+  "steps": [
+    {
+      "title": "Apri il PSD",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.psd`. I livelli compaiono nell'elenco con i loro nomi."
+    },
+    {
+      "title": "Scegli cosa mostrare",
+      "text": "Nascondi i livelli che non vuoi nel PNG con **Nascondi livello** nell'elenco. I livelli nascosti vengono esclusi dall'immagine."
+    },
+    {
+      "title": "Salva come PNG",
+      "text": "Scegli File › Salva con nome…, seleziona **Immagine PNG (.png)** in **Tipo di file** e scegli dove salvarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "I livelli visibili, combinati con opacità, metodi di fusione, maschere di livello, gruppi e livelli di regolazione."
+    },
+    {
+      "text": "Trasparenza: le aree non coperte da alcun livello restano trasparenti nel PNG."
+    },
+    {
+      "text": "I livelli con uno scostamento si collocano nel punto giusto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gli effetti di livello (stili come ombre esterne, tracce e bagliori) non vengono conservati, quindi il PNG può differire da quello di Photoshop."
+    },
+    {
+      "text": "I PSD a 16 e 32 bit vengono ridotti a 8 bit per canale."
+    },
+    {
+      "text": "I documenti grandi vengono ridimensionati a 4096 pixel sul lato maggiore, insieme a ogni livello."
+    },
+    {
+      "text": "I livelli stessi vengono uniti in una sola immagine; PNG non ha livelli."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Senza Photoshop, in ogni browser",
+      "paragraphs": [
+        "GladOffice legge PSD con il proprio modulo PSD (ag-psd), servito dal sito di GladOffice e caricato alla prima apertura di un PSD. Opera in background, quindi un file grande richiede pochi secondi senza bloccare la pagina.",
+        "Se hai installato GladOffice come app, i PSD si aprono anche dal gestore file del computer."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-jpg",
+    "convert/png-to-psd",
+    "convert/tiff-to-png",
+    "formats/psd",
+    "formats/png"
+  ]
+}

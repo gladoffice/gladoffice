@@ -1,0 +1,78 @@
+{
+  "title": "Converta Excel XLSX em tabela HTML grátis, sem envio | GladOffice",
+  "description": "Exporte Excel como página web com tabela por planilha: valores exibidos, células mescladas, fontes, preenchimentos e bordas. Sem scripts. Grátis, no navegador.",
+  "h1": "Converta XLSX em HTML",
+  "lead": "Transforme uma pasta de trabalho Excel em uma página HTML com título e tabela para cada planilha. A página não tem scripts nem carrega nada de outros sites.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por que converter XLSX em HTML",
+    "text": "Uma página web abre em qualquer navegador e celular sem Excel. Você pode colocar a tabela em site, anexar a e-mail ou guardar como cópia dos dados só para leitura."
+  },
+  "steps": [
+    {
+      "title": "Abra sua pasta de trabalho",
+      "text": "Pressione **Abrir Planilha** nesta página e escolha Arquivo › Abrir… ou arraste o `.xlsx` para a janela."
+    },
+    {
+      "title": "Exporte HTML",
+      "text": "Escolha Arquivo › Exportar HTML… e selecione onde salvar `<workbook name>.html`. A pasta de trabalho continua aberta como `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas as planilhas visíveis, cada uma sob um título com seu nome, na ordem da pasta de trabalho."
+    },
+    {
+      "text": "Valores como exibidos, com formatos numéricos aplicados, e resultados em vez de fórmulas."
+    },
+    {
+      "text": "Células mescladas, larguras de colunas e linhas de grade."
+    },
+    {
+      "text": "Negrito, itálico, sublinhado, tamanho e cor de fonte, cores de preenchimento, alinhamento, texto com quebra automática e bordas de células."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Planilhas ocultas e planilhas de gráfico são omitidas, assim como imagens e gráficos."
+    },
+    {
+      "text": "A tabela é fixa: fórmulas, ordenação e filtros não funcionam na página."
+    },
+    {
+      "text": "A página indica as fontes das células, mas não as contém, então um navegador sem uma fonte mostra outra."
+    },
+    {
+      "text": "Uma planilha com mais de 50,000 células no intervalo usado não pode ser exportada, e o app informa que uma planilha é grande demais."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Uma página segura para compartilhar",
+      "paragraphs": [
+        "A página é um único `.html` com estilos internos. Não contém scripts nem endereços de outros sites, então abre offline e não carrega nada ao ser vista. Texto como `<b>` em uma célula é exibido como texto, não interpretado como HTML."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso exportar só uma planilha?",
+      "a": "A exportação usa todas as planilhas visíveis. Ocultas são omitidas, então uma planilha ocultada antes da exportação não entra na página."
+    },
+    {
+      "q": "Por que Exportar HTML não está pronto em uma pasta de trabalho grande?",
+      "a": "Uma pasta de trabalho grande carrega linhas em segundo plano. A exportação espera até tudo carregar e informa se você tentar antes."
+    },
+    {
+      "q": "A página funciona no celular?",
+      "a": "Sim. A página define uma área de visualização móvel, e uma planilha mais larga que a tela rola lateralmente dentro da própria seção."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

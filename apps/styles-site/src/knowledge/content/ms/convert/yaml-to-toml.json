@@ -1,0 +1,75 @@
+{
+  "title": "Tukar YAML kepada TOML percuma dalam pelayar | GladOffice",
+  "description": "Tukar YAML kepada jadual TOML dalam pelayar. Percuma, tanpa muat naik. Pengendalian sauh, nilai null, tarikh, komen dan fail berbilang dokumen.",
+  "h1": "Tukar YAML kepada TOML",
+  "lead": "Pindahkan tetapan daripada YAML kepada TOML, contohnya apabila alat menukar format konfigurasinya. Pemetaan menjadi jadual TOML.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa tukar YAML kepada TOML",
+    "text": "Sesetengah alat menerima kedua-dua format, dan sesetengah projek berpindah daripada YAML kepada TOML kerana kurang kejutan: inden tidak mengubah makna dan setiap nilai mempunyai jenis yang jelas."
+  },
+  "steps": [
+    {
+      "title": "Buka fail YAML anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.yaml` atau `.yml`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai TOML",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **TOML (.toml)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih tempat simpanan",
+      "text": "TOML ditulis sebagai fail baharu; tab kekal pada YAML anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Pemetaan sebagai bahagian `[table]` dan senarai pemetaan sebagai `[[array of tables]]`."
+    },
+    {
+      "text": "Rentetan, nombor, boolean dan senarai."
+    },
+    {
+      "text": "Sauh dan alias, diselesaikan: setiap alias menjadi salinan penuh nilai yang disauhkan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Komen hilang. Tambah semula dengan `#` dalam fail TOML."
+    },
+    {
+      "text": "Kunci bernilai `null` atau `~` ditinggalkan kerana TOML tiada null."
+    },
+    {
+      "text": "Tarikh dalam YAML dibaca sebagai teks, jadi menjadi rentetan berpetik, bukan tarikh TOML."
+    },
+    {
+      "text": "Dalam setiap jadual, nilai biasa didahulukan dan subjadual selepasnya, jadi kunci boleh bertukar tempat."
+    },
+    {
+      "text": "Fail dengan beberapa dokumen dipisahkan oleh `---` tidak ditukar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "YAML yang tidak boleh menjadi TOML",
+      "paragraphs": [
+        "TOML memerlukan jadual pada aras teratas. YAML yang berupa senarai pada aras teratas, seperti `- one` dan `- two`, tidak boleh ditulis sebagai TOML: tiada apa disimpan, dan baris status menunjukkan `Tidak disimpan sebagai TOML: TOML memerlukan objek pada peringkat teratas.`"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Apa berlaku jika YAML saya mempunyai ralat?",
+      "a": "Tiada apa ditulis. Baris status menunjukkan `Tidak disimpan sebagai TOML:` dengan mesej penghurai dan barisnya."
+    }
+  ]
+}

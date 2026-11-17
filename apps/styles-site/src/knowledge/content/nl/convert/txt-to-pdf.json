@@ -1,0 +1,51 @@
+{
+  "title": "TXT gratis naar PDF omzetten, zonder upload | GladOffice",
+  "description": "Zet op je eigen apparaat een tekstbestand om naar PDF met echte, selecteerbare tekst. Stel desgewenst eerst lettertype en pagina in. Gratis, zonder upload.",
+  "h1": "TXT naar PDF omzetten",
+  "lead": "Open een gewoon `.txt`-bestand als document, geef het desgewenst een lettertype en paginaformaat en exporteer het als PDF met doorzoekbare en kopieerbare tekst.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom TXT naar PDF omzetten",
+    "text": "Een tekstbestand heeft geen pagina, lettertype of marges: elk programma toont het anders en veel formulieren en printers willen een PDF. Een PDF legt de pagina's vast, zodat de tekst overal hetzelfde leest en afdrukt."
+  },
+  "steps": [
+    {
+      "title": "Je tekstbestand openen",
+      "text": "Sleep het `.txt`-bestand op het GladOffice-venster of kies Bestand › Openen…. Het opent in de Code en tekst-app."
+    },
+    {
+      "title": "Openen in de Document-app",
+      "text": "Kies Bestand › Openen met › Document. Elke regel wordt een alinea. Kies nu desgewenst een lettertype, grootte of pagina-indeling."
+    },
+    {
+      "title": "Exporteren als PDF",
+      "text": "Kies **Bestand › PDF exporteren** en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "**Elke regel**, op volgorde, met de lege regels."
+    },
+    {
+      "text": "**Echte tekst** in de PDF: je kunt die selecteren, doorzoeken en kopiëren."
+    },
+    {
+      "text": "**Elke tekenset** van het bestand: UTF-8, UTF-16 en oudere coderingen worden gelezen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "**Lange regels lopen om** bij de paginamarge: een tekstbestand heeft geen regelbreedte, een pagina wel."
+    },
+    {
+      "text": "**Pagina en lettertype gebruiken de standaardinstellingen van de Document-app** totdat je ze wijzigt."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/md-to-pdf",
+    "convert/docx-to-txt",
+    "formats/txt",
+    "formats/pdf"
+  ]
+}

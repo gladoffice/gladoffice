@@ -1,0 +1,84 @@
+{
+  "title": "MP4 na GIF za darmo, bez wysyłania | GladOffice",
+  "description": "Utwórz animowany GIF z fragmentu MP4 na swoim urządzeniu. Do 480 px szerokości i 15 klatek na sekundę, w pętli. Za darmo, bez wysyłania i znaku wodnego.",
+  "h1": "Konwersja MP4 na GIF",
+  "lead": "Wybierz kilka sekund wideo i zamień na zapętlony GIF do czatu, dokumentu lub zgłoszenia błędu.",
+  "app": "video",
+  "why": {
+    "h2": "Po co tworzyć GIF z MP4",
+    "text": "GIF gra sam, bez odtwarzacza i dźwięku; prawie każdy czat, forum i edytor dokumentów pokazuje go jako obraz. To typowy sposób udostępniania krótkiego klipu, reakcji lub kilku kroków na ekranie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz wideo",
+      "text": "Naciśnij **Otwórz Wideo** na tej stronie i wybierz `.mp4`."
+    },
+    {
+      "title": "Znajdź moment",
+      "text": "Odtwórz wideo lub użyj **Poprzednia klatka** i **Następna klatka**, aby zatrzymać dokładnie na początku klipu."
+    },
+    {
+      "title": "Zaznacz fragment",
+      "text": "Naciśnij **Ustaw początek**, przejdź do końca klipu i naciśnij **Ustaw koniec**. Fragment pojawi się na osi czasu."
+    },
+    {
+      "title": "Zapisz jako GIF",
+      "text": "Wybierz Plik › Zapisz jako…, **Animowany GIF (.gif)** w polu Zapisz jako typ i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy moment fragmentu, klatka co 1/15 sekundy."
+    },
+    {
+      "text": "Czas: GIF trwa tyle co fragment."
+    },
+    {
+      "text": "Proporcje obrazu. Wideo do 480 px szerokości zachowuje rozmiar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Szersze wideo jest zmniejszane do 480 px: 1920 × 1080 staje się GIF 480 × 270."
+    },
+    {
+      "text": "Wideo 30 lub 60 klatek na sekundę staje się 15 klatkami na sekundę."
+    },
+    {
+      "text": "Każda klatka ma najwyżej 256 kolorów, więc płynne gradienty mogą mieć pasy."
+    },
+    {
+      "text": "Nie ma dźwięku: GIF nie może go zawierać."
+    },
+    {
+      "text": "GIF zapętla się bez końca."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zachowaj mały GIF",
+      "paragraphs": [
+        "GIF kompresuje znacznie słabiej niż MP4, a Wideo nie ustala limitu długości. Każda sekunda dodaje do 15 klatek, więc zaznacz tylko potrzebne sekundy. Niezmieniające się klatki są zapisywane raz, co pomaga nagraniom ekranu i nieruchomym scenom."
+      ]
+    },
+    {
+      "h2": "Potrzebujesz zamiast tego nieruchomej klatki?",
+      "paragraphs": [
+        "Naciśnij **Zapisz klatkę jako PNG**, aby zapisać widoczną klatkę w pełnym rozmiarze wideo, lub otwórz ją w [Obraz](apps/image), aby przyciąć lub zapisać JPG."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy każda przeglądarka tworzy GIF?",
+      "a": "Tak, każda odtwarzająca MP4. GIF zapisuje mały koder dostarczany z GladOffice, nie przeglądarka, więc Animowany GIF zawsze jest w Zapisz jako."
+    }
+  ],
+  "related": [
+    "convert/mov-to-gif",
+    "convert/webm-to-gif",
+    "convert/mp4-to-webm",
+    "formats/mp4",
+    "formats/gif"
+  ]
+}

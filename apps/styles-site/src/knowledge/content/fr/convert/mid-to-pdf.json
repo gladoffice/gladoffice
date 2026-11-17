@@ -1,0 +1,83 @@
+{
+  "title": "Convertir MIDI en partition PDF gratuitement | GladOffice",
+  "description": "Créez une partition imprimable depuis un MIDI dans votre navigateur. Notes sur portées, pages A4 ou Lettre US et PDF vectoriel. Aucun envoi de fichier.",
+  "h1": "Convertir MIDI en partition PDF",
+  "lead": "Transformez un MIDI en partition imprimable. GladOffice écrit les notes sur des portées, permet de les corriger puis compose un PDF.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi créer une partition depuis MIDI",
+    "text": "De nombreux morceaux n’existent qu’en MIDI. Un musicien ne peut pas lire ce fichier, mais peut lire ses notes sur une partition imprimée."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le MIDI",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.mid` ou `.midi`. Le **Rapport de conversion** répertorie les notes déplacées sur la grille."
+    },
+    {
+      "title": "Définissez titre et tonalité",
+      "text": "Dans **Paramètres du morceau**, saisissez titre et compositeur et vérifiez la tonalité. Le titre reprend initialement le nom du fichier ; sans armure, le morceau s’ouvre en do majeur."
+    },
+    {
+      "title": "Choisissez quoi imprimer",
+      "text": "Dans Fichier, cochez ou décochez **Inclure l’accompagnement dans les partitions exportées**. Les percussions d’un MIDI sont des pistes d’accompagnement."
+    },
+    {
+      "title": "Exportez le PDF",
+      "text": "Choisissez Fichier › Exporter › Partition PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les hauteurs, écrites selon l’armure."
+    },
+    {
+      "text": "Les changements de mesure et de tonalité, et la pédale de sustain sous forme de marques Ped."
+    },
+    {
+      "text": "Une portée par piste, portant son nom."
+    },
+    {
+      "text": "Grosse caisse, caisse claire et charleston réunis sur une portée de percussion."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les rythmes sont quantifiés par temps en doubles croches ou triolets de doubles croches : le jeu rapide ou irrégulier reçoit des valeurs simplifiées."
+    },
+    {
+      "text": "Les clefs sont choisies selon les notes de chaque portée."
+    },
+    {
+      "text": "Les MIDI n’ont ni liaisons de phrasé, ni articulations, ni symboles d’accords : la partition n’en contient pas avant votre ajout."
+    },
+    {
+      "text": "L’indication de tempo ne s’imprime que si **Afficher le tempo sur la partition** est activé dans Paramètres du morceau."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Aspect du PDF",
+      "paragraphs": [
+        "Les pages sont en A4, ou Lettre US aux États-Unis, au Canada, au Mexique et dans les autres régions utilisant ce format, avec des marges de 15 mm. La page 1 commence par le titre centré et le compositeur à droite ; chaque page est numérotée en bas, et un système n’est jamais coupé entre deux pages.",
+        "La musique est vectorielle, donc nette à toute taille. Une partition d’une ou deux portées est imprimée plus grande qu’une partition d’ensemble. Le titre est du véritable texte recherchable et copiable."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Pourquoi la partition semble-t-elle chargée ou incorrecte ?",
+      "a": "Un MIDI enregistre un jeu, pas une notation. Les notes superposées deviennent des voix supplémentaires et les instants sont arrondis sur la grille. Corrigez les notes avant d’exporter et consultez le rapport pour les déplacements."
+    },
+    {
+      "q": "Puis-je imprimer uniquement la mélodie ?",
+      "a": "Oui. Décochez **Inclure l’accompagnement dans les partitions exportées** pour omettre les percussions. Pour retirer une piste de notes, supprimez-la dans **Pistes** avant l’exportation ; Annuler la rétablit."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/mid",
+    "formats/pdf"
+  ]
+}

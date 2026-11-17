@@ -1,0 +1,62 @@
+{
+  "title": "Converta BMP em JPG grátis, menor e sem envio | GladOffice",
+  "description": "Converta BMPs e digitalizações grandes em JPGs pequenos no dispositivo. Qualidade à sua escolha, transparência em branco. Grátis, sem conta. Passos e respostas.",
+  "h1": "Converta BMP em JPG",
+  "lead": "Transforme uma foto ou digitalização BMP grande em JPG pequeno para enviar por e-mail ou carregar em um site.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter BMP em JPG",
+    "text": "Scanners, câmeras e programas Windows antigos salvam BMP, geralmente sem compressão. Em fotos e digitalizações, JPG ocupa uma pequena fração do tamanho e abre em qualquer lugar, importante para limites de e-mail e envio."
+  },
+  "steps": [
+    {
+      "title": "Abra o BMP",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o `.bmp`."
+    },
+    {
+      "title": "Salve como JPEG",
+      "text": "Escolha Arquivo › Salvar Como… e **Imagem JPEG (.jpg)** em **Salvar como tipo**. A caixa **Qualidade** mostra controle de 1 a 100, começando em 90, com o tamanho resultante. Pressione **OK** e escolha onde salvar. Arquivo › Salvar gravaria BMP novamente."
+    },
+    {
+      "title": "Escolha o destino",
+      "text": "Escolha local e nome ou deixe o navegador baixar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "A aparência da imagem na qualidade JPEG escolhida."
+    },
+    {
+      "text": "Suas edições antes de salvar, como recorte ou marcas cobertas por pintura."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG tem perdas. Fotos parecem iguais, mas texto e desenhos de linhas podem ganhar marcas leves nas bordas."
+    },
+    {
+      "text": "Áreas transparentes de BMP de 32 bits ficam brancas."
+    },
+    {
+      "text": "O arquivo fica muito menor, principalmente em fotos."
+    },
+    {
+      "text": "Imagens com mais de 4096 pixels no lado maior são reduzidas para 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JPG ou PNG a partir de BMP",
+      "paragraphs": [
+        "Escolha JPG para fotos e digitalizações coloridas. Para capturas de tela, diagramas e texto, PNG é sem perdas e costuma ser pequeno o bastante: veja [BMP para PNG](convert/bmp-to-png)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/png-to-jpg",
+    "convert/tiff-to-jpg",
+    "formats/bmp",
+    "formats/jpg"
+  ]
+}

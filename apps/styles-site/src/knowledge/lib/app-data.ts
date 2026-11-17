@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What the app itself says about its apps and formats (docs/spec/knowledge-site.md, Never
 // disagrees with the app): read from apps/web/src/file-kind.ts, new-links.ts and the shell's
-// English dictionary. It imports the app's modules, so it runs in a build script
+// dictionaries (its names of the apps in every language). It imports the app's modules, so it runs in a build script
 // (scripts/knowledge-data.ts writes it to .cache/knowledge.json) and in the tests, never in a
 // page.
 import {
@@ -31,6 +31,8 @@ export interface AppData {
   }[]
   /** the shell's English names, by kind and by Home card (`label_<id>`) */
   labels: Record<string, string>
+  /** the same names in every other language the shell has (Languages, App names) */
+  labelsIn: Record<string, Record<string, string>>
   /** a new-link type → the Home card or viewer it opens */
   newLinks: Record<string, string>
   /** an extension → the kinds that open it, the default first (fileKind, editorChoiceFor) */
@@ -106,10 +108,40 @@ function readCapabilities(): Capability[] {
   return out
 }
 
-export function readAppData(newLinkTypes: readonly string[]): AppData {
+/** a shell dictionary's app names (`label_<id>` → id) */
+function labelsOf(dictionary: Record<string, unknown>): Record<string, string> {
   const labels: Record<string, string> = {}
-  for (const [key, value] of Object.entries(shell))
+  for (const [key, value] of Object.entries(dictionary))
     if (key.startsWith('label_') && typeof value === 'string') labels[key.slice(6)] = value
+  return labels
+}
+
+/** the shell's dictionaries of these languages (apps/web/src/i18n/<lang>.ts) */
+export async function shellDictionaries(
+  langs: readonly string[],
+): Promise<Record<string, Record<string, unknown>>> {
+  const entries = await Promise.all(
+    langs
+      .filter((lang) => lang !== 'en')
+      .map(async (lang) => {
+        const module = (await import(`@gladoffice/web/src/i18n/${lang}.ts`)) as {
+          default: Record<string, unknown>
+        }
+        return [lang, module.default] as const
+      }),
+  )
+  return Object.fromEntries(entries)
+}
+
+/** the app's data; `shells`: the shell's other dictionaries by language (shellDictionaries) */
+export function readAppData(
+  newLinkTypes: readonly string[],
+  shells: Record<string, Record<string, unknown>> = {},
+): AppData {
+  const labels = labelsOf(shell)
+  const labelsIn = Object.fromEntries(
+    Object.entries(shells).map(([lang, dictionary]) => [lang, labelsOf(dictionary)]),
+  )
   const opensIn: Record<string, string[]> = {}
   for (const kind of Object.keys(editors) as (keyof typeof editors)[])
     for (const ext of editors[kind].extensions) {
@@ -132,6 +164,7 @@ export function readAppData(newLinkTypes: readonly string[]): AppData {
       exports: c.exports.map((e) => e.replace(/^\./, '')),
     })),
     labels,
+    labelsIn,
     newLinks,
     opensIn,
     conversions: readCapabilities(),

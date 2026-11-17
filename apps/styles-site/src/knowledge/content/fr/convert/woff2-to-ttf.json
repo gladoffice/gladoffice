@@ -1,0 +1,60 @@
+{
+  "title": "Convertir WOFF2 en TTF gratuit, police à installer | GladOffice",
+  "description": "Transformez une police web WOFF2 en TTF ou OTF installable sous Windows, macOS ou Linux. Décodage dans votre navigateur. Gratuit, sans envoi ni compte.",
+  "h1": "Convertir WOFF2 en TTF",
+  "lead": "Extrayez d’une police web WOFF2 la police de bureau qu’elle contient pour l’installer et l’utiliser dans d’autres programmes.",
+  "app": "font",
+  "why": {
+    "h2": "Pourquoi convertir WOFF2 en TTF",
+    "text": "Les systèmes d’exploitation n’installent pas les WOFF2 et la plupart des programmes de bureau ne peuvent pas les utiliser. La décompression fournit la police TrueType ou OpenType qu’un ordinateur peut installer."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre WOFF2",
+      "text": "Appuyez sur **Ouvrir Police** sur cette page, puis choisissez le fichier `.woff2`. Le décodeur WOFF2 de GladOffice se charge avec lui, puis la vue Infos de la police s’ouvre."
+    },
+    {
+      "title": "Enregistrez en TTF",
+      "text": "Choisissez Fichier › Enregistrer sous… puis **Police TrueType (.ttf)**. Si la police possède des contours CFF, le choix proposé est **Police OpenType (.otf)**."
+    },
+    {
+      "title": "Installez la police",
+      "text": "Choisissez où l’enregistrer, puis installez le fichier enregistré avec l’outil de polices de votre système."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les contours de chaque glyphe. Les tables `glyf` et `loca` transformées sont reconstruites comme le décrit la spécification WOFF2."
+    },
+    {
+      "text": "Toutes les autres tables : noms, licence, crénage, fonctions OpenType, indications d’affichage et données de police variable."
+    },
+    {
+      "text": "Le type de contours : une police TrueType donne un TTF, une police CFF un OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le fichier est plus gros, car un TTF n’est pas compressé."
+    },
+    {
+      "text": "Les octets des tables `glyf` et `loca` reconstruites peuvent différer de ceux de la police à l’origine du WOFF2, tout en dessinant les mêmes formes."
+    },
+    {
+      "text": "Un WOFF2 utilisant la transformation facultative `hmtx` ou contenant une collection de polices ne peut pas être ouvert."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Ai-je le droit d’installer une police web ?",
+      "a": "Cela dépend de sa licence. De nombreuses polices open source l’autorisent ; certaines licences commerciales de polices web ne le permettent pas. L’application Police affiche le texte de la licence dans la vue Infos."
+    }
+  ]
+}

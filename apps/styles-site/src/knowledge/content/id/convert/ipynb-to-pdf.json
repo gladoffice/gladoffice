@@ -1,0 +1,74 @@
+{
+  "title": "Ubah IPYNB ke PDF gratis tanpa Jupyter atau LaTeX | GladOffice",
+  "description": "Simpan notebook Jupyter sebagai PDF di browser: teks, kode, keluaran cetak, serta grafik PNG/JPEG pada halaman A4. Tanpa LaTeX, Python, atau unggahan.",
+  "h1": "Ubah IPYNB ke PDF",
+  "lead": "Simpan notebook Jupyter sebagai PDF untuk dicetak atau dikirim. Anda tidak memerlukan Jupyter, Python, atau LaTeX.",
+  "app": "notebook",
+  "why": {
+    "h2": "Mengapa mengubah notebook ke PDF",
+    "text": "PDF terbuka di mana saja dan selalu dicetak dengan cara yang sama, cocok untuk laporan, tugas, dan lampiran. Ekspor PDF bawaan Jupyter biasanya memerlukan instalasi LaTeX, yang tidak dimiliki banyak komputer."
+  },
+  "steps": [
+    {
+      "title": "Pilih notebook Anda",
+      "text": "Tekan **Buka Notebook** di halaman ini, lalu pilih berkas `.ipynb`, atau jatuhkan ke jendela GladOffice."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih File › Simpan Sebagai…, lalu **Dokumen PDF (.pdf)** dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "PDF diberi nama sesuai notebook, dan nama berkas notebook menjadi judul dokumen PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap sel berurutan. Sel kode mempertahankan label `In [n]:`."
+    },
+    {
+      "text": "Teks sel Markdown."
+    },
+    {
+      "text": "Kode, keluaran cetak, dan jejak balik kesalahan dalam font monospace."
+    },
+    {
+      "text": "Gambar keluaran PNG dan JPEG, seperti sebagian besar grafik Matplotlib."
+    },
+    {
+      "text": "Teks asli yang bisa dipilih dalam Noto Sans dan JetBrains Mono, dengan font cadangan untuk aksara lain."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sel Markdown menjadi teks biasa: judul, huruf tebal, daftar, dan tabel kehilangan pemformatannya."
+    },
+    {
+      "text": "Kode tidak berwarna."
+    },
+    {
+      "text": "Keluaran HTML, seperti tabel data, menjadi teks tanpa kisi tabel."
+    },
+    {
+      "text": "Keluaran SVG dan GIF serta gambar dalam sel Markdown tidak disertakan."
+    },
+    {
+      "text": "Halaman memakai A4. Tidak ada pilihan ukuran halaman atau margin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kapan cara HTML lebih baik",
+      "paragraphs": [
+        "PDF adalah tata letak teks notebook. Jika memerlukan Markdown berformat, kode berwarna, dan tabel data, simpan notebook sebagai [HTML](convert/ipynb-to-html). Lalu buka halaman di browser dan cetak menjadi PDF dari sana."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-html",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/pdf",
+    "apps/notebook"
+  ]
+}

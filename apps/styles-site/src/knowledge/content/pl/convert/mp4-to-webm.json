@@ -1,0 +1,72 @@
+{
+  "title": "MP4 na WebM za darmo online, bez wysyłania | GladOffice",
+  "description": "Przekoduj MP4 do WebM bez opłat licencyjnych na swoim urządzeniu. Wideo VP9, AV1 lub VP8 z dźwiękiem Opus. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja MP4 na WebM",
+  "lead": "Utwórz kopię WebM z MP4 dla strony lub witryny wymagającej WebM.",
+  "app": "video",
+  "why": {
+    "h2": "Po co konwertować MP4 na WebM",
+    "text": "WebM używa tylko kodeków bez opłat licencyjnych i gra w przeglądarce bez wtyczek. Twórcy witryn często oferują WebM obok MP4 w elemencie wideo, a niektóre witryny i narzędzia przyjmują tylko WebM."
+  },
+  "steps": [
+    {
+      "title": "Wybierz MP4",
+      "text": "Naciśnij **Otwórz Wideo** na tej stronie i wybierz `.mp4`. Otworzy się i zagra w Wideo."
+    },
+    {
+      "title": "Zaznacz fragment, jeśli chcesz",
+      "text": "Naciśnij **Ustaw początek** i **Ustaw koniec**, aby zachować fragment. Krótsze wideo koduje się szybciej."
+    },
+    {
+      "title": "Zapisz jako WebM",
+      "text": "Wybierz Plik › Zapisz jako…, **Wideo WebM (.webm)** w polu Zapisz jako typ i miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rozmiar obrazu wideo."
+    },
+    {
+      "text": "Długość wideo lub zaznaczonego fragmentu."
+    },
+    {
+      "text": "Dźwięk przekodowany jako Opus tam, gdzie przeglądarka go koduje."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebM nie mieści H.264 ani H.265, więc taki obraz zawsze jest kodowany ponownie: jako VP9, jeśli przeglądarka go koduje, inaczej AV1, potem VP8. Część jakości ginie."
+    },
+    {
+      "text": "AAC też nie może trafić do WebM. Jeśli przeglądarka nie koduje Opus ani Vorbis, WebM jest zapisany bez dźwięku."
+    },
+    {
+      "text": "Kodowanie trwa: z WebCodecs tak szybko, jak pozwala urządzenie, a bez niego tyle co odtwarzanie wideo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Które przeglądarki zapisują WebM",
+      "paragraphs": [
+        "Przy otwarciu Wideo pyta przeglądarkę, czy koduje VP9, VP8 lub AV1 w rozmiarze wideo (najwyżej 1080p dla testu), najpierw przez WebCodecs, potem rejestrator. WebM jest w Zapisz jako tylko gdy jedna metoda działa. Animowany GIF jest zawsze."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy WebM jest mniejszy niż MP4?",
+      "a": "Zależy od kodeka i bitrate, nie kontenera. VP9 i AV1 często dają mniejszy plik niż H.264 przy tej samej jakości, lecz przekodowanie też traci trochę jakości."
+    },
+    {
+      "q": "Czy mogę wybrać jakość lub kodek?",
+      "a": "Nie. Wideo nie ma ustawienia jakości ani kodeka. Używa pierwszego kodowanego przez przeglądarkę w kolejności VP9, AV1, VP8."
+    }
+  ],
+  "related": [
+    "convert/webm-to-mp4",
+    "convert/mp4-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

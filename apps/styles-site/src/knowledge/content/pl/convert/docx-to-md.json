@@ -1,0 +1,78 @@
+{
+  "title": "Word DOCX na Markdown za darmo online | GladOffice",
+  "description": "Zapisz Word jako Markdown z nagłówkami, listami, tabelami i blokami kodu. Do README, wiki, witryn statycznych i narzędzi AI. Bez wysyłania.",
+  "h1": "Konwersja DOCX na Markdown",
+  "lead": "Zamień dokument Word na przejrzysty Markdown do README, wiki lub witryny statycznej.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować DOCX na Markdown",
+    "text": "Markdown to zwykły tekst czytelny w każdym edytorze i wygodny w kontroli wersji. Wiki, witryny dokumentacji, generatory stron statycznych i wiele narzędzi AI przyjmują Markdown, ale nie Word."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik Word",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz Plik › Otwórz… lub upuść `.docx` na okno."
+    },
+    {
+      "title": "Zapisz jako Markdown",
+      "text": "Wybierz Plik › Zapisz jako… W polu **Zapisz jako typ** wybierz Markdown (.md). Okno ostrzega, że format zachowuje tylko tekst i podstawową strukturę."
+    },
+    {
+      "title": "Przeczytaj uwagi",
+      "text": "Po zapisie powiadomienie wylicza elementy niemieszczące się w Markdown. Markdown jest kopią; karta pozostaje przy dokumencie Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nagłówki, pogrubienie, kursywa i linki."
+    },
+    {
+      "text": "Listy punktowane i numerowane wraz z zagnieżdżeniami."
+    },
+    {
+      "text": "Tabele jako tabele Markdown z wierszem nagłówków."
+    },
+    {
+      "text": "Akapity w stylu Cytat programu Word jako cytaty blokowe, a kolejne akapity kodu jako jeden ogrodzony blok kodu."
+    },
+    {
+      "text": "Równania blokowe jako LaTeX między znakami `$$`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Czcionki, kolory, rozmiary, układ strony, nagłówki i stopki nie są zachowywane: Markdown nie ma na nie miejsca."
+    },
+    {
+      "text": "Tabela ze scalonymi komórkami lub wieloma akapitami w komórce staje się prostą tabelą Markdown: komórki nie są już scalone i zostaje tylko pierwszy akapit każdej. Powiadomienie po zapisie wskazuje tabelę."
+    },
+    {
+      "text": "Obraz, którego Markdown nie może osadzić, staje się tekstem alternatywnym; uwagi o tym informują."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Dalsza praca w Markdown",
+      "paragraphs": [
+        "Zapisz jako pozostawia dokument Word w jego karcie; plik `.md` jest osobną kopią. Aby kontynuować pracę w Markdown, otwórz tę kopię przez Plik › Otwórz…: aplikacja Dokument edytuje ją jako formatowany dokument, a każde użycie Zapisz zapisuje Markdown. Aby zobaczyć i edytować źródło, otwórz tę kopię w aplikacji [Kod i tekst](apps/text)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jakiego Markdown używa plik?",
+      "a": "Markdown z tabelami i listami zadań w stylu GitHub, czytany przez większość edytorów, wiki i serwisów kodu."
+    },
+    {
+      "q": "Co się dzieje z obrazami?",
+      "a": "Obraz możliwy do zapisania w pliku jest osadzany jako dane. Pozostały staje się tekstem alternatywnym, a powiadomienie po zapisie go wymienia."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/docx-to-html",
+    "convert/docx-to-txt",
+    "formats/md",
+    "formats/docx"
+  ]
+}

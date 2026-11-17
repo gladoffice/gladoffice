@@ -1,0 +1,84 @@
+{
+  "title": "IPYNB gratis naar HTML omzetten, zonder Jupyter | GladOffice",
+  "description": "Maak van een Jupyter-notebook één HTML-pagina met ingebedde grafieken en tabellen die in elke browser opent. Zonder Jupyter, Python, upload of account.",
+  "h1": "IPYNB naar HTML omzetten",
+  "lead": "Maak van een Jupyter-notebook een webpagina die iedereen kan openen. De grafieken staan in de pagina, dus het is één bestand dat je kunt versturen.",
+  "app": "notebook",
+  "why": {
+    "h2": "Waarom een notebook naar HTML omzetten",
+    "text": "Om `.ipynb` te lezen heb je Jupyter of een ander notebookprogramma nodig. Een HTML-pagina opent in elke browser op elke computer of telefoon en toont tekst, code en resultaten in dezelfde volgorde."
+  },
+  "steps": [
+    {
+      "title": "Kies je notebook",
+      "text": "Druk op **Notebook openen** op deze pagina en kies het `.ipynb`-bestand. Je kunt het ook op elk moment naar het GladOffice-venster slepen."
+    },
+    {
+      "title": "Opslaan als webpagina",
+      "text": "Kies Bestand › Opslaan als… en vervolgens **Webpagina (.html)** in de lijst Opslaan als type."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "De pagina krijgt de naam van het notebook. Het notebook zelf verandert niet en het tabblad blijft open."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke cel in volgorde, met de labels `In [n]:` en `Out[n]:`."
+    },
+    {
+      "text": "Markdown-cellen als opgemaakte tekst met aangehechte afbeeldingen."
+    },
+    {
+      "text": "Gekleurde code voor Python-, JavaScript- en TypeScript-notebooks."
+    },
+    {
+      "text": "PNG-, JPEG-, GIF- en SVG-uitvoer, in de pagina opgeslagen."
+    },
+    {
+      "text": "HTML-uitvoer zoals datatabellen, opgeschoond en in de pagina geplaatst."
+    },
+    {
+      "text": "Fouttracebacks met hun terminalkleuren."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Interactieve widgets en JavaScript-uitvoer werken niet. Alleen de plattetekstvorm verschijnt, als die beschikbaar is."
+    },
+    {
+      "text": "De pagina voert geen scripts uit en laadt niets van andere sites. Afbeeldingen die Markdown-cellen van het web linken, worden weggelaten."
+    },
+    {
+      "text": "LaTeX-formules verschijnen als brontekst."
+    },
+    {
+      "text": "De pagina heeft een eigen licht uiterlijk, ongeacht je GladOffice-thema. Op een smal scherm verplaatsen de labels zich boven de code."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Eén bestand, veilig te versturen",
+      "paragraphs": [
+        "De pagina bevat de afbeeldingen als gegevens in het HTML-bestand, dus er hoeft geen afbeeldingenmap naast te blijven. Er staat ook een inhoudsbeleid in dat scripts en externe verzoeken verbiedt. De ontvanger ziet de resultaten zonder iets uit te voeren."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Toont de HTML uitvoer als het notebook nooit is uitgevoerd?",
+      "a": "Nee. De converter voert geen code uit. Een cel zonder opgeslagen uitvoer heeft die dus ook niet op de pagina. Voer het notebook eerst in Jupyter uit en sla het op als je de resultaten nodig hebt."
+    },
+    {
+      "q": "Kan ik de code in de HTML verbergen?",
+      "a": "Momenteel niet. De pagina toont altijd de codecellen met hun uitvoer."
+    }
+  ],
+  "related": [
+    "convert/ipynb-to-pdf",
+    "convert/ipynb-to-py",
+    "formats/ipynb",
+    "formats/html",
+    "apps/notebook"
+  ]
+}

@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { buildVersion } from '@gladoffice/web/config/build-version'
 import { OG_IMAGE, knowledgeChrome } from '@gladoffice/web/config/site-pages'
 import type { Strings } from '../src/i18n/types'
-import { readAppData } from '../src/knowledge/lib/app-data'
+import { readAppData, shellDictionaries } from '../src/knowledge/lib/app-data'
 import { APP_LINKS, APP_SLUGS } from '../src/knowledge/lib/apps'
 import { knowledgeStrings } from '../src/knowledge/i18n/strings'
 import { INDEX_IDS, pathOf } from '../src/knowledge/lib/links'
@@ -95,7 +95,7 @@ mkdirSync(CACHE, { recursive: true })
 writeFileSync(
   join(CACHE, 'knowledge.json'),
   JSON.stringify({
-    app: readAppData(APP_LINKS),
+    app: readAppData(APP_LINKS, await shellDictionaries(SITE_LANGS)),
     chrome: { ...chrome, theme: code(chrome.theme), script: code(chrome.script) },
     fonts: fontFaces('Bricolage Grotesque', 'bricolagegrotesque'),
     // the main site's share picture until the site draws its own (Search engines)

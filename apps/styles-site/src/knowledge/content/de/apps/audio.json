@@ -1,0 +1,125 @@
+{
+  "title": "Audio kostenlos bearbeiten, offline und ohne Upload | GladOffice",
+  "description": "Audio im Browser schneiden, aufnehmen, bereinigen und mischen. MP3, WAV, M4A, FLAC und OGG öffnen; MP3, WAV, FLAC, M4A oder Ogg Opus speichern. Ohne Upload.",
+  "h1": "Ton im Browser bearbeiten, aufnehmen und konvertieren",
+  "lead": "Schneiden und kürzen Sie Aufnahmen, entfernen Sie Rauschen, passen Sie die Lautheit an, mischen Sie Spuren und speichern Sie als MP3, WAV, FLAC, M4A oder Ogg Opus.",
+  "fan": [
+    "wav",
+    "flac",
+    "mp3",
+    "m4a",
+    "ogg"
+  ],
+  "glance": [
+    {
+      "label": "Öffnet Videoton",
+      "text": "Den Ton einer `mp4`-, `webm`-, `mov`- oder `m4v`-Datei über Datei › Öffnen mit › Audio"
+    },
+    {
+      "label": "Neues Dokument",
+      "text": "Leeres Stereodokument mit 48 kHz, als WAV gespeichert"
+    },
+    {
+      "label": "Wird bei Bedarf geladen",
+      "text": "Die MP3-, FLAC-, M4A- und Ogg-Encoder werden erst beim Speichern im jeweiligen Format geladen"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "scissors",
+      "title": "Ausschneiden, kopieren, einfügen und trimmen",
+      "text": "Ziehen Sie auf einer Spur, um einen Zeitabschnitt auszuwählen. Ausschneiden, Kopieren, Einfügen, Löschen, Zuschneiden (nur die Auswahl behalten), Teilen am Cursor und Stille wirken auf die Auswahl. Jede Bearbeitung lässt sich rückgängig machen."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Wellenform mit Zoom",
+      "text": "Jede Spur zeigt ihre Wellenform unter einem Zeitlineal. Vergrößern, verkleinern und scrollen Sie. Über die Transportleiste können Sie die Auswahl abspielen, pausieren oder in einer Schleife wiedergeben."
+    },
+    {
+      "glyph": "sliders-horizontal",
+      "title": "Effekte mit Vorschau",
+      "text": "Verstärkung, Normalisieren, Einblenden, Ausblenden, EQ mit fünf Bändern und Umkehren für die Auswahl oder die ganze Spur. Jeder Effekt hat eine Schaltfläche Vorschau und zählt als ein Rückgängig-Schritt."
+    },
+    {
+      "glyph": "volume-2",
+      "title": "Lautheit angleichen",
+      "text": "Bringen Sie eine Aufnahme auf eine Ziellautheit in LUFS von -36 bis -6, gemessen mit Gating nach ITU-R BS.1770. Der Standardzielwert ist -16 LUFS."
+    },
+    {
+      "glyph": "eraser",
+      "title": "Rauschunterdrückung",
+      "text": "Wählen Sie einen Abschnitt mit ausschließlich Hintergrundrauschen, erstellen Sie daraus ein Rauschprofil und reduzieren Sie dieses Rauschen in der Aufnahme um 6 bis 48 dB."
+    },
+    {
+      "glyph": "timer",
+      "title": "Tempo, Tonhöhe und Stille",
+      "text": "Ändern Sie die Geschwindigkeit von 50 bis 200 Prozent ohne Tonhöhenänderung, verschieben Sie die Tonhöhe um bis zu 12 Halbtöne nach oben oder unten und entfernen Sie leise Abschnitte, die länger als eine von Ihnen festgelegte Dauer sind."
+    },
+    {
+      "glyph": "mic",
+      "title": "Vom Mikrofon aufnehmen",
+      "text": "Aufnehmen legt eine neue Spur am Cursor an und zeigt während der Aufnahme eine Pegelanzeige. Der Browser fragt erst nach dem Mikrofon, wenn Sie Aufnehmen drücken."
+    },
+    {
+      "glyph": "layers",
+      "title": "Spuren und Ducking",
+      "text": "Fügen Sie Spuren hinzu, importieren Sie Audio in eine Spur und stellen Sie Lautstärke, Stumm und Solo je Spur ein. Ducking senkt die anderen Spuren ab, während eine Sprachspur klingt, mit Einstellungen für Stärke, Attack und Release."
+    },
+    {
+      "glyph": "combine",
+      "title": "Dateien verbinden",
+      "text": "Verbinden hängt eine weitere Audiodatei an das Ende der Spur. Dateien mit anderer Abtastrate werden auf die Abtastrate des Dokuments umgerechnet."
+    },
+    {
+      "glyph": "arrow-right-left",
+      "title": "Zwischen Formaten konvertieren",
+      "text": "Öffnen Sie eine Datei und wählen Sie Datei › Speichern unter…, um sie als WAV, FLAC, MP3, M4A oder Ogg Opus zu schreiben."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Speichern und exportieren",
+      "list": [
+        {
+          "text": "**WAV**: unkomprimiertes PCM, 16-Bit oder 24-Bit, alle Kanäle und die Abtastrate des Dokuments."
+        },
+        {
+          "text": "**FLAC**: verlustfrei, 16-Bit oder 24-Bit, wenn die Datei aus einem 24-Bit- oder Gleitkomma-WAV stammt."
+        },
+        {
+          "text": "**MP3**: Stereo, konstante 192 kbit/s, bei 32, 44.1 oder 48 kHz."
+        },
+        {
+          "text": "**M4A**: AAC-LC mit 192 kbit/s, Mono oder Stereo, bei 44.1 oder 48 kHz."
+        },
+        {
+          "text": "MP3 und M4A mit anderer Abtastrate werden auf 48 kHz umgerechnet."
+        },
+        {
+          "text": "**Ogg Opus**: Stereo mit 160 kbit/s und 48 kHz."
+        },
+        {
+          "text": "Kein Format erhält Titel, Interpret, Album oder Coverbild: Die App schreibt nur den Ton. Eine Datei, die Sie ohne Änderungen öffnen und speichern, wird unverändert samt Tags zurückgeschrieben."
+        }
+      ]
+    },
+    {
+      "h2": "Browserunterstützung",
+      "paragraphs": [
+        "Die App Audio öffnet Dateien mit dem browserinternen Decoder. WAV liest sie dagegen selbst. Kann der Browser eine Datei nicht dekodieren, erscheint „Dieser Browser kann“ mit dem Dateinamen und „nicht dekodieren.“",
+        "M4A und Ogg Opus werden mit dem WebCodecs-Audioencoder des Browsers geschrieben. Ist ein Format nicht schreibbar, etwa M4A in Firefox, fehlt es in der Liste Speichern unter…. WAV, FLAC und MP3 bleiben verfügbar."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Was passiert, wenn ich eine Datei speichere, die die App nicht zurückschreiben kann?",
+      "a": "Eine AAC-Datei oder ein Format, das Ihr Browser nicht encodieren kann, wird zu einer WAV-Datei gleichen Namens. Der Tab zeigt sie als ungespeichert an. Die Originaldatei bleibt unverändert."
+    }
+  ],
+  "related": [
+    "apps/music",
+    "apps/video",
+    "apps/movie"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "title": "ODS na XLSX za darmo, bez wysyłania | GladOffice",
+  "description": "Konwertuj arkusze OpenDocument (.ods) na Excel .xlsx w przeglądarce; pliki odczytuje LibreOffice. Za darmo, bez wysyłania, instalacji i konta.",
+  "h1": "Konwersja ODS na XLSX",
+  "lead": "Zamień arkusz LibreOffice Calc w skoroszyt dla osoby korzystającej z Excela. Plik odczytuje wersja LibreOffice przygotowana do działania w przeglądarce.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować ODS na XLSX",
+    "text": "ODS to domyślny format LibreOffice, używany też przez wiele instytucji publicznych. Excel go otwiera, ale formatowanie może się zmienić, a wiele formularzy internetowych i narzędzi biznesowych przyjmuje tylko `.xlsx`. Konwersja przed wysłaniem pozwala sprawdzić wynik."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik ODS",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.ods` w oknie. Za pierwszym razem pobiera się konwerter arkuszy (około 35 MB)."
+    },
+    {
+      "title": "Sprawdź arkusze",
+      "text": "Przejrzyj arkusze. To, co widzisz, znajdzie się w pliku `.xlsx`."
+    },
+    {
+      "title": "Zapisz jako XLSX",
+      "text": "Wybierz Plik › Zapisz jako…, wskaż Skoroszyt programu Excel (.xlsx) i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy arkusz wraz z wartościami i formułami."
+    },
+    {
+      "text": "Style, scalone komórki i szerokości kolumn, odczytane przez LibreOffice, program tworzący ten format."
+    },
+    {
+      "text": "Wszystkie zmiany wprowadzone przed zapisaniem `.xlsx`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Makra LibreOffice Basic nie są zachowywane, ponieważ plik `.xlsx` nie może zawierać makr."
+    },
+    {
+      "text": "Konwerter nie podaje jeszcze listy elementów, których nie udało się przenieść, więc po zapisaniu sprawdź wykresy i nietypowe formatowanie."
+    },
+    {
+      "text": "Jeśli konwerter nie może działać, plik otwiera się jako nowy `.xlsx`, zawierający tylko wartości, formuły i formaty dat."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zachowanie formatu ODS",
+      "paragraphs": [
+        "Możesz też edytować `.ods` i zapisać go jako `.ods`: Zapisz zapisuje ten format przez ten sam konwerter. Po użyciu Zapisz jako z formatem `.xlsx` karta pracuje na nowym pliku i nadal zapisuje `.xlsx`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-ods",
+    "convert/ods-to-csv",
+    "convert/xls-to-xlsx",
+    "formats/ods",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Czy moje formuły nadal będą obliczane w Excelu?",
+      "a": "Konwerter zapisuje formuły w `.xlsx`, a aplikacja Arkusz kalkulacyjny oblicza je ponownie. Formuły używające funkcji dostępnych tylko w LibreOffice mogą wyświetlać błąd w Excelu."
+    }
+  ]
+}

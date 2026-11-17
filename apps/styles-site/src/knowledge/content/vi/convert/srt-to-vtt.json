@@ -1,0 +1,82 @@
+{
+  "title": "Đổi phụ đề SRT sang VTT miễn phí, không tải lên | GladOffice",
+  "description": "Đổi phụ đề SubRip .srt sang WebVTT .vtt cho trình phát HTML5. Miễn phí, trong trình duyệt, không tải lên. Giữ thời gian, chữ nghiêng và ngắt dòng.",
+  "h1": "Đổi SRT sang VTT",
+  "lead": "Đổi phụ đề SubRip sang WebVTT, định dạng phụ đề mà trình duyệt phát bằng phần tử HTML `<track>`. Thời gian và văn bản giữ nguyên.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao nên đổi SRT sang VTT",
+    "text": "SRT là loại tệp phụ đề phổ biến nhất nhưng trình duyệt không phát nó trong trang web. Phần tử HTML `<track>` đọc WebVTT, nên video trên trang web cần phụ đề dạng `.vtt`."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp SRT",
+      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.srt`, hoặc thả tệp vào cửa sổ."
+    },
+    {
+      "title": "Lưu dưới dạng VTT",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Phụ đề WebVTT (.vtt)** trong danh sách Loại tệp."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "VTT được ghi thành tệp mới; thẻ vẫn ở SRT của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi đoạn phụ đề cùng thời điểm bắt đầu và kết thúc, chính xác đến mili giây."
+    },
+    {
+      "text": "Văn bản, gồm cả ngắt dòng trong một đoạn phụ đề."
+    },
+    {
+      "text": "Chữ nghiêng, đậm và gạch chân: `<i>`, `<b>` và `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tệp bắt đầu bằng dòng `WEBVTT` mà WebVTT yêu cầu."
+    },
+    {
+      "text": "Thời gian dùng dấu chấm trước mili giây: `00:00:01,000` thành `00:00:01.000`."
+    },
+    {
+      "text": "Bỏ số thứ tự đoạn phụ đề. Chúng là tùy chọn trong WebVTT."
+    },
+    {
+      "text": "`<font color>` và các thẻ khác bị bỏ đi, nên mất màu sắc. Văn bản bên trong vẫn còn."
+    },
+    {
+      "text": "Mã vị trí như `{\\an8}` không được chuyển đổi và vẫn nằm trong văn bản. Hãy xóa chúng hoặc tự đặt vị trí `line:` cho đoạn phụ đề."
+    },
+    {
+      "text": "Tệp được ghi bằng UTF-8, bất kể SRT dùng mã hóa nào."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp SRT cũ dùng mã hóa khác",
+      "paragraphs": [
+        "Nhiều tệp SRT được lưu bằng mã hóa cũ như Windows-1252, GB18030 hoặc Big5. Ứng dụng Mã và văn bản nhận diện mã hóa khi mở tệp và thanh trạng thái hiển thị mã hóa đó. Nếu chữ trông sai, dùng bộ chọn mã hóa trên thanh trạng thái để mở lại tệp bằng mã hóa đúng trước khi chuyển đổi. Tệp VTT luôn dùng UTF-8, như trình duyệt yêu cầu."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Làm sao dùng tệp VTT trên trang web?",
+      "a": "Thêm phần tử `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` bên trong phần tử `<video>`. Trình duyệt hiển thị các đoạn phụ đề đúng thời điểm."
+    },
+    {
+      "q": "Nếu tệp SRT có đoạn phụ đề hỏng thì sao?",
+      "a": "Khối không có dòng thời gian hợp lệ bị bỏ qua. Các đoạn phụ đề còn lại được chuyển đổi."
+    }
+  ],
+  "related": [
+    "convert/vtt-to-srt",
+    "formats/srt",
+    "formats/vtt",
+    "formats/mp4",
+    "apps/video",
+    "apps/text"
+  ]
+}

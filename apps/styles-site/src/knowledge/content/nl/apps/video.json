@@ -1,0 +1,104 @@
+{
+  "title": "Video afspelen en omzetten: MP4, WebM of GIF | GladOffice",
+  "description": "Speel MP4, WebM, MOV en M4V af in je browser. Knip een deel, sla een frame op als PNG en zet om naar WebM, MP4 of GIF. Gratis, zonder upload of account.",
+  "h1": "Speel video's af, knip en converteer in je browser",
+  "lead": "Open een video, ga er frame voor frame doorheen, markeer het gewenste deel en sla het op als WebM, MP4 of geanimeerde GIF.",
+  "fan": [
+    "mov",
+    "webm",
+    "mp4",
+    "gif",
+    "m4v"
+  ],
+  "glance": [
+    {
+      "label": "Nieuw document",
+      "text": "Geen. De app Video opent een bestand; de koppeling vraagt je erom"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "play",
+      "title": "Afspelen met de eigen speler van je browser",
+      "text": "Speel af en pauzeer, zoek op de tijdlijn, wijzig de snelheid van 0.25× tot 2×, stel het volume in of demp en bekijk op volledig scherm."
+    },
+    {
+      "glyph": "step-forward",
+      "title": "Frame voor frame stappen",
+      "text": "**Vorig frame** en **Volgend frame** verplaatsen één frame. De frameduur wordt tijdens het afspelen gemeten als de browser die meldt; anders is één frame 1/30 s."
+    },
+    {
+      "glyph": "scissors",
+      "title": "Een deel knippen",
+      "text": "**Begin instellen** en **Einde instellen** markeren bij de huidige tijd een deel dat op de tijdlijn verschijnt. Opslaan als schrijft daarna alleen dat deel. **Fragment wissen** keert terug naar de hele video."
+    },
+    {
+      "glyph": "camera",
+      "title": "Een frame opslaan als PNG",
+      "text": "**Frame opslaan als PNG** bewaart het zichtbare frame op de volledige pixelgrootte van de video. De bestandsnaam eindigt met de tijd, bijvoorbeeld `clip-12_40s.png`."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Een frame bewerken in Afbeelding",
+      "text": "Een tweede knop opent het frame in een nieuw tabblad van de [app Afbeelding](apps/image), waar je het kunt bijsnijden, tekst toevoegen of als JPG opslaan."
+    },
+    {
+      "glyph": "film",
+      "title": "Omzetten naar WebM of MP4",
+      "text": "Bestand › Opslaan als… schrijft de video of het gemarkeerde deel als WebM of MP4."
+    },
+    {
+      "glyph": "images",
+      "title": "Een geanimeerde GIF maken",
+      "text": "Opslaan als **Geanimeerde GIF** maakt van het deel een herhalende GIF. Dit werkt in elke browser die de video afspeelt."
+    },
+    {
+      "glyph": "audio-lines",
+      "title": "Het geluid eruit halen",
+      "text": "Bestand › Openen met › Audio opent het videogeluid in de [app Audio](apps/audio), waar je het kunt bewerken en opslaan als MP3, WAV of FLAC."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opslaan en exporteren",
+      "list": [
+        {
+          "text": "Een WebM of MP4 behoudt de beeldgrootte van de video."
+        },
+        {
+          "text": "Met WebCodecs worden beeld en geluid zonder opnieuw encoderen gekopieerd als je de hele video opslaat en het nieuwe formaat de codec ondersteunt."
+        },
+        {
+          "text": "Anders wordt MP4 geëncodeerd als H.264 en WebM als VP9, AV1 of VP8, de eerste die je browser encodeert."
+        },
+        {
+          "text": "Het geluid blijft behouden als het nieuwe formaat het kan bevatten of de browser het opnieuw kan encoderen. Als dat niet kan, wordt het bestand zonder geluid geschreven."
+        },
+        {
+          "text": "Transparantie in een WebM blijft niet behouden."
+        },
+        {
+          "text": "Een geanimeerde GIF neemt elke 1/15 seconde een frame, dus maximaal 15 frames per seconde. Een video breder dan 480 px wordt verkleind tot 480 px breed; een kleinere behoudt zijn grootte. Elk frame krijgt een eigen palet van maximaal 256 kleuren; ongewijzigde frames worden samengevoegd tot één langer frame en de GIF herhaalt eindeloos. Een GIF heeft geen geluid. Er is geen duurlimiet, dus markeer een kort deel om het bestand klein te houden."
+        }
+      ]
+    },
+    {
+      "h2": "Browserondersteuning",
+      "paragraphs": [
+        "De app Video speelt een bestand af met de eigen videospeler van je browser. Welke codecs werken hangt af van browser en apparaat. Een bestand dat de browser niet kan decoderen toont \"Deze video kan niet in deze browser worden afgespeeld\". Een MOV van een telefoon of camera kan een codec gebruiken die je browser niet heeft.",
+        "WebM en MP4 worden op een van twee manieren geschreven. Met WebCodecs wordt de video zo snel omgezet als je apparaat toelaat. Anders neemt de browser het deel op terwijl een verborgen kopie het afspeelt, zodat opslaan even lang duurt als dat deel. Een formaat dat de browser op geen van beide manieren kan schrijven ontbreekt in Opslaan als."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik tekst, muziek of overgangen aan een video toevoegen?",
+      "a": "Niet in deze app. Die speelt een bestand af en converteert het zonder het ooit te wijzigen: het menu Bestand heeft Openen, Openen met en Opslaan als, maar geen Opslaan. Gebruik [Video](apps/movie) om een video met tekst, muziek en overgangen te maken; die app bouwt een nieuwe video uit scènes en kan je clip bevatten."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/image",
+    "apps/movie"
+  ]
+}

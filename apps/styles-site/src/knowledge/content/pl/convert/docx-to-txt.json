@@ -1,0 +1,74 @@
+{
+  "title": "Word DOCX na zwykły tekst TXT za darmo, UTF-8 | GladOffice",
+  "description": "Zapisz tekst Word jako UTF-8 .txt: wiersz na akapit, komórki tabeli oddzielone tabulatorami, usunięcia pominięte. W przeglądarce.",
+  "h1": "Konwersja DOCX na TXT",
+  "lead": "Wyodrębnij z Word same słowa. Aplikacja Dokument zapisuje zwykły plik tekstowy UTF-8.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować DOCX na TXT",
+    "text": "Zwykły tekst otwiera się w każdym edytorze i systemie; przyjmuje go wiele formularzy, baz danych, skryptów, narzędzi napisów i liczników słów. Nie zawiera ukrytego formatowania ani metadanych."
+  },
+  "steps": [
+    {
+      "title": "Otwórz DOCX",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie i otwórz `.docx` przez Plik › Otwórz… lub upuść na okno."
+    },
+    {
+      "title": "Zapisz jako Zwykły tekst",
+      "text": "Wybierz Plik › Zapisz jako… W polu **Zapisz jako typ** wskaż Zwykły tekst (.txt). Okno ostrzega, że zostają tylko tekst i podstawowa struktura."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Wybierz miejsce zapisu. Plik tekstowy jest kopią; karta pozostaje przy dokumencie Word."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tekst każdego akapitu, nagłówka i elementu listy, po jednym wierszu."
+    },
+    {
+      "text": "Tabele, jeden wiersz na wiersz tabeli, z komórkami rozdzielonymi tabulatorami, do wklejenia w arkusz."
+    },
+    {
+      "text": "Podziały wierszy wewnątrz akapitu."
+    },
+    {
+      "text": "Każdy system pisma i język, zakodowane w UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Całe formatowanie, obrazy, nagłówki i stopki znikają."
+    },
+    {
+      "text": "Śledzone usunięcia są pomijane, więc tekst wygląda jak po zaakceptowaniu wszystkich zmian."
+    },
+    {
+      "text": "Punktory i numery list nie są zapisywane jako znaki."
+    },
+    {
+      "text": "Wiersze kończą się LF, używanym w Linux i macOS; Notepad w obecnym Windows go odczytuje."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tekst z pewną strukturą",
+      "paragraphs": [
+        "Jeśli chcesz zachować nagłówki, listy i linki jako czytelne oznaczenia, zapisz Markdown; zobacz [DOCX na Markdown](convert/docx-to-md). Jeśli czcionki i pogrubienie mają zostać, ale plik ma być prosty, zobacz [DOCX na RTF](convert/docx-to-rtf)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jakie kodowanie ma TXT?",
+      "a": "UTF-8 bez znacznika kolejności bajtów, mieszczące każdy język. Aby zapisać inne kodowanie, otwórz TXT w [Kod i tekst](apps/text) i wybierz je w Zapisz z kodowaniem."
+    }
+  ],
+  "related": [
+    "convert/docx-to-md",
+    "convert/docx-to-rtf",
+    "convert/docx-to-html",
+    "formats/txt",
+    "formats/docx"
+  ]
+}

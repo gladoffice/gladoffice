@@ -1,0 +1,137 @@
+{
+  "title": "GLAD文件：GladOffice设计格式介绍 | GladOffice",
+  "description": ".glad文件是GladOffice设计、幻灯片、网站或应用。了解内部结构，在浏览器中免费打开，并导出PNG、PDF、PPTX或HTML。",
+  "h1": "GLAD",
+  "name": "GladOffice设计文档",
+  "lead": "GLAD是GladOffice设计、幻灯片、网站与应用和视频应用的文件格式。一个`.glad`文件保存完整的设计、幻灯片、网站、一组应用界面或视频。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.glad`"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.gladoffice+json`"
+    },
+    {
+      "label": "开发者",
+      "value": "GladOffice"
+    },
+    {
+      "label": "文件类型",
+      "value": "JSON文本，保存文档快照"
+    },
+    {
+      "label": "版本",
+      "value": "结构版本3"
+    },
+    {
+      "label": "规范",
+      "value": "位于[gladoffice.com/schema/glad.json](/schema/glad.json)的JSON Schema"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是GLAD文件",
+      "paragraphs": [
+        "`.glad`是GladOffice画布应用的无损格式，保留编辑器的所有功能：每个页面、元素、文本样式、动画、转场、演讲者备注和设置。PowerPoint、PNG或HTML是从它导出的格式，继续编辑时应使用`.glad`文件。",
+        "`kind`说明文档类型，并决定在哪个应用中打开：`deck`在[幻灯片应用](apps/slides)中打开，`design`、`site`和`app`在[设计应用](apps/design)中打开，其中网站和应用界面属于[网站与应用](apps/site)。"
+      ]
+    },
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "`schema`（始终为3）、`name`、`width`、`height`和`kind`。"
+        },
+        {
+          "text": "`pages`，每页包含背景、尺寸和元素：文字、图片、形状、线条、组、表格、图表、视频和音频、嵌入内容及表单控件。"
+        },
+        {
+          "text": "图片、视频和音频作为数据存储在文件内部，不使用指向其他网站的链接。字体以家族名称引用，不嵌入文件。"
+        }
+      ]
+    },
+    {
+      "h2": "安全打开",
+      "paragraphs": [
+        "GladOffice将每个`.glad`文件视为不可信内容。读取时会检查颜色、数字、字体名称和图像来源，因此特制文件无法注入标记或加载其他网站的内容。未通过检查的值会采用默认值。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "design",
+      "text": "打开设计，并导出PNG、JPG、PDF、SVG、HTML、视频和动态GIF。"
+    },
+    {
+      "app": "slides",
+      "text": "打开`.glad`幻灯片，导出为PowerPoint、PDF、图像、视频或HTML。"
+    },
+    {
+      "app": "site",
+      "text": "打开网站和应用界面，导出为网站文件夹或单个HTML文件。"
+    },
+    {
+      "app": "movie",
+      "text": "打开包含场景、时间线、声音和字幕的`.glad`视频，导出MP4、WebM、动态GIF或HTML。"
+    }
+  ],
+  "compare": {
+    "columns": [
+      "格式",
+      "是否保留全部内容",
+      "可打开的程序",
+      "适合用途"
+    ],
+    "rows": [
+      {
+        "label": "GLAD",
+        "cells": [
+          "是",
+          "GladOffice",
+          "可继续编辑的工作文件"
+        ]
+      },
+      {
+        "label": "PPTX",
+        "cells": [
+          "幻灯片中的大部分内容",
+          "PowerPoint和大多数幻灯片应用",
+          "分享可编辑的幻灯片"
+        ]
+      },
+      {
+        "label": "PDF",
+        "cells": [
+          "保留外观，不保留编辑结构",
+          "任何PDF阅读器",
+          "发送和打印"
+        ]
+      },
+      {
+        "label": "SVG",
+        "cells": [
+          "以矢量形式保留外观",
+          "浏览器和矢量编辑器",
+          "将单页作为绘图使用"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "AI可以编写.glad文件吗？",
+      "a": "可以。GladOffice发布了JSON Schema，并在[gladoffice.com/agents.md](/agents.md)提供面向AI工具的指南。通过该结构验证的文件即可打开。"
+    },
+    {
+      "q": "可以将.glad文件改名为.json吗？",
+      "a": "可以将其作为JSON阅读，但GladOffice不会将设计保存为其他扩展名，因为重命名不等于转换。"
+    }
+  ],
+  "related": [
+    "formats/svg",
+    "formats/pptx",
+    "formats/pdf"
+  ]
+}

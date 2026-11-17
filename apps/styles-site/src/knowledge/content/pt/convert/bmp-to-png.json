@@ -1,0 +1,57 @@
+{
+  "title": "Converta BMP em PNG grátis e sem perdas no navegador | GladOffice",
+  "description": "Converta BMP em PNG sem perdas muito menor no seu dispositivo. Grátis, sem envio nem conta. O que é mantido, o que muda e respostas.",
+  "h1": "Converta BMP em PNG",
+  "lead": "Reduza bitmaps antigos do Windows para PNG sem perder pixels. O app Imagem abre BMP e salva como PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Por que converter BMP em PNG",
+    "text": "BMP costuma ser armazenado sem compressão, gerando arquivos grandes. PNG também é sem perdas, comprime bem e é aceito por sites, e-mail e programas de escritório. Converter reduz muito o arquivo sem mudar a imagem."
+  },
+  "steps": [
+    {
+      "title": "Abra o BMP",
+      "text": "Pressione **Abrir Imagem** nesta página, escolha Arquivo › Abrir… e selecione o `.bmp`."
+    },
+    {
+      "title": "Salve",
+      "text": "Escolha Arquivo › Salvar Como… e **Imagem PNG (.png)** em **Salvar como tipo**. Arquivo › Salvar gravaria BMP novamente."
+    },
+    {
+      "title": "Escolha o destino",
+      "text": "Escolha local e nome onde o navegador permite ao GladOffice gravar; caso contrário, PNG é baixado."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada pixel, sem perdas."
+    },
+    {
+      "text": "Transparência, quando BMP tem canal alfa e o navegador o lê."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O arquivo costuma ficar muito menor."
+    },
+    {
+      "text": "Imagens com mais de 4096 pixels no lado maior são reduzidas para 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quem lê BMP",
+      "paragraphs": [
+        "O app Imagem usa o decodificador BMP do navegador. Chrome, Edge, Firefox e Safari leem os tipos comuns. Uma variante rara que o navegador não lê não abre."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/bmp",
+    "formats/png",
+    "convert/png-to-bmp"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "title": "YAML kostenlos im Browser in JSON umwandeln | GladOffice",
+  "description": "YAML in JSON umwandeln, mit aufgelösten Ankern und gleicher Schlüsselreihenfolge. Kostenlos, ohne Upload. Umgang mit Kommentaren, Daten und mehreren Dokumenten.",
+  "h1": "YAML in JSON umwandeln",
+  "lead": "Wandeln Sie eine YAML-Konfigurations- oder Datendatei in JSON für eine API, ein Skript oder ein Werkzeug um, das nur JSON liest.",
+  "app": "text",
+  "why": {
+    "h2": "Warum YAML in JSON umwandeln?",
+    "text": "JSON wird von jeder Programmiersprache und den meisten Webwerkzeugen ohne zusätzliche Bibliothek gelesen. Die Umwandlung zeigt außerdem genau, was eine YAML-Datei bedeutet: welche Werte Zahlen oder Text sind und wofür jeder Alias steht."
+  },
+  "steps": [
+    {
+      "title": "Ihre YAML-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.yaml`- oder `.yml`-Datei, oder ziehen Sie sie in das Fenster."
+    },
+    {
+      "title": "Als JSON speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und dann **JSON (.json)** in der Liste Dateityp."
+    },
+    {
+      "title": "Den Speicherort wählen",
+      "text": "Die JSON wird als neue Datei geschrieben; der Tab bleibt bei Ihrer YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Zuordnung, Liste und jeder Wert samt Schlüsselreihenfolge."
+    },
+    {
+      "text": "Zahlen, `true`, `false` und `null` (auch als `~` geschrieben). Hexadezimale und oktale Zahlen werden zu ihrem Dezimalwert."
+    },
+    {
+      "text": "Anker und Aliasse: Jeder `*alias` wird durch eine vollständige Kopie des Inhalts seines `&anchor` ersetzt."
+    },
+    {
+      "text": "JSON mit zwei Leerzeichen Einrückung."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kommentare gehen verloren, da JSON keine kennt."
+    },
+    {
+      "text": "Datumswerte wie `2024-01-02` bleiben Text. Auch `yes`, `no`, `on` und `off` bleiben Text, nicht wahr oder falsch, wie YAML 1.2 es festlegt."
+    },
+    {
+      "text": "`.inf` und `.nan` werden zu `null`, da JSON sie nicht darstellen kann."
+    },
+    {
+      "text": "Eine Datei mit mehreren durch `---` getrennten Dokumenten wird nicht umgewandelt. Die Statuszeile weist darauf hin und nennt die Zeile."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mehrere Dokumente in einer Datei",
+      "paragraphs": [
+        "Kubernetes-Manifeste enthalten oft mehrere durch `---`-Zeilen getrennte Dokumente. JSON hat einen Wert pro Datei. Deshalb lehnt die Umwandlung eine solche Datei ab, statt nur ein Dokument zu behalten. Kopieren Sie jedes Dokument in eine eigene Datei und wandeln Sie sie einzeln um. Ein einzelnes `---` ganz oben in einer Datei ist zulässig."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-yaml",
+    "convert/yaml-to-toml",
+    "convert/toml-to-json",
+    "formats/yaml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Was passiert bei einem Fehler in meiner YAML?",
+      "a": "Es wird nichts geschrieben. Die Statuszeile zeigt `Nicht als JSON gespeichert:` mit der Parsermeldung und der Zeile, an der die Verarbeitung stoppte."
+    }
+  ]
+}

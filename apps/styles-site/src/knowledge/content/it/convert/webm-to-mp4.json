@@ -1,0 +1,71 @@
+{
+  "title": "Converti WebM in MP4 gratis nel browser | GladOffice",
+  "description": "Salva registrazioni WebM in MP4 sul dispositivo. Taglia prima una parte se vuoi. Gratis, senza account. Cosa resta e limiti di riproduzione.",
+  "h1": "Converti WebM in MP4",
+  "lead": "Trasforma una registrazione WebM in un file MP4.",
+  "app": "video",
+  "why": {
+    "h2": "Perché convertire WebM in MP4",
+    "text": "Browser e molti registratori dello schermo salvano WebM. Telefoni, editor video e alcuni moduli di caricamento richiedono invece MP4."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo WebM",
+      "text": "Premi **Apri Video** su questa pagina, poi scegli il file `.webm`. Una registrazione senza durata nell'intestazione viene prima misurata, per far funzionare la sequenza temporale."
+    },
+    {
+      "title": "Taglia le estremità se vuoi",
+      "text": "Le registrazioni iniziano e finiscono spesso mentre raggiungi il mouse. Premi **Imposta inizio** e **Imposta fine** per conservare solo la parte intermedia."
+    },
+    {
+      "title": "Salva come MP4",
+      "text": "Scegli File › Salva con nome, seleziona **Video MP4 (.mp4)** in Tipo di file e scegli dove salvare."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le dimensioni dell'immagine della registrazione."
+    },
+    {
+      "text": "Salvando l'intero video: l'immagine VP9, VP8 o AV1, copiata senza ricodifica."
+    },
+    {
+      "text": "L'audio Opus o Vorbis, copiato nell'MP4."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Poiché MP4 può contenere VP9, VP8 e AV1, il video intero conserva quel codec anziché diventare H.264. I lettori che richiedono H.264, come alcuni vecchi telefoni, TV ed editor, potrebbero non riprodurlo. Al momento non si può scegliere H.264."
+    },
+    {
+      "text": "Una parte che non inizia esattamente su un fotogramma chiave viene ricodificata in H.264."
+    },
+    {
+      "text": "La trasparenza in un WebM VP9 o VP8 viene rimossa."
+    },
+    {
+      "text": "In un browser senza WebCodecs, il video viene registrato mentre si riproduce: il salvataggio dura quanto il video e l'immagine viene ricodificata."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Se l'MP4 non si riproduce altrove",
+      "paragraphs": [
+        "L'app Video copia l'immagine WebM nell'MP4 e al momento non ha un'impostazione per ricodificare l'intero video in H.264. Se un programma richiede H.264, l'MP4 potrebbe non aprirsi lì. La maggior parte dei browser e molti lettori multimediali riproducono lo stesso WebM."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-webm",
+    "convert/webm-to-gif",
+    "convert/mov-to-mp4",
+    "formats/webm",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Perché MP4 manca da Salva con nome?",
+      "a": "Il browser non ha un encoder H.264 utilizzabile da GladOffice. Salva in GIF per una breve clip silenziosa oppure prova un altro browser."
+    }
+  ]
+}

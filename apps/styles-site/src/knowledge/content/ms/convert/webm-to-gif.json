@@ -1,0 +1,75 @@
+{
+  "title": "Tukar WebM kepada GIF percuma dalam pelayar | GladOffice",
+  "description": "Tukar rakaman skrin atau pelayar WebM kepada GIF berulang pada peranti anda. 15 bingkai sesaat, lebar hingga 480 px. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar WebM kepada GIF",
+  "lead": "Tukar rakaman WebM kepada GIF yang dipaparkan sebaris di mana-mana imej dipaparkan.",
+  "app": "video",
+  "why": {
+    "h2": "Mengapa tukar WebM kepada GIF",
+    "text": "Perakam skrin berasaskan pelayar dan perakam pelayar sendiri menyimpan WebM. Banyak penjejak isu, aplikasi sembang dan editor dokumen memaparkan GIF sebaris tetapi bukan WebM."
+  },
+  "steps": [
+    {
+      "title": "Buka video anda",
+      "text": "Tekan **Buka Video** pada halaman ini dan pilih fail `.webm` anda."
+    },
+    {
+      "title": "Biarkan aplikasi mengukur rakaman",
+      "text": "WebM daripada perakam sering tiada tempoh dalam pengepalanya. Aplikasi Video mencari tempoh sebelum anda memainkan supaya garis masa dan penanda berfungsi."
+    },
+    {
+      "title": "Tandakan bahagian",
+      "text": "Tekan **Tetapkan permulaan** dan **Tetapkan pengakhiran** pada batas saat yang dikehendaki dalam GIF."
+    },
+    {
+      "title": "Simpan sebagai GIF",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **GIF Animasi (.gif)** di bawah Simpan sebagai jenis, kemudian pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bahagian yang ditandakan, satu bingkai setiap 1/15 saat."
+    },
+    {
+      "text": "Masa sebenar walaupun kadar bingkai rakaman berubah: bingkai diambil mengikut masa, bukan dikira."
+    },
+    {
+      "text": "Saiz imej, sehingga 480 px lebar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kawasan lut sinar WebM dengan saluran alfa tidak dikekalkan lut sinar; GIF tiada warna lut sinar."
+    },
+    {
+      "text": "Rakaman lebih lebar daripada 480 px dikecilkan: 1280 × 720 menjadi 480 × 270."
+    },
+    {
+      "text": "Setiap bingkai mempunyai paling banyak 256 warna."
+    },
+    {
+      "text": "Bunyi dibuang dan GIF berulang selama-lamanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF atau MP4",
+      "paragraphs": [
+        "GIF lebih besar daripada klip sama sebagai video dan tiada bunyi. Jika tempat perkongsian menerima video, [WebM kepada MP4](convert/webm-to-mp4) memberikan fail lebih kecil. Pilih GIF untuk gelung pendek tanpa bunyi yang mesti dipaparkan sebagai imej."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "formats/webm",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Adakah ia berfungsi dalam setiap pelayar?",
+      "a": "Ya, dalam setiap pelayar yang memainkan WebM itu. GIF beranimasi tidak memerlukan pengekod video pelayar, jadi sentiasa ada dalam Simpan Sebagai."
+    }
+  ]
+}

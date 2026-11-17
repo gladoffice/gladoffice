@@ -1,0 +1,70 @@
+{
+  "title": "免费将FB2转为PDF，无需上传或注册账号 | GladOffice",
+  "description": "在浏览器中将FictionBook（FB2）电子书转换为PDF：A5页面，可选择的拉丁和西里尔文本，注释放在末尾。免费，无需上传，支持离线。",
+  "h1": "FB2转PDF",
+  "lead": "将FB2电子书转换为可在任何设备上打开、以固定A5页面打印的PDF。",
+  "app": "ebook",
+  "why": {
+    "h2": "为什么将FB2转为PDF",
+    "text": "除电子书应用外，很少有程序能打开FB2。PDF随处都能打开，打印时保留固定页面，也便于发送给没有电子书阅读器的人。"
+  },
+  "steps": [
+    {
+      "title": "选择FB2文件",
+      "text": "点击本页的**打开电子书**，选择`.fb2`文件，或将它拖放到GladOffice窗口中。`.fb2.zip`需先在[压缩包应用](apps/archive)中解压。"
+    },
+    {
+      "title": "另存为PDF",
+      "text": "选择文件 › 另存为，然后选择**PDF文档(.pdf)**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "保存PDF。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "每节作为章节另起一页，保留标题、题词和诗歌。"
+    },
+    {
+      "text": "注释作为独立部分放在末尾。"
+    },
+    {
+      "text": "FB2内嵌的图像。"
+    },
+    {
+      "text": "使用Carlito字体的可选择文本，该字体包含拉丁、希腊和西里尔字母。"
+    },
+    {
+      "text": "PDF属性中的书名、作者和语言。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "页面为A5、黑字白底。段落整体移到下一页而不拆分，除非其高度超过一页。"
+    },
+    {
+      "text": "不打印FB2标题块中的内容提要、题材和其他详情。"
+    },
+    {
+      "text": "PDF中的注释引用不可点击，也没有PDF书签。"
+    },
+    {
+      "text": "每页也会存储为约192 dpi的图像，因此PDF比FB2大得多。"
+    }
+  ],
+  "faq": [
+    {
+      "q": "西里尔文本能正确显示吗？",
+      "a": "能。FB2所用编码页（例如windows-1251）从首行读取，PDF使用包含西里尔字母的Carlito字体。"
+    }
+  ],
+  "related": [
+    "convert/fb2-to-epub",
+    "convert/epub-to-pdf",
+    "convert/mobi-to-pdf",
+    "convert/azw3-to-pdf",
+    "formats/fb2",
+    "formats/pdf"
+  ]
+}

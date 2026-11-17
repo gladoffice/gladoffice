@@ -1,0 +1,54 @@
+{
+  "title": "Ubah ODP ke PPTX gratis, LibreOffice ke PowerPoint | GladOffice",
+  "description": "Ubah presentasi OpenDocument ODP ke PPTX PowerPoint di browser. Tanpa LibreOffice atau PowerPoint, tanpa unggahan atau akun. Langkah dan jawaban.",
+  "h1": "Ubah ODP ke PPTX",
+  "lead": "Jadikan presentasi LibreOffice Impress sebagai berkas PowerPoint. Konversi memakai salinan bawaan konverter LibreOffice.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa mengubah ODP ke PPTX",
+    "text": "Banyak kantor dan sekolah memakai PowerPoint, dan sebagian alat daring hanya menerima PPTX. Impress menyimpan ODP secara bawaan, sehingga presentasi yang dibuat di sana sering harus menjadi PPTX sebelum dikirim."
+  },
+  "steps": [
+    {
+      "title": "Buka ODP",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas. Konverter perkantoran mengubahnya menjadi XML PowerPoint untuk editor; pada kali pertama diunduh, sekitar 35 MB."
+    },
+    {
+      "title": "Simpan Sebagai PPTX",
+      "text": "Pilih File › Simpan Sebagai… lalu pilih `.pptx` dalam daftar Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Tab kini mengedit PPTX; `.odp` Anda tetap apa adanya."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Yang dibaca impor LibreOffice dari ODP: konverternya adalah LibreOffice yang dibangun untuk browser."
+    },
+    {
+      "text": "Ukuran slide, termasuk 4:3 dan ukuran khusus."
+    },
+    {
+      "text": "Setiap slide yang tidak Anda sentuh ditulis sesuai hasil konverter."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP dan PPTX menjelaskan slide secara berbeda, dan konverter belum melaporkan hal yang tidak terbawa."
+    },
+    {
+      "text": "Font yang tidak dimiliki aplikasi tampil dengan font serupa di editor. PPTX tetap menyebut font aslinya."
+    },
+    {
+      "text": "Tanpa konverter yang bisa menulis ODP di perangkat Anda, ODP langsung terbuka sebagai salinan `.pptx` baru."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-odp",
+    "convert/odp-to-pdf",
+    "convert/ppt-to-pptx",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

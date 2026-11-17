@@ -1,0 +1,70 @@
+{
+  "title": "Convertir MP3 en OGG Opus gratuitement | GladOffice",
+  "description": "Convertissez un MP3 en Ogg Opus à 160 kbit/s sur votre appareil. Gratuit, sans envoi ni compte. Pourquoi Opus plutôt que Vorbis, et quels changements attendre.",
+  "h1": "Convertir MP3 en OGG",
+  "lead": "Créez une copie Ogg d’un MP3 pour un jeu, une page web ou un logiciel qui l’exige. Audio écrit de l’Ogg Opus avec l’encodeur du navigateur.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir MP3 en OGG",
+    "text": "Certains moteurs de jeu, logiciels libres et projets web préfèrent Ogg, sans redevances de licence. Ogg Opus offre aussi un bon son à des débits inférieurs au MP3."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre MP3",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.mp3`."
+    },
+    {
+      "title": "Enregistrez au format Ogg Opus",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio Ogg Opus (.ogg)** dans Type de fichier, puis enregistrez. Si ce choix manque, votre navigateur ne peut pas encoder Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "La durée complète : l’en-tête Ogg indique les échantillons de démarrage de l’encodeur pour que les lecteurs les ignorent."
+    },
+    {
+      "text": "Le son stéréo."
+    },
+    {
+      "text": "Vos modifications, avec toutes les pistes mixées."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le son est encodé en Opus, pas en Vorbis. Les lecteurs ne connaissant que l’Ogg Vorbis ne peuvent pas le lire."
+    },
+    {
+      "text": "Le MP3 est décodé puis réencodé en Opus à 160 kbit/s : une deuxième compression avec perte."
+    },
+    {
+      "text": "Le son est rééchantillonné à 48 kHz, fréquence toujours utilisée par Opus."
+    },
+    {
+      "text": "Un MP3 mono devient un Ogg Opus stéréo."
+    },
+    {
+      "text": "Les métadonnées ID3 ne sont pas copiées ; les métadonnées Ogg nomment seulement l’encodeur, GladOffice."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Quels navigateurs enregistrent en Ogg Opus",
+      "paragraphs": [
+        "L’encodeur audio WebCodecs du navigateur produit l’Opus, et Audio écrit lui-même les pages Ogg. L’application vérifie l’encodeur avant de proposer le format : **Audio Ogg Opus (.ogg)** n’apparaît dans Enregistrer sous que s’il fonctionne."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "L’OGG sera-t-il plus petit que le MP3 ?",
+      "a": "Un peu si le MP3 est à 192 kbit/s ; plus gros si son débit est inférieur."
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/wav-to-ogg",
+    "convert/mp3-to-m4a",
+    "formats/ogg",
+    "formats/opus"
+  ]
+}

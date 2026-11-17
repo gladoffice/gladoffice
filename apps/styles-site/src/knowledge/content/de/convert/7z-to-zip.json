@@ -1,0 +1,71 @@
+{
+  "title": "7z kostenlos in ZIP umwandeln, ohne Upload | GladOffice",
+  "description": "Wandeln Sie 7z-Archive lokal ohne 7-Zip in ZIP um. Dateien, Ordner und Datum bleiben erhalten. Gratis, ohne Upload oder Konto. Schritte und Grenzen.",
+  "h1": "7z in ZIP umwandeln",
+  "lead": "Wandeln Sie ein 7z-Archiv in eine ZIP-Datei um, die sich mit den Bordmitteln der meisten Computer öffnen lässt.",
+  "app": "archive",
+  "why": {
+    "h2": "Warum 7z in ZIP umwandeln",
+    "text": "ZIP wird von fast jedem System, Uploadformular und E-Mail-Dienst akzeptiert. 7z komprimiert stärker, benötigt auf vielen Computern aber weiterhin ein zusätzliches Programm zum Öffnen."
+  },
+  "steps": [
+    {
+      "title": "7z auswählen",
+      "text": "Klicken Sie auf dieser Seite auf **Archiv öffnen** und wählen Sie die `.7z`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster. Ihre Dateien erscheinen als Baumstruktur."
+    },
+    {
+      "title": "Als ZIP speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und **ZIP-Archiv (.zip)**."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Speichern Sie die ZIP-Datei. Sie erhält den Namen des 7z-Archivs; dieses bleibt geöffnet und unverändert."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Datei, Byte für Byte."
+    },
+    {
+      "text": "Die Ordner einschließlich leerer Ordner sowie der Pfad jeder Datei."
+    },
+    {
+      "text": "Das Änderungsdatum jeder Datei ab 1980."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Dateien werden einzeln mit Deflate statt gemeinsam mit LZMA2 komprimiert. Daher ist die ZIP-Datei meist größer als das 7z-Archiv."
+    },
+    {
+      "text": "Pfade werden bereinigt: keine absoluten Pfade oder `..`; die Zeichen `< > : \" | ? *` werden zu `_`."
+    },
+    {
+      "text": "Dateiattribute bleiben nicht erhalten. Ordner und Dateien ohne Datum erhalten das Datum der Umwandlung."
+    },
+    {
+      "text": "Die Umwandlung bricht ab, wenn sich eine Datei nicht entpacken lässt: bei PPMd, BZip2 oder BCJ2 sowie bei Überschreitung der Größenlimits."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Grenzen",
+      "paragraphs": [
+        "Das gesamte Archiv wird im Browser entpackt. Eine Datei darf entpackt höchstens 500 MB groß sein, alle Dateien zusammen 2 GB. Verschlüsselte 7z-Archive lassen sich nicht öffnen und daher nicht umwandeln."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum ist die Umwandlung fehlgeschlagen?",
+      "a": "Für die ZIP-Datei muss jede Datei entpackt werden. Eine Datei mit einer von GladOffice nicht unterstützten Kompressionsmethode (PPMd, BZip2, BCJ2) oder eine als **Zu groß zum Entpacken** markierte Datei stoppt den Vorgang. Die anderen Dateien können Sie weiterhin extrahieren."
+    }
+  ],
+  "related": [
+    "convert/tar-to-zip",
+    "convert/gz-to-zip",
+    "formats/7z",
+    "formats/zip",
+    "apps/archive"
+  ]
+}

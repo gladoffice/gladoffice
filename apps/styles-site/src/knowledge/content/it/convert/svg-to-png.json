@@ -1,0 +1,75 @@
+{
+  "title": "Converti SVG in PNG gratis, con trasparenza | GladOffice",
+  "description": "Converti grafica vettoriale SVG in PNG sul dispositivo, con sfondo trasparente. Gratis, senza account. Dimensioni ottenute, font, passaggi e risposte.",
+  "h1": "Converti SVG in PNG",
+  "lead": "Trasforma un logo, un'icona o un disegno SVG in PNG per documenti, diapositive e siti che non accettano SVG. Il browser rende il disegno.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire SVG in PNG",
+    "text": "SVG è vettoriale: forme descritte come testo, nitide a ogni dimensione. Molti moduli di caricamento, social, programmi email e vecchi programmi per ufficio accettano solo immagini di pixel, come PNG. PNG conserva anche lo sfondo trasparente dell'SVG."
+  },
+  "steps": [
+    {
+      "title": "Apri l'SVG",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.svg`. Un SVG si apre nell'editor SVG vettoriale per impostazione predefinita, per modificarlo come disegno."
+    },
+    {
+      "title": "Passa all'app Immagine",
+      "text": "Scegli File › Apri con › Immagine. Il disegno viene reso come immagine e GladOffice ricorda la scelta per SVG."
+    },
+    {
+      "title": "Salva come PNG",
+      "text": "Scegli File › Salva oppure File › Salva con nome… con **Immagine PNG (.png)**. Un SVG aperto nell'app Immagine viene salvato in PNG, con lo stesso nome ed estensione `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Trasparenza: le aree non coperte dal disegno restano trasparenti."
+    },
+    {
+      "text": "L'aspetto del disegno come reso dal browser: forme, colori, sfumature e immagini incorporate."
+    },
+    {
+      "text": "Le dimensioni dichiarate da larghezza e altezza dell'SVG, fino a 4096 pixel sul lato maggiore."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Il PNG è fatto di pixel. Appare nitido alla propria dimensione e sfocato quando ingrandito, diversamente dall'SVG."
+    },
+    {
+      "text": "Un SVG senza dimensioni dichiarate può uscire a una dimensione scelta dal browser; l'app Immagine usa 512 pixel quando il browser non ne fornisce una."
+    },
+    {
+      "text": "Animazioni e parti interattive dell'SVG non vengono conservate; ottieni un'immagine statica."
+    },
+    {
+      "text": "Font e immagini collegati dall'SVG all'esterno del file non vengono caricati, quindi il testo usa font installati sul dispositivo."
+    },
+    {
+      "text": "Il PNG ha le dimensioni dell'SVG. Immagine › Dimensione immagine… può ingrandirlo dopo l'apertura, ma ingrandisce i pixel, non il disegno, ammorbidendo i bordi."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ottenere un PNG più grande",
+      "paragraphs": [
+        "Il PNG è grande quanto larghezza e altezza scritte nell'SVG. Per un'immagine più grande e nitida, cambia prima quei valori nell'app Codice e testo (mantieni `viewBox` invariato), salva e apri poi l'SVG con l'app Immagine."
+      ]
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Perché il testo nel PNG usa un altro font?",
+      "a": "Un browser che rende SVG come immagine non carica font collegati dall'esterno. Il testo ripiega sui font installati sul dispositivo, salvo se il font è incorporato nell'SVG o il testo convertito in tracciati."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Ubah AZW3 ke PDF gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah buku Kindle AZW3 dan AZW tanpa DRM ke PDF di perangkat Anda: halaman A5, teks asli yang bisa dipilih, bab di halaman baru. Gratis, tanpa akun.",
+  "h1": "Ubah AZW3 ke PDF",
+  "lead": "Jadikan buku Kindle AZW3 atau AZW sebagai PDF yang bisa Anda baca, cetak, atau bagikan di mana saja.",
+  "app": "ebook",
+  "why": {
+    "h2": "Mengapa mengubah AZW3 ke PDF",
+    "text": "Di luar perangkat dan aplikasi Kindle, sedikit program membuka AZW3. PDF terbuka di browser apa pun, di ponsel atau komputer apa pun, dan mempertahankan halaman yang sama saat dicetak."
+  },
+  "steps": [
+    {
+      "title": "Pilih AZW3 Anda",
+      "text": "Tekan **Buka Buku Elektronik** di halaman ini, lalu pilih berkas `.azw3` atau `.azw`, atau jatuhkan ke jendela GladOffice."
+    },
+    {
+      "title": "Simpan sebagai PDF",
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Dokumen PDF (.pdf)**."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Simpan PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap bab, masing-masing dimulai di halaman baru."
+    },
+    {
+      "text": "Kata-kata sebagai teks yang bisa dipilih dan dicari."
+    },
+    {
+      "text": "Gambar, judul bagian, daftar, tabel, huruf tebal dan miring."
+    },
+    {
+      "text": "Judul, penulis, dan bahasa dalam properti PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Font yang ditanam dalam AZW3 dan gayanya sendiri tidak dipakai: PDF ditata dengan Carlito, hitam di atas putih, pada halaman A5."
+    },
+    {
+      "text": "Setiap halaman juga disimpan sebagai gambar sekitar 192 dpi, sehingga berkas lebih besar."
+    },
+    {
+      "text": "Daftar isi buku tidak menjadi markah PDF, dan tautan tidak bisa diklik."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengonversi buku Kindle yang saya beli?",
+      "a": "Biasanya tidak. Buku toko Kindle memiliki DRM atau berupa KFX, dan GladOffice menolak keduanya: \"Buku ini dilindungi (DRM) dan tidak bisa dibuka\" atau \"Buku KFX tidak didukung\"."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/mobi-to-pdf",
+    "convert/epub-to-pdf",
+    "convert/fb2-to-pdf",
+    "formats/azw3",
+    "formats/pdf"
+  ]
+}

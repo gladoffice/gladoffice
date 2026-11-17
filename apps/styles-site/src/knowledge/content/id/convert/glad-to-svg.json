@@ -1,0 +1,70 @@
+{
+  "title": "Ekspor desain GladOffice ke SVG, vektor bisa diedit | GladOffice",
+  "description": "Simpan desain .glad sebagai SVG: bentuk sebagai jalur, teks asli, dan font tertanam. Tajam di semua ukuran, bisa diedit di alat vektor. Gratis, tanpa unggahan.",
+  "h1": "Ekspor desain sebagai SVG",
+  "lead": "Simpan desain sebagai SVG yang tetap tajam pada ukuran apa pun dan terbuka di browser serta editor vektor, dengan teks yang tetap berupa teks.",
+  "app": "design",
+  "why": {
+    "h2": "Mengapa mengekspor desain sebagai SVG",
+    "text": "SVG adalah format vektor web. Logo, ikon, atau diagram SVG diskalakan tanpa buram, bisa diberi gaya oleh situs, dan bisa diedit lebih lanjut di editor vektor."
+  },
+  "steps": [
+    {
+      "title": "Buka desain Anda",
+      "text": "Tekan **Buka Desain** di halaman ini, lalu pilih File › Buka… dan pilih berkas, kemudian buka halaman yang diinginkan."
+    },
+    {
+      "title": "Pilih SVG",
+      "text": "Tekan **Ekspor** lalu pilih **SVG** (Vektor yang bisa diedit). Atur Halaman ke **Halaman saat ini** atau **Semua**."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan. Satu halaman menghasilkan `.svg`; beberapa halaman menghasilkan ZIP berisi berkas SVG."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bentuk sebagai jalur nyata, dengan isian, gradien, garis luar, dan bayangannya."
+    },
+    {
+      "text": "Teks sebagai teks SVG asli, dengan berkas font yang diperlukan ditanam, sehingga terlihat sama di komputer lain."
+    },
+    {
+      "text": "Gambar yang dipotong seperti pada halaman, tabel, dan grafik."
+    },
+    {
+      "text": "Kontrol formulir, digambar dengan label dan keadaan awalnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Elemen video dan audio tidak disertakan, dan pemutar tertanam menjadi placeholder."
+    },
+    {
+      "text": "Animasi tidak diekspor; halaman diam."
+    },
+    {
+      "text": "Font yang tidak bisa ditanam disebutkan dalam pemberitahuan setelah ekspor, dan perangkat lain mungkin menampilkan font berbeda."
+    },
+    {
+      "text": "Halaman dalam ZIP diberi nama menurut nomor dan nama halaman, misalnya `01-cover.svg`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa berkas SVG saya besar?",
+      "a": "Berkas memuat font yang diperlukan teksnya serta gambarnya, sehingga bisa berdiri sendiri. Desain dengan foto lebih cocok sebagai PNG atau JPG."
+    },
+    {
+      "q": "Apakah SVG mempertahankan filter gambar dan sudut membulat saya?",
+      "a": "Ya. Filter gambar ditulis sebagai angka ke SVG, dan gambar mempertahankan sudut serta pemotongannya."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/glad-to-html",
+    "formats/svg",
+    "formats/glad"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Penukar JSON kepada TOML: percuma dalam pelayar | GladOffice",
+  "description": "Tukar JSON kepada TOML dengan jadual dan tatasusunan jadual. Percuma, tanpa muat naik. Kesan pada null, apungan bernilai bulat serta urutan kunci dan jadual.",
+  "h1": "Tukar JSON kepada TOML",
+  "lead": "Tukar objek JSON kepada TOML untuk fail tetapan seperti `pyproject.toml`, `Cargo.toml` atau konfigurasi laman statik.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa menukar JSON kepada TOML",
+    "text": "Banyak alat membaca tetapannya hanya daripada TOML, dan TOML lebih mudah disunting: ia membenarkan komen, tidak memerlukan kurungan berombak penutup, dan mengumpulkan tetapan di bawah tajuk seperti `[server]`."
+  },
+  "steps": [
+    {
+      "title": "Buka fail JSON anda",
+      "text": "Tekan **Buka Kod & Teks** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.json`, atau lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Simpan sebagai TOML",
+      "text": "Pilih Fail › Simpan Sebagai…, kemudian **TOML (.toml)** dalam senarai Simpan sebagai jenis."
+    },
+    {
+      "title": "Pilih lokasi simpanan",
+      "text": "TOML ditulis sebagai fail baharu; tab kekal pada JSON anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Objek bersarang sebagai bahagian `[table]`, dan senarai objek sebagai `[[array of tables]]`."
+    },
+    {
+      "text": "Rentetan, nombor, boolean dan tatasusunan, termasuk tatasusunan tatasusunan."
+    },
+    {
+      "text": "Kunci yang bukan perkataan biasa, seperti `\"a b\"`, diletakkan dalam tanda petik."
+    },
+    {
+      "text": "Data itu sendiri: menukar kembali kepada JSON menghasilkan JSON yang sama, kecuali jika ia mengandungi `null`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TOML tiada `null`: kunci yang nilainya `null` ditinggalkan, begitu juga item `null` dalam tatasusunan."
+    },
+    {
+      "text": "Dalam setiap jadual, nilai biasa didahulukan dan subjadual selepasnya, jadi kedudukan kunci mungkin berubah."
+    },
+    {
+      "text": "Nombor seperti `1.0` ditulis sebagai integer `1`, kerana selepas dibaca JSON tidak membezakan nombor apungan bernilai bulat daripada integer."
+    },
+    {
+      "text": "Tarikh dalam JSON ialah teks dan kekal sebagai rentetan berpetik. Ia tidak menjadi tarikh TOML."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "JSON yang tidak boleh menjadi TOML",
+      "paragraphs": [
+        "Fail TOML sentiasa berupa jadual kunci pada peringkat teratas. Fail JSON yang peringkat teratasnya tatasusunan atau satu nilai tidak boleh ditulis sebagai TOML, jadi tiada apa-apa disimpan dan baris status memaparkan `Tidak disimpan sebagai TOML: TOML memerlukan objek pada peringkat teratas.` Bungkus tatasusunan dalam objek, contohnya `{\"items\": [...]}`, dan tukar semula."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menambah komen pada TOML?",
+      "a": "Ya. Buka fail `.toml` yang disimpan dan tambah komen `#` di situ."
+    },
+    {
+      "q": "Apakah yang berlaku jika JSON saya mempunyai ralat?",
+      "a": "Tiada apa-apa ditulis. Baris status memaparkan `Tidak disimpan sebagai TOML:` bersama mesej penghurai."
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/toml",
+    "apps/text"
+  ]
+}

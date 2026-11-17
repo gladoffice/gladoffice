@@ -1,0 +1,68 @@
+{
+  "title": "Tukar PNG ke PDF percuma, tanpa kehilangan data | GladOffice",
+  "description": "Tukar tangkapan skrin, imbasan dan rajah PNG ke PDF tanpa kabur JPEG pada peranti anda. Imej sehalaman, ikut imej, A4 atau Letter. Percuma, tanpa muat naik.",
+  "h1": "Tukar PNG ke PDF",
+  "lead": "Kumpulkan tangkapan skrin, rajah atau halaman imbasan PNG dalam satu PDF. Imej kekal tanpa kehilangan data.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa menukar PNG ke PDF",
+    "text": "PNG ialah format biasa untuk tangkapan skrin, rajah dan halaman yang disimpan oleh aplikasi pengimbas. Menghantar sepuluh fail PNG menyusahkan; satu PDF mengekalkan urutannya, dicetak dengan baik dan diterima di mana-mana dokumen dimuat naik."
+  },
+  "steps": [
+    {
+      "title": "Buka Gabung fail",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih Laman Utama › Gabung fail. Dialog Gabungkan fail menjadi PDF terbuka. Buang PDF yang terbuka daripada senarai jika anda tidak mahukannya dalam fail baharu."
+    },
+    {
+      "title": "Tambah fail PNG",
+      "text": "Tekan **Tambah fail…** atau lepaskan fail `.png` pada dialog, dan seret baris untuk mengaturnya."
+    },
+    {
+      "title": "Pilih saiz halaman",
+      "text": "Dalam Imej, pilih **Muatkan pada imej**, **A4** atau **Letter**, dan margin untuk A4 serta Letter."
+    },
+    {
+      "title": "Cipta dan simpan",
+      "text": "Tekan **Cipta PDF**. PDF dibuka dalam tab baharu; pilih Fail › Simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap piksel: imej disimpan daripada pikselnya tanpa mampatan JPEG, jadi teks dan garis dalam tangkapan skrin kekal tajam."
+    },
+    {
+      "text": "Saiz piksel penuh setiap imej."
+    },
+    {
+      "text": "Urutan senarai, satu halaman bagi setiap imej."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Dengan **Muatkan pada imej**, saiz halaman mengira 96 piksel seinci. Resolusi yang disimpan dalam fail PNG tidak dibaca."
+    },
+    {
+      "text": "Dengan **A4** atau **Letter**, imej lebar mendapat halaman melintang dan diskalakan supaya muat dalam margin."
+    },
+    {
+      "text": "PDF dengan imej besar tanpa kehilangan data boleh menjadi besar. Laman Utama › Mampat mensampel semula imej kepada 300, 150 atau 96 dpi jika anda memerlukan fail lebih kecil."
+    },
+    {
+      "text": "Teks dalam tangkapan skrin ialah sebahagian daripada imej. Tukar › Kenali teks menambah lapisan yang boleh dicari."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-pdf",
+    "convert/pdf-to-png",
+    "convert/webp-to-pdf",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menambah halaman PNG ke PDF sedia ada?",
+      "a": "Ya. Buka PDF, pilih Halaman › Sisip, tambah fail PNG dan pilih tempatnya. Anda juga boleh menekan + di antara dua lakaran kecil halaman."
+    }
+  ]
+}

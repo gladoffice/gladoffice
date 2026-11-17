@@ -1,0 +1,85 @@
+{
+  "title": "Excel XLSX na PDF za darmo, zaznaczalny tekst | GladOffice",
+  "description": "Eksportuj arkusz Excela do PDF w przeglądarce. Obszar wydruku, tytuły, nagłówki i skalowanie, przeszukiwalny tekst i osadzone czcionki. Bez wysyłania.",
+  "h1": "Konwersja Excel na PDF",
+  "lead": "Zamień arkusz skoroszytu `.xlsx` w PDF o układzie wydruku. Tekst w PDF jest prawdziwym tekstem, który można zaznaczać i przeszukiwać.",
+  "app": "sheet",
+  "why": {
+    "h2": "Po co konwertować arkusz kalkulacyjny na PDF",
+    "text": "PDF wygląda tak samo na każdym ekranie i drukarce i nie można go przypadkowo zmienić. Raporty, faktury i cenniki zwykle wysyła się jako PDF, aby odbiorca nie potrzebował Excela i widział strony w przygotowanym układzie."
+  },
+  "steps": [
+    {
+      "title": "Otwórz skoroszyt",
+      "text": "Naciśnij **Otwórz Arkusz kalkulacyjny** na tej stronie, a następnie wybierz Plik › Otwórz… lub upuść plik `.xlsx` w oknie i kliknij kartę potrzebnego arkusza."
+    },
+    {
+      "title": "Ustaw strony",
+      "text": "Na karcie Układ strony sprawdź ustawienia Orientacja, Rozmiar, Marginesy, Obszar wydruku i Skalowanie do rozmiaru. Używane są ustawienia strony zapisane w skoroszycie, bez zmian."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Wybierz Plik › Eksportuj PDF… i wskaż miejsce zapisu pliku."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Obszar wydruku, tytuły wydruku powtarzane na każdej stronie, skalowanie i dopasowanie do strony, linie siatki i nagłówki, jeśli włączono ich drukowanie."
+    },
+    {
+      "text": "Nagłówki i stopki z obrazami, numerami stron i liczbą stron oraz odmienne nagłówki pierwszej i parzystych stron."
+    },
+    {
+      "text": "Wypełnienia, obramowania, wykresy i obrazy dokładnie tak, jak są rysowane."
+    },
+    {
+      "text": "Szerokości kolumn Excela: długi tekst nigdy nie poszerza kolumny, a niezawijany tekst przechodzi do pustych sąsiednich komórek tak jak na ekranie."
+    },
+    {
+      "text": "Prawdziwy, przeszukiwalny tekst w czcionkach arkusza, osadzonych tak, aby PDF wszędzie wyglądał tak samo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Eksportowany jest tylko aktywny arkusz."
+    },
+    {
+      "text": "Jeden eksport obejmuje najwyżej 50,000 komórek. Większy arkusz wymaga mniejszego Obszaru wydruku, o czym aplikacja informuje."
+    },
+    {
+      "text": "Każda strona jest obrazem wypełnień, linii, wykresów i grafik z nałożonym tekstem, więc plik jest większy niż utworzony tylko z tekstu i linii."
+    },
+    {
+      "text": "Obrócony lub pionowy tekst i tekst wewnątrz wykresów pozostają częścią obrazu strony, więc nie można ich zaznaczać."
+    },
+    {
+      "text": "Czcionka, której GladOffice nie może osadzić, jest zastępowana podobnym krojem Liberation lub Carlito, a komunikat stanu podaje jej nazwę."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jak dzielone są strony",
+      "paragraphs": [
+        "Wiersze nigdy nie są dzielone między strony. Kolumny niemieszczące się na szerokości strony trafiają na dalsze strony, najpierw w dół, potem w bok, zgodnie z domyślnym drukowaniem Excela. Każdy obszar wydruku zaczyna nową stronę.",
+        "Aby zmieścić szeroki arkusz na mniejszej liczbie stron, ustaw Układ strony › Skalowanie do rozmiaru › Szerokość na 1 stronę lub wybierz Orientacja › Pozioma."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Jak umieścić wszystkie arkusze skoroszytu w jednym PDF?",
+      "a": "Wyeksportuj każdy arkusz przez Plik › Eksportuj PDF…, a następnie połącz pliki za pomocą Połącz pliki w [aplikacji PDF](apps/pdf). Aplikacja PDF może też bezpośrednio przyjmować `.xlsx` i konwertować je w ten sam sposób."
+    },
+    {
+      "q": "Jakiego rozmiaru papieru używa PDF?",
+      "a": "Tego ustawionego w skoroszycie. Skoroszyt bez rozmiaru papieru używa pionowego A4 przy 100 %. Zmień go przez Układ strony › Rozmiar."
+    }
+  ],
+  "related": [
+    "convert/csv-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/docx-to-pdf",
+    "convert/pptx-to-pdf",
+    "formats/pdf"
+  ]
+}

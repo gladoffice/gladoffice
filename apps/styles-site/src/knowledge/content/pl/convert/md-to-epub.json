@@ -1,0 +1,83 @@
+{
+  "title": "Markdown na EPUB za darmo, bez Pandoc i wysyłania | GladOffice",
+  "description": "Zamień Markdown na e-book EPUB z rozdziałami i spisem treści. Za darmo w przeglądarce, bez Pandoc, wysyłania i konta.",
+  "h1": "Konwersja Markdown na EPUB",
+  "lead": "Zamień notatki, instrukcję lub opowiadanie Markdown na e-book. Każdy nagłówek najwyższego poziomu rozpoczyna rozdział, a nagłówki tworzą spis treści.",
+  "app": "text",
+  "why": {
+    "h2": "Po co tworzyć EPUB z Markdown",
+    "text": "EPUB dopasowuje się do każdego ekranu i otwiera w czytnikach oraz aplikacjach, które pamiętają miejsce i pozwalają zmieniać rozmiar tekstu. Markdown jest dobrym źródłem, bo nagłówki już opisują strukturę książki."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik Markdown",
+      "text": "Naciśnij **Otwórz Kod i tekst** na tej stronie, otwórz `.md` przez Plik › Otwórz… lub upuść na okno."
+    },
+    {
+      "title": "Sprawdź nagłówki",
+      "text": "Użyj przycisku Konspekt, aby zobaczyć nagłówki. Każdy nagłówek `#` rozpoczyna nowy rozdział."
+    },
+    {
+      "title": "Eksportuj jako EPUB",
+      "text": "Wybierz Plik › Eksportuj jako EPUB."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "Książka otrzymuje nazwę Markdown. `.md` pozostaje otwarty i niezmieniony."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rozdziały: każdy Nagłówek 1 rozpoczyna nowy. Tekst przed pierwszym Nagłówkiem 1 staje się osobnym rozdziałem."
+    },
+    {
+      "text": "Spis treści z Nagłówkami 1 i 2."
+    },
+    {
+      "text": "Akapity, wyróżnienia, listy, cytaty, tabele i bloki kodu jako tekst książki."
+    },
+    {
+      "text": "Okładka, gdy plik zaczyna się obrazem przed tekstem."
+    },
+    {
+      "text": "Linki do witryn i adresów e-mail."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Do książki trafiają tylko obrazy zapisane w Markdown jako adresy `data:`. Obraz podlinkowany ścieżką lub adresem internetowym staje się tekstem alternatywnym."
+    },
+    {
+      "text": "Tytułem jest nazwa pliku. Autor nie jest ustawiany."
+    },
+    {
+      "text": "Język książki to język interfejsu GladOffice."
+    },
+    {
+      "text": "Linki do innych plików tracą adres. Skrypty, formularze, osadzone wideo i audio oraz elementy stylów są usuwane."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zawartość EPUB",
+      "paragraphs": [
+        "Plik to EPUB 3 zawierający także spis treści EPUB 2, aby starsze czytniki również pokazywały rozdziały. Każdy rozdział jest osobną stroną wewnątrz książki.",
+        "Aby czytać na Kindle, otwórz EPUB w [aplikacji E-book](apps/ebook) i zapisz jako AZW3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego w menu Plik nie ma Eksportuj jako EPUB?",
+      "a": "Pojawia się tylko dla Markdown (`.md` lub `.markdown`). Dla `.txt` napisanego w Markdown najpierw użyj Plik › Zapisz jako… z nazwą `.md`."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

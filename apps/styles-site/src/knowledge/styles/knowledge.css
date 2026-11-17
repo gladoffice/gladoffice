@@ -140,7 +140,11 @@ p {
 svg {
   flex: none;
 }
+/* code reads left to right on a right-to-left page, as chips and linked format icons do
+   (their dir="ltr": lib/parts.ts; docs/spec/knowledge-site.md, Languages) */
 code {
+  direction: ltr;
+  unicode-bidi: isolate;
   font-family: var(--mono);
   font-size: 0.88em;
   background: var(--field);
@@ -154,7 +158,7 @@ code {
 }
 .skip {
   position: absolute;
-  left: 8px;
+  inset-inline-start: 8px;
   top: -64px;
   background: var(--ink);
   color: var(--bg);
@@ -183,7 +187,7 @@ code {
 }
 .crumbs li + li::before {
   content: '/';
-  margin-right: 8px;
+  margin-inline-end: 8px;
   color: var(--border-strong);
 }
 .crumbs a {
@@ -320,7 +324,7 @@ main .ways-in h2 {
   flex: 0 1 160px;
   min-width: 48px;
   height: 8px;
-  margin-right: 16px;
+  margin-inline-end: 16px;
   border-radius: 4px 0 0 4px;
   background: linear-gradient(90deg, var(--from), var(--to));
 }
@@ -585,11 +589,10 @@ main .batch-line a {
 }
 .fan span {
   position: absolute;
-  left: 50%;
+  left: calc(50% - 44px);
   top: 8px;
   width: 88px;
   height: 88px;
-  margin-left: -44px;
   transform-origin: 50% 420%;
   transform: rotate(var(--a));
 }
@@ -600,9 +603,8 @@ main .batch-line a {
 }
 .fan .tile {
   position: absolute;
-  left: 50%;
+  left: calc(50% - 56px);
   bottom: 0;
-  margin-left: -56px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .fan span {
@@ -664,7 +666,7 @@ main .batch-line a {
 }
 .glance dt {
   color: var(--muted);
-  padding-right: 16px;
+  padding-inline-end: 16px;
 }
 .glance dd {
   font-weight: 600;
@@ -765,7 +767,9 @@ main .batch-line a {
   margin: 0;
   padding: 0;
 }
-main .chips a {
+/* a chip: a link to its format's page, or a span for a format without a page yet */
+main .chips a,
+.chips span {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -773,12 +777,14 @@ main .chips a {
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
-  color: var(--ink);
-  text-decoration: none;
-  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 4px 12px 4px 8px;
+}
+main .chips a {
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--bg);
   transition: border-color 0.15s ease;
 }
 main .chips a:hover {
@@ -858,7 +864,7 @@ main .chips a:hover {
   font-weight: 650;
   font-style: italic;
   color: var(--muted);
-  margin-left: 4px;
+  margin-inline-start: 4px;
   white-space: nowrap;
 }
 .tag::before {
@@ -891,6 +897,11 @@ main .chips a:hover {
 }
 .pair .gl {
   color: var(--muted);
+}
+/* the arrows point from one format to the other in the reading direction */
+html[dir='rtl'] .big-arrow,
+html[dir='rtl'] .pair .gl {
+  scale: -1 1;
 }
 .conv .what {
   flex: 1;
@@ -953,15 +964,15 @@ main .conv .what a:hover {
 }
 .tbl th,
 .tbl td {
-  text-align: left;
+  text-align: start;
   vertical-align: top;
-  padding: 16px 24px 16px 0;
+  padding: 16px 0;
+  padding-inline-end: 24px;
   border-top: 1px solid var(--line);
 }
 .tbl thead th {
   border-top: 0;
-  padding-top: 0;
-  padding-bottom: 8px;
+  padding-block: 0 8px;
   font-size: 14px;
   color: var(--muted);
   font-weight: 650;
@@ -981,7 +992,7 @@ main .tbl tbody th a {
 }
 .tbl th.app .tile {
   vertical-align: -8px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 .yes,
 .no,
@@ -1004,7 +1015,7 @@ main .tbl tbody th a {
   display: inline-block;
   width: 18px;
   height: 18px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   vertical-align: -3px;
   background: currentColor;
   -webkit-mask: var(--m) center / contain no-repeat;
@@ -1049,7 +1060,8 @@ main .tbl tbody th a {
 .faq summary {
   list-style: none;
   position: relative;
-  padding: 16px 48px 16px 0;
+  padding: 16px 0;
+  padding-inline-end: 48px;
   font-weight: 650;
   font-size: 19px;
   line-height: 1.35;
@@ -1061,7 +1073,7 @@ main .tbl tbody th a {
 .faq summary::after {
   content: '';
   position: absolute;
-  right: 4px;
+  inset-inline-end: 4px;
   top: 50%;
   width: 16px;
   height: 2px;
@@ -1079,7 +1091,8 @@ main .tbl tbody th a {
   color: var(--k-ink);
 }
 .faq .a {
-  padding: 0 48px 24px 0;
+  padding: 0 0 24px;
+  padding-inline-end: 48px;
   color: var(--muted);
   max-width: 46em;
 }
@@ -1225,19 +1238,6 @@ main .endcta .btn:hover {
   display: block;
   margin-bottom: 8px;
   color: var(--k-ink);
-}
-/* a chip without a page yet */
-.chips span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px 12px 4px 8px;
 }
 /* the why of a conversion: the larger reading size of the samples' two columns */
 .sec-b .wide {
@@ -1409,7 +1409,7 @@ main .cgroup > summary h2 {
   margin: 24px 0 0;
 }
 .spellings code + code {
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 /* an index tile without a page yet */
 .rel .nolink {
@@ -1476,12 +1476,12 @@ main .cgroup > summary h2 {
   .fan span {
     width: 64px;
     height: 64px;
-    margin-left: -32px;
+    left: calc(50% - 32px);
   }
   .fan .tile {
     width: 96px;
     height: 96px;
-    margin-left: -48px;
+    left: calc(50% - 48px);
   }
   .pile {
     width: 160px;
@@ -1529,7 +1529,7 @@ main .cgroup > summary h2 {
     font-size: 17px;
   }
   .faq .a {
-    padding-right: 0;
+    padding-inline-end: 0;
   }
 }
 /* touch: links that stand alone are 44 px tall */

@@ -1,0 +1,114 @@
+{
+  "title": "Diseño gratis de carteles, publicaciones y folletos | GladOffice",
+  "description": "Diseña publicaciones, folletos, carteles, currículums e invitaciones con plantillas en tu navegador. Exporta PNG, JPG, PDF, SVG o vídeo. Sin cuenta.",
+  "h1": "Diseña publicaciones, carteles y folletos en tu navegador",
+  "lead": "Empieza con una plantilla o una página en blanco, coloca texto, imágenes, formas y gráficos y exporta una imagen, un PDF, un SVG o un vídeo.",
+  "fan": [
+    "svg",
+    "png",
+    "glad",
+    "jpg",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exporta",
+      "text": "PNG, JPG, PDF, SVG, HTML, vídeo (MP4 o WebM), GIF animado, PowerPoint (`.pptx`) y Word (`.docx`), desde Archivo › Exportar diseño o el botón **Exportar**"
+    },
+    {
+      "label": "Tamaño de imagen",
+      "text": "1x, 2x o 3x el tamaño de la página; PNG puede tener fondo transparente"
+    },
+    {
+      "label": "Plantillas",
+      "text": "Plantillas listas para publicaciones, historias, folletos, carteles, currículums, logotipos, invitaciones, tarjetas y más; la tarjeta Diseño de Inicio indica cuántas hay"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "layout-template",
+      "title": "Plantillas en todos los idiomas",
+      "text": "Busca plantillas por tema, ocasión o estilo en cualquiera de los 21 idiomas de la interfaz. Al aplicar una plantilla a un diseño se conservan tu texto y tus imágenes."
+    },
+    {
+      "glyph": "scaling",
+      "title": "Cambia a cualquier tamaño",
+      "text": "Archivo › Cambiar tamaño del diseño convierte una página a otro tamaño, por ejemplo de publicación cuadrada a historia."
+    },
+    {
+      "glyph": "table",
+      "title": "Crea en lote desde una hoja de cálculo",
+      "text": "Escribe campos como `{{Name}}` en la página, pega o carga un CSV y obtén una página rellenada por fila, hasta 500 filas. Útil para identificaciones, certificados y tarjetas."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Quita el fondo de una imagen",
+      "text": "**Quitar fondo**, en la barra de herramientas de una imagen o en su menú contextual, recorta el sujeto de una foto en tu dispositivo."
+    },
+    {
+      "glyph": "images",
+      "title": "Biblioteca de imágenes, iconos y códigos QR",
+      "text": "Sustituye una imagen desde la biblioteca integrada, añade iconos o un código QR para un enlace o texto."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Gráficos y tablas",
+      "text": "Inserta gráficos y tablas y cambia los números de un gráfico con **Editar datos**."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animación y vídeo",
+      "text": "Anima elementos y exporta el diseño como vídeo MP4 o WebM o GIF animado, a 720p, 1080p o al tamaño de la página."
+    },
+    {
+      "glyph": "pen-tool",
+      "title": "Dibuja y edita formas",
+      "text": "Dibuja con lápiz o resaltador y cambia rellenos, contornos, sombras, degradados y texturas."
+    },
+    {
+      "glyph": "layers",
+      "title": "Capas y grupos",
+      "text": "El panel Capas enumera todos los elementos. Agrupa, desagrupa y selecciona dentro de los grupos."
+    },
+    {
+      "glyph": "file-code",
+      "title": "Exportación SVG editable",
+      "text": "La exportación SVG escribe las formas como trazados y el texto como texto real."
+    },
+    {
+      "glyph": "type",
+      "title": "Fuentes en cualquier ordenador",
+      "text": "La lista incluye las fuentes de GladOffice, servidas desde nuestro propio sitio, y las de tu dispositivo. Las plantillas solo usan fuentes de GladOffice, por lo que un diseño se ve igual en cualquier ordenador."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Guardar y exportar",
+      "paragraphs": [
+        "Cada página se convierte en una página PDF, a 144 píxeles por pulgada. El texto es real y seleccionable, con su propia fuente si se puede incrustar; de lo contrario, forma parte de la imagen de la página y un aviso indica la fuente. Los enlaces siguen siendo pulsables.",
+        "Las exportaciones HTML y SVG incrustan los archivos de fuente necesarios."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo usar las plantillas para trabajos comerciales?",
+      "a": "Sí. Los trabajos hechos con plantillas, imágenes e iconos de GladOffice no requieren atribución, incluido el uso comercial."
+    },
+    {
+      "q": "¿Puedo copiar un diseño como imagen?",
+      "a": "Sí. El cuadro Exportar tiene **Copiar esta página como imagen** para PNG y JPG, para que puedas pegar la página en otra aplicación."
+    },
+    {
+      "q": "¿Puedo exportar todas las páginas a la vez?",
+      "a": "Sí. Elige **Todas** en Páginas. Un PDF contiene todas las páginas; PNG y JPG se entregan en un ZIP de imágenes numeradas, y SVG en un ZIP de páginas."
+    }
+  ],
+  "related": [
+    "apps/site",
+    "apps/slides",
+    "apps/image",
+    "apps/svg",
+    "apps/movie"
+  ]
+}

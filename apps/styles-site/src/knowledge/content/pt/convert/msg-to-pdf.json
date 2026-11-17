@@ -1,0 +1,60 @@
+{
+  "title": "Converta Outlook MSG em PDF grátis, sem Outlook | GladOffice",
+  "description": "Salve MSG do Outlook como PDF sem instalar Outlook: assunto, cabeçalhos, nomes dos anexos e texto em páginas A4. Grátis, sem envio nem conta.",
+  "h1": "Converta MSG em PDF",
+  "lead": "Crie um PDF de uma mensagem Outlook em um computador sem Outlook. O GladOffice lê o `.msg` e grava o PDF.",
+  "app": "email",
+  "why": {
+    "h2": "Por que converter MSG em PDF",
+    "text": "Um MSG só abre no Outlook e em poucos outros programas. Um PDF da mensagem abre em qualquer dispositivo e é fácil de anexar a um relatório ou arquivo de caso."
+  },
+  "steps": [
+    {
+      "title": "Abra seu MSG",
+      "text": "Pressione **Abrir E-mail** nesta página e escolha o arquivo `.msg` que arrastou do Outlook ou recebeu como anexo."
+    },
+    {
+      "title": "Confira o corpo",
+      "text": "Verifique se o texto da mensagem aparece. Uma mensagem armazenada apenas como RTF comprimido não tem texto para colocar no PDF."
+    },
+    {
+      "title": "Salve como PDF",
+      "text": "Escolha Arquivo › Salvar Como…, selecione **Documento PDF (.pdf)** e escolha onde salvar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "O assunto, remetente e destinatários Para e Cc com seus nomes e endereços."
+    },
+    {
+      "text": "O horário de envio da mensagem, escrito no seu idioma."
+    },
+    {
+      "text": "Os nomes dos anexos, incluindo e-mails anexados à mensagem."
+    },
+    {
+      "text": "O corpo de texto simples armazenado pelo Outlook ou, quando não há um, o texto do corpo HTML, como texto pesquisável."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Só o texto é gravado: a formatação do Outlook, imagens e logotipos da assinatura não entram no PDF."
+    },
+    {
+      "text": "Anexos são listados pelo nome, mas não incorporados. Salve-os com o botão **Salvar** ao lado de cada um."
+    },
+    {
+      "text": "Destinatários Cco não são mostrados."
+    },
+    {
+      "text": "As páginas são A4."
+    }
+  ],
+  "related": [
+    "convert/msg-to-eml",
+    "convert/eml-to-pdf",
+    "formats/msg",
+    "formats/pdf",
+    "apps/email"
+  ]
+}

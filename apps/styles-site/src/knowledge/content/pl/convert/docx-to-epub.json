@@ -1,0 +1,82 @@
+{
+  "title": "Word DOCX na EPUB za darmo, utwórz e-book | GladOffice",
+  "description": "Zamień dokument Word na e-book EPUB z rozdziałami, spisem treści i okładką w przeglądarce. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja DOCX na EPUB",
+  "lead": "Utwórz e-book z rękopisu Word. Każdy Nagłówek 1 rozpoczyna rozdział, a spis treści powstaje z nagłówków.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować DOCX na EPUB",
+    "text": "EPUB to otwarty format e-booków czytany przez Apple Books, Kobo, Google Play Books, aplikacje biblioteczne i wiele czytników. W odróżnieniu od PDF tekst dopasowuje się do telefonu lub małego ekranu e-ink, a czytelnik zmienia wielkość czcionki."
+  },
+  "steps": [
+    {
+      "title": "Otwórz DOCX",
+      "text": "Naciśnij **Otwórz Dokument** na tej stronie i otwórz `.docx` przez Plik › Otwórz… lub upuść na okno."
+    },
+    {
+      "title": "Oznacz rozdziały",
+      "text": "Nadaj tytułom rozdziałów styl Nagłówek 1, a sekcjom w rozdziałach Nagłówek 2. Umieść okładkę na samym początku, przed tekstem."
+    },
+    {
+      "title": "Wyeksportuj EPUB",
+      "text": "Wybierz Plik › Eksportuj › **EPUB (.epub)** i miejsce zapisu."
+    },
+    {
+      "title": "Sprawdź w czytniku",
+      "text": "Otwórz `.epub` w aplikacji [E-book](apps/ebook) GladOffice lub na czytniku, aby sprawdzić rozdziały i spis treści."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rozdział dla każdego Nagłówka 1, każdy w osobnym pliku."
+    },
+    {
+      "text": "Spis treści z Nagłówkami 1 i 2."
+    },
+    {
+      "text": "Pierwszy obraz jako okładka, jeśli jest przed tekstem."
+    },
+    {
+      "text": "Akapity, listy, tabele, wyróżnienia, obrazy i linki internetowe."
+    },
+    {
+      "text": "Język książki wykryty z tekstu; tytułem jest nazwa pliku."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Strony, nagłówki, stopki i numery stron nie istnieją w książce o płynnym układzie; strony układa czytnik."
+    },
+    {
+      "text": "Autor nie jest wypełniany; dodaj go w edytorze e-booków, jeśli sklep tego wymaga."
+    },
+    {
+      "text": "Linki do innych plików na komputerze są usuwane; pozostają internetowe, e-mailowe i wewnątrz książki."
+    },
+    {
+      "text": "Bez Nagłówka 1 cały dokument staje się jednym rozdziałem."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Zawartość EPUB",
+      "paragraphs": [
+        "Plik to EPUB 3 z `toc.ncx` EPUB 2, aby starsze czytniki też znalazły spis treści. Zawiera najpierw wpis `mimetype`, potem okładkę, stronę spisu treści i plik na rozdział.",
+        "Dla Kindle otwórz EPUB w aplikacji [E-book](apps/ebook) i zapisz jako AZW3; Kindle nie czyta EPUB skopiowanego kablem."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Czy EPUB przejdzie kontrole sklepów?",
+      "a": "Moduł zapisu przestrzega struktury EPUB: wpis `mimetype`, kontener, metadane pakietu, zgodne manifest i spine oraz nawigacja. Sklepy mogą wymagać więcej, np. autora."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/md-to-docx",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

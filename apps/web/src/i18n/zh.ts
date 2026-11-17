@@ -72,7 +72,7 @@ export default {
   label_font: '字体',
   label_email: '电子邮件',
   label_calendar: '日历和联系人',
-  label_notebook: 'Notebook',
+  label_notebook: '笔记本',
   label_video: '视频',
   label_model: '3D模型',
   label_hex: '十六进制',

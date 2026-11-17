@@ -1,0 +1,83 @@
+{
+  "title": "Ubah Markdown ke EPUB gratis tanpa Pandoc | GladOffice",
+  "description": "Jadikan Markdown buku EPUB dengan bab dan daftar isi. Gratis, di browser, tanpa Pandoc, unggahan, atau akun.",
+  "h1": "Ubah Markdown ke EPUB",
+  "lead": "Jadikan catatan, panduan, atau cerita yang ditulis dalam Markdown sebagai buku elektronik. Setiap judul tingkat atas memulai bab, dan judul bagian menjadi daftar isi.",
+  "app": "text",
+  "why": {
+    "h2": "Mengapa membuat EPUB dari Markdown",
+    "text": "EPUB mengalir ulang agar muat di layar apa pun dan terbuka di perangkat serta aplikasi pembaca buku, yang menyimpan posisi baca dan memungkinkan perubahan ukuran teks. Markdown cocok sebagai sumber karena judul bagiannya sudah menjelaskan struktur buku."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas Markdown Anda",
+      "text": "Tekan **Buka Kode & Teks** di halaman ini, lalu buka `.md` melalui File › Buka…, atau jatuhkan ke jendela."
+    },
+    {
+      "title": "Periksa judul bagian",
+      "text": "Pakai tombol Kerangka untuk melihat judul bagian. Setiap judul `#` memulai bab baru."
+    },
+    {
+      "title": "Ekspor sebagai EPUB",
+      "text": "Pilih File › Ekspor sebagai EPUB."
+    },
+    {
+      "title": "Pilih lokasi penyimpanan",
+      "text": "Buku diberi nama sesuai berkas Markdown. Berkas `.md` tetap terbuka tanpa perubahan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bab: setiap Judul 1 memulai satu bab. Teks sebelum Judul 1 pertama menjadi bab tersendiri."
+    },
+    {
+      "text": "Daftar isi dengan Judul 1 dan Judul 2."
+    },
+    {
+      "text": "Paragraf, penekanan, daftar, kutipan, tabel, dan blok kode sebagai teks buku."
+    },
+    {
+      "text": "Sampul, jika berkas dimulai dengan gambar sebelum teks apa pun."
+    },
+    {
+      "text": "Tautan ke halaman web dan alamat surel."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Hanya gambar yang disimpan di dalam Markdown sebagai alamat `data:` yang masuk ke buku. Gambar tertaut melalui jalur berkas atau alamat web menjadi teks alternatifnya."
+    },
+    {
+      "text": "Judulnya adalah nama berkas. Penulis tidak diatur."
+    },
+    {
+      "text": "Bahasa buku diatur sesuai bahasa antarmuka GladOffice Anda."
+    },
+    {
+      "text": "Tautan ke berkas lain kehilangan alamatnya. Skrip, formulir, video dan audio tertanam, serta elemen gaya dihapus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Isi EPUB",
+      "paragraphs": [
+        "Berkas adalah buku EPUB 3 yang juga memuat daftar isi EPUB 2, sehingga pembaca lama juga mencantumkan babnya. Setiap bab berupa halaman terpisah di dalam buku.",
+        "Untuk membacanya di Kindle, buka EPUB di [aplikasi E-book](apps/ebook) dan simpan sebagai AZW3."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mengapa Ekspor sebagai EPUB tidak ada di menu File?",
+      "a": "Pilihan hanya muncul untuk berkas Markdown (`.md` atau `.markdown`). Untuk `.txt` yang ditulis dalam Markdown, pakai File › Simpan Sebagai… dengan nama `.md` dahulu."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/md-to-html",
+    "convert/epub-to-pdf",
+    "formats/epub",
+    "formats/md",
+    "apps/ebook"
+  ]
+}

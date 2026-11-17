@@ -1,0 +1,72 @@
+{
+  "title": "VTT-Untertitel kostenlos in SRT umwandeln | GladOffice",
+  "description": "Wandeln Sie WebVTT (.vtt) in SubRip (.srt) für Videoeditoren, Medienplayer und Fernseher um. Kostenlos im Browser, ohne Upload. Was entfällt und warum.",
+  "h1": "VTT in SRT umwandeln",
+  "lead": "Wandeln Sie WebVTT-Untertitel, etwa aus einem Webvideo oder einer Aufnahme, in eine SRT-Datei um, die Videoeditoren, Medienplayer und Fernseher lesen. Die Untertitel behalten ihre Zeiten und ihren Text.",
+  "app": "text",
+  "why": {
+    "h2": "Warum VTT in SRT umwandeln?",
+    "text": "WebVTT ist das Untertitelformat des Webs, doch viele Videoeditoren, Desktop-Player, Fernseher und Uploadformulare erwarten SubRip-Dateien mit `.srt`. SRT ist das einfachere der beiden Formate und wird fast überall gelesen."
+  },
+  "steps": [
+    {
+      "title": "Ihre VTT-Datei öffnen",
+      "text": "Drücken Sie auf dieser Seite **Code & Text öffnen**, wählen Sie Datei › Öffnen… und die `.vtt`-Datei, oder ziehen Sie sie in das Fenster."
+    },
+    {
+      "title": "Als SRT speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und dann **SubRip-Untertitel (.srt)** in der Liste Dateityp."
+    },
+    {
+      "title": "Den Speicherort wählen",
+      "text": "Die SRT wird als neue Datei geschrieben; der Tab bleibt bei Ihrer VTT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeder Untertitel mit seiner Start- und Endzeit."
+    },
+    {
+      "text": "Der Text einschließlich der Zeilenumbrüche innerhalb eines Untertitels."
+    },
+    {
+      "text": "Kursiv, fett und unterstrichen: `<i>`, `<b>` und `<u>`."
+    },
+    {
+      "text": "`&amp;`, `&lt;`, `&gt;` und `&nbsp;`, als die Zeichen geschrieben, für die sie stehen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Untertitel werden der Reihe nach mit 1, 2, 3 nummeriert. Kennungen aus der VTT-Datei werden durch diese Zahlen ersetzt."
+    },
+    {
+      "text": "Zeitangaben enthalten immer Stunden und verwenden vor den Millisekunden ein Komma: Aus `01:02.000` wird `00:01:02,000`."
+    },
+    {
+      "text": "Untertiteleinstellungen wie `align:start` und `line:0` entfallen, sodass jeder Untertitel an der Standardposition des Players erscheint."
+    },
+    {
+      "text": "Sprecher-Tags wie `<v Ann>` werden samt dem Sprechernamen entfernt. Klassen- und Karaoke-Zeitmarkierungs-Tags entfallen ebenfalls."
+    },
+    {
+      "text": "Der Header `WEBVTT` sowie die Blöcke `NOTE`, `STYLE` und `REGION` entfallen."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Gestaltung, die SRT nicht speichern kann",
+      "paragraphs": [
+        "WebVTT kann einen Untertitel positionieren, über CSS einfärben und den Sprecher benennen. SRT kann das nicht; die umgewandelte Datei behält deshalb nur Wörter, Zeitangaben und grundlegende Hervorhebungen. Wenn der Sprecher wichtig ist, fügen Sie seinen Namen vor dem Umwandeln zum Text hinzu, etwa `ANN: Hello`."
+      ]
+    }
+  ],
+  "related": [
+    "convert/srt-to-vtt",
+    "formats/vtt",
+    "formats/srt",
+    "formats/webm",
+    "apps/video",
+    "apps/text"
+  ]
+}

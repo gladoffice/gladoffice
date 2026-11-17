@@ -1,0 +1,64 @@
+{
+  "title": "Convertir MOBI a AZW3 para Kindle gratis | GladOffice",
+  "description": "Convierte libros MOBI antiguos a AZW3, el formato Kindle más reciente, en tu navegador. Conserva capítulos, índice y portada. Gratis y sin cuenta.",
+  "h1": "Convertir MOBI a AZW3",
+  "lead": "Convierte un libro MOBI antiguo a AZW3, el formato Kindle más reciente, y cópialo al Kindle por cable.",
+  "app": "ebook",
+  "why": {
+    "h2": "Por qué convertir MOBI a AZW3",
+    "text": "MOBI es el antiguo formato Kindle con HTML sencillo. AZW3 (KF8) es el formato usado por Kindle desde 2011 y admite más estilos."
+  },
+  "steps": [
+    {
+      "title": "Elige tu MOBI",
+      "text": "Pulsa **Abrir Libro electrónico** en esta página y selecciona el archivo `.mobi`, o suéltalo en la ventana de GladOffice."
+    },
+    {
+      "title": "Guarda como AZW3",
+      "text": "Elige Archivo › Guardar como… y selecciona **Libro electrónico Kindle (.azw3)**."
+    },
+    {
+      "title": "Cópialo al Kindle",
+      "text": "Conecta el Kindle al ordenador por USB y copia el `.azw3` en él."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Los capítulos, texto e imágenes."
+    },
+    {
+      "text": "El índice y los enlaces entre capítulos."
+    },
+    {
+      "text": "Portada, título, autores, editorial, descripción, fecha e idioma."
+    }
+  ],
+  "changes": [
+    {
+      "text": "El libro se reconstruye con la estructura KF8: capítulos como partes separadas con índices y texto en registros comprimidos de 4096 bytes."
+    },
+    {
+      "text": "Si el MOBI ya contiene una parte KF8, se convierte esa parte."
+    },
+    {
+      "text": "Las imágenes distintas de JPEG, PNG, GIF y SVG, como BMP, se redibujan como PNG."
+    },
+    {
+      "text": "Las cabeceras identifican el archivo como libro, con tipo de documento `EBOK`."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo convertir un MOBI con DRM?",
+      "a": "No. Un MOBI cuyo tipo de cifrado no sea 0 se rechaza al abrirlo, y GladOffice no elimina DRM."
+    }
+  ],
+  "related": [
+    "convert/epub-to-azw3",
+    "convert/mobi-to-epub",
+    "convert/azw3-to-epub",
+    "convert/cbz-to-azw3",
+    "formats/mobi",
+    "formats/azw3"
+  ]
+}

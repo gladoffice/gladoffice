@@ -1,0 +1,62 @@
+{
+  "title": "XLSX ke ODS OpenDocument percuma, tanpa muat naik | GladOffice",
+  "description": "Simpan Excel sebagai hamparan OpenDocument .ods untuk LibreOffice atau keperluan ODF. Berjalan dalam pelayar melalui LibreOffice, tanpa muat naik.",
+  "h1": "Tukar XLSX kepada ODS",
+  "lead": "Simpan buku kerja Excel dalam format terbuka OpenDocument. LibreOffice yang dibina untuk web menulis fail `.ods`.",
+  "app": "sheet",
+  "why": {
+    "h2": "Mengapa tukar XLSX kepada ODS",
+    "text": "ODS ialah format hamparan OpenDocument, standard ISO dan lalai LibreOffice Calc. Sesetengah kerajaan, sekolah dan tender awam memerlukan OpenDocument, dan pengguna LibreOffice mendapat hasil terbaik daripada formatnya sendiri."
+  },
+  "steps": [
+    {
+      "title": "Buka buku kerja anda",
+      "text": "Tekan **Buka Hamparan** pada halaman ini, kemudian pilih Fail › Buka… atau lepaskan fail `.xlsx` pada tetingkap."
+    },
+    {
+      "title": "Pilih ODS dalam Simpan Sebagai",
+      "text": "Pilih Fail › Simpan Sebagai…. Dalam senarai **Simpan sebagai jenis**, pilih Hamparan OpenDocument (.ods). Dialog menyatakan penukar dokumen menulis format ini."
+    },
+    {
+      "title": "Simpan fail",
+      "text": "Pilih tempat simpanan. Pada kali pertama, penukar dimuat turun (kira-kira 35 MB). Tab kemudian menggunakan `.ods`, dan Simpan terus menulis `.ods`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap helaian, nilai dan formulanya."
+    },
+    {
+      "text": "Pemformatan sel, diterjemahkan oleh LibreOffice kepada formatnya sendiri."
+    },
+    {
+      "text": "Fail `.xlsx` asal, yang dibiarkan seperti sediakala."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sesetengah pemformatan mungkin berubah: dialog Simpan Sebagai memaklumkannya untuk setiap format yang ditulis penukar."
+    },
+    {
+      "text": "Ciri Excel yang tiada dalam LibreOffice, seperti sesetengah fungsi baharu, mungkin tidak dikekalkan."
+    },
+    {
+      "text": "Penukar belum menyenaraikan apa yang tidak dapat dibawa."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apabila ODS tiada dalam senarai",
+      "paragraphs": [
+        "Aplikasi menyenaraikan `.ods` hanya apabila penukar boleh menulisnya pada halaman ini; ia menyemak ketika buku kerja dibuka. Halaman yang disediakan tanpa penukar, atau pelayar yang tidak boleh menjalankannya, menunjukkan `.xlsx` sahaja."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ods-to-xlsx",
+    "convert/xlsx-to-xls",
+    "convert/xlsx-to-pdf",
+    "formats/ods",
+    "formats/xlsx"
+  ]
+}

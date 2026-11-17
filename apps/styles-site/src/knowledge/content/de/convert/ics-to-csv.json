@@ -1,0 +1,72 @@
+{
+  "title": "ICS kostenlos in CSV umwandeln, eine Zeile je Termin | GladOffice",
+  "description": "Exportieren Sie ICS-Termine in CSV: Titel, Beginn, Ende, ganztägig, Ort, Beschreibung und Wiederholung. Kostenlos im Browser, ohne Upload.",
+  "h1": "ICS in CSV umwandeln",
+  "lead": "Wandeln Sie eine Kalenderdatei in eine Tabelle mit einer Zeile pro Termin für Tabellenkalkulationen oder Skripte um.",
+  "app": "calendar",
+  "why": {
+    "h2": "Warum ICS in CSV umwandeln",
+    "text": "ICS ist für Kalenderprogramme gedacht, nicht zum Stundenzählen, Auflisten von Saisonterminen oder Drucken eines Zeitplans. CSV öffnet sich in jeder Tabellenkalkulation und lässt sich leicht filtern und sortieren."
+  },
+  "steps": [
+    {
+      "title": "ICS öffnen",
+      "text": "Klicken Sie hier auf **Kalender & Kontakte öffnen** und wählen Sie die `.ics`-Datei. Prüfen Sie Termine in der Listen- oder Monatsansicht."
+    },
+    {
+      "title": "Als CSV speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, **CSV, durch Trennzeichen getrennte Werte (.csv)** und den Speicherort."
+    },
+    {
+      "title": "CSV öffnen",
+      "text": "Öffnen Sie die Datei in der [Tabelle](apps/sheet) oder einem anderen Tabellenprogramm."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Eine Zeile pro Termin mit den Spalten Titel, Beginn, Ende, Ganztägig, Ort, Beschreibung und Wiederholung; die Kopfzeile ist in Ihrer Oberflächensprache."
+    },
+    {
+      "text": "Beginn und Ende als `YYYY-MM-DD HH:mm` in Ihrer Zeitzone."
+    },
+    {
+      "text": "Ganztägige Termine als Datum, mit dem letzten betroffenen Tag als Ende."
+    },
+    {
+      "text": "Die Wiederholungsregel in Worten, etwa „Jeden Tag, 5-mal“."
+    },
+    {
+      "text": "Kommas, Anführungszeichen und Zeilenumbrüche in Beschreibungen gemäß RFC 4180 in Anführungszeichen. UTF-8 mit Byte-Reihenfolge-Markierung sorgt für korrekt gelesene Akzente in Tabellenprogrammen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ein wiederkehrender Termin ist eine Zeile; einzelne Termine werden nicht separat aufgelistet."
+    },
+    {
+      "text": "Ein verschobenes Vorkommen erhält eine eigene Zeile."
+    },
+    {
+      "text": "Organisator, Teilnehmer, Erinnerungen und der ursprüngliche Zeitzonenname werden nicht exportiert."
+    },
+    {
+      "text": "Aufgaben und Journaleinträge werden übersprungen; bei stündlichen oder minütlichen Regeln bleibt Wiederholung leer."
+    },
+    {
+      "text": "Ein Wert, den eine Tabellenkalkulation als Formel ausführen würde, wird als Text mit vorangestelltem Apostroph geschrieben."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich dieses CSV in Google Calendar oder Outlook importieren?",
+      "a": "Die Spalten entsprechen nicht deren Importformat. Übertragen Sie Termine zwischen Kalenderprogrammen mit der ICS-Datei selbst, die sie alle lesen."
+    }
+  ],
+  "related": [
+    "convert/ics-to-xlsx",
+    "convert/vcf-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/ics",
+    "formats/csv"
+  ]
+}

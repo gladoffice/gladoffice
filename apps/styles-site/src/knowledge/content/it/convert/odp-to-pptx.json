@@ -1,0 +1,54 @@
+{
+  "title": "Converti ODP in PPTX, da LibreOffice a PowerPoint | GladOffice",
+  "description": "Converti presentazioni OpenDocument ODP in PowerPoint PPTX nel browser. Senza LibreOffice, PowerPoint, caricamenti o account. Passaggi e risposte.",
+  "h1": "Converti ODP in PPTX",
+  "lead": "Trasforma una presentazione LibreOffice Impress in un file PowerPoint. La conversione usa una copia incorporata del convertitore LibreOffice.",
+  "app": "slides",
+  "why": {
+    "h2": "Perché convertire ODP in PPTX",
+    "text": "Molti uffici e scuole lavorano in PowerPoint e alcuni strumenti online accettano solo PPTX. Impress salva ODP per impostazione predefinita, quindi una presentazione creata lì deve spesso diventare PPTX prima dell'invio."
+  },
+  "steps": [
+    {
+      "title": "Apri l'ODP",
+      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona il file. Il convertitore per ufficio lo trasforma in XML PowerPoint per l'editor; la prima volta viene scaricato, circa 35 MB."
+    },
+    {
+      "title": "Salva come PPTX",
+      "text": "Scegli File › Salva con nome e seleziona `.pptx` nell'elenco Tipo di file."
+    },
+    {
+      "title": "Scegli dove salvare",
+      "text": "La scheda ora modifica il PPTX; il `.odp` resta com'era."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ciò che l'importazione LibreOffice legge dall'ODP: il convertitore è LibreOffice compilato per il browser."
+    },
+    {
+      "text": "Le dimensioni delle diapositive, inclusi 4:3 e formati personalizzati."
+    },
+    {
+      "text": "Ogni diapositiva non modificata viene scritta come prodotta dal convertitore."
+    }
+  ],
+  "changes": [
+    {
+      "text": "ODP e PPTX descrivono le diapositive in modo diverso e il convertitore non segnala ancora ciò che non è stato trasferito."
+    },
+    {
+      "text": "I font non disponibili nell'app appaiono con un font simile nell'editor. Il PPTX continua a indicare il font originale."
+    },
+    {
+      "text": "Senza un convertitore capace di scrivere ODP sul dispositivo, l'ODP si apre direttamente come nuova copia `.pptx`."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-odp",
+    "convert/odp-to-pdf",
+    "convert/ppt-to-pptx",
+    "formats/odp",
+    "formats/pptx"
+  ]
+}

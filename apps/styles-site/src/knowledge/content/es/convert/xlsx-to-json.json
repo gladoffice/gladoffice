@@ -1,0 +1,78 @@
+{
+  "title": "Convertir Excel XLSX a JSON gratis en tu navegador | GladOffice",
+  "description": "Guarda Excel como matriz JSON de registros con claves de la primera fila. Resultados de fórmulas y números tipados, sin subidas ni cuenta. Pasos y límites.",
+  "h1": "Convertir XLSX a JSON",
+  "lead": "Convierte una hoja Excel en una matriz JSON con un objeto por fila, lista para una aplicación web o script.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir XLSX a JSON",
+    "text": "Las listas de Excel suelen acabar en código: productos, traducciones, datos de prueba o ajustes. Los programas leen JSON directamente, pero un `.xlsx` necesita una biblioteca de hojas de cálculo."
+  },
+  "steps": [
+    {
+      "title": "Abre tu libro",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el `.xlsx` en la ventana; después haz clic en la hoja deseada. JSON contiene una hoja, la activa."
+    },
+    {
+      "title": "Guarda como JSON",
+      "text": "Elige Archivo › Guardar como… y selecciona **JSON (.json)** en **Guardar como tipo**."
+    },
+    {
+      "title": "Confirma y guarda",
+      "text": "Si el libro tiene fórmulas, formato u otras hojas, aparece antes un cuadro: pulsa **Guardar como JSON**. Elige después dónde guardarlo. Se escribe un archivo JSON nuevo; la pestaña sigue en tu libro."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Un objeto por fila del intervalo usado, con claves tomadas del texto de la primera fila."
+    },
+    {
+      "text": "El resultado de cada fórmula, incluso si la hoja muestra fórmulas en lugar de resultados."
+    },
+    {
+      "text": "Números como números JSON y VERDADERO y FALSO como `true` y `false`."
+    },
+    {
+      "text": "Texto en cualquier idioma, escrito como UTF-8."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Solo se guarda la hoja activa. Se omiten formato, celdas combinadas, gráficos, imágenes y las propias fórmulas."
+    },
+    {
+      "text": "Los números se guardan como valores, no como se muestran: `95.5%` pasa a `0.955` y `1,200` a `1200`."
+    },
+    {
+      "text": "Una fecha es un número en una hoja de cálculo, así que se guarda como ese número: el recuento de días que usa Excel."
+    },
+    {
+      "text": "Las celdas vacías se omiten de su objeto y una fila vacía pasa a `{}`. Una cabecera vacía recibe la letra de columna y una repetida se numera (`Name 2`)."
+    },
+    {
+      "text": "No se guarda una hoja cuyo JSON superaría 64 millones de caracteres y la aplicación indica que es demasiado grande."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Por qué Guardar como JSON aún no está disponible en un libro grande?",
+      "a": "Un libro grande carga sus filas en segundo plano. Guardar como JSON espera a que se cargue entero y lo indica si lo intentas antes."
+    },
+    {
+      "q": "¿Puedo editar JSON como tabla y guardarlo de nuevo?",
+      "a": "Sí. Abre el `.json` con Archivo › Abrir con › Hoja de cálculo; se abre como hoja y Guardar vuelve a escribir JSON."
+    },
+    {
+      "q": "¿Qué significa el cuadro antes de guardar?",
+      "a": "Advierte que JSON solo conserva valores de la hoja actual. **Guardar como .xlsx** conserva el libro y **No volver a preguntar** desactiva el aviso."
+    }
+  ],
+  "related": [
+    "convert/json-to-xlsx",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-html",
+    "convert/csv-to-json",
+    "formats/xlsx",
+    "formats/json"
+  ]
+}

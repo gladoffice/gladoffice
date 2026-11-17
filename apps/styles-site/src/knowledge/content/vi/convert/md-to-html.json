@@ -1,0 +1,79 @@
+{
+  "title": "Đổi Markdown sang HTML miễn phí, không tải lên | GladOffice",
+  "description": "Chuyển Markdown thành trang HTML độc lập đơn giản có tiêu đề, danh sách, bảng và liên kết. Miễn phí trong trình duyệt, không tải lên hay tài khoản.",
+  "h1": "Đổi Markdown sang HTML",
+  "lead": "Chuyển `.md` thành HTML mở trong mọi trình duyệt hoặc dán vào trang web. Trang có cấu trúc gọn, không định kiểu.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi Markdown sang HTML",
+    "text": "Markdown dễ viết nhưng trình duyệt, công cụ email và phần lớn hệ thống nội dung nhận HTML. Chuyển đổi giữ tiêu đề, danh sách, liên kết, bảng thành phần tử HTML."
+  },
+  "steps": [
+    {
+      "title": "Mở Markdown",
+      "text": "Thả `.md` vào cửa sổ GladOffice hoặc chọn Tệp › Mở…. Tệp mở trong Mã và văn bản, hiển thị nguồn."
+    },
+    {
+      "title": "Chuyển sang ứng dụng Tài liệu",
+      "text": "Bấm **Chỉnh sửa dưới dạng tài liệu** ở dải trên văn bản. Tệp mở lại trong ứng dụng Tài liệu."
+    },
+    {
+      "title": "Lưu dưới dạng trang web",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Trang web (.html)** trong Loại tệp. Danh sách cảnh báo định dạng chỉ giữ chữ và cấu trúc cơ bản."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "HTML ghi thành tệp mới; thẻ vẫn ở Markdown."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tiêu đề, đoạn, chữ đậm, nghiêng và mã nội dòng."
+    },
+    {
+      "text": "Danh sách dấu đầu dòng, đánh số và công việc."
+    },
+    {
+      "text": "Bảng, trích dẫn và khối mã."
+    },
+    {
+      "text": "Liên kết cùng địa chỉ."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang không có biểu định kiểu. Nó dùng phông mặc định trình duyệt, sẵn để bạn thêm CSS."
+    },
+    {
+      "text": "Tiêu đề trang là tên tệp bỏ `.md`."
+    },
+    {
+      "text": "Siêu dữ liệu đầu tệp (khối giữa dòng `---`) không được ghi."
+    },
+    {
+      "text": "Nội dung ứng dụng Tài liệu không giữ được trong HTML bị bỏ hoặc rút thành chữ, được liệt kê sau khi lưu."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cách khác để chia sẻ Markdown",
+      "paragraphs": [
+        "Muốn giữ hình thức xem trước, in PDF: trong Mã và văn bản chọn Tệp › In. Muốn Word, dùng Tệp › Xuất sang Word ([Markdown sang DOCX](convert/md-to-docx)). Muốn sách, dùng Tệp › Xuất sang EPUB ([Markdown sang EPUB](convert/md-to-epub))."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao chuyển sang ứng dụng Tài liệu?",
+      "a": "Mã và văn bản sửa nguồn Markdown, không ghi HTML từ đó. Tài liệu đọc Markdown thành tài liệu rồi lưu định dạng khác, trong đó có HTML."
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}

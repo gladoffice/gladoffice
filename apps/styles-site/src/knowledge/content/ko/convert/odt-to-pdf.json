@@ -1,0 +1,74 @@
+{
+  "title": "ODT를 PDF로 무료 변환, OpenDocument에서 PDF로 | GladOffice",
+  "description": "LibreOffice를 설치하지 않고 브라우저에서 LibreOffice나 OpenOffice .odt 문서로 PDF를 만드세요. 텍스트 선택이 가능하며 업로드 없이 무료입니다.",
+  "h1": "ODT를 PDF로 변환",
+  "lead": "LibreOffice가 없는 컴퓨터에서 OpenDocument 텍스트 파일을 PDF로 바꾸세요.",
+  "app": "doc",
+  "why": {
+    "h2": "ODT를 PDF로 변환하는 이유",
+    "text": "모두가 ODT를 여는 프로그램을 갖고 있지는 않으며 Word에서는 모양이 다를 수 있습니다. PDF는 모든 독자에게 같은 페이지를 표시하며 대부분의 양식, 포털, 인쇄 서비스가 받습니다."
+  },
+  "steps": [
+    {
+      "title": ".odt 파일 열기",
+      "text": "이 페이지에서 **문서 열기**를 누른 뒤 파일 › 열기…를 선택하거나 `.odt` 파일을 창에 놓으세요. WebAssembly용 LibreOffice인 문서 변환기가 읽으며 처음에는 약 35 MB를 다운로드합니다."
+    },
+    {
+      "title": "PDF 내보내기",
+      "text": "파일 › PDF 내보내기를 선택하고 저장 위치를 고르세요. PDF에는 보기 › 페이지 미리 보기에 표시된 페이지가 담깁니다."
+    }
+  ],
+  "kept": [
+    {
+      "text": "하나의 파일 안에 각 구역의 용지 크기와 방향."
+    },
+    {
+      "text": "첫 페이지와 짝수 페이지에 다른 설정이 있는 경우를 포함한 페이지 번호, 머리글, 바닥글."
+    },
+    {
+      "text": "표, 이미지, 도형, 워터마크, 페이지 색상."
+    },
+    {
+      "text": "선택·검색 가능한 텍스트와 클릭 가능한 웹 링크."
+    }
+  ],
+  "changes": [
+    {
+      "text": "LibreOffice가 아니라 문서 앱이 페이지를 배치하므로 LibreOffice Writer와 줄바꿈이나 페이지 나누기 위치가 다를 수 있습니다."
+    },
+    {
+      "text": "Word에 대응하는 기능이 없는 ODF 기능은 ODT를 읽을 때 단순화될 수 있습니다."
+    },
+    {
+      "text": "기기에 없는 글꼴은 비슷한 글꼴로 그리며 내보내기 후 알림에 이름을 표시합니다."
+    },
+    {
+      "text": "제목에서 PDF 책갈피를 만들지 않습니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "LibreOffice 문서의 글꼴",
+      "paragraphs": [
+        "LibreOffice 문서는 Liberation Sans, Liberation Serif, Carlito를 자주 사용합니다. GladOffice는 이 글꼴을 제공하고 PDF에 포함하므로 해당 문서의 텍스트 너비를 유지합니다."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "내보내기 전에 문서를 편집할 수 있나요?",
+      "a": "예. ODT는 편집 가능한 문서로 열립니다. 저장하면 변경 사항을 ODT에 다시 쓰며 PDF 내보내기는 현재 보이는 내용을 사용합니다."
+    },
+    {
+      "q": "여러 ODT 파일을 하나의 PDF로 결합할 수 있나요?",
+      "a": "예. [PDF 앱](apps/pdf)에서 홈 › 파일 결합을 선택하고 ODT 파일을 추가하세요. DOCX, DOC, RTF도 받습니다."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/odt-to-docx",
+    "formats/odt"
+  ]
+}

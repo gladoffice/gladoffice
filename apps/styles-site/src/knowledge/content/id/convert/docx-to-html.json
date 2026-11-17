@@ -1,0 +1,74 @@
+{
+  "title": "Word DOCX ke HTML gratis, satu berkas atau situs | GladOffice",
+  "description": "Jadikan dokumen Word halaman web seperti aslinya, dengan font dan gambar dalam satu berkas HTML atau folder situs. Tanpa unggahan.",
+  "h1": "Ubah DOCX ke HTML",
+  "lead": "Terbitkan dokumen Word sebagai halaman web. Aplikasi Dokumen menulis satu berkas HTML dengan gambar dan font di dalamnya, atau folder yang siap untuk situs.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah DOCX ke HTML",
+    "text": "Halaman web terbuka di browser apa pun pada perangkat apa pun tanpa unduhan atau program perkantoran. Panduan, kebijakan, buletin, dan laporan sering ditulis di Word lalu diterbitkan di situs atau intranet."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas Word",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu pilih File › Buka…, atau jatuhkan berkas `.docx` ke jendela."
+    },
+    {
+      "title": "Pilih ekspor HTML",
+      "text": "Pilih File › Ekspor › **HTML (satu berkas)** untuk satu berkas `.html`, atau **HTML (folder situs .zip)** untuk ZIP dengan `index.html`, lembar gaya, gambar, dan font dalam folder."
+    },
+    {
+      "title": "Simpan berkas",
+      "text": "Pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tampilan teks: font, ukuran, warna, spasi, dan perataan ditulis ke halaman sebagai gaya, sehingga tidak memerlukan berkas lain."
+    },
+    {
+      "text": "Gambar, di dalam berkas HTML sebagai data, atau sebagai berkas dalam folder `assets`."
+    },
+    {
+      "text": "Font yang dipakai untuk menggambar dokumen, ditanam di halaman atau dalam folder `fonts`, sehingga halaman terlihat sama di komputer yang tidak memilikinya."
+    },
+    {
+      "text": "Judul bagian, daftar, tabel, dan tautan."
+    },
+    {
+      "text": "Bahasa teks dalam `<html lang>`, serta arah kanan ke kiri untuk bahasa Arab atau Ibrani."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman berupa satu kolom panjang tanpa pemisah halaman, dan header serta footer tidak disertakan."
+    },
+    {
+      "text": "Penghapusan terlacak tidak disertakan dan komentar tidak ditampilkan."
+    },
+    {
+      "text": "Font tertanam membuat berkas lebih besar daripada teks saja."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "HTML bersih untuk diedit",
+      "paragraphs": [
+        "Ekspor mempertahankan tampilan dokumen. Jika menginginkan HTML semantik sederhana untuk ditempel ke pembuat situs atau diedit manual, pilih File › Simpan Sebagai… › Halaman Web (.html). Halaman itu hanya mempertahankan teks dan struktur dasar."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Ekspor HTML mana yang sebaiknya dipilih?",
+      "a": "Pilih **HTML (satu berkas)** untuk mengirim lewat surel atau mengunggah satu berkas. Pilih **HTML (folder situs .zip)** untuk menempatkan halaman di server web, agar browser bisa menyimpan lembar gaya dan gambar dalam cache."
+    }
+  ],
+  "related": [
+    "convert/html-to-docx",
+    "convert/docx-to-md",
+    "convert/docx-to-epub",
+    "convert/docx-to-pdf",
+    "formats/html"
+  ]
+}

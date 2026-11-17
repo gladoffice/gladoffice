@@ -1,0 +1,140 @@
+{
+  "title": "Editor de planilhas Excel e CSV grátis, offline | GladOffice",
+  "description": "Abra, edite e salve XLSX, XLS, ODS e CSV no navegador. Fórmulas, gráficos, tabelas dinâmicas e exportação PDF. Sem envio nem conta, funciona offline.",
+  "h1": "Edite planilhas Excel, ODS e CSV no navegador",
+  "lead": "Trabalhe com fórmulas, gráficos, tabelas e tabelas dinâmicas e salve no mesmo arquivo ou exporte PDF, CSV ou TSV.",
+  "fan": [
+    "csv",
+    "xls",
+    "xlsx",
+    "ods",
+    "tsv"
+  ],
+  "glance": [
+    {
+      "label": "Exporta",
+      "text": "PDF, CSV e TSV da planilha ativa e uma página da web com todas as planilhas, pelo menu Arquivo (Exportar PDF…, Exportar CSV…, Exportar TSV…, Exportar HTML…). Imprimir… imprime as páginas da planilha."
+    },
+    {
+      "label": "Formatos antigos",
+      "text": "`.xls` e `.ods` abrem e salvam pelo conversor de documentos, com cerca de 35 MB, baixado no primeiro uso ou com a instalação offline completa."
+    },
+    {
+      "label": "Tamanho da planilha",
+      "text": "Até 1,048,576 linhas e 16,384 colunas por planilha, como no Excel. Um arquivo de pasta de trabalho pode ter até 128 MiB."
+    },
+    {
+      "label": "Primeiro download",
+      "text": "Cerca de 13 MB, na primeira vez que você abre uma planilha. Depois, ela abre pelo cache do navegador."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "sigma",
+      "title": "Fórmulas que recalculam",
+      "text": "Digite fórmulas como no Excel, incluindo matrizes dinâmicas como FILTER, SORT e UNIQUE. A aba Fórmulas tem Inserir Função, AutoSoma, Gerenciador de Nomes, Rastrear Precedentes, Rastrear Dependentes e Janela de Inspeção."
+    },
+    {
+      "glyph": "chart-column",
+      "title": "Gráficos e minigráficos",
+      "text": "Insira gráficos de colunas, barras, linhas, áreas, pizza, dispersão, radar, rosca e combinação, ou Gráficos Recomendados a partir da seleção. Minigráficos desenham um pequeno gráfico de linha, coluna ou ganhos/perdas em uma célula."
+    },
+    {
+      "glyph": "table",
+      "title": "Tabelas e tabelas dinâmicas",
+      "text": "Formate um intervalo como tabela do Excel, crie uma tabela dinâmica ou um gráfico dinâmico a partir da seleção e filtre com segmentações de dados e linhas do tempo."
+    },
+    {
+      "glyph": "paintbrush",
+      "title": "Formatação como no Excel",
+      "text": "Formatos numéricos, estilos de célula, bordas, preenchimentos, células mescladas, Pincel de Formatação e Formatação Condicional. Formatar Células tem as mesmas abas do Excel: Número, Alinhamento, Fonte, Borda, Preenchimento e Proteção."
+    },
+    {
+      "glyph": "funnel",
+      "title": "Classifique, filtre e limpe dados",
+      "text": "A aba Dados tem Classificar, Classificação Personalizada…, Filtro, Remover Duplicatas, Texto para Colunas, Preenchimento Relâmpago, Validação de Dados, Consolidar, Subtotal e Atingir meta."
+    },
+    {
+      "glyph": "file-spreadsheet",
+      "title": "Arquivos CSV grandes",
+      "text": "Um CSV abre com tantas linhas quanto a planilha comporta. O conjunto de caracteres e o delimitador são detectados automaticamente, e códigos com zeros à esquerda permanecem como texto."
+    },
+    {
+      "glyph": "braces",
+      "title": "JSON e HTML",
+      "text": "Uma lista `.json` de registros abre como planilha por Arquivo › Abrir com, e Salvar a grava novamente como JSON. Salvar Como oferece JSON para a planilha ativa, e Exportar HTML… grava uma página da web com uma tabela por planilha. Veja [XLSX para JSON](convert/xlsx-to-json) e [XLSX para HTML](convert/xlsx-to-html)."
+    },
+    {
+      "glyph": "printer",
+      "title": "Imprima e exporte PDF",
+      "text": "Defina a área de impressão, títulos de impressão, margens, tamanho de papel e Dimensionar para Ajustar na aba Layout da Página. O PDF tem texto real e selecionável nas fontes usadas pela planilha."
+    },
+    {
+      "glyph": "lock-keyhole",
+      "title": "Proteja planilhas e pastas de trabalho",
+      "text": "Proteger Planilha, Proteger Pasta de Trabalho e Permitir Edição de Intervalos ficam na aba Revisão, junto com notas e comentários."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "As macros são mantidas",
+      "text": "Uma pasta de trabalho `.xlsm` abre e salva como `.xlsm`, com suas macros mantidas como estão. O GladOffice nunca as executa."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Verificar com IA, Analisar com IA e Traduzir",
+      "text": "Depois que você adiciona um provedor de IA, Verificar com IA e Analisar com IA aparecem na aba Página Inicial, e Traduzir, na aba Revisão."
+    },
+    {
+      "glyph": "image-off",
+      "title": "Imagens de outros sites",
+      "text": "Uma fórmula `IMAGE()` que aponta para outro site mostra um espaço reservado. Uma pasta de trabalho nunca faz o app carregar conteúdo de outro site."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvar e exportar",
+      "paragraphs": [
+        "Ao salvar um `.xlsx`, suas edições são gravadas no arquivo original. Partes que o app não altera, como gráficos que não consegue editar, permanecem como estavam. O salvamento termina com uma verificação de compatibilidade que corrige o que o Excel recusaria ou repararia.",
+        "Um arquivo `.xls` ou `.ods` mantém o formato: Salvar o grava novamente como `.xls` ou `.ods`. Um `.csv` ou `.tsv` também salva no próprio formato. Se a pasta de trabalho tiver mais que valores, o app pergunta antes se deve manter o formato de texto ou salvar como `.xlsx`."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Um arquivo `.xlsb` abre como uma nova cópia `.xlsx` apenas com valores, fórmulas e formatos de data. As demais formatações não são transferidas."
+        },
+        {
+          "text": "Quando o conversor de documentos não pode ser executado, um `.xls` ou `.ods` abre como uma nova cópia `.xlsx` apenas com valores, fórmulas e formatos de data."
+        },
+        {
+          "text": "Imprimir e Exportar PDF processam até 50,000 células por vez; defina uma Área de Impressão para planilhas maiores."
+        },
+        {
+          "text": "O suporte a arquivos Apple Numbers está previsto para a versão Beta.",
+          "coming": true
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Minhas fórmulas continuarão funcionando no Excel depois de salvar?",
+      "a": "Sim. As fórmulas são armazenadas como o Excel as grava, e fórmulas de matriz dinâmica são marcadas para que o Excel expanda seus resultados."
+    },
+    {
+      "q": "Posso exportar todas as planilhas para um PDF?",
+      "a": "Exporte cada planilha e una os arquivos com Combinar no [app PDF](apps/pdf)."
+    },
+    {
+      "q": "Posso ver um arquivo CSV como texto simples?",
+      "a": "Sim. Um arquivo `.csv` ou `.tsv` abre no app Planilha por padrão. Escolha Arquivo › Abrir com e selecione [Código e texto](apps/text) para editar o texto bruto."
+    }
+  ],
+  "related": [
+    "apps/doc",
+    "apps/slides",
+    "apps/pdf",
+    "apps/text"
+  ]
+}

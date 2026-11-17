@@ -1,0 +1,67 @@
+{
+  "title": "Convertir TIFF en JPG gratuit, sans envoi | GladOffice",
+  "description": "Convertissez scans et photos TIFF en JPG sur votre appareil, dans tout navigateur. Plus grande page retenue, qualité au choix, fond blanc. Gratuit.",
+  "h1": "Convertir TIFF en JPG",
+  "lead": "Transformez de gros scans et photos TIFF en JPG à envoyer par e-mail ou à publier. GladOffice lit lui-même le TIFF.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir TIFF en JPG",
+    "text": "Les scanners, appareils photo et flux d’impression enregistrent en TIFF car il peut stocker les images sans perte. Les fichiers sont volumineux et la plupart des navigateurs, messageries et formulaires d’envoi ne les affichent pas. Un JPG de la même image est beaucoup plus petit et s’ouvre partout."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le TIFF",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.tif` ou `.tiff`. Si vous avez installé GladOffice comme application, vous pouvez aussi ouvrir les TIFF depuis le gestionnaire de fichiers de votre ordinateur."
+    },
+    {
+      "title": "Enregistrez en JPEG",
+      "text": "Choisissez Fichier › Enregistrer sous… puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte de dialogue **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez où l’enregistrer."
+    }
+  ],
+  "kept": [
+    {
+      "text": "L’image de la plus grande page du TIFF."
+    },
+    {
+      "text": "Les TIFF non compressés ou compressés en LZW créés par d’autres programmes s’ouvrent, y compris ceux d’ImageMagick."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un TIFF multipage s’ouvre sur sa plus grande page uniquement. Les autres pages ne sont pas converties."
+    },
+    {
+      "text": "Les grands scans sont réduits à 4096 pixels sur le côté le plus long à l’ouverture."
+    },
+    {
+      "text": "Un TIFF de 16 bits est réduit à 8 bits par canal."
+    },
+    {
+      "text": "Les zones transparentes deviennent blanches, et le JPG utilise une compression avec perte à la qualité choisie."
+    },
+    {
+      "text": "Les balises TIFF comme la résolution (dpi), EXIF et les profils colorimétriques ne sont pas copiées."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Fonctionne dans tous les navigateurs",
+      "paragraphs": [
+        "La plupart des navigateurs ne peuvent pas afficher TIFF : GladOffice le lit donc avec son propre module TIFF (UTIF.js), fourni par son propre site. Il se charge à la première ouverture d’un TIFF et s’exécute en arrière-plan pour qu’un gros scan ne bloque pas la page."
+      ]
+    },
+    {
+      "h2": "Documents numérisés de plusieurs pages",
+      "paragraphs": [
+        "L’application Image ouvre une page d’un TIFF multipage. L’application PDF accepte aussi les TIFF dans Accueil › Combiner et crée une page PDF pour chacun, mais elle n’utilise elle aussi que la plus grande page de chaque fichier."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/png-to-tiff",
+    "convert/jpg-to-pdf",
+    "formats/tiff",
+    "formats/jpg"
+  ]
+}

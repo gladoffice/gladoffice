@@ -1,0 +1,61 @@
+{
+  "title": "PNG gratis naar BMP omzetten, zonder upload | GladOffice",
+  "description": "Zet PNG op je eigen apparaat om naar 32-bits BMP-bitmaps voor programma's en apparaten die BMP vragen. Verliesvrij, met transparantie. Gratis, zonder account.",
+  "h1": "PNG naar BMP omzetten",
+  "lead": "Maak een BMP van een PNG als een ouder programma, een machine of apparaat een Windows-bitmap nodig heeft. De Afbeelding-app schrijft die zonder verlies.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom PNG naar BMP omzetten",
+    "text": "Sommige oudere Windows-programma's en kleine apparaten met een eigen scherm lezen BMP maar geen PNG, omdat een BMP geen decompressie nodig heeft. Bij de omzetting blijft elke pixel behouden."
+  },
+  "steps": [
+    {
+      "title": "De PNG openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.png`-bestand."
+    },
+    {
+      "title": "Opslaan als BMP",
+      "text": "Kies Bestand › Opslaan als…, selecteer **BMP-afbeelding (.bmp)** bij **Opslaan als type** en kies waar je wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pixel exact: de BMP is ongecomprimeerd en verliesvrij."
+    },
+    {
+      "text": "Transparantie, opgeslagen in het alfakanaal van de BMP."
+    },
+    {
+      "text": "Je bewerkingen, met alle zichtbare lagen samengevoegd tot één afbeelding."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De BMP is ongecomprimeerd, 4 bytes per pixel, en is daardoor veel groter dan de PNG: een afbeelding van 1920 × 1080 is ongeveer 8 MB."
+    },
+    {
+      "text": "De Afbeelding-app schrijft één soort BMP: 32-bits met een header van versie 4. Er wordt geen 24-bits, 8-bits of gecomprimeerde BMP geschreven."
+    },
+    {
+      "text": "Een 16-bits PNG wordt geschreven met 8 bits per kanaal."
+    },
+    {
+      "text": "Tekst opgeslagen in de PNG (titel, auteur, software) wordt niet gekopieerd."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Als een programma de transparante gebieden verkeerd toont",
+      "paragraphs": [
+        "Niet elk programma leest het alfakanaal van een 32-bits BMP. Een programma dat dit negeert, toont de transparante gebieden in een andere kleur, vaak zwart. Geef de afbeelding in dat geval een effen achtergrond voordat je opslaat: bijvoorbeeld een nieuwe laag gevuld met een kleur en verplaatst tot onder de afbeelding."
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-png",
+    "convert/jpg-to-bmp",
+    "convert/png-to-ico",
+    "formats/png",
+    "formats/bmp"
+  ]
+}

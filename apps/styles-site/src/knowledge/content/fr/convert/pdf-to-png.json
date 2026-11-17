@@ -1,0 +1,74 @@
+{
+  "title": "Convertir PDF en PNG gratuit, images nettes | GladOffice",
+  "description": "Enregistrez vos pages PDF en PNG sans perte au texte net, à 72, 150 ou 300 dpi. Choisissez les pages ; plusieurs dans un ZIP. Gratuit, sans envoi.",
+  "h1": "Convertir PDF en PNG",
+  "lead": "Transformez les pages PDF en PNG au texte et aux traits nets, pour documentation, diapositives ou créations.",
+  "app": "pdf",
+  "why": {
+    "h2": "Pourquoi convertir PDF en PNG",
+    "text": "PNG est sans perte : textes, traits fins et schémas restent nets, sans flou sur les contours. Il convient donc mieux que JPG aux pages de texte, graphiques, plans et captures d’écran."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre PDF",
+      "text": "Appuyez sur **Ouvrir PDF** sur cette page, puis choisissez **Ouvrir un PDF** ou déposez le `.pdf` dans la fenêtre."
+    },
+    {
+      "title": "Choisissez Convertir › Vers images",
+      "text": "La boîte Convertir en images s’ouvre avec **PNG** déjà sélectionné."
+    },
+    {
+      "title": "Choisissez résolution et pages",
+      "text": "Choisissez 72, 150 ou 300 dpi. Sous Pages, choisissez Toutes, Page active, Sélectionnées ou une Plage comme `2-4`."
+    },
+    {
+      "title": "Exportez",
+      "text": "Appuyez sur **Exporter** et choisissez l’emplacement. Une page s’enregistre en `<name>-<page>.png` ; plusieurs pages en `<name>-images.zip`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque pixel exactement tel que dessiné : PNG n’ajoute aucun flou de compression."
+    },
+    {
+      "text": "Texte, images, dessins, commentaires, tampons et champs remplis, tels qu’imprimés."
+    },
+    {
+      "text": "Les proportions de page à la résolution choisie. Une page Lettre US à 300 dpi mesure 2550 × 3300 pixels."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les PNG de pages entières sont plus volumineux que les JPG, surtout pour les pages photographiques."
+    },
+    {
+      "text": "L’arrière-plan est blanc, pas transparent, même si la page PDF n’a pas de remplissage."
+    },
+    {
+      "text": "Le texte de l’image n’est plus sélectionnable ni recherchable."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Images des pages ou images contenues",
+      "paragraphs": [
+        "Vers images dessine les pages entières. Pour seulement les photos et illustrations du PDF, choisissez Convertir › Extraire les images. Chacune est enregistrée dans son format, JPEG inchangés et autres images en PNG ; l’outil peut ignorer les petites icônes et ne garder qu’une copie des images répétées. Vous pouvez aussi y choisir **Convertir tout en PNG**.",
+        "Pour copier une image, choisissez l’outil Sélection, cliquez dessus et choisissez **Copier l’image** ou **Enregistrer l’image sous…** dans son menu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-jpg",
+    "convert/png-to-pdf",
+    "convert/pdf-to-pptx",
+    "convert/png-to-jpg",
+    "formats/png",
+    "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Quelle résolution choisir pour imprimer ?",
+      "a": "Choisissez 300 dpi. Le réglage par défaut de 150 dpi suffit aux écrans, et 72 dpi produit de petits aperçus."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "title": "Đổi XLSX sang XLS miễn phí cho Excel cũ | GladOffice",
+  "description": "Lưu sổ Excel thành tệp Excel 97-2003 .xls cho phần mềm cũ không đọc được .xlsx. Chạy trong trình duyệt qua LibreOffice. Miễn phí, không tải lên.",
+  "h1": "Đổi XLSX sang XLS",
+  "lead": "Lưu sổ làm việc ở định dạng Excel 97–2003 cũ cho chương trình và hệ thống chỉ nhận `.xls`. LibreOffice được biên dịch cho web ghi tệp.",
+  "app": "sheet",
+  "why": {
+    "h2": "Vì sao nên đổi XLSX sang XLS",
+    "text": "Một số chương trình kế toán cũ, biểu mẫu tải lên và máy móc vẫn chỉ đọc định dạng nhị phân `.xls` mà Excel dùng trước năm 2007. Với mọi nhu cầu khác, giữ `.xlsx`: nó chứa nhiều hàng và tính năng mới hơn."
+  },
+  "steps": [
+    {
+      "title": "Mở sổ làm việc",
+      "text": "Nhấn **Mở Bảng tính** trên trang này, rồi chọn Tệp › Mở… hoặc thả tệp `.xlsx` vào cửa sổ."
+    },
+    {
+      "title": "Chọn XLS trong Lưu dưới dạng",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong danh sách **Loại tệp**, chọn Sổ làm việc Excel 97–2003 (.xls)."
+    },
+    {
+      "title": "Lưu tệp",
+      "text": "Chọn nơi lưu. Lần đầu sẽ tải bộ chuyển đổi xuống (khoảng 35 MB). Sau đó thẻ làm việc trên `.xls` và Lưu tiếp tục ghi `.xls`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi trang tính cùng giá trị và công thức, trong tệp Excel 97 thực có thể mở lại."
+    },
+    {
+      "text": "Định dạng ô, được LibreOffice ghi vào định dạng cũ."
+    },
+    {
+      "text": "Tệp `.xlsx` gốc không thay đổi."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Trang tính `.xls` chứa tối đa 65,536 hàng và 256 cột, nên dữ liệu vượt giới hạn không vừa."
+    },
+    {
+      "text": "Các hàm thêm từ Excel 2007 trở đi, như mảng động, không hoạt động trong phiên bản Excel cũ."
+    },
+    {
+      "text": "Một số định dạng có thể thay đổi; hộp thoại Lưu dưới dạng lưu ý bộ chuyển đổi tài liệu ghi định dạng này."
+    },
+    {
+      "text": "Bộ chuyển đổi chưa liệt kê những gì không chuyển được."
+    }
+  ],
+  "related": [
+    "convert/xls-to-xlsx",
+    "convert/xlsx-to-ods",
+    "convert/xlsx-to-csv",
+    "formats/xls",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Vì sao danh sách Lưu dưới dạng không có XLS?",
+      "a": "Ứng dụng chỉ cung cấp `.xls` khi bộ chuyển đổi tài liệu ghi được định dạng này trên trang. Ứng dụng hỏi bộ chuyển đổi lúc mở sổ làm việc, trong tối đa 5 giây."
+    }
+  ]
+}

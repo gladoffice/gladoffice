@@ -1,0 +1,78 @@
+{
+  "title": "Converti EPUB in AZW3 per Kindle gratis | GladOffice",
+  "description": "Converti libri EPUB in AZW3 nel browser e copiali sul Kindle via cavo. Gratis, senza caricamenti o account. Capitoli, indice e copertina conservati.",
+  "h1": "Converti EPUB in AZW3 per Kindle",
+  "lead": "Trasforma un EPUB in un file AZW3 che Kindle apre quando lo copi via cavo.",
+  "app": "ebook",
+  "why": {
+    "h2": "Perché convertire EPUB in AZW3",
+    "text": "I dispositivi Kindle non leggono file EPUB copiati via cavo, ma leggono AZW3."
+  },
+  "steps": [
+    {
+      "title": "Scegli il tuo EPUB",
+      "text": "Premi **Apri E-book** su questa pagina, poi scegli il file `.epub` oppure trascinalo nella finestra di GladOffice. Il libro si apre per la lettura."
+    },
+    {
+      "title": "Salva come AZW3",
+      "text": "Scegli File › Salva con nome e seleziona **E-book Kindle (.azw3)**."
+    },
+    {
+      "title": "Copialo sul Kindle",
+      "text": "Salva il file, collega il Kindle al computer via USB e copiaci il `.azw3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "I capitoli con testo, titoli e fogli di stile del libro."
+    },
+    {
+      "text": "L'indice e i collegamenti tra capitoli."
+    },
+    {
+      "text": "La copertina, indicata come tale nelle intestazioni del libro."
+    },
+    {
+      "text": "Titolo, autori, editore, descrizione, data e lingua."
+    },
+    {
+      "text": "Le immagini JPEG, PNG, GIF e SVG così come sono."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le immagini WebP, AVIF e BMP vengono ridisegnate in PNG, quindi l'AZW3 contiene solo immagini JPEG, PNG, GIF e SVG. Un'immagine che non si può ridisegnare viene omessa."
+    },
+    {
+      "text": "I font incorporati nell'EPUB vengono esclusi dall'AZW3."
+    },
+    {
+      "text": "Script, moduli, audio, video e frame incorporati vengono rimossi; le immagini caricate dal web dal libro vengono omesse."
+    },
+    {
+      "text": "Le intestazioni identificano il file come libro, con tipo di documento `EBOK`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Come viene creato l'AZW3",
+      "paragraphs": [
+        "GladOffice dispone di un proprio modulo di scrittura KF8, caricato solo quando scegli AZW3. Scrive un database Palm con intestazioni MOBI ed EXTH, record di testo compressi, indici dei capitoli e del contenuto e immagini. Un AZW3 così scritto si riapre nell'app E-book con gli stessi capitoli, indice e copertina."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso convertire un EPUB acquistato in un negozio?",
+      "a": "Non se ha DRM. GladOffice rifiuta i libri protetti con \"Questo libro è protetto (DRM) e non può essere aperto\". Un EPUB la cui unica protezione è l'offuscamento dei font si apre normalmente."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-azw3",
+    "convert/azw3-to-epub",
+    "convert/epub-to-pdf",
+    "convert/epub-to-docx",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "title": "Ubah PowerPoint ke PDF gratis, bisa luring | GladOffice",
+  "description": "Ubah slide PPTX ke PDF di browser. Gratis, tanpa unggahan atau akun. Satu halaman PDF per slide, teks bisa dipilih dan tautan berfungsi. Langkah dan jawaban.",
+  "h1": "Ubah PowerPoint ke PDF",
+  "lead": "Jadikan presentasi PowerPoint sebagai PDF yang terlihat sama di setiap perangkat.",
+  "app": "slides",
+  "why": {
+    "h2": "Mengapa mengubah PowerPoint ke PDF",
+    "text": "PDF terbuka di perangkat apa pun tanpa PowerPoint dan mempertahankan tata letak serta font slide. Ini cara umum mengirim presentasi untuk dibaca, dicetak, atau dibagikan setelah pembicaraan, ketika pembaca sebaiknya tidak mengeditnya."
+  },
+  "steps": [
+    {
+      "title": "Buka presentasi Anda",
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih `.pptx`. Berkas terbuka di editor, tempat Anda masih bisa mengubahnya."
+    },
+    {
+      "title": "Pilih PDF",
+      "text": "Pilih File › Ekspor desain, atau tekan **Ekspor** di kanan atas, lalu pilih **PDF**. Jika lebih dari satu slide, Halaman diatur ke **Semua**."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor** dan pilih lokasi penyimpanan PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu halaman PDF per slide, sesuai urutan dan bentuk presentasi. Slide 16:9 menjadi halaman 13.33 × 7.5 inci, seperti di PowerPoint."
+    },
+    {
+      "text": "Teks sebagai teks asli yang bisa dipilih dan dicari dalam fontnya sendiri, dengan subset ditanam ke PDF."
+    },
+    {
+      "text": "Tautan yang diatur pada elemen slide tetap bisa diklik."
+    },
+    {
+      "text": "Gambar, grafik, tabel, dan latar, digambar oleh perender yang sama dengan editor."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap halaman memiliki gambar slide di bawah teks. Kualitas 1x, 2x (bawaan), atau 3x menetapkan resolusi dan ukuran berkasnya."
+    },
+    {
+      "text": "Teks dalam font yang tidak bisa ditanam, dan teks yang tertutup elemen berikutnya, tetap menjadi bagian gambar. Pemberitahuan setelah ekspor menyebut font tersebut."
+    },
+    {
+      "text": "Animasi, transisi, dan video tidak diputar. Setiap slide tampil sesuai keadaan akhirnya."
+    },
+    {
+      "text": "Catatan pembicara tidak ada dalam PDF. Untuk mencetaknya, pakai File › Cetak… lalu pilih halaman catatan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Beberapa presentasi dalam satu PDF",
+      "paragraphs": [
+        "[Aplikasi PDF](apps/pdf) bisa membuat satu PDF dari beberapa berkas sekaligus. Pilih Beranda › Buat › Gabung file dan tambahkan presentasi `.pptx`, `.ppt`, atau `.odp`, bersama Word, gambar, atau PDF lain. Setiap presentasi dikonversi dengan ekspor sama seperti di atas."
+      ]
+    },
+    {
+      "h2": "Mencetak ke PDF sebagai alternatif",
+      "paragraphs": [
+        "File › Cetak… mencetak slide, halaman catatan, kerangka, atau handout hingga 9 slide per lembar. Dalam dialog cetak, Simpan sebagai PDF browser menghasilkan PDF dari lembar tersebut, dengan slide dan teks dipertahankan sebagai vektor."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengekspor satu slide saja?",
+      "a": "Ya. Buka slide lalu atur Halaman ke **Halaman saat ini** dalam dialog Ekspor."
+    },
+    {
+      "q": "Bagaimana memperkecil PDF?",
+      "a": "Pilih Kualitas **1x** sebelum ekspor. [Aplikasi PDF](apps/pdf) juga memiliki Kompres untuk PDF yang sudah ada."
+    }
+  ],
+  "related": [
+    "convert/ppt-to-pdf",
+    "convert/odp-to-pdf",
+    "convert/pptx-to-png",
+    "convert/docx-to-pdf",
+    "convert/xlsx-to-pdf"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Markdown na HTML za darmo, bez wysyłania i konta | GladOffice",
+  "description": "Zamień Markdown na prostą samodzielną stronę HTML z nagłówkami, listami, tabelami i linkami. Za darmo w przeglądarce, bez wysyłania i konta.",
+  "h1": "Konwersja Markdown na HTML",
+  "lead": "Zamień `.md` na HTML do otwarcia w każdej przeglądarce lub wklejenia do witryny. Strona ma przejrzystą strukturę bez stylów.",
+  "app": "doc",
+  "why": {
+    "h2": "Po co konwertować Markdown na HTML",
+    "text": "Markdown łatwo się pisze, ale przeglądarki, narzędzia pocztowe i większość systemów treści przyjmują HTML. Konwersja daje te same nagłówki, listy, linki i tabele jako elementy HTML."
+  },
+  "steps": [
+    {
+      "title": "Otwórz plik Markdown",
+      "text": "Upuść `.md` na okno GladOffice lub wybierz Plik › Otwórz… Otwiera się w Kod i tekst, pokazującym źródło."
+    },
+    {
+      "title": "Przełącz na aplikację Dokument",
+      "text": "Naciśnij **Edytuj jako dokument** na pasku nad tekstem. Plik otworzy się ponownie w Dokument."
+    },
+    {
+      "title": "Zapisz jako stronę internetową",
+      "text": "Wybierz Plik › Zapisz jako…, potem **Strona internetowa (.html)** na liście Zapisz jako typ. Lista ostrzega, że format zachowuje tylko tekst i podstawową strukturę."
+    },
+    {
+      "title": "Wybierz miejsce zapisu",
+      "text": "HTML jest nowym plikiem; karta pozostaje przy Markdown."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nagłówki, akapity, pogrubienie, kursywa i kod w wierszu."
+    },
+    {
+      "text": "Listy punktowane, numerowane i zadań."
+    },
+    {
+      "text": "Tabele, cytaty i bloki kodu."
+    },
+    {
+      "text": "Linki z adresami."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Strona nie ma arkusza stylów. Wyświetla się domyślnymi czcionkami przeglądarki, gotowa na własny CSS."
+    },
+    {
+      "text": "Tytuł strony to nazwa pliku bez `.md`."
+    },
+    {
+      "text": "Metadane na początku pliku, blok między wierszami `---`, nie są zapisywane."
+    },
+    {
+      "text": "Elementy, których Dokument nie może zawrzeć w HTML, są pomijane lub sprowadzane do tekstu, a uwaga po zapisie je wymienia."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Inne sposoby udostępniania Markdown",
+      "paragraphs": [
+        "Aby zachować wygląd podglądu, wydrukuj PDF: w Kod i tekst wybierz Plik › Drukuj. Dla Word użyj Plik › Eksportuj jako Word ([Markdown na DOCX](convert/md-to-docx)). Dla e-booka użyj Plik › Eksportuj jako EPUB ([Markdown na EPUB](convert/md-to-epub))."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego przełącza na Dokument?",
+      "a": "Kod i tekst edytuje źródło Markdown i nie tworzy z niego HTML. Dokument czyta Markdown jako dokument i zapisuje w innych formatach, także HTML."
+    }
+  ],
+  "related": [
+    "convert/html-to-md",
+    "convert/md-to-docx",
+    "convert/md-to-epub",
+    "formats/md",
+    "formats/html",
+    "apps/text"
+  ]
+}

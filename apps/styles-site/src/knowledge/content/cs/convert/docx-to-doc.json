@@ -1,0 +1,71 @@
+{
+  "title": "DOCX na DOC zdarma pro Word 97–2003 | GladOffice",
+  "description": "Uložte Word DOCX do starého formátu Word 97–2003 .doc pro starší Word a systémy přijímající jen DOC. Zdarma v prohlížeči, bez nahrávání.",
+  "h1": "Převod DOCX na DOC",
+  "lead": "Uložte dokument do binárního formátu Word 97 až 2003. LibreOffice sestavený pro WebAssembly zapíše DOC uvnitř prohlížeče.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět DOCX na DOC",
+    "text": "Word 2003 a starší neumí otevřít DOCX bez doplňku a některé starší dokumentové systémy, soudy a firmy stále požadují `.doc`."
+  },
+  "steps": [
+    {
+      "title": "Otevřete DOCX",
+      "text": "Stiskněte **Otevřít Dokument** na této stránce a otevřete `.docx` přes Soubor › Otevřít… nebo přetažením do okna."
+    },
+    {
+      "title": "Uložte jako Dokument Word 97–2003",
+      "text": "Zvolte Soubor › Uložit jako…. V **Uložit jako typ** vyberte Dokument Wordu 97–2003 (.doc). Dialog uvádí, že tento formát zapisuje konvertor dokumentů."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Poprvé konvertor stáhne asi 35 MB a ukáže průběh. Karta potom upravuje `.doc` a Uložit dál zapisuje DOC."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text, styly, tabulky, obrázky, záhlaví a zápatí, které formát Word 97–2003 podporuje, jak je zapisuje LibreOffice."
+    },
+    {
+      "text": "Skutečný soubor Word 97–2003, složený soubor OLE, který se znovu otevře s textem."
+    },
+    {
+      "text": "Čitelný text i po opakovaných převodech mezi DOC a DOCX."
+    },
+    {
+      "text": "Původní `.docx`, který se nezmění."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Funkce přidané ve Word 2007 a novějších, například novější grafy, SmartArt a některé textové efekty, se zjednoduší nebo změní na obrázky."
+    },
+    {
+      "text": "Dokument chráněný heslem se uloží jako DOC bez hesla."
+    },
+    {
+      "text": "Konvertor zatím nevypisuje, co se nepřeneslo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Když formát není v nabídce",
+      "paragraphs": [
+        "Uložit jako nabízí DOC, ODT a RTF jen tehdy, když na stránce může běžet konvertor dokumentů. Pokud chybí, není součástí této kopie GladOffice nebo nemůže běžet v prohlížeči; DOCX, textové formáty a export PDF dál fungují."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mám si ponechat kopii DOCX?",
+      "a": "Ano, pokud dokument používá novější funkce Word. DOC je všechny nepodporuje, takže DOCX zůstává úplnou verzí."
+    }
+  ],
+  "related": [
+    "convert/doc-to-docx",
+    "convert/docx-to-odt",
+    "convert/docx-to-rtf",
+    "formats/doc",
+    "formats/docx"
+  ]
+}

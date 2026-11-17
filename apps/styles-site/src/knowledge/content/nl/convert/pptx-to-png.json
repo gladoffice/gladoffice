@@ -1,0 +1,68 @@
+{
+  "title": "PowerPoint-dia's gratis naar PNG, tot 3x zo groot | GladOffice",
+  "description": "Sla PowerPoint PPTX-dia's in je browser op als PNG, op 1x, 2x of 3x en desgewenst met transparante achtergrond. Gratis, zonder upload of account.",
+  "h1": "PowerPoint-dia's naar PNG omzetten",
+  "lead": "Sla één dia of elke dia van een presentatie op als scherpe PNG-afbeeldingen.",
+  "app": "slides",
+  "why": {
+    "h2": "Waarom dia's opslaan als PNG",
+    "text": "Een PNG van een dia past in een document, website, chat of sociaal bericht waar een presentatie niet past. PNG is verliesvrij, zodat tekst, lijnen en grafieken scherp blijven, en kan transparantie behouden."
+  },
+  "steps": [
+    {
+      "title": "Je presentatie openen en naar een dia gaan",
+      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de presentatie. Klik op de gewenste dia in de diazijbalk."
+    },
+    {
+      "title": "PNG en de grootte kiezen",
+      "text": "Kies Bestand › Ontwerp exporteren en selecteer **PNG**. Stel Kwaliteit in op 1x, 2x of 3x, Pagina's op **Huidige pagina** of **Alle** en vink indien nodig **Transparante achtergrond** aan."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren**. Eén dia geeft een `.png`; alle dia's geven één ZIP met `.png`-afbeeldingen."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pixel van de dia zoals de editor die tekent, zonder compressieverlies."
+    },
+    {
+      "text": "De vorm van de dia. Een 16:9-dia is 1920 × 1080 px op 1x, 3840 × 2160 op 2x en 5760 × 3240 op 3x."
+    },
+    {
+      "text": "Met **Transparante achtergrond** wordt de achtergrond van de dia weggelaten en alleen de inhoud getekend."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Een PNG is een samengevoegde afbeelding: tekst kan niet meer worden bewerkt of geselecteerd."
+    },
+    {
+      "text": "Met **Alle** komen de dia's als één ZIP, `deck-png.zip`, met daarin `deck-01.png`, `deck-02.png` enzovoort."
+    },
+    {
+      "text": "Animaties worden in hun eindtoestand getoond en video's tonen een stilstaand frame."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Een dia kopiëren in plaats van opslaan",
+      "paragraphs": [
+        "Als PNG of JPG is geselecteerd, bevat het dialoogvenster Exporteren ook **Deze pagina als afbeelding kopiëren**. Dit zet de huidige dia op het klembord, zodat je die zonder een bestand op te slaan in een andere app kunt plakken."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pptx-to-jpg",
+    "convert/pptx-to-pdf",
+    "convert/pptx-to-mp4",
+    "convert/png-to-jpg",
+    "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Zien mijn lettertypen er goed uit in de afbeelding?",
+      "a": "Ja, voor lettertypen die de app heeft: de export verwerkt de lettertypedeelbestanden die de dia nodig heeft in de afbeelding. Lettertypen die ontbreken, worden met een vergelijkbaar lettertype getekend, net als in de editor."
+    }
+  ]
+}

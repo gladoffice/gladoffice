@@ -1,0 +1,71 @@
+{
+  "title": "PNG na PSD za darmo, z warstwami, bez wysyłania | GladOffice",
+  "description": "Zamień PNG w PSD Photoshopa z warstwami na swoim urządzeniu. Dodawaj obrazy jako warstwy, zachowaj przezroczystość. Za darmo, bez wysyłania i konta.",
+  "h1": "Konwersja PNG na PSD",
+  "lead": "Utwórz plik Photoshopa z jednego lub kilku obrazów PNG, każdego na osobnej warstwie.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować PNG na PSD",
+    "text": "Projektanci i drukarnie często proszą o PSD, aby móc przesuwać, ukrywać i edytować części obrazu. PSD zachowuje osobne warstwy; PNG jest jednym płaskim obrazem. Umieszczenie fragmentów PNG na warstwach daje im plik, na którym mogą pracować."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PNG",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.png`. Otworzy się jako jedna warstwa o nazwie **Tło**."
+    },
+    {
+      "title": "Dodaj kolejne obrazy jako warstwy",
+      "text": "Aby połączyć obrazy, użyj **Dodaj obraz jako warstwę** na liście warstw. Każdy obraz staje się osobną warstwą, wyśrodkowaną i w razie potrzeby pomniejszoną. Zmieniaj nazwy, kolejność i krycie według potrzeb."
+    },
+    {
+      "title": "Zapisz jako PSD",
+      "text": "Wybierz Plik › Zapisz jako…, wskaż **Obraz programu Photoshop z warstwami (.psd)** w polu **Zapisz jako typ** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każda warstwa wraz z nazwą, widocznością, kryciem i pikselami."
+    },
+    {
+      "text": "Tryby mieszania, maski warstw i grupy dodane w aplikacji Obraz."
+    },
+    {
+      "text": "Przezroczystość każdej warstwy."
+    },
+    {
+      "text": "Spłaszczona kopia całego obrazu dla programów odczytujących tylko tę wersję."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Jeden PNG daje PSD z jedną warstwą; PSD nie jest automatycznie dzielony na części."
+    },
+    {
+      "text": "PSD ma 8 bitów na kanał w RGB, a 16-bitowy PNG jest redukowany do 8."
+    },
+    {
+      "text": "Obrazy większe niż 4096 pikseli na dłuższym boku są przy otwarciu zmniejszane do 4096."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Otwieranie PSD w innych programach",
+      "paragraphs": [
+        "PSD jest zapisywany za pomocą ag-psd, biblioteki PSD o otwartym kodzie, a aplikacja Obraz odczytuje go z powrotem z warstwami. Każda warstwa obejmuje cały obraz z przesunięciem 0, więc warstwy zachowują położenie w każdym programie odczytującym warstwy PSD."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "Czy aplikacja Obraz dzieli mój obraz na warstwy?",
+      "a": "Nie. Płaski PNG pozostaje jedną warstwą. Przed zapisem możesz skopiować zaznaczony fragment na osobną warstwę za pomocą **Warstwa przez kopiowanie**."
+    }
+  ]
+}

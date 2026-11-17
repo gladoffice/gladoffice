@@ -1,0 +1,82 @@
+{
+  "title": "Exportar presentaciones GladOffice a PowerPoint PPTX | GladOffice",
+  "description": "Exporta una presentación .glad como PowerPoint editable con notas, transiciones y animaciones. Gratis, en tu navegador, sin subir archivos. Qué se conserva.",
+  "h1": "Exportar una presentación como PowerPoint",
+  "lead": "Una presentación nueva en GladOffice se guarda como `.glad`. Expórtala como PPTX si alguien necesita abrirla en PowerPoint, Keynote o Impress.",
+  "app": "slides",
+  "why": {
+    "h2": "Por qué exportar a PowerPoint",
+    "text": "PPTX es lo que suelen pedir compañeros, clientes y organizadores de conferencias, y lo abre casi cualquier programa de presentaciones. El archivo `.glad` sigue siendo tu copia de trabajo con plena fidelidad."
+  },
+  "steps": [
+    {
+      "title": "Abre tu presentación",
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el archivo `.glad`."
+    },
+    {
+      "title": "Exporta PowerPoint",
+      "text": "Elige Archivo › Exportar diseño. Para una presentación, el cuadro se abre en **PowerPoint** (Diapositivas editables)."
+    },
+    {
+      "title": "Guarda el PPTX",
+      "text": "Pulsa **Exportar** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tamaño y orden de diapositivas, fondos y cuadros de texto con la fuente, tamaño, color y estilo de cada fragmento."
+    },
+    {
+      "text": "Imágenes con recorte, reflejos y rotación; un SVG se incluye como imagen junto con el propio SVG."
+    },
+    {
+      "text": "Formas de la biblioteca, líneas con puntas de flecha, grupos y enlaces."
+    },
+    {
+      "text": "Animaciones de entrada, transiciones, Transformación y notas del orador."
+    },
+    {
+      "text": "Los colores y fuentes del tema de la presentación, para que la pestaña Diseño de PowerPoint muestre el mismo tema."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Los grosores de fuente distintos de normal y negrita pasan a uno de esos dos, y las fuentes no se incrustan."
+    },
+    {
+      "text": "La animación de máquina de escribir pasa a ser un barrido, el recuento ascendente pasa a ser un desvanecimiento y se omiten los efectos al pasar el puntero y al desplazarse."
+    },
+    {
+      "text": "Las formas de biblioteca que no están en los preajustes de PowerPoint pasan a ser formas libres, y los filtros de imagen distintos de brillo y contraste se integran en la imagen."
+    },
+    {
+      "text": "Todo lo que la exportación no puede escribir se contabiliza en un aviso, nunca se omite sin avisar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Diseños que no son presentaciones",
+      "list": [
+        {
+          "text": "Un diseño que no sea una presentación también se exporta como PowerPoint, con una diapositiva por página. Una presentación tiene un solo tamaño de diapositiva, así que todas adoptan el de la primera página y las páginas de otra altura se ajustan a él."
+        },
+        {
+          "text": "Los sitios web y las pantallas de aplicaciones no se exportan como PowerPoint."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo empezar una presentación nueva directamente como PPTX?",
+      "a": "Sí. La dirección `gladoffice.com/new/pptx` inicia una presentación cuyo primer guardado es un `.pptx`."
+    }
+  ],
+  "related": [
+    "convert/ppsx-to-pptx",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-pdf",
+    "formats/glad",
+    "formats/pptx"
+  ]
+}

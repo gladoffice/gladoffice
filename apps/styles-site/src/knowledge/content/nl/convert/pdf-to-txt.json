@@ -1,0 +1,71 @@
+{
+  "title": "PDF gratis naar tekst (TXT) omzetten in je browser | GladOffice",
+  "description": "Haal op je eigen apparaat platte tekst uit een PDF. Sla alle pagina's op als .txt of kies pagina's en kopieer de tekst. Scans werken na OCR. Gratis.",
+  "h1": "PDF naar tekst omzetten",
+  "lead": "Sla de woorden van een PDF op als een gewoon `.txt`-bestand of kopieer ze van geselecteerde pagina's.",
+  "app": "pdf",
+  "why": {
+    "h2": "Waarom PDF naar platte tekst omzetten",
+    "text": "Platte tekst opent in elke editor en kan worden doorzocht, geciteerd, vertaald of aan andere tools worden doorgegeven. Het is de eenvoudigste manier om de woorden van een rapport of artikel zonder opmaak te hergebruiken."
+  },
+  "steps": [
+    {
+      "title": "Je PDF openen",
+      "text": "Druk op **PDF openen** op deze pagina, kies vervolgens **PDF openen** of sleep het `.pdf`-bestand op het venster."
+    },
+    {
+      "title": "Gescande pagina's eerst herkennen",
+      "text": "Kies Converteren › Tekst herkennen en selecteer de taal als de PDF een scan is. Sla dit over voor een PDF waarvan je de tekst al kunt selecteren."
+    },
+    {
+      "title": "De hele PDF opslaan als tekst",
+      "text": "Kies Converteren › Naar tekst en kies waar je `<name>.txt` wilt opslaan."
+    },
+    {
+      "title": "Of de tekst van enkele pagina's nemen",
+      "text": "Kies Converteren › Tekst extraheren, selecteer de pagina's en druk op **Extraheren**. Druk vervolgens op **Kopiëren** of **Opslaan als .txt…**."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle tekst van de geselecteerde pagina's, in de volgorde waarin de PDF die opslaat."
+    },
+    {
+      "text": "Regeleinden binnen elke pagina."
+    },
+    {
+      "text": "Letters van elke taal, omdat het bestand als UTF-8 wordt opgeslagen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Lettertypen, groottes, kleuren, afbeeldingen en links verdwijnen; alleen de tekens blijven over."
+    },
+    {
+      "text": "Tabellen worden tekstregels zonder celranden."
+    },
+    {
+      "text": "Pagina's worden gescheiden door een formfeed-teken op een eigen regel. De meeste editors tonen het als een klein symbool of een pagina-einde."
+    },
+    {
+      "text": "Sommige PDF's leggen niet vast welke letter elke glyph is; hun tekst komt eruit als verkeerde tekens."
+    },
+    {
+      "text": "Een gescande pagina levert geen tekst op totdat je er Tekst herkennen op uitvoert."
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-xlsx",
+    "convert/pdf-to-png",
+    "formats/txt",
+    "formats/pdf",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Welke talen kan Tekst herkennen lezen?",
+      "a": "Engels is inbegrepen en de andere interfacetalen worden de eerste keer dat je ze gebruikt van GladOffice's eigen site gedownload."
+    }
+  ]
+}

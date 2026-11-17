@@ -1,0 +1,71 @@
+{
+  "title": "Ubah OPUS ke MP3 gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Ubah pesan suara dan rekaman .opus ke MP3 di perangkat Anda. Gratis, tanpa unggahan atau akun. Perubahan laju 48 kHz, mono, dan ukuran berkas.",
+  "h1": "Ubah OPUS ke MP3",
+  "lead": "Jadikan pesan suara atau rekaman `.opus` sebagai MP3 yang bisa diputar di komputer, ponsel, atau stereo mobil apa pun.",
+  "app": "audio",
+  "why": {
+    "h2": "Mengapa mengubah OPUS ke MP3",
+    "text": "Pesan suara dari aplikasi percakapan dan sebagian perekam disimpan sebagai `.opus`. Banyak pemutar media, program surel, dan perangkat lama tidak memutar Opus, sedangkan MP3 diputar hampir di mana saja."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas OPUS Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.opus`."
+    },
+    {
+      "title": "Edit jika mau",
+      "text": "Potong jeda dengan Efek › Hapus keheningan, atau perjelas ujaran dengan Efek › Pengurangan derau."
+    },
+    {
+      "title": "Simpan sebagai MP3",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** pada Simpan sebagai jenis, lalu simpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Seluruh durasi pesan."
+    },
+    {
+      "text": "Laju 48 kHz yang selalu dipakai untuk mendekode Opus."
+    },
+    {
+      "text": "Hasil edit Anda, seperti keheningan yang dihapus."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Suara didekode lalu dienkode ulang sebagai MP3 pada 192 kbit/s: tahap lossy kedua."
+    },
+    {
+      "text": "Pesan suara mono menjadi MP3 stereo dengan suara sama di kedua kanal."
+    },
+    {
+      "text": "Pesan suara sering dienkode pada laju bit rendah, sehingga MP3 192 kbit/s biasanya beberapa kali lebih besar daripada `.opus`."
+    },
+    {
+      "text": "Tag pada header `OpusTags` tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jika berkas tidak terbuka",
+      "paragraphs": [
+        "Aplikasi Audio mendekode Opus dengan browser. Jika browser Anda tidak bisa, tab menyatakan \"Browser ini tidak dapat mendekode\" beserta nama berkas; coba browser terkini lainnya. `.opus` adalah berkas Ogg, sehingga hal sama berlaku untuk `.ogg` berisi Opus."
+      ]
+    }
+  ],
+  "related": [
+    "convert/ogg-to-mp3",
+    "convert/m4a-to-mp3",
+    "convert/aac-to-mp3",
+    "formats/opus",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mengonversi beberapa pesan suara menjadi satu MP3?",
+      "a": "Ya. Buka yang pertama, tekan Gabungkan untuk menambahkan masing-masing berikutnya setelah akhir, lalu simpan sebagai MP3."
+    }
+  ]
+}

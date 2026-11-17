@@ -1,0 +1,82 @@
+{
+  "title": "Ubah MusicXML ke partitur PDF gratis | GladOffice",
+  "description": "Cetak partitur MusicXML atau MXL sebagai PDF tanpa menginstal program notasi. Partitur ditata pada A4 atau Letter di browser. Tanpa unggahan.",
+  "h1": "Ubah MusicXML ke PDF",
+  "lead": "Buat PDF siap cetak dari partitur MusicXML atau MXL tanpa menginstal program notasi. GladOffice menata ulang partitur dan menulis halaman vektor.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa mengubah MusicXML ke PDF",
+    "text": "Partitur sering dibagikan sebagai MusicXML, tetapi untuk mencetak atau mengirim ke pemain Anda memerlukan PDF. Tanpa program notasi terinstal, Anda sama sekali tidak bisa membuka MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Buka partitur",
+      "text": "Tekan **Buka Musik & partitur** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.musicxml` atau `.mxl`. Untuk MusicXML bernama `.xml`, pakai File › Impor…."
+    },
+    {
+      "title": "Periksa partitur",
+      "text": "Gulir partitur dan baca **Laporan konversi** untuk hal yang dihilangkan. Anda bisa memperbaiki not, judul, atau komponis sebelum mencetak."
+    },
+    {
+      "title": "Ekspor PDF",
+      "text": "Pilih File › Ekspor › Partitur PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, tanda istirahat, suara, ikatan nada, tuplet, dan not hias setiap bagian."
+    },
+    {
+      "text": "Tanda pengulangan, akhiran pertama dan kedua, segno, coda, serta D.C. atau D.S., dicetak seperti tertulis."
+    },
+    {
+      "text": "Dinamika, tanda crescendo dan diminuendo, slur, artikulasi, ornamen, tanda pedal, tanda latihan, dan kata ekspresi."
+    },
+    {
+      "text": "Simbol akor di atas paranada dan lirik di bawahnya, beserta tanda hubung dan garis pemanjang."
+    },
+    {
+      "text": "Judul dan komponis dari berkas, di bagian atas halaman 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tata letak dibuat baru: pemisah halaman, pemisah sistem, spasi, font, dan warna berkas tidak dipakai."
+    },
+    {
+      "text": "Tanda kunci dipilih berdasarkan not setiap paranada, dan tangkai serta balok penghubung digambar oleh aplikasi."
+    },
+    {
+      "text": "Not ditulis menurut tangga nada, sehingga penulisan enharmonik seperti G mol dalam tangga nada berkres dicetak sebagai F kres."
+    },
+    {
+      "text": "Penjarian, glissando, dan beberapa ornamen langka dihilangkan, dan laporan menyebutkan lokasinya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ukuran halaman dan paranada",
+      "paragraphs": [
+        "Halaman memakai A4, atau Letter jika wilayah browser memakainya, dengan margin 15 mm dan nomor halaman di bagian bawah setiap halaman. Satu sistem tidak pernah dipisah ke dua halaman.",
+        "Melodi, lead sheet, atau bagian piano dengan satu atau dua paranada memakai paranada sekitar 5.3 mm. Partitur lebih besar memakai sekitar 3.7 mm, mendekati partitur lengkap cetak, sehingga karya enam paranada dengan 114 birama muat pada enam halaman Letter."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mencetak satu bagian dari partitur lengkap?",
+      "a": "Hapus trek lain di tab **Trek**, ekspor PDF, lalu urungkan untuk mengembalikannya."
+    },
+    {
+      "q": "Apakah teks dalam PDF bisa dicari?",
+      "a": "Judul, komponis, nama paranada, dan kata lainnya berupa teks asli yang bisa Anda cari dan salin. Simbol musik digambar sebagai bentuk vektor, sehingga PDF tidak memerlukan font musik."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

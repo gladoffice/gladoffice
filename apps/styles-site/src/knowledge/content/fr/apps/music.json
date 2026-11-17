@@ -1,0 +1,126 @@
+{
+  "title": "Éditeur de partitions gratuit, sans téléversement | GladOffice",
+  "description": "Écrivez et jouez des partitions. Ouvrez MusicXML, MIDI et ABC, ajoutez accords et accompagnement, puis exportez en MP3, WAV, FLAC ou partition PDF.",
+  "h1": "Écrivez, jouez et convertissez des partitions dans votre navigateur",
+  "lead": "Écrivez des notes sur une portée, ajoutez des symboles d’accords et un accompagnement, puis écoutez aussitôt. Ouvrez MusicXML, MIDI et ABC et exportez du son ou une partition imprimable.",
+  "fan": [
+    "musicxml",
+    "abc",
+    "mid",
+    "mp3",
+    "pdf"
+  ],
+  "glance": [
+    {
+      "label": "Exportations via Fichier",
+      "text": "MusicXML, MIDI, ABC, WAV (16 ou 24 bits), MP3, FLAC, partition PDF et images de partition SVG ou PNG. Ogg (Opus) et M4A (AAC) apparaissent si le navigateur peut les encoder."
+    },
+    {
+      "label": "Vos fichiers",
+      "text": "Les morceaux s’enregistrent en `.gladmusic`. Un fichier MusicXML, MIDI ou ABC ouvert devient un nouveau morceau `.gladmusic` du même nom : l’original n’est jamais écrasé."
+    },
+    {
+      "label": "Bibliothèque musicale",
+      "text": "Plus de 1,300 morceaux prêts à ouvrir comme copies, dont des œuvres classiques de sources du domaine public."
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pencil-line",
+      "title": "Écrivez des notes sur la portée",
+      "text": "Cliquez sur la portée ou tapez A à G pour écrire une note ; choisissez sa durée avec les touches 1 à 7. Liaisons de prolongation, triolets, points, accords sur une hampe et jusqu’à huit voix par portée sont pris en charge."
+    },
+    {
+      "glyph": "layers",
+      "title": "Accords avec accompagnement",
+      "text": "Saisissez des symboles comme Am7 ou D/F# au-dessus des mesures. Les pistes de nappe, arpège, ligne de basse et batterie suivent ces accords ; convertissez chacune en notes pour la modifier."
+    },
+    {
+      "glyph": "lightbulb",
+      "title": "Suggérez des accords depuis la mélodie",
+      "text": "**Suggérer des accords** propose des accords pour les mesures sélectionnées ou tout le morceau. Il s’appuie sur des règles, sans IA ; rien ne change avant un clic sur **Accepter**."
+    },
+    {
+      "glyph": "piano",
+      "title": "85 instruments joués dans le navigateur",
+      "text": "Chaque piste choisit un instrument et peut modifier son son, son niveau, son panoramique et sa réverbération. Le piano à queue et de nombreux timbres acoustiques sont reconstruits à partir d’enregistrements analysés ; aucun fichier audio n’est téléchargé pour les jouer."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Reprises, fins et renvois",
+      "text": "La partition conserve les signes de reprise, premières et secondes fins, D.C., D.S., segno et coda tels qu’écrits. La lecture les suit et **Boucle** répète les mesures sélectionnées."
+    },
+    {
+      "glyph": "music-4",
+      "title": "Nuances, liaisons et ornements",
+      "text": "L’onglet **Signes** ajoute liaisons de phrasé, nuances, soufflets, trilles, gruppettos, mordants, trémolos, lignes d’octave, pizz., arco et indications d’expression. Les paroles apparaissent sous la portée."
+    },
+    {
+      "glyph": "arrow-up-down",
+      "title": "Transposez et changez de tonalité",
+      "text": "**Transposer** déplace tout le morceau ou la sélection d’un intervalle allant jusqu’à une octave. Les paramètres du morceau règlent tonalité, mesure et anacrouse, et ajoutent des changements de tonalité, mesure et tempo à une mesure donnée."
+    },
+    {
+      "glyph": "metronome",
+      "title": "Métronome et décompte",
+      "text": "Le métronome marque chaque temps pendant la lecture ; un décompte d’une ou deux mesures précède le départ."
+    },
+    {
+      "glyph": "keyboard",
+      "title": "Clavier de piano à l’écran",
+      "text": "Affichez un clavier sous la partition et cliquez sur une touche pour écrire la note. Maj-clic ajoute la note à un accord."
+    },
+    {
+      "glyph": "library",
+      "title": "Une bibliothèque de morceaux prêts à l’emploi",
+      "text": "Recherchez par mots ou étiquettes dans la bibliothèque, écoutez un morceau et ouvrez une copie pour le modifier. Les fichiers de partition sont sous CC0, libres pour tout usage."
+    },
+    {
+      "glyph": "printer",
+      "title": "Imprimez la partition",
+      "text": "**Partition PDF…** met la musique en page sur du papier A4 ou Lettre US avec titre, compositeur et numéros de page. Vous choisissez d’imprimer ou non les pistes d’accompagnement."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "L’IA lit et modifie la partition",
+      "text": "Avec un fournisseur d’IA configuré, l’assistant peut lire, écrire et vérifier la partition. Chaque modification constitue une étape annulable."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ouverture d’autres fichiers de notation",
+      "paragraphs": [
+        "À l’ouverture d’un MusicXML, MIDI ou ABC, l’application le convertit en partition interne et affiche un **Rapport de conversion** indiquant tout ce qui n’a pas été repris exactement, par partie et mesure. Les notes ne sont jamais inventées ni corrigées.",
+        "Un fichier `.xml` ordinaire s’ouvre dans Code et texte depuis l’accueil. Pour ouvrir un MusicXML enregistré en `.xml`, utilisez Fichier › Importer… dans Musique et partitions."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "paragraphs": [
+        "L’application n’ouvre pas les fichiers audio : MP3, WAV et les autres formats s’ouvrent dans l’[application Audio](apps/audio). Elle ne transforme pas un enregistrement en notes.",
+        "Les paroles sont conservées et imprimées, mais les voix ne les chantent pas. Pour un MuseScore `.mscz`, exportez en MusicXML depuis MuseScore, puis ouvrez ce fichier."
+      ]
+    }
+  ],
+  "comingConversions": [
+    {
+      "text": "L’ouverture des fichiers MuseScore `.mscz` est à venir.",
+      "coming": true
+    }
+  ],
+  "faq": [
+    {
+      "q": "Puis-je ouvrir un MIDI et le voir comme partition ?",
+      "a": "Oui. L’application lit les MIDI standard de types 0 et 1 et écrit les notes sur des portées. Elle les place sur une grille de doubles croches ou de triolets : une interprétation enregistrée paraît donc plus régulière que ce qu’elle donnait à l’écoute."
+    },
+    {
+      "q": "Y a-t-il un accompagnement ?",
+      "a": "Oui. Un nouveau morceau commence avec huit mesures d’accords et des pistes de nappe, arpège, basse et batterie déjà actives : vous n’écrivez que la mélodie."
+    }
+  ],
+  "related": [
+    "apps/audio",
+    "apps/movie",
+    "apps/text"
+  ]
+}

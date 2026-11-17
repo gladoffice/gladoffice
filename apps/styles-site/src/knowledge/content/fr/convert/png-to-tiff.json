@@ -1,0 +1,58 @@
+{
+  "title": "Convertir PNG en TIFF gratuitement et sans perte | GladOffice",
+  "description": "Convertissez PNG en TIFF non compressé pour l’impression ou l’archivage, sur votre appareil. Sans perte, transparence gardée, sans compte. Taille et réponses.",
+  "h1": "Convertir PNG en TIFF",
+  "lead": "Créez un TIFF depuis un PNG lorsqu’un imprimeur, éditeur ou service d’archives l’exige. Image l’écrit sans perte.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir PNG en TIFF",
+    "text": "Imprimeurs, éditeurs, services de fax et archives demandent souvent TIFF, format sans perte lu par leurs outils depuis des décennies. Convertir depuis PNG garde chaque pixel, sans perte au passage."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le PNG",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.png`."
+    },
+    {
+      "title": "Enregistrez au format TIFF",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image TIFF (.tif)** dans **Type de fichier**, puis l’emplacement. Le module TIFF se charge la première fois."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque pixel à l’identique : le TIFF est non compressé et sans perte."
+    },
+    {
+      "text": "La transparence, stockée comme canal alpha."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Le TIFF est non compressé, à 4 octets par pixel, donc bien plus gros que le PNG. Une image de 3000 × 2000 devient environ 24 MB."
+    },
+    {
+      "text": "Le fichier est écrit sur 8 bits par canal ; un PNG 16 bits est réduit à 8."
+    },
+    {
+      "text": "Les calques sont aplatis en une image. Utilisez PSD pour les conserver."
+    },
+    {
+      "text": "Le TIFF indique toujours 72 dpi, quelle que soit la valeur du PNG ; réglez la taille d’impression dans votre logiciel d’impression ou de mise en page."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Mode colorimétrique pour l’impression",
+      "paragraphs": [
+        "Le TIFF est en RVB avec transparence. Certains imprimeurs demandent du CMJN ; Image n’en écrit pas, donc l’imprimeur ou le logiciel de mise en page convertit les couleurs."
+      ]
+    }
+  ],
+  "related": [
+    "convert/tiff-to-png",
+    "convert/tiff-to-jpg",
+    "convert/png-to-psd",
+    "formats/png",
+    "formats/tiff"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "title": "PDF na Excel za darmo, bez wysyłania | GladOffice",
+  "description": "Zamień tabele w PDF w komórki Excela na swoim urządzeniu. Liczby, procenty i kwoty stają się rzeczywistymi liczbami. Za darmo, bez wysyłania.",
+  "h1": "Konwersja PDF na Excel",
+  "lead": "Przenieś tabele z PDF do skoroszytu `.xlsx`, w którym możesz je sortować i wykonywać obliczenia.",
+  "app": "pdf",
+  "why": {
+    "h2": "Po co konwertować PDF na Excel",
+    "text": "Wyciągi bankowe, cenniki i raporty często przychodzą jako PDF. Ręczne kopiowanie ich tabel jest powolne i podatne na błędy. W arkuszu możesz sortować, filtrować i sumować liczby."
+  },
+  "steps": [
+    {
+      "title": "Otwórz PDF",
+      "text": "Naciśnij **Otwórz PDF** na tej stronie, a następnie wybierz **Otwórz PDF** lub upuść plik `.pdf` w oknie."
+    },
+    {
+      "title": "Konwertuj na Excel",
+      "text": "Wybierz Konwertuj › Do Excel. Zobaczysz numer konwertowanej strony i możesz anulować operację."
+    },
+    {
+      "title": "Zapisz skoroszyt",
+      "text": "Wybierz miejsce zapisu `<name>.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tabele stają się siatkami komórek, ze scalonymi komórkami, obramowaniem i wypełnieniami."
+    },
+    {
+      "text": "Liczby, procenty i kwoty ze znakiem waluty stają się rzeczywistymi liczbami z odpowiednim formatem liczbowym, więc można używać ich w formułach."
+    },
+    {
+      "text": "Kody z zerami wiodącymi, numery telefonów i daty pozostają tekstem, dokładnie jak na wydruku."
+    },
+    {
+      "text": "Tekst spoza tabel, w kolumnie A, w kolejności stron."
+    },
+    {
+      "text": "Powtarzające się nagłówki i stopki stron jako nagłówek i stopka wydruku każdego arkusza."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Każda strona staje się osobnym arkuszem o nazwie Strona 1, Strona 2 itd."
+    },
+    {
+      "text": "Wyciąg, którego tabela ciągnie się przez kilka stron z tymi samymi kolumnami, trafia do jednego arkusza, bez powtarzanego wiersza nagłówka."
+    },
+    {
+      "text": "Zeskanowane strony nie są rozpoznawane: zamiast komórek taka strona otrzymuje jednowierszową uwagę. Najpierw uruchom Konwertuj › Rozpoznaj tekst."
+    },
+    {
+      "text": "Obrazy, wykresy i rysunki są pomijane, a sumy to zwykłe liczby, nie formuły."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Jak znajdowane są tabele",
+      "paragraphs": [
+        "PDF nie ma tabel, tylko tekst i linie rozmieszczone na stronie. Konwerter rozpoznaje tabelę po narysowanych krawędziach lub po tekście wyrównanym w kolumnach, gdy krawędzi nie ma. Woli pominąć tabelę niż podzielić zwykły tekst na komórki, więc luźno ułożona tabela może pozostać wierszami tekstu w kolumnie A.",
+        "Jeśli PDF nie ma żadnej tabeli, skoroszyt zawiera jego tekst w kolumnie A."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

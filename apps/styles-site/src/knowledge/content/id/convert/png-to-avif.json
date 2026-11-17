@@ -1,0 +1,56 @@
+{
+  "title": "Ubah PNG ke AVIF gratis dengan transparansi | GladOffice",
+  "description": "Ubah PNG ke AVIF kecil di perangkat Anda, transparansi tetap. Berfungsi di browser apa pun, kualitas pilihan Anda. Gratis, tanpa akun. Jawaban.",
+  "h1": "Ubah PNG ke AVIF",
+  "lead": "Perkecil grafik dan tangkapan layar PNG menjadi AVIF dengan latar transparan tetap utuh.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah PNG ke AVIF",
+    "text": "PNG foto, ilustrasi, dan tangkapan layar besar berukuran berat. AVIF mempertahankan transparansi dan biasanya menghasilkan berkas jauh lebih kecil, yang membantu situs dan aplikasi."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.png`."
+    },
+    {
+      "title": "Simpan sebagai AVIF",
+      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar AVIF (.avif)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 60, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan. Enkoder dimuat pada penyimpanan AVIF pertama, dan gambar besar memerlukan beberapa detik."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparansi: enkoder menerima setiap piksel beserta nilai alfanya."
+    },
+    {
+      "text": "Semua lapisan terlihat, diratakan menjadi satu gambar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "AVIF memakai kompresi lossy, pada kualitas pilihan Anda (mulai 60). Teks tajam dan garis halus mungkin melembut."
+    },
+    {
+      "text": "PNG 16-bit ditulis dengan 8 bit per kanal."
+    },
+    {
+      "text": "Teks yang disimpan dalam PNG (judul, penulis, perangkat lunak) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Grafik, tangkapan layar, dan foto",
+      "paragraphs": [
+        "AVIF paling menguntungkan foto dan ilustrasi lembut. Untuk tangkapan layar yang harus persis per piksel, ikon, dan seni piksel, PNG lossless mungkin lebih baik dipertahankan, karena AVIF lossy tidak persis.",
+        "Program yang belum membaca AVIF masih bisa memakai PNG, jadi simpan sebagai berkas asli."
+      ]
+    }
+  ],
+  "related": [
+    "convert/jpg-to-avif",
+    "convert/png-to-webp",
+    "convert/avif-to-png",
+    "formats/png",
+    "formats/avif"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Ubah GLB ke STL gratis untuk cetak 3D | GladOffice",
+  "description": "Jadikan GLB atau glTF sebagai STL biner untuk slicer di perangkat Anda. Semua mesh digabung di tempatnya. Gratis, tanpa unggahan atau akun. Perhatikan skala.",
+  "h1": "Ubah GLB ke STL",
+  "lead": "Dapatkan STL siap cetak dari model GLB yang Anda temukan atau buat.",
+  "app": "model",
+  "why": {
+    "h2": "Mengapa mengubah GLB ke STL",
+    "text": "Banyak model daring dan dari aplikasi 3D berupa GLB. Slicer untuk printer 3D membaca STL, daftar segitiga sederhana, sehingga Anda mengonversi model sebelum mencetaknya."
+  },
+  "steps": [
+    {
+      "title": "Pilih GLB Anda",
+      "text": "Tekan **Buka Model 3D** di halaman ini, lalu pilih berkas `.glb`, atau `.gltf` mandiri. Periksa baris ukurannya: angka itu akan menjadi milimeter di slicer."
+    },
+    {
+      "title": "Simpan sebagai STL",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Model 3D STL (.stl)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
+    },
+    {
+      "title": "Skalakan di slicer",
+      "text": "Buka STL di slicer dan skalakan jika terlalu kecil atau terlalu besar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap segitiga dari setiap mesh, pada posisi yang ditetapkan pohon simpul model."
+    },
+    {
+      "text": "Bentuk secara persis: koordinat ditulis apa adanya."
+    },
+    {
+      "text": "Normal untuk setiap segitiga, dihitung dari sudut-sudutnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Material, tekstur, dan warna tidak disertakan: STL hanya memuat segitiga."
+    },
+    {
+      "text": "Semua mesh digabung menjadi satu STL biner; nama dan bagian hilang."
+    },
+    {
+      "text": "glTF menghitung dalam meter dan slicer membaca STL sebagai milimeter, sehingga model 0.2 m menjadi 0.2 mm. Perbesar 1,000 kali di slicer."
+    },
+    {
+      "text": "Animasi tidak disimpan, dan garis serta titik tidak disertakan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Sebelum mencetak",
+      "paragraphs": [
+        "Model yang dibuat untuk layar sering bukan benda padat tertutup: ada lubang, tepian terbuka, atau permukaan yang hanya terlihat benar dari satu sisi. Aplikasi Model 3D tidak memeriksa atau memperbaiki mesh. Slicer biasanya melaporkan masalah tersebut, dan banyak slicer bisa memperbaikinya."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah saya mempertahankan warna untuk printer multiwarna?",
+      "a": "Tidak. STL tidak memiliki warna, dan aplikasi menulis STL biner biasa. Format seperti 3MF memuat warna, tetapi aplikasi Model 3D tidak menulisnya."
+    },
+    {
+      "q": "GLB saya menyatakan perlu dekoder. Apa yang bisa dilakukan?",
+      "a": "Berkas dikompresi dengan Draco, meshopt, atau KTX2, yang tidak bisa dibaca aplikasi Model 3D. Ekspor lagi tanpa kompresi dari program pembuatnya."
+    },
+    {
+      "q": "Apakah model animasi dicetak dalam suatu pose?",
+      "a": "STL menerima model sesuai tampilan penampil, yaitu pose tanpa animasi. Anda tidak bisa memilih bingkai animasi lain."
+    }
+  ],
+  "related": [
+    "convert/obj-to-stl",
+    "convert/stl-to-glb",
+    "convert/glb-to-obj",
+    "formats/glb",
+    "formats/stl"
+  ]
+}

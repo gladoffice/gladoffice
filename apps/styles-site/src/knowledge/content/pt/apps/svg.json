@@ -1,0 +1,123 @@
+{
+  "title": "Editor Vetor SVG: desenhe e anime vetores | GladOffice",
+  "description": "Desenhe formas e caminhos vetoriais, anime com quadros-chave, articule personagens com ossos e exporte SVG, PNG, Lottie, MP4 ou GIF no navegador.",
+  "h1": "Desenhe e anime gráficos SVG no navegador",
+  "lead": "Desenhe com formas, caminhos e texto e anime em uma linha do tempo. O arquivo salvo é um `.svg` comum que todos os navegadores exibem e reproduzem, e o editor Vetor SVG o reabre com seus quadros-chave.",
+  "fan": [
+    "png",
+    "gif",
+    "svg",
+    "json",
+    "mp4"
+  ],
+  "glance": [
+    {
+      "label": "Modos",
+      "text": "**Design** para a arte, **Animação** para a linha do tempo"
+    },
+    {
+      "label": "Novo desenho",
+      "text": "Uma prancheta branca de 800 × 600 ou um dos cerca de 40 exemplos em Arquivo › Novo a partir de modelo…"
+    },
+    {
+      "label": "Exporta",
+      "text": "SVG estático e animado, PNG, Lottie, dotLottie, vídeo MP4 ou WebM, GIF animado e sequência de quadros"
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Formas, caminhos e texto",
+      "text": "Desenhe retângulos, elipses, linhas, polígonos, caminhos com caneta e texto e agrupe-os. Edite os pontos de um caminho com a ferramenta Nó, como pontos de canto, suaves ou simétricos."
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Combine formas",
+      "text": "União, Subtrair, Interseção e Excluir transformam duas ou mais formas em um caminho, pelo menu Editar ou pelos botões ao lado de Alinhar e distribuir."
+    },
+    {
+      "glyph": "magnet",
+      "title": "Encaixe e guias",
+      "text": "Ao mover ou redimensionar, bordas e centros se encaixam em outras formas e na prancheta, com linhas-guia. Segure Ctrl (⌘ no Mac) para posicionar livremente. Exibir › Ajuste desativa o encaixe."
+    },
+    {
+      "glyph": "clock",
+      "title": "Animação com quadros-chave",
+      "text": "Em Animação, uma alteração na posição do cursor de reprodução cria um quadro-chave. Posição, rotação, escala, opacidade, cores de preenchimento e traçado, espessura do traçado, desenho de linhas e a própria forma do caminho podem mudar, cada um com sua curva de aceleração."
+    },
+    {
+      "glyph": "bone",
+      "title": "Ossos para personagens",
+      "text": "Monte um esqueleto com a ferramenta **Osso**, vincule as partes do personagem aos ossos e posicione um braço ou uma perna arrastando seu alvo de cinemática inversa."
+    },
+    {
+      "glyph": "repeat",
+      "title": "Repita ou reproduza uma vez",
+      "text": "O ajuste **Repetir** decide se a animação do arquivo salvo se repete para sempre ou toca uma vez e para no último quadro."
+    },
+    {
+      "glyph": "file-json",
+      "title": "Importe e exporte Lottie",
+      "text": "Exporte Lottie JSON ou um arquivo `.lottie` (dotLottie) para apps e sites e importe animações Lottie por Arquivo › Importar Lottie…."
+    },
+    {
+      "glyph": "film",
+      "title": "Vídeo e GIF",
+      "text": "Uma animação é exportada como vídeo MP4 ou WebM, GIF animado ou ZIP de quadros PNG, desenhados quadro a quadro a partir da mesma linha do tempo que você vê."
+    },
+    {
+      "glyph": "type",
+      "title": "Texto que acompanha o arquivo",
+      "text": "Uma exportação SVG pode incorporar as fontes necessárias ao texto ou converter o texto em contornos, para que tenha a mesma aparência em dispositivos sem essas fontes."
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Insira imagens",
+      "text": "Arquivo › Inserir imagem…, uma imagem arrastada ou uma imagem colada adiciona uma imagem PNG, JPEG, WebP, GIF ou SVG. Ela fica dentro do desenho, para que tudo continue em um único arquivo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Salvar e exportar",
+      "paragraphs": [
+        "Salvar grava um `.svg` comum. Sua animação usa CSS, então um navegador, uma página da web ou um `<img>` a reproduz sem scripts. O modelo interno do editor, com quadros-chave, curvas de aceleração, nomes de camadas e ossos, acompanha o arquivo nos metadados.",
+        "Se outro programa alterar o desenho, o editor Vetor SVG percebe que a arte já não corresponde ao modelo. Ele então lê o desenho como está e informa quando foi necessário descartar a animação da linha do tempo."
+      ]
+    },
+    {
+      "h2": "Com outros apps",
+      "paragraphs": [
+        "Um desenho SVG pode ser colocado em um documento de [Design](apps/design) ou [Vídeo](apps/movie) como imagem, e sua animação toca ali. Clique com o botão direito e escolha **Editar no editor de vetor SVG** para alterá-lo em uma aba própria."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Uma prancheta por arquivo; várias pranchetas e exportação apenas da seleção estão planejadas."
+        },
+        {
+          "text": "Gradientes são definidos por um campo de ângulo; alças de gradiente na tela estão planejadas."
+        },
+        {
+          "text": "Preenchimentos podem ser nenhum, uma cor sólida ou um gradiente linear."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Por que meu SVG abre em Código e texto ou Imagem?",
+      "a": "Um `.svg` abre no app que você escolheu por último para arquivos SVG e, na primeira vez, no editor Vetor SVG. Arquivo › Abrir com alterna entre o editor Vetor SVG, [Código e texto](apps/text) para o código-fonte e [Imagem](apps/image) para pixels."
+    },
+    {
+      "q": "Por que Vídeo e GIF estão desativados em Exportar?",
+      "a": "Eles precisam de movimento. Um desenho sem quadros-chave mostra \"Adicione animação para exportar vídeo ou GIF.\" Primeiro mude para Animação e altere algo em outro momento da linha do tempo."
+    }
+  ],
+  "related": [
+    "apps/design",
+    "apps/movie",
+    "apps/image"
+  ]
+}

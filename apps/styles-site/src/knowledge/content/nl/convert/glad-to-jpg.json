@@ -1,0 +1,64 @@
+{
+  "title": "Ontwerp naar JPG exporteren, klein en scherp | GladOffice",
+  "description": "Sla een .glad-ontwerp, flyer of bericht op als JPG op 1x, 2x of 3x grootte. Kleiner dan PNG en overal geaccepteerd. Gratis, zonder upload.",
+  "h1": "Een ontwerp als JPG exporteren",
+  "lead": "Sla een `.glad`-ontwerp op als JPG, het kleinste afbeeldingsbestand dat elke site en elk apparaat accepteert.",
+  "app": "design",
+  "why": {
+    "h2": "Waarom een ontwerp als JPG exporteren",
+    "text": "Sommige sites en formulieren accepteren alleen JPG. Bij een ontwerp met veel foto's is JPG veel kleiner dan PNG. Het is geschikt voor flyers, posters en berichten met foto's."
+  },
+  "steps": [
+    {
+      "title": "Open je ontwerp",
+      "text": "Druk op **Ontwerp openen** op deze pagina, kies Bestand › Openen… en selecteer het bestand. Ga daarna naar de gewenste pagina."
+    },
+    {
+      "title": "Kies JPG",
+      "text": "Druk op **Exporteren** en kies **JPG**. Stel Kwaliteit in op 1x, 2x of 3x en Pagina's op **Huidige pagina** of **Alle**."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren** en kies waar je het opslaat. Eén pagina geeft een `.jpg`. Met Pagina's op **Alle** komen alle pagina's in één ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De eigen achtergrondkleur, het kleurverloop of de achtergrondafbeelding van de pagina."
+    },
+    {
+      "text": "De paginagrootte maal 1, 2 of 3."
+    },
+    {
+      "text": "Tekst in GladOffice-lettertypen en apparaatlettertypen, in de afbeelding getekend."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG heeft kwaliteitsverlies: de afbeelding wordt met kwaliteit 0.92 geschreven, moeilijk van het origineel te onderscheiden maar niet identiek."
+    },
+    {
+      "text": "JPG heeft geen transparantie. Alles wat de pagina doorzichtig laat, wordt wit."
+    },
+    {
+      "text": "Animaties tonen hun eindtoestand."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik de JPG-compressie instellen?",
+      "a": "Nog niet. De kwaliteit staat vast op 0.92. De knoppen Kwaliteit kiezen de afbeeldingsgrootte."
+    },
+    {
+      "q": "Hoe maak ik het bestand kleiner?",
+      "a": "Kies Kwaliteit 1x om de pagina op haar eigen grootte te schrijven. Je kunt het ontwerp vóór het exporteren ook verkleinen via Bestand › Ontwerpformaat wijzigen."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

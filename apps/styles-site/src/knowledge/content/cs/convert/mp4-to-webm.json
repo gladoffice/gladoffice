@@ -1,0 +1,72 @@
+{
+  "title": "MP4 do WebM zdarma v prohlížeči, bez nahrávání | GladOffice",
+  "description": "Překódujte MP4 na WebM bez licenčních poplatků pro svůj web na vlastním zařízení. Video VP9, AV1 či VP8 se zvukem Opus. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převést MP4 do WebM",
+  "lead": "Vytvořte kopii MP4 ve formátu WebM pro webovou stránku nebo web vyžadující WebM.",
+  "app": "video",
+  "why": {
+    "h2": "Proč převést MP4 do WebM",
+    "text": "WebM používá pouze kodeky bez licenčních poplatků a hraje v prohlížečích bez zásuvných modulů. Weboví vývojáři často nabízejí WebM vedle MP4 v prvku videa na stránce a některé weby a nástroje přijímají pouze WebM."
+  },
+  "steps": [
+    {
+      "title": "Vyberte MP4",
+      "text": "Na této stránce stiskněte **Otevřít Video** a vyberte soubor `.mp4`. Otevře se a přehraje v aplikaci Video."
+    },
+    {
+      "title": "Pokud chcete jen část, označte ji",
+      "text": "Stiskněte **Nastavit začátek** a **Nastavit konec**, abyste ponechali jen část. Kratší videa se kódují rychleji."
+    },
+    {
+      "title": "Uložte jako WebM",
+      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Video WebM (.webm)** a zvolte místo uložení."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Rozměry obrazu videa."
+    },
+    {
+      "text": "Délka videa nebo označené části."
+    },
+    {
+      "text": "Zvuk překódovaný do Opus, pokud ho prohlížeč umí kódovat."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebM nemůže obsahovat H.264 ani H.265, takže takový obraz se vždy překóduje: na VP9, pokud ho prohlížeč kóduje, jinak AV1, jinak VP8. Část kvality se ztratí."
+    },
+    {
+      "text": "Ani zvuk AAC nelze vložit do WebM. Pokud prohlížeč neumí kódovat Opus ani Vorbis, zapíše se WebM bez zvuku."
+    },
+    {
+      "text": "Kódování trvá určitou dobu: s WebCodecs tak rychle, jak dovolí zařízení, nebo po celou dobu přehrávání videa v prohlížeči bez něj."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Které prohlížeče umějí zapisovat WebM",
+      "paragraphs": [
+        "Při otevření videa se aplikace Video zeptá prohlížeče, zda umí kódovat VP9, VP8 nebo AV1 v rozměrech videa (při této zkoušce nejvýše 1080p), nejprve přes WebCodecs a potom přes jeho záznamník. WebM je v nabídce Uložit jako jen tehdy, když některá možnost funguje. Animovaný GIF je uvedený vždy."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Je WebM menší než MP4?",
+      "a": "Záleží na kodeku a datovém toku, ne na kontejneru. VP9 a AV1 často vytvoří menší soubor než H.264 při stejné kvalitě, ale překódování také část kvality ztratí."
+    },
+    {
+      "q": "Mohu zvolit kvalitu nebo kodek?",
+      "a": "Ne. Aplikace Video nemá nastavení kvality ani kodeku. Použije první kodek, který prohlížeč kóduje, v pořadí VP9, AV1, VP8."
+    }
+  ],
+  "related": [
+    "convert/webm-to-mp4",
+    "convert/mp4-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

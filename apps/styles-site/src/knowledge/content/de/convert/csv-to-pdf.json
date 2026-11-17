@@ -1,0 +1,68 @@
+{
+  "title": "CSV kostenlos als druckbare PDF-Tabelle umwandeln | GladOffice",
+  "description": "Wandeln Sie CSV im Browser in eine druckbare PDF-Tabelle um. Mit Gitternetzlinien, passenden Spalten und wiederholter Kopfzeile. Kostenlos, ohne Upload.",
+  "h1": "CSV in PDF umwandeln",
+  "lead": "Erstellen Sie aus einem CSV-Export eine übersichtliche, druckbare PDF-Tabelle. Wenige Seiteneinstellungen machen rohe Zeilen zu gut lesbaren Seiten.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum CSV in PDF umwandeln",
+    "text": "CSV enthält Rohdaten: Als Text ist es schwer lesbar und hat beim Drucken weder Spalten noch Seitenumbrüche. PDF zeigt dieselben Daten als Tabelle auf festen Seiten, die jeder öffnen, drucken oder einem Bericht beifügen kann."
+  },
+  "steps": [
+    {
+      "title": "CSV öffnen",
+      "text": "Klicken Sie hier auf **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.csv`-Datei auf das Fenster."
+    },
+    {
+      "title": "Gitternetz anzeigen",
+      "text": "CSV enthält keine Rahmen. Aktivieren Sie im Reiter Seitenlayout unter Blattoptionen › Gitternetzlinien **Drucken**, damit die Zelllinien im PDF erscheinen."
+    },
+    {
+      "title": "Spalten einpassen",
+      "text": "Stellen Sie bei breiten Tabellen Ausrichtung auf Querformat und An Format anpassen › Breite auf 1 Seite. Für eine Kopfzeile auf jeder Seite wählen Sie Drucktitel › Zeile 1 wiederholen."
+    },
+    {
+      "title": "PDF exportieren",
+      "text": "Wählen Sie Datei › PDF exportieren… und den Speicherort."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jeder Wert wie im Blatt angezeigt, mit unveränderten führenden Nullen und langen IDs, da sie als Text eingelesen wurden."
+    },
+    {
+      "text": "Text in jeder Sprache als echter, durchsuchbarer PDF-Text mit eingebetteten benötigten Schriften, auch Chinesisch, Japanisch und Koreanisch."
+    },
+    {
+      "text": "Ganze Zeilen: Eine Zeile wird nie auf zwei Seiten verteilt."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ohne Seiteneinstellungen entsteht A4-Hochformat bei 100 % ohne Gitternetzlinien, da CSV keine Seiteneinrichtung enthält."
+    },
+    {
+      "text": "Spalten behalten ihre Breite. Text, der breiter als die Spalte ist, wird an der nächsten gefüllten Zelle abgeschnitten. Verbreitern Sie solche Spalten vor dem Export."
+    },
+    {
+      "text": "Drucken und PDF exportieren verarbeiten höchstens 50,000 Zellen auf einmal. Definieren Sie bei größeren Tabellen Druckbereiche und exportieren Sie die Teile einzeln."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich nur einen Teil der CSV-Datei als PDF ausgeben?",
+      "a": "Ja. Markieren Sie die Zellen und wählen Sie Seitenlayout › Druckbereich › Druckbereich festlegen. Nur dieser Bereich wird ins PDF übernommen."
+    },
+    {
+      "q": "Kann ich mehrere CSV-Dateien in einem PDF kombinieren?",
+      "a": "Ja. Wählen Sie in der [PDF-App](apps/pdf) Kombinieren und fügen Sie die CSV-Dateien hinzu. Jede wird mit derselben Exportfunktion umgewandelt."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/csv-to-xlsx",
+    "convert/tsv-to-csv",
+    "formats/csv",
+    "formats/pdf"
+  ]
+}

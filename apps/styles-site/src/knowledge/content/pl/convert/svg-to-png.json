@@ -1,0 +1,75 @@
+{
+  "title": "SVG na PNG za darmo, z przezroczystością | GladOffice",
+  "description": "Konwertuj wektorowe SVG na PNG na swoim urządzeniu, z przezroczystym tłem. Za darmo, bez konta. Rozmiar wyniku, czcionki, instrukcja i odpowiedzi.",
+  "h1": "Konwersja SVG na PNG",
+  "lead": "Zamień logo, ikonę lub rysunek SVG w PNG do dokumentów, slajdów i witryn nieobsługujących SVG. Rysunek renderuje twoja przeglądarka.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować SVG na PNG",
+    "text": "SVG to format wektorowy: kształty opisane tekstem, ostre przy każdym rozmiarze. Wiele formularzy, serwisów społecznościowych, programów pocztowych i starszych programów biurowych przyjmuje tylko obrazy z pikseli, takie jak PNG. PNG zachowuje też przezroczyste tło SVG."
+  },
+  "steps": [
+    {
+      "title": "Otwórz SVG",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.svg`. SVG domyślnie otwiera się w edytorze grafiki wektorowej SVG, do edycji jako rysunek."
+    },
+    {
+      "title": "Przełącz na aplikację Obraz",
+      "text": "Wybierz Plik › Otwórz w edytorze › Obraz. Rysunek zostanie wyrenderowany jako obraz, a GladOffice zapamięta wybór dla plików SVG."
+    },
+    {
+      "title": "Zapisz jako PNG",
+      "text": "Wybierz Plik › Zapisz lub Plik › Zapisz jako… z **Obraz PNG (.png)**. SVG otwarty w aplikacji Obraz zapisuje się jako PNG, pod tą samą nazwą z `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Przezroczystość: obszary niepokryte rysunkiem pozostają przezroczyste."
+    },
+    {
+      "text": "Wygląd rysunku renderowanego przez przeglądarkę: kształty, kolory, gradienty i osadzone obrazy."
+    },
+    {
+      "text": "Rozmiar określony przez szerokość i wysokość SVG, do 4096 pikseli na dłuższym boku."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG składa się z pikseli. Wygląda ostro we własnym rozmiarze, ale rozmywa się po powiększeniu, w przeciwieństwie do SVG."
+    },
+    {
+      "text": "SVG bez podanego rozmiaru może mieć rozmiar wybrany przez przeglądarkę; aplikacja Obraz używa 512 pikseli, jeśli przeglądarka nie poda żadnego."
+    },
+    {
+      "text": "Animacje i interaktywne elementy SVG nie są zachowywane; otrzymujesz jeden nieruchomy obraz."
+    },
+    {
+      "text": "Czcionki i obrazy wskazane przez SVG poza plikiem nie są ładowane, więc tekst używa czcionek zainstalowanych na urządzeniu."
+    },
+    {
+      "text": "PNG ma własny rozmiar SVG. Obraz › Rozmiar obrazu… może go zwiększyć po otwarciu SVG, ale powiększa piksele, nie rysunek, więc krawędzie stają się nieostre."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Uzyskanie większego PNG",
+      "paragraphs": [
+        "PNG ma rozmiar wynikający z szerokości i wysokości zapisanych w SVG. Aby uzyskać większy, nadal ostry obraz, najpierw zmień te dwie wartości w aplikacji Kod i tekst (pozostaw `viewBox` bez zmian), zapisz, a następnie otwórz SVG w aplikacji Obraz."
+      ]
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego tekst w moim PNG ma inną czcionkę?",
+      "a": "Przeglądarka renderująca SVG jako obraz nie ładuje czcionek wskazanych poza plikiem. Tekst korzysta z czcionek zainstalowanych na urządzeniu, chyba że czcionka jest osadzona w SVG lub tekst zamieniono na ścieżki."
+    }
+  ]
+}

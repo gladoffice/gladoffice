@@ -1,0 +1,65 @@
+{
+  "title": "Konversi WAV ke OGG (Opus) gratis tanpa unggah | GladOffice",
+  "description": "Konversi WAV ke Ogg Opus di perangkat Anda: stereo, 48 kHz, 160 kbit/s. Gratis, tanpa unggah. Cocok untuk gim dan web. Pelajari hasil dan perubahan.",
+  "h1": "Konversi WAV ke OGG",
+  "lead": "Kompresi WAV menjadi berkas Ogg Opus kecil untuk gim, halaman web, atau aplikasi.",
+  "app": "audio",
+  "why": {
+    "h2": "Alasan mengonversi WAV ke OGG",
+    "text": "Ogg Opus bersifat terbuka, bebas biaya lisensi, dan terdengar baik pada laju bit yang tidak tinggi. Mesin gim dan proyek web menggunakan Ogg agar unduhan tetap kecil, dan WAV menjadi sekitar sepersembilan ukurannya."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas WAV Anda",
+      "text": "Tekan **Buka Audio** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.wav`."
+    },
+    {
+      "title": "Edit jika perlu",
+      "text": "Pangkas suara hingga bagian awal dan akhirnya, lalu gunakan Efek › Normalisasi agar suara pendek diputar pada tingkat yang sama."
+    },
+    {
+      "title": "Simpan sebagai Ogg Opus",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Audio Ogg Opus (.ogg)** pada Simpan sebagai jenis, lalu simpan. Jika tidak ada dalam daftar, browser Anda tidak dapat mengenkode Opus."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Durasi penuh, dengan sampel awal encoder dicatat dalam header agar pemutar melewatinya."
+    },
+    {
+      "text": "Suara stereo."
+    },
+    {
+      "text": "Edit Anda dan campuran semua trek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Opus bersifat lossy. WAV dienkode pada 160 kbit/s."
+    },
+    {
+      "text": "Suara disampel ulang ke 48 kHz."
+    },
+    {
+      "text": "WAV mono menjadi stereo; WAV dengan lebih dari dua kanal mempertahankan dua kanal pertama."
+    },
+    {
+      "text": "Suara di dalamnya adalah Opus, bukan Vorbis: periksa apakah mesin gim atau pemutar Anda dapat memutar Ogg Opus."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Suara pendek dan perulangan",
+      "paragraphs": [
+        "Opus menambahkan beberapa milidetik sampel awal. Aplikasi Audio menulis jumlahnya ke header berkas, sesuai standar Ogg Opus, dan memotong halaman terakhir pada akhir yang sebenarnya, sehingga pemutar yang mengikuti standar memutar durasi yang tepat."
+      ]
+    }
+  ],
+  "related": [
+    "convert/wav-to-mp3",
+    "convert/mp3-to-ogg",
+    "convert/ogg-to-wav",
+    "formats/wav",
+    "formats/ogg"
+  ]
+}

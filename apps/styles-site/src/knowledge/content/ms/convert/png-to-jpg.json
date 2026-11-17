@@ -1,0 +1,73 @@
+{
+  "title": "Tukar PNG ke JPG percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar PNG ke JPG lebih kecil pada peranti anda. Kawasan lut sinar menjadi putih, kualiti pilihan anda. Percuma, tanpa muat naik atau akaun. Langkah dan jawapan.",
+  "h1": "Tukar PNG ke JPG",
+  "lead": "Hasilkan JPG lebih kecil daripada tangkapan skrin, imbasan atau foto PNG.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa menukar PNG ke JPG",
+    "text": "PNG mengekalkan setiap piksel secara tepat, yang menjadikan foto dan imbasan besar. JPG memampat foto jauh lebih banyak, dan sesetengah borang serta halaman muat naik hanya menerima JPG. Kekalkan PNG untuk tangkapan skrin dengan teks, logo dan apa-apa yang mempunyai kawasan lut sinar."
+  },
+  "steps": [
+    {
+      "title": "Buka PNG",
+      "text": "Tekan **Buka Imej** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.png`. Anda boleh memangkas atau melukis di atas bahagian tertentu sebelum menukar."
+    },
+    {
+      "title": "Simpan sebagai JPEG",
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** dalam **Simpan sebagai jenis**. Dialog **Kualiti** memaparkan peluncur 1 hingga 100, bermula pada 90, dengan saiz fail yang dihasilkannya. Tekan **OK**, kemudian pilih tempat untuk menyimpan."
+    },
+    {
+      "title": "Teruskan mengerjakan JPG",
+      "text": "Tab kini memaparkan fail `.jpg` baharu, dan Simpan seterusnya menulis ke situ."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Warna setiap piksel legap, selain perubahan kecil akibat mampatan JPEG."
+    },
+    {
+      "text": "Semua yang anda ubah dalam aplikasi Imej sebelum menyimpan: pangkasan, lukisan, teks, lapisan lain. Lapisan kelihatan diratakan menjadi satu imej JPG."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kawasan lut sinar dan separa lut sinar diisi putih kerana JPEG tiada ketelusan."
+    },
+    {
+      "text": "Mampatan JPEG kehilangan data pada sebarang kualiti. Tepi tajam teks dan garis mungkin menunjukkan blok atau halo halus, lebih ketara pada kualiti rendah."
+    },
+    {
+      "text": "PNG dengan 16 bit setiap saluran disimpan dengan 8, satu-satunya kedalaman yang disimpan oleh JPEG."
+    },
+    {
+      "text": "Teks yang disimpan dalam PNG (tajuk, pengarang, perisian) tidak disalin ke JPG."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apabila PNG ialah pilihan lebih baik",
+      "paragraphs": [
+        "Tangkapan skrin teks, carta atau logo sering lebih kecil sebagai PNG daripada JPG, dan kekal tajam sepenuhnya. Imej dengan latar belakang lut sinar kehilangan ketelusannya dalam JPG. Untuk imej itu, kekalkan PNG, atau cuba WebP, yang lebih kecil dan mengekalkan ketelusan: lihat [PNG ke WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menamakan semula fail daripada .png kepada .jpg sahaja?",
+      "a": "Menamakan semula tidak menukar imej. GladOffice tidak akan menyimpan imej dengan sambungan format lain; pilih format dalam **Simpan sebagai jenis**."
+    },
+    {
+      "q": "Bolehkah saya turut mengecilkan imej dalam piksel?",
+      "a": "Ya. Pilih Imej › Saiz gambar… sebelum menyimpan dan tetapkan lebar serta tinggi baharu dalam piksel atau peratus. Anda juga boleh memangkasnya."
+    }
+  ],
+  "related": [
+    "convert/jpg-to-png",
+    "convert/png-to-webp",
+    "convert/heic-to-jpg",
+    "convert/jpg-to-pdf",
+    "formats/png",
+    "formats/jpg"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "title": "Convertir ABC en MusicXML gratuitement, sans envoi | GladOffice",
+  "description": "Transformez un air ABC en MusicXML pour MuseScore, Finale, Sibelius ou Dorico. Notes, accords, paroles et reprises conservés. Dans votre navigateur.",
+  "h1": "Convertir ABC en MusicXML",
+  "lead": "Transférez un air en notation ABC vers un logiciel de notation. GladOffice lit l’air ABC et écrit une partition MusicXML 4.0, avec un rapport sur ce qui n’a pas pu être conservé.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir ABC en MusicXML",
+    "text": "De nombreux airs traditionnels circulent en texte ABC, mais les logiciels de notation tels que MuseScore, Finale, Sibelius et Dorico n’ouvrent pas les fichiers ABC. Tous importent le MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier ABC",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.abc`. Le premier air du fichier s’ouvre."
+    },
+    {
+      "title": "Lisez le rapport",
+      "text": "Le **Rapport de conversion** indique les approximations et omissions, par voix et par mesure."
+    },
+    {
+      "title": "Exportez le MusicXML",
+      "text": "Choisissez Fichier › Exporter › MusicXML…. Ouvrez le fichier `.musicxml` dans votre logiciel de notation."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les notes, accords entre crochets, liaisons de prolongation et de phrasé, triolets et autres divisions irrégulières, et petites notes."
+    },
+    {
+      "text": "Les barres de reprise, premières et deuxièmes fins, ainsi que segno, coda, D.C., D.S. et Fine."
+    },
+    {
+      "text": "Les symboles d’accords sous forme d’harmonies MusicXML, et les paroles des lignes `w:` avec leurs couplets, traits d’union et syllabes prolongées."
+    },
+    {
+      "text": "Les nuances, soufflets, articulations, points d’orgue, trilles, mordants et gruppettos."
+    },
+    {
+      "text": "Le titre, le compositeur, le tempo, la mesure, la tonalité et leurs changements dans l’air."
+    },
+    {
+      "text": "Chaque voix `V:` dans une partie MusicXML distincte, avec l’instrument de `%%MIDI program`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seul le premier air d’un fichier qui en contient plusieurs est converti."
+    },
+    {
+      "text": "Les parties de `P:` sont développées dans leur ordre de lecture, par exemple `AABB`, sans conserver leurs étiquettes."
+    },
+    {
+      "text": "Un mode comme ré dorien reçoit l’armure de la tonalité majeure ou mineure correspondante. Les notes restent identiques."
+    },
+    {
+      "text": "Les notes des touches noires sont écrites avec des dièses dans le MusicXML : un si bémol devient donc un la dièse. Les logiciels de notation peuvent les réécrire."
+    },
+    {
+      "text": "Les symboles d’accords sont placés sur des temps entiers et leur texte reste tel qu’il a été écrit."
+    },
+    {
+      "text": "Les directives de mise en forme, mots de clef, champs d’information tels que `O:` et `R:`, doigtés, roulements (`~`) et indications d’archet sont omis."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mon fichier est un recueil de plusieurs airs. Comment tous les convertir ?",
+      "a": "L’application n’ouvre que le premier air. Placez chaque air dans un fichier distinct et convertissez-les un par un."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-abc",
+    "convert/abc-to-pdf",
+    "convert/abc-to-mid",
+    "formats/abc",
+    "formats/musicxml"
+  ]
+}

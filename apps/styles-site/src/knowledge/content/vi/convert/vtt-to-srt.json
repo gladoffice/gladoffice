@@ -1,0 +1,72 @@
+{
+  "title": "Đổi phụ đề VTT sang SRT miễn phí, không tải lên | GladOffice",
+  "description": "Đổi phụ đề WebVTT .vtt sang SubRip .srt cho trình sửa video, trình phát và TV. Miễn phí, trong trình duyệt, không tải lên. Nội dung bị bỏ và lý do.",
+  "h1": "Đổi VTT sang SRT",
+  "lead": "Đổi phụ đề WebVTT, chẳng hạn từ video web hoặc bản ghi, thành tệp SRT mà trình sửa video, trình phát và TV đọc được. Các đoạn phụ đề giữ thời gian và văn bản.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao nên đổi VTT sang SRT",
+    "text": "WebVTT là định dạng phụ đề của web, nhưng nhiều trình sửa video, trình phát máy tính, TV và biểu mẫu tải lên yêu cầu tệp SubRip `.srt`. SRT đơn giản hơn trong hai loại và được đọc gần như mọi nơi."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp VTT",
+      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.vtt`, hoặc thả tệp vào cửa sổ."
+    },
+    {
+      "title": "Lưu dưới dạng SRT",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **Phụ đề SubRip (.srt)** trong danh sách Loại tệp."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "SRT được ghi thành tệp mới; thẻ vẫn ở VTT của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi đoạn phụ đề cùng thời điểm bắt đầu và kết thúc."
+    },
+    {
+      "text": "Văn bản, gồm cả ngắt dòng trong một đoạn phụ đề."
+    },
+    {
+      "text": "Chữ nghiêng, đậm và gạch chân: `<i>`, `<b>` và `<u>`."
+    },
+    {
+      "text": "`&amp;`, `&lt;`, `&gt;` và `&nbsp;` được ghi thành ký tự mà chúng đại diện."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Các đoạn phụ đề được đánh số 1, 2, 3 theo thứ tự. Mã định danh đoạn trong VTT được thay bằng các số này."
+    },
+    {
+      "text": "Thời gian luôn có giờ và dùng dấu phẩy trước mili giây: `01:02.000` thành `00:01:02,000`."
+    },
+    {
+      "text": "Thiết lập đoạn phụ đề như `align:start` và `line:0` bị bỏ, nên mọi phụ đề hiện ở vị trí mặc định của trình phát."
+    },
+    {
+      "text": "Thẻ người nói như `<v Ann>` bị bỏ cùng tên người nói. Thẻ lớp và thời gian karaoke cũng bị bỏ."
+    },
+    {
+      "text": "Bỏ phần đầu `WEBVTT` và các khối `NOTE`, `STYLE`, `REGION`."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Định kiểu mà SRT không chứa được",
+      "paragraphs": [
+        "WebVTT có thể đặt vị trí đoạn phụ đề, tô màu qua CSS và nêu tên người nói. SRT không có những tính năng này, nên tệp đã chuyển đổi chỉ giữ lời, thời gian và nhấn mạnh cơ bản. Nếu người nói quan trọng, hãy thêm tên vào văn bản, chẳng hạn `ANN: Hello`, trước khi chuyển đổi."
+      ]
+    }
+  ],
+  "related": [
+    "convert/srt-to-vtt",
+    "formats/vtt",
+    "formats/srt",
+    "formats/webm",
+    "apps/video",
+    "apps/text"
+  ]
+}

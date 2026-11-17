@@ -1,0 +1,78 @@
+{
+  "title": "Convertir Excel XLSX a tabla HTML gratis | GladOffice",
+  "description": "Exporta Excel como una web con tabla por hoja: valores mostrados, celdas combinadas, fuentes, rellenos y bordes. Sin scripts. Gratis, en tu navegador.",
+  "h1": "Convertir XLSX a HTML",
+  "lead": "Convierte un libro Excel en una página HTML con un título y tabla por hoja. No tiene scripts ni carga nada de otros sitios.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por qué convertir XLSX a HTML",
+    "text": "Una web se abre en cualquier navegador y teléfono sin Excel. Puedes publicar la tabla en una web, adjuntarla a un correo o conservarla como copia de solo lectura."
+  },
+  "steps": [
+    {
+      "title": "Abre tu libro",
+      "text": "Pulsa **Abrir Hoja de cálculo** en esta página y elige Archivo › Abrir… o suelta el `.xlsx` en la ventana."
+    },
+    {
+      "title": "Exporta HTML",
+      "text": "Elige Archivo › Exportar HTML… y selecciona dónde guardar `<workbook name>.html`. El libro sigue abierto como `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las hojas visibles, cada una bajo un título con su nombre, en el orden del libro."
+    },
+    {
+      "text": "Valores como los muestra la hoja, con formatos numéricos aplicados y resultados en lugar de fórmulas."
+    },
+    {
+      "text": "Celdas combinadas, anchos de columna y cuadrícula."
+    },
+    {
+      "text": "Negrita, cursiva, subrayado, tamaño y color de fuente, rellenos, alineación, ajuste de texto y bordes de celda."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Se omiten hojas ocultas y hojas de gráficos, además de imágenes y gráficos."
+    },
+    {
+      "text": "La tabla es fija: no funcionan fórmulas, ordenación ni filtros en la página."
+    },
+    {
+      "text": "La página nombra las fuentes de las celdas pero no las incluye, así que un navegador sin una fuente muestra otra."
+    },
+    {
+      "text": "Una hoja con más de 50,000 celdas en su intervalo usado no puede exportarse y la aplicación indica que una hoja es demasiado grande."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Una página segura de compartir",
+      "paragraphs": [
+        "La página es un `.html` con estilos dentro. No contiene scripts ni direcciones de otros sitios, así que se abre sin conexión y no carga nada al verla. Un texto como `<b>` en una celda se muestra como texto, no se interpreta como HTML."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo exportar solo una hoja?",
+      "a": "Se exportan todas las hojas visibles. Las ocultas se omiten, así que una que ocultes antes de exportar no estará en la página."
+    },
+    {
+      "q": "¿Por qué Exportar HTML aún no está disponible en un libro grande?",
+      "a": "Un libro grande carga sus filas en segundo plano. La exportación espera a que se cargue entero y lo indica si lo intentas antes."
+    },
+    {
+      "q": "¿Funciona la página en un teléfono?",
+      "a": "Sí. La página define una ventana gráfica móvil y una hoja más ancha que la pantalla se desplaza horizontalmente dentro de su sección."
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "convert/xlsx-to-json",
+    "formats/xlsx",
+    "formats/html"
+  ]
+}

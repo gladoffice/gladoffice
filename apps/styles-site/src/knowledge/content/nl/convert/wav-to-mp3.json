@@ -1,0 +1,77 @@
+{
+  "title": "WAV gratis naar MP3 omzetten, zonder upload | GladOffice",
+  "description": "Zet WAV op je apparaat om naar MP3: stereo, 192 kbit/s, met behoud van samplefrequentie. Gratis, zonder upload of account. Stappen, wijzigingen en antwoorden.",
+  "h1": "WAV naar MP3 omzetten",
+  "lead": "Maak een grote WAV-opname klein genoeg om te versturen of online te zetten.",
+  "app": "audio",
+  "why": {
+    "h2": "Waarom WAV naar MP3 omzetten",
+    "text": "Een WAV bewaart elke sample zonder compressie: ongeveer 10 MB voor een minuut stereogeluid op cd-kwaliteit. Een MP3 op 192 kbit/s is ongeveer 1.4 MB per minuut en speelt op bijna elk apparaat af, dus het is de gebruikelijke keuze voor delen, podcasts en websites."
+  },
+  "steps": [
+    {
+      "title": "Je WAV-bestand openen",
+      "text": "Druk op **Audio openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.wav`-bestand."
+    },
+    {
+      "title": "Opslaan als MP3",
+      "text": "Kies Bestand › Opslaan als…, selecteer **MP3-audio (.mp3)** bij Opslaan als type en sla op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De volledige lengte van het geluid, zonder toegevoegde stilte aan het begin of einde: de MP3 registreert de encodervertraging en opvulling zodat spelers die wegsnijden."
+    },
+    {
+      "text": "Een samplefrequentie van 32, 44.1 of 48 kHz."
+    },
+    {
+      "text": "Beide kanalen van een stereo-WAV."
+    },
+    {
+      "text": "Je bewerkingen: de opgeslagen MP3 is de mix van alle sporen met hun volume-, demp- en solo-instellingen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 heeft verlies. Het bestand wordt op een constante 192 kbit/s gecodeerd en sommige details gaan voorgoed verloren."
+    },
+    {
+      "text": "Elke andere samplefrequentie, zoals 96 kHz, wordt geresampled naar 48 kHz."
+    },
+    {
+      "text": "Een mono-WAV wordt een stereo-MP3 met hetzelfde geluid in beide kanalen."
+    },
+    {
+      "text": "Een WAV met meer dan twee kanalen behoudt alleen de eerste twee."
+    },
+    {
+      "text": "De bitdiepte van een 24-bits of floating-point-WAV wordt niet overgenomen: MP3 heeft geen eigen bitdiepte."
+    },
+    {
+      "text": "Tags in de WAV, zoals een titel in een `LIST`-chunk, worden niet naar de MP3 geschreven."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "De MP3-encoder",
+      "paragraphs": [
+        "De Audio-app gebruikt een eigen kleine MP3-encoder, gebouwd voor WebAssembly en geladen vanaf de eigen site van GladOffice wanneer je voor het eerst een MP3 opslaat. Die draait in een achtergrondworker, zodat de editor blijft reageren terwijl een lang bestand wordt gecodeerd. De encoder werkt in elke actuele browser."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp3-to-wav",
+    "convert/wav-to-flac",
+    "convert/wav-to-m4a",
+    "convert/flac-to-mp3",
+    "formats/wav",
+    "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Kan ik meerdere WAV-bestanden samenvoegen tot één MP3?",
+      "a": "Ja. Open het eerste bestand, druk op Samenvoegen om elk volgend bestand aan het einde toe te voegen en sla daarna op als MP3."
+    }
+  ]
+}

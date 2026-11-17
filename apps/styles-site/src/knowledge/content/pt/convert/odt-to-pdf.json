@@ -1,0 +1,74 @@
+{
+  "title": "Converta ODT em PDF grátis, OpenDocument para PDF | GladOffice",
+  "description": "Crie PDF de um documento .odt do LibreOffice ou OpenOffice no navegador, sem instalar LibreOffice. Texto selecionável, sem envio, grátis.",
+  "h1": "Converta ODT em PDF",
+  "lead": "Transforme um arquivo Texto OpenDocument em PDF em um computador sem LibreOffice.",
+  "app": "doc",
+  "why": {
+    "h2": "Por que converter ODT em PDF",
+    "text": "Nem todo mundo tem um programa que abre ODT, e um ODT pode ficar diferente no Word. Um PDF mostra as mesmas páginas a todos os leitores e é o que a maioria dos formulários, portais e serviços de impressão aceita."
+  },
+  "steps": [
+    {
+      "title": "Abra o arquivo .odt",
+      "text": "Pressione **Abrir Documento** nesta página e escolha Arquivo › Abrir… ou arraste o arquivo `.odt` para a janela. O conversor de documentos, LibreOffice compilado para WebAssembly, o lê; na primeira vez, baixa cerca de 35 MB."
+    },
+    {
+      "title": "Exporte PDF",
+      "text": "Escolha Arquivo › Exportar PDF e selecione onde salvar. O PDF tem as páginas mostradas em Exibir › Visualização de página."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tamanho e orientação de papel de cada seção em um arquivo."
+    },
+    {
+      "text": "Cabeçalhos e rodapés com números de página, incluindo diferenças na primeira página e nas páginas pares."
+    },
+    {
+      "text": "Tabelas, imagens, formas, marcas-d'água e a cor da página."
+    },
+    {
+      "text": "Texto selecionável e pesquisável e links web clicáveis."
+    }
+  ],
+  "changes": [
+    {
+      "text": "As páginas são diagramadas pelo app Documento, não pelo LibreOffice, então uma quebra de linha ou página pode cair em outro lugar que no LibreOffice Writer."
+    },
+    {
+      "text": "Recursos ODF sem equivalente no Word podem ser simplificados na leitura do ODT."
+    },
+    {
+      "text": "Fontes ausentes no dispositivo são renderizadas com uma fonte semelhante, identificada em um aviso após exportar."
+    },
+    {
+      "text": "Os títulos não geram marcadores de PDF."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Fontes em documentos LibreOffice",
+      "paragraphs": [
+        "Documentos LibreOffice costumam usar Liberation Sans, Liberation Serif ou Carlito. O GladOffice inclui essas fontes e as incorpora ao PDF, então esses documentos mantêm a largura do texto."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso editar o documento antes de exportar?",
+      "a": "Sim. O ODT abre como documento editável. Salvar grava suas alterações no ODT, e Exportar PDF usa o que você vê."
+    },
+    {
+      "q": "Posso juntar vários ODTs em um PDF?",
+      "a": "Sim. No [app PDF](apps/pdf), escolha Página Inicial › Combinar e adicione os ODTs; ele também aceita DOCX, DOC e RTF."
+    }
+  ],
+  "related": [
+    "convert/docx-to-pdf",
+    "convert/doc-to-pdf",
+    "convert/rtf-to-pdf",
+    "convert/odt-to-docx",
+    "formats/odt"
+  ]
+}

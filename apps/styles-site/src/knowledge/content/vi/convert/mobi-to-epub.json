@@ -1,0 +1,79 @@
+{
+  "title": "Đổi MOBI sang EPUB miễn phí trong trình duyệt | GladOffice",
+  "description": "Đổi sách MOBI sang EPUB trên thiết bị cho Kobo, Apple Books và trình đọc khác. Giữ chương, mục lục, bìa và ảnh. Miễn phí, không tài khoản.",
+  "h1": "Đổi MOBI sang EPUB",
+  "lead": "Chuyển sách Kindle MOBI cũ thành EPUB mà gần như mọi máy và ứng dụng đọc khác đều mở.",
+  "app": "ebook",
+  "why": {
+    "h2": "Vì sao đổi MOBI sang EPUB",
+    "text": "MOBI chủ yếu được Kindle đọc. Kobo, PocketBook, Apple Books, Google Play Books và phần lớn ứng dụng thư viện cần EPUB, tiêu chuẩn sách điện tử mở."
+  },
+  "steps": [
+    {
+      "title": "Chọn MOBI",
+      "text": "Bấm **Mở Sách điện tử** trên trang này, rồi chọn `.mobi` hoặc thả vào cửa sổ GladOffice. Kiểm tra sách đọc tốt trước khi chuyển."
+    },
+    {
+      "title": "Lưu dưới dạng EPUB",
+      "text": "Chọn Tệp › Lưu dưới dạng… và chọn **Sách điện tử EPUB (.epub)**."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Lưu EPUB."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chương cùng văn bản, ảnh và kiểu."
+    },
+    {
+      "text": "Mục lục vừa là trang mục lục EPUB 3 vừa là `toc.ncx` EPUB 2 cho trình đọc cũ."
+    },
+    {
+      "text": "Liên kết giữa chương và tới trang web."
+    },
+    {
+      "text": "Bìa được khai báo để cả trình đọc EPUB 2 và EPUB 3 tìm được."
+    },
+    {
+      "text": "Tiêu đề, tác giả, ngôn ngữ, mã định danh, nhà xuất bản, mô tả và ngày."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MOBI có thêm phần KF8 mới hơn được chuyển từ KF8, phần chứa bố trí mới hơn."
+    },
+    {
+      "text": "Mỗi mục sách thành tệp chương riêng trong EPUB."
+    },
+    {
+      "text": "Tập lệnh, biểu mẫu, âm thanh và video bị loại bỏ."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bạn nhận loại EPUB nào",
+      "paragraphs": [
+        "GladOffice ghi EPUB 3 bằng bộ ghi riêng: tệp `mimetype` đầu tiên không nén, vỏ chứa, gói có chi tiết sách, trang mục lục và mỗi chương một tệp. Danh sách tệp, thứ tự đọc và mục lục khớp nhau, mọi chương đều được liệt kê."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Vì sao MOBI không mở?",
+      "a": "Phần lớn sách MOBI mua ở cửa hàng có DRM mà GladOffice không gỡ; chúng báo \"Sách này được bảo vệ (DRM) và không thể mở\". Tệp hỏng báo \"Không thể đọc sách này\"."
+    },
+    {
+      "q": "Ảnh từ internet có được giữ không?",
+      "a": "Không. GladOffice không tải nội dung sách trỏ tới trên web. Giữ ảnh trong MOBI, bỏ ảnh liên kết trực tuyến."
+    }
+  ],
+  "related": [
+    "convert/azw3-to-epub",
+    "convert/fb2-to-epub",
+    "convert/mobi-to-azw3",
+    "convert/mobi-to-pdf",
+    "formats/mobi",
+    "formats/epub"
+  ]
+}

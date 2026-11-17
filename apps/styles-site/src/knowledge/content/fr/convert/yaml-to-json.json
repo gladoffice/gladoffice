@@ -1,0 +1,75 @@
+{
+  "title": "Convertir YAML en JSON gratuit, sans envoi | GladOffice",
+  "description": "Transformez YAML en JSON avec ancres résolues et ordre des clés conservé. Gratuit, sans envoi. Traitement des commentaires, dates et fichiers multidocuments.",
+  "h1": "Convertir YAML en JSON",
+  "lead": "Transformez une configuration ou un fichier de données YAML en JSON pour une API, un script ou un outil qui ne lit que JSON.",
+  "app": "text",
+  "why": {
+    "h2": "Pourquoi convertir YAML en JSON",
+    "text": "JSON est lu par tous les langages de programmation et la plupart des outils web sans bibliothèque supplémentaire. La conversion montre aussi exactement le sens du YAML : quelles valeurs sont des nombres ou du texte, et ce que représente chaque alias."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier YAML",
+      "text": "Appuyez sur **Ouvrir Code et texte** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.yaml` ou `.yml`, ou déposez-le dans la fenêtre."
+    },
+    {
+      "title": "Enregistrez en JSON",
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **JSON (.json)** dans la liste Type de fichier."
+    },
+    {
+      "title": "Choisissez où l’enregistrer",
+      "text": "Le JSON est écrit dans un nouveau fichier ; l’onglet reste sur votre YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tous les dictionnaires, listes et valeurs, avec l’ordre des clés."
+    },
+    {
+      "text": "Les nombres, `true`, `false` et `null` (également écrit `~`). Les nombres hexadécimaux et octaux deviennent leur valeur décimale."
+    },
+    {
+      "text": "Les ancres et alias : chaque `*alias` est remplacé par une copie complète du contenu de son `&anchor`."
+    },
+    {
+      "text": "Du JSON indenté de deux espaces."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les commentaires sont perdus, car JSON n’en a pas."
+    },
+    {
+      "text": "Les dates comme `2024-01-02` restent du texte. `yes`, `no`, `on` et `off` restent aussi du texte, pas vrai ou faux, comme le définit YAML 1.2."
+    },
+    {
+      "text": "`.inf` et `.nan` deviennent `null`, car JSON ne peut pas les contenir."
+    },
+    {
+      "text": "Un fichier contenant plusieurs documents séparés par `---` n’est pas converti. La ligne d’état le signale et indique la ligne."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Plusieurs documents dans un fichier",
+      "paragraphs": [
+        "Les manifestes Kubernetes contiennent souvent plusieurs documents séparés par des lignes `---`. JSON contient une seule valeur par fichier : la conversion refuse donc un tel fichier au lieu de ne garder qu’un document. Copiez chaque document dans son propre fichier, puis convertissez-les un à un. Un seul `---` tout en haut du fichier est accepté."
+      ]
+    }
+  ],
+  "related": [
+    "convert/json-to-yaml",
+    "convert/yaml-to-toml",
+    "convert/toml-to-json",
+    "formats/yaml",
+    "formats/json",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Que se passe-t-il si mon YAML contient une erreur ?",
+      "a": "Rien n’est écrit. La ligne d’état affiche `Non enregistré en JSON :` suivi du message de l’analyseur et de la ligne où il s’est arrêté."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "title": "Converta legendas SRT em VTT grátis, sem envio | GladOffice",
+  "description": "Transforme legendas SubRip .srt em WebVTT .vtt para vídeo HTML5. Grátis, no navegador, sem envio. Tempos, itálico e quebras de linha mantidos.",
+  "h1": "Converta SRT em VTT",
+  "lead": "Transforme legendas SubRip em WebVTT, o formato que navegadores reproduzem com o elemento HTML `<track>`. A temporização e o texto continuam iguais.",
+  "app": "text",
+  "why": {
+    "h2": "Por que converter SRT em VTT",
+    "text": "SRT é o arquivo de legendas mais comum, mas navegadores não o reproduzem em páginas web. O elemento HTML `<track>` lê WebVTT, então um vídeo em site precisa de legendas `.vtt`."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo SRT",
+      "text": "Pressione **Abrir Código e texto** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.srt` ou arraste-o para a janela."
+    },
+    {
+      "title": "Salve como VTT",
+      "text": "Escolha Arquivo › Salvar Como… e **Legendas WebVTT (.vtt)** na lista Salvar como tipo."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "O VTT é gravado como novo arquivo; a aba continua no seu SRT."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Cada bloco de legenda com início e fim, com precisão de milissegundo."
+    },
+    {
+      "text": "O texto, incluindo quebras de linha dentro de um bloco."
+    },
+    {
+      "text": "Itálico, negrito e sublinhado: `<i>`, `<b>` e `<u>`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "O arquivo começa com a linha `WEBVTT` exigida pelo WebVTT."
+    },
+    {
+      "text": "Os tempos usam ponto antes dos milissegundos: `00:00:01,000` vira `00:00:01.000`."
+    },
+    {
+      "text": "Números dos blocos são descartados. São opcionais em WebVTT."
+    },
+    {
+      "text": "`<font color>` e outras tags são removidos, então as cores se perdem. O texto dentro permanece."
+    },
+    {
+      "text": "Códigos de posição como `{\\an8}` não são convertidos e ficam no texto. Remova ou defina uma posição `line:` no bloco à mão."
+    },
+    {
+      "text": "O arquivo é gravado em UTF-8, qualquer que fosse a codificação do SRT."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "SRTs antigos em outras codificações",
+      "paragraphs": [
+        "Muitos SRTs foram salvos em codificações antigas como Windows-1252, GB18030 ou Big5. O app Código e texto detecta a codificação ao abrir e a mostra na barra de status. Se as letras parecerem erradas, use o seletor de codificação nessa barra para reabrir na correta antes de converter. O VTT sempre é UTF-8, como os navegadores esperam."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Como uso o VTT em uma página web?",
+      "a": "Adicione um elemento `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` dentro do elemento `<video>`. O navegador mostra os blocos nos seus tempos."
+    },
+    {
+      "q": "E se meu SRT tiver um bloco inválido?",
+      "a": "Um bloco sem linha de tempo válida é ignorado. Os outros são convertidos."
+    }
+  ],
+  "related": [
+    "convert/vtt-to-srt",
+    "formats/srt",
+    "formats/vtt",
+    "formats/mp4",
+    "apps/video",
+    "apps/text"
+  ]
+}

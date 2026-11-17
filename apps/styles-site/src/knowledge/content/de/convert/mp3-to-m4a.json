@@ -1,0 +1,59 @@
+{
+  "title": "MP3 kostenlos in M4A mit AAC umwandeln | GladOffice",
+  "description": "Wandeln Sie MP3 lokal in M4A mit AAC und 192 kbit/s um, in Browsern mit AAC-Encoder. Kostenlos, ohne Upload. Browserunterstützung und Änderungen.",
+  "h1": "MP3 in M4A umwandeln",
+  "lead": "Erstellen Sie eine M4A-Kopie von MP3 für Apple-Geräte oder Programme, die AAC verlangen. Ihr Browser übernimmt die AAC-Codierung.",
+  "app": "audio",
+  "why": {
+    "h2": "Warum MP3 in M4A umwandeln",
+    "text": "Apple Music, iTunes und manche Apps und Dienste bevorzugen AAC in M4A. M4A enthält auch standardisierte Metadaten und Kapitel. MP3 klingt nach der Umwandlung nicht besser; nutzen Sie sie nur, wenn M4A benötigt wird."
+  },
+  "steps": [
+    {
+      "title": "MP3-Datei öffnen",
+      "text": "Klicken Sie hier auf **Audio öffnen**, wählen Sie Datei › Öffnen… und `.mp3`."
+    },
+    {
+      "title": "Als M4A speichern",
+      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **M4A-Audio, AAC (.m4a)** und speichern Sie. Fehlt M4A, kann Ihr Browser kein AAC codieren."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Die volle Dauer: Eine Schnittliste in M4A weist Player an, die Startsamples des Encoders zu überspringen."
+    },
+    {
+      "text": "44.1 oder 48 kHz Abtastrate; andere Raten werden auf 48 kHz umgerechnet."
+    },
+    {
+      "text": "Mono bleibt mono, Stereo bleibt stereo."
+    }
+  ],
+  "changes": [
+    {
+      "text": "MP3 wird decodiert und erneut als AAC-LC mit 192 kbit/s codiert: ein zweiter verlustbehafteter Schritt."
+    },
+    {
+      "text": "ID3-Metadaten und Coverbild werden nicht in M4A kopiert."
+    },
+    {
+      "text": "Die Datei ist etwa so groß wie MP3 mit 192 kbit/s und größer als MP3 mit geringerer Bitrate."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Welche Browser M4A speichern",
+      "paragraphs": [
+        "Der WebCodecs-Audioencoder des Browsers codiert AAC; die Audio-App schreibt den M4A-Container selbst. Firefox hat keinen AAC-Encoder und bietet M4A nicht an. In anderen Browsern hängt es von den Systemencodern ab. Die App prüft vor der Auflistung, ob das Format funktioniert.",
+        "Fehlt M4A, speichern Sie MP3 oder FLAC oder öffnen Sie die Datei in einem anderen Browser."
+      ]
+    }
+  ],
+  "related": [
+    "convert/m4a-to-mp3",
+    "convert/wav-to-m4a",
+    "convert/mp3-to-ogg",
+    "formats/mp3",
+    "formats/m4a"
+  ]
+}

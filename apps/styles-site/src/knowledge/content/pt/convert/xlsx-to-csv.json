@@ -1,0 +1,86 @@
+{
+  "title": "Converta XLSX em CSV grátis no navegador, sem envio | GladOffice",
+  "description": "Exporte planilha Excel em CSV no dispositivo. UTF-8 que Excel relê, valores como exibidos, sem envio nem conta. Etapas, limites e respostas.",
+  "h1": "Converta XLSX em CSV",
+  "lead": "Transforme uma planilha de uma pasta de trabalho Excel em CSV que bancos de dados, ferramentas de correspondência e scripts importam.",
+  "app": "sheet",
+  "why": {
+    "h2": "Por que converter XLSX em CSV",
+    "text": "Muitos sistemas só importam dados em CSV: bancos de dados, lojas online, listas de e-mails, ferramentas bancárias e contábeis e a maioria das linguagens de programação. CSV é texto simples, então qualquer programa lê, mas contém só uma tabela de valores e nada mais."
+  },
+  "steps": [
+    {
+      "title": "Abra sua pasta de trabalho",
+      "text": "Pressione **Abrir Planilha** nesta página e escolha Arquivo › Abrir… ou arraste o `.xlsx` para a janela."
+    },
+    {
+      "title": "Escolha a planilha",
+      "text": "Clique na aba desejada. CSV contém uma planilha, e a exportação usa a ativa."
+    },
+    {
+      "title": "Exporte CSV",
+      "text": "Escolha Arquivo › Exportar CSV… e selecione onde salvar `<workbook name>.csv`. A pasta de trabalho continua aberta como `.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todos os valores como a planilha mostra, com formato numérico aplicado: datas, moedas e percentuais ficam como na tela."
+    },
+    {
+      "text": "O resultado de cada fórmula, mesmo quando a planilha mostra fórmulas em vez de resultados."
+    },
+    {
+      "text": "Texto em qualquer idioma: o arquivo é UTF-8 com marca de ordem de bytes, para o Excel ler corretamente."
+    },
+    {
+      "text": "Vírgulas, aspas e quebras de linha dentro de célula: esse campo recebe aspas como no Excel."
+    },
+    {
+      "text": "A própria pasta de trabalho, que não é alterada pela exportação."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Só a planilha ativa é exportada. Com mais de uma, a mensagem de status identifica a planilha gravada."
+    },
+    {
+      "text": "Fórmulas viram resultados, e formatação, células mescladas, gráficos e imagens são omitidos."
+    },
+    {
+      "text": "O delimitador sempre é vírgula, e linhas terminam com fins de linha Windows (CRLF)."
+    },
+    {
+      "text": "Uma planilha cujo texto passa de 64 milhões de caracteres é grande demais para exportar, e o app informa."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Exportar CSV ou Salvar Como",
+      "paragraphs": [
+        "Arquivo › Exportar CSV… grava uma cópia e deixa seu `.xlsx` aberto, para continuar editando a pasta de trabalho. Não pergunta antes sobre fórmulas perdidas, pois o item do menu já diz CSV.",
+        "Um arquivo aberto como `.csv` é diferente: Salvar grava CSV novamente, e o app avisa quando a pasta de trabalho passou a conter mais que valores. Veja [CSV para XLSX](convert/csv-to-xlsx)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso obter CSV com ponto e vírgula em vez de vírgula?",
+      "a": "Exportar CSV sempre usa vírgulas. Programas que esperam ponto e vírgula geralmente permitem informar o delimitador na importação. Se tabulações servirem, use Arquivo › Exportar TSV…."
+    },
+    {
+      "q": "Por que datas ou números ficam diferentes no CSV?",
+      "a": "Devem ficar como na tela, pois a exportação grava o texto exibido. Um valor mostrado como `1,234.50` é gravado como `\"1,234.50\"`. Defina primeiro um formato numérico simples se o outro programa precisar de números brutos."
+    },
+    {
+      "q": "Por que Exportar CSV ainda não está pronto em uma pasta de trabalho grande?",
+      "a": "Uma pasta de trabalho grande carrega linhas em segundo plano. A exportação espera até tudo carregar e informa se você tentar antes."
+    }
+  ],
+  "related": [
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-pdf",
+    "convert/xls-to-csv",
+    "convert/ods-to-csv",
+    "convert/csv-to-tsv"
+  ]
+}

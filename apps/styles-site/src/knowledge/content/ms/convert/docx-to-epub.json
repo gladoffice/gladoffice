@@ -1,0 +1,82 @@
+{
+  "title": "Tukar Word DOCX kepada EPUB percuma, cipta e-buku | GladOffice",
+  "description": "Tukar dokumen Word kepada e-buku EPUB dengan bab, isi kandungan dan kulit dalam pelayar anda. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar DOCX kepada EPUB",
+  "lead": "Cipta e-buku daripada manuskrip Word. Setiap Tajuk 1 memulakan bab dan isi kandungan dibina daripada tajuk anda.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa tukar DOCX kepada EPUB",
+    "text": "EPUB ialah format e-buku terbuka yang dibaca oleh Apple Books, Kobo, Google Play Books, aplikasi perpustakaan dan banyak pembaca e-buku. Tidak seperti PDF, teksnya mengalir semula supaya muat pada telefon atau skrin e-dakwat kecil, dan pembaca boleh mengubah saiz fon."
+  },
+  "steps": [
+    {
+      "title": "Buka DOCX anda",
+      "text": "Tekan **Buka Dokumen** pada halaman ini, kemudian buka `.docx` melalui Fail › Buka… atau seret dan lepaskannya pada tetingkap."
+    },
+    {
+      "title": "Tandakan bab",
+      "text": "Gunakan gaya Tajuk 1 pada setiap tajuk bab dan Tajuk 2 pada seksyen dalam bab. Letakkan imej kulit paling atas, sebelum sebarang teks."
+    },
+    {
+      "title": "Eksport EPUB",
+      "text": "Pilih Fail › Eksport › **EPUB (.epub)** dan pilih tempat simpanan."
+    },
+    {
+      "title": "Semak dalam pembaca",
+      "text": "Buka `.epub` dalam aplikasi [E-buku](apps/ebook) GladOffice atau pada pembaca e-buku anda untuk menyemak bab dan isi kandungan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu bab bagi setiap Tajuk 1, masing-masing dalam fail sendiri."
+    },
+    {
+      "text": "Isi kandungan yang menyenaraikan Tajuk 1 dan Tajuk 2."
+    },
+    {
+      "text": "Imej pertama sebagai kulit apabila berada sebelum sebarang teks."
+    },
+    {
+      "text": "Perenggan, senarai, jadual, penegasan, imej dan pautan web."
+    },
+    {
+      "text": "Bahasa buku, dikesan daripada teks; tajuk ialah nama fail."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman, pengepala, pengaki dan nombor halaman tidak wujud dalam buku yang mengalir semula; pembaca menyusun halaman."
+    },
+    {
+      "text": "Pengarang tidak diisi; tambahkannya dalam editor e-buku jika kedai anda memerlukannya."
+    },
+    {
+      "text": "Pautan ke fail lain pada komputer dibuang; hanya pautan web, e-mel dan dalam buku dikekalkan."
+    },
+    {
+      "text": "Tanpa Tajuk 1, seluruh dokumen menjadi satu bab."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Kandungan EPUB",
+      "paragraphs": [
+        "Fail ialah EPUB 3 dengan `toc.ncx` EPUB 2, supaya pembaca lama juga menemui isi kandungan. Entri `mimetype` diletakkan dahulu, diikuti kulit, halaman isi kandungan dan fail bagi setiap bab.",
+        "Untuk Kindle, buka EPUB dalam aplikasi [E-buku](apps/ebook) dan simpan sebagai AZW3; peranti Kindle tidak membaca EPUB yang disalin melalui kabel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah EPUB akan lulus semakan kedai?",
+      "a": "Penulis fail mengikut peraturan struktur EPUB: entri `mimetype`, bekas, metadata pakej, manifes dan spine yang sepadan, serta navigasi. Kedai mungkin meminta maklumat tambahan seperti pengarang."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/md-to-docx",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

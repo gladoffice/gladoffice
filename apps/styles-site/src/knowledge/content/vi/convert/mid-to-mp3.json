@@ -1,0 +1,79 @@
+{
+  "title": "Đổi MIDI sang MP3 miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển .mid thành MP3 phát ở mọi nơi. GladOffice dựng nốt bằng nhạc cụ riêng trên thiết bị. Miễn phí, không tải lên hay tài khoản.",
+  "h1": "Đổi MIDI sang MP3",
+  "lead": "MIDI chứa nốt, không có âm thanh nên cần nhạc cụ để phát. GladOffice chơi nốt bằng bộ tổng hợp riêng rồi lưu MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Vì sao đổi MIDI sang MP3",
+    "text": "Điện thoại, trình phát nhạc và phần lớn trang web không phát MIDI, hoặc dùng tiếng tích hợp mỏng. MP3 của cùng bài phát như nhau trên mọi thiết bị."
+  },
+  "steps": [
+    {
+      "title": "Mở MIDI",
+      "text": "Bấm **Mở Âm nhạc và bản nhạc** trên trang này, rồi chọn Tệp › Mở… và chọn `.mid` hoặc `.midi`. Nốt hiện trên khuông; **Báo cáo chuyển đổi** liệt kê mọi thứ bị dịch hoặc bỏ."
+    },
+    {
+      "title": "Nghe và chỉnh",
+      "text": "Bấm **Phát**. Trong **Cài đặt bài hát**, chọn nhạc cụ khác cho rãnh, đổi mức âm, vị trí stereo và vang."
+    },
+    {
+      "title": "Xuất MP3",
+      "text": "Chọn Tệp › Xuất › MP3…. Toàn bài được dựng và lưu theo tên tệp với `.mp3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mọi cao độ và lực nhấn mỗi nốt để nốt to, nhỏ vẫn đúng mức."
+    },
+    {
+      "text": "Thay đổi tốc độ, số chỉ nhịp và bàn đạp ngân đúng thời điểm."
+    },
+    {
+      "text": "Nhạc cụ đầu mỗi rãnh ánh xạ từ chương trình General MIDI sang một trong 85 tiếng của ứng dụng. Chương trình piano dùng tiếng đại dương cầm."
+    },
+    {
+      "text": "Tiếng trống bass, snare và hi-hat trên kênh trống cùng lực nhấn."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Thời điểm nốt đặt theo lưới móc kép hoặc chùm ba móc kép nên nhịp tự do của bản thu trực tiếp thành chính xác."
+    },
+    {
+      "text": "Âm thanh từ bộ tổng hợp GladOffice, không phải ngân hàng General MIDI nên nhạc cụ khác trình phát khác."
+    },
+    {
+      "text": "Đổi chương trình sau nốt đầu, uốn cao độ, lực nhấn sau nốt và bộ điều khiển ngoài bàn đạp ngân bị bỏ."
+    },
+    {
+      "text": "Trống ngoài bass, snare, hi-hat như tom và chũm chọe không nhập; tiếng trống đặt trên lưới móc kép."
+    },
+    {
+      "text": "Rãnh đặt trái phải như dàn nhạc trên sân khấu, có chút vang. MP3 stereo ở 192 kbit/s."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Âm thanh đến từ đâu",
+      "paragraphs": [
+        "Không tải âm thanh để phát tệp. Mỗi nhạc cụ là tiếng tổng hợp: một số được mô hình hóa thủ công, đại dương cầm và nhiều nhạc cụ mộc được dựng từ mô hình gọn của bản thu đã phân tích. Các bản thu thuộc phạm vi công cộng hoặc không bị hạn chế, như bộ mẫu nhạc cụ Đại học Iowa.",
+        "Cùng tệp luôn dựng cùng âm thanh trên mọi thiết bị."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Xuất MP3 có trong mọi trình duyệt không?",
+      "a": "Hoạt động trên Chrome, Edge, Firefox và Safari hiện nay: bộ mã hóa WebAssembly đi kèm GladOffice."
+    }
+  ],
+  "related": [
+    "convert/mid-to-wav",
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-pdf",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/mp3"
+  ]
+}

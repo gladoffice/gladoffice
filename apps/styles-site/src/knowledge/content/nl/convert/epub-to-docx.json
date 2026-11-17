@@ -1,0 +1,64 @@
+{
+  "title": "EPUB gratis naar Word (DOCX) omzetten, zonder upload | GladOffice",
+  "description": "Zet een EPUB-e-book in je browser om naar een bewerkbaar Word-document. Elk hoofdstuk wordt Kop 1 met tekst, lijsten, tabellen en afbeeldingen. Gratis.",
+  "h1": "EPUB naar Word omzetten",
+  "lead": "Maak van EPUB een bewerkbare DOCX of open het direct in de app Document. Elk hoofdstuk wordt Kop 1, gevolgd door tekst en afbeeldingen.",
+  "app": "ebook",
+  "why": {
+    "h2": "Waarom EPUB naar Word omzetten",
+    "text": "Een e-book is gemaakt om te lezen, niet om te bewerken. Als Word-document kun je de tekst corrigeren, eruit citeren, opnieuw opmaken of in je eigen werk hergebruiken, in elke tekstverwerker."
+  },
+  "steps": [
+    {
+      "title": "Kies je EPUB",
+      "text": "Druk op **E-book openen** op deze pagina en kies het `.epub`-bestand, of sleep het naar het GladOffice-venster."
+    },
+    {
+      "title": "Opslaan als Word of meteen bewerken",
+      "text": "Kies Bestand › Opslaan als… en selecteer **Word-document (.docx)**. Wil je meteen bewerken, druk dan op **Als document bewerken**: het boek opent als nieuw document in de [app Document](apps/doc)."
+    },
+    {
+      "title": "Kies waar je het opslaat",
+      "text": "Sla de DOCX op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elk hoofdstuk als Kop 1, met de titel uit de inhoudsopgave of de eerste kop."
+    },
+    {
+      "text": "Koppen, alinea's, lijsten en tabellen binnen de hoofdstukken."
+    },
+    {
+      "text": "JPEG-, PNG- en GIF-afbeeldingen. WebP en AVIF worden PNG, zodat Word ze kan tonen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Lettertypen, kleuren, afstanden en indeling van het boek blijven niet behouden. De tekst gaat via Markdown naar Word en krijgt daardoor de standaardstijlen van het document."
+    },
+    {
+      "text": "Een tweede Kop 1 binnen een hoofdstuk wordt Kop 2, zodat elk hoofdstuk één Kop 1 heeft."
+    },
+    {
+      "text": "SVG-afbeeldingen worden weggelaten. Andere afbeeldingen die Word niet accepteert, worden vervangen door hun alternatieve tekst."
+    },
+    {
+      "text": "De omslag verschijnt alleen als een hoofdstuk die toont. Er is geen inhoudsopgavepagina."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Zet het EPUB-boeken met DRM om?",
+      "a": "Nee. Beveiligde boeken worden bij het openen geweigerd met de melding ‘Dit boek is beveiligd (DRM) en kan niet worden geopend’."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/epub-to-azw3",
+    "convert/md-to-docx",
+    "convert/pdf-to-docx",
+    "formats/epub",
+    "formats/docx"
+  ]
+}

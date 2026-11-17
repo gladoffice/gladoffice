@@ -1,0 +1,67 @@
+{
+  "title": "CSV kostenlos in TSV umwandeln, ohne Upload | GladOffice",
+  "description": "Komma- oder Semikolon-CSV im Browser in TSV umwandeln. Felder mit Anführungszeichen werden korrekt gelesen, Ausgabe in UTF-8. Gratis, ohne Upload oder Konto.",
+  "h1": "CSV in TSV umwandeln",
+  "lead": "Erstellen Sie eine tabulatorgetrennte Kopie einer CSV-Datei für Werkzeuge, die Tabulatoren erwarten, oder für Daten mit vielen Kommas.",
+  "app": "sheet",
+  "why": {
+    "h2": "Warum CSV in TSV umwandeln",
+    "text": "Tabulatoren kommen in Daten selten vor, deshalb braucht TSV kaum Anführungszeichen. So lässt es sich leichter in Tabellen einfügen, im Terminal lesen und in Datenbanken oder Skripte laden, die Zeilen an Tabulatoren trennen."
+  },
+  "steps": [
+    {
+      "title": "CSV öffnen",
+      "text": "Klicken Sie hier auf **Tabelle öffnen**, wählen Sie Datei › Öffnen… oder ziehen Sie die `.csv`-Datei auf das Fenster. Kommas, Semikolons oder Tabulatoren werden erkannt, Felder mit Anführungszeichen korrekt gelesen."
+    },
+    {
+      "title": "Spalten prüfen",
+      "text": "Prüfen Sie, ob jedes Feld in einer eigenen Spalte steht. Eine erste Zeile `sep=;` legt das Trennzeichen fest, falls die Erkennung falsch liegt."
+    },
+    {
+      "title": "TSV exportieren",
+      "text": "Wählen Sie Datei › TSV exportieren… und den Speicherort für `<name>.tsv`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Alle Zeilen und Felder in derselben Reihenfolge."
+    },
+    {
+      "text": "Kommas in Feldern, die nun keine Anführungszeichen mehr benötigen."
+    },
+    {
+      "text": "Text aus jedem Zeichensatz, ausgegeben als UTF-8 mit Byte-Reihenfolge-Markierung."
+    },
+    {
+      "text": "Führende Nullen und lange IDs, die als Text eingelesen wurden."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Das Trennzeichen wird zum Tabulator, unabhängig davon, ob CSV Kommas oder Semikolons verwendete."
+    },
+    {
+      "text": "Ein Feld mit Tabulator, Anführungszeichen oder Zeilenumbruch wird weiterhin wie in CSV in Anführungszeichen gesetzt; manche einfachen TSV-Leser erwarten das nicht."
+    },
+    {
+      "text": "Zeilen enden mit Windows-Zeilenenden (CRLF)."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich anschließend am TSV weiterarbeiten?",
+      "a": "Ja. Öffnen Sie die `.tsv`-Datei; Speichern schreibt wieder TSV."
+    },
+    {
+      "q": "Wie groß darf eine CSV-Datei sein?",
+      "a": "Beim Öffnen bis zu 1,048,576 Zeilen. Der exportierte Text darf bis zu 64 Millionen Zeichen enthalten."
+    }
+  ],
+  "related": [
+    "convert/tsv-to-csv",
+    "convert/csv-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/csv",
+    "formats/tsv"
+  ]
+}

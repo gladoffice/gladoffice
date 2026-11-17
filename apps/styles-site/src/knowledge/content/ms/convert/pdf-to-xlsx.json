@@ -1,0 +1,73 @@
+{
+  "title": "Tukar PDF ke Excel percuma, tanpa muat naik | GladOffice",
+  "description": "Tukar jadual PDF menjadi sel Excel pada peranti anda. Nombor, peratusan dan mata wang menjadi nombor sebenar. Percuma dalam pelayar, tanpa muat naik.",
+  "h1": "Tukar PDF ke Excel",
+  "lead": "Keluarkan jadual daripada PDF ke buku kerja `.xlsx` yang boleh anda isih dan gunakan untuk pengiraan.",
+  "app": "pdf",
+  "why": {
+    "h2": "Mengapa menukar PDF ke Excel",
+    "text": "Penyata bank, senarai harga dan laporan sering tiba sebagai PDF. Menyalin jadual secara manual adalah lambat dan mudah tersilap. Dalam hamparan, anda boleh mengisih, menapis dan menjumlahkan nombor."
+  },
+  "steps": [
+    {
+      "title": "Buka PDF anda",
+      "text": "Tekan **Buka PDF** pada halaman ini, kemudian pilih **Buka PDF**, atau lepaskan fail `.pdf` pada tetingkap."
+    },
+    {
+      "title": "Tukar ke Excel",
+      "text": "Pilih Tukar › Ke Excel. Anda melihat halaman yang sedang ditukar dan boleh membatalkannya."
+    },
+    {
+      "title": "Simpan buku kerja",
+      "text": "Pilih tempat untuk menyimpan `<name>.xlsx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jadual menjadi grid sel, dengan sel digabungkan, sempadan dan isian sel."
+    },
+    {
+      "text": "Nombor, peratusan dan amaun dengan simbol mata wang menjadi nombor sebenar dengan format nombor sepadan, supaya formula boleh menggunakannya."
+    },
+    {
+      "text": "Kod dengan sifar di hadapan, nombor telefon dan tarikh kekal sebagai teks, tepat seperti dicetak."
+    },
+    {
+      "text": "Teks di luar jadual, dalam lajur A, mengikut urutan halaman."
+    },
+    {
+      "text": "Pengepala dan pengaki halaman berulang, sebagai pengepala dan pengaki cetak setiap helaian."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Setiap halaman menjadi helaian tersendiri, bernama Halaman 1, Halaman 2 dan seterusnya."
+    },
+    {
+      "text": "Penyata yang jadualnya bersambung pada beberapa halaman dengan lajur yang sama dimasukkan ke satu helaian, tanpa baris pengepala berulang."
+    },
+    {
+      "text": "Halaman imbasan tidak dikenal pasti: halaman sedemikian menerima nota sebaris, bukan sel. Jalankan Tukar › Kenali teks dahulu."
+    },
+    {
+      "text": "Imej, carta dan lukisan ditinggalkan, dan jumlah ialah nombor biasa, bukan formula."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cara jadual ditemui",
+      "paragraphs": [
+        "PDF tiada jadual, hanya teks dan garis pada kedudukan tertentu di halaman. Penukar menemukan jadual daripada sempadan yang dilukis, atau daripada teks yang sejajar dalam lajur apabila tiada sempadan. Ia memilih untuk terlepas jadual daripada memotong teks biasa menjadi sel, jadi jadual yang disusun longgar mungkin kekal sebagai baris teks dalam lajur A.",
+        "Jika PDF langsung tiada jadual, buku kerja menyimpan teksnya dalam lajur A."
+      ]
+    }
+  ],
+  "related": [
+    "convert/pdf-to-docx",
+    "convert/pdf-to-pptx",
+    "convert/xlsx-to-pdf",
+    "convert/xlsx-to-csv",
+    "formats/xlsx",
+    "formats/pdf"
+  ]
+}

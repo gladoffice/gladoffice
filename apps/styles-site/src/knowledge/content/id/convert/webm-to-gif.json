@@ -1,0 +1,75 @@
+{
+  "title": "Konversi WebM ke GIF gratis di browser tanpa unggah | GladOffice",
+  "description": "Ubah rekaman layar atau browser WebM ke GIF berulang di perangkat Anda. 15 bingkai per detik, lebar hingga 480 px. Gratis, tanpa unggah atau akun.",
+  "h1": "Konversi WebM ke GIF",
+  "lead": "Ubah rekaman WebM menjadi GIF yang tampil langsung di mana pun gambar dapat ditampilkan.",
+  "app": "video",
+  "why": {
+    "h2": "Alasan mengonversi WebM ke GIF",
+    "text": "Perekam layar berbasis browser dan perekam bawaan browser menyimpan WebM. Banyak pelacak masalah, aplikasi obrolan, dan editor dokumen menampilkan GIF langsung, tetapi tidak WebM."
+  },
+  "steps": [
+    {
+      "title": "Buka video Anda",
+      "text": "Tekan **Buka Video** di halaman ini lalu pilih berkas `.webm` Anda."
+    },
+    {
+      "title": "Tunggu pengukuran rekaman",
+      "text": "WebM dari perekam sering tidak memiliki durasi dalam header-nya. Aplikasi Video mencari durasinya sebelum diputar, agar linimasa dan penanda berfungsi."
+    },
+    {
+      "title": "Tandai bagian",
+      "text": "Tekan **Tetapkan awal** dan **Tetapkan akhir** untuk mengapit detik yang Anda inginkan dalam GIF."
+    },
+    {
+      "title": "Simpan sebagai GIF",
+      "text": "Pilih File › Simpan Sebagai…, pilih **GIF Animasi (.gif)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Bagian yang Anda tandai, satu bingkai setiap 1/15 detik."
+    },
+    {
+      "text": "Waktu sebenarnya, bahkan jika laju bingkai rekaman bervariasi: bingkai diambil berdasarkan waktu, bukan dihitung."
+    },
+    {
+      "text": "Ukuran gambar, hingga lebar 480 px."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Area transparan WebM dengan kanal alfa tidak tetap transparan; GIF tidak memiliki warna transparan."
+    },
+    {
+      "text": "Rekaman yang lebih lebar dari 480 px diperkecil: 1280 × 720 menjadi 480 × 270."
+    },
+    {
+      "text": "Setiap bingkai memiliki paling banyak 256 warna."
+    },
+    {
+      "text": "Suara dihapus, dan GIF berulang tanpa henti."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF atau MP4",
+      "paragraphs": [
+        "GIF lebih besar daripada klip yang sama dalam bentuk video dan tidak memiliki suara. Jika tempat Anda berbagi menerima video, [WebM ke MP4](convert/webm-to-mp4) menghasilkan berkas yang lebih kecil. Pilih GIF untuk perulangan pendek tanpa suara yang harus tampil sebagai gambar."
+      ]
+    }
+  ],
+  "related": [
+    "convert/mp4-to-gif",
+    "convert/mov-to-gif",
+    "convert/webm-to-mp4",
+    "formats/webm",
+    "formats/gif"
+  ],
+  "faq": [
+    {
+      "q": "Apakah ini berfungsi di setiap browser?",
+      "a": "Ya, di setiap browser yang dapat memutar WebM tersebut. GIF animasi tidak memerlukan encoder video dari browser, sehingga selalu ada dalam Simpan Sebagai."
+    }
+  ]
+}

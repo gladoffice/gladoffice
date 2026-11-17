@@ -1,0 +1,56 @@
+{
+  "title": "Convertir GIF en PNG gratuitement, sans envoi | GladOffice",
+  "description": "Convertissez un GIF en PNG sans perte sur votre appareil. Couleurs et transparence gardées, images d’un GIF animé en PNG dans un ZIP. Gratuit, sans compte.",
+  "h1": "Convertir GIF en PNG",
+  "lead": "Transformez un GIF en PNG en conservant exactement ses couleurs.",
+  "app": "image",
+  "why": {
+    "h2": "Pourquoi convertir GIF en PNG",
+    "text": "Le PNG a remplacé le GIF pour les illustrations fixes sur le web : lui aussi sans perte, il est souvent plus petit et accepte plus de 256 couleurs ainsi qu’une transparence progressive après modification. Convertir un GIF fixe en PNG permet de poursuivre le travail sans les limites du GIF."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le GIF",
+      "text": "Appuyez sur **Ouvrir Image** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.gif`. Un GIF animé s’ouvre avec un calque par image, la première tout en bas."
+    },
+    {
+      "title": "Enregistrez au format PNG",
+      "text": "Pour une seule image, choisissez Fichier › Enregistrer sous…, sélectionnez **Image PNG (.png)** dans **Type de fichier**, puis l’emplacement. Pour toutes les images d’une animation, choisissez plutôt Fichier › Exporter les calques en images…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque couleur du GIF à l’identique, puisque le PNG est sans perte."
+    },
+    {
+      "text": "Les pixels transparents restent transparents."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un PNG contient une seule image. Enregistrer sous aplatit les calques visibles : dans une animation, l’image supérieure laisse donc voir celles du dessous à travers ses zones transparentes. Masquez d’abord les autres calques pour enregistrer une seule image."
+    },
+    {
+      "text": "Exporter les calques en images… écrit chaque calque sous le nom `frame-001.png`, `frame-002.png`, etc., dans un seul ZIP. La durée des images du GIF n’est pas conservée."
+    },
+    {
+      "text": "Le PNG peut être un peu plus grand ou plus petit que le GIF selon l’image."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GIF animés",
+      "paragraphs": [
+        "Un PNG contient une image : une animation ne peut donc pas devenir un seul PNG. L’application Image ouvre chaque image d’un GIF animé dans un calque distinct, montrant l’image entière à cet instant. **Fichier › Exporter les calques en images…** enregistre tous les calques comme PNG numérotés dans un ZIP.",
+        "L’application Image peut aussi créer des GIF animés : chaque calque visible devient une image, espacée de 100 ms, en boucle."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/bmp-to-png",
+    "formats/gif",
+    "formats/png"
+  ]
+}

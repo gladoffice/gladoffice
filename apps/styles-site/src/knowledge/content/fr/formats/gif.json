@@ -1,0 +1,114 @@
+{
+  "title": "Fichier GIF : comprendre, créer ou convertir | GladOffice",
+  "description": "GIF est l’ancien format de petites animations, limité à 256 couleurs. Découvrez ses limites, créez ou convertissez des GIF dans le navigateur, sans envoi.",
+  "h1": "GIF",
+  "name": "Graphics Interchange Format",
+  "lead": "GIF est un format d’image des années 1980 encore utilisé pour de courtes animations en boucle.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.gif`"
+    },
+    {
+      "label": "Type de média",
+      "value": "`image/gif`"
+    },
+    {
+      "label": "Créé par",
+      "value": "CompuServe"
+    },
+    {
+      "label": "Première version",
+      "value": "1987 ; la version actuelle, GIF89a, en 1989"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Image à palette sans perte avec compression LZW, une ou plusieurs images"
+    },
+    {
+      "label": "Norme",
+      "value": "GIF89a"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier GIF ?",
+      "paragraphs": [
+        "Un GIF stocke chaque pixel comme numéro dans une palette d’au maximum 256 couleurs et compresse ces numéros sans perte. Les images avec peu d’aplats restent nettes et petites. Les photos perdent des couleurs et présentent des bandes ou des points (tramage).",
+        "GIF89a a ajouté des images avec durée, nombre de boucles et une couleur transparente de palette. GIF est ainsi devenu le format des petites animations, même si les formats vidéo et WebP animé produisent aujourd’hui des fichiers bien plus petits."
+      ]
+    },
+    {
+      "h2": "Limites",
+      "list": [
+        {
+          "text": "Au maximum 256 couleurs par image."
+        },
+        {
+          "text": "La transparence de chaque pixel est tout ou rien : pas de contours doux, donc un détourage sur une page sombre peut laisser un liseré clair."
+        },
+        {
+          "text": "Les durées des images sont comptées en centièmes de seconde."
+        }
+      ]
+    },
+    {
+      "h2": "Ce que l’application Image fait avec GIF",
+      "paragraphs": [
+        "Un GIF fixe s’ouvre comme une image. Un GIF animé s’ouvre avec un calque par image, la première tout en bas ; chaque calque est l’image complète à cet instant. Les durées et le nombre de boucles ne sont pas gardés. Fichier › Exporter les calques en images… enregistre les calques en `frame-001.png`, `frame-002.png`, etc., dans un ZIP.",
+        "Enregistrer en GIF transforme les calques en images. Un calque visible donne une image fixe. Plusieurs calques visibles donnent une animation, une image par calque de bas en haut, chacune dessinée sur les précédentes, à 100 ms d’intervalle, en boucle infinie. Chaque image a sa palette d’au maximum 256 couleurs, avec une transparence tout ou rien par pixel."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Ouvre un GIF animé avec un calque par image, exporte les images en PNG et enregistre en GIF, chaque calque visible devenant une image d’animation."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Couleurs",
+      "Transparence",
+      "Animation"
+    ],
+    "rows": [
+      {
+        "label": "GIF",
+        "cells": [
+          "Jusqu’à 256 par image",
+          "Tout ou rien",
+          "Oui"
+        ]
+      },
+      {
+        "label": "PNG",
+        "cells": [
+          "Des millions",
+          "Progressive",
+          "Seulement en APNG"
+        ]
+      },
+      {
+        "label": "WebP",
+        "cells": [
+          "Des millions",
+          "Progressive",
+          "Oui"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/png",
+    "formats/webp",
+    "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Puis-je changer la vitesse de l’animation ?",
+      "a": "Non. Chaque image écrite par l’application Image dure 100 ms : dix images se lisent donc en une seconde, quel que soit le minutage du GIF ouvert."
+    }
+  ]
+}

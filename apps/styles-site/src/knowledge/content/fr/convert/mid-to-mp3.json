@@ -1,0 +1,79 @@
+{
+  "title": "Convertir MIDI en MP3 gratuitement, sans envoi | GladOffice",
+  "description": "Transformez un .mid en MP3 lisible partout. GladOffice joue les notes avec ses instruments sur votre appareil. Gratuit, sans envoi de fichier ni compte.",
+  "h1": "Convertir MIDI en MP3",
+  "lead": "Un MIDI contient des notes, pas du son : il faut des instruments pour le jouer. GladOffice utilise son synthétiseur et enregistre le résultat en MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir MIDI en MP3",
+    "text": "Les téléphones, lecteurs musicaux et la plupart des sites ne lisent pas le MIDI ou utilisent des sons intégrés peu riches. Un MP3 du morceau se lit de la même façon sur tous les appareils."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre MIDI",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.mid` ou `.midi`. Les notes apparaissent sur des portées et un **Rapport de conversion** répertorie les déplacements et omissions."
+    },
+    {
+      "title": "Écoutez et ajustez",
+      "text": "Appuyez sur **Lecture**. Dans **Paramètres du morceau**, vous pouvez changer l’instrument d’une piste, son niveau, son panoramique et sa réverbération."
+    },
+    {
+      "title": "Exportez le MP3",
+      "text": "Choisissez Fichier › Exporter › MP3…. Le morceau entier est rendu et enregistré sous son nom avec l’extension `.mp3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les hauteurs et vélocités : les notes fortes et douces conservent leur intensité."
+    },
+    {
+      "text": "Les changements de tempo, indications de mesure et pédale de sustain, à leurs instants exacts."
+    },
+    {
+      "text": "Le premier instrument de chaque piste, associé depuis son programme General MIDI à l’un des 85 timbres de l’application. Les programmes piano utilisent le piano à queue."
+    },
+    {
+      "text": "Les coups de grosse caisse, caisse claire et charleston du canal de percussion, avec leurs vélocités."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les instants des notes sont placés sur une grille de doubles croches ou de triolets de doubles croches : les écarts d’un enregistrement joué deviennent réguliers."
+    },
+    {
+      "text": "Le son provient du synthétiseur de GladOffice, pas d’une banque General MIDI : les instruments sonnent donc différemment des autres lecteurs."
+    },
+    {
+      "text": "Les changements de programme après la première note, variations de hauteur, pression après enfoncement et contrôleurs autres que le sustain sont omis."
+    },
+    {
+      "text": "Les percussions autres que grosse caisse, caisse claire et charleston, comme toms et cymbales, ne sont pas importées. Les coups sont calés sur une grille de doubles croches."
+    },
+    {
+      "text": "Les pistes sont placées à gauche et à droite comme un ensemble sur scène, avec un peu de réverbération. Le MP3 est en stéréo à 192 kbit/s."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Origine du son",
+      "paragraphs": [
+        "Aucun audio n’est téléchargé pour jouer le fichier. Chaque instrument est un timbre synthétisé : certains sont modélisés à la main, et le piano à queue ainsi que de nombreux instruments acoustiques sont reconstruits à partir de modèles compacts d’enregistrements analysés. Ces enregistrements sont dans le domaine public ou sans restrictions, comme les Musical Instrument Samples de l’Université de l’Iowa.",
+        "Le même fichier produit le même audio à chaque rendu, sur tout appareil."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "L’export MP3 fonctionne-t-il dans tout navigateur ?",
+      "a": "Il fonctionne dans les versions actuelles de Chrome, Edge, Firefox et Safari : l’encodeur WebAssembly est fourni par GladOffice."
+    }
+  ],
+  "related": [
+    "convert/mid-to-wav",
+    "convert/musicxml-to-mp3",
+    "convert/mid-to-pdf",
+    "convert/wav-to-mp3",
+    "formats/mid",
+    "formats/mp3"
+  ]
+}

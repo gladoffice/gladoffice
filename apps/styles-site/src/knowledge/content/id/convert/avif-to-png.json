@@ -1,0 +1,58 @@
+{
+  "title": "Ubah AVIF ke PNG gratis, pertahankan transparansi | GladOffice",
+  "description": "Ubah AVIF ke PNG lossless di perangkat Anda dengan latar transparan tetap utuh. Gratis, tanpa akun. Dukungan browser, HDR, dan perubahan lainnya.",
+  "h1": "Ubah AVIF ke PNG",
+  "lead": "Jadikan gambar AVIF sebagai PNG yang mempertahankan transparansi dan terbuka hampir di mana saja.",
+  "app": "image",
+  "why": {
+    "h2": "Mengapa mengubah AVIF ke PNG",
+    "text": "Grafik dan objek potongan AVIF dari situs sering memiliki latar transparan. PNG mempertahankannya, tidak menghilangkan data, dan terbuka di editor gambar, program perkantoran, serta alat desain yang belum membaca AVIF."
+  },
+  "steps": [
+    {
+      "title": "Buka berkas AVIF",
+      "text": "Tekan **Buka Gambar** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.avif`. Area transparan ditampilkan di atas pola kotak-kotak."
+    },
+    {
+      "title": "Simpan sebagai PNG",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparansi, termasuk tepian lembut."
+    },
+    {
+      "text": "Setiap piksel sesuai hasil dekode browser, tanpa kehilangan data tambahan."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Warna dipertahankan pada 8 bit per kanal, sehingga AVIF 10-bit, 12-bit, atau HDR kehilangan kedalaman dan rentang kecerahan tambahannya."
+    },
+    {
+      "text": "AVIF animasi hanya dibuka sebagai bingkai pertamanya."
+    },
+    {
+      "text": "PNG berkali-kali lebih besar daripada AVIF, terutama untuk foto."
+    },
+    {
+      "text": "Metadata dalam AVIF (EXIF, XMP) tidak disalin."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ketika browser Anda tidak bisa membuka AVIF",
+      "paragraphs": [
+        "Aplikasi Gambar memakai dekoder AVIF browser. Chrome, Edge, Firefox, dan Safari saat ini memilikinya; di browser lama berkas tidak terbuka. GladOffice membawa enkoder AVIF sendiri, sehingga penyimpanan sebagai AVIF berfungsi di mana saja."
+      ]
+    }
+  ],
+  "related": [
+    "convert/avif-to-jpg",
+    "convert/png-to-avif",
+    "convert/webp-to-png",
+    "formats/avif",
+    "formats/png"
+  ]
+}

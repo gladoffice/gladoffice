@@ -1,0 +1,70 @@
+{
+  "title": "MusicXML kostenlos in MP3 umwandeln und anhören | GladOffice",
+  "description": "Hören Sie MusicXML oder MXL und speichern Sie MP3. Instrumente im Browser spielen Dynamik, Wiederholungen und Pedal. Gratis, ohne Upload oder Konto.",
+  "h1": "MusicXML in MP3 umwandeln",
+  "lead": "Hören Sie eine Partitur, bevor sie jemand spielt. GladOffice spielt MusicXML oder MXL mit eigenen Instrumenten und speichert die Aufführung als MP3.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MusicXML in MP3 umwandeln",
+    "text": "MP3 lässt jeden die Partitur hören: Chormitglieder beim Üben, eine Band beim Prüfen des Arrangements oder Schüler bei einer geteilten Übung. Zum Anhören ist kein Notensatzprogramm nötig."
+  },
+  "steps": [
+    {
+      "title": "Partitur öffnen",
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.musicxml` oder `.mxl`."
+    },
+    {
+      "title": "Anhören und Klang einstellen",
+      "text": "Klicken Sie auf **Wiedergabe**. Wählen Sie im Reiter **Spuren** ein anderes Instrument oder ändern Sie Pegel, Panorama und Hall."
+    },
+    {
+      "title": "MP3 exportieren",
+      "text": "Wählen Sie Datei › Exportieren › MP3…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Dynamik von pppp bis ffff, Akzente wie sfz und fp sowie Crescendo- und Diminuendo-Gabeln als Lautstärkeänderungen."
+    },
+    {
+      "text": "Wiederholungen, Klammern und Sprünge in Reihenfolge; Tempowechsel, rit., accel. und Fermaten."
+    },
+    {
+      "text": "Haltepedal, Triller, Doppelschläge, Tremoli, arpeggierte Akkorde und Pizzicato."
+    },
+    {
+      "text": "Instrumente bei angegebenem General-MIDI-Programm; Schlagzeugparts erhalten passende Schlagzeugstimmen."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Parts ohne erkennbares Instrument spielen E-Piano. Ändern Sie es im Reiter **Spuren**."
+    },
+    {
+      "text": "Parts sitzen wie ein Ensemble: Violinen links, Bratschen rechts, Celli und Bässe nahe der Mitte, jeweils mit etwas Hall."
+    },
+    {
+      "text": "Liedtext wird nicht gesungen. Die Chorstimme singt nur Vokale."
+    },
+    {
+      "text": "MP3 ist Stereo mit 192 kbit/s und 44,100 Hz."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich eine Übespur für einen Part erstellen?",
+      "a": "Ja. Schalten Sie ihn solo oder erhöhen Sie seinen Pegel und senken Sie die anderen im Reiter **Spuren**. Der Export folgt Stumm, Solo und den Pegeln."
+    },
+    {
+      "q": "Kann ich vor dem Export das Tempo ändern?",
+      "a": "Ja. Ändern Sie es im BPM-Feld der Wiedergabeleiste oder ergänzen Sie unter **Song-Einstellungen** einen Tempowechsel an einem Takt. MP3 folgt diesen Einstellungen."
+    }
+  ],
+  "related": [
+    "convert/musicxml-to-wav",
+    "convert/mid-to-mp3",
+    "convert/musicxml-to-mid",
+    "formats/musicxml",
+    "formats/mp3"
+  ]
+}

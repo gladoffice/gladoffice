@@ -1,0 +1,65 @@
+{
+  "title": "Komiksy CBZ na AZW3 dla Kindle, bez wysyłania | GladOffice",
+  "description": "Konwertuj komiksy i mangę CBZ na AZW3 w przeglądarce, kopiuj na Kindle kablem. Strona na obraz, okładka zachowana. Za darmo, bez wysyłania.",
+  "h1": "Konwersja CBZ na AZW3 dla Kindle",
+  "lead": "Zamień komiks CBZ na AZW3 otwierany przez Kindle po skopiowaniu kablem. Każdy obraz staje się stroną.",
+  "app": "ebook",
+  "why": {
+    "h2": "Po co konwertować CBZ na AZW3",
+    "text": "Kindle nie otwiera CBZ ani EPUB skopiowanego kablem. AZW3 to format Kindle odczytywany z pliku skopiowanego kablem."
+  },
+  "steps": [
+    {
+      "title": "Wybierz CBZ",
+      "text": "Naciśnij **Otwórz E-book** na tej stronie, wybierz `.cbz` albo upuść go na okno GladOffice."
+    },
+    {
+      "title": "Zapisz jako AZW3",
+      "text": "Wybierz Plik › Zapisz jako… i **E-book Kindle (.azw3)**."
+    },
+    {
+      "title": "Skopiuj na Kindle",
+      "text": "Podłącz Kindle do komputera przez USB i skopiuj na niego `.azw3`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy obraz strony, według nazw plików, po jednym na stronę."
+    },
+    {
+      "text": "Strony JPEG, PNG i GIF bez zmian."
+    },
+    {
+      "text": "Pierwsza strona jako okładka, oznaczona w nagłówkach jako okładka."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Strony WebP, AVIF i BMP są rysowane ponownie jako PNG, co może powiększyć je względem oryginałów. Strona, której nie można przerysować, jest pomijana."
+    },
+    {
+      "text": "AZW3 nie ma oznaczenia komiksu o stałym układzie: jest zwykłą książką z jednym obrazem na stronę."
+    },
+    {
+      "text": "Tytuł to nazwa pliku CBZ, a spis treści wymienia każdą stronę według nazwy pliku."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dlaczego brakuje niektórych stron?",
+      "a": "Używane są tylko obrazy z rozszerzeniem małymi literami. Strona `PAGE01.JPG` jest pomijana."
+    },
+    {
+      "q": "Czy mogę skonwertować CBR dla Kindle?",
+      "a": "Nie. Komiksy CBR to archiwa RAR, których GladOffice nie czyta."
+    }
+  ],
+  "related": [
+    "convert/cbz-to-pdf",
+    "convert/cbz-to-epub",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-azw3",
+    "formats/cbz",
+    "formats/azw3"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "title": "MusicXML kostenlos in MIDI umwandeln | GladOffice",
+  "description": "Wandeln Sie MusicXML oder MXL in MIDI für Keyboard, Sequenzer oder DAW um. Wiederholungen, Dynamik und Pedal werden ausgespielt. Auf Ihrem Gerät, ohne Upload.",
+  "h1": "MusicXML in MIDI umwandeln",
+  "lead": "Wandeln Sie eine geschriebene Partitur in eine MIDI-Aufführung um. GladOffice spielt Wiederholungen, Dynamik und Verzierungen aus und schreibt MIDI-Ereignisse.",
+  "app": "music",
+  "why": {
+    "h2": "Warum MusicXML in MIDI umwandeln",
+    "text": "Sequenzer, digitale Audioworkstations, Digitalpianos und Übungs-Apps lesen MIDI, nicht MusicXML. MIDI lässt Sie die Partitur auch mit eigenen Instrumentenklängen abspielen."
+  },
+  "steps": [
+    {
+      "title": "Partitur öffnen",
+      "text": "Klicken Sie hier auf **Musik & Noten öffnen**, wählen Sie Datei › Öffnen… und `.musicxml` oder `.mxl`. Für MusicXML mit der Endung `.xml` nutzen Sie Datei › Importieren…."
+    },
+    {
+      "title": "Durchspielen",
+      "text": "Klicken Sie auf **Wiedergabe**, um den späteren MIDI-Inhalt zu hören."
+    },
+    {
+      "title": "MIDI exportieren",
+      "text": "Wählen Sie Datei › Exportieren › MIDI…. Ein kurzer Bericht listet auf, was MIDI nicht aufnehmen kann."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Note mit exaktem Zeitpunkt, Tempo, Taktart und Tonart, einschließlich Tempowechseln, schrittweisem rit. und accel. sowie Fermaten."
+    },
+    {
+      "text": "Wiederholungen, Klammern, D.C. und D.S., in Abspielreihenfolge ausgeschrieben."
+    },
+    {
+      "text": "Dynamik und Akzente als Anschlagstärken, Haltepedal als Controller 64."
+    },
+    {
+      "text": "Triller, Doppelschläge und Tremoli als gespielte Noten. Pizzicato schaltet die Spur für die betreffenden Noten auf den Klang Pizzicato Strings."
+    },
+    {
+      "text": "Eine MIDI-Spur pro Part mit General-MIDI-Programm für das Instrument; Schlagzeug auf Kanal 10."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bindebögen, Haltebögen, Stimmen, Artikulationen und Ausdrucksangaben gehen nur in die Aufführung ein. Das Notenbild entfällt."
+    },
+    {
+      "text": "Akkordsymbole und Liedtext werden nicht in MIDI geschrieben."
+    },
+    {
+      "text": "MIDI hat 16 Kanäle, davon einen fürs Schlagzeug. Mehr als 15 gestimmte Parts lassen sich daher nicht als MIDI exportieren."
+    },
+    {
+      "text": "Das Ergebnis ist MIDI Typ 1 mit 480 Ticks pro Viertelnote."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Warum klingt MIDI in einem anderen Programm anders?",
+      "a": "MIDI speichert nur Instrumentennummern; jedes Programm hat eigene Klänge. GladOffices Synthesizerstimmen sind nicht Teil der Datei."
+    },
+    {
+      "q": "Der Export meldet zu viele Spuren. Was kann ich tun?",
+      "a": "MIDI hat 15 Kanäle für gestimmte Instrumente. Löschen oder verbinden Sie Parts im Reiter **Spuren**, bis höchstens 15 bleiben, oder exportieren Sie Gruppen getrennt."
+    }
+  ],
+  "related": [
+    "convert/mid-to-musicxml",
+    "convert/musicxml-to-mp3",
+    "convert/abc-to-mid",
+    "formats/musicxml",
+    "formats/mid"
+  ]
+}

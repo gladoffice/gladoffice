@@ -1,0 +1,69 @@
+{
+  "title": "Convertir VCF a CSV gratis, contactos como tabla | GladOffice",
+  "description": "Exporta contactos vCard a CSV: nombre, organización, cargo, teléfonos, correos, direcciones, cumpleaños y nota; una fila por contacto. Gratis, en tu navegador.",
+  "h1": "Convertir VCF a CSV",
+  "lead": "Convierte vCard de un teléfono o agenda en una tabla con una fila por contacto.",
+  "app": "calendar",
+  "why": {
+    "h2": "Por qué convertir VCF a CSV",
+    "text": "Un VCF está hecho para teléfonos y programas de contactos. Un CSV se abre en cualquier hoja de cálculo para limpiar, ordenar o combinar contactos, o usarlos en un envío de correo."
+  },
+  "steps": [
+    {
+      "title": "Abre tu VCF",
+      "text": "Pulsa **Abrir Calendario y contactos** en esta página y selecciona el `.vcf`. Todas las tarjetas aparecen en una lista; elige una para revisar sus detalles."
+    },
+    {
+      "title": "Guarda como CSV",
+      "text": "Elige Archivo › Guardar como…, selecciona **CSV, valores separados por comas (.csv)** y elige dónde guardarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Una fila por contacto con las columnas Nombre, Organización, Cargo, Teléfonos, Correos, Direcciones, Cumpleaños y Nota."
+    },
+    {
+      "text": "Todos los teléfonos, correos y direcciones. Varios del mismo tipo comparten celda, separados por punto y coma."
+    },
+    {
+      "text": "El nombre completo, o uno construido desde sus partes si la tarjeta no tiene nombre completo."
+    },
+    {
+      "text": "Tildes y otros sistemas de escritura, incluido texto quoted-printable de vCard 2.1, en UTF-8 con marca de orden de bytes."
+    },
+    {
+      "text": "Teléfonos que empiezan por signo más, escritos tal como están."
+    }
+  ],
+  "changes": [
+    {
+      "text": "No se exportan los tipos de teléfono y correo, como casa, trabajo o móvil."
+    },
+    {
+      "text": "No se exportan fotos ni sitios web, aunque la aplicación los muestra."
+    },
+    {
+      "text": "Una dirección pasa a una línea, con sus partes unidas por comas."
+    },
+    {
+      "text": "Un valor que una hoja ejecutaría como fórmula se escribe como texto con un apóstrofo inicial."
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo importar este CSV en contactos de Gmail u Outlook?",
+      "a": "Las columnas son propias de GladOffice, no el diseño de importación de esos servicios, y teléfonos y correos comparten celda. Para mover contactos entre programas, importa el propio VCF, que sí leen."
+    },
+    {
+      "q": "¿Qué versiones vCard puedo convertir?",
+      "a": "vCard 2.1, 3.0 y 4.0, las versiones que escriben teléfonos y programas de contactos."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-xlsx",
+    "convert/ics-to-csv",
+    "convert/csv-to-xlsx",
+    "formats/vcf",
+    "formats/csv"
+  ]
+}

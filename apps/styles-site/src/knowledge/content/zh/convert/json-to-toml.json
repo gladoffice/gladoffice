@@ -1,0 +1,79 @@
+{
+  "title": "免费在浏览器中将JSON转为TOML | GladOffice",
+  "description": "将JSON转换为带表和表数组的TOML。免费，无需上传。了解null、整数值浮点数以及键和表顺序的变化。",
+  "h1": "JSON转TOML",
+  "lead": "将JSON对象转换为TOML，用于`pyproject.toml`、`Cargo.toml`或静态网站配置等设置文件。",
+  "app": "text",
+  "why": {
+    "h2": "为什么将JSON转为TOML",
+    "text": "许多工具只从TOML读取设置，TOML也更便于人手编辑：允许注释，不需要闭合花括号，并将设置分组在`[server]`等标题下。"
+  },
+  "steps": [
+    {
+      "title": "打开JSON文件",
+      "text": "点击本页的**打开代码与文本**，然后选择文件 › 打开…，选取`.json`文件，或将它拖放到窗口中。"
+    },
+    {
+      "title": "另存为TOML",
+      "text": "选择文件 › 另存为…，然后在保存类型列表中选择**TOML (.toml)**。"
+    },
+    {
+      "title": "选择保存位置",
+      "text": "TOML写入新文件，选项卡仍停留在JSON上。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "嵌套对象变为`[table]`分节，对象列表变为`[[array of tables]]`。"
+    },
+    {
+      "text": "字符串、数字、布尔值和数组，包括嵌套数组。"
+    },
+    {
+      "text": "`\"a b\"`等不是普通单词的键会加引号。"
+    },
+    {
+      "text": "数据本身：转换回JSON可获得相同JSON，除非原数据包含`null`。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "TOML没有`null`：值为`null`的键会被省略，数组中的`null`项也一样。"
+    },
+    {
+      "text": "每张表先写普通值，再写子表，因此键可能改变位置。"
+    },
+    {
+      "text": "`1.0`等数字会写为整数`1`，因为JSON读取后无法区分整数值浮点数和整数。"
+    },
+    {
+      "text": "JSON中的日期是文本，仍保留为带引号的字符串，不会变为TOML日期。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "哪些JSON不能转换为TOML",
+      "paragraphs": [
+        "TOML顶层始终是键值表。顶层为数组或单个值的JSON不能写为TOML，因此不会保存，状态行会显示`未保存为TOML：TOML顶层必须是对象。`请用对象包围数组，例如`{\"items\": [...]}`，再转换。"
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "能在TOML中添加注释吗？",
+      "a": "能。打开保存的`.toml`文件，在其中添加`#`注释。"
+    },
+    {
+      "q": "JSON有错误时会怎样？",
+      "a": "不会写入文件。状态行会显示`未保存为TOML：`及解析器消息。"
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/toml",
+    "apps/text"
+  ]
+}

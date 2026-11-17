@@ -1,0 +1,75 @@
+{
+  "title": "SVG gratis naar PNG, met transparantie | GladOffice",
+  "description": "Zet SVG-vectorafbeeldingen op je apparaat om naar PNG met transparante achtergrond. Gratis, zonder account. Afmetingen, lettertypen, stappen en antwoorden.",
+  "h1": "SVG naar PNG omzetten",
+  "lead": "Zet een SVG-logo, pictogram of tekening om naar PNG voor documenten, dia's en sites die geen SVG accepteren. Je browser rendert de tekening.",
+  "app": "image",
+  "why": {
+    "h2": "Waarom SVG naar PNG omzetten",
+    "text": "SVG is een vectorformaat: vormen beschreven als tekst, scherp op elke grootte. Veel uploadformulieren, sociale sites, e-mailprogramma's en oudere Office-programma's accepteren alleen pixelafbeeldingen zoals PNG. PNG behoudt ook de transparante achtergrond van de SVG."
+  },
+  "steps": [
+    {
+      "title": "De SVG openen",
+      "text": "Druk op **Afbeelding openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het `.svg`-bestand. Een SVG opent standaard in de SVG-vectoreditor om als tekening te bewerken."
+    },
+    {
+      "title": "Overschakelen naar de Afbeelding-app",
+      "text": "Kies Bestand › Openen met › Afbeelding. De tekening wordt als afbeelding gerenderd en GladOffice onthoudt de keuze voor SVG-bestanden."
+    },
+    {
+      "title": "Opslaan als PNG",
+      "text": "Kies Bestand › Opslaan of Bestand › Opslaan als… met **PNG-afbeelding (.png)**. Een SVG die in de Afbeelding-app is geopend, wordt opgeslagen als PNG onder dezelfde naam met `.png`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Transparantie: gebieden die de tekening niet bedekt, blijven transparant."
+    },
+    {
+      "text": "Het uiterlijk van de tekening zoals je browser die rendert: vormen, kleuren, verlopen en ingesloten afbeeldingen."
+    },
+    {
+      "text": "De afmetingen die de SVG in de breedte en hoogte opgeeft, tot 4096 pixels aan de lange zijde."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De PNG bestaat uit pixels. Anders dan de SVG is die scherp op de eigen grootte en wazig bij vergroting."
+    },
+    {
+      "text": "Een SVG zonder opgegeven grootte kan de grootte krijgen die je browser kiest; de Afbeelding-app gebruikt 512 pixels als de browser er geen geeft."
+    },
+    {
+      "text": "Animatie en interactieve onderdelen van de SVG blijven niet behouden; je krijgt één stilstaand beeld."
+    },
+    {
+      "text": "Lettertypen en afbeeldingen waarnaar de SVG buiten het bestand verwijst, worden niet geladen, dus tekst gebruikt lettertypen die op je apparaat zijn geïnstalleerd."
+    },
+    {
+      "text": "De PNG heeft de eigen grootte van de SVG. Afbeelding › Afbeeldingsgrootte… kan die na het openen van de SVG vergroten, maar vergroot pixels, niet de tekening, waardoor randen zachter worden."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Een grotere PNG krijgen",
+      "paragraphs": [
+        "De PNG is zo groot als de breedte en hoogte die in de SVG staan. Wijzig voor een grotere afbeelding die scherp blijft eerst die twee waarden in de Code en tekst-app (laat `viewBox` ongewijzigd), sla op en open de SVG daarna met de Afbeelding-app."
+      ]
+    }
+  ],
+  "related": [
+    "convert/svg-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/svg",
+    "formats/png",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Waarom gebruikt de tekst in mijn PNG een ander lettertype?",
+      "a": "Een browser die een SVG als afbeelding rendert, laadt geen lettertypen die van buiten het bestand worden gekoppeld. Tekst valt terug op lettertypen die op je apparaat zijn geïnstalleerd, tenzij het lettertype in de SVG is ingesloten of de tekst naar paden is omgezet."
+    }
+  ]
+}

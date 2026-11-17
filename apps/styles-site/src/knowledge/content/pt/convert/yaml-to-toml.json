@@ -1,0 +1,75 @@
+{
+  "title": "Converta YAML em TOML grátis no navegador, sem envio | GladOffice",
+  "description": "Transforme YAML em tabelas TOML no navegador. Grátis, sem envio. Como são tratados âncoras, valores nulos, datas, comentários e arquivos com vários documentos.",
+  "h1": "Converta YAML em TOML",
+  "lead": "Mova configurações de YAML para TOML, por exemplo quando uma ferramenta muda seu formato de configuração. Mapeamentos viram tabelas TOML.",
+  "app": "text",
+  "why": {
+    "h2": "Por que converter YAML em TOML",
+    "text": "Algumas ferramentas aceitam ambos, e alguns projetos migram de YAML para TOML porque TOML traz menos surpresas: a indentação não muda o significado, e cada valor tem tipo explícito."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo YAML",
+      "text": "Pressione **Abrir Código e texto** nesta página, escolha Arquivo › Abrir… e selecione o `.yaml` ou `.yml` ou arraste-o para a janela."
+    },
+    {
+      "title": "Salve como TOML",
+      "text": "Escolha Arquivo › Salvar Como… e **TOML (.toml)** na lista Salvar como tipo."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "O TOML é gravado como novo arquivo; a aba continua no seu YAML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Mapeamentos como seções `[table]` e listas de mapeamentos como `[[array of tables]]`."
+    },
+    {
+      "text": "Strings, números, booleanos e listas."
+    },
+    {
+      "text": "Âncoras e aliases resolvidos: cada alias vira cópia completa do valor ancorado."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Comentários se perdem. Adicione novamente com `#` no TOML."
+    },
+    {
+      "text": "Chaves definidas como `null` ou `~` são omitidas, pois TOML não tem valor nulo."
+    },
+    {
+      "text": "Datas YAML são lidas como texto, então viram strings entre aspas, não datas TOML."
+    },
+    {
+      "text": "Em cada tabela, valores simples vêm primeiro e subtabelas depois, então as chaves podem mudar de lugar."
+    },
+    {
+      "text": "Um arquivo com vários documentos separados por `---` não é convertido."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "YAML que não pode virar TOML",
+      "paragraphs": [
+        "TOML precisa de tabela no nível superior. Um YAML que é lista no nível superior, como `- one` e `- two`, não pode ser gravado como TOML: nada é salvo, e a linha de status informa `Não salvo como TOML: O TOML precisa de um objeto no nível superior.`"
+      ]
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/json-to-toml",
+    "convert/yaml-to-json",
+    "formats/yaml",
+    "formats/toml",
+    "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "O que acontece se meu YAML tiver erro?",
+      "a": "Nada é gravado. A linha de status informa `Não salvo como TOML:` com a mensagem do analisador e a linha."
+    }
+  ]
+}

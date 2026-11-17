@@ -1,0 +1,57 @@
+{
+  "title": "免费在浏览器中将BMP无损转为PNG | GladOffice",
+  "description": "在本机将BMP位图转换为小得多的无损PNG。免费，无需上传或注册账号。了解保留内容、变化和常见问题。",
+  "h1": "BMP转PNG",
+  "lead": "将旧Windows位图缩小为PNG，不损失像素。图片应用打开BMP，并将它保存为PNG。",
+  "app": "image",
+  "why": {
+    "h2": "为什么将BMP转为PNG",
+    "text": "BMP通常不压缩，因此文件较大。PNG同样无损，压缩效果好，并被网站、邮件和办公程序接受。转换可大幅缩小文件，而不改变图像。"
+  },
+  "steps": [
+    {
+      "title": "打开BMP",
+      "text": "点击本页的**打开图片**，然后选择文件 › 打开…，选取`.bmp`文件。"
+    },
+    {
+      "title": "保存",
+      "text": "选择文件 › 另存为…，在**保存类型**中选择**PNG图片(.png)**。直接使用文件 › 保存则会再次写入BMP。"
+    },
+    {
+      "title": "选择存放位置",
+      "text": "如果浏览器允许GladOffice写入文件，请选择位置和名称；否则会下载PNG。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "无损保留每个像素。"
+    },
+    {
+      "text": "BMP具有透明通道且浏览器能读取时，会保留透明度。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "文件通常会小得多。"
+    },
+    {
+      "text": "长边超过4096像素的图像会缩小到4096。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "谁负责读取BMP",
+      "paragraphs": [
+        "图片应用使用浏览器内置的BMP解码器。Chrome、Edge、Firefox和Safari都能读取常见BMP类型。浏览器无法读取的罕见变体则不能打开。"
+      ]
+    }
+  ],
+  "related": [
+    "convert/bmp-to-jpg",
+    "convert/ico-to-png",
+    "convert/png-to-jpg",
+    "formats/bmp",
+    "formats/png",
+    "convert/png-to-bmp"
+  ]
+}

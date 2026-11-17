@@ -1,0 +1,67 @@
+{
+  "title": "Convertir WAV en FLAC gratuit, sans perte | GladOffice",
+  "description": "Compressez WAV en FLAC sans perte sur votre appareil, environ deux fois plus petit. Chaque échantillon gardé, 16 ou 24 bits, jusqu’à 8 canaux. Gratuit.",
+  "h1": "Convertir WAV en FLAC",
+  "lead": "Réduisez vos enregistrements WAV d’environ moitié sans perdre un seul échantillon.",
+  "app": "audio",
+  "why": {
+    "h2": "Pourquoi convertir WAV en FLAC",
+    "text": "FLAC stocke exactement les mêmes échantillons qu’un WAV dans environ moitié moins d’espace, avec de la place pour les métadonnées et une pochette. C’est le format habituel pour conserver des enregistrements et collections musicales sans perte."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre fichier WAV",
+      "text": "Appuyez sur **Ouvrir Audio** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.wav`."
+    },
+    {
+      "title": "Enregistrez en FLAC",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio FLAC, 16 bits (.flac)** dans Type de fichier, puis enregistrez."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Chaque échantillon d’un WAV de 16 ou 24 bits, exactement."
+    },
+    {
+      "text": "La profondeur de bits : un WAV de 16 bits donne un FLAC de 16 bits, un WAV de 24 bits un FLAC de 24 bits."
+    },
+    {
+      "text": "La fréquence d’échantillonnage, quelle qu’elle soit."
+    },
+    {
+      "text": "Tous les canaux, jusqu’à huit."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un WAV de 32 bits ou à virgule flottante est écrit en FLAC de 24 bits, le maximum de l’encodeur. Le son dépassant la pleine échelle est écrêté."
+    },
+    {
+      "text": "Un WAV de 8 bits est écrit en FLAC de 16 bits."
+    },
+    {
+      "text": "Le FLAC ne contient ni métadonnées descriptives ni pochette ; son seul bloc de métadonnées est `STREAMINFO`, avec une somme MD5 du son."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "L’encodeur FLAC",
+      "paragraphs": [
+        "L’encodeur est propre à GladOffice : il essaie les prédicteurs fixes et LPC et le codage Rice pour chaque bloc. Le décodage du fichier restitue les mêmes échantillons. Il s’exécute dans un processus d’arrière-plan et ne se charge qu’au premier enregistrement d’un FLAC."
+      ]
+    }
+  ],
+  "related": [
+    "convert/flac-to-wav",
+    "convert/wav-to-mp3",
+    "convert/mp3-to-flac",
+    "formats/wav",
+    "formats/flac"
+  ],
+  "faq": [
+    {
+      "q": "Le FLAC se lit-il partout ?",
+      "a": "Il se lit dans la plupart des lecteurs musicaux et navigateurs actuels. Certains anciens appareils et autoradios nécessitent plutôt du MP3."
+    }
+  ]
+}

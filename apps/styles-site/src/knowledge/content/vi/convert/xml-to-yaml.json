@@ -1,0 +1,78 @@
+{
+  "title": "Đổi XML sang YAML miễn phí, không tải lên | GladOffice",
+  "description": "Đổi XML sang YAML với thuộc tính thành khóa @name và phần tử lặp thành danh sách. Miễn phí, trong trình duyệt, không tải lên. Quy tắc ánh xạ và mất mát.",
+  "h1": "Đổi XML sang YAML",
+  "lead": "Đổi XML thành YAML dễ đọc và sửa hơn. Các phần tử thành khóa.",
+  "app": "text",
+  "why": {
+    "h2": "Vì sao nên đổi XML sang YAML",
+    "text": "Hệ thống cũ xuất thiết lập và dữ liệu dạng XML, còn công cụ mới hơn đọc YAML. YAML thể hiện cùng cây bằng thụt lề thay thẻ đóng, nên ngắn và dễ đọc hơn."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp XML",
+      "text": "Nhấn **Mở Mã và văn bản** trên trang này, rồi chọn Tệp › Mở… và chọn tệp `.xml`, hoặc thả tệp vào cửa sổ."
+    },
+    {
+      "title": "Lưu dưới dạng YAML",
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi **YAML (.yaml)** trong danh sách Loại tệp."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "YAML được ghi thành tệp mới; thẻ vẫn ở XML của bạn."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Phần tử gốc thành khóa cao nhất và mọi phần tử con nằm dưới phần tử cha theo tên."
+    },
+    {
+      "text": "Thuộc tính thành khóa bắt đầu bằng `@`, như `\"@id\": \"1\"`."
+    },
+    {
+      "text": "Phần tử lặp, như nhiều phần tử `<book>`, thành một danh sách."
+    },
+    {
+      "text": "Văn bản và các phần CDATA. Phần tử chỉ có văn bản thành giá trị đơn giản; khi có thuộc tính hoặc phần tử con, văn bản được giữ dưới `#text`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Bỏ chú thích, chỉ thị xử lý và khai báo XML."
+    },
+    {
+      "text": "Mọi giá trị là văn bản. Số như `1` được ghi thành `\"1\"` trong dấu nháy để bộ đọc YAML không coi là số."
+    },
+    {
+      "text": "Cắt bỏ dấu cách quanh văn bản; khi phần tử trộn văn bản với phần tử con, văn bản được nối thành một giá trị `#text` và mất vị trí giữa các phần tử con."
+    },
+    {
+      "text": "Từ như `yes` và `no` được ghi không có dấu nháy. Bộ đọc YAML 1.2 đọc thành văn bản, nhưng bộ đọc YAML 1.1 như PyYAML đọc thành đúng và sai."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Ví dụ",
+      "paragraphs": [
+        "`<library><book id=\"1\">Alpha</book><book id=\"2\"><title>Beta</title></book></library>` thành khóa `library` với danh sách `book` gồm hai mục. Mục đầu có `\"@id\": \"1\"` và `\"#text\": Alpha`, mục thứ hai có `\"@id\": \"2\"` và `title: Beta`."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Nếu XML không đúng cú pháp thì sao?",
+      "a": "Không ghi gì cả. Dòng trạng thái hiển thị `Không lưu được dưới dạng YAML:` cùng thông báo của bộ phân tích trình duyệt, nêu dòng và cột."
+    },
+    {
+      "q": "Có giữ không gian tên không?",
+      "a": "Tiền tố vẫn thuộc tên, nên `<dc:title>` thành khóa `dc:title`. Khai báo không gian tên như `xmlns:dc` thành khóa `@` như các thuộc tính khác."
+    }
+  ],
+  "related": [
+    "convert/xml-to-json",
+    "convert/json-to-yaml",
+    "convert/yaml-to-json",
+    "formats/xml",
+    "formats/yaml"
+  ]
+}

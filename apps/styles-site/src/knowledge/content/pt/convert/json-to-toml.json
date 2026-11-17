@@ -1,0 +1,79 @@
+{
+  "title": "Conversor JSON para TOML grátis no navegador | GladOffice",
+  "description": "Transforme JSON em TOML com tabelas e arrays de tabelas. Grátis, sem envio. O que ocorre com null, decimais inteiros e a ordem de chaves e tabelas.",
+  "h1": "Converta JSON em TOML",
+  "lead": "Transforme um objeto JSON em TOML para um arquivo de configurações como `pyproject.toml`, `Cargo.toml` ou a configuração de um site estático.",
+  "app": "text",
+  "why": {
+    "h2": "Por que converter JSON em TOML",
+    "text": "Muitas ferramentas só leem configurações em TOML, e TOML é mais fácil para as pessoas editarem: permite comentários, dispensa chaves de fechamento e agrupa configurações sob títulos como `[server]`."
+  },
+  "steps": [
+    {
+      "title": "Abra seu arquivo JSON",
+      "text": "Pressione **Abrir Código e texto** nesta página, escolha Arquivo › Abrir… e selecione o arquivo `.json` ou arraste-o para a janela."
+    },
+    {
+      "title": "Salve como TOML",
+      "text": "Escolha Arquivo › Salvar Como… e **TOML (.toml)** na lista Salvar como tipo."
+    },
+    {
+      "title": "Escolha onde salvar",
+      "text": "O TOML é gravado como um novo arquivo; a aba continua no seu JSON."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Objetos aninhados como seções `[table]` e listas de objetos como `[[array of tables]]`."
+    },
+    {
+      "text": "Strings, números, booleanos e arrays, incluindo arrays de arrays."
+    },
+    {
+      "text": "Chaves que não são palavras simples, como `\"a b\"`, ficam entre aspas."
+    },
+    {
+      "text": "Os próprios dados: converter de volta para JSON gera o mesmo JSON, a menos que contenha `null`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "TOML não tem `null`: chaves com valor `null` são omitidas, assim como itens `null` em arrays."
+    },
+    {
+      "text": "Em cada tabela, valores simples vêm primeiro e subtabelas depois, então as chaves podem mudar de lugar."
+    },
+    {
+      "text": "Um número como `1.0` é gravado como inteiro `1`, pois o JSON não distingue números de ponto flutuante com valor inteiro de inteiros depois de lido."
+    },
+    {
+      "text": "Datas no JSON são texto e continuam strings entre aspas. Não viram datas TOML."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qual JSON não pode virar TOML",
+      "paragraphs": [
+        "Um arquivo TOML sempre tem uma tabela de chaves no nível superior. Um JSON cujo nível superior é um array ou valor único não pode ser gravado como TOML, então nada é salvo e a linha de status informa `Não salvo como TOML: O TOML precisa de um objeto no nível superior.` Coloque o array em um objeto, por exemplo, `{\"items\": [...]}`, e converta novamente."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso adicionar comentários ao TOML?",
+      "a": "Sim. Abra o arquivo `.toml` salvo e adicione comentários `#` nele."
+    },
+    {
+      "q": "O que acontece se meu JSON tiver um erro?",
+      "a": "Nada é gravado. A linha de status informa `Não salvo como TOML:` com a mensagem do analisador."
+    }
+  ],
+  "related": [
+    "convert/toml-to-json",
+    "convert/yaml-to-toml",
+    "convert/json-to-yaml",
+    "formats/json",
+    "formats/toml",
+    "apps/text"
+  ]
+}

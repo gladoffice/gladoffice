@@ -1,0 +1,77 @@
+{
+  "title": "AZW3 kostenlos in EPUB umwandeln, ohne Upload | GladOffice",
+  "description": "Kindle-Bücher in AZW3 und AZW ohne DRM im Browser in EPUB umwandeln. Kapitel, Inhaltsverzeichnis, Cover, Bilder und Schriften bleiben. Kostenlos, ohne Upload.",
+  "h1": "AZW3 in EPUB umwandeln",
+  "lead": "Wandeln Sie ein Kindle-Buch in AZW3 oder AZW in EPUB für andere E-Reader um.",
+  "app": "ebook",
+  "why": {
+    "h2": "Warum AZW3 in EPUB umwandeln",
+    "text": "AZW3 ist ein Kindle-Format. Für einen Wechsel zu Kobo, PocketBook oder Tolino oder zum Lesen in Apple Books oder einer Bibliotheks-App brauchen Sie EPUB. Selbst erstellte oder ohne DRM erhaltene Bücher können Sie mitnehmen."
+  },
+  "steps": [
+    {
+      "title": "AZW3 auswählen",
+      "text": "Klicken Sie hier auf **E-Book öffnen** und wählen Sie die `.azw3`- oder `.azw`-Datei aus, oder ziehen Sie sie auf das GladOffice-Fenster."
+    },
+    {
+      "title": "Als EPUB speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und **EPUB-E-Book (.epub)**."
+    },
+    {
+      "title": "Speicherort wählen",
+      "text": "Speichern Sie die EPUB-Datei."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Kapitel mit Text, Formatierung und Bildern."
+    },
+    {
+      "text": "Im Buch eingebettete Schriften, die AZW3 enthalten kann und EPUB bewahrt."
+    },
+    {
+      "text": "Inhaltsverzeichnis und Verknüpfungen zwischen Kapiteln."
+    },
+    {
+      "text": "Cover sowie Titel, Autoren, Sprache, Verlag, Beschreibung und Datum."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Interne Kindle-Links und Bildverweise werden zu normalen EPUB-Dateipfaden."
+    },
+    {
+      "text": "Das Ergebnis ist EPUB 3 mit einem EPUB-2-`toc.ncx` und einer Datei pro Kapitel."
+    },
+    {
+      "text": "Skripte, Formulare, Audio und Video werden entfernt."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bücher, die GladOffice nicht umwandeln kann",
+      "list": [
+        {
+          "text": "Bücher mit DRM, darunter die meisten aus dem Kindle-Shop: „Dieses Buch ist geschützt (DRM) und kann nicht geöffnet werden“."
+        },
+        {
+          "text": "KFX-Bücher, das Format neuerer Bücher aus dem Kindle-Shop: „KFX-Bücher werden nicht unterstützt“."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Werden meine Kindle-Markierungen übernommen?",
+      "a": "Nein. Kindle speichert Markierungen selbst, nicht in der Buchdatei. Markierungen aus der E-Book-App von GladOffice bleiben im Browser und werden ebenfalls nicht in umgewandelte Dateien geschrieben."
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

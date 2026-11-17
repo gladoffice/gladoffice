@@ -1,0 +1,73 @@
+{
+  "title": "EML kostenlos in PDF umwandeln, ohne Upload | GladOffice",
+  "description": "Speichern Sie EML-E-Mails als PDF mit Betreff, Kopfdaten, Anhangnamen und Text. Auf Ihrem Gerät, mit durchsuchbarem Text. Kostenlos, ohne Upload.",
+  "h1": "EML in PDF umwandeln",
+  "lead": "Wandeln Sie eine gespeicherte E-Mail in ein PDF zum Ablegen, Drucken oder Weiterleiten um.",
+  "app": "email",
+  "why": {
+    "h2": "Warum EML in PDF umwandeln",
+    "text": "EML braucht ein E-Mail-Programm, und sein Aussehen hängt von diesem ab. PDF öffnet sich auf jedem Gerät, wird überall gleich gedruckt und lässt sich mit anderen Dokumenten ablegen."
+  },
+  "steps": [
+    {
+      "title": "EML öffnen",
+      "text": "Klicken Sie hier auf **E-Mail öffnen** und wählen Sie die `.eml`-Datei. Die Nachricht öffnet sich mit Kopfdaten, Inhalt und Anhängen."
+    },
+    {
+      "title": "Als PDF speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und **PDF-Dokument (.pdf)**. Erst jetzt wird der PDF-Generator geladen."
+    },
+    {
+      "title": "Auch Anhänge speichern",
+      "text": "Das PDF nennt Anhänge nur beim Namen. Klicken Sie neben jedem gewünschten Anhang auf **Speichern**, um ihn zusätzlich aufzubewahren."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Betreff als Titel, danach Von, An, Cc und Datum in Ihrer Sprache."
+    },
+    {
+      "text": "Namen der Anhänge in einer Zeile."
+    },
+    {
+      "text": "Nachrichtentext: der Klartextinhalt oder, falls dieser fehlt, der Text aus HTML, mit Absätzen und Zeilenumbrüchen."
+    },
+    {
+      "text": "Echter, durchsuchbarer und kopierbarer Text in Noto Sans mit Ersatzschriften für andere Schriftsysteme."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Das HTML-Layout entfällt: Farben, Spalten, Tabellen und Bilder im Inhalt werden nicht gezeichnet. Das PDF enthält nur Text."
+    },
+    {
+      "text": "Links werden zu Klartext: Ihre Wörter bleiben, die dahinterliegende Webadresse nicht."
+    },
+    {
+      "text": "Anhänge werden nicht ins PDF eingebettet."
+    },
+    {
+      "text": "Seiten haben A4 mit festen Rändern. Das Papierformat ist nicht wählbar."
+    },
+    {
+      "text": "Weitere Kopfdaten wie Reply-To und Message-ID fehlen im PDF."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Funktioniert das für Chinesisch, Arabisch oder andere Schriften?",
+      "a": "Ja. Das PDF verwendet Noto Sans mit Ersatzschriften für andere Schriftsysteme. Ein Zeichen, das keine Schrift darstellen kann, entfällt."
+    },
+    {
+      "q": "Kann ich mehrere E-Mails in ein PDF umwandeln?",
+      "a": "Nicht in einem Schritt. Speichern Sie jede Nachricht als PDF und verbinden Sie sie über Start › Erstellen › Kombinieren in der [PDF-App](apps/pdf)."
+    }
+  ],
+  "related": [
+    "convert/msg-to-pdf",
+    "convert/msg-to-eml",
+    "convert/docx-to-pdf",
+    "formats/eml",
+    "formats/pdf"
+  ]
+}

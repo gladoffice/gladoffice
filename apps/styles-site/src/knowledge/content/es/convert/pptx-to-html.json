@@ -1,0 +1,89 @@
+{
+  "title": "Convertir PowerPoint a HTML gratis, sin conexión | GladOffice",
+  "description": "Convierte PPTX en un HTML que reproduce diapositivas en cualquier navegador, con animaciones y transiciones. Gratis, sin subir archivos ni cuenta.",
+  "h1": "Convertir PowerPoint a HTML",
+  "lead": "Crea una página web que presente tus diapositivas en cualquier navegador, con animaciones y transiciones, sin necesitar programas de presentaciones.",
+  "app": "slides",
+  "why": {
+    "h2": "Por qué convertir una presentación a HTML",
+    "text": "Un HTML se abre en cualquier navegador y dispositivo. Puedes publicarlo en una web, intranet o plataforma educativa, o enviarlo como un archivo que se presenta por sí mismo."
+  },
+  "steps": [
+    {
+      "title": "Abre tu presentación",
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona la presentación."
+    },
+    {
+      "title": "Elige HTML",
+      "text": "Elige Archivo › Exportar diseño y selecciona **HTML** (Presentación con animaciones). Para presentaciones está elegido **Archivo HTML único**; elige **Carpeta del sitio web (.zip)** si quieres archivos separados."
+    },
+    {
+      "title": "Exporta",
+      "text": "Pulsa **Exportar** y elige dónde guardarlo. Abre el archivo en un navegador para presentar."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Todas las diapositivas con animaciones, apariciones progresivas, transiciones y los sonidos que las acompañan."
+    },
+    {
+      "text": "Fuentes, imágenes y clips de vídeo dentro del archivo único, para funcionar sin conexión y en otro ordenador."
+    },
+    {
+      "text": "Enlaces a otras diapositivas y sitios web."
+    },
+    {
+      "text": "El idioma del texto de las diapositivas, declarado para lectores de pantalla y buscadores."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Transformación se reproduce como desvanecimiento fuera del modo de presentación del editor."
+    },
+    {
+      "text": "La página muestra una diapositiva cada vez sobre fondo negro, escalada a la ventana, con una barra fina de progreso."
+    },
+    {
+      "text": "Un archivo único con vídeos puede ser grande porque todo está dentro."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Presentar el HTML",
+      "list": [
+        {
+          "text": "Diapositiva siguiente: Right arrow, Barra espaciadora, Av Pág, Entrar o clic en la parte derecha de la página."
+        },
+        {
+          "text": "Diapositiva anterior: Left arrow, Re Pág, Backspace o clic en la parte izquierda."
+        },
+        {
+          "text": "Primera y última diapositiva: Inicio y Fin. Pantalla completa: F."
+        },
+        {
+          "text": "En un teléfono o tableta, desliza a izquierda o derecha."
+        },
+        {
+          "text": "Añade `#5` a la dirección para empezar en la diapositiva 5."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Qué diferencia hay entre archivo único y carpeta web?",
+      "a": "El archivo único contiene todo en un `.html`. La carpeta es un ZIP con `index.html`, CSS, scripts, fuentes e imágenes separados, más fácil de editar."
+    },
+    {
+      "q": "¿Las animaciones respetan la reducción de movimiento?",
+      "a": "Sí, de forma predeterminada. La página exportada lee el ajuste de movimiento del espectador y muestra menos movimiento si lo solicita."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-mp4",
+    "convert/pptx-to-pdf",
+    "convert/glad-to-html",
+    "formats/html",
+    "formats/pptx"
+  ]
+}

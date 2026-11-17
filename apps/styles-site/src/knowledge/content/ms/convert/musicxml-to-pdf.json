@@ -1,0 +1,82 @@
+{
+  "title": "Tukar MusicXML ke skor PDF percuma | GladOffice",
+  "description": "Cetak skor MusicXML atau MXL sebagai PDF tanpa memasang program notasi. Skor disusun pada halaman A4 atau Letter dalam pelayar anda. Tanpa muat naik.",
+  "h1": "Tukar MusicXML ke PDF",
+  "lead": "Hasilkan PDF boleh cetak daripada skor MusicXML atau MXL tanpa memasang program notasi. GladOffice menyusun semula skor dan menulis halaman vektor.",
+  "app": "music",
+  "why": {
+    "h2": "Mengapa menukar MusicXML ke PDF",
+    "text": "Skor sering dikongsi sebagai MusicXML, tetapi untuk mencetak atau menghantarnya kepada pemuzik, anda memerlukan PDF. Tanpa program notasi dipasang, anda langsung tidak boleh membuka MusicXML."
+  },
+  "steps": [
+    {
+      "title": "Buka skor",
+      "text": "Tekan **Buka Muzik & skor** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail `.musicxml` atau `.mxl`. Untuk fail MusicXML bernama `.xml`, gunakan Fail › Import…."
+    },
+    {
+      "title": "Semak skor",
+      "text": "Tatal seluruh skor dan baca **Laporan penukaran** untuk perkara yang ditinggalkan. Anda boleh membetulkan not, tajuk atau penggubah sebelum mencetak."
+    },
+    {
+      "title": "Eksport PDF",
+      "text": "Pilih Fail › Eksport › Skor PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Not, tanda rehat, suara, ikatan not, tuplet dan not hias setiap bahagian."
+    },
+    {
+      "text": "Tanda ulang, akhiran pertama dan kedua, segno, coda serta D.C. atau D.S., dicetak seperti yang ditulis."
+    },
+    {
+      "text": "Dinamik, tanda kembangan dinamik, slur, artikulasi, hiasan, tanda pedal, tanda latihan dan perkataan ekspresi."
+    },
+    {
+      "text": "Simbol kord di atas staf dan lirik di bawahnya, dengan sempang dan garis pemanjangan."
+    },
+    {
+      "text": "Tajuk dan penggubah daripada fail, di bahagian atas halaman 1."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Tataletak dibuat semula: pemisah halaman, pemisah sistem, jarak, fon dan warna fail tidak digunakan."
+    },
+    {
+      "text": "Klef dipilih berdasarkan not setiap staf, dan tangkai serta palang not dilukis oleh aplikasi."
+    },
+    {
+      "text": "Nama not ditentukan mengikut tonaliti, jadi ejaan enharmonik seperti G flet dalam tonaliti syap dicetak sebagai F syap."
+    },
+    {
+      "text": "Penjarian, glissando dan sesetengah hiasan yang jarang digunakan dibuang, dan laporan menyatakan tempatnya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Saiz halaman dan staf",
+      "paragraphs": [
+        "Halaman bersaiz A4, atau Letter jika rantau pelayar anda menggunakannya, dengan margin 15 mm dan nombor halaman di kaki setiap halaman. Sistem tidak pernah dipisahkan merentas dua halaman.",
+        "Melodi, helaian melodi berkord atau bahagian piano dengan satu atau dua staf mendapat staf sekitar 5.3 mm. Skor lebih besar menggunakan sekitar 3.7 mm, hampir seperti skor penuh bercetak, jadi karya enam staf dengan 114 bar muat pada enam halaman Letter."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya mencetak satu bahagian daripada skor penuh?",
+      "a": "Padam trek lain dalam tab **Trek**, eksport PDF, kemudian buat asal untuk mengembalikannya."
+    },
+    {
+      "q": "Adakah teks dalam PDF boleh dicari?",
+      "a": "Tajuk, penggubah, nama staf dan perkataan lain ialah teks sebenar yang boleh anda cari dan salin. Simbol muzik dilukis sebagai bentuk vektor, jadi PDF tidak memerlukan fon muzik."
+    }
+  ],
+  "related": [
+    "convert/mxl-to-musicxml",
+    "convert/mid-to-pdf",
+    "convert/abc-to-pdf",
+    "formats/musicxml",
+    "formats/pdf"
+  ]
+}

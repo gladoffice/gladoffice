@@ -1,0 +1,60 @@
+{
+  "title": "Converti diapositive PowerPoint in JPG gratis | GladOffice",
+  "description": "Salva diapositive PPTX in JPG nel browser. File più piccoli di PNG, a 1x, 2x o 3x. Gratis, senza caricamenti o account. Passaggi e risposte.",
+  "h1": "Converti diapositive PowerPoint in JPG",
+  "lead": "Trasforma diapositive in JPG abbastanza piccoli da inviare per email o pubblicare.",
+  "app": "slides",
+  "why": {
+    "h2": "Perché salvare diapositive in JPG",
+    "text": "I JPG sono piccoli e accettati da ogni dispositivo, sito e app. Sono adatti a diapositive con foto e miniature per siti, annunci o messaggi."
+  },
+  "steps": [
+    {
+      "title": "Apri la presentazione",
+      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona la presentazione, quindi fai clic sulla diapositiva desiderata nel riquadro laterale."
+    },
+    {
+      "title": "Scegli JPG",
+      "text": "Scegli File › Esporta design e seleziona **JPG**. Imposta Qualità su 1x, 2x o 3x e Pagine su **Pagina corrente** o **Tutte**."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta**. Una diapositiva produce un `.jpg`; tutte le diapositive producono un unico ZIP di immagini `.jpg`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Aspetto e dimensioni della diapositiva: una 16:9 misura 1920 × 1080 px a 1x e 3840 × 2160 a 2x."
+    },
+    {
+      "text": "Il colore o l'immagine di sfondo della diapositiva."
+    },
+    {
+      "text": "Il testo disegnato nei font della diapositiva, trasferiti nell'immagine dall'esportazione."
+    }
+  ],
+  "changes": [
+    {
+      "text": "La compressione JPG è con perdita. L'immagine viene scritta con qualità 0,92, quindi i bordi del testo fine possono apparire leggermente sfocati."
+    },
+    {
+      "text": "JPG non ha trasparenza. Le parti trasparenti della diapositiva vengono riempite di bianco."
+    },
+    {
+      "text": "Con **Tutte**, le diapositive arrivano in un unico ZIP, `deck-jpg.zip`, contenente `deck-01.jpg`, `deck-02.jpg` e così via."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-png",
+    "convert/pptx-to-pdf",
+    "convert/jpg-to-pdf",
+    "formats/jpg",
+    "formats/pptx"
+  ],
+  "faq": [
+    {
+      "q": "Posso scegliere la qualità JPG?",
+      "a": "Non ancora. La qualità è fissa a 0,92. L'impostazione Qualità nella finestra determina le dimensioni dell'immagine, da 1x a 3x."
+    }
+  ]
+}

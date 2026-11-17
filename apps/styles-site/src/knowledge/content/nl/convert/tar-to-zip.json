@@ -1,0 +1,63 @@
+{
+  "title": "TAR gratis naar ZIP, zonder upload of installatie | GladOffice",
+  "description": "Zet TAR-archieven in je browser om naar ZIP. Bestanden, mappen, lange namen en datums blijven; de ZIP is gecomprimeerd. Gratis, zonder upload of account.",
+  "h1": "TAR naar ZIP omzetten",
+  "lead": "Zet een TAR-archief uit Linux of macOS om naar een gecomprimeerde ZIP die gemakkelijk op Windows te openen en te versturen is.",
+  "app": "archive",
+  "why": {
+    "h2": "Waarom TAR naar ZIP omzetten",
+    "text": "TAR komt uit Unix en is gangbaar op Linux en macOS. ZIP is wat de meeste Windows-gebruikers en uploadformulieren verwachten. Een TAR is bovendien niet gecomprimeerd, terwijl een ZIP dat wel is."
+  },
+  "steps": [
+    {
+      "title": "Je TAR kiezen",
+      "text": "Druk op **Archief openen** op deze pagina en kies het `.tar`-bestand of sleep het op het GladOffice-venster."
+    },
+    {
+      "title": "Opslaan als ZIP",
+      "text": "Kies Bestand › Opslaan als… en selecteer **ZIP-archief (.zip)**."
+    },
+    {
+      "title": "Kiezen waar je opslaat",
+      "text": "Sla de ZIP op."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elk bestand en elke map, met het pad, byte voor byte."
+    },
+    {
+      "text": "Lange paden uit GNU- en pax-headers."
+    },
+    {
+      "text": "De wijzigingsdatum van elk bestand, vanaf 1980."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De bestanden worden met Deflate gecomprimeerd, dus de ZIP is meestal kleiner dan de TAR."
+    },
+    {
+      "text": "Unix-rechten, eigenaren en groepen blijven niet behouden, dus een uitvoerbaar script verliest de markering als uitvoerbaar."
+    },
+    {
+      "text": "Symbolische links, harde links en apparaatvermeldingen worden weggelaten."
+    },
+    {
+      "text": "Paden worden opgeschoond: geen absolute paden of `..` en tekens die Windows niet toestaat worden `_`."
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "Is er een maximale grootte?",
+      "a": "Ja. Eén bestand mag uitgepakt 500 MB groot zijn en alle bestanden samen 2 GB. Een bestand boven de limiet wordt vermeld maar kan niet worden uitgepakt en dan kan de ZIP niet worden geschreven."
+    }
+  ]
+}

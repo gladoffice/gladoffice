@@ -1,0 +1,68 @@
+{
+  "title": "Convertir OBJ en STL gratuit pour l’impression 3D | GladOffice",
+  "description": "Transformez un OBJ en STL binaire pour votre trancheur, sur votre appareil. Faces triangulées, objets fusionnés. Gratuit, sans envoi de fichier ni compte.",
+  "h1": "Convertir OBJ en STL",
+  "lead": "Créez un STL imprimable à partir d’un Wavefront OBJ.",
+  "app": "model",
+  "why": {
+    "h2": "Pourquoi convertir OBJ en STL",
+    "text": "Les logiciels 3D et scanners exportent souvent en OBJ. Tous les trancheurs d’impression 3D lisent STL, dont la version binaire est compacte et simple."
+  },
+  "steps": [
+    {
+      "title": "Choisissez votre OBJ",
+      "text": "Appuyez sur **Ouvrir Modèle 3D** sur cette page, puis choisissez le `.obj`. Son `.mtl` n’est pas nécessaire : STL n’a pas de matériaux."
+    },
+    {
+      "title": "Vérifiez dimensions et triangles",
+      "text": "La ligne sous le modèle indique largeur, hauteur et profondeur, lues en millimètres par le trancheur, ainsi que le nombre de triangles."
+    },
+    {
+      "title": "Enregistrez au format STL",
+      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Modèle 3D STL (.stl)** dans Type de fichier, puis l’emplacement."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Toutes les faces, divisées en triangles si elles possèdent plus de trois sommets."
+    },
+    {
+      "text": "Les coordonnées telles quelles, chaque objet à sa place."
+    },
+    {
+      "text": "Tous les objets, réunis dans un seul STL binaire."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Noms d’objets et de matériaux, coordonnées de texture et couleurs des sommets sont omis : STL ne contient que des triangles."
+    },
+    {
+      "text": "Les normales de lissage sont remplacées par une normale plane par triangle. La forme reste identique."
+    },
+    {
+      "text": "Les lignes et points de l’OBJ sont omis."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Unités",
+      "paragraphs": [
+        "Ni OBJ ni STL ne stocke d’unité. Les nombres sont transférés tels quels et les trancheurs les lisent en millimètres. Un modèle conçu en mètres ou centimètres arrive trop petit : multipliez son échelle par 1,000 ou 10 dans le trancheur."
+      ]
+    }
+  ],
+  "related": [
+    "convert/stl-to-obj",
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "formats/obj",
+    "formats/stl"
+  ],
+  "faq": [
+    {
+      "q": "L’application répare-t-elle les trous du maillage ?",
+      "a": "Non. Elle convertit le maillage tel quel. Votre trancheur signale les bords ouverts et peut généralement les réparer."
+    }
+  ]
+}

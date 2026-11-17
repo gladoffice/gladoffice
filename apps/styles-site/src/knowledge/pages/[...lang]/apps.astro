@@ -16,11 +16,14 @@ import { knowledgeStrings } from '../../i18n/strings'
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang: langParam(lang) }, props: { lang } }))
 const { lang } = Astro.props as { lang: KnowledgeLang }
 const s = knowledgeStrings(lang)
-const meta = indexIn(CONTENT, lang).data.apps
+const { data: index, translated } = indexIn(CONTENT, lang)
+const meta = index.apps
+/** the apps' names in the page's language, English on a fallback page (Languages) */
+const names = translated ? lang : 'en'
 const url = (id: string) => absolute(pathOf(id, lang))
 const card = (slug: (typeof APPS.slugs)[number]) => {
   const page = CONTENT.byId.get(`apps/${slug}`)
-  const inner = `${appTileUse({ kind: slug, size: 44 })}<b>${appNameHtml(slug)}</b><span>${page ? escapeHtml(lineOf(page, lang)) : ''}</span>`
+  const inner = `${appTileUse({ kind: slug, size: 44 })}<b>${appNameHtml(slug, names)}</b><span>${page ? escapeHtml(lineOf(page, lang)) : ''}</span>`
   return page ? `<li><a href="${pathOf(page.id, lang)}">${inner}</a></li>` : `<li><span class="nolink">${inner}</span></li>`
 }
 const groups = [
@@ -47,7 +50,7 @@ const listed = APPS.slugs.filter((slug) => CONTENT.byId.has(`apps/${slug}`))
       description: meta.description,
       lang,
       site: SITE_URL,
-      items: listed.map((slug) => ({ name: APPS.nameOf(slug), url: url(`apps/${slug}`) })),
+      items: listed.map((slug) => ({ name: APPS.nameOf(slug, names), url: url(`apps/${slug}`) })),
     }),
   ]}
   bodyClass="t-index t-hub"

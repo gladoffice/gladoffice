@@ -1,0 +1,92 @@
+{
+  "title": "Convertir ABC en partition PDF gratuitement | GladOffice",
+  "description": "Imprimez un air ABC en partition PDF avec accords, paroles et reprises. Mise en page A4 ou Lettre US dans votre navigateur. Gratuit, sans envoi.",
+  "h1": "Convertir ABC en PDF",
+  "lead": "Transformez un air en notation ABC en partition imprimable. GladOffice lit l’air, le grave sur des portées et écrit des pages PDF vectorielles.",
+  "app": "music",
+  "why": {
+    "h2": "Pourquoi convertir ABC en PDF",
+    "text": "L’ABC est rapide à saisir et facile à partager, mais la plupart des musiciens lisent sur des portées. Un PDF s’imprime partout de la même façon et s’ouvre sur tout téléphone ou tablette."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez le fichier ABC",
+      "text": "Appuyez sur **Ouvrir Musique et partitions** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier `.abc`. Le premier air du fichier s’ouvre."
+    },
+    {
+      "title": "Vérifiez la partition",
+      "text": "Consultez le **Rapport de conversion** pour connaître les omissions, puis corrigez au besoin les notes, le titre ou le compositeur."
+    },
+    {
+      "title": "Exportez le PDF",
+      "text": "Choisissez Fichier › Exporter › Partition PDF…."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Les notes, accords entre crochets, liaisons de prolongation et de phrasé, triolets et autres divisions irrégulières, et petites notes."
+    },
+    {
+      "text": "Les barres de reprise et premières et deuxièmes fins, imprimées telles qu’écrites, ainsi que segno, coda, D.C., D.S. et Fine."
+    },
+    {
+      "text": "Les symboles d’accords tels que `\"Am\"` au-dessus de la portée, et les paroles des lignes `w:` en dessous, avec plusieurs couplets."
+    },
+    {
+      "text": "Les nuances, soufflets, staccatos, accents, points d’orgue, trilles, mordants et gruppettos."
+    },
+    {
+      "text": "Le titre de `T:` et le compositeur de `C:`, en haut de la page 1."
+    },
+    {
+      "text": "Chaque voix `V:` sur sa propre portée, nommée d’après `name=`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Seul le premier air d’un fichier qui en contient plusieurs est imprimé."
+    },
+    {
+      "text": "Un mode comme ré dorien ou sol mixolydien reçoit l’armure de la tonalité majeure ou mineure correspondante. Les notes restent identiques."
+    },
+    {
+      "text": "Les parties de `P:` s’impriment à la suite dans l’ordre écrit, chacune avec son nom encadré. L’ordre de l’en-tête, par exemple `AABB`, sert à la lecture, pas à l’impression."
+    },
+    {
+      "text": "Les directives de mise en forme (`%%…`), mots de clef et sauts de ligne du fichier sont ignorés. L’application dispose la musique selon la largeur naturelle des mesures."
+    },
+    {
+      "text": "Les champs d’information tels que `O:`, `R:` et `N:` ne sont pas imprimés. Doigtés, roulements (`~`) et indications d’archet sont omis. Le rapport signale ces deux catégories."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Taille des pages et des portées",
+      "paragraphs": [
+        "Les pages sont en A4, ou en Lettre US si la région de votre navigateur utilise ce format, avec des marges de 15 mm et un numéro en pied de page. Un système n’est jamais réparti sur deux pages.",
+        "Un air d’une ou deux portées utilise une hauteur de portée d’environ 5.3 mm, adaptée à la lecture sur pupitre. Les partitions à plusieurs voix utilisent une portée plus petite, d’environ 3.7 mm."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mon fichier est un recueil. Puis-je imprimer tous les airs ?",
+      "a": "L’application n’ouvre que le premier air. Placez chaque air dans un fichier distinct, exportez chacun en PDF puis réunissez-les avec un outil de fusion PDF."
+    },
+    {
+      "q": "Puis-je ajouter un accompagnement d’accords à l’impression ?",
+      "a": "Oui. Ajoutez une piste Nappe ou Ligne de basse dans l’onglet **Pistes**. Elle joue les symboles d’accords et s’imprime plus légèrement lorsque Fichier › Exporter › **Inclure l’accompagnement dans les partitions exportées** est coché. Décochez cette option pour imprimer uniquement l’air."
+    },
+    {
+      "q": "Peut-on rechercher du texte dans le PDF ?",
+      "a": "Le titre, le compositeur, les noms de portées et les autres mots sont du véritable texte, recherchable et copiable. Les symboles musicaux sont des formes vectorielles : le PDF n’a donc besoin d’aucune police musicale."
+    }
+  ],
+  "related": [
+    "convert/abc-to-mid",
+    "convert/abc-to-musicxml",
+    "convert/musicxml-to-pdf",
+    "formats/abc",
+    "formats/pdf"
+  ]
+}

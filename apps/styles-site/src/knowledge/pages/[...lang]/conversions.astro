@@ -16,7 +16,8 @@ import { fill, knowledgeStrings, type KnowledgeKey } from '../../i18n/strings'
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang: langParam(lang) }, props: { lang } }))
 const { lang } = Astro.props as { lang: KnowledgeLang }
 const s = knowledgeStrings(lang)
-const meta = indexIn(CONTENT, lang).data.convert
+const { data: index, translated } = indexIn(CONTENT, lang)
+const meta = index.convert
 const url = (id: string) => absolute(pathOf(id, lang))
 const groups = MODEL.conversionsByCategory()
 const catName = (category: string) => s[`cat_${category}` as KnowledgeKey] ?? category
@@ -52,7 +53,7 @@ const catName = (category: string) => s[`cat_${category}` as KnowledgeKey] ?? ca
     </div>
   </div>
   <GladLine lang={lang} />
-  <ConvertMap lang={lang} groups={MODEL.conversionMap()} listed={new Set(groups.map((g) => g.category))} />
+  <ConvertMap lang={lang} names={translated ? lang : 'en'} groups={MODEL.conversionMap()} listed={new Set(groups.map((g) => g.category))} />
   <BatchLink lang={lang} />
   {/* jump links after the map, one per category in its order and colours (Page templates › Index pages) */}
   <nav class="jumps" aria-label={s.onThisPage}>

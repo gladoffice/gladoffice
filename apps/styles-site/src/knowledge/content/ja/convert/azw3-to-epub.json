@@ -1,0 +1,77 @@
+{
+  "title": "AZW3をEPUBに無料変換、アップロード不要 | GladOffice",
+  "description": "DRMのないKindleのAZW3やAZWをブラウザーでEPUBに変換します。章、目次、表紙、画像、埋め込みフォントを保持。無料で、アップロードは不要です。",
+  "h1": "AZW3をEPUBに変換",
+  "lead": "KindleのAZW3やAZWを、他の電子書籍リーダー向けのEPUBに変換します。",
+  "app": "ebook",
+  "why": {
+    "h2": "AZW3をEPUBに変換する理由",
+    "text": "AZW3はKindle形式です。Kobo、PocketBook、Tolinoに移る場合や、Apple Booksや図書館アプリで読む場合はEPUBが必要です。自作の本やDRMなしで入手した本なら、一緒に移せます。"
+  },
+  "steps": [
+    {
+      "title": "AZW3を選ぶ",
+      "text": "このページの**電子書籍を開く**を押し、`.azw3`や`.azw`を選ぶかGladOfficeのウィンドウにドロップします。"
+    },
+    {
+      "title": "EPUBで保存する",
+      "text": "「ファイル › 名前を付けて保存…」で**EPUB電子書籍(.epub)**を選びます。"
+    },
+    {
+      "title": "保存先を選ぶ",
+      "text": "EPUBを保存します。"
+    }
+  ],
+  "kept": [
+    {
+      "text": "章のテキスト、スタイル、画像を保持します。"
+    },
+    {
+      "text": "AZW3に埋め込まれたフォントをEPUBでも保持します。"
+    },
+    {
+      "text": "目次と章間のリンクを保持します。"
+    },
+    {
+      "text": "表紙、タイトル、著者、言語、出版社、説明、日付を保持します。"
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kindleの内部リンクと画像参照を、通常のEPUBファイルパスに変換します。"
+    },
+    {
+      "text": "出力はEPUB 3で、EPUB 2の`toc.ncx`を持ち、1章1ファイルになります。"
+    },
+    {
+      "text": "スクリプト、フォーム、音声、動画は削除します。"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GladOfficeで変換できない本",
+      "list": [
+        {
+          "text": "ほとんどのKindleストアの本を含むDRM付きの本には、「この電子書籍はDRMで保護されているため開けません」と表示します。"
+        },
+        {
+          "text": "新しいKindleストアの本で使われるKFXには、「KFX形式の電子書籍には対応していません」と表示します。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kindleのハイライトも引き継がれますか？",
+      "a": "いいえ。Kindleのハイライトは本のファイルではなくKindle側に保存されます。GladOfficeの電子書籍アプリで付けたハイライトもブラウザーに保存し、変換後のファイルには書き込みません。"
+    }
+  ],
+  "related": [
+    "convert/mobi-to-epub",
+    "convert/epub-to-azw3",
+    "convert/azw3-to-pdf",
+    "convert/fb2-to-epub",
+    "formats/azw3",
+    "formats/epub"
+  ]
+}

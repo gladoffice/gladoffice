@@ -1,0 +1,76 @@
+{
+  "title": "Markdown gratis naar PDF met echte tekst omzetten | GladOffice",
+  "description": "Maak op je apparaat een PDF met pagina's, selecteerbare tekst, tabellen en links van een Markdown (.md)-bestand. Gratis, zonder upload of account.",
+  "h1": "Markdown naar PDF omzetten",
+  "lead": "Open een `.md` als document en exporteer het als PDF met echte, doorzoekbare tekst.",
+  "app": "doc",
+  "why": {
+    "h2": "Waarom Markdown naar PDF omzetten",
+    "text": "Markdown is platte tekst met eenvoudige tekens voor koppen, lijsten en links. Het schrijft makkelijk, maar ontvangers zien de ruwe markeringen. PDF toont het opgemaakte resultaat met pagina's en drukt overal hetzelfde af."
+  },
+  "steps": [
+    {
+      "title": "Open je Markdown-bestand",
+      "text": "Druk op **Document openen** op deze pagina, kies Bestand › Openen… en selecteer het `.md`-bestand. Markdown opent in de app Code en tekst, die de bron toont."
+    },
+    {
+      "title": "Bewerk het als document",
+      "text": "Druk op **Als document bewerken** in de balk boven het bestand of kies Bestand › Openen met › Document. Het bestand opent opnieuw in de app Document."
+    },
+    {
+      "title": "Exporteer de PDF",
+      "text": "Kies Bestand › PDF exporteren en kies waar je het opslaat."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Koppen, vet en cursief, links, opsommingen, genummerde lijsten en takenlijsten, tabellen en scheidingslijnen."
+    },
+    {
+      "text": "Formules, getekend zoals op het scherm."
+    },
+    {
+      "text": "Echte tekst in de PDF: je kunt die selecteren, doorzoeken en kopiëren."
+    },
+    {
+      "text": "Weblinks (`http`, `https` en `mailto`) blijven aanklikbaar."
+    }
+  ],
+  "changes": [
+    {
+      "text": "De Markdown wordt pagina's ingedeeld door de app Document, met de eigen lettertypen en afstanden, niet het uiterlijk van een website of codehost."
+    },
+    {
+      "text": "Elke pagina bevat een afbeelding van 192 dpi van alles behalve de tekst. Het bestand is daardoor groter dan een PDF met alleen tekst."
+    },
+    {
+      "text": "Koppen worden geen PDF-bladwijzers."
+    },
+    {
+      "text": "Formules zijn deel van de pagina-afbeelding, dus de tekens zijn niet doorzoekbaar."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Andere manieren om Markdown naar PDF om te zetten",
+      "paragraphs": [
+        "In de [app Code en tekst](apps/text) drukt Bestand › Afdrukken… het gerenderde Markdown-voorbeeld af, met formules en diagrammen. Het afdrukdialoogvenster van je browser kan dat als PDF opslaan.",
+        "De [app PDF](apps/pdf) accepteert ook Markdown via Start › Combineren, handig om het met andere bestanden in één PDF te zetten. Daar wordt elke pagina als afbeelding getekend, dus tekst is niet selecteerbaar."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kan ik Markdown altijd in de app Document laten openen?",
+      "a": "Ja. Je keuze bij Bestand › Openen met wordt op dit apparaat voor Markdown-bestanden onthouden."
+    }
+  ],
+  "related": [
+    "convert/md-to-docx",
+    "convert/html-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/md",
+    "formats/pdf",
+    "apps/text"
+  ]
+}

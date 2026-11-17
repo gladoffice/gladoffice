@@ -1,0 +1,60 @@
+{
+  "title": "WOFF2 do TTF zdarma, pro instalaci písma | GladOffice",
+  "description": "Převeďte webové písmo WOFF2 zpět na TTF či OTF k instalaci ve Windows, macOS nebo Linuxu. Dekódování v prohlížeči. Zdarma, bez nahrávání a účtu.",
+  "h1": "Převod WOFF2 na TTF",
+  "lead": "Rozbalte webové písmo WOFF2 na desktopové písmo uvnitř, aby šlo nainstalovat a použít v jiných programech.",
+  "app": "font",
+  "why": {
+    "h2": "Proč převádět WOFF2 na TTF",
+    "text": "Operační systémy neinstalují soubory WOFF2 a většina desktopových programů je neumí použít. Rozbalením získáte písmo TrueType nebo OpenType, které počítač nainstaluje."
+  },
+  "steps": [
+    {
+      "title": "Otevřete WOFF2",
+      "text": "Na této stránce stiskněte **Otevřít Písmo** a vyberte soubor `.woff2`. Načte se dekodér WOFF2 od GladOffice a potom se otevře zobrazení Informace o písmu."
+    },
+    {
+      "title": "Uložte jako TTF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Písmo TrueType (.ttf)**. Pokud má písmo obrysy CFF, nabídne se místo toho **Písmo OpenType (.otf)**."
+    },
+    {
+      "title": "Nainstalujte písmo",
+      "text": "Zvolte místo uložení a potom uložený soubor nainstalujte pomocí systémového nástroje pro písma."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Obrysy všech glyfů. Transformované tabulky `glyf` a `loca` se obnoví podle specifikace WOFF2."
+    },
+    {
+      "text": "Všechny ostatní tabulky: názvy, licence, kerning, funkce OpenType, hinting a data variabilního písma."
+    },
+    {
+      "text": "Typ obrysů: z písma TrueType vznikne TTF a z písma CFF OTF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Soubor je větší, protože TTF není komprimované."
+    },
+    {
+      "text": "Obnovené tabulky `glyf` a `loca` se mohou v bajtech lišit od písma, ze kterého WOFF2 vzniklo, ale vykreslují stejné tvary."
+    },
+    {
+      "text": "WOFF2 využívající nepovinnou transformaci `hmtx` nebo obsahující kolekci písem nelze otevřít."
+    }
+  ],
+  "related": [
+    "convert/woff-to-ttf",
+    "convert/ttf-to-woff2",
+    "formats/woff2",
+    "formats/ttf",
+    "formats/otf"
+  ],
+  "faq": [
+    {
+      "q": "Smím webové písmo nainstalovat?",
+      "a": "Záleží na licenci písma. Mnoho otevřených písem to dovoluje; některé komerční licence webových písem ne. Aplikace Písmo zobrazuje licenční text v zobrazení Informace."
+    }
+  ]
+}

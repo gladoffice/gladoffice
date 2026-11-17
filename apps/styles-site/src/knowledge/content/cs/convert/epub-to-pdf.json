@@ -1,0 +1,74 @@
+{
+  "title": "EPUB na PDF zdarma, bez nahrávání | GladOffice",
+  "description": "Převeďte EPUB na PDF na vlastním zařízení: stránky A5, označitelný text, kapitoly na nových stránkách. Zdarma, bez nahrávání a účtu, i offline.",
+  "h1": "Převod EPUB na PDF",
+  "lead": "Převeďte EPUB na PDF s pevnými stránkami A5, které se všude stejně otevřou a vytisknou. Text zůstane skutečný, označitelný a prohledávatelný.",
+  "app": "ebook",
+  "why": {
+    "h2": "Proč převádět EPUB na PDF",
+    "text": "EPUB se přeskupuje podle obrazovky, takže nemá pevné stránky. PDF má pevné stránky se stejným vzhledem v každém prohlížeči i na papíře a otevře se i na zařízeních bez čtečky e-knih."
+  },
+  "steps": [
+    {
+      "title": "Vyberte EPUB",
+      "text": "Stiskněte **Otevřít E-knihu** na této stránce a vyberte `.epub`, nebo jej přetáhněte do okna GladOffice."
+    },
+    {
+      "title": "Uložte jako PDF",
+      "text": "Zvolte Soubor › Uložit jako… a vyberte **Dokument PDF (.pdf)**. Stránky se rozvrhují postupně; dlouhá kniha chvíli trvá."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Uložte PDF."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Všechny kapitoly v pořadí, každá začíná na nové stránce."
+    },
+    {
+      "text": "Slova jako skutečný text, který můžete označit, kopírovat a hledat."
+    },
+    {
+      "text": "Nadpisy, odstavce, seznamy, tabulky, tučné písmo a kurzíva."
+    },
+    {
+      "text": "Obrázky knihy."
+    },
+    {
+      "text": "Název, autoři a jazyk ve vlastnostech dokumentu PDF."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Stránky jsou A5 (148 × 210 mm), černý text na bílém písmem Carlito. Vlastní písma a styly knihy se nepoužijí."
+    },
+    {
+      "text": "Odstavec či obrázek se místo rozdělení přesune celý na další stránku, pokud není vyšší než stránka."
+    },
+    {
+      "text": "Každá stránka je uložena jako obrázek (přibližně 192 dpi, JPEG) s textem navrchu, takže PDF je větší než EPUB."
+    },
+    {
+      "text": "Obsah se nezmění na záložky PDF a odkazy v PDF nejsou klikatelné."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Proč je PDF větší než EPUB?",
+      "a": "Každá stránka se ukládá i jako obrázek, aby vypadala přesně podle rozložení. [Aplikace PDF](apps/pdf) může soubor zmenšit funkcí Komprimovat."
+    },
+    {
+      "q": "Převádí knihy EPUB s DRM?",
+      "a": "Ne. Chráněné knihy se při otevření odmítají, takže je nelze převést."
+    }
+  ],
+  "related": [
+    "convert/epub-to-docx",
+    "convert/epub-to-azw3",
+    "convert/mobi-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/epub",
+    "formats/pdf"
+  ]
+}

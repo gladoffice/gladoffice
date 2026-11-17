@@ -1,0 +1,71 @@
+{
+  "title": "Converti PNG in PSD gratis, con livelli | GladOffice",
+  "description": "Crea un PSD Photoshop a livelli da PNG sul tuo dispositivo. Aggiungi immagini come livelli e conserva la trasparenza. Gratis, senza account.",
+  "h1": "Converti PNG in PSD",
+  "lead": "Crea un file Photoshop da una o più immagini PNG, ciascuna sul proprio livello.",
+  "app": "image",
+  "why": {
+    "h2": "Perché convertire PNG in PSD",
+    "text": "Grafici e tipografie chiedono spesso PSD per spostare, nascondere e modificare parti di un'immagine. Un PSD mantiene livelli separati; un PNG è un'immagine piatta. Mettere i componenti PNG su livelli fornisce un file su cui lavorare."
+  },
+  "steps": [
+    {
+      "title": "Apri il PNG",
+      "text": "Premi **Apri Immagine** su questa pagina, poi scegli File › Apri… e seleziona il file `.png`. Si apre come unico livello chiamato **Sfondo**."
+    },
+    {
+      "title": "Aggiungi altre immagini come livelli",
+      "text": "Per unire immagini, usa **Aggiungi immagine come livello** nell'elenco livelli. Ogni immagine diventa un livello distinto, centrato e ridotto per adattarsi. Rinomina, riordina e imposta l'opacità come vuoi."
+    },
+    {
+      "title": "Salva come PSD",
+      "text": "Scegli File › Salva con nome…, seleziona **Immagine Photoshop con livelli (.psd)** in **Tipo di file** e scegli dove salvarlo."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Ogni livello con nome, visibilità, opacità e pixel."
+    },
+    {
+      "text": "Metodi di fusione, maschere di livello e gruppi aggiunti nell'app Immagine."
+    },
+    {
+      "text": "La trasparenza di ogni livello."
+    },
+    {
+      "text": "Una copia unita dell'intera immagine, per programmi che leggono solo quella."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Un solo PNG produce un PSD con un livello; il PSD non viene suddiviso automaticamente in parti."
+    },
+    {
+      "text": "Il PSD è RGB a 8 bit per canale e un PNG a 16 bit viene ridotto a 8."
+    },
+    {
+      "text": "Le immagini con il lato maggiore oltre 4096 pixel vengono ridimensionate a 4096 all'apertura."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Aprire il PSD altrove",
+      "paragraphs": [
+        "Il PSD viene scritto con ag-psd, una libreria PSD open source, e l'app Immagine lo rilegge con i livelli. Ogni livello copre l'intera immagine, con scostamento 0, quindi resta al suo posto in ogni programma che legge livelli PSD."
+      ]
+    }
+  ],
+  "related": [
+    "convert/psd-to-png",
+    "convert/psd-to-jpg",
+    "convert/png-to-tiff",
+    "formats/png",
+    "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "L'app Immagine separa l'immagine in livelli?",
+      "a": "No. Un PNG piatto resta un livello. Puoi copiare una parte selezionata su un livello distinto con **Livello tramite copia** prima di salvare."
+    }
+  ]
+}

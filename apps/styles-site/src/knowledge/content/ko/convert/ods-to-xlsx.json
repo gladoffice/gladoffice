@@ -1,0 +1,68 @@
+{
+  "title": "ODS를 XLSX로 무료 변환, 브라우저에서 업로드 없이 | GladOffice",
+  "description": "LibreOffice로 읽어 브라우저에서 OpenDocument 스프레드시트 (.ods)를 Excel .xlsx로 변환하세요. 무료이며 업로드, 설치, 계정이 필요 없습니다.",
+  "h1": "ODS를 XLSX로 변환",
+  "lead": "LibreOffice Calc 스프레드시트를 Excel 사용자를 위한 Excel 통합 문서로 바꾸세요. 웹용 LibreOffice가 파일을 읽습니다.",
+  "app": "sheet",
+  "why": {
+    "h2": "ODS를 XLSX로 변환하는 이유",
+    "text": "ODS는 LibreOffice의 기본 형식이며 많은 공공기관이 게시하는 형식입니다. Excel도 열 수 있지만 서식이 달라질 수 있고 많은 온라인 양식과 업무 도구는 `.xlsx`만 받습니다. 먼저 변환하면 보내기 전에 결과를 확인할 수 있습니다."
+  },
+  "steps": [
+    {
+      "title": "ODS 파일 열기",
+      "text": "이 페이지에서 **스프레드시트 열기**를 누른 뒤 파일 › 열기…를 선택하거나 `.ods` 파일을 창에 놓으세요. 처음에는 스프레드시트 변환기(약 35 MB)를 다운로드합니다."
+    },
+    {
+      "title": "시트 확인",
+      "text": "시트를 살펴보세요. 보이는 내용이 `.xlsx`에 담깁니다."
+    },
+    {
+      "title": "XLSX로 저장",
+      "text": "파일 › 다른 이름으로 저장…에서 Excel 통합 문서 (.xlsx)를 고르고 저장 위치를 선택하세요."
+    }
+  ],
+  "kept": [
+    {
+      "text": "모든 시트의 값과 수식."
+    },
+    {
+      "text": "해당 형식을 만드는 프로그램인 LibreOffice가 읽은 스타일, 병합된 셀, 열 너비."
+    },
+    {
+      "text": "`.xlsx`로 저장하기 전에 한 모든 편집."
+    }
+  ],
+  "changes": [
+    {
+      "text": "`.xlsx`는 매크로를 담을 수 없으므로 LibreOffice Basic 매크로는 유지하지 않습니다."
+    },
+    {
+      "text": "변환기는 유지하지 못한 항목을 아직 나열하지 않으므로 저장 후 차트와 특수 서식을 확인하세요."
+    },
+    {
+      "text": "변환기가 실행되지 않는 환경에서는 값, 수식, 날짜 서식만 담은 새 `.xlsx`로 엽니다."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "ODS로 유지하기",
+      "paragraphs": [
+        "`.ods`를 편집하고 `.ods`로 저장할 수도 있습니다. 저장하면 같은 변환기를 통해 원래 형식으로 다시 씁니다. `.xlsx`로 다른 이름으로 저장한 뒤에는 탭에서 새 파일로 작업하며 계속 `.xlsx`로 저장합니다."
+      ]
+    }
+  ],
+  "related": [
+    "convert/xlsx-to-ods",
+    "convert/ods-to-csv",
+    "convert/xls-to-xlsx",
+    "formats/ods",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Excel에서도 수식이 계산되나요?",
+      "a": "변환기가 수식을 `.xlsx`에 쓰며 스프레드시트 앱이 다시 계산합니다. LibreOffice에만 있는 함수를 사용한 수식은 Excel에서 오류가 날 수 있습니다."
+    }
+  ]
+}

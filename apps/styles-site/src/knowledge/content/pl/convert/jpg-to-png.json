@@ -1,0 +1,60 @@
+{
+  "title": "JPG na PNG za darmo i bezstratnie online | GladOffice",
+  "description": "Konwertuj JPG na bezstratny PNG na swoim urządzeniu, aby kolejne edycje nie dodawały strat. Za darmo, bez wysyłania i konta. Zmiany, kroki i odpowiedzi.",
+  "h1": "Konwersja JPG na PNG",
+  "lead": "Zapisz JPG jako PNG, aby dalsza edycja nie dodawała kompresji.",
+  "app": "image",
+  "why": {
+    "h2": "Po co konwertować JPG na PNG",
+    "text": "Każda edycja i zapis JPG ponownie go kompresuje i usuwa trochę szczegółów. PNG jest bezstratny, więc możesz edytować i zapisywać dowolnie często. Mieści też przezroczystość potrzebną logo lub wyciętemu obiektowi na przezroczystym tle."
+  },
+  "steps": [
+    {
+      "title": "Otwórz JPG",
+      "text": "Naciśnij **Otwórz Obraz** na tej stronie, wybierz Plik › Otwórz… i wskaż `.jpg` lub `.jpeg`."
+    },
+    {
+      "title": "Usuń tło, jeśli potrzebujesz przezroczystości",
+      "text": "JPG nie ma przezroczystych obszarów. Aby je uzyskać, wymaż je lub użyj **Usuń tło** przed zapisem."
+    },
+    {
+      "title": "Zapisz jako PNG",
+      "text": "Wybierz Plik › Zapisz jako…, wskaż **Obraz PNG (.png)** w polu **Zapisz jako typ** i wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Każdy piksel dokładnie jak po dekodowaniu JPG, bez dalszych strat."
+    },
+    {
+      "text": "Przezroczystość dodana w Obraz, np. wymazane lub usunięte tło."
+    }
+  ],
+  "changes": [
+    {
+      "text": "PNG zwykle jest kilka razy większy niż JPG. Konwersja nie przywraca szczegółów usuniętych przez kompresję JPG."
+    },
+    {
+      "text": "Obrazy większe niż 4096 pikseli na dłuższym boku są przy otwarciu zmniejszane do 4096."
+    },
+    {
+      "text": "Dane EXIF zdjęcia (data, aparat, lokalizacja) nie są kopiowane do PNG."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "PNG czy pozostanie przy JPG",
+      "paragraphs": [
+        "Konwertuj, gdy będziesz dalej edytować, potrzebujesz przezroczystości lub program wymaga PNG. Jeśli tylko udostępniasz lub przesyłasz zdjęcie, JPG jest mniejszy i wygląda tak samo.",
+        "Gdy obraz ma być mały i przezroczysty, WebP zapewnia oba: zobacz [PNG na WebP](convert/png-to-webp)."
+      ]
+    }
+  ],
+  "related": [
+    "convert/png-to-jpg",
+    "convert/webp-to-png",
+    "convert/heic-to-png",
+    "formats/jpg",
+    "formats/png"
+  ]
+}

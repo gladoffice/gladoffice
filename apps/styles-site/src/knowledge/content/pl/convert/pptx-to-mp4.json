@@ -1,0 +1,78 @@
+{
+  "title": "PowerPoint na wideo MP4 za darmo | GladOffice",
+  "description": "Zamień PPTX w wideo MP4 lub WebM w przeglądarce, z animacjami i przejściami, w 720p lub 1080p. Za darmo, bez wysyłania. Instrukcja i ograniczenia.",
+  "h1": "Konwersja PowerPoint na wideo MP4",
+  "lead": "Utwórz wideo z prezentacji, odtwarzające animacje i przejścia tak jak pokaz slajdów.",
+  "app": "slides",
+  "why": {
+    "h2": "Po co zamieniać prezentację w wideo",
+    "text": "Wideo odtwarza się na każdym telefonie, telewizorze lub w serwisie wideo bez programu do prezentacji i działa samodzielnie. Służy do zapętlonych pokazów w kioskach, postów społecznościowych, materiałów kursowych i wystąpień udostępnianych po wydarzeniu."
+  },
+  "steps": [
+    {
+      "title": "Otwórz prezentację",
+      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i prezentację. Najpierw ustaw czasy slajdów, jeśli niektóre powinny być wyświetlane dłużej."
+    },
+    {
+      "title": "Wybierz Wideo",
+      "text": "Wybierz Plik › Eksportuj projekt i wskaż **Wideo**. Wybierz MP4 lub WebM, 720p lub 1080p, 30 lub 60 kl./s oraz liczbę sekund na slajd: 3, 5, 8 lub 10."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Okno pokazuje długość i liczbę klatek. Naciśnij **Eksportuj**; przycisk zmieni się w pasek postępu z Anuluj. Następnie wybierz miejsce zapisu."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Animacje, kolejne etapy wyświetlania i przejścia, odtwarzane jak podczas pokazu. Slajd z własnym czasem zachowuje go; pozostałe trwają wybraną liczbę sekund na slajd, dłużej, jeśli wymagają tego animacje."
+    },
+    {
+      "text": "Klipy wideo na slajdach odtwarzają własne klatki, jeśli przeglądarka potrafi je dekodować."
+    },
+    {
+      "text": "Proporcje slajdu: 1080p dla prezentacji 16:9 to 1920 × 1080."
+    },
+    {
+      "text": "Ta sama prezentacja zawsze daje te same klatki."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Wideo nie ma jeszcze dźwięku: nie jest zapisywana ścieżka audio, o czym informuje komunikat, gdy prezentacja zawiera klipy."
+    },
+    {
+      "text": "Ukryte slajdy są pomijane."
+    },
+    {
+      "text": "Przekształcanie jest odtwarzana jako zanikanie, a obroty 3-D są rysowane płasko; komunikat je wymienia."
+    },
+    {
+      "text": "Jeśli przeglądarka nie potrafi zapisać MP4, zamiast niego zapisuje WebM i informuje o tym."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Które przeglądarki eksportują wideo",
+      "paragraphs": [
+        "Chrome, Edge, Firefox na komputerach oraz Safari 26 kodują wideo za pomocą WebCodecs przeglądarki, szybciej niż w czasie rzeczywistym. Inne przeglądarki nagrywają je w czasie rzeczywistym przez MediaRecorder, o czym informuje wskaźnik postępu. Przeglądarka, która nie potrafi zrobić żadnej z tych rzeczy, informuje, że nie może eksportować wideo. Nie jest pobierany żaden koder wideo; używany jest koder przeglądarki."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "MP4 czy WebM?",
+      "a": "MP4 z H.264 odtwarza się niemal wszędzie, w tym na telefonach i w serwisach wideo. WebM to otwarty format dobrze odtwarzany przez przeglądarki. Domyślnie wybrany jest MP4."
+    },
+    {
+      "q": "Czy ograniczenie ruchu zmienia wideo?",
+      "a": "Nie. Wideo zawsze zawiera pełny ruch, niezależnie od twojego ustawienia, ponieważ odpowiada za niego odtwarzacz odbiorcy."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-gif",
+    "convert/pptx-to-html",
+    "convert/pptx-to-pdf",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "title": "Websiteontwerp naar HTML en CSS exporteren | GladOffice",
+  "description": "Exporteer een .glad-website of app als map met HTML, CSS, lettertypen en beelden, of als één HTML-bestand. Responsive, zonder JavaScript voor indeling. Gratis.",
+  "h1": "Een websiteontwerp als HTML exporteren",
+  "lead": "Maak van een in GladOffice ontworpen website of app echte HTML en CSS voor elke webhost.",
+  "app": "site",
+  "why": {
+    "h2": "Waarom een ontwerp als HTML exporteren",
+    "text": "Een webhost serveert HTML, geen ontwerpbestanden. Exporteren geeft je een werkende site, landingspagina of klikbaar prototype dat iedereen in een browser kan openen."
+  },
+  "steps": [
+    {
+      "title": "Open je ontwerp",
+      "text": "Druk op **Website en app openen** op deze pagina, kies Bestand › Openen… en selecteer het `.glad`-bestand. Controleer andere breedtes met de schakelaar Desktop, Tablet en Telefoon in de bovenbalk."
+    },
+    {
+      "title": "Kies HTML",
+      "text": "Druk op **Exporteren** en kies **HTML**. Kies **Map met website (.zip)**, de standaard voor websites en apps, of **Eén HTML-bestand**."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Druk op **Exporteren** en kies waar je het opslaat. Pak de ZIP uit en open `index.html` om de site te zien."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Elke pagina, met werkende relatieve links ertussen."
+    },
+    {
+      "text": "Pagina's met automatische indeling passen zich via flexbox en mediaqueries aan tablet- en telefoonbreedtes aan."
+    },
+    {
+      "text": "Lettertypen, afbeeldingen en clips, gekopieerd naar de map met behoud van hun licenties."
+    },
+    {
+      "text": "Verschijneffecten bij scrollen, aanwijseffecten en animaties en zowel lichte als donkere kleuren."
+    },
+    {
+      "text": "Formulierelementen als echte HTML-invoervelden met labels die zonder JavaScript werken."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Pagina's zonder automatische indeling worden met CSS naar het venster geschaald, niet opnieuw ingedeeld. **Pagina responsief maken** zet ze eerst om."
+    },
+    {
+      "text": "**Exacte indeling** exporteert elke pagina pixel voor pixel in plaats van responsive."
+    },
+    {
+      "text": "Formulieren hebben geen verzending of validatie. Die koppel je zelf."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat er in de websitemap staat",
+      "paragraphs": [
+        "`index.html` en één HTML-bestand per andere pagina, `css/site.css` met gedeelde stijlen en een stijlblad per pagina, `js/site.js` voor beweging, `tokens.css` met de ontwerpkleuren en lettertypen en `fonts/` en `assets/` met alleen gebruikte bestanden. Een README beschrijft pagina's, teksten, links, kleuren en lettertypen voor een ontwikkelaar of AI-agent die erop voortbouwt."
+      ]
+    },
+    {
+      "h2": "Semantische code met je eigen AI",
+      "paragraphs": [
+        "Als je een AI-aanbieder hebt toegevoegd, bevat de HTML-export **Semantische code genereren**. Dat stuurt de ontwerpbeschrijving en een afbeelding van de eerste pagina naar je aanbieder en opent de geschreven HTML in een nieuw tabblad Code en tekst. Zonder sleutel verschijnt de knop niet."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Wordt JavaScript gebruikt voor de indeling?",
+      "a": "Nee. Grootte en schaal van elke pagina zijn vanaf de eerste weergave volledig CSS. Het script speelt alleen beweging af en leest de schaal terug."
+    },
+    {
+      "q": "Welke taal declareert de pagina?",
+      "a": "De taal van de ontwerptekst, herkend zonder AI, zodat schermlezers en zoekmachines die correct lezen."
+    },
+    {
+      "q": "Kan ik een ontwerp exporteren dat geen website is?",
+      "a": "Ja. Posters, presentaties en andere ontwerpen exporteren ook HTML, standaard als één bestand."
+    },
+    {
+      "q": "Werken ingebedde video's en kaarten in de export?",
+      "a": "Ja. Op de geëxporteerde site laden ze vanaf hun eigen sites, zoals ingesloten inhoud op het web. In de editor laden ze pas nadat je op Voorbeeld drukt."
+    }
+  ],
+  "related": [
+    "convert/pptx-to-html",
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "formats/html",
+    "formats/glad"
+  ]
+}

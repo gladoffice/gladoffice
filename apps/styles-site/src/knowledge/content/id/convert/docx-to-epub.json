@@ -1,0 +1,82 @@
+{
+  "title": "Ubah Word DOCX ke EPUB gratis, buat buku elektronik | GladOffice",
+  "description": "Jadikan dokumen Word buku EPUB dengan bab, daftar isi, dan sampul di browser Anda. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah DOCX ke EPUB",
+  "lead": "Buat buku elektronik dari naskah Word. Setiap Judul 1 memulai bab, dan daftar isi dibuat dari judul bagian Anda.",
+  "app": "doc",
+  "why": {
+    "h2": "Mengapa mengubah DOCX ke EPUB",
+    "text": "EPUB adalah format buku elektronik terbuka yang dibaca Apple Books, Kobo, Google Play Books, aplikasi perpustakaan, dan banyak perangkat pembaca. Berbeda dari PDF, teksnya mengalir ulang agar muat di ponsel atau layar tinta elektronik kecil, dan pembaca bisa mengubah ukuran font."
+  },
+  "steps": [
+    {
+      "title": "Buka DOCX Anda",
+      "text": "Tekan **Buka Dokumen** di halaman ini, lalu buka `.docx` melalui File › Buka… atau dengan menjatuhkannya ke jendela."
+    },
+    {
+      "title": "Tandai bab",
+      "text": "Terapkan gaya Judul 1 pada setiap judul bab, dan Judul 2 pada bagian di dalam bab. Letakkan gambar sampul paling atas, sebelum teks apa pun."
+    },
+    {
+      "title": "Ekspor EPUB",
+      "text": "Pilih File › Ekspor › **EPUB (.epub)**, lalu pilih lokasi penyimpanan."
+    },
+    {
+      "title": "Periksa di pembaca",
+      "text": "Buka `.epub` di aplikasi [Buku Elektronik](apps/ebook) GladOffice atau di perangkat pembaca Anda untuk memeriksa bab dan daftar isi."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu bab untuk setiap Judul 1, masing-masing dalam berkas tersendiri."
+    },
+    {
+      "text": "Daftar isi yang mencantumkan Judul 1 dan Judul 2."
+    },
+    {
+      "text": "Gambar pertama sebagai sampul, jika letaknya sebelum teks apa pun."
+    },
+    {
+      "text": "Paragraf, daftar, tabel, penekanan, gambar, dan tautan web."
+    },
+    {
+      "text": "Bahasa buku, dideteksi dari teks; judulnya adalah nama berkas."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Halaman, header, footer, dan nomor halaman tidak ada dalam buku yang mengalir ulang; pembaca yang menata halamannya."
+    },
+    {
+      "text": "Penulis tidak diisi; tambahkan di editor buku elektronik jika toko Anda memerlukannya."
+    },
+    {
+      "text": "Tautan ke berkas lain di komputer Anda dihapus; hanya tautan web, surel, dan internal buku yang tetap ada."
+    },
+    {
+      "text": "Tanpa Judul 1, seluruh dokumen menjadi satu bab."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Isi EPUB",
+      "paragraphs": [
+        "Berkas berupa EPUB 3 dengan `toc.ncx` EPUB 2, sehingga pembaca lama juga menemukan daftar isi. Isinya diawali entri `mimetype`, lalu sampul, halaman daftar isi, dan satu berkas per bab.",
+        "Untuk Kindle, buka EPUB di aplikasi [Buku Elektronik](apps/ebook) lalu simpan sebagai AZW3; perangkat Kindle tidak membaca EPUB yang disalin melalui kabel."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Apakah EPUB akan lolos pemeriksaan toko?",
+      "a": "Penulis mengikuti aturan struktur EPUB: entri `mimetype`, wadah, metadata paket, manifes dan spine yang selaras, serta navigasi. Toko bisa meminta tambahan, seperti nama penulis."
+    }
+  ],
+  "related": [
+    "convert/epub-to-pdf",
+    "convert/docx-to-pdf",
+    "convert/md-to-docx",
+    "formats/epub",
+    "apps/ebook"
+  ]
+}

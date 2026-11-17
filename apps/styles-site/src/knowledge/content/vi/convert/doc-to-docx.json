@@ -1,0 +1,68 @@
+{
+  "title": "Đổi DOC sang DOCX miễn phí trong trình duyệt | GladOffice",
+  "description": "Chuyển tệp Word 97-2003 .doc cũ sang .docx trên thiết bị. Bộ chuyển đổi chạy trong trình duyệt nên không tải gì lên. Miễn phí, không tài khoản.",
+  "h1": "Đổi DOC sang DOCX",
+  "lead": "Đưa tài liệu Word 97-2003 cũ sang định dạng Word hiện hành.",
+  "app": "doc",
+  "why": {
+    "h2": "Vì sao đổi DOC sang DOCX",
+    "text": "DOC là định dạng nhị phân Word dùng trước Office 2007. DOCX thay thế nó: tiêu chuẩn mở, nhiều chương trình đọc đầy đủ hơn và chứa tính năng các phiên bản Word mới bổ sung. Một số trang web và biểu mẫu chỉ nhận DOCX."
+  },
+  "steps": [
+    {
+      "title": "Mở tệp .doc",
+      "text": "Bấm **Mở Tài liệu** trên trang này, rồi chọn Tệp › Mở… hoặc thả `.doc` vào cửa sổ. Lần đầu, ứng dụng tải bộ chuyển đổi tài liệu khoảng 35 MB và hiện tiến trình cùng nút Hủy."
+    },
+    {
+      "title": "Lưu dưới dạng Tài liệu Word",
+      "text": "Chọn Tệp › Lưu dưới dạng…. Trong **Loại tệp**, chọn Tài liệu Word (.docx)."
+    },
+    {
+      "title": "Chọn nơi lưu",
+      "text": "Thẻ giờ chỉnh sửa `.docx` mới."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Văn bản cùng định dạng, bảng, ảnh, đầu trang và chân trang mà LibreOffice đọc từ DOC. Bộ chuyển đổi là LibreOffice được biên dịch cho WebAssembly."
+    },
+    {
+      "text": "Mọi chỉnh sửa sau khi mở tệp."
+    },
+    {
+      "text": "Tệp `.doc` gốc không thay đổi."
+    },
+    {
+      "text": "Gói Word hợp lệ: quá trình lưu kết thúc bằng bước sửa để tương thích Office."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Một số chi tiết bố trí có thể khác Word vì DOC được LibreOffice đọc rồi ứng dụng Tài liệu dàn trang."
+    },
+    {
+      "text": "Bộ chuyển đổi chưa liệt kê những gì không được giữ, nên kiểm tra tài liệu trước khi gửi."
+    },
+    {
+      "text": "Macro không được chuyển theo vì DOCX không chứa được. Lưu dưới dạng Tài liệu Word có macro (.docm) nếu cần loại tệp hỗ trợ."
+    },
+    {
+      "text": "Lịch sử hoàn tác kết thúc ở Lưu dưới dạng vì thẻ mở lại trên tệp mới."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Lần chuyển đổi đầu tải bộ chuyển đổi",
+      "paragraphs": [
+        "Bộ chuyển đổi khoảng 35 MB, lấy từ trang GladOffice và được trình duyệt lưu lại, nên tệp sau chuyển không cần tải thêm, kể cả ngoại tuyến. Bản cài ngoại tuyến đầy đủ đã có sẵn từ đầu."
+      ]
+    }
+  ],
+  "related": [
+    "convert/odt-to-docx",
+    "convert/rtf-to-docx",
+    "convert/doc-to-pdf",
+    "convert/docx-to-pdf",
+    "formats/doc"
+  ]
+}

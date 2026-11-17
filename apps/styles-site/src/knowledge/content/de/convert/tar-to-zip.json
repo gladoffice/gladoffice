@@ -1,0 +1,63 @@
+{
+  "title": "TAR kostenlos in ZIP umwandeln, ohne Installation | GladOffice",
+  "description": "TAR-Archive im Browser in ZIP umwandeln. Dateien, Ordner, lange Namen und Datumsangaben bleiben; die ZIP ist komprimiert. Kostenlos, ohne Upload oder Konto.",
+  "h1": "TAR in ZIP umwandeln",
+  "lead": "Wandeln Sie ein TAR-Archiv aus Linux oder macOS in eine komprimierte ZIP um, die sich leicht unter Windows öffnen und versenden lässt.",
+  "app": "archive",
+  "why": {
+    "h2": "Warum TAR in ZIP umwandeln?",
+    "text": "TAR stammt aus Unix und ist unter Linux und macOS verbreitet. Die meisten Windows-Nutzer und Uploadformulare erwarten ZIP. TAR ist außerdem unkomprimiert, ZIP dagegen komprimiert."
+  },
+  "steps": [
+    {
+      "title": "Ihre TAR wählen",
+      "text": "Drücken Sie auf dieser Seite **Archiv öffnen** und wählen Sie die `.tar`-Datei, oder ziehen Sie sie in das GladOffice-Fenster."
+    },
+    {
+      "title": "Als ZIP speichern",
+      "text": "Wählen Sie Datei › Speichern unter… und **ZIP-Archiv (.zip)**."
+    },
+    {
+      "title": "Den Speicherort wählen",
+      "text": "Speichern Sie die ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Jede Datei und jeder Ordner mit Pfad, Byte für Byte."
+    },
+    {
+      "text": "Lange Pfade aus GNU- und pax-Headern."
+    },
+    {
+      "text": "Das Änderungsdatum jeder Datei ab 1980."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Die Dateien werden mit Deflate komprimiert, sodass die ZIP meist kleiner als die TAR ist."
+    },
+    {
+      "text": "Unix-Berechtigungen, Eigentümer und Gruppen bleiben nicht erhalten. Ein ausführbares Skript verliert deshalb seine Ausführbarkeitsmarkierung."
+    },
+    {
+      "text": "Symbolische Links, harte Links und Geräteeinträge entfallen."
+    },
+    {
+      "text": "Pfade werden bereinigt: keine absoluten Pfade oder `..`, und unter Windows unzulässige Zeichen werden zu `_`."
+    }
+  ],
+  "related": [
+    "convert/gz-to-zip",
+    "convert/7z-to-zip",
+    "formats/tar",
+    "formats/zip",
+    "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "Gibt es eine Größenbegrenzung?",
+      "a": "Ja. Eine Datei darf entpackt 500 MB groß sein, alle Dateien zusammen 2 GB. Eine zu große Datei wird aufgelistet, lässt sich aber nicht entpacken; dann kann die ZIP nicht geschrieben werden."
+    }
+  ]
+}

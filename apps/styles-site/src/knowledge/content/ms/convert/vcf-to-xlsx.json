@@ -1,0 +1,59 @@
+{
+  "title": "Tukar kenalan VCF kepada Excel XLSX percuma | GladOffice",
+  "description": "Eksport vCard kepada buku kerja Excel, satu baris setiap kenalan. Telefon kekal teks supaya sifar awal dan tanda tambah kekal. Percuma dalam pelayar.",
+  "h1": "Tukar VCF kepada Excel",
+  "lead": "Tukar fail kenalan kepada buku kerja Excel dengan satu baris setiap kenalan dan tajuk tebal. GladOffice menulis buku kerja.",
+  "app": "calendar",
+  "why": {
+    "h2": "Mengapa tukar VCF kepada Excel",
+    "text": "Dalam buku kerja, anda boleh menyemak seluruh buku alamat serentak, mencari pendua, menambah lajur dan berkongsi senarai dengan orang yang tidak menggunakan program kenalan anda."
+  },
+  "steps": [
+    {
+      "title": "Buka VCF anda",
+      "text": "Tekan **Buka Kalendar & kenalan** pada halaman ini, kemudian pilih fail `.vcf` yang dieksport daripada telefon atau program kenalan."
+    },
+    {
+      "title": "Simpan sebagai XLSX",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Buku Kerja Excel (.xlsx)** dan pilih tempat simpanan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Satu helaian bernama Kenalan, dalam bahasa antara muka anda, dengan satu baris setiap kad."
+    },
+    {
+      "text": "Lajur Nama, Organisasi, Jawatan, Telefon, E-mel, Alamat, Hari lahir dan Nota, dengan baris tajuk tebal."
+    },
+    {
+      "text": "Nombor telefon sebagai teks supaya sifar awal dan tanda tambah kekal seperti ditulis."
+    },
+    {
+      "text": "Nota berbilang baris dalam satu sel, dan aksara seperti `<` dan `&` dalam nama."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Beberapa telefon, e-mel atau alamat bagi satu kenalan berkongsi sel, dipisahkan dengan koma bernoktah, tanpa jenisnya."
+    },
+    {
+      "text": "Foto dan laman web kenalan tiada dalam buku kerja."
+    },
+    {
+      "text": "Hari lahir ialah teks seperti ditulis kad, bukan tarikh Excel."
+    }
+  ],
+  "related": [
+    "convert/vcf-to-csv",
+    "convert/ics-to-xlsx",
+    "convert/xlsx-to-csv",
+    "formats/vcf",
+    "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Berapa banyak kenalan boleh disimpan dalam satu fail?",
+      "a": "GladOffice tidak mengehadkan bilangan kad; setiap kad menjadi satu baris."
+    }
+  ]
+}

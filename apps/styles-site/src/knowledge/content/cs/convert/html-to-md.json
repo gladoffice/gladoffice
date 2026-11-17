@@ -1,0 +1,83 @@
+{
+  "title": "HTML na Markdown zdarma, bez stahování obsahu | GladOffice",
+  "description": "Převeďte HTML na čistý Markdown: nadpisy, seznamy, odkazy a tabulky zůstanou, styly a skripty zmizí. Zdarma v prohlížeči, nic se nestahuje.",
+  "h1": "Převod HTML na Markdown",
+  "lead": "Převeďte uloženou stránku či export HTML na Markdown pro poznámky, dokumentaci nebo statický web. Skripty nikdy neběží a nic odkazovaného se nestahuje.",
+  "app": "doc",
+  "why": {
+    "h2": "Proč převádět HTML na Markdown",
+    "text": "Exporty HTML z webů, wiki a redakčních systémů jsou plné značek. Markdown zachová text a strukturu v podobě čitelné a upravitelné ručně, kterou přijímají dokumentační nástroje a generátory statických webů."
+  },
+  "steps": [
+    {
+      "title": "Otevřete soubor HTML",
+      "text": "Přetáhněte `.html` do okna GladOffice nebo zvolte Soubor › Otevřít…. Otevře se v aplikaci Kód a text, která ukáže zdroj."
+    },
+    {
+      "title": "Otevřete v aplikaci Dokument",
+      "text": "Zvolte Soubor › Otevřít v editoru › Dokument. Stránka se znovu otevře jako dokument."
+    },
+    {
+      "title": "Uložte jako Markdown",
+      "text": "Zvolte Soubor › Uložit jako… a pak **Markdown (.md)** v seznamu Uložit jako typ."
+    },
+    {
+      "title": "Vyberte místo uložení",
+      "text": "Markdown se zapíše jako nový soubor; karta zůstane na HTML."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Nadpisy, odstavce, tučné písmo, kurzíva a vložený kód."
+    },
+    {
+      "text": "Seznamy, citace, bloky kódu a tabulky."
+    },
+    {
+      "text": "Odkazy s adresami."
+    },
+    {
+      "text": "Obrázky uložené uvnitř stránky jako adresy `data:`."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Styly se vynechají: prvky `<style>`, odkazované styly a atributy `style` a `class`."
+    },
+    {
+      "text": "Skripty, rámce, formuláře, tlačítka, video, zvuk, canvas a vložené SVG se odstraní."
+    },
+    {
+      "text": "Obrázek odkazovaný cestou či webovou adresou se změní na alternativní text. Nic se nestahuje."
+    },
+    {
+      "text": "Rozložení pomocí CSS, například sloupce, karty a barvy, se změní na prostý text v pořadí čtení."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tabulky se sloučenými buňkami",
+      "paragraphs": [
+        "Tabulky Markdown nemají sloučené buňky. Stránka s tabulkami používajícími `colspan` nebo `rowspan` se v aplikaci Dokument neotevře, takže ji takto nepřevedete. Nejprve zrušte sloučení v aplikaci Kód a text nebo tabulku rozdělte na jednodušší."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Mohu převést webovou stránku podle adresy?",
+      "a": "Ne. Nejprve ji v prohlížeči uložte jako `.html` a pak soubor otevřete."
+    },
+    {
+      "q": "Proč se HTML neotevře v aplikaci Dokument?",
+      "a": "Nejčastější příčinou je tabulka se sloučenými buňkami, které Markdown nepodporuje. Odmítne se také velmi velká nebo hluboce vnořená stránka."
+    }
+  ],
+  "related": [
+    "convert/md-to-html",
+    "convert/md-to-docx",
+    "formats/html",
+    "formats/md",
+    "apps/doc",
+    "apps/text"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Ubah STL ke GLB gratis di browser, tanpa unggahan | GladOffice",
+  "description": "Jadikan mesh STL sebagai GLB untuk web, AR, atau mesin game di perangkat Anda. Lihat model dahulu, setiap segitiga tetap. Gratis, tanpa unggahan atau akun.",
+  "h1": "Ubah STL ke GLB",
+  "lead": "Buat GLB dari berkas cetak 3D agar halaman web, penampil AR, dan mesin game bisa menampilkannya.",
+  "app": "model",
+  "why": {
+    "h2": "Mengapa mengubah STL ke GLB",
+    "text": "STL dibuat untuk printer 3D. Penampil 3D web, AR di ponsel, dan mesin game memuat glTF, dan GLB adalah bentuk satu berkasnya. Konversi memungkinkan Anda menampilkan komponen siap cetak pada halaman web atau dalam adegan."
+  },
+  "steps": [
+    {
+      "title": "Pilih STL Anda",
+      "text": "Tekan **Buka Model 3D** di halaman ini, lalu pilih `.stl`, biner atau teks. Putar dan periksa ukuran serta jumlah segitiga di bawahnya."
+    },
+    {
+      "title": "Simpan sebagai GLB",
+      "text": "Pilih File › Simpan Sebagai…, pilih **Model 3D Biner glTF (.glb)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan. Tab tetap menampilkan STL Anda."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Setiap segitiga, pada koordinat yang persis sama."
+    },
+    {
+      "text": "Normal yang menyatakan arah setiap permukaan."
+    },
+    {
+      "text": "Warna, jika STL biner memuatnya, sebagai warna verteks."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Ukuran tidak dikonversi. Angka STL biasanya milimeter dan glTF membaca meter, sehingga komponen 120 mm menjadi sepanjang 120 m dalam GLB. Skalakan 0.001 kali di program yang memakainya."
+    },
+    {
+      "text": "GLB mendapat material abu-abu polos yang ditampilkan penampil: abu-abu muda, kusam, terlihat dari kedua sisi."
+    },
+    {
+      "text": "Seluruh STL menjadi satu mesh. STL tidak memiliki bagian atau nama untuk dipertahankan."
+    },
+    {
+      "text": "Nonaktifkan **Kerangka kawat** sebelum menyimpan: saat aktif, GLB ditulis sebagai garis, bukan permukaan."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Perbaiki skala di tempat GLB dipakai",
+      "paragraphs": [
+        "Aplikasi Model 3D menulis angka apa adanya. Di penampil web, aplikasi AR, atau mesin game, atur skala model ke 0.001 jika STL dalam milimeter, atau 0.01 jika dalam sentimeter. Baris ukuran aplikasi Model 3D menampilkan angka yang dimuat berkas, sehingga Anda bisa mengetahui satuannya."
+      ]
+    }
+  ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/stl",
+    "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Apakah GLB lebih kecil daripada STL?",
+      "a": "Dibandingkan STL teks, ya: GLB menyimpan angka dalam biner. Dibandingkan STL biner, agak lebih besar, karena menyimpan normal untuk setiap sudut segitiga, sedangkan STL menyimpan satu per segitiga."
+    }
+  ]
+}

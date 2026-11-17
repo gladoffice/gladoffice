@@ -1,0 +1,64 @@
+{
+  "title": "Eksport reka bentuk GladOffice kepada JPG | GladOffice",
+  "description": "Simpan reka bentuk, risalah atau siaran .glad sebagai JPG pada saiz 1x, 2x atau 3x. Lebih kecil daripada PNG dan diterima di mana-mana. Tanpa muat naik.",
+  "h1": "Eksport reka bentuk sebagai JPG",
+  "lead": "Simpan reka bentuk `.glad` sebagai JPG, fail imej terkecil yang diterima oleh setiap laman dan peranti.",
+  "app": "design",
+  "why": {
+    "h2": "Mengapa eksport reka bentuk sebagai JPG",
+    "text": "Sesetengah laman dan borang hanya menerima JPG, dan JPG bagi reka bentuk yang banyak foto jauh lebih kecil daripada PNG. Ia sesuai untuk risalah, poster dan siaran dengan foto."
+  },
+  "steps": [
+    {
+      "title": "Buka reka bentuk anda",
+      "text": "Tekan **Buka Reka bentuk** pada halaman ini, kemudian pilih Fail › Buka… dan pilih fail, lalu pergi ke halaman yang dikehendaki."
+    },
+    {
+      "title": "Pilih JPG",
+      "text": "Tekan **Eksport** dan pilih **JPG**. Tetapkan Kualiti kepada 1x, 2x atau 3x dan Halaman kepada **Halaman semasa** atau **Semua**."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport** dan pilih tempat simpanan. Satu halaman menghasilkan `.jpg`; dengan Halaman ditetapkan kepada **Semua**, setiap halaman dimasukkan ke dalam satu ZIP."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Warna, kecerunan atau imej latar halaman sendiri."
+    },
+    {
+      "text": "Saiz halaman didarab 1, 2 atau 3."
+    },
+    {
+      "text": "Teks dalam fon GladOffice dan fon peranti, dilukis ke dalam imej."
+    }
+  ],
+  "changes": [
+    {
+      "text": "JPG menggunakan mampatan dengan kehilangan data: imej ditulis pada kualiti 0.92, sukar dibezakan daripada asal tetapi tidak serupa sepenuhnya."
+    },
+    {
+      "text": "JPG tiada ketelusan. Apa-apa kawasan lut sinar pada halaman menjadi putih."
+    },
+    {
+      "text": "Animasi menunjukkan keadaan akhirnya."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bolehkah saya menetapkan mampatan JPG?",
+      "a": "Belum. Kualiti tetap pada 0.92; butang Kualiti memilih saiz imej."
+    },
+    {
+      "q": "Bagaimana saya mengecilkan fail?",
+      "a": "Pilih Kualiti 1x untuk menulis halaman pada saiz asalnya. Anda juga boleh mengecilkan reka bentuk dengan Fail › Ubah saiz reka bentuk sebelum mengeksport."
+    }
+  ],
+  "related": [
+    "convert/glad-to-png",
+    "convert/glad-to-pdf",
+    "convert/png-to-jpg",
+    "formats/glad",
+    "formats/jpg"
+  ]
+}

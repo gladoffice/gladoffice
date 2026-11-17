@@ -1,0 +1,72 @@
+{
+  "title": "Tukar MP4 ke WebM percuma, tanpa muat naik | GladOffice",
+  "description": "Kod semula MP4 sebagai WebM bebas royalti untuk halaman web pada peranti anda. Video VP9, AV1 atau VP8 dengan bunyi Opus. Percuma, tanpa muat naik atau akaun.",
+  "h1": "Tukar MP4 ke WebM",
+  "lead": "Buat salinan WebM bagi MP4 untuk halaman web atau laman yang meminta WebM.",
+  "app": "video",
+  "why": {
+    "h2": "Mengapa menukar MP4 ke WebM",
+    "text": "WebM hanya menggunakan kodek bebas royalti dan dimainkan dalam pelayar tanpa pemalam. Pembangun web sering menawarkan WebM di samping MP4 dalam unsur video halaman, dan sesetengah laman serta alat hanya menerima WebM."
+  },
+  "steps": [
+    {
+      "title": "Pilih MP4 anda",
+      "text": "Tekan **Buka Video** pada halaman ini, kemudian pilih fail `.mp4`. Ia dibuka dan dimainkan dalam aplikasi Video."
+    },
+    {
+      "title": "Tandai bahagian jika anda mahukannya",
+      "text": "Tekan **Tetapkan permulaan** dan **Tetapkan pengakhiran** untuk mengekalkan satu bahagian sahaja. Video lebih pendek dikodkan lebih cepat."
+    },
+    {
+      "title": "Simpan sebagai WebM",
+      "text": "Pilih Fail › Simpan Sebagai…, pilih **Video WebM (.webm)** dalam Simpan sebagai jenis, dan pilih tempat untuk menyimpan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Saiz imej video."
+    },
+    {
+      "text": "Tempoh video, atau bahagian yang anda tandai."
+    },
+    {
+      "text": "Bunyi, dikodkan semula sebagai Opus jika pelayar anda boleh mengekodnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "WebM tidak boleh menyimpan H.264 atau H.265, jadi imej sebegitu sentiasa dikodkan semula: sebagai VP9 jika pelayar anda mengekodnya, jika tidak AV1, kemudian VP8. Sedikit kualiti hilang."
+    },
+    {
+      "text": "Bunyi AAC juga tidak boleh dimasukkan ke WebM. Jika pelayar anda tidak boleh mengekod Opus atau Vorbis, WebM ditulis tanpa bunyi."
+    },
+    {
+      "text": "Pengekodan mengambil masa: sepantas yang dibenarkan peranti anda dengan WebCodecs, atau sepanjang masa video dimainkan dalam pelayar tanpanya."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Pelayar yang boleh menulis WebM",
+      "paragraphs": [
+        "Apabila video dibuka, aplikasi Video bertanya kepada pelayar anda sama ada ia boleh mengekod VP9, VP8 atau AV1 pada saiz video (paling tinggi 1080p untuk semakan ini), mula-mula melalui WebCodecs kemudian melalui perakamnya. WebM disenaraikan dalam Simpan Sebagai hanya apabila salah satu berfungsi. GIF Animasi sentiasa disenaraikan."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Adakah WebM lebih kecil daripada MP4?",
+      "a": "Ia bergantung pada kodek dan kadar bit, bukan bekasnya. VP9 dan AV1 sering menghasilkan fail lebih kecil daripada H.264 pada kualiti yang sama, tetapi pengekodan semula juga menghilangkan sedikit kualiti."
+    },
+    {
+      "q": "Bolehkah saya memilih kualiti atau kodek?",
+      "a": "Tidak. Aplikasi Video tiada tetapan kualiti atau kodek. Ia menggunakan kodek pertama yang boleh dikodkan oleh pelayar anda, mengikut urutan VP9, AV1, VP8."
+    }
+  ],
+  "related": [
+    "convert/webm-to-mp4",
+    "convert/mp4-to-gif",
+    "convert/mov-to-mp4",
+    "formats/mp4",
+    "formats/webm"
+  ]
+}
