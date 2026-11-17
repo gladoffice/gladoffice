@@ -123,6 +123,7 @@ packages/templates/.render/
 /apps/styles-site/src/guides/zh-TW.json
 /packages/model-library/translations/zh-TW.json
 /apps/svg/samples/translations/zh-TW.json
+/apps/styles-site/src/knowledge/content/zh-TW/
 # Template translation shards, zh-TW included (scripts/build-translations.mjs)
 packages/templates/generated/
 

@@ -596,7 +596,12 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
 - `hreflang` on any page lists English, `x-default` (English) and exactly the languages that
   have a translated file for that page.
 - Traditional Chinese content is generated from Simplified Chinese (`tools/zh-tw.mjs`), never
-  translated.
+  translated: each `content/zh/…` file gets a git-ignored `content/zh-TW/…` twin, written
+  with the interface word fixes (the pages name the app's menus and buttons), except that
+  the word for app stays an app (OpenCC's word, never the interface's Apply) and the Slides
+  app takes Taiwan's word for a presentation, as its interface name does (2026-11-17).
+  Acceptance (`tools/tests/zh-tw.test.mjs`): `the Knowledge pages get zh-TW from zh,
+  git-ignored, with the app word kept as an app`.
 - Translation is a later step (a Sonnet translator with `docs/spec/i18n.md`'s glossary);
   nothing in this spec is translated by the coordinating model. Until then the new interface
   strings (`navKnowledge` and `src/knowledge/i18n`) hold the English text in every dictionary,
