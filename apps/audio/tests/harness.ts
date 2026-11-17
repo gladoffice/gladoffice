@@ -103,17 +103,44 @@ export async function open(file?: OfficeFile) {
   return ui.ctx
 }
 
-export const button = (name: string) =>
-  [...ui.host.querySelectorAll<HTMLButtonElement>('button')].find(
-    (b) => b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
-  )
+/** every control of this command now in the editor (a track's button is one per track) */
+export const controls = <T extends HTMLElement = HTMLButtonElement>(command: string) => [
+  ...ui.host.querySelectorAll<T>(`[data-command="${command}"]`),
+]
 
-export function click(name: string) {
-  const found = button(name)
-  expect(found, name).toBeTruthy()
+/** the buttons that open the menus a command may live in, in the row's order */
+const MENUS = ['menu.edit', 'menu.effects']
+
+/**
+ * The control for a command, by its data-command (docs/testing/coverage.md). A command that
+ * only lives in a menu is found by opening the menus' own buttons, each by its data-command.
+ */
+export function button(command: string): HTMLButtonElement | undefined {
+  const direct = controls(command)[0]
+  if (direct) return direct
+  for (const menu of MENUS) {
+    const trigger = controls(menu)[0]
+    if (!trigger) continue
+    if (trigger.getAttribute('aria-expanded') !== 'true') {
+      trigger.click()
+      flushSync()
+    }
+    const row = controls(command)[0]
+    if (row) return row
+  }
+  return undefined
+}
+
+export function click(command: string) {
+  const found = button(command)
+  expect(found, command).toBeTruthy()
   found!.click()
   flushSync()
 }
+
+/** the name a control carries, for the controls that rename themselves (Play and Pause) */
+export const nameOf = (control: HTMLElement | undefined) =>
+  control?.getAttribute('aria-label') ?? control?.textContent?.trim()
 
 /** a key pressed on the editor */
 export function press(key: string, init: KeyboardEventInit = {}) {
@@ -127,8 +154,8 @@ export function press(key: string, init: KeyboardEventInit = {}) {
 /** a 1:1 view (one frame a pixel from 0), then a drag over frames a to b of track `index` */
 export function selectFrames(a: number, b: number, index = 0) {
   press('Home')
-  for (let i = 0; i < 20; i++) click('Zoom in')
-  for (let i = 0; i < 4; i++) click('Zoom out')
+  for (let i = 0; i < 20; i++) click('toolbar.zoomIn')
+  for (let i = 0; i < 4; i++) click('toolbar.zoomOut')
   const canvas = ui.host.querySelectorAll<HTMLCanvasElement>('canvas.au-wave')[index]!
   const at = (type: string, x: number) => {
     const event = new MouseEvent(type, { bubbles: true, button: 0 }) as PointerEvent
@@ -141,18 +168,19 @@ export function selectFrames(a: number, b: number, index = 0) {
   flushSync()
 }
 
-/** Effects › the effect, its fields filled in order, then Apply; resolves when it closed */
-export async function applyEffect(name: string, values: number[] = []) {
-  click('Effects')
-  click(name)
+/** Effects › the effect (`effect.<id>`), its fields filled in order, then Apply; resolves when it closed */
+export async function applyEffect(command: string, values: number[] = []) {
+  click(command)
   const dialog = ui.host.querySelector<HTMLElement>('[role="dialog"]')!
-  const inputs = [...dialog.querySelectorAll<HTMLInputElement>('input[type="number"]')]
+  const inputs = [
+    ...dialog.querySelectorAll<HTMLInputElement>('[data-command^="dialog.effect.param."]'),
+  ]
   values.forEach((value, i) => {
     inputs[i]!.value = String(value)
     inputs[i]!.dispatchEvent(new Event('input', { bubbles: true }))
   })
   flushSync()
-  click('Apply')
+  click('dialog.effect.apply')
   await expect.poll(() => ui.host.querySelector('[role="dialog"]'), { timeout: 10000 }).toBeNull()
   flushSync()
 }

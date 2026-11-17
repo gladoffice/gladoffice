@@ -295,6 +295,7 @@
       <button
         type="button"
         class="au-button"
+        data-command={`toolbar.${edit.key}`}
         disabled={c.busy ||
           (edit.range && !c.hasRange) ||
           (edit.key === 'paste' && !c.clipboard) ||
@@ -307,6 +308,7 @@
       <button
         type="button"
         class="au-button"
+        data-command="menu.effects"
         aria-haspopup="menu"
         aria-expanded={effectsOpen}
         disabled={c.busy}
@@ -323,8 +325,12 @@
           onpointerdown={(e) => e.stopPropagation()}
         >
           {#each EFFECTS as entry (entry.id)}
-            <button type="button" role="menuitem" tabindex="-1" onclick={() => openEffect(entry)}
-              >{t(entry.id)}</button
+            <button
+              type="button"
+              role="menuitem"
+              tabindex="-1"
+              data-command={`effect.${entry.id}`}
+              onclick={() => openEffect(entry)}>{t(entry.id)}</button
             >
           {/each}
         </div>
@@ -333,6 +339,7 @@
     <button
       type="button"
       class="au-button"
+      data-command="toolbar.record"
       aria-pressed={c.recording}
       onclick={() => void c.toggleRecord()}>{c.recording ? t('stopRecording') : t('record')}</button
     >
@@ -341,14 +348,32 @@
       ></meter>
     {/if}
     <span class="au-sep"></span>
-    <button type="button" class="au-button" onclick={() => c.addTrack()}>{t('addTrack')}</button>
-    <button type="button" class="au-button" disabled={c.busy} onclick={() => void c.importAudio()}
-      >{t('importAudio')}</button
+    <button
+      type="button"
+      class="au-button"
+      data-command="toolbar.addTrack"
+      onclick={() => c.addTrack()}>{t('addTrack')}</button
+    >
+    <button
+      type="button"
+      class="au-button"
+      data-command="toolbar.importAudio"
+      disabled={c.busy}
+      onclick={() => void c.importAudio()}>{t('importAudio')}</button
     >
     <span class="au-sep"></span>
-    <button type="button" class="au-button" onclick={() => zoomBy(2)}>{t('zoomOut')}</button>
-    <button type="button" class="au-button" onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button>
-    <button type="button" class="au-button" onclick={zoomFit}>{t('zoomFit')}</button>
+    <button type="button" class="au-button" data-command="toolbar.zoomOut" onclick={() => zoomBy(2)}
+      >{t('zoomOut')}</button
+    >
+    <button
+      type="button"
+      class="au-button"
+      data-command="toolbar.zoomIn"
+      onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button
+    >
+    <button type="button" class="au-button" data-command="toolbar.zoomFit" onclick={zoomFit}
+      >{t('zoomFit')}</button
+    >
     <!-- the live region is there before its first message (shell.md, Long actions) -->
     <span class="au-live" role="status"
       >{#if c.task}<span class="au-status">{c.taskText}</span>{:else if c.busy}<span
@@ -356,8 +381,11 @@
         >{/if}</span
     >
     {#if c.task?.cancel}
-      <button type="button" class="au-button" onclick={() => c.task?.cancel?.()}
-        >{t('cancel')}</button
+      <button
+        type="button"
+        class="au-button"
+        data-command="toolbar.cancelTask"
+        onclick={() => c.task?.cancel?.()}>{t('cancel')}</button
       >
     {/if}
     <!-- an effect's dialog says its own -->
@@ -399,6 +427,7 @@
     <button
       type="button"
       class="au-icon"
+      data-command="transport.play"
       aria-label={c.playing ? t('pause') : t('play')}
       title={c.playing ? t('pause') : t('play')}
       onclick={() => c.togglePlay()}><Icon icon={c.playing ? Pause : Play} size={16} /></button
@@ -406,6 +435,7 @@
     <button
       type="button"
       class="au-icon"
+      data-command="transport.stop"
       aria-label={t('stop')}
       title={t('stop')}
       onclick={() => (c.recording ? void c.toggleRecord() : c.stop())}
@@ -414,6 +444,7 @@
     <button
       type="button"
       class="au-icon"
+      data-command="transport.loop"
       aria-label={t('loop')}
       title={t('loop')}
       aria-pressed={c.loop}

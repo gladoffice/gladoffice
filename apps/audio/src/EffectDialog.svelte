@@ -94,6 +94,7 @@
       <button
         type="button"
         class="au-button"
+        data-command="dialog.effect.takeProfile"
         disabled={!controller.hasRange}
         onclick={() => controller.takeNoiseProfile()}>{controller.t('takeProfile')}</button
       >
@@ -112,6 +113,7 @@
           >{controller.t(param.key)}
           <input
             type="number"
+            data-command={`dialog.effect.param.${param.key}`}
             min={param.min}
             max={param.max}
             step={param.step}
@@ -127,6 +129,7 @@
       <button
         type="button"
         class="au-button"
+        data-command="dialog.effect.preview"
         disabled={controller.busy || blocked}
         onclick={preview}>{controller.t('preview')}</button
       >
@@ -134,6 +137,7 @@
       <button
         type="button"
         class="au-button au-primary"
+        data-command="dialog.effect.apply"
         disabled={controller.busy || blocked}
         onclick={apply}
         >{controller.task
@@ -142,7 +146,9 @@
             ? controller.t('working')
             : controller.t('apply')}</button
       >
-      <button type="button" class="au-button" onclick={close}>{controller.t('cancel')}</button>
+      <button type="button" class="au-button" data-command="dialog.effect.cancel" onclick={close}
+        >{controller.t('cancel')}</button
+      >
     </div>
   </div>
 </div>

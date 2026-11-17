@@ -41,9 +41,25 @@ async function open(name: string, contents: string) {
   }
   const text = () => view.state.doc.toString()
   const at = (pos: number) => view.dispatch({ selection: { anchor: pos } })
-  const quick = (name: string) =>
-    host.querySelector<HTMLButtonElement>(`.gladoffice-quick-access [aria-label="${name}"]`)!
-  return { host, handle, view, press, text, at, quick, context }
+  /** a control by its data-command (docs/testing/coverage.md) */
+  const control = (command: string) =>
+    host.querySelector<HTMLButtonElement>(`[data-command="${command}"]`)!
+  /** choose a syntax: an option of the syntax select, or a row of its menu (opened first) */
+  const chooseSyntax = (id: string) => {
+    const row = () => host.querySelector<HTMLElement>(`[data-command="toolbar.syntax.${id}"]`)
+    if (!row()) {
+      control('toolbar.syntax').click()
+      flushSync()
+    }
+    const target = row()!
+    if (target instanceof HTMLOptionElement) {
+      const select = target.closest('select')!
+      select.value = target.value
+      select.dispatchEvent(new Event('change'))
+    } else target.click()
+    flushSync()
+  }
+  return { host, handle, view, press, text, at, control, chooseSyntax, context }
 }
 
 // jsdom lays nothing out: CodeMirror's scroll into view measures empty ranges
@@ -103,34 +119,29 @@ describe('Code & Text keys', () => {
   })
 
   it('quick access Undo, Redo and Save act on the text and the shell', async () => {
-    const { view, text, quick, context, handle } = await open('a.txt', 'one')
-    expect(quick('Save').disabled).toBe(true)
+    const { view, text, control, context, handle } = await open('a.txt', 'one')
+    expect(control('quick.save').disabled).toBe(true)
     view.dispatch({ changes: { from: 3, insert: ' two' } })
     flushSync()
-    quick('Undo').click()
+    control('quick.undo').click()
     flushSync()
     expect(text()).toBe('one')
-    quick('Redo').click()
+    control('quick.redo').click()
     flushSync()
     expect(text()).toBe('one two')
-    expect(quick('Save').disabled).toBe(false)
-    quick('Save').click()
+    expect(control('quick.save').disabled).toBe(false)
+    control('quick.save').click()
     expect(context.request).toHaveBeenCalledWith('save')
     handle.dispose()
   })
 
   it('choosing a syntax highlights the text in that language', async () => {
-    const { host, handle } = await open('notes', '{"a": 1, "b": true}')
+    const { host, handle, chooseSyntax } = await open('notes', '{"a": 1, "b": true}')
     const tokens = () => host.querySelectorAll('.cm-line span').length
     const plain = tokens()
-    const select = host.querySelector<HTMLSelectElement>('.code-syntax')!
-    select.value = 'json'
-    select.dispatchEvent(new Event('change'))
-    flushSync()
+    chooseSyntax('json')
     await vi.waitFor(() => expect(tokens()).toBeGreaterThan(plain + 2))
-    select.value = 'plain'
-    select.dispatchEvent(new Event('change'))
-    flushSync()
+    chooseSyntax('plain')
     await vi.waitFor(() => expect(tokens()).toBe(plain))
     handle.dispose()
   })
