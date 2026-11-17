@@ -444,13 +444,15 @@ extension at the end` (`apps/web/tests/doc-name.test.ts`); `renaming a tab updat
 name, the editor and the next save`, `a rename the browser cannot do on disk makes the
 next save ask where`, `an unsaved document is named on its first save`, `an editor's
 title report does not undo a rename`, `Duplicate opens an unsaved copy named as a copy
-beside the tab`, `Close tabs to the right closes only those and stops at a Cancel`
+beside the tab`, `Close tabs to the right closes only those and stops at a Cancel`,
+    `Close all tabs closes every tab, stops at a Cancel and then shows Home`
     (`apps/web/tests/workspace-rename.test.ts`); `a file with a handle is moved where the
 browser can and otherwise saved anew`, `a file without a handle only changes its recent
 name` (`packages/platform/tests/platform.test.ts`). Acceptance (Chromium,
     `e2e/web/tab-names.spec.ts`): `a double click renames the tab and the page title`,
     `Escape and an empty name keep the old name`, `the tab menu renames, duplicates and
 closes`, `File › Rename renames the tab`, `Close tabs to the right closes only those`,
+    `Close all tabs closes every tab and shows Home`,
     `the artboard top bar has no name field`.
 
   - **Page title and tooltip** (owner decision, 2026-11-10). The browser's title is
@@ -465,17 +467,20 @@ closes`, `File › Rename renames the tab`, `Close tabs to the right closes only
 title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc-name.test.ts`).
   - **Tab menu** (owner decisions, 2026-11-10). A right click on a tab, or the context
     menu key or Shift+F10 on a focused tab, opens its menu, in the shared File menu's
-    look: Rename, Duplicate, Close, Close other tabs, Close tabs to the right. From the
+    look: Rename, Duplicate, Close, Close other tabs, Close tabs to the right, Close all
+    tabs (owner, 2026-11-17). From the
     keyboard it opens under the tab; arrows, Home and End move in it, Enter chooses, and
     Escape closes it and gives the tab its focus back. The list is built so more items
     can be added.
     - Duplicate opens a copy of the document as it is now in a new tab beside it, named
       "_name_ (copy)" (`copyName`), unsaved and with no file behind it: its first save
       asks where.
-    - Close, Close other tabs and Close tabs to the right close one tab after another
-      through the same unsaved-changes question as the tab's close button; Cancel stops
-      there. Close other tabs is disabled for the only tab, Close tabs to the right for
-      the last one.
+    - Close, Close other tabs, Close tabs to the right and Close all tabs close one tab
+      after another through the same path as the tab's close button (its unsaved-changes
+      question, linked tabs and long actions); Cancel stops there. Close other tabs is
+      disabled for the only tab, Close tabs to the right for the last one. Close all tabs
+      closes every tab in the strip's order, the right-clicked one included, and once
+      none is left the app shows Home.
 - **Language menu.**
   - The app and static site top bars share FontPixel's header-menu motion (owner,
     2026-10-26): opacity 0 → 1 and scale 0.8 → 1, from top center, over 200 ms with

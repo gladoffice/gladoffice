@@ -420,6 +420,7 @@ export default {
   duplicateTab: 'Duplikat',
   closeOtherTabs: 'Tutup tab lain',
   closeTabsRight: 'Tutup tab di sebelah kanan',
+  closeAllTabs: 'Tutup semua tab',
   copyName: '{name} (salinan)',
   renamedOnDisk: 'Nama file di disk diubah menjadi {name}.',
   renameSavesAnew:

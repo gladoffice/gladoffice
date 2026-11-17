@@ -416,6 +416,7 @@ export default {
   duplicateTab: 'डुप्लिकेट करें',
   closeOtherTabs: 'अन्य टैब बंद करें',
   closeTabsRight: 'दाईं ओर के टैब बंद करें',
+  closeAllTabs: 'सभी टैब बंद करें',
   copyName: '{name} (प्रतिलिपि)',
   renamedOnDisk: 'डिस्क पर फ़ाइल का नाम बदलकर {name} कर दिया गया।',
   renameSavesAnew:

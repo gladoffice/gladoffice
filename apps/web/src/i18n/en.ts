@@ -416,6 +416,7 @@ export const en = {
   duplicateTab: 'Duplicate',
   closeOtherTabs: 'Close other tabs',
   closeTabsRight: 'Close tabs to the right',
+  closeAllTabs: 'Close all tabs',
   copyName: '{name} (copy)',
   renamedOnDisk: 'Renamed the file on disk to {name}.',
   renameSavesAnew:

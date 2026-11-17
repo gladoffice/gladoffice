@@ -409,6 +409,7 @@ export default {
   duplicateTab: 'שכפול',
   closeOtherTabs: 'סגירת הכרטיסיות האחרות',
   closeTabsRight: 'סגירת הכרטיסיות שמשמאל',
+  closeAllTabs: 'סגירת כל הכרטיסיות',
   copyName: '{name} (עותק)',
   renamedOnDisk: 'שם הקובץ בדיסק שונה ל-{name}.',
   renameSavesAnew:

@@ -420,6 +420,7 @@ export default {
   duplicateTab: '複製',
   closeOtherTabs: '他のタブを閉じる',
   closeTabsRight: '右側のタブを閉じる',
+  closeAllTabs: 'すべてのタブを閉じる',
   copyName: '{name}（コピー）',
   renamedOnDisk: 'ディスク上のファイル名を{name}に変更しました。',
   renameSavesAnew:

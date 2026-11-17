@@ -417,6 +417,7 @@ export default {
   duplicateTab: '복제',
   closeOtherTabs: '다른 탭 닫기',
   closeTabsRight: '오른쪽 탭 닫기',
+  closeAllTabs: '모든 탭 닫기',
   copyName: '{name} (복사본)',
   renamedOnDisk: '디스크의 파일 이름을 {name}(으)로 변경했습니다.',
   renameSavesAnew:
