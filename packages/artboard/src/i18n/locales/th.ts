@@ -2716,4 +2716,28 @@ export default {
   'Upload video': 'อัปโหลดวิดีโอ',
   'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.':
     'ดาวน์โหลดแบบอักษรบางรายการไม่ได้: {fonts} ส่งออกด้วยแบบอักษรทดแทนแล้ว',
+  // ── interactive slides (English until translated)
+  'Interactive': 'Interactive',
+  'Calculated result': 'Calculated result',
+  'Name|number input': 'Name',
+  'Min|number input': 'Min',
+  'Max|number input': 'Max',
+  'A name starts with a letter or _ and has only letters, digits and _':
+    'A name starts with a letter or _ and has only letters, digits and _',
+  'Another number input is already named “{name}”':
+    'Another number input is already named “{name}”',
+  'Formula': 'Formula',
+  'The formula is empty': 'The formula is empty',
+  'The formula is too long': 'The formula is too long',
+  'Unknown name “{name}”': 'Unknown name “{name}”',
+  'Unknown function “{name}”': 'Unknown function “{name}”',
+  '{name}() has the wrong number of arguments': '{name}() has the wrong number of arguments',
+  'The result is not a number': 'The result is not a number',
+  'The formula has a mistake near character {n}': 'The formula has a mistake near character {n}',
+  'The formula has a mistake': 'The formula has a mistake',
+  'Inputs: {names}': 'Inputs: {names}',
+  'No number inputs yet': 'No number inputs yet',
+  'Decimals': 'Decimals',
+  'Prefix': 'Prefix',
+  'Suffix': 'Suffix',
 } satisfies Record<MessageKey, string>

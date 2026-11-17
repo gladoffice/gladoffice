@@ -8,6 +8,7 @@
   import { isVideo } from '../../video/model'
   import { t } from '../../i18n'
   import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
+  import { renameInputCopies } from '../../calc/model'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
   import { collectSnapCandidates, snapRect } from '../../utils/snapping'
   import { pagePlacement, deltaToLocal } from '../../utils/transform'
@@ -25,12 +26,11 @@
   import { startOrbit } from '../../model3d/ui.svelte'
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
-  import { insertElements, nextPlaceholder, withDefaultShape } from '../actions'
+  import { insertElements, nextPlaceholder, shapeSize, withDefaultShape } from '../actions'
   import { errorToast } from '../overlays.svelte'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
-  import { shapeSize } from '../actions'
   import { clickedBox, drawnBox } from './drawShape'
   import { viewportCursor } from './cursor'
   import { inkShape, touchesInk, type Pen } from '../../utils/ink'
@@ -326,7 +326,7 @@
             .filter((el): el is CanvasElement => !!el && !el.locked)
             .map((el) => cloneElement(el, 0))
           if (copies.length) {
-            editor.addElements(copies)
+            editor.addElements(renameInputCopies(editor.doc, copies))
             ids = copies.map((c) => c.id)
           }
         }
