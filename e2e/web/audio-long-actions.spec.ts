@@ -56,7 +56,7 @@ test('an audio effect shows its share done and Cancel leaves the sound and undo 
   // slowed down, the effect runs long enough to be cancelled
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 })
   try {
-    await root.getByRole('button', { name: 'Effects', exact: true }).click()
+    await root.locator('[data-au-effects]').click()
     await root.getByRole('menuitem', { name: 'Tempo', exact: true }).click()
     const dialog = root.getByRole('dialog')
     await dialog.getByRole('button', { name: 'Apply', exact: true }).click()

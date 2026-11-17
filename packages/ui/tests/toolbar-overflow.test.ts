@@ -2,10 +2,7 @@
 /** @vitest-environment jsdom */
 import { afterEach, expect, it, vi } from 'vitest'
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte'
-import ToolbarOverflow, {
-  fitGroups,
-  type ToolbarGroup,
-} from '../src/svelte/ToolbarOverflow.svelte'
+import ToolbarOverflow, { fitGroups, type ToolbarGroup } from '../src/svelte/ToolbarOverflow.svelte'
 
 // docs/spec/shell.md, Editor families: a row that never wraps folds its trailing groups
 const dispose: (() => void)[] = []
@@ -136,7 +133,10 @@ it('a folded command that is disabled is a disabled row', () => {
   const { target, resize } = render(
     [
       group('edit', 'Cut'),
-      { ...group('zoom', 'Zoom in'), items: () => [{ label: 'Zoom in', disabled: true, run() {} }] },
+      {
+        ...group('zoom', 'Zoom in'),
+        items: () => [{ label: 'Zoom in', disabled: true, run() {} }],
+      },
     ],
     100,
     400,

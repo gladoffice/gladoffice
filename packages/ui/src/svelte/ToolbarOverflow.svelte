@@ -123,7 +123,12 @@
   }
 </script>
 
-<div class="gladoffice-toolbar gladoffice-toolbar-overflow" role="toolbar" aria-label={label} bind:this={row}>
+<div
+  class="gladoffice-toolbar gladoffice-toolbar-overflow"
+  role="toolbar"
+  aria-label={label}
+  bind:this={row}
+>
   {#each groups as group, index (group.id)}
     <div class="gladoffice-toolbar-group" data-toolbar-group={group.id} hidden={index >= shown}>
       {#if index > 0}<span class="gladoffice-tool-separator" aria-hidden="true"></span>{/if}

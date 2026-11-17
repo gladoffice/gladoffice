@@ -119,14 +119,34 @@ on import.
 - The File row (File menu: Open, Save, Save As; Quick access: Save, Undo, Redo; Save is
   enabled while the tab says it has unsaved changes, so from the first edit until a save,
   also after undoing back to the saved sound), and in the same row right after Quick
-  access the toolbar (owner, 2026-11-17): one row, the SVG family's menus and 28 px icon
-  toolbar buttons with tooltips, in groups parted by dividers (shell.md, Editor families);
-  every command stays, one with no obvious icon in a menu. On a narrow window the trailing
-  groups fold into the More (…) menu; the row never wraps. Then the tracks with their waveforms (peaks drawn on a canvas, zoom and scroll, a
-  time ruler), and a transport (play, pause, stop, loop the selection, the time). A file
-  opens with the whole sound fitting the width; an empty document shows ten seconds; Zoom
-  out stops there. Times read "1:05.250", and "1:00:00.000" from an hour on; the ruler
-  writes "0:00.5", "0:02", "1:00:00".
+  access (with its divider) the toolbar (owner, 2026-11-17): one row, the SVG family's
+  menus and 28 px icon toolbar buttons (shell.md, Editor families). In order:
+  1. **Sound effects**, the shared library button (Sound effects, below).
+  2. The menus **Edit** (Cut, Copy, Paste, Delete with their shortcuts; then Trim, Split,
+     Join, Silence) and **Effects** (the effects, each opening its dialog). Trim, Join and
+     Silence have no obvious icon, so they live only in Edit; Effects is a list.
+  3. Icon buttons for the clipboard and the cut: Cut, Copy, Paste, Delete, Split
+     (scissors, copy, clipboard, bin, split square).
+  4. **Record** (a circle; pressed while recording, its name then "Stop recording"), with
+     the microphone meter beside it while it records.
+  5. **Add track** (a list with a plus) and **Import audio** (import).
+  6. **Zoom out**, **Zoom in**, **Zoom to fit** (magnifiers, expand).
+
+  Each icon button has its name as its accessible name and tooltip, with its shortcut
+  where it has one ("Cut (Ctrl+X)"); groups are parted by the shared divider. Every
+  command keeps its enabled state: the range commands need a selection, Paste a
+  clipboard, Split a point inside a clip, and nothing but Add track, Record and the
+  zooms runs while a command works (the Effects rows are disabled then). After the
+  toolbar, the status ("Working…", "Applying Gain…" with its Cancel) and a command's
+  message, cut short with an ellipsis when the row is full. On a narrow window the
+  trailing groups fold into the **More** (…) menu at the toolbar's end
+  (`ToolbarOverflow`), which lists their commands as rows, in order and parted by
+  dividers (the menus group, last to fold, lists Edit's and Effects' rows); the row
+  never wraps. Then the tracks with their waveforms (peaks drawn on a canvas, zoom and
+  scroll, a time ruler), and a transport (play, pause, stop, loop the selection, the
+  time). A file opens with the whole sound fitting the width; an empty document shows
+  ten seconds; Zoom out stops there. Times read "1:05.250", and "1:00:00.000" from an
+  hour on; the ruler writes "0:00.5", "0:02", "1:00:00".
 - **Where am I** (owner decision #16, A-N1, A-N3, A-N8, 2026-11-14). An empty track
   shows one line in its waveform area: "Open a sound file, import one into a track, or
   record." (`emptyTrack`; it takes no clicks, the track still selects). Beside the time,
@@ -190,8 +210,9 @@ on import.
   command: the next click on a button clears it.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
-- **Sound effects** (owner decisions, 2026-11-17): a **Sound effects** button right after
-  Import audio, styled like it, opens a small popover (titled Sound effects, below the
+- **Sound effects** (owner decisions, 2026-11-17): the **Sound effects** library button
+  right after Quick access (shell.md, Editor families › Library button: a speaker icon, the
+  label hidden at 760 px and narrower, the tooltip and name "Sound effects") opens a small popover (titled Sound effects, below the
   button; Escape or a click outside closes it, the focus back on the button) with the 22
   built-in synthesized sounds (sound-effects.md, Sounds). Import audio stays as it was: one
   click opens the file chooser. Each sound is a row: a play
@@ -425,7 +446,8 @@ to stereo with the centre and surrounds at -3 dB and no LFE`
 - `opus-empty.test.ts`: `an empty recording saves as a valid Ogg Opus of zero length`
 
 `apps/audio/tests/`: `an MP3 the decoder gives with its encoder delay and padding is
-trimmed to its length`, `the File row has File and Quick access`, `Save As lists only the
+trimmed to its length`, `the File row has File and Quick access`, `the File row holds the
+whole toolbar: Sound effects, Edit and Effects, then the icon groups`, `Save As lists only the
 formats this browser encodes`, `a selection plays as a loop`, `record adds a track`,
 `a 24-bit FLAC saves back at 24 bits`, `Save on an Ogg Vorbis file is Save As to Ogg
 Opus with a notice`, `an .opus file saves back as .opus`, `Save As offers Ogg Opus only

@@ -118,3 +118,32 @@ test('one track fills the height, the ruler seeks, Zoom to fit, and Save As MP3 
   const info = Math.floor((144 * kbps[bytes[2]! >> 4]! * 1000) / rate) + ((bytes[2]! >> 1) & 1)
   expect(kbps[bytes[info + 2]! >> 4]).toBe(128)
 })
+
+// docs/spec/audio.md, Editor: one row that folds its trailing groups into More
+test('audio: the toolbar stays one row and folds into More on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Audio', exact: true }).click()
+  const root = await audioEditor(page)
+  const row = root.locator('.gladoffice-file-row')
+  await expect(row).toHaveCount(1)
+  // nothing in the row reaches past the window, and it is one control high
+  const height = (await row.boundingBox())!.height
+  expect(height).toBeLessThan(60)
+  const overflow = await row.evaluate((el) =>
+    [...el.querySelectorAll('*')].some(
+      (child) => child.getBoundingClientRect().right > innerWidth + 0.5,
+    ),
+  )
+  expect(overflow).toBe(false)
+  const more = row.locator('.gladoffice-toolbar-more')
+  await expect(more).toBeVisible()
+  await more.click()
+  const menu = row.locator('.gladoffice-toolbar-more-wrap .gladoffice-menu')
+  await menu.getByRole('menuitem', { name: 'Zoom to fit', exact: true }).click()
+  await expect(menu).toHaveCount(0)
+  // wide again: every group is back and More goes
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(more).toBeHidden()
+  await expect(root.locator('[data-toolbar-group]:not([hidden])')).toHaveCount(5)
+})

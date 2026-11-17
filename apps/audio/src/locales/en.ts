@@ -3,6 +3,10 @@
 // key set.
 export const en = {
   toolbar: 'Audio tools',
+  // the row's menu of edit commands (docs/spec/audio.md, Editor)
+  edit: 'Edit',
+  // the toolbar's last button: the commands that do not fit a narrow window
+  more: 'More',
   cut: 'Cut',
   copy: 'Copy',
   paste: 'Paste',
