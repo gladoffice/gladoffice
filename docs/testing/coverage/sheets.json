@@ -3763,10 +3763,10 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone insertion dialogs cancel without changing the workbook",
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/ribbon-view-review.test.ts › link-open opens the Link dialog seeded with"
       ],
-      "status": "partial",
-      "note": "The E2E only checks that some dialog opens (generic role=dialog) and Ctrl/Cmd+K maps to the command; no test asserts the Link dialog kind or its seed."
+      "status": "covered"
     },
     {
       "id": "ribbon.merge",
@@ -3786,10 +3786,13 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/merge-workbooks.test.ts › suffixes like Excel and is case-insensitive"
+        "apps/sheets/tests/merge-workbooks.test.ts › suffixes like Excel and is case-insensitive",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › merge-workbooks imports all picked XLSX sheets with cached values and journals their additions",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › merge-workbooks restores the original sheets and save journal in one undo step",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › merge-workbooks cancellation leaves the existing workbook unchanged"
       ],
       "status": "partial",
-      "note": "Only the helpers (dedupeSheetName, chunkRowsFor) are tested; mergeWorkbooksIntoCurrent (picking files and appending their sheets) has no test."
+      "note": "BUG: Merge Workbooks uses separate undo entries for sheet insertion and cell writes; one undo does not restore the original workbook."
     },
     {
       "id": "ribbon.name-manager-open",
@@ -4179,10 +4182,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone tables pivots slicers and timelines remain operable"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone tables pivots slicers and timelines remain operable",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › pivot-edit opens the pivot-edit dialog seeded from the selected pivot definition",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › pivot-edit outside a pivot leaves the dialog closed and explains where to put the cursor"
       ],
-      "status": "partial",
-      "note": "The E2E only checks that a dialog opens on a pivot cell and cancels it; nothing asserts the pivot-edit kind or the seeded fields (pivotEditInitial has no unit test)."
+      "status": "covered"
     },
     {
       "id": "ribbon.pivot-open",
@@ -4198,8 +4202,11 @@
       "id": "ribbon.pivot-refresh",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "handleRefreshPivot/refreshPivotTables have no test. A test should change source data, run pivot-refresh on a pivot cell and check the recomputed pivot cells (and the error message off a pivot)."
+      "tests": [
+        "apps/sheets/tests/ribbon-data-sort.test.ts › pivot-refresh recomputes changed source values, journals the output and undoes the cells",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › pivot-refresh on a sheet without pivots reports the refusal and preserves cells"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.recommended-charts-open",
@@ -4217,16 +4224,22 @@
       "label": "appRefreshAll",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "handleRefreshAllPivots has no test. A test should change source data and check every pivot on every sheet is recomputed."
+      "tests": [
+        "apps/sheets/tests/ribbon-data-sort.test.ts › refresh-all recomputes every pivot on every sheet and journals each new total",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › refresh-all restores every pivot in one undo step"
+      ],
+      "status": "partial",
+      "note": "BUG: Refresh All uses separate undo entries for pivots; one undo leaves earlier pivots refreshed."
     },
     {
       "id": "ribbon.remove-arrows",
       "label": "appRemoveArrows",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test. A test should trace precedents, run remove-arrows and check the arrow disposables are disposed and the message (and the no-arrows message when none)."
+      "tests": [
+        "apps/sheets/tests/ribbon-view-review.test.ts › remove-arrows removes rendered trace nodes and registered components and reports an empty second removal"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.remove-duplicates-open",
@@ -4234,10 +4247,10 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › opens its exact chrome dialog without editing the workbook"
       ],
-      "status": "partial",
-      "note": "The E2E only checks that some dialog opens and cancels; no test asserts the remove-duplicates dialog kind."
+      "status": "covered"
     },
     {
       "id": "ribbon.replace",
@@ -4245,18 +4258,20 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone Find and Replace and Watch Window act on the workbook"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone Find and Replace and Watch Window act on the workbook",
+        "apps/sheets/tests/ribbon-view-review.test.ts › replace refuses a streamed workbook with actionable full-load guidance and unchanged data"
       ],
-      "status": "partial",
-      "note": "The E2E opens Replace and replaces two cells, but the streamed-workbook refusal (appReplaceNeedsFullLoad) is untested."
+      "status": "covered"
     },
     {
       "id": "ribbon.rotate",
       "label": "dlgFcOrientation",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs rotate:<deg|vertical> (sheet.command.set-text-rotation); format-cells.test.ts only checks the dialog emits rotate:vertical. A test should check the cell tr style and the saved textRotation (255 for vertical)."
+      "tests": [
+        "apps/sheets/tests/ribbon-format-text.test.ts › changes text rotation, saves OOXML and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.row-height-open",
@@ -4264,10 +4279,10 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable",
+        "apps/sheets/tests/ribbon-view-review.test.ts › row-height-open opens the row axis-size dialog with its points field"
       ],
-      "status": "partial",
-      "note": "The E2E only checks that some dialog opens and cancels; no test asserts the axis-size dialog with axis row."
+      "status": "covered"
     },
     {
       "id": "ribbon.sheet-protect",
@@ -4294,26 +4309,32 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › opens its exact chrome dialog without editing the workbook"
       ],
-      "status": "partial",
-      "note": "The E2E only checks that some dialog opens and cancels; no test asserts the sort dialog kind."
+      "status": "covered"
     },
     {
       "id": "ribbon.sort:asc",
       "label": "appSortAToZ",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs sort:asc (range.sort on column 0). A test should sort a 2+ row selection and check the row order, the one-row refusal message, and Undo."
+      "tests": [
+        "apps/sheets/tests/ribbon-data-sort.test.ts › reorders whole rows, journals the result and undoes",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › refuses a single row without editing its cells or journal"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.sort:desc",
       "label": "appSortZToA",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs sort:desc. A test should sort a 2+ row selection descending and check the row order and Undo."
+      "tests": [
+        "apps/sheets/tests/ribbon-data-sort.test.ts › reorders whole rows, journals the result and undoes",
+        "apps/sheets/tests/ribbon-data-sort.test.ts › refuses a single row without editing its cells or journal"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.sparkline:column",
@@ -4321,10 +4342,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "apps/sheets/tests/xlsx-sparkline.test.ts › creates extLst, the x14 ext, and a full group"
+        "apps/sheets/tests/xlsx-sparkline.test.ts › creates extLst, the x14 ext, and a full group",
+        "apps/sheets/tests/ribbon-view-review.test.ts › journals row sources to the right of the selection and restores Undo and Redo",
+        "apps/sheets/tests/ribbon-view-review.test.ts › without journaling an insertion"
       ],
-      "status": "partial",
-      "note": "Only the xlsx sparkline writer is tested; no test runs sparkline:column (journal entry for the cells right of the selection, Undo/Redo, the needs-file/needs-columns/no-space messages)."
+      "status": "covered"
     },
     {
       "id": "ribbon.sparkline:line",
@@ -4332,10 +4354,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "apps/sheets/tests/xlsx-sparkline.test.ts › creates extLst, the x14 ext, and a full group"
+        "apps/sheets/tests/xlsx-sparkline.test.ts › creates extLst, the x14 ext, and a full group",
+        "apps/sheets/tests/ribbon-view-review.test.ts › journals row sources to the right of the selection and restores Undo and Redo",
+        "apps/sheets/tests/ribbon-view-review.test.ts › without journaling an insertion"
       ],
-      "status": "partial",
-      "note": "Only the xlsx sparkline writer is tested; no test runs sparkline:line (journal entry for the cells right of the selection, Undo/Redo, the needs-file/needs-columns/no-space messages)."
+      "status": "covered"
     },
     {
       "id": "ribbon.sparkline:stacked",
@@ -4343,10 +4366,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "apps/sheets/tests/xlsx-sparkline.test.ts › writes stacked groups with their type"
+        "apps/sheets/tests/xlsx-sparkline.test.ts › writes stacked groups with their type",
+        "apps/sheets/tests/ribbon-view-review.test.ts › journals row sources to the right of the selection and restores Undo and Redo",
+        "apps/sheets/tests/ribbon-view-review.test.ts › without journaling an insertion"
       ],
-      "status": "partial",
-      "note": "Only the xlsx sparkline writer is tested; no test runs sparkline:stacked (journal entry for the cells right of the selection, Undo/Redo, the needs-file/needs-columns/no-space messages)."
+      "status": "covered"
     },
     {
       "id": "ribbon.strike",
@@ -4354,10 +4378,13 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/ribbon-format-text.test.ts › enables the font line, saves it and undoes once",
+        "apps/sheets/tests/ribbon-format-text.test.ts › toggles selected cells, saves the font and restores both history steps",
+        "apps/sheets/tests/ribbon-style-keeps-formulas.test.ts › turning %s off keeps %s",
+        "apps/sheets/tests/ribbon-format-text.test.ts › $command toggles selected cells, saves the font and restores both history steps"
       ],
-      "status": "partial",
-      "note": "Only the Ctrl+5 key mapping is tested; no test runs strike and checks the st style toggles on and off and saves."
+      "status": "covered"
     },
     {
       "id": "ribbon.subtotal-open",
@@ -4426,17 +4453,19 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "apps/sheets/tests/cross-highlight.test.ts › repaints without allocating per-selection float DOM resources",
-        "apps/sheets/tests/cross-highlight.test.ts › reads the stored flag"
+        "apps/sheets/tests/cross-highlight.test.ts › reads the stored flag",
+        "apps/sheets/tests/ribbon-view-review.test.ts › toggle-cross-highlight changes the view state, stored preference and status in both directions"
       ],
-      "status": "partial",
-      "note": "The highlight itself and reading the stored preference are tested; the toggle (ribbonDispatch flips the state, storeCrossHighlightPreference, message) is not."
+      "status": "covered"
     },
     {
       "id": "ribbon.toggle-formula-bar",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "No test. A test should run toggle-formula-bar and check #univer-container gets/loses formula-bar-hidden and the shown/hidden message."
+      "tests": [
+        "apps/sheets/tests/ribbon-view-review.test.ts › toggle-formula-bar hides and shows the actual grid container and updates view state"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.toggle-gridlines",
@@ -4454,20 +4483,21 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/headings-toggle.test.ts › hides and re-shows without drifting the grid"
+        "apps/sheets/tests/headings-toggle.test.ts › hides and re-shows without drifting the grid",
+        "apps/sheets/tests/ribbon-view-review.test.ts › toggle-headings updates both header flags and saves the sheetView flag in both directions"
       ],
-      "status": "partial",
-      "note": "The test checks the header config and viewport offsets; the journalled showHeadings page setup and the saved sheetView flag are untested."
+      "status": "covered"
     },
     {
       "id": "ribbon.toggle-page-break-preview",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/page-break-preview.test.ts › places automatic boundaries where the next row would overflow"
+        "apps/sheets/tests/page-break-preview.test.ts › places automatic boundaries where the next row would overflow",
+        "apps/sheets/tests/ribbon-view-review.test.ts › toggle-page-break-preview draws manual boundaries and removes every overlay when switched off",
+        "apps/sheets/tests/ribbon-view-review.test.ts › and leaves the preview off"
       ],
-      "status": "partial",
-      "note": "Only the boundary computation is tested; the toggle in app/page-break-preview.ts (turning the overlay on and off, the ribbon state) has no test."
+      "status": "covered"
     },
     {
       "id": "ribbon.toggle-show-formulas",
@@ -4487,10 +4517,11 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "apps/sheets/tests/trace-arrows.test.ts › finds same-sheet dependents, including range hits",
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/ribbon-view-review.test.ts › trace-dependents draws dependent arrows and reports off-sheet and loaded-region limits",
+        "apps/sheets/tests/ribbon-view-review.test.ts › trace-dependents with no dependents reports the empty result without drawing"
       ],
-      "status": "partial",
-      "note": "collectDependents and the key mapping are tested; no test runs the command (arrows installed, counts and off-sheet/loaded-region messages)."
+      "status": "covered"
     },
     {
       "id": "ribbon.trace-precedents",
@@ -4499,26 +4530,38 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "apps/sheets/tests/trace-arrows.test.ts › collects same-sheet cell and range references",
-        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd"
+        "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
+        "apps/sheets/tests/ribbon-view-review.test.ts › trace-precedents renders reference boxes and arrows at the referenced cell centers",
+        "apps/sheets/tests/ribbon-view-review.test.ts › explains why no arrows can be drawn",
+        "apps/sheets/tests/ribbon-view-review.test.ts › trace-precedents reports off-sheet references while drawing the same-sheet arrow"
       ],
-      "status": "partial",
-      "note": "collectPrecedents and the key mapping are tested; no test runs the command (arrows installed, no-formula/no-refs messages)."
+      "status": "covered"
     },
     {
       "id": "ribbon.underline",
       "label": "appUnderline",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs underline. A test should toggle it on and off on a selection and check the ul style and the saved <u/>."
+      "tests": [
+        "apps/sheets/tests/ribbon-format-text.test.ts › enables the font line, saves it and undoes once",
+        "apps/sheets/tests/ribbon-format-text.test.ts › toggles selected cells, saves the font and restores both history steps",
+        "apps/sheets/tests/ribbon-style-keeps-formulas.test.ts › turning %s off keeps %s",
+        "apps/sheets/tests/ribbon-format-text.test.ts › $command toggles selected cells, saves the font and restores both history steps"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.underline:double",
       "label": "appDoubleUnderline",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs underline:double (edit-journal.test.ts only maps the style). A test should check ul {s:1,t:10}, that a second press removes it, and the saved <u val=\"double\"/>."
+      "tests": [
+        "apps/sheets/tests/ribbon-format-text.test.ts › underline:double toggles values, saves double underline and undoes each press",
+        "apps/sheets/tests/ribbon-format-text.test.ts › toggles selected cells, saves the font and restores both history steps",
+        "apps/sheets/tests/ribbon-style-keeps-formulas.test.ts › styles the selection and keeps formulas and values",
+        "apps/sheets/tests/ribbon-format-text.test.ts › $command toggles selected cells, saves the font and restores both history steps"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.unfreeze",
@@ -4545,24 +4588,30 @@
       "label": "appBottomAlign",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs valign:bottom (format-cells.test.ts only checks the dialog emits valign:top). A test should check the vt style and the saved vertical alignment."
+      "tests": [
+        "apps/sheets/tests/ribbon-format-text.test.ts › aligns the selection, saves vertical alignment and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.valign:middle",
       "label": "appMiddleAlign",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs valign:middle (format-cells.test.ts only checks the dialog emits valign:top). A test should check the vt style and the saved vertical alignment."
+      "tests": [
+        "apps/sheets/tests/ribbon-format-text.test.ts › aligns the selection, saves vertical alignment and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.valign:top",
       "label": "appTopAlign",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs valign:top (format-cells.test.ts only checks the dialog emits valign:top). A test should check the vt style and the saved vertical alignment."
+      "tests": [
+        "apps/sheets/tests/ribbon-format-text.test.ts › aligns the selection, saves vertical alignment and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.watch-window",
@@ -4600,8 +4649,10 @@
       "label": "dlgFcWrapText",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "No test runs wrap (format-cells.test.ts only checks the dialog emits wrap:on). A test should toggle wrap and check the tb style and the saved wrapText."
+      "tests": [
+        "apps/sheets/tests/ribbon-format-text.test.ts › wrap toggles selected cells, saves wrapText and restores both history steps"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.zoom",
@@ -4609,10 +4660,10 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "apps/sheets/tests/chrome-a11y.test.ts › Sheets status bar zoom group reads zoom out, slider, zoom in, percentage and no fits",
-        "apps/sheets/tests/zoom-range.test.ts › clamps to Excel's 10-400"
+        "apps/sheets/tests/zoom-range.test.ts › clamps to Excel's 10-400",
+        "apps/sheets/tests/ribbon-view-review.test.ts › updates the sheet zoom ratio and scene scale"
       ],
-      "status": "partial",
-      "note": "The zoom:<percent> command string and clampZoomPercent are tested; no test runs zoom:<n> and checks the sheet zoom ratio."
+      "status": "covered"
     },
     {
       "id": "ribbon.zoom-open",
@@ -4640,10 +4691,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/zoom-to-selection.test.ts › scrolls only after the zoom command resolves"
+        "apps/sheets/tests/zoom-to-selection.test.ts › scrolls only after the zoom command resolves",
+        "apps/sheets/tests/ribbon-view-review.test.ts › zoom-to-selection fits a selection away from A1 using its width and height",
+        "apps/sheets/tests/ribbon-view-review.test.ts › zoom-to-selection asks for a selected cell without changing zoom when selection is absent"
       ],
-      "status": "partial",
-      "note": "The test checks only the order of the zoom and scroll commands, not the computed zoom ratio or the select-a-cell refusal."
+      "status": "covered"
     },
     {
       "id": "shortcut.FORMAT_CELLS",
@@ -5038,10 +5090,10 @@
       "surface": "toolbar",
       "defined": "apps/sheets/src/chrome/RibbonItem.svelte",
       "tests": [
-        "apps/sheets/tests/format-actions-parity.test.ts › persists %s edges with %s and %s lines without replacing formulas"
+        "apps/sheets/tests/format-actions-parity.test.ts › persists %s edges with %s and %s lines without replacing formulas",
+        "apps/sheets/tests/ribbon-format-text.test.ts › border-color widget supplies the next Borders choice, saves colored edges and undoes"
       ],
-      "status": "partial",
-      "note": "Border colours are tested by passing border:<side>:<colour> directly; no test checks that a colour picked in the widget (chrome.colors.border) reaches the next Borders command."
+      "status": "covered"
     },
     {
       "id": "widget.fill-color",
@@ -5092,18 +5144,20 @@
       "surface": "toolbar",
       "defined": "apps/sheets/src/chrome/RibbonItem.svelte",
       "tests": [
-        "apps/sheets/tests/ribbon-commands.test.ts › passes patterns containing colons through unclipped"
+        "apps/sheets/tests/ribbon-commands.test.ts › passes patterns containing colons through unclipped",
+        "apps/sheets/tests/ribbon-format-text.test.ts › number-format widget picks"
       ],
-      "status": "partial",
-      "note": "format:<pattern> is tested to set the number format; the widget's category-to-pattern pick (numberFormatCategories) and the saved numFmt are not checked."
+      "status": "covered"
     },
     {
       "id": "widget.shapes",
       "label": "appShapes",
       "surface": "toolbar",
       "defined": "apps/sheets/src/chrome/RibbonItem.svelte",
-      "status": "missing",
-      "note": "No test picks a shape (insert-shape:<prst> -> startShapeDraw); shape-draw-anchor.test.ts only covers the anchor maths. A test should pick a preset, draw/click on the grid and check the inserted shape and its saved drawing."
+      "tests": [
+        "apps/sheets/tests/ribbon-view-review.test.ts › shapes gallery inserts the picked rectangle on"
+      ],
+      "status": "covered"
     },
     {
       "id": "univer.grid-context-menu",
