@@ -15,6 +15,7 @@ import {
 import { fileFormulas } from './formulas'
 import { repairPackageParts, type Kind } from './package'
 import { parse, serialize, type El } from './xml'
+import { decompressionStream, streamBytes } from '@gladoffice/zip-gate'
 import {
   browserConvertPicture,
   convertPictures,
@@ -140,10 +141,43 @@ export function officeKind(name: string): Kind | null {
   return null
 }
 
+/** Inflates a raw DEFLATE stream to the `size` bytes its zip entry declares. */
+export type Inflate = (raw: Uint8Array, size: number) => Promise<Uint8Array>
+
 /** What `repairPackage` may use beyond the package itself. */
 export interface RepairOptions {
   /** decodes WebP and AVIF pictures (pictures.ts); default the browser's, null for none */
   convertPicture?: ConvertPicture | null
+  /**
+   * inflates the large XML parts: default the platform's own zlib (`DecompressionStream`,
+   * several times fflate's speed in a browser on a 190 MiB worksheet), null for fflate
+   */
+  inflate?: Inflate | null
+}
+
+/** XML parts from this size are inflated by `RepairOptions.inflate`. */
+const NATIVE_INFLATE_BYTES = 1024 * 1024
+
+/** The platform's zlib through `DecompressionStream`, or null where there is none. */
+function nativeInflate(): Inflate | null {
+  if (typeof DecompressionStream !== 'function') return null
+  return async (raw, size) => {
+    const out = new Uint8Array(size)
+    let at = 0
+    const reader = streamBytes(raw).pipeThrough(decompressionStream('deflate-raw')).getReader()
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (at + value.length > size) {
+        await reader.cancel()
+        throw new Error('zip entry inflates past its declared size')
+      }
+      out.set(value, at)
+      at += value.length
+    }
+    if (at !== size) throw new Error('zip entry inflates short of its declared size')
+    return out
+  }
 }
 
 /**
@@ -160,13 +194,24 @@ export async function repairPackage(
   const { unzipSync, zipSync } = await import('fflate')
   let xml: Record<string, Uint8Array>
   const names: string[] = []
+  const inflate = options.inflate === undefined ? nativeInflate() : options.inflate
+  const directory = inflate ? zipDirectory(bytes) : new Map<string, Entry>()
+  const large: Entry[] = []
   try {
     xml = unzipSync(bytes, {
       filter: (f) => {
         names.push(f.name)
-        return /\.(xml|rels)$/i.test(f.name)
+        if (!/\.(xml|rels)$/i.test(f.name)) return false
+        const entry = directory.get(f.name)
+        if (f.originalSize < NATIVE_INFLATE_BYTES || entry?.size !== f.originalSize) return true
+        large.push(entry)
+        return false
       },
     })
+    for (const entry of large)
+      xml[entry.name] = await inflate!(entry.data, entry.size).catch(
+        () => unzipSync(bytes, { filter: (f) => f.name === entry.name })[entry.name]!,
+      )
   } catch {
     return bytes
   }
@@ -200,14 +245,31 @@ export async function repairPackage(
 /**
  * Each entry's modification time from the zip's central directory, so a rebuilt package
  * keeps them instead of taking the clock (two saves of the same content give the same
- * bytes). Names are decoded as fflate decodes them; a zip this cannot read gives none.
+ * bytes).
  */
 function entryTimes(bytes: Uint8Array): Map<string, Date> {
-  const times = new Map<string, Date>()
+  return new Map([...zipDirectory(bytes)].map(([name, entry]) => [name, entry.time]))
+}
+
+interface Entry {
+  name: string
+  time: Date
+  /** the stored data of a DEFLATE entry with plain 32-bit sizes, else empty */
+  data: Uint8Array
+  /** its declared inflated size, -1 when `data` is empty */
+  size: number
+}
+
+/**
+ * The zip's central directory by name (the first entry of a name). Names are decoded as
+ * fflate decodes them; a zip this cannot read gives none.
+ */
+function zipDirectory(bytes: Uint8Array): Map<string, Entry> {
+  const found = new Map<string, Entry>()
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   let end = bytes.length - 22
   while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--
-  if (end < 0) return times
+  if (end < 0) return found
   const count = view.getUint16(end + 10, true)
   let at = view.getUint32(end + 16, true)
   const utf8 = new TextDecoder()
@@ -229,8 +291,27 @@ function entryTimes(bytes: Uint8Array): Map<string, Date> {
       (time >> 5) & 63,
       (time & 31) * 2,
     )
-    if (!times.has(name)) times.set(name, when)
+    const method = view.getUint16(at + 10, true)
+    const stored = view.getUint32(at + 20, true)
+    const size = view.getUint32(at + 24, true)
+    const local = view.getUint32(at + 42, true)
+    let data: Uint8Array = new Uint8Array(0)
+    // an encrypted or zip64 entry, or one whose local header is not where it says, is
+    // left to fflate
+    if (
+      method === 8 &&
+      !(flags & 1) &&
+      stored !== 0xffffffff &&
+      size !== 0xffffffff &&
+      local + 30 <= bytes.length &&
+      view.getUint32(local, true) === 0x04034b50
+    ) {
+      const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true)
+      if (start + stored <= bytes.length) data = bytes.subarray(start, start + stored)
+    }
+    if (!found.has(name))
+      found.set(name, { name, time: when, data, size: data.length ? size : -1 })
     at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true)
   }
-  return times
+  return found
 }

@@ -287,6 +287,35 @@ edit`. The styled fixtures
       time is the engine's (open, save, reopen in the worker). Guard (unit, `packages/ooxml-repair/tests/large-sheet.test.ts`):
       `rows of plain values never reach the XML parser`.
 
+      One pass per journal (2026-11-17). Chromium profile of the spec on a production
+      build (quiet machine, 35.7 s in all): opening 7.2 s (the engine's openCsv 3 s, the
+      page 3.7 s, about 0.4 s of it Univer's table filter asked once per row), the save
+      12 s (the engine's streamed row read 5 s and archive write 2 s, then on the page
+      the repair 3.5 s, 2.5 s of it fflate unzipping the 190 MiB worksheet, and 2 s of
+      browser storage), reopening 15 s (the engine's open 4 s and worksheet index 8 s,
+      the page 4 s). Under load a second cost appears: the spec's Save As comes more
+      than 1.2 s after the edit, so the recovery copy's background capture of the same
+      edit is already running, and the Save waited for it and then ran the whole pass
+      again (two row reads of 6-27 s each at load 20-37 on the dev server). Now:
+      - The bridge keeps the last archive a save request wrote, by its request (as
+        JSON) and the session bytes it started from, and the last capture's repair, by
+        the bytes the capture handed out: the same journal against the same bytes is
+        the same archive, so a Save right after the recovery capture of the same edits
+        takes its bytes and its repair, and any edit (a new request) plans and writes
+        again. A split save's first phase is never reused. The formula-result pass
+        still runs on the reused bytes for a user save. Acceptance
+        (`web-bridge.test.ts`): `a Save right after the recovery capture of the same
+        edits writes and repairs once`, `an edit after the recovery capture is written
+        again`.
+      - The repair inflates the large worksheet with the browser's own zlib
+        (architecture.md, Office compatibility on save).
+      - Removing the saved tab's recovery copy compares its bytes in a plain loop
+        (`equalFileContent`, platform): a callback per byte took 0.5 s for the 24 MB
+        workbook. Acceptance (`packages/platform/tests/platform.test.ts`): `a recovery
+        copy equals a file of the same bytes, whatever its time`.
+      What remains is the engine's (row read, archive write, open and index) and the
+      grid's layout; the budget is unchanged.
+
       Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
       `browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns`,
