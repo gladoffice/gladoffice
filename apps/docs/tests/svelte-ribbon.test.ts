@@ -681,14 +681,13 @@ it.each(['Picture tab', 'picture right-click'] as const)(
     if (entry === 'Picture tab') view.button('ribbonRemoveBg').click()
     else {
       const host = document.body.appendChild(document.createElement('div'))
-      let menu: ReturnType<typeof mount>
       let closed = false
       const dispose = async () => {
         if (closed) return
         closed = true
         await unmount(menu)
       }
-      menu = flushSync(() =>
+      const menu = flushSync(() =>
         mount(ContextMenu, {
           target: host,
           props: {

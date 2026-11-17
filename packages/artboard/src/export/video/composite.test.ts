@@ -7,7 +7,7 @@ import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '..
 import { createDocument, createPage, createShape } from '../../utils/factory'
 import { keyframesParam, type Keyframe } from '../../animation/effects/keyframes'
 import { drawFrame, type Ctx2D, type DrawnPage } from './draw'
-import { pageTexts, planVideo } from './plan'
+import { planVideo } from './plan'
 import { clipOf, type DrawOp, type PageMeta } from './scene'
 import { NATIVE_FIELDS, splitLayers } from './split'
 import { sampleAt } from './scene'

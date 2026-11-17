@@ -590,7 +590,7 @@ describe('music editor interaction fixes', () => {
     })
     const doc = score()
     doc.sections[0]!.bars[0]!.chords = [{ beat: 1, symbol: 'C' }]
-    const { host, key, dismiss } = await open(doc)
+    const { host, dismiss } = await open(doc)
     const style = host.appendChild(document.createElement('style'))
     style.textContent = musicCss
     host.querySelector('.music-chord')!.dispatchEvent(

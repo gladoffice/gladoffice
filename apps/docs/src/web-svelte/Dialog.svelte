@@ -22,7 +22,7 @@
      inside, the page behind is inert, Escape closes it and neither reaches the editor's
      shortcuts. A control the dialog focused itself keeps the focus; otherwise its first
      control takes it. A press on the backdrop closes it. -->
-<!-- svelte-ignore a11y_no_redundant_roles, a11y_no_noninteractive_element_interactions -->
+<!-- svelte-ignore a11y_no_redundant_roles -->
 <dialog
   class={`modal ${className}`}
   use:modal={{ onClose: () => onClose(), returnFocus }}

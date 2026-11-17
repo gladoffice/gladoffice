@@ -74,7 +74,7 @@ export function findContacts(text, { idCue = false } = {}) {
       raw = raw.slice(1)
       start += 1
     }
-    raw = raw.replace(/[\s.\-]+$/, '')
+    raw = raw.replace(/[\s.-]+$/, '')
     const end = start + raw.length
     if (taken.some(([a, b]) => start < b && end > a)) continue
     const digits = raw.replace(/\D/g, '')

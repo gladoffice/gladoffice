@@ -152,7 +152,7 @@ function decimalMark(digits: string): Decimal {
   if (new Set(marks).size === 2) return last
   if (marks.length > 1) return undefined
   const after = digits.length - digits.indexOf(last) - 1
-  return after !== 3 || /[   '’]/.test(digits) || /^0[.,]/.test(digits) ? last : undefined
+  return after !== 3 || /[ \u00a0\u202f'’]/.test(digits) || /^0[.,]/.test(digits) ? last : undefined
 }
 
 /** The decimal mark a text shows unambiguously most often ("11,3" → comma). */
@@ -167,7 +167,7 @@ function decimalOf(text: string): Decimal {
 
 /** The readings of a number's digits; a lone mark before three digits follows the text's convention. */
 function readings(digits: string, decimal: Decimal): number[] {
-  const plain = digits.replace(/[   '’]/g, '')
+  const plain = digits.replace(/[ \u00a0\u202f'’]/g, '')
   const as = (mark: Decimal) => {
     const other = mark === ',' ? '.' : ','
     return +plain.split(other).join('').replace(',', '.')
