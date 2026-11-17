@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import type {
-  EditorCapture,
-  EditorContext,
-  EditorSaveOptions,
-  OfficeFile,
+import {
+  EditorNotReadyError,
+  type EditorCapture,
+  type EditorContext,
+  type EditorSaveOptions,
+  type OfficeFile,
 } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadValueFonts } from './lazy-fonts'
@@ -693,7 +694,9 @@ export async function createSheetsBridge(
             if (options?.agent) await delimited.fullLoad?.()
             const request = await delimited.request(target)
             if (typeof request === 'string') throw new Error(request)
-            if (!request) throw new Error(t('appSaveFailed'))
+            // no sheet yet (the controller or Univer still starting): not ready, so a
+            // batch's hidden host asks again (spreadsheet.md, Sheets output)
+            if (!request) throw new EditorNotReadyError('The workbook is still opening.')
             return {
               ...current.file,
               name: options?.format
