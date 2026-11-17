@@ -121,7 +121,7 @@
     },
     "apps/desktop": {
       "name": "@gladoffice/desktop",
-      "version": "0.1.0",
+      "version": "1.0.0-alpha.1",
       "devDependencies": {
         "@tauri-apps/cli": "^2.9.0",
       },
@@ -348,7 +348,9 @@
         "@types/react-dom": "^19.2.3",
         "@univerjs/sheets-conditional-formatting": "^0.25.1",
         "@univerjs/sheets-data-validation": "^0.25.1",
+        "@univerjs/sheets-drawing-ui": "^0.25.1",
         "@univerjs/sheets-numfmt": "^0.25.1",
+        "@univerjs/sheets-sort": "^0.25.1",
         "jsdom": "^28.1.0",
         "svelte-check": "^4.7.6",
         "tsx": "^4.21.0",
@@ -930,7 +932,7 @@
       "name": "@gladoffice/ooxml-repair",
       "version": "0.1.0",
       "dependencies": {
-        "@gladoffice/zip-gate": "workspace:*",
+        "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
       "devDependencies": {
