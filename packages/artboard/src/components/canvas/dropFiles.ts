@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// The canvas's dropped files: which are pictures, and a picture or Lottie file imported
-// with the could-not-import toast (CanvasViewport's drop handler).
+// The canvas's drops: the element a panel item makes, which dropped files are pictures,
+// and a picture or Lottie file imported with the could-not-import toast (CanvasViewport's
+// drop handler).
 import { importImageFile, importLottieFile } from '../../export/images'
 import { isSvgFile } from '../../media/artwork'
 import { t } from '../../i18n'
+import type { CanvasElement, TextElement } from '../../types'
+import { createImage, createShape, createText } from '../../utils/factory'
 import { errorToast, toast } from '../overlays.svelte'
 
 /** a picture file: an image type, or an SVG known by its name */
@@ -34,4 +37,28 @@ export const lottieOf = async (file: File) => {
     errorToast(t('Could not import {name}', { name: file.name }), error)
     return false
   }
+}
+
+/** what a panel item dragged onto the canvas carries (`dragPayload`, ../panels/dragData) */
+export type PanelItem =
+  | { kind: 'shape'; shapeId: string }
+  | { kind: 'text'; props?: Partial<TextElement> }
+  | { kind: 'image'; src: string; aspect: number }
+
+/** the new element a panel item makes, centred near the drop point; null for another kind */
+export function panelItemElement(
+  data: PanelItem,
+  point: { x: number; y: number },
+): CanvasElement | null {
+  if (data.kind === 'shape')
+    return createShape({ shapeId: data.shapeId, x: point.x - 100, y: point.y - 100 })
+  if (data.kind === 'text') return createText({ ...data.props, x: point.x - 150, y: point.y - 20 })
+  if (data.kind === 'image')
+    return createImage({
+      src: data.src,
+      naturalAspect: data.aspect,
+      x: point.x - 200,
+      y: point.y - 150,
+    })
+  return null
 }
