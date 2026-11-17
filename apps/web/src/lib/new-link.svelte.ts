@@ -10,6 +10,7 @@ import {
   messageForError,
   readHashRoute,
   SCENE_LIST,
+  SOUND_EFFECTS,
   templateRoute,
   tileKind,
 } from '../file-kind'
@@ -56,6 +57,14 @@ export function openSceneList(): void {
  */
 export function openImageLibrary(): void {
   createTab('image', undefined, undefined, true, IMAGE_LIBRARY)
+}
+
+/**
+ * A new Audio tab with its Sound effects list open (docs/spec/audio.md, Sound effects): Home's
+ * Audio card count and its new link.
+ */
+export function openSoundEffects(): void {
+  createTab('audio', undefined, undefined, true, SOUND_EFFECTS)
 }
 
 /**
@@ -144,6 +153,10 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
   if (target.library) {
     activate('home', false)
     return openImageLibrary()
+  }
+  if (target.sounds) {
+    activate('home', false)
+    return openSoundEffects()
   }
   if (target.assets) {
     activate('home', false)

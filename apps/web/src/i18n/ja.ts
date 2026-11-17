@@ -662,4 +662,7 @@ export default {
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '画像{n}件',
   openImageLibrary: '画像ライブラリを開く',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '効果音{n}件',
+  openSoundEffects: '効果音を開く',
 } satisfies ShellStrings

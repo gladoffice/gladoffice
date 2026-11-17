@@ -207,7 +207,13 @@ on import.
   named after the sound. One undo step; the inserted clip is selected and from then on is
   sound like any other (cut, gain, fades…). The popover's code and the sound names load
   when it first opens; the synthesizer (`@gladoffice/music-core/sfx`) when a sound is
-  first previewed or inserted. Acceptance (`apps/audio/tests/editor.test.ts`): `Sound
+  first previewed or inserted. **From Home** (owner, 2026-11-17): Home's Audio card counts
+  these sounds ("22 sound effects", the length of the same list) and links to
+  `#/new/audio?sounds`, a new Audio tab whose Sound effects popover is already open (the
+  shell's tab template `sounds`; shell.md, Library count buttons and New links); a sound
+  chosen there goes into that new tab's first track as above, Escape closes the popover and
+  leaves the empty tab. Acceptance (`apps/audio/tests/editor.test.ts`): `a new Audio tab
+  with the sound effects template opens with the Sound effects list`; `Sound
   effects lists the built-in sounds with their lengths; Import audio still opens the file
   chooser`, `a sound
   effect goes in at the cursor as one undo step and is selected`, `the sound names come

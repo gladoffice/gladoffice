@@ -648,6 +648,9 @@ export const en = {
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} images',
   openImageLibrary: 'Open the image library',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '{n} sound effects',
+  openSoundEffects: 'Open the sound effects',
 }
 
 export type ShellKey = keyof typeof en

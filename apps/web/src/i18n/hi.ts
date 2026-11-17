@@ -655,4 +655,7 @@ export default {
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} इमेज',
   openImageLibrary: 'इमेज लाइब्रेरी खोलें',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '{n} ध्वनि प्रभाव',
+  openSoundEffects: 'ध्वनि प्रभाव खोलें',
 } satisfies ShellStrings

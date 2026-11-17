@@ -2,7 +2,14 @@
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
 import { listHomeCategories, readHashRoute, SCENE_LIST_ROUTE, viewerKinds } from '../src/file-kind'
-import { IMAGE_LIBRARY_ROUTE, musicPieceRoute, newCardRoute, newRoute, SVG_ASSETS_ROUTE } from '../src/new-links'
+import {
+  IMAGE_LIBRARY_ROUTE,
+  musicPieceRoute,
+  newCardRoute,
+  newRoute,
+  SOUND_EFFECTS_ROUTE,
+  SVG_ASSETS_ROUTE,
+} from '../src/new-links'
 
 // with 3D on: every link (scene3d.md, Feature switch)
 const route = (hash: string, with3d = true) => newRoute(readHashRoute(hash), with3d)
@@ -139,6 +146,15 @@ it('the library new link makes an Image tab with the library template', () => {
   // only the Image editor takes it
   expect(route('#/new/doc?library')).toEqual({ target: { category: 'docs' } })
   expect(route('#/new/image')).toEqual({ target: { category: 'image' } })
+})
+
+it('the sounds new link makes an Audio tab with the sound effects template', () => {
+  expect(SOUND_EFFECTS_ROUTE).toBe('#/new/audio?sounds')
+  expect(route(SOUND_EFFECTS_ROUTE)).toEqual({ target: { category: 'audio', sounds: true } })
+  expect(route('#/new/wav?sounds=1')).toEqual({ target: { category: 'audio', sounds: true } })
+  // only the Audio editor takes it
+  expect(route('#/new/doc?sounds')).toEqual({ target: { category: 'docs' } })
+  expect(route('#/new/audio')).toEqual({ target: { category: 'audio' } })
 })
 
 it('with 3D off its links fall back like an unknown type (scene3d.md, Feature switch)', () => {

@@ -430,6 +430,7 @@
         "@gladoffice/image-editor": "*",
         "@gladoffice/model-library": "*",
         "@gladoffice/music": "*",
+        "@gladoffice/music-core": "*",
         "@gladoffice/music-library": "*",
         "@gladoffice/office-convert": "*",
         "@gladoffice/pdf": "*",
