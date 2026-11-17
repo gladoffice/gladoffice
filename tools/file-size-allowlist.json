@@ -17,7 +17,7 @@
   "e2e/styles-site/styles-site.spec.ts": 2225,
   "packages/agent-core/tests/loop.test.ts": 2246,
   "packages/artboard/src/agent/critic.ts": 2160,
-  "packages/artboard/src/agent/design-ops.ts": 1407,
+  "packages/artboard/src/agent/design-ops.ts": 1274,
   "packages/artboard/src/agent/surface.ts": 1602,
   "packages/artboard/src/animation/catalogue.ts": 1550,
   "packages/artboard/src/animation/choreograph.ts": 1986,

@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: Apache-2.0
+import { effectsOf } from '../animation/effects'
+import { isNumberInput, isResult } from '../calc/model'
+import { isSlot, slotSummary } from '../media/slot'
+import { soundSummary } from '../sound/sounds'
+import type {
+  BackgroundImage,
+  CanvasElement,
+  ElementAnimation,
+  Fill,
+  Shadow,
+  TextCalc,
+  TextParagraph,
+} from '../types'
+import { NEUTRAL_FILTERS } from '../types'
+import { cellBoxes } from '../utils/table'
+
+/**
+ * One element as `design read` shows it (design-ops.ts, describeDesign): its box, its
+ * own fields by type, pictures and sounds summarized (never their bytes).
+ */
+export interface ElementSummary {
+  id: string
+  type: CanvasElement['type']
+  name?: string
+  /** its template role (title, subtitle, body, …) */
+  role?: string
+  x: number
+  y: number
+  width: number
+  height: number
+  rotation?: number
+  opacity?: number
+  locked?: boolean
+  hidden?: boolean
+  text?: string
+  paragraphs?: TextParagraph[]
+  font?: string
+  color?: string
+  fill?: Fill
+  stroke?: string
+  shape?: string
+  src?: string
+  /** a picture's filters that change it */
+  filters?: Record<string, number>
+  link?: unknown
+  animations?: (Omit<ElementAnimation, 'sound'> & { sound?: ReturnType<typeof soundSummary> })[]
+  shadow?: Shadow
+  glow?: unknown
+  softEdge?: number
+  reflection?: unknown
+  pictureFill?: string
+  table?: { rows: number; cols: number; style?: string; cells: string[][] }
+  chart?: unknown
+  /** a 3D model's orbit camera */
+  camera?: unknown
+  /** a number input (docs/spec/ai.md, Interactive elements): its name, label and value */
+  input?: { name: string; label: string; value: string; step: number; min?: number; max?: number }
+  /** a calculated result's formula and format; its `text` is the value over the defaults */
+  calc?: TextCalc
+  children?: ElementSummary[]
+}
+
+function round(n: number): number {
+  return Math.round(n * 100) / 100
+}
+
+/** An image source an agent can read: data URLs are summarized, not echoed. */
+function srcSummary(src: string): string {
+  if (!src) return '(placeholder)'
+  const data = /^data:([^;,]+)[^,]*,/.exec(src)
+  if (data)
+    return `${data[1]} data URL (${Math.round(((src.length - data[0].length) * 0.75) / 1024)} KB)`
+  return src
+}
+
+export const pictureSummary = (p: BackgroundImage) =>
+  `${srcSummary(p.src)}, ${p.mode}${p.transparency ? `, ${Math.round(p.transparency * 100)}% transparent` : ''}`
+
+/** a table cell's text as design read shows it (bounded) */
+const cellSummary = (text: string) => (text.length > 200 ? `${text.slice(0, 200)}…` : text)
+
+export function summarize(el: CanvasElement): ElementSummary {
+  const out: ElementSummary = {
+    id: el.id,
+    type: el.type,
+    ...(el.name ? { name: el.name } : {}),
+    ...(el.role ? { role: el.role } : {}),
+    x: round(el.x),
+    y: round(el.y),
+    width: round(el.width),
+    height: round(el.height),
+    ...(el.rotation ? { rotation: round(el.rotation) } : {}),
+    ...(el.opacity !== 1 ? { opacity: el.opacity } : {}),
+    ...(el.locked ? { locked: true } : {}),
+    ...(el.hidden ? { hidden: true } : {}),
+    ...(el.link ? { link: el.link } : {}),
+    // a sound shows as its id, an imported one by its name (never its bytes)
+    ...(effectsOf(el).length
+      ? {
+          animations: effectsOf(el).map((a) =>
+            a.sound ? { ...a, sound: soundSummary(a.sound) } : a,
+          ),
+        }
+      : {}),
+  }
+  const fx = el as Partial<Record<'shadow' | 'glow' | 'softEdge' | 'reflection', never>>
+  for (const key of ['shadow', 'glow', 'softEdge', 'reflection'] as const)
+    if (fx[key] !== undefined) out[key] = fx[key]
+  switch (el.type) {
+    case 'text':
+      out.text = el.text
+      if (el.paragraphs) out.paragraphs = el.paragraphs
+      out.font = `${el.fontFamily} ${el.fontSize}px ${el.fontWeight}${el.italic ? ' italic' : ''}`
+      out.color = el.color
+      if (isResult(el)) out.calc = el.calc
+      break
+    case 'form':
+      if (isNumberInput(el)) {
+        const { fieldName: name, label, value, step, min, max } = el
+        out.input = {
+          name,
+          label,
+          value,
+          step,
+          ...(min !== undefined ? { min } : {}),
+          ...(max !== undefined ? { max } : {}),
+        }
+      }
+      break
+    case 'shape':
+      out.shape = el.shapeId
+      out.fill = el.fill
+      if (el.fillImage) out.pictureFill = pictureSummary(el.fillImage)
+      if (el.strokeWidth > 0 && el.stroke) out.stroke = el.stroke
+      break
+    case 'line':
+      out.stroke = el.stroke
+      break
+    case 'image': {
+      out.src = isSlot(el) ? slotSummary(el, srcSummary(el.src)) : srcSummary(el.src)
+      // only the filters that change the picture
+      const filters = Object.entries(el.filters ?? {}).filter(
+        ([key, value]) => value !== NEUTRAL_FILTERS[key as keyof typeof NEUTRAL_FILTERS],
+      )
+      if (filters.length) out.filters = Object.fromEntries(filters)
+      break
+    }
+    case 'model3d':
+      out.src = srcSummary(el.src)
+      out.camera = el.camera
+      break
+    case 'group':
+      out.children = el.children.map(summarize)
+      break
+    case 'table': {
+      const cells = el.rows.map(() => el.columns.map(() => ''))
+      for (const box of cellBoxes(el)) cells[box.row]![box.col] = cellSummary(box.cell.text)
+      out.table = {
+        rows: el.rows.length,
+        cols: el.columns.length,
+        ...(el.look ? { style: el.look.style } : {}),
+        cells,
+      }
+      break
+    }
+    case 'chart': {
+      const { type, categories, series, title, legend } = el.chart
+      out.chart = {
+        type,
+        categories,
+        series: series.map((s) => ({ name: s.name, values: s.values })),
+        ...(title ? { title } : {}),
+        legend,
+      }
+      break
+    }
+  }
+  return out
+}
