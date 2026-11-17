@@ -9,6 +9,7 @@ import {
   SIDE_PANEL,
   clampSize,
   readSize,
+  roomNextFrame,
   rowRoom,
   shownSize,
   writeSize,
@@ -86,5 +87,23 @@ describe('pane sizes', () => {
   it('a shown size never drops below the pane minimum', () => {
     expect(shownSize(NOTES, 400, 30)).toBe(NOTES.min)
     expect(shownSize(NOTES, 112, Infinity)).toBe(112)
+  })
+
+  it("a pane's room takes effect in the next frame", () => {
+    const frames: FrameRequestCallback[] = []
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(
+      (callback) => frames.push(callback) + 40,
+    )
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame')
+    const applied: number[] = []
+    roomNextFrame(300, (room) => applied.push(room))
+    // not inside the frame the sizes were measured in
+    expect(applied).toEqual([])
+    frames.shift()!(0)
+    expect(applied).toEqual([300])
+    // a newer measurement replaces one not yet applied: the effect's cleanup cancels it
+    const stop = roomNextFrame(200, (room) => applied.push(room))
+    stop()
+    expect(cancel).toHaveBeenCalledWith(41)
   })
 })

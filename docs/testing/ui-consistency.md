@@ -35,7 +35,10 @@ this page lists what the spec asserts, as its test names.
 Per kind:
 
 - `<tile>: opens with no console error`: no console error and no uncaught page error while
-  the kind opens (a short, commented allow-list holds the browser's own noise).
+  the kind opens (a short, commented allow-list holds the browser's own noise, and, for
+  one kind at a time, the Report-Only Trusted Types reports of a library sink that
+  docs/spec/architecture.md, Trusted Types, leaves until step 4: Univer in Sheets,
+  foliate-js in E-book).
 - `<tile>: opens without a focus frame`: the focused element after opening shows no
   `:focus-visible` outline or shadow.
 - `<tile>: the File button is the kind colour at rest and on hover (<scheme>)`, light and

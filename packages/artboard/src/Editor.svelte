@@ -17,7 +17,13 @@
   import PagesBar from './components/panels/PagesBar.svelte'
   import Splitter from './components/panels/Splitter.svelte'
   import { t } from './i18n'
-  import { CANVAS_MIN_HEIGHT, ICON_RAIL, RAIL, rowRoom } from './components/panels/paneSize'
+  import {
+    CANVAS_MIN_HEIGHT,
+    ICON_RAIL,
+    RAIL,
+    roomNextFrame,
+    rowRoom,
+  } from './components/panels/paneSize'
   import { annotate } from './annotate/state.svelte'
   import PanelRail from './components/panels/PanelRail.svelte'
   import PanelSheet from './components/panels/PanelSheet.svelte'
@@ -69,12 +75,14 @@
     ui.panelRoom = rowWidth ? room.panel : Infinity
     ui.railRoom = rowWidth ? room.rail : Infinity
   })
-  $effect(() => {
-    ui.notesRoom =
+  $effect(() =>
+    roomNextFrame(
       canvasHeight && ui.notesMeasured
         ? canvasHeight + ui.notesMeasured - CANVAS_MIN_HEIGHT
-        : Infinity
-  })
+        : Infinity,
+      (room) => (ui.notesRoom = room),
+    ),
+  )
 
   // phones open on the design, not on a sheet covering it; a deck opens on its slide
   $effect(() => {

@@ -17,7 +17,15 @@ import { join, resolve } from 'node:path'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
-import { closeActive, dropFile, editor, fallbackFileApis, repoRoot, useTemplate } from './helpers'
+import {
+  closeActive,
+  converterManifest,
+  dropFile,
+  editor,
+  fallbackFileApis,
+  repoRoot,
+  useTemplate,
+} from './helpers'
 import { TestNetwork, type SiteRoot } from './net-host'
 
 const port = Number(process.env.GLADOFFICE_TEST_NET_PORT ?? 4194)
@@ -377,8 +385,7 @@ test.describe('a download cut half-way', () => {
       "Linux WebKit never reports the cut connection to the converter frame's worker: the download stalls until the converter's own 180 s quiet limit",
     )
     await controlledShell(page)
-    const hasConverter = await page.evaluate(async () => (await fetch('convert/manifest.json')).ok)
-    test.skip(!hasConverter, 'built without GLADOFFICE_CONVERT_DIR')
+    test.skip(!(await converterManifest(page)), 'built without GLADOFFICE_CONVERT_DIR')
     net.slow = [{ test: convertPiece, rate: 2_000_000 }]
     const doc = readFileSync(
       resolve(repoRoot, 'packages/file-parse/tests/fixtures/legacy-sample.doc'),
