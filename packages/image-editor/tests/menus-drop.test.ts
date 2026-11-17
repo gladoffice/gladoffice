@@ -109,6 +109,10 @@ describe('menus beside File', () => {
     })
     expect(select.classList.contains('gladoffice-menu')).toBe(true)
     expect(select.querySelector('.pe-menu-feather input[type="number"]')).not.toBeNull()
+    // every row names its command for tests, as image.<menu>.<id> (shell.md, Editor families)
+    expect(select.querySelector('[data-command="image.select.feather"]')).not.toBeNull()
+    expect(select.querySelector('[data-command="image.select.select-all"]')).not.toBeNull()
+    for (const row of select.querySelectorAll('[role="menuitem"]')) expect(row.getAttribute('data-command')).toMatch(/^image\.select\./)
     expect(root.querySelector('.pe-popup[data-pe-menu]')).toBeNull()
   })
 

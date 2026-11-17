@@ -320,7 +320,9 @@ Shift+letter steps through the group's tools.
   editor; owner, 2026-11-17); in the Edit image modal after its title. The menu buttons,
   their menus and the toolbar buttons are the SVG family's (shell.md, Editor families):
   plain text menu buttons with no border box or chevron, menus with the File menu's
-  surface and rows, each hung under its button (while one is open, pointing at another
+  surface and rows (each row carries `data-command="image.<menu>.<id>"`, e.g.
+  `image.edit.undo`, `image.select.feather`, `image.image.rotate-left`,
+  `image.filter.<command id>`), each hung under its button (while one is open, pointing at another
   button opens that one; Escape closes it and gives its button the focus back).
   Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste), Select (the
   selection rows | Feather | the fills and Select subject), Image (the adjustments | the
