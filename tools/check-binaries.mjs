@@ -15,6 +15,7 @@ const OUTSIDE_GIT = {
   'packages/templates/assets/src/': 'the picture sources are not published',
   'packages/model-library/files/':
     "the model library's files live in release packs (`bun run assets:pack`)",
+  'apps/svg/library/': 'the SVG asset library lives in release packs (`bun run assets:pack`)',
 }
 const FONT = /\.(woff2?|ttf|otf|ttc|eot)(\.gz|\.br)?$/i
 /** The editor-bundled fonts and test fonts that stay in git (owner decision, 2026-10-29) */

@@ -598,8 +598,9 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
 - **Files:** assets are delivered in batches, checked, and kept in a release pack
   (`svg-library`, like the template pictures: docs/spec/architecture.md, Large files
   outside git), fetched by `bun run assets:fetch`, and served from the template site
-  beside the SVG samples (`https://tmpl0.gladoffice.com/svg-lib/<id>.svg`, a thumbnail
-  `thumbs/<id>.webp`, and one manifest built from the files' metadata). No third-party
+  beside the SVG samples (`https://tmpl0.gladoffice.com/svg/library/files/<id>.svg`, a
+  thumbnail `files/thumbs/<id>.webp`, and one index built from the files' metadata;
+  section 14). No third-party
   host. Hosts load the manifest, a thumbnail or a file only when the user opens the asset
   source; nothing of the library enters an initial bundle or a first open
   (`tools/check-web-build.mjs`).
@@ -896,24 +897,38 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
 
 - **Approval first.** Only assets the owner approved, listed in an approval file (one id
   per line), are imported. Each must pass the checker with no errors.
-- **The library folder** `apps/svg/library/` (git-ignored; its content is the release pack
-  `svg-library`, fetched by `bun run assets:fetch` like the template pictures,
-  architecture.md, Large files outside git): `files/<id>.svg` (the asset as approved,
-  unchanged), `files/thumbs/<id>.webp` (480 px on the longer side, at most 32 KB, made with
-  `gladoffice svg export --format webp`, as the samples' thumbnails, svg-editor.md, Samples
-  (e)), `index.json` and `translations/<lang>.json` plus `translations/pending.json`.
+- **The library folder** `apps/svg/library/` (git-ignored as a whole, like the template
+  pictures' folder; its content is the release pack group `svg-library`, fetched by
+  `bun run assets:fetch` like the template pictures, architecture.md, Large files outside
+  git; optional, as the model library's, until its first pack is published):
+  `files/<id>.svg` (the asset as approved, byte for byte), `files/thumbs/<id>.webp` (480 px
+  on the longer side, at most 32 KB, over white, made with `gladoffice svg export --format
+webp --width 480` (`--height 480` for a portrait asset) `--max-bytes 32768 --background
+#ffffff`, as the samples' thumbnails, svg-editor.md, Samples (e)), `index.json` and
+  `translations/<lang>.json` plus `translations/pending.json`.
 - **`index.json`**: `{ "version": 1, "assets": [ … ] }`, sorted by category, then style, then
-  id. An entry is read from the file's metadata: `id`, `name`, `tags`, `category`, `style`,
-  `view`, `rig`, `author`, `size`, `width`, `height` (the viewBox), `swatches` (their count),
-  `poses` (the shipped pose ids) and `batch` (P1, P2, …). No other field.
+  id (each in code-point order). An entry is read from the file's metadata, in this order:
+  `id`, `name`, `tags`, `category`, `style`, `view`, `rig`, `author`, `size`, `width`,
+  `height` (the viewBox), `swatches` (their count), `poses` (the shipped pose ids) and
+  `batch` (P1, P2, …). No other field. The batch is the one an asset was first imported
+  with: an asset already in the index keeps its batch when a fixed or redrawn file replaces
+  it; a file in `files/` the index does not know has `batch: null`.
 - **The import tool** `node tools/svg-assets/import.mjs --approved <file> --from <folder>…
-[--out apps/svg/library] [--batch P2]`: for each approved id, finds `<id>.svg` in the
-  folders (the last folder wins, so a fixed or redrawn file overrides the delivery), runs the
-  checker (refuses an asset with errors and says why), copies the file, writes the
-  thumbnail, rebuilds `index.json` from every file in `files/`, and adds the new ids to
-  `translations/pending.json`. Running it twice changes nothing. A dry run (`--dry-run`)
-  prints what it would do. Delivered files are data: the tool parses them and never runs
-  anything from their folders.
+--batch <P2> [--out apps/svg/library] [--dry-run]`: the approval file holds one id per line
+  (blank lines and lines starting with `#` are skipped); `--from` may be given several
+  times. For each approved id, it finds `<id>.svg` in the folders and their subfolders (the
+  last folder wins, so a fixed or redrawn file overrides the delivery), runs the checker
+  (refuses an asset with errors and prints each error's rule and message), writes the
+  thumbnail from the found file, then copies the file unchanged; an id found in no folder,
+  or whose thumbnail cannot be made, is refused too. An asset whose file is already in
+  `files/` with the same bytes and has its thumbnail is left as it is. It then rebuilds
+  `index.json` from every file in `files/`, and, when an asset is new or its name or tags
+  changed, puts every translated language on `translations/pending.json` (`{ "pending":
+[ … ] }`, languages, as the samples' list; `translate.mjs merge` takes a language off
+  once it is complete). Files it would not change are not written, so running it twice changes
+  nothing. Exit code 1 when an approved id was refused, else 0. A dry run (`--dry-run`)
+  prints what it would do and writes nothing. Delivered files are data: the tool parses
+  them and never runs anything from their folders (the thumbnail is drawn by our own CLI).
 - **Translations**: names and tags in the 19 translated interface languages, exactly as the
   samples' (svg-editor.md, Samples (d): `names` by id, `source` hashes, `tags` by English
   tag); zh-TW generated from zh by `tools/zh-tw.mjs`, never translated. The translators are
@@ -923,7 +938,9 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
 - **Served** beside the samples: every build copies the library folder into the template
   files' `svg/library/` (`https://tmpl0.gladoffice.com/svg/library/…` with the template site,
   else `dist/templates/svg/library/`); dev servers and unit tests read
-  `apps/svg/library/`. A build without the pack has an empty library (no error).
+  `apps/svg/library/`. The build copies the whole folder (`files/`, `index.json`,
+  `translations/`) after the samples (`writeSvgLibrary`, `apps/web/config/music-library.ts`).
+  A build without the pack has an empty library: no `svg/library/` folder and no error.
 - **The source** (`@gladoffice/svg/samples`): `loadSvgAssets(lang)` returns the samples and
   then the library's assets, each `SvgAsset` with the optional `category`, `style` and
   `rig` (library assets only) and `library: true`; the index and the language's
@@ -944,7 +961,9 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import copies approved
 assets, writes thumbnails and rebuilds the index`, `import refuses an asset with checker
 errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
-holds exactly its fields, sorted`, `loadSvgAssets adds the library after the samples with
+holds exactly its fields, sorted`, `a dry run writes nothing`, `import reads metadata stored
+with entities` (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
+svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `a missing library index gives the samples alone`, `library
 names and tags come from the language's translations, English where missing`, `the picker
 filters by style and category together with the search`, `the style and category selects
