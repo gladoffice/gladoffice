@@ -719,3 +719,13 @@ test('pose-ground checks each walk key and its mirror', () => {
   assert.ok(ground.some((e) => e.message.includes('walk-passing (mirrored)')))
   assert.ok(!ground.some((e) => /walk-\w+,/.test(e.message)))
 })
+
+test('cartoon-outline skips fill edges on the viewBox border (P4 layered scenes)', () => {
+  // A full-bleed sky and hill band: the box border is where the layer is cut, not a part edge.
+  const file = 'nature-sky-day-layer-back-rounded-cartoon.svg'
+  const text = readFileSync(new URL(`./fixtures/layers/${file}`, import.meta.url), 'utf8')
+  assert.deepEqual(checkAsset(text, file).warnings, [])
+  // A part off the border (the clouds) still needs its line.
+  const bare = text.replace(' data-gladoffice-swatch="cloud" stroke="#2B2B3A" stroke-width="10"', ' data-gladoffice-swatch="cloud"')
+  assert.ok(checkAsset(bare, file).warnings.some((w) => w.rule === 'cartoon-outline'))
+})

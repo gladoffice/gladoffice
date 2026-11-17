@@ -554,7 +554,7 @@ export function checkAsset(text, file = 'asset.svg') {
   // Rig (2, 6).
   if (meta) checkRig({ m, rig, boneBoxes, overall, unbound, error, warn, W, H, style })
   if (meta && rig) checkJointsAndPoses({ m, rig, shapes, error, warn })
-  if (meta) checkCraft({ m, shapes, error, warn })
+  if (meta) checkCraft({ m, shapes, error, warn, box: [W, H] })
   if (meta && rig) checkProportions({ m, shapes, warn })
   result.shapes = shapes
   return result

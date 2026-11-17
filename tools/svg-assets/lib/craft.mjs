@@ -183,7 +183,7 @@ function boneLowest(shapes, bone, matrix) {
   return Number.isFinite(low) ? low : null
 }
 
-export function checkCraft({ m, shapes, error, warn }) {
+export function checkCraft({ m, shapes, error, warn, box }) {
   const rig = RIGS[m.rig]
   const chains = CHAINS[m.rig] ?? []
   const hasGround = typeof m.ground === 'number'
@@ -479,7 +479,7 @@ export function checkCraft({ m, shapes, error, warn }) {
   // cartoon-outline (owner, 2026-11-17: an elephant and three people with missing lines):
   // rounded-cartoon draws a thick dark outline along the silhouette and the part edges.
   if (m.style === 'rounded-cartoon') {
-    const result = cartoonOutline(shapes)
+    const result = cartoonOutline(shapes, box)
     if (result && (result.worst.share < OUTLINE_PART || result.all < OUTLINE_ALL))
       warn(
         'cartoon-outline',
@@ -572,7 +572,11 @@ function densify(points, step) {
  * edge is a part's fill boundary inside no other fill of the part and not hidden by a fill
  * drawn later; a stroke point counts when no later fill hides it. Null without fills.
  */
-function cartoonOutline(shapes) {
+function cartoonOutline(shapes, box) {
+  // P4 (layered scene sets): a fill edge lying on the viewBox border is where the picture is cut
+  // off, not a part edge, so it needs no outline (a full-bleed sky, wall or floor band).
+  const onBorder = (px, py) =>
+    !!box && (px <= 1 || py <= 1 || px >= box[0] - 1 || py >= box[1] - 1)
   const paintOf = (el, name) => {
     for (let p = el; p; p = p.parent) if (p.attrs?.has(name)) return p.attrs.get(name)
     return undefined
@@ -616,6 +620,7 @@ function cartoonOutline(shapes) {
       for (const [px, py] of densify(f.points, 6)) {
         if (part.some((o) => o !== f && inside(o.points, px, py))) continue
         if (later.some((o) => inside(o.points, px, py))) continue
+        if (onBorder(px, py)) continue
         tot++
         if (visible.some(([vx, vy, w]) => Math.hypot(vx - px, vy - py) <= w / 2 + 5)) cov++
       }

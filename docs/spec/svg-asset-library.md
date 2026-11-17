@@ -209,7 +209,8 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   `cartoon-outline`: a part whose visible edge is less than half outlined, or a figure
   under 90 %, warns; a stroke hidden under a fill drawn later does not count; a cast shadow on the
   ground, in a `shadow` or `ground` swatch or a flat ellipse on the lowest edge, needs no
-  line; owner, 2026-11-17), round shapes, bright saturated fills, one flat shade
+  line; nor does a fill edge on the viewBox border, where a full-bleed layer is cut off (P4
+  layered scenes); owner, 2026-11-17), round shapes, bright saturated fills, one flat shade
   tone, big expressive heads and eyes; characters 3–4.5 heads tall. Do: squash-friendly
   round volumes, clear silhouettes, cheerful colour. Don't: thin lines, realistic
   anatomy, gradients, sharp corners.
@@ -1034,6 +1035,7 @@ library names get zh-TW once translated, git-ignored`.
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
 - `shaded-outline warns on a hard contour of dark strokes`
 - `cartoon-outline warns when rounded-cartoon parts lose their dark outline`
+- `cartoon-outline skips fill edges on the viewBox border (P4 layered scenes)`
 - `rounded-cartoon hands are 0.45–0.60 head heights from wrist to fingertip`
 - `pose-ground checks each walk key and its mirror`
 - `posing an asset rotates each bone group about its pivot down the chain`
