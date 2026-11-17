@@ -110,6 +110,7 @@
     {category}
     onChoose={(id) => (category = id as SvgAssetCategory | undefined)}
     allCount={result?.total}
+    {lang}
     {query}
     onQuery={(text) => (query = text)}
     heading={category ? labels.categories[category] : labels.title}

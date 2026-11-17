@@ -231,6 +231,7 @@
       category={group}
       onChoose={(id) => (group = id)}
       {allCount}
+      {lang}
       {query}
       {onQuery}
       {heading}

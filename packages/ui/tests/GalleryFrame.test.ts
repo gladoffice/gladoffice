@@ -188,3 +188,19 @@ it('the compact frame shows the categories as chips', () => {
     'Beaches 3',
   ])
 })
+
+it("the counts take the language's number format in the rail and the chips", () => {
+  open({
+    lang: 'en',
+    allCount: 32019,
+    categories: [{ id: 'nature', label: 'Nature', count: 3136 }],
+  })
+  const counts = (selector: string) =>
+    [...document.querySelectorAll(`${selector} .category-count`)].map((el) => el.textContent)
+  expect(counts('aside nav')).toEqual(['32,019', '3,136'])
+  expect(counts('[data-category-chips]')).toEqual(['32,019', '3,136'])
+  if (host) void unmount(host)
+  document.body.replaceChildren()
+  open({ lang: 'de', allCount: 32019, categories: [] })
+  expect(counts('aside nav')).toEqual(['32.019'])
+})

@@ -37,7 +37,8 @@
    * - `categories`, `category`, `onChoose`: the rail; All (`undefined`) comes first.
    *   With `href` each category is a link and a plain click chooses it in place (any other
    *   click is the browser's); without it, a button.
-   * - `allCount`, `count`: optional counts after All and each category.
+   * - `allCount`, `count`: optional counts after All and each category, in `lang`'s number
+   *   format.
    * - `query`, `onQuery`: the search text.
    * - `heading`: the h1 (the host passes the chosen category's name or its own title).
    * - `status`: the status line (the result count, or Searching…).
@@ -52,6 +53,7 @@
     onChoose,
     href,
     allCount,
+    lang,
     query,
     onQuery,
     heading,
@@ -73,6 +75,8 @@
     href?: (id: string | undefined) => string
     /** the count after All */
     allCount?: number
+    /** the interface language: the counts take its number format (32,019) */
+    lang?: string
     query: string
     onQuery: (query: string) => void
     heading: string
@@ -106,7 +110,7 @@
         class="category-icon"
         aria-hidden="true">{@html trustedHtml(icon)}</span
       >{/if}{:else}{label}{/if}{#if count !== undefined}{' '}<span class="category-count"
-      >{count}</span
+      >{count.toLocaleString(lang)}</span
     >{/if}
 {/snippet}
 
