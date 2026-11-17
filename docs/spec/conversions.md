@@ -925,7 +925,8 @@ The Batch convert page shows what converts to what with the Knowledge site's con
   (`minLength` of the core; a shorter arrow is only its head), gets its highlight border
   alone and no arrow. When a target sits in the closed "More categories", choosing opens it
   so every target shows, and a reset (choosing again, Escape, a click on empty space) closes
-  it again; "More categories" opened by hand stays open. A polite live line says "DOCX converts to: PDF, ODT, …" (`convertMapTargets`). A
+  it again; "More categories" opened by hand stays open. Box headings have the page's background, so an arrow
+  never crosses a label (as on the Knowledge site). A polite live line says "DOCX converts to: PDF, ODT, …" (`convertMapTargets`). A
   format with no target of its own is a disabled button, enabled while it is a highlighted
   target. Choosing it again, Escape or a click on the map's empty space clears the choice.
 - **Tied to the converter.** Once files are listed, the map shows only their formats and
