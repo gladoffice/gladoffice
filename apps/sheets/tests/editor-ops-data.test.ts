@@ -414,26 +414,22 @@ it('set_hyperlink writes URL and sheet links and null removes the live link and 
   ])
 })
 
-// BUG: Undo restores hyperlink styling but leaves the removed target in the save journal.
-it.fails(
-  'set_hyperlink undo restores the old target and link styling for the live cell and save',
-  async () => {
-    const f = fixture()
-    await apply(f, {
-      op: 'set_hyperlink',
-      sheetId: 'data',
-      address: 'B2',
-      target: 'https://example.com/old',
-    })
-    await apply(f, { op: 'set_hyperlink', sheetId: 'data', address: 'B2', target: null })
-    await undo(f)
-    expect(f.sheet().getRange('B2').getCellStyleData()).toMatchObject({
-      ul: { s: 1 },
-      cl: { rgb: '#0563C1' },
-    })
-    expect(hyperlinkEditAt(f.state.editJournal, 'data', 1, 1)).toBe('https://example.com/old')
-    expect(toSaveHyperlinkEdits(f.state.editJournal)).toEqual([
-      { sheetId: 'data', row: 1, column: 1, target: 'https://example.com/old' },
-    ])
-  },
-)
+it('set_hyperlink undo restores the old target and link styling for the live cell and save', async () => {
+  const f = fixture()
+  await apply(f, {
+    op: 'set_hyperlink',
+    sheetId: 'data',
+    address: 'B2',
+    target: 'https://example.com/old',
+  })
+  await apply(f, { op: 'set_hyperlink', sheetId: 'data', address: 'B2', target: null })
+  await undo(f)
+  expect(f.sheet().getRange('B2').getCellStyleData()).toMatchObject({
+    ul: { s: 1 },
+    cl: { rgb: '#0563C1' },
+  })
+  expect(hyperlinkEditAt(f.state.editJournal, 'data', 1, 1)).toBe('https://example.com/old')
+  expect(toSaveHyperlinkEdits(f.state.editJournal)).toEqual([
+    { sheetId: 'data', row: 1, column: 1, target: 'https://example.com/old' },
+  ])
+})

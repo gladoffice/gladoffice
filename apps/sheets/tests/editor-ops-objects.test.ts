@@ -384,28 +384,24 @@ it('edit_shape updates text fill and anchor while preserving size in the live mo
     anchor: { fromRow: 1, fromColumn: 1, toRow: 7, toColumn: 4 },
   })
 })
-// BUG: Shape edits add no undo step; undo removes the shape instead of restoring its properties.
-it.fails(
-  'edit_shape undo restores the prior text fill and anchor in the live model and save',
-  async () => {
-    const f = await shapeFixture()
-    const before = structuredClone(f.state.editJournal.visualAdds)
-    const saved = toSaveVisualAdds(f.state.editJournal)
-    expect(
-      await apply(f, {
-        op: 'edit_shape',
-        visualId: before[0]!.id,
-        text: 'Approved',
-        fillColor: '#ABCDEF',
-        anchorCell: 'B2',
-      }),
-    ).toMatchObject({ ok: true })
-    expect(f.state.editJournal.visualAdds[0]?.text).toBe('Approved')
-    await undo(f)
-    expect(f.state.editJournal.visualAdds).toEqual(before)
-    expect(toSaveVisualAdds(f.state.editJournal)).toEqual(saved)
-  },
-)
+it('edit_shape undo restores the prior text fill and anchor in the live model and save', async () => {
+  const f = await shapeFixture()
+  const before = structuredClone(f.state.editJournal.visualAdds)
+  const saved = toSaveVisualAdds(f.state.editJournal)
+  expect(
+    await apply(f, {
+      op: 'edit_shape',
+      visualId: before[0]!.id,
+      text: 'Approved',
+      fillColor: '#ABCDEF',
+      anchorCell: 'B2',
+    }),
+  ).toMatchObject({ ok: true })
+  expect(f.state.editJournal.visualAdds[0]?.text).toBe('Approved')
+  await undo(f)
+  expect(f.state.editJournal.visualAdds).toEqual(before)
+  expect(toSaveVisualAdds(f.state.editJournal)).toEqual(saved)
+})
 
 it('delete_visual by id removes a session shape from the live model and save and undo restores it', async () => {
   const f = await shapeFixture()
@@ -491,30 +487,26 @@ it('add_sparkline records each host cell source reference type and color for the
     [4, 2, 6],
   ])
 })
-// BUG: Sparkline insertion adds no undo step and leaves the group in the live and save model.
-it.fails(
-  'add_sparkline undo removes the sparkline group from the live model and save',
-  async () => {
-    const f = fixture()
-    f.sheet()
-      .getRange('A2:C3')
-      .setValues([
-        [1, 3, 2],
-        [4, 2, 6],
-      ])
-    expect(
-      await apply(f, { op: 'add_sparkline', sheetId: 'data', type: 'line', dataRange: 'A2:C3' }),
-    ).toMatchObject({ ok: true })
-    expect(f.state.editJournal.sparklineAdds).toHaveLength(1)
-    await undo(f)
-    expect(f.state.editJournal.sparklineAdds).toEqual([])
-    expect(toSaveSparklineAdds(f.state.editJournal)).toEqual([])
-    expect(f.sheet().getRange('A2:C3').getValues()).toEqual([
+it('add_sparkline undo removes the sparkline group from the live model and save', async () => {
+  const f = fixture()
+  f.sheet()
+    .getRange('A2:C3')
+    .setValues([
       [1, 3, 2],
       [4, 2, 6],
     ])
-  },
-)
+  expect(
+    await apply(f, { op: 'add_sparkline', sheetId: 'data', type: 'line', dataRange: 'A2:C3' }),
+  ).toMatchObject({ ok: true })
+  expect(f.state.editJournal.sparklineAdds).toHaveLength(1)
+  await undo(f)
+  expect(f.state.editJournal.sparklineAdds).toEqual([])
+  expect(toSaveSparklineAdds(f.state.editJournal)).toEqual([])
+  expect(f.sheet().getRange('A2:C3').getValues()).toEqual([
+    [1, 3, 2],
+    [4, 2, 6],
+  ])
+})
 
 function pivotFixture() {
   const f = fixture()
