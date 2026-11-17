@@ -8,6 +8,7 @@ import {
   type Reply,
 } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { EditorToShell } from './protocol'
 import { createEditQueueServer, isSelectionRelease } from './agent-queue-rpc'
 import {
@@ -90,7 +91,13 @@ export function editorControlFor(handle: () => EditorHandle | undefined): Editor
       // a long export reports per page, which keeps the request alive
       const onProgress = options?.onProgress
       try {
-        return ok(await editor.exportAs(format, onProgress ? { onProgress } : {}))
+        const settings = (request as { settings?: ExportSettings }).settings
+        return ok(
+          await editor.exportAs(format, {
+            ...(onProgress ? { onProgress } : {}),
+            ...(settings && typeof settings === 'object' ? { settings } : {}),
+          }),
+        )
       } catch (error) {
         // the editor's own explanation (busy, not ready, refused) reaches the caller
         if (error instanceof AgentSurfaceError) return fail(error.code, error.message)

@@ -17,6 +17,9 @@ import type {
 } from '../packages/platform/src/conversions'
 import { kindRegistry, openWithChoices, type KindEntry } from '../apps/web/src/shell-registry'
 import { codeSaveFormats } from '../apps/code/src/save-formats'
+import { codeExportFormats } from '../apps/code/src/export-formats'
+import { SVG_EXPORT_FORMATS } from '../apps/svg/src/io/export-formats'
+import type { ExportOptionGroup } from '../packages/platform/src/export-settings'
 import { DOCS_EXPORT_FORMATS, docsSaveFormats } from '../apps/docs/src/web/save-as'
 import { docsFormatForName } from '../apps/docs/src/web/docs-formats'
 import { sheetsSaveFormats } from '../apps/sheets/src/web/sheets-converter'
@@ -96,36 +99,19 @@ const pictureTargets = (formats: readonly SaveFormat[]): Offer[] => [
   },
 ]
 
+/** a video export needs the browser's encoder, probed when the batch runs (10.7) */
+const VIDEO = { mp4: 'video-encoder', webm: 'video-encoder' } as const
 /**
- * Formats written only through a dialog no EditorHandle exposes (`via: 'ui'`; the batch skips
- * them, the Knowledge diagrams show them; conversions.md, 10.1). Each names its dialog.
+ * the option group of each former dialog export (conversions.md 10.7), by kind; the groups'
+ * choices and start values are `@gladoffice/platform/export-settings`
  */
-const ui = (id: string, ext: string, mimeType: string): Offer => ({
-  format: { id, extensions: [ext], mimeType },
-  via: 'ui',
-})
-const UI = {
-  // Docs' File › Export › EPUB (renderer/file-export.ts, exportEpub)
-  epub: ui('epub', 'epub', 'application/epub+zip'),
-  // Code & Text's Export to Word and to EPUB (apps/code mount.svelte.ts, onExportWord and
-  // onExportEpub): Markdown to both, HTML to Word
-  docx: ui(
-    'docx',
-    'docx',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  ),
-  // the PDF editor's Convert › To Images › JPEG (app/convert/convertActions.ts)
-  jpeg: ui('jpeg', 'jpg', 'image/jpeg'),
-  // the artboard's Export dialog (components/dialogs/export-formats.ts) and the SVG
-  // editor's (apps/svg ExportDialog.svelte)
-  svg: ui('svg', 'svg', 'image/svg+xml'),
-  html: ui('html', 'html', 'text/html'),
-  mp4: ui('mp4', 'mp4', 'video/mp4'),
-  webm: ui('webm', 'webm', 'video/webm'),
-  gif: ui('gif', 'gif', 'image/gif'),
-  glad: ui('glad', 'glad', 'application/vnd.gladoffice+json'),
-  lottie: ui('lottie', 'json', 'application/json'),
-  dotlottie: ui('dotlottie', 'lottie', 'application/zip'),
+const OPTION_GROUPS: Partial<Record<EditorKind, Record<string, ExportOptionGroup>>> = {
+  docs: { epub: 'epub' },
+  code: { epub: 'epub' },
+  slides: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif' },
+  design: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif' },
+  pdf: { jpeg: 'images' },
+  svg: { mp4: 'video', webm: 'video', gif: 'gif' },
 }
 /**
  * The PDF editor's Home › Combine files (Create PDF, apps/pdf add-files): a new PDF from
@@ -138,7 +124,6 @@ const combineFiles: ConversionTarget = {
   via: 'ui',
   from: PDF_ADD_FILES.filter((ext) => ext !== 'pdf'),
 }
-const ARTBOARD_DIALOG = [UI.jpeg, UI.svg, UI.html, UI.mp4, UI.webm, UI.gif]
 
 const DOC_KINDS: DocKind[] = ['deck', 'design', 'site', 'app', 'video']
 const allOn = { webcodecs: true, canEncode: async () => true, recorder: () => true }
@@ -168,7 +153,6 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
           CONVERTER,
         ),
         ...exported(DOCS_EXPORT_FORMATS),
-        UI.epub,
       ]
     },
     sheets: (ext) => [
@@ -180,34 +164,27 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
         docKind,
         offers: [
           ...save(pptxSaveFormats(`a.${ext}`, ['ppt', 'odp']), CONVERTER),
-          ...exported(exportFormats(docKind, true)),
-          ...ARTBOARD_DIALOG,
-          // the Export dialog's Project file: the deck as a .glad
-          UI.glad,
+          // opened from PowerPoint: the Export dialog's Project file (the deck as a .glad) too
+          ...exported(exportFormats(docKind, true, true), VIDEO),
         ],
       })),
-    pdf: () => [...exported(PDF_EXPORT_FORMATS), UI.jpeg],
+    pdf: () => exported(PDF_EXPORT_FORMATS),
     // a .glad saves as itself; its exports depend on its document kind
     design: () =>
       DOC_KINDS.map((docKind) => ({
         docKind,
-        offers: [...exported(exportFormats(docKind, true)), ...ARTBOARD_DIALOG],
+        offers: exported(exportFormats(docKind, true), VIDEO),
       })),
     code: (ext) => [
       ...save(codeSaveFormats(`a.${ext}`) ?? []),
-      ...(['md', 'markdown', 'html', 'htm'].includes(ext) ? [UI.docx] : []),
-      ...(ext === 'md' || ext === 'markdown' ? [UI.epub] : []),
+      ...exported(codeExportFormats(`a.${ext}`)),
     ],
     music: () => [...save(MUSIC_SAVES), ...exported(MUSIC_EXPORTS, SOUND)],
     image: () => pictureTargets(PICTURE_FORMATS),
     // the SVG editor has no Save As list of its own: pictures go through the picture batch
     svg: () => [
       ...pictureTargets(PICTURE_FORMATS.filter((format) => batchWrites.has(format.id))),
-      UI.lottie,
-      UI.dotlottie,
-      UI.mp4,
-      UI.webm,
-      UI.gif,
+      ...exported(SVG_EXPORT_FORMATS, VIDEO),
     ],
     // Export offers the same list as Save As
     audio: () => save(AUDIO_FORMATS, SOUND),
@@ -336,9 +313,11 @@ function withSettings(kind: EditorKind, target: ConversionTarget): ConversionTar
     kind === 'audio' && target.via === 'save'
       ? BITRATES[target.id as keyof typeof BITRATES]
       : undefined
-  if (quality === undefined && !bitrate) return target
+  const options = target.via === 'export' ? OPTION_GROUPS[kind]?.[target.id] : undefined
+  if (quality === undefined && !bitrate) return options ? { ...target, options } : target
   return {
     ...target,
+    ...(options ? { options } : {}),
     settings: {
       ...(quality !== undefined ? { quality: { start: quality } } : {}),
       ...(bitrate ? { bitrate: { choices: [...bitrate.choices], start: bitrate.start } } : {}),

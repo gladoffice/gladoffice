@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 export type * from './types'
 export type * from './agent'
+export type { ExportSettings, ExportOptionGroup, VideoQuality } from './export-settings'
 export { createAgentRpcClient, createAgentRpcServer } from './agent-rpc'
 export type {
   AgentRpcMethod,

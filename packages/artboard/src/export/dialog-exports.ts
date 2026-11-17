@@ -1,0 +1,196 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The Export dialog's exports as plain functions (docs/spec/conversions.md, 10.7): the dialog
+ * (components/dialogs/ExportDialog.svelte) and the workspace control's `exportAs` (mount.ts)
+ * both call these, so a batch export writes what the dialog writes. The heavy writers load
+ * on use.
+ */
+import type { ExportSettings } from '@gladoffice/platform/export-settings'
+import type { ArtboardDocument, DocKind, Page } from '../types'
+import { pageHeight } from '../utils/pages'
+import { fontsSettled } from '../fonts/loader'
+import { editor } from '../store/editorStore.svelte'
+import { htmlOutputFor } from './formats'
+import { pictureFonts, rasterizePage } from './rasterize'
+import type { VideoPlan } from './video/plan'
+
+/** a written export: the file and its name */
+interface Written {
+  blob: Blob
+  file: string
+}
+
+interface PictureOptions {
+  format: 'png' | 'jpeg'
+  /** device-pixel multiplier (the dialog's Quality 1×, 2×, 3×) */
+  scale?: number
+  /** JPEG quality 0–1 (default 0.92) */
+  quality?: number
+  /** without the page's background (a PNG's Transparent background) */
+  clear?: boolean
+  /** an export's shared picture fonts (`pictureFonts()`) */
+  fonts?: ReturnType<typeof pictureFonts>
+}
+
+/** page `index` of `doc` as a picture */
+export const pagePicture = (doc: ArtboardDocument, index: number, opts: PictureOptions) => {
+  const page: Page = doc.pages[index]!
+  return rasterizePage(
+    opts.clear ? { ...page, background: 'transparent' } : page,
+    doc.width,
+    pageHeight(doc, page),
+    {
+      format: opts.format,
+      number: index + 1,
+      ...(opts.scale ? { scale: opts.scale } : {}),
+      ...(opts.quality !== undefined ? { quality: opts.quality } : {}),
+      ...(opts.fonts ? { fonts: opts.fonts } : {}),
+    },
+  )
+}
+
+/**
+ * every page as a picture, all in one ZIP named `<name>-<ext>.zip` (docs/spec/conversions.md,
+ * All pages as one ZIP); `before` runs before page `n` of `total` is drawn, `after` once it is
+ */
+export async function pagesZip(
+  doc: ArtboardDocument,
+  name: string,
+  opts: Omit<PictureOptions, 'fonts'>,
+  hooks: {
+    before?: (n: number, total: number) => unknown
+    after?: (n: number, total: number) => void
+  } = {},
+): Promise<Written> {
+  // one set of picture fonts for every page: each font file is fetched once
+  const fonts = pictureFonts()
+  const total = doc.pages.length
+  const pictures: Blob[] = []
+  for (let i = 0; i < total; i++) {
+    await hooks.before?.(i + 1, total)
+    pictures.push(await pagePicture(doc, i, { ...opts, fonts }))
+    hooks.after?.(i + 1, total)
+  }
+  const ext = opts.format === 'jpeg' ? 'jpg' : 'png'
+  const { zipPictures } = await import('./images')
+  return { blob: await zipPictures(name, ext, pictures), file: `${name}-${ext}.zip` }
+}
+
+/** pages of `doc` as SVG: one file, or a ZIP of several (or of one, with `zip`) */
+export async function svgExport(
+  doc: ArtboardDocument,
+  name: string,
+  pages: number[],
+  opts: { onMissingFonts?: (families: string[]) => void; zip?: boolean } = {},
+): Promise<Written> {
+  const [{ exportSvg }, { measureTextLines }] = await Promise.all([
+    import('./svg'),
+    import('./measureText'),
+  ])
+  await fontsSettled()
+  const zip = opts.zip || pages.length > 1
+  const blob = await exportSvg(doc, pages, {
+    measure: measureTextLines,
+    zip,
+    ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
+  })
+  return { blob, file: zip ? `${name}-svg.zip` : `${name}.svg` }
+}
+
+/** `doc` as HTML: one file, or its folder as a ZIP (by default a website's or app's) */
+export async function htmlExport(
+  doc: ArtboardDocument,
+  name: string,
+  kind: DocKind,
+  opts: {
+    format?: 'folder' | 'single'
+    exact?: boolean
+    uiLang: string
+    onMissingFonts?: (families: string[]) => void
+  },
+): Promise<Written> {
+  const output = opts.format ?? htmlOutputFor(kind)
+  const { exportHtml } = await import('./html/bundle')
+  // a website or app carries both colour schemes (docs/spec/editors.md, Light and dark colours)
+  const scheme =
+    kind === 'site' || kind === 'app' ? await editor.loadScheme().catch(() => null) : null
+  const blob = await exportHtml(doc, kind, {
+    format: output,
+    uiLang: opts.uiLang,
+    exact: !!opts.exact,
+    ...(opts.onMissingFonts ? { onMissingFonts: opts.onMissingFonts } : {}),
+    ...(scheme ? { scheme } : {}),
+  })
+  return { blob, file: output === 'folder' ? `${name}-html.zip` : `${name}.html` }
+}
+
+/** the Export dialog's Seconds per page at its start (5 s) */
+export const PER_PAGE_MS = 5000
+
+/** whether a video document has captions to burn in */
+export const hasCaptionCues = (doc: ArtboardDocument) =>
+  doc.kind === 'video' && !!doc.captions?.cues.some((c) => c.text.trim())
+
+/**
+ * the dialog's Sound and Captions when the user has not switched them (docs/spec/video.md,
+ * 4 and 10): Sound on when the document has any sound over the planned pages, Captions on
+ * when it has any; `planAudio` is the audio planner's (export/video/audio-plan.ts)
+ */
+export const motionDefaults = (
+  doc: ArtboardDocument,
+  plan: VideoPlan | null,
+  planAudio: ((doc: ArtboardDocument, plan: VideoPlan) => unknown[]) | null,
+) => ({
+  sound: !!plan && !!planAudio && planAudio(doc, plan).length > 0,
+  captions: hasCaptionCues(doc),
+})
+
+/** the browser cannot write video: it has no WebCodecs `VideoEncoder` */
+const NO_VIDEO_ENCODER = 'This browser cannot write video'
+
+/**
+ * the whole document as a video or an animated GIF without the dialog (conversions.md 10.7):
+ * `video` and `gif` settings (`exportSettingsFor`), the dialog's own start values for seconds
+ * per page, sound and captions; a video's resolution is its height, a GIF's its width, the
+ * document's aspect kept. The file is named by what was written (the other container when
+ * the browser writes only that one).
+ */
+export async function motionExport(
+  doc: ArtboardDocument,
+  name: string,
+  format: 'mp4' | 'webm' | 'gif',
+  settings: ExportSettings,
+  onProgress: (done: number, total: number) => void,
+  signal?: AbortSignal,
+): Promise<Written> {
+  if (format !== 'gif' && typeof VideoEncoder === 'undefined') throw new Error(NO_VIDEO_ENCODER)
+  const [{ exportVideo }, { planAudio }, { planVideo }] = await Promise.all([
+    import('./video'),
+    import('./video/audio-plan'),
+    import('./video/plan'),
+  ])
+  const pages = doc.pages.map((_, i) => i)
+  const plan = planVideo(doc, { pages, perPage: PER_PAGE_MS })
+  const defaults = motionDefaults(doc, plan, planAudio)
+  // the export's size is set by the page's short side (plan.ts, outputSize)
+  const short = Math.min(doc.width, doc.height)
+  const resolution =
+    format === 'gif'
+      ? Math.round((settings.width! * short) / doc.width)
+      : Math.round((settings.resolution! * short) / doc.height)
+  const out = await exportVideo(
+    doc,
+    {
+      format,
+      resolution,
+      fps: settings.fps!,
+      perPage: PER_PAGE_MS,
+      pages,
+      sound: format !== 'gif' && defaults.sound,
+      captions: defaults.captions,
+      ...(format !== 'gif' && settings.videoQuality ? { quality: settings.videoQuality } : {}),
+    },
+    { onProgress: (done, total) => onProgress(done, total), ...(signal ? { signal } : {}) },
+  )
+  return { blob: out.blob, file: `${name}.${out.ext}` }
+}
