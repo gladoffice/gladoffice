@@ -209,7 +209,15 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   (the sleeve and trouser lines continue the body's contour); a limb root is never drawn
   as a circle (it reads as a shoulder pad and closes a loop between the thighs).
 - **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14–18
-  for the silhouette, 8–10 inside), round shapes, bright saturated fills, one flat shade
+  for the silhouette, 8–10 inside) along the silhouette and every part edge (checker
+  `cartoon-outline`: a part whose visible edge is less than half outlined, or a figure
+  under 90 %, warns; a stroke hidden under a fill drawn later does not count; a cast shadow on the
+  ground, in a `shadow` or `ground` swatch or a flat ellipse on the lowest edge, needs no
+  line; nor does a fill edge on the viewBox border, where a full-bleed layer is cut off (P4
+  layered scenes); a part filled in a dark outline colour (a tyre, an eye, a cord) is its own
+  outline; a part whose bone is named for a soft edge (`light`, `glow`, `beam`, `steam`, `smoke`,
+  `mist`, `fog`, `haze`, `shine`, `highlight`, `sparkle`, `liquid` seen through glass) is drawn soft
+  and needs no line, so name such bones that way; owner, 2026-11-17), round shapes, bright saturated fills, one flat shade
   tone, big expressive heads and eyes; characters 3–4.5 heads tall. Do: squash-friendly
   round volumes, clear silhouettes, cheerful colour. Don't: thin lines, realistic
   anatomy, gradients, sharp corners.
@@ -483,7 +491,9 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
   fantasy classes exempt): a hand (wrist to fingertips, as drawn) is about 0.75–0.85 × the
   head's height in realistic figures, the palm in proportion (`hand-size`: 0.4–0.95 as
   measured, 0.25–0.95 in shaded-game, whose helmets and hoods enlarge the measured head,
-  0.2–0.7 in rounded-cartoon); at rest the hands hang close to the body, in a front view
+  0.45–0.60 in rounded-cartoon, GUIDE-v2's cartoon row: wrist to fingertip,
+  forward of the wrist, so a root hidden under the sleeve does not count; Dot's P3
+  report, 2026-11-17); at rest the hands hang close to the body, in a front view
   within 0.15 of the head's width of the body (`hand-hang`); in a front view the
   shoulders are about 2–2.5 head widths for adults (`shoulder-width`: 1.8–2.6, children
   1.4–2.3, rounded-cartoon 1.1–2.0). Calibration: the two A/B presenters the owner called
@@ -510,7 +520,9 @@ the motion library plants it (forward kinematics, then the whole pose moved so t
 foot touches the ground; P1 review: previews no longer float). **Feet on the ground in
 every shipped pose** (checker `pose-ground`): once the lowest foot or paw stands on the
 ground, no other part of the drawing (a tail, a sword, a cape, the body of a sitting
-figure) goes more than 3 units below it; fix the drawing or give the pose an override. The motion library
+figure) goes more than 3 units below it, in each walk key and in its mirror (`-l` and `-r`
+swapped, as the motion library plays the second half of the cycle; a held prop such as a
+pulled suitcase must clear the ground on both sides; owner, 2026-11-17); fix the drawing or give the pose an override. The motion library
 (section 10) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
 
 - humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down` (the support
@@ -1047,6 +1059,11 @@ library names get zh-TW once translated, git-ignored`.
 - `the joint-recipe references pass with no joint or held-prop problem`
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
 - `shaded-outline warns on a hard contour of dark strokes`
+- `cartoon-outline warns when rounded-cartoon parts lose their dark outline`
+- `cartoon-outline skips fill edges on the viewBox border (P4 layered scenes)`
+- `cartoon-outline counts a part filled in the outline colour as its own outline and skips soft parts`
+- `rounded-cartoon hands are 0.45–0.60 head heights from wrist to fingertip`
+- `pose-ground checks each walk key and its mirror`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`
