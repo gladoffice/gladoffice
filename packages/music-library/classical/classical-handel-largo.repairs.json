@@ -1,0 +1,94 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Serse, HWV 40 — Ombra mai fu",
+  "composer": "George Frideric Handel",
+  "composerDeath": "1759-04-14",
+  "firstPublicationYear": null,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Serse,_HWV_40_(Handel,_George_Frideric)",
+      "https://imslp.org/wiki/Category:Handel,_George_Frideric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Handel,_George_Frideric",
+    "composer_death_verified": true,
+    "publication_statement": "Documented publication no later than 1884; exact first publication year not established in this audit.",
+    "publication_verified": true,
+    "draft_first_publication_year": 1738,
+    "published_by_year": 1884,
+    "publication_evidence": "Complete Score *#63006 - 19.02MB, 129 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 17994×⇩ - piupianissimo PDF scanned by PL-LZu piupianissimo (2010/5/1) Complete Score *#1024617 - 7.24MB, 127 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 65×⇩ - M.kowalski49 PDF scanned by M.kowalski49 M.kowalski49 (2026/3/18) Editor Friedrich Chrysander (1826–1901) Publisher. Info. Georg Friedrich Händels Werke. Band 92Leipzig: Deutsche Händelgesellschaft, 1884. Plate H.W. 92. Reprinted Kalmus Miniature Score Series, No.1287New York: E.F. Kalmus, n.d.[1933–70]. Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['63006']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover (reprint)\",\"isbn\":\"ASIN:0486449653\"}]}};",
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1884,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "baroque",
+  "source": {
+    "url": "https://musescore.com/score/2002091",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 2002091; Aria Ombra mai fu from HWV 40 Xerxes by G. F. Handel; original archive mxl/16/31/QmYmr8jte3jnVBmH9si9HXGvnLYKJHfdzgmbqHRc6DKsdA.mxl; source measure ordinals 1-52 of 52"
+  },
+  "credits": [
+    "George Frideric Handel",
+    "PDMX v9 / MuseScore 2002091; Aria Ombra mai fu from HWV 40 Xerxes by G. F. Handel; original archive mxl/16/31/QmYmr8jte3jnVBmH9si9HXGvnLYKJHfdzgmbqHRc6DKsdA.mxl; source measure ordinals 1-52 of 52",
+    "https://musescore.com/score/2002091"
+  ],
+  "sourceRecord": "Serse, HWV 40 — Ombra mai fu\nComposer: George Frideric Handel\nComposer dates: 1685-02-23 – 1759-04-14\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: None; documented publication upper bound: 1884\nPublication statement: Documented publication no later than 1884; exact first publication year not established in this audit.\nDate recheck: {\"publication_year_or_upper_bound\": 1884, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Serse,_HWV_40_(Handel,_George_Frideric), https://imslp.org/wiki/Category:Handel,_George_Frideric\n\nSTATUS: needs review — 29 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/handel-largo/handel-largo.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/2002091\nEdition: PDMX v9 / MuseScore 2002091; Aria Ombra mai fu from HWV 40 Xerxes by G. F. Handel; original archive mxl/16/31/QmYmr8jte3jnVBmH9si9HXGvnLYKJHfdzgmbqHRc6DKsdA.mxl; source measure ordinals 1-52 of 52\nSelection: whole source movement/piece: measure ordinals 1-52 of 52; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/7/2002091.json\", \"mxl\": \"./mxl/16/31/QmYmr8jte3jnVBmH9si9HXGvnLYKJHfdzgmbqHRc6DKsdA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.81\", \"n_ratings\": \"54\", \"n_views\": \"4073\", \"n_tracks\": \"5\", \"song_length.bars\": \"52\", \"song_length.seconds\": \"143.6363636325551\", \"n_notes\": \"656\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Violino I.\", \"instrument\": \"ヴァイオリン\", \"gm\": \"41\"}, {\"id\": \"P2\", \"name\": \"Violino II.\", \"instrument\": \"ヴァイオリン\", \"gm\": \"41\"}, {\"id\": \"P3\", \"name\": \"Viola.\", \"instrument\": \"ヴィオラ\", \"gm\": \"42\"}, {\"id\": \"P4\", \"name\": \"Xerxes.\", \"instrument\": \"ボーカル\", \"gm\": \"53\"}, {\"id\": \"P5\", \"name\": \"Bassi.\", \"instrument\": \"チェロ\", \"gm\": \"43\"}], \"bars\": [52, 52, 52, 52, 52], \"staves\": [1, 1, 1, 1, 1], \"pitched_notes\": 656, \"first\": [{\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}], \"durations\": [\"12\"], \"words\": [\"Larghetto\"]}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}], \"durations\": [\"4\", \"4\", \"4\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"4\", \"4\", \"4\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"12\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"F\", \"octave\": \"2\"}], \"durations\": [\"4\", \"4\", \"4\"], \"words\": []}], \"last\": [{\"number\": \"52\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}], \"durations\": [\"12\"], \"words\": []}, {\"number\": \"52\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}], \"durations\": [\"12\"], \"words\": []}, {\"number\": \"52\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"12\"], \"words\": []}, {\"number\": \"52\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"12\"], \"words\": []}, {\"number\": \"52\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"2\"}], \"durations\": [\"12\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 52\nMain importer report: import-report.jsonl; all 29 entries remain unexplained.\nCategory counts: {\"a\": 29, \"b\": 0, \"total\": 29, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 651 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/handel-largo.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 66, \"key\": \"F major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Violino I.\", \"preset\": \"violin\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Violino II.\", \"preset\": \"violin\", \"pan\": -0.275}, {\"id\": \"track3\", \"name\": \"Viola.\", \"preset\": \"viola\", \"pan\": 0}, {\"id\": \"track4\", \"name\": \"Xerxes.\", \"preset\": \"choir\", \"pan\": 0.275}, {\"id\": \"track5\", \"name\": \"Bassi.\", \"preset\": \"cello\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP63006\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Serse,_HWV_40_(Handel,_George_Frideric)\nLocal scan: sources/handel-largo/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#63006 - 19.02MB, 129 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 17994×⇩ - piupianissimo PDF scanned by PL-LZu piupianissimo (2010/5/1) Complete Score *#1024617 - 7.24MB, 127 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 65×⇩ - M.kowalski49 PDF scanned by M.kowalski49 M.kowalski49 (2026/3/18) Editor Friedrich Chrysander (1826–1901) Publisher. Info. Georg Friedrich Händels Werke. Band 92Leipzig: Deutsche Händelgesellschaft, 1884. Plate H.W. 92. Reprinted Kalmus Miniature Score Series, No.1287New York: E.F. Kalmus, n.d.[1933–70]. Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['63006']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover (reprint)\",\"isbn\":\"ASIN:0486449653\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/4185151\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ombra Mai Fù; measures=[52, 52, 52, 52, 52]; parts=Fiolin, Fiolin 2, Bratsj, Serse, Cello\nPer-score licence facts: {\"metadata\": \"./metadata/4/4185151.json\", \"mxl\": \"./mxl/16/35/QmYoEy65ZQFbmnebqjrKemQdfi6xiKZdxsfGEh41mYRba8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2002091\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/7/2002091.json\", \"mxl\": \"./mxl/16/31/QmYmr8jte3jnVBmH9si9HXGvnLYKJHfdzgmbqHRc6DKsdA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5600046\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ombra mai fù; measures=[52, 52, 52, 52]; parts=Soprano, B♭ Clarinet, Horn in F, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5600046.json\", \"mxl\": \"./mxl/12/14/QmUC1M2KJjf6wJTxUueS5QHgUjTH9sUjz7AEed8txHPtHh.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5731809\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Title; measures=[79, 79, 79, 79, 79]; parts=Violin, Violin, Viola, Xerxe, Contrabass\nPer-score licence facts: {\"metadata\": \"./metadata/0/5731809.json\", \"mxl\": \"./mxl/9/20/QmRFkLreSqrYTXve8tCaCWYMfNxWBBzWfVhmWTYu1dAWd8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3673846\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ombra mai fu; measures=[52]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/3673846.json\", \"mxl\": \"./mxl/0/43/QmaS965mVkXySZeanyMVhc9iS467NCauyBKry2oB4gGhKT.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Serse,_HWV_40_(Handel,_George_Frideric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Serse,_HWV_40_(Handel,_George_Frideric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/handel-largo.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "dropped", "part": "Xerxes.", "measure": 15, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 17, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 18, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 21, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 22, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 23, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 24, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 25, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 26, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 27, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 28, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 29, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 30, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 31, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 32, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 33, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 34, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 35, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 36, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 37, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 38, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 39, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 40, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 41, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 42, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 43, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 44, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 45, "what": "lyrics" },
+      { "kind": "dropped", "part": "Xerxes.", "measure": 46, "what": "lyrics" }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Serse, HWV 40 — Ombra mai fu · NEEDS REVIEW",
+      "to": "Ombra mai fu — Serse, HWV 40"
+    },
+    { "field": "composer", "from": null, "to": "George Frideric Handel" }
+  ]
+}

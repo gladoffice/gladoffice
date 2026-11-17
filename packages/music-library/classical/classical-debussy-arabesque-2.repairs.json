@@ -1,0 +1,314 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Deux arabesques — No.2",
+  "composer": "Claude Debussy",
+  "composerDeath": "1918-03-25",
+  "firstPublicationYear": 1891,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/2_Arabesques,_CD_74_(Debussy,_Claude)",
+      "https://imslp.org/wiki/Category:Debussy,_Claude"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Debussy,_Claude",
+    "composer_death_verified": true,
+    "publication_statement": "1891 – Paris: Durand",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1891,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/5804230",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5804230; 2 Arabesques (C.Debussy); original archive mxl/9/13/QmRczuVSw9nbQcTGLehCXm2w2cAXYnMjztKHvLpHjQsDDb.mxl; source measure ordinals 108-217 of 217"
+  },
+  "credits": [
+    "Claude Debussy",
+    "PDMX v9 / MuseScore 5804230; 2 Arabesques (C.Debussy); original archive mxl/9/13/QmRczuVSw9nbQcTGLehCXm2w2cAXYnMjztKHvLpHjQsDDb.mxl; source measure ordinals 108-217 of 217",
+    "https://musescore.com/score/5804230"
+  ],
+  "sourceRecord": "Deux arabesques — No.2\nComposer: Claude Debussy\nComposer dates: 1862-08-22 – 1918-03-25\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1891; documented publication upper bound: None\nPublication statement: 1891 – Paris: Durand\nDate recheck: {\"publication_year_or_upper_bound\": 1891, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/2_Arabesques,_CD_74_(Debussy,_Claude), https://imslp.org/wiki/Category:Debussy,_Claude\n\nSTATUS: needs review — 57 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/debussy-arabesque-2/debussy-arabesque-2.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5804230\nEdition: PDMX v9 / MuseScore 5804230; 2 Arabesques (C.Debussy); original archive mxl/9/13/QmRczuVSw9nbQcTGLehCXm2w2cAXYnMjztKHvLpHjQsDDb.mxl; source measure ordinals 108-217 of 217\nSelection: whole source movement/piece: measure ordinals 108-217 of 217; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/0/5804230.json\", \"mxl\": \"./mxl/9/13/QmRczuVSw9nbQcTGLehCXm2w2cAXYnMjztKHvLpHjQsDDb.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.82\", \"n_ratings\": \"14\", \"n_views\": \"508\", \"n_tracks\": \"1\", \"song_length.bars\": \"217\", \"song_length.seconds\": \"445.5971768495122\", \"n_notes\": \"3434\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [217], \"staves\": [2], \"pitched_notes\": 3489, \"first\": [{\"number\": \"1\", \"key\": \"4\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 12, \"pitches\": [{\"step\": \"C\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"E\", \"octave\": \"5\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}], \"durations\": [\"48\", \"16\", \"16\", \"16\", \"16\", \"16\", \"16\", \"48\", \"16\", \"16\", \"16\", \"48\", \"48\", \"16\", \"16\", \"16\"], \"words\": [\"Andantino con moto\", \"\\n\", null]}], \"last\": [{\"number\": \"110\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"1\"}, {\"step\": \"G\", \"octave\": \"2\"}], \"durations\": [\"24\", \"24\", \"48\", \"96\", \"24\", \"24\", \"24\", \"48\", \"96\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 110\nMain importer report: import-report.jsonl; all 57 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 57, \"total\": 57, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 1873 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 174 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/debussy-arabesque-2.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 136, \"key\": \"G major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP02821\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/2_Arabesques,_CD_74_(Debussy,_Claude)\nLocal scan: sources/debussy-arabesque-2/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#02821 - 0.65MB, 11 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 96502×⇩ - Carolus PDF scanned by Unknown Carolus (2006/12/29) Editor First edition (reprint) Publisher. Info. Paris: Durand et Schoenewerk, n.d.[1891]. Plate D.S. 4395-96. Reprinted New York: Dover Publications, 1974. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['2821']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486227715\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5976460\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Arabesque No. 1 in E Major; measures=[107]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/5976460.json\", \"mxl\": \"./mxl/2/7/Qmc8Ac6EpD3tqevhSjSYdxhpvkZhHUXrsM7hhrdysAYpts.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5917951\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[107, 107, 107]; parts=Flûte, Violoncelle, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/5917951.json\", \"mxl\": \"./mxl/16/17/QmYeXWc98hXFdZ3u3VDy8pCUrcdai5PVzh2hLap5CVRB3x.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5077352\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Premiere Arabesque; measures=[107]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5077352.json\", \"mxl\": \"./mxl/10/25/QmSiufNxXsLotuQDJMEjTj3AbLr5H4K3mfB4LbjeB6UwTm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4242556\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Deux arabesques; measures=[217]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/4242556.json\", \"mxl\": \"./mxl/12/10/QmUAYMoNgNjpMXHGPeze3PJUxVMUG3EAWbnn6XQXnb9ufp.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5804230\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5804230.json\", \"mxl\": \"./mxl/9/13/QmRczuVSw9nbQcTGLehCXm2w2cAXYnMjztKHvLpHjQsDDb.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5927532\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Brass Trio ; measures=[53, 53, 53]; parts=Trombone, Trombone, Tuba\nPer-score licence facts: {\"metadata\": \"./metadata/4/5927532.json\", \"mxl\": \"./mxl/4/18/QmeEGtq5JXavoAJr3JMyZ4oTHwJGGp9kxuB6P3m7y3L7t3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5964723\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Arabesque No. 1 in E Major; measures=[107, 107, 107, 107]; parts=B♭ Clarinet, B♭ Clarinet, B♭ Clarinet, Bass Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/0/5964723.json\", \"mxl\": \"./mxl/11/47/QmTULATh1Tv4D9dnhdxJgdcPqStX5VUvvzjb3vj68ofKCQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1198646\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/1198646.json\", \"mxl\": \"./mxl/15/25/QmXiRmqeQHuWovn9Fv2jHc2CZ4eXTeMvbKoCrfkcYBG4TZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1994\nLicence text: Creative Commons Attribution-ShareAlike 4.0; licence URL: https://www.mutopiaproject.org/legal.html\nDecision: rejected: encoding licence not allowed; score file not downloaded or imported\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/2_Arabesques,_CD_74_(Debussy,_Claude)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/2_Arabesques,_CD_74_(Debussy,_Claude)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/debussy-arabesque-2.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 8,
+        "what": "sound dynamics 61.11 disagrees with sf"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 8, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 11, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 12, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 16, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 18, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 23, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 23, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 24, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 24, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 27, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 36, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 45,
+        "what": "sound dynamics 66.67 disagrees with sf"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 62, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 63, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 65,
+        "what": "sound dynamics 61.11 disagrees with sf"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 65, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 68, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 69, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 106,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 108, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 109, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 69,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 69,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 76,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 76,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 77,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 77,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 78,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 78,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 79,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 79,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 80,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 80,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 81,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 81,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 65,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 69,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 82,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 84,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 86,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 88,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 105,
+        "what": "colliding pedal; last mark used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Deux arabesques — No.2 · NEEDS REVIEW",
+      "to": "Arabesque No. 2"
+    },
+    { "field": "composer", "from": "C.Debussy", "to": "Claude Debussy" }
+  ]
+}

@@ -1,0 +1,986 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Pavane pour une infante défunte (original piano)",
+  "composer": "Maurice Ravel",
+  "composerDeath": "1937-12-28",
+  "firstPublicationYear": 1899,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Pavane_pour_une_infante_d%C3%A9funte,_M.19_(Ravel,_Maurice)",
+      "https://imslp.org/wiki/Category:Ravel,_Maurice"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Ravel,_Maurice",
+    "composer_death_verified": true,
+    "publication_statement": "1899 - Paris: E. Demets, plate E. 623 D.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1899,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "early-20th-century",
+  "source": {
+    "url": "https://musescore.com/score/4810274",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4810274; Maurice Ravel - Pavane pour une infante défunte M. 19; original archive mxl/15/20/QmXFuVoxG3zw7YHrEG68RWmj3xTkTd7foh8UWiNecWD43r.mxl; source measure ordinals 1-72 of 72"
+  },
+  "credits": [
+    "Maurice Ravel",
+    "PDMX v9 / MuseScore 4810274; Maurice Ravel - Pavane pour une infante défunte M. 19; original archive mxl/15/20/QmXFuVoxG3zw7YHrEG68RWmj3xTkTd7foh8UWiNecWD43r.mxl; source measure ordinals 1-72 of 72",
+    "https://musescore.com/score/4810274"
+  ],
+  "sourceRecord": "Pavane pour une infante défunte (original piano)\nComposer: Maurice Ravel\nComposer dates: 1875-03-07 – 1937-12-28\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1899; documented publication upper bound: None\nPublication statement: 1899 - Paris: E. Demets, plate E. 623 D.\nDate recheck: {\"publication_year_or_upper_bound\": 1899, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Pavane_pour_une_infante_d%C3%A9funte,_M.19_(Ravel,_Maurice), https://imslp.org/wiki/Category:Ravel,_Maurice\n\nSTATUS: needs review — 185 unexplained importer deviations; source/native comparison 143 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/ravel-pavane/ravel-pavane.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/4810274\nEdition: PDMX v9 / MuseScore 4810274; Maurice Ravel - Pavane pour une infante défunte M. 19; original archive mxl/15/20/QmXFuVoxG3zw7YHrEG68RWmj3xTkTd7foh8UWiNecWD43r.mxl; source measure ordinals 1-72 of 72\nSelection: whole source movement/piece: measure ordinals 1-72 of 72; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/7/4810274.json\", \"mxl\": \"./mxl/15/20/QmXFuVoxG3zw7YHrEG68RWmj3xTkTd7foh8UWiNecWD43r.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.84\", \"n_ratings\": \"358\", \"n_views\": \"37075\", \"n_tracks\": \"1\", \"song_length.bars\": \"72\", \"song_length.seconds\": \"440.6624574634442\", \"n_notes\": \"2026\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [72], \"staves\": [2], \"pitched_notes\": 2026, \"first\": [{\"number\": \"1\", \"key\": \"1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 16, \"pitches\": [{\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"C\", \"octave\": \"2\"}, {\"step\": \"E\", \"octave\": \"3\"}], \"durations\": [\"480\", \"120\", \"120\", \"120\", \"120\", \"120\", \"120\", \"120\", \"120\", \"120\", \"120\", \"120\", \"120\", \"240\", \"120\", \"120\", \"120\", \"120\", \"120\", \"120\"], \"words\": [\"à   M a d a m e   l a   P r i n c e s s e   E.   d e   P O L I G N A C\", \"Assez doux, mais d’ une sonorité large \"]}], \"last\": [{\"number\": \"72\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 10, \"pitches\": [{\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"6\"}, {\"step\": \"G\", \"octave\": \"1\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"G\", \"octave\": \"1\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}], \"durations\": [\"480\", \"480\", \"480\", \"480\", null, null, \"480\", \"480\", \"480\", \"480\", \"480\", \"480\", \"480\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 72\nMain importer report: import-report.jsonl; all 185 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 185, \"total\": 185, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 143 difference rows / 1788 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/ravel-pavane.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 57, \"key\": \"G major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP384819\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Pavane_pour_une_infante_d%C3%A9funte,_M.19_(Ravel,_Maurice)\nLocal scan: sources/ravel-pavane/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#384819 - 0.73MB, 5 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 18306×⇩ - Benon PDF scanned by Unknown Benon (2015/7/6) Complete Score *#192446 - 0.56MB, 8 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 50726×⇩ - Morel PDF scanned by US-R Morel (2012/3/25) Color Cover *#192447 - 1.32MB, 1 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 8635×⇩ - Morel PDF scanned by US-R Morel (2012/3/25) Editor First edition Publisher. Info. Paris: E. Demets, 1899. Plate E. 623 D.Reissue – Paris: Max Eschig, n.d. Copyright Public Domain [tag/del/mrg] Misc. Notes This file is part of the Sibley Mirroring Project. Purchase Javascript is required for this feature.JGINITsearchbars['384819']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5936710\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Pavane for a Dead Princess; measures=[75, 75, 75, 75, 75, 75]; parts=Violin I, Violin II, Viola, Violoncello, Electric Bass, Harp\nPer-score licence facts: {\"metadata\": \"./metadata/6/5936710.json\", \"mxl\": \"./mxl/10/38/QmSqWWFJQcYBo3The4vsCZmcbNGEPEVTMioSSMsQSPaKQF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5470194\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Pavane for Trombone; measures=[44]; parts=Tenor Trombone\nPer-score licence facts: {\"metadata\": \"./metadata/8/5470194.json\", \"mxl\": \"./mxl/13/48/QmVvESwcLMDN9KigpPuCJKQtecCmZ9KUFHFX3kDot11mhH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5913000\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Pavane for a Dead Princess; measures=[75, 75, 75, 75]; parts=Violin I, Violin II, Viola, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/5/5913000.json\", \"mxl\": \"./mxl/6/47/QmNUgqh6xeExZUDA8aebW3BTGSS1GbzYjPhnboj5xhvQQX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4810274\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/7/4810274.json\", \"mxl\": \"./mxl/15/20/QmXFuVoxG3zw7YHrEG68RWmj3xTkTd7foh8UWiNecWD43r.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Pavane_pour_une_infante_d%C3%A9funte,_M.19_(Ravel,_Maurice)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Pavane_pour_une_infante_d%C3%A9funte,_M.19_(Ravel,_Maurice)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/ravel-pavane.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "dropped", "part": "Piano", "measure": 2, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 3, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 4, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 6,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "mid-bar tempo rounded to a whole tick"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 10,
+        "what": "sound dynamics 55.56 disagrees with pp"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 10, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 11, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 13, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 14, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 15, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 17, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 18,
+        "what": "sound dynamics 55.56 disagrees with mf"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 28, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 28,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 29, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 30, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 31, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 32, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 33,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 33, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "duration 3.4 ticks disagrees with written value 3.4285714285714284; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 34,
+        "what": "voice 4 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "cue note retained as an ordinary note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "mid-bar tempo rounded to a whole tick"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 36,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 37, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 37,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 38, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 38,
+        "what": "sound dynamics 77.78 disagrees with ff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 39,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 40, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 42, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 43,
+        "what": "sound dynamics 66.67 disagrees with pp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 45,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 45, "what": "detached-legato" },
+      { "kind": "approximated", "part": "Piano", "measure": 46, "what": "strong-accent as accent" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 46,
+        "what": "sound dynamics 100.00 disagrees with ff"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 46, "what": "detached-legato" },
+      { "kind": "approximated", "part": "Piano", "measure": 47, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "Piano", "measure": 47, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 50,
+        "what": "sound dynamics 55.56 disagrees with pp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 51,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 52, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 53, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 54,
+        "what": "sound dynamics 72.22 disagrees with p"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "mid-bar tempo rounded to a whole tick"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 55, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 56,
+        "what": "sound dynamics 83.33 disagrees with sf"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 56,
+        "what": "sound dynamics 100.00 disagrees with ff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 57,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 60, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 61, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 62, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 63, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 64, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 65, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "duration 3.4 ticks disagrees with written value 3.4285714285714284; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 66,
+        "what": "voice 4 beyond four voices per staff"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "cue note retained as an ordinary note"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 68, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 68,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 69, "what": "detached-legato" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 69,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 70, "what": "detached-legato" },
+      { "kind": "dropped", "part": "Piano", "measure": 70, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 70,
+        "what": "sound dynamics 77.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 71,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "mid-bar tempo moved to next bar start"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 72,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 28,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 41,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 41,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 45,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 65,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 67,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 67,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 69,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 71,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 24,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 24,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 28,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 29,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "colliding hairpin; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 44,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 45,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 57,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 58,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 60,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 61,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 62,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 64,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 65,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 67,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 69,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 72,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Pavane pour une infante défunte (original piano) · NEEDS REVIEW",
+      "to": "Pavane for a Dead Princess"
+    }
+  ]
+}

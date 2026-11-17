@@ -1,0 +1,1019 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Nocturne in C minor, Op.48 No.1",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1842,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Nocturnes,_Op.48_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1842",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1842,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/1978851",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 1978851; Chopin Nocturne in C Minor (piano solo); original archive mxl/10/57/QmSZFKxakgyQWpRDACiPuLP3h3RKsVYRSFZQfeUwmrcCef.mxl; source measure ordinals 1-77 of 77"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "PDMX v9 / MuseScore 1978851; Chopin Nocturne in C Minor (piano solo); original archive mxl/10/57/QmSZFKxakgyQWpRDACiPuLP3h3RKsVYRSFZQfeUwmrcCef.mxl; source measure ordinals 1-77 of 77",
+    "https://musescore.com/score/1978851"
+  ],
+  "sourceRecord": "Nocturne in C minor, Op.48 No.1\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1842; documented publication upper bound: None\nPublication statement: 1842\nDate recheck: {\"publication_year_or_upper_bound\": 1842, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Nocturnes,_Op.48_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 171 unexplained importer deviations; source/native comparison 327 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-nocturne-op48-1/chopin-nocturne-op48-1.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/1978851\nEdition: PDMX v9 / MuseScore 1978851; Chopin Nocturne in C Minor (piano solo); original archive mxl/10/57/QmSZFKxakgyQWpRDACiPuLP3h3RKsVYRSFZQfeUwmrcCef.mxl; source measure ordinals 1-77 of 77\nSelection: whole source movement/piece: measure ordinals 1-77 of 77; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/5/1978851.json\", \"mxl\": \"./mxl/10/57/QmSZFKxakgyQWpRDACiPuLP3h3RKsVYRSFZQfeUwmrcCef.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.85\", \"n_ratings\": \"44\", \"n_views\": \"14211\", \"n_tracks\": \"1\", \"song_length.bars\": \"77\", \"song_length.seconds\": \"477.7281632289462\", \"n_notes\": \"3198\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [77], \"staves\": [2], \"pitched_notes\": 3198, \"first\": [{\"number\": \"1\", \"key\": \"-3\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 12, \"pitches\": [{\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"2\"}, {\"step\": \"C\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"2\"}, {\"step\": \"C\", \"octave\": \"3\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}], \"durations\": [\"480\", \"480\", \"480\", \"480\", \"480\", \"480\", \"480\", \"480\", \"480\", \"480\", \"480\", \"480\", \"480\", \"480\"], \"words\": [\"Lento\", \"mezza voce\"]}], \"last\": [{\"number\": \"77\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 7, \"pitches\": [{\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"2\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"C\", \"octave\": \"3\"}], \"durations\": [\"1920\", \"1920\", \"1920\", \"1920\", \"1920\", \"1920\", \"1920\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 77\nMain importer report: import-report.jsonl; all 171 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 171, \"total\": 171, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 327 difference rows / 3003 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 341 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-nocturne-op48-1.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 48, \"key\": \"Eb major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP114003\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Nocturnes,_Op.48_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-nocturne-op48-1/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#114003 - 1.15MB, 10 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 42261×⇩ - Cypressdome PDF scanned by HathiTrust Cypressdome (2011/8/18) Editor Series editors Publisher. Info. Friedrich Chopin's Werke. Band IV (pp.48-57)Leipzig: Breitkopf und Härtel, n.d.[1878]. Plate C. IV. 13–14. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['114003']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6224476\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne; measures=[77]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/3/6224476.json\", \"mxl\": \"./mxl/16/47/QmYUP9ffoRVBVjKUkuEpgqYLFmRgsU4w78GpbKQEeAup4P.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1978851\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/5/1978851.json\", \"mxl\": \"./mxl/10/57/QmSZFKxakgyQWpRDACiPuLP3h3RKsVYRSFZQfeUwmrcCef.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5583032\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[129]; parts=Part_1\nPer-score licence facts: {\"metadata\": \"./metadata/6/5583032.json\", \"mxl\": \"./mxl/0/4/Qma5CGtp3oVooCV4kZYJPmn9NSoZSEDnEWF1gAYiUvtA8U.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Nocturnes,_Op.48_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Nocturnes,_Op.48_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-nocturne-op48-1.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "dropped", "part": "Piano", "measure": 10, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 29, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 30, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 31, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 32, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 33, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 34, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 35, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 36, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 37, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 38, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 40, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 41, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 45,
+        "what": "conflicting tempo; first part's value used"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 46, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "conflicting tempo; first part's value used"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 48, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "duration 6.9 ticks disagrees with written value 6.857142857142857; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 64,
+        "what": "sound dynamics 54.44 disagrees with mp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 64,
+        "what": "sound dynamics 71.11 disagrees with mf"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 67,
+        "what": "sound dynamics 54.44 disagrees with mp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 68,
+        "what": "sound dynamics 54.44 disagrees with mp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 69,
+        "what": "sound dynamics 54.44 disagrees with mp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 70,
+        "what": "sound dynamics 54.44 disagrees with mp"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "duration 5.3 ticks disagrees with written value 5.333333333333333; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 72,
+        "what": "sound dynamics 71.11 disagrees with mf"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 72,
+        "what": "sound dynamics 54.44 disagrees with mp"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 52,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 52,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 52,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 52,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 52,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 65,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 65,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "nested tuplets flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 20,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 25,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 41,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 44,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 45,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 46,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 47,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 52,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 52,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 52,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 56,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 56,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 56,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 57,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 57,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 57,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 58,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 58,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 58,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 59,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 59,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 59,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 60,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 60,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 60,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 61,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 61,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 61,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 62,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 62,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 62,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 63,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 64,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 64,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 64,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 65,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 65,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 65,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 66,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 67,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 67,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 67,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 69,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 69,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 69,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 72,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 72,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 73,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 74,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 77,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Nocturne in C minor, Op.48 No.1 · NEEDS REVIEW",
+      "to": "Nocturne in C minor, Op. 48 No. 1"
+    },
+    { "field": "composer", "from": "Frederic Chopin", "to": "Frédéric Chopin" },
+    {
+      "field": "key",
+      "from": "Eb major",
+      "to": "C minor",
+      "why": "the Nocturne Op. 48 No. 1 is in C minor"
+    }
+  ]
+}

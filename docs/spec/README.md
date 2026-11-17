@@ -32,6 +32,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                          |
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                   |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                          |
+| [assets-sources.md](assets-sources.md)         | Approved content sources for music, sounds and pictures, their conditions, the `check:asset-sources` guard      |
 | [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate (index; parts in `motion/`)            |
 | [motion/checker.md](motion/checker.md)         | The motion-quality checker for videos: fails, warnings, thresholds, the template gate                           |
 | [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI                                             |
@@ -246,6 +247,13 @@ One line each; the details are in the spec named, and the open questions are in
   Mediabunny (MPL-2.0) for the Video viewer and any other use of the same unmodified copy
   Slides ships: MPL-2.0 asks only that changes to its own files be published, and we make
   none (NOTICE; `tools/check-licenses.mjs`).
+
+- 2026-11-17: the 124 classical scores from PDMX stay in the music library: each is
+  individually marked CC0 (16 carry the Public Domain Mark 1.0) by its MuseScore uploader, and
+  the CC BY 4.0 of the PDMX compilation does not reach an individual CC0 work. The rights
+  review is in `ASSET-MODIFICATIONS.md` (PDMX rights review); PDMX stays credited. The sources
+  the owner has approved are listed in [assets-sources.md](assets-sources.md), and
+  `bun run check:asset-sources` fails for a music, sound or picture record that names another.
 
 ### Decided by the agent (change if you disagree)
 

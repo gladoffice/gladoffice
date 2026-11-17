@@ -1,0 +1,1595 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Grandes études de Paganini, S.141 — III La campanella",
+  "composer": "Franz Liszt",
+  "composerDeath": "1886-07-31",
+  "firstPublicationYear": 1851,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Grandes_%C3%A9tudes_de_Paganini,_S.141_(Liszt,_Franz)",
+      "https://imslp.org/wiki/Category:Liszt,_Franz"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Liszt,_Franz",
+    "composer_death_verified": true,
+    "publication_statement": "1851 - Leipzig: Breitkopf & Härtel",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1851,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/6225893",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6225893; Franz Liszt: Grandes études de Paganini No.3 in G-sharp minor La Campanella; original archive mxl/7/7/QmP8Ko6ikJcRsyjuZbf9pVsMFUktLng8vZ5VuBijCgUEUf.mxl; source measure ordinals 1-144 of 144"
+  },
+  "credits": [
+    "Franz Liszt",
+    "PDMX v9 / MuseScore 6225893; Franz Liszt: Grandes études de Paganini No.3 in G-sharp minor La Campanella; original archive mxl/7/7/QmP8Ko6ikJcRsyjuZbf9pVsMFUktLng8vZ5VuBijCgUEUf.mxl; source measure ordinals 1-144 of 144",
+    "https://musescore.com/score/6225893"
+  ],
+  "sourceRecord": "Grandes études de Paganini, S.141 — III La campanella\nComposer: Franz Liszt\nComposer dates: 1811-10-22 – 1886-07-31\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1851; documented publication upper bound: None\nPublication statement: 1851 - Leipzig: Breitkopf & Härtel\nDate recheck: {\"publication_year_or_upper_bound\": 1851, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Grandes_%C3%A9tudes_de_Paganini,_S.141_(Liszt,_Franz), https://imslp.org/wiki/Category:Liszt,_Franz\n\nSTATUS: needs review — 297 unexplained importer deviations; source/native comparison 264 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/liszt-la-campanella/liszt-la-campanella.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/6225893\nEdition: PDMX v9 / MuseScore 6225893; Franz Liszt: Grandes études de Paganini No.3 in G-sharp minor La Campanella; original archive mxl/7/7/QmP8Ko6ikJcRsyjuZbf9pVsMFUktLng8vZ5VuBijCgUEUf.mxl; source measure ordinals 1-144 of 144\nSelection: whole source movement/piece: measure ordinals 1-144 of 144; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/4/6225893.json\", \"mxl\": \"./mxl/7/7/QmP8Ko6ikJcRsyjuZbf9pVsMFUktLng8vZ5VuBijCgUEUf.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.86\", \"n_ratings\": \"26\", \"n_views\": \"1233\", \"n_tracks\": \"1\", \"song_length.bars\": \"144\", \"song_length.seconds\": \"114.49914867566564\", \"n_notes\": \"4334\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"鋼琴\", \"instrument\": \"鋼琴\", \"gm\": \"1\"}], \"bars\": [144], \"staves\": [2], \"pitched_notes\": 4340, \"first\": [{\"number\": \"1\", \"key\": \"5\", \"mode\": null, \"time\": [\"6\", \"8\"], \"pitched_notes\": 10, \"pitches\": [{\"step\": \"D\", \"alter\": \"1\", \"octave\": \"6\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"7\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"6\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"7\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"5\"}], \"durations\": [\"480\", \"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"480\"], \"words\": [\"Allegretto\"]}], \"last\": [{\"number\": \"139\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 8, \"pitches\": [{\"step\": \"G\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"B\", \"octave\": \"5\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"6\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"6\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}], \"durations\": [\"1440\", \"1440\", \"1440\", \"1440\", \"1440\", \"1440\", \"1440\", \"1440\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 144\nMain importer report: import-report.jsonl; all 297 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 297, \"total\": 297, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 264 difference rows / 4166 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/liszt-la-campanella.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 108, \"key\": \"B major\", \"timeSig\": [6, 8]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"鋼琴 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"鋼琴 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP55303\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Grandes_%C3%A9tudes_de_Paganini,_S.141_(Liszt,_Franz)\nLocal scan: sources/liszt-la-campanella/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (Preview) *#55303 - 5.29MB, 42 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 8537×⇩ - piupianissimo PDF scanned by D-Mbs piupianissimo (2010/2/6) Complete Score (Preview) *#05380 - 3.18MB, 42 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 17696×⇩ - Funper PDF scanned by Unknown Funper (2007/4/22) Editor Ferruccio Busoni (1866–1924) Publisher. Info. Musikalische Werke. Serie II, Band 3 (pp.62-103)Leipzig: Breitkopf & Härtel, 1911. Plate F.L. 38. Reprinted Mineola: Dover Publications, 1988. (#05380) Copyright Public Domain [tag/del/mrg] Misc. Notes Originally scanned at about 160pi, converted to 600dpi monocrome. Purchase Javascript is required for this feature.JGINITsearchbars['55303']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover (reprint)\",\"isbn\":\"ASIN:0486258165\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6225893\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/4/6225893.json\", \"mxl\": \"./mxl/7/7/QmP8Ko6ikJcRsyjuZbf9pVsMFUktLng8vZ5VuBijCgUEUf.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3630651\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[169]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/3630651.json\", \"mxl\": \"./mxl/16/19/QmYfkLaYjPua3b8BePbLUfzwcuGZjJ8R36jen8MhB9JG6U.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5849889\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude No. 6 in A minor \"Theme and Variations\"; measures=[220]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/3/5849889.json\", \"mxl\": \"./mxl/4/11/Qmebw62b2fg5JhiNG7uZc9PEmUuhHFFLKYki5pyvy1voMN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6242296\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=la campanella but it is a videogame; measures=[104, 104, 104, 104, 104]; parts=Saw Synthesiser, Piano, Square Synthesiser, Harpsichord, Percussion Synthesiser\nPer-score licence facts: {\"metadata\": \"./metadata/6/6242296.json\", \"mxl\": \"./mxl/13/45/QmVTxJ5bEkiSC96X36RFA59QzHweySNH3hFGoygq4xJMgE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5570847\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[145]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5570847.json\", \"mxl\": \"./mxl/15/31/QmXmatgai5dxwEcwzcc3TTK2iPUzKH89uLAx9cXBde7Nt6.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5962003\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=La Campanella; measures=[145]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5962003.json\", \"mxl\": \"./mxl/15/39/QmXQgzqW4T7tTQHVNoheGfkdgyfc3XP2sDv1DLdZYxWesj.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Grandes_%C3%A9tudes_de_Paganini,_S.141_(Liszt,_Franz)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Grandes_%C3%A9tudes_de_Paganini,_S.141_(Liszt,_Franz)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/liszt-la-campanella.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "dropped", "part": "鋼琴", "measure": 5, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 6, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 7, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 8, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 9, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 10, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 16, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 19, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 27, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 28, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 29, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 29, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 30, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 31, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 31, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 32, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 33, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 33, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 35, "what": "strong-accent as accent" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 42,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 44, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 45, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 58, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 59, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 60,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      { "kind": "approximated", "part": "鋼琴", "measure": 66, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 67, "what": "strong-accent as accent" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 68,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 68, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 69,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 69, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 70,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 70, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 71,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 71, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 72, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 74, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 76,
+        "what": "duration 4.2 ticks disagrees with written value 4.235294117647059; written value used"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 76, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 77,
+        "what": "duration 4.2 ticks disagrees with written value 4.235294117647059; written value used"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 77, "what": "bracket" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 77, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 79, "what": "[measure X2] bracket" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 79, "what": "[measure X2] arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 80, "what": "[measure X3] bracket" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 81, "what": "[measure X4] arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 78, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 79, "what": "strong-accent as accent" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 86,
+        "what": "sound dynamics 55.56 disagrees with pp"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 86,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 87,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 88,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 89,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 90,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 91,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 92,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 93,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 94,
+        "what": "duration 3.3 ticks disagrees with written value 3.2727272727272725; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 94,
+        "what": "mid-bar tempo rounded to a whole tick"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 94, "what": "arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      { "kind": "approximated", "part": "鋼琴", "measure": 96, "what": "strong-accent as accent" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 97,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      { "kind": "approximated", "part": "鋼琴", "measure": 98, "what": "strong-accent as accent" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 99,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      { "kind": "approximated", "part": "鋼琴", "measure": 100, "what": "strong-accent as accent" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 101,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 102,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 103,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 103,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 105,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 107,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 109,
+        "what": "sound dynamics 60.00 disagrees with pp"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 120,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "approximated", "part": "鋼琴", "measure": 120, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 129, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 130, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 131, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 132, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 133, "what": "strong-accent as accent" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 134,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 135,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 136,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 19,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 20,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 20,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 25,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 25,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 29,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 29,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 30,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 30,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 31,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 31,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 32,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 32,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 33,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 34,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 42,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 42,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 43,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 43,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 44,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 44,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 47,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 47,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 49,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 60,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 61,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 62,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 63,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 64,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 65,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 65,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 68,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 68,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 69,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 69,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 70,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 70,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 71,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 71,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 72,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 72,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 74,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 74,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 76,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 76,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 76,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 77,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 77,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 77,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 77,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 79,
+        "what": "[measure X2] event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 79,
+        "what": "[measure X2] event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "[measure X3] event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "[measure X3] event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "[measure X4] event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "[measure X4] event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "[measure X4] voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "[measure X4] underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 82,
+        "what": "[measure X5] event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 82,
+        "what": "[measure X5] event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 82,
+        "what": "[measure X5] voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 79,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 79,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 82,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 82,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 83,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 83,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 84,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 84,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 85,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 86,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 86,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 87,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 94,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 94,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 94,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 96,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 96,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 97,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 98,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 98,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 99,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 100,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 100,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 103,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 103,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 105,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 105,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 106,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 107,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 107,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 109,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 109,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 114,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 114,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 115,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 115,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 116,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 116,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 117,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 117,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 118,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 118,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 2,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 3,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 13,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 14,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 15,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 16,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 17,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 18,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 19,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 20,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 43,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 44,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 47,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 49,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 50,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 52,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 53,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 54,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 55,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 56,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 57,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 59,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 61,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 62,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 63,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 64,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 65,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 66,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 67,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 73,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 75,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 76,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 76,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 77,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 77,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 79,
+        "what": "[measure X2] direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "[measure X3] direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "[measure X4] colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 82,
+        "what": "[measure X5] colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 82,
+        "what": "[measure X5] direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 78,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 82,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 83,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 84,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 85,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 86,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 87,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 88,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 89,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 90,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 91,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 92,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 93,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 93,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 94,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 94,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 120,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 121,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 122,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 123,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 124,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 125,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 126,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 127,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 128,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 129,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 130,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 131,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 132,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 133,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 134,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 135,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 136,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 139,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Grandes études de Paganini, S.141 — III La campanella · NEEDS REVIEW",
+      "to": "La campanella — Grandes études de Paganini, S. 141, III"
+    },
+    { "field": "composer", "from": "Niccolò Paganini / Franz Liszt", "to": "Franz Liszt" },
+    { "field": "key", "from": "B major", "to": "G# minor", "why": "La campanella is in G♯ minor" }
+  ]
+}

@@ -1,0 +1,1711 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Polonaise Heroic, Op.53",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": null,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Polonaise_in_A-flat_major,_Op.53_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "Documented publication no later than 1878; exact first publication year not established in this audit.",
+    "publication_verified": true,
+    "draft_first_publication_year": 1843,
+    "published_by_year": 1878,
+    "publication_evidence": "Complete Score *#114194 - 1.23MB, 10 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 19578×⇩ - Cypressdome PDF scanned by HathiTrust Cypressdome (2011/8/20) Cover Pages *#114191 - 0.38MB, 2 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 16639×⇩ - Cypressdome PDF scanned by HathiTrust Cypressdome (2011/8/20) Editor Series editors Publisher. Info. Friedrich Chopin's Werke. Band V Leipzig: Breitkopf und Härtel, n.d.[1878]. Plate C. V. 6. Copyright Public Domain [tag/del/mrg] Misc. Notes The principal editor of the Polonaises was Woldemar Bargiel. Publication date from Hofmeister's Verzeichnis. Original scans: 300dpi, grayscale jpg2000 images 3100 by 4000 pixels. Converted to black and white tif files, de-skewed, re-sampled to 600dpi, and set uniform margins. Purchase Javascript is required for this feature.JGINITsearchbars['114194']={};",
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1878,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/6189746",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6189746; Polonaise Heroic in A flat Major; original archive mxl/7/54/QmPy4hMrAEkCY9X6LaR7EKn4PhhccY5Va2XchRnTEGQpc3.mxl; source measure ordinals 1-181 of 181"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "PDMX v9 / MuseScore 6189746; Polonaise Heroic in A flat Major; original archive mxl/7/54/QmPy4hMrAEkCY9X6LaR7EKn4PhhccY5Va2XchRnTEGQpc3.mxl; source measure ordinals 1-181 of 181",
+    "https://musescore.com/score/6189746"
+  ],
+  "sourceRecord": "Polonaise Heroic, Op.53\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: None; documented publication upper bound: 1878\nPublication statement: Documented publication no later than 1878; exact first publication year not established in this audit.\nDate recheck: {\"publication_year_or_upper_bound\": 1878, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Polonaise_in_A-flat_major,_Op.53_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 244 unexplained importer deviations; source/native comparison 160 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-heroic-polonaise/chopin-heroic-polonaise.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/6189746\nEdition: PDMX v9 / MuseScore 6189746; Polonaise Heroic in A flat Major; original archive mxl/7/54/QmPy4hMrAEkCY9X6LaR7EKn4PhhccY5Va2XchRnTEGQpc3.mxl; source measure ordinals 1-181 of 181\nSelection: whole source movement/piece: measure ordinals 1-181 of 181; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/9/6189746.json\", \"mxl\": \"./mxl/7/54/QmPy4hMrAEkCY9X6LaR7EKn4PhhccY5Va2XchRnTEGQpc3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.74\", \"n_ratings\": \"20\", \"n_views\": \"827\", \"n_tracks\": \"1\", \"song_length.bars\": \"181\", \"song_length.seconds\": \"457.60777892104863\", \"n_notes\": \"6084\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Grand Piano\", \"instrument\": \"Grand Piano\", \"gm\": \"1\"}], \"bars\": [181], \"staves\": [2], \"pitched_notes\": 6087, \"first\": [{\"number\": \"1\", \"key\": \"-4\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 22, \"pitches\": [{\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"3\"}], \"durations\": [\"24\", \"24\", \"12\", \"6\", \"6\", \"6\", \"6\", \"6\", \"6\", \"6\", \"6\", \"6\", \"6\", \"6\", \"6\", \"24\", \"24\", \"12\", \"6\", \"6\", \"6\", \"6\", \"6\", \"6\"], \"words\": []}], \"last\": [{\"number\": \"181\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 5, \"pitches\": [{\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"2\"}], \"durations\": [\"24\", \"24\", \"24\", \"48\", \"24\", \"24\", \"48\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 181\nMain importer report: import-report.jsonl; all 244 entries remain unexplained.\nCategory counts: {\"a\": 4, \"b\": 240, \"total\": 244, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 160 difference rows / 5914 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-heroic-polonaise.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 90, \"key\": \"Ab major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Grand Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Grand Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP114194\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Polonaise_in_A-flat_major,_Op.53_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-heroic-polonaise/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#114194 - 1.23MB, 10 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 19578×⇩ - Cypressdome PDF scanned by HathiTrust Cypressdome (2011/8/20) Cover Pages *#114191 - 0.38MB, 2 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 16639×⇩ - Cypressdome PDF scanned by HathiTrust Cypressdome (2011/8/20) Editor Series editors Publisher. Info. Friedrich Chopin's Werke. Band V Leipzig: Breitkopf und Härtel, n.d.[1878]. Plate C. V. 6. Copyright Public Domain [tag/del/mrg] Misc. Notes The principal editor of the Polonaises was Woldemar Bargiel. Publication date from Hofmeister's Verzeichnis. Original scans: 300dpi, grayscale jpg2000 images 3100 by 4000 pixels. Converted to black and white tif files, de-skewed, re-sampled to 600dpi, and set uniform margins. Purchase Javascript is required for this feature.JGINITsearchbars['114194']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/1800506\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Polonaise; measures=[180]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/1800506.json\", \"mxl\": \"./mxl/14/16/QmWD5Ak7VTNVzgRfbFqQ1HphGo93zhyPWFuTzXtaSJ4DTA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6189746\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/9/6189746.json\", \"mxl\": \"./mxl/7/54/QmPy4hMrAEkCY9X6LaR7EKn4PhhccY5Va2XchRnTEGQpc3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3904716\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Polonaise; measures=[182]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/3904716.json\", \"mxl\": \"./mxl/11/28/QmTkg4GApKDoczqJX974Em18MSVyztv1bdcYhyvHcJZGoi.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Polonaise_in_A-flat_major,_Op.53_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Polonaise_in_A-flat_major,_Op.53_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-heroic-polonaise.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 20,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 33
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 37
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 38
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 58
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 58
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 58
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 58
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 58
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 58
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 58
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 13,
+        "track": "track1",
+        "section": "score",
+        "bar": 58
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 59
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 59
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 59
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 59
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 59
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 59
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 59
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 13,
+        "track": "track1",
+        "section": "score",
+        "bar": 59
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 60
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 13,
+        "track": "track1",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 65
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 66
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 69
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 70
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 136
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 136
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 155
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 156
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 159
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 160
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 17,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 18,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 19, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 19,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 20, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 20,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 21,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 22,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 25, "what": "fingering" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 25,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 26, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 26,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 28, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 29, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 30,
+        "what": "unsupported note type breve converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 30,
+        "what": "duration without a supported type quantized"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 35, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 36, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 41, "what": "fingering" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 41,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 42, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 44, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 45, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 46,
+        "what": "unsupported note type breve converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 46,
+        "what": "duration without a supported type quantized"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 46, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 48, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 52,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 55, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 56,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 57,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 58,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 59,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 61, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 67, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 68, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 68,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 73, "what": "fingering" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 73,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 74, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 76, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 77, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 78,
+        "what": "unsupported note type breve converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 78,
+        "what": "duration without a supported type quantized"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 78, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 80, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 81, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 82, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 90,
+        "what": "strong-accent as accent"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 100, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 100,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 101, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 102, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 110,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 120,
+        "what": "strong-accent as accent"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 157, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 158, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 163, "what": "fingering" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 163,
+        "what": "staccatissimo as staccato"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 164, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 166, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 167, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 168,
+        "what": "unsupported note type breve converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 168,
+        "what": "duration without a supported type quantized"
+      },
+      { "kind": "dropped", "part": "Grand Piano", "measure": 168, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 170,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 172,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 179,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 180,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 18,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 19,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 20,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 26,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 30,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Grand Piano",
+        "measure": 30,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 30,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 31,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 33,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 33,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 34,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 34,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 37,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 37,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 38,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 38,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 39,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 40,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 42,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 43,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 43,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 46,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Grand Piano",
+        "measure": 46,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 46,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 47,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 47,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 48,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 56,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 56,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 58,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 59,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 60,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 64,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 65,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 65,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 66,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 66,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 69,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 69,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 70,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 70,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 71,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 72,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 74,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 75,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 75,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 78,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Grand Piano",
+        "measure": 78,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 78,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 79,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 79,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 80,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 83,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 96,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 103,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 116,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 128,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 128,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 143,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 145,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 147,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 148,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 149,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 150,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 152,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 153,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 154,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 155,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 155,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 156,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 156,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 159,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 159,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 160,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 160,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 161,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 162,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 164,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 165,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 165,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 168,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Grand Piano",
+        "measure": 168,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 168,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 169,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 169,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 12,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 15,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 17,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 23,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 24,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 25,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 25,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 27,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 28,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 29,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 31,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 32,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 33,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 34,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 35,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 37,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 38,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 39,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 40,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 40,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 41,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 43,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 44,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 45,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 61,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 62,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 63,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 64,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 65,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 66,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 67,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 69,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 70,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 71,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 72,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 72,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 73,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 75,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 76,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 77,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 78,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 97,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 98,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 99,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 102,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 117,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 118,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 119,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 120,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 121,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 122,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 124,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 125,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 125,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 128,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 132,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 140,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 143,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 144,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 144,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 145,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 146,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 146,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 147,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 148,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 148,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 149,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 149,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 150,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 150,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 152,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 152,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 153,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 155,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 156,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 157,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 159,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 160,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 161,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 162,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 162,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 163,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 165,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 166,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 167,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 176,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 177,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Grand Piano",
+        "measure": 178,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Grand Piano",
+        "measure": 181,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Polonaise Heroic, Op.53 · NEEDS REVIEW",
+      "to": "Heroic Polonaise — Op. 53"
+    },
+    { "field": "composer", "from": "F.F. Chopin", "to": "Frédéric Chopin" }
+  ]
+}

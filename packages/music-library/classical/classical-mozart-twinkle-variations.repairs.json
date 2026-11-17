@@ -1,0 +1,208 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "12 Variations on Ah vous dirai-je maman, K.265",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDeath": "1791-12-05",
+  "firstPublicationYear": 1785,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Variations_on_%27Ah,_vous_dirai-je_maman%27,_K.265_(Mozart,_Wolfgang_Amadeus)",
+      "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus",
+    "composer_death_verified": true,
+    "publication_statement": "1785",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1785,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://musescore.com/score/6281151",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6281151; Mozart's Twelve Variations on Ah vous dirai-je Maman K.265/300e; original archive mxl/17/49/QmZVQFm2Uk8r1SLDZSLrQwVBgKAjT1uEecBEu5JaiTS4G8.mxl; source measure ordinals 1-325 of 325"
+  },
+  "credits": [
+    "Wolfgang Amadeus Mozart",
+    "PDMX v9 / MuseScore 6281151; Mozart's Twelve Variations on Ah vous dirai-je Maman K.265/300e; original archive mxl/17/49/QmZVQFm2Uk8r1SLDZSLrQwVBgKAjT1uEecBEu5JaiTS4G8.mxl; source measure ordinals 1-325 of 325",
+    "https://musescore.com/score/6281151"
+  ],
+  "sourceRecord": "12 Variations on Ah vous dirai-je maman, K.265\nComposer: Wolfgang Amadeus Mozart\nComposer dates: 1756-01-27 – 1791-12-05\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1785; documented publication upper bound: None\nPublication statement: 1785\nDate recheck: {\"publication_year_or_upper_bound\": 1785, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Variations_on_%27Ah,_vous_dirai-je_maman%27,_K.265_(Mozart,_Wolfgang_Amadeus), https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus\n\nSTATUS: needs review — 27 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/mozart-twinkle-variations/mozart-twinkle-variations.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/6281151\nEdition: PDMX v9 / MuseScore 6281151; Mozart's Twelve Variations on Ah vous dirai-je Maman K.265/300e; original archive mxl/17/49/QmZVQFm2Uk8r1SLDZSLrQwVBgKAjT1uEecBEu5JaiTS4G8.mxl; source measure ordinals 1-325 of 325\nSelection: whole source movement/piece: measure ordinals 1-325 of 325; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/9/6281151.json\", \"mxl\": \"./mxl/17/49/QmZVQFm2Uk8r1SLDZSLrQwVBgKAjT1uEecBEu5JaiTS4G8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"0.0\", \"n_ratings\": \"0\", \"n_views\": \"139\", \"n_tracks\": \"1\", \"song_length.bars\": \"637\", \"song_length.seconds\": \"694.2084567531874\", \"n_notes\": \"6268\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [325], \"staves\": [2], \"pitched_notes\": 3228, \"first\": [{\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"24\", \"24\"], \"words\": [\"Theme\"]}], \"last\": [{\"number\": \"325\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 8, \"pitches\": [{\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"E\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"6\"}, {\"step\": \"C\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"24\", \"24\", \"24\", \"24\", \"24\", \"24\", \"24\", \"24\", \"24\", \"24\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 325\nMain importer report: import-report.jsonl; all 27 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 27, \"total\": 27, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 3203 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mozart-twinkle-variations.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 120, \"key\": \"C major\", \"timeSig\": [2, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP24784\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Variations_on_%27Ah,_vous_dirai-je_maman%27,_K.265_(Mozart,_Wolfgang_Amadeus)\nLocal scan: sources/mozart-twinkle-variations/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#24784 - 1.04MB, 8 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 17981×⇩ - homerdundas PDF scanned by UME homerdundas (Unknown) Editor Series XXI editors (exact editor not specified) Otto Goldschmidt (1829-1907)Joseph Joachim (1831-1907)Carl Reinecke (1824-1910)Ernst Rudorff (1840-1916)Paul Waldersee (1831-1906) Publisher. Info. Mozarts Werke, Serie XXI:Variationen für das Pianoforte, No.6 (pp.2-9 (36-43))Leipzig: Breitkopf & Härtel, 1878. Plate W.A.M. 265. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['24784']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6323680\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ah vous dirai-je, Maman; measures=[25]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/6323680.json\", \"mxl\": \"./mxl/2/37/QmcPEe85q7b2VRDMCQ69VjxjZejahUp4sL6zsPyFGL2zY2.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2540806\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=\"Ah, vous dirai-je maman\"; measures=[24]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/2540806.json\", \"mxl\": \"./mxl/14/24/QmWHFURe47esvLT4jWtt9i2nCgX2k6XVCpyjyNwcExVeXz.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/82957\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[218]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/82957.json\", \"mxl\": \"./mxl/3/40/QmdrhvsqisvZxSr1wEKJqZpYZYs1JpopTHz1Wp5WLoJ6BS.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5073205\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ah! vous dirai-je, maman; measures=[132, 132]; parts=Violin I, Violin II\nPer-score licence facts: {\"metadata\": \"./metadata/3/5073205.json\", \"mxl\": \"./mxl/0/38/Qmaqzb5NzouE9GFonWnLLVZTNCgtphRZMCHVdPuYYAL3oD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4742576\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[96, 96, 96]; parts=Frauta, Piano, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/4742576.json\", \"mxl\": \"./mxl/0/1/Qma2NvouoSZ6BGcwPkrSHE4cCdyCfgEVThnYj7mdzyV61e.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5875993\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[325, 325, 325, 325]; parts=Violí 1, Violí 2, Viola, Violoncel\nPer-score licence facts: {\"metadata\": \"./metadata/3/5875993.json\", \"mxl\": \"./mxl/0/57/QmaZUTUWfKdsfRZRP1KD9zaZZ6WsQJeinckPs4mrU39s3w.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6281151\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/9/6281151.json\", \"mxl\": \"./mxl/17/49/QmZVQFm2Uk8r1SLDZSLrQwVBgKAjT1uEecBEu5JaiTS4G8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2236\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: different instrumentation/arrangement; not the requested original\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Variations_on_%27Ah,_vous_dirai-je_maman%27,_K.265_(Mozart,_Wolfgang_Amadeus)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Variations_on_%27Ah,_vous_dirai-je_maman%27,_K.265_(Mozart,_Wolfgang_Amadeus)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mozart-twinkle-variations.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "dropped", "part": "Piano", "measure": 24, "what": "barline fermata" },
+      { "kind": "dropped", "part": "Piano", "measure": 217, "what": "barline fermata" },
+      { "kind": "dropped", "part": "Piano", "measure": 265, "what": "barline fermata" },
+      { "kind": "dropped", "part": "Piano", "measure": 289, "what": "barline fermata" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 57,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 73,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 98,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 99,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 105,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 114,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 115,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 121,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 125,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 126,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 127,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 128,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 156,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 156,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 206,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 225,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 233,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 241,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 242,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 257,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 281,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 320,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 322,
+        "what": "underfull voice padded with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "12 Variations on Ah vous dirai-je maman, K.265 · NEEDS REVIEW",
+      "to": "Twinkle, Twinkle, Little Star Variations — K. 265"
+    },
+    {
+      "field": "composer",
+      "from": "Endstanden wahrscheinlich Paris, 1778",
+      "to": "Wolfgang Amadeus Mozart"
+    }
+  ]
+}

@@ -1,0 +1,739 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in C-sharp minor, Op.3 No.2",
+  "composer": "Sergei Rachmaninoff",
+  "composerDeath": "1943-03-28",
+  "firstPublicationYear": 1893,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Morceaux_de_fantaisie,_Op.3_(Rachmaninoff,_Sergei)",
+      "https://imslp.org/wiki/Category:Rachmaninoff,_Sergei"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Rachmaninoff,_Sergei",
+    "composer_death_verified": true,
+    "publication_statement": "1893 - Moscow: A. Gutheil, Plates A. 6516-6519 G.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1893,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/6177451",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6177451; Sergei Rachmaninoff: Prelude Op.3 No.2 in C-sharp minor; original archive mxl/10/47/QmSUDHGgsU29t731Aar6xWBZnkp2QLrs6mPQWMk8uPsiNh.mxl; source measure ordinals 1-62 of 62"
+  },
+  "credits": [
+    "Sergei Rachmaninoff",
+    "PDMX v9 / MuseScore 6177451; Sergei Rachmaninoff: Prelude Op.3 No.2 in C-sharp minor; original archive mxl/10/47/QmSUDHGgsU29t731Aar6xWBZnkp2QLrs6mPQWMk8uPsiNh.mxl; source measure ordinals 1-62 of 62",
+    "https://musescore.com/score/6177451"
+  ],
+  "sourceRecord": "Prelude in C-sharp minor, Op.3 No.2\nComposer: Sergei Rachmaninoff\nComposer dates: 1873-04-01 – 1943-03-28\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1893; documented publication upper bound: None\nPublication statement: 1893 - Moscow: A. Gutheil, Plates A. 6516-6519 G.\nDate recheck: {\"publication_year_or_upper_bound\": 1893, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Morceaux_de_fantaisie,_Op.3_(Rachmaninoff,_Sergei), https://imslp.org/wiki/Category:Rachmaninoff,_Sergei\n\nSTATUS: needs review — 114 unexplained importer deviations; source/native comparison 450 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/rachmaninoff-prelude-csharp/rachmaninoff-prelude-csharp.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/6177451\nEdition: PDMX v9 / MuseScore 6177451; Sergei Rachmaninoff: Prelude Op.3 No.2 in C-sharp minor; original archive mxl/10/47/QmSUDHGgsU29t731Aar6xWBZnkp2QLrs6mPQWMk8uPsiNh.mxl; source measure ordinals 1-62 of 62\nSelection: whole source movement/piece: measure ordinals 1-62 of 62; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/6/6177451.json\", \"mxl\": \"./mxl/10/47/QmSUDHGgsU29t731Aar6xWBZnkp2QLrs6mPQWMk8uPsiNh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.86\", \"n_ratings\": \"296\", \"n_views\": \"10366\", \"n_tracks\": \"2\", \"song_length.bars\": \"62\", \"song_length.seconds\": \"211.8011137000354\", \"n_notes\": \"2034\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"鋼琴\", \"instrument\": \"鋼琴\", \"gm\": \"1\"}, {\"id\": \"P2\", \"name\": \"鋼琴\", \"instrument\": \"鋼琴\", \"gm\": \"1\"}], \"bars\": [62, 62], \"staves\": [2, 2], \"pitched_notes\": 2055, \"first\": [{\"number\": \"0\", \"key\": \"4\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"1\"}, {\"step\": \"A\", \"octave\": \"2\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"1\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"2\"}], \"durations\": [\"6\", \"6\", \"6\", \"6\", \"6\", \"6\"], \"words\": [\"Lento\"]}, {\"number\": \"0\", \"key\": \"4\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"12\", \"12\"], \"words\": []}], \"last\": [{\"number\": \"61\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 5, \"pitches\": [{\"step\": \"G\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"E\", \"octave\": \"5\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"3\"}], \"durations\": [\"24\", \"24\", \"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"61\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"E\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"1\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"2\"}], \"durations\": [\"24\", \"24\", \"24\", \"24\", \"24\", \"24\"], \"words\": []}]}\nKnown, unrepaired source differences: [\"Complete62 source measures, numbered0–61, replace raw29-measure damaged-print OMR. Two grand-staff parts retain the source four-stave piano layout; both use centred piano timbre. Printed adjudication remains pending.\"]\n\nCONVERSION / PLAYBACK\nImported measures: 62\nMain importer report: import-report.jsonl; all 114 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 114, \"total\": 114, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 450 difference rows / 1809 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/rachmaninoff-prelude-csharp.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 52, \"key\": \"E major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"鋼琴 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"鋼琴 2\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track3\", \"name\": \"鋼琴 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track4\", \"name\": \"鋼琴 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP86365\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Morceaux_de_fantaisie,_Op.3_(Rachmaninoff,_Sergei)\nLocal scan: sources/rachmaninoff-prelude-csharp/scan.pdf\nScan download: None\nBibliographic listing: Incomplete Score *#86365 - 1.79MB, 27 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 12675×⇩ - Carolus PDF scanned by US-R Carolus (2010/12/3) Editor First edition (later printing) Publisher. Info. Moscow: A. Gutheil, n.d.[1893]. Plates A. 6516, 9720-9722 G. Copyright Public Domain [tag/del] Misc. Notes No.1: Elégie missing. Pages 2-3 of No.2: Prélude damaged.This file is part of the Sibley Mirroring Project. Purchase Javascript is required for this feature.JGINITsearchbars['86365']={};\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/rachmaninoff-prelude-csharp/scan.pdf\nSheet range: 2-5\nSelection: Complete Op.3 No.2; later Melodie starts physicalp8; collection-level Incomplete Score label retained\nLicence: Public Domain\nListing: https://imslp.org/wiki/Morceaux_de_fantaisie,_Op.3_(Rachmaninoff,_Sergei)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6177451\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/6/6177451.json\", \"mxl\": \"./mxl/10/47/QmSUDHGgsU29t731Aar6xWBZnkp2QLrs6mPQWMk8uPsiNh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5045949\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Elegie; measures=[106]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5045949.json\", \"mxl\": \"./mxl/9/32/QmRMUGts6TP4zBHgB5DoaZynAEPsoHtERNrKLaqzRJZsKb.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5770957\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5770957.json\", \"mxl\": \"./mxl/0/10/QmaAVCCsh2eSpGXJxWvEXoXU6hNE9iBzmCyFK6SJ95HqqC.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5758231\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5758231.json\", \"mxl\": \"./mxl/8/35/QmQoAFbeoHS2Q7roTBLrUyVZnBZCK2LDdCR3Eia35QHXqh.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5760466\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5760466.json\", \"mxl\": \"./mxl/8/20/QmQFy3pJ283bpb3ErBathKKUx1kUX592hbx9ho5HfgWFkq.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5979271\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=PRELUDE in C# MINOR; measures=[62, 62, 62, 62, 62, 62, 62, 62, 62, 62, 62, 62, 62, 62, 62, 62]; parts=B♭ Trumpet I, B♭ Trumpet II, B♭ Trumpet III, Horn I, Horn II, Horn III, Trombone, Bass Trombone, B♭ Tuba, Timpani, Tubular Bells, Marimba, Snare Drum, Cymbal, Tam-tam, Bass Drum\nPer-score licence facts: {\"metadata\": \"./metadata/7/5979271.json\", \"mxl\": \"./mxl/8/14/QmQCyg3GLTdNtqLMPfiAhgLXypyP93Vn7cyVD98qi9PC8K.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2033\nLicence text: Creative Commons Attribution-ShareAlike 4.0; licence URL: https://www.mutopiaproject.org/legal.html\nDecision: rejected: encoding licence not allowed; score file not downloaded or imported\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Morceaux_de_fantaisie,_Op.3_(Rachmaninoff,_Sergei)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Morceaux_de_fantaisie,_Op.3_(Rachmaninoff,_Sergei)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/rachmaninoff-prelude-csharp.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 2,
+        "what": "sound dynamics 46.67 disagrees with ppp"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "sound dynamics 46.67 disagrees with ppp"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 12,
+        "what": "sound dynamics 46.67 disagrees with ppp"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 27, "what": "non-arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 27, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 28, "what": "non-arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 28, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 31, "what": "non-arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 31, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 32, "what": "non-arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 43,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 44,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 49,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 51, "what": "non-arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 53, "what": "non-arpeggiate" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 61,
+        "what": "sound dynamics 46.67 disagrees with ppp"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 14,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 13,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 38,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 38,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 38,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 38,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 38,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 39,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 39,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 39,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 39,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 39,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 40,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 40,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 40,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 40,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 40,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 41,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 41,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 41,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 41,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 41,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 42,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 42,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 42,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 42,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 42,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 47,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 47,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 49,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 52,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 52,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 53,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 54,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 54,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 55,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 56,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 57,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 59,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 60,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 2,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 3,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 4,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 5,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 6,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 10,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 11,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 12,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 13,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 14,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 30,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 31,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 44,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 47,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 49,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 52,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 53,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 54,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 55,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 56,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 57,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 59,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 60,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 61,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Prelude in C-sharp minor, Op.3 No.2 · NEEDS REVIEW",
+      "to": "Prelude in C-sharp minor, Op. 3 No. 2"
+    },
+    {
+      "field": "composer",
+      "from": "from Morceaux de Fantaisie, Op.3",
+      "to": "Sergei Rachmaninoff"
+    },
+    {
+      "field": "key",
+      "from": "E major",
+      "to": "C# minor",
+      "why": "the Prelude Op. 3 No. 2 is in C♯ minor"
+    },
+    {
+      "track": "track1",
+      "from": "鋼琴 1",
+      "to": "Right hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the source writes the one piano part as two parts named 鋼琴 (piano), the second only for the four-staff climax (bars 46-62); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "track2",
+      "from": "鋼琴 2",
+      "to": "Left hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the source writes the one piano part as two parts named 鋼琴 (piano), the second only for the four-staff climax (bars 46-62); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "track3",
+      "from": "鋼琴 1",
+      "to": "Right hand 2",
+      "date": "2026-11-02",
+      "what": "track named by its part: the source writes the one piano part as two parts named 鋼琴 (piano), the second only for the four-staff climax (bars 46-62); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "track4",
+      "from": "鋼琴 2",
+      "to": "Left hand 2",
+      "date": "2026-11-02",
+      "what": "track named by its part: the source writes the one piano part as two parts named 鋼琴 (piano), the second only for the four-staff climax (bars 46-62); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}
