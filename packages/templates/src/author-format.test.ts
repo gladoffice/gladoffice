@@ -23,6 +23,11 @@ describe('template author format', () => {
       expect(authorProblem(author), author).toBeNull()
   })
 
+  it('accepts GladOffice alone as the author of its own production line', () => {
+    expect(authorProblem('GladOffice')).toBeNull()
+    expect(authorProblem('Gladoffice')).not.toBeNull()
+  })
+
   it('rejects punctuation, lower-case or hyphenated GPT names, notes and a missing effort', () => {
     for (const author of [
       'GPT-6 Astra xhigh',
