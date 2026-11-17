@@ -886,10 +886,10 @@
       "surface": "toolbar",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
       "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › a click selects one row, Ctrl+click adds or removes",
         "packages/viewer-archive/tests/archive.test.ts › extracting writes only below the folder"
       ],
-      "status": "partial",
-      "note": "extract.ts is tested; no test selects rows and presses Extract to check only those entries are written"
+      "status": "covered"
     },
     {
       "id": "archive.toolbar.extractAll",
@@ -908,8 +908,10 @@
       "label": "Filter",
       "surface": "toolbar",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › the filter shows the matching files by their paths"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -917,36 +919,40 @@
       "label": "sort by name",
       "surface": "toolbar",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "a second click reverses the order"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › each column sorts its way"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.sort.size",
       "label": "sort by size",
       "surface": "toolbar",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "a second click reverses the order"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › each column sorts its way"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.sort.packed",
       "label": "sort by packed",
       "surface": "toolbar",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "a second click reverses the order"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › each column sorts its way"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.sort.modified",
       "label": "sort by modified",
       "surface": "toolbar",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "a second click reverses the order"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › each column sorts its way"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.tree.open",
@@ -965,8 +971,10 @@
       "label": "click / Ctrl+click an entry (select)",
       "surface": "panel",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › a click selects one row, Ctrl+click adds or removes"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -974,8 +982,10 @@
       "label": "fold / unfold a folder",
       "surface": "panel",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › a folder's arrow folds and unfolds it"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1003,64 +1013,80 @@
       "label": "ArrowDown",
       "surface": "shortcut",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › the keys move, fold, unfold, go to the parent and toggle the selection"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.key.ArrowUp",
       "label": "ArrowUp",
       "surface": "shortcut",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › the keys move, fold, unfold, go to the parent and toggle the selection"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.key.PageDown",
       "label": "PageDown",
       "surface": "shortcut",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › the keys move, fold, unfold, go to the parent and toggle the selection"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.key.PageUp",
       "label": "PageUp",
       "surface": "shortcut",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › the keys move, fold, unfold, go to the parent and toggle the selection"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.key.Home",
       "label": "Home",
       "surface": "shortcut",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › the keys move, fold, unfold, go to the parent and toggle the selection"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.key.ArrowRight",
       "label": "ArrowRight (unfold)",
       "surface": "shortcut",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › the keys move, fold, unfold, go to the parent and toggle the selection"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.key.ArrowLeft",
       "label": "ArrowLeft (fold / to parent)",
       "surface": "shortcut",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › the keys move, fold, unfold, go to the parent and toggle the selection"
+      ],
+      "status": "covered"
     },
     {
       "id": "archive.key.Space",
       "label": "Space (toggle selection)",
       "surface": "shortcut",
       "defined": "packages/viewer-archive/src/ArchiveView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/viewer-archive/tests/tree-controls.test.ts › the keys move, fold, unfold, go to the parent and toggle the selection"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1222,9 +1248,10 @@
       "label": "List",
       "surface": "toolbar",
       "defined": "packages/viewer-calendar/src/CalendarView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "the list is the first view; no test switches back to it from Month"
+      "tests": [
+        "packages/viewer-calendar/tests/viewer.test.ts › the list shows the details of the event clicked; Month and back to List"
+      ],
+      "status": "covered"
     },
     {
       "id": "calendar.toolbar.month",
@@ -1241,24 +1268,30 @@
       "label": "Previous month",
       "surface": "toolbar",
       "defined": "packages/viewer-calendar/src/CalendarView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-calendar/tests/viewer.test.ts › Previous and Next month move the month shown and its events"
+      ],
+      "status": "covered"
     },
     {
       "id": "calendar.toolbar.nextMonth",
       "label": "Next month",
       "surface": "toolbar",
       "defined": "packages/viewer-calendar/src/CalendarView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-calendar/tests/viewer.test.ts › Previous and Next month move the month shown and its events"
+      ],
+      "status": "covered"
     },
     {
       "id": "calendar.list.select",
       "label": "click an event in the list (details)",
       "surface": "panel",
       "defined": "packages/viewer-calendar/src/CalendarView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/viewer-calendar/tests/viewer.test.ts › the list shows the details of the event clicked; Month and back to List"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1625,8 +1658,10 @@
       "label": "Previous page",
       "surface": "toolbar",
       "defined": "packages/viewer-paged/src/PagedActions.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-paged/tests/actions.test.ts › Previous and Next page move one page and stop at the ends"
+      ],
+      "status": "covered"
     },
     {
       "id": "paged.toolbar.next",
@@ -1634,6 +1669,7 @@
       "surface": "toolbar",
       "defined": "packages/viewer-paged/src/PagedActions.svelte",
       "tests": [
+        "packages/viewer-paged/tests/actions.test.ts › Previous and Next page move one page and stop at the ends",
         "e2e/web/viewer-paged.spec.ts › an XPS file opens, turns pages and saves as PDF"
       ],
       "status": "covered"
@@ -1654,8 +1690,10 @@
       "label": "Zoom out",
       "surface": "toolbar",
       "defined": "packages/viewer-paged/src/PagedActions.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-paged/tests/actions.test.ts › Zoom in and Zoom out step the scale and leave Fit width"
+      ],
+      "status": "covered"
     },
     {
       "id": "paged.toolbar.zoom-in",
@@ -1663,10 +1701,9 @@
       "surface": "toolbar",
       "defined": "packages/viewer-paged/src/PagedActions.svelte",
       "tests": [
-        "packages/viewer-paged/tests/view.test.ts › Fit width follows the tab"
+        "packages/viewer-paged/tests/actions.test.ts › Zoom in and Zoom out step the scale and leave Fit width"
       ],
-      "status": "partial",
-      "note": "Ctrl++ (the same zoomIn) is tested; the button is never pressed"
+      "status": "covered"
     },
     {
       "id": "paged.toolbar.fit",
@@ -1674,6 +1711,7 @@
       "surface": "toolbar",
       "defined": "packages/viewer-paged/src/PagedActions.svelte",
       "tests": [
+        "packages/viewer-paged/tests/actions.test.ts › Zoom in and Zoom out step the scale and leave Fit width",
         "packages/viewer-paged/tests/view.test.ts › Fit width follows the tab"
       ],
       "status": "covered"
@@ -1693,8 +1731,10 @@
       "label": "PageUp",
       "surface": "shortcut",
       "defined": "packages/viewer-paged/src/view.ts",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-paged/tests/actions.test.ts › Page Up goes back a page"
+      ],
+      "status": "covered"
     },
     {
       "id": "paged.key.Home",
@@ -1722,6 +1762,7 @@
       "surface": "shortcut",
       "defined": "packages/viewer-paged/src/view.ts",
       "tests": [
+        "packages/viewer-paged/tests/actions.test.ts › Ctrl+minus zooms out and Ctrl+plus zooms back in",
         "packages/viewer-paged/tests/view.test.ts › Fit width follows the tab"
       ],
       "status": "covered",
@@ -1732,8 +1773,10 @@
       "label": "Ctrl+-",
       "surface": "shortcut",
       "defined": "packages/viewer-paged/src/view.ts",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/viewer-paged/tests/actions.test.ts › Ctrl+minus zooms out and Ctrl+plus zooms back in"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1784,6 +1827,7 @@
       "surface": "toolbar",
       "defined": "packages/viewer-cad/src/CadActions.svelte",
       "tests": [
+        "packages/viewer-cad/tests/view.test.ts › Zoom out shrinks the drawing about the centre",
         "e2e/web/viewer-cad.spec.ts › a DXF file opens, hides a layer and saves as SVG"
       ],
       "status": "covered"
@@ -1793,8 +1837,10 @@
       "label": "Zoom out",
       "surface": "toolbar",
       "defined": "packages/viewer-cad/src/CadActions.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-cad/tests/view.test.ts › Zoom out shrinks the drawing about the centre"
+      ],
+      "status": "covered"
     },
     {
       "id": "cad.toolbar.layers",
@@ -1824,10 +1870,10 @@
       "surface": "toolbar",
       "defined": "packages/viewer-cad/src/CadActions.svelte",
       "tests": [
-        "packages/viewer-cad/tests/view.test.ts › unticking a layer hides its entities"
+        "packages/viewer-cad/tests/view.test.ts › the ground button switches the drawing's ground between dark and light",
+        "packages/viewer-cad/tests/render.test.ts › colour 7 contrasts with the ground"
       ],
-      "status": "partial",
-      "note": "only the button label is checked, not the drawing ground or colour 7 flipping"
+      "status": "covered"
     },
     {
       "id": "cad.key.0",
@@ -1855,8 +1901,10 @@
       "label": "drag / pinch to pan and zoom",
       "surface": "canvas",
       "defined": "packages/viewer-cad/src/CadView.svelte",
-      "tests": [],
-      "status": "missing",
+      "tests": [
+        "packages/viewer-cad/tests/view.test.ts › a drag pans the drawing and a pinch zooms it"
+      ],
+      "status": "covered",
       "manual": true
     },
     {
@@ -1864,49 +1912,60 @@
       "label": "ArrowDown",
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
-      "tests": [],
-      "status": "missing",
-      "note": "hex.test checks the scroll maths, not the keys"
+      "tests": [
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+      ],
+      "status": "covered"
     },
     {
       "id": "hex.key.ArrowUp",
       "label": "ArrowUp",
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+      ],
+      "status": "covered"
     },
     {
       "id": "hex.key.PageDown",
       "label": "PageDown",
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+      ],
+      "status": "covered"
     },
     {
       "id": "hex.key.PageUp",
       "label": "PageUp",
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+      ],
+      "status": "covered"
     },
     {
       "id": "hex.key.End",
       "label": "End",
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+      ],
+      "status": "covered"
     },
     {
       "id": "hex.key.Home",
       "label": "Home",
       "surface": "shortcut",
       "defined": "packages/viewer-hex/src/HexView.svelte",
-      "tests": [],
-      "status": "missing"
+      "tests": [
+        "packages/viewer-hex/tests/hex.test.ts › the keys move the dump by a row, a screen and to either end"
+      ],
+      "status": "covered"
     }
   ]
 }
