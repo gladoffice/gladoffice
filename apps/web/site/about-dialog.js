@@ -15,7 +15,7 @@ if (dialog && buttons.length) {
       event.preventDefault()
       dialog.showModal()
     })
-  dialog.querySelector('.ai-dialog-heading button').addEventListener('click', () => dialog.close())
+  dialog.querySelector('.gladoffice-dialog-close').addEventListener('click', () => dialog.close())
   // a click on the backdrop closes it, as in the app; a press that starts inside does not
   const outside = (event) => {
     const box = dialog.getBoundingClientRect()

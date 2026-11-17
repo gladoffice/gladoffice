@@ -284,15 +284,15 @@
       {t('Color single values')}
     </label>
   {/if}
-  <div class="actions">
-    <button type="button" class="cancel" data-command="dialog.chart-data.Cancel" onclick={onClose}
+  <div class="gladoffice-dialog-actions">
+    <button type="button" data-command="dialog.chart-data.Cancel" onclick={onClose}
       >{t('Cancel')}</button
     >
     <button
       type="button"
       data-apply-chart-data
       data-command="dialog.chart-data.Apply"
-      class="apply"
+      class="gladoffice-dialog-primary"
       onclick={apply}>{t('Apply')}</button
     >
   </div>
@@ -481,44 +481,5 @@
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     color: var(--color-ink-700);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-
-  .cancel {
-    border-radius: 0.5rem;
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    color: var(--color-ink-600);
-  }
-
-  @media (hover: hover) {
-    .cancel:hover {
-      background-color: var(--color-ink-100);
-    }
-  }
-
-  .apply {
-    border-radius: 0.5rem;
-    background-color: var(--color-brand-600);
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    font-weight: 600;
-    color: var(--color-on-brand);
-  }
-
-  @media (hover: hover) {
-    .apply:hover {
-      background-color: var(--color-brand-700);
-    }
   }
 </style>

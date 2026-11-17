@@ -1,12 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   // Updates and storage (docs/spec/desktop.md, Updates and storage): the desktop app's
   // place of the Install dialog. The version, a check for updates, the update setting,
   // Storage as in the Install dialog but measured and cleared by the app, and how to
   // uninstall this package. Loaded only when first opened.
   import { appCommand } from '@gladoffice/platform'
-  import { icon } from '../icons'
   import { htmlLang } from '@gladoffice/i18n'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { install, installClosed } from '../lib/install.svelte'
@@ -104,16 +102,19 @@
 
 <dialog
   id="app-updates-dialog"
-  class="shell-dialog install-dialog"
+  class="shell-dialog gladoffice-dialog install-dialog"
   aria-labelledby="app-updates-title"
   bind:this={dialog}
   onclose={installClosed}
 >
-  <div class="ai-dialog-heading">
-    <h2 id="app-updates-title">{t('appUpdatesTitle')}</h2>
-    <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
-      >{@html trustedHtml(icon('close'))}</button
-    >
+  <div class="gladoffice-dialog-header">
+    <h2 id="app-updates-title" class="gladoffice-dialog-title">{t('appUpdatesTitle')}</h2>
+    <button
+      type="button"
+      class="gladoffice-dialog-close"
+      aria-label={t('close')}
+      onclick={() => dialog?.close()}
+    ></button>
   </div>
   <div class="shell-dialog-body">
     {#if info}

@@ -1,9 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { ClipboardCopy } from 'lucide'
   import { canCopyEditorError } from '@gladoffice/platform/error-report'
   import { t } from '../../i18n'
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
 
   /** The Export dialog's footer: the progress, Export and a failure stay in view below the options */
   let {
@@ -34,6 +32,19 @@
   } = $props()
 </script>
 
+{#if failure}
+  <p role="alert" class="failure">
+    {failure}
+    {#if canCopyEditorError()}
+      <button
+        type="button"
+        class="report"
+        onclick={onReport}
+        data-command="dialog.export-footer.Report on GitHub">{t('Report on GitHub')}</button
+      >
+    {/if}
+  </p>
+{/if}
 {#if frames}
   <!-- a video in the making: frames done of all, and Cancel -->
   <div class="progress-box" data-video-progress>
@@ -63,44 +74,36 @@
     </div>
   </div>
 {:else}
-  <button
-    type="button"
-    disabled={exporting}
-    aria-busy={exporting}
-    onclick={onExport}
-    class="export"
-    data-command="dialog.export.Export"
-  >
-    {exporting ? (progress ?? t('Exporting…')) : t('Export')}
-  </button>
-{/if}
-{#if failure}
-  <p role="alert" class="failure">
-    {failure}
-    {#if canCopyEditorError()}
+  <!-- the actions: Copy this page as an image (secondary) first, Export (primary) last -->
+  <div class="gladoffice-dialog-actions">
+    {#if copyImage}
       <button
         type="button"
-        class="report"
-        onclick={onReport}
-        data-command="dialog.export-footer.Report on GitHub">{t('Report on GitHub')}</button
+        disabled={exporting}
+        onclick={onCopy}
+        data-command="dialog.export-footer.Copy this page as an image"
       >
+        {t('Copy this page as an image')}
+      </button>
     {/if}
-  </p>
-{/if}
-{#if copyImage}
-  <button
-    type="button"
-    disabled={exporting}
-    onclick={onCopy}
-    class="copy-image"
-    data-command="dialog.export-footer.Copy this page as an image"
-  >
-    <Icon icon={ClipboardCopy} size={14} />
-    {t('Copy this page as an image')}
-  </button>
+    <button
+      type="button"
+      disabled={exporting}
+      aria-busy={exporting}
+      onclick={onExport}
+      class="gladoffice-dialog-primary"
+      data-command="dialog.export.Export"
+    >
+      {exporting ? (progress ?? t('Exporting…')) : t('Export')}
+    </button>
+  </div>
 {/if}
 
 <style>
+  .progress-box {
+    margin-top: 20px;
+  }
+
   .wide-gap {
     gap: 0.75rem;
   }
@@ -139,27 +142,6 @@
     }
   }
 
-  .export {
-    width: 100%;
-    border-radius: 0.75rem;
-    background-color: var(--color-brand-600);
-    padding-block: 0.625rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    font-weight: 600;
-    color: var(--color-on-brand);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .export:hover {
-      background-color: var(--color-brand-700);
-    }
-  }
-
   .failure {
     margin-top: 0.5rem;
     font-size: 0.75rem;
@@ -171,34 +153,6 @@
     margin-left: 0.25rem;
     cursor: pointer;
     text-decoration-line: underline;
-  }
-
-  .copy-image {
-    margin-top: 0.5rem;
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-block: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    color: var(--color-ink-700);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .copy-image:hover {
-      background-color: var(--color-ink-50);
-    }
   }
 
   /* the video's native progress bar, drawn in the editor's tokens */

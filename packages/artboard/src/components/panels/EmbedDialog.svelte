@@ -83,11 +83,13 @@
         'Embedded content loads from its site only when you press Preview, and in the exported site.',
       )}
     </p>
-    <div class="actions">
-      <button type="button" class="cancel" onclick={onClose} data-command="dialog.embed.Cancel"
+    <div class="gladoffice-dialog-actions">
+      <button type="button" onclick={onClose} data-command="dialog.embed.Cancel"
         >{t('Cancel')}</button
       >
-      <button type="submit" data-embed-insert class="embed-insert">{t('Insert')}</button>
+      <button type="submit" data-embed-insert class="gladoffice-dialog-primary"
+        >{t('Insert')}</button
+      >
     </div>
   </form>
 </Modal>
@@ -147,42 +149,5 @@
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     color: var(--color-ink-400);
-  }
-
-  .actions {
-    margin-top: 0.25rem;
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-
-  .cancel {
-    cursor: pointer;
-    border-radius: 0.5rem;
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    color: var(--color-ink-600);
-  }
-
-  @media (hover: hover) {
-    .cancel:hover {
-      background-color: var(--color-ink-100);
-    }
-  }
-
-  .embed-insert {
-    cursor: pointer;
-    border-radius: 0.5rem;
-    background-color: var(--color-brand-600);
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    font-weight: 600;
-    color: var(--color-on-brand);
-  }
-
-  @media (hover: hover) {
-    .embed-insert:hover {
-      background-color: var(--color-brand-700);
-    }
   }
 </style>

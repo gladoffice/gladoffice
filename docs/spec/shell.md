@@ -167,7 +167,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   and "Office" at weight 400 on one baseline, letter-spacing −0.022 em, no kerning and no
   ligatures, in the wordmark colour (`--brand-wordmark`, light and dark). One markup and one
   class serve every place: `<span class="gladoffice-wordmark" translate="no"><span
-  class="gladoffice-wordmark-glad">Glad</span>Office</span>`, from `apps/web/src/wordmark.ts`
+class="gladoffice-wordmark-glad">Glad</span>Office</span>`, from `apps/web/src/wordmark.ts`
   (`brandHtml`, for HTML strings) or `BrandText.svelte` (for Svelte), styled by
   `packages/ui/src/wordmark.css` with the surrounding text's size. A string that shows the word
   this way has the placeholder `{brand}` instead of the name in every language, so a
@@ -184,11 +184,11 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   logo lockup already shows the wordmark (header, footer, share pictures), in the app's own
   interface (Home, the About dialog: the app's bundle stays as it is), or where the name is
   just a word in a sentence. Acceptance: `the brand wordmark markup is the same in Svelte and
-  in HTML strings`, `brand strings keep the {brand} placeholder in every language`, `the
-  static pages and the sites use the brand wordmark in the listed places`
+in HTML strings`, `brand strings keep the {brand} placeholder in every language`, `the
+static pages and the sites use the brand wordmark in the listed places`
   (`apps/web/tests/wordmark.test.ts`), `the Knowledge intro keeps the {brand} placeholder in
-  every language` (`apps/styles-site/tests/knowledge-brand.test.ts`), `the brand wordmark matches the logo's wordmark in
-  both themes` (`e2e/web/site-pages.spec.ts`).
+every language` (`apps/styles-site/tests/knowledge-brand.test.ts`), `the brand wordmark matches the logo's wordmark in
+both themes` (`e2e/web/site-pages.spec.ts`).
 
 - **Kind colours** (owner decision 2026-10-20). Each kind of document has one hue, used
   for its tile (Home card, recent file, tab icon), its Home card and its editor's accent
@@ -228,7 +228,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   diagonally into two triangles, a hard split and no blend, the logo's coral `#FF5A5F` in
   the top-left triangle and its sky `#0EA5E9` in the bottom-right one
   (`--kind-convert-tile`: `linear-gradient(135deg, var(--brand-coral) 50%,
-  var(--brand-sky) 50%)`). The tile takes the logo kit's own values (`--brand-coral`, `--brand-sky`) in both
+var(--brand-sky) 50%)`). The tile takes the logo kit's own values (`--brand-coral`, `--brand-sky`) in both
   themes, not the lighter dark-theme ring and smile, so the white glyph stays legible on both
   halves (white reads 3.0:1 on the coral and 2.8:1 on the sky; owner decision 2026-10-20
   allows a tile below 3:1), and both halves stand out from the dark surface. Where one solid
@@ -240,7 +240,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   pointing forward (down on the right), the lower one coming back (up on the left), each
   with its own arrowhead, so it does not read as a browser reload. Other viewers stays
   neutral. Test: `Batch convert is split diagonally into the logo red and blue, with a blue
-  fallback in both themes`
+fallback in both themes`
   (`apps/web/tests/kind-colours.test.ts`).
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
@@ -339,14 +339,14 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   menu (`packages/ui/src/menu-position.ts`: `menuAt`, `submenuOf`). Univer's own Sheets
   menus scroll already but are measured before their items arrive; a watcher moves them
   back inside the window (`apps/sheets/src/renderer/univer-menu-fit.ts`, `Univer menu that
-  runs off the bottom moves back inside the window`). Tests:
+runs off the bottom moves back inside the window`). Tests:
   `menu opens at the pointer when there is room`, `menu flips left and up near the
-  bottom-right corner`, `menu clamps to the window when neither side has room`, `menu
-  taller than the window gets the window less both margins as max height`, `submenu opens
-  beside its trigger and flips to the other side`, `submenu is pushed up and clamped at the
-  bottom of the window` (`packages/ui/tests/menu-position.test.ts`); E2E
+bottom-right corner`, `menu clamps to the window when neither side has room`, `menu
+taller than the window gets the window less both margins as max height`, `submenu opens
+beside its trigger and flips to the other side`, `submenu is pushed up and clamped at the
+bottom of the window` (`packages/ui/tests/menu-position.test.ts`); E2E
   (`e2e/web/menus-in-window.spec.ts`, Chromium, Firefox and WebKit): `<editor>'s longest
-  right-click menu stays inside a short window` and `... inside a narrow window`, opened
+right-click menu stays inside a short window` and `... inside a narrow window`, opened
   near the bottom-right corner, with a submenu where the editor has one.
 
 - **Disabled controls** (owner report 2026-11-10). A disabled control looks disabled:
@@ -1279,7 +1279,7 @@ preview's language list redraws the template and opens it in that language`
       | Parameter  | Filter                   | Values (default left out)                                                               |
       | ---------- | ------------------------ | --------------------------------------------------------------------------------------- |
       | `q`        | search text              | the words, trimmed                                                                      |
-      | `category` | category                 | a category id, or a group's (`website-app`, `videos`, `designs`)                       |
+      | `category` | category                 | a category id, or a group's (`website-app`, `videos`, `designs`)                        |
       | `tag`      | tag                      | one tag, as the catalogue writes it                                                     |
       | `size`     | size                     | `portrait`, `landscape`, `square`, a format id (`business-card`, `other`), or `<w>x<h>` |
       | `model`    | Made with, repeated      | an author as the catalogue writes it (`GPT 6 Astra xhigh`)                              |
@@ -1865,14 +1865,14 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
   same (`apps/web/STATIC-HOSTING.md`).
 - **Other viewers page.** Its Batch convert images button is gone (viewers.md, Shell).
 - Tests: `Home ends with Other viewers and Batch convert, both page cards from the
-  registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
-  entries` (`apps/web/tests/shell-registry.test.ts`), `a layout saved before Batch convert
-  gets it after Other viewers` (`apps/web/tests/home-layout.test.ts`), `the command palette
-  offers Batch convert` (`apps/web/tests/components/command-palette.test.ts`), `the convert
-  route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
+registry` (`apps/web/tests/components/home.test.ts`), `the page cards are registry
+entries` (`apps/web/tests/shell-registry.test.ts`), `a layout saved before Batch convert
+gets it after Other viewers` (`apps/web/tests/home-layout.test.ts`), `the command palette
+offers Batch convert` (`apps/web/tests/components/command-palette.test.ts`), `the convert
+route reads to and from from the hash or the search` (`apps/web/tests/convert-route.test.ts`),
   `/convert and /viewers redirect to their hash routes with the query, /convert/ files do
-  not` (`apps/web/tests/new-link-redirect.test.ts`), `the dev and preview servers redirect
-  /convert and /viewers` and the service worker's offline redirect
+not` (`apps/web/tests/new-link-redirect.test.ts`), `the dev and preview servers redirect
+/convert and /viewers` and the service worker's offline redirect
   (`apps/web/tests/service-worker-cache.test.ts`); E2E `e2e/web/batch-convert.spec.ts`
   (conversions.md, 10.5) and `/convert?to=pdf opens Batch convert with PDF chosen`.
 
@@ -1966,9 +1966,9 @@ document from the template`, `an unknown template opens Home with a notice`, `/n
   use instead; it crosses to the shell as `failed` with `limit: true`. The panel then
   states the limit plainly in its heading ("This browser can't open {name}"), shows the
   message, and offers neither Try again nor the bug-report links. Tests: `a known
-  browser limit shows the plain heading and no Try again or bug report`, `a page
-  editor's browser limit reaches the panel as a limit`, `a HEIC this browser cannot
-  decode fails as a browser limit`.
+browser limit shows the plain heading and no Try again or bug report`, `a page
+editor's browser limit reaches the panel as a limit`, `a HEIC this browser cannot
+decode fails as a browser limit`.
   Tests: `an editor that loads after the 15 s limit clears its failure panel`, `a
 capture before the editor has loaded fails as not ready, without English text`, `an
 editor whose file fails to open after mounting shows the failure panel and never
@@ -2340,7 +2340,7 @@ shows no busy ring while the save type or the file picker is open`
 - `a save longer than 1 s shows Saving in the editor until it ends`
   (`apps/web/tests/workspace-saving.test.ts`)
 - `the tab is busy only while the file is written, not while the save type or the picker
-  is open` and `a cancelled picker leaves the tab with no busy ring and no notice`
+is open` and `a cancelled picker leaves the tab with no busy ring and no notice`
   (`e2e/web/save-busy-ring.spec.ts`, Chromium: a stubbed `showSaveFilePicker`)
 - `the saving message reaches the editor frame as an event`
   (`apps/web/tests/editor-runtime-saved.test.ts`)
@@ -2723,8 +2723,17 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   `-dialog-actions` and `-dialog-primary` (zero specificity, like the form controls). The
   shell loads the stylesheet for itself and every editor mounted in the page; Docs, Sheets
   and PDF inline it into their frame's stylesheet; the artboard island, whose first-open
-  CSS has a byte budget, states the same values in its own dialog styles
-  (`packages/artboard`, test against the shared values).
+  CSS has a byte budget, states the same values in its own dialog styles: `Modal.svelte` for
+  every artboard dialog and OverlayHost's choice dialog, whose close is the editor's 28 px
+  icon button so the first-open CSS does not grow (`the artboard modal states the shared
+  dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
+  `e2e/web/dialog-frame-artboard.spec.ts`). The shell's dialogs (Close, Save,
+  confirm, the bridge question, Save as type, About, AI settings, Install, App updates) take
+  the whole frame; the command palette, the template gallery, SVG assets and the music
+  library take its box and close button and keep their own size and edge-to-edge body;
+  Remove background (`packages/cutout`) takes the whole frame in every host. The shell's
+  element defaults (`button` font and colour, `h2`) leave the frame's buttons and title
+  alone, so its zero-specificity values apply.
 - **One tooltip look and timing** (phase 2, quick version). Every tooltip the suite draws
   itself (the ScreenTip, Home's card tooltips) takes the `--tooltip-*` tokens (font, radius, width)
   and the shared colours: the UI font at 12 px, `--surface` with a 1 px `--border-strong`,
@@ -2736,20 +2745,23 @@ Acceptance:
 
 - `the dialog frame carries zero specificity and the shared values` and `tooltips take one
   look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
-  uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`).
+  uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`; the shell's in
+  `e2e/web/dialog-frame-shell.spec.ts`, unit tests `shell: …`, `cutout: …` and
+  `music-library: …` in `apps/web/tests/components/dialog-frame.test.ts`,
+  `packages/cutout/tests/look.test.ts` and `packages/music-library/tests/dialog-frame.test.ts`).
 - `the shared focus ring is 2px of the accent, offset 2`, `the form controls carry zero
-  specificity and inherit the font`, `the File trigger outranks blanket button rules` and
+specificity and inherit the font`, `the File trigger outranks blanket button rules` and
   `the UI font is one token` and `secondary text tokens reach 4.5:1 on every chrome surface
-  in both themes` (`packages/ui/tests/ui-consistency.test.ts`).
+in both themes` (`packages/ui/tests/ui-consistency.test.ts`).
 - `the File button is the kind colour at rest and on hover in <theme>`
   (`e2e/web/file-button-colour.spec.ts`), every editor and viewer: at rest its kind's
   `--kind-<k>-accent`, hovered and with its menu open `--kind-<k>-accent-hover` (Docs, Sheets
   and PDF: their own `--accent` and `--accent-dark`), the label at least 4.5:1 in each state.
 - `every kind's Save as type, Save file and Close dialogs fill the primary button with its kind
-  colour` (`apps/web/tests/components/save-format-labels.test.ts`).
+colour` (`apps/web/tests/components/save-format-labels.test.ts`).
 - `the shared menu carries zero specificity inside a gladoffice-form container`
   (`packages/ui/tests/menu-select-css.test.ts`); `Save as type is the shared menu: a pick sets
-  the type; Save is the kind colour` (`apps/web/tests/components/save-format-labels.test.ts`).
+the type; Save is the kind colour` (`apps/web/tests/components/save-format-labels.test.ts`).
 - `the document canvas stays light in dark mode: <kind>`: Docs, Sheets and PDF in
   `e2e/web/document-canvas-light.spec.ts`; Slides and Design in
   `e2e/web/artboard-canvas-light.spec.ts` (the page's pixels are the same in both themes).
@@ -2761,20 +2773,20 @@ Acceptance:
 - The Office family (`apps/docs/tests/ui-consistency.test.ts`,
   `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
   `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring
-  of its own` (Docs keeps the ring inset on its full-width navigation rows and draws it on
+of its own` (Docs keeps the ring inset on its full-width navigation rows and draws it on
   the visible part of its custom check boxes; PDF draws it inset on the page stage and the
   sidebar's resize bar), `the <editor> dialogs fill their primary button with the kind
-  colour`, `the Sheets dialogs give their native controls the shared form look`, `no
-  blanket button rule reaches the File trigger or quick access` (Sheets) and `the PDF
-  menus take the shared menu look with a neutral hover`. The Docs page follows only an
+colour`, `the Sheets dialogs give their native controls the shared form look`, `no
+blanket button rule reaches the File trigger or quick access` (Sheets) and `the PDF
+menus take the shared menu look with a neutral hover`. The Docs page follows only an
   explicit dark document theme or View › Dark Mode, never the UI theme (`Docs native theme
-  switching preserves authored content and serialized document parts`; `absent
-  data-doc-theme keeps the page light in a dark UI theme` and `with no attributes at all a
-  dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.ts`); the Sheets grid
+switching preserves authored content and serialized document parts`; `absent
+data-doc-theme keeps the page light in a dark UI theme` and `with no attributes at all a
+dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.ts`); the Sheets grid
   paints its colours as they are over white paper while Univer's interface follows the
   theme (`the grid paints its colours as they are in a dark interface`,
   `apps/sheets/tests/light-canvas.test.ts`; `the grid shows white paper behind its
-  transparent cells in a dark interface`). Univer draws the formula bar's text field
+transparent cells in a dark interface`). Univer draws the formula bar's text field
   through the same colour service, so it shows light as well.
 
 ## Stored data from older versions
@@ -3133,7 +3145,7 @@ to no ribbon tab, so it shows whatever tab is open, and no editor restyles it:
   as it mounts (`EditorContext.unsaved`), and Save agrees with Ctrl/⌘+S (tests:
   `an in-page editor hears that its file exists nowhere yet`,
   `apps/web/tests/workspace-busy.test.ts`; Music: `a never-saved library copy enables
-  quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the shared disabled
+quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the shared disabled
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;

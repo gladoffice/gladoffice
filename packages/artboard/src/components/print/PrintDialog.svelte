@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { ChevronLeft, ChevronRight, Printer } from 'lucide'
+  import { ChevronLeft, ChevronRight } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { resolveKind } from '../../export/html/kind'
@@ -283,20 +283,20 @@
       <p class="hint">
         {t('To save a PDF with real text, choose “Save as PDF” as the printer.')}
       </p>
-
-      <button
-        type="button"
-        data-print-go
-        data-command="dialog.print.Print"
-        disabled={!sheets.length || busy}
-        aria-busy={busy}
-        onclick={print}
-        class="print-go"
-      >
-        <Icon icon={Printer} size={16} />
-        {busy ? t('Working…') : t('Print')}
-      </button>
     </div>
+  </div>
+  <div class="gladoffice-dialog-actions">
+    <button
+      type="button"
+      data-print-go
+      data-command="dialog.print.Print"
+      disabled={!sheets.length || busy}
+      aria-busy={busy}
+      onclick={print}
+      class="gladoffice-dialog-primary"
+    >
+      {busy ? t('Working…') : t('Print')}
+    </button>
   </div>
 </Modal>
 
@@ -411,32 +411,6 @@
     font-size: 0.75rem;
     line-height: 1.625;
     color: var(--color-ink-500);
-  }
-
-  .print-go {
-    margin-top: auto;
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: 0.75rem;
-    background-color: var(--color-brand-600);
-    padding-block: 0.625rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    font-weight: 600;
-    color: var(--color-on-brand);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .print-go:hover {
-      background-color: var(--color-brand-700);
-    }
   }
 
   .field-label {

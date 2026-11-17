@@ -1,10 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
+  import { X } from 'lucide'
   import { platformShortcuts } from '@gladoffice/i18n'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { t, locale } from '../i18n'
   import { closeContextMenu, finishDialog, overlays, pickInDialog } from './overlays.svelte'
+  import IconBtn from './ui/IconBtn.svelte'
 
   let menuNode = $state<HTMLElement>()
   const pickerId = $props.id()
@@ -12,6 +15,13 @@
   const stacked = $derived(
     !!overlays.dialog &&
       (overlays.dialog.choices.length > 2 || overlays.dialog.choices.some((c) => c.hint)),
+  )
+
+  /** in a row the primary choice comes last (docs/spec/shell.md, One dialog frame) */
+  const choices = $derived(
+    overlays.dialog && !stacked
+      ? [...overlays.dialog.choices].sort((a, b) => +!!a.primary - +!!b.primary)
+      : (overlays.dialog?.choices ?? []),
   )
 
   $effect(() => {
@@ -120,14 +130,22 @@
       if (outside(e)) finishDialog(null)
     }}
   >
-    <h2 class="choice-title">{dialog.title}</h2>
+    <div class="choice-head">
+      <h2 class="choice-title">{dialog.title}</h2>
+      <IconBtn
+        small
+        class="gladoffice-dialog-close"
+        label={t('Close')}
+        onclick={() => finishDialog(null)}><Icon icon={X} size={16} /></IconBtn
+      >
+    </div>
     {#if dialog.message}
       <p class="choice-message">
         {dialog.message}
       </p>
     {/if}
     <div class="choices" class:stacked>
-      {#each dialog.choices as c, i (c.id)}
+      {#each choices as c, i (c.id)}
         {#if dialog.picker && dialog.picker.before === c.id}
           {@const picker = dialog.picker}
           {#if i > 0}
@@ -274,32 +292,39 @@
     }
   }
 
-  /* a dialog (docs/spec/shell.md, UI consistency: Dialogs) */
+  /* the one dialog frame (docs/spec/shell.md, UI consistency), stated here: the island
+     does not load packages/ui/src/dialog-frame.css (ui/Modal-frame.test.ts) */
   .artboard-choice {
     width: calc(100vw - 32px);
     max-width: 420px;
     margin: auto;
-    border: 1px solid var(--ab-border);
-    border-radius: var(--radius-lg, 10px);
-    background-color: var(--color-surface);
-    padding: 1.25rem;
-    color: inherit;
-    box-shadow: 0 25px 50px -12px var(--ab-black-25);
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-modal-strong);
   }
 
   .artboard-choice::backdrop {
-    background-color: color-mix(in oklab, var(--color-scrim) 40%, transparent);
+    background: var(--color-bg-overlay);
+  }
+
+  .choice-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
   }
 
   .choice-title {
-    font-size: 1rem;
-    line-height: 1.5;
-    font-weight: 700;
-    color: var(--color-ink-900);
+    flex: 1;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.3;
   }
 
   .choice-message {
-    margin-top: 0.5rem;
     font-size: 0.875rem;
     line-height: 1.625;
     white-space: pre-line;
@@ -307,17 +332,15 @@
   }
 
   .choices {
-    margin-top: 1.25rem;
+    margin-top: 20px;
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
   .choices.stacked {
     flex-direction: column;
-  }
-
-  .choices:not(.stacked) {
-    justify-content: flex-end;
   }
 
   .separator {
@@ -368,62 +391,44 @@
     color: var(--color-ink-800);
   }
 
-  /* a choice: primary (filled) or secondary (outlined), either of them danger */
+  /* a choice: the frame's buttons; the primary filled with the kind colour; danger red */
   .choice {
-    border-radius: 0.75rem;
-    padding-inline: 1rem;
-    padding-block: 0.5rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    font-weight: 600;
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
+    min-height: 32px;
+    padding: 0 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-weight: 500;
   }
 
   .choice.stacked {
+    padding-block: 6px;
     text-align: left;
   }
 
   .choice.primary {
-    background-color: var(--color-brand-600);
-    color: var(--color-on-brand);
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
   }
 
-  .choice.primary.danger {
-    background-color: var(--color-danger-strong);
-    color: var(--color-on-danger);
-  }
-
-  .choice:not(.primary) {
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    color: var(--color-ink-700);
-  }
-
-  .choice.danger:not(.primary) {
-    border-color: color-mix(in oklab, var(--color-danger) 40%, transparent);
+  .danger {
+    border-color: var(--color-danger-strong);
     color: var(--color-danger);
   }
 
-  @media (hover: hover) {
-    .choice.primary:hover {
-      background-color: var(--color-brand-700);
-    }
+  .choice:hover {
+    background: var(--hover);
+  }
 
-    .choice.primary.danger:hover {
-      background-color: color-mix(in oklab, var(--color-danger-strong) 90%, transparent);
-    }
+  .choice.primary:hover {
+    background: var(--accent-dark);
+  }
 
-    .choice:not(.primary):hover {
-      background-color: var(--color-ink-50);
-    }
-
-    .choice.danger:not(.primary):hover {
-      background-color: color-mix(in oklab, var(--color-danger) 5%, transparent);
-    }
+  .choice.primary.danger {
+    background: var(--color-danger-strong);
+    color: var(--color-on-danger);
   }
 
   .hint {
@@ -493,14 +498,6 @@
     font-size: 13px;
     line-height: normal;
     color: var(--color-ink-800);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  .menuitem.danger {
-    color: var(--color-danger);
   }
 
   .menuitem:disabled {

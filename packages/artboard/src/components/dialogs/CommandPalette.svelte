@@ -110,10 +110,10 @@
     max-width: 520px;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid var(--ab-border);
-    border-radius: var(--radius-lg, 10px);
-    background-color: var(--color-surface);
-    box-shadow: 0 25px 50px -12px var(--ab-black-25);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-modal-strong);
   }
 
   .search-row {
@@ -152,14 +152,14 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: 0.5rem;
-    color: var(--color-ink-400);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
   }
 
   @media (hover: hover) {
     .close:hover {
-      color: var(--color-ink-700);
-      background-color: var(--color-ink-100);
+      color: var(--text);
+      background: var(--hover);
     }
   }
 

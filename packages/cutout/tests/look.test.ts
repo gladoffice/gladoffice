@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The dialog's look (docs/spec/shell.md, UI consistency): Dialogs and Primary buttons.
+// The dialog's look (docs/spec/shell.md, UI consistency): the shared dialog frame.
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 
@@ -7,22 +7,34 @@ const source = readFileSync(
   new URL('../src/RemoveBackgroundDialog.svelte', import.meta.url),
   'utf8',
 )
+const markup = source.slice(source.indexOf('</script>'), source.indexOf('<style>'))
 const css = source.slice(source.indexOf('<style>'))
-/** the declarations of the last rule whose selector ends in `selector` */
-function rule(selector: string): string {
-  const at = css.lastIndexOf(`  ${selector} {`)
-  expect(at, selector).toBeGreaterThanOrEqual(0)
-  const open = css.indexOf('{', at)
-  return css.slice(open + 1, css.indexOf('}', open))
-}
 
-it('the dialog has the large radius and a 1 px border', () => {
-  expect(rule('.cutout-panel')).toMatch(/border-radius: var\(--radius-lg\);/)
-  expect(rule('.cutout-panel')).toMatch(/border: 1px solid var\(--border\);/)
+it('cutout: Remove background uses the shared dialog frame', () => {
+  expect(markup).toMatch(/class="gladoffice-dialog cutout-panel"/)
+  expect(markup).toMatch(/class="gladoffice-dialog-header[^"]*"/)
+  expect(markup).toMatch(/<h2[^>]*class="gladoffice-dialog-title"/)
+  // the close button: labelled, the × drawn by the frame
+  expect(markup).toMatch(
+    /class="gladoffice-dialog-close"[^>]*aria-label=\{t\('close'\)\}[^>]*><\/button>/,
+  )
+  // the actions: Cancel first, Apply (the primary, in the host's kind colour) last
+  const actions = markup.slice(markup.indexOf('gladoffice-dialog-actions'))
+  expect(actions.indexOf('cutout-secondary')).toBeLessThan(
+    actions.indexOf('gladoffice-dialog-primary'),
+  )
 })
 
-it('the primary is the kind colour of the editor it opens in', () => {
-  expect(rule('.cutout-primary')).toMatch(/background: var\(--accent, /)
-  expect(rule('.cutout-primary')).toMatch(/color: var\(--on-accent, var\(--surface\)\);/)
-  expect(rule('.cutout-primary:hover:not(:disabled)')).toMatch(/background: var\(--accent-dark, /)
+it('cutout: no local rule fights the frame', () => {
+  for (const fight of [
+    /\n  h2 \{/,
+    /\n  button \{/,
+    /\.cutout-close/,
+    /\.cutout-(primary|secondary)/,
+  ])
+    expect(css).not.toMatch(fight)
+  const panel = css.slice(css.indexOf('.cutout-panel {'))
+  expect(panel.slice(0, panel.indexOf('}'))).not.toMatch(
+    /padding:|border|background:|box-shadow:|font-size:/,
+  )
 })
