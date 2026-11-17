@@ -113,6 +113,9 @@ Part of [music.md](../music.md).
   notes track), without copying. Tests (`apps/music/tests/editor.test.ts`): `the toolbar's
   bar commands act on the whole selected range and keep a selection`, `Delete clears the
   selected bars as cut does, without copying`.
+- **Top row** (owner, 2026-11-17): the File row's menu buttons, menus and toolbar buttons
+  are the SVG family's (shell.md, Editor families): no border box at rest, the kind colour
+  for a pressed one, menus with the File menu's surface and rows.
 - **Toolbar on narrow screens**: at 760 px and below the toolbar hides its text labels,
   so every toolbar button also carries an icon (16 px inline SVG, like the rest of the
   toolbar). A button whose label is hidden keeps its translated label as its accessible

@@ -313,8 +313,11 @@ Shift+letter steps through the group's tools.
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Feather with its
   radius, Content-aware fill), **Image** (the adjustments below, the size and turn rows,
   Remove background) and **Filter** menu buttons sit in the head row, in menu-bar order: in
-  the Image tab right after File, before Quick access; in the Edit image modal after its
-  title. The head row wraps on a narrow window instead of hiding them. Before 2026-11-14 they
+  the Image tab after File and Quick access (Quick access right after File, as in every
+  editor; owner, 2026-11-17); in the Edit image modal after its title. The menu buttons,
+  their menus and the toolbar buttons are the SVG family's (shell.md, Editor families):
+  plain text menu buttons with no border box or chevron, menus with the File menu's
+  surface and rows. The head row wraps on a narrow window instead of hiding them. Before 2026-11-14 they
   were at the far end of the options bar, off screen on a phone (finding 9.2).
 - **A picture dropped on the canvas** (owner decision, 2026-11-14, #40; I-N10) becomes a new
   layer, as Add picture as layer does: decoded by the editor's own decoder, centred and

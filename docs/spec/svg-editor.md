@@ -481,7 +481,9 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
   editor's own entries) above the editor, exactly as in Image and Code & Text
   (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
-  switch or language picker of its own.
+  switch or language picker of its own. Its menu buttons, menus and tool buttons are the
+  reference for the SVG family (shell.md, Editor families) and are drawn by the shared
+  pieces in `packages/ui` (`menu-bar.css`, `MenuBar.svelte`); its look is unchanged.
 - **Canvas focus:** the canvas takes focus on a press so its keys work, and shows no focus
   ring for a pointer focus (as the timeline); a keyboard focus (Tab) shows the ring.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and

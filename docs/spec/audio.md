@@ -118,8 +118,11 @@ on import.
 
 - The File row (File menu: Open, Save, Save As; Quick access: Save, Undo, Redo; Save is
   enabled while the tab says it has unsaved changes, so from the first edit until a save,
-  also after undoing back to the saved sound), then a
-  toolbar, the tracks with their waveforms (peaks drawn on a canvas, zoom and scroll, a
+  also after undoing back to the saved sound), and in the same row right after Quick
+  access the toolbar (owner, 2026-11-17): one row, the SVG family's menus and 28 px icon
+  toolbar buttons with tooltips, in groups parted by dividers (shell.md, Editor families);
+  every command stays, one with no obvious icon in a menu. On a narrow window the trailing
+  groups fold into the More (…) menu; the row never wraps. Then the tracks with their waveforms (peaks drawn on a canvas, zoom and scroll, a
   time ruler), and a transport (play, pause, stop, loop the selection, the time). A file
   opens with the whole sound fitting the width; an empty document shows ten seconds; Zoom
   out stops there. Times read "1:05.250", and "1:00:00.000" from an hour on; the ruler

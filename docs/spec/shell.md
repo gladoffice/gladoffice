@@ -2960,6 +2960,59 @@ Acceptance:
   File's at the same place in every editor (LTR and RTL), Undo and Save start disabled
   in a new empty document, an edit enables them, Undo reverts the edit and enables Redo.
 
+### Editor families
+
+Owner decision, 2026-11-17: the editors fall into three families, each consistent within
+itself.
+
+1. **Office:** Docs, Sheets and PDF, the ribbon editors (Ribbon tabs, below).
+2. **Artboard:** Design, Slides, Website & App and Video, on the artboard's top bar.
+3. **SVG family:** Image, Audio, Music, Code & Text, SVG Vector and every Other viewer.
+   Their top row follows the SVG Vector editor's, which is the reference.
+
+The SVG family's row is the File row (above): File, then Quick access right after it, then
+the editor's own menus and toolbar buttons, all in one row. The pieces are shared, from
+`packages/ui`, and no editor restyles them:
+
+- **Menu buttons** (`menu-bar.css`, `.gladoffice-menubar-button`): plain text, 28 px tall,
+  8 px inline padding, 6 px radius (`--radius-md`), 13 px `--font-ui` in `--text-secondary`,
+  no border box and no chevron; hovering paints `--hover` with `--text`, the open one
+  `--pressed`. While one menu is open, pointing at another opens that one; a click outside
+  or Escape closes it and Escape gives its button the focus back; the arrow keys move
+  through the rows.
+- **Menus** (`.gladoffice-menu`): the File menu's surface: `--surface`, 1 px `--border`,
+  8 px radius, `--shadow-menu`, 4 px padding, at least 224 px and at most 320 px wide,
+  2 px below the button; rows 7 px 10 px with a 5 px radius, `--hover` on hover and
+  keyboard focus, the shortcut in 12 px `--text-dim` at the row's end, a check in the kind
+  colour on checkbox and radio rows, separators 1 px `--border`; 44 px rows on a touch
+  screen; a 100 ms fade-in unless the user asks for reduced motion.
+- **Toolbar buttons** (`.gladoffice-tool-button`): 28 px square icon buttons with a 16 px
+  lucide glyph in `--text-secondary`, no border box, a 6 px radius, `--hover` on hover;
+  the current or pressed one is in the kind colour on a 14 % fill of it. Each has an
+  accessible name and a tooltip naming it (with its shortcut, if it has one). Groups are
+  parted by a 1 px × 16 px `--border` divider (`.gladoffice-tool-separator`). A command
+  with no obvious icon goes in a menu rather than becoming a text button.
+- `packages/ui/src/svelte/MenuBar.svelte` draws the menus from a list of entries
+  (label, shortcut, disabled, checked, danger, separator) with this behaviour; an editor
+  with a row the list cannot express (Image's Feather field) uses the same classes in its
+  own markup.
+- Each editor keeps its kind colour (`--accent`, or `--tool-accent` where the editor uses
+  `--accent` for something else); colours come only from the theme tokens, light and dark;
+  the row mirrors in right-to-left languages.
+- Audio's row, which holds its whole toolbar, never wraps into a second line (Music's and
+  Image's rows keep their wrapping for now). Where it is too narrow, its trailing toolbar
+  groups fold into a "More" (…) menu at the row's end
+  (`packages/ui/src/svelte/ToolbarOverflow.svelte`), which lists the folded commands as
+  menu rows; the tab title and the shell's end of the header keep their room at 1280 and
+  390 px.
+
+Acceptance: `the menu bar opens, switches and closes its menus like SVG's` and `menu rows
+show shortcuts, checks and separators` (`packages/ui/tests/menu-bar.test.ts`); `the SVG
+family's menu buttons, menus and toolbar buttons share one style` (`e2e/web/toolbar-family.spec.ts`,
+Chromium, light and dark, at 1440 and 390 px, LTR and RTL: Image, Audio, Music, Code & Text,
+SVG and a viewer match SVG's computed menu button, menu panel, row and toolbar button
+values); the SVG editor's look is unchanged (`e2e/web/visual-diff.spec.ts`).
+
 ### Ribbon tabs
 
 Owner decisions, 2026-11-09: the PDF and Sheets editors' ribbon tabs look like Docs'

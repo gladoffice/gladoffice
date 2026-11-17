@@ -78,6 +78,9 @@ viewers card stays neutral (`--text-secondary`). Audio has its own colour, teal 
 
 ## The viewer frame
 
+The viewer's File row, its menus and its buttons are the SVG family's (shell.md, Editor
+families; owner, 2026-11-17).
+
 `packages/viewer-kit` (Apache-2.0, Svelte 5) is what every viewer shares; a viewer supplies only
 its content and its converters.
 

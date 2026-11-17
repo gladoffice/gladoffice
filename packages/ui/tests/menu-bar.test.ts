@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: Apache-2.0
+/** @vitest-environment jsdom */
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
+import MenuBar, { type MenuBarMenu } from '../src/svelte/MenuBar.svelte'
+
+// docs/spec/shell.md, Editor families
+const dispose: (() => void)[] = []
+afterEach(() => {
+  for (const cleanup of dispose.splice(0)) cleanup()
+  document.body.replaceChildren()
+})
+
+function render(menus: MenuBarMenu[]) {
+  const target = document.body.appendChild(document.createElement('div'))
+  const component = mount(MenuBar, { target, props: { label: 'Application menu', menus } })
+  dispose.push(() => void unmount(component))
+  flushSync()
+  const buttons = [...target.querySelectorAll<HTMLButtonElement>('.gladoffice-menubar-button')]
+  const panel = () => target.querySelector<HTMLElement>('.gladoffice-menu')
+  return { target, buttons, panel }
+}
+
+function key(target: EventTarget, name: string) {
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
+  flushSync()
+}
+
+it('the menu bar opens, switches and closes its menus like SVG', () => {
+  const cut = vi.fn()
+  const { target, buttons, panel } = render([
+    { id: 'edit', label: 'Edit', entries: () => [{ label: 'Cut', run: cut }] },
+    { id: 'view', label: 'View', entries: () => [{ label: 'Snap', run: () => {} }] },
+  ])
+  expect(target.querySelector('nav')?.getAttribute('aria-label')).toBe('Application menu')
+  expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Edit', 'View'])
+  expect(buttons[0]!.getAttribute('aria-haspopup')).toBe('menu')
+  expect(panel()).toBeNull()
+
+  buttons[0]!.click()
+  flushSync()
+  expect(buttons[0]!.getAttribute('aria-expanded')).toBe('true')
+  expect(panel()?.getAttribute('role')).toBe('menu')
+  expect(panel()?.textContent).toContain('Cut')
+
+  // pointing at another while one is open opens that one
+  buttons[1]!.dispatchEvent(new PointerEvent('pointerenter'))
+  flushSync()
+  expect(buttons[1]!.getAttribute('aria-expanded')).toBe('true')
+  expect(panel()?.textContent).toContain('Snap')
+
+  // Escape closes it and gives its button the focus back; nothing else hears the key
+  const outer = vi.fn()
+  window.addEventListener('keydown', outer)
+  key(document.body, 'Escape')
+  window.removeEventListener('keydown', outer)
+  expect(panel()).toBeNull()
+  expect(outer).not.toHaveBeenCalled()
+  expect(document.activeElement).toBe(buttons[1])
+
+  // a press outside closes it; choosing a row runs it and closes the menu
+  buttons[0]!.click()
+  flushSync()
+  document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+  flushSync()
+  expect(panel()).toBeNull()
+  buttons[0]!.click()
+  flushSync()
+  panel()!.querySelector('button')!.click()
+  flushSync()
+  expect(cut).toHaveBeenCalledOnce()
+  expect(panel()).toBeNull()
+})
+
+it('menu rows show shortcuts, checks and separators', () => {
+  const { buttons, panel } = render([
+    {
+      id: 'view',
+      label: 'View',
+      entries: () => [
+        { label: 'Design', checked: true, run: () => {} },
+        { label: 'Animate', checked: false, shortcut: '⇧A', run: () => {} },
+        'separator',
+        { label: 'Snap', checkbox: true, checked: true, run: () => {} },
+        { label: 'Delete', danger: true, disabled: true, run: () => {} },
+      ],
+    },
+  ])
+  buttons[0]!.click()
+  flushSync()
+  const rows = [...panel()!.querySelectorAll<HTMLButtonElement>('button')]
+  expect(rows.map((r) => r.getAttribute('role'))).toEqual([
+    'menuitemradio',
+    'menuitemradio',
+    'menuitemcheckbox',
+    'menuitem',
+  ])
+  expect(rows.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'true', null])
+  expect(rows[0]!.querySelector('.gladoffice-menu-check')?.textContent).toBe('✓')
+  expect(rows[1]!.querySelector('kbd')?.textContent).toBe('⇧A')
+  expect(rows[3]!.disabled).toBe(true)
+  expect(rows[3]!.classList.contains('is-danger')).toBe(true)
+  expect(panel()!.querySelectorAll('[role="separator"]')).toHaveLength(1)
+
+  // the arrow keys move through the enabled rows
+  rows[0]!.focus()
+  key(rows[0]!, 'ArrowDown')
+  expect(document.activeElement).toBe(rows[1])
+  key(rows[1]!, 'ArrowDown')
+  expect(document.activeElement).toBe(rows[2])
+  key(rows[2]!, 'ArrowDown')
+  expect(document.activeElement).toBe(rows[0])
+  key(rows[0]!, 'ArrowUp')
+  expect(document.activeElement).toBe(rows[2])
+})

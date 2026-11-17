@@ -29,7 +29,8 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
 - **Editor:** CodeMirror 6, with syntax modes for common languages (the list and
   `Dockerfile`/`Makefile` by name: [viewers.md](../viewers.md), More formats; each loaded on
   use), search, line numbers, soft wrap and the theme tokens.
-- **Toolbar and status bar:** the shared File menu (Open, Save, Save As, Print), toggle
+- **Toolbar and status bar:** the File row's menus, menus and toolbar buttons are the SVG
+  family's (shell.md, Editor families; owner, 2026-11-17). The shared File menu (Open, Save, Save As, Print), toggle
   buttons for Find, Wrap lines, Check spelling (off by default) and Preview (icons only
   on phones), an Outline of a Markdown file's headings that jumps to one, and a syntax
   picker for files whose name does not tell. Saving under a new name (Untitled.txt →

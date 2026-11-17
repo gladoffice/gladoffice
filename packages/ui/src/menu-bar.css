@@ -1,0 +1,194 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The menu bar, its menus and the toolbar buttons of the SVG family (docs/spec/shell.md,
+   Editor families): lifted from the SVG Vector editor, which is the reference. Each class
+   is doubled so it outranks an editor's own scoped button reset in any load order. The
+   editor's kind colour comes in as --accent (or --tool-accent where an editor keeps
+   --accent for something else). */
+
+/* The menus beside File: plain text buttons, no border box */
+.gladoffice-menubar.gladoffice-menubar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.gladoffice-menubar-item.gladoffice-menubar-item {
+  position: relative;
+  display: flex;
+}
+
+.gladoffice-menubar-button.gladoffice-menubar-button {
+  box-sizing: border-box;
+  height: var(--control-height);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font: 400 var(--text-md) / normal var(--font-ui);
+  white-space: nowrap;
+}
+
+.gladoffice-menubar-button.gladoffice-menubar-button:hover:where(:not(:disabled)) {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.gladoffice-menubar-button.gladoffice-menubar-button:is(.is-open, [aria-expanded='true']) {
+  color: var(--text);
+  background: var(--pressed);
+}
+
+/* A menu: the shared File menu's surface, rows and separators (file-menu.css) */
+.gladoffice-menu.gladoffice-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 2px);
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  /* sized by the widest row, so no label wraps under its shortcut column */
+  width: max-content;
+  min-width: 224px;
+  max-width: 320px;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-menu);
+  font: 400 var(--text-md) / normal var(--font-ui);
+  text-align: start;
+}
+
+.gladoffice-menu.gladoffice-menu > :is(button, a) {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.gladoffice-menu.gladoffice-menu > :is(button, a):is(:hover, :focus-visible):not(:disabled) {
+  background: var(--hover);
+  outline: none;
+}
+
+.gladoffice-menu.gladoffice-menu > :is(button, a).is-danger {
+  color: var(--danger);
+}
+
+.gladoffice-menu.gladoffice-menu > button.is-danger:hover:where(:not(:disabled)) {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.gladoffice-menu.gladoffice-menu [role='separator'] {
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  background: var(--border);
+}
+
+.gladoffice-menu.gladoffice-menu kbd {
+  margin-inline-start: 0;
+  color: var(--text-dim);
+  font: 400 var(--text-sm) / normal var(--font-ui);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.gladoffice-menu-label.gladoffice-menu-label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+/* the check of a radio or checkbox row, in the kind colour */
+.gladoffice-menu-check.gladoffice-menu-check {
+  width: 10px;
+  flex: none;
+  color: var(--tool-accent, var(--accent));
+  font-size: var(--text-xs);
+}
+
+/* Toolbar buttons: 28 px icon buttons with no border box; the current one in the kind
+   colour on its soft fill */
+.gladoffice-toolbar.gladoffice-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.gladoffice-tool-button.gladoffice-tool-button {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  margin: 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font: 400 var(--text-md) / 1 var(--font-ui);
+}
+
+.gladoffice-tool-button.gladoffice-tool-button:hover:where(:not(:disabled)) {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.gladoffice-tool-button.gladoffice-tool-button:is(.is-active, [aria-pressed='true']) {
+  color: var(--tool-accent, var(--accent));
+  background: color-mix(in srgb, var(--tool-accent, var(--accent)) 14%, transparent);
+}
+
+.gladoffice-tool-separator.gladoffice-tool-separator {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--space-1);
+  background: var(--border);
+}
+
+/* a touch screen: 44 px targets (docs/spec/mobile.md) */
+@media (pointer: coarse) {
+  .gladoffice-menu.gladoffice-menu > :is(button, a) {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gladoffice-menu.gladoffice-menu {
+    /* backwards, not both: a transform left on a menu would hold a fixed submenu */
+    animation: gladoffice-menu-open 100ms ease-out backwards;
+  }
+}
+
+@keyframes gladoffice-menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
