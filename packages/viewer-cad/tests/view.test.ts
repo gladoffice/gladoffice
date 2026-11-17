@@ -10,6 +10,15 @@ import { parseDxf } from '../src/parse'
 import { paddedExtent } from '../src/svg'
 import { ascii, dxfGroups, line } from './fixtures'
 
+/** a control by its data-command (docs/testing/coverage.md) */
+const control = (root: ParentNode, command: string) =>
+  root.querySelector<HTMLButtonElement>(`[data-command="${command}"]`)!
+/** a layer's tick, whether the toolbar draws it as a checkbox or as a checkbox menu row */
+const ticked = (layer: HTMLElement) =>
+  layer instanceof HTMLInputElement ? layer.checked : layer.getAttribute('aria-checked') === 'true'
+/** the name a button carries, in its label or its text */
+const nameOf = (button: HTMLElement) => button.getAttribute('aria-label') ?? button.textContent!
+
 const cleanups: (() => void)[] = []
 afterEach(() => cleanups.splice(0).forEach((cleanup) => cleanup()))
 
@@ -79,7 +88,7 @@ describe('view', () => {
     const { drawing, view, actions } = await setup()
     view.zoomBy(6, 30, 30)
     view.panBy(500, -200)
-    actions.querySelector<HTMLButtonElement>('[data-cad-fit]')!.click()
+    control(actions, 'cad.toolbar.fit').click()
     flushSync()
     const [x, y, w, h] = paddedExtent(drawing)
     const screen = (px: number, py: number) => [px * view.scale + view.x, -py * view.scale + view.y]
@@ -102,29 +111,33 @@ describe('view', () => {
     const { target, actions } = await setup()
     const group = (index: number) => target.querySelector(`g[data-layer="${index}"]`)!
     expect(group(1).getAttribute('display')).toBeNull()
-    actions.querySelector<HTMLButtonElement>('[data-cad-layers]')!.click()
+    control(actions, 'cad.toolbar.layers').click()
     flushSync()
-    const boxes = actions.querySelectorAll<HTMLInputElement>('[data-cad-layer]')
+    const boxes = [
+      ...actions.querySelectorAll<HTMLInputElement>('[data-command="cad.toolbar.layer"]'),
+    ]
     expect([...actions.querySelectorAll('.ca-name')].map((n) => n.textContent)).toEqual([
       'Walls',
       'Notes',
     ])
-    expect([...boxes].map((box) => box.checked)).toEqual([true, true])
+    expect(boxes.map(ticked)).toEqual([true, true])
     boxes[1]!.click()
     flushSync()
     expect(group(1).getAttribute('display')).toBe('none')
     expect(group(0).getAttribute('display')).toBeNull()
+    expect(ticked(control(actions, 'cad.toolbar.layer'))).toBe(true)
+    expect(ticked(boxes[1]!)).toBe(false)
     // the ground button draws again; the layer stays hidden
-    actions.querySelector<HTMLButtonElement>('[data-cad-ground]')!.click()
+    control(actions, 'cad.toolbar.ground').click()
     flushSync()
-    expect(actions.querySelector('[data-cad-ground]')!.textContent).toContain('Dark background')
+    expect(nameOf(control(actions, 'cad.toolbar.ground'))).toContain('Dark background')
     expect(group(1).getAttribute('display')).toBe('none')
   })
   it('Zoom out shrinks the drawing about the centre, Zoom in grows it back', async () => {
     const { view, actions, target } = await setup()
     const scale = view.scale
     const centre = view.toDrawing(200, 150)
-    actions.querySelector<HTMLButtonElement>('[data-cad-zoom-out]')!.click()
+    control(actions, 'cad.toolbar.zoom-out').click()
     flushSync()
     expect(view.scale).toBeCloseTo(scale / ZOOM_STEP, 9)
     const after = view.toDrawing(200, 150)
@@ -133,7 +146,7 @@ describe('view', () => {
     expect(target.querySelector('[data-cad-transform]')!.getAttribute('transform')).toBe(
       `matrix(${view.scale} 0 0 ${view.scale} ${view.x} ${view.y})`,
     )
-    actions.querySelector<HTMLButtonElement>('[data-cad-zoom-in]')!.click()
+    control(actions, 'cad.toolbar.zoom-in').click()
     flushSync()
     expect(view.scale).toBeCloseTo(scale, 9)
   })
@@ -143,14 +156,14 @@ describe('view', () => {
     const host = target.querySelector<HTMLElement>('[data-cad-view]')!
     // the paint on each ground is render.test's (colour 7 contrasts with the ground)
     expect(host.style.background).toBe('rgb(33, 40, 48)')
-    actions.querySelector<HTMLButtonElement>('[data-cad-ground]')!.click()
+    control(actions, 'cad.toolbar.ground').click()
     flushSync()
     expect(host.style.background).toBe('rgb(255, 255, 255)')
-    expect(actions.querySelector('[data-cad-ground]')!.textContent).toContain('Dark background')
-    actions.querySelector<HTMLButtonElement>('[data-cad-ground]')!.click()
+    expect(nameOf(control(actions, 'cad.toolbar.ground'))).toContain('Dark background')
+    control(actions, 'cad.toolbar.ground').click()
     flushSync()
     expect(host.style.background).toBe('rgb(33, 40, 48)')
-    expect(actions.querySelector('[data-cad-ground]')!.textContent).toContain('Light background')
+    expect(nameOf(control(actions, 'cad.toolbar.ground'))).toContain('Light background')
   })
 
   it('a drag pans the drawing and a pinch zooms it', async () => {
