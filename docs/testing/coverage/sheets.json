@@ -331,10 +331,10 @@
       "surface": "ai-tool",
       "defined": "apps/sheets/src/renderer/ai/tools/definitions.ts",
       "tests": [
-        "apps/sheets/tests/workbook-skill-tools.test.ts › lists only cells with explicit formats"
+        "apps/sheets/tests/workbook-skill-tools.test.ts › lists only cells with explicit formats",
+        "apps/sheets/tests/agent-readers-live.test.ts › read_formats reads explicit live styles and number formats on the requested sheet and omits plain cells"
       ],
-      "status": "partial",
-      "note": "Only the tool formatting over a mocked readFormats; the real reader (ai/workbook-readers.ts readFormats) that reads Univer cell styles is never run."
+      "status": "covered"
     },
     {
       "id": "agent-tool.read_range",
@@ -352,10 +352,12 @@
       "surface": "ai-tool",
       "defined": "apps/sheets/src/renderer/ai/tools/definitions.ts",
       "tests": [
-        "apps/sheets/tests/workbook-skill-tools.test.ts › returns the feature report and forwards the sheetId"
+        "apps/sheets/tests/workbook-skill-tools.test.ts › returns the feature report and forwards the sheetId",
+        "apps/sheets/tests/agent-readers-live.test.ts › read_sheet_features reports live filters protection rules notes names and freeze on the requested sheet",
+        "apps/sheets/tests/agent-readers-live.test.ts › read_sheet_features reports the live table name range and columns"
       ],
       "status": "partial",
-      "note": "Only the tool wrapper over a mocked readSheetFeatures; the real report (ai/workbook-readers.ts: filters, protection, CF, DV, tables) is never run."
+      "note": "BUG: The real feature reader omits live tables, including names, ranges and columns."
     },
     {
       "id": "agent-tool.select_range",
@@ -394,10 +396,12 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "e2e/web/agent-dock.spec.ts › a Sheets ribbon AI Check opens the dock and sends its trusted prompt",
-        "packages/ai-web/tests/agent-panel-sheets-presets.test.ts › Sheets presets keep the old prompts in every language"
+        "packages/ai-web/tests/agent-panel-sheets-presets.test.ts › Sheets presets keep the old prompts in every language",
+        "apps/sheets/tests/ribbon-home-ai.test.ts › the Home AI group holds the assistant, AI Check and AI Analyze",
+        "apps/sheets/tests/ribbon-home-ai.test.ts › Home › AI Analyze sends the sheets.analyze preset",
+        "apps/sheets/tests/ribbon-home-ai.test.ts › the AI Analyze preset launch asks the dock to send sheets.analyze with the selection"
       ],
-      "status": "partial",
-      "note": "AI Analyze shares the runAiPreset path that the AI Check E2E drives, and its preset prompt exists in every language; no test clicks AI Analyze and checks that the dock sends the sheets.analyze prompt."
+      "status": "covered"
     },
     {
       "id": "ai-button.sheets.check",
@@ -416,10 +420,12 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-binding.test.ts › launches a captured selection through the supplied host without a provider or save action"
+        "apps/sheets/tests/shared-agent-binding.test.ts › launches a captured selection through the supplied host without a provider or save action",
+        "apps/sheets/tests/ribbon-home-ai.test.ts › the Home AI group holds the assistant, AI Check and AI Analyze",
+        "apps/sheets/tests/ribbon-home-ai.test.ts › Home › AI assistant (toggle) launches the dock with the selection and no preset"
       ],
-      "status": "partial",
-      "note": "The launch (compose intent with the captured selection) is tested on the binding; no test clicks the ribbon AI assistant button (toggleAi → launchAi). Despite run: toggle it only opens the dock, it never closes it."
+      "status": "covered",
+      "note": "Tested at the command layer: the Home model's ai-button run 'toggle' → createChromeActions.toggleAi → launchAi(); launchAi → binding.launch (compose with the captured selection) is the binding test. The click wiring in RibbonItem.svelte (run === 'toggle' ? toggleAi : runAiPreset) is mirrored, not clicked (coordinator rule: no label selectors). Toggle only opens the dock, it never closes it."
     },
     {
       "id": "context.appDeleteChart",
@@ -737,15 +743,19 @@
       "id": "editor-op.add_chart",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "No test lands a chart: shared-agent-cancel.test.ts covers only cancel/replace/read-only/dispose. A test should run add_chart on the live fixture, assert state.editJournal.visualAdds holds the chart with its data range and title, and that undo removes it."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › add_chart reads live source values into series references and the chart save payload with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.add_conditional_format",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiConditionalFormat (univer-sync/ai-apply.ts) has no test. A test should run add_conditional_format (number, colorScale, dataBar, text rules) and assert getConditionalFormattingRules() on the sheet, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › add_conditional_format installs a"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.add_defined_name",
@@ -779,8 +789,10 @@
       "id": "editor-op.add_shape",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "insertAiShapeVisual has no test. A test should run add_shape and assert visualAdds holds the shape with its text and anchor, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › add_shape adds text fill and anchor to the live visual model and save and undo removes it"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.add_sheet",
@@ -797,8 +809,12 @@
       "id": "editor-op.add_sparkline",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run add_sparkline and assert state.editJournal.sparklineAdds (cells, source refs, type, colour) and the installed sparklines, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › add_sparkline records each host cell source reference type and color for the live model and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › add_sparkline undo removes the sparkline group from the live model and save"
+      ],
+      "status": "partial",
+      "note": "BUG: Sparkline insertion has no undo step and leaves the group in the live/save model. Rendered sparkline installation is not exercised by the headless fixture."
     },
     {
       "id": "editor-op.add_table",
@@ -814,15 +830,24 @@
       "id": "editor-op.add_table_column",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiTableColumnAdd has no test. A test should add a table, run add_table_column and assert the table range/columns in the journal, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › add_table_column changes table bounds columns and cells in the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
+      ],
+      "status": "partial",
+      "note": "BUG: The live table column keeps its generated name instead of the requested name; undo restores cells but retains changed table bounds and columns in the save journal."
     },
     {
       "id": "editor-op.add_table_row",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiTableRowAdd has no test. A test should add a table, run add_table_row and assert the grown table range and shifted rows, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
+      ],
+      "status": "partial",
+      "note": "BUG: Undo restores cells but retains the enlarged table bounds in the save journal."
     },
     {
       "id": "editor-op.calculate",
@@ -837,18 +862,20 @@
       "id": "editor-op.clear_conditional_formats",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should put rules on a sheet, run clear_conditional_formats and assert getConditionalFormattingRules() is empty, then undo restores them."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats removes every rule from grid and save and undo restores them"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.clear_filter",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-table-filter.test.ts › a failed plan drops the table it added, so the name and range are free again"
+        "apps/sheets/tests/shared-agent-table-filter.test.ts › a failed plan drops the table it added, so the name and range are free again",
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_filter removes a loaded filter from grid and save and undo restores its criteria"
       ],
-      "status": "partial",
-      "note": "Only implied: an add_table after clear_filter succeeds. No assertion that sheet.getFilter() is null after clear_filter, nor that undo restores the filter."
+      "status": "covered"
     },
     {
       "id": "editor-op.clear_range",
@@ -857,10 +884,11 @@
       "tests": [
         "apps/sheets/tests/fill-range.test.ts › expands small clear_range per cell but passes large ones through",
         "apps/sheets/tests/fill-range.test.ts › plans fill_range and large clear_range as labeled bulk entries",
-        "apps/sheets/tests/shared-agent-destructive.test.ts › Sheets marks deleting a sheet, many rows or a large range for the dock to confirm"
+        "apps/sheets/tests/shared-agent-destructive.test.ts › Sheets marks deleting a sheet, many rows or a large range for the dock to confirm",
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_range clears values and formulas in the live grid and save and undo restores them",
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_range executes a bulk clear and undo restores the last row and saved formula"
       ],
-      "status": "partial",
-      "note": "Planning and the confirm gate only; executeClearRange (op-executor/range-fill.ts) on the live grid is never run and its cleared cells and undo are not asserted."
+      "status": "covered"
     },
     {
       "id": "editor-op.convert_to_values",
@@ -932,32 +960,46 @@
       "id": "editor-op.delete_table",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should add_table then delete_table and assert state.editJournal.tableAdds is empty; also that a file table is refused."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_table removes a session table from the live sheet and save but keeps its cells",
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_table undo restores the table definition and cells for the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_table refuses a table from the file and leaves its live and saved state intact"
+      ],
+      "status": "partial",
+      "note": "BUG: Deletion removes the save entry but leaves the live table; undo does not restore the deleted table save entry."
     },
     {
       "id": "editor-op.delete_table_column",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiTableColumnDelete has no test. A test should run delete_table_column and assert the table range and removed column, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
+      ],
+      "status": "partial",
+      "note": "BUG: Undo restores cells but retains the changed table bounds/columns in the save journal."
     },
     {
       "id": "editor-op.delete_table_row",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/table-row-delete-precheck.test.ts › actually removes"
+        "apps/sheets/tests/table-row-delete-precheck.test.ts › actually removes",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op changes table bounds columns and cells in the live sheet and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › $op undo restores table bounds columns and cells"
       ],
       "status": "partial",
-      "note": "Only the sheet row applyAiTableRowDelete passes to deleteRows (stubbed) and the formula precheck; no test asserts the table range shrinks on the live workbook or undo."
+      "note": "BUG: Undo restores cells but retains the changed table bounds/columns in the save journal."
     },
     {
       "id": "editor-op.delete_visual",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should add a visual, run delete_visual by id and by chart path, and assert it leaves visualAdds/visuals, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_visual by id removes a session shape from the live model and save and undo restores it",
+        "apps/sheets/tests/editor-ops-objects.test.ts › delete_visual by chart path marks the file drawing removed and undo restores it"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.duplicate_sheet",
@@ -982,8 +1024,12 @@
       "id": "editor-op.edit_shape",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiShapeEdit has no test. A test should add a shape, run edit_shape (text, fill, size) and assert the visual, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › edit_shape updates text fill and anchor while preserving size in the live model and save",
+        "apps/sheets/tests/editor-ops-objects.test.ts › edit_shape undo restores the prior text fill and anchor in the live model and save"
+      ],
+      "status": "partial",
+      "note": "BUG: Shape edits add no undo step; undo removes the shape instead of restoring its prior text, fill and anchor."
     },
     {
       "id": "editor-op.fill_range",
@@ -991,10 +1037,10 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/fill-range.test.ts › passes fill_range through as a single range-level primitive",
-        "apps/sheets/tests/shared-agent-destructive.test.ts › Sheets marks overwriting many cells that have content and leaves them unchanged"
+        "apps/sheets/tests/shared-agent-destructive.test.ts › Sheets marks overwriting many cells that have content and leaves them unchanged",
+        "apps/sheets/tests/editor-ops-data.test.ts › fill_range tiles values and styles and shifts relative formulas in the grid and save with undo"
       ],
-      "status": "partial",
-      "note": "Expansion and the confirm gate only; executeFillRange (op-executor/range-fill.ts) on the live grid is never run, so shifted formulas, values and undo are not asserted."
+      "status": "covered"
     },
     {
       "id": "editor-op.find_replace",
@@ -1002,10 +1048,10 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/bulk-range-ops.test.ts › still expands small ranges into per-cell edits",
-        "apps/sheets/tests/bulk-range-ops.test.ts › replaces all occurrences, case-insensitive by default"
+        "apps/sheets/tests/bulk-range-ops.test.ts › replaces all occurrences, case-insensitive by default",
+        "apps/sheets/tests/editor-ops-data.test.ts › find_replace replaces repeated text in a"
       ],
-      "status": "partial",
-      "note": "Expansion and replaceOccurrences only; executeFindReplace (op-executor/range-rewrite.ts) on the live workbook is never run."
+      "status": "covered"
     },
     {
       "id": "editor-op.goal_seek",
@@ -1105,8 +1151,13 @@
       "id": "editor-op.refresh_pivot",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "refreshPivotTables has no test. A test should change a pivot source, run refresh_pivot and assert the relaid pivot output and cache refresh in the journal."
+      "tests": [
+        "apps/sheets/tests/editor-ops-objects.test.ts › refresh_pivot recomputes changed source values in the live output and save and undo restores them",
+        "apps/sheets/tests/editor-ops-objects.test.ts › refresh_pivot grows output for a new category and records the relaid range for saving",
+        "apps/sheets/tests/editor-ops-objects.test.ts › refresh_pivot undo restores the prior pivot bounds definition and cache save bookkeeping"
+      ],
+      "status": "partial",
+      "note": "BUG: Undo restores pivot cells but retains the grown definition/output bounds and cache refresh bookkeeping."
     },
     {
       "id": "editor-op.remove_duplicates",
@@ -1159,22 +1210,29 @@
       "id": "editor-op.set_data_validation",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiDataValidation has no test; lazy-gate tests only refuse while indexing. A test should run set_data_validation (list, numberBetween, null to remove) and assert the sheet rule, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › set_data_validation installs"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_filter",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only the refusal over a table is tested (shared-agent-table-filter.test.ts). A test should run set_filter and assert sheet.getFilter() covers the range, replacing an existing filter, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › set_filter creates and replaces the live and saved filter and undo restores the previous range",
+        "apps/sheets/tests/editor-ops-objects.test.ts › set_filter refuses a range overlapping a live table without changing either save payload"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_filter_criteria",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "Only refusals are tested (table-owned filter, auto-filter over a new table). A test should run set_filter_criteria and assert getColumnFilterCriteria and hidden rows, then values:null clears it."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › set_filter_criteria hides excluded rows and null clears criteria in grid and save with undo"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_freeze",
@@ -1190,15 +1248,22 @@
       "id": "editor-op.set_hyperlink",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "applyAiHyperlink has no test. A test should run set_hyperlink (URL, sheet location, null to remove) and assert the cell link and the hyperlink journal, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › set_hyperlink writes URL and sheet links and null removes the live link and saved target",
+        "apps/sheets/tests/editor-ops-data.test.ts › set_hyperlink undo restores the old target and link styling for the live cell and save"
+      ],
+      "status": "partial",
+      "note": "BUG: Undo restores link styling but does not restore the removed target in the live/save hyperlink journal."
     },
     {
       "id": "editor-op.set_note",
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
-      "status": "missing",
-      "note": "A test should run set_note (text, then null) and assert the note on the cell and the journal, then undo."
+      "tests": [
+        "apps/sheets/tests/editor-ops-data.test.ts › set_note adds updates and removes the cell note in the grid and save",
+        "apps/sheets/tests/editor-ops-data.test.ts › set_note undo restores the previous note in the grid and save"
+      ],
+      "status": "covered"
     },
     {
       "id": "editor-op.set_page_setup",
@@ -1262,10 +1327,10 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/lazy-plan.test.ts › expands sort_range against live cells into CAS-protected changes",
-        "apps/sheets/tests/lazy-plan.test.ts › keeps a large sort_range range-level instead of expanding per cell"
+        "apps/sheets/tests/lazy-plan.test.ts › keeps a large sort_range range-level instead of expanding per cell",
+        "apps/sheets/tests/editor-ops-data.test.ts › sort_range orders rows with a header in a"
       ],
-      "status": "partial",
-      "note": "Planning only; neither the applied per-cell sort nor executeSortRange (op-executor/range-rewrite.ts) for large ranges is run on the live workbook."
+      "status": "covered"
     },
     {
       "id": "editor-op.subtotal",
@@ -1828,10 +1893,10 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "apps/sheets/tests/workbook-dsl.test.ts › expands clear_range into clear_cell primitives",
-        "apps/sheets/tests/workbook-transactions.test.ts › clears every cell in a clear_range"
+        "apps/sheets/tests/workbook-transactions.test.ts › clears every cell in a clear_range",
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › clear_cell removes a saved value and formula while keeping neighboring cells"
       ],
-      "status": "partial",
-      "note": "Only exercised as the primitive clear_range expands into (in-memory planner); no sheet_apply test sends a clear_cell op and checks the saved cell is empty."
+      "status": "covered"
     },
     {
       "id": "op.clear_conditional_formats",
@@ -2129,10 +2194,10 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › manages defined names, protection and sheet tabs"
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › manages defined names, protection and sheet tabs",
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › protect_sheet changes only the named Archive sheet and false removes saved protection"
       ],
-      "status": "partial",
-      "note": "The test only checks that some part holds <sheetProtection> and the plan label; it does not check it is on the Archive sheet, nor that protected:false removes it."
+      "status": "covered"
     },
     {
       "id": "op.protect_workbook",
@@ -2385,10 +2450,10 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "apps/sheets/tests/workbook-transactions.test.ts › rejects overlapping merges and unmerges intersecting ranges"
+        "apps/sheets/tests/workbook-transactions.test.ts › rejects overlapping merges and unmerges intersecting ranges",
+        "packages/cli/tests/xlsx-sheet-ops-saved.test.ts › unmerge_cells removes the selected saved merge and keeps another merge and its anchor values"
       ],
-      "status": "partial",
-      "note": "Only the in-memory planner drops the merge; no sheet_apply test checks that the <mergeCell> leaves the saved file (the CLI writes unmerges in its own case in xlsx-dsl.ts)."
+      "status": "covered"
     },
     {
       "id": "panel.addWatchSelection",
@@ -2520,10 +2585,10 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-binding.test.ts › Sheets AI ribbon actions and the selection Ask launch into the dock"
+        "apps/sheets/tests/shared-agent-binding.test.ts › Sheets AI ribbon actions and the selection Ask launch into the dock",
+        "apps/sheets/tests/ribbon-home-ai.test.ts › Review › Translate (ai-run:<language>) sends the sheets.translate preset"
       ],
-      "status": "partial",
-      "note": "A sheets.translate:<language> preset launch is tested on the binding; the ai-run:<language> → runAiPreset mapping in chrome/commands.ts (runChromeCommand) is not run by any test."
+      "status": "covered"
     },
     {
       "id": "ribbon.align:center",
@@ -2572,10 +2637,12 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "apps/sheets/tests/autofit-selection.test.ts › stretches each selection to the full column"
+        "apps/sheets/tests/autofit-selection.test.ts › stretches each selection to the full column",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › autofit-col-width sends Univer’s column autofit over the whole selected columns",
+        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets AutoFit Column Width command sizes a full column to its longest text"
       ],
       "status": "partial",
-      "note": "Only the full-column span helper is tested; no test runs the command and checks that column widths change (sheet.command.set-col-auto-width)."
+      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets AutoFit Column Width command sizes a full column to its longest text. The unit test checks the dispatcher sends sheet.command.set-col-auto-width over the full columns; the measuring lives in Univer's UI plugin (AutoWidthController)."
     },
     {
       "id": "ribbon.autofit-row-height",
@@ -2584,10 +2651,11 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/autofit-selection.test.ts › widens each selection to the full row so every cell in the row counts",
-        "apps/sheets/tests/autofit-multi-row.test.ts › row-header double-click autofit command id"
+        "apps/sheets/tests/autofit-multi-row.test.ts › row-header double-click autofit command id",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › autofit-row-height turns every selected row back to automatic height, and undoes"
       ],
-      "status": "partial",
-      "note": "The span helper and the command id are tested; no test runs the command and checks that row heights change."
+      "status": "covered",
+      "note": "Checks the rows switch back to automatic height (ia) over the full-row spans, and undo; the measured pixel height needs the browser's text metrics."
     },
     {
       "id": "ribbon.autofn",
@@ -2595,10 +2663,13 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/sheets-focus.spec.ts › Sheets Alt+= sums the numbers above the cell"
+        "e2e/web/sheets-focus.spec.ts › Sheets Alt+= sums the numbers above the cell",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › a multi-row selection writes the function under each column",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › writes and computes it",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › a one-row selection asks for more cells and writes nothing",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › the multi-row AutoSum undoes"
       ],
-      "status": "partial",
-      "note": "Only the single-cell SUM path runs (through Alt+=, the same autofn handler). Untested: the multi-row selection path that writes a formula under each column, and AVERAGE/COUNT/MAX/MIN from the AutoSum menu."
+      "status": "covered"
     },
     {
       "id": "ribbon.bold",
@@ -2616,10 +2687,14 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "apps/sheets/tests/format-actions-parity.test.ts › lines without replacing formulas"
+        "apps/sheets/tests/format-actions-parity.test.ts › lines without replacing formulas",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › border:top draws a thin top line on the top row only, and undoes",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › border:left and border:right draw the outer side lines only",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › border:thick-outer draws a medium outline and saves it as medium",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › border:all without a line style draws thin lines on every edge",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › border:none removes every border in the selection, and undo brings them back"
       ],
-      "status": "partial",
-      "note": "Tested: outer, bottom and all with an explicit line style (border:<side>:<colour>:<style>, the Format Cells form). Untested: the ribbon form without a style (thin default), thick-outer (medium), none, top, left and right."
+      "status": "covered"
     },
     {
       "id": "ribbon.calc-mode:auto",
@@ -2627,10 +2702,10 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/calc-options.test.ts › does not intervene in automatic mode"
+        "apps/sheets/tests/calc-options.test.ts › does not intervene in automatic mode",
+        "apps/sheets/tests/ribbon-home-formulas.test.ts › calc-mode:auto switches back to automatic and recalculates what manual mode left stale"
       ],
-      "status": "partial",
-      "note": "setManualCalculation(false) is tested; the recalculation that switching back to automatic runs (calculateNow) is not."
+      "status": "covered"
     },
     {
       "id": "ribbon.calc-mode:manual",
@@ -2648,8 +2723,10 @@
       "label": "appCalculateNow",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "chrome-registry.test.ts only checks that F9 emits calculate-now. A test should run calculateNow (calc-options.ts) and check that a stale formula, also in manual mode, gets its new value."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-formulas.test.ts › calculate-now recomputes a stale formula in manual mode and stays manual"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.calculate-sheet",
@@ -2689,10 +2766,10 @@
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
         "apps/sheets/tests/xlsx-chart.test.ts › replaces an existing spPr",
-        "apps/sheets/tests/xlsx-chart.test.ts › writes new dPt entries in ascending idx order before the data"
+        "apps/sheets/tests/xlsx-chart.test.ts › writes new dPt entries in ascending idx order before the data",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › colours each series from the palette"
       ],
-      "status": "partial",
-      "note": "Series and point colour edits are tested in the chart XML; the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested (palette → seriesColors, or pointColors on a pie)."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-colors:gray",
@@ -2701,10 +2778,10 @@
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
         "apps/sheets/tests/xlsx-chart.test.ts › replaces an existing spPr",
-        "apps/sheets/tests/xlsx-chart.test.ts › writes new dPt entries in ascending idx order before the data"
+        "apps/sheets/tests/xlsx-chart.test.ts › writes new dPt entries in ascending idx order before the data",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › colours each series from the palette"
       ],
-      "status": "partial",
-      "note": "Series and point colour edits are tested in the chart XML; the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested (palette → seriesColors, or pointColors on a pie)."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-colors:green",
@@ -2713,10 +2790,10 @@
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
         "apps/sheets/tests/xlsx-chart.test.ts › replaces an existing spPr",
-        "apps/sheets/tests/xlsx-chart.test.ts › writes new dPt entries in ascending idx order before the data"
+        "apps/sheets/tests/xlsx-chart.test.ts › writes new dPt entries in ascending idx order before the data",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › colours each series from the palette"
       ],
-      "status": "partial",
-      "note": "Series and point colour edits are tested in the chart XML; the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested (palette → seriesColors, or pointColors on a pie)."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-colors:office",
@@ -2725,10 +2802,11 @@
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
         "apps/sheets/tests/xlsx-chart.test.ts › replaces an existing spPr",
-        "apps/sheets/tests/xlsx-chart.test.ts › writes new dPt entries in ascending idx order before the data"
+        "apps/sheets/tests/xlsx-chart.test.ts › writes new dPt entries in ascending idx order before the data",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › colours each series from the palette",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › an unknown palette, or a chart with no series, changes nothing"
       ],
-      "status": "partial",
-      "note": "Series and point colour edits are tested in the chart XML; the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested (palette → seriesColors, or pointColors on a pie)."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-colors:warm",
@@ -2737,10 +2815,11 @@
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
         "apps/sheets/tests/xlsx-chart.test.ts › replaces an existing spPr",
-        "apps/sheets/tests/xlsx-chart.test.ts › writes new dPt entries in ascending idx order before the data"
+        "apps/sheets/tests/xlsx-chart.test.ts › writes new dPt entries in ascending idx order before the data",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › colours each series from the palette",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-colors on a pie colours each slice instead of each series"
       ],
-      "status": "partial",
-      "note": "Series and point colour edits are tested in the chart XML; the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested (palette → seriesColors, or pointColors on a pie)."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-delete",
@@ -2748,34 +2827,45 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
-        "apps/sheets/tests/xlsx-drawing-edit.test.ts › deleting a chart cascades its rel, part, own rels, and override"
+        "apps/sheets/tests/xlsx-drawing-edit.test.ts › deleting a chart cascades its rel, part, own rels, and override",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-delete removes the selected file chart, drops its pending edits and undoes",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-delete without a selected chart does nothing"
       ],
-      "status": "partial",
-      "note": "The saved removal of a chart is tested; no test runs chart-delete (shapeEditRef(id, { remove: true })) and checks that the selected chart is gone and undo brings it back."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-element-axis-cat",
       "label": "appChartElAxisCat",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
-      "status": "missing",
-      "note": "A chrome test should run chart-element-axis-cat with a chart selected and check that the chart-text dialog opens with target axis-category (and does nothing without a chart)."
+      "tests": [
+        "apps/sheets/tests/ribbon-chart-design.test.ts › opens the chart text dialog for",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › the chart text dialog result writes the title and axis titles"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-element-axis-val",
       "label": "appChartElAxisVal",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
-      "status": "missing",
-      "note": "A chrome test should run chart-element-axis-val with a chart selected and check that the chart-text dialog opens with target axis-value."
+      "tests": [
+        "apps/sheets/tests/ribbon-chart-design.test.ts › opens the chart text dialog for",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › the chart text dialog result writes the title and axis titles"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-element-title",
       "label": "appChartElTitle",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
-      "status": "missing",
-      "note": "A chrome test should run chart-element-title with a chart selected and check that the chart-text dialog opens with target title."
+      "tests": [
+        "apps/sheets/tests/ribbon-chart-design.test.ts › opens the chart text dialog for",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › without a selected chart the chart element commands open nothing",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › the chart text dialog result writes the title and axis titles"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-format-pane",
@@ -2795,10 +2885,10 @@
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
         "apps/sheets/tests/xlsx-chart.test.ts › returns a bar chart to clustered with the Excel default overlap",
-        "apps/sheets/tests/chart-state-edit.test.ts › applies grouping, spelling clustered as standard off the bar family"
+        "apps/sheets/tests/chart-state-edit.test.ts › applies grouping, spelling clustered as standard off the bar family",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › rewrites the bar grouping"
       ],
-      "status": "partial",
-      "note": "The grouping edit is tested; the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-grouping:percentStacked",
@@ -2806,10 +2896,10 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
-        "apps/sheets/tests/xlsx-chart.test.ts › returns a bar chart to clustered with the Excel default overlap"
+        "apps/sheets/tests/xlsx-chart.test.ts › returns a bar chart to clustered with the Excel default overlap",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › rewrites the bar grouping"
       ],
-      "status": "partial",
-      "note": "percentStacked is only written as the starting state of the clustered test; no test asserts the percentStacked output, and the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-grouping:stacked",
@@ -2817,10 +2907,10 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
-        "apps/sheets/tests/xlsx-chart.test.ts › stacks a bar chart and overlaps the bars fully"
+        "apps/sheets/tests/xlsx-chart.test.ts › stacks a bar chart and overlaps the bars fully",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › rewrites the bar grouping"
       ],
-      "status": "partial",
-      "note": "The stacked edit is tested; the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-labels",
@@ -2829,10 +2919,12 @@
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
         "apps/sheets/tests/xlsx-chart.test.ts › writes category + percent labels on a pie and removes them on none",
-        "apps/sheets/tests/chart-layout-parity.test.ts › uses category and percentage labels on a pie"
+        "apps/sheets/tests/chart-layout-parity.test.ts › uses category and percentage labels on a pie",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-labels:value shows the values",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-labels:percent shows the percentage",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › a chart family that cannot take labels gets no label edit"
       ],
-      "status": "partial",
-      "note": "The data-label edit is tested, also through chart-layout:*; the chart-labels:<mode> commands (and the canLabel guard) are not run by any test."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-labels:category-percent",
@@ -2840,10 +2932,10 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
-        "apps/sheets/tests/xlsx-chart.test.ts › writes category + percent labels on a pie and removes them on none"
+        "apps/sheets/tests/xlsx-chart.test.ts › writes category + percent labels on a pie and removes them on none",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-labels:category-percent shows category and percentage on a pie"
       ],
-      "status": "partial",
-      "note": "The category-percent label edit is tested; the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-labels:none",
@@ -2851,10 +2943,10 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
-        "apps/sheets/tests/xlsx-chart.test.ts › writes category + percent labels on a pie and removes them on none"
+        "apps/sheets/tests/xlsx-chart.test.ts › writes category + percent labels on a pie and removes them on none",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-labels:none removes the labels"
       ],
-      "status": "partial",
-      "note": "Removing labels is tested in the chart XML; the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-layout:1",
@@ -2906,10 +2998,11 @@
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
         "apps/sheets/tests/xlsx-chart.test.ts › moves the legend to the bottom",
-        "apps/sheets/tests/xlsx-chart.test.ts › removes the legend on none"
+        "apps/sheets/tests/xlsx-chart.test.ts › removes the legend on none",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › places the legend",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-legend:none removes the legend"
       ],
-      "status": "partial",
-      "note": "The legend edit is tested (also through chart-layout:*); the chart-legend:<position> commands are not run by any test."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-select-data",
@@ -2928,10 +3021,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/chart-design.ts",
       "tests": [
-        "apps/sheets/tests/chart-state-edit.test.ts › pivots categories into series and series names into categories"
+        "apps/sheets/tests/chart-state-edit.test.ts › pivots categories into series and series names into categories",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-switch-row-col turns categories into series in the saved chart",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › a chart without categories reports that it cannot switch"
       ],
-      "status": "partial",
-      "note": "transposeChartSeries is tested; no test runs chart-switch-row-col and checks the saved chart series (or the no-categories message)."
+      "status": "covered"
     },
     {
       "id": "ribbon.chart-type",
@@ -2941,18 +3035,25 @@
       "tests": [
         "apps/sheets/tests/xlsx-chart.test.ts › column to bar only flips barDir",
         "apps/sheets/tests/xlsx-chart.test.ts › column to line rebuilds the plot keeping series and axes",
-        "apps/sheets/tests/xlsx-chart.test.ts › column to pie drops the axes and varies slice colors"
+        "apps/sheets/tests/xlsx-chart.test.ts › column to pie drops the axes and varies slice colors",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › rewrites the plot in the saved chart",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-type-column turns a bar chart back into columns",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › an unknown chart type and a missing chart selection change nothing"
       ],
-      "status": "partial",
-      "note": "Chart type conversion is tested in the chart XML; the ribbon command → chart edit mapping in ribbon-actions.ts is not run by any test (only chart-layout:* is, in chart-layout-parity.test.ts); the chart XML edit itself is tested (chart-type-<type>)."
+      "status": "covered"
     },
     {
       "id": "ribbon.clear",
       "label": "appClear",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "A workbook-parity test should run clear-all, clear-formats and clear-contents on a styled, filled range and check values/styles afterwards and that undo restores them."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-edit.test.ts › clear-contents empties the values but keeps the formats, and undo restores them",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › clear-formats drops the formats but keeps the values, and undo restores them",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › clear-all drops values and formats, and undo restores both",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › clear-all on a saved workbook writes neither the values nor the fill"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.col-width-open",
@@ -2960,10 +3061,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable",
+        "apps/sheets/tests/ribbon-home-dialogs.test.ts › Home › Format › Column Width (col-width-open) opens the column width dialog"
       ],
-      "status": "partial",
-      "note": "The E2E only checks that some dialog opens and closes; no test checks it is the axis-size dialog for columns seeded with the current width."
+      "status": "covered",
+      "note": "The axis-size dialog starts empty (TextPromptDialog seeds no current width), so there is no seed to check; its result col-width:<n> is covered by dialog-results.test.ts."
     },
     {
       "id": "ribbon.consolidate-open",
@@ -2971,18 +3073,22 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable",
+        "apps/sheets/tests/ribbon-home-dialogs.test.ts › Data › Consolidate (consolidate-open) opens the Consolidate dialog"
       ],
-      "status": "partial",
-      "note": "The E2E only checks that some dialog opens and closes; no test checks it is the Consolidate dialog."
+      "status": "covered"
     },
     {
       "id": "ribbon.copy",
       "label": "appCopyTitle",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "Nothing runs the ribbon Copy (univer.command.copy). A test should copy a range from the ribbon and paste it, checking the pasted values and formats."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-dialogs.test.ts › the Clipboard buttons are found by data-command and run their command",
+        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Copy then Paste copies the values and formats"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Copy then Paste copies the values and formats. Univer's clipboard lives in its UI plugin, which jsdom cannot load."
     },
     {
       "id": "ribbon.create-names:left",
@@ -3009,8 +3115,12 @@
       "label": "appCutTitle",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "Nothing runs the ribbon Cut (univer.command.cut). A test should cut a range, paste it elsewhere and check the source is empty and the target holds the values."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-dialogs.test.ts › the Clipboard buttons are found by data-command and run their command",
+        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Cut then Paste moves the cells"
+      ],
+      "status": "partial",
+      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Cut then Paste moves the cells. Univer's clipboard lives in its UI plugin, which jsdom cannot load."
     },
     {
       "id": "ribbon.decimal-dec",
@@ -3039,10 +3149,11 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone insertion dialogs cancel without changing the workbook",
-        "apps/sheets/tests/insert-delete-cells.test.ts › acts on whole rows without asking"
+        "apps/sheets/tests/insert-delete-cells.test.ts › acts on whole rows without asking",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › delete-cells on a cell range opens the Delete dialog",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › delete-cells on whole columns removes the columns at once, and undoes"
       ],
-      "status": "partial",
-      "note": "The E2E checks only that a dialog opens and that cancelling leaves the cells unchanged; decideCellsAction is unit-tested. No test deletes cells through the command (whole rows/columns directly, or a shift choice) and checks the result."
+      "status": "covered"
     },
     {
       "id": "ribbon.delete-col-here",
@@ -3081,18 +3192,26 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/error-checking.test.ts › scans, jumps to the next error across sheets, and reports the count"
+        "apps/sheets/tests/error-checking.test.ts › scans, jumps to the next error across sheets, and reports the count",
+        "apps/sheets/tests/ribbon-home-formulas.test.ts › error-checking selects the first error after the active cell and reports the count",
+        "apps/sheets/tests/ribbon-home-formulas.test.ts › repeated error-checking steps through the errors in reading order and wraps around",
+        "apps/sheets/tests/ribbon-home-formulas.test.ts › error-checking from a cell after the last error wraps to the first one",
+        "apps/sheets/tests/ribbon-home-formulas.test.ts › error-checking on a sheet without errors says so and keeps the selection"
       ],
-      "status": "partial",
-      "note": "Only the streamed path (runStreamedErrorCheck) is tested. The in-memory path, an inline scan in ribbon-actions.ts that selects the next error and reports the count, has no test."
+      "status": "covered",
+      "note": "The in-memory path now uses pickNextError (error-checking.ts), the streamed path's pick; tests written first, green before and after."
     },
     {
       "id": "ribbon.fill",
       "label": "appFillMenu",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "fill-down/fill-right run sheet.command.copy-down/copy-right; fill-range.test.ts tests only the fill_range DSL op. A test should run both commands and check the copied values and shifted formulas."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-edit.test.ts › fill-down copies the top row into the selection, shifting relative formulas, and undoes",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › fill-down on one cell copies the cell above it",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › fill-right copies the left column into the selection, shifting relative formulas, and undoes"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.filter-advanced",
@@ -3101,26 +3220,31 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone data and formula dialogs keep their fields and actions reachable",
-        "apps/sheets/tests/advanced-filter.test.ts › maps two conditions with the and flag and operator values"
+        "apps/sheets/tests/advanced-filter.test.ts › maps two conditions with the and flag and operator values",
+        "apps/sheets/tests/ribbon-home-filter.test.ts › filter-advanced on a sheet without a filter first creates one, then opens the dialog on its columns",
+        "apps/sheets/tests/ribbon-home-filter.test.ts › filter-advanced on a sheet with a filter opens the dialog on that filter"
       ],
-      "status": "partial",
-      "note": "The E2E checks only that some dialog opens; the dialog model is unit-tested. Untested: that the command first creates an auto-filter when there is none, and that the dialog opens on the filter range."
+      "status": "covered"
     },
     {
       "id": "ribbon.filter-clear",
       "label": "appClearFilterTitle",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "A test should filter a column, run filter-clear and check that every row shows again while the filter stays."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-filter.test.ts › filter-clear shows every row again and keeps the filter"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.filter-reapply",
       "label": "appReapply",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
-      "status": "missing",
-      "note": "A test should filter, change a value so it no longer matches, run filter-reapply and check the row is now hidden."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-filter.test.ts › filter-reapply hides a row whose value no longer matches"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.filter-toggle",
@@ -3128,10 +3252,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone full workbook prompt can be cancelled before loading and filtering"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone full workbook prompt can be cancelled before loading and filtering",
+        "apps/sheets/tests/ribbon-home-filter.test.ts › filter-toggle creates an auto-filter over the region around the selection, then removes it",
+        "apps/sheets/tests/ribbon-home-filter.test.ts › filter-toggle off shows the rows the filter hid, and undo brings the filter back"
       ],
-      "status": "partial",
-      "note": "Only the full-load prompt on a streamed workbook is tested. No test checks that filter-toggle creates an auto-filter over the selection and removes it again."
+      "status": "covered"
     },
     {
       "id": "ribbon.find",
@@ -3139,10 +3264,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/sheets.spec.ts › the floating panels open over the grid and act on the workbook"
+        "e2e/web/sheets.spec.ts › the floating panels open over the grid and act on the workbook",
+        "apps/sheets/tests/ribbon-home-dialogs.test.ts › Home › Find (find) asks the grid for its Find dialog"
       ],
-      "status": "partial",
-      "note": "The Find and Replace dialog is opened with Ctrl+F (and from the Replace button in the narrow spec). No test clicks the ribbon Find button."
+      "status": "covered",
+      "note": "find executes ui.operation.open-find-dialog (recorded in the unit test); that the operation shows Univer's dialog is the Ctrl+F E2E."
     },
     {
       "id": "ribbon.flash-fill",
@@ -3150,26 +3276,33 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/flash-fill.test.ts › learns a join with literal glue from one example"
+        "apps/sheets/tests/flash-fill.test.ts › learns a join with literal glue from one example",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › flash-fill on one cell follows the column to its left down and fills only the empty rows",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › flash-fill in the first column, on one row, or without an example writes nothing and says why"
       ],
-      "status": "partial",
-      "note": "The pattern inference is tested; the command (finding the example rows and source columns, writing the filled cells, its messages) has no test. global-shortcuts.test.ts only maps Ctrl+E to it."
+      "status": "covered"
     },
     {
       "id": "ribbon.font-size-step:-1",
       "label": "appDecreaseFontSize",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "global-shortcuts.test.ts only maps Ctrl+Shift+, to the command; stepFontSize (font-size-ladder.ts) has no test. A test should run it and check the size steps down the Excel ladder (11 → 10, 8 → 6) and undoes."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-edit.test.ts › font-size-step:-1 walks down the Excel ladder (11 → 10, 9 → 8) and undoes"
+      ],
+      "status": "covered",
+      "note": "The ladder stops at 8 (FONT_SIZE_LADDER starts at 8), so 8 does not step down to 6 as the old note assumed; the test checks 11 → 10 and 9 → 8."
     },
     {
       "id": "ribbon.font-size-step:1",
       "label": "appIncreaseFontSize",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "global-shortcuts.test.ts only maps Ctrl+Shift+. to the command; stepFontSize (font-size-ladder.ts) has no test. A test should run it and check the size steps up the Excel ladder (11 → 12, 12 → 14) and undoes."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-edit.test.ts › font-size-step:1 walks up the Excel ladder (11 → 12 → 14) and undoes",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › font-size-step from an off-ladder size goes to the next ladder size, and stops at 72"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.format",
@@ -3189,10 +3322,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone tables pivots slicers and timelines remain operable"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone tables pivots slicers and timelines remain operable",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › format-as-table turns the region around the cell into a TableStyleMedium2 table for the save",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › format-as-table over the sheet auto-filter is refused and adds no table"
       ],
-      "status": "partial",
-      "note": "The E2E checks only a status message matching /table/i. No test checks that the region becomes a TableStyleMedium2 table (handleFormatAsTable) in the model and the saved file."
+      "status": "covered"
     },
     {
       "id": "ribbon.format-cells",
@@ -3212,10 +3346,12 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "apps/sheets/tests/format-painter.test.ts › arms the one-shot painter on a single click while off"
+        "apps/sheets/tests/format-painter.test.ts › arms the one-shot painter on a single click while off",
+        "apps/sheets/tests/ribbon-home-dialogs.test.ts › the Clipboard buttons are found by data-command and run their command",
+        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter paints the copied format once"
       ],
       "status": "partial",
-      "note": "Only the click state machine is tested; no test copies a format and paints it onto another range (applyFormatPainterClick) and checks the target style."
+      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter paints the copied format once. The painter service and its paint-on-selection live in Univer's UI plugin."
     },
     {
       "id": "ribbon.format-painter:dblclick",
@@ -3223,10 +3359,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "apps/sheets/tests/format-painter.test.ts › escalates the first click of a double-click into the locked mode"
+        "apps/sheets/tests/format-painter.test.ts › escalates the first click of a double-click into the locked mode",
+        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter double-click keeps painting until Esc"
       ],
       "status": "partial",
-      "note": "Only the click state machine is tested; no test checks that the locked painter paints several ranges."
+      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter double-click keeps painting until Esc."
     },
     {
       "id": "ribbon.freeze-first-col",
@@ -3296,10 +3433,11 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/csv-import.test.ts › reads UTF-8 with and without a BOM"
+        "apps/sheets/tests/csv-import.test.ts › reads UTF-8 with and without a BOM",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › import-csv writes the picked file at the active cell, numbers as numbers, and undoes",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › import-csv of an empty file says so and writes nothing"
       ],
-      "status": "partial",
-      "note": "Only CSV decoding and parsing are tested. No test runs import-csv (handleImportCsv) and checks that the file lands in the workbook."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-cells",
@@ -3308,10 +3446,12 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone insertion dialogs cancel without changing the workbook",
-        "apps/sheets/tests/insert-delete-cells.test.ts › opens the dialog for any other range"
+        "apps/sheets/tests/insert-delete-cells.test.ts › opens the dialog for any other range",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-cells on a cell range opens the Insert dialog and changes nothing yet",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-cells then the dialog’s shift-down choice pushes the cells down, and undoes",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-cells on whole rows inserts the rows at once without a dialog, and undoes"
       ],
-      "status": "partial",
-      "note": "The E2E checks only that a dialog opens and that cancelling leaves the cells unchanged; decideCellsAction is unit-tested. No test inserts cells through the command and checks the shifted cells."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-chart",
@@ -3319,10 +3459,12 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/sheets.spec.ts › the floating panels open over the grid and act on the workbook"
+        "e2e/web/sheets.spec.ts › the floating panels open over the grid and act on the workbook",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › adds that chart over the selection to the saved visuals",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-chart:scatter reads the X values from the first column",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted chart undoes, and a selection without numbers inserts nothing"
       ],
-      "status": "partial",
-      "note": "Only insert-chart:column runs (the chart then opens Select Data with one series). bar, line, area, pie, scatter, radar, doughnut and combo are untested."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-checkbox",
@@ -3351,10 +3493,10 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone insertion dialogs cancel without changing the workbook"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone insertion dialogs cancel without changing the workbook",
+        "apps/sheets/tests/ribbon-home-dialogs.test.ts › Insert › Equation (insert-equation) opens the equation dialog"
       ],
-      "status": "partial",
-      "note": "The E2E checks only that some dialog opens and closes; no test checks it is the equation dialog."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-function-open",
@@ -3373,18 +3515,22 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone insertion dialogs cancel without changing the workbook",
-        "apps/sheets/tests/chrome-a11y.test.ts › the Insert Icons colours are named, not given as hex codes"
+        "apps/sheets/tests/chrome-a11y.test.ts › the Insert Icons colours are named, not given as hex codes",
+        "apps/sheets/tests/ribbon-home-dialogs.test.ts › Insert › Icons (insert-icons) opens the icons dialog"
       ],
-      "status": "partial",
-      "note": "The E2E checks only that some dialog opens; chrome-a11y opens the icons dialog directly with openDialog, not through the insert-icons command."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-picture",
       "label": "appPictures",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "A test should run insert-picture with a stubbed file picker and check that the picture is added to the sheet and saved under xl/media."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-picture adds the picked picture at the active cell for the save, and undoes",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-picture refuses a file that is not a picture"
+      ],
+      "status": "covered",
+      "note": "Checked in the save wire shape (toSaveVisualAdds: image mediaType + base64 + anchor); writing xl/media from it is the gateway's own tests."
     },
     {
       "id": "ribbon.insert-pivot-chart:bar",
@@ -3393,10 +3539,12 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/pivot-chart.test.ts › maps the row axis to categories and the value column to a referenced series",
-        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range"
+        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
       ],
-      "status": "partial",
-      "note": "The pivot chart data and its saved part are tested; handleInsertPivotChart (finding the pivot at the selection, the chart type, its messages) is not run by any test."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-pivot-chart:column",
@@ -3405,10 +3553,12 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/pivot-chart.test.ts › maps the row axis to categories and the value column to a referenced series",
-        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range"
+        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
       ],
-      "status": "partial",
-      "note": "The pivot chart data and its saved part are tested; handleInsertPivotChart (finding the pivot at the selection, the chart type, its messages) is not run by any test."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-pivot-chart:doughnut",
@@ -3417,10 +3567,12 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/pivot-chart.test.ts › maps the row axis to categories and the value column to a referenced series",
-        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range"
+        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
       ],
-      "status": "partial",
-      "note": "The pivot chart data and its saved part are tested; handleInsertPivotChart (finding the pivot at the selection, the chart type, its messages) is not run by any test."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-pivot-chart:line",
@@ -3429,10 +3581,12 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/pivot-chart.test.ts › maps the row axis to categories and the value column to a referenced series",
-        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range"
+        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
       ],
-      "status": "partial",
-      "note": "The pivot chart data and its saved part are tested; handleInsertPivotChart (finding the pivot at the selection, the chart type, its messages) is not run by any test."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-pivot-chart:pie",
@@ -3441,10 +3595,12 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/pivot-chart.test.ts › maps the row axis to categories and the value column to a referenced series",
-        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range"
+        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
       ],
-      "status": "partial",
-      "note": "The pivot chart data and its saved part are tested; handleInsertPivotChart (finding the pivot at the selection, the chart type, its messages) is not run by any test."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-pivot-chart:radar",
@@ -3453,10 +3609,12 @@
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
         "apps/sheets/tests/pivot-chart.test.ts › maps the row axis to categories and the value column to a referenced series",
-        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range"
+        "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
       ],
-      "status": "partial",
-      "note": "The pivot chart data and its saved part are tested; handleInsertPivotChart (finding the pivot at the selection, the chart type, its messages) is not run by any test."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-row-here",
@@ -3485,10 +3643,10 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone insertion dialogs cancel without changing the workbook"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone insertion dialogs cancel without changing the workbook",
+        "apps/sheets/tests/ribbon-home-dialogs.test.ts › Insert › Symbol (insert-symbol) opens the symbol dialog"
       ],
-      "status": "partial",
-      "note": "The E2E checks only that some dialog opens and closes; no test checks it is the symbol dialog. Its insert action (appendSymbol) is a separate dialog entry."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-textbox",
@@ -3505,8 +3663,11 @@
       "label": "appItalic",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "missing",
-      "note": "A test should run italic on a range and check that italic toggles on and off and undoes (as sheets-focus.spec.ts does for Bold)."
+      "tests": [
+        "apps/sheets/tests/ribbon-home-edit.test.ts › italic toggles on, then off, on the selection, persists and undoes",
+        "apps/sheets/tests/ribbon-home-edit.test.ts › italic:on and italic:off set the style absolutely"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.link-open",
