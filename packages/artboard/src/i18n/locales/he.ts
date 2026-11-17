@@ -2687,9 +2687,9 @@ export default {
   Buildings: 'מבנים',
   Nature: 'טבע',
   'Symbols|SVG asset category': 'סמלים',
-  'Animated or rigged': 'Animated or rigged',
+  'Animated or rigged': 'מונפשים או בעלי שלד',
   '{count, plural, one {# asset} other {# assets}}':
-    '{count, plural, one {# asset} other {# assets}}',
+    '{count, plural, one {# משאב} two {# משאבים} other {# משאבים}}',
   'Found {count} SVG assets': 'נמצאו {count} משאבי SVG',
   'Inserted an SVG asset': 'משאב SVG הוכנס',
   'For developers': 'למפתחים',

@@ -2787,9 +2787,9 @@ export default {
   Buildings: 'Budynki',
   Nature: 'Przyroda',
   'Symbols|SVG asset category': 'Symbole',
-  'Animated or rigged': 'Animated or rigged',
+  'Animated or rigged': 'Animowane lub ze szkieletem',
   '{count, plural, one {# asset} other {# assets}}':
-    '{count, plural, one {# asset} other {# assets}}',
+    '{count, plural, one {# zasób} few {# zasoby} many {# zasobów} other {# zasobu}}',
   'Found {count} SVG assets': 'Znalezione zasoby SVG: {count}',
   'Inserted an SVG asset': 'Wstawiono zasób SVG',
   'For developers': 'Dla programistów',
