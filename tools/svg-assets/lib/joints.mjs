@@ -19,7 +19,7 @@ const RING_WARN = 270
 /** How far a non-foot part may dip below the ground in a pose (anti-aliasing slack). */
 const SLACK = 3
 /** A long held prop points down when its direction is in this range (degrees, 90 = down). */
-const PROP_DOWN = [45, 135]
+const PROP_DOWN = [60, 120]
 
 /** A pose's values with the -l and -r bones swapped (the other half of a walk cycle). */
 function mirror(values) {
@@ -125,7 +125,7 @@ export function checkJointsAndPoses({ m, shapes, error, warn }) {
     )
     if (!(forearm > 0 && prop > 1.5 * forearm)) continue
     // Held in the hand is fine when every shipped walk pose (and the setup) keeps it pointing
-    // down, 45–135° (A/B review, 2026-11-17); else it swings like a lance.
+    // down, 60–120°, within 30° of straight down (GUIDE-v2, 2026-11-17); else it swings like a lance.
     const walks = Object.keys(m.poses ?? {}).filter((p) => p.startsWith('walk'))
     const bad = []
     // The walk plays each key and its mirror (-l and -r swapped): check both.
@@ -158,7 +158,7 @@ export function checkJointsAndPoses({ m, shapes, error, warn }) {
     if (bad.length)
       warn(
         'held-prop',
-        `${id} is ${(prop / forearm).toFixed(1)} forearms long, held in ${b.parent}, and does not point down (${bad.join(', ')}; down is 45–135°): it swings like a lance. Sheathe or sling it (parent chest or hips), or ship walk pose values that keep it pointing down`,
+        `${id} is ${(prop / forearm).toFixed(1)} forearms long, held in ${b.parent}, and does not point down (${bad.join(', ')}; down is 60–120°): it swings like a lance. Sheathe or sling it (parent chest or hips), or ship walk pose values that keep it pointing down`,
       )
   }
   if (typeof m.ground !== 'number') return

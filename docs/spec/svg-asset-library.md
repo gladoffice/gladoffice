@@ -443,17 +443,19 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
   the walk): a prop held in a hand (`x-` bone on `hand-l`/`hand-r`) turns with the arm in
   every motion. A long one (more than 1.5 forearms: a sword, a staff, a spear) on a walking
   character is drawn sheathed or slung (its bone on `chest` or `hips`), **or** held in the
-  hand pointing down (both are fine; Astra A/B, 2026-11-17). The walk plays each key and
-  its mirror, so the swinging arm turns a held prop through about 65°: draw it angled
-  15–25° backward from straight down so it stays down through the whole swing (a pose
-  override cannot fix both halves: the mirror moves it to the other hand). The checker
-  warns (`held-prop`) when the prop points away from down (outside 45–135°) in the setup
-  pose or a shipped walk pose or its mirror.
+  hand pointing down (both are fine; Astra A/B and GUIDE-v2, 2026-11-17). The walk plays
+  each key and its mirror, so the standard arm swing turns a held prop through about 65°,
+  more than the 60–120° band: in practice a long prop on a walking character is sheathed or
+  slung; a held one needs walk pose values that keep it in the band in both halves (a
+  per-asset value on a `-r` bone moves to the `-l` side in the mirror). The checker warns
+  (`held-prop`) when the prop points away from down (outside 60–120°, more than 30° from
+  straight down) in the setup pose or a shipped walk pose or its mirror.
 - **Arm proportions** (owner, 2026-11-17; checker `arm-length`, warning): hanging at rest,
   the elbow is at about the waist (65 % of the way from the shoulder to the hip joint), the
   wrist at about the crotch (8 % of the leg below the hip joint), the fingertips (the hand as
   drawn) at mid-thigh, each within 8 % of the leg (hip joint to ground); forearm ÷ upper
-  arm 0.85–1.2. Measured from the rig's bone lengths and the drawn hand against the hip,
+  arm 0.7–1.2 (the owner's "about equal" and the anatomical upper arm 1.2–1.4 × the
+  forearm of GUIDE-v2 both fit). Measured from the rig's bone lengths and the drawn hand against the hip,
   knee and shoulder heights; the stylised fantasy classes (`character-small`,
   `character-large`) are exempt. Legs: `leg-fit` above.
 - **Hands and shoulders** (owner, 2026-11-17, the "looks long-armed" review; warnings,

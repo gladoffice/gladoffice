@@ -12,7 +12,7 @@ import { descendants } from './xml.mjs'
 
 /** arm-length: the tolerance as a share of the leg (hip to ground), and forearm ÷ upper arm. */
 const ARM_TOLERANCE = 0.08
-const ARM_RATIO = [0.85, 1.2]
+const ARM_RATIO = [0.7, 1.2]
 const ELBOW_AT = 0.65
 /** Hand length ÷ head height (realistic 0.75–0.85; drawn hands measure smaller), cartoon. */
 const HAND_RANGE = [0.4, 0.95]
