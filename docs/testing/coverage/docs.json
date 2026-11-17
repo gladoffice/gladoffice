@@ -213,150 +213,6 @@
       "min": 8
     },
     {
-      "id": "d-table-design-buttons",
-      "files": [
-        "apps/docs/src/web-svelte/TableDesign.svelte"
-      ],
-      "pattern": "\\{t\\('(ribbon\\w+)'\\)\\}\\s*</(?:span|button)",
-      "prefix": "table-design.",
-      "min": 2
-    },
-    {
-      "id": "d-table-design-fields",
-      "files": [
-        "apps/docs/src/web-svelte/TableDesign.svelte"
-      ],
-      "pattern": "aria(?:-l|L)abel=\\{t\\('(ribbon\\w+)'\\)\\}",
-      "prefix": "table-design.",
-      "min": 2
-    },
-    {
-      "id": "d-table-design-menus",
-      "files": [
-        "apps/docs/src/web-svelte/TableDesign.svelte"
-      ],
-      "pattern": "name=\"(\\w+)\"",
-      "prefix": "table-design.",
-      "min": 3
-    },
-    {
-      "id": "d-table-design-galleries",
-      "files": [
-        "apps/docs/src/web-svelte/TableDesign.svelte"
-      ],
-      "pattern": "\\{#each (?!TABLE_BORDER_MENU )(\\w+) as",
-      "prefix": "table-design.",
-      "min": 3
-    },
-    {
-      "id": "d-table-layout-buttons",
-      "files": [
-        "apps/docs/src/web-svelte/TableLayout.svelte"
-      ],
-      "pattern": "\\{t\\('(ribbon\\w+)'\\)\\}\\s*</(?:span|button)",
-      "prefix": "table-layout.",
-      "min": 11
-    },
-    {
-      "id": "d-table-layout-rows-cols",
-      "files": [
-        "apps/docs/src/web-svelte/TableLayout.svelte"
-      ],
-      "pattern": "\\['(ribbon\\w+)', '\\w+', \\w+\\]",
-      "prefix": "table-layout.",
-      "min": 7
-    },
-    {
-      "id": "d-table-layout-fields",
-      "files": [
-        "apps/docs/src/web-svelte/TableLayout.svelte"
-      ],
-      "pattern": "aria(?:-l|L)abel=\\{t\\('(ribbon\\w+)'\\)\\}",
-      "prefix": "table-layout.",
-      "min": 3
-    },
-    {
-      "id": "d-table-layout-menus",
-      "files": [
-        "apps/docs/src/web-svelte/TableLayout.svelte"
-      ],
-      "pattern": "name=\"(?!tableDelete\")(\\w+)\"",
-      "prefix": "table-layout.",
-      "min": 3
-    },
-    {
-      "id": "d-picture-buttons",
-      "files": [
-        "apps/docs/src/web-svelte/PictureTab.svelte"
-      ],
-      "pattern": "\\{t\\('(ribbon\\w+)'\\)\\}\\s*</(?:span|button)",
-      "prefix": "picture.",
-      "min": 8
-    },
-    {
-      "id": "d-picture-fields",
-      "files": [
-        "apps/docs/src/web-svelte/PictureTab.svelte"
-      ],
-      "pattern": "aria(?:-l|L)abel=\\{t\\('(ribbon\\w+)'\\)\\}",
-      "prefix": "picture.",
-      "min": 3
-    },
-    {
-      "id": "d-picture-align",
-      "files": [
-        "apps/docs/src/web-svelte/PictureTab.svelte"
-      ],
-      "pattern": "\\['(\\w+)', 'Align\\w+', 'ribbon",
-      "prefix": "picture.align-",
-      "min": 3
-    },
-    {
-      "id": "d-shape-styles",
-      "files": [
-        "apps/docs/src/web-svelte/ShapeFormatTab.svelte"
-      ],
-      "pattern": "\\['(\\w+)', 'ribbon\\w+', 'ribbon\\w+Tip'",
-      "prefix": "shape.",
-      "min": 2
-    },
-    {
-      "id": "d-shape-marks",
-      "files": [
-        "apps/docs/src/web-svelte/ShapeFormatTab.svelte"
-      ],
-      "pattern": "\\['(\\w+)', 'ribbon\\w+Tip'\\]",
-      "prefix": "shape.",
-      "min": 3
-    },
-    {
-      "id": "d-shape-fields",
-      "files": [
-        "apps/docs/src/web-svelte/ShapeFormatTab.svelte"
-      ],
-      "pattern": "aria(?:-l|L)abel=\\{t\\('(ribbon\\w+)'\\)\\}",
-      "prefix": "shape.",
-      "min": 2
-    },
-    {
-      "id": "d-shape-align",
-      "files": [
-        "apps/docs/src/web-svelte/ShapeFormatTab.svelte"
-      ],
-      "pattern": "\\['(\\w+)', 'Align\\w+', 'ribbon",
-      "prefix": "shape.align-",
-      "min": 4
-    },
-    {
-      "id": "d-shape-order",
-      "files": [
-        "apps/docs/src/renderer/shape-tab-actions.ts"
-      ],
-      "pattern": "\\['(app\\w+)', '\\w+', \\w+\\]",
-      "prefix": "shape.",
-      "min": 4
-    },
-    {
       "id": "e1-block-ops",
       "files": [
         "packages/docs-core/src/ai/ops.ts",
@@ -4765,11 +4621,10 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:134",
       "tests": [
-        "apps/docs/tests/context-menu.test.ts › shows View / Save Image As only when the click landed on a picture",
-        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Save Image As saves the picture bytes"
+        "apps/docs/tests/context-menu.test.ts › shows View / Save Image As only when the click landed on a picture"
       ],
       "status": "partial",
-      "note": "Routing to onSaveImageAs is checked in a unit test; the saved bytes are checked by the nightly E2E. E2E written, not yet run (docs runs no E2E in phase 2)."
+      "note": "Only routing is checked (onSaveImageAs called with the picture src); no test checks the saved bytes when the save starts from the context menu (the image viewer has its own Save button, checked in docs-image-viewer.spec)."
     },
     {
       "id": "context.removeBackground",
@@ -4797,12 +4652,10 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:138",
       "tests": [
-        "apps/docs/tests/coverage-d-context-menu.test.ts › context editPictureInTab calls the host linked-tab command on a picture",
-        "apps/docs/tests/linked-picture.test.ts › Docs replaces the linked picture as one undoable change",
-        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Edit image in a new tab opens the picture in a linked Picture tab"
+        "apps/docs/tests/linked-picture.test.ts › Docs replaces the linked picture as one undoable change"
       ],
       "status": "partial",
-      "note": "Routing and openLinkedPicture (Save back, undo) are unit-tested; the Ribbon glue that opens the linked Picture tab is checked by the nightly E2E. E2E written, not yet run (docs runs no E2E in phase 2)."
+      "note": "openLinkedPicture (Save back into the picture, undo) is tested directly; no test clicks the context-menu item and checks it opens the linked tab (linked-tabs.spec covers Design, not Docs)."
     },
     {
       "id": "context.editSvgInTab",
@@ -4876,12 +4729,9 @@
       "label": "Paragraph…",
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:162",
-      "tests": [
-        "apps/docs/tests/coverage-d-context-menu.test.ts › calls the host dialog once and closes the menu",
-        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Paragraph… opens the Paragraph dialog and its OK formats the paragraph"
-      ],
-      "status": "partial",
-      "note": "Routing to onParagraphDialog is unit-tested; the dialog opening and its OK centring the paragraph are checked by the nightly E2E. E2E written, not yet run (docs runs no E2E in phase 2)."
+      "tests": [],
+      "status": "missing",
+      "note": "Only its enabled state is checked; no test clicks it and checks the Paragraph dialog opens."
     },
     {
       "id": "context.insertAbove",
@@ -5093,12 +4943,9 @@
       "label": "Update Field",
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:277",
-      "tests": [
-        "apps/docs/tests/coverage-d-context-menu.test.ts › context updateField calls the host field update once on a field",
-        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Update Field refreshes a stale field result and undo restores it"
-      ],
-      "status": "partial",
-      "note": "Routing to onUpdateFields is unit-tested; the host's updateFields (document-sections.svelte.ts) refreshing a stale result is checked by the nightly E2E. E2E written, not yet run (docs runs no E2E in phase 2)."
+      "tests": [],
+      "status": "missing",
+      "note": "Only its disabled state in read-only mode is checked; no test clicks it and checks the field result is refreshed."
     },
     {
       "id": "context.toggleField",
@@ -5128,11 +4975,10 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:294",
       "tests": [
-        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves list callbacks and all nine levels",
-        "apps/docs/tests/coverage-d-numbering.test.ts › restarts the list at the caret item, live, in the saved numbering and with undo"
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves list callbacks and all nine levels"
       ],
-      "status": "covered",
-      "note": "Routing, then restartNumbering: markers restart, numbering.xml gets the startOverride num, document.xml numPr, undo."
+      "status": "partial",
+      "note": "Only routing to onRestartNumbering is checked; restartNumbering (numbering-actions.ts) has no test of its effect."
     },
     {
       "id": "context.continueNumbering",
@@ -5140,11 +4986,10 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:298",
       "tests": [
-        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves list callbacks and all nine levels",
-        "apps/docs/tests/coverage-d-numbering.test.ts › joins the caret list to the previous list so the count continues, and saves it"
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves list callbacks and all nine levels"
       ],
-      "status": "covered",
-      "note": "Routing, then continueNumbering: the list joins the previous numId, markers continue, saved numPr, undo."
+      "status": "partial",
+      "note": "Only routing to onContinueNumbering is checked; continueNumbering (numbering-actions.ts) has no test of its effect."
     },
     {
       "id": "context.numberingValue",
@@ -5164,11 +5009,10 @@
       "defined": "apps/docs/src/renderer/context-menu-model.ts:306",
       "tests": [
         "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves list callbacks and all nine levels",
-        "e2e/web/docs-mobile.spec.ts › Docs phone list and formatting dialogs keep every field and action reachable",
-        "apps/docs/tests/svelte-list-dialogs.test.ts › Svelte list indents preserves positions, suffix and optional tab stops"
+        "e2e/web/docs-mobile.spec.ts › Docs phone list and formatting dialogs keep every field and action reachable"
       ],
-      "status": "covered",
-      "note": "Opener: routing and the dialog opening are checked; the Adjust List Indents dialog OK is tested in svelte-list-dialogs.test.ts."
+      "status": "partial",
+      "note": "Routing and the dialog opening are checked; the mobile E2E cancels, so applying indents from this entry is not checked (the Adjust List Indents dialog itself is tested in list-completion.test.ts)."
     },
     {
       "id": "context.listLevel",
@@ -5222,12 +5066,10 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:363",
       "tests": [
-        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves stacking actions",
-        "apps/docs/tests/floating-z-order.test.ts › bringToFront outranks the highest float in the document, behind ranks included",
-        "apps/docs/tests/floating-z-order.test.ts › bringToFront shares the document rank scale with floating images"
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves stacking actions"
       ],
-      "status": "covered",
-      "note": "Routing from the menu is checked; the rank against other floating objects is checked on the same floating-z-order function."
+      "status": "partial",
+      "note": "The test checks imageWrap becomes front and imageZOrder is set, not the relative order against other floating objects."
     },
     {
       "id": "context.bringForward",
@@ -5235,11 +5077,10 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:368",
       "tests": [
-        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves stacking actions",
-        "apps/docs/tests/floating-z-order.test.ts › bringForward/sendBackward step one rank and leave the float wrap alone"
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves stacking actions"
       ],
-      "status": "covered",
-      "note": "Routing from the menu is checked; the rank against other floating objects is checked on the same floating-z-order function."
+      "status": "partial",
+      "note": "Same test as bringToFront: no relative-order check against another floating object."
     },
     {
       "id": "context.sendBackward",
@@ -5247,11 +5088,10 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:373",
       "tests": [
-        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves stacking actions",
-        "apps/docs/tests/floating-z-order.test.ts › bringForward/sendBackward step one rank and leave the float wrap alone"
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves stacking actions"
       ],
-      "status": "covered",
-      "note": "Routing from the menu is checked; the rank against other floating objects is checked on the same floating-z-order function."
+      "status": "partial",
+      "note": "Same test as bringToFront: no relative-order check against another floating object."
     },
     {
       "id": "context.sendToBack",
@@ -5259,11 +5099,10 @@
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:378",
       "tests": [
-        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves stacking actions",
-        "apps/docs/tests/floating-z-order.test.ts › sendToBack drops below the lowest float in the document"
+        "apps/docs/tests/svelte-context-menu.test.ts › Svelte context menu preserves stacking actions"
       ],
-      "status": "covered",
-      "note": "Routing from the menu is checked; the rank against other floating objects is checked on the same floating-z-order function."
+      "status": "partial",
+      "note": "Same test as bringToFront: no relative-order check against another floating object."
     },
     {
       "id": "context.editLink",
@@ -5314,12 +5153,9 @@
       "label": "Hyperlink…",
       "surface": "context-menu",
       "defined": "apps/docs/src/renderer/context-menu-model.ts:413",
-      "tests": [
-        "apps/docs/tests/coverage-d-context-menu.test.ts › calls the host dialog once and closes the menu",
-        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Hyperlink… links the selected text through the Hyperlink dialog"
-      ],
-      "status": "partial",
-      "note": "Routing to onLink is unit-tested; the Hyperlink dialog linking the selection is checked by the nightly E2E. E2E written, not yet run (docs runs no E2E in phase 2)."
+      "tests": [],
+      "status": "missing",
+      "note": "Only its presence and read-only disabled state are checked; no test clicks it and checks the Hyperlink dialog opens."
     },
     {
       "id": "context.comment",
@@ -5333,18 +5169,18 @@
       "note": "Routes to onNewComment (checked); the new-comment flow itself belongs to Review (part c)."
     },
     {
-      "id": "table-design.ribbonNoStyle",
+      "id": "table-design.no-style",
       "label": "No Style",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableDesign.svelte:79",
+      "defined": "apps/docs/src/web-svelte/TableDesign.svelte:77",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Design retains styles, look toggles and previews"
       ],
       "status": "covered",
-      "note": "Removes the table style."
+      "manual": true
     },
     {
-      "id": "table-design.TABLE_PRESETS",
+      "id": "table-design.preset",
       "label": "Plain Grid",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableDesign.svelte:81",
@@ -5352,21 +5188,23 @@
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Design retains styles, look toggles and previews"
       ],
       "status": "covered",
-      "note": "Gallery of five presets (Grid, Blue Header, Blue Banded, Gray Banded, Green Header), one entry; each applied and undone."
+      "note": "Gallery of five presets (Grid, Blue Header, Blue Banded, Gray Banded, Green Header), one entry; each applied and undone.",
+      "manual": true
     },
     {
-      "id": "table-design.imported",
+      "id": "table-design.document-style",
       "label": "Table Styles",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableDesign.svelte:93",
+      "defined": "apps/docs/src/web-svelte/TableDesign.svelte:97",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Design retains styles, look toggles and previews"
       ],
       "status": "covered",
-      "note": "Table styles of the document, one card each."
+      "note": "Table styles from the document (one card per imported table style).",
+      "manual": true
     },
     {
-      "id": "table-design.TABLE_LOOK_OPTIONS",
+      "id": "table-design.look-option",
       "label": "Table Style Options",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableDesign.svelte:113",
@@ -5374,10 +5212,11 @@
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Design retains styles, look toggles and previews"
       ],
       "status": "covered",
-      "note": "Six toggles (Header Row, Total Row, Banded Rows, First Column, Last Column, Banded Columns), one entry; all six checked."
+      "note": "Six toggles (Header Row, Total Row, Banded Rows, First Column, Last Column, Banded Columns), one entry; all six checked.",
+      "manual": true
     },
     {
-      "id": "table-design.tableShading",
+      "id": "table-design.shading",
       "label": "Shading",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableDesign.svelte:128",
@@ -5385,37 +5224,24 @@
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Design retains shading and every border pen option",
         "e2e/web/docs-table-tabs.spec.ts › Docs Table Design saves selected-cell shading and borders"
       ],
-      "status": "covered"
-    },
-    {
-      "id": "table-design.ribbonGroupBorders",
-      "label": "Borders",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableDesign.svelte:169",
-      "tests": [
-        "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Design retains shading and every border pen option"
-      ],
       "status": "covered",
-      "note": "Split button main part: applies the last border mode with the pen."
+      "manual": true
     },
     {
-      "id": "table-design.tableBorders",
+      "id": "table-design.borders",
       "label": "Borders",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableDesign.svelte:154",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Design retains shading and every border pen option",
-        "e2e/web/docs-table-tabs.spec.ts › Docs Table Design saves selected-cell shading and borders",
-        "apps/docs/tests/table-borders-command.test.ts › single-side modes only touch their own edge of the selection",
-        "apps/docs/tests/table-borders-command.test.ts › inner / inside modes skip the selection edges and split by orientation",
-        "apps/docs/tests/table-borders-command.test.ts › none clears every side, all paints every side",
-        "apps/docs/tests/table-borders-diagonal.test.ts › stamps the diagonal on every targeted cell without touching the edges"
+        "e2e/web/docs-table-tabs.spec.ts › Docs Table Design saves selected-cell shading and borders"
       ],
-      "status": "covered",
-      "note": "Menu of 12 modes; the menu calls setSelectionBorders(mode, pen), whose modes (sides, inner/inside, none/all, diagonals) are each tested."
+      "status": "partial",
+      "note": "Split button: the main part applies the last mode; the menu has 12 modes (bottom, top, left, right, none, all, outer, inner, inside H/V, diagonals). Only Bottom and All are checked on the document; the other modes are only checked to close the menu.",
+      "manual": true
     },
     {
-      "id": "table-design.ribbonBorderStyle",
+      "id": "table-design.border-style",
       "label": "Border Styles",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableDesign.svelte:187",
@@ -5424,10 +5250,11 @@
         "e2e/web/docs-table-tabs.spec.ts › Docs Table Design saves selected-cell shading and borders"
       ],
       "status": "covered",
-      "note": "Pen setting: eight styles; checked through the borders it draws."
+      "note": "Pen setting: eight styles; checked through the borders it draws.",
+      "manual": true
     },
     {
-      "id": "table-design.ribbonBorderWidth",
+      "id": "table-design.border-width",
       "label": "Line Weight",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableDesign.svelte:201",
@@ -5436,10 +5263,11 @@
         "e2e/web/docs-table-tabs.spec.ts › Docs Table Design saves selected-cell shading and borders"
       ],
       "status": "covered",
-      "note": "Pen setting: 1/2, 1, 1 1/2, 2 1/4, 3 pt."
+      "note": "Pen setting: 1/2, 1, 1 1/2, 2 1/4, 3 pt.",
+      "manual": true
     },
     {
-      "id": "table-design.tableBorderColor",
+      "id": "table-design.border-color",
       "label": "Pen Color",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableDesign.svelte:209",
@@ -5447,10 +5275,11 @@
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Design retains shading and every border pen option",
         "e2e/web/docs-table-tabs.spec.ts › Docs Table Design saves selected-cell shading and borders"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.tableSelect",
+      "id": "table-layout.select",
       "label": "Select",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:137",
@@ -5458,89 +5287,96 @@
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
       "status": "covered",
-      "note": "Menu of four (cell, column, row, table), one entry; all four checked."
+      "note": "Menu of four (cell, column, row, table), one entry; all four checked.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonViewGridlines",
+      "id": "table-layout.view-gridlines",
       "label": "View Gridlines",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:161",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:158",
       "tests": [
-        "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands",
-        "e2e/web/docs-context-tools.nightly.spec.ts › Docs Table Layout View Gridlines draws dashed cell outlines and turns them off"
+        "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
       "status": "partial",
-      "note": "Routing to onToggleTableGridlines is unit-tested; the dashed cell outlines are checked by the nightly E2E. E2E written, not yet run (docs runs no E2E in phase 2)."
+      "note": "Only routing to onToggleTableGridlines is checked; no test checks that table gridlines show or hide.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonTableProperties",
+      "id": "table-layout.table-properties",
       "label": "Table Properties",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:167",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:166",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands",
         "e2e/web/docs-table-dialogs.spec.ts › Docs table properties and cell margins persist in saved DOCX"
       ],
       "status": "covered",
-      "note": "Opener of dialog.table-properties."
+      "note": "Opener of dialog.table-properties.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonDeleteCells",
+      "id": "table-layout.delete-cells",
       "label": "Delete Cells…",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:189",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:188",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands",
         "apps/docs/tests/svelte-table-dialogs.test.ts › Svelte delete cells preserves every mode"
       ],
       "status": "covered",
-      "note": "Opener of dialog.table-delete-cells."
+      "note": "Opener of dialog.table-delete-cells.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonDeleteRow",
+      "id": "table-layout.delete-row",
       "label": "Delete Rows",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:128",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
-      "status": "covered",
-      "note": "Checks the selected row is gone (text of the remaining rows) and undo."
+      "status": "partial",
+      "note": "ODD: the test asserts doc.child(0) differs from doc.lastChild (always true with a trailing paragraph), so it does not check that the selected row went; undo is checked.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonDeleteColumn",
+      "id": "table-layout.delete-column",
       "label": "Delete Columns",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:127",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
-      "status": "covered",
-      "note": "Checks the selected column is gone (grid width and remaining text) and undo."
+      "status": "partial",
+      "note": "ODD: the test asserts doc.child(0) differs from doc.lastChild (always true with a trailing paragraph), so it does not check that the selected column went; undo is checked.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonDeleteTable",
+      "id": "table-layout.delete-table",
       "label": "Delete Table",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:129",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
-      "status": "covered",
-      "note": "Checks the table is gone and the next block moves up, and undo."
+      "status": "partial",
+      "note": "ODD: the test asserts doc.child(0) differs from doc.lastChild, which does not prove the table is gone; undo is checked.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonInsertAbove",
+      "id": "table-layout.insert-above",
       "label": "Insert Above",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:121",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonInsertBelow",
+      "id": "table-layout.insert-below",
       "label": "Insert Below",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:122",
@@ -5548,74 +5384,81 @@
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands",
         "e2e/web/docs-table-tabs.spec.ts › Docs Table Layout saves structure and restores dimensions with undo"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonInsertLeft",
+      "id": "table-layout.insert-left",
       "label": "Insert Left",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:123",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonInsertRight",
+      "id": "table-layout.insert-right",
       "label": "Insert Right",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:124",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonInsertCells",
+      "id": "table-layout.insert-cells",
       "label": "Insert Cells…",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:208",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:207",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands",
         "e2e/web/docs-table-dialogs.spec.ts › Docs table dialogs edit structure and preserve undo from the Table Layout ribbon"
       ],
       "status": "covered",
-      "note": "Opener of dialog.table-insert-cells."
+      "note": "Opener of dialog.table-insert-cells.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonMergeCells",
+      "id": "table-layout.merge-cells",
       "label": "Merge Cells",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:220",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonSplitCells",
+      "id": "table-layout.split-cells",
       "label": "Split Cells",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:225",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:224",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands",
         "e2e/web/docs-table-dialogs.spec.ts › Docs table dialogs edit structure and preserve undo from the Table Layout ribbon"
       ],
       "status": "covered",
-      "note": "Opener of dialog.table-split-cells."
+      "note": "Opener of dialog.table-split-cells.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonSplitTable",
+      "id": "table-layout.split-table",
       "label": "Split Table",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:231",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:229",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonRowHeight",
+      "id": "table-layout.row-height",
       "label": "Row Height",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:248",
@@ -5624,10 +5467,11 @@
         "e2e/web/docs-table-tabs.spec.ts › Docs Table Layout saves structure and restores dimensions with undo",
         "apps/docs/tests/table-ribbon-actions.test.ts › Table ribbon dimensions clamp selected rows and columns"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonColumnWidth",
+      "id": "table-layout.column-width",
       "label": "Column Width",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:263",
@@ -5635,10 +5479,11 @@
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains sizing, AutoFit, distribution and cell formatting",
         "apps/docs/tests/table-ribbon-actions.test.ts › Table ribbon dimensions clamp selected rows and columns"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.tableAutoFit",
+      "id": "table-layout.autofit",
       "label": "AutoFit",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:273",
@@ -5646,41 +5491,45 @@
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains sizing, AutoFit, distribution and cell formatting"
       ],
       "status": "covered",
-      "note": "Menu of three (contents, window, fixed), one entry; all three checked."
+      "note": "Menu of three (contents, window, fixed), one entry; all three checked.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonDistributeRows",
+      "id": "table-layout.distribute-rows",
       "label": "Distribute Rows",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:301",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains sizing, AutoFit, distribution and cell formatting"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonDistributeColumns",
+      "id": "table-layout.distribute-columns",
       "label": "Distribute Columns",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:307",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains sizing, AutoFit, distribution and cell formatting"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonCellAlignment",
+      "id": "table-layout.cell-align",
       "label": "Cell Alignment",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:317",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:318",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains sizing, AutoFit, distribution and cell formatting"
       ],
       "status": "covered",
-      "note": "Grid of nine alignments, one entry; all nine checked."
+      "note": "Grid of nine alignments, one entry; all nine checked.",
+      "manual": true
     },
     {
-      "id": "table-layout.cellTextDirection",
+      "id": "table-layout.text-direction",
       "label": "Text Direction",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/TableLayout.svelte:332",
@@ -5688,30 +5537,33 @@
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains sizing, AutoFit, distribution and cell formatting"
       ],
       "status": "covered",
-      "note": "Menu of three directions, one entry; all three checked."
+      "note": "Menu of three directions, one entry; all three checked.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonCellMarginsCmd",
+      "id": "table-layout.cell-margins",
       "label": "Cell Margins",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:355",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:354",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains structure, selection and dialog commands",
         "e2e/web/docs-table-dialogs.spec.ts › Docs table properties and cell margins persist in saved DOCX"
       ],
       "status": "covered",
-      "note": "Opener of dialog.table-cell-margins."
+      "note": "Opener of dialog.table-cell-margins.",
+      "manual": true
     },
     {
-      "id": "table-layout.ribbonRepeatHeaderRows",
+      "id": "table-layout.repeat-header-rows",
       "label": "Repeat Header Rows",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:369",
+      "defined": "apps/docs/src/web-svelte/TableLayout.svelte:368",
       "tests": [
         "apps/docs/tests/svelte-table-tabs.test.ts › Svelte Table Layout retains sizing, AutoFit, distribution and cell formatting",
         "e2e/web/docs-table-tabs.spec.ts › Docs Table Layout saves structure and restores dimensions with undo"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "dialog.table-properties",
@@ -5788,163 +5640,141 @@
       "manual": true
     },
     {
-      "id": "picture.ribbonRemoveBg",
+      "id": "picture.remove-bg",
       "label": "Remove Background",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:114",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:115",
       "tests": [
         "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format preserves every launcher and guards read-only commands",
         "apps/docs/tests/svelte-ribbon.test.ts › removes the background through the shared dialog and undo restores the picture",
         "e2e/web/docs-picture-dialogs.spec.ts › Docs removes a picture background and reopens transparent pixels"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "picture.ribbonCrop",
+      "id": "picture.crop",
       "label": "Crop",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:127",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:125",
       "tests": [
         "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format preserves every launcher and guards read-only commands",
         "e2e/web/docs-picture-dialogs.spec.ts › Docs crops a picture, undoes, redoes and reopens saved bytes"
       ],
       "status": "covered",
-      "note": "Opener of dialog.crop."
+      "note": "Opener of dialog.crop.",
+      "manual": true
     },
     {
-      "id": "picture.ribbonReplacePicture",
+      "id": "picture.replace-picture",
       "label": "Replace Image",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:137",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:134",
       "tests": [
-        "apps/docs/tests/coverage-d-ribbon-picture.test.ts › Replace Image puts the picked picture in place, keeps its layout and undoes in one step",
         "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format preserves every launcher and guards read-only commands",
-        "apps/docs/tests/picture-edit-target.test.ts › picture replacement preserves image identity and is one undoable operation",
-        "e2e/web/docs-context-tools.nightly.spec.ts › Docs Replace Image puts the picked picture in place, saves it and undo restores it"
+        "apps/docs/tests/picture-edit-target.test.ts › picture replacement preserves image identity and is one undoable operation"
       ],
-      "status": "covered",
-      "note": "The whole Ribbon: the picked file replaces the picture (layout kept), one undo step; the nightly E2E also checks the saved DOCX."
+      "status": "partial",
+      "note": "Routing and the target's apply (one undo step) are tested; no test picks a file through the ribbon and checks the picture changed (the E2E only cancels the chooser).",
+      "manual": true
     },
     {
-      "id": "picture.ribbonRotateRight",
+      "id": "picture.rotate-right",
       "label": "Rotate Right 90°",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:142",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:141",
       "tests": [
         "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format rotates and flips the selected picture with isolated undo",
         "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format saves rotation flip alignment wrap and exact sizes"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "picture.ribbonRotateLeft",
+      "id": "picture.rotate-left",
       "label": "Rotate Left 90°",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:145",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:144",
       "tests": [
         "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format rotates and flips the selected picture with isolated undo"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "picture.ribbonFlipH",
+      "id": "picture.flip-h",
       "label": "Flip Horizontal",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:155",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:154",
       "tests": [
         "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format rotates and flips the selected picture with isolated undo",
         "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format saves rotation flip alignment wrap and exact sizes"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "picture.ribbonFlipV",
+      "id": "picture.flip-v",
       "label": "Flip Vertical",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:163",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:162",
       "tests": [
         "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format rotates and flips the selected picture with isolated undo",
         "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format saves rotation flip alignment wrap and exact sizes"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "picture.ribbonResetSize",
+      "id": "picture.wrap",
+      "label": "Wrap Text",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:184",
+      "tests": [
+        "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format preserves all six wrap modes and three alignments",
+        "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format saves rotation flip alignment wrap and exact sizes"
+      ],
+      "status": "covered",
+      "note": "Dropdown of six wrap modes, one entry.",
+      "manual": true
+    },
+    {
+      "id": "picture.align",
+      "label": "Align Left (⌘L)",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:197",
+      "tests": [
+        "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format preserves all six wrap modes and three alignments",
+        "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format saves rotation flip alignment wrap and exact sizes"
+      ],
+      "status": "covered",
+      "note": "Left, Center, Right, one entry.",
+      "manual": true
+    },
+    {
+      "id": "picture.size",
+      "label": "Height",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:220",
+      "tests": [
+        "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format edits exact units with per-picture aspect lock",
+        "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format saves rotation flip alignment wrap and exact sizes"
+      ],
+      "status": "covered",
+      "note": "Height and Width fields with the Lock aspect ratio checkbox.",
+      "manual": true
+    },
+    {
+      "id": "picture.reset-size",
       "label": "Reset Size",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:248",
+      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:247",
       "tests": [
         "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format resets native dimensions and preserves all other attributes",
         "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format resets intrinsic size"
       ],
-      "status": "covered"
-    },
-    {
-      "id": "picture.ribbonWrapText",
-      "label": "Wrap Text",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:175",
-      "tests": [
-        "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format preserves all six wrap modes and three alignments",
-        "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format saves rotation flip alignment wrap and exact sizes"
-      ],
       "status": "covered",
-      "note": "Dropdown of six wrap modes, one entry."
-    },
-    {
-      "id": "picture.ribbonPicHeight",
-      "label": "Height",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:214",
-      "tests": [
-        "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format edits exact units with per-picture aspect lock",
-        "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format saves rotation flip alignment wrap and exact sizes"
-      ],
-      "status": "covered",
-      "note": "With the Lock aspect ratio checkbox."
-    },
-    {
-      "id": "picture.ribbonPicWidth",
-      "label": "Width",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:230",
-      "tests": [
-        "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format edits exact units with per-picture aspect lock",
-        "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format saves rotation flip alignment wrap and exact sizes"
-      ],
-      "status": "covered",
-      "note": "With the Lock aspect ratio checkbox."
-    },
-    {
-      "id": "picture.align-left",
-      "label": "Align Left (⌘L)",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:55",
-      "tests": [
-        "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format preserves all six wrap modes and three alignments"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "picture.align-center",
-      "label": "Center (⌘E)",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:56",
-      "tests": [
-        "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format preserves all six wrap modes and three alignments",
-        "e2e/web/docs-picture-tab.spec.ts › Docs Picture Format saves rotation flip alignment wrap and exact sizes"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "picture.align-right",
-      "label": "Align Right (⌘R)",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/PictureTab.svelte:57",
-      "tests": [
-        "apps/docs/tests/svelte-picture-tab.test.ts › Svelte Picture Format preserves all six wrap modes and three alignments"
-      ],
-      "status": "covered"
+      "manual": true
     },
     {
       "id": "dialog.crop",
@@ -5979,11 +5809,10 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/PictureTab3d.svelte:41",
       "tests": [
-        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture",
-        "apps/docs/tests/coverage-d-model3d.test.ts › sets the camera, draws the poster and undoes in one step"
+        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture"
       ],
-      "status": "covered",
-      "note": "Reset view is the three-quarter view. Routing, then runModel3dCommand: the camera becomes this view, the poster is drawn again, one undo step."
+      "status": "partial",
+      "note": "Only routing to onModel3d is checked; runModel3dCommand setting the camera to this view and redrawing the poster is not tested (changeModel3d itself is, in docs-core)."
     },
     {
       "id": "picture.model3d-front",
@@ -5991,11 +5820,10 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/PictureTab3d.svelte:27",
       "tests": [
-        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture",
-        "apps/docs/tests/coverage-d-model3d.test.ts › sets the camera, draws the poster and undoes in one step"
+        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture"
       ],
-      "status": "covered",
-      "note": "Routing, then runModel3dCommand: the camera becomes this view, the poster is drawn again, one undo step."
+      "status": "partial",
+      "note": "Only routing to onModel3d is checked; runModel3dCommand setting the camera to this view and redrawing the poster is not tested (changeModel3d itself is, in docs-core)."
     },
     {
       "id": "picture.model3d-left",
@@ -6003,11 +5831,10 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/PictureTab3d.svelte:28",
       "tests": [
-        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture",
-        "apps/docs/tests/coverage-d-model3d.test.ts › sets the camera, draws the poster and undoes in one step"
+        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture"
       ],
-      "status": "covered",
-      "note": "Routing, then runModel3dCommand: the camera becomes this view, the poster is drawn again, one undo step."
+      "status": "partial",
+      "note": "Only routing to onModel3d is checked; runModel3dCommand setting the camera to this view and redrawing the poster is not tested (changeModel3d itself is, in docs-core)."
     },
     {
       "id": "picture.model3d-top",
@@ -6015,11 +5842,10 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/PictureTab3d.svelte:29",
       "tests": [
-        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture",
-        "apps/docs/tests/coverage-d-model3d.test.ts › sets the camera, draws the poster and undoes in one step"
+        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture"
       ],
-      "status": "covered",
-      "note": "Routing, then runModel3dCommand: the camera becomes this view, the poster is drawn again, one undo step."
+      "status": "partial",
+      "note": "Only routing to onModel3d is checked; runModel3dCommand setting the camera to this view and redrawing the poster is not tested (changeModel3d itself is, in docs-core)."
     },
     {
       "id": "picture.model3d-threeQuarter",
@@ -6027,11 +5853,10 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/PictureTab3d.svelte:30",
       "tests": [
-        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture",
-        "apps/docs/tests/coverage-d-model3d.test.ts › sets the camera, draws the poster and undoes in one step"
+        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture"
       ],
-      "status": "covered",
-      "note": "Routing, then runModel3dCommand: the camera becomes this view, the poster is drawn again, one undo step."
+      "status": "partial",
+      "note": "Only routing to onModel3d is checked; runModel3dCommand setting the camera to this view and redrawing the poster is not tested (changeModel3d itself is, in docs-core)."
     },
     {
       "id": "picture.model3d-replace",
@@ -6039,11 +5864,10 @@
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/PictureTab3d.svelte:59",
       "tests": [
-        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture",
-        "apps/docs/tests/coverage-d-model3d.test.ts › Replace model puts the picked model in the picture with a fitted camera, in one undo step"
+        "apps/docs/tests/svelte-model3d.test.ts › Picture Format shows the 3D model group only for a 3D picture"
       ],
-      "status": "covered",
-      "note": "Routing, then runModel3dCommand(replace): the picked model, its bounds and a fitted camera, one undo step."
+      "status": "partial",
+      "note": "Only routing is checked; replacing the model from a picked file (runModel3dCommand replace) is not tested."
     },
     {
       "id": "picture.model3d-edit",
@@ -6066,10 +5890,11 @@
         "e2e/web/docs-shape-tab.spec.ts › Docs Shape Format saves fill outline text styles and wrap with undo and reopen",
         "apps/docs/tests/svelte-shape-tab.test.ts › shape formatting and arrangement survive DOCX save and reopen"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "shape.borderColor",
+      "id": "shape.outline",
       "label": "Shape Outline",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:135",
@@ -6078,163 +5903,73 @@
         "e2e/web/docs-shape-tab.spec.ts › Docs Shape Format saves fill outline text styles and wrap with undo and reopen"
       ],
       "status": "covered",
-      "note": "Shape Outline."
+      "manual": true
     },
     {
-      "id": "shape.bold",
+      "id": "shape.text-marks",
       "label": "Bold (⌘B)",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:52",
+      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:181",
       "tests": [
         "apps/docs/tests/svelte-shape-tab.test.ts › shape object text controls apply marks color and alignment with isolated undo",
         "apps/docs/tests/svelte-shape-tab.test.ts › shape controls route text formatting into the active textbox selection",
         "e2e/web/docs-shape-tab.spec.ts › Docs Shape Format saves fill outline text styles and wrap with undo and reopen"
       ],
-      "status": "covered"
+      "status": "covered",
+      "note": "Bold, Italic, Underline, one entry; on the shape object and inside an active textbox.",
+      "manual": true
     },
     {
-      "id": "shape.italic",
-      "label": "Italic (⌘I)",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:53",
-      "tests": [
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape object text controls apply marks color and alignment with isolated undo",
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape controls route text formatting into the active textbox selection",
-        "e2e/web/docs-shape-tab.spec.ts › Docs Shape Format saves fill outline text styles and wrap with undo and reopen"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "shape.underline",
-      "label": "Underline (⌘U)",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:54",
-      "tests": [
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape object text controls apply marks color and alignment with isolated undo",
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape controls route text formatting into the active textbox selection",
-        "e2e/web/docs-shape-tab.spec.ts › Docs Shape Format saves fill outline text styles and wrap with undo and reopen"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "shape.ribbonFontColor",
+      "id": "shape.font-color",
       "label": "Font Color",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:191",
+      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:196",
       "tests": [
         "apps/docs/tests/svelte-shape-tab.test.ts › shape object text controls apply marks color and alignment with isolated undo",
         "apps/docs/tests/svelte-shape-tab.test.ts › shape controls route text formatting into the active textbox selection"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
-      "id": "shape.align-left",
+      "id": "shape.text-align",
       "label": "Align Left (⌘L)",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:46",
+      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:215",
       "tests": [
         "apps/docs/tests/svelte-shape-tab.test.ts › shape object text controls apply marks color and alignment with isolated undo",
         "apps/docs/tests/svelte-shape-tab.test.ts › shape controls route text formatting into the active textbox selection"
       ],
-      "status": "covered"
+      "status": "covered",
+      "note": "Left, Center, Right, Justify, one entry.",
+      "manual": true
     },
     {
-      "id": "shape.align-center",
-      "label": "Center (⌘E)",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:47",
-      "tests": [
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape object text controls apply marks color and alignment with isolated undo",
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape controls route text formatting into the active textbox selection"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "shape.align-right",
-      "label": "Align Right (⌘R)",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:48",
-      "tests": [
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape object text controls apply marks color and alignment with isolated undo",
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape controls route text formatting into the active textbox selection"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "shape.align-justify",
-      "label": "Justify (⌘J)",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:49",
-      "tests": [
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape object text controls apply marks color and alignment with isolated undo",
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape controls route text formatting into the active textbox selection"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "shape.ribbonWrapText",
+      "id": "shape.wrap",
       "label": "Wrap Text",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:229",
+      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:239",
       "tests": [
         "apps/docs/tests/svelte-shape-tab.test.ts › shape wrapping preserves six modes and stacking preserves all four commands",
         "e2e/web/docs-shape-tab.spec.ts › Docs Shape Format saves fill outline text styles and wrap with undo and reopen",
         "apps/docs/tests/svelte-shape-tab.test.ts › shape formatting and arrangement survive DOCX save and reopen"
       ],
       "status": "covered",
-      "note": "Dropdown of six wrap modes, one entry."
+      "note": "Dropdown of six wrap modes, one entry.",
+      "manual": true
     },
     {
-      "id": "shape.appBringToFront",
-      "label": "Bring to Front",
+      "id": "shape.order",
+      "label": "Arrange",
       "surface": "ribbon",
-      "defined": "apps/docs/src/renderer/shape-tab-actions.ts:45",
+      "defined": "apps/docs/src/web-svelte/ShapeFormatTab.svelte:244",
       "tests": [
         "apps/docs/tests/svelte-shape-tab.test.ts › shape wrapping preserves six modes and stacking preserves all four commands",
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape formatting and arrangement survive DOCX save and reopen",
-        "apps/docs/tests/floating-z-order.test.ts › bringToFront shares the document rank scale with floating images"
+        "apps/docs/tests/svelte-shape-tab.test.ts › shape formatting and arrangement survive DOCX save and reopen"
       ],
       "status": "covered",
-      "note": "SHAPE_ORDER_ITEMS; all four checked on the shape, and the rank scale against other floats in floating-z-order.test.ts."
-    },
-    {
-      "id": "shape.appBringForward",
-      "label": "Bring Forward",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/renderer/shape-tab-actions.ts:46",
-      "tests": [
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape wrapping preserves six modes and stacking preserves all four commands",
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape formatting and arrangement survive DOCX save and reopen",
-        "apps/docs/tests/floating-z-order.test.ts › bringForward/sendBackward step one rank and leave the float wrap alone"
-      ],
-      "status": "covered",
-      "note": "SHAPE_ORDER_ITEMS; all four checked on the shape, and the rank scale against other floats in floating-z-order.test.ts."
-    },
-    {
-      "id": "shape.appSendBackward",
-      "label": "Send Backward",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/renderer/shape-tab-actions.ts:47",
-      "tests": [
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape wrapping preserves six modes and stacking preserves all four commands",
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape formatting and arrangement survive DOCX save and reopen",
-        "apps/docs/tests/floating-z-order.test.ts › bringForward/sendBackward step one rank and leave the float wrap alone"
-      ],
-      "status": "covered",
-      "note": "SHAPE_ORDER_ITEMS; all four checked on the shape, and the rank scale against other floats in floating-z-order.test.ts."
-    },
-    {
-      "id": "shape.appSendToBack",
-      "label": "Send to Back",
-      "surface": "ribbon",
-      "defined": "apps/docs/src/renderer/shape-tab-actions.ts:48",
-      "tests": [
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape wrapping preserves six modes and stacking preserves all four commands",
-        "apps/docs/tests/svelte-shape-tab.test.ts › shape formatting and arrangement survive DOCX save and reopen",
-        "apps/docs/tests/floating-z-order.test.ts › bringForward/sendBackward step one rank and leave the float wrap alone"
-      ],
-      "status": "covered",
-      "note": "SHAPE_ORDER_ITEMS; all four checked on the shape, and the rank scale against other floats in floating-z-order.test.ts."
+      "note": "Bring to Front, Bring Forward, Send Backward, Send to Back (SHAPE_ORDER_ITEMS), one entry.",
+      "manual": true
     },
     {
       "id": "ai.setFont",
