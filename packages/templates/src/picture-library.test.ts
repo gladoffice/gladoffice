@@ -366,7 +366,12 @@ describe('the browser index', () => {
     const files = libraryIndex(
       {
         'a.webp': record({ styles: ['woodcut'], kind: 'picture', subjectSentence: 'a cat' }),
-        'paper.webp': record({ styles: ['woodcut'], library: false, reason: 'kind', kind: 'texture' }),
+        'paper.webp': record({
+          styles: ['woodcut'],
+          library: false,
+          reason: 'kind',
+          kind: 'texture',
+        }),
         'logo.webp': record({ library: false, reason: 'role', kind: 'logo' }),
       },
       styles,
@@ -417,7 +422,9 @@ describe('the browser index', () => {
     expect(names('print')).toEqual(['a.webp'])
     expect(names('other')).toEqual([])
     expect(names('extra-1')).toEqual(['b.webp', 'c.webp'])
-    expect((files['extra-1.json'] as IndexRow[]).every((row) => row[4] & INDEX_FLAGS.notSuggested)).toBe(true)
+    expect(
+      (files['extra-1.json'] as IndexRow[]).every((row) => row[4] & INDEX_FLAGS.notSuggested),
+    ).toBe(true)
     // the sentences are beside the rows, in their order
     expect(files['print.text.json']).toEqual(['a cat on a mat'])
     expect(files['extra-1.text.json']).toEqual(['', 'a dog'])
@@ -428,14 +435,18 @@ describe('the browser index', () => {
         record({ styles: ['woodcut'], ...(i % 2 ? { library: false, reason: 'unused' } : {}) }),
       ]),
     )
-    const split = libraryIndex(many, styles, undefined, { size: (text) => text.length, budget: 300 })
+    const split = libraryIndex(many, styles, undefined, {
+      size: (text) => text.length,
+      budget: 300,
+    })
     const splitHead = split['index.json'] as IndexHead
     const print = splitHead.parts[splitHead.shards.indexOf('print')]!
     expect(print.length).toBeGreaterThan(1)
     expect(print.slice(0, 2)).toEqual(['print', 'print-2'])
     expect(splitHead.extra.length).toBeGreaterThan(1)
     for (const [file, content] of Object.entries(split))
-      if (file !== 'index.json') expect(JSON.stringify(content).length, file).toBeLessThanOrEqual(300)
+      if (file !== 'index.json')
+        expect(JSON.stringify(content).length, file).toBeLessThanOrEqual(300)
     const rows = [...print, ...splitHead.extra].flatMap((file) =>
       (split[`${file}.json`] as IndexRow[]).map((row) => row[0]),
     )
@@ -503,12 +514,20 @@ describe('the browser index', () => {
   it('keywords are the lexicon concepts of the subject sentence', () => {
     const concepts = conceptSet(['teapot', 'still life', 'cup', 'table', 'flower', 'life'])
     expect(
-      keywordsOf('a still life on a table: a teapot, two small cups and a cup of flowers', concepts),
+      keywordsOf(
+        'a still life on a table: a teapot, two small cups and a cup of flowers',
+        concepts,
+      ),
     ).toEqual(['still life', 'table', 'teapot', 'cup', 'flower'])
     expect(keywordsOf(undefined, concepts)).toEqual([])
-    const derived = derivedFields('p.webp', asset({ prompt: 'Subject: a teapot on a table.' }), undefined, {
-      concepts,
-    })
+    const derived = derivedFields(
+      'p.webp',
+      asset({ prompt: 'Subject: a teapot on a table.' }),
+      undefined,
+      {
+        concepts,
+      },
+    )
     expect(derived.keywords).toEqual(['teapot', 'table'])
     // the package's records use the lexicon's own concept list
     const { set } = librarySources().concepts!
@@ -588,8 +607,9 @@ describe('every picture of the package index', () => {
   it("the picture count is the image library's", async () => {
     const { CATALOGUE_COUNTS } = await import('./index')
     const { default: counts } = await import('./counts.json')
-    const records = JSON.parse(readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'))
-      .pictures as Record<string, LibraryRecord>
+    const records = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
+    ).pictures as Record<string, LibraryRecord>
     expect(counts.pictures).toBe(Object.keys(records).length)
     expect(CATALOGUE_COUNTS.pictures).toBe(counts.pictures)
   })
@@ -633,6 +653,49 @@ describe('every picture of the package index', () => {
     expect(cutouts.pictures.every((p) => p.cutout)).toBe(true)
   })
 
+  it('browse keeps one subject group and counts every group for the other filters', async () => {
+    const { browsePictures } = await import('./picture-library')
+    const records = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
+    ).pictures as Record<string, LibraryRecord>
+    const groupOf = (r: LibraryRecord) => r.subject!.split('/')[0]!
+    const all = await browsePictures({ offset: 0, n: 1 })
+    const expected: Record<string, number> = {}
+    for (const r of Object.values(records)) expected[groupOf(r)] = (expected[groupOf(r)] ?? 0) + 1
+    expect(all.groups).toEqual(expected)
+    expect(Object.keys(all.groups)).toHaveLength(14)
+
+    const food = await browsePictures({ group: 'food', offset: 0, n: 60 })
+    expect(food.total).toBe(expected.food)
+    expect(food.pictures.every((p) => p.subject?.startsWith('food/'))).toBe(true)
+    // the counts do not depend on the chosen group
+    expect(food.groups).toEqual(all.groups)
+
+    // the other filters narrow the counts; the group narrows only the list
+    const filters = {
+      kinds: ['picture' as const],
+      orientation: 'portrait' as const,
+      colour: 'blue',
+      cutout: false,
+    }
+    const narrowed = await browsePictures({ ...filters, group: 'nature', offset: 0, n: 60 })
+    const wanted = Object.values(records).filter(
+      (r) => r.kind === 'picture' && r.orientation === 'portrait' && !!r.colours?.includes('blue'),
+    )
+    const counts: Record<string, number> = {}
+    for (const r of wanted) counts[groupOf(r)] = (counts[groupOf(r)] ?? 0) + 1
+    expect(narrowed.groups).toEqual(counts)
+    expect(narrowed.total).toBe(counts.nature)
+    expect(narrowed.pictures.every((p) => p.subject?.startsWith('nature/'))).toBe(true)
+
+    // and so does a query
+    const query = await browsePictures({ query: 'teapot', group: 'home', offset: 0, n: 60 })
+    const unscoped = await browsePictures({ query: 'teapot', offset: 0, n: 60 })
+    expect(query.groups).toEqual(unscoped.groups)
+    expect(query.total).toBe(unscoped.groups.home ?? 0)
+    expect(Object.values(unscoped.groups).reduce((a, b) => a + b, 0)).toBe(unscoped.total)
+  })
+
   it('a Chinese query finds a picture whose English keywords match', async () => {
     const { browsePictures, pictureSentence } = await import('./picture-library')
     const found = await browsePictures({ query: '茶壶', lang: 'zh', offset: 0, n: 20 })
@@ -640,13 +703,14 @@ describe('every picture of the package index', () => {
     const records = JSON.parse(
       readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
     ).pictures as Record<string, LibraryRecord>
-    for (const p of found.pictures.slice(0, 5)) expect(records[p.name]!.keywords).toContain('teapot')
+    for (const p of found.pictures.slice(0, 5))
+      expect(records[p.name]!.keywords).toContain('teapot')
     // the tooltip: the English subject sentence, from the sentence file beside its shard
     const [hit] = found.pictures
     expect(await pictureSentence(hit!.name)).toBe(records[hit!.name]!.subjectSentence)
     // a kind word
-    expect((await browsePictures({ query: '纹理', lang: 'zh', offset: 0, n: 5 })).pictures[0]?.kind).toBe(
-      'texture',
-    )
+    expect(
+      (await browsePictures({ query: '纹理', lang: 'zh', offset: 0, n: 5 })).pictures[0]?.kind,
+    ).toBe('texture')
   })
 })

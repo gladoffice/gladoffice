@@ -229,6 +229,10 @@ export default {
   libraryTransparent: '透明な背景',
   libraryEmpty: '一致する画像がありません',
   libraryFailed: '画像を読み込めませんでした。',
+  libraryCategories: 'Categories',
+  libraryCount: '{count, plural, one {# image} other {# images}}',
+  librarySearching: 'Searching…',
+  libraryClear: 'Clear',
   // layer model
   blendMode: '描画モード',
   blendNormal: '通常',

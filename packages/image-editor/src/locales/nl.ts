@@ -232,6 +232,10 @@ export default {
   libraryTransparent: 'Transparante achtergrond',
   libraryEmpty: 'Geen afbeeldingen gevonden',
   libraryFailed: 'De afbeelding kon niet worden geladen.',
+  libraryCategories: 'Categories',
+  libraryCount: '{count, plural, one {# image} other {# images}}',
+  librarySearching: 'Searching…',
+  libraryClear: 'Clear',
   // layer model
   blendMode: 'Overvloeimodus',
   blendNormal: 'Normaal',

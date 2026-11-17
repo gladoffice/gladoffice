@@ -336,12 +336,17 @@ function browseScore(
   return total
 }
 
+/** a picture's subject group: the part of its subject id before the slash */
+const groupOf = (entry: LibraryEntry) => entry.subject?.split('/')[0]
+
 /**
  * Every picture of the library for the picture editor's library browser
  * (docs/spec/editors.md, Library pictures; image-editor.md, Picture library): filtered by
  * kind, orientation, colour and cut-out; with a query, those whose subject, styles,
  * keywords, colour names or kind match every word (through the lexicon of `lang`), best
- * first; without one, in name order.
+ * first; without one, in name order. With `group`, only the pictures whose subject is in that
+ * subject group; `groups` counts every group for the same filters and query without it
+ * (gallery-frame.md, The image library browser).
  */
 export async function browsePictures(options: BrowseOptions): Promise<BrowsePage> {
   const kinds = options.kinds?.length ? options.kinds : undefined
@@ -362,8 +367,15 @@ export async function browsePictures(options: BrowseOptions): Promise<BrowsePage
       .sort((a, b) => b.score - a.score || (a.entry.name < b.entry.name ? -1 : 1))
       .map((hit) => hit.entry)
   }
+  const groups: Record<string, number> = {}
+  for (const entry of list) {
+    const group = groupOf(entry)
+    if (group) groups[group] = (groups[group] ?? 0) + 1
+  }
+  if (options.group) list = list.filter((entry) => groupOf(entry) === options.group)
   return {
     total: list.length,
+    groups,
     pictures: list.slice(options.offset, options.offset + options.n).map((entry) => ({
       ...choice(entry),
       kind: entry.kind,

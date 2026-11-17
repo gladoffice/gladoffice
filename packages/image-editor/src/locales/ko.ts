@@ -229,6 +229,10 @@ export default {
   libraryTransparent: '투명 배경',
   libraryEmpty: '일치하는 이미지가 없습니다',
   libraryFailed: '이미지를 불러올 수 없습니다.',
+  libraryCategories: 'Categories',
+  libraryCount: '{count, plural, one {# image} other {# images}}',
+  librarySearching: 'Searching…',
+  libraryClear: 'Clear',
   // layer model
   blendMode: '혼합 모드',
   blendNormal: '표준',

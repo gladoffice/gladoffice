@@ -230,6 +230,10 @@ export default {
   libraryTransparent: 'Průhledné pozadí',
   libraryEmpty: 'Žádné odpovídající obrázky',
   libraryFailed: 'Obrázek se nepodařilo načíst.',
+  libraryCategories: 'Categories',
+  libraryCount: '{count, plural, one {# image} other {# images}}',
+  librarySearching: 'Searching…',
+  libraryClear: 'Clear',
   // layer model
   blendMode: 'Režim prolnutí',
   blendNormal: 'Normální',
