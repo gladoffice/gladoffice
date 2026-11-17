@@ -4,9 +4,11 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
+  chmodSync,
   copyFileSync,
   createReadStream,
   existsSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -21,6 +23,7 @@ import { syncBuiltinESMExports } from 'node:module'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import test, { afterEach, describe, mock } from 'node:test'
+import { copyFileUnshared, unshare, writeFileUnshared } from '../packs/unshared.mjs'
 import {
   fetchPacks,
   formatLock,
@@ -588,5 +591,55 @@ describe('sharing the files between checkouts', () => {
     await fetchPacks(a, lock, { source: out, cacheDir, keep: true })
     assert.equal(statSync(join(a, `${IMG}kiln.webp`)).nlink, 1)
     assert.deepEqual(readdirSync(cacheDir).sort(), ['fonts-1-01.tar', 'img-1-01.tar'])
+  })
+})
+
+describe('writing into fetched folders', () => {
+  /** a read-only store file and a checkout file that is a hard link to it */
+  function linked() {
+    const dir = temp()
+    const store = join(dir, 'store.webp')
+    const file = join(dir, 'checkout.webp')
+    writeFileSync(store, 'pinned')
+    chmodSync(store, 0o444)
+    linkSync(store, file)
+    return { dir, store, file }
+  }
+
+  test('a write replaces a hard link shared with the store and leaves the store as pinned', () => {
+    const { store, file } = linked()
+    // the plain write is what failed: the file is read-only
+    if (process.platform !== 'win32' && process.getuid?.() !== 0)
+      assert.throws(() => writeFileSync(file, 'new'), /EACCES|EPERM/)
+    writeFileUnshared(file, 'new')
+    assert.equal(readFileSync(file, 'utf8'), 'new')
+    assert.equal(readFileSync(store, 'utf8'), 'pinned')
+    assert.equal(statSync(file).nlink, 1)
+    assert.equal(statSync(store).nlink, 1)
+  })
+
+  test('a copy replaces a hard link too, and onto itself changes nothing', () => {
+    const { dir, store, file } = linked()
+    const from = join(dir, 'source.webp')
+    writeFileSync(from, 'drawn')
+    copyFileUnshared(from, file)
+    assert.equal(readFileSync(file, 'utf8'), 'drawn')
+    assert.equal(readFileSync(store, 'utf8'), 'pinned')
+    copyFileUnshared(from, from)
+    assert.equal(readFileSync(from, 'utf8'), 'drawn')
+  })
+
+  test('a file nothing else links to is written in place, and a missing one is created', () => {
+    const dir = temp()
+    const own = join(dir, 'own.json')
+    writeFileSync(own, 'a')
+    const inode = statSync(own).ino
+    assert.equal(unshare(own), false)
+    writeFileUnshared(own, 'b')
+    assert.equal(readFileSync(own, 'utf8'), 'b')
+    assert.equal(statSync(own).ino, inode)
+    assert.equal(unshare(join(dir, 'absent.json')), false)
+    writeFileUnshared(join(dir, 'new.json'), 'c')
+    assert.equal(readFileSync(join(dir, 'new.json'), 'utf8'), 'c')
   })
 })

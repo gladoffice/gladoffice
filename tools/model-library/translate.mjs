@@ -27,6 +27,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { glossary, NAMES, RULES as UI_RULES, TARGETS } from '../i18n-untranslated.mjs'
+import { writeFileUnshared } from '../packs/unshared.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const PACKAGE = join(ROOT, 'packages/model-library')
@@ -285,7 +286,7 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`
 function writePending(pending, dir) {
   const path = join(dir, 'pending.json')
   const file = JSON.parse(readFileSync(path, 'utf8'))
-  writeFileSync(path, json({ ...file, pending: [...pending].sort() }))
+  writeFileUnshared(path, json({ ...file, pending: [...pending].sort() }))
 }
 
 /** `export <dir>`: the batches written; `{ [lang]: entries }` */
@@ -322,7 +323,7 @@ export function mergeFrom(from, { catalogue = readCatalogue(), dir = TRANSLATION
       continue
     }
     all[batch.lang] = result.translations
-    writeFileSync(join(dir, `${batch.lang}.json`), json(result.translations))
+    writeFileUnshared(join(dir, `${batch.lang}.json`), json(result.translations))
     if (!todo(catalogue, result.translations).length)
       pending = pending.filter((lang) => lang !== batch.lang)
     merged.push(batch.lang)

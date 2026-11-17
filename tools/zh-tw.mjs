@@ -14,11 +14,12 @@
  *   node tools/zh-tw.mjs          write every target that differs
  *   node tools/zh-tw.mjs --check  exit 1 when a target is missing or stale
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as OpenCC from 'opencc-js/cn2t'
 import ts from 'typescript'
+import { writeFileUnshared } from './packs/unshared.mjs'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -592,7 +593,7 @@ function main() {
     // write only what changed, so Vite's watcher and HMR stay quiet otherwise
     if (!check) {
       mkdirSync(dirname(path), { recursive: true })
-      writeFileSync(path, text)
+      writeFileUnshared(path, text)
     }
   }
   if (check && stale.length) {

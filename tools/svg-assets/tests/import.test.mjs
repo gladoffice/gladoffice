@@ -2,7 +2,9 @@
 // docs/spec/svg-asset-library.md, 14. Import into the library.
 import assert from 'node:assert/strict'
 import {
+  chmodSync,
   existsSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -291,4 +293,57 @@ test('a new asset or a changed name or tags puts every translated language on pe
   // a new asset
   await run({ approved: [DOG], from: [from], out, thumbnail })
   assert.deepEqual(pending(), all)
+})
+
+test('a re-import replaces the hard links of a fetched library and leaves their store as it was', async () => {
+  const store = newOut()
+  const { thumbnail } = fakeThumbs()
+  await run({
+    approved: [PERSON],
+    from: [delivery({ [PERSON]: fixture(PERSON) })],
+    out: store,
+    thumbnail,
+  })
+  // what `assets:fetch` makes: every file a read-only hard link to the store's
+  const library = join(mkdtempSync(join(tmpdir(), 'svg-lib-fetched-')), 'library')
+  const files = []
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) walk(path)
+      else files.push(path.slice(store.length + 1))
+    }
+  }
+  walk(store)
+  for (const rel of files) {
+    mkdirSync(join(library, rel, '..'), { recursive: true })
+    linkSync(join(store, rel), join(library, rel))
+    chmodSync(join(store, rel), 0o444)
+  }
+  const before = new Map(files.map((rel) => [rel, readFileSync(join(store, rel), 'utf8')]))
+  // the same asset redrawn and retagged: file, thumbnail, index and pending list all change
+  const redrawn = withMeta(fixture(PERSON), (m) => m.tags.push('coat')).replace(
+    '</svg>',
+    '\n</svg>',
+  )
+  const result = await run({
+    approved: [PERSON],
+    from: [delivery({ [PERSON]: redrawn })],
+    out: library,
+    batch: 'P2',
+    thumbnail: fakeThumbs().thumbnail,
+  })
+  assert.deepEqual(result.replaced, [PERSON])
+  assert.deepEqual(result.refused, [])
+  assert.equal(readFileSync(join(library, 'files', `${PERSON}.svg`), 'utf8'), redrawn)
+  assert.ok(readIndex(library).assets[0].tags.includes('coat'))
+  for (const [rel, text] of before) {
+    assert.equal(readFileSync(join(store, rel), 'utf8'), text, `${rel} in the store is as pinned`)
+    assert.ok(readFileSync(join(library, rel)).length > 0)
+  }
+  assert.notEqual(
+    statSync(join(library, 'files', `${PERSON}.svg`)).ino,
+    statSync(join(store, 'files', `${PERSON}.svg`)).ino,
+  )
+  assert.equal(readdirSync(join(library, 'files', 'thumbs')).join(), `${PERSON}.webp`)
 })

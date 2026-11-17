@@ -17,3 +17,9 @@ hard links: **never edit them in place** (they are read-only; replace a file ins
 into it). The fetch refuses an existing file with other bytes, and `--replace` swaps it for a
 fresh link. A copy is made where a link is impossible (another volume, a file system without
 links); `--copy` and CI's `--cache <dir>` always copy.
+
+A tool that writes into a fetched folder (the picture, font, model and SVG library importers,
+thumbnails, the translation merges, the font slicer) uses `unshared.mjs`
+(`writeFileUnshared`, `copyFileUnshared`; `unshare` in `packages/fonts/tools/slice.py`), which
+removes a hard link shared with the store before it writes, so a re-import replaces the file
+and never reaches the other worktrees. A file nothing else links to is written in place.
