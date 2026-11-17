@@ -890,6 +890,106 @@ Acceptance:
   through Batch convert (`Batch convert writes <kind> to <format>`), and `Batch convert's
   Settings shows the defaults of the chosen targets`.
 
+### 10.8 "Which formats are supported?" map (owner, 2026-11-17, Alpha)
+
+The Batch convert page shows what converts to what with the Knowledge site's conversion map
+(knowledge-site.md, Conversion diagrams), the same code, not a copy:
+
+- **Shared parts.** The format categories (which category a format is in, their order, other
+  spellings: `canonical`, `categoryOf`, `ALIASES`) and the map's boxes (`mapGroups(pairs)`:
+  every format a pair starts or ends at, once, in its category's box, in category order) are
+  `@gladoffice/platform/format-categories`; the Knowledge site's icon module and model import
+  them. Choosing a format (the chosen chip `is-src`, its targets `is-to`, `aria-pressed`,
+  `data-sel` on the map, the arrows, none on a narrow screen, choosing again clears) is
+  `@gladoffice/ui/convert-map-core` (`mountConvertMap`), plain JavaScript with no imports: the
+  Knowledge site's one map script is that file with its `export`s dropped followed by its own
+  part (links, lists, Escape), and the page imports it as a module. The page's options
+  (two-way heads, a minimum length, routed arrows per box) are off on the Knowledge site, so
+  its maps stay as they were, and its script never carries the router.
+- **Categories** (owner, 2026-11-17): the Office macro and template variants sit with their
+  family (`dotm` Documents; `xltm`, `xlam` Spreadsheets; `potm`, `ppsm` Presentations);
+  camera RAW (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`), `jxl` and `tga` are
+  Pictures (no group of their own); Visio drawings (`vsd`, `vsdx`) and Publisher (`pub`) are
+  Vector and design; Lottie (`lottie`) is Video; `fbz` is E-books; `glad` stays in Vector and
+  design, subtitles (`srt`, `vtt`) in Text. A new format goes at the end of its category's
+  list (the Knowledge icons' shade order).
+- **Collapsed by default.** At the top of the page, under the heading, one `<details>` line
+  "Which formats are supported?" (`convertMapToggle`). The map's code (the component, the
+  categories, the core and the router) loads only when it is first opened (a lazy chunk of
+  its own, in no first open and not with the page).
+- **Boxes.** One box per category with one small chip per format (`.{ext}`), the formats from
+  the conversion table: every format a kind opens and what `targetsFor` gives it (no `ui`
+  target, never the format itself; other spellings merged by `canonical`). Documents,
+  Spreadsheets, Presentations, PDF and Pictures show; the other categories sit behind a
+  nested `<details>` "More categories" (`convertMapMore`), closed. Category names are the
+  page's own keys (`convertMapCat_<category>`). Box headings have the page's background.
+- **Choosing.** A chip that converts to something is a button (`aria-pressed`). Choosing it
+  (click, Enter or Space; Tab moves between chips) highlights its targets with a border and
+  dims the rest. A polite live line says "DOCX converts to: PDF, ODT, …"
+  (`convertMapTargets`). A format with no target of its own is a disabled button, enabled
+  while it is a highlighted target. Choosing it again, Escape or a click on the map's empty
+  space clears the choice.
+- **Arrows, one per target box** (owner, 2026-11-17): one arrow from the chosen chip to the
+  nearest edge of each category box that holds at least one target; the target chips inside
+  keep their border. The chosen format's own box gets no arrow. An arrow is two-way (a head
+  at both ends) when a target in that box converts back to the chosen format. Arrows run
+  through the gutters between boxes and the map's margin wherever they can and never cross
+  another box's chips, a box heading or "More categories" (`@gladoffice/ui/convert-map-route`,
+  `routeToBoxes`: a cheapest path on a 4 px grid, the gutters cheapest, another box's inside
+  dearer, chips and labels walls, each turn a penalty; straight runs with rounded corners).
+  Where no route exists, a short straight arrow of the minimum length ends at the box's
+  nearest edge. An arrow shorter than 48 px along its route (the core's `minLength`; a
+  shorter one is little more than its head) is not drawn: that box's highlighted chips say it
+  alone.
+- **Folded categories.** When a target sits in the closed "More categories", choosing opens
+  it so every target shows, and a reset (choosing again, Escape, a click on empty space)
+  closes it again; "More categories" opened by hand stays open.
+- **Tied to the converter.** Once files are listed, the map shows only their formats and
+  those formats' targets (each file's own real targets), every box at once (no "More
+  categories"). A highlighted target (named "Convert to PDF", `convertMapSetTarget`):
+  clicking it sets the converter's target, in "One format for all" that format, in "A format
+  per type" that format for the chosen format's category, when that menu offers it.
+- **Phone width** (600 px and narrower): no arrows; once a format is chosen a "Converts to"
+  list (`convertMapConvertsTo`) opens under the boxes with the targets as buttons that set
+  the converter as above.
+- **Taiwan Chinese.** The Presentations category takes the glossary's word for the document,
+  not the one for a single slide (i18n.md): `convertMapCat_presentation` is in
+  `tools/zh-tw.mjs` `PRESENTATION_KEYS`.
+- Light and dark, theme tokens only, right to left, `cursor: pointer` on every chip and
+  summary. No UI beyond this list.
+
+Acceptance:
+
+- Unit (`packages/platform/tests/format-categories.test.ts`): `categoryOf maps other
+  spellings to their format's category` (with the placements above), `mapGroups puts each
+  format once in its category's box in category order`.
+- Unit (`packages/ui/tests/convert-map-core.test.ts`): `choosing a format marks it and its
+  targets and choosing it again clears`, `an arrow goes to each target in another box and a
+  two-way target gets a head at both ends`, `a target that is not visible gets no arrow` (one
+  in the closed "More categories"), `a target too close for a readable arrow gets no arrow`,
+  `a narrow screen draws no arrows`, `a click the host picks does not choose`.
+- Unit (`packages/ui/tests/convert-map-route.test.ts`): `one arrow goes to each target box
+  but the chosen one, around the chips between`, `a route shorter than the minimum length is
+  not drawn`.
+- Unit (`apps/web/tests/convert-map-data.test.ts`): `the map's pairs are the table's real
+  targets with other spellings merged`, `listed files limit the map to their formats and
+  targets`.
+- Component (`apps/web/tests/components/convert-page.test.ts`): `the formats map is
+  collapsed and loads only when opened`, `clicking a highlighted target sets the converter's
+  target in either mode`, `choosing a format opens the folded categories that hold its
+  targets until reset`.
+- Unit (`apps/styles-site/tests/knowledge.test.ts`): the existing map tests, and `the map
+  script is the shared core followed by the Knowledge part`.
+- Unit (`tools/tests/zh-tw.test.mjs`): `a presentation and a slide get Taiwan's two words`
+  checks `convertMapCat_presentation` takes the glossary's word for a presentation.
+- E2E (`e2e/web/batch-convert-map.spec.ts`, Chromium): `the formats map expands and a format
+  lights its targets`, `choosing a format opens More categories for its targets and reset
+  folds it again` (one arrow per target box, each at least 48 px long, none across another
+  box's chips), `a target click sets the converter's target`, `the map shows only the added
+  files' formats`, `on a phone the map lists the targets instead of arrows`; the Knowledge
+  site's map E2E (`e2e/styles-site/knowledge.spec.ts`) passes unchanged, and its page list is
+  unchanged by the category moves.
+
 ## CLI matrix
 
 `packages/cli/tests/conversion-matrix.test.ts` runs every route of `gladoffice convert`

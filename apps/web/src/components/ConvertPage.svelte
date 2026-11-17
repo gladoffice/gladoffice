@@ -18,6 +18,7 @@
     type ExportSettings,
   } from '@gladoffice/platform/export-settings'
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import { gladExportKind } from '../file-kind'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
@@ -282,6 +283,15 @@
     }
   }
 
+  // "Which formats are supported?" (10.8): the map loads when it first opens
+  const formatsMap = lazyPart(() => import('./ConvertFormatsMap.svelte'))
+  let mapOpen = $state(false)
+  /** a highlighted target on the map sets the converter's target, as its menu would */
+  function mapTarget(ext: string, category: ConversionCategory | undefined): void {
+    if (mode === 'all') allChoice = ext
+    else if (category) typeChoices = { ...typeChoices, [category]: ext }
+  }
+
   function home(event: MouseEvent): void {
     if (!plainClick(event)) return
     event.preventDefault()
@@ -294,6 +304,19 @@
   <section class="convert-page" aria-labelledby="convert-page-title">
     <a class="convert-back" href="#/home" onclick={home}>{t('backToHome')}</a>
     <h1 id="convert-page-title">{t('label_convert')}</h1>
+    <details
+      class="convert-map-toggle"
+      ontoggle={(event) => (mapOpen ||= event.currentTarget.open)}
+      data-convert-map
+    >
+      <summary>{t('convertMapToggle')}</summary>
+      {#if mapOpen}
+        {@const FormatsMap = formatsMap.need()}
+        {#if FormatsMap}
+          <FormatsMap {files} onTarget={mapTarget} />
+        {/if}
+      {/if}
+    </details>
     <input
       bind:this={input}
       type="file"
@@ -758,8 +781,17 @@
   input[type='checkbox'] {
     cursor: pointer;
   }
-  .convert-settings {
+  .convert-settings,
+  .convert-map-toggle {
     align-self: stretch;
+  }
+  .convert-map-toggle summary {
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .convert-map-toggle summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   .convert-settings summary {
     font-weight: 600;

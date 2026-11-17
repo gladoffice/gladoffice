@@ -137,6 +137,7 @@ export const PRESENTATION_KEYS = {
     'saveFormat_pptm',
     'saveFormat_ppt',
     'saveFormat_odp',
+    'convertMapCat_presentation',
   ],
   'packages/ai-web/src/locales/zh.ts': ['editor_slides'],
   'packages/artboard/src/i18n/locales/zh.ts': [

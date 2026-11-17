@@ -17,8 +17,16 @@ export const cachedScriptPath = (name, script) => cachedFilePath(name, script, '
 /** the main site's page script's address */
 export const chromeScriptPath = (script) => cachedScriptPath('site', script)
 
-/** the conversion maps' script (lib/convert-map.client.js), on every page with a map */
+/** the conversion maps' own part (lib/convert-map.client.js), on every page with a map */
 export const MAP_SCRIPT = 'src/knowledge/lib/convert-map.client.js'
+/** the conversion maps' shared choosing, the Batch convert page's too (conversions.md, 10.8) */
+export const MAP_CORE = '@gladoffice/ui/convert-map-core'
+
+/**
+ * The conversion maps' one script: the shared core with its `export`s dropped, then the
+ * site's own part, in one function scope.
+ */
+export const mapScript = (core, own) => `;(() => {\n${core.replace(/^export /gm, '')}\n${own}})()\n`
 
 const WORD = /<path class="gladoffice-logo-word" transform="([^"]+)" d="([^"]+)"\/>/g
 const WORD_ID = 'gl-logo-word'
