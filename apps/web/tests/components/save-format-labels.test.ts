@@ -4,7 +4,11 @@
 import { afterEach, expect, it } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import Dialogs from '../../src/components/Dialogs.svelte'
-import { askSaveFormat, dialogs } from '../../src/lib/dialogs.svelte'
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { askClose, askGesture, askSaveFormat, dialogs } from '../../src/lib/dialogs.svelte'
+import { kindRegistry } from '../../src/shell-registry'
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true
@@ -155,4 +159,34 @@ it('Save as type is the shared menu: a pick sets the type; Save is the kind colo
   expect(dialogs.saveFormat!.selected).toBe('md')
   expect(trigger.textContent!.trim()).toBe('Markdown (.md)')
   chosen.catch(() => {})
+})
+
+it("every kind's Save as type, Save file and Close dialogs fill the primary button with its kind colour", async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const css = (name: string) =>
+    readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../src', name), 'utf8')
+  const home = css('home.css')
+  // the kind's class gives the colour; .kind-dialog turns it into the dialog's accent
+  expect(css('dialog.css')).toMatch(/\.kind-dialog \{\s*--accent: var\(--file-color\);/)
+  const classes = (id: string) => [...target.querySelector(`#${id}`)!.classList]
+  for (const kind of Object.keys(kindRegistry)) {
+    expect(home, kind).toMatch(new RegExp(`^\\.${kind} \\{[^}]*--file-color: var\\(`, 'm'))
+    const format = { id: 'a', extensions: ['a'], mimeType: 'application/octet-stream' }
+    void askSaveFormat('a', [format], undefined, kind).catch(() => {})
+    void askGesture('a', async () => 0, undefined, kind).catch(() => {})
+    void askClose('a', kind)
+    flushSync()
+    for (const id of ['save-format-dialog', 'save-dialog', 'close-dialog'])
+      expect(classes(id), `${kind} ${id}`).toEqual(
+        expect.arrayContaining(['shell-dialog', 'kind-dialog', kind]),
+      )
+    dialogs.saveFormat?.answer(undefined)
+    dialogs.saveReady?.cancel()
+    dialogs.close?.answer('cancel')
+    flushSync()
+  }
+  // a question that serves no tab keeps the shell accent
+  for (const id of ['save-format-dialog', 'save-dialog', 'close-dialog', 'confirm-dialog'])
+    expect(classes(id)).not.toContain('kind-dialog')
 })

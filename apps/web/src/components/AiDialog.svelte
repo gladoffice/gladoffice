@@ -17,7 +17,7 @@
   })
 
   /**
-   * The page's shared form rules (`@gladoffice/ui/form-controls.css`, loaded with the shell's
+   * The page's shared form rules (`@gladoffice/ui/form-controls.css`, loaded by main.ts)
    * dialogs) as text: the panel lives in a shadow root, which the page's CSS does not reach
    * (shell.md, UI consistency).
    */

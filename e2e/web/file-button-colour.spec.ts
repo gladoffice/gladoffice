@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// The File button is the kind colour at rest and on hover, in both themes, in every editor
-// and viewer (docs/spec/shell.md, UI consistency): no editor's blanket button rule reaches it.
+// The File button is the kind colour at rest, on hover and open, its label readable (4.5:1), in
+// both themes, in every editor and viewer (docs/spec/shell.md, UI consistency): no editor's
+// blanket button rule reaches it.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -205,10 +206,33 @@ function expectedColours(trigger: Locator, token: string | undefined) {
   }, token)
 }
 
+/** the trigger's background and label colours, and the label's contrast ratio (WCAG) */
 const colours = (trigger: Locator) =>
   trigger.evaluate((element) => {
     const style = element.ownerDocument.defaultView!.getComputedStyle(element)
-    return { background: style.backgroundColor, text: style.color }
+    // any CSS colour (rgb, color-mix, oklab) as sRGB, through a 1 px canvas
+    const context = element.ownerDocument.createElement('canvas').getContext('2d')!
+    const srgb = (colour: string) => {
+      context.clearRect(0, 0, 1, 1)
+      context.fillStyle = colour
+      context.fillRect(0, 0, 1, 1)
+      return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+    }
+    const luminance = (colour: string) => {
+      const [r, g, b] = srgb(colour).map((v) => {
+        const c = v / 255
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+    }
+    const [light, dark] = [luminance(style.color), luminance(style.backgroundColor)].sort(
+      (a, b) => b - a,
+    )
+    return {
+      background: style.backgroundColor,
+      text: style.color,
+      contrast: Math.round(((light! + 0.05) / (dark! + 0.05)) * 100) / 100,
+    }
   })
 
 /** the trigger's colours once they settle on `want` (a transition may run), else the last */
@@ -241,14 +265,29 @@ for (const theme of ['light', 'dark'] as const)
           const rest = await settled(trigger, expected.rest)
           if (rest.background !== expected.rest)
             failures.push(`${item.name} at rest: ${rest.background}, not ${expected.rest}`)
-          if (rest.text === rest.background) failures.push(`${item.name} at rest: unreadable label`)
           await trigger.hover()
           const hover = await settled(trigger, expected.hover)
           if (hover.background !== expected.hover)
             failures.push(`${item.name} on hover: ${hover.background}, not ${expected.hover}`)
-          if (hover.text === hover.background)
-            failures.push(`${item.name} on hover: unreadable label`)
+          // open: the hover colour stays while the menu shows (`.open`)
+          await trigger.click()
+          await expect(trigger).toHaveClass(/\bopen\b/)
           await page.mouse.move(0, 0)
+          const open = await settled(trigger, expected.hover)
+          if (open.background !== expected.hover)
+            failures.push(`${item.name} open: ${open.background}, not ${expected.hover}`)
+          // the label reads in every state (WCAG AA, 4.5:1)
+          for (const [state, seen] of [
+            ['at rest', rest],
+            ['on hover', hover],
+            ['open', open],
+          ] as const)
+            if (seen.contrast < 4.5)
+              failures.push(
+                `${item.name} ${state}: label ${seen.text} on ${seen.background} is ${seen.contrast}:1`,
+              )
+          await page.keyboard.press('Escape')
+          await expect(trigger).not.toHaveClass(/\bopen\b/)
           await closeActive(page)
         } catch (error) {
           failures.push(`${item.name}: ${String(error).split('\n')[0]}`)
