@@ -344,7 +344,7 @@
   </div>
 
   {#if appearanceOpen && !fixed}
-    <div class="eb-appearance" role="group" aria-label={t('appearance')}>
+    <div class="eb-appearance gladoffice-form" role="group" aria-label={t('appearance')}>
       <div class="eb-row">
         <span>{t('fontSize')}</span>
         <button
@@ -501,7 +501,7 @@
     </div>
   </div>
 
-  <div class="eb-foot">
+  <div class="eb-foot gladoffice-form">
     <!-- in the footer row, so a selection never reflows the page being read -->
     {#if selection}
       <div class="eb-selection" role="toolbar">
@@ -666,12 +666,8 @@
     color: var(--text-muted);
     margin-inline-end: var(--space-1);
   }
+  /* the shared select (the panel has gladoffice-form) */
   .eb-row select {
-    font: inherit;
-    color: inherit;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
     cursor: pointer;
   }
   .eb-main {
