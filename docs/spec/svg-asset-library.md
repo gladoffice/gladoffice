@@ -205,10 +205,12 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   character in vector: base colours with `linearGradient` shading
   (`gradientUnits="userSpaceOnUse"`), highlight shapes (a lighter tone, `opacity`),
   core-shadow shapes (a darker tone) and a rim light on the edge away from the light
-  (light from the upper left), a dark silhouette outline by default (`outline` swatch,
-  4–8; checker `shaded-outline` warns without one), and a clear value spread: a material's
-  lightest and darkest tones differ by at least 30 L* (`value-spread` warning; Astra A/B,
-  2026-11-17: low-contrast greyish metal blurred at 240 px). Each gradient stop names a
+  (light from the upper left), and **no hard contour stroke** round the silhouette: the
+  form reads through value and rim light (owner, 2026-11-17, after the Astra A/B: a hard
+  uniform outline looked worse). Where 240 px needs help, a soft darker edge tone inside
+  the silhouette (a filled band in the shade or deep tone along the shadow side), never a
+  stroke. A clear value spread: a material's lightest and darkest tones differ by at least
+  30 L* (`value-spread` warning), so the figure is not washed out. Each gradient stop names a
   swatch tone. The package carries the style's golden asset to compare against. Characters 5–7 heads tall, heroic; creatures with
   readable silhouettes. Do: one light direction for every part, shading drawn per part so
   it rotates with the part, rim light on the far side. Don't: blur, filters, glows,
@@ -441,6 +443,13 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
   override cannot fix both halves: the mirror moves it to the other hand). The checker
   warns (`held-prop`) when the prop points away from down (outside 45–135°) in the setup
   pose or a shipped walk pose or its mirror.
+- **Arm proportions** (owner, 2026-11-17; checker `arm-length`, warning): hanging at rest,
+  the elbow is at about the waist (65 % of the way from the shoulder to the hip joint), the
+  wrist at about the crotch (8 % of the leg below the hip joint), the fingertips (the hand as
+  drawn) at mid-thigh, each within 8 % of the leg (hip joint to ground); forearm ÷ upper
+  arm 0.85–1.2. Measured from the rig's bone lengths and the drawn hand against the hip,
+  knee and shoulder heights; the stylised fantasy classes (`character-small`,
+  `character-large`) are exempt. Legs: `leg-fit` above.
 - **Limbs taper** (Astra A/B, 2026-11-17): wider at the root, narrower toward the hand and
   foot, with a calf and a forearm shape; never equal-width tubes. The taper is inside the
   segments; at each joint the two widths match (within 15 %). [review]
@@ -839,7 +848,8 @@ document opened from an asset (section 11):
 - `a gradient-filled shape may have an outline stroke`
 - `a drawing that spans less than 80 % of its box on both axes fails`
 - `a long prop held in a hand warns unless it points down in setup and the walk poses`
-- `shaded-game warns on a flat value spread and on no outline`
+- `shaded-game warns on a flat value spread`
+- `arms hang with the elbow at the waist, the wrist at the crotch and the fingertips at mid-thigh`
 - `a move between subpaths draws nothing, and Z draws the closing edge`
 - `the joint-recipe references pass with no joint or held-prop problem`
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`

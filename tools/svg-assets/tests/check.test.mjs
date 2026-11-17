@@ -463,7 +463,7 @@ test('a long prop held in a hand warns unless it points down in setup and the wa
   assert.ok(!checkAsset(knife, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
 })
 
-test('shaded-game warns on a flat value spread and on no outline', () => {
+test('shaded-game warns on a flat value spread', () => {
   const flat = [
     { id: 'primary', color: '#808080', tones: { shade: '#707070' } },
     { id: 'secondary', color: '#ADB7D6' },
@@ -484,7 +484,7 @@ test('shaded-game warns on a flat value spread and on no outline', () => {
     'symbols-tile-shaded-game.svg',
   )
   assert.ok(r.warnings.some((w) => w.rule === 'value-spread' && w.message.includes('primary')))
-  assert.ok(r.warnings.some((w) => w.rule === 'shaded-outline'))
+  assert.ok(!r.warnings.some((w) => w.rule === 'shaded-outline'))
 })
 
 test('a character-large or character-small humanoid fills the box instead of 2 mm per unit', () => {
@@ -643,4 +643,20 @@ test('a joint hidden at rest but open at the range extremes warns (rom-sweep)', 
   assert.ok(!has([...r.errors, ...r.warnings], 'joint', 'shin-r'))
   assert.ok(has(r.warnings, 'rom-sweep', 'in sweep, the outline shows'))
   assert.match(posedSvg(PERSON, r.meta, 'sweep', r.shapes), /bone="shin-r" transform="matrix/)
+})
+
+test('arms hang with the elbow at the waist, the wrist at the crotch and the fingertips at mid-thigh', () => {
+  const long = withMeta((m) => {
+    for (const side of ['l', 'r']) {
+      // Lengthen the forearm by 160 units: the wrist drops well below the crotch.
+      m.bones[`hand-${side}`].pivot[1] += 160
+      m.bones[`hand-${side}`].tip[1] += 160
+    }
+  })
+  const r = checkAsset(long, PERSON_FILE)
+  assert.ok(
+    r.warnings.some(
+      (w) => w.rule === 'arm-length' && /wrist hangs \d+ units below the crotch/.test(w.message),
+    ),
+  )
 })
