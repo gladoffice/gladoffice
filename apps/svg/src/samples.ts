@@ -20,6 +20,8 @@ export interface SvgSample {
   name: string
   /** English, lower case */
   tags: string[]
+  /** one of `SVG_ASSET_CATEGORIES`, from its tags (gallery-frame.md, The SVG assets picker) */
+  category: SvgAssetCategory
   /** the artboard's size in px */
   width: number
   height: number
@@ -161,9 +163,10 @@ export interface SvgAsset {
   url: string
   /** what search matches, lower case: the names and tags in the reader's language and English */
   words: string
+  /** the picker's rail: every asset has one, the samples' from the manifest */
+  category: SvgAssetCategory
   /** a library asset (the samples have none of these) */
   library?: true
-  category?: SvgAssetCategory
   style?: SvgAssetStyle
   rig?: string
 }
@@ -186,6 +189,7 @@ export function svgAsset(
     thumb: sampleThumbUrl(sample.id, base),
     url: sampleUrl(sample.id, base),
     words: [name, ...tags, sample.name, ...sample.tags].join(' ').toLowerCase(),
+    category: sample.category,
   }
 }
 
@@ -281,6 +285,39 @@ export async function loadSvgAssets(
 export function searchSvgAssets(assets: readonly SvgAsset[], query: string): SvgAsset[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   return assets.filter((asset) => words.every((word) => asset.words.includes(word)))
+}
+
+/** Whether an asset moves or stands on a rig: the picker's Animated or rigged toggle */
+export const svgAssetMoves = (asset: Pick<SvgAsset, 'animated' | 'rig'>): boolean =>
+  asset.animated || (!!asset.rig && asset.rig !== 'none')
+
+/** The picker's filters (gallery-frame.md, The SVG assets picker); empty means any */
+export interface SvgAssetFilter {
+  query?: string
+  category?: SvgAssetCategory | ''
+  style?: SvgAssetStyle | ''
+  /** only the assets that are animated or rigged */
+  moving?: boolean
+}
+
+/**
+ * The assets the picker shows for `filter`, in their own order, and each category's count:
+ * how many choosing it would show with the other filters and the search (`total`, All's).
+ */
+export function filterSvgAssets(
+  assets: readonly SvgAsset[],
+  { query = '', category = '', style = '', moving = false }: SvgAssetFilter,
+): { shown: SvgAsset[]; counts: Record<SvgAssetCategory, number>; total: number } {
+  const counts = Object.fromEntries(SVG_ASSET_CATEGORIES.map((id) => [id, 0])) as Record<
+    SvgAssetCategory,
+    number
+  >
+  const matching = searchSvgAssets(assets, query).filter(
+    (asset) => (!style || asset.style === style) && (!moving || svgAssetMoves(asset)),
+  )
+  for (const asset of matching) if (Object.hasOwn(counts, asset.category)) counts[asset.category]++
+  const shown = category ? matching.filter((asset) => asset.category === category) : matching
+  return { shown, counts, total: matching.length }
 }
 
 /** An asset's file: its bytes and a file name in the reader's language */

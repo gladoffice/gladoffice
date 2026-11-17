@@ -185,7 +185,7 @@ export async function mountEditor(
     const editor = props.editor
     if (!editor) return
     const { openFromLibrary: browse } = await import('./library/actions')
-    browse(editor.openDialog, (file) =>
+    await browse(editor.openDialog, (file) =>
       here && !doc.history.steps.length ? openHere(file) : context.openNew?.(file),
     )
   }

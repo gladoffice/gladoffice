@@ -619,7 +619,8 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
   places the chosen picture as a new layer named after it, centred and scaled down to fit
   as Add picture as layer does, makes it the active layer and chooses the Move tool, so it
   can be moved and transformed at once. One undo step.
-- **The browser** is a dialog with:
+- **The browser** is a dialog with (since 2026-11-17 in the gallery frame, with the subject
+  groups as its category rail: [gallery-frame.md](gallery-frame.md), The image library browser):
   - one text box that searches everything: subject, styles (their names and aliases),
     keywords, colour names and kind, in any interface language, through the template
     search lexicon (a query's words map to the shared English concepts; the lexicon is

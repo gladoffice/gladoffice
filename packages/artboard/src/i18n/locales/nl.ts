@@ -2787,6 +2787,9 @@ export default {
   Buildings: 'Gebouwen',
   Nature: 'Natuur',
   'Symbols|SVG asset category': 'Symbolen',
+  'Animated or rigged': 'Geanimeerd of met skelet',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, one {# SVG-asset} other {# SVG-assets}}',
   'Found {count} SVG assets': '{count} SVG-assets gevonden',
   'Inserted an SVG asset': 'Een SVG-asset ingevoegd',
   'For developers': 'Voor ontwikkelaars',

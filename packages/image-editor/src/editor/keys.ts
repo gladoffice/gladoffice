@@ -20,7 +20,15 @@ import {
 } from './commands'
 import { closeDialog, runCommand } from './context'
 import { closePopups, popupKey } from './popups'
-import { deleteSelected, deselect, fillWith, invert, layerViaCopy, reselect, selectAll } from './select'
+import {
+  deleteSelected,
+  deselect,
+  fillWith,
+  invert,
+  layerViaCopy,
+  reselect,
+  selectAll,
+} from './select'
 import type { EditorState } from './state.svelte'
 import { dropText } from './text.svelte'
 import { cancelTransform, commitTransform, nudge, startTransform } from './transform'
@@ -52,7 +60,10 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
   return {
     brushSize: (e) => {
       const up = eventKey(e) === ']'
-      brush.size = Math.min(300, Math.max(1, brush.size + (up ? 1 : -1) * sizeStep(up ? brush.size : brush.size - 1)))
+      brush.size = Math.min(
+        300,
+        Math.max(1, brush.size + (up ? 1 : -1) * sizeStep(up ? brush.size : brush.size - 1)),
+      )
     },
     hardness: (e) => {
       brush.hardness = Math.min(100, Math.max(0, brush.hardness + (eventKey(e) === ']' ? 25 : -25)))
@@ -105,7 +116,12 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
   }
 }
 
-function act(ed: EditorState, actions: Record<string, (e: KeyboardEvent) => unknown>, row: KeyRow, e: KeyboardEvent): boolean {
+function act(
+  ed: EditorState,
+  actions: Record<string, (e: KeyboardEvent) => unknown>,
+  row: KeyRow,
+  e: KeyboardEvent,
+): boolean {
   const { rail, modes, commands } = ed
   if (row.id.startsWith('tool:')) {
     const g = rail.find((x) => `tool:${x.group.id}` === row.id)!
@@ -119,7 +135,10 @@ function act(ed: EditorState, actions: Record<string, (e: KeyboardEvent) => unkn
     return true
   }
   if (row.id.startsWith('mode:')) {
-    void startMode(ed, modes.find((m) => `mode:${m.id}` === row.id)!)
+    void startMode(
+      ed,
+      modes.find((m) => `mode:${m.id}` === row.id)!,
+    )
     return true
   }
   if (row.id.startsWith('command:')) {
@@ -157,7 +176,8 @@ export function keyHandlers(ed: EditorState) {
     // Cancel or a menu (Flip, Rotate, Swap sides) leaves Enter to what is under way: Enter
     // applies it, as the hint says (usability review, 2026-11-13)
     if (e.key === 'Enter' && target?.closest('button, a')) {
-      const own = !target.closest('.pe-options') || target.closest('[aria-haspopup], [data-pe-cancel]')
+      const own =
+        !target.closest('.pe-options') || target.closest('[aria-haspopup], [data-pe-cancel]')
       if (!own && !ed.dialog && !e.repeat && commitKey(ed)) {
         draw(ed)
         used()
@@ -165,7 +185,8 @@ export function keyHandlers(ed: EditorState) {
       return
     }
     if (ed.dialog) {
-      if (e.key === 'Enter' || e.key === 'Escape') {
+      // a modal dialog's Enter is its focused control's (a picture of the library browser)
+      if ((e.key === 'Enter' && !ed.dialogModal) || e.key === 'Escape') {
         closeDialog(ed, e.key === 'Enter' ? 'ok' : 'cancel')
         used()
       }

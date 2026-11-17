@@ -22,7 +22,9 @@ import {
 } from './samples-contract'
 import {
   SAMPLES,
+  SVG_ASSET_CATEGORIES,
   fetchSvgAsset,
+  filterSvgAssets,
   loadSvgAssets,
   sampleFilesBase,
   sampleThumbUrl,
@@ -30,7 +32,9 @@ import {
   svgAsset,
   svgLibraryBase,
   sampleUrl,
+  svgAssetMoves,
   type SampleTranslations,
+  type SvgAsset,
   type SvgLibraryEntry,
   type SvgSample,
 } from './samples'
@@ -118,6 +122,7 @@ const sample = (patch: Partial<SvgSample> = {}): SvgSample => ({
   id: 'svg-test-card',
   name: 'Test card',
   tags: ['card', 'test', 'shape'],
+  category: 'symbols',
   width: 640,
   height: 360,
   thumbTime: 500,
@@ -268,6 +273,7 @@ describe('samples contract checks', () => {
         sample({ width: 4000 }),
         { ...sample(), file: 'x.svg' },
         sample({ styles: ['not-a-style'] }),
+        sample({ category: 'plants' as SvgSample['category'] }),
       ],
     }
     expect(manifestProblems(bad, vocab)).toEqual([
@@ -279,6 +285,8 @@ describe('samples contract checks', () => {
       'samples[3] svg-test-card: id used twice',
       'samples[4] svg-test-card: id used twice',
       'samples[4] svg-test-card: unknown style not-a-style',
+      'samples[5] svg-test-card: id used twice',
+      'samples[5] svg-test-card: category must be one of people, animals, objects, vehicles, buildings, nature, symbols',
     ])
   })
 
@@ -354,6 +362,7 @@ describe('sample files and gallery entries', () => {
       thumb: `${base}thumbs/svg-test-card.webp`,
       url: `${base}svg-test-card.svg`,
       words: 'test card card test shape test card card test shape',
+      category: 'symbols',
     })
     const fr = svgAsset(
       one,
@@ -406,6 +415,115 @@ describe('sample files and gallery entries', () => {
     expect(
       fileProblems(sample({ animated: false }), serializeSvgFile(project([card()])), 1).problems,
     ).toContain('svg-test-card.svg: the manifest says animated false, the file is true')
+  })
+
+  it('every asset has a category', async () => {
+    const none = async () => new Response('', { status: 404 })
+    const assets = await loadSvgAssets(
+      'en',
+      SAMPLES,
+      sampleFilesBase(),
+      'https://x/none/',
+      none as unknown as typeof fetch,
+    )
+    expect(assets.length).toBe(SAMPLES.length)
+    for (const asset of assets) expect(SVG_ASSET_CATEGORIES, asset.id).toContain(asset.category)
+    expect(svgAsset(sample({ category: 'animals' }), null).category).toBe('animals')
+  })
+
+  it("every sample's category is one of the library's", () => {
+    const manifest = readJson<{ samples: SvgSample[] }>(join(SAMPLES_DIR, 'samples.json'))
+    for (const { id, category } of manifest.samples)
+      expect(SVG_ASSET_CATEGORIES, id).toContain(category)
+    // the samples fill more than one category
+    expect(new Set(manifest.samples.map((s) => s.category)).size).toBeGreaterThan(1)
+    const { category: _, ...without } = sample()
+    expect(manifestProblems({ version: 1, samples: [without] }, vocab)).toEqual([
+      'samples[0] svg-test-card: category must be one of people, animals, objects, vehicles, buildings, nature, symbols',
+    ])
+  })
+
+  it("the picker's filters narrow the assets and count each category for the others", () => {
+    const base = 'https://tmpl0.gladoffice.com/svg/'
+    const ball = svgAsset(
+      sample({
+        id: 'svg-ball',
+        name: 'Bouncing ball',
+        tags: ['ball', 'bounce', 'loop'],
+        category: 'objects',
+      }),
+      null,
+      base,
+    )
+    const bell = svgAsset(
+      sample({ id: 'svg-bell', name: 'Bell', tags: ['bell', 'alert', 'icon'], animated: false }),
+      null,
+      base,
+    )
+    const worker: SvgAsset = {
+      ...svgAsset(
+        sample({
+          id: 'svg-worker',
+          name: 'Office worker',
+          tags: ['person', 'office', 'desk'],
+          animated: false,
+          category: 'people',
+        }),
+        null,
+        base,
+      ),
+      library: true,
+      style: 'flat-cut',
+      rig: 'humanoid-v1',
+    }
+    const lamp: SvgAsset = {
+      ...svgAsset(
+        sample({
+          id: 'svg-lamp',
+          name: 'Desk lamp',
+          tags: ['lamp', 'office', 'desk'],
+          animated: false,
+          category: 'objects',
+        }),
+        null,
+        base,
+      ),
+      library: true,
+      style: 'mono-line',
+      rig: 'none',
+    }
+    const all = [ball, bell, worker, lamp]
+    const zero = Object.fromEntries(SVG_ASSET_CATEGORIES.map((id) => [id, 0]))
+    expect(filterSvgAssets(all, {})).toEqual({
+      shown: all,
+      counts: { ...zero, objects: 2, symbols: 1, people: 1 },
+      total: 4,
+    })
+    // a category narrows the shown list, not the counts
+    expect(filterSvgAssets(all, { category: 'objects' })).toMatchObject({
+      shown: [ball, lamp],
+      counts: { objects: 2, symbols: 1, people: 1 },
+      total: 4,
+    })
+    // the counts follow the search, the style and the toggle
+    expect(filterSvgAssets(all, { query: 'desk' })).toMatchObject({
+      shown: [worker, lamp],
+      counts: { objects: 1, symbols: 0, people: 1 },
+      total: 2,
+    })
+    expect(filterSvgAssets(all, { style: 'mono-line' })).toMatchObject({
+      shown: [lamp],
+      counts: { objects: 1, people: 0 },
+      total: 1,
+    })
+    // animated or rigged: a rig other than none counts, an unrigged still does not
+    expect(svgAssetMoves(ball)).toBe(true)
+    expect(svgAssetMoves(lamp)).toBe(false)
+    expect(filterSvgAssets(all, { moving: true, category: 'people' })).toMatchObject({
+      shown: [worker],
+      counts: { objects: 1, symbols: 0, people: 1 },
+      total: 2,
+    })
   })
 
   it("an asset file is fetched with a name in the reader's language", async () => {

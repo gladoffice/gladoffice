@@ -24,7 +24,14 @@ import type {
   ToolContext,
   ToolHandler,
 } from '../tools/context'
-import { BUILTIN, railGroups, type GroupId, type RailGroup, type ToolDef, type ToolId } from '../tools/registry'
+import {
+  BUILTIN,
+  railGroups,
+  type GroupId,
+  type RailGroup,
+  type ToolDef,
+  type ToolId,
+} from '../tools/registry'
 import type { Box, Point, Quad } from '../transform'
 import { fit as fitTo, type Fingers, type View } from '../view'
 
@@ -39,7 +46,10 @@ interface Host {
 }
 
 type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
-type LayersPanelComponent = Component<{ ctx: ToolContext; onSelect: (index: number, target: 'pixels' | 'mask') => void }>
+type LayersPanelComponent = Component<{
+  ctx: ToolContext
+  onSelect: (index: number, target: 'pixels' | 'mask') => void
+}>
 export type MenuId = 'edit' | 'select' | 'image' | 'filter' | 'adjustment'
 
 export class EditorState {
@@ -136,6 +146,8 @@ export class EditorState {
   dialogApi = $state<DialogExports>()
   /** the dialog sits in the middle of the canvas (a save's questions) instead of beside it */
   dialogCentred = $state(false)
+  /** the dialog is its own modal `<dialog>` (DialogOptions.modal) */
+  dialogModal = $state(false)
   /** set by the component right after the state is made (`makeContext`) */
   ctx!: ToolContext
 
@@ -266,7 +278,9 @@ export class EditorState {
     this.added = untrack(() => host.packs)
     const added = this.added
     this.rail = railGroups([...BUILTIN, ...added.flatMap((pack) => pack.tools)])
-    this.toolDefs = new Map<ToolId, ToolDef>(this.rail.flatMap((g) => g.tools.map((def) => [def.id, def] as const)))
+    this.toolDefs = new Map<ToolId, ToolDef>(
+      this.rail.flatMap((g) => g.tools.map((def) => [def.id, def] as const)),
+    )
     this.commands = added.flatMap((pack) => pack.commands)
     this.panels = added.flatMap((pack) => pack.panels)
     this.modes = added.flatMap((pack) => pack.modes ?? [])
@@ -282,16 +296,20 @@ export class EditorState {
   }
 
   /** the picture fitted in the viewport, a small one zoomed in (Zoom and pan) */
-  fit = (width: number, height: number, vw: number, vh: number) => fitTo(width, height, vw, vh, 24, this.host.zoomUpTo)
+  fit = (width: number, height: number, vw: number, vh: number) =>
+    fitTo(width, height, vw, vh, 24, this.host.zoomUpTo)
   /** a share as a percentage in the UI language's number format */
-  percent = (share: number) => new Intl.NumberFormat(this.code, { style: 'percent', maximumFractionDigits: 0 }).format(share)
-  t = (key: Key, params?: Record<string, string | number>) => phrase(this.strings, this.code, key, params)
+  percent = (share: number) =>
+    new Intl.NumberFormat(this.code, { style: 'percent', maximumFractionDigits: 0 }).format(share)
+  t = (key: Key, params?: Record<string, string | number>) =>
+    phrase(this.strings, this.code, key, params)
   /** a row's first key as this platform writes it, for tooltips and menus */
   keyHint = (id: string) => {
     const row = this.keyRows.find((r) => r.id === id)
     return row ? formatCombo(row.keys[0]!, IS_MAC) : ''
   }
-  shownTool = (g: RailGroup): ToolDef => g.tools.find((def) => def.id === this.lastUsed[g.group.id]) ?? g.tools[0]!
+  shownTool = (g: RailGroup): ToolDef =>
+    g.tools.find((def) => def.id === this.lastUsed[g.group.id]) ?? g.tools[0]!
   cancellable = (): AbortSignal => {
     this.longJob = new AbortController()
     return this.longJob.signal

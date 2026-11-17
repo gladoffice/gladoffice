@@ -64,13 +64,21 @@ export interface DialogProps {
 }
 
 /**
- * opens a dialog from outside the editor (the Image tab); `centred` puts it in the middle of
- * the canvas instead of beside it (a save's own questions, after the centred Save As dialog)
+ * where a dialog shows: `centred` in the middle of the canvas instead of beside it (a save's
+ * own questions, after the centred Save As dialog); `modal`: the component is its own modal
+ * `<dialog>` (the library browser, gallery-frame.md), with no box of the editor around it,
+ * and Enter is left to its focused control
  */
+export interface DialogOptions {
+  centred?: boolean
+  modal?: boolean
+}
+
+/** opens a dialog from outside the editor (the Image tab) */
 export type OpenDialog = <P extends Record<string, unknown>>(
   component: Component<DialogProps & P, DialogExports>,
   props: P,
-  options?: { centred?: boolean },
+  options?: DialogOptions,
 ) => void
 
 /** what a dialog may export: Enter calls `ok`, Escape calls `cancel` (each also closes it if it wants) */
@@ -115,7 +123,11 @@ export interface ToolContext {
   /** a colour as [r, g, b], 0–255; grey (its luma) while a layer mask is the paint target */
   rgb(which: keyof Colors): [number, number, number]
   /** opens a dialog beside the canvas (one at a time); it gets `ctx`, `close` and `props` */
-  dialog<P extends Record<string, unknown>>(component: Component<DialogProps & P, DialogExports>, props: P): void
+  dialog<P extends Record<string, unknown>>(
+    component: Component<DialogProps & P, DialogExports>,
+    props: P,
+    options?: Pick<DialogOptions, 'modal'>,
+  ): void
   /** the editor's undo and redo: inside a pending operation they step through its adjustments */
   undo(): void
   redo(): void

@@ -44,9 +44,13 @@ export function makeContext(ed: EditorState): ToolContext {
       const grey = Math.round(0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
       return [grey, grey, grey]
     },
-    dialog: (component, props) => {
-      ed.dialog = { component: component as unknown as NonNullable<EditorState['dialog']>['component'], props }
+    dialog: (component, props, options) => {
+      ed.dialog = {
+        component: component as unknown as NonNullable<EditorState['dialog']>['component'],
+        props,
+      }
       ed.dialogCentred = false
+      ed.dialogModal = options?.modal ?? false
     },
     undo: () => undo(ed),
     redo: () => redo(ed),

@@ -2803,6 +2803,9 @@ export const en = {
   Buildings: 'Buildings',
   Nature: 'Nature',
   'Symbols|SVG asset category': 'Symbols|SVG asset category',
+  'Animated or rigged': 'Animated or rigged',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, one {# asset} other {# assets}}',
   'Found {count} SVG assets': 'Found {count} SVG assets',
   'Inserted an SVG asset': 'Inserted an SVG asset',
   'For developers': 'For developers',
