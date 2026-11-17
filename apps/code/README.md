@@ -21,6 +21,9 @@ The CLI's text tools import `src/agent/text-ops.ts` by path.
   `src/math.ts` (KaTeX, on first use), `src/diagrams.ts` (Mermaid, WaveDrom).
 - `src/convert/`, `src/save-formats.ts`: Save As JSON, YAML, TOML, XML, CSV and
   SRT ↔ WebVTT, loaded on a Save As; `src/html-word.ts`: Export as Word for HTML.
+- `src/export-formats.ts` (`codeExportFormats`): the handle's `exportFormats()`, Word for
+  Markdown and HTML and EPUB for Markdown; `exportAs` writes them with no dialog
+  (docs/spec/conversions.md 10.7, option group `epub`).
 - `src/agent/`: agent surface and text ops; `src/strings.ts` (English, the key set) and
   `src/i18n/<lang>.ts`: strings; `tests/`: unit tests.
 
