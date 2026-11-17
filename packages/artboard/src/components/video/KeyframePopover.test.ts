@@ -102,3 +102,35 @@ it("a keyframe's time field moves it and Delete keyframe removes it", async () =
   expect(onClose).toHaveBeenCalledWith('deleted')
   view.unmount()
 })
+
+it('each easing of the menu is stored on the keyframe and shapes the motion after it', async () => {
+  const { view } = open()
+  const ease = view.container.querySelector<HTMLSelectElement>('[data-kf-field="ease"]')!
+  const ids = [...ease.options].map((o) => o.value)
+  expect(ids).toEqual([
+    '',
+    'settle',
+    'reveal',
+    'glide',
+    'leave',
+    'overshoot',
+    'ink',
+    'classic',
+    'spring-gentle',
+    'spring-bouncy',
+    'spring-snappy',
+  ])
+  // x runs from 20 (offset 0.5) to 100 (offset 1): the value a quarter of the way in
+  const quarter = new Map<string, number>()
+  for (const id of ids) {
+    ease.value = id
+    await fireEvent.change(ease)
+    expect(kf()[1]!.ease).toBe(id || undefined)
+    quarter.set(id, keyframesAt(kf(), 0.625).x as number)
+  }
+  // Linear is a straight line; every named easing bends it its own way
+  expect(quarter.get('')).toBeCloseTo(40)
+  for (const id of ids.slice(1)) expect(quarter.get(id), id).not.toBeCloseTo(40, 1)
+  expect(new Set([...quarter.values()].map((v) => v.toFixed(3))).size).toBe(ids.length)
+  view.unmount()
+})
