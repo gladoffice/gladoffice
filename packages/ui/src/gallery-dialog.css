@@ -1,0 +1,41 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The dialog the gallery frame sits in (docs/spec/gallery-frame.md, The frame): the
+   template gallery, the image library and the SVG assets. It carries the shell dialog's
+   box itself, so a host without .shell-dialog gets the same one. The element selector
+   outranks .shell-dialog's padding and width, whichever loads first. */
+dialog.gallery-dialog {
+  width: min(1600px, calc(100vw - 32px));
+  max-width: none;
+  height: min(1000px, calc(100vh - 48px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-modal-strong);
+  background: var(--surface);
+  color: var(--text);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+dialog.gallery-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.gallery-dialog::backdrop {
+  background: var(--color-bg-overlay);
+}
+/* the frame scrolls inside the dialog */
+.gallery-dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+}
+/* the close button at the top end corner, above the content */
+.gallery-dialog-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 1;
+  background: var(--surface);
+}
