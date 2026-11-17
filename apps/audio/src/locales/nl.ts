@@ -17,7 +17,6 @@ export default {
   recordingLevel: 'Microfoonniveau',
   addTrack: 'Spoor toevoegen',
   importAudio: 'Audio importeren',
-  soundFile: 'Audiobestand…',
   soundEffects: 'Geluidseffecten',
   playSound: '{name} afspelen',
   zoomIn: 'Inzoomen',

@@ -17,9 +17,8 @@ export const en = {
   recordingLevel: 'Microphone level',
   addTrack: 'Add track',
   importAudio: 'Import audio',
-  // Import audio's popover (docs/spec/audio.md, Sound effects): the file import at its foot,
-  // the list of built-in sounds, each sound's preview button ({name}: the sound's name)
-  soundFile: 'Sound file…',
+  // the Sound effects button and its popover of built-in sounds (docs/spec/audio.md, Sound
+  // effects); each sound's preview button ({name}: the sound's name)
   soundEffects: 'Sound effects',
   playSound: 'Play {name}',
   zoomIn: 'Zoom in',

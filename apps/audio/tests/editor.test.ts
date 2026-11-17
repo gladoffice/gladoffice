@@ -1364,7 +1364,7 @@ describe('audio long actions', () => {
     const resolve = stubSlowDecoder([new Float32Array(RATE).fill(0.25)])
     const ctx = await open(wavFile())
     pickNext(mp3())
-    await importFile()
+    button('Import audio').click()
     await vi.waitFor(() => {
       flushSync()
       expect(status()).toBe('Decoding…')
@@ -1455,29 +1455,23 @@ describe('audio long actions', () => {
   })
 })
 
-/** Import audio's popover, once its lazy part has arrived */
-async function openImport() {
-  button('Import audio').click()
+/** the Sound effects popover, once its lazy part has arrived */
+async function openSounds(name = 'Sound effects') {
+  button(name).click()
   return vi.waitFor(() => {
     flushSync()
-    const pop = host.querySelector<HTMLElement>('[role="dialog"][aria-label="Import audio"]')
+    const pop = host.querySelector<HTMLElement>(`[role="dialog"][aria-label="${name}"]`)
     expect(pop?.querySelectorAll('[data-sfx]')).toHaveLength(22)
     return pop!
     // the first open compiles the lazy part and the artboard dictionary
   }, 20_000)
 }
 
-/** Import audio, then its Sound file… */
-async function importFile() {
-  await openImport()
-  button('Sound file…').click()
-}
-
 describe('audio sound effects', () => {
-  it('Import audio lists the built-in sounds with their lengths and still imports a file', async () => {
+  it('Sound effects lists the built-in sounds with their lengths; Import audio still opens the file chooser', async () => {
     stubDecoder([new Float32Array(RATE).fill(0.25)])
     const ctx = await open(wavFile())
-    const pop = await openImport()
+    const pop = await openSounds()
     const arrow = pop.querySelector<HTMLElement>('[data-sfx="arrow"]')!
     expect(arrow.textContent).toContain('Arrow')
     expect(arrow.textContent).toContain('0.6')
@@ -1485,14 +1479,14 @@ describe('audio sound effects', () => {
     // sorted by name in the UI language
     const names = [...pop.querySelectorAll('[data-sfx-name]')].map((n) => n.textContent ?? '')
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')))
-    // Escape closes it, the focus back on Import audio
+    // Escape closes it, the focus back on Sound effects
     press('Escape', {}, pop)
     expect(host.querySelector('[role="dialog"]')).toBeNull()
-    expect(document.activeElement).toBe(button('Import audio'))
-    // Sound file… is the file import as before: a new track
+    expect(document.activeElement).toBe(button('Sound effects'))
+    // Import audio is the file import in one click, as before: a new track
     const tracks = host.querySelectorAll('canvas.au-wave').length
     pickNext(new File([new Uint8Array(writeWav([new Float32Array(RATE)], RATE))], 'more.wav'))
-    await importFile()
+    button('Import audio').click()
     await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
     flushSync()
     expect(host.querySelectorAll('canvas.au-wave')).toHaveLength(tracks + 1)
@@ -1505,7 +1499,7 @@ describe('audio sound effects', () => {
     const ctx = await open(wavFile())
     const length = () => host.querySelector('[aria-label="Playback"]')!.textContent
     selectFrames(RATE, RATE)
-    const pop = await openImport()
+    const pop = await openSounds()
     pop.querySelector<HTMLButtonElement>('[data-sfx="click"] [data-sfx-insert]')!.click()
     await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
     flushSync()
@@ -1529,9 +1523,9 @@ describe('audio sound effects', () => {
     flushSync()
     await vi.waitFor(() => {
       flushSync()
-      expect(button('Audio importieren')).toBeDefined()
+      expect(button('Soundeffekte')).toBeDefined()
     })
-    button('Audio importieren').click()
+    button('Soundeffekte').click()
     // the artboard dictionary's German for `Applause|sound`, not a copy in Audio's own
     await vi.waitFor(() => {
       flushSync()
@@ -1545,7 +1539,7 @@ describe('audio sound effects', () => {
     selectFrames(RATE, RATE)
     const time = () => host.querySelector('.au-time')!.textContent
     const before = time()
-    const pop = await openImport()
+    const pop = await openSounds()
     const played = sources.length
     pop
       .querySelector<HTMLButtonElement>('[data-sfx="chime"] button[aria-label="Play Chime"]')!

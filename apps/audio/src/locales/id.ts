@@ -17,7 +17,6 @@ export default {
   recordingLevel: 'Level mikrofon',
   addTrack: 'Tambah trek',
   importAudio: 'Impor audio',
-  soundFile: 'File audio…',
   soundEffects: 'Efek suara',
   playSound: 'Putar {name}',
   zoomIn: 'Perbesar',

@@ -187,10 +187,11 @@ on import.
   command: the next click on a button clears it.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
-- **Sound effects** (owner decision, 2026-11-17): **Import audio** opens a small popover
-  (titled Import audio, below the button; Escape or a click outside closes it, the focus
-  back on the button) with the 22 built-in synthesized sounds (sound-effects.md, Sounds)
-  and, at its foot, **Sound file…**, the file import as before. Each sound is a row: a play
+- **Sound effects** (owner decisions, 2026-11-17): a **Sound effects** button right after
+  Import audio, styled like it, opens a small popover (titled Sound effects, below the
+  button; Escape or a click outside closes it, the focus back on the button) with the 22
+  built-in synthesized sounds (sound-effects.md, Sounds). Import audio stays as it was: one
+  click opens the file chooser. Each sound is a row: a play
   button ("Play Applause") that previews it once through its own player (the transport
   and the playhead stay where they are), then the sound's name and its length ("0.6s",
   the UI language's unit format). The names are the artboard dictionary's `|sound` keys
@@ -203,8 +204,9 @@ on import.
   named after the sound. One undo step; the inserted clip is selected and from then on is
   sound like any other (cut, gain, fades…). The popover's code and the sound names load
   when it first opens; the synthesizer (`@gladoffice/music-core/sfx`) when a sound is
-  first previewed or inserted. Acceptance (`apps/audio/tests/editor.test.ts`): `Import
-  audio lists the built-in sounds with their lengths and still imports a file`, `a sound
+  first previewed or inserted. Acceptance (`apps/audio/tests/editor.test.ts`): `Sound
+  effects lists the built-in sounds with their lengths; Import audio still opens the file
+  chooser`, `a sound
   effect goes in at the cursor as one undo step and is selected`, `the sound names come
   from the artboard dictionary in the UI language`, `a preview plays the sound without
   moving the playhead`; E2E (`e2e/web/audio.spec.ts`): `a built-in sound effect goes in

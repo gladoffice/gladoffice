@@ -35,8 +35,8 @@ test('a built-in sound effect goes in as a clip and undo takes it out', async ({
   const root = await audioEditor(page)
   const length = root.getByRole('toolbar', { name: 'Playback' })
   await expect(length).toContainText('Length 0:00.000')
-  await root.getByRole('button', { name: 'Import audio', exact: true }).click()
-  const pop = root.getByRole('dialog', { name: 'Import audio' })
+  await root.getByRole('button', { name: 'Sound effects', exact: true }).click()
+  const pop = root.getByRole('dialog', { name: 'Sound effects' })
   await expect(pop.locator('[data-sfx]')).toHaveCount(22)
   // a preview leaves the document as it is
   await pop.getByRole('button', { name: 'Play Chime', exact: true }).click()

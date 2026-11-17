@@ -17,7 +17,6 @@ export default {
   recordingLevel: 'माइक्रोफ़ोन स्तर',
   addTrack: 'ट्रैक जोड़ें',
   importAudio: 'ऑडियो आयात करें',
-  soundFile: 'ऑडियो फ़ाइल…',
   soundEffects: 'ध्वनि प्रभाव',
   playSound: '{name} चलाएँ',
   zoomIn: 'ज़ूम इन',

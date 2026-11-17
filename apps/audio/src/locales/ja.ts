@@ -17,7 +17,6 @@ export default {
   recordingLevel: 'マイクのレベル',
   addTrack: 'トラックを追加',
   importAudio: 'オーディオを読み込む',
-  soundFile: 'オーディオファイル…',
   soundEffects: '効果音',
   playSound: '{name}を再生',
   zoomIn: '拡大',

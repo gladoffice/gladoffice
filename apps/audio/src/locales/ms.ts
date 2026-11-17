@@ -17,7 +17,6 @@ export default {
   recordingLevel: 'Tahap mikrofon',
   addTrack: 'Tambah trek',
   importAudio: 'Import audio',
-  soundFile: 'Fail audio…',
   soundEffects: 'Kesan bunyi',
   playSound: 'Mainkan {name}',
   zoomIn: 'Zum masuk',

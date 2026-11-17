@@ -44,9 +44,9 @@
   let effectsButton: HTMLButtonElement
   let menu = $state<HTMLDivElement>()
   let dialog = $state<Effect>()
-  /** Import audio's popover: the built-in sounds and Sound file… (docs/spec/audio.md, Sound effects) */
-  let importOpen = $state(false)
-  let importButton: HTMLButtonElement
+  /** the Sound effects popover: the built-in sounds (docs/spec/audio.md, Sound effects) */
+  let soundsOpen = $state(false)
+  let soundsButton: HTMLButtonElement
   let fitted = false
 
   const tracks = $derived((void c.version, c.doc.tracks))
@@ -199,10 +199,10 @@
     if ((button.disabled || !button.isConnected) && lost) root?.focus()
   }
 
-  /** Import audio's popover closes, the focus back on its button */
-  function closeImport() {
-    importOpen = false
-    importButton?.focus()
+  /** the Sound effects popover closes, the focus back on its button */
+  function closeSounds() {
+    soundsOpen = false
+    soundsButton?.focus()
   }
 
   function openEffect(entry: Effect) {
@@ -351,26 +351,22 @@
     {/if}
     <span class="au-sep"></span>
     <button type="button" class="au-button" onclick={() => c.addTrack()}>{t('addTrack')}</button>
+    <button type="button" class="au-button" disabled={c.busy} onclick={() => void c.importAudio()}
+      >{t('importAudio')}</button
+    >
     <div class="au-menu-wrap">
       <button
         type="button"
         class="au-button"
         aria-haspopup="dialog"
-        aria-expanded={importOpen}
+        aria-expanded={soundsOpen}
         disabled={c.busy}
-        bind:this={importButton}
-        onclick={() => (importOpen = !importOpen)}>{t('importAudio')}</button
+        bind:this={soundsButton}
+        onclick={() => (soundsOpen = !soundsOpen)}>{t('soundEffects')}</button
       >
-      {#if importOpen}
+      {#if soundsOpen}
         {#await import('./SoundPicker.svelte') then picker}
-          <picker.default
-            controller={c}
-            onclose={closeImport}
-            onfile={() => {
-              closeImport()
-              void c.importAudio()
-            }}
-          />
+          <picker.default controller={c} onclose={closeSounds} />
         {/await}
       {/if}
     </div>

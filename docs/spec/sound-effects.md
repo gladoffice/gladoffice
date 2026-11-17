@@ -224,8 +224,8 @@ interface ElementAnimation {
 
 ## Audio editor
 
-The Audio editor inserts any of these sounds as an ordinary clip from its **Import audio**
-popover, and its AI, CLI and MCP do so with the `insertSound` op (docs/spec/audio.md,
+The Audio editor inserts any of these sounds as an ordinary clip from its **Sound effects**
+button's popover, and its AI, CLI and MCP do so with the `insertSound` op (docs/spec/audio.md,
 Editor › Sound effects, and AI). The sound is rendered with `renderSfx` at the audio
 document's rate; once inserted it is plain samples, with no link back to its id.
 

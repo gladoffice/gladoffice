@@ -18,7 +18,7 @@ One entry, `.`: `mountEditor(container, context)` (the editor contract of `@glad
 - `src/controller.svelte.ts`: state and commands; every edit is an op of `@gladoffice/audio-core/ops`.
 - `src/decode.ts`, `src/player.ts`, `src/recorder.ts`, `src/view.ts`: open, play, record, timeline maths.
 - `src/effects.ts`, `src/effect-run.ts`, `src/effect.worker.ts`: effects run in a worker.
-- `src/SoundPicker.svelte`: Import audio's popover, the built-in sound effects and Sound file…, loaded when it first opens (names from `@gladoffice/artboard/sound/label-names`, sounds from `@gladoffice/music-core/sfx` on use).
+- `src/SoundPicker.svelte`: the Sound effects button's popover of built-in sounds, loaded when it first opens (names from `@gladoffice/artboard/sound/label-names`, sounds from `@gladoffice/music-core/sfx` on use).
 - `src/formats.ts`, `src/encode/`: Save As formats, the M4A writer, WebCodecs, the encode worker.
 - `src/agent/`: the agent surface (`audio_read`, `audio_apply`, `audio_check`), loaded on first call.
 - `src/i18n.ts`, `src/locales/`: the editor's strings.

@@ -8,19 +8,16 @@
   import type { AudioController } from './controller.svelte'
 
   /**
-   * Import audio's popover (docs/spec/audio.md, Sound effects): the built-in sounds, each
-   * with a preview and its length, and Sound file… at the foot. Loaded when it first opens.
+   * The Sound effects popover (docs/spec/audio.md, Sound effects): the built-in sounds, each
+   * with a preview and its length. Loaded when it first opens.
    */
   let {
     controller,
     onclose,
-    onfile,
   }: {
     controller: AudioController
-    /** closes the popover, the focus back on Import audio */
+    /** closes the popover, the focus back on Sound effects */
     onclose: () => void
-    /** Sound file…: the file import */
-    onfile: () => void
   } = $props()
 
   const c = $derived(controller)
@@ -93,12 +90,12 @@
   class="au-pop"
   role="dialog"
   aria-modal="false"
-  aria-label={c.t('importAudio')}
+  aria-label={c.t('soundEffects')}
   tabindex="-1"
   bind:this={root}
   onkeydown={keydown}
 >
-  <ul class="au-sounds" aria-label={c.t('soundEffects')}>
+  <ul class="au-sounds">
     {#each sounds as s (s.id)}
       <li class="au-sound" data-sfx={s.id}>
         <button
@@ -120,9 +117,6 @@
       </li>
     {/each}
   </ul>
-  <div class="au-pop-foot">
-    <button type="button" class="au-sound-insert" onclick={onfile}>{c.t('soundFile')}</button>
-  </div>
 </div>
 
 <style>
@@ -197,12 +191,6 @@
   .au-sound-insert:hover,
   .au-sound-insert:focus-visible {
     background: var(--bg-hover);
-  }
-  .au-pop-foot {
-    display: flex;
-    margin-top: 4px;
-    padding-top: 4px;
-    border-top: 1px solid var(--border);
   }
   @media (pointer: coarse) {
     .au-sound-play,

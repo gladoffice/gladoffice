@@ -17,7 +17,6 @@ export default {
   recordingLevel: 'Niveau du microphone',
   addTrack: 'Ajouter une piste',
   importAudio: 'Importer un fichier audio',
-  soundFile: 'Fichier audio…',
   soundEffects: 'Effets sonores',
   playSound: 'Lire {name}',
   zoomIn: 'Zoom avant',
