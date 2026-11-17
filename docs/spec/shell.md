@@ -2554,6 +2554,19 @@ editor reaches it: the shell asks for the focus right after `initialize`, and th
 takes it before it reports `mounted`, not a round trip later (`apps/web/src/editor-runtime.ts`;
 `apps/web/tests/editor-runtime-focus.test.ts` `a focus asked while the editor loads is taken
 as it mounts, before mounted`).
+A focus the shell hands over shows no focus ring: it is not the user's keyboard focus. The
+hand-over in an island's frame focuses with `focusVisible: false` (`apps/web/src/focus-guard.ts`);
+an editor mounted in the page follows the shell's own focus, which a pointer press leaves
+without a ring. A new frame takes a script's first focus as keyboard focus in Chromium and
+WebKit, so the PDF editor's page stage, which keeps the browser's own ring, showed it around
+the whole document on open (2026-11-17). The editor still holds the focus, so its shortcuts
+work at once, and a focus the user moves with Tab shows its ring as before; the Audio editor,
+whose whole editor takes the keys, showed none and now draws an inset ring in its accent.
+Acceptance: `a focus handed over shows no focus ring` (`apps/web/tests/focus-guard.test.ts`);
+E2E `e2e/web/focus-on-open.spec.ts`: `<card> opens without a focus ring and Tab shows one`
+over Home's create cards, the Other viewers page and Batch convert, `<kind> opens a file
+without a focus ring and Tab shows one` over the viewers, `PDF keys work right after opening
+without a focus ring` and `PDF Tab back into the page stage shows its ring`.
 
 ## Stored data from older versions
 
