@@ -12,6 +12,8 @@
   --svg-accent-hover: var(--kind-svg-accent-hover, var(--accent-dark));
   --svg-on-accent: var(--kind-svg-on-accent, var(--surface));
   --svg-accent-soft: color-mix(in srgb, var(--svg-accent) 14%, transparent);
+  /* the shared menu bar's and tool buttons' kind colour (packages/ui/src/menu-bar.css) */
+  --tool-accent: var(--svg-accent);
 
   /* Source text (path data, foreign markup) */
   --svg-code-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;

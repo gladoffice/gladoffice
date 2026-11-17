@@ -19,19 +19,11 @@
   overflow: hidden;
 }
 
-.gladoffice-svg .menu-button,
-.gladoffice-svg .tool-button,
 .gladoffice-svg .panel-tab {
   border: 0;
   background: transparent;
 }
 
-.gladoffice-svg .menu-wrap {
-  position: relative;
-  display: flex;
-}
-
-.gladoffice-svg .menu-popover,
 .gladoffice-svg .layer-context-menu {
   position: absolute;
   z-index: 20;
@@ -46,12 +38,6 @@
   box-shadow: var(--shadow-menu);
 }
 
-.gladoffice-svg .menu-popover {
-  top: calc(100% + 2px);
-  inset-inline-start: 0;
-}
-
-.gladoffice-svg .menu-popover button,
 .gladoffice-svg .layer-context-menu button {
   display: flex;
   width: 100%;
@@ -66,24 +52,10 @@
   text-align: start;
 }
 
-.gladoffice-svg .menu-popover kbd {
-  margin-inline-start: var(--space-6);
-  text-align: end;
-  white-space: nowrap;
-}
-
-.gladoffice-svg .menu-separator,
 .gladoffice-svg .layer-context-menu [role='separator'] {
   height: 1px;
   margin: var(--space-1) 3px;
   background: var(--border);
-}
-
-.gladoffice-svg .tool-button {
-  display: grid;
-  padding: 0;
-  place-items: center;
-  line-height: 1;
 }
 
 .gladoffice-svg .canvas-stage {
@@ -1438,28 +1410,12 @@
   background: var(--svg-accent-hover);
 }
 
-.gladoffice-svg .menu-item-label {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: var(--space-2);
-  white-space: nowrap;
-}
-
-.gladoffice-svg .menu-radio-mark {
-  width: 10px;
-  flex: none;
-  font-size: var(--text-xs);
-}
-
-.gladoffice-svg .menu-popover button.is-danger,
 .gladoffice-svg .layer-context-menu button.is-danger,
 .gladoffice-svg .timeline-context-menu button.is-danger,
 .gladoffice-svg .gradient-stop-controls button.is-danger {
   color: var(--danger);
 }
 
-.gladoffice-svg .menu-popover button.is-danger:hover:where(:not(:disabled)),
 .gladoffice-svg .layer-context-menu button.is-danger:hover:where(:not(:disabled)),
 .gladoffice-svg .timeline-context-menu button.is-danger:hover:where(:not(:disabled)),
 .gladoffice-svg .gradient-stop-controls button.is-danger:hover:where(:not(:disabled)) {
@@ -1478,12 +1434,6 @@
   width: 20px;
   height: 1px;
   content: '';
-}
-
-.gladoffice-svg .tool-button {
-  position: relative;
-  font-family: var(--font-ui);
-  font-size: var(--text-md);
 }
 
 .gladoffice-svg .tool-shortcut {
@@ -3307,29 +3257,6 @@
   user-select: none;
 }
 
-.gladoffice-svg .menu-items {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.gladoffice-svg .menu-button {
-  height: var(--control-height);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-}
-
-.gladoffice-svg .menu-button:hover:where(:not(:disabled)) {
-  color: var(--text);
-  background: var(--hover);
-}
-
-.gladoffice-svg .menu-button.is-open {
-  color: var(--text);
-  background: var(--pressed);
-}
-
 .gladoffice-svg .topbar-actions {
   display: flex;
   align-items: center;
@@ -3372,7 +3299,7 @@
 /* Menus and popovers: the shared File menu's surface, items and separators
    (packages/ui/src/file-menu.css) */
 .gladoffice-svg
-  :is(.menu-popover, .layer-context-menu, .timeline-context-menu, .timeline-easing-submenu) {
+  :is(.layer-context-menu, .timeline-context-menu, .timeline-easing-submenu) {
   padding: var(--space-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-8);
@@ -3383,7 +3310,7 @@
 }
 
 .gladoffice-svg
-  :is(.menu-popover, .layer-context-menu, .timeline-context-menu, .timeline-easing-submenu)
+  :is(.layer-context-menu, .timeline-context-menu, .timeline-easing-submenu)
   button {
   gap: var(--space-6);
   min-height: 0;
@@ -3394,28 +3321,24 @@
 }
 
 .gladoffice-svg
-  :is(.menu-popover, .layer-context-menu, .timeline-context-menu, .timeline-easing-submenu)
+  :is(.layer-context-menu, .timeline-context-menu, .timeline-easing-submenu)
   button:is(:hover, :focus-visible):not(:disabled) {
   background: var(--hover);
   outline: none;
 }
 
 .gladoffice-svg
-  :is(.menu-popover, .layer-context-menu, .timeline-context-menu, .timeline-easing-submenu)
+  :is(.layer-context-menu, .timeline-context-menu, .timeline-easing-submenu)
   [role='separator'] {
   height: 1px;
   margin: var(--space-1) var(--space-2);
   background: var(--border);
 }
 
-.gladoffice-svg :is(.menu-popover, .layer-context-menu, .timeline-context-menu) kbd {
+.gladoffice-svg :is(.layer-context-menu, .timeline-context-menu) kbd {
   margin-inline-start: 0;
   color: var(--text-dim);
   font: 400 var(--text-sm) / normal var(--font-ui);
-}
-
-.gladoffice-svg .menu-radio-mark {
-  color: var(--svg-accent);
 }
 
 .gladoffice-svg :is(.color-popover, .easing-editor) {
@@ -3464,23 +3387,6 @@
 
 .gladoffice-svg .toolbar > * {
   flex: none;
-}
-
-.gladoffice-svg .tool-button {
-  width: var(--control-height);
-  height: var(--control-height);
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-}
-
-.gladoffice-svg .tool-button:hover:where(:not(:disabled)) {
-  color: var(--text);
-  background: var(--hover);
-}
-
-.gladoffice-svg .tool-button.is-active {
-  color: var(--svg-accent);
-  background: var(--svg-accent-soft);
 }
 
 /* The shortcut shows in the button's tooltip, as in the other editors. */
@@ -3974,7 +3880,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .gladoffice-svg .menu-popover,
   .gladoffice-svg .layer-context-menu,
   .gladoffice-svg .timeline-context-menu,
   .gladoffice-svg .timeline-easing-submenu,
@@ -4320,7 +4225,8 @@
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .gladoffice-svg .tool-button,
+  /* the rail's own touch size; the shared tool button's look stays (menu-bar.css) */
+  .gladoffice-svg .toolbar .tool-button,
   .gladoffice-svg .tool-separator-wrap,
   .gladoffice-svg .transport-buttons > button,
   .gladoffice-svg .transport-buttons .auto-key-button,
@@ -4344,7 +4250,6 @@
 
   .gladoffice-svg .segmented-control button,
   .gladoffice-svg .gradient-angle-presets button,
-  .gladoffice-svg .menu-popover button,
   .gladoffice-svg .layer-context-menu button,
   .gladoffice-svg .timeline-context-menu button,
   .gladoffice-svg .timeline-easing-submenu button {

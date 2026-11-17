@@ -46,9 +46,11 @@ describe('editor styles', () => {
         [],
       )
       const properties = [...css.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map((match) => match[1])
-      // the shared File row's own hook (packages/ui/src/file-menu.css) is the one exception
+      // the shared pieces' own hooks are the exceptions: the File row's gap
+      // (packages/ui/src/file-menu.css) and the menu bar's kind colour (menu-bar.css)
+      const hooks = ['--file-row-gap', '--tool-accent']
       expect(
-        properties.filter((name) => !name!.startsWith('--svg-') && name !== '--file-row-gap'),
+        properties.filter((name) => !name!.startsWith('--svg-') && !hooks.includes(name!)),
       ).toEqual([])
     }
   })
@@ -136,8 +138,8 @@ describe('the File row', () => {
     'min-block-size',
     'max-block-size',
   ]
+  // the menu buttons are the shared ones (packages/ui/src/menu-bar.css), 28 px too
   const rowButtons = [
-    '.gladoffice-svg .menu-button',
     '.gladoffice-svg .mode-switch button',
     '.gladoffice-svg .export-button',
   ]
