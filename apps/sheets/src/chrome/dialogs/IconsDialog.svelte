@@ -55,8 +55,12 @@
   }
 </script>
 
-<Dialog label={t('dlgIconsTitle')} className="icons-dialog" onClose={chrome.closeDialog}>
-  <header>{t('dlgIconsTitle')}</header>
+<Dialog
+  label={t('dlgIconsTitle')}
+  className="icons-dialog"
+  onClose={chrome.closeDialog}
+  title={t('dlgIconsTitle')}
+>
   <div class="icons-toolbar">
     <input type="search" bind:value={query} placeholder={t('dlgIconsSearch')} />
     <div class="icons-colors" role="radiogroup" aria-label={t('dlgIconsColor')}>
@@ -102,7 +106,7 @@
     </div>
     {#if shown.length === 0}<p class="dialog-note">{t('dlgIconsNoResults')}</p>{/if}
   </section>
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgClose')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgClose')}</button>
   </div>
 </Dialog>

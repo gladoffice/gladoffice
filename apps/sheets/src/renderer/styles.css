@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
-/* the dialogs' shared form controls (shell.md, UI consistency), inlined: no extra request */
+/* the dialogs' shared form controls and frame (shell.md, UI consistency), inlined: no extra request */
 @import '@gladoffice/ui/form-controls.css';
+@import '@gladoffice/ui/dialog-frame.css';
 /* Per-app accent (excel-green family) + sheets-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
@@ -1790,24 +1791,10 @@ textarea:focus {
   border-color: var(--accent);
 }
 
-.primary-action,
 .secondary {
   min-height: 34px;
   border-radius: var(--radius-medium);
   padding: 7px 12px;
-}
-
-.primary-action {
-  border: 1px solid var(--accent);
-  color: var(--sheets-on-accent);
-  background: var(--accent);
-}
-
-.primary-action:hover {
-  background: var(--accent-dark);
-}
-
-.secondary {
   border: 1px solid var(--border-strong);
   color: var(--text);
   background: var(--surface);
@@ -2922,8 +2909,7 @@ textarea:focus {
   z-index: 40;
 }
 
-.dialog-backdrop,
-.format-cells-dialog::backdrop {
+.dialog-backdrop {
   background: var(--sheets-mask-bg);
   backdrop-filter: blur(4px);
 }
@@ -2950,20 +2936,18 @@ textarea:focus {
   /* A card taller than its window (a landscape phone) scrolls
      inside it. Its dropdowns and colour panels are fixed and anchored, so the
      scrolling card does not clip them. */
-  max-height: calc(100dvh - 16px);
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
   margin: auto;
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
-  padding: 14px;
-  color: inherit;
-  background: var(--surface);
-  box-shadow: var(--shadow-modal);
 }
 
-.format-cells-dialog header {
-  font-size: 14px;
-  font-weight: 600;
+/* the grid's 10px gap is part of the frame's 16px under the title bar and 20px above the footer */
+.format-cells-dialog > .gladoffice-dialog-header {
+  margin-bottom: 6px;
+}
+
+.format-cells-dialog > .gladoffice-dialog-actions {
+  margin-top: 10px;
 }
 
 .dialog-tabs {
@@ -3051,32 +3035,14 @@ textarea:focus {
 }
 
 .recovery-dialog .dialog-body,
-.recovery-dialog .dialog-actions {
+.recovery-dialog .gladoffice-dialog-actions {
   min-width: 0;
-}
-
-.recovery-dialog .dialog-actions {
-  flex-wrap: wrap;
 }
 
 .recovery-dialog .dialog-body {
   display: grid;
   gap: 10px;
   min-height: 0;
-}
-
-.recovery-heading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.recovery-heading h2 {
-  margin: 0;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 600;
 }
 
 .recovery-body {
@@ -3216,20 +3182,13 @@ textarea:focus {
   color: var(--text-muted);
 }
 
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-/* Modal footer buttons: secondary = bg-subtle, primary = the kind colour (shell.md, UI consistency) */
-.dialog-actions button,
-.select-data-actions button {
+/* the buttons of the in-body rows (Select Data's series, Find and Replace) */
+.select-data-actions button,
+.fr-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 32px;
-  /* .primary-action/.secondary set min-height: 34px globally; the DS sm size wins here */
   min-height: 32px;
   padding: 0 14px;
   border: 1px solid var(--color-border-default);
@@ -3242,35 +3201,19 @@ textarea:focus {
   transition: all var(--transition-fast);
 }
 
-.dialog-actions button:hover:not(:disabled),
-.select-data-actions button:hover:not(:disabled) {
+.select-data-actions button:hover:not(:disabled),
+.fr-actions button:hover:not(:disabled) {
   background: var(--color-bg-subtle);
   color: var(--color-text-primary);
 }
 
-.dialog-actions button:active:not(:disabled),
-.select-data-actions button:active:not(:disabled) {
+.select-data-actions button:active:not(:disabled),
+.fr-actions button:active:not(:disabled) {
   filter: brightness(0.88);
   transform: scale(0.98);
 }
 
-.dialog-actions button.primary,
-.dialog-actions .primary-action,
-.select-data-actions button.primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--surface);
-}
-
-.dialog-actions button.primary:hover:not(:disabled),
-.dialog-actions .primary-action:hover:not(:disabled),
-.select-data-actions button.primary:hover:not(:disabled) {
-  border-color: var(--accent-dark);
-  background: var(--accent-dark);
-  color: var(--surface);
-}
-
-.dialog-actions button {
+.fr-actions button {
   min-width: 68px;
 }
 
@@ -4538,7 +4481,10 @@ textarea:focus {
 }
 
 .find-replace-panel .fr-actions {
+  display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .find-replace-panel .fr-results {
@@ -4612,7 +4558,7 @@ body > div:has([data-u-comp='find-replace-dialog']) {
   .recommended-charts-dialog,
   .modal {
     min-width: 0;
-    max-width: calc(100vw - 16px);
+    max-width: calc(100vw - 32px);
   }
   .icons-dialog {
     grid-template-columns: minmax(0, 1fr);
@@ -4640,7 +4586,22 @@ body > div:has([data-u-comp='find-replace-dialog']) {
    wrapped tabs alone would shrink it to the widest tab). */
 @media (max-width: 440px) {
   .format-cells-dialog {
-    width: calc(100vw - 16px);
+    width: calc(100vw - 32px);
+    /* the frame's 20px padding leaves rows less room: they shrink to the card, not past it */
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .numfmt-tab {
+    grid-template-columns: 118px minmax(0, 1fr);
+  }
+
+  .numfmt-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .numfmt-field input {
+    box-sizing: border-box;
+    width: 100%;
   }
 }
 

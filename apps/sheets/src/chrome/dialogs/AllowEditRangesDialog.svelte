@@ -49,8 +49,11 @@
   }
 </script>
 
-<Dialog label={t('dlgAllowEditRangesTitle')} onClose={chrome.closeDialog}>
-  <header>{t('dlgAllowEditRangesTitle')}</header>
+<Dialog
+  label={t('dlgAllowEditRangesTitle')}
+  onClose={chrome.closeDialog}
+  title={t('dlgAllowEditRangesTitle')}
+>
   <section class="dialog-body">
     <p class="dialog-note">{t('dlgAllowEditRangesHint')}</p>
     {#if working.length > 0}
@@ -90,8 +93,8 @@
     </div>
     {#if error}<p class="dialog-note dialog-error" role="alert">{error}</p>{/if}
   </section>
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="primary-action" onclick={apply}>{t('dlgOk')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+    <button class="gladoffice-dialog-primary" onclick={apply}>{t('dlgOk')}</button>
   </div>
 </Dialog>

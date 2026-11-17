@@ -69,7 +69,7 @@ test('PDF explicit Japanese glyph forms win over a Chinese UI and survive a relo
   const select = dialog.getByRole('combobox', { name: 'CJK glyph forms', exact: true })
   await expect(select).toHaveValue('auto')
   await select.selectOption('JP')
-  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await expect(dialog).toHaveCount(0)
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
 
@@ -100,7 +100,7 @@ test('PDF explicit Japanese glyph forms win over a Chinese UI and survive a relo
   const reloaded = await cjkDialog(frame)
   await expect(reloaded.getByRole('combobox', { name: 'CJK glyph forms' })).toHaveValue('JP')
   await reloaded.getByRole('combobox', { name: 'CJK glyph forms' }).selectOption('auto')
-  await reloaded.getByRole('button', { name: 'Close', exact: true }).click()
+  await reloaded.getByRole('button', { name: 'Close', exact: true }).last().click()
 })
 
 test('PDF sidebar resizes by keyboard and pointer, clamps and restores its width after reload', async ({

@@ -60,7 +60,7 @@ it('PDF XFA dialog keeps focus across live labels and cancels on Escape', () => 
   expect(onRespond).toHaveBeenLastCalledWith(state, false);
 });
 
-it('confirmation returns the exact current state and open notice has only Close', () => {
+it('confirmation returns the exact current state and open notice has only Close buttons', () => {
   const onRespond = vi.fn();
   const opened: XfaWarningState = { kind: 'open' };
   const props = createComponentProps<{
@@ -70,7 +70,13 @@ it('confirmation returns the exact current state and open notice has only Close'
   }>({ state: opened, labels, onRespond });
   const view = renderSvelte(XfaWarning, props);
   expect(view.queryByRole('button', { name: 'Save anyway' })).toBeNull();
-  fireEvent.click(view.getByRole('button', { name: 'Close' }));
+  // the title bar's close button and the footer's Close; no other action
+  const closers = view.getAllByRole('button', { name: 'Close' });
+  expect(closers).toHaveLength(2);
+  expect(view.getAllByRole('button')).toHaveLength(2);
+  fireEvent.click(closers[0]!);
+  expect(onRespond).toHaveBeenLastCalledWith(opened, false);
+  fireEvent.click(closers[1]!);
   expect(onRespond).toHaveBeenLastCalledWith(opened, false);
   const save: XfaWarningState = { kind: 'save' };
   flushSync(() => {

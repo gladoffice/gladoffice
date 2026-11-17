@@ -304,7 +304,7 @@ describe('dialogs', () => {
     byCell!.value = 'B2'
     byCell!.dispatchEvent(new Event('input', { bubbles: true }))
     flushSync()
-    click(dialog.querySelector<HTMLButtonElement>('.primary-action')!)
+    click(dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!)
     await Promise.resolve()
     expect(calls).toEqual([1.5])
   })

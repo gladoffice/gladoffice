@@ -19,6 +19,7 @@
     unavailable: string;
     apply: string;
     cancel: string;
+    close: string;
   }
   let {
     session,
@@ -74,7 +75,10 @@
       failed = !loaded;
       if (loaded) crop = { x: 0, y: 0, width: loaded.width, height: loaded.height };
       await tick();
-      if (live && dialog?.ownerDocument.activeElement === dialog) focusables()[0]?.focus();
+      if (live && dialog?.ownerDocument.activeElement === dialog)
+        focusables()
+          .find((element) => !element.matches('[data-close]'))
+          ?.focus();
     });
     return () => {
       live = false;
@@ -223,7 +227,7 @@
   }}
 >
   <div
-    class="dialog"
+    class="dialog gladoffice-dialog"
     role="dialog"
     aria-modal="true"
     aria-label={labels.title}
@@ -233,7 +237,16 @@
     bind:this={dialog}
     onkeydown={keydown}
   >
-    <h2>{labels.title}</h2>
+    <div class="gladoffice-dialog-header">
+      <h2 class="gladoffice-dialog-title">{labels.title}</h2>
+      <button
+        type="button"
+        class="gladoffice-dialog-close"
+        data-close
+        aria-label={labels.close}
+        onclick={close}
+      ></button>
+    </div>
     {#if mode === 'crop'}<p>{labels.cropHint}</p>{/if}
     {#if source}
       <div
@@ -294,9 +307,10 @@
       {/if}
     {/if}
     {#if failed}<p role="alert">{labels.unavailable}</p>{/if}
-    <footer>
+    <footer class="gladoffice-dialog-actions">
       <button type="button" onclick={close}>{labels.cancel}</button><button
         type="button"
+        class="gladoffice-dialog-primary"
         data-image-apply
         disabled={!source || failed}
         onclick={apply}>{labels.apply}</button
@@ -315,26 +329,15 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     place-items: center;
-    padding: 12px;
+    padding: 16px;
     background: var(--color-bg-overlay);
   }
+  /* the card is the shared dialog frame (dialog-frame.css) */
   .dialog {
-    box-sizing: border-box;
     width: 560px;
     max-width: 100%;
     max-height: 100%;
     overflow: auto;
-    padding: 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-modal-strong);
-    font: var(--text-md) var(--font-ui);
-  }
-  h2 {
-    margin: 0 0 12px;
-    font-size: var(--text-lg);
   }
   p {
     margin: 8px 0 14px;
@@ -417,23 +420,5 @@
   output {
     min-width: 4ch;
     text-align: end;
-  }
-  footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 18px;
-  }
-  button {
-    min-height: var(--control-height);
-    padding: 4px 12px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-  }
-  button:hover {
-    background: var(--hover);
   }
 </style>

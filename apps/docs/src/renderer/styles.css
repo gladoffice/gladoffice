@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
-/* the dialogs' shared form controls (shell.md, UI consistency), inlined: no extra request */
+/* the dialogs' shared form controls and frame (shell.md, UI consistency), inlined: no extra request */
 @import '@gladoffice/ui/form-controls.css';
+@import '@gladoffice/ui/dialog-frame.css';
 /* Per-app accent (word-blue family) + docs-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
@@ -46,13 +47,10 @@
   --docs-tstyle-row: #eef1f5;
   --docs-gap-cut: #b6c2d2;
   --docs-pv-canvas: #525659;
-  --docs-overlay: rgb(0 0 0 / 50%);
   --docs-page-shadow: 0 1px 3px rgb(0 0 0 / 28%), 0 4px 16px rgb(0 0 0 / 10%);
   --docs-gap-inset: inset 0 8px 8px -8px rgb(0 0 0 / 35%), inset 0 -3px 3px -3px rgb(0 0 0 / 18%);
   --docs-shadow-menu: 0 8px 24px rgb(0 0 0 / 18%);
   --docs-shadow-ctx: 0 8px 28px rgb(0 0 0 / 22%);
-  --docs-shadow-modal: 0 3px 30px rgb(0 0 0 / 8%);
-  --docs-shadow-modal-gs: 0 12px 40px rgb(0 0 0 / 16%);
   --docs-shadow-chip: 0 2px 8px rgb(0 0 0 / 12%);
   --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 18%);
 
@@ -190,13 +188,10 @@
   --docs-tstyle-row: #333;
   --docs-gap-cut: #56606c;
   --docs-pv-canvas: #1f1f1f;
-  --docs-overlay: rgb(0 0 0 / 55%);
   --docs-page-shadow: 0 1px 3px rgb(0 0 0 / 60%), 0 4px 16px rgb(0 0 0 / 40%);
   --docs-gap-inset: inset 0 8px 8px -8px rgb(0 0 0 / 65%), inset 0 -3px 3px -3px rgb(0 0 0 / 40%);
   --docs-shadow-menu: 0 8px 24px rgb(0 0 0 / 55%);
   --docs-shadow-ctx: 0 8px 28px rgb(0 0 0 / 60%);
-  --docs-shadow-modal: 0 20px 50px rgb(0 0 0 / 65%);
-  --docs-shadow-modal-gs: 0 20px 50px rgb(0 0 0 / 65%);
   --docs-shadow-chip: 0 2px 8px rgb(0 0 0 / 40%);
   --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 45%);
 }
@@ -242,13 +237,10 @@
     --docs-tstyle-row: #333;
     --docs-gap-cut: #56606c;
     --docs-pv-canvas: #1f1f1f;
-    --docs-overlay: rgb(0 0 0 / 55%);
     --docs-page-shadow: 0 1px 3px rgb(0 0 0 / 60%), 0 4px 16px rgb(0 0 0 / 40%);
     --docs-gap-inset: inset 0 8px 8px -8px rgb(0 0 0 / 65%), inset 0 -3px 3px -3px rgb(0 0 0 / 40%);
     --docs-shadow-menu: 0 8px 24px rgb(0 0 0 / 55%);
     --docs-shadow-ctx: 0 8px 28px rgb(0 0 0 / 60%);
-    --docs-shadow-modal: 0 20px 50px rgb(0 0 0 / 65%);
-    --docs-shadow-modal-gs: 0 20px 50px rgb(0 0 0 / 65%);
     --docs-shadow-chip: 0 2px 8px rgb(0 0 0 / 40%);
     --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 45%);
   }
@@ -6869,20 +6861,6 @@ body.docs-crop-active
   background: var(--word-blue-dark);
 }
 
-.btn-ghost {
-  border: none;
-  background: none;
-  color: var(--word-blue);
-  font-size: 13px;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 12px;
-}
-
-.btn-ghost:hover {
-  background: var(--hover);
-}
-
 .btn-sm {
   font-size: 12px;
   padding: 2px 10px;
@@ -7245,22 +7223,8 @@ body.docs-crop-active
 
 /* ================= modal ================= */
 
-.modal::backdrop {
-  background: var(--docs-overlay);
-  backdrop-filter: blur(4px);
-}
-
 .modal {
   width: 440px;
-  background: var(--surface);
-  border-radius: 16px;
-  padding: 22px 24px;
-  box-shadow: var(--docs-shadow-modal);
-}
-
-.modal h2 {
-  margin: 0 0 16px;
-  font-size: 17px;
 }
 
 .modal label {
@@ -7296,48 +7260,6 @@ body.docs-crop-active
   padding-inline-start: 6px;
   font-size: 13px;
   background-color: var(--surface);
-}
-
-/* Modal footer buttons: secondary = bg-subtle, primary = the kind colour (shell.md, UI
-   consistency) */
-.modal-actions button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border-default);
-  border-radius: 12px;
-  background: var(--color-bg-page);
-  color: var(--color-text-primary);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.modal-actions button:hover:not(:disabled) {
-  background: var(--color-bg-subtle);
-  color: var(--color-text-primary);
-}
-
-.modal-actions button:active:not(:disabled) {
-  filter: brightness(0.88);
-  transform: scale(0.98);
-}
-
-.modal-actions button.primary,
-.modal-actions .btn-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--surface);
-}
-
-.modal-actions button.primary:hover:not(:disabled),
-.modal-actions .btn-primary:hover:not(:disabled) {
-  border-color: var(--accent-dark);
-  background: var(--accent-dark);
-  color: var(--surface);
 }
 
 /* ---- keyboard shortcuts sheet ---- */
@@ -7416,26 +7338,7 @@ body.docs-crop-active
   color: var(--text-dim);
 }
 
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 18px;
-}
-
 /* ---- Form dialogs (password prompts + Protect Document) ---- */
-
-.modal.gs-form {
-  padding: 24px;
-  box-shadow: var(--docs-shadow-modal-gs);
-}
-
-.modal.gs-form h2 {
-  margin: 0 0 8px;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
 
 .gs-form .modal-desc {
   font-size: 13px;
@@ -7529,17 +7432,6 @@ body.docs-crop-active
   line-height: 1.6;
   color: var(--color-text-tertiary);
   margin: -8px 0 16px;
-}
-
-/* mockup g-actions spec: 36px buttons, 12px gap, 24px above the footer */
-.gs-form .modal-actions {
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.gs-form .modal-actions button {
-  height: 36px;
-  padding: 0 18px;
 }
 
 .modal select {

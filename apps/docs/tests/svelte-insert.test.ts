@@ -246,7 +246,7 @@ it('Docs Svelte Insert Equation previews inserts and re-edits inline and block e
   flushSync()
   input(target.querySelector<HTMLInputElement>('input:not([type])')!, 'a^2+b^2=c^2')
   expect(target.querySelector('math')).toBeTruthy()
-  target.querySelector<HTMLButtonElement>('.btn-primary')!.click()
+  target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click()
   await tick()
   expect(
     owner.state.doc.toJSON().content.some((n: { type: string }) => n.type === 'docProtected'),
@@ -561,7 +561,7 @@ it('Docs Svelte Insert Equation previews inserts and re-edits inline and block e
       target.querySelector<HTMLInputElement>('[type=checkbox]')!.click()
       await tick()
     }
-    target.querySelector<HTMLButtonElement>('.btn-primary')!.click()
+    target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click()
     await tick()
     await unmount(component)
     let pos = -1
@@ -578,7 +578,7 @@ it('Docs Svelte Insert Equation previews inserts and re-edits inline and block e
     flushSync()
     input(target.querySelector<HTMLInputElement>('input:not([type])')!, 'y^3')
     expect(target.querySelector('[type=checkbox]')).toBeNull()
-    target.querySelector<HTMLButtonElement>('.btn-primary')!.click()
+    target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click()
     await tick()
     const node = owner.state.doc.nodeAt(pos)!
     expect(inline ? node.attrs.latex : node.attrs.formulaDisplay.latex).toBe('y^3')

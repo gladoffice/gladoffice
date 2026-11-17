@@ -49,7 +49,7 @@
   }
 </script>
 
-<Dialog label={t('appAcTitle')} class="protect-dialog" {onClose}>
+<Dialog {lang} label={t('appAcTitle')} class="protect-dialog" {onClose}>
   <p class="modal-desc">{t('appAcIntro')}</p>
   {#each AUTOCORRECT_RULES as rule (rule)}
     <label class="protect-check"
@@ -75,10 +75,10 @@
       /><span class="ctl" aria-hidden="true"></span>{t(key)}</label
     >
   {/each}
-  <div class="modal-actions">
+  <div class="gladoffice-dialog-actions">
     <button type="button" onclick={restore}>{t('appAcRestore')}</button><button
       type="button"
-      class="btn-primary"
+      class="gladoffice-dialog-primary"
       onclick={onClose}>{t('appClose')}</button
     >
   </div>

@@ -79,8 +79,7 @@
   }
 </script>
 
-<Dialog label={heading} className="link-dialog" onClose={chrome.closeDialog}>
-  <header>{heading}</header>
+<Dialog label={heading} className="link-dialog" onClose={chrome.closeDialog} title={heading}>
   <div class="dialog-body">
     <label>
       {fieldLabel}
@@ -97,7 +96,7 @@
       />
     </label>
   </div>
-  <footer class="dialog-actions">
+  <footer class="gladoffice-dialog-actions">
     {#if dialog.kind === 'link' && link}
       <button
         onclick={() => {
@@ -107,6 +106,7 @@
       >
     {/if}
     <button onclick={chrome.closeDialog}>{t('appCancel')}</button>
-    <button class="primary" disabled={!valid} onclick={apply}>{t('appOk')}</button>
+    <button class="gladoffice-dialog-primary" disabled={!valid} onclick={apply}>{t('appOk')}</button
+    >
   </footer>
 </Dialog>

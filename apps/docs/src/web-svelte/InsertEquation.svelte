@@ -70,7 +70,7 @@
   }
 </script>
 
-<Dialog label={t('appInsertEquation')} class="equation-modal" {onClose} {returnFocus}>
+<Dialog {lang} label={t('appInsertEquation')} class="equation-modal" {onClose} {returnFocus}>
   <label
     >LaTeX<input
       bind:value={latex}
@@ -93,9 +93,9 @@
   {#if !original}<label class="equation-inline-toggle"
       ><input type="checkbox" bind:checked={inline} />{t('appInlineEquationToggle')}</label
     >{/if}
-  <div class="modal-actions">
-    <button class="btn-ghost" onclick={onClose}>{t('appCancel')}</button><button
-      class="btn-primary"
+  <div class="gladoffice-dialog-actions">
+    <button onclick={onClose}>{t('appCancel')}</button><button
+      class="gladoffice-dialog-primary"
       disabled={!canInsert}
       onclick={insert}>{t(original ? 'appUpdate' : 'appInsert')}</button
     >

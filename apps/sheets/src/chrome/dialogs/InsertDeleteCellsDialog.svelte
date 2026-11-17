@@ -49,8 +49,8 @@
       apply()
     }
   }}
+  {title}
 >
-  <header>{title}</header>
   <div class="dialog-body cells-dialog-body" role="radiogroup" aria-label={title}>
     {#each CELLS_CHOICES as option (option)}
       <label class="dialog-check">
@@ -65,8 +65,8 @@
       </label>
     {/each}
   </div>
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="primary-action" onclick={apply}>{t('dlgOk')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+    <button class="gladoffice-dialog-primary" onclick={apply}>{t('dlgOk')}</button>
   </div>
 </Dialog>

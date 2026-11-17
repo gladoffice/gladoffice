@@ -19,6 +19,7 @@ const labels = {
   unavailable: 'Image unavailable',
   apply: 'Apply',
   cancel: 'Cancel',
+  close: 'Close',
 };
 const source = { width: 4, height: 4, rgba: new Uint8Array(64).fill(255) };
 const mounted: ReturnType<typeof mount>[] = [];
@@ -187,11 +188,12 @@ describe('PDF native image tools', () => {
 
   it('image tool traps focus and restores its launcher on disposal', async () => {
     const view = await open('opacity');
-    const range = view.target.querySelector<HTMLInputElement>('input')!;
+    const close = view.target.querySelector<HTMLButtonElement>('[data-close]')!;
     const apply = view.target.querySelector<HTMLButtonElement>('[data-image-apply]')!;
+    // the first Tab stop is the title bar's close button
     apply.focus();
     key(apply, 'Tab');
-    expect(range).toHaveFocus();
+    expect(close).toHaveFocus();
     await unmount(view.component);
     mounted.splice(mounted.indexOf(view.component), 1);
     expect(view.returnFocus).toHaveFocus();

@@ -139,7 +139,7 @@
   }
 </script>
 
-<Dialog label={t('appPrintTitle')} class="print-dialog" {onClose}>
+<Dialog {lang} label={t('appPrintTitle')} class="print-dialog" {onClose}>
   <div class="print-dialog-body">
     <div class="print-preview-pane">
       {#if ready}
@@ -200,10 +200,10 @@
       </div>
     </div>
   </div>
-  <div class="modal-actions">
+  <div class="gladoffice-dialog-actions">
     <button onclick={onClose}>{t('appCancel')}</button>
     <button
-      class="primary"
+      class="gladoffice-dialog-primary"
       disabled={!ready || !selected?.length || printing}
       onclick={() => void doPrint()}>{printing ? t('appPrintProgress') : t('appPrintTitle')}</button
     >

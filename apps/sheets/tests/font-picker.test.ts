@@ -134,7 +134,7 @@ describe('Format Cells', () => {
     )!
     click(tab)
     click(await pickerRow('Pacifico'))
-    click(document.querySelector<HTMLElement>('.primary-action')!)
+    click(document.querySelector<HTMLElement>('.gladoffice-dialog-primary')!)
     await vi.waitFor(() => expect(loads.length).toBe(2), 15_000)
     expect(mounted.commands).toEqual([])
     for (const load of loads) load.done()

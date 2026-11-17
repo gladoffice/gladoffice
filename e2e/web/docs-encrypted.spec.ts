@@ -17,7 +17,7 @@ async function unlock(page: Page, password: string) {
   const dialog = frame.locator('.pwd-dialog')
   await expect(dialog).toBeVisible()
   await dialog.locator('input').fill(password)
-  await dialog.locator('.btn-primary').click()
+  await dialog.locator('.gladoffice-dialog-primary').click()
   return { frame, dialog }
 }
 

@@ -52,8 +52,7 @@
   }
 </script>
 
-<Dialog label={t('dlgGoalSeekTitle')} onClose={close}>
-  <header>{t('dlgGoalSeekTitle')}</header>
+<Dialog label={t('dlgGoalSeekTitle')} onClose={close} title={t('dlgGoalSeekTitle')}>
   <section class="dialog-body">
     <div class="dialog-grid">
       <label>
@@ -73,9 +72,13 @@
     {#if outcome}<p class="dialog-note">{outcome}</p>{/if}
     {#if error}<p class="dialog-note dialog-error" role="alert">{error}</p>{/if}
   </section>
-  <div class="dialog-actions">
-    <button class="secondary" disabled={busy} onclick={chrome.closeDialog}>{t('dlgClose')}</button>
-    <button class="primary-action" disabled={!valid || busy} onclick={() => void solve()}>
+  <div class="gladoffice-dialog-actions">
+    <button disabled={busy} onclick={chrome.closeDialog}>{t('dlgClose')}</button>
+    <button
+      class="gladoffice-dialog-primary"
+      disabled={!valid || busy}
+      onclick={() => void solve()}
+    >
       {busy ? t('dlgGoalSeekSolving') : t('dlgGoalSeekSolve')}
     </button>
   </div>

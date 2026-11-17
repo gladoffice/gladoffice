@@ -21,8 +21,7 @@
   }))
 </script>
 
-<Dialog label={t('dlgSubtotalTitle')} onClose={chrome.closeDialog}>
-  <header>{t('dlgSubtotalTitle')}</header>
+<Dialog label={t('dlgSubtotalTitle')} onClose={chrome.closeDialog} title={t('dlgSubtotalTitle')}>
   {#if fields.length === 0}
     <p class="dialog-note">{t('dlgSubtotalNoFields')}</p>
   {:else}
@@ -62,11 +61,11 @@
     </div>
   {/if}
   {#if error}<p class="dialog-note" role="alert">{error}</p>{/if}
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
     {#if fields.length > 0}
       <button
-        class="primary-action"
+        class="gladoffice-dialog-primary"
         onclick={() => {
           error = chrome.actions.createSubtotal({ groupCol, valueCol, agg })
           if (error === null) chrome.closeDialog()

@@ -15,21 +15,23 @@
   const needle = $derived(query.trim().toLowerCase())
   const rows = $derived(
     // AI commands stay hidden until a provider is configured (editors.md)
-    SHORTCUTS.filter((def) => aiAvailable || !def.ai).map((def) => ({
-      id: def.id,
-      group: def.group,
-      label: t(def.labelKey) + (def.labelSuffix ?? ''),
-      keys: shortcutKeys(def, undefined, lang),
-    })).filter(
-      (row) =>
-        !needle ||
-        row.label.toLowerCase().includes(needle) ||
-        row.keys.toLowerCase().includes(needle),
-    ),
+    SHORTCUTS.filter((def) => aiAvailable || !def.ai)
+      .map((def) => ({
+        id: def.id,
+        group: def.group,
+        label: t(def.labelKey) + (def.labelSuffix ?? ''),
+        keys: shortcutKeys(def, undefined, lang),
+      }))
+      .filter(
+        (row) =>
+          !needle ||
+          row.label.toLowerCase().includes(needle) ||
+          row.keys.toLowerCase().includes(needle),
+      ),
   )
 </script>
 
-<Dialog label={t('appScTitle')} class="modal-shortcuts" {onClose}>
+<Dialog {lang} label={t('appScTitle')} class="modal-shortcuts" {onClose}>
   <input
     type="search"
     class="sc-filter"
@@ -51,7 +53,9 @@
     {/each}
     {#if rows.length === 0}<p class="sc-empty">{t('appScNone')}</p>{/if}
   </div>
-  <div class="modal-actions">
-    <button type="button" class="btn-primary" onclick={onClose}>{t('appClose')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button type="button" class="gladoffice-dialog-primary" onclick={onClose}
+      >{t('appClose')}</button
+    >
   </div>
 </Dialog>

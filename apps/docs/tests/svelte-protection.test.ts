@@ -83,7 +83,7 @@ function protect(overrides: Partial<ComponentProps<typeof Protect>> = {}) {
   disposers.unshift(dispose)
   const fields = () => [...target.querySelectorAll<HTMLInputElement>('.pwd-wrap input')]
   const apply = async () => {
-    target.querySelector<HTMLButtonElement>('.btn-primary')!.click()
+    target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click()
     await tick()
     await tick()
   }
@@ -180,7 +180,7 @@ it('Docs Svelte protection validates confirmation and offers every restriction m
       removePersonalInfo: true,
     })
   }
-  const primary = ui.target.querySelector<HTMLButtonElement>('.btn-primary')!
+  const primary = ui.target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
   ui.props.canEdit = false
   await tick()
   expect(primary.disabled).toBe(true)
@@ -224,7 +224,7 @@ it.each(['cancel', 'dispose', 'permission'] as const)(
     await ui.apply()
     expect(cryptoOps.hash).toHaveBeenCalledOnce()
     if (reason === 'cancel')
-      ui.target.querySelector<HTMLButtonElement>('.modal-actions button')!.click()
+      ui.target.querySelector<HTMLButtonElement>('.gladoffice-dialog-actions button')!.click()
     if (reason === 'dispose') await ui.dispose()
     if (reason === 'permission') {
       ui.props.canEdit = false
@@ -284,7 +284,9 @@ it('Docs Svelte protection handles crypto failures and permits retry', async () 
   await ui.apply()
   expect(ui.props.onApply).not.toHaveBeenCalled()
   expect(ui.target.querySelector('[role="alert"]')?.textContent).toContain('Hash unavailable')
-  expect(ui.target.querySelector<HTMLButtonElement>('.btn-primary')!.disabled).toBe(false)
+  expect(ui.target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.disabled).toBe(
+    false,
+  )
   await ui.apply()
   expect(ui.props.onApply).toHaveBeenCalledWith({ writeProtection: creds })
 })
@@ -457,7 +459,9 @@ it('Docs Svelte protection awaits application and displays host failures without
   const ui = protect({ onApply })
   await ui.check(1)
   await ui.apply()
-  expect(ui.target.querySelector<HTMLButtonElement>('.btn-primary')!.disabled).toBe(true)
+  expect(ui.target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.disabled).toBe(
+    true,
+  )
   expect(ui.props.onCancel).not.toHaveBeenCalled()
   pending.reject(new Error('Host refused the password'))
   await tick()
@@ -465,7 +469,9 @@ it('Docs Svelte protection awaits application and displays host failures without
   expect(ui.target.querySelector('[role="alert"]')?.textContent).toContain(
     translate('en', 'appProtectFailed', { error: 'Host refused the password' }),
   )
-  expect(ui.target.querySelector<HTMLButtonElement>('.btn-primary')!.disabled).toBe(false)
+  expect(ui.target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.disabled).toBe(
+    false,
+  )
   await ui.apply()
   expect(onApply).toHaveBeenCalledTimes(2)
   expect(onApply).toHaveBeenLastCalledWith({ removePersonalInfo: true })

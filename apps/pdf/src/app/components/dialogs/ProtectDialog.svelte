@@ -81,7 +81,7 @@
       </div>
     </div>
   </div>
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!ready} onclick={submit} testId="protect-submit">
       {t('dialogs.protect.submit')}

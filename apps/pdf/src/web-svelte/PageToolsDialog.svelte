@@ -64,11 +64,13 @@
       ),
     ];
   }
+  // the first focus goes to the form, not to the title bar's close button
+  const firstField = () => controls().find((item) => !item.matches('[data-close]'));
   onMount(() => {
     const previous = document.activeElement;
     void tick().then(() => {
       if (alive && document.activeElement === previous)
-        controls()[0]?.focus({ preventScroll: true });
+        firstField()?.focus({ preventScroll: true });
     });
     return () => {
       alive = false;
@@ -149,10 +151,19 @@
     tabindex="-1"
     dir={htmlDir(lang)}
     data-testid="page-tools-dialog"
-    class="page-tools-dialog"
+    class="page-tools-dialog gladoffice-dialog"
     onkeydown={keydown}
   >
-    <h2 id={`${id}-title`}>{title}</h2>
+    <div class="gladoffice-dialog-header">
+      <h2 id={`${id}-title`} class="gladoffice-dialog-title">{title}</h2>
+      <button
+        type="button"
+        class="gladoffice-dialog-close"
+        data-close
+        aria-label={t('common.close')}
+        onclick={cancel}
+      ></button>
+    </div>
     <p id={`${id}-hint`}>
       {t(
         mode === 'size'
@@ -247,11 +258,11 @@
         <p class="forms-hint">{t('pageTools.formsHint')}</p>
       {/if}
       {#if error}<p class="error" role="alert">{error}</p>{/if}
-      <div class="actions">
+      <div class="gladoffice-dialog-actions">
         <button type="button" onclick={cancel}>{t('common.cancel')}</button>
         <button
           type="submit"
-          class="primary"
+          class="gladoffice-dialog-primary"
           disabled={!allowed || !valid || pending}
           data-testid="page-tools-submit"
           >{t(mode === 'size' ? 'common.apply' : 'pageTools.openResult')}</button
@@ -268,26 +279,16 @@
     z-index: 50;
     display: grid;
     place-items: center;
-    padding: 12px;
+    padding: 16px;
     background: var(--color-bg-overlay);
   }
+  /* the card is the shared dialog frame (dialog-frame.css) */
   .page-tools-dialog {
-    box-sizing: border-box;
     inline-size: min(420px, 100%);
     min-inline-size: 0;
-    max-block-size: calc(100dvh - 24px);
+    max-block-size: calc(100dvh - 32px);
     overflow: auto;
-    padding: 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-modal-strong);
-    font: var(--text-md)/1.5 var(--font-ui);
-  }
-  h2 {
-    margin: 0 0 8px;
-    font-size: var(--text-lg);
+    line-height: 1.5;
   }
   p {
     margin: 0 0 12px;
@@ -308,8 +309,7 @@
     overflow-wrap: anywhere;
   }
   select,
-  input,
-  button {
+  input {
     box-sizing: border-box;
     min-inline-size: 0;
     max-inline-size: 100%;
@@ -360,32 +360,5 @@
   }
   .error {
     color: var(--danger);
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-block-start: 16px;
-  }
-  button {
-    padding: 5px 12px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    overflow-wrap: anywhere;
-    cursor: pointer;
-  }
-  button:hover {
-    background: var(--hover);
-  }
-  button.primary {
-    border-color: var(--accent);
-    color: var(--surface);
-    background: var(--accent);
-  }
-  button.primary:hover {
-    border-color: var(--accent-dark);
-    background: var(--accent-dark);
   }
 </style>

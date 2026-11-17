@@ -26,7 +26,7 @@ it('Docs Paste Special rejects confirmation after the editor becomes read-only',
     expect(document.activeElement).toBe(target.querySelector('input:checked'))
     editor.setEditable(false)
     await tick()
-    target.querySelector<HTMLButtonElement>('.primary')!.click()
+    target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click()
     expect(editor.getText()).toBe('Original')
     expect(onClose).not.toHaveBeenCalled()
   } finally {
@@ -61,7 +61,9 @@ it.each(['denied', 'pending'] as const)(
     const component = mount(PasteSpecial, { target, props: { editor, onClose, lang: 'en' } })
     try {
       await vi.waitFor(() => expect(target.querySelector('textarea')).not.toBeNull())
-      expect(target.querySelector<HTMLButtonElement>('.primary')!.disabled).toBe(true)
+      expect(target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.disabled).toBe(
+        true,
+      )
       const data = new DataTransfer()
       data.setData('text/plain', 'Keyboard replacement')
       Object.defineProperty(data, 'files', { value: [] })
@@ -77,7 +79,7 @@ it.each(['denied', 'pending'] as const)(
         await tick()
       }
       expect(editor.getText()).toBe('Original')
-      target.querySelector<HTMLButtonElement>('.primary')!.click()
+      target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click()
       expect(editor.getText()).toBe('Keyboard replacement')
       expect(onClose).toHaveBeenCalledOnce()
       editor.commands.undo()
