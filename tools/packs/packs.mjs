@@ -4,7 +4,7 @@
  * Template pictures and hosted fonts outside git (docs/spec/architecture.md, Large
  * files outside git). Run from anywhere; paths are relative to the repository root.
  *
- *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>] [--only <g>]
+ *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>] [--only <g>] [--copy]
  *       Fetches the files packs.json pins that are not on disk: the template
  *       pictures, the hosted fonts and the model library's files (only the named
  *       groups with --group: img, fonts, models, svg-library; --only names one). A pack of an optional group
@@ -16,6 +16,11 @@
  *       cache (userCacheDir: GLADOFFICE_PACKS_CACHE, or e.g. ~/.cache/gladoffice/packs),
  *       so other clones and worktrees reuse them; delete it freely. --cache keeps them
  *       in <dir> instead and drops packs no longer needed (CI caches that folder).
+ *       In the machine's cache each pack is also extracted once, read-only, into
+ *       <cache>/extracted/<pack>/, and the fetched files are hard links to it (copies
+ *       where linking fails, e.g. another volume), so worktrees share their bytes and
+ *       cost no disk. The linked files must never be edited in place; --replace swaps a
+ *       file for a fresh link. --copy (and --cache) copy instead of linking.
  *   node tools/packs/packs.mjs status
  *       Lists files not in packs.json, changed since packed, or not fetched.
  *   node tools/packs/packs.mjs hint
@@ -81,6 +86,7 @@ if (command === 'fetch') {
       cacheDir: cache ? resolve(cache) : userCacheDir(),
       keep: true,
       tidy: Boolean(cache),
+      share: !cache && !flag('--copy'),
       token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN,
       replace: flag('--replace'),
       log: (line) => console.log(line),
@@ -188,6 +194,6 @@ if (command === 'fetch') {
   }
 } else {
   fail(
-    'Usage: packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>] [--only <g>] | status | hint | pack | prune <path>... | upload [--run]',
+    'Usage: packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>] [--only <g>] [--copy] | status | hint | pack | prune <path>... | upload [--run]',
   )
 }
