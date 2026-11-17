@@ -535,6 +535,16 @@ describe('conversion matrix (gladoffice convert)', () => {
     expect(await refused(fx('matrix.docx'), 'odt')).toContain('detail.supported')
   })
 
+  it('the CLI offers no design PDF of its own', async () => {
+    // editors/design.md, PDF and print page size: the app's export is the one page-size rule
+    expect(ROUTES.glad).not.toContain('pdf')
+    expect(ROUTES.pptx ?? []).not.toContain('pdf')
+    const r = await run(['convert', fx('matrix.glad'), '--to', 'pdf', '--json'], { cwd: dir })
+    expect(r.code).toBe(1)
+    expect(r.json().error).toBe('unsupported')
+    expect(r.json().suggestion).toMatch(/GladOffice app|#\/convert\?to=pdf/)
+  })
+
   it("an app-only dialog export points to the app's Batch convert", async () => {
     // conversions.md 10.7: drawn pages and video are app-only
     for (const [source, to] of [

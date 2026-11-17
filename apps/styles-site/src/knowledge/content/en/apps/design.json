@@ -149,12 +149,12 @@
     {
       "h2": "Saving and exporting",
       "paragraphs": [
-        "Each page becomes one PDF page, sized at 144 pixels to the inch. Text is real, selectable text in its own font when the font can be embedded; otherwise it is part of the page image, and the notice names the font. Links stay clickable.",
+        "Each page becomes one PDF page, sized at 96 pixels to the inch, so an A4 or US Letter design is a real A4 or Letter page. Text is real, selectable text in its own font when the font can be embedded; otherwise it is part of the page image, and the notice names the font. Links stay clickable.",
         "HTML and SVG exports embed the font files they need."
       ],
       "src": [
         "packages/artboard/src/export/pdf.ts exportPdf, PX_TO_PT",
-        "docs/spec/editors.md › Design › Acceptance (sizes every PDF page at 144 px to the inch)",
+        "docs/spec/editors/design.md › PDF and print page size",
         "docs/spec/editors.md › Design › Fonts",
         "docs/spec/fonts.md › Exports"
       ]

@@ -29,7 +29,9 @@ Classes used in the tables:
      use (A/data/presets.ts:15).
    - A 4:3 deck (9144000 × 6858000) becomes 1440 × 1080, not the 1024 × 768 preset.
    - **1 pt = 2 px exactly** (12700 / 6350); the probe read a 44 pt title as 88 px.
-   - Export multiplies by 6350. A deck whose `cx` is not a multiple of 6350 (fixture 01:
+   - Export multiplies by 6350. A document of another kind (design, website, app, video)
+     is CSS px, 96 to the inch: it is scaled whole by 1.5 before the writer, so its px are
+     9525 EMU (editors/design.md, PDF and print page size). A deck whose `cx` is not a multiple of 6350 (fixture 01:
      12191695 EMU → 1919.95 px) changes by less than 1 px on a round trip. We accept that.
 2. **Geometry comes from the render tree, content comes from the engine model.**
    - Import calls `buildRenderSlide(slide, deck.size, { fitWidthPx: cx / 6350 })`

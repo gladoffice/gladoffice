@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Cada página no próprio tamanho e altura, a 144 pixels por polegada. Uma publicação de 1080 × 1080 vira uma página quadrada de 7.5 polegadas."
+      "text": "Cada página no próprio tamanho e altura, a 96 pixels por polegada, para que um design A4 ou US Letter seja impresso no tamanho real do papel. Uma publicação de 1080 × 1080 vira uma página quadrada de 11.25 polegadas."
     },
     {
       "text": "Texto real, selecionável e pesquisável na própria fonte, com um subconjunto incorporado ao arquivo."

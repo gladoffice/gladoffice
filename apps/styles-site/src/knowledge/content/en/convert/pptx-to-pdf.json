@@ -43,7 +43,7 @@
     {
       "text": "One PDF page per slide, in the deck's order and shape. A 16:9 slide becomes a 13.33 × 7.5 inch page, as in PowerPoint.",
       "src": [
-        "packages/artboard/src/export/pdf.ts PX_TO_PT (144 px to the inch)",
+        "packages/artboard/src/utils/pages.ts pxPerInch (a deck: 144 px to the inch)",
         "docs/spec/pptx-mapping.md › Decisions (6350 EMU per px)"
       ]
     },

@@ -18,7 +18,7 @@ on pages of the design's own size, with panels, rules and pictures where they we
 Going through the PDF export (`exportPdf` → `packages/pdf2docx`) loses too much: the PDF
 page is one picture of everything but the text, so every coloured panel and rule becomes
 part of one full-page background image the text drifts off when Word reflows it; fonts
-arrive as subset names; the PDF's 144 px to the inch makes a Letter page 5.67 × 7.33 in.
+arrive as subset names.
 
 ## Pipeline
 

@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Elke pagina op haar eigen grootte en hoogte, met 144 pixels per inch. Een bericht van 1080 × 1080 wordt een vierkante pagina van 7.5 inch."
+      "text": "Elke pagina op haar eigen grootte en hoogte, met 96 pixels per inch, zodat een ontwerp in A4 of US Letter op het werkelijke papierformaat wordt afgedrukt. Een bericht van 1080 × 1080 wordt een vierkante pagina van 11.25 inch."
     },
     {
       "text": "Tekst als echte, selecteerbare en doorzoekbare tekst in het eigen lettertype, waarvan de gebruikte tekens in het bestand worden opgenomen."
