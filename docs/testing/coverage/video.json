@@ -1376,11 +1376,11 @@
       "id": "size-chooser.choose",
       "status": "covered",
       "tests": [
-        "packages/artboard/src/components/video/SizeChooser.test.ts › choosing 9:16 makes the video vertical in one undo step"
+        "packages/artboard/src/components/canvas/SizeChooser.test.ts › choosing 9:16 makes the video vertical in one undo step"
       ],
       "label": "Video size (16:9, 9:16, 1:1)",
       "surface": "dialog",
-      "defined": "packages/artboard/src/components/video/SizeChooser.svelte",
+      "defined": "packages/artboard/src/components/canvas/SizeChooser.svelte",
       "manual": true
     },
     {

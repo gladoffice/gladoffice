@@ -68,7 +68,7 @@
     {
       "id": "motion-sounds",
       "files": [
-        "packages/artboard/src/sound/sounds.ts"
+        "packages/artboard/src/sound/labels.ts"
       ],
       "pattern": "^\\s*'?([\\w-]+)'?: '[^'|]+\\|sound'",
       "flags": "m",
