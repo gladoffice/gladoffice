@@ -163,7 +163,10 @@ async function cutLora(page: Page) {
   net.slow = [{ test: loraFile, rate: 2_000 }]
   const frame = await loraDesign(page, 'Retry.glad')
   await expect.poll(() => net.sendingNow(loraFile, 1_000), { timeout: 60_000 }).toBe(true)
-  net.goDown(fontSite ? [fontSite] : undefined)
+  // only the fonts fail, as when the font site is unreachable: the editor's own code (the
+  // Export dialog loads when first shown) stays available, also when a local build serves
+  // the fonts from the main origin
+  net.goDownFiles(fontFile)
   await expect
     .poll(() =>
       frame.locator('body').evaluate(async () => {

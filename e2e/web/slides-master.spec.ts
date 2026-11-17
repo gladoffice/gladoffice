@@ -1,9 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide Master view in Slides (docs/spec/editors.md, Slide Master view).
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
 const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
+
+/**
+ * The thumbnail's markup once it is drawn whole: thumbnails draw a few elements per idle
+ * period and stay `visibility: hidden` until whole (PageThumbnail.svelte), and a thumbnail
+ * the rail mounts again starts over.
+ */
+async function drawnThumb(thumb: Locator): Promise<string> {
+  await expect
+    .poll(() =>
+      thumb.evaluate((el) => {
+        const page = el.querySelector<HTMLElement>('[data-artboard-page]')
+        return !!page && page.parentElement!.style.visibility !== 'hidden'
+      }),
+    )
+    .toBe(true)
+  return thumb.innerHTML()
+}
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -54,8 +71,7 @@ test("slide master view of a template deck shows the template's own design", asy
   if (await apply.isVisible().catch(() => false)) await apply.click()
   await expect(thumbs).toHaveCount(7, { timeout: 15_000 })
   // thumbnails draw lazily: compare the drawn one, not its placeholder
-  await expect(thumbs.nth(0).locator('[data-artboard-page]')).toHaveCount(1)
-  const first = await thumbs.nth(0).innerHTML()
+  const first = await drawnThumb(thumbs.nth(0))
 
   await frame.locator('[data-slide-master-toggle]').click()
   await expect(frame.locator('[data-master-view]')).toBeVisible()
@@ -79,5 +95,6 @@ test("slide master view of a template deck shows the template's own design", asy
   await frame.locator('[data-close-master-view]').click()
   await expect(frame.locator('[data-master-view]')).toHaveCount(0)
   await expect(thumbs).toHaveCount(7)
-  expect(await thumbs.nth(0).innerHTML()).toBe(first)
+  // the rail mounts the slides' thumbnails again: compare once the first is drawn again
+  expect(await drawnThumb(thumbs.nth(0))).toBe(first)
 })
