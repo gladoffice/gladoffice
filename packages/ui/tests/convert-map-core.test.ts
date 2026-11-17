@@ -7,7 +7,7 @@ import { mountConvertMap } from '../src/convert-map-core.js'
 const TO: Record<string, string[]> = { docx: ['pdf', 'odt'], pdf: ['docx'], odt: ['docx'] }
 
 /** two boxes: docx and odt together, pdf on its own; each chip has a 40 × 20 box */
-function setup(narrow = false) {
+function setup(narrow = false, minLength?: number) {
   document.body.innerHTML = `<div class="cmap"><svg class="cmap-arrows"></svg>
     <div class="cmap-box"><h3>Documents</h3><ul>
       <li class="cmap-node" data-ext="docx"><button data-ext="docx" aria-pressed="false">.docx</button></li>
@@ -29,6 +29,7 @@ function setup(narrow = false) {
     targets: (ext) => TO[ext] ?? [],
     narrow: { matches: narrow } as MediaQueryList,
     twoWay: (from, to) => (TO[to] ?? []).includes(from),
+    ...(minLength !== undefined && { minLength }),
     onChoose: (ext, quiet) => events.push(`choose ${ext} ${quiet}`),
     onClear: (quiet) => events.push(`clear ${quiet}`),
   })
@@ -80,6 +81,19 @@ describe('convert map core', () => {
     expect(map.querySelectorAll('path.a')).toHaveLength(0)
     expect(pdf.classList.contains('is-to')).toBe(true)
     api.destroy()
+  })
+
+  it('a target too close for a readable arrow gets no arrow', () => {
+    // docx's centre is at x 120, pdf's at 320: 200 px apart, edges 168 px apart with two heads
+    const near = setup(false, 160)
+    near.click('docx')
+    expect(near.map.querySelectorAll('path.a')).toHaveLength(1)
+    near.api.destroy()
+    const far = setup(false, 180)
+    far.click('docx')
+    expect(far.map.querySelectorAll('path.a')).toHaveLength(0)
+    expect(far.map.querySelector('[data-ext="pdf"]')!.classList.contains('is-to')).toBe(true)
+    far.api.destroy()
   })
 
   it('a narrow screen draws no arrows', () => {

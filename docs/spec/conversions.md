@@ -899,7 +899,9 @@ The Batch convert page shows what converts to what with the Knowledge site's con
   spellings: `canonical`, `categoryOf`, `ALIASES`) and the map's boxes (`mapGroups(pairs)`:
   every format a pair starts or ends at, once, in its category's box, in category order) are
   `@gladoffice/platform/format-categories`; the Knowledge site's icon module and model import
-  them. Choosing a format (the chosen chip `is-src`, its targets `is-to`, `aria-pressed`,
+  them. In Taiwan Chinese the Presentations category takes the word for the document, not the
+  one for a single slide (i18n.md glossary): `convertMapCat_presentation` is in
+  `tools/zh-tw.mjs` `PRESENTATION_KEYS`. Choosing a format (the chosen chip `is-src`, its targets `is-to`, `aria-pressed`,
   `data-sel` on the map, the arrows from it to each target in another box, none on a narrow
   screen, choosing again clears) is `@gladoffice/ui/convert-map-core` (`mountConvertMap`),
   plain JavaScript with no imports: the Knowledge site's one map script is that file with its
@@ -919,7 +921,11 @@ The Batch convert page shows what converts to what with the Knowledge site's con
 - **Choosing.** A chip that converts to something is a button (`aria-pressed`). Choosing it
   (click, Enter or Space; Tab moves between chips) highlights its targets, dims the rest and
   draws an arrow to each target in another box, two-way where that target converts back to
-  it. A polite live line says "DOCX converts to: PDF, ODT, …" (`convertMapTargets`). A
+  it (owner, 2026-11-17): a target in the same box, or one less than 48 px away edge to edge
+  (`minLength` of the core; a shorter arrow is only its head), gets its highlight border
+  alone and no arrow. When a target sits in the closed "More categories", choosing opens it
+  so every target shows, and a reset (choosing again, Escape, a click on empty space) closes
+  it again; "More categories" opened by hand stays open. A polite live line says "DOCX converts to: PDF, ODT, …" (`convertMapTargets`). A
   format with no target of its own is a disabled button, enabled while it is a highlighted
   target. Choosing it again, Escape or a click on the map's empty space clears the choice.
 - **Tied to the converter.** Once files are listed, the map shows only their formats and
@@ -941,18 +947,23 @@ Acceptance:
 - Unit (`packages/ui/tests/convert-map-core.test.ts`): `choosing a format marks it and its
   targets and choosing it again clears`, `an arrow goes to each target in another box and a
   two-way target gets a head at both ends`, `a target that is not visible gets no arrow` (one
-  in the closed "More categories"), `a narrow screen draws no arrows`, `a click the host picks
+  in the closed "More categories"), `a target too close for a readable arrow gets no arrow`,
+  `a narrow screen draws no arrows`, `a click the host picks
   does not choose`.
 - Unit (`apps/web/tests/convert-map-data.test.ts`): `the map's pairs are the table's real
   targets with other spellings merged`, `listed files limit the map to their formats and
   targets`.
 - Component (`apps/web/tests/components/convert-page.test.ts`): `the formats map is
   collapsed and loads only when opened`, `clicking a highlighted target sets the converter's
-  target in either mode`.
+  target in either mode`, `choosing a format opens the folded categories that hold its
+  targets until reset`.
 - Unit (`apps/styles-site/tests/knowledge.test.ts`): the existing map tests, and `the map
   script is the shared core followed by the Knowledge part`.
+- Unit (`tools/tests/zh-tw.test.mjs`): `a presentation and a slide get Taiwan's two words`
+  checks `convertMapCat_presentation` takes the glossary's word for a presentation.
 - E2E (`e2e/web/batch-convert-map.spec.ts`, Chromium): `the formats map expands and a format
-  lights its targets`, `a target click sets the converter's target`, `the map shows only the
+  lights its targets`, `choosing a format opens More categories for its targets and reset
+  folds it again`, `a target click sets the converter's target`, `the map shows only the
   added files' formats`, `on a phone the map lists the targets instead of arrows`; the
   Knowledge site's map E2E (`e2e/styles-site/knowledge.spec.ts`) passes unchanged.
 

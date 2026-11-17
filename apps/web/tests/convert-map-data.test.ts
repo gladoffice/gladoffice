@@ -24,8 +24,12 @@ describe('convert map data', () => {
     expect(new Set(keys).size).toBe(keys.length)
   })
 
-  it("listed files limit the map to their formats and targets", () => {
-    const pairs = listedPairs([listFile(file('a.docx')), listFile(file('b.JPEG')), listFile(file('c.bin'))])
+  it('listed files limit the map to their formats and targets', () => {
+    const pairs = listedPairs([
+      listFile(file('a.docx')),
+      listFile(file('b.JPEG')),
+      listFile(file('c.bin')),
+    ])
     expect([...new Set(pairs.map((p) => p.from))].sort()).toEqual(['docx', 'jpg'])
     expect(pairs.filter((p) => p.from === 'docx').map((p) => p.to)).toContain('pdf')
     expect(pairs.filter((p) => p.from === 'jpg').map((p) => p.to)).toContain('png')

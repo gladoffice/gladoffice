@@ -4,7 +4,11 @@
 import { expect, test } from '@playwright/test'
 
 /** a few bytes are enough: the page lists files by their extension */
-const file = (name: string) => ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from('x') })
+const file = (name: string) => ({
+  name,
+  mimeType: 'application/octet-stream',
+  buffer: Buffer.from('x'),
+})
 
 async function openMap(page: import('@playwright/test').Page) {
   const details = page.locator('[data-convert-map]')
@@ -25,7 +29,9 @@ test('the formats map expands and a format lights its targets', async ({ page })
   await expect(chip(map, 'docx')).toHaveAttribute('aria-pressed', 'true')
   await expect(map.locator('.cmap-node[data-ext="pdf"]')).toHaveClass(/is-to/)
   await expect(map.locator('.cmap-node[data-ext="xlsx"]')).not.toHaveClass(/is-to/)
-  await expect(page.locator('[data-convert-map] [role="status"]')).toContainText('DOCX converts to: ')
+  await expect(page.locator('[data-convert-map] [role="status"]')).toContainText(
+    'DOCX converts to: ',
+  )
   // one arrow to each lit target in another box, drawn (the More boxes are folded)
   const arrows = map.locator('.cmap-arrows path.a')
   expect(await arrows.count()).toBeGreaterThan(0)
@@ -40,6 +46,26 @@ test('the formats map expands and a format lights its targets', async ({ page })
   await expect(chip(map, 'png')).toHaveAttribute('aria-pressed', 'true')
   await map.locator('.cmap-box h3').first().click()
   await expect(map.locator('.is-src')).toHaveCount(0)
+})
+
+test('choosing a format opens More categories for its targets and reset folds it again', async ({
+  page,
+}) => {
+  await page.goto('/#/convert')
+  const map = await openMap(page)
+  const more = map.locator('[data-convert-map-more]')
+  await chip(map, 'docx').click()
+  await expect(more).toHaveAttribute('open')
+  await expect(chip(map, 'epub')).toBeVisible()
+  await expect(map.locator('.cmap-node[data-ext="epub"]')).toHaveClass(/is-to/)
+  // every arrow is at least 48 px long, edge to edge, and a same-box target has none
+  const lengths = await map
+    .locator('.cmap-arrows path.a')
+    .evaluateAll((paths) => paths.map((p) => (p as SVGPathElement).getTotalLength()))
+  expect(lengths.length).toBeGreaterThan(0)
+  for (const length of lengths) expect(length).toBeGreaterThanOrEqual(48)
+  await page.keyboard.press('Escape')
+  await expect(more).not.toHaveAttribute('open')
 })
 
 test("a target click sets the converter's target", async ({ page }) => {

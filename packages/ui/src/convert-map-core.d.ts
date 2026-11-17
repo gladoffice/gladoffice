@@ -11,6 +11,8 @@ export interface ConvertMapOptions {
   twoWay?: (from: string, to: string) => boolean
   /** the arrows take the chosen box heading's colour (default true) */
   tint?: boolean
+  /** no arrow to a target nearer than this, in CSS pixels from edge to edge (default 0) */
+  minLength?: number
   /** a click on a format's button; true when the host handled it */
   pick?: (ext: string) => boolean
   onChoose?: (ext: string, quiet: boolean) => void

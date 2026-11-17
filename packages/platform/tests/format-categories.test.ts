@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import {
-  canonical,
-  categoryOf,
-  FORMAT_CATEGORIES,
-  mapGroups,
-} from '../src/format-categories'
+import { canonical, categoryOf, FORMAT_CATEGORIES, mapGroups } from '../src/format-categories'
 
 describe('format categories (conversions.md 10.8)', () => {
-  it('categoryOf maps other spellings to their format\'s category', () => {
+  it("categoryOf maps other spellings to their format's category", () => {
     expect(canonical('.JPEG')).toBe('jpg')
     expect(canonical('tif')).toBe('tiff')
     expect(categoryOf('jpeg')).toBe('picture')

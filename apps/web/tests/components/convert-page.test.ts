@@ -357,3 +357,26 @@ it("clicking a highlighted target sets the converter's target in either mode", a
   expect(target.querySelector<HTMLSelectElement>('[data-convert-all-target]')!.value).toBe('webp')
   vi.unstubAllGlobals()
 })
+
+it('choosing a format opens the folded categories that hold its targets until reset', async () => {
+  const target = show()
+  const map = await openMap(target)
+  const more = map.querySelector<HTMLDetailsElement>('[data-convert-map-more]')!
+  // DOCX converts to EPUB, an e-book behind More categories
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  expect(more.open).toBe(true)
+  expect(map.querySelector('.cmap-node[data-ext="epub"]')!.classList.contains('is-to')).toBe(true)
+  fireEvent.keyDown(window, { key: 'Escape' })
+  flushSync()
+  expect(more.open).toBe(false)
+  // opened by hand, it stays open after a reset
+  more.open = true
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  fireEvent.click(map.querySelector('.cmap-box h3')!)
+  flushSync()
+  expect(map.querySelectorAll('.is-src')).toHaveLength(0)
+  expect(more.open).toBe(true)
+  vi.unstubAllGlobals()
+})

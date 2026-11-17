@@ -36,6 +36,11 @@
   let chosen = $state<string | null>(null)
   let live = $state('')
   let mapEl = $state<HTMLElement>()
+  let moreEl = $state<HTMLDetailsElement>()
+  /** "More categories" was opened to show a choice's targets, and closes again on reset */
+  let openedForChoice = false
+  /** no arrow shorter than this, edge to edge (conversions.md 10.8): the highlight says it */
+  const MIN_ARROW = 48
   let core: ConvertMap | undefined
   const lit = $derived(new Set(chosen ? targetsOf(chosen) : []))
 
@@ -59,6 +64,7 @@
       map,
       narrow: matchMedia('(max-width: 600px)'),
       tint: false,
+      minLength: MIN_ARROW,
       targets: (ext) => targetsOf(ext),
       twoWay: (from, to) => pairs.some((p) => p.from === to && p.to === from),
       // a highlighted target sets the converter instead of being chosen
@@ -69,11 +75,23 @@
       },
       onChoose: (ext) => {
         chosen = ext
-        live = t('convertMapTargets', { format: upper(ext), list: targetsOf(ext).map(upper).join(', ') })
+        // every target visible: open "More categories" when one is folded in it (before the
+        // core draws its arrows)
+        const folded = new Set(more.flatMap((g) => g.formats.map((f) => f.ext)))
+        if (moreEl && !moreEl.open && targetsOf(ext).some((to) => folded.has(to))) {
+          moreEl.open = true
+          openedForChoice = true
+        }
+        live = t('convertMapTargets', {
+          format: upper(ext),
+          list: targetsOf(ext).map(upper).join(', '),
+        })
       },
       onClear: () => {
         chosen = null
         live = ''
+        if (openedForChoice && moreEl) moreEl.open = false
+        openedForChoice = false
       },
     })
     core = mounted
@@ -140,7 +158,12 @@
       {@render box(group)}
     {/each}
     {#if more.length}
-      <details class="cmap-more" data-convert-map-more ontoggle={() => core?.draw()}>
+      <details
+        class="cmap-more"
+        data-convert-map-more
+        bind:this={moreEl}
+        ontoggle={() => core?.draw()}
+      >
         <summary>{t('convertMapMore')}</summary>
         <div class="cmap-more-boxes">
           {#each more as group (group.category)}
@@ -206,8 +229,12 @@
     border: 1px dashed var(--border-strong);
     border-radius: var(--radius-lg);
   }
+  /* the page's background behind a heading, so an arrow never crosses its label */
   h3 {
+    width: fit-content;
     margin: 0 0 6px;
+    padding-inline: 2px;
+    background: var(--gladoffice-home);
     color: var(--text-secondary);
     font-size: 12px;
     font-weight: 600;

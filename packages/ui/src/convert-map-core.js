@@ -7,8 +7,9 @@
 // The map is a `.cmap` element holding an `svg.cmap-arrows` (with a `#cmap-head` marker) and
 // one `.cmap-node[data-ext]` per format inside a `.cmap-box`, the format's button inside it.
 // Choosing a format marks it `is-src` (its button `aria-pressed`), its targets `is-to` and the
-// map `data-sel`, and draws an arrow to each target in another box; on a narrow screen it draws
-// none. The host adds the rest (links, lists, the live line, Escape) through the callbacks.
+// map `data-sel`, and draws an arrow to each target in another box that is at least `minLength`
+// away (edge to edge); on a narrow screen it draws none. The host adds the rest (links, lists,
+// the live line, Escape) through the callbacks.
 
 /**
  * @param {{
@@ -17,6 +18,7 @@
  *   narrow: MediaQueryList,
  *   twoWay?: (from: string, to: string) => boolean,
  *   tint?: boolean,
+ *   minLength?: number,
  *   pick?: (ext: string) => boolean,
  *   onChoose?: (ext: string, quiet: boolean) => void,
  *   onClear?: (quiet: boolean) => void,
@@ -55,10 +57,12 @@ export function mountConvertMap(o) {
       const len = Math.hypot(dx, dy) || 1
       // stop at the target's edge
       const cut = Math.min(r.width, r.height) / 2 + 6
-      const x2 = cx - (dx / len) * cut
-      const y2 = cy - (dy / len) * cut
       const both = !!o.twoWay?.(chosen, to)
       const lead = Math.min(src.width, src.height) / 2 + (both ? 6 : 2)
+      // too close for a readable arrow: the target's highlight says it alone
+      if (len - lead - cut < (o.minLength ?? 0)) continue
+      const x2 = cx - (dx / len) * cut
+      const y2 = cy - (dy / len) * cut
       const x0 = x1 + (dx / len) * lead
       const y0 = y1 + (dy / len) * lead
       // short arrows run straight; long ones bend so arrows to one row do not overlap
