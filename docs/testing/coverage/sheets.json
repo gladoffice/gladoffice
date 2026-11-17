@@ -777,11 +777,12 @@
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
       "tests": [
-        "apps/sheets/tests/chrome-labels.test.ts",
-        "apps/sheets/tests/zoom-range.test.ts › clamps to Excel's 10-400 and rounds to whole percents"
+        "apps/sheets/tests/zoom-controls.test.ts › OK with a preset runs zoom:<percent> and closes",
+        "apps/sheets/tests/zoom-controls.test.ts › OK with a custom percent runs it; one out of range shows the error",
+        "apps/sheets/tests/zoom-controls.test.ts › zoom:<percent> asks Univer for that zoom, clamped to 10-400 %",
+        "apps/sheets/tests/zoom-controls.test.ts › Cancel closes without running anything"
       ],
-      "status": "partial",
-      "note": "zoom:<percent> needs the rendered grid (sheets-ui SetZoomRatioOperation); the Zoom dialog radios/OK and the ribbon zoom menu options (MenuSelect) have no data-command yet. The narrow E2E now asserts the Zoom dialog opens (data-command=dialog.zoom)."
+      "status": "covered"
     },
     {
       "id": "editor-op.add_chart",
@@ -2649,10 +2650,11 @@
       "surface": "toolbar",
       "defined": "apps/sheets/src/chrome/Chrome.svelte",
       "tests": [
-        "e2e/web/quick-access.spec.ts › quick access sits right after File, undoes an edit and enables Save"
+        "e2e/web/quick-access.spec.ts › quick access sits right after File, undoes an edit and enables Save",
+        "e2e/web/sheets-status.nightly.spec.ts › Sheets Quick Access Redo puts back an edit Undo took away"
       ],
       "status": "partial",
-      "note": "Redo is packages/ui QuickAccess.svelte, which has no data-command (outside HC's allowed edits); selecting it by label is now banned. Needs data-command on QuickAccess buttons, then an E2E: edit, Undo, Redo, value back."
+      "note": "E2E written, not yet run: e2e/web/sheets-status.nightly.spec.ts › Sheets Quick Access Redo puts back an edit Undo took away. It selects data-command=\"quick.redo\", which cov/tf-selectors adds to packages/ui QuickAccess.svelte (not yet on this branch)."
     },
     {
       "id": "quick-access.Undo",
@@ -4779,8 +4781,7 @@
         "apps/sheets/tests/dialog-results.test.ts › insert-now:date writes today as a date serial with a date format",
         "apps/sheets/tests/dialog-results.test.ts › one Undo removes the date Ctrl+; inserted"
       ],
-      "status": "partial",
-      "note": "BUG: insert-now writes the value and the number format as two undo steps (ribbon-actions/style-commands.ts, no undo batch), so one Ctrl+Z leaves the date in the cell; the test is it.fails."
+      "status": "covered"
     },
     {
       "id": "shortcut.insert-now:time",
@@ -4788,10 +4789,10 @@
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
-        "apps/sheets/tests/dialog-results.test.ts › insert-now:time writes the time of day as a fraction with a time format"
+        "apps/sheets/tests/dialog-results.test.ts › insert-now:time writes the time of day as a fraction with a time format",
+        "apps/sheets/tests/dialog-results.test.ts › one Undo removes the time Ctrl+Shift+; inserted"
       ],
-      "status": "partial",
-      "note": "BUG (same as insert-now:date): value and format are two undo steps."
+      "status": "covered"
     },
     {
       "id": "shortcut.insert-sheet",
@@ -5012,22 +5013,24 @@
       "surface": "status",
       "defined": "apps/sheets/src/chrome/StatusBar.svelte",
       "tests": [
-        "apps/sheets/tests/chrome-a11y.test.ts › Sheets status bar zoom group reads zoom out, slider, zoom in, percentage and no fits",
-        "apps/sheets/tests/zoom-range.test.ts › steps by 10 and stops at the bounds"
+        "apps/sheets/tests/zoom-controls.test.ts › zoom in and zoom out run their commands",
+        "apps/sheets/tests/zoom-controls.test.ts › zoom-in and zoom-out ask Univer for the next Excel zoom step",
+        "e2e/web/sheets-status.nightly.spec.ts › Sheets status bar zoom in and out step the grid zoom"
       ],
       "status": "partial",
-      "note": "The zoom handler (worksheet.zoom via sheets-ui) needs the rendered grid; the status bar buttons live in packages/ui ZoomGroup.svelte, which has no data-command (outside HC's allowed edits), so no E2E selects them. Needs data-command on ZoomGroup's zoom in/out buttons, then a nightly E2E like sheets-dialogs.nightly.spec.ts › Sheets ribbon Reset Zoom."
+      "note": "E2E written, not yet run: e2e/web/sheets-status.nightly.spec.ts › Sheets status bar zoom in and out step the grid zoom (the grid zoom itself needs sheets-ui). Unit: the button (data-command zoom.in/zoom.out) runs the command, the command asks Univer for the next Excel step."
     },
     {
       "id": "status.zoom-out",
       "surface": "status",
       "defined": "apps/sheets/src/chrome/StatusBar.svelte",
       "tests": [
-        "apps/sheets/tests/chrome-a11y.test.ts › Sheets status bar zoom group reads zoom out, slider, zoom in, percentage and no fits",
-        "apps/sheets/tests/zoom-range.test.ts › steps by 10 and stops at the bounds"
+        "apps/sheets/tests/zoom-controls.test.ts › zoom in and zoom out run their commands",
+        "apps/sheets/tests/zoom-controls.test.ts › zoom-in and zoom-out ask Univer for the next Excel zoom step",
+        "e2e/web/sheets-status.nightly.spec.ts › Sheets status bar zoom in and out step the grid zoom"
       ],
       "status": "partial",
-      "note": "Same as status.zoom-in: ZoomGroup (packages/ui) needs data-command first."
+      "note": "E2E written, not yet run: e2e/web/sheets-status.nightly.spec.ts › Sheets status bar zoom in and out step the grid zoom (the grid zoom itself needs sheets-ui). Unit: the button (data-command zoom.in/zoom.out) runs the command, the command asks Univer for the next Excel step."
     },
     {
       "id": "widget.border-color",

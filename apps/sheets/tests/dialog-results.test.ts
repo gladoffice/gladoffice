@@ -96,14 +96,23 @@ describe('Ctrl+; and Ctrl+Shift+; (insert-now)', () => {
     expect(b.sheet.getRange('B3').getNumberFormat()).toBe('yyyy/m/d')
   })
 
-  // BUG: insert-now writes the value and the format as two undo steps (style-commands.ts
-  // has no undo batch around them), so one Ctrl+Z leaves the date in the cell.
-  it.fails('one Undo removes the date Ctrl+; inserted', async () => {
+  // the value and its format are one undo step (one keystroke)
+  it('one Undo removes the date Ctrl+; inserted', async () => {
     const b = boot({}, false, { numberFormats: true })
     b.select('B3')
     await run(b, 'insert-now:date')
     await undo(b)
     expect(b.sheet.getSheet().getCellRaw(2, 1)?.v ?? null).toBeNull()
+    expect(b.sheet.getRange('B3').getNumberFormat()).not.toBe('yyyy/m/d')
+  })
+
+  it('one Undo removes the time Ctrl+Shift+; inserted', async () => {
+    const b = boot({}, false, { numberFormats: true })
+    b.select('C2')
+    await run(b, 'insert-now:time')
+    await undo(b)
+    expect(b.sheet.getSheet().getCellRaw(1, 2)?.v ?? null).toBeNull()
+    expect(b.sheet.getRange('C2').getNumberFormat()).not.toBe('h:mm')
   })
 
   it('insert-now:time writes the time of day as a fraction with a time format', async () => {
