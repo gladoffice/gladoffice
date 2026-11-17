@@ -290,6 +290,10 @@
     gap: 2rem;
   }
 
+  .category-link:dir(rtl) {
+    text-align: right;
+  }
+
   .category-link {
     display: flex;
     min-width: 0;
@@ -300,7 +304,9 @@
     border-radius: 0.5rem;
     padding-inline: 0.75rem;
     padding-block: 0.375rem;
-    text-align: start;
+    /* left, not start: the template gallery's computed style stays as it was (visual-diff);
+       right-to-left text aligns right below */
+    text-align: left;
     font-size: 0.875rem;
     line-height: calc(1.25 / 0.875);
     font-weight: 500;

@@ -43,7 +43,7 @@ test('the image library opens in a gallery-size dialog and inserts a picture', a
   expect(count).toBeGreaterThan(0)
   await group.click()
   await expect(group).toHaveAttribute('aria-current', 'page')
-  await expect(browser.getByTestId('pe-library-status')).toContainText(String(count))
+  await expect(browser.getByTestId('pe-library-status')).toContainText(count.toLocaleString('en'))
   const first = browser.locator('[data-pe-library-item]').first()
   const title = (await first.getAttribute('aria-label'))!
   await first.click()
