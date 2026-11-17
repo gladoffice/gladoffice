@@ -2493,18 +2493,19 @@
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
       "tests": [
-        "apps/pdf/tests/engine/linked-picture.test.ts › PDF replaces the linked picture as one undoable change"
+        "apps/pdf/tests/engine/linked-picture.test.ts › PDF replaces the linked picture as one undoable change",
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › deleting a picture removes it from the page and the saved file, undo puts it back in place"
       ],
-      "status": "partial",
-      "note": "Only used inside the linked-picture test, where removal is seen indirectly (link save returns 'gone', undo makes it work again); no pixel/model or saved-bytes check."
+      "status": "covered"
     },
     {
       "id": "text-command.DeleteObject",
       "surface": "edit-command",
       "defined": "apps/pdf/src/engine/text/commands/",
-      "tests": [],
-      "status": "missing",
-      "note": "No test."
+      "tests": [
+        "apps/pdf/tests/engine/text/cov-obj-commands.test.ts › deleting a text run removes its text from the page and the saved file, undo restores it"
+      ],
+      "status": "covered"
     },
     {
       "id": "text-command.DuplicateRun",
