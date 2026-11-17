@@ -12,6 +12,25 @@ body:not(.home) > .shell-bar {
   top: 0;
   z-index: 20;
 }
+/* The colours the bar takes from a style or an occasion (--s-*), each falling back to the
+   app's own token. A page with `data-today` but no sheet that defines --s-* (a Knowledge build
+   served alone has no /styles/t/ sheet; a sheet that failed to load) must keep the app's solid
+   bar and menus: a var() of an undefined property leaves --chrome-bg and --surface invalid, and
+   the bar and every dropdown it opens turn transparent. The fallbacks are read here on :root,
+   where the bar's overrides below do not reach (a custom property that reads itself is
+   invalid); the two mixes are invalid without --s-* and so give way to the token whole. */
+:root {
+  --bar-chrome-bg: var(--s-surface, var(--chrome-bg));
+  --bar-surface: var(--s-ground, var(--surface));
+  --bar-text: var(--s-text, var(--text));
+  --bar-muted: var(--s-muted, var(--text-secondary));
+  --bar-brand: var(--s-text, var(--brand-wordmark));
+  --bar-brand-border: var(--s-text, var(--color-border-brand));
+  --bar-themed-hover: color-mix(in srgb, var(--s-text) 12%, var(--s-surface));
+  --bar-hover: var(--bar-themed-hover, var(--hover));
+  --bar-themed-border: color-mix(in srgb, var(--s-text) 22%, var(--s-surface));
+  --bar-border: var(--bar-themed-border, var(--border));
+}
 /* the logo, "/" and "Styles": one link, one hover background, one focus ring */
 .brand-section {
   gap: 7px;
@@ -240,25 +259,26 @@ body:not(.home) > .shell-bar {
    page's the occasion's (Today's style) */
 .style-page .shell-bar,
 :root[data-today] .shell-bar {
-  --chrome-bg: var(--s-surface);
-  --text: var(--s-text);
-  --text-secondary: var(--s-muted);
-  --hover: color-mix(in srgb, var(--s-text) 12%, var(--s-surface));
-  --border: color-mix(in srgb, var(--s-text) 22%, var(--s-surface));
-  --brand-wordmark: var(--s-text);
-  --color-border-brand: var(--s-text);
-  --surface: var(--s-ground);
-  /* a 2 px rule laid out as the plain bar's 1 px border, so no control moves */
-  border-bottom-color: var(--s-primary);
-  box-shadow: inset 0 -1px 0 var(--s-primary);
+  --chrome-bg: var(--bar-chrome-bg);
+  --text: var(--bar-text);
+  --text-secondary: var(--bar-muted);
+  --hover: var(--bar-hover);
+  --border: var(--bar-border);
+  --brand-wordmark: var(--bar-brand);
+  --color-border-brand: var(--bar-brand-border);
+  --surface: var(--bar-surface);
+  /* a 2 px rule laid out as the plain bar's 1 px border, so no control moves; without a
+     sheet the plain border stays */
+  border-bottom-color: var(--s-primary, var(--border));
+  box-shadow: inset 0 -1px 0 var(--s-primary, transparent);
 }
 .style-page .shell-bar :is(.icon-button, .brand):active,
 :root[data-today] .shell-bar :is(.icon-button, .brand):active {
-  background: color-mix(in srgb, var(--s-text) 20%, var(--s-surface));
+  background: color-mix(in srgb, var(--bar-text) 20%, var(--bar-chrome-bg));
 }
 .style-page .shell-bar .site-nav a[aria-current='page'],
 :root[data-today] .shell-bar .site-nav a[aria-current='page'] {
-  color: var(--s-text);
+  color: var(--bar-text);
 }
 
 /* --- footer: the main site's (Pages, Footer; apps/web/src/site-footer.css) in the page's
