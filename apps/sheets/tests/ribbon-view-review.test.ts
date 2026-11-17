@@ -145,7 +145,7 @@ function appDispatch(f: ReturnType<typeof fixture>) {
         formula = next
       },
       togglePageBreakPreview: page.togglePageBreakPreview,
-    } as RibbonDispatchDeps).handleRibbonCommand(command)
+    } as unknown as RibbonDispatchDeps).handleRibbonCommand(command)
   }
   cleanup.push(() =>
     layers.current.forEach((entries) => entries.forEach((entry) => entry.dispose())),

@@ -96,7 +96,9 @@ describe('panel close buttons', () => {
   })
 
   it('Select Data Cancel closes the Select Data dialog', async () => {
-    const spies = host({ chartPanel: { kind: 'select-data', chart } })
+    const spies = host({
+      chartPanel: { kind: 'select-data', chart, element: null, supported: true },
+    })
     const card = await vi.waitFor(() => {
       const found = mounted!.target.querySelector<HTMLElement>('[role="dialog"]')
       if (!found?.querySelector('[data-command]')) throw new Error('not loaded yet')
