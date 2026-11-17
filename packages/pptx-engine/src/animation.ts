@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice. Paragraph targets are written as <p:pRg> (ECMA-376's CT_IndexRange
 // element, as PowerPoint writes it); <p:pRg> and the former <p:pgRg> are both read. Chart
 // builds (by category or series: <p:graphicEl><a:chart>, <p:bldGraphic>) are written and read.

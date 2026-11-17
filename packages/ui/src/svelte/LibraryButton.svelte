@@ -14,6 +14,8 @@
     disabled = false,
     data,
     command,
+    popup,
+    expanded,
   }: {
     /** the short label beside the icon */
     label: string
@@ -29,6 +31,9 @@
     data?: string
     /** the button's `data-command`, by which tests find it */
     command?: string
+    /** what the button opens in place (a popover: 'dialog'), with whether it is open */
+    popup?: 'dialog' | 'menu'
+    expanded?: boolean
   } = $props()
 
   const hook = $derived({
@@ -57,6 +62,8 @@
     class="gladoffice-library-button"
     aria-label={tooltip}
     title={tooltip}
+    aria-haspopup={popup}
+    aria-expanded={popup ? expanded : undefined}
     {disabled}
     {onclick}
     {...hook}>{@render body()}</button

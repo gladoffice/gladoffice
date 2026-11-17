@@ -296,6 +296,9 @@ it('keeps persistent font actions alive across tabs and clears them on disposal'
   view.props.formatState = computeFormatState(view.props.editor)
   await settle()
   actions.nudgeFontSize(-1)
+  await vi.waitFor(() =>
+    expect(view.props.editor.getAttributes('docTextStyle').sizeHalfPoints).toBe(26),
+  )
   await view.dispose()
   const doc = view.props.editor.state.doc
   actions.stepFontSize(1)
@@ -678,14 +681,13 @@ it.each(['Picture tab', 'picture right-click'] as const)(
     if (entry === 'Picture tab') view.button('ribbonRemoveBg').click()
     else {
       const host = document.body.appendChild(document.createElement('div'))
-      let menu: ReturnType<typeof mount>
       let closed = false
       const dispose = async () => {
         if (closed) return
         closed = true
         await unmount(menu)
       }
-      menu = flushSync(() =>
+      const menu = flushSync(() =>
         mount(ContextMenu, {
           target: host,
           props: {

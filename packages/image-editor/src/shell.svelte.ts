@@ -187,7 +187,7 @@ export async function mountEditor(
     const editor = props.editor
     if (!editor) return
     const { openFromLibrary: browse } = await import('./library/actions')
-    browse(editor.openDialog, (file) =>
+    await browse(editor.openDialog, (file) =>
       !doc.history.steps.length ? openHere(file) : context.openNew?.(file),
     )
   }
@@ -246,7 +246,10 @@ export async function mountEditor(
     const code = uiLang(lang)
     const strings = await stringsFor(code)
     if (props.lang !== lang) return
-    props.library = { label: text(strings, code, 'libraryButton'), tooltip: text(strings, code, 'libraryInsert') }
+    props.library = {
+      label: text(strings, code, 'libraryButton'),
+      tooltip: text(strings, code, 'libraryInsert'),
+    }
     props.fileItems = [
       { label: `${text(strings, code, 'exportLayers')}…`, onSelect: () => void exportFrames() },
       { label: `${text(strings, code, 'batchConvert')}…`, onSelect: () => void batchConvert() },
@@ -254,8 +257,7 @@ export async function mountEditor(
   }
   void fileItems(context.lang)
   const app = mount(ImageTab, { target: container, props })
-  if (!original && context.template === LIBRARY_TEMPLATE)
-    void tick().then(() => openFromLibrary())
+  if (!original && context.template === LIBRARY_TEMPLATE) void tick().then(() => openFromLibrary())
 
   // The assistant (docs/spec/image-editor.md, AI): only for a shell-minted mount session; the
   // surface itself loads when the assistant first talks to the tab. Not in the Edit picture modal.

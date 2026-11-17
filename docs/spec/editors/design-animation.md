@@ -369,6 +369,17 @@ the show plays.
   (2026-11-15; before, a 2,880 ms scene at 30 fps ended on its 2,867 ms state). A page
   that a transition follows runs on under it as before. Acceptance
   (`export/video/plan.test.ts`): `the last frame before a cut shows the scene at its end`.
+- **Element times** (docs/spec/video.md, 1): every element's time window applies in the
+  export exactly as in the preview, whatever its kind (text, shape, picture, group, SVG
+  asset, clip) and however short the window: the frame at `t` draws an element only when
+  `start ≤ t < end` (`shownAt`), the rule the preview's player and `render --time` use,
+  and the document the export reads is the one the preview shows, also after it has been
+  saved and opened again (2026-11-17). Acceptance (`export/video/time-windows.test.ts`):
+  `two texts in disjoint windows: each frame draws only the text whose window it is in`,
+  `a video read from its file draws a text with a window shorter than 100 ms only inside
+  it`, `a shape, a picture, a group and an SVG asset follow their windows as texts do`;
+  E2E (`e2e/web/video-export.spec.ts`): `texts in disjoint time windows export to MP4
+  one at a time`.
 - **Reduced motion does not apply:** the exported video is the full motion whatever the
   Motion setting or the system preference (motion/principles.md 1.5); a viewer's player is in
   charge of a video, not ours.

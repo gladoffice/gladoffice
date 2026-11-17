@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel `alignment horizontal="centerContinuous"` (Center Across Selection):
  * the anchor cell's text centers across the run of trailing blank cells that

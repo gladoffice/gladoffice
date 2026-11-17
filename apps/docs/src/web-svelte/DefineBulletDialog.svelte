@@ -73,6 +73,7 @@
 </script>
 
 <Frame
+  command="dialog.define-bullet"
   title={t('ribbonDefineNewBullet')}
   class="list-bullet-dialog"
   {editor}

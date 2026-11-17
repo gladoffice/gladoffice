@@ -327,6 +327,17 @@ prompt. Source: the stylepick stimuli manifest (`packages/stylepick/stimuli/mani
 version of commit a1d788958), which gives each picture's bytes and SHA-256; the import
 tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
 
+## SVG asset library (apps/svg/library)
+
+The SVG asset library (the `svg-library` release pack, served as `svg/library/` beside the
+template files; docs/spec/svg-asset-library.md) is original work drawn for GladOffice by Dot
+(GPT-6 Astra xhigh), with the redrawn masters of the cat, the construction worker and the
+casual man drawn by Fable 5.2. Nothing is traced or copied from a third party. The assets are
+imported unchanged, byte for byte, by `tools/svg-assets/import.mjs` into one JSON bundle per
+category and style (`bundles/<category>--<style>.json`); the import adds no change to a
+drawing. Licence CC0-1.0 (owner, 2026-11-17), declared in the library's `index.json` and its
+translation files.
+
 ## PDF editor assets (apps/pdf/assets)
 
 - `fonts/RareHan.ttf.gz`: GladOffice's Rare Han fallback (derived from Hanazono 2017 HanaMinB, OFL-1.1) with its name records changed to "GladOffice Rare Han", then gzip-compressed because the 30.7 MB program is over the 25 MiB per-file hosting limit. Glyphs, copyright and license records are unchanged; `scripts/build-cjk-font.py` reproduces it.
@@ -493,6 +504,15 @@ scaled from 1254 to 1024 px (704 px for g31942, to keep the template within its 
 budget), and every picture is re-encoded as WebP by `packages/templates/tools/images/lib.mjs`. The unchanged
 original is kept as `assets/src/<name>.png` (the picture's `source` in `assets/manifest.json`,
 with Dot's prompt and generator). Licence CC0-1.0.
+
+## Dot's pictures from package B in package-C templates
+
+Package B (2026-10-24, 1,819 pictures) was Dot's delivery (GPT 6 Astra xhigh, the image tool of
+its harness). Package C's templates reuse some of those pictures, and their import recorded the
+author as unknown or as "provided/supplied package B"; those 32 records in
+`packages/templates/assets/manifest.json` (g31207, g31366, g31466, g31572, g31578, g31755,
+g31768, g31923) name Dot as the author (release audit, 2026-11-17). The pictures and their
+licence, CC0-1.0, are unchanged.
 
 ## Android debug network security config
 
@@ -698,6 +718,41 @@ publication evidence, encoding credits/licences, historical piano-version contri
 and the pending listening review with the original deviations and score-check issues.
 Pachelbel's Canon remains unchanged and is now classified as Baroque. All 232 classical
 scores are CC0 under `LICENSE-CONTENT`; no scans, source encodings or recordings ship.
+The sources the library may use, with their conditions, are listed in
+`docs/spec/assets-sources.md`; `bun run check:asset-sources` checks every record against it.
+
+### PDMX rights review
+
+Owner decision, 2026-11-17: the 124 classical scores that came from PDMX stay in the
+library. This section is the rights review that their repair records cite
+(`packages/music-library/classical/*.repairs.json`, `sourceRecord`).
+
+- **What PDMX is.** PDMX (<https://github.com/pnlong/PDMX>) is a dataset of MuseScore
+  uploads (musescore.com). As a compilation the dataset is licensed CC BY 4.0. Each
+  score in it also carries its own licence field: the licence its uploader chose on
+  MuseScore.
+- **What GladOffice took.** Only individual scores whose own licence field is CC0
+  (`cc-zero`, 108 scores) or, for 16 scores, the Public Domain Mark 1.0 (`publicdomain`).
+  It took no score under any other licence and no part of the dataset as such.
+- **Where each score is recorded.** Each of the 124 pieces records its MuseScore score id
+  and its licence in `meta.source` (`url` is `https://musescore.com/score/<id>`, plus
+  `license` and `edition`), and its repair record keeps the per-score fields PDMX gives for
+  it. To find a score by its id: `rg 'musescore.com/score/<id>' packages/music-library`.
+  `bun run check:asset-sources` fails for a PDMX score whose `url` has no score id or
+  whose licence is not CC0 or public domain.
+- **Why the compilation licence does not apply.** The CC BY 4.0 licence covers the
+  PDMX compilation. An individual score that its uploader dedicated with CC0 is not
+  relicensed by being collected, so the score files ship under CC0 (`library/LICENSE-CONTENT`)
+  with no CC BY condition. PDMX is credited anyway: NOTICE and the Licences page (`/licenses`)
+  thank it, and each record names PDMX as the source.
+- **Good faith and removal.** GladOffice relies in good faith on the uploader's CC0
+  declaration; it cannot check that every uploader held the right to dedicate the
+  encoding. Each piece is also a work of a composer who died at least 70 years ago, first
+  published in 1930 or earlier (the owner's date rule; the evidence is in each record's
+  `pd`), so only the uploader's encoding is in question. If a rights problem with a PDMX
+  score is reported, the score is removed (its `.gladmusic` file, its `classical/`
+  records and its catalogue, search and translation entries) and the removal is noted
+  here. Removals so far: none.
 
 ## Office Open XML schemas (tools/ooxml-validate/schemas)
 

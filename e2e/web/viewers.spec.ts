@@ -83,3 +83,23 @@ function gzipTar(): Uint8Array {
   tar.set(body, 512)
   return gzipSync(tar)
 }
+
+test('a corrupt eml, ics or obj file shows the failure panel', async ({ page }) => {
+  // bad bytes under the right extension (viewers.md, The viewer frame)
+  const noise = Buffer.from([
+    0x26, 0xe4, 0x5a, 0x57, 0x9c, 0xd8, 0x0a, 0xaf, 0xa1, 0xdb, 0xe8, 0x8d, 0x81, 0xcc, 0x96, 0x7d,
+    0xcb, 0x13, 0xf0, 0xd1, 0x31, 0x5d, 0x61, 0x6c, 0xff, 0x45, 0xdc, 0x47, 0x3a, 0x4a,
+  ])
+  const files: [string, Buffer, string][] = [
+    ['bad.eml', noise, 'message/rfc822'],
+    ['bad.ics', Buffer.from('BEGIN:VCALENDAR\nthis is not'), 'text/calendar'],
+    ['bad.obj', noise, 'model/obj'],
+  ]
+  await page.goto('./')
+  for (const [name, bytes, type] of files) {
+    await dropFile(page, name, bytes, type)
+    const panel = page.locator('.editor-panel:not([hidden]) .editor-error')
+    await expect(panel, name).toBeVisible({ timeout: 30_000 })
+    await expect(panel, name).toContainText(name)
+  }
+})

@@ -24,7 +24,13 @@
   import { escape as escapeNow, keyHandlers } from './editor/keys'
   import LayersColumn from './editor/LayersColumn.svelte'
   import OptionsBar from './editor/OptionsBar.svelte'
-  import { onPointerDown, onPointerMove, onPointerUp, onWheel, refreshCursor } from './editor/pointer'
+  import {
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onWheel,
+    refreshCursor,
+  } from './editor/pointer'
   import HeadMenus from './editor/HeadMenus.svelte'
   import { closePopups } from './editor/popups'
   import PopupMenus from './editor/PopupMenus.svelte'
@@ -150,7 +156,7 @@
   export const context = (): ToolContext => ed.ctx
   /** opens a dialog beside the canvas from outside the editor (the Picture tab's File menu) */
   export const openDialog: OpenDialog = (component, props, options) => {
-    ed.ctx.dialog(component, props)
+    ed.ctx.dialog(component, props, options)
     ed.dialogCentred = options?.centred ?? false
   }
 
@@ -264,14 +270,27 @@
   <HeadMenus {ed} {canUndo} {canRedo} />
 {/snippet}
 
-<div class="pe-root" bind:this={ed.root} data-image-editor data-pe-starting={ed.starting && start ? '' : undefined}>
-  <div class="pe-head">{#if head}{@render head(menus)}{:else}{@render menus()}{/if}</div>
+<div
+  class="pe-root gladoffice-form"
+  bind:this={ed.root}
+  data-image-editor
+  data-pe-starting={ed.starting && start ? '' : undefined}
+>
+  <div class="pe-head">
+    {#if head}{@render head(menus)}{:else}{@render menus()}{/if}
+  </div>
   <OptionsBar {ed} />
   <div class="pe-body">
     <ToolRail {ed} />
     <!-- a picture dropped here becomes a layer (A picture dropped on the canvas) -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="pe-viewport" bind:this={ed.viewport} data-file-drop ondragover={onDragOver} ondrop={(e) => onDrop(ed, e)}>
+    <div
+      class="pe-viewport"
+      bind:this={ed.viewport}
+      data-file-drop
+      ondragover={onDragOver}
+      ondrop={(e) => onDrop(ed, e)}
+    >
       <canvas
         bind:this={ed.canvas}
         data-pe-canvas
@@ -322,21 +341,33 @@
               dropText(ed)
             }
           }}
-          onblur={() => void commitText(ed)}
-        ></textarea>
+          onblur={() => void commitText(ed)}></textarea>
       {/if}
       {#if ed.dialog}
         {@const Dialog = ed.dialog.component}
-        <div class="pe-dialog" class:pe-dialog-centred={ed.dialogCentred} data-pe-dialog>
-          <Dialog bind:this={ed.dialogApi} {...ed.dialog.props} ctx={ed.ctx} close={() => (ed.dialog = null)} />
+        <!-- a modal one is its own <dialog> (the library browser): no box beside the canvas -->
+        <div
+          class={ed.dialogModal ? undefined : 'pe-dialog'}
+          class:pe-dialog-centred={ed.dialogCentred}
+          data-pe-dialog={ed.dialogModal ? undefined : ''}
+        >
+          <Dialog
+            bind:this={ed.dialogApi}
+            {...ed.dialog.props}
+            ctx={ed.ctx}
+            close={() => (ed.dialog = null)}
+          />
         </div>
       {/if}
       <!-- a standing live region, so a screen reader hears its first message too -->
       <div class="pe-notices">
         <p class="pe-notice" role="status" hidden={!ed.notice}>{ed.notice}</p>
         {#if ed.longJob && ed.notice}
-          <button type="button" class="pe-text-button pe-notice-cancel" onclick={() => ed.longJob?.abort()} data-pe-long-cancel
-            >{ed.t('cancel')}</button
+          <button
+            type="button"
+            class="pe-text-button pe-notice-cancel"
+            onclick={() => ed.longJob?.abort()}
+            data-pe-long-cancel>{ed.t('cancel')}</button
           >
         {/if}
       </div>
@@ -348,7 +379,12 @@
   <PopupMenus {ed} />
   {#if ed.shortcutsOpen}
     {#await import('./ShortcutsDialog.svelte') then shortcuts}
-      <shortcuts.default rows={ed.keyRows} t={ed.t} mac={IS_MAC} onClose={() => (ed.shortcutsOpen = false)} />
+      <shortcuts.default
+        rows={ed.keyRows}
+        t={ed.t}
+        mac={IS_MAC}
+        onClose={() => (ed.shortcutsOpen = false)}
+      />
     {/await}
   {/if}
 </div>
@@ -386,7 +422,10 @@
   }
   /* hit sizes (usability review, 2026-11-13): a check box's whole row takes the click, selects
      and number fields as high as the buttons, sliders 24 px */
-  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label:has(input[type='checkbox'])) {
+  .pe-root
+    :global(
+      :where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label:has(input[type='checkbox'])
+    ) {
     min-height: 28px;
     cursor: pointer;
   }
@@ -412,7 +451,20 @@
     color: var(--color-text-tertiary);
     font-size: 12px;
   }
-  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status) button:where(:not(.gladoffice-tool-button))) {
+  .pe-root
+    :global(
+      :where(
+          .pe-options,
+          .pe-dialog,
+          .pe-panel,
+          .pe-rail,
+          .pe-layers,
+          .pe-status,
+          .pe-start,
+          .pe-notices
+        )
+        button:where(:not(.gladoffice-tool-button))
+    ) {
     cursor: pointer;
     font: inherit;
     color: inherit;
@@ -427,23 +479,35 @@
     border-radius: var(--radius-6, 6px);
     background: none;
   }
-  /* not the shared menu bar's, menus' and toolbar buttons' (menu-bar.css), which have their own */
-  .pe-root :global(button:hover:not(:disabled):where(:not(.gladoffice-menubar-button, .gladoffice-tool-button, .gladoffice-menu > button))) {
+  /* not the shared menu bar's, menus' and toolbar buttons' (menu-bar.css), nor the shared File
+     trigger or the quick-access buttons: they keep their own colours (shell.md, Editor families) */
+  .pe-root
+    :global(
+      button:hover:not(
+          :disabled,
+          .gladoffice-file-menu-trigger,
+          .gladoffice-quick-access-button
+        ):where(
+          :not(.gladoffice-menubar-button, .gladoffice-tool-button, .gladoffice-menu > button)
+        )
+    ) {
     background: var(--bg-hover);
   }
-  .pe-root :global(button:disabled) {
+  .pe-root
+    :global(button:disabled:not(.gladoffice-file-menu-trigger, .gladoffice-quick-access-button)) {
     opacity: var(--disabled-opacity, 0.5);
   }
   .pe-root :global(.pe-text-button) {
     border-color: var(--border);
   }
+  /* primaries in the kind colour (shell.md, UI consistency: Primary buttons) */
   .pe-root :global(.pe-primary) {
     border: 0;
-    background: var(--color-btn-primary);
-    color: var(--color-btn-primary-text);
+    background: var(--accent);
+    color: var(--on-accent, var(--surface));
   }
   .pe-root :global(.pe-primary:hover:not(:disabled)) {
-    background: var(--color-btn-primary-hover);
+    background: var(--accent-dark);
   }
   .pe-body {
     flex: 1;
@@ -457,7 +521,7 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    background: var(--surface-sunken, var(--surface-subtle));
+    background: var(--canvas);
   }
   canvas {
     display: block;
@@ -485,7 +549,7 @@
     overflow: auto;
     padding: 12px;
     border: 1px solid var(--border);
-    border-radius: var(--radius-8, 8px);
+    border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow-menu);
   }
@@ -525,7 +589,20 @@
   }
   /* a touch screen: buttons, rows, fields and sliders 44 px (usability review, 2026-11-13) */
   @media (pointer: coarse) {
-    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status) button:where(:not(.gladoffice-tool-button))) {
+    .pe-root
+      :global(
+        :where(
+            .pe-options,
+            .pe-dialog,
+            .pe-panel,
+            .pe-rail,
+            .pe-layers,
+            .pe-status,
+            .pe-start,
+            .pe-notices
+          )
+          button:where(:not(.gladoffice-tool-button))
+      ) {
       min-width: 44px;
       height: 44px;
     }
@@ -538,7 +615,10 @@
     .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel) input[type='range']) {
       height: 44px;
     }
-    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label:has(input[type='checkbox'])) {
+    .pe-root
+      :global(
+        :where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label:has(input[type='checkbox'])
+      ) {
       min-height: 44px;
     }
   }

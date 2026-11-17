@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Snapshots of the floating visuals (charts, pictures, shapes) for the print
 /// layout: the live float DOM is cloned with the stylesheet rules it matches,
 /// custom properties resolved to their light-theme values so a dark UI prints

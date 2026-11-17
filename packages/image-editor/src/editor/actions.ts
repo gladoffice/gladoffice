@@ -127,7 +127,7 @@ export async function removeBackground(ed: EditorState) {
     // the dialog has its own Cancel
     ed.notice = ''
     ed.longJob = null
-    const result = await openRemoveBackground({ src: blob, lang: ed.host.lang })
+    const result = await openRemoveBackground({ src: blob, lang: ed.host.lang, target: ed.root })
     if (!result) return
     ed.notice = ed.t('removingBackground')
     signal = ed.cancellable()

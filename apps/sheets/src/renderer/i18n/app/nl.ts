@@ -1293,4 +1293,6 @@ export const nl = {
   appEditPictureInTab: 'Afbeelding in een nieuw tabblad bewerken',
   appOpenInNewTab: 'Openen in een nieuw tabblad',
   appPicture: 'Afbeelding',
+  appClipboardAccess: 'Geef GladOffice toegang tot je klembord.',
+  appAdvancedOptions: 'Geavanceerde opties',
 } satisfies Record<keyof typeof zh, string>

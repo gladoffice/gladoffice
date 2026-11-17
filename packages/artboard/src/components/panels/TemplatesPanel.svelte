@@ -213,10 +213,11 @@
           <div class="sizes">
             <Segmented
               options={[
-                { value: 'all', label: t('All sizes') },
+                { value: 'all', label: t('All sizes'), command: 'panel.templates.All sizes' },
                 ...sizes.map(({ size, count }) => ({
                   value: size,
                   label: countedLabel(size, count),
+                  command: 'panel.templates.Size',
                 })),
               ]}
               value={deckSize}
@@ -238,7 +239,7 @@
           </div>
         {/if}
       {:else}
-        <div class="filters">
+        <div class="filters gladoffice-form">
           <select bind:value={category} aria-label={t('Category')} class="artboard-select">
             <option value="all">{t('All categories')}</option>
             {#each categories as c (c)}
@@ -249,6 +250,7 @@
             value={sizeShown}
             onchange={(event) => (size = event.currentTarget.value)}
             aria-label={t('Size')}
+            data-command="panel.templates.Size"
             class="artboard-select"
           >
             {#if sizeMatches}
@@ -265,7 +267,12 @@
     {#if failed}
       <div role="alert" class="search-error">
         <p>{t('Could not load template')}</p>
-        <button type="button" class="retry" onclick={() => retry++}>{t('Search')}</button>
+        <button
+          type="button"
+          class="retry"
+          data-command="panel.templates.Retry"
+          onclick={() => retry++}>{t('Retry')}</button
+        >
       </div>
     {:else if loading || pending}
       <p class="searching">{t('Searching…')}</p>
@@ -366,5 +373,4 @@
   .more {
     height: 2rem;
   }
-
 </style>

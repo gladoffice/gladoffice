@@ -56,6 +56,30 @@ html {
   :where(button:disabled, [aria-disabled='true'])[aria-busy='true'] {
     cursor: wait !important;
   }
+  /* One focus ring for every control (docs/spec/shell.md, UI consistency): 2 px of the
+     kind colour, offset 2. Each editor sets --accent on its root; components do not
+     redefine the ring, and a full-bleed surface draws the same ring inset. */
+  :where(
+    button,
+    a[href],
+    input,
+    select,
+    textarea,
+    summary,
+    [role='button'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='option'],
+    [role='tab'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='slider']
+  ):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 /* A disabled control looks disabled: label, icon and pictures dimmed together against the
@@ -114,9 +138,11 @@ html {
   --border-hover: #d3d7dd;
   --text: #242424;
   --text-primary: #232425;
+  /* secondary text, all 4.5:1 or more on every chrome surface up to --bg-hover-strong in
+     both themes (docs/spec/shell.md, UI consistency) */
   --text-secondary: #606366;
-  --text-tertiary: #909499;
-  --text-muted: #878e96;
+  --text-tertiary: #646970;
+  --text-muted: #646970;
   --text-dim: #605e5c;
   --hover: #f5f5f5;
   --pressed: #edebe9;
@@ -125,6 +151,8 @@ html {
   --bg-hover-subtle: #f0f2f5;
   --bg-hover-strong: #e8eaee;
   --bg-content: #fafafa;
+  /* a selected row (active layer, current step, checked tool): darker than --hover */
+  --bg-selected: #e4e4e4;
   --icon-muted: #b9bfc7;
   --danger: #d13438;
   --danger-bg: #fdf3f3;
@@ -163,9 +191,8 @@ html {
   --shadow-menu: 0 8px 24px rgb(0 0 0 / 18%);
 
   /* AI panel (canonical names from the former per-app copies) */
-  --gs-font-sans:
-    'Arial', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
-    sans-serif;
+  /* tooltips and the AI panel: the one UI font (shell.md, UI consistency) */
+  --gs-font-sans: var(--font-ui);
   --color-btn-primary: #232425;
   --color-btn-primary-hover: #393a3b;
   --color-btn-primary-text: #ffffff;
@@ -176,7 +203,7 @@ html {
   --color-brand-secondary: #0284c7;
   --color-text-primary: #232425;
   --color-text-secondary: #606366;
-  --color-text-tertiary: #909499;
+  --color-text-tertiary: #646970;
   --color-bg-page: #ffffff;
   --color-bg-subtle: #f5f5f5;
   --color-border-default: #eaeaea;
@@ -303,26 +330,13 @@ html {
   --kind-cad-accent: #a84c43;
   --kind-cad-accent-hover: #913831;
   --kind-cad-on-accent: #ffffff;
-  /* Batch convert is a rainbow (owner, 2026-11-17; shell.md, Kind colours): the tile is the
-     gradient, and where one solid colour is needed it takes the middle, green */
-  --kind-convert-1: #e53935;
-  --kind-convert-2: #f57c00;
-  --kind-convert-3: #f4b400;
-  --kind-convert-4: #43a047;
-  --kind-convert-5: #1e88e5;
-  --kind-convert-6: #8e24aa;
-  --kind-convert-tile: linear-gradient(
-    135deg,
-    var(--kind-convert-1),
-    var(--kind-convert-2),
-    var(--kind-convert-3),
-    var(--kind-convert-4),
-    var(--kind-convert-5),
-    var(--kind-convert-6)
-  );
-  --kind-convert: var(--kind-convert-4);
-  --kind-convert-accent: #2e7d32;
-  --kind-convert-accent-hover: #1b5e20;
+  /* Batch convert is the logo's red and blue (owner, 2026-11-17; shell.md, Kind colours): the
+     tile is split diagonally, coral top left and sky bottom right, in the logo kit's own
+     values in both themes; where one solid colour is needed it takes the blue */
+  --kind-convert-tile: linear-gradient(135deg, var(--brand-coral) 50%, var(--brand-sky) 50%);
+  --kind-convert: var(--brand-sky);
+  --kind-convert-accent: #0369a1;
+  --kind-convert-accent-hover: #075985;
   --kind-convert-on-accent: #ffffff;
 
   /* Music feedback on its fixed white score paper. */
@@ -330,7 +344,7 @@ html {
   --music-select-edge: #1971c2;
   --music-cursor: #e8590c;
   --music-loop: #2f9e44;
-  --music-bar-number: #868e96;
+  --music-bar-number: #646970;
   --music-issue: rgb(224 49 49 / 55%);
   --music-chord-hover: rgb(25 113 194 / 12%);
   /* Design's tile: amber, a white palette and four coloured dots (owner, 2026-10-20) */
@@ -366,10 +380,10 @@ html {
   --border-hover: #555;
   --text: #e4e4e4;
   --text-primary: #e4e4e4;
-  --text-secondary: #a0a0a0;
-  --text-tertiary: #a0a0a0;
-  --text-muted: #8a8a8a;
-  --text-dim: #a0a0a0;
+  --text-secondary: #acacac;
+  --text-tertiary: #acacac;
+  --text-muted: #acacac;
+  --text-dim: #acacac;
   --hover: #333;
   --pressed: #3c3c3c;
   --active-bg: #454545;
@@ -377,6 +391,7 @@ html {
   --bg-hover-subtle: #333;
   --bg-hover-strong: #444;
   --bg-content: #1a1a1a;
+  --bg-selected: #484848;
   --icon-muted: #666;
   --danger: #d13438;
   --danger-bg: #3a2020;
@@ -413,8 +428,8 @@ html {
   --color-ai-action-text: #18191d;
   --color-brand-secondary: #38bdf8;
   --color-text-primary: #e4e4e4;
-  --color-text-secondary: #a0a0a0;
-  --color-text-tertiary: #8a8a8a;
+  --color-text-secondary: #acacac;
+  --color-text-tertiary: #acacac;
   --color-bg-page: #1e1e1e;
   --color-bg-subtle: #2a2a2a;
   --color-border-default: #3a3a3a;
@@ -489,15 +504,8 @@ html {
   --kind-cad-accent: #feaca1;
   --kind-cad-accent-hover: #ffc8bf;
   --kind-cad-on-accent: #18191d;
-  /* the rainbow a little lighter at its ends, so red and violet stand out on dark */
-  --kind-convert-1: #ef5350;
-  --kind-convert-2: #fb8c00;
-  --kind-convert-3: #f9b300;
-  --kind-convert-4: #43a047;
-  --kind-convert-5: #1e88e5;
-  --kind-convert-6: #ab47bc;
-  --kind-convert-accent: #81c784;
-  --kind-convert-accent-hover: #a5d6a7;
+  --kind-convert-accent: #38bdf8;
+  --kind-convert-accent-hover: #7dd3fc;
   --kind-convert-on-accent: #18191d;
   --music-select: rgb(25 113 194 / 28%);
   --music-select-edge: #1864ab;
@@ -522,10 +530,10 @@ html {
     --border-hover: #555;
     --text: #e4e4e4;
     --text-primary: #e4e4e4;
-    --text-secondary: #a0a0a0;
-    --text-tertiary: #a0a0a0;
-    --text-muted: #8a8a8a;
-    --text-dim: #a0a0a0;
+    --text-secondary: #acacac;
+    --text-tertiary: #acacac;
+    --text-muted: #acacac;
+    --text-dim: #acacac;
     --hover: #333;
     --pressed: #3c3c3c;
     --active-bg: #454545;
@@ -533,6 +541,7 @@ html {
     --bg-hover-subtle: #333;
     --bg-hover-strong: #444;
     --bg-content: #1a1a1a;
+    --bg-selected: #484848;
     --icon-muted: #666;
     --danger: #d13438;
     --danger-bg: #3a2020;
@@ -569,8 +578,8 @@ html {
     --color-ai-action-text: #18191d;
     --color-brand-secondary: #38bdf8;
     --color-text-primary: #e4e4e4;
-    --color-text-secondary: #a0a0a0;
-    --color-text-tertiary: #8a8a8a;
+    --color-text-secondary: #acacac;
+    --color-text-tertiary: #acacac;
     --color-bg-page: #1e1e1e;
     --color-bg-subtle: #2a2a2a;
     --color-border-default: #3a3a3a;
@@ -645,15 +654,8 @@ html {
     --kind-cad-accent: #feaca1;
     --kind-cad-accent-hover: #ffc8bf;
     --kind-cad-on-accent: #18191d;
-    /* the rainbow a little lighter at its ends, so red and violet stand out on dark */
-    --kind-convert-1: #ef5350;
-    --kind-convert-2: #fb8c00;
-    --kind-convert-3: #f9b300;
-    --kind-convert-4: #43a047;
-    --kind-convert-5: #1e88e5;
-    --kind-convert-6: #ab47bc;
-    --kind-convert-accent: #81c784;
-    --kind-convert-accent-hover: #a5d6a7;
+    --kind-convert-accent: #38bdf8;
+    --kind-convert-accent-hover: #7dd3fc;
     --kind-convert-on-accent: #18191d;
     --music-select: rgb(25 113 194 / 28%);
     --music-select-edge: #1864ab;

@@ -220,11 +220,10 @@
               onclick={() => {
                 beginEdit()
                 const stop: GradientStop = { offset: 0.5, color: colorString, opacity: 1 }
-                emit({
-                  ...gradient,
-                  stops: [...gradient.stops, stop].sort((a, b) => a.offset - b.offset),
-                })
-                selectedStop = gradient.stops.filter((item) => item.offset <= 0.5).length
+                const stops = [...gradient.stops, stop].sort((a, b) => a.offset - b.offset)
+                // the new stop is selected: `gradient` already holds it once emitted
+                selectedStop = stops.indexOf(stop)
+                emit({ ...gradient, stops })
               }}>{t('color.addStop')}</button
             >
             <button

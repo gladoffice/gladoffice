@@ -6,12 +6,15 @@
     onChange,
     disabled,
     testId,
+    command,
   }: {
     label: string;
     value: string | null;
     onChange: (hex: string) => void;
     disabled?: boolean;
     testId?: string;
+    /** The coverage id (docs/testing/coverage/pdf.json): tests select the input by it. */
+    command?: string;
   } = $props();
 </script>
 
@@ -21,6 +24,7 @@
   <span class="caption">{label}</span>
   <input
     data-testid={testId}
+    data-command={command}
     type="color"
     class="sr-only"
     value={value ?? '#000000'}

@@ -1,0 +1,1140 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Étude Winter Wind, Op.25 No.11",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1837,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1837 - Paris: Maurice Schlesinger",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1837,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/6033733",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6033733; Frédéric Chopin: Étude in A minor Op.25 No.11 Winter Wind; original archive mxl/2/21/QmcgjQVzWTS3bA51emSjoVANNB8B6uCZ6mQMA5qG7jbKWD.mxl; source measure ordinals 1-96 of 96"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "PDMX v9 / MuseScore 6033733; Frédéric Chopin: Étude in A minor Op.25 No.11 Winter Wind; original archive mxl/2/21/QmcgjQVzWTS3bA51emSjoVANNB8B6uCZ6mQMA5qG7jbKWD.mxl; source measure ordinals 1-96 of 96",
+    "https://musescore.com/score/6033733"
+  ],
+  "sourceRecord": "Étude Winter Wind, Op.25 No.11\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1837; documented publication upper bound: None\nPublication statement: 1837 - Paris: Maurice Schlesinger\nDate recheck: {\"publication_year_or_upper_bound\": 1837, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 220 unexplained importer deviations; source/native comparison 360 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-winter-wind/chopin-winter-wind.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/6033733\nEdition: PDMX v9 / MuseScore 6033733; Frédéric Chopin: Étude in A minor Op.25 No.11 Winter Wind; original archive mxl/2/21/QmcgjQVzWTS3bA51emSjoVANNB8B6uCZ6mQMA5qG7jbKWD.mxl; source measure ordinals 1-96 of 96\nSelection: whole source movement/piece: measure ordinals 1-96 of 96; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/1/6033733.json\", \"mxl\": \"./mxl/2/21/QmcgjQVzWTS3bA51emSjoVANNB8B6uCZ6mQMA5qG7jbKWD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.98\", \"n_ratings\": \"50\", \"n_views\": \"2470\", \"n_tracks\": \"1\", \"song_length.bars\": \"96\", \"song_length.seconds\": \"1384.3270397418346\", \"n_notes\": \"3181\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"鋼琴\", \"instrument\": \"鋼琴\", \"gm\": \"1\"}], \"bars\": [96], \"staves\": [2], \"pitched_notes\": 3184, \"first\": [{\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"2\", \"2\"], \"pitched_notes\": 5, \"pitches\": [{\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}], \"durations\": [\"12\", \"9\", \"3\", \"12\", \"12\", \"48\"], \"words\": [\"Lento\"]}], \"last\": [{\"number\": \"96\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"A\", \"octave\": \"6\"}, {\"step\": \"A\", \"octave\": \"5\"}], \"durations\": [\"12\", \"12\", \"24\", \"12\", \"12\", \"24\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 96\nMain importer report: import-report.jsonl; all 220 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 220, \"total\": 220, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 360 difference rows / 2968 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-winter-wind.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60.5, \"key\": \"C major\", \"timeSig\": [2, 2]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"鋼琴 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"鋼琴 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP447366\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-winter-wind/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#447366 - 32.16MB, 66 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 2713×⇩ - PMac PDF scanned by PL-Wu PMac (2016/11/13) Publisher. Info. Leipzig: Breitkopf und Härtel, n.d.[1870]. Plate 12281. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['447366']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6033733\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/1/6033733.json\", \"mxl\": \"./mxl/2/21/QmcgjQVzWTS3bA51emSjoVANNB8B6uCZ6mQMA5qG7jbKWD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5876576\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5876576.json\", \"mxl\": \"./mxl/14/53/QmWXK2X8Dvr5JJ7EM71gc2KwAte8wKRLDCWDD3jTD3NGRq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5464432\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Douze Etudes VII; measures=[69]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5464432.json\", \"mxl\": \"./mxl/7/15/QmPdqsxuBprBRUSz3igmkhup8qYB6xu9pRHvC3EFtcqj18.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3884596\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Etude Op 25 No 12; measures=[83]; parts=24\nPer-score licence facts: {\"metadata\": \"./metadata/8/3884596.json\", \"mxl\": \"./mxl/16/21/QmYg5bwKQbtmMK7Vwvwy5TzhmCe4VdANi4EcLZ2wZsnanA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6071170\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 3 in F major; measures=[73]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/1/6071170.json\", \"mxl\": \"./mxl/16/21/QmYgtP78cxBzv4eFgaaDVYaiG7fib6Xhcoos45oSFpnbUC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6036358\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 6 in G♯ minor; measures=[63]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/2/6036358.json\", \"mxl\": \"./mxl/16/2/QmY31zbcQUaNEUZH8A5JKxU3JucV4g14cY2NYSbKjqXLFU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5981144\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[94]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/5981144.json\", \"mxl\": \"./mxl/12/28/QmUkD6wP1EPZxe1mpMMgQeTVsMi427XzpC1EmKQp828Dpn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5143166\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5143166.json\", \"mxl\": \"./mxl/12/1/QmU2hVFHtCy2aAzg7uD1bADvZrDBQoL15RjmEsHf5qzA7c.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/3884591\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Etude Op 25 No 1; measures=[50]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/3884591.json\", \"mxl\": \"./mxl/12/14/QmUCZacprHobHBkecWFpsv2s4JpqcCcjNj33ASzZqLUzWV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5862979\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5862979.json\", \"mxl\": \"./mxl/4/35/QmeoQbX6EjVU1nwHU527kQT83kZVxepbGzunnX4BEte2ou.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6064729\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 7 in C♯ minor; measures=[69]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/9/6064729.json\", \"mxl\": \"./mxl/4/40/QmerVs9RdDLF7i4AiYCh8FrXb7TK9R6nw6WooKXn8NkyQk.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4889411\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Etude Op, 25. Nº12. \"Ocean\"; measures=[83]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/4889411.json\", \"mxl\": \"./mxl/0/41/QmaRsE5c9hRzcbbzPKArb2pXW1FXR7qPG4VzF1iTQpteEn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6197074\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 2 in F minor; measures=[70]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/7/6197074.json\", \"mxl\": \"./mxl/8/9/QmQagsBqLF4aH3h6PqPQyphvusDzyvv6WUffymN5mx8MUE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6049668\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 8 in D♭ major; measures=[36]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/7/6049668.json\", \"mxl\": \"./mxl/17/19/QmZff9fTcDAENh43naGPWS3mKEXGMWprjpmkvmrmiqU8ED.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5801576\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Étude Op. 25 No. 5 in E minor; measures=[139]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/9/5801576.json\", \"mxl\": \"./mxl/11/39/QmTQrdp4Qbpxz9pV5jcCebAvG1GnFzRKHhYhYwDqiGXG9q.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5678534\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Douze Etudes; measures=[66]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5678534.json\", \"mxl\": \"./mxl/13/22/QmVGb4n5v8NcEAG8MN6kPgwWobvrWk4hAYevVgoWh4j7Jz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2448231\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Fr. Chopin Op. 10 No. 25; measures=[50]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/2448231.json\", \"mxl\": \"./mxl/13/25/QmViZKrrZmogpjfxgNEMi2QGhwbrsbBgbfZTr2jQBNfLHh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5505932\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Douze Etudes op. 25; measures=[919]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5505932.json\", \"mxl\": \"./mxl/15/6/QmX7FqRKaQ9rxcr6jHhSxUVnvwCPhssmEKuxRu1rmWsoEw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/%C3%89tudes,_Op.25_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-winter-wind.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "error",
+        "code": "param-range",
+        "message": "tempo 400 is outside 20-300",
+        "value": 400,
+        "min": 20,
+        "max": 300,
+        "section": "score",
+        "bar": 96,
+        "scope": "tempo"
+      },
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 3 has no end",
+        "track": "track2",
+        "note": 4,
+        "value": 3,
+        "section": "score",
+        "bar": 72,
+        "voice": 3
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 3,
+        "what": "sound dynamics 55.56 disagrees with pp"
+      },
+      { "kind": "dropped", "part": "鋼琴", "measure": 4, "what": "bracket" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 5, "what": "strong-accent as accent" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "approximated", "part": "鋼琴", "measure": 9, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 10, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 11, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 12, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 13, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 16, "what": "bracket" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 17, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 17, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 18, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 18, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 19, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 20, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 21, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 22, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 22, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 23, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 25, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 26, "what": "bracket" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 26,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "approximated", "part": "鋼琴", "measure": 27, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 28, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 29, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 30, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 31, "what": "strong-accent as accent" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 34,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "approximated", "part": "鋼琴", "measure": 35, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 36, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 36, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 37, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 38, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 40, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 48, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 50, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 52, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 53, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 54, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 55, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 56, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 57, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 58, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 69, "what": "strong-accent as accent" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 72,
+        "what": "voice 7 beyond four voices per staff"
+      },
+      { "kind": "approximated", "part": "鋼琴", "measure": 73, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 74, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 75, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 76, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 77, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 81, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 81, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 82, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 82, "what": "arpeggiate" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 83, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 89, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "鋼琴", "measure": 90, "what": "strong-accent as accent" },
+      { "kind": "dropped", "part": "鋼琴", "measure": 93, "what": "bracket" },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "mid-bar tempo moved to next bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 96,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 9,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 10,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 10,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 10,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 10,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 10,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 16,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 16,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 16,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 16,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 16,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 20,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 25,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 25,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 25,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 25,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 25,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 26,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 26,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 26,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 26,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 26,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 29,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 29,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 29,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 29,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 29,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 33,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 33,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 33,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 33,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 33,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 34,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 59,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 59,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 59,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 59,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 59,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 72,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 72,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 72,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 72,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 72,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 73,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 73,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 73,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 73,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 73,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 74,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 74,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 74,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 74,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 74,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 75,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 75,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 79,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 80,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 91,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 91,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 91,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 91,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 91,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 93,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 93,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 95,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 11,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 12,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 17,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 18,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 19,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 20,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 22,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 23,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 23,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 27,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 28,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 29,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 30,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 35,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 36,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 37,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 38,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 39,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 40,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 45,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 47,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 48,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 49,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 53,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 54,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 55,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 57,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 57,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 58,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 69,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 75,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 76,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 81,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 82,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 83,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "鋼琴",
+        "measure": 90,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 96,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Étude Winter Wind, Op.25 No.11 · NEEDS REVIEW",
+      "to": "Winter Wind Étude — Op. 25 No. 11"
+    },
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the Winter Wind Étude is in A minor"
+    }
+  ]
+}

@@ -234,3 +234,30 @@ it('the Home music search opens the library with its words and See all opens the
   flushSync()
   await vi.waitFor(() => expect(seeAll.textContent).toContain(total.toLocaleString('de')))
 })
+
+it('the Home music arrows scroll the row by most of its width, back and forward', async () => {
+  const target = show()
+  await vi.waitFor(() => expect(items(target)).toHaveLength(10))
+  const row = target.querySelector<HTMLElement>('.home-music-row')!
+  let left = 0
+  Object.defineProperties(row, {
+    clientWidth: { configurable: true, get: () => 500 },
+    scrollWidth: { configurable: true, get: () => 2000 },
+    scrollLeft: { configurable: true, get: () => left },
+  })
+  const scrollBy = vi.fn((options: ScrollToOptions) => {
+    left += options.left ?? 0
+    row.dispatchEvent(new Event('scroll'))
+  })
+  row.scrollBy = scrollBy as never
+  row.dispatchEvent(new Event('scroll'))
+  flushSync()
+  expect(within(target).queryByRole('button', { name: 'Scroll back' })).toBeNull()
+  fireEvent.click(within(target).getByRole('button', { name: 'Scroll forward' }))
+  flushSync()
+  expect(scrollBy.mock.calls[0]![0]).toMatchObject({ left: 400 })
+  fireEvent.click(within(target).getByRole('button', { name: 'Scroll back' }))
+  flushSync()
+  expect(scrollBy.mock.calls[1]![0]).toMatchObject({ left: -400 })
+  expect(left).toBe(0)
+})

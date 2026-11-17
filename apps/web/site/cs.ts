@@ -62,8 +62,8 @@ export default {
   picturesText:
     'Obrázky GladOffice vytvářejí jeho přispěvatelé s pomocí AI a uvolňují je jako volná díla podle CC0 1.0 Universal.',
   iconsHeading: 'Ikony',
-  iconsText:
-    'Phosphor Icons je knihovna ikon třetí strany pod licencí MIT. Úplné znění její licence je v dokumentu {notices}.',
+  iconLibrariesText:
+    'Ikony pocházejí z knihoven ikon třetích stran: Phosphor Icons, Octicons a Fluent UI System Icons pod licencí MIT a Lucide pod licencí ISC. Úplné znění jejich licencí je v dokumentu {notices}.',
   fontsHeading: 'Písma',
   fontsText:
     'Všechny rodiny písem zahrnuté v GladOffice jsou pod licencí SIL Open Font License (OFL) nebo Apache 2.0. Jejich vkládání do dokumentů je povoleno. Vyhrazené názvy písem a případná místní přejmenování jsou zdokumentovány v dokumentu {notice} a v licencích písem v dokumentu {notices}. Soubory písem pod licencí OFL nesmějí být prodávány samostatně.',
@@ -92,6 +92,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX a Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow a tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz a Mediabunny (rozvržení, písma a video).',
+  builtOn3d: 'three.js (3D modely a scény).',
   builtOnPictures: 'ONNX Runtime a U²-Net (odstraňování pozadí obrázků).',
   enginesText:
     'Jejich licence a autorské údaje jsou v dokumentu {notices}; další poděkování jsou v dokumentu {notice}.',

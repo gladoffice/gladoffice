@@ -53,14 +53,24 @@
 
 <Popover width={248}>
   {#snippet trigger(open)}
-    <IconBtn data-toolbar-picture-fill label={t('Image or texture fill')} active={open || !!image}>
+    <IconBtn
+      data-toolbar-picture-fill
+      data-command="toolbar.picture-fill.Image or texture fill"
+      label={t('Image or texture fill')}
+      active={open || !!image}
+    >
       <Icon icon={ImagePlus} size={15} />
     </IconBtn>
   {/snippet}
   {#snippet children()}
     <div class="panel" data-picture-fill>
       <div class="row">
-        <button type="button" class="{BUTTON} wide" onclick={() => input?.click()}>
+        <button
+          type="button"
+          class="{BUTTON} wide"
+          data-command="toolbar.picture-fill.Insert image"
+          onclick={() => input?.click()}
+        >
           <Icon icon={ImagePlus} size={14} />
           {t('Insert image')}
         </button>
@@ -70,6 +80,7 @@
             class={BUTTON}
             title={t('Remove image')}
             aria-label={t('Remove image')}
+            data-command="toolbar.picture-fill.Remove image"
             onclick={() => setImage(undefined)}
           >
             <Icon icon={Trash2} size={14} />
@@ -82,6 +93,7 @@
         accept={PICTURE_TYPES}
         aria-label={t('Insert image')}
         data-picture-fill-file
+        data-command="toolbar.picture-fill.Insert image"
         class="file"
         onchange={(e) => {
           void pick(e.currentTarget.files?.[0])
@@ -91,14 +103,15 @@
       {#if image}
         <Segmented
           options={[
-            { value: 'stretch', label: t('Stretch') },
-            { value: 'tile', label: t('Tile') },
+            { value: 'stretch', label: t('Stretch'), command: 'toolbar.picture-fill.Stretch' },
+            { value: 'tile', label: t('Tile'), command: 'toolbar.picture-fill.Tile' },
           ]}
           value={image.mode}
           onChange={(m) => void setMode(m)}
         />
         <SliderRow
           label={t('Transparency')}
+          command="toolbar.picture-fill.Transparency"
           display="{Math.round((image.transparency ?? 0) * 100)}%"
           value={Math.round((image.transparency ?? 0) * 100)}
           min={0}

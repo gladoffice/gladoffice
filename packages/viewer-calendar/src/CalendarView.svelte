@@ -15,7 +15,8 @@
   const t = (key: keyof Strings) => text(strings, uiLang(lang), key)
 
   let mode = $state<'list' | 'month'>('list')
-  let selected = $state<Occurrence | null>(null)
+  // raw: a proxied occurrence would never be `===` the event it was chosen from
+  let selected = $state.raw<Occurrence | null>(null)
 
   /** the first month shown: this month while the calendar runs, else its first event's month */
   function firstMonth(): { y: number; m: number } {

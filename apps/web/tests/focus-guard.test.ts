@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { installFocusGuard } from '../src/focus-guard'
+import { focusWithoutRing, installFocusGuard } from '../src/focus-guard'
 
 let uninstall: (() => void) | undefined
 afterEach(() => {
@@ -65,6 +65,19 @@ describe('a focus handed over shows no focus ring (docs/spec/shell.md, Focus)', 
     expect(native).toHaveBeenLastCalledWith({ preventScroll: true, focusVisible: false })
     guard.uninstall()
     uninstall = undefined
+    native.mockRestore()
+  })
+
+  it('a focus handed over to an editor in the page shows no focus ring', () => {
+    const native = vi.spyOn(HTMLElement.prototype, 'focus')
+    const input = document.body.appendChild(document.createElement('input'))
+    focusWithoutRing(window, () => input.focus())
+    expect(document.activeElement).toBe(input)
+    expect(native).toHaveBeenLastCalledWith({ focusVisible: false })
+    // only the hand-over: a later focus keeps the browser's own choice
+    input.blur()
+    input.focus()
+    expect(native).toHaveBeenLastCalledWith()
     native.mockRestore()
   })
 })

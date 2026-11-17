@@ -469,33 +469,40 @@ export function packageGraphs(root) {
   const owner = (path) => workspaces.find((w) => path.startsWith(`${w.dir}/`))
   const values = new Map(workspaces.map((w) => [w.name, new Set()]))
   const typeOnly = new Map(workspaces.map((w) => [w.name, new Set()]))
+  // a queued file with the workspace it ships in: its owner, or, for a file no workspace
+  // owns (a repository tool), the workspace whose shipped code reaches it
   const queue = workspaces.flatMap((ws) =>
-    sourceFiles(root, ws.dir).filter((f) => isShippedSource(f.slice(ws.dir.length + 1))),
+    sourceFiles(root, ws.dir)
+      .filter((f) => isShippedSource(f.slice(ws.dir.length + 1)))
+      .map((file) => ({ file, ws })),
   )
-  const seen = new Set(queue)
-  const reach = (file) => {
-    if (file && !seen.has(file) && existsSync(join(root, file))) {
-      seen.add(file)
-      queue.push(file)
-    }
+  const key = (file, ws) => (owner(file) ? file : `${ws.name}\0${file}`)
+  const seen = new Set(queue.map(({ file, ws }) => key(file, ws)))
+  const reach = (file, from) => {
+    if (!file || !existsSync(join(root, file))) return
+    const ws = owner(file) ?? from
+    if (seen.has(key(file, ws))) return
+    seen.add(key(file, ws))
+    queue.push({ file, ws })
   }
   while (queue.length) {
-    const file = queue.pop()
-    const ws = owner(file)
+    const { file, ws } = queue.pop()
+    // a file outside every workspace ships whole once shipped code reaches it
+    const shippedAsSource = owner(file) === ws && isShippedSource(file.slice(ws.dir.length + 1))
     for (const { spec, type, glob } of specifiers(readFileSync(join(root, file), 'utf8'))) {
       if (glob) continue
       const m = /^(@[^/]+\/[^/?#]+|[^@./][^/?#]*)/.exec(spec)
       let target
       if (m && byName.has(m[1])) {
         target = byName.get(m[1])
-        if (!type) reach(resolveExport(target, spec))
+        if (!type) reach(resolveExport(target, spec), ws)
       } else if (spec.startsWith('.')) {
         const path = resolveFile(root, file, spec)
         target = path ? owner(path) : undefined
         // follow relative imports only from files reached through an export
-        if (!type && path && !isShippedSource(file.slice(ws.dir.length + 1))) reach(path)
+        if (!type && path && !shippedAsSource) reach(path, ws)
         // an allow-listed relative import into another workspace is an edge too
-        if (target && target !== ws && !type) reach(path)
+        if (target && target !== ws && !type) reach(path, ws)
       }
       if (target && target !== ws) (type ? typeOnly : values).get(ws.name).add(target.name)
     }

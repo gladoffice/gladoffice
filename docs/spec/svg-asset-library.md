@@ -77,8 +77,12 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   real organisation or person's likeness.
 - **Size:** at most 40 KB (40,960 bytes) per file; shaded-game style at most 80 KB;
   category `buildings` (scenes) at most 1.5 times that. Aim for half.
-- **Licence:** original work for GladOffice, Apache-2.0 like the repository; nothing traced or
-  copied, no third-party asset, font or code.
+- **Licence:** original work for GladOffice, dedicated to the public domain under CC0 1.0
+  Universal (`CC0-1.0`, owner, 2026-11-17), like GladOffice's other pictures (the code that
+  reads, checks and places the assets stays Apache-2.0); nothing traced or copied, no third-party
+  asset, font or code. The library declares it in its `index.json` (`license`) and in its
+  translation files (`license: "SPDX-License-Identifier: CC0-1.0"`, and the same SPDX line
+  opens `pending.json`'s `$comment`); `ASSET-MODIFICATIONS.md` records who drew it.
 
 ## 2. Metadata
 
@@ -205,7 +209,15 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   (the sleeve and trouser lines continue the body's contour); a limb root is never drawn
   as a circle (it reads as a shoulder pad and closes a loop between the thighs).
 - **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14–18
-  for the silhouette, 8–10 inside), round shapes, bright saturated fills, one flat shade
+  for the silhouette, 8–10 inside) along the silhouette and every part edge (checker
+  `cartoon-outline`: a part whose visible edge is less than half outlined, or a figure
+  under 90 %, warns; a stroke hidden under a fill drawn later does not count; a cast shadow on the
+  ground, in a `shadow` or `ground` swatch or a flat ellipse on the lowest edge, needs no
+  line; nor does a fill edge on the viewBox border, where a full-bleed layer is cut off (P4
+  layered scenes); a part filled in a dark outline colour (a tyre, an eye, a cord) is its own
+  outline; a part whose bone is named for a soft edge (`light`, `glow`, `beam`, `steam`, `smoke`,
+  `mist`, `fog`, `haze`, `shine`, `highlight`, `sparkle`, `liquid` seen through glass) is drawn soft
+  and needs no line, so name such bones that way; owner, 2026-11-17), round shapes, bright saturated fills, one flat shade
   tone, big expressive heads and eyes; characters 3–4.5 heads tall. Do: squash-friendly
   round volumes, clear silhouettes, cheerful colour. Don't: thin lines, realistic
   anatomy, gradients, sharp corners.
@@ -479,7 +491,9 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
   fantasy classes exempt): a hand (wrist to fingertips, as drawn) is about 0.75–0.85 × the
   head's height in realistic figures, the palm in proportion (`hand-size`: 0.4–0.95 as
   measured, 0.25–0.95 in shaded-game, whose helmets and hoods enlarge the measured head,
-  0.2–0.7 in rounded-cartoon); at rest the hands hang close to the body, in a front view
+  0.45–0.60 in rounded-cartoon, GUIDE-v2's cartoon row: wrist to fingertip,
+  forward of the wrist, so a root hidden under the sleeve does not count; Dot's P3
+  report, 2026-11-17); at rest the hands hang close to the body, in a front view
   within 0.15 of the head's width of the body (`hand-hang`); in a front view the
   shoulders are about 2–2.5 head widths for adults (`shoulder-width`: 1.8–2.6, children
   1.4–2.3, rounded-cartoon 1.1–2.0). Calibration: the two A/B presenters the owner called
@@ -506,7 +520,9 @@ the motion library plants it (forward kinematics, then the whole pose moved so t
 foot touches the ground; P1 review: previews no longer float). **Feet on the ground in
 every shipped pose** (checker `pose-ground`): once the lowest foot or paw stands on the
 ground, no other part of the drawing (a tail, a sword, a cape, the body of a sitting
-figure) goes more than 3 units below it; fix the drawing or give the pose an override. The motion library
+figure) goes more than 3 units below it, in each walk key and in its mirror (`-l` and `-r`
+swapped, as the motion library plays the second half of the cycle; a held prop such as a
+pulled suitcase must clear the ground on both sides; owner, 2026-11-17); fix the drawing or give the pose an override. The motion library
 (section 10) is made of these poses as keys; mirrored keys swap `-l` and `-r`.
 
 - humanoid-v1: `walk-contact` (heel strike, near leg forward), `walk-down` (the support
@@ -598,10 +614,10 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
 - **Files:** assets are delivered in batches, checked, and kept in a release pack
   (`svg-library`, like the template pictures: docs/spec/architecture.md, Large files
   outside git), fetched by `bun run assets:fetch`, and served from the template site
-  beside the SVG samples (`https://tmpl0.gladoffice.com/svg/library/files/<id>.svg`, a
-  thumbnail `files/thumbs/<id>.webp`, and one index built from the files' metadata;
-  section 14). No third-party
-  host. Hosts load the manifest, a thumbnail or a file only when the user opens the asset
+  beside the SVG samples (`https://tmpl0.gladoffice.com/svg/library/bundles/<category>--<style>.json`,
+  one bundle per category and style holding its assets' SVG text, and one index built from
+  their metadata; section 14). No third-party
+  host. Hosts load the index or a bundle only when the user opens the asset
   source; nothing of the library enters an initial bundle or a first open
   (`tools/check-web-build.mjs`).
 - **SVG Vector editor:** opening an asset builds the rig, and the Bones panel's Motion
@@ -901,34 +917,40 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   pictures' folder; its content is the release pack group `svg-library`, fetched by
   `bun run assets:fetch` like the template pictures, architecture.md, Large files outside
   git; optional, as the model library's, until its first pack is published):
-  `files/<id>.svg` (the asset as approved, byte for byte), `files/thumbs/<id>.webp` (480 px
-  on the longer side, at most 32 KB, over white, made with `gladoffice svg export --format
-webp --width 480` (`--height 480` for a portrait asset) `--max-bytes 32768 --background
-#ffffff`, as the samples' thumbnails, svg-editor.md, Samples (e)), `index.json` and
-  `translations/<lang>.json` plus `translations/pending.json`.
-- **`index.json`**: `{ "version": 1, "assets": [ … ] }`, sorted by category, then style, then
+  `bundles/<category>--<style>.json`, `index.json` and `translations/<lang>.json` plus
+  `translations/pending.json`. Nothing else: no file per asset and no thumbnails (owner,
+  2026-11-17), so the folder holds at most 7 × 4 bundles, the index and the 21 translation
+  files (50 files), however many assets it has; the template site's file cap
+  (`tools/check-web-build.mjs`) never grows with the library.
+- **A bundle** holds one category's assets in one style: `{ "version": 1, "assets": {
+"<id>": "<the SVG text>" } }`, ids in code-point order, each text the asset as approved,
+  byte for byte (UTF-8). A category and style with no asset has no bundle. An asset's id
+  never changes when it moves into a bundle: video templates and the coverage tests name
+  assets by id.
+- **`index.json`**: `{ "version": 1, "license": "CC0-1.0", "assets": [ … ] }`, the assets sorted by category, then style, then
   id (each in code-point order). An entry is read from the file's metadata, in this order:
   `id`, `name`, `tags`, `category`, `style`, `view`, `rig`, `author`, `size`, `width`,
   `height` (the viewBox), `swatches` (their count), `poses` (the shipped pose ids) and
   `batch` (P1, P2, …). No other field. The batch is the one an asset was first imported
   with: an asset already in the index keeps its batch when a fixed or redrawn file replaces
-  it; a file in `files/` the index does not know has `batch: null`.
+  it; an asset in a bundle the index does not know has `batch: null`.
 - **The import tool** `node tools/svg-assets/import.mjs --approved <file> --from <folder>…
 --batch <P2> [--out apps/svg/library] [--dry-run]`: the approval file holds one id per line
   (blank lines and lines starting with `#` are skipped); `--from` may be given several
   times. For each approved id, it finds `<id>.svg` in the folders and their subfolders (the
   last folder wins, so a fixed or redrawn file overrides the delivery), runs the checker
-  (refuses an asset with errors and prints each error's rule and message), writes the
-  thumbnail from the found file, then copies the file unchanged; an id found in no folder,
-  or whose thumbnail cannot be made, is refused too. An asset whose file is already in
-  `files/` with the same bytes and has its thumbnail is left as it is. It then rebuilds
-  `index.json` from every file in `files/`, and, when an asset is new or its name or tags
+  (refuses an asset with errors and prints each error's rule and message), then puts the
+  file's text unchanged into its category and style's bundle, beside the assets already
+  there (incremental: a new batch adds to the existing bundles; a redraw replaces its text,
+  and leaves any other bundle it was in); an id found in no folder is refused too. An asset
+  whose bundle already holds the same text is left as it is. It then rebuilds `index.json`
+  from every asset in the bundles, and, when an asset is new or its name or tags
   changed, puts every translated language on `translations/pending.json` (`{ "pending":
 [ … ] }`, languages, as the samples' list; `translate.mjs merge` takes a language off
   once it is complete). Files it would not change are not written, so running it twice changes
   nothing. Exit code 1 when an approved id was refused, else 0. A dry run (`--dry-run`)
   prints what it would do and writes nothing. Delivered files are data: the tool parses
-  them and never runs anything from their folders (the thumbnail is drawn by our own CLI).
+  them and never runs anything from their folders.
 - **Translations**: names and tags in the 19 translated interface languages, exactly as the
   samples' (svg-editor.md, Samples (d): `names` by id, `source` hashes, `tags` by English
   tag); zh-TW generated from zh by `tools/zh-tw.mjs`, never translated. The translators are
@@ -943,7 +965,7 @@ webp --width 480` (`--height 480` for a portrait asset) `--max-bytes 32768 --bac
 - **Served** beside the samples: every build copies the library folder into the template
   files' `svg/library/` (`https://tmpl0.gladoffice.com/svg/library/…` with the template site,
   else `dist/templates/svg/library/`); dev servers and unit tests read
-  `apps/svg/library/`. The build copies the whole folder (`files/`, `index.json`,
+  `apps/svg/library/`. The build copies the whole folder (`bundles/`, `index.json`,
   `translations/`) after the samples (`writeSvgLibrary`, `apps/web/config/music-library.ts`).
   A build without the pack has an empty library: no `svg/library/` folder and no error.
 - **The source** (`@gladoffice/svg/samples`): `loadSvgAssets(lang)` returns the samples and
@@ -952,9 +974,15 @@ webp --width 480` (`--height 480` for a portrait asset) `--max-bytes 32768 --bac
   translations are fetched (`fetch`, not bundled) on the first call and cached for the
   session; a missing or failing index gives the samples alone. The library's folder is
   `svg/library/` beside the template files in a build and the package's own `library/`
-  otherwise (`svgLibraryBase`, next to `sampleFilesBase`); an asset's file is
-  `files/<id>.svg` and its thumbnail `files/thumbs/<id>.webp` there, its `width` and
-  `height` the index's, `animated` false. Names and tags come from
+  otherwise (`svgLibraryBase`, next to `sampleFilesBase`). A library asset's `bundle` is
+  its bundle's URL there and its `url` that URL with `#<id>`; its `thumb` is empty (no
+  thumbnail file), its `width` and `height` the index's, `animated` false. Listing and
+  search need the index and translations alone: no bundle loads for them.
+  `loadSvgAssetThumbs(assets)` returns, by id, a tile picture for each library asset of
+  `assets` (the SVG text as a `data:image/svg+xml` URL), loading only the bundles those
+  assets are in; `fetchSvgAsset(asset)` reads a library asset's text from its bundle. Each
+  bundle is fetched at most once a session (a failed request is tried again on the next
+  use). Names and tags come from
   `translations/<lang>.json` (English for `en`, a language without a file, a failed load
   and any id or tag the file lacks). `searchSvgAssets` is unchanged (every query word in
   the names or tags, the reader's language or English).
@@ -964,23 +992,29 @@ webp --width 480` (`--height 480` for a portrait asset) `--max-bytes 32768 --bac
   together with the search field; the tile shows the name and the tags as today. Nothing
   else changes: choosing an asset fetches it and the host places it as today (an asset in
   this format is inserted natively, section 13; the SVG Vector editor opens it rigged,
-  section 11). New strings: the two labels, the two "All" options (two strings: a language may
+  section 11). The picker shows a library tile's SVG itself (`loadSvgAssetThumbs`), and
+  asks only for the tiles it shows: the page of tiles on screen, so a category or a search
+  loads the bundles of the assets it shows, never the others. New strings: the two labels, the two "All" options (two strings: a language may
   inflect "all" by the noun) and the eleven option names (four styles, seven categories),
   in every language; every host passes them with its other picker strings (`labels.style`,
   `labels.category`, `labels.allStyles`, `labels.allCategories`, `labels.styles[style]`,
   `labels.categories[category]`). A sample has no style or category: choosing one hides
   the samples.
-- **Lazy**: the picker module, the index, the translations and every thumbnail load only
-  when a host opens the source; the first-open budgets of every editor are unchanged
+- **Lazy**: the picker module, the index and the translations load only when a host opens
+  the source, and a bundle only when a tile, an insert or New from asset needs one of its
+  assets; the first-open budgets of every editor are unchanged
   (`tools/check-web-build.mjs`).
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
-  the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import copies approved
-assets, writes thumbnails and rebuilds the index`, `import refuses an asset with checker
+  the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
+assets into their bundles and rebuilds the index`, `a new batch adds to the existing
+bundles`, `the library adds at most 50 files, whatever its size`, `import refuses an asset with checker
 errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
-holds exactly its fields, sorted`, `a dry run writes nothing`, `import reads metadata stored
+holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry run writes nothing`, `import reads metadata stored
 with entities` (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
-category, style and rig`, `a missing library index gives the samples alone`, `library
+category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads
+only its own bundle, once`, `fetchSvgAsset reads a library asset from its bundle`, `the
+picker loads the bundles of the tiles it shows only`, `a missing library index gives the samples alone`, `library
 names and tags come from the language's translations, English where missing`, `the picker
 filters by style and category together with the search`, `the style and category selects
 show only when library assets are present`, `the library index loads only when the source
@@ -1025,6 +1059,11 @@ library names get zh-TW once translated, git-ignored`.
 - `the joint-recipe references pass with no joint or held-prop problem`
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
 - `shaded-outline warns on a hard contour of dark strokes`
+- `cartoon-outline warns when rounded-cartoon parts lose their dark outline`
+- `cartoon-outline skips fill edges on the viewBox border (P4 layered scenes)`
+- `cartoon-outline counts a part filled in the outline colour as its own outline and skips soft parts`
+- `rounded-cartoon hands are 0.45–0.60 head heights from wrist to fingertip`
+- `pose-ground checks each walk key and its mirror`
 - `posing an asset rotates each bone group about its pivot down the chain`
 - `a folder report lists every asset with its verdict`
 - `the rig files are consistent: parents exist, no cycles, poses name known bones`

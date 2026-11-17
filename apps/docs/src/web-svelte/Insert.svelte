@@ -396,6 +396,7 @@
     disabled={!writable || !supports(label)}
     aria-label={t(label)}
     data-tip={t(tip)}
+    data-command={`insert.${label.replace(/^ribbon/, '')}`}
     onclick={(event) => {
       if (writable && supports(label)) run(event.currentTarget)
     }}
@@ -420,6 +421,7 @@
     data-tip={t(tip)}
     aria-haspopup="true"
     aria-expanded={props.dropdown === id}
+    data-opens={`insert.${id}`}
     onclick={() => {
       if (supports(label)) toggle(id)
     }}
@@ -542,14 +544,18 @@
               <Picker
                 lang={props.lang}
                 labels={{
+                  title: t('ribbonSvgAssets'),
                   search: t('ribbonSvgAssetsSearch'),
+                  clear: t('ribbonSvgAssetsClearSearch'),
                   empty: t('ribbonSvgAssetsEmpty'),
                   failed: t('ribbonSvgAssetsFailed'),
                   loading: t('ribbonSvgAssetsLoading'),
+                  categoriesTitle: t('ribbonSvgAssetsCategories'),
+                  all: t('ribbonSvgAssetsAll'),
+                  moving: t('ribbonSvgAssetsMoving'),
+                  count: (count) => t('ribbonSvgAssetsCount', { count }),
                   style: t('ribbonSvgAssetsStyle'),
-                  category: t('ribbonSvgAssetsCategory'),
                   allStyles: t('ribbonSvgAssetsAllStyles'),
-                  allCategories: t('ribbonSvgAssetsAllCategories'),
                   styles: {
                     'flat-cut': t('ribbonSvgAssetsStyleFlatCut'),
                     'mono-line': t('ribbonSvgAssetsStyleMonoLine'),
@@ -567,6 +573,7 @@
                   },
                 }}
                 busy={assetBusy}
+                compact
                 onpick={(asset) => void pickSvgAsset(asset)}
               />
             {:else}
@@ -643,9 +650,14 @@
             data-rb-panel=""
             class="layout-menu rb-textbox-menu"
           >
-            <button disabled={!writable} onclick={() => draw(true)}>{t('ribbonTextBoxDraw')}</button
+            <button
+              disabled={!writable}
+              data-command="insert.textBox"
+              data-value="draw"
+              onclick={() => draw(true)}>{t('ribbonTextBoxDraw')}</button
             ><button
               disabled={!writable}
+              data-command="insert.text-box-simple"
               onclick={() =>
                 documentCommand((editor) => {
                   const owns = capture(false, false, true)
@@ -771,6 +783,7 @@
           props.editor.isDestroyed ||
           (props.isProtected && !props.commentsAllowed)}
         data-tip={t(props.canComment ? 'ribbonNewCommentTip' : 'ribbonNewCommentSelectTip')}
+        data-command="insert.comment"
         onclick={() => {
           if (
             props.canComment &&
@@ -799,10 +812,14 @@
           )}{#if props.dropdown === kind}<div data-rb-panel="" class="layout-menu">
               <button
                 disabled={!writable}
+                data-command="insert.header-footer-edit"
+                data-value={kind}
                 onclick={() => command(() => props.onHfEdit(kind as 'header' | 'footer'))}
                 >{t(kind === 'header' ? 'ribbonHfEditHeader' : 'ribbonHfEditFooter')}</button
               ><button
                 disabled={!writable}
+                data-command="insert.header-footer-remove"
+                data-value={kind}
                 onclick={() =>
                   command(() =>
                     (kind === 'header' ? props.onHeader : props.onFooter)({ text: '' }),
@@ -821,6 +838,8 @@
         )}{#if props.dropdown === 'pagenum'}<div data-rb-panel="" class="layout-menu">
             {#each pageNumbers as [label, kind, align] (label)}<button
                 disabled={!writable}
+                data-command="insert.pagenum"
+                data-value={label}
                 onclick={() =>
                   command(() =>
                     (kind === 'header' ? props.onHeader : props.onFooter)({
@@ -831,9 +850,11 @@
                   )}>{t(label)}</button
               >{/each}<button
               disabled={!writable}
+              data-opens="dialog.page-number-format"
               onclick={() => command(() => props.onPageNumFormat())}>{t('ribbonPnFormat')}</button
             ><button
               disabled={!writable}
+              data-command="insert.page-number-remove"
               onclick={() =>
                 command(() => {
                   if (hfHasPageField(props.footer))

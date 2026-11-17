@@ -13,9 +13,10 @@
   "glance": [
     {
       "label": "New video",
-      "text": "16:9 at 1920 × 1080; also 9:16, 1:1, 4:5, 4:3 and 21:9",
+      "text": "16:9 at 1920 × 1080. The empty first scene also offers 9:16 and 1:1, and **More** opens Resize with 4:5, 4:3 and 21:9, each in portrait or landscape",
       "src": [
-        "docs/spec/video.md › 1. The document (Sizes)",
+        "docs/spec/video.md › 1. The document (Sizes), The first screen of a new video",
+        "packages/artboard/src/data/presets.ts",
         "apps/web/src/file-kind.ts homeCategories movie blank"
       ]
     },
@@ -38,9 +39,11 @@
     {
       "glyph": "clapperboard",
       "title": "Scenes on a timeline",
-      "text": "The scenes play one after another. Drag a scene's edge to set its length and drag the blocks to reorder them. Each element has a time bar, so it shows only for part of its scene.",
+      "text": "The scenes play one after another. Drag a scene's edge to set its length and drag the blocks to reorder them. Each element has a time bar, so it shows only for part of its scene, and the export shows it in the same window as the preview, however short.",
       "src": [
-        "docs/spec/video.md › 3. The timeline (Scene strip, Element rows)"
+        "docs/spec/video.md › 3. The timeline (Scene strip, Element rows)",
+        "docs/spec/video.md › 1. The document (one rule: shownAt)",
+        "docs/spec/editors/design-animation.md › Element times"
       ]
     },
     {

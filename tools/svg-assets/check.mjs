@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 // Checks SVG asset files against docs/spec/svg-asset-library.md.
-//   node tools/svg-assets/check.mjs <file.svg | folder>... [--json] [--report <file.md>]
+//   node tools/svg-assets/check.mjs <file.svg | bundle.json | folder>... [--json] [--report <file.md>]
+// A library folder's bundles (bundles/<category>--<style>.json) are checked asset by asset.
 //   node tools/svg-assets/check.mjs <file.svg> --pose <pose id> --out <posed.svg>
 // Node 20 or later, no dependencies, no network. Exit code 1 when any asset fails.
 
@@ -21,6 +22,28 @@ export function collectFiles(paths) {
   }
   for (const path of paths) walk(path)
   return files
+}
+
+/**
+ * Every asset under the given paths, sorted: each .svg file, and each asset of a library
+ * bundle (a .json file with an `assets` object, svg-asset-library.md, 14) as
+ * `<bundle>/<id>.svg`. Returns `{ file, text }`.
+ */
+export function collectAssets(paths) {
+  const assets = []
+  const walk = (path) => {
+    if (statSync(path).isDirectory()) {
+      for (const name of readdirSync(path).sort()) walk(join(path, name))
+    } else if (path.endsWith('.svg')) assets.push({ file: path, text: readFileSync(path, 'utf8') })
+    else if (path.endsWith('.json')) {
+      const bundle = JSON.parse(readFileSync(path, 'utf8'))
+      if (bundle?.assets && !Array.isArray(bundle.assets))
+        for (const [id, text] of Object.entries(bundle.assets))
+          assets.push({ file: join(path, `${id}.svg`), text })
+    }
+  }
+  for (const path of paths) walk(path)
+  return assets
 }
 
 export function verdict(result) {
@@ -67,17 +90,17 @@ function main(argv) {
   const out = take('--out')
   if (!args.length) {
     console.error(
-      'usage: check.mjs <file.svg | folder>... [--json] [--report file.md] [--pose id --out file.svg]',
+      'usage: check.mjs <file.svg | bundle.json | folder>... [--json] [--report file.md] [--pose id --out file.svg]',
     )
     return 2
   }
-  const files = collectFiles(args)
-  const results = files.map((file) => checkAsset(readFileSync(file, 'utf8'), file))
+  const assets = collectAssets(args)
+  const results = assets.map(({ file, text }) => checkAsset(text, file))
   if (pose) {
-    if (files.length !== 1 || !out) throw new Error('--pose needs one file and --out')
+    if (assets.length !== 1 || !out) throw new Error('--pose needs one asset and --out')
     const meta = results[0].meta
     if (!meta) throw new Error('the asset has no readable metadata')
-    writeFileSync(out, posedSvg(readFileSync(files[0], 'utf8'), meta, pose, results[0].shapes))
+    writeFileSync(out, posedSvg(assets[0].text, meta, pose, results[0].shapes))
     console.log(`wrote ${out} (${pose})`)
   }
   const text = formatReport(results)
@@ -85,7 +108,7 @@ function main(argv) {
   if (json)
     console.log(
       JSON.stringify(
-        results.map(({ meta, shapes, ...r }) => ({ ...r, verdict: verdict(r) })),
+        results.map(({ meta: _meta, shapes: _shapes, ...r }) => ({ ...r, verdict: verdict(r) })),
         null,
         2,
       ),

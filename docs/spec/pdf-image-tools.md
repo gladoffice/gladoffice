@@ -148,3 +148,20 @@ Acceptance cases:
 - `PDF image dragging preserves original dimensions below the minimum hit area`
 - `PDF image resizing applies gesture deltas without committing hit-area padding`
 - `PDF image no-move resizing stays inert after an earlier resize`
+
+## Object commands on the Edit tab
+
+Delete, Lock/Unlock, the four order buttons, Rotate / flip, Align and Distribute act
+on the whole selection as one undo step, however many objects are selected. Lock is
+session-only: it never dirties the page or reaches the saved file. Locked objects stay
+selectable but Delete, Rotate / flip, Align and Distribute leave them as they are
+(the order buttons may still restack them). The Properties panel's picture X, Y,
+width and height fields apply on blur or Enter, one undo step each; an empty or
+non-numeric value, or a width or height of zero or less, changes nothing and the
+field shows the picture's value again.
+
+Acceptance cases:
+
+- `locks the selection in one undo step, then Delete leaves it alone, and Unlock frees it`
+- `brings two selected pictures forward as one undo step`
+- `editing X, Y, width and height moves and sizes the picture, each one undo step`

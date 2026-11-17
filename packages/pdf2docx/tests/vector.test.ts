@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { detectVectorRegions, pageConfidence, PAGE_CONFIDENCE_MIN } from '../src/analyze'
 import type { RawPath, RawSubpath } from '../src/ir'

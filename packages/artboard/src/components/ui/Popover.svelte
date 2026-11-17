@@ -102,14 +102,14 @@
     display: contents;
   }
 
+  /* the suite's menu box (docs/spec/shell.md, UI consistency: Menus); the content brings
+     its own padding (a menu list its 4 px) */
   .panel {
     position: fixed;
     z-index: 80;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-100);
+    border-radius: 8px;
+    border: 1px solid var(--ab-border);
     background-color: var(--color-surface);
-    box-shadow: 0 12px 40px -8px var(--ab-drop-30);
+    box-shadow: var(--ab-shadow-menu);
   }
 </style>

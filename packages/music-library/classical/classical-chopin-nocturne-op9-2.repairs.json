@@ -1,0 +1,302 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Nocturne in E-flat, Op.9 No.2",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1832,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1832-33",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1832,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/2208476",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 2208476; Nocturne No. 2 Opus 9 (Chopin); original archive mxl/3/4/Qmd5ipEVB79GcLu47C1xmjg69dBwXjffA4YPFCe3oHLKyc.mxl; source measure ordinals 1-35 of 35"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "PDMX v9 / MuseScore 2208476; Nocturne No. 2 Opus 9 (Chopin); original archive mxl/3/4/Qmd5ipEVB79GcLu47C1xmjg69dBwXjffA4YPFCe3oHLKyc.mxl; source measure ordinals 1-35 of 35",
+    "https://musescore.com/score/2208476"
+  ],
+  "sourceRecord": "Nocturne in E-flat, Op.9 No.2\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1832; documented publication upper bound: None\nPublication statement: 1832-33\nDate recheck: {\"publication_year_or_upper_bound\": 1832, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 40 unexplained importer deviations; source/native comparison 64 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-nocturne-op9-2/chopin-nocturne-op9-2.musicxml\nEncoding licence text: Public Domain Mark 1.0\nLicence URL: https://creativecommons.org/publicdomain/mark/1.0/\nSource URL: https://musescore.com/score/2208476\nEdition: PDMX v9 / MuseScore 2208476; Nocturne No. 2 Opus 9 (Chopin); original archive mxl/3/4/Qmd5ipEVB79GcLu47C1xmjg69dBwXjffA4YPFCe3oHLKyc.mxl; source measure ordinals 1-35 of 35\nSelection: whole source movement/piece: measure ordinals 1-35 of 35; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/4/2208476.json\", \"mxl\": \"./mxl/3/4/Qmd5ipEVB79GcLu47C1xmjg69dBwXjffA4YPFCe3oHLKyc.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.83\", \"n_ratings\": \"9\", \"n_views\": \"2787\", \"n_tracks\": \"1\", \"song_length.bars\": \"35\", \"song_length.seconds\": \"108.93183601277042\", \"n_notes\": \"1255\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [35], \"staves\": [2], \"pitched_notes\": 1255, \"first\": [{\"number\": \"0\", \"key\": \"-3\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\"], \"words\": [\"espress. dolce\"]}], \"last\": [{\"number\": \"34\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 12, \"pitches\": [{\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"6\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"G\", \"octave\": \"3\"}], \"durations\": [\"72\", \"72\", \"72\", \"72\", \"144\", \"72\", \"72\", \"72\", \"72\", \"144\", \"144\", \"144\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 35\nMain importer report: import-report.jsonl; all 40 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 40, \"total\": 40, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 64 difference rows / 1183 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-nocturne-op9-2.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"Eb major\", \"timeSig\": [12, 8]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP113996\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-nocturne-op9-2/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#113996 - 1.49MB, 12 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 32164×⇩ - Cypressdome PDF scanned by HathiTrust Cypressdome (2011/8/18) Editor Woldemar Bargiel (1828–1897) Publisher. Info. Friedrich Chopin's Werke. Band IV (pp.2-13)Leipzig: Breitkopf und Härtel, n.d.[1880]. Plate C. IV. 1–3. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['113996']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/3705461\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturn; measures=[86]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/3705461.json\", \"mxl\": \"./mxl/1/3/Qmb4mZdUo5xKRvq6GdCM9c3WRqi5txGt6CjzeyNRsfDXHh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4338241\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne, Op. 9, No. 2; measures=[36, 36]; parts=Flute, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/4338241.json\", \"mxl\": \"./mxl/3/30/QmdLc2evqhNAmuyUBAVJMLDiaCgJ3SoyXv6yvkd1wC7JPd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2208476\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/4/2208476.json\", \"mxl\": \"./mxl/3/4/Qmd5ipEVB79GcLu47C1xmjg69dBwXjffA4YPFCe3oHLKyc.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5575313\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne Op.9.No.2; measures=[36]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5575313.json\", \"mxl\": \"./mxl/3/43/QmdS9tXrBcmSafuxWqUfuADjUvG474QRHVohrALiW9SWKH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4971147\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[9]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/4971147.json\", \"mxl\": \"./mxl/16/48/QmYvtEvj46KBb8697zTdqdq3pjp6W21CxokSTbuoawB1XU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/122967\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[38, 38]; parts=upper, lower\nPer-score licence facts: {\"metadata\": \"./metadata/7/122967.json\", \"mxl\": \"./mxl/16/21/QmYg5Aw4cC4wQBgTsxe1UqfzSJoMy3UGiTBoeFWqkfHvAq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6306868\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne; measures=[86]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/5/6306868.json\", \"mxl\": \"./mxl/12/1/QmU2fzKUaqpWSVtDasrnU6mPVuiLiNzJ4oV3nuHqxs6v7A.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6115046\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne; measures=[49, 49]; parts=Flute, B♭ Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/7/6115046.json\", \"mxl\": \"./mxl/12/0/QmU1jjDsGnaACX4kdB1mEwi61EhPUVVpwntdt3Hv9Y9Q4U.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4843802\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[25]; parts=Trompa en Fa\nPer-score licence facts: {\"metadata\": \"./metadata/5/4843802.json\", \"mxl\": \"./mxl/9/26/QmRjuxyzdTkc9tYrHhqDMc86gLvSeoRjtXHJHftn2iZA79.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1665676\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[17]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/1665676.json\", \"mxl\": \"./mxl/9/39/QmRQW5cTfFLWvU7LkhvZ9T5MA7JgCZ2pwWcv5RDyjeujkH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5870814\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne  Op.9  No.2; measures=[38]; parts=Pipe Organ\nPer-score licence facts: {\"metadata\": \"./metadata/3/5870814.json\", \"mxl\": \"./mxl/4/54/Qmeyjtu4qdeVj8ZwSCUV847bswqwqxSFVtoDWo1xDuUGwv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6254050\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne  Op.9  No.2; measures=[38]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/6254050.json\", \"mxl\": \"./mxl/4/18/QmeE94j6WFzcwouwfE2LTAgfVMfeS4XM7ZyLtezSmrSLUt.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5870079\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Title; measures=[85]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5870079.json\", \"mxl\": \"./mxl/17/51/QmZWD1K3y36PtELXp5iH5WK8aK7huGazupG7Ne2coFR9Tj.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5966490\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5966490.json\", \"mxl\": \"./mxl/11/39/QmTQAwmp41ZobxsLRs8QphqjhT8w5wDoWYLxLrXZNhwVaL.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1116201\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Carnaval; measures=[15]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/1116201.json\", \"mxl\": \"./mxl/5/30/QmfL5ffiKPto33RkaHmypncAM1cEqtdTVFJv8d9yN6PJMC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5285384\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Chopin Nocture Op. 9 No. 2; measures=[33]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5285384.json\", \"mxl\": \"./mxl/6/34/QmNN6zfcoxEFByxwrsrpuVGMBeRZqfMzDq7p3SRKRjcwC7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5867198\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[60]; parts=Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/1/5867198.json\", \"mxl\": \"./mxl/15/44/QmXt21bjNX1ZrbfXmNKuDtXNv73njXrYAsadwZNiNSPeva.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6139372\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne (Short Version); measures=[37]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/6139372.json\", \"mxl\": \"./mxl/15/43/QmXSKixSsPLd7Cbgzey15tWvc8vq3sD6FwFMdjsgUzJmkE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5614852\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne  Op.9  No.2; measures=[36]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5614852.json\", \"mxl\": \"./mxl/15/42/QmXswqaKg3zooREQM5Tb9J64SegsnmPJUU1p5HwG1ACmMR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1261996\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/1261996.json\", \"mxl\": \"./mxl/15/39/QmXQrHJn5HY6pFY2jYeaKp4idtbn5pFKiTWSF6gfUG6nBG.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5824236\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne but it's jazz; measures=[32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]; parts=Alto Sax 1, Alto Sax 2, Tenor Sax 1, Tenor Sax 2, Bari Sax, Trumpet 1, Trumpet 2, Trumpet 3, Trumpet 4, Mellophone, Trombone 1, Trombone 2, Trombone 3, Trombone 4, Guitar, Piano, Bass, Drums\nPer-score licence facts: {\"metadata\": \"./metadata/3/5824236.json\", \"mxl\": \"./mxl/15/12/QmXBJamX5wY9UYT9FiFwspcgFa7gBbL2GN4zdHFJLagS4X.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1590\nLicence text: Creative Commons Attribution-ShareAlike 3.0; licence URL: https://www.mutopiaproject.org/legal.html\nDecision: rejected: encoding licence not allowed; score file not downloaded or imported\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-nocturne-op9-2.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 24,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "staccatissimo as staccato"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "mid-bar tempo moved to next bar start"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "unsupported note type long converted from duration"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "duration without a supported type quantized"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "conflicting tempo; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 32,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 20,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 24,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 25,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 26,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 28,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 32,
+        "what": "direction after final voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 34,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Nocturne in E-flat, Op.9 No.2 · NEEDS REVIEW",
+      "to": "Nocturne in E-flat, Op. 9 No. 2"
+    },
+    { "field": "composer", "from": "Fryderyk Chopin", "to": "Frédéric Chopin" }
+  ]
+}

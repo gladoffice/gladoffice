@@ -9,6 +9,7 @@
 //   formatIcon({ ext: 'heic', category: 'picture' }) a category for an extension not listed
 //   formatIcon({ ext: 'docx', label: false })        a blank page in the colour (chips)
 //   kindTheme(colour)                                the accent shades a page needs
+import { CATEGORY_FORMATS, canonical, categoryOf } from '@gladoffice/platform/format-categories'
 import { GLYPHS, LETTERS, LETTER_CAP } from './format-icon-data'
 
 /** Category → base colour (the app's kind colour where there is one) and Lucide glyph. */
@@ -34,44 +35,17 @@ export const CATEGORIES: Record<string, { color: string; glyph: string }> = {
   other: { color: '#6b7280', glyph: 'file' },
 }
 
-/** Each category's extensions. The order is the shade order (formatColor): the first keeps
- *  the category colour exactly, the next ones step away from it in turn. */
-const EXTENSIONS: Record<string, string> = {
-  document: 'docx odt rtf doc docm dotx pages wps',
-  spreadsheet: 'xlsx csv ods xls xlsm tsv numbers xlsb xltx',
-  presentation: 'pptx odp ppt pptm ppsx key potx',
-  pdf: 'pdf xps djvu oxps djv',
-  picture: 'jpg png heic webp gif avif tiff bmp psd ico raw',
-  vector: 'svg glad ai eps dxf',
-  audio: 'mp3 wav flac ogg opus m4a aac',
-  music: 'gladmusic musicxml mid mxl abc',
-  video: 'mp4 webm mov mkv avi m4v',
-  ebook: 'epub azw3 mobi fb2 cbz cbr',
-  archive: 'zip 7z tar rar gz bz2 xz',
-  font: 'ttf woff2 otf woff',
-  code: 'html js css ts py ipynb sql sh tex',
-  text: 'txt md log srt vtt',
-  data: 'json xml yaml toml sqlite ini',
-  model: 'stl glb obj gltf 3mf',
-  mail: 'eml msg mbox',
-  calendar: 'ics vcf',
-}
-/** Other spellings of the same format: same icon colour, own label. */
-export const ALIASES: Record<string, string> = { jpeg: 'jpg', tif: 'tiff', heif: 'heic', htm: 'html', markdown: 'md', midi: 'mid', yml: 'yaml', azw: 'azw3', tgz: 'gz' }
+// The categories, their formats in shade order and the other spellings are shared with the
+// Batch convert page's map (@gladoffice/platform/format-categories).
+export { ALIASES, canonical, categoryOf } from '@gladoffice/platform/format-categories'
 const clean = (ext: string) => String(ext).toLowerCase().replace(/^\./, '')
-/** a format's id: the extension without the dot, other spellings mapped (`jpeg` is `jpg`) */
-export const canonical = (ext: string) => ALIASES[clean(ext)] ?? clean(ext)
-const BY_EXT: Record<string, string> = {}
 const SHADE: Record<string, number> = {}
-for (const [cat, list] of Object.entries(EXTENSIONS))
-  list.split(' ').forEach((e, i) => {
-    BY_EXT[e] = cat
+for (const list of Object.values(CATEGORY_FORMATS))
+  list.forEach((e, i) => {
     SHADE[e] = [0, 1, -1, 2, -2, 3, -3][i % 7]!
   })
 /** Labels that differ from the upper-cased extension (too long for a page). */
 const LABELS: Record<string, string> = { gladmusic: 'GLAD', musicxml: 'MXL', markdown: 'MD', sqlite: 'SQL' }
-
-export const categoryOf = (ext: string): string => BY_EXT[canonical(ext)] ?? 'other'
 
 // --- colour helpers -------------------------------------------------------------------
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
@@ -350,8 +324,8 @@ const GLYPH_PAINT =
 
 // --- the icon sheet (docs/spec/knowledge-site.md, Icons) -----------------------------------
 // A page refers to each icon with `<use href="#ki-…">`; the id encodes the icon's inputs, so
-// the layout can draw every referred icon once as a `<symbol>` (iconSheet) and ids are unique
-// per page by construction. `ki-f<l|s>[b]-<ext>`: a format icon, large or small cut, `b`
+// the build can draw every referred icon once as a `<symbol>` in the site's one icon file
+// (iconSheet, scripts/knowledge-icons.ts) and point the references at it (pointIcons). `ki-f<l|s>[b]-<ext>`: a format icon, large or small cut, `b`
 // blank (no label); `ki-t-<kind>` an app tile; `ki-g-<name>` a glyph.
 
 /** a format icon's symbol id, or undefined when its inputs do not fit one (a custom label or category) */
@@ -390,11 +364,11 @@ function symbolOf(id: string): string | undefined {
 }
 
 /** the ids an HTML text refers to with `<use href="#ki-…">`, in first-use order */
-const iconRefs = (html: string) => [...new Set([...html.matchAll(/<use href="#(ki-[a-z0-9-]+)"/g)].map((m) => m[1]!))]
+export const iconRefs = (html: string) => [...new Set([...html.matchAll(/<use href="#(ki-[a-z0-9-]+)"/g)].map((m) => m[1]!))]
 
 /**
- * The hidden sheet of every icon an HTML text refers to, each drawn once. An id no icon has
- * throws, so a broken reference fails the build.
+ * The icon file's text: every icon an HTML text refers to as a `<symbol>`, each drawn once. An
+ * id no icon has throws, so a broken reference fails the build.
  */
 export function iconSheet(html: string): string {
   const symbols = iconRefs(html).map((id) => {
@@ -413,6 +387,9 @@ export function iconSheet(html: string): string {
       .map((ref) => `<path id="${ref.slice(1)}" d="${LETTERS[ref.slice(-1)]![1].replaceAll(' -', '-')}"/>`),
   ]
   return symbols.length
-    ? `<svg xmlns="http://www.w3.org/2000/svg" class="icon-sheet" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">${letters.length ? `<defs>${letters.join('')}</defs>` : ''}${symbols.join('')}</svg>`
+    ? `<svg xmlns="http://www.w3.org/2000/svg">${letters.length ? `<defs>${letters.join('')}</defs>` : ''}${symbols.join('')}</svg>`
     : ''
 }
+
+/** a page's icon references pointed at the icon file at `file` (an absolute path) */
+export const pointIcons = (html: string, file: string) => html.replaceAll('<use href="#ki-', `<use href="${file}#ki-`)

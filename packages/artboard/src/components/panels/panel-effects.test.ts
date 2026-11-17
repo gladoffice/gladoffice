@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Side panel controls and what they change (docs/spec/editors.md, Uploads; Icons; Text;
+// Video and audio, HyperFrames import): Remove upload, Import HyperFrames composition,
+// Show more icons and the Text panel's font combinations.
+import { fireEvent, render } from '@testing-library/svelte'
+import { flushSync, tick } from 'svelte'
+import { afterEach, expect, it, vi } from 'vitest'
+import { editor } from '../../store/editorStore.svelte'
+import type { TextElement } from '../../types'
+import { createDocument, createPage, createText } from '../../utils/factory'
+import { overlays } from '../overlays.svelte'
+import IconsSection from './IconsSection.svelte'
+import TextPanel from './TextPanel.svelte'
+import UploadsPanel from './UploadsPanel.svelte'
+
+const stored = vi.hoisted(() => new Map<string, unknown>())
+vi.mock('../config', () => ({
+  getEditorConfig: () => ({
+    storage: {
+      get: async (key: string, fallback: unknown) => (stored.has(key) ? stored.get(key) : fallback),
+      set: async (key: string, value: unknown) => void stored.set(key, value),
+    },
+  }),
+}))
+// jsdom cannot decode pictures: an upload becomes this
+vi.mock('../../export/images', async (original) => ({
+  ...(await original<object>()),
+  importImageFile: async () => ({ src: 'data:image/png;base64,UPLOAD', aspect: 1.5 }),
+}))
+// a composition is laid out by a real browser; here it is this one-scene video
+vi.mock('../../export/hyperframes/import', () => ({
+  importHyperFrames: async () => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+    doc.pages[0]!.elements = [createText({ text: 'From HyperFrames' })]
+    return { doc, notes: [{ kind: 'script', gsap: true }] }
+  },
+}))
+
+afterEach(() => {
+  stored.clear()
+  overlays.toast = null
+  document.body.replaceChildren()
+})
+
+const pick = async (input: HTMLInputElement, file: File) => {
+  Object.defineProperty(input, 'files', { value: [file], configurable: true })
+  await fireEvent.change(input)
+}
+
+it('Remove upload takes the upload out of the panel and out of storage', async () => {
+  editor.loadDoc(createDocument({ width: 800, height: 600 }))
+  const panel = render(UploadsPanel)
+  flushSync()
+  const input = panel.container.querySelector<HTMLInputElement>(
+    '[data-command="panel.uploads.Upload images, video or audio"]',
+  )!
+  await pick(input, new File(['a'], 'a.png', { type: 'image/png' }))
+  await pick(input, new File(['b'], 'b.png', { type: 'image/png' }))
+  await vi.waitFor(() =>
+    expect(panel.container.querySelectorAll('[data-command="panel.uploads.insert"]')).toHaveLength(
+      2,
+    ),
+  )
+  expect(stored.get('artboard.uploads')).toHaveLength(2)
+  const removes = panel.container.querySelectorAll<HTMLButtonElement>(
+    '[data-command="panel.uploads.Remove upload"]',
+  )
+  await fireEvent.click(removes[0]!)
+  flushSync()
+  expect(panel.container.querySelectorAll('[data-command="panel.uploads.insert"]')).toHaveLength(1)
+  expect(stored.get('artboard.uploads')).toHaveLength(1)
+  // removing is not inserting: the page stays empty
+  expect(editor.doc.pages[0]!.elements).toHaveLength(0)
+  panel.unmount()
+})
+
+it('Import HyperFrames composition adds the composition as a new scene after the last and says what was left out', async () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+  doc.pages = [createPage(), createPage()]
+  editor.loadDoc(doc)
+  const panel = render(UploadsPanel)
+  flushSync()
+  const input = panel.container.querySelector<HTMLInputElement>(
+    'input[data-command="panel.uploads.Import HyperFrames composition"]',
+  )!
+  const opened = vi.spyOn(input, 'click').mockImplementation(() => {})
+  await fireEvent.click(
+    panel.container.querySelector(
+      'button[data-command="panel.uploads.Import HyperFrames composition"]',
+    )!,
+  )
+  expect(opened).toHaveBeenCalled()
+  await pick(input, new File(['<html></html>'], 'intro.html', { type: 'text/html' }))
+  await vi.waitFor(() => expect(editor.doc.pages).toHaveLength(3))
+  expect((editor.doc.pages[2]!.elements[0] as TextElement).text).toBe('From HyperFrames')
+  expect(editor.pageIndex).toBe(2)
+  expect(overlays.toast?.message).toBe(
+    'Imported as a new scene. Left out: Scripted motion (GSAP and other scripts)',
+  )
+  // one undo step takes the scene away
+  editor.undo()
+  expect(editor.doc.pages).toHaveLength(2)
+  panel.unmount()
+})
+
+it('Show more icons lists every featured icon, not the first 18', async () => {
+  editor.loadDoc(createDocument({ width: 800, height: 600 }))
+  const panel = render(IconsSection)
+  const icons = () => panel.container.querySelectorAll('[data-command="panel.icons.insert"]').length
+  await vi.waitFor(() => expect(icons()).toBe(18))
+  const more = panel.container.querySelector('[data-command="panel.icons.Show more icons"]')!
+  await fireEvent.click(more)
+  await tick()
+  expect(icons()).toBeGreaterThan(18)
+  // once shown, the button goes
+  expect(panel.container.querySelector('[data-command="panel.icons.Show more icons"]')).toBeNull()
+  panel.unmount()
+})
+
+it('each font combination adds a heading and body text in its two fonts, as one step', async () => {
+  editor.loadDoc(createDocument({ width: 1080, height: 1080 }))
+  const panel = render(TextPanel)
+  flushSync()
+  const combos = [
+    ...panel.container.querySelectorAll<HTMLButtonElement>(
+      '[data-command="panel.text.font-combination"]',
+    ),
+  ]
+  expect(combos).toHaveLength(6)
+  const pairs: string[] = []
+  for (const combo of combos) {
+    await fireEvent.click(combo)
+    flushSync()
+    editor.stopTextEdit()
+    const added = editor.doc.pages[0]!.elements as TextElement[]
+    expect(added).toHaveLength(2)
+    const [heading, body] = added
+    expect(heading!.text).toBe('Add a heading')
+    // the heading above the body, larger, in another family
+    expect(heading!.y).toBeLessThan(body!.y)
+    expect(heading!.fontSize).toBeGreaterThan(body!.fontSize)
+    pairs.push(`${heading!.fontFamily} + ${body!.fontFamily}`)
+    // one undo step takes both away
+    editor.undo()
+    expect(editor.doc.pages[0]!.elements).toHaveLength(0)
+  }
+  expect(pairs).toEqual([
+    'Playfair Display + Inter',
+    'Bebas Neue + Open Sans',
+    'Space Grotesk + Work Sans',
+    'Abril Fatface + Lato',
+    'DM Serif Display + Sora',
+    'Caveat + Montserrat',
+  ])
+  panel.unmount()
+})

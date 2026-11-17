@@ -41,12 +41,20 @@ test('Slides phone table and chart dialogs insert and edit content', async ({ pa
   const data = frame.getByRole('dialog', { name: 'Edit data' })
   await inspectPhoneDialog(data)
   await clickReachable(data.locator('[data-add-category]'))
-  await clickReachable(data.locator('[data-add-series]'))
+  await clickReachable(data.locator('[data-command="dialog.chart-data.Add series"]'))
+  // a fourth series column with an empty value for every category
+  const names = data.locator('[data-command="dialog.chart-data.Series name"]')
+  await expect(names).toHaveCount(4)
+  await expect(names.last()).toHaveValue('Series 4')
+  await expect(data.locator('[data-value="4:3"]')).toHaveValue('')
   await inspectPhoneDialog(data)
   await data.getByRole('textbox', { name: 'Categories', exact: true }).last().fill('Phone quarter')
   await data.locator('[data-value="4:0"]').fill('9')
+  await data.locator('[data-value="0:3"]').fill('6')
   await clickReachable(data.locator('[data-apply-chart-data]'))
   await expect(frame.locator(`${canvas} [data-chart]`)).toContainText('Phone quarter')
+  // the new series is drawn and named in the legend
+  await expect(frame.locator(`${canvas} [data-chart]`)).toContainText('Series 4')
   await expectMobileShell(page, frame)
 })
 

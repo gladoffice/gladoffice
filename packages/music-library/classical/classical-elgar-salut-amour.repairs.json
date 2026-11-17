@@ -1,0 +1,148 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Salut d'amour, Op.12 (original violin and piano) — piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing)",
+  "composer": "Edward Elgar",
+  "composerDeath": "1934-02-23",
+  "firstPublicationYear": 1889,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Salut_d%27amour,_Op.12_(Elgar,_Edward)",
+      "https://imslp.org/wiki/Category:Elgar,_Edward"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Elgar,_Edward",
+    "composer_death_verified": true,
+    "publication_statement": "1889, London: Schott",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1889,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/5008111",
+    "license": "CC0",
+    "edition": "piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing); PDMX v9 / MuseScore 5008111; Salut d'amour Edward Elgar Love's Greeting; archive mxl/6/34/QmNNEw95ndQ6v6hcAffQnp1pNB4WwjCn3u9qtsxXREG8DZ.mxl; source measure ordinals 1-100 of 100"
+  },
+  "pianoVersion": {
+    "arranger": "Edward Elgar",
+    "arranger_death_year": 1934,
+    "arrangement_publication_year": 1901,
+    "edition": "Schott plate B.2042; piano in E; scan copyright MCMI (1901), listing 1899",
+    "print": {
+      "file_index": "IMSLP167967",
+      "href": "/images/7/7d/PMLP03415-Sda_Piano_in_E.pdf",
+      "licence": "Public Domain",
+      "is_scanned": true,
+      "tab": null,
+      "file_description": "Complete Score (E major, original key) *#167967 - 0.95MB, 6 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 14265×⇩ - WilliamBunting PDF scanned by AUS-CAnl WilliamBunting (2012/1/3)",
+      "listing_text": "Complete Score (E major, original key) *#167967 - 0.95MB, 6 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 14265×⇩ - WilliamBunting PDF scanned by AUS-CAnl WilliamBunting (2012/1/3) Complete Score (B♭ major, transposed) *#167966 - 0.69MB, 6 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 5592×⇩ - WilliamBunting PDF scanned by AUS-CAnl WilliamBunting (2012/1/3) Publisher. Info. London: Schott & Co., 1899. Plate 2042-43. Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['167967']={};"
+    },
+    "local": "sources/elgar-salut-amour/piano-version/IMSLP167967.pdf",
+    "scan_url": "https://s9.imslp.org/files/imglnks/usimg/7/7d/IMSLP167967-PMLP03415-Sda_Piano_in_E.pdf",
+    "listing_url": "https://imslp.org/wiki/Salut_d%27amour,_Op.12_(Elgar,_Edward)",
+    "licence": "Public Domain",
+    "title_label": "piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing)",
+    "search_date": "2026-10-25"
+  },
+  "credits": [
+    "Edward Elgar",
+    "piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing); PDMX v9 / MuseScore 5008111; Salut d'amour Edward Elgar Love's Greeting; archive mxl/6/34/QmNNEw95ndQ6v6hcAffQnp1pNB4WwjCn3u9qtsxXREG8DZ.mxl; source measure ordinals 1-100 of 100",
+    "https://musescore.com/score/5008111"
+  ],
+  "sourceRecord": "Salut d'amour, Op.12 (original violin and piano) — piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing)\nComposer: Edward Elgar\nComposer dates: 1857-06-02 – 1934-02-23\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1889; documented publication upper bound: None\nPublication statement: 1889, London: Schott\nDate recheck: {\"publication_year_or_upper_bound\": 1889, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Salut_d%27amour,_Op.12_(Elgar,_Edward), https://imslp.org/wiki/Category:Elgar,_Edward\n\nSTATUS: needs review — 11 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nFAILED OMR ATTEMPT\n{\n  \"attempt\": \"Audiveris5.11 whole selected section; sourceIMSLP558533 pages2-4\",\n  \"fatal_pages\": 1,\n  \"error_examples\": [\n    \"java.lang.NegativeArraySizeException: -1\"\n  ],\n  \"result\": \"Whole-section OMR failed: java.lang.NegativeArraySizeException: -1. No complete export accepted. Source and failed recognition retained; no partial score or note/bar repairs.\"\n}\n\nCHOSEN INPUT\nInput: sources/elgar-salut-amour/elgar-salut-amour.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5008111\nEdition: piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing); PDMX v9 / MuseScore 5008111; Salut d'amour Edward Elgar Love's Greeting; archive mxl/6/34/QmNNEw95ndQ6v6hcAffQnp1pNB4WwjCn3u9qtsxXREG8DZ.mxl; source measure ordinals 1-100 of 100\nSelection: Whole source section, measure ordinals 1-100 of 100; retained note XML unchanged; inherited attributes copied at the section boundary only.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/5/5008111.json\", \"mxl\": \"./mxl/6/34/QmNNEw95ndQ6v6hcAffQnp1pNB4WwjCn3u9qtsxXREG8DZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.8\", \"n_ratings\": \"107\", \"n_views\": \"6428\", \"n_tracks\": \"1\", \"song_length.bars\": \"100\", \"song_length.seconds\": \"298.75036000132246\", \"n_notes\": \"1255\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [100], \"staves\": [2], \"pitched_notes\": 1255, \"first\": [{\"number\": \"1\", \"key\": \"4\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 8, \"pitches\": [{\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"2\"}, {\"step\": \"E\", \"octave\": \"2\"}], \"durations\": [\"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"4\", \"2\", \"2\"], \"words\": [\"Andantino\"]}], \"last\": [{\"number\": \"100\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 5, \"pitches\": [{\"step\": \"E\", \"octave\": \"3\"}, {\"step\": \"G\", \"alter\": \"1\", \"octave\": \"3\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"1\"}, {\"step\": \"B\", \"octave\": \"2\"}], \"durations\": [\"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\"], \"words\": []}]}\nPrinted reference comparison (findings only; not approval): {\n  \"access_date\": \"2026-10-25\",\n  \"method\": \"Visual review of existing PD printed pages; no recognition software or OMR run. Raw XML first/last events and source measure inventory read programmatically.\",\n  \"scan\": \"sources/elgar-salut-amour/piano-version/IMSLP167967.pdf\",\n  \"licence\": \"Public Domain\",\n  \"human_approval\": false,\n  \"printed_bar_count\": \"Not independently recounted across every printed page; source count below is an encoding count, not a claimed print tally.\",\n  \"physical_pages\": \"2-5\",\n  \"key_time\": \"E major, 2/4\",\n  \"first_last\": \"Andantino piano accompaniment opening; closing sustained E chord with rest checked. Solo version has 100 encoded bars; do not compare its count with violin version.\"\n}\n\nCONVERSION / PLAYBACK\nImported measures: 100\nMain importer report: import-report.jsonl; all 11 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 11, \"total\": 11, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 1230 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/elgar-salut-amour.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 72, \"key\": \"E major\", \"timeSig\": [2, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP558533\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Salut_d%27amour,_Op.12_(Elgar,_Edward)\nLocal scan: sources/elgar-salut-amour/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#558533 - 1.86MB, 4 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 4216×⇩ - P0mbal PDF scanned by p0mbal P0mbal (2019/1/25) Violin Part *#558534 - 0.55MB, 1 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 3809×⇩ - P0mbal PDF scanned by p0mbal P0mbal (2019/1/25) Publisher. Info. London: Schott & Co., Ltd., n.d.[1889]. Plate 3271. Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['558533']={};\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/elgar-salut-amour/scan.pdf\nOriginal sheet range: 2-4\nOMR input: sources/elgar-salut-amour/omr-whole-pages/whole-pages.pdf\nOMR sheet range: 1-3\nSelection: Complete original violin and piano score; cover excluded\nLicence: Public Domain\nListing: https://imslp.org/wiki/Salut_d%27amour,_Op.12_(Elgar,_Edward)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n{\"source\": \"sources/elgar-salut-amour/scan.pdf\", \"original_pages\": \"2-4\", \"longest_edge_pixels\": 3600, \"method\": \"Poppler whole-page rasterization, JPEG quality96, then Pillow PDF; no cropping, binarization, symbols or music edits\"}\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5871639\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[86, 86]; parts=Bratsche, Gitarre\nPer-score licence facts: {\"metadata\": \"./metadata/3/5871639.json\", \"mxl\": \"./mxl/2/25/QmcihnjUJ6fLGGQVuBpDbbUYhCtM9bwMbNb2ziJRWvgHkw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5887863\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Salut D' Amour; measures=[86, 86, 86, 86]; parts=Euphonium, Euphonium, Tuba, Tuba\nPer-score licence facts: {\"metadata\": \"./metadata/5/5887863.json\", \"mxl\": \"./mxl/16/11/QmYb2iaibt8DCcFEYsHEnwtPcz4CedxKD7c9NVHanUF6jb.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5875384\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5875384.json\", \"mxl\": \"./mxl/0/36/QmapKgLCBjKufsjyZHPywZ8ZPADEczVnYotPDa1AjRaf89.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5964730\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Salut d'amour; measures=[86, 86, 86]; parts=B♭ Clarinet, Violin, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/5964730.json\", \"mxl\": \"./mxl/8/29/QmQK6oiwSpWpzPNLoNiVTbh7cWVhPJB3sgT1v5WEkRa16S.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4880134\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[86, 86]; parts=B♭ Clarinette, Pianoforte.\nPer-score licence facts: {\"metadata\": \"./metadata/3/4880134.json\", \"mxl\": \"./mxl/6/15/QmNd2QCLdcy8dK5p4MxzyuHfbNdo2SQXEGaCTZNFWEHr1d.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5008111\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5008111.json\", \"mxl\": \"./mxl/6/34/QmNNEw95ndQ6v6hcAffQnp1pNB4WwjCn3u9qtsxXREG8DZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5974176\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Salut d'amour; measures=[86, 86, 86]; parts=B♭ Clarinet, Violin, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5974176.json\", \"mxl\": \"./mxl/15/25/QmXiDFHm5wBNwHzBCMKHbeyfamQyBjreWgxMFsRND3SFFA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Salut_d%27amour,_Op.12_(Elgar,_Edward)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Salut_d%27amour,_Op.12_(Elgar,_Edward)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/elgar-salut-amour.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 45,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 68,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 74,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 84,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 85,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Salut d'amour, Op.12 (original violin and piano) — piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing) · NEEDS REVIEW",
+      "to": "Salut d'amour, Op. 12"
+    }
+  ]
+}

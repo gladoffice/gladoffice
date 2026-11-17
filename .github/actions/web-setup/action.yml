@@ -1,19 +1,26 @@
 # SPDX-License-Identifier: Apache-2.0
-# The setup the web build and the browser tests share (docs/spec/quality.md, CI): Node, Bun,
-# the dependencies without desktop lifecycle scripts, the generated zh-TW dictionaries; for
-# a build also the spreadsheet engine's WASM, the MP3 wrapper's notice sources and the
-# sheets fixtures; and the packed files: the hosted fonts alone (0.4 GB, for a sparse
-# build) or every pack (5.8 GB with the template pictures). One cache entry per packs.json,
-# shared by every OS, so the full packs take about 6 GB of the repository's 10 GB cache.
+# The setup every web job shares (docs/testing/ci.md): Node, Bun, the dependencies without
+# lifecycle scripts (Bun's package cache kept per bun.lock), the generated Traditional
+# Chinese dictionaries; for a build also the spreadsheet engine's WASM and the crate sources
+# (./.github/actions/wasm) and the sheets fixtures; the packed files: the hosted fonts alone
+# (0.4 GB, for a sparse build) or every pack (5.8 GB with the template pictures), one cache
+# entry per packs.json shared by every system; and Playwright browsers, cached per
+# Playwright version, with their system libraries.
 name: Web setup
-description: Node, Bun, dependencies, and optionally the WASM build and the packed files
+description: Node, Bun, dependencies, and optionally the WASM build, the packed files and Playwright browsers
 inputs:
   build:
-    description: "'true' to prepare a web build: Rust, the spreadsheet engine's WASM, notice sources, sheets fixtures"
+    description: "'true' to prepare a web build or the unit tests: the spreadsheet engine's WASM, crate sources, sheets fixtures"
+    default: 'false'
+  save-cargo:
+    description: "with build: 'true' for the job whose cargo cache is kept (./.github/actions/wasm)"
     default: 'false'
   packs:
     description: "'none', 'fonts' (the hosted fonts only) or 'all' (fonts and template pictures)"
     default: 'none'
+  browsers:
+    description: "Playwright browsers to install, space-separated, e.g. 'chromium' ('' for none)"
+    default: ''
 runs:
   using: composite
   steps:
@@ -25,32 +32,25 @@ runs:
       uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       with:
         bun-version-file: package.json
-    - name: Install dependencies without desktop lifecycle scripts
+    - name: Bun package cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.bun/install/cache
+        key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+        restore-keys: bun-${{ runner.os }}-
+    - name: Install dependencies without lifecycle scripts
       shell: bash
       run: bun install --frozen-lockfile --ignore-scripts
     - name: Generated Traditional Chinese dictionaries
       shell: bash
       run: node tools/zh-tw.mjs
 
-    - name: Rust and WASM target
+    - name: Spreadsheet engine WASM
       if: inputs.build == 'true'
-      uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
+      uses: ./.github/actions/wasm
       with:
-        toolchain: stable
-        targets: wasm32-unknown-unknown
-    - name: Install matching WASM bindings generator
-      if: inputs.build == 'true'
-      shell: bash
-      run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    - name: Build spreadsheet engine
-      if: inputs.build == 'true'
-      shell: bash
-      run: bun run --filter @gladoffice/xlsx-wasm build
-    - name: Test Music MP3 wrapper and fetch its locked notice sources
-      if: inputs.build == 'true'
-      shell: bash
-      run: cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml -j 2 -- --test-threads=2
-    # Generated, not committed: the browser fixture corpus reads them.
+        save-cargo: ${{ inputs.save-cargo }}
+    # Generated, not committed: the browser fixture corpus and the CLI suite read them.
     - name: Generate sheets fixtures
       if: inputs.build == 'true'
       shell: bash
@@ -70,7 +70,7 @@ runs:
       run: node tools/packs/packs.mjs fetch --only fonts --cache .cache/packs-fonts
       env:
         GITHUB_TOKEN: ${{ github.token }}
-    # the same key as ci.yml, cross-platform.yml and desktop-release.yml: one entry
+    # one entry for every job and system that needs all packs
     - name: Packed files cache
       if: inputs.packs == 'all'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -85,3 +85,21 @@ runs:
       run: node tools/packs/packs.mjs fetch --cache .cache/packs
       env:
         GITHUB_TOKEN: ${{ github.token }}
+
+    - name: Playwright version
+      id: playwright
+      if: inputs.browsers != ''
+      shell: bash
+      run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+    # Playwright's default browser folder on each system
+    - name: Playwright browsers cache
+      if: inputs.browsers != ''
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.os == 'Linux' && '~/.cache/ms-playwright' || runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~/AppData/Local/ms-playwright' }}
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ inputs.browsers }}
+    # downloads only the browsers the cache lacks; the system libraries every time
+    - name: Playwright browsers and their system libraries
+      if: inputs.browsers != ''
+      shell: bash
+      run: bunx playwright install --with-deps ${{ inputs.browsers }}

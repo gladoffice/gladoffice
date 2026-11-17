@@ -2,10 +2,13 @@
 /* SVG editor tokens. Chrome takes the suite tokens of packages/ui/src/tokens.css
    directly (--text, --surface, --border, --space-*, --radius-*, --control-height…),
    which follow <html data-theme>. The --svg-* names below are only the editor's own:
-   its accent (the SVG kind colour; the suite's --accent is the shell's and is not
-   redefined here), its layout sizes, and the document colours (page, selection and
-   handles, colour-picker ramps, checkerboard) that stay the same in both themes. */
+   its accent (the SVG kind colour), its layout sizes, and the document colours (page,
+   selection and handles, colour-picker ramps, checkerboard) that stay the same in both
+   themes. The suite's --accent is set to the kind colour too, as in every editor
+   (docs/spec/shell.md, UI consistency): the shared focus ring and form controls take it. */
 .gladoffice-svg {
+  --accent: var(--kind-svg-accent);
+  --accent-dark: var(--kind-svg-accent-hover);
   /* Accent: the SVG kind colour (docs/spec/svg-editor.md, Look), the shell's accent
      until the kind tokens are present. Keyframes and animated values use it too. */
   --svg-accent: var(--kind-svg-accent, var(--accent));

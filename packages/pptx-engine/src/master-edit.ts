@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
  * Slide master / layout edit view support (6.16).

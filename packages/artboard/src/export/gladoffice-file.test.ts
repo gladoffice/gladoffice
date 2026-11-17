@@ -43,7 +43,7 @@ describe('.glad round trip', () => {
     const timed = createShape({ time: { start: 1000, end: 2500 } })
     const child = createShape({ time: { end: 800 } })
     const group = { ...createShape(), type: 'group', children: [child] }
-    const bad = createShape({ time: { start: 900, end: 950 } })
+    const bad = createShape({ time: { start: 900, end: 900 } })
     doc.pages[0].elements.push(timed, group as never, bad)
     doc.pages[0].advanceAfter = 4000
     doc.audio = [
@@ -74,7 +74,7 @@ describe('.glad round trip', () => {
     const [a, g, b] = parsed.pages[0].elements
     expect(a!.time).toEqual({ start: 1000, end: 2500 })
     expect(g!.type === 'group' && g.children[0]!.time).toEqual({ end: 800 })
-    // a time shorter than 100 ms is dropped, the element kept
+    // a malformed time (an end not after its start) is dropped, the element kept
     expect(b!.time).toBeUndefined()
     expect(parsed.pages[0].advanceAfter).toBe(4000)
     // a clip from elsewhere than the file or the built-in sounds is dropped

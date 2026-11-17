@@ -22,7 +22,10 @@ import {
 } from './samples-contract'
 import {
   SAMPLES,
+  SVG_ASSET_CATEGORIES,
   fetchSvgAsset,
+  filterSvgAssets,
+  loadSvgAssetThumbs,
   loadSvgAssets,
   sampleFilesBase,
   sampleThumbUrl,
@@ -30,7 +33,9 @@ import {
   svgAsset,
   svgLibraryBase,
   sampleUrl,
+  svgAssetMoves,
   type SampleTranslations,
+  type SvgAsset,
   type SvgLibraryEntry,
   type SvgSample,
 } from './samples'
@@ -118,6 +123,7 @@ const sample = (patch: Partial<SvgSample> = {}): SvgSample => ({
   id: 'svg-test-card',
   name: 'Test card',
   tags: ['card', 'test', 'shape'],
+  category: 'symbols',
   width: 640,
   height: 360,
   thumbTime: 500,
@@ -268,6 +274,7 @@ describe('samples contract checks', () => {
         sample({ width: 4000 }),
         { ...sample(), file: 'x.svg' },
         sample({ styles: ['not-a-style'] }),
+        sample({ category: 'plants' as SvgSample['category'] }),
       ],
     }
     expect(manifestProblems(bad, vocab)).toEqual([
@@ -279,6 +286,8 @@ describe('samples contract checks', () => {
       'samples[3] svg-test-card: id used twice',
       'samples[4] svg-test-card: id used twice',
       'samples[4] svg-test-card: unknown style not-a-style',
+      'samples[5] svg-test-card: id used twice',
+      'samples[5] svg-test-card: category must be one of people, animals, objects, vehicles, buildings, nature, symbols',
     ])
   })
 
@@ -354,6 +363,7 @@ describe('sample files and gallery entries', () => {
       thumb: `${base}thumbs/svg-test-card.webp`,
       url: `${base}svg-test-card.svg`,
       words: 'test card card test shape test card card test shape',
+      category: 'symbols',
     })
     const fr = svgAsset(
       one,
@@ -406,6 +416,115 @@ describe('sample files and gallery entries', () => {
     expect(
       fileProblems(sample({ animated: false }), serializeSvgFile(project([card()])), 1).problems,
     ).toContain('svg-test-card.svg: the manifest says animated false, the file is true')
+  })
+
+  it('every asset has a category', async () => {
+    const none = async () => new Response('', { status: 404 })
+    const assets = await loadSvgAssets(
+      'en',
+      SAMPLES,
+      sampleFilesBase(),
+      'https://x/none/',
+      none as unknown as typeof fetch,
+    )
+    expect(assets.length).toBe(SAMPLES.length)
+    for (const asset of assets) expect(SVG_ASSET_CATEGORIES, asset.id).toContain(asset.category)
+    expect(svgAsset(sample({ category: 'animals' }), null).category).toBe('animals')
+  })
+
+  it("every sample's category is one of the library's", () => {
+    const manifest = readJson<{ samples: SvgSample[] }>(join(SAMPLES_DIR, 'samples.json'))
+    for (const { id, category } of manifest.samples)
+      expect(SVG_ASSET_CATEGORIES, id).toContain(category)
+    // the samples fill more than one category
+    expect(new Set(manifest.samples.map((s) => s.category)).size).toBeGreaterThan(1)
+    const { category: _, ...without } = sample()
+    expect(manifestProblems({ version: 1, samples: [without] }, vocab)).toEqual([
+      'samples[0] svg-test-card: category must be one of people, animals, objects, vehicles, buildings, nature, symbols',
+    ])
+  })
+
+  it("the picker's filters narrow the assets and count each category for the others", () => {
+    const base = 'https://tmpl0.gladoffice.com/svg/'
+    const ball = svgAsset(
+      sample({
+        id: 'svg-ball',
+        name: 'Bouncing ball',
+        tags: ['ball', 'bounce', 'loop'],
+        category: 'objects',
+      }),
+      null,
+      base,
+    )
+    const bell = svgAsset(
+      sample({ id: 'svg-bell', name: 'Bell', tags: ['bell', 'alert', 'icon'], animated: false }),
+      null,
+      base,
+    )
+    const worker: SvgAsset = {
+      ...svgAsset(
+        sample({
+          id: 'svg-worker',
+          name: 'Office worker',
+          tags: ['person', 'office', 'desk'],
+          animated: false,
+          category: 'people',
+        }),
+        null,
+        base,
+      ),
+      library: true,
+      style: 'flat-cut',
+      rig: 'humanoid-v1',
+    }
+    const lamp: SvgAsset = {
+      ...svgAsset(
+        sample({
+          id: 'svg-lamp',
+          name: 'Desk lamp',
+          tags: ['lamp', 'office', 'desk'],
+          animated: false,
+          category: 'objects',
+        }),
+        null,
+        base,
+      ),
+      library: true,
+      style: 'mono-line',
+      rig: 'none',
+    }
+    const all = [ball, bell, worker, lamp]
+    const zero = Object.fromEntries(SVG_ASSET_CATEGORIES.map((id) => [id, 0]))
+    expect(filterSvgAssets(all, {})).toEqual({
+      shown: all,
+      counts: { ...zero, objects: 2, symbols: 1, people: 1 },
+      total: 4,
+    })
+    // a category narrows the shown list, not the counts
+    expect(filterSvgAssets(all, { category: 'objects' })).toMatchObject({
+      shown: [ball, lamp],
+      counts: { objects: 2, symbols: 1, people: 1 },
+      total: 4,
+    })
+    // the counts follow the search, the style and the toggle
+    expect(filterSvgAssets(all, { query: 'desk' })).toMatchObject({
+      shown: [worker, lamp],
+      counts: { objects: 1, symbols: 0, people: 1 },
+      total: 2,
+    })
+    expect(filterSvgAssets(all, { style: 'mono-line' })).toMatchObject({
+      shown: [lamp],
+      counts: { objects: 1, people: 0 },
+      total: 1,
+    })
+    // animated or rigged: a rig other than none counts, an unrigged still does not
+    expect(svgAssetMoves(ball)).toBe(true)
+    expect(svgAssetMoves(lamp)).toBe(false)
+    expect(filterSvgAssets(all, { moving: true, category: 'people' })).toMatchObject({
+      shown: [worker],
+      counts: { objects: 1, symbols: 0, people: 1 },
+      total: 2,
+    })
   })
 
   it("an asset file is fetched with a name in the reader's language", async () => {
@@ -496,8 +615,9 @@ describe('the library in the SVG assets source', () => {
       width: 1000,
       height: 1000,
       animated: false,
-      thumb: `${lib}files/thumbs/people-office-worker-flat-cut.webp`,
-      url: `${lib}files/people-office-worker-flat-cut.svg`,
+      thumb: '',
+      bundle: `${lib}bundles/people--flat-cut.json`,
+      url: `${lib}bundles/people--flat-cut.json#people-office-worker-flat-cut`,
       words: 'office worker person office office worker person office',
       category: 'people',
       style: 'flat-cut',
@@ -556,5 +676,63 @@ describe('the library in the SVG assets source', () => {
     await loadSvgAssets('fr', [], base, lib, fetcher)
     await loadSvgAssets('en', [], base, lib, fetcher)
     expect(seen).toEqual([`${lib}index.json`, `${lib}translations/fr.json`])
+  })
+
+  const WORKER_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><title>worker</title></svg>'
+  const LAMP_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><title>lamp #1</title></svg>'
+  /** a library with a bundle per asset's category and style */
+  const bundled = () => {
+    const lib = folder()
+    return {
+      lib,
+      ...server({
+        [`${lib}index.json`]: { version: 1, assets: [entry(), lamp] },
+        [`${lib}bundles/people--flat-cut.json`]: {
+          version: 1,
+          assets: { [entry().id]: WORKER_SVG },
+        },
+        [`${lib}bundles/objects--mono-line.json`]: {
+          version: 1,
+          assets: { [lamp.id]: LAMP_SVG },
+        },
+      }),
+    }
+  }
+
+  it("listing the library loads no bundle; a tile's thumbnail loads only its own bundle, once", async () => {
+    const { lib, fetcher, seen } = bundled()
+    const one = sample()
+    const assets = await loadSvgAssets('en', [one], base, lib, fetcher)
+    expect(searchSvgAssets(assets, 'lamp').map((a) => a.id)).toEqual([lamp.id])
+    expect(seen).toEqual([`${lib}index.json`])
+    const worker = assets[1]!
+    const thumbs = await loadSvgAssetThumbs([assets[0]!, worker], fetcher)
+    // the sample has its own thumbnail file; the library tile is the SVG itself
+    expect(Object.keys(thumbs)).toEqual([worker.id])
+    expect(thumbs[worker.id]).toMatch(/^data:image\/svg\+xml,/)
+    expect(decodeURIComponent(thumbs[worker.id]!.slice(thumbs[worker.id]!.indexOf(',') + 1))).toBe(
+      WORKER_SVG,
+    )
+    await loadSvgAssetThumbs([worker], fetcher)
+    expect(seen).toEqual([`${lib}index.json`, `${lib}bundles/people--flat-cut.json`])
+    // a bundle that does not load gives no thumbnail, and no error
+    expect(
+      await loadSvgAssetThumbs([{ ...worker, bundle: `${lib}bundles/none.json` }], fetcher),
+    ).toEqual({})
+  })
+
+  it('fetchSvgAsset reads a library asset from its bundle', async () => {
+    const { lib, fetcher, seen } = bundled()
+    const desk = (await loadSvgAssets('en', [], base, lib, fetcher)).find((a) => a.id === lamp.id)
+    const file = await fetchSvgAsset(desk!, fetcher)
+    expect(file.name).toBe('Desk lamp.svg')
+    expect(new TextDecoder().decode(file.bytes)).toBe(LAMP_SVG)
+    await fetchSvgAsset(desk!, fetcher)
+    expect(seen.filter((url) => url.includes('/bundles/'))).toEqual([
+      `${lib}bundles/objects--mono-line.json`,
+    ])
+    await expect(
+      fetchSvgAsset({ ...desk!, url: `${lib}bundles/objects--mono-line.json#nothing` }, fetcher),
+    ).rejects.toThrow(`${lamp.id}: not in its library bundle`)
   })
 })

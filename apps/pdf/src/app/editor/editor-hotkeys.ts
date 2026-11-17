@@ -60,9 +60,6 @@ export function listenEditorHotkeys() {
       const ids = editorStore.getState().pages.flatMap((p) => p.runs.map((r) => r.id));
       if (ids.length > 0) editorStore.selection.selectMany(ids);
     },
-    onToggleHelp: () => {},
-    onOpenFind: () => {},
-    onFindNext: () => {},
     onEscape: () => {
       const view = viewStore.getState();
       if (view.tool === 'addText') {

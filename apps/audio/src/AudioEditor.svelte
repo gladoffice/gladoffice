@@ -43,6 +43,7 @@
     onOpen,
     onSave,
     onSaveAs,
+    sounds = false,
   }: {
     controller: AudioController
     /** the file's name: the editor's accessible name */
@@ -53,6 +54,8 @@
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
+    /** the Sound effects popover is open at the start (a new tab from Home's count) */
+    sounds?: boolean
   } = $props()
 
   const c = $derived(controller)
@@ -65,7 +68,8 @@
   let menuOpen = $state<string | null>(null)
   let dialog = $state<Effect>()
   /** the Sound effects popover: the built-in sounds (docs/spec/audio.md, Sound effects) */
-  let soundsOpen = $state(false)
+  // svelte-ignore state_referenced_locally
+  let soundsOpen = $state(sounds)
   let fitted = false
 
   const tracks = $derived((void c.version, c.doc.tracks))
@@ -463,7 +467,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
 <div
-  class="au-editor"
+  class="au-editor gladoffice-form"
   tabindex="0"
   role="application"
   aria-label={title}
@@ -494,6 +498,8 @@
         icon={soundsIcon}
         disabled={c.busy}
         data="au-sounds"
+        popup="dialog"
+        expanded={soundsOpen}
         onclick={() => (soundsOpen = !soundsOpen)}
       />
       {#if soundsOpen}
@@ -510,8 +516,11 @@
         >{/if}</span
     >
     {#if c.task?.cancel}
-      <button type="button" class="au-button" onclick={() => c.task?.cancel?.()}
-        >{t('cancel')}</button
+      <button
+        type="button"
+        class="au-button"
+        data-command="toolbar.cancelTask"
+        onclick={() => c.task?.cancel?.()}>{t('cancel')}</button
       >
     {/if}
     <!-- an effect's dialog says its own -->
@@ -553,6 +562,7 @@
     <button
       type="button"
       class="au-icon"
+      data-command="transport.play"
       aria-label={c.playing ? t('pause') : t('play')}
       title={c.playing ? t('pause') : t('play')}
       onclick={() => c.togglePlay()}><Icon icon={c.playing ? Pause : Play} size={16} /></button
@@ -560,6 +570,7 @@
     <button
       type="button"
       class="au-icon"
+      data-command="transport.stop"
       aria-label={t('stop')}
       title={t('stop')}
       onclick={() => (c.recording ? void c.toggleRecord() : c.stop())}
@@ -568,6 +579,7 @@
     <button
       type="button"
       class="au-icon"
+      data-command="transport.loop"
       aria-label={t('loop')}
       title={t('loop')}
       aria-pressed={c.loop}

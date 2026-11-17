@@ -14,12 +14,13 @@ import {
   captureFailureError,
 } from '../../protocol'
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
-import { Tab, activate, ai, linkedTabs, requests, workspace } from './state.svelte'
+import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
 import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
 import { acceptDroppedFiles, compositionNames, notifyComposition, openFiles } from './open'
 import { armCaptureTimeout, autosave, exportForTab, exportFromEditor, saveTab } from './save'
 import { beginRename, createTab, fileMenuNew, fileMenuState, openWith, stopLoading } from './tabs'
 import { captureEditor } from '../../capture-editor'
+import { focusWithoutRing } from '../../focus-guard'
 import { createEditorAgentEndpoint } from '../../agent-endpoint'
 import { currentLang, t } from '../../i18n/runtime.svelte'
 import { IMAGE_LIBRARY, editorKinds, fileKind, isViewer, kindForFile } from '../../file-kind'
@@ -161,7 +162,6 @@ function receive(tab: Tab, data: EditorToShell): void {
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
     else if (data.command === 'music-library') openMusicLibrary()
     else if (data.command === 'rename') beginRename(tab)
-    else activate('home')
   }
 }
 
@@ -328,7 +328,8 @@ export async function mountInPage(
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)
-      else if (message.type === 'focus') handle?.focus?.()
+      // the shell's hand-over shows no focus ring (shell.md, Focus), as in an island's frame
+      else if (message.type === 'focus') focusWithoutRing(window, () => handle?.focus?.())
       // the editor prints itself; printing this page would print the shell
       else if (message.type === 'print')
         container.dispatchEvent(new CustomEvent('gladoffice-print-request', { cancelable: true }))

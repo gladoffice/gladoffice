@@ -6,8 +6,9 @@ import { writeWav } from '@gladoffice/audio-core'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
+import { SOUND_EFFECTS_TEMPLATE } from '../src/mount.svelte'
 import { decodeAudio } from '../src/decode'
-import { clipEdges, clock, fitZoom, rulerLabel } from '../src/view'
+import { clipEdges, clock, fitZoom, rulerLabel, waveBars } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
@@ -1045,6 +1046,23 @@ describe('audio editor usability', () => {
     expect(host.textContent).not.toContain(hint)
   })
 
+  it('an empty track draws no zero line under its hint', () => {
+    const empty: Track = { id: 't', name: 'T', volume: 1, mute: false, solo: false, clips: [] }
+    expect(waveBars(empty, 0, 100, 50, 96)).toHaveLength(0)
+    // a clip of silence in the middle: its columns and the empty ones beside it keep the line
+    const silent = new Float32Array(1000)
+    const track: Track = {
+      ...empty,
+      clips: [{ source: [silent, silent], offset: 0, length: 1000, at: 2000 }],
+    }
+    const bars = waveBars(track, 0, 100, 50, 96)
+    expect(bars).toHaveLength(100)
+    for (const x of [0, 25, 49]) {
+      expect(bars[2 * x]).toBe(48)
+      expect(bars[2 * x + 1]).toBe(1)
+    }
+  })
+
   it("the transport shows the length and the selection's range", async () => {
     await open(wavFile())
     const transport = () =>
@@ -1189,7 +1207,9 @@ describe('audio editor usability', () => {
       css.slice(css.indexOf(selector)).slice(0, css.slice(css.indexOf(selector)).indexOf('}'))
     expect(rule(editor, ':global(.au-button) {')).toContain('min-height: 28px')
     expect(rule(editor, ':global(.au-icon) {')).toMatch(/flex: none/)
-    expect(rule(dialog, '.au-field input {')).toContain('min-height: 24px')
+    // the dialogs' fields are the shared form controls, 28 px (shell.md, UI consistency)
+    expect(dialog).toContain('gladoffice-form')
+    expect(rule(dialog, '.au-field input {')).not.toContain('min-height')
     expect(rule(track, '.au-ducking input {')).toContain('min-height: 24px')
     const touch = editor.slice(editor.indexOf('@media (pointer: coarse)'))
     expect(touch).toMatch(/min-height: 44px/)
@@ -1545,6 +1565,31 @@ describe('audio sound effects', () => {
     flushSync()
     expect(host.querySelectorAll('canvas.au-wave')).toHaveLength(tracks + 1)
     expect(host.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  it('a new Audio tab with the sound effects template opens with the Sound effects list', async () => {
+    // Home's Audio card count (docs/spec/audio.md, Sound effects): a new tab, list already open
+    const ctx = { ...context(), template: SOUND_EFFECTS_TEMPLATE }
+    host = document.body.appendChild(document.createElement('div'))
+    handle = await mountEditor(host, ctx)
+    flushSync()
+    const pop = await vi.waitFor(() => {
+      flushSync()
+      const found = host.querySelector<HTMLElement>('[role="dialog"][aria-label="Sound effects"]')
+      expect(found?.querySelectorAll('[data-sfx]')).toHaveLength(22)
+      return found!
+    }, 20_000)
+    expect(button('Sound effects').getAttribute('aria-expanded')).toBe('true')
+    // Escape closes it, leaving the empty tab, as when the button opened it
+    press('Escape', {}, pop)
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    // a file or any other template starts with the list closed
+    handle.dispose()
+    host.remove()
+    host = document.body.appendChild(document.createElement('div'))
+    handle = await mountEditor(host, { ...context(), template: 'something-else' })
+    flushSync()
+    expect(button('Sound effects').getAttribute('aria-expanded')).toBe('false')
   })
 
   it('a sound effect goes in at the cursor as one undo step and is selected', async () => {

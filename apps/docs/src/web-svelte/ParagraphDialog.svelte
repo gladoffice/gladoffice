@@ -128,6 +128,7 @@
         <label
           >{t('appAlignment')}<Dropdown
             value={draft.align}
+            field="align"
             ariaLabel={t('appAlignment')}
             {disabled}
             options={aligns.map(([value, key]) => ({ value, label: t(key) }))}
@@ -291,7 +292,9 @@
   </div>
   <div class="modal-actions">
     <button class="btn-ghost" onclick={onClose}>{t('appCancel')}</button>
-    <button class="btn-primary" {disabled} onclick={apply}>{t('appOk')}</button>
+    <button class="btn-primary" data-command="dialog.paragraph" {disabled} onclick={apply}
+      >{t('appOk')}</button
+    >
   </div>
 </Dialog>
 

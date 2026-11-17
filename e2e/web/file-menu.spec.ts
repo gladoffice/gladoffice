@@ -236,7 +236,7 @@ for (const width of [1280, 768, 390])
             expect(
               (await trigger.evaluate((el) => getComputedStyle(el).fontFamily)).replace(/"/g, ''),
             ).toBe(
-              'Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif',
+              'system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Helvetica Neue, Arial, sans-serif',
             )
             await expect(trigger).toHaveCSS('line-height', 'normal')
             await expect(trigger).toHaveCSS('padding', '5px 14px')
@@ -285,13 +285,15 @@ for (const width of [1280, 768, 390])
                 cursor: style.cursor,
               }
             })
-          const focusEffect = await effects()
-          if (kind === 'docs') {
-            // the browser's own focus ring (Chromium: auto 1px; WebKit: 3px auto)
-            expect(focusEffect.outline).toMatch(/\bauto\b/)
-            expect(focusEffect.outlineOffset).toBe('0px')
-            expect(focusEffect.filter).toBe('none')
-          }
+          // the ring is each editor's kind colour; the rest of the effect matches Docs
+          const focusEffect = await effects().then((effect) => ({
+            ...effect,
+            outline: effect.outline.replace(/^rgb\([^)]*\) /, 'kind '),
+          }))
+          // the suite's one focus ring: 2 px of the kind colour, offset 2 (shell.md, UI consistency)
+          expect(focusEffect.outline).toBe('kind solid 2px')
+          expect(focusEffect.outlineOffset).toBe('2px')
+          expect(focusEffect.filter).toBe('none')
           await page.keyboard.press('ArrowUp')
           await expect(menu.locator('button:not(:disabled), a[href]').last()).toBeFocused()
           await page.keyboard.press('Tab')

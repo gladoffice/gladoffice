@@ -470,7 +470,7 @@
 </script>
 
 <div class="gladoffice-code">
-  <div class="code-toolbar gladoffice-file-row">
+  <div class="code-toolbar gladoffice-file-row gladoffice-form">
     <FileMenu
       {lang}
       {onOpen}
@@ -517,6 +517,7 @@
         class="gladoffice-tool-button"
         aria-label={t('find')}
         title={`${t('find')} (${platformShortcuts('⌘F', normalizeLang(lang))})`}
+        data-command="toolbar.find"
         onclick={find}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true"
@@ -528,6 +529,7 @@
         class="gladoffice-tool-button"
         aria-label={t('wrap')}
         title={t('wrap')}
+        data-command="toolbar.wrap"
         aria-pressed={wrap}
         onclick={() => (wrap = !wrap)}
       >
@@ -540,6 +542,7 @@
         class="gladoffice-tool-button"
         aria-label={t('checkSpelling')}
         title={t('checkSpelling')}
+        data-command="toolbar.checkSpelling"
         aria-pressed={spelling}
         onclick={() => (spelling = !spelling)}
       >
@@ -555,6 +558,7 @@
           class="gladoffice-tool-button"
           aria-label={t('preview')}
           title={t('preview')}
+          data-command="toolbar.preview"
           aria-pressed={showPreview}
           onclick={() => (showPreview = !showPreview)}
         >

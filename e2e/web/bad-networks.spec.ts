@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
+import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
 import { closeActive, dropFile, editor, fallbackFileApis, repoRoot, useTemplate } from './helpers'
 import { TestNetwork, type SiteRoot } from './net-host'
 
@@ -109,7 +110,9 @@ async function cachedWhole(page: Page, test: (url: string) => boolean): Promise<
 function below(base: string, url: URL): string | undefined {
   return url.href.startsWith(base) ? url.href.slice(base.length) : undefined
 }
-const templateFile = (url: URL) => /^[^/]+\.json$/.test(below(templateBase, url) ?? '')
+// the template shards (architecture.md, Templates, Template shards)
+const templateFile = (url: URL) =>
+  (below(templateBase, url) ?? '').startsWith(TEMPLATE_FOLDER) && url.pathname.endsWith('.json')
 const pictureFile = (url: URL) =>
   [pictureBase, ...(pictureSites?.slice(1) ?? [])].some((base) => below(base, url) !== undefined)
 const fontFile = (url: URL) => (below(fontBase, url) ?? '').endsWith('.woff2')
@@ -194,7 +197,7 @@ test.describe('a silent template stall', () => {
     page,
   }) => {
     const id = 'website-a-map-before-a-viewing-g30960'
-    net.stall = [(url) => url.href === `${templateBase}${id}.json`]
+    net.stall = [(url) => url.href === `${templateBase}${templateShardFile(id)}`]
     await page.goto(`/#/templates/${id}`)
     // The preview also has the quiet limit; its failed preview can still be opened.
     await page
@@ -324,15 +327,15 @@ test.describe('a download cut half-way', () => {
       .click()
     const use = page.locator('.template-preview').getByRole('button', { name: 'Use this template' })
     await expect(use).toBeEnabled({ timeout: 60_000 })
-    // template files sit at the template site's root, or in the main site's templates/
+    // the template shards sit in template/ of the template site, or of the main site's templates/
     await page.evaluate(async (base) => {
       for (const name of await caches.keys()) {
         const cache = await caches.open(name)
         for (const request of await cache.keys())
-          if (request.url.startsWith(base) && /^[^/]+\.json$/.test(request.url.slice(base.length)))
+          if (request.url.startsWith(base) && request.url.endsWith('.json'))
             await cache.delete(request)
       }
-    }, templateBase)
+    }, templateBase + TEMPLATE_FOLDER)
     net.slow = [{ test: templateFile, rate: 2_000 }]
     await use.click()
     await expect.poll(() => net.sendingNow(templateFile, 1_000), { timeout: 60_000 }).toBe(true)

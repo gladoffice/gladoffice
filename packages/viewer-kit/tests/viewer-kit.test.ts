@@ -130,6 +130,16 @@ test("a viewer's File menu has Open and Save As and no Save", async () => {
   expect(root.textContent).toBe('')
 })
 
+test("a viewer's tab takes its kind colour as the accent", async () => {
+  // docs/spec/shell.md, UI consistency: the shared focus ring and form controls read --accent
+  const root = host()
+  const handle = await mountViewer(root, context(), 'calendar', async () => viewer())
+  const tab = root.querySelector<HTMLElement>('.vk-tab')!
+  expect(tab.style.getPropertyValue('--accent')).toBe('var(--kind-calendar-accent)')
+  expect(tab.style.getPropertyValue('--accent-dark')).toBe('var(--kind-calendar-accent-hover)')
+  handle.dispose()
+})
+
 test('Save As runs the chosen converter and names the file after the original', async () => {
   const handle = await mountViewer(host(), context(), 'archive', async () => viewer())
   expect(handle.saveFormats!()).toEqual([

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Standalone HTML export: editing chrome is dropped, review wrappers are
  * flattened to their accepted text, authored attributes survive, and the

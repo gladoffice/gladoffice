@@ -134,7 +134,7 @@
         class="artboard-search-input"
       />
     </label>
-    <div class="choices">
+    <div class="choices gladoffice-form">
       <select bind:value={choice.library} aria-label={t('Icon set')} class="artboard-select">
         <option value="lucide">{t('Lucide')}</option>
         <option value="phosphor">{t('Phosphor')}</option>
@@ -160,6 +160,7 @@
           title={words(name)}
           aria-label={words(name)}
           onclick={() => insertIcon(name)}
+          data-command="panel.icons.insert"
           class="icon-cell"
         >
           {#if choice.library === 'lucide' && lucide?.[name]}
@@ -175,7 +176,12 @@
   {/if}
   {#if all && !query.trim() && !expanded}
     <div class="show-all">
-      <button type="button" onclick={() => (expanded = true)} class="show-all-button">
+      <button
+        type="button"
+        onclick={() => (expanded = true)}
+        class="show-all-button"
+        data-command="panel.icons.Show more icons"
+      >
         {t('Show more icons')}
       </button>
     </div>

@@ -62,8 +62,8 @@ export default {
   picturesText:
     'GladOffice의 이미지는 기여자들이 AI의 도움을 받아 만들며, CC0 1.0 Universal에 따라 퍼블릭 도메인으로 기증됩니다.',
   iconsHeading: '아이콘',
-  iconsText:
-    'Phosphor Icons는 MIT 라이선스의 타사 아이콘 라이브러리입니다. 라이선스 전문은 {notices}에 있습니다.',
+  iconLibrariesText:
+    '아이콘은 타사 아이콘 라이브러리에서 가져왔습니다. Phosphor Icons, Octicons 및 Fluent UI System Icons는 MIT 라이선스, Lucide는 ISC 라이선스로 제공됩니다. 각 라이선스 전문은 {notices}에 있습니다.',
   fontsHeading: '글꼴',
   fontsText:
     'GladOffice에 포함된 모든 글꼴 모음에는 SIL Open Font License(OFL) 또는 Apache 2.0이 적용됩니다. 문서에 포함하는 것이 허용됩니다. 예약된 글꼴 이름(Reserved Font Names)과 로컬 이름 변경 사항은 {notice} 및 {notices}의 글꼴 라이선스에 기록되어 있습니다. OFL 글꼴 파일은 단독으로 판매할 수 없습니다.',
@@ -91,6 +91,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX 및 Mermaid(Code & Text);',
   builtOnMusic: 'VexFlow 및 tonal(Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz 및 Mediabunny(레이아웃, 글꼴, 동영상);',
+  builtOn3d: 'three.js(3D 모델 및 장면);',
   builtOnPictures: 'ONNX Runtime 및 U²-Net(이미지 배경 제거);',
   enginesText: '각 라이선스와 크레딧은 {notices}에 있으며, 기타 감사의 글은 {notice}에 있습니다.',
   mtxText:

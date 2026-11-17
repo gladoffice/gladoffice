@@ -15,8 +15,6 @@
     panel.style.left = `${Math.max(0, Math.min(at.x, window.innerWidth - panel.offsetWidth))}px`;
     panel.style.top = `${Math.max(0, Math.min(at.y, window.innerHeight - panel.offsetHeight))}px`;
   }
-
-  export type { ActionMenuEntry } from './action-menu-entry';
 </script>
 
 <script lang="ts">
@@ -43,6 +41,18 @@
     launcher =
       target instanceof HTMLElement ? target : (document.activeElement as HTMLElement | null);
     at = target;
+  }
+
+  /**
+   * Opens at a right-click. Where the browser fires `contextmenu` on the press (Linux),
+   * the release would light-dismiss the menu at once, so it opens after the release
+   * (docs/spec/editors/pdf.md, page thumbnails).
+   */
+  export function openAtPointer(event: MouseEvent) {
+    const point = { x: event.clientX, y: event.clientY };
+    if (event.buttons)
+      window.addEventListener('pointerup', () => setTimeout(() => open(point)), { once: true });
+    else open(point);
   }
 
   export function close() {
@@ -138,6 +148,7 @@
             disabled={entry.disabled}
             aria-disabled={entry.disabled || undefined}
             data-testid={entry.testId}
+            data-command={entry.command}
             onpointermove={(event) => {
               if (!entry.disabled) event.currentTarget.focus();
             }}
@@ -171,22 +182,19 @@
     max-width: 100vw;
     min-width: 200px;
     overflow: auto;
-    border-radius: var(--radius-md);
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-slate-200);
-    background-color: var(--color-white);
-    padding: 0.25rem;
-    color: inherit;
-    box-shadow:
-      0 20px 25px -5px var(--pdf-black-10),
-      0 8px 10px -6px var(--pdf-black-10);
+    /* the shared menu look (docs/spec/shell.md, UI consistency: Menus) */
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    padding: 4px;
+    color: var(--text);
+    box-shadow: var(--shadow-menu);
   }
 
   .separator {
-    margin-block: 0.25rem;
+    margin-block: 4px;
     height: 1px;
-    background-color: var(--color-slate-200);
+    background-color: var(--border);
   }
 
   .item {
@@ -195,11 +203,12 @@
     cursor: pointer;
     align-items: center;
     gap: 0.5rem;
-    border-radius: 0.25rem;
-    padding-inline: 0.625rem;
-    padding-block: 0.375rem;
+    min-height: 29px;
+    border-radius: 5px;
+    padding: 7px 10px;
     text-align: left;
     font-size: 13px;
+    line-height: 15px;
     outline-style: none;
     -webkit-user-select: none;
     user-select: none;
@@ -210,7 +219,6 @@
   }
 
   .item:focus {
-    background-color: var(--accent);
-    color: var(--color-white);
+    background-color: var(--hover);
   }
 </style>

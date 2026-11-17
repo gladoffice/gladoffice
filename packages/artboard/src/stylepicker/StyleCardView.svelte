@@ -74,6 +74,7 @@
         aria-label={t('More like {name}', { name: label })}
         onclick={() => onSimilar?.(card)}
         data-similar
+        data-command="stylepicker.card.More styles like this"
       >
         <Icon icon={Blend} size={14} />
       </button>

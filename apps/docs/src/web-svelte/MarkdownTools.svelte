@@ -422,7 +422,7 @@
 </script>
 
 <div class="markdown-tools" dir={rtl ? 'rtl' : 'ltr'} bind:this={wrap}>
-  <div class="markdown-toolbar" role="group" aria-label={t('appMdBlockStyle')}>
+  <div class="markdown-toolbar" data-md-toolbar role="group" aria-label={t('appMdBlockStyle')}>
     <select
       data-md-style
       aria-label={t('appMdBlockStyle')}
@@ -448,6 +448,7 @@
       <button
         type="button"
         data-md-command={item.id}
+        data-command={`md.${item.id}`}
         disabled={!permitted[item.id]}
         aria-pressed={item.id === 'inline-code'
           ? (selected?.inlineCode ?? false)
@@ -484,6 +485,7 @@
         type="button"
         aria-label={t('appMdAddBelow')}
         title={t('appMdAddBelow')}
+        data-command="md.gutter-add-below"
         onmousedown={(event) => event.preventDefault()}
         onclick={() => run('add-below', hovered)}>+</button
       >
@@ -491,6 +493,7 @@
         type="button"
         draggable="true"
         data-md-drag
+        data-command="md.drag-block"
         aria-label={t('appMdBlockActions')}
         title={t('appMdBlockActions')}
         aria-haspopup="menu"
@@ -517,6 +520,8 @@
           type="button"
           role="option"
           id={`${id}-${item.id}`}
+          data-command="md.key-slash-enter"
+          data-value={item.id}
           aria-selected={active === item.id}
           disabled={!permitted[item.id]}
           tabindex="-1"
@@ -546,6 +551,7 @@
           type="button"
           role="menuitem"
           data-md-command={item.id}
+          data-command={`md.${item.id}`}
           disabled={!allowed(item.id, target)}
           onclick={() => run(item.id, target)}>{markdownLabel(props.lang, item)}</button
         >{/each}
@@ -583,11 +589,6 @@
   button[aria-pressed='true'],
   button[aria-selected='true'] {
     background: var(--active-bg);
-  }
-  button:focus-visible,
-  select:focus-visible {
-    outline: 2px solid var(--color-border-brand);
-    outline-offset: 1px;
   }
   button:disabled,
   select:disabled {

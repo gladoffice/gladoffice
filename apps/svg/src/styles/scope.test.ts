@@ -46,11 +46,12 @@ describe('editor styles', () => {
         [],
       )
       const properties = [...css.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map((match) => match[1])
-      // the shared pieces' own hooks are the exceptions: the File row's gap
-      // (packages/ui/src/file-menu.css) and the menu bar's kind colour (menu-bar.css)
-      const hooks = ['--file-row-gap', '--tool-accent']
+      // the exceptions: the shared pieces' own hooks (the File row's gap in
+      // packages/ui/src/file-menu.css, the menu bar's kind colour in menu-bar.css) and the
+      // suite's accent, which every editor sets to its kind colour (shell.md, UI consistency)
+      const allowed = ['--file-row-gap', '--tool-accent', '--accent', '--accent-dark']
       expect(
-        properties.filter((name) => !name!.startsWith('--svg-') && !hooks.includes(name!)),
+        properties.filter((name) => !name!.startsWith('--svg-') && !allowed.includes(name!)),
       ).toEqual([])
     }
   })
@@ -60,6 +61,9 @@ describe('editor styles', () => {
     expect(themeCss).toContain('--svg-accent: var(--kind-svg-accent,')
     expect(themeCss).toContain('--svg-accent-hover: var(--kind-svg-accent-hover,')
     expect(themeCss).toContain('--svg-on-accent: var(--kind-svg-on-accent,')
+    // the suite's accent is the kind colour too: the shared focus ring takes it
+    expect(themeCss).toContain('--accent: var(--kind-svg-accent);')
+    expect(themeCss).toContain('--accent-dark: var(--kind-svg-accent-hover);')
     // the shell's accent appears only as the fallback, and no second amber remains
     expect(globalCss).not.toMatch(/var\(--accent(-dark|-soft)?\)/)
     expect(`${globalCss}${themeCss}`).not.toMatch(/--svg-amber/)
@@ -92,13 +96,18 @@ describe('editor styles', () => {
     const code = Object.values(sources).join('\n')
     // classes built from a value: is-tool-<tool>, ui-icon-<icon>, is-drop-<place>, is-<tone>
     const built = /^(is-tool-|ui-icon-|is-drop-|is-(info|warning|error)$)/
+    // the shared File button and Quick access, which the blanket button rule leaves alone
+    const shared = new Set(['gladoffice-file-menu-trigger', 'gladoffice-quick-access-button'])
     const classes = new Set(
       [...globalCss.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.([a-zA-Z][\w-]*)/g)]
         .map((match) => match[1]!)
         .filter((name) => !/^\d/.test(name)),
     )
     const unused = [...classes].filter(
-      (name) => !built.test(name) && !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(code),
+      (name) =>
+        !built.test(name) &&
+        !shared.has(name) &&
+        !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(code),
     )
     expect(unused).toEqual([])
   })
@@ -139,10 +148,7 @@ describe('the File row', () => {
     'max-block-size',
   ]
   // the menu buttons are the shared ones (packages/ui/src/menu-bar.css), 28 px too
-  const rowButtons = [
-    '.gladoffice-svg .mode-switch button',
-    '.gladoffice-svg .export-button',
-  ]
+  const rowButtons = ['.gladoffice-svg .mode-switch button', '.gladoffice-svg .export-button']
 
   it.each(rowButtons)('sizes %s to the control height', (selector) => {
     expect(declarationsFor(globalCss, selector, sizes)).toEqual([

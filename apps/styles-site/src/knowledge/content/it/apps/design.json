@@ -85,7 +85,7 @@
     {
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
-        "Ogni pagina diventa una pagina PDF, dimensionata a 144 pixel per pollice. Il testo è reale e selezionabile nel suo carattere quando questo si può incorporare; altrimenti fa parte dell'immagine della pagina e l'avviso nomina il carattere. I link restano cliccabili.",
+        "Ogni pagina diventa una pagina PDF, dimensionata a 96 pixel per pollice, in modo che un progetto A4 o US Letter produca una pagina nelle dimensioni reali del formato A4 o Letter. Il testo è reale e selezionabile nel suo carattere quando questo si può incorporare; altrimenti fa parte dell'immagine della pagina e l'avviso nomina il carattere. I link restano cliccabili.",
         "Le esportazioni HTML e SVG incorporano i file dei caratteri necessari."
       ]
     }

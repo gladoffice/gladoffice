@@ -7,7 +7,9 @@
  *      the main site's top bar, the heading font, today's style when the style site's data
  *      is there),
  *   3. `astro build --config astro.knowledge.config.mjs` into dist-knowledge/,
- *   4. `_redirects` (the format spellings) and `_headers` (the security headers and the content
+ *   4. the one icon file (scripts/knowledge-icons.ts, under Bun: every icon the pages refer to,
+ *      the pages pointed at it),
+ *   5. `_redirects` (the format spellings) and `_headers` (the security headers and the content
  *      security policy with the inline scripts by hash), and prints the file count.
  * dist-knowledge/ deploys as a static-assets Worker of its own on the Knowledge paths of
  * gladoffice.com (wrangler.knowledge.toml).
@@ -30,8 +32,15 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join, relative } from 'node:path'
-import { MAP_SCRIPT, cachedScriptPath, chromeScriptPath } from '../src/knowledge/lib/chrome-files.mjs'
+import {
+  MAP_CORE,
+  MAP_SCRIPT,
+  cachedScriptPath,
+  chromeScriptPath,
+  mapScript,
+} from '../src/knowledge/lib/chrome-files.mjs'
 import { REPO, SITE_ROOT } from '../src/lib/paths.mjs'
 import { pageWeights } from './knowledge-weight.mjs'
 import { siteHeaderRule } from './site-headers.mjs'
@@ -61,6 +70,9 @@ run('npx', ['astro', 'build', '--silent', '--config', 'astro.knowledge.config.mj
   env: childEnv,
 })
 
+// every icon the pages refer to, drawn once in the site's icon file (knowledge-icons.ts)
+run('bun', [join(SITE_ROOT, 'scripts', 'knowledge-icons.ts')], { cwd: SITE_ROOT })
+
 // the links to pages that do not exist yet (GLADOFFICE_KNOWLEDGE_ALLOW_MISSING=1)
 if (existsSync(MISSING)) {
   const byId = new Map()
@@ -79,7 +91,10 @@ if (existsSync(MISSING)) {
   const { script } = JSON.parse(readFileSync(join(SITE_ROOT, '.cache', 'knowledge.json'), 'utf8')).chrome
   writeFileSync(join(OUT, chromeScriptPath(script).slice(1)), script)
   // the conversion maps' script, one cached file for every page with a map
-  const map = readFileSync(join(SITE_ROOT, MAP_SCRIPT), 'utf8')
+  const map = mapScript(
+    readFileSync(createRequire(import.meta.url).resolve(MAP_CORE), 'utf8'),
+    readFileSync(join(SITE_ROOT, MAP_SCRIPT), 'utf8'),
+  )
   writeFileSync(join(OUT, cachedScriptPath('cmap', map).slice(1)), map)
 }
 

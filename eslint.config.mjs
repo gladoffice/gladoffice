@@ -185,9 +185,20 @@ export default tseslint.config(
     },
   },
   {
-    // template tools and the deploy smoke test drive a browser page: callbacks run there
-    files: ['packages/templates/tools/**/*.mjs', 'tools/smoke-deploy.mjs'],
+    // template tools, the deploy smoke test, the style site's share cards and the 3D fidelity
+    // run drive a browser page: callbacks run there
+    files: [
+      'packages/templates/tools/**/*.mjs',
+      'tools/smoke-deploy.mjs',
+      'apps/styles-site/scripts/share.mjs',
+      'tools/hyperframes-fidelity/run.mjs',
+    ],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    // the style site's page scripts (`*.client.js`, inlined or served to the browser)
+    files: ['apps/styles-site/src/**/*.client.js'],
+    languageOptions: { globals: { ...globals.browser } },
   },
   {
     // the office-format converter's frame and LibreOffice worker scripts run in a browser

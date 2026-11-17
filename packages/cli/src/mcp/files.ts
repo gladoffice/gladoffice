@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { randomBytes } from 'node:crypto'
 import { lookup } from 'node:dns/promises'
 import { createWriteStream, existsSync, mkdirSync, rmSync, statSync } from 'node:fs'

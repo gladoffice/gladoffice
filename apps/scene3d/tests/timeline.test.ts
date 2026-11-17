@@ -300,6 +300,115 @@ describe('timeline', () => {
     })
   })
 
+  it('Loop wraps playing at the end; off, playing stops there', async () => {
+    const { state, $, driven } = await setup()
+    const loop = $('[data-testid="tl-loop"]')!
+    expect(loop.getAttribute('aria-pressed')).toBe('true')
+    const end = state.duration
+    $('[data-testid="tl-play"]')!.click()
+    flushSync()
+    driven()!.update(end + 0.5)
+    flushSync()
+    expect(state.playing).toBe(true)
+    expect(state.time).toBeCloseTo(0.5)
+    $('[data-testid="tl-play"]')!.click()
+    loop.click()
+    flushSync()
+    expect(loop.getAttribute('aria-pressed')).toBe('false')
+    expect(state.player.loop).toBe(false)
+    state.seek(0)
+    $('[data-testid="tl-play"]')!.click()
+    flushSync()
+    driven()!.update(end + 0.5)
+    flushSync()
+    expect(state.time).toBeCloseTo(end)
+  })
+
+  it('the ruler keys step a frame and go to either end', async () => {
+    const { state, $, key } = await setup()
+    const ruler = $('[data-testid="tl-ruler"]')!
+    key(ruler, 'ArrowRight')
+    key(ruler, 'ArrowRight')
+    expect(state.frame).toBe(2)
+    key(ruler, 'ArrowLeft')
+    expect(state.frame).toBe(1)
+    key(ruler, 'End')
+    expect(state.time).toBeCloseTo(state.duration)
+    expect(ruler.getAttribute('aria-valuenow')).toBe(String(state.duration))
+    key(ruler, 'Home')
+    expect(state.time).toBe(0)
+  })
+
+  it('K sets a key at the playhead; Ctrl+C and Ctrl+V copy keys to it; Escape clears the key selection', async () => {
+    const { doc, state, $, $$, key, settle, pointer } = await setup(['s'])
+    const panel = $('[data-testid="timeline"]')!
+    state.seek(0.5)
+    key(panel, 'k')
+    await settle()
+    const ball = doc.describeAnimation().tracks.filter((t) => t.id === 's')
+    expect(ball.map((t) => t.keys.map((k) => k.time))).toEqual([[0.5], [0.5], [0.5]])
+    // the box's key at 0, copied and pasted at 2 s
+    const summary = $$('[data-row="node"][data-id="b"] [data-key]')
+    pointer(summary[0]!, 'pointerdown', 200)
+    pointer(window, 'pointerup', 200)
+    expect(state.selected).toEqual([{ id: 'b', property: 'position', time: 0 }])
+    key(panel, 'c', { ctrlKey: true })
+    state.seek(2)
+    key(panel, 'v', { ctrlKey: true })
+    await settle()
+    expect(times(doc)).toEqual([0, 1, 2])
+    expect(state.selected.length).toBeGreaterThan(0)
+    key(panel, 'Escape')
+    expect(state.selected).toEqual([])
+  })
+
+  it("the key menu's Delete keys removes the selected keys in one step", async () => {
+    const { doc, state, $, $$, settle, pointer } = await setup()
+    const summary = $$('[data-row="node"] [data-key]')
+    pointer(summary[1]!, 'pointerdown', 300)
+    pointer(window, 'pointerup', 300)
+    expect(state.selected).toEqual([{ id: 'b', property: 'position', time: 1 }])
+    summary[1]!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+    flushSync()
+    $('[data-testid="tl-delete"]')!.click()
+    await settle()
+    expect(times(doc)).toEqual([0])
+    doc.undo()
+    await settle()
+    expect(times(doc)).toEqual([0, 1])
+  })
+
+  it('the length and frame-rate fields and a clip speed typed in change the animation', async () => {
+    const { animatedModel } = await import('../../../packages/scene3d-core/tests/anim-helpers')
+    const { doc, state, $, $$, settle } = await setup()
+    const duration = $<HTMLInputElement>('[data-testid="tl-duration"]')!
+    duration.value = '8'
+    duration.dispatchEvent(new Event('change', { bubbles: true }))
+    await settle()
+    expect(doc.describeAnimation().duration).toBe(8)
+    const fps = $<HTMLSelectElement>('[data-testid="tl-fps"]')!
+    fps.value = '24'
+    fps.dispatchEvent(new Event('change', { bubbles: true }))
+    await settle()
+    expect(doc.describeAnimation().fps).toBe(24)
+    const asset = await doc.addAsset(await animatedModel(), 'arm.glb')
+    await doc.apply([{ op: 'add', id: 'm', node: { kind: 'model', asset, name: 'Arm' } }])
+    await settle()
+    const clip = state.info.clips.find((c) => !c.scene && c.model === 'm')!
+    const row = $$('[data-row="clip"]').find((r) => r.textContent?.includes(clip.name))!
+    const speed = row.querySelector<HTMLInputElement>('[data-testid="tl-clip-speed"]')!
+    speed.value = '2'
+    speed.dispatchEvent(new Event('change', { bubbles: true }))
+    await settle()
+    expect(state.info.clips.find((c) => c.id === clip.id)!.speed).toBe(2)
+    // a speed out of its limits is refused and the field shows the clip's speed again
+    speed.value = '1000'
+    speed.dispatchEvent(new Event('change', { bubbles: true }))
+    await settle()
+    expect(state.info.clips.find((c) => c.id === clip.id)!.speed).toBe(2)
+    expect(speed.value).toBe('2')
+  })
+
   it('zooms with the buttons and Ctrl+wheel', async () => {
     const { state, $ } = await setup()
     $('[data-testid="tl-zoom-in"]')!.click()

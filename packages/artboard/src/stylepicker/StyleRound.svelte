@@ -31,6 +31,9 @@
         aria-label={side === 'a' ? t('The first image') : t('The second image')}
         onclick={() => onChoose(side)}
         data-round-side={side}
+        data-command={side === 'a'
+          ? 'stylepicker.round.The first image'
+          : 'stylepicker.round.The second image'}
       >
         <span class="round-frame" style:aspect-ratio="3 / 2">
           <img

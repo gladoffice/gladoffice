@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Opt-in corpus sweep: apply every engine mutator to every element of each deck in CORPUS_DIRS,
  * save, and report schema violations the edit introduced (tools/ooxml-validate, differential).

@@ -13,7 +13,7 @@
     when = true,
     ...props
   }: {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each part has its own props
+    // `any`: each part has its own props
     part: LazyPart<Component<any>>
     when?: boolean
     [prop: string]: unknown

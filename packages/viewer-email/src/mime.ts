@@ -21,7 +21,10 @@ interface Part {
 
 /** a whole eml file as a message */
 export function parseEml(bytes: Uint8Array): Message {
-  const root = splitPart(binaryString(bytes))
+  const raw = binaryString(bytes)
+  const root = splitPart(raw)
+  // bytes with no header field are no message; an empty file is an empty one (viewers.md)
+  if (!root.headers.size && /\S/.test(raw)) throw new Error('No message header')
   const message: Message = {
     subject: header(root, 'subject'),
     from: header(root, 'from'),
@@ -46,6 +49,8 @@ function splitPart(raw: string): Part {
     const colon = line.indexOf(':')
     if (colon <= 0) continue
     const name = line.slice(0, colon).trim().toLowerCase()
+    // a field name is printable ASCII without a colon (RFC 5322, 2.2)
+    if (!/^[!-9;-~]+$/.test(name)) continue
     // the first of a repeated header wins
     if (!headers.has(name)) headers.set(name, line.slice(colon + 1).trim())
   }

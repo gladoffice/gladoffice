@@ -19,6 +19,7 @@
  * pass the checks made before the model (<work>/<check>/eligible.json) and exits; --model-only stops after the model pass (its results are kept in
  * <work>/alpha, or --alpha-dir, and reused by the next run).
  */
+import { writeFileUnshared } from '../../../../tools/packs/unshared.mjs'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -596,7 +597,7 @@ renders.sort(
 )
 const renderDir = join(work, 'render')
 if (a.render) await renderAll('before', (slug) => JSON.parse(texts.get(slug)))
-for (const x of newAssets) writeFileSync(join(ASSETS_ROOT, 'img', x.name), x.file)
+for (const x of newAssets) writeFileUnshared(join(ASSETS_ROOT, 'img', x.name), x.file)
 if (newAssets.length) insertManifestRecords(newAssets)
 for (const [slug, e] of edited) writeFileSync(join(templatesDir, `${slug}.json`), e.text)
 log(`wrote ${edited.size} templates, ${newAssets.length} pictures`)

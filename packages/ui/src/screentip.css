@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
 /* Office-style ScreenTip — themed via the shared tokens (light/dark automatic).
  * The element is a singleton created by installScreenTips(); visibility is
  * driven inline by the script, everything visual lives here. */

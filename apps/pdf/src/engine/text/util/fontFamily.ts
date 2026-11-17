@@ -77,6 +77,11 @@ const STANDARD_FONTS = new Set([
   'ZapfDingbats',
 ]);
 
+/** True for the exact name of one of the 14 standard PDF fonts. */
+export function isStandardFontName(name: string): boolean {
+  return STANDARD_FONTS.has(name);
+}
+
 // The standard PDF font that best stands in for an arbitrary family: PDFium
 // can only build a text object for one of the 14, so approximate, don't drop.
 export function nearestStandardFont(family: string): string {

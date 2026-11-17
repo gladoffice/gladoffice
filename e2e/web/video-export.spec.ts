@@ -647,6 +647,52 @@ test('a deck exports to video in Linux WebKit', async ({ page }, testInfo) => {
   expect(bytes.length).toBeGreaterThan(1000)
 })
 
+test('texts in disjoint time windows export to MP4 one at a time', async ({ page }, testInfo) => {
+  // docs/spec/editors/design-animation.md, Video and animated GIF export › Element times:
+  // a counter's middle value shows for 70 ms; read from its file, it once showed all scene
+  test.setTimeout(240_000)
+  const doc = createDocument({ name: 'Times', width: 1920, height: 1080 })
+  doc.kind = 'video'
+  const scene = createPage(WHITE)
+  scene.advanceAfter = 2000
+  const word = (id: string, x: number, time: { start?: number; end?: number }) =>
+    createText({
+      id,
+      text: 'MM',
+      x,
+      y: 340,
+      width: 500,
+      height: 400,
+      fontSize: 280,
+      fontWeight: 900,
+      color: DARK,
+      time,
+    })
+  scene.elements = [
+    word('a', 100, { end: 1000 }),
+    word('b', 710, { start: 1000, end: 1070 }),
+    word('c', 1320, { start: 1070 }),
+  ]
+  doc.pages = [scene]
+  const dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Video').click()
+  await choose(dialog, ['MP4', '720p', '30 fps'])
+  const bytes = await exportFile(page, dialog, testInfo)
+  const s = 720 / 1080
+  const area = (x: number): [number, number, number, number] => [x * s, 340 * s, 500 * s, 400 * s]
+  const areas = [area(100), area(710), area(1320)]
+  const got = await readBack(page, bytes, [
+    { t: 500, at: [], areas },
+    { t: 1500, at: [], areas },
+  ])
+  // dark where the text shows, white where it does not
+  const shown = got.areas.map((frame) => frame.map((l) => l < 235))
+  expect(shown).toEqual([
+    [true, false, false],
+    [false, false, true],
+  ])
+})
+
 test('Cancel stops a video export and saves nothing', async ({ page }) => {
   test.setTimeout(120_000)
   const doc = animatedDeck()

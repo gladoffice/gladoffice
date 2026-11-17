@@ -497,7 +497,7 @@ function renderPage(
               h2('picturesHeading'),
               p(text('picturesText')),
               h2('iconsHeading'),
-              p(text('iconsText', { notices })),
+              p(text('iconLibrariesText', { notices })),
               h2('fontsHeading'),
               p(text('fontsText', { notice, notices })),
               h2('musicHeading'),
@@ -525,6 +525,7 @@ function renderPage(
                 text('builtOnCode'),
                 text('builtOnMusic'),
                 text('builtOnLayout'),
+                text('builtOn3d'),
                 text('builtOnPictures'),
                 text('mtxText', { mtx: link(MTX_SOURCE, 'packages/pptx-engine/src/vendor/mtx') }),
                 text('converterText', {

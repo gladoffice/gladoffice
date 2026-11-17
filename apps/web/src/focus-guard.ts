@@ -11,6 +11,25 @@
 /** `focusVisible` is in every engine but not yet in TypeScript's DOM types */
 type RinglessFocusOptions = FocusOptions & { focusVisible?: boolean }
 
+/**
+ * Runs `run`, in which every focus() in `win` shows no focus ring: the shell handing an editor
+ * the focus, in its frame or in the page, is not the user's keyboard focus. A browser shows a
+ * script's focus as keyboard focus when no pointer press came first (a new frame, a dropped
+ * file, an opened link); a Tab press later shows the ring as usual.
+ */
+export function focusWithoutRing(win: Window & typeof globalThis, run: () => void): void {
+  const proto = win.HTMLElement.prototype
+  const focus = proto.focus
+  proto.focus = function (this: HTMLElement, options?: FocusOptions) {
+    focus.call(this, { ...options, focusVisible: false } as RinglessFocusOptions)
+  }
+  try {
+    run()
+  } finally {
+    proto.focus = focus
+  }
+}
+
 export function installFocusGuard(
   win: Window & typeof globalThis,
   frameHasFocus: () => boolean = () => win.document.hasFocus(),
@@ -27,9 +46,7 @@ export function installFocusGuard(
   const proto = win.HTMLElement.prototype
   const native = proto.focus
   proto.focus = function (this: HTMLElement, options?: FocusOptions) {
-    // a new frame takes a script's first focus as keyboard focus (Chromium, WebKit); the
-    // shell's hand-over is not the user's keyboard focus, so it shows no ring
-    if (handingOver) native.call(this, { ...options, focusVisible: false } as RinglessFocusOptions)
+    if (handingOver) native.call(this, options)
     else if (frameHasFocus() || pressing) native.call(this, options)
   }
   win.addEventListener('pointerdown', press, true)
@@ -38,7 +55,7 @@ export function installFocusGuard(
     handOver(run) {
       handingOver = true
       try {
-        run()
+        focusWithoutRing(win, run)
       } finally {
         handingOver = false
       }

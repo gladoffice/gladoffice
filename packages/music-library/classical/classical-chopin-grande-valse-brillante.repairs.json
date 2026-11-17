@@ -1,0 +1,2205 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Grande valse brillante, Op.18",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1834,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Grande_valse_brillante,_Op.18_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1834 – Paris: Schlesinger / Leipzig: Breitkopf und Härtel",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1834,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/5833250",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5833250; Grande Valse Brillante Op. 18 Analysis; original archive mxl/9/8/QmR9uamCGLTop6GLTVCsVF9Cp3CNkC4G3HbTVrbWn5YB1S.mxl; source measure ordinals 1-311 of 311"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "PDMX v9 / MuseScore 5833250; Grande Valse Brillante Op. 18 Analysis; original archive mxl/9/8/QmR9uamCGLTop6GLTVCsVF9Cp3CNkC4G3HbTVrbWn5YB1S.mxl; source measure ordinals 1-311 of 311",
+    "https://musescore.com/score/5833250"
+  ],
+  "sourceRecord": "Grande valse brillante, Op.18\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1834; documented publication upper bound: None\nPublication statement: 1834 – Paris: Schlesinger / Leipzig: Breitkopf und Härtel\nDate recheck: {\"publication_year_or_upper_bound\": 1834, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Grande_valse_brillante,_Op.18_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 39 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-grande-valse-brillante/chopin-grande-valse-brillante.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5833250\nEdition: PDMX v9 / MuseScore 5833250; Grande Valse Brillante Op. 18 Analysis; original archive mxl/9/8/QmR9uamCGLTop6GLTVCsVF9Cp3CNkC4G3HbTVrbWn5YB1S.mxl; source measure ordinals 1-311 of 311\nSelection: whole source movement/piece: measure ordinals 1-311 of 311; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/6/5833250.json\", \"mxl\": \"./mxl/9/8/QmR9uamCGLTop6GLTVCsVF9Cp3CNkC4G3HbTVrbWn5YB1S.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.86\", \"n_ratings\": \"41\", \"n_views\": \"2349\", \"n_tracks\": \"1\", \"song_length.bars\": \"387\", \"song_length.seconds\": \"316.63607577732586\", \"n_notes\": \"4421\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [311], \"staves\": [2], \"pitched_notes\": 3578, \"first\": [{\"number\": \"1\", \"key\": \"-3\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}], \"durations\": [\"24\", \"6\", \"6\", \"36\"], \"words\": [\"This waltz is in what I would consider to be a Quasi-Sonata Form. It isn't your typical Sonata Form, but it is quite similar\\n\", \"to Sonata Form. The first A section you could consider to be the Exposition, the B section and Digression, you could \\n\", \"consider both to be part of the Development section, and the second A section, you could consider to be the Recapitulation.\\n\", \"\\n\", \"Or you could just say that the waltz is in an atypical Ternary Form and leave it at that. Either way you look at it, it isn't in a\\n\", \"typical form for the genre. I personally would describe this as a Quasi-Sonata Form though, because of the significance of\\n\", \"each section and each theme in each section, including the Coda.\\n\", null, \"Motivic buildup to first theme\", \"A Section\", \"Eb:\"]}], \"last\": [{\"number\": \"311\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"2\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}], \"durations\": [\"36\", \"36\", \"36\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 311\nMain importer report: import-report.jsonl; all 39 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 39, \"total\": 39, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 3567 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 2201 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-grande-valse-brillante.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 220, \"key\": \"Eb major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP114782\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Grande_valse_brillante,_Op.18_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-grande-valse-brillante/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#114782 - 0.74MB, 6 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 27207×⇩ - Cypressdome PDF scanned by HathiTrust Cypressdome (2011/8/23) Editor Series editors Publisher. Info. Friedrich Chopin's Werke. Band IX Leipzig: Breitkopf und Härtel, n.d.[1878]. Plate C. IX. 1. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['114782']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5911434\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Prélude opus 18 No. 15; measures=[89]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5911434.json\", \"mxl\": \"./mxl/2/12/QmcBaSHudKKowgpZpEpf57baYWkcGmQFuRSJwNsvjMZdEv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5833250\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5833250.json\", \"mxl\": \"./mxl/9/8/QmR9uamCGLTop6GLTVCsVF9Cp3CNkC4G3HbTVrbWn5YB1S.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Grande_valse_brillante,_Op.18_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Grande_valse_brillante,_Op.18_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\nTier5 IMSLP CC0 LilyPond, MichaelTyznik2026: https://imslp.org/wiki/Grande_valse_brillante,_Op.18_(Chopin,_Frédéric)\nLicence text: Creative Commons Zero1.0; actualLilyPondheader license=PublicDomain; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Secondaryencodingconverted fromunmodifiedLY usingofficialLilyPond2.26.0. ActualMIDIcomparison has2201 differencerows/2455matches; noalignment, transposition orrepeat edits. LilyPond completed withslur-control-point cyclicdependency warnings retained inlilypond.log; no manualnotes. Separateprojects do notprove transcriptionindependence.\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-grande-valse-brillante.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 7
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 12
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 13
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 14
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 15
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 16
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 16
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 17
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 18
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 19
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 20
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 21
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 22
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 24
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 25
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 26
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 27
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 28
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 29
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 32
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 33
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 35
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 36
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 37
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 37
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 38
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 39
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 40
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 41
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 41
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 42
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 43
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 44
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 45
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 47
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 48
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 49
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 49
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 51
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 52
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 53
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 53
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 54
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 56
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 57
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 58
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 59
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 60
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 61
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 64
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 65
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 66
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 67
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 68
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 69
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 70
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 72
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 74
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 76
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 78
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 80
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 82
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 83
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 85
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 86
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 87
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 89
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 2,
+        "section": "score",
+        "bar": 90
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 90
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 91
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 94
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 95
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 97
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 2,
+        "section": "score",
+        "bar": 98
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 98
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 99
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 101
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 103
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 105
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 107
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 109
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 111
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 113
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 115
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 116
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 117
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 118
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 119
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 121
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 123
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 2,
+        "section": "score",
+        "bar": 126
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 127
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 129
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 131
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 134
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 135
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 136
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 137
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 138
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 139
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 140
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 141
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 142
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 145
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 146
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 147
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 148
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 149
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 150
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 152
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 154
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 156
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 159
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 160
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 162
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 164
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 167
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 168
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 169
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 170
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 171
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 174
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 175
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 176
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 178
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 179
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 180
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 182
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 183
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 184
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 184
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 193
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 194
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 195
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 196
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 196
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 197
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 198
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 199
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 200
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 201
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 202
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 203
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 204
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 204
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 205
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 206
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 207
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 208
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 209
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 211
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 212
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 213
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 214
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 215
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 216
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 219
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 220
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 221
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 222
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 223
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 224
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 225
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 226
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 227
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 228
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 228
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 229
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 230
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 231
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 232
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 233
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 234
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 235
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 236
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 3,
+        "section": "score",
+        "bar": 238
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 239
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 240
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 241
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 243
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 249
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 251
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 257
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 261
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 263
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 264
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 265
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 266
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 267
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 268
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 269
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 270
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 271
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 272
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 273
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 275
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 278
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 279
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 280
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 281
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 282
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 283
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 287
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 1,
+        "section": "score",
+        "bar": 291
+      },
+      {
+        "severity": "error",
+        "code": "unknown-chord",
+        "message": "unknown chord symbol \"N.C.\"",
+        "value": "N.C.",
+        "beat": 2,
+        "section": "score",
+        "bar": 293
+      }
+    ],
+    "deviations": [
+      { "kind": "approximated", "part": "Piano", "measure": 1, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "Piano", "measure": 2, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "Piano", "measure": 3, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "Piano", "measure": 4, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "Piano", "measure": 5, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "Piano", "measure": 8, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "Piano", "measure": 16, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "Piano", "measure": 38, "what": "strong-accent as accent" },
+      { "kind": "approximated", "part": "Piano", "measure": 41, "what": "strong-accent as accent" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 193,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 196,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 204,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 225,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 228,
+        "what": "strong-accent as accent"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 41,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 44,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 194,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 195,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 196,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 199,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 202,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 203,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 204,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 207,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 226,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 227,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 228,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 231,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 271,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Grande valse brillante, Op.18 · NEEDS REVIEW",
+      "to": "Grande valse brillante, Op. 18"
+    },
+    { "field": "composer", "from": "Frederick Chopin", "to": "Frédéric Chopin" }
+  ]
+}

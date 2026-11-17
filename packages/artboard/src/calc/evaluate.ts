@@ -126,7 +126,10 @@ export function calcPayload(
   const visit = (e: Expr) => {
     if (e.t === 'name') used.add(e.n)
     else if (e.t === 'neg') visit(e.e)
-    else if (e.t === 'bin') (visit(e.a), visit(e.b))
+    else if (e.t === 'bin') {
+      visit(e.a)
+      visit(e.b)
+    }
     else if (e.t === 'call') e.args.forEach(visit)
   }
   visit(tree)

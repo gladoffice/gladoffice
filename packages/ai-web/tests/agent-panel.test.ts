@@ -765,6 +765,10 @@ it('a run without an answer, a stopped run and a long prompt read clearly in the
   fireEvent.click(ui.getByRole('button', { name: 'Show more' }))
   flushSync()
   expect(document.body.textContent).toContain('line 30')
+  // Show less folds it back
+  fireEvent.click(ui.getByRole('button', { name: 'Show less' }))
+  flushSync()
+  expect(document.body.textContent).not.toContain('line 21')
 })
 
 it('the dock Stop of a long-form write stops the write itself, for Keep or Discard', async () => {
@@ -894,4 +898,64 @@ it('the dock warns when a picture is attached for a model that cannot read pictu
   model.addAttachments([{ id: 'notes', name: 'notes.txt' }])
   flushSync()
   expect(ui.queryByText(agentPanelEnglish.picturesUnsupported)).toBeNull()
+})
+
+it('a preset chip puts its prompt in the composer and Send sends it', async () => {
+  const { session, ui, component } = setup()
+  component.update({
+    presets: [{ id: 'sum', label: 'Summarize', prompt: 'Summarize the document in 3 lines' }],
+  })
+  flushSync()
+  fireEvent.click(ui.getByRole('button', { name: 'Summarize' }))
+  flushSync()
+  expect(ui.getByRole('textbox')).toHaveProperty('value', 'Summarize the document in 3 lines')
+  // choosing a preset never sends by itself
+  expect(session.send).not.toHaveBeenCalled()
+  fireEvent.click(ui.getByRole('button', { name: 'Send' }))
+  await Promise.resolve()
+  expect(session.send).toHaveBeenCalledWith(
+    expect.objectContaining({ text: 'Summarize the document in 3 lines' }),
+  )
+})
+
+it('Use, × on a queued selection and the scope chip × choose, drop and clear what Send carries', async () => {
+  const { session, model, ui } = setup()
+  model.enqueue({ id: 'a', selectionId: 'selection-a', summary: 'Bar 1' })
+  model.enqueue({ id: 'b', selectionId: 'selection-b', summary: 'Bar 2' })
+  flushSync()
+  fireEvent.click(ui.getByRole('button', { name: 'Use Bar 2' }))
+  flushSync()
+  expect(ui.queryByRole('button', { name: 'Use Bar 2' })).toBeNull()
+  fireEvent.click(ui.getByRole('button', { name: 'Remove queued selection Bar 1' }))
+  flushSync()
+  expect(ui.queryByRole('button', { name: 'Use Bar 1' })).toBeNull()
+  model.setDraft('Transpose it')
+  flushSync()
+  fireEvent.click(ui.getByRole('button', { name: 'Send' }))
+  await Promise.resolve()
+  expect(session.send).toHaveBeenLastCalledWith(
+    expect.objectContaining({ text: 'Transpose it', selectionId: 'selection-b' }),
+  )
+  // the scope chip's × clears the selected context: the next Send carries none
+  model.enqueue({ id: 'c', selectionId: 'selection-c', summary: 'Bar 3' })
+  flushSync()
+  fireEvent.click(ui.getByRole('button', { name: 'Use Bar 3' }))
+  flushSync()
+  fireEvent.click(ui.getByRole('button', { name: 'Clear selected context' }))
+  flushSync()
+  expect(ui.getByRole('button', { name: 'Use Bar 3' })).toBeTruthy()
+  model.setDraft('Again')
+  flushSync()
+  fireEvent.click(ui.getByRole('button', { name: 'Send' }))
+  await Promise.resolve()
+  expect(session.send.mock.lastCall![0]).not.toHaveProperty('selectionId')
+})
+
+it('the panel close button asks the host to close it', () => {
+  const onClose = vi.fn()
+  const { ui, component } = setup()
+  component.update({ onClose })
+  flushSync()
+  fireEvent.click(ui.getByRole('button', { name: 'Close AI panel' }))
+  expect(onClose).toHaveBeenCalledTimes(1)
 })

@@ -75,8 +75,12 @@
         'Paste rows copied from a spreadsheet, or load a CSV. The first row must name the columns.',
       )}
     </p>
-    <textarea bind:value={raw} {placeholder} spellcheck="false" class="artboard-scroll data-input"
-    ></textarea>
+    <textarea
+      bind:value={raw}
+      {placeholder}
+      spellcheck="false"
+      class="artboard-scroll data-input"
+      data-command="dialog.bulk.data"></textarea>
     <div class="data-row">
       <button type="button" onclick={() => fileInput?.click()} class="import">
         <Icon icon={FileSpreadsheet} size={14} />
@@ -119,6 +123,7 @@
       disabled={!rows.length || !matched.length}
       onclick={create}
       class="create"
+      data-command="dialog.bulk.Create pages"
     >
       {rows.length && matched.length
         ? t('Create {count} pages', { count: rows.length })

@@ -3,7 +3,8 @@
   box-sizing: border-box;
 }
 
-.gladoffice-svg button {
+/* never the shared File button or Quick access (docs/spec/shell.md, UI consistency) */
+.gladoffice-svg button:where(:not(.gladoffice-file-menu-trigger, .gladoffice-quick-access-button)) {
   color: inherit;
   font: inherit;
 }
@@ -774,10 +775,6 @@
   padding: 0 10px;
 }
 
-.gladoffice-svg .layers-heading span:last-child {
-  opacity: 0.65;
-}
-
 .gladoffice-svg .layer-row {
   position: relative;
   display: grid;
@@ -860,12 +857,6 @@
 
 .gladoffice-svg .property-field input::placeholder {
   color: var(--text-muted);
-}
-
-.gladoffice-svg .property-field input::-webkit-inner-spin-button,
-.gladoffice-svg .property-field input::-webkit-outer-spin-button {
-  margin: 0;
-  appearance: none;
 }
 
 .gladoffice-svg .property-suffix {
@@ -1344,14 +1335,15 @@
   font: inherit;
 }
 
-/* One focus ring for every control, in the editor's accent */
-.gladoffice-svg button:focus-visible,
-.gladoffice-svg input:focus-visible,
-.gladoffice-svg select:focus-visible,
-.gladoffice-svg textarea:focus-visible,
+/* Controls take the shared focus ring (tokens.css); other keyboard targets draw the same
+   one, a full-bleed surface draws it inset (docs/spec/shell.md, UI consistency) */
 .gladoffice-svg [tabindex]:focus-visible {
   outline: 2px solid var(--svg-accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
+}
+
+.gladoffice-svg .canvas-viewport:focus-visible {
+  outline-offset: -2px;
 }
 
 .gladoffice-svg .ui-icon {
@@ -1485,7 +1477,7 @@
 .gladoffice-svg .artboard-label {
   position: absolute;
   z-index: 1;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
   white-space: nowrap;
   pointer-events: none;
@@ -1930,7 +1922,7 @@
   min-height: var(--control-height);
   border: 0;
   border-radius: var(--radius-md);
-  color: var(--text-secondary);
+  color: var(--text);
   background: transparent;
   display: flex;
   align-items: center;
@@ -2137,7 +2129,7 @@
 /* Timeline */
 .gladoffice-svg .timeline-dock:focus-visible {
   outline: 2px solid var(--svg-accent);
-  outline-offset: 1px;
+  outline-offset: -2px;
   box-shadow: none;
 }
 
@@ -2229,7 +2221,7 @@
 
 .gladoffice-svg .timeline-setting-input:focus-within {
   outline: 2px solid var(--svg-accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .gladoffice-svg .timeline-setting-input input {
@@ -3276,7 +3268,7 @@
   height: var(--control-height);
   padding: 0 var(--space-4);
   border-radius: var(--radius-md);
-  color: var(--text-secondary);
+  color: var(--text);
   font-size: var(--text-sm);
   font-weight: 500;
 }
@@ -3617,8 +3609,6 @@
     .timeline-setting-input input
   ):focus-visible {
   border-color: var(--svg-accent);
-  outline: 1px solid var(--svg-accent);
-  outline-offset: -1px;
 }
 
 .gladoffice-svg .timeline-setting-input:focus-within {
@@ -3664,7 +3654,7 @@
 .gladoffice-svg .paint-kind-tabs button {
   min-height: var(--control-height);
   border-radius: var(--radius-md);
-  color: var(--text-secondary);
+  color: var(--text);
 }
 
 .gladoffice-svg .paint-kind-tabs button.is-active {

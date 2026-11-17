@@ -84,6 +84,26 @@ test('an unknown /new type opens Home', async ({ page }) => {
   await expect(page.locator('.tab')).toHaveCount(0)
 })
 
+test("a viewer's new link without a click opens the Other viewers page", async ({ page }) => {
+  // a link typed or opened from elsewhere carries no click or key, so no file picker may open
+  // (viewers.md, The viewer frame); Playwright's own input can leave the page activated, so
+  // the page is told it is not
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'userActivation', {
+      value: { isActive: false, hasBeenActive: false },
+      configurable: true,
+    }),
+  )
+  await page.goto('/new/paged')
+  await expect(page.locator('.viewers-page')).toBeVisible()
+  await expect(page).toHaveURL(/\/#\/viewers$/)
+  await expect(page.locator('.tab')).toHaveCount(0)
+  // the viewer's button there asks for a file of its formats
+  const chooser = page.waitForEvent('filechooser')
+  await page.locator('.viewer-choice.paged').click()
+  expect(await (await chooser).element().getAttribute('accept')).toContain('.djvu')
+})
+
 test('/new opens Home', async ({ page }) => {
   await page.goto('/new')
   await expect(page.locator('.create-card')).toHaveCount(cardCount)

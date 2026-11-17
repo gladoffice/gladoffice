@@ -96,5 +96,6 @@ test('a design exports as PowerPoint', async ({ page }, testInfo) => {
   const files = unzipSync(file.bytes)
   expect(Object.keys(files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))).toHaveLength(2)
   const size = /<p:sldSz cx="(\d+)" cy="(\d+)"/.exec(strFromU8(files['ppt/presentation.xml']!))
-  expect(size?.slice(1).map(Number)).toEqual([1080 * 6350, 1350 * 6350])
+  // a design px is a CSS px, 9525 EMU (docs/spec/editors/design.md, PDF and print page size)
+  expect(size?.slice(1).map(Number)).toEqual([1080 * 9525, 1350 * 9525])
 })

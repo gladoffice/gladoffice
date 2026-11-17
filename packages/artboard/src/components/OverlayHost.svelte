@@ -274,12 +274,13 @@
     }
   }
 
+  /* a dialog (docs/spec/shell.md, UI consistency: Dialogs) */
   .artboard-choice {
     width: calc(100vw - 32px);
     max-width: 420px;
     margin: auto;
-    border: 0;
-    border-radius: 1rem;
+    border: 1px solid var(--ab-border);
+    border-radius: var(--radius-lg, 10px);
     background-color: var(--color-surface);
     padding: 1.25rem;
     color: inherit;
@@ -457,21 +458,20 @@
     }
   }
 
+  /* the suite's menu (docs/spec/shell.md, UI consistency: Menus) */
   .menu {
     position: fixed;
     z-index: 96;
     min-width: 220px;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-100);
+    border-radius: 8px;
+    border: 1px solid var(--ab-border);
     background-color: var(--color-surface);
-    padding-block: 0.25rem;
-    box-shadow: 0 12px 40px -8px var(--ab-drop-35);
+    padding: 4px;
+    box-shadow: var(--ab-shadow-menu);
   }
 
   .menu-heading {
-    padding-inline: 0.75rem;
+    padding-inline: 10px;
     padding-top: 0.375rem;
     padding-bottom: 0.25rem;
     font-size: 11px;
@@ -487,10 +487,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
+    border-radius: 5px;
+    padding: 7px 10px;
     text-align: left;
     font-size: 13px;
+    line-height: normal;
     color: var(--color-ink-800);
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
@@ -508,7 +509,7 @@
 
   @media (hover: hover) {
     .menuitem:hover {
-      background-color: var(--color-ink-50);
+      background-color: var(--ab-hover);
     }
   }
 

@@ -79,7 +79,7 @@
 <!-- a modeless dialog floats over the tracks and leaves the waveform free -->
 <div class={modeless ? 'au-float' : 'au-backdrop'}>
   <div
-    class="au-dialog"
+    class="au-dialog gladoffice-form"
     role="dialog"
     aria-modal={modeless ? 'false' : 'true'}
     aria-labelledby="au-effect-title"
@@ -94,6 +94,7 @@
       <button
         type="button"
         class="au-button"
+        data-command="dialog.effect.takeProfile"
         disabled={!controller.hasRange}
         onclick={() => controller.takeNoiseProfile()}>{controller.t('takeProfile')}</button
       >
@@ -112,6 +113,7 @@
           >{controller.t(param.key)}
           <input
             type="number"
+            data-command={`dialog.effect.param.${param.key}`}
             min={param.min}
             max={param.max}
             step={param.step}
@@ -127,6 +129,7 @@
       <button
         type="button"
         class="au-button"
+        data-command="dialog.effect.preview"
         disabled={controller.busy || blocked}
         onclick={preview}>{controller.t('preview')}</button
       >
@@ -134,6 +137,7 @@
       <button
         type="button"
         class="au-button au-primary"
+        data-command="dialog.effect.apply"
         disabled={controller.busy || blocked}
         onclick={apply}
         >{controller.task
@@ -142,7 +146,9 @@
             ? controller.t('working')
             : controller.t('apply')}</button
       >
-      <button type="button" class="au-button" onclick={close}>{controller.t('cancel')}</button>
+      <button type="button" class="au-button" data-command="dialog.effect.cancel" onclick={close}
+        >{controller.t('cancel')}</button
+      >
     </div>
   </div>
 </div>
@@ -166,7 +172,8 @@
     min-width: 300px;
     max-width: 420px;
     padding: 16px;
-    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--shadow-modal-strong);
@@ -186,7 +193,6 @@
   }
   .au-field input {
     width: 88px;
-    min-height: 24px;
   }
   .au-note {
     margin: 0;

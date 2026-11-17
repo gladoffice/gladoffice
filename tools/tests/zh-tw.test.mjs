@@ -246,6 +246,10 @@ test("a presentation and a slide get Taiwan's two words", () => {
   const web = tw('apps/web/src/i18n/zh.ts')
   assert.equal(web.label_slides, '簡報')
   assert.equal(web.untitled_slides, '未命名簡報')
+  // Batch convert's formats map names the category, the documents (conversions.md 10.8)
+  assert.equal(web.convertMapCat_presentation, '簡報')
+  // a slide stays a slide
+  assert.match(web.importSlides, /投影片/)
   const board = tw(artboard)
   assert.equal(board.Presentation, '簡報')
   assert.equal(board.Slides, '投影片')

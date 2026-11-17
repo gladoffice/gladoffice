@@ -42,6 +42,7 @@
       aria-pressed={viewMode === 'print' && !readMode}
       disabled={!hasDoc}
       data-tip={t('ribbonPrintLayoutTip')}
+      data-command="view.ribbonPrintLayout"
       onclick={() => {
         onViewMode('print')
         onReadMode(false)
@@ -57,6 +58,7 @@
       aria-pressed={viewMode === 'web'}
       disabled={!hasDoc}
       data-tip={t('ribbonWebLayoutTip')}
+      data-command="view.ribbonWebLayout"
       onclick={() => onViewMode(viewMode === 'web' ? 'print' : 'web')}
     >
       <span class="rb-big-icon">
@@ -69,6 +71,7 @@
       aria-pressed={viewMode === 'outline'}
       disabled={!hasDoc}
       data-tip={t('ribbonOutlineViewTip')}
+      data-command="view.ribbonOutlineView"
       onclick={() => onViewMode(viewMode === 'outline' ? 'print' : 'outline')}
     >
       <span class="rb-big-icon">
@@ -81,6 +84,7 @@
       aria-pressed={readMode}
       disabled={!hasDoc}
       data-tip={t('ribbonReadModeTip')}
+      data-command="view.ribbonReadMode"
       onclick={() => onReadMode(!readMode)}
     >
       <span class="rb-big-icon">
@@ -92,6 +96,7 @@
       class="rb-big"
       disabled={!hasDoc || viewMode !== 'print' || readMode}
       data-tip={t('ribbonPagePreviewTip')}
+      data-command="view.ribbonPagePreview"
       onclick={onPagePreview}
     >
       <span class="rb-big-icon">
@@ -110,6 +115,7 @@
       class="rb-big"
       disabled={!hasDoc}
       data-tip={t('ribbonZoomDialogTip')}
+      data-command="view.ribbonZoomDialog"
       onclick={onZoomDialog}
     >
       <span class="rb-big-icon">
@@ -121,6 +127,7 @@
       class="rb-big"
       disabled={!hasDoc}
       data-tip={t('ribbonZoomOut')}
+      data-command="view.ribbonZoomOut"
       onclick={() => onZoom(stepDocsZoom(zoom, -1))}
     >
       <span class="rb-big-icon">
@@ -132,6 +139,7 @@
       class="rb-big"
       disabled={!hasDoc}
       data-tip={t('ribbonZoomIn')}
+      data-command="view.ribbonZoomIn"
       onclick={() => onZoom(stepDocsZoom(zoom, 1))}
     >
       <span class="rb-big-icon">
@@ -144,6 +152,7 @@
       aria-pressed={zoom === 100}
       disabled={!hasDoc}
       data-tip={t('ribbonZoom100Tip')}
+      data-command="view.ribbonZoom100"
       aria-label={t('ribbonZoom100Tip')}
       onclick={() => onZoom(100)}
     >
@@ -156,6 +165,7 @@
       class="rb-big"
       disabled={!hasDoc}
       data-tip={t('ribbonPageWidthTip')}
+      data-command="view.ribbonPageWidth"
       onclick={() => onZoomFit('width')}
     >
       <span class="rb-big-icon">
@@ -167,6 +177,7 @@
       class="rb-big"
       disabled={!hasDoc}
       data-tip={t('ribbonWholePageTip')}
+      data-command="view.ribbonWholePage"
       onclick={() => onZoomFit('page')}
     >
       <span class="rb-big-icon">
@@ -186,6 +197,7 @@
       <button
         class="rb-big gladoffice-ai"
         data-tip={t('ribbonAiPanelTip')}
+        data-command="view.ribbonAiPanel"
         onclick={() => {
           if (aiAvailable) onToggleAi()
         }}
@@ -200,6 +212,7 @@
       class={`rb-big ${darkPage ? 'active' : ''}`}
       aria-pressed={darkPage}
       data-tip={t('ribbonDarkModeTip')}
+      data-command="view.ribbonDarkMode"
       onclick={() => onDarkPage(!darkPage)}
     >
       <span class="rb-big-icon">
@@ -220,6 +233,7 @@
       aria-pressed={showRuler}
       disabled={!hasDoc}
       data-tip={t('ribbonRulerTip')}
+      data-command="view.ribbonRuler"
       onclick={() => onShowRuler(!showRuler)}
     >
       <span class="rb-big-icon">
@@ -232,6 +246,7 @@
       aria-pressed={showGrid}
       disabled={!hasDoc}
       data-tip={t('ribbonGridlinesTip')}
+      data-command="view.ribbonGridlines"
       onclick={() => onShowGrid(!showGrid)}
     >
       <span class="rb-big-icon">
@@ -244,6 +259,7 @@
       aria-pressed={showNav}
       disabled={!hasDoc}
       data-tip={t('ribbonNavPaneTip')}
+      data-command="view.ribbonNavPane"
       onclick={() => onShowNav(!showNav)}
     >
       <span class="rb-big-icon">
@@ -262,6 +278,7 @@
     <button
       class="rb-big"
       data-tip={t('ribbonNewTabTip')}
+      data-command="view.ribbonNewTab"
       onclick={() => void windowCommands.openNew()}
     >
       <span class="rb-big-icon">
@@ -274,6 +291,7 @@
       aria-pressed={splitView}
       disabled={!hasDoc}
       data-tip={t('ribbonSplitTip')}
+      data-command="view.ribbonSplit"
       onclick={() => onSplitView(!splitView)}
     >
       <span class="rb-big-icon">

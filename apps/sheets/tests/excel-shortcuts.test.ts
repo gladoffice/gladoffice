@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel-standard shortcuts Univer doesn't ship: worksheet-tab switching,
  * Ctrl+Home/End, Home, whole row/column selection.

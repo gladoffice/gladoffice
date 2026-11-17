@@ -50,11 +50,11 @@ GladOffice.` after their SPDX line (one short sentence, the same everywhere). A 
   disjoint set of files; merge through commits, not by editing the same tree.
 - **Translations are never written or reviewed by the coordinating model.**
   Delegate them (owner decisions, 2026-10-14):
-  - the interface (UI dictionaries): Codex `gpt-6.1-sol` at xhigh effort
-    (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`), or Dot when
+  - the interface (UI dictionaries): Codex `gpt-6.2-sol` at xhigh effort
+    (`codex exec -m gpt-6.2-sol -c model_reasoning_effort=xhigh …`), or Dot when
     the owner sends it a package (owner decision, 2026-11-01);
-  - template text (`packages/templates/translations/`): Codex `gpt-6.1-sol` at
-    xhigh effort (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`);
+  - template text (`packages/templates/translations/`): Codex `gpt-6.2-sol` at
+    xhigh effort (`codex exec -m gpt-6.2-sol -c model_reasoning_effort=xhigh …`);
   - when the Codex quota is used up: a Claude Sonnet subagent (`model: "sonnet"`)
     translates instead, with the same inputs and checks (owner decision, 2026-10-25).
 
@@ -95,6 +95,7 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
 - Every other test mode: the template, font and picture sites, sparse builds, CI shards, the
   render harness, and WebKit and `xmllint` on this Linux box are in
   [`docs/testing/e2e.md`](docs/testing/e2e.md).
+- CI tiers (the push gate, the nightly full suite, the release gate), what runs where and how to run each tier locally: [docs/testing/ci.md](docs/testing/ci.md).
 - Keep runs short: `--max-failures`, one project first, then the other engines.
 - On this Linux box `/tmp` is a tmpfs with per-user quotas; long runs can fail when
   Chromium cannot write there. Run E2E with `TMPDIR=~/.cache/gladoffice-e2e-tmp`.

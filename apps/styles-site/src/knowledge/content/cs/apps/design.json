@@ -85,7 +85,7 @@
     {
       "h2": "Ukládání a export",
       "paragraphs": [
-        "Každá stránka se změní na jednu stránku PDF v měřítku 144 pixelů na palec. Pokud lze písmo vložit, text zůstane skutečným, označitelným textem ve vlastním písmu; jinak je součástí obrázku stránky a upozornění uvede název písma. Odkazy zůstanou klikatelné.",
+        "Každá stránka se změní na jednu stránku PDF v měřítku 96 pixelů na palec, takže návrh A4 nebo US Letter vytvoří stránku o skutečných rozměrech A4 nebo Letter. Pokud lze písmo vložit, text zůstane skutečným, označitelným textem ve vlastním písmu; jinak je součástí obrázku stránky a upozornění uvede název písma. Odkazy zůstanou klikatelné.",
         "Exporty HTML a SVG vkládají potřebné soubory písem."
       ]
     }

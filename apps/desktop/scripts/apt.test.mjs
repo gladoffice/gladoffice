@@ -43,7 +43,7 @@ function tinyDeb(dir, version = '0.2.0') {
   mkdirSync(join(root, 'usr/bin'), { recursive: true })
   writeFileSync(
     join(root, 'DEBIAN/control'),
-    `Package: gladoffice\nVersion: ${version}\nArchitecture: amd64\nMaintainer: GladOffice contributors\nDescription: test\n`,
+    `Package: gladoffice\nVersion: ${version}\nArchitecture: amd64\nMaintainer: Tom Chen & GladOffice contributors\nDescription: test\n`,
   )
   writeFileSync(join(root, 'usr/bin/gladoffice'), '#!/bin/sh\n')
   chmodSync(join(root, 'usr/bin/gladoffice'), 0o755)
@@ -220,6 +220,29 @@ test(
       const verify = spawnSync('gpg', ['--verify', ...args], { env, encoding: 'utf8' })
       assert.equal(verify.status, 0, `${signed}: ${verify.stderr}`)
     }
+  },
+)
+
+test(
+  "a pre-release .deb is packaged with Debian's ~ and the apt repository takes the tag in that form",
+  { skip: !hasDpkg },
+  (t) => {
+    const dir = scratch(t)
+    // as Tauri builds it: the app's semantic version
+    const deb = tinyDeb(dir, '1.0.0-alpha.1')
+    addAptSource(deb)
+    const field = (name) =>
+      spawnSync('dpkg-deb', ['--field', deb, name], { encoding: 'utf8' }).stdout.trim()
+    assert.equal(field('Version'), '1.0.0~alpha.1')
+    const built = buildRepository(deb, 'v1.0.0-alpha.1', join(dir, 'repo'))
+    assert.equal(built.version, '1.0.0~alpha.1')
+    assert.equal(built.filename, 'pool/main/g/gladoffice/gladoffice_1.0.0~alpha.1_amd64.deb')
+    // a package left in the semantic form, which apt would rank above 1.0.0, is refused
+    const raw = tinyDeb(join(dir, 'raw'), '1.0.0-alpha.1')
+    assert.throws(
+      () => buildRepository(raw, 'v1.0.0-alpha.1', join(dir, 'repo2')),
+      /packages as 1\.0\.0~alpha\.1/,
+    )
   },
 )
 

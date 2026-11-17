@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Editor operations on an opened file through the shared executor
+// (op-executor/execute-op.ts), the path both the AI dock and the ribbon take
+// (sheets-agent.md, Editor operations): the live grid, the edit journal the save
+// writes from, and Undo.
+import { afterEach, describe, expect, it } from 'vitest'
+import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { toSaveStructuralOps } from '../src/renderer/edit-journal-structure'
+import { toSavePageSetupStates } from '../src/renderer/edit-journal'
+import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
+
+const fixtures: ReturnType<typeof ribbonOpsFixture>[] = []
+const fixture = () => {
+  const f = ribbonOpsFixture()
+  fixtures.push(f)
+  return f
+}
+afterEach(() => {
+  fixtures.splice(0).forEach((entry) => entry.dispose())
+})
+type Fixture = ReturnType<typeof ribbonOpsFixture>
+
+const apply = async (f: Fixture, ...ops: WorkbookOperation[]) => {
+  const outcome = await f.runOps(ops)
+  await settle()
+  return outcome
+}
+const undo = async (f: Fixture) => {
+  await f.runtime.univerAPI.undo()
+  await settle()
+}
+/** the core worksheet model, for what the facade does not expose (row/column visibility) */
+const model = (f: Fixture) => f.sheet().getSheet()
+const names = (f: Fixture) => f.workbook.getSheets().map((sheet) => sheet.getSheetName())
+const column = (f: Fixture, a1: string) =>
+  f
+    .sheet()
+    .getRange(a1)
+    .getValues()
+    .map((row) => row[0] ?? null)
+
+describe('rows and columns', () => {
+  it('delete_rows removes several rows from the grid and the save, and undo brings them back', async () => {
+    const f = fixture()
+    f.sheet()
+      .getRange('B1:B5')
+      .setValues([[1], [2], [3], [4], [5]])
+    expect(await apply(f, { op: 'delete_rows', sheetId: 'data', row: 2, count: 2 })).toMatchObject({
+      ok: true,
+    })
+    expect(column(f, 'B1:B3')).toEqual([1, 4, 5])
+    expect(toSaveStructuralOps(f.state.editJournal)).toEqual([
+      { sheetId: 'data', kind: 'remove-rows', index: 1, count: 2 },
+    ])
+    await undo(f)
+    expect(column(f, 'B1:B5')).toEqual([1, 2, 3, 4, 5])
+  })
+
+  it('insert_cols on another sheet than the active one lands on that sheet', async () => {
+    const f = fixture()
+    f.sheet('total').getRange('B1').setValue('x')
+    expect(
+      await apply(f, { op: 'insert_cols', sheetId: 'total', column: 'A', count: 2 }),
+    ).toMatchObject({ ok: true })
+    expect(f.sheet('total').getRange('D1').getValue()).toBe('x')
+    expect(toSaveStructuralOps(f.state.editJournal)).toEqual([
+      { sheetId: 'total', kind: 'insert-cols', index: 0, count: 2 },
+    ])
+  })
+
+  it('set_row_height converts points to pixels for the grid and journals the size', async () => {
+    const f = fixture()
+    await apply(f, { op: 'set_row_height', sheetId: 'data', row: 3, count: 2, heightPoints: 30 })
+    expect(f.sheet().getRowHeight(2)).toBe(40)
+    expect(f.sheet().getRowHeight(3)).toBe(40)
+    // the file keeps points
+    expect(toSaveStructuralOps(f.state.editJournal)).toEqual([
+      { sheetId: 'data', kind: 'set-row-size', start: 2, end: 2, size: 30 },
+      { sheetId: 'data', kind: 'set-row-size', start: 3, end: 3, size: 30 },
+    ])
+    await undo(f)
+    expect(f.sheet().getRowHeight(2)).not.toBe(40)
+  })
+
+  it('set_col_width sets the pixel width for the grid and journals the size', async () => {
+    const f = fixture()
+    await apply(f, { op: 'set_col_width', sheetId: 'data', column: 'C', count: 1, widthPx: 150 })
+    expect(f.sheet().getColumnWidth(2)).toBe(150)
+    expect(toSaveStructuralOps(f.state.editJournal)).toContainEqual(
+      expect.objectContaining({ sheetId: 'data', kind: 'set-col-size', start: 2, end: 2 }),
+    )
+    await undo(f)
+    expect(f.sheet().getColumnWidth(2)).not.toBe(150)
+  })
+
+  it('set_rows_hidden hides and shows rows in the grid and the save', async () => {
+    const f = fixture()
+    await apply(f, { op: 'set_rows_hidden', sheetId: 'data', row: 2, count: 2, hidden: true })
+    expect(model(f).getRowVisible(1)).toBe(false)
+    expect(model(f).getRowVisible(2)).toBe(false)
+    expect(toSaveStructuralOps(f.state.editJournal).at(-1)).toMatchObject({
+      kind: 'set-rows-hidden',
+      start: 1,
+      end: 2,
+      hidden: true,
+    })
+    await apply(f, { op: 'set_rows_hidden', sheetId: 'data', row: 2, count: 2, hidden: false })
+    expect(model(f).getRowVisible(1)).toBe(true)
+    expect(toSaveStructuralOps(f.state.editJournal).at(-1)).toMatchObject({
+      kind: 'set-rows-hidden',
+      hidden: false,
+    })
+    await undo(f)
+    expect(model(f).getRowVisible(1)).toBe(false)
+  })
+
+  it('set_cols_hidden hides and shows columns in the grid and the save', async () => {
+    const f = fixture()
+    await apply(f, { op: 'set_cols_hidden', sheetId: 'data', column: 'B', count: 1, hidden: true })
+    expect(model(f).getColVisible(1)).toBe(false)
+    expect(toSaveStructuralOps(f.state.editJournal).at(-1)).toMatchObject({
+      kind: 'set-cols-hidden',
+      start: 1,
+      end: 1,
+      hidden: true,
+    })
+    await undo(f)
+    expect(model(f).getColVisible(1)).toBe(true)
+  })
+})
+
+describe('sheets', () => {
+  it('delete_sheet removes the sheet for the grid and the save, and undo restores it', async () => {
+    const f = fixture()
+    expect(await apply(f, { op: 'delete_sheet', sheetId: 'total' })).toMatchObject({ ok: true })
+    expect(names(f)).toEqual(['Data'])
+    expect(f.state.editJournal.sheets.removed.has('total')).toBe(true)
+    await undo(f)
+    expect(names(f)).toEqual(['Data', 'Total'])
+  })
+
+  it('duplicate_sheet copies cells under the given name and journals a duplicate', async () => {
+    const f = fixture()
+    f.sheet().getRange('B2').setValue('kept')
+    await apply(f, { op: 'duplicate_sheet', sheetId: 'data', name: 'Data copy' })
+    expect(names(f)).toContain('Data copy')
+    const copy = f.workbook.getSheets().find((sheet) => sheet.getSheetName() === 'Data copy')!
+    expect(copy.getRange('B2').getValue()).toBe('kept')
+    const added = [...f.state.editJournal.sheets.added.entries()]
+    expect(added).toEqual([[copy.getSheetId(), { name: 'Data copy', sourceSheetId: 'data' }]])
+  })
+
+  it('move_sheet reorders the tabs for the grid and the save, and undo puts it back', async () => {
+    const f = fixture()
+    await apply(f, { op: 'move_sheet', sheetId: 'total', position: 1 })
+    expect(names(f)).toEqual(['Total', 'Data'])
+    expect(f.state.editJournal.sheets.orderDirty).toBe(true)
+    await undo(f)
+    expect(names(f)).toEqual(['Data', 'Total'])
+  })
+
+  it('set_sheet_hidden hides and shows a sheet for the grid and the save', async () => {
+    const f = fixture()
+    await apply(f, { op: 'set_sheet_hidden', sheetId: 'total', hidden: true })
+    expect(f.sheet('total').isSheetHidden()).toBe(true)
+    expect(f.state.editJournal.sheets.hidden.get('total')).toBe(true)
+    await apply(f, { op: 'set_sheet_hidden', sheetId: 'total', hidden: false })
+    expect(f.sheet('total').isSheetHidden()).toBe(false)
+    expect(f.state.editJournal.sheets.hidden.get('total') ?? false).toBe(false)
+  })
+})
+
+describe('defined names and page setup', () => {
+  it('add_defined_name and delete_defined_name change the workbook names and mark the save', async () => {
+    const f = fixture()
+    expect(
+      await apply(f, { op: 'add_defined_name', name: 'TaxRate', ref: 'Data!$A$1' }),
+    ).toMatchObject({ ok: true })
+    expect(f.workbook.getDefinedName('TaxRate')?.getFormulaOrRefString()).toBe('Data!$A$1')
+    expect(f.state.editJournal.definedNames.dirty).toBe(true)
+    await apply(f, { op: 'delete_defined_name', name: 'TaxRate' })
+    expect(f.workbook.getDefinedName('TaxRate')).toBeNull()
+  })
+
+  it('add_defined_name refuses a name that is a function name and changes nothing', async () => {
+    const f = fixture()
+    expect(
+      await apply(f, { op: 'add_defined_name', name: 'Rate', ref: 'Data!$A$1' }),
+    ).toMatchObject({ ok: false })
+    expect(f.workbook.getDefinedNames()).toEqual([])
+  })
+
+  it('set_page_setup records every field the save writes, fit replacing scale', async () => {
+    const f = fixture()
+    await apply(f, {
+      op: 'set_page_setup',
+      sheetId: 'data',
+      orientation: 'landscape',
+      paperSize: 9,
+      margins: 'narrow',
+      printGridlines: true,
+      printArea: 'A1:D20',
+      header: { center: 'Report' },
+      scale: 80,
+    })
+    const setup = () =>
+      toSavePageSetupStates(f.state.editJournal).find((entry) => entry.sheetId === 'data')
+    expect(setup()).toMatchObject({
+      orientation: 'landscape',
+      paperSize: 9,
+      margins: 'narrow',
+      printGridlines: true,
+      printArea: 'A1:D20',
+      header: { center: 'Report' },
+      scale: 80,
+      fitToPage: false,
+    })
+    await apply(f, { op: 'set_page_setup', sheetId: 'data', fitToWidth: 1 })
+    expect(setup()).toMatchObject({ fitToWidth: 1, fitToHeight: 0, fitToPage: true })
+  })
+})

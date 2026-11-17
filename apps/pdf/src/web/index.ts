@@ -22,6 +22,7 @@ import { installXfaWarningSession } from '@/app/forms/xfa-session';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
 import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
+import { isFocusInContentEditable } from '@/engine/text/util/dom';
 import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
 import { uiStore } from '@/app/stores/uiStore';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
@@ -297,6 +298,10 @@ export async function mountEditor(
       const generation = background ? userSaveGeneration : ++userSaveGeneration;
       if (disposed || getPlatform() !== platform || before.loading || before.doc?.isDisposed)
         throw cancelled();
+      // The shell takes Ctrl+S before the editor's own handler: end the text edit in
+      // progress first, as that handler does, so what the edit commits on blur is saved.
+      if (!background && isFocusInContentEditable())
+        (document.activeElement as HTMLElement | null)?.blur();
       if (before.doc && !(await warning.beforeSave(background ? 'recovery' : 'user')))
         throw cancelled();
       let target = documentStore.getState();

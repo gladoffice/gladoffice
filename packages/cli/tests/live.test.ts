@@ -130,6 +130,18 @@ describe('gladoffice live', () => {
     expect(bad.json().error).toBe('invalid_json')
   })
 
+  it('live tools lists the control tools and live inspect asks the tab for its context', async () => {
+    app = await startFakeApp()
+    const tools = await run(['live', 'tools', '--json'], { env: app.env })
+    expect(tools.code, tools.stdout).toBe(0)
+    const listed = JSON.stringify(tools.json())
+    for (const t of FAKE_TOOLS) expect(listed).toContain(`"${t.name}"`)
+    const inspected = await run(['live', 'inspect', 't1', '--json'], { env: app.env })
+    expect(inspected.code, inspected.stdout).toBe(0)
+    expect(app.calls.at(-1)).toEqual({ tool: 'tab_inspect', input: { tabId: 't1' } })
+    expect(JSON.stringify(inspected.json())).toContain('"tab_inspect"')
+  })
+
   it('lists apps and tabs without asking, and says when no app runs', async () => {
     app = await startFakeApp()
     const status = await run(['live', 'status', '--json'], { env: app.env })

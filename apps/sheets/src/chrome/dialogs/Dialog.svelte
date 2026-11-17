@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The Sheets modal card: a native modal <dialog> (the shared `modal` action,
      @gladoffice/ui/modal); a click on its
-     dimmed backdrop cancels unless the dialog says otherwise. -->
+     dimmed backdrop cancels unless the dialog says otherwise. Its native controls take the
+     shared form look (`gladoffice-form`, docs/spec/shell.md, UI consistency). -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { modal, onBackdrop } from '@gladoffice/ui/modal'
@@ -30,9 +31,9 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_redundant_roles, a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<!-- svelte-ignore a11y_no_redundant_roles -->
 <dialog
-  class="format-cells-dialog {className}"
+  class="format-cells-dialog gladoffice-form {className}"
   role="dialog"
   tabindex="-1"
   aria-modal="true"

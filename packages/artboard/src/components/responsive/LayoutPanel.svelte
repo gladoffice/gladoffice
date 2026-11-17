@@ -70,6 +70,12 @@
     if (p && !(p.t === p.r && p.r === p.b && p.b === p.l)) perSide = true
   })
 
+  /** Segmented options with their coverage ids, as `data-command` (docs/testing/coverage.md) */
+  const withCommands = <T extends string>(
+    options: { value: T; label: string; title?: string }[],
+    commands: Partial<Record<T, string>>,
+  ) => options.map((o) => ({ ...o, command: commands[o.value] }))
+
   const setAl = (patch: Partial<AutoLayout>) => writeLayout(el.id, { autoLayout: patch })
   const setLayout = (patch: Partial<LayoutChild>) => writeLayout(el.id, { layout: patch })
   /** the mobile patterns' fields (auto-layout.md, Mobile patterns) */
@@ -200,11 +206,12 @@
       {#if bp === 'desktop'}
         <Switch
           label={t('Auto layout')}
+          command="responsive.layout.Auto layout"
           on={!!el.autoLayout}
           onChange={(on) => toggleAutoLayout(el.id, on)}
         />
       {:else}
-        <span class="auto-state">{el.autoLayout ? t('On') : t('Off')}</span>
+        <span class="auto-state" data-auto-state>{el.autoLayout ? t('On') : t('Off')}</span>
       {/if}
     </div>
     {#if bp !== 'desktop'}
@@ -216,10 +223,13 @@
         {@render label(t('Direction'), 'autoLayout.direction')}
         <Segmented
           value={al.direction}
-          options={[
-            { value: 'row', label: '→', title: t('Row') },
-            { value: 'column', label: '↓', title: t('Column') },
-          ]}
+          options={withCommands<AutoLayout['direction']>(
+            [
+              { value: 'row', label: '→', title: t('Row') },
+              { value: 'column', label: '↓', title: t('Column') },
+            ],
+            { row: 'responsive.layout.Row', column: 'responsive.layout.Column' },
+          )}
           onChange={(direction) => setAl({ direction })}
         />
       </div>
@@ -242,12 +252,14 @@
               min={0}
               width={48}
               label={t('All')}
+              command="responsive.layout.All"
               onCommit={padAll}
             />
           {/if}
           <button
             type="button"
             aria-pressed={perSide}
+            data-command="responsive.layout.Per side"
             class="toggle"
             class:on={perSide}
             onclick={() => (perSide = !perSide)}>{t('Per side')}</button
@@ -255,9 +267,10 @@
         </span>
       </div>
       {#if perSide}
-        <div class="padding-grid">
+        <div class="padding-grid" data-padding-grid>
           <NumberField
             label={t('Top')}
+            command="responsive.layout.Top"
             value={al.padding.t}
             min={0}
             width={40}
@@ -265,6 +278,7 @@
           />
           <NumberField
             label={t('Right')}
+            command="responsive.layout.Right"
             value={al.padding[right]}
             min={0}
             width={40}
@@ -272,6 +286,7 @@
           />
           <NumberField
             label={t('Bottom')}
+            command="responsive.layout.Bottom"
             value={al.padding.b}
             min={0}
             width={40}
@@ -279,6 +294,7 @@
           />
           <NumberField
             label={t('Left')}
+            command="responsive.layout.Left"
             value={al.padding[left]}
             min={0}
             width={40}
@@ -289,7 +305,12 @@
       {#if al.direction === 'row'}
         <div class="field-row">
           {@render label(t('Wrap'), 'autoLayout.wrap')}
-          <Switch label={t('Wrap')} on={!!al.wrap} onChange={(wrap) => setAl({ wrap })} />
+          <Switch
+            label={t('Wrap')}
+            command="responsive.layout.Wrap"
+            on={!!al.wrap}
+            onChange={(wrap) => setAl({ wrap })}
+          />
         </div>
       {/if}
 
@@ -315,6 +336,7 @@
               aria-checked={on}
               aria-label={t(CELL_NAMES[cell.r * 3 + cell.c]!)}
               tabindex={cell === focusCell ? 0 : -1}
+              data-command="responsive.layout.Alignment"
               data-cell="{cell.r}-{cell.c}"
               class="align-cell"
               class:on
@@ -330,6 +352,7 @@
         <button
           type="button"
           aria-pressed={al.justify === 'space-between'}
+          data-command="responsive.layout.Space between"
           class="toggle"
           class:on={al.justify === 'space-between'}
           onclick={() =>
@@ -343,6 +366,7 @@
         <button
           type="button"
           aria-pressed={al.align === 'stretch'}
+          data-command="responsive.layout.Stretch"
           class="toggle"
           class:on={al.align === 'stretch'}
           onclick={() => setAl({ align: al!.align === 'stretch' ? 'start' : 'stretch' })}
@@ -355,27 +379,33 @@
 
   {#if parentAuto && !eff.layout?.absolute}
     <div class="section-title">{t('Sizing')}</div>
-    <div class="field-row">
+    <div class="field-row" data-axis="width">
       {@render label(t('Width'), 'layout.width')}
       <Segmented
         value={width}
         options={[
-          { value: 'fixed', label: t('Fixed|sizing') },
-          { value: 'fill', label: t('Fill|sizing') },
-          ...(canHug ? [{ value: 'hug' as const, label: t('Hug') }] : []),
+          { value: 'fixed', label: t('Fixed|sizing'), command: 'responsive.layout.Fixed|sizing' },
+          { value: 'fill', label: t('Fill|sizing'), command: 'responsive.layout.Fill|sizing' },
+          ...(canHug
+            ? [{ value: 'hug' as const, label: t('Hug'), command: 'responsive.layout.Hug' }]
+            : []),
         ]}
         onChange={(w) => setLayout({ width: w })}
       />
     </div>
-    <div class="field-row">
+    <div class="field-row" data-axis="height">
       {@render label(t('Height'), 'layout.height')}
       <Segmented
         value={height}
         options={[
-          { value: 'fixed', label: t('Fixed|sizing') },
-          { value: 'fill', label: t('Fill|sizing') },
-          ...(canHug ? [{ value: 'hug' as const, label: t('Hug') }] : []),
-          ...(el.type !== 'text' ? [{ value: 'ratio' as const, label: t('Ratio') }] : []),
+          { value: 'fixed', label: t('Fixed|sizing'), command: 'responsive.layout.Fixed|sizing' },
+          { value: 'fill', label: t('Fill|sizing'), command: 'responsive.layout.Fill|sizing' },
+          ...(canHug
+            ? [{ value: 'hug' as const, label: t('Hug'), command: 'responsive.layout.Hug' }]
+            : []),
+          ...(el.type !== 'text'
+            ? [{ value: 'ratio' as const, label: t('Ratio'), command: 'responsive.layout.Ratio' }]
+            : []),
         ]}
         onChange={(h) => setLayout({ height: h })}
       />
@@ -386,6 +416,7 @@
       {@render label(t('Ignore auto layout'), 'layout.absolute')}
       <Switch
         label={t('Ignore auto layout')}
+        command="responsive.layout.Ignore auto layout"
         on={!!eff.layout?.absolute}
         onChange={(on) => setLayout({ absolute: switchValue(on, bp) })}
       />
@@ -403,10 +434,10 @@
     <Segmented
       value={pinOf(eff) ?? 'off'}
       options={[
-        { value: 'off', label: t('Off') },
+        { value: 'off', label: t('Off'), command: 'responsive.layout.Off' },
         { value: 'top', label: t('Top') },
         { value: 'bottom', label: t('Bottom') },
-        { value: 'stay', label: t('In place') },
+        { value: 'stay', label: t('In place'), command: 'responsive.layout.In place' },
       ]}
       onChange={(v) => setLayout(pinPatch(v === 'off' ? null : v))}
     />
@@ -419,6 +450,7 @@
       <select
         class="field-select"
         aria-label={t('Horizontal')}
+        data-command="responsive.layout.Horizontal"
         value={constraints.h}
         onchange={(e) =>
           setLayout({
@@ -433,6 +465,7 @@
       <select
         class="field-select"
         aria-label={t('Vertical')}
+        data-command="responsive.layout.Vertical"
         value={constraints.v}
         onchange={(e) =>
           setLayout({
@@ -463,11 +496,18 @@
         {@render label(t('Align'), 'align')}
         <Segmented
           value={text.align}
-          options={[
-            { value: 'left' as TextAlign, label: t('Left'), title: t('Align left') },
-            { value: 'center' as TextAlign, label: t('Center'), title: t('Align center') },
-            { value: 'right' as TextAlign, label: t('Right'), title: t('Align right') },
-          ]}
+          options={withCommands(
+            [
+              { value: 'left' as TextAlign, label: t('Left'), title: t('Align left') },
+              { value: 'center' as TextAlign, label: t('Center'), title: t('Align center') },
+              { value: 'right' as TextAlign, label: t('Right'), title: t('Align right') },
+            ],
+            {
+              left: 'responsive.layout.Left',
+              center: 'responsive.layout.Center',
+              right: 'responsive.layout.Right',
+            },
+          )}
           onChange={(align) => writeLayout(el.id, { align })}
         />
       </div>
@@ -479,6 +519,7 @@
         {@render label(t('Swipe row'), 'autoLayout.swipe')}
         <Switch
           label={t('Swipe row')}
+          command="responsive.layout.Swipe row"
           on={!!al.swipe}
           onChange={(on) => writePattern({ autoLayout: { swipe: switchValue(on, bp) ?? false } })}
         />
@@ -489,6 +530,7 @@
         {@render label(t('Accordion'), 'accordion')}
         <Switch
           label={t('Accordion')}
+          command="responsive.layout.Accordion"
           on={!!pattern.accordion}
           onChange={(on) => writePattern({ accordion: switchValue(on, bp) })}
         />
@@ -509,6 +551,7 @@
         <button
           type="button"
           data-set-focal
+          data-command="responsive.layout.Set focal point"
           aria-pressed={preview.focalPick === el.id}
           class="toggle"
           class:on={preview.focalPick === el.id}
@@ -537,6 +580,7 @@
         <span>{t('Sticky call to action')}</span>
         <Switch
           label={t('Sticky call to action')}
+          command="responsive.layout.Sticky call to action"
           on={isCta}
           onChange={(on) => stickyCallToAction(on ? el.id : null)}
         />
@@ -549,6 +593,7 @@
         {@render label(t('Collapse into a menu'), 'collapse')}
         <Switch
           label={t('Collapse into a menu')}
+          command="responsive.layout.Collapse into a menu"
           on={!!overrideAt(el.responsive, bp).collapse}
           onChange={(on) =>
             writeLayout(el.id, {
@@ -566,6 +611,9 @@
       {@render label(bp === 'phone' ? t('Hide on phone') : t('Hide on tablet'), 'hidden')}
       <Switch
         label={bp === 'phone' ? t('Hide on phone') : t('Hide on tablet')}
+        command={bp === 'phone'
+          ? 'responsive.layout.Hide on phone'
+          : 'responsive.layout.Hide on tablet'}
         on={hiddenHere}
         onChange={(on) => hideAt(el.id, bp, on)}
       />
@@ -579,6 +627,7 @@
             class="toggle"
             title={t('Move earlier')}
             aria-label={t('Move earlier')}
+            data-command="responsive.layout.Move earlier"
             onclick={() => moveInLayout(el.id, -1)}
           >
             <Icon icon={ChevronLeft} size={12} />
@@ -588,6 +637,7 @@
             class="toggle"
             title={t('Move later')}
             aria-label={t('Move later')}
+            data-command="responsive.layout.Move later"
             onclick={() => moveInLayout(el.id, 1)}
           >
             <Icon icon={ChevronRight} size={12} />

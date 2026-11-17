@@ -33,16 +33,16 @@
   let root = $state<HTMLElement>()
   let sending = $state(false)
 
-  const TOOLS: { id: AnnotateTool; label: () => string; icon: typeof Square }[] = [
-    { id: 'pen', label: () => t('Marker'), icon: Highlighter },
-    { id: 'rect', label: () => t('Rectangle'), icon: Square },
-    { id: 'ellipse', label: () => t('Ellipse'), icon: Circle },
-    { id: 'pin', label: () => t('Pin'), icon: MapPin },
+  const TOOLS: { id: AnnotateTool; label: () => string; icon: typeof Square; command: string }[] = [
+    { id: 'pen', label: () => t('Marker'), icon: Highlighter, command: 'annotate.Marker' },
+    { id: 'rect', label: () => t('Rectangle'), icon: Square, command: 'annotate.Rectangle' },
+    { id: 'ellipse', label: () => t('Ellipse'), icon: Circle, command: 'annotate.Ellipse' },
+    { id: 'pin', label: () => t('Pin'), icon: MapPin, command: 'annotate.Pin' },
   ]
-  const COLORS: { id: MarkColor; label: () => string }[] = [
-    { id: 'red', label: () => t('Red') },
-    { id: 'blue', label: () => t('Blue') },
-    { id: 'green', label: () => t('Green') },
+  const COLORS: { id: MarkColor; label: () => string; command: string }[] = [
+    { id: 'red', label: () => t('Red'), command: 'annotate.Red' },
+    { id: 'blue', label: () => t('Blue'), command: 'annotate.Blue' },
+    { id: 'green', label: () => t('Green'), command: 'annotate.Green' },
   ]
 
   /** in-app first; else the outside AIs by name */
@@ -186,6 +186,7 @@
         aria-pressed={annotate.tool === tool.id}
         title={tool.label()}
         data-annotate-tool={tool.id}
+        data-command={tool.command}
         onclick={(e) => pick(tool.id, e)}
       >
         <Icon icon={tool.icon} size={14} />
@@ -202,6 +203,7 @@
           aria-label={color.label()}
           title={color.label()}
           data-annotate-color={color.id}
+          data-command={color.command}
           class="colour"
           class:on={annotate.color === color.id}
           style:background={MARK_COLORS[color.id]}
@@ -215,12 +217,19 @@
         class="bar-btn"
         disabled={!annotate.set && !annotate.sent}
         data-annotate-clear
+        data-command="annotate.Clear"
         onclick={() => annotate.clear()}
       >
         <Icon icon={Trash} size={14} />
         {t('Clear')}
       </button>
-      <button type="button" class="bar-btn" data-annotate-done onclick={() => annotate.close()}>
+      <button
+        type="button"
+        class="bar-btn"
+        data-annotate-done
+        data-command="annotate.Done"
+        onclick={() => annotate.close()}
+      >
         <Icon icon={Check} size={14} />
         {t('Done')}
       </button>
@@ -272,7 +281,14 @@
       value={set?.comment ?? ''}
       oninput={(e) => annotate.setComment(editor.page.id, e.currentTarget.value, view?.width)}
     ></textarea>
-    <button type="button" class="annotate-send" disabled={!ready} data-annotate-send onclick={send}>
+    <button
+      type="button"
+      class="annotate-send"
+      disabled={!ready}
+      data-annotate-send
+      data-command="annotate.Send"
+      onclick={send}
+    >
       <Icon icon={Send} size={13} />
       {target ? t('Send to {name}', { name: target }) : t('Send to AI')}
     </button>

@@ -17,6 +17,7 @@ import lexiconShards from './lexicon-shards.json'
 import counts from './counts.json'
 import { resolveAssetRefs } from './assets'
 import { filesBase, pictureUrl } from './pictures'
+import { templateShardFile } from '../scripts/shards.mjs'
 import {
   applyTranslation,
   CATALOGUE_NAME_LANGS,
@@ -104,12 +105,20 @@ async function downloadJson<T>(url: URL, label: string): Promise<T> {
   }
 }
 
-/** One template from the template files at `site`, its pictures pointed at their site */
+/**
+ * One template from its shard of the template files at `site` (architecture.md, Templates,
+ * Template shards), its pictures pointed at their site. The shard is fetched on every open
+ * (the browser and the service worker cache the file) and never kept parsed: each open
+ * gets its own copy.
+ */
 async function loadFromSite(id: string, site: string): Promise<Template> {
-  return resolveAssetRefs(
-    await downloadJson<Template>(new URL(`${encodeURIComponent(id)}.json`, site), `Template ${id}`),
-    pictureUrl,
+  const shard = await downloadJson<Record<string, Template>>(
+    new URL(templateShardFile(id), site),
+    `Template ${id}`,
   )
+  const template = Object.hasOwn(shard, id) ? shard[id] : undefined
+  if (!template) throw new Error(`Template ${id}: not on the template site`)
+  return resolveAssetRefs(template, pictureUrl)
 }
 
 type Shard = Record<string, TemplateTranslation>

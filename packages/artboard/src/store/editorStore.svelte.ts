@@ -1525,9 +1525,10 @@ class EditorStore {
     this.croppingId = id
   }
 
-  stopCrop() {
+  stopCrop(cancel = false /* back as it was when cropping began, no undo step */) {
     if (!this.croppingId) return
     this.croppingId = null
+    if (cancel && this.#gestureStart) this.doc = this.#gestureStart
     this.endGesture()
   }
 

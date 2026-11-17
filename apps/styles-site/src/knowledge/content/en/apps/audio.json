@@ -50,9 +50,10 @@
     {
       "glyph": "audio-lines",
       "title": "Waveform with zoom",
-      "text": "Each track shows its waveform under a time ruler. Zoom in and out, scroll, and play, pause or loop the selection from the transport bar.",
+      "text": "Each track shows its waveform under a time ruler; an empty track says how to bring sound in. Zoom in and out, scroll, and play, pause or loop the selection from the transport bar.",
       "src": [
         "docs/spec/audio.md › Editor",
+        "docs/spec/audio.md › Editor › Where am I (emptyTrack)",
         "apps/audio/src/locales/en.ts zoomIn, loop, ruler"
       ]
     },
@@ -113,6 +114,15 @@
         "docs/spec/audio.md › Editor › Tracks",
         "apps/audio/src/locales/en.ts ducking, duckAmount, importAudio",
         "packages/audio-core/tests/mix.test.ts"
+      ]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Built-in sound effects",
+      "text": "The **Sound effects** button, next to Import audio, lists 22 built-in sounds with their lengths. Play one to hear it, or choose it to put it in as a clip at the cursor, in one undo step. From then on it is sound like any other.",
+      "src": [
+        "docs/spec/audio.md › Editor › Sound effects",
+        "docs/spec/sound-effects.md › Audio editor"
       ]
     },
     {

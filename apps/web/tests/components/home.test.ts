@@ -44,7 +44,7 @@ vi.mock('@gladoffice/model-library/scenes', () => ({
 }))
 
 // the SVG Vector card's count: its SVG assets (none unless a test says so)
-const svgAssets = vi.hoisted(() => ({ SAMPLES: [] as { id: string }[] }))
+const svgAssets = vi.hoisted(() => ({ SVG_ASSET_COUNT: 0 }))
 vi.mock('@gladoffice/svg/samples', () => svgAssets)
 
 import Home from '../../src/components/Home.svelte'
@@ -314,7 +314,8 @@ it('the svg card counts assets', async () => {
     'fetch',
     vi.fn(async () => new Response(catalogue)),
   )
-  svgAssets.SAMPLES = [{ id: 'svg-a' }, { id: 'svg-b' }, { id: 'svg-c' }]
+  // the samples and the library together (svg-editor.md, SVG assets)
+  svgAssets.SVG_ASSET_COUNT = 1284
   try {
     const target = showHome()
     runIdle()
@@ -325,7 +326,7 @@ it('the svg card counts assets', async () => {
       expect(found).not.toBeNull()
       return found!
     })
-    expect(link.textContent).toBe('3 assets')
+    expect(link.textContent).toBe('1,284 assets')
     expect(link.getAttribute('href')).toBe('#/new/svg?assets')
     expect(link.title).toBe('Open the SVG assets')
     // a modified click is the browser's; a plain one opens the SVG assets dialog
@@ -338,7 +339,7 @@ it('the svg card counts assets', async () => {
     expect(ui.templateLink).toBeUndefined()
     expect(createTab).not.toHaveBeenCalled()
   } finally {
-    svgAssets.SAMPLES = []
+    svgAssets.SVG_ASSET_COUNT = 0
     ui.svgAssets = false
   }
 })
@@ -366,6 +367,42 @@ it('the image card counts the image library and links to it', async () => {
   await setLanguage('de')
   flushSync()
   expect(link.textContent).toContain(pictureCount.toLocaleString('de'))
+})
+
+it('the audio card counts the sound effects and links to them', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(catalogue)),
+  )
+  // the number is the length of the list the Audio editor offers, not a typed-in figure
+  const { SFX } = await import('@gladoffice/music-core/sfx-ids')
+  const target = showHome()
+  const selector = '.create-slot:has(.create-card.audio) a.card-templates'
+  // not in the first paint: the list loads once Home is idle, as the SVG and 3D counts do
+  expect(target.querySelector(selector)).toBeNull()
+  runIdle()
+  const link = await vi.waitFor(() => {
+    const found = target.querySelector<HTMLAnchorElement>(selector)
+    expect(found).not.toBeNull()
+    return found!
+  })
+  expect(link.textContent).toBe(`${SFX.length.toLocaleString('en')} sound effects`)
+  expect(link.getAttribute('href')).toBe('#/new/audio?sounds')
+  expect(link.title).toBe('Open the sound effects')
+  expect(link.closest('.create-card')).toBeNull()
+  // a modified click is the browser's; a plain one opens a new Audio tab on the sound list
+  const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+  link.dispatchEvent(ctrl)
+  expect(ctrl.defaultPrevented).toBe(false)
+  expect(createTab).not.toHaveBeenCalled()
+  await fireEvent.click(link)
+  expect(createTab).toHaveBeenCalledWith('audio', undefined, undefined, true, 'sounds')
+  expect(ui.templateLink).toBeUndefined()
+  // the locale's number format and label
+  await setLanguage('de')
+  flushSync()
+  expect(link.textContent).toContain(SFX.length.toLocaleString('de'))
+  expect(link.textContent).not.toContain('sound effects')
 })
 
 it('a failed music count request leaves the library button working without a false count', async () => {

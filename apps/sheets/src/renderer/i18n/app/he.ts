@@ -1200,4 +1200,6 @@ export const he = {
   appEditPictureInTab: 'עריכת תמונה בכרטיסייה חדשה',
   appOpenInNewTab: 'פתיחה בכרטיסייה חדשה',
   appPicture: 'תמונה',
+  appClipboardAccess: 'נא לאפשר ל-GladOffice גישה ללוח הגזירים שלך.',
+  appAdvancedOptions: 'אפשרויות מתקדמות',
 } satisfies Record<keyof typeof zh, string>

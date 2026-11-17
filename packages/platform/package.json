@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./features": "./src/features.ts",
     "./conversions": "./src/conversions.ts",
+    "./format-categories": "./src/format-categories.ts",
     "./export-settings": "./src/export-settings.ts",
     "./op-catalog": "./src/op-catalog.ts",
     "./agent-surface": "./src/agent-surface.ts",

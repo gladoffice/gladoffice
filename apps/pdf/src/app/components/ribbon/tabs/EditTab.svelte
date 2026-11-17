@@ -47,7 +47,7 @@
   import { selectionActions } from '@/app/editor/selection-actions';
   import { editActions } from '@/app/editor/edit-actions';
   import { toCssHex } from '@/engine/text/model/Color';
-  import { flipBold } from '@/engine/text/util/fontFamily';
+  import { familyOf, flipBold } from '@/engine/text/util/fontFamily';
   import { viewStore } from '@/app/stores/viewStore';
 
   const FONT_SIZES = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72];
@@ -76,14 +76,15 @@
   const tool = $derived(view.current.tool);
   const setTool = viewStore.getState().setTool;
   const ts = $derived(c.state);
-  const boldTarget = $derived(ts.fontFamily ? flipBold(ts.fontFamily, !ts.bold) : null);
+  // The toolbar's family is the run's font id ("base14:Helvetica"); flip its family name.
+  const boldTarget = $derived(ts.fontFamily ? flipBold(familyOf(ts.fontFamily), !ts.bold) : null);
   const noRuns = $derived(!c.hasRunSelection);
   const noImages = $derived(!c.hasImageSelection);
 </script>
 
 <RibbonGroup label={t('edit.groups.font')}>
   <div class="font-group">
-    <div class="font-row">
+    <div class="font-row gladoffice-form">
       <FontFamilySelect
         value={ts.fontFamily}
         documentFamilies={c.documentFamilies}
@@ -93,6 +94,7 @@
       />
       <select
         aria-label={t('edit.font.size')}
+        data-command="ribbon.edit.font.size"
         data-testid="font-size"
         class="font-size"
         value={ts.mixed.fontSize || ts.fontSize === null
@@ -112,6 +114,7 @@
         size="small"
         icon={Bold}
         label={t('edit.font.bold')}
+        command="ribbon.edit.font.bold"
         active={ts.bold}
         disabled={noRuns || !boldTarget}
         onclick={() => boldTarget && c.onChangeFontFamily(boldTarget)}
@@ -120,12 +123,14 @@
         size="small"
         icon={Italic}
         label={t('edit.font.italic')}
+        command="ribbon.edit.font.italic"
         active={ts.italic}
         disabled={noRuns || !ts.canItalic}
         onclick={() => void c.onToggleItalic()}
       />
       <ColorButton
         label={t('edit.font.fill')}
+        command="ribbon.edit.font.fill"
         value={ts.fill ? toCssHex(ts.fill) : null}
         disabled={noRuns}
         onChange={(hex) => c.onChangeFill(hex)}
@@ -133,6 +138,7 @@
       />
       <ColorButton
         label={t('edit.font.outline')}
+        command="ribbon.edit.font.outline"
         value={ts.stroke ? toCssHex(ts.stroke) : null}
         disabled={noRuns}
         onChange={(hex) => c.onChangeOutline(hex, ts.strokeWidth || 0.5)}
@@ -146,6 +152,7 @@
       size="small"
       icon={AlignLeft}
       label={t('edit.align.left')}
+      command="ribbon.edit.align.left"
       disabled={!c.canAlignLines}
       onclick={() => actions.alignLines('left')}
     />
@@ -153,6 +160,7 @@
       size="small"
       icon={AlignCenter}
       label={t('edit.align.center')}
+      command="ribbon.edit.align.center"
       disabled={!c.canAlignLines}
       onclick={() => actions.alignLines('center')}
     />
@@ -160,6 +168,7 @@
       size="small"
       icon={AlignRight}
       label={t('edit.align.right')}
+      command="ribbon.edit.align.right"
       disabled={!c.canAlignLines}
       onclick={() => actions.alignLines('right')}
     />
@@ -169,6 +178,7 @@
       size="small"
       icon={Combine}
       label={t('edit.paragraph.merge')}
+      command="ribbon.edit.paragraph.merge"
       disabled={selection.runIds.length < 2}
       onclick={actions.mergeRuns}
     />
@@ -176,6 +186,7 @@
       size="small"
       icon={SquareSplitVertical}
       label={t('edit.paragraph.ungroup')}
+      command="ribbon.edit.paragraph.ungroup"
       disabled={selection.runIds.length !== 1}
       onclick={actions.ungroupParagraph}
     />
@@ -183,6 +194,7 @@
       size="small"
       icon={WrapText}
       label={state.widthMode === 'wrap' ? t('edit.paragraph.wrapOn') : t('edit.paragraph.wrapOff')}
+      command="ribbon.edit.paragraph.wrap"
       active={state.widthMode === 'wrap'}
       onclick={() => editorStore.setWidthMode(state.widthMode === 'wrap' ? 'grow' : 'wrap')}
     />
@@ -190,12 +202,13 @@
   <RibbonMenuButton
     icon={CaseSensitive}
     label={t('edit.case.menu')}
+    command="ribbon.edit.case.menu"
     disabled={noRuns}
     entries={[
-      { label: t('edit.case.upper'), onSelect: () => c.onChangeCase('upper') },
-      { label: t('edit.case.lower'), onSelect: () => c.onChangeCase('lower') },
-      { label: t('edit.case.title'), onSelect: () => c.onChangeCase('title') },
-      { label: t('edit.case.sentence'), onSelect: () => c.onChangeCase('sentence') },
+      { label: t('edit.case.upper'), command: 'ribbon-menu.edit.case.upper', onSelect: () => c.onChangeCase('upper') },
+      { label: t('edit.case.lower'), command: 'ribbon-menu.edit.case.lower', onSelect: () => c.onChangeCase('lower') },
+      { label: t('edit.case.title'), command: 'ribbon-menu.edit.case.title', onSelect: () => c.onChangeCase('title') },
+      { label: t('edit.case.sentence'), command: 'ribbon-menu.edit.case.sentence', onSelect: () => c.onChangeCase('sentence') },
     ]}
   />
 </RibbonGroup>
@@ -203,6 +216,7 @@
   <RibbonButton
     icon={Type}
     label={t('edit.addText')}
+    command="ribbon.edit.addText"
     active={tool === 'addText'}
     onclick={() => setTool(tool === 'addText' ? 'edit' : 'addText')}
     testId="edit-type-text"
@@ -210,6 +224,7 @@
   <RibbonButton
     icon={ImagePlus}
     label={t('edit.image.insert')}
+    command="ribbon.edit.image.insert"
     onclick={() => void actions.insertImage()}
     testId="edit-insert-image"
   />
@@ -222,44 +237,48 @@
       disabled={noImages || selection.imageIds.length !== 1 || selection.runIds.length > 0}
       onclick={() => openImageTools(mode)}
       testId={`edit-image-${mode}`}
+      command={`ribbon.imageTools.${mode}`}
     />
   {/each}
   <RibbonButton
     icon={Replace}
     label={t('edit.image.replace')}
+    command="ribbon.edit.image.replace"
     disabled={noImages}
     onclick={() => void actions.replaceSelectedImage(sel.replaceSelectedImage)}
   />
   <RibbonButton
     icon={FileOutput}
     label={t('edit.image.extract')}
+    command="ribbon.edit.image.extract"
     disabled={noImages}
     onclick={() => void actions.extractSelectedImage()}
   />
   <RibbonMenuButton
     icon={RotateCw}
     label={t('edit.image.transform')}
+    command="ribbon.edit.image.transform"
     disabled={noImages}
     entries={[
       {
         icon: RotateCw,
-        label: t('edit.image.rotateCw'),
+        label: t('edit.image.rotateCw'), command: 'ribbon-menu.edit.image.rotateCw',
         onSelect: () => c.onTransformImage('rotate-cw'),
       },
       {
         icon: RotateCcw,
-        label: t('edit.image.rotateCcw'),
+        label: t('edit.image.rotateCcw'), command: 'ribbon-menu.edit.image.rotateCcw',
         onSelect: () => c.onTransformImage('rotate-ccw'),
       },
       'separator',
       {
         icon: FlipHorizontal2,
-        label: t('edit.image.flipH'),
+        label: t('edit.image.flipH'), command: 'ribbon-menu.edit.image.flipH',
         onSelect: () => c.onTransformImage('flip-h'),
       },
       {
         icon: FlipVertical2,
-        label: t('edit.image.flipV'),
+        label: t('edit.image.flipV'), command: 'ribbon-menu.edit.image.flipV',
         onSelect: () => c.onTransformImage('flip-v'),
       },
     ]}
@@ -271,6 +290,7 @@
       size="small"
       icon={BringToFront}
       label={t('edit.arrange.front')}
+      command="ribbon.edit.arrange.front"
       disabled={c.disabled}
       onclick={() => c.onChangeZOrder('to-front')}
     />
@@ -278,6 +298,7 @@
       size="small"
       icon={ArrowUpToLine}
       label={t('edit.arrange.forward')}
+      command="ribbon.edit.arrange.forward"
       disabled={c.disabled}
       onclick={() => c.onChangeZOrder('forward')}
     />
@@ -287,6 +308,7 @@
       size="small"
       icon={SendToBack}
       label={t('edit.arrange.back')}
+      command="ribbon.edit.arrange.back"
       disabled={c.disabled}
       onclick={() => c.onChangeZOrder('to-back')}
     />
@@ -294,6 +316,7 @@
       size="small"
       icon={ArrowDownToLine}
       label={t('edit.arrange.backward')}
+      command="ribbon.edit.arrange.backward"
       disabled={c.disabled}
       onclick={() => c.onChangeZOrder('backward')}
     />
@@ -301,47 +324,48 @@
   <RibbonMenuButton
     icon={Layers}
     label={t('edit.arrange.align')}
+    command="ribbon.edit.arrange.align"
     disabled={c.selectionCount < 2}
     entries={[
       {
         icon: AlignStartVertical,
-        label: t('edit.arrange.alignLeft'),
+        label: t('edit.arrange.alignLeft'), command: 'ribbon-menu.edit.arrange.alignLeft',
         onSelect: () => c.onAlign('left'),
       },
       {
         icon: AlignCenterVertical,
-        label: t('edit.arrange.alignCenter'),
+        label: t('edit.arrange.alignCenter'), command: 'ribbon-menu.edit.arrange.alignCenter',
         onSelect: () => c.onAlign('center-h'),
       },
       {
         icon: AlignEndVertical,
-        label: t('edit.arrange.alignRight'),
+        label: t('edit.arrange.alignRight'), command: 'ribbon-menu.edit.arrange.alignRight',
         onSelect: () => c.onAlign('right'),
       },
       'separator',
       {
         icon: AlignStartHorizontal,
-        label: t('edit.arrange.alignTop'),
+        label: t('edit.arrange.alignTop'), command: 'ribbon-menu.edit.arrange.alignTop',
         onSelect: () => c.onAlign('top'),
       },
       {
         icon: AlignCenterHorizontal,
-        label: t('edit.arrange.alignMiddle'),
+        label: t('edit.arrange.alignMiddle'), command: 'ribbon-menu.edit.arrange.alignMiddle',
         onSelect: () => c.onAlign('middle-v'),
       },
       {
         icon: AlignEndHorizontal,
-        label: t('edit.arrange.alignBottom'),
+        label: t('edit.arrange.alignBottom'), command: 'ribbon-menu.edit.arrange.alignBottom',
         onSelect: () => c.onAlign('bottom'),
       },
       'separator',
       {
-        label: t('edit.arrange.distributeH'),
+        label: t('edit.arrange.distributeH'), command: 'ribbon-menu.edit.arrange.distributeH',
         onSelect: () => c.onDistribute('horizontal'),
         disabled: c.selectionCount < 3,
       },
       {
-        label: t('edit.arrange.distributeV'),
+        label: t('edit.arrange.distributeV'), command: 'ribbon-menu.edit.arrange.distributeV',
         onSelect: () => c.onDistribute('vertical'),
         disabled: c.selectionCount < 3,
       },
@@ -352,12 +376,14 @@
   <RibbonButton
     icon={c.selectionAllLocked ? LockOpen : Lock}
     label={c.selectionAllLocked ? t('edit.object.unlock') : t('edit.object.lock')}
+    command="ribbon.edit.object.lock"
     disabled={c.disabled}
     onclick={c.onToggleLock}
   />
   <RibbonButton
     icon={Trash2}
     label={t('edit.object.delete')}
+    command="ribbon.edit.object.delete"
     disabled={c.disabled}
     onclick={c.onDelete}
     testId="edit-delete"
@@ -386,7 +412,7 @@
     border-width: 1px;
     border-color: var(--border-strong);
     background-color: var(--surface);
-    padding-inline: 0.25rem;
+    padding-inline-start: 0.25rem;
     font-size: 12px;
   }
 

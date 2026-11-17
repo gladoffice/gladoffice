@@ -21,6 +21,7 @@
 </span>
 <IconBtn
   label={previewing ? t('Stop preview') : t('Preview')}
+  data-command={previewing ? 'toolbar.embed.Stop preview' : 'toolbar.embed.Preview'}
   active={previewing}
   disabled={!el.code}
   onclick={() => (embedUi.previewing = previewing ? null : el.id)}

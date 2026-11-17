@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { precheckStructuralDeletes } from '../src/renderer/op-executor'
@@ -62,6 +64,8 @@ function applyRow(row: number, count = 1): number {
   const runtime = {
     univerAPI: {
       getActiveWorkbook: () => ({
+        // no undo history in this stub: the undo step is skipped
+        getId: () => undefined,
         getSheetBySheetId: () => ({
           deleteRows: (rowIndex: number) => calls.push(rowIndex),
         }),

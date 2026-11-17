@@ -25,20 +25,43 @@ const hits: BrowseHit[] = Array.from({ length: 150 }, (_, i) => ({
 }))
 
 const browse = vi.fn(async (options: BrowseOptions) => {
-  const list = hits.filter(
+  let list = hits.filter(
     (hit) =>
       (!options.kinds || options.kinds.includes(hit.kind)) &&
       (!options.orientation || (options.orientation === 'portrait') === hit.aspect < 0.9) &&
       (!options.colour || hit.colours.includes(options.colour)) &&
       (!options.cutout || hit.cutout) &&
-      (!options.query || options.query === 'Food and drink' ? true : hit.name.includes(options.query)),
+      (!options.query || options.query === 'Food and drink'
+        ? true
+        : hit.name.includes(options.query)),
   )
-  return { total: list.length, pictures: list.slice(options.offset, options.offset + options.n) }
+  // every group's count without the group, as browsePictures counts them
+  const groups: Record<string, number> = {}
+  for (const hit of list)
+    groups[hit.subject!.split('/')[0]!] = (groups[hit.subject!.split('/')[0]!] ?? 0) + 1
+  if (options.group) list = list.filter((hit) => hit.subject!.startsWith(`${options.group}/`))
+  return {
+    total: list.length,
+    groups,
+    pictures: list.slice(options.offset, options.offset + options.n),
+  }
 })
 
 const NAMES: Record<string, Record<string, string>> = {
-  en: { food: 'Food and drink', nature: 'Nature', 'food/drinks': 'Drinks', 'nature/flowers': 'Flowers', woodcut: 'Woodcut' },
-  de: { food: 'Essen und Trinken', nature: 'Natur', 'food/drinks': 'Getränke', 'nature/flowers': 'Blumen', woodcut: 'Holzschnitt' },
+  en: {
+    food: 'Food and drink',
+    nature: 'Nature',
+    'food/drinks': 'Drinks',
+    'nature/flowers': 'Flowers',
+    woodcut: 'Woodcut',
+  },
+  de: {
+    food: 'Essen und Trinken',
+    nature: 'Natur',
+    'food/drinks': 'Getränke',
+    'nature/flowers': 'Blumen',
+    woodcut: 'Holzschnitt',
+  },
 }
 const fake = {
   browsePictures: browse,
@@ -54,7 +77,10 @@ const fake = {
     }
   }),
   pictureSentence: vi.fn(async () => 'a glass of lemonade on a table'),
-  pictureLibrary: { url: (name: string, o?: { thumb?: boolean }) => `https://pictures.test/${o?.thumb ? 'thumb/' : ''}${name}` },
+  pictureLibrary: {
+    url: (name: string, o?: { thumb?: boolean }) =>
+      `https://pictures.test/${o?.thumb ? 'thumb/' : ''}${name}`,
+  },
 }
 
 vi.mock('../src/library/source', async (original) => ({
@@ -68,10 +94,35 @@ vi.mock('../src/codec', async (original) => ({
   decode: vi.fn(async () => ({ pixels: solid(80, 60, [255, 0, 0, 255]) })),
 }))
 
+/** the grid's "load more" sentinels being watched (GalleryGrid, inView) */
+let sentinels: { callback: IntersectionObserverCallback; node?: Element; live: boolean }[] = []
 beforeEach(() => {
   stubBrowser()
   browse.mockClear()
+  sentinels = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      watch: (typeof sentinels)[number]
+      constructor(callback: IntersectionObserverCallback) {
+        this.watch = { callback, live: true }
+        sentinels.push(this.watch)
+      }
+      observe(node: Element) {
+        this.watch.node = node
+      }
+      unobserve() {}
+      disconnect() {
+        this.watch.live = false
+      }
+    },
+  )
 })
+/** the grid's end comes near the viewport: its live sentinel reports it */
+function nearEnd() {
+  for (const watch of sentinels.filter((w) => w.live && w.node?.isConnected))
+    watch.callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as never)
+}
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -81,18 +132,34 @@ afterEach(() => {
 async function openBrowser($: (selector: string) => HTMLElement | null) {
   await fireEvent.click($('[data-pe-image-menu]')!)
   await fireEvent.click($('[data-pe-command-libraryInsert]')!)
-  await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy())
+  // the browser's chunk loads on first use: the first time can take a while
+  await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy(), { timeout: 10_000 })
 }
-const items = ($: (selector: string) => HTMLElement | null) =>
-  [...$('[data-pe-library-grid]')!.querySelectorAll<HTMLElement>('[data-pe-library-item]')]
+const items = ($: (selector: string) => HTMLElement | null) => [
+  ...$('[data-pe-library-grid]')!.querySelectorAll<HTMLElement>('[data-pe-library-item]'),
+]
 const lastOptions = () => browse.mock.calls.at(-1)![0]
+/** the gallery frame's rail: All, then the subject groups */
+const rail = ($: (selector: string) => HTMLElement | null) => [
+  ...$('[data-pe-library]')!.querySelectorAll<HTMLElement>(
+    '[data-gallery-frame] nav .category-link',
+  ),
+]
+/** a rail entry's name and count */
+const entryText = (entry: HTMLElement) => entry.textContent!.replace(/\s+/g, ' ').trim()
+/** the name of the chosen rail entry */
+const current = ($: (selector: string) => HTMLElement | null) =>
+  $('[data-pe-library] [data-gallery-frame] nav [aria-current="page"] .category-name')?.textContent
+/** the frame's status line */
+const status = ($: (selector: string) => HTMLElement | null) =>
+  $('[data-pe-library] [data-testid="pe-library-status"]')!.textContent!.trim()
 
 describe('the library browser', () => {
   it('the library browser filters by kind, orientation, colour and transparent background', async () => {
     const { $ } = mountEditor({ packs: [library] })
     await openBrowser($)
     expect(lastOptions()).toEqual({ offset: 0, n: 60 })
-    const kind = $<HTMLSelectElement>('[data-pe-library-kind]')!
+    const kind = $<HTMLSelectElement>('[data-pe-library-kind] select')!
     expect([...kind.options].map((o) => o.text)).toEqual([
       'All',
       'Images',
@@ -105,40 +172,167 @@ describe('the library browser', () => {
     await fireEvent.change(kind, { target: { value: 'texture' } })
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ kinds: ['texture'] }))
     await vi.waitFor(() => expect(items($)).toHaveLength(50))
-    await fireEvent.change($('[data-pe-library-orientation]')!, { target: { value: 'portrait' } })
-    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ kinds: ['texture'], orientation: 'portrait' }))
+    await fireEvent.change($('[data-pe-library-orientation] select')!, {
+      target: { value: 'portrait' },
+    })
+    await vi.waitFor(() =>
+      expect(lastOptions()).toMatchObject({ kinds: ['texture'], orientation: 'portrait' }),
+    )
     expect($('[data-pe-library]')!.querySelectorAll('[data-pe-library-colour]')).toHaveLength(12)
     await fireEvent.click($('[data-pe-library-colour="red"]')!)
     expect($('[data-pe-library-colour="red"]')!.getAttribute('aria-pressed')).toBe('true')
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ colour: 'red' }))
-    await fireEvent.click($('[data-pe-library-cutout]')!)
+    await fireEvent.click($('[data-pe-library-cutout] input')!)
     await vi.waitFor(() =>
-      expect(lastOptions()).toEqual({ kinds: ['texture'], orientation: 'portrait', colour: 'red', cutout: true, offset: 0, n: 60 }),
+      expect(lastOptions()).toEqual({
+        kinds: ['texture'],
+        orientation: 'portrait',
+        colour: 'red',
+        cutout: true,
+        offset: 0,
+        n: 60,
+      }),
     )
-    await vi.waitFor(() => expect(items($).map((item) => item.dataset.peLibraryItem)).toEqual(['p105.webp']))
+    await vi.waitFor(() =>
+      expect(items($).map((item) => item.dataset.peLibraryItem)).toEqual(['p105.webp']),
+    )
     // nothing left: the empty state
     await fireEvent.input($('[data-pe-library-search]')!, { target: { value: 'nothing' } })
-    await vi.waitFor(() => expect($('[data-pe-library-empty]')?.textContent).toBe('No images match'))
+    await vi.waitFor(() =>
+      expect($('[data-pe-library-empty]')?.textContent).toBe('No images match'),
+    )
     // a second click on a swatch takes its colour off
     await fireEvent.click($('[data-pe-library-colour="red"]')!)
     await vi.waitFor(() => expect(lastOptions().colour).toBeUndefined())
     // Close leaves
     await fireEvent.click($('[data-pe-library-close]')!)
-    expect($('[data-pe-library]')).toBeNull()
+    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
   })
 
-  it('a subject chip searches that subject', async () => {
+  it("the library browser is a modal dialog of the gallery's size", async () => {
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
     const { $ } = mountEditor({ packs: [library] })
     await openBrowser($)
-    const chips = [...$('[data-pe-library]')!.querySelectorAll<HTMLElement>('[data-pe-library-subject]')]
-    expect(chips.map((chip) => chip.textContent)).toEqual(['Nature', 'Food and drink'])
-    await fireEvent.click($('[data-pe-library-subject="food"]')!)
-    expect($<HTMLInputElement>('[data-pe-library-search]')!.value).toBe('Food and drink')
-    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ query: 'Food and drink', lang: 'en' }))
-    // the text box searches after a pause in typing
+    const dialog = $('[data-pe-library]')!
+    expect(dialog).toBeInstanceOf(HTMLDialogElement)
+    expect(showModal).toHaveBeenCalledOnce()
+    expect((dialog as HTMLDialogElement).open).toBe(true)
+    expect(dialog.classList.contains('gallery-dialog')).toBe(true)
+    // no panel of the editor around it
+    expect(dialog.closest('[data-pe-dialog]')).toBeNull()
+    expect(dialog.querySelector('[data-gallery-frame]')).toBeTruthy()
+    expect(dialog.querySelector('h1')!.textContent).toBe('Insert from image library')
+    // the subject chips are gone: the rail replaces them
+    expect(dialog.querySelector('[data-pe-library-subject]')).toBeNull()
+    // Escape leaves
+    await fireEvent.keyDown(dialog, { key: 'Escape' })
+    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
+    // a click on the backdrop (outside the dialog's box) leaves
+    await openBrowser($)
+    await fireEvent.click($('[data-pe-library]')!, { clientX: -10, clientY: -10 })
+    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
+    // Close leaves
+    await openBrowser($)
+    await fireEvent.click($('[data-pe-library-close]')!)
+    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
+  })
+
+  it('the library rail lists the subject groups with their counts', async () => {
+    const { $ } = mountEditor({ packs: [library] })
+    await openBrowser($)
+    await vi.waitFor(() =>
+      expect(rail($).map(entryText)).toEqual(['All 150', 'Nature 75', 'Food and drink 75']),
+    )
+    expect(current($)).toBe('All')
+    expect($('[data-gallery-frame]')!.textContent).toContain('Categories')
+    expect(status($)).toBe('150 images')
+  })
+
+  it('choosing a group keeps its pictures', async () => {
+    const { $ } = mountEditor({ packs: [library] })
+    await openBrowser($)
+    await vi.waitFor(() => expect(rail($)).toHaveLength(3))
+    await fireEvent.click(rail($)[2]!)
+    await vi.waitFor(() => expect(lastOptions()).toEqual({ group: 'food', offset: 0, n: 60 }))
+    await vi.waitFor(() => expect(items($)).toHaveLength(60))
+    expect(
+      items($).every((item) => Number(item.dataset.peLibraryItem!.slice(1, 4)) % 2 === 1),
+    ).toBe(true)
+    expect(current($)).toBe('Food and drink')
+    expect($('[data-pe-library] h1')!.textContent).toBe('Food and drink')
+    // the counts stay those of every group; All shows them all
+    expect(rail($).map(entryText)).toEqual(['All 150', 'Nature 75', 'Food and drink 75'])
+    expect(status($)).toBe('75 images')
+    // the next page keeps the group
+    nearEnd()
+    await vi.waitFor(() => expect(items($)).toHaveLength(75))
+    expect(lastOptions()).toMatchObject({ group: 'food', offset: 60 })
+    // All again
+    await fireEvent.click(rail($)[0]!)
+    await vi.waitFor(() => expect(lastOptions()).toEqual({ offset: 0, n: 60 }))
+    expect(current($)).toBe('All')
+  })
+
+  it('the kind, orientation, colour and transparent filters narrow the grid and the counts', async () => {
+    const { $ } = mountEditor({ packs: [library] })
+    await openBrowser($)
+    await vi.waitFor(() => expect(rail($)).toHaveLength(3))
+    await fireEvent.click(rail($)[1]!)
+    await fireEvent.change($('[data-pe-library-kind] select')!, { target: { value: 'texture' } })
+    await vi.waitFor(() =>
+      expect(lastOptions()).toMatchObject({ group: 'nature', kinds: ['texture'] }),
+    )
+    // p100–p149: 25 of nature, 25 of food
+    await vi.waitFor(() =>
+      expect(rail($).map(entryText)).toEqual(['All 50', 'Nature 25', 'Food and drink 25']),
+    )
+    await vi.waitFor(() => expect(items($)).toHaveLength(25))
+    await fireEvent.change($('[data-pe-library-orientation] select')!, {
+      target: { value: 'portrait' },
+    })
+    await fireEvent.click($('[data-pe-library-colour="red"]')!)
+    await fireEvent.click($('[data-pe-library-cutout] input')!)
+    await vi.waitFor(() =>
+      expect(lastOptions()).toEqual({
+        kinds: ['texture'],
+        orientation: 'portrait',
+        colour: 'red',
+        cutout: true,
+        group: 'nature',
+        offset: 0,
+        n: 60,
+      }),
+    )
+    // only p105 is left, and it is of food: nature shows none
+    await vi.waitFor(() =>
+      expect(rail($).map(entryText)).toEqual(['All 1', 'Nature 0', 'Food and drink 1']),
+    )
+    await vi.waitFor(() => expect(items($)).toHaveLength(0))
+    expect(status($)).toBe('0 images')
+    await fireEvent.click(rail($)[2]!)
+    await vi.waitFor(() =>
+      expect(items($).map((item) => item.dataset.peLibraryItem)).toEqual(['p105.webp']),
+    )
+    expect(status($)).toBe('1 image')
+  })
+
+  it('Enter on a picture chooses it', async () => {
+    const { $, doc } = mountEditor({ packs: [library] })
+    await openBrowser($)
+    const picture = items($)[1]!
+    picture.focus()
+    await fireEvent.keyDown(picture, { key: 'Enter' })
+    await vi.waitFor(() => expect(doc.layers).toHaveLength(2))
+    expect(doc.layers[1]!.name).toBe('Drinks · Woodcut')
+    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
+  })
+
+  it('the text box searches after a pause in typing', async () => {
+    const { $ } = mountEditor({ packs: [library] })
+    await openBrowser($)
     const box = $<HTMLInputElement>('[data-pe-library-search]')!
     await fireEvent.input(box, { target: { value: 'p14' } })
-    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ query: 'p14' }))
+    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ query: 'p14', lang: 'en' }))
   })
 
   it("a picture's title is its subject and style in the interface language", async () => {
@@ -151,8 +345,12 @@ describe('the library browser', () => {
     const [first, second] = items($)
     expect(first!.getAttribute('aria-label')).toBe('Blumen · Holzschnitt')
     expect(second!.getAttribute('aria-label')).toBe('Getränke · Holzschnitt')
-    expect(first!.querySelector('img')!.getAttribute('src')).toBe('https://pictures.test/thumb/p000.webp')
-    expect(second!.querySelector('img')!.getAttribute('src')).toBe('https://pictures.test/p001.webp')
+    expect(first!.querySelector('img')!.getAttribute('src')).toBe(
+      'https://pictures.test/thumb/p000.webp',
+    )
+    expect(second!.querySelector('img')!.getAttribute('src')).toBe(
+      'https://pictures.test/p001.webp',
+    )
     // the tooltip: the English subject sentence, read when it is first needed
     await fireEvent.pointerEnter(first!)
     await vi.waitFor(() => expect(first!.title).toBe('a glass of lemonade on a table'))
@@ -162,15 +360,17 @@ describe('the library browser', () => {
     const { $ } = mountEditor({ packs: [library] })
     await openBrowser($)
     expect(items($)).toHaveLength(60)
-    const grid = $('[data-pe-library-grid]')!
-    await fireEvent.scroll(grid)
+    nearEnd()
     await vi.waitFor(() => expect(items($)).toHaveLength(120))
     expect(lastOptions()).toMatchObject({ offset: 60, n: 60 })
-    await fireEvent.scroll(grid)
+    await vi.waitFor(() => expect(sentinels.some((w) => w.live && w.node?.isConnected)).toBe(true))
+    nearEnd()
     await vi.waitFor(() => expect(items($)).toHaveLength(150))
+    // all shown: no sentinel left
     const calls = browse.mock.calls.length
-    await fireEvent.scroll(grid)
+    nearEnd()
     expect(browse.mock.calls.length).toBe(calls)
+    expect(sentinels.some((w) => w.live && w.node?.isConnected)).toBe(false)
     // a fixed order: page after page
     expect(items($).map((item) => item.dataset.peLibraryItem)).toEqual(hits.map((hit) => hit.name))
   })
@@ -203,7 +403,12 @@ describe('insert and open', () => {
     for (const name of ['showPopover', 'hidePopover'] as const)
       Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value() {} })
     // the shell offers it for an Image tab (docs/spec/shell.md, Shared editor File menu)
-    globalThis.gladofficeFileMenu = { app: false, fromTemplate: false, newFrom: 'imageLibrary', openWith: [] }
+    globalThis.gladofficeFileMenu = {
+      app: false,
+      fromTemplate: false,
+      newFrom: 'imageLibrary',
+      openWith: [],
+    }
     const { mountEditor: mountTab } = await import('../src/shell.svelte')
     const container = document.createElement('div')
     document.body.append(container)
@@ -217,9 +422,9 @@ describe('insert and open', () => {
       exportFile: async () => false,
     })
     const rows = await vi.waitFor(() => {
-      const found = [...container.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel > button')].map((b) =>
-        b.textContent!.replace(/\s*(Ctrl\+|⌘).*$/, '').trim(),
-      )
+      const found = [
+        ...container.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel > button'),
+      ].map((b) => b.textContent!.replace(/\s*(Ctrl\+|⌘).*$/, '').trim())
       expect(found).toContain('Batch convert…')
       return found
     })
@@ -228,7 +433,9 @@ describe('insert and open', () => {
     // it asks the shell, which opens a new image on the library (`#/new/image?library`)
     const asked = vi.fn()
     window.addEventListener('gladoffice-new-template-request', asked)
-    await fireEvent.click([...container.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel > button')][1]!)
+    await fireEvent.click(
+      [...container.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel > button')][1]!,
+    )
     expect(asked).toHaveBeenCalledOnce()
     window.removeEventListener('gladoffice-new-template-request', asked)
     globalThis.gladofficeFileMenu = undefined
@@ -238,7 +445,10 @@ describe('insert and open', () => {
 
   it('a new image with the library template opens the browser and the choice becomes its image', async () => {
     const bytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4])
-    vi.stubGlobal('fetch', async () => ({ ok: true, blob: async () => new Blob([bytes], { type: 'image/webp' }) }))
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      blob: async () => new Blob([bytes], { type: 'image/webp' }),
+    }))
     for (const name of ['showPopover', 'hidePopover'] as const)
       Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value() {} })
     const openNew = vi.fn()
@@ -261,7 +471,7 @@ describe('insert and open', () => {
     const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
     // the browser opens by itself, in its Open mode
     await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy())
-    expect($('[data-pe-library] h3')!.textContent).toBe('New from image library')
+    expect($('[data-pe-library] h1')!.textContent).toBe('New from image library')
     await fireEvent.click($('[data-pe-library-item="p002.webp"]')!)
     await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
     // this tab's image now: at its own size, named after it, unsaved; no new tab, no start card

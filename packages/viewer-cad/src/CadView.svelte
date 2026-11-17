@@ -131,7 +131,9 @@
     cursor: grabbing;
   }
   .cv:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--border-strong);
+    /* a full-bleed surface: the shared ring, inset (docs/spec/shell.md, UI consistency) */
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .cv svg {
     display: block;

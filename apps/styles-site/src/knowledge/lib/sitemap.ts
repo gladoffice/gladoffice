@@ -4,7 +4,6 @@
 import { LANGS, indexLanguages, languagesOf, type Content, type KnowledgeLang } from './content'
 import { ALIASES } from './format-icon'
 import { INDEX_IDS, pathOf } from './links'
-import { hreflangOf } from '../../lib/seo'
 
 const xml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -25,24 +24,16 @@ export const sitemapLanguages = (content: Content): KnowledgeLang[] => {
 }
 
 /**
- * `sitemap-knowledge-<lang>.xml`: the pages translated into `lang`, each with its alternates
- * (the translated languages and `x-default`, English). `site`: the origin with a trailing slash.
+ * `sitemap-knowledge-<lang>.xml`: the pages translated into `lang`, each a plain `<loc>`; the
+ * alternates are in each page's head (Search engines). `site`: the origin with a trailing slash.
  */
 export function knowledgeSitemap(lang: KnowledgeLang, site: string, content: Content): string {
   const url = (id: string, l: string) => new URL(pathOf(id, l), site).href
   const entries = translatedPages(content)
     .filter(([, langs]) => langs.includes(lang))
-    .map(
-      ([id, langs]) =>
-        `<url><loc>${xml(url(id, lang))}</loc>${[
-          ...langs.map(
-            (l) => `<xhtml:link rel="alternate" hreflang="${hreflangOf(l)}" href="${xml(url(id, l))}"/>`,
-          ),
-          `<xhtml:link rel="alternate" hreflang="x-default" href="${xml(url(id, 'en'))}"/>`,
-        ].join('')}</url>\n`,
-    )
+    .map(([id]) => `<url><loc>${xml(url(id, lang))}</loc></url>\n`)
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries.join('')}</urlset>
 `
 }

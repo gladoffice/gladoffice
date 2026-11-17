@@ -10,6 +10,7 @@ import { withRenderedPage } from './rasterize'
 import { createDocument, createShape, createText } from '../utils/factory'
 import PageRenderer from '../components/canvas/PageRenderer.svelte'
 import { pagePicture, readWords } from '@gladoffice/pdf-text'
+import type { DocKind } from '../types'
 
 // a 1 × 1 JPEG: the page picture (rendering needs a browser)
 const JPEG = Uint8Array.from(
@@ -68,7 +69,7 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-const { exportPdf, coveredLeaves } = await import('./pdf')
+const { exportPdf, coveredLeaves, pdfPageGeometry } = await import('./pdf')
 
 describe('coveredLeaves', () => {
   const box = (left: number, top: number, width: number, height: number) =>
@@ -200,25 +201,102 @@ describe('exportPdf', () => {
     expect(ops.match(/\bBT\b/g)).toHaveLength(1)
   })
 
-  it("sizes every PDF page to that page's own height, at 144 px to the inch", async () => {
-    const blob = await exportPdf({
-      schema: 3,
-      id: 'd',
-      name: 'd',
-      width: 1440,
-      height: 900,
-      createdAt: 0,
-      updatedAt: 0,
-      pages: [
-        { id: 'a', background: '#fff', elements: [], height: 3000 },
-        { id: 'b', background: '#fff', elements: [] },
-      ],
+  /** the PDF's page sizes in points, rounded to 0.01 */
+  const pageSizes = async (doc: Parameters<typeof exportPdf>[0]) => {
+    const pdf = await PDFDocument.load(new Uint8Array(await (await exportPdf(doc)).arrayBuffer()))
+    return pdf.getPages().map((p) => {
+      const box = p.getMediaBox()
+      return [Math.round(box.width * 100) / 100, Math.round(box.height * 100) / 100]
     })
-    const pdf = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()))
-    expect(pdf.getPages().map((p) => [p.getWidth(), p.getHeight()])).toEqual([
-      [720, 1500],
-      [720, 450],
+  }
+  const blank = (kind: DocKind | undefined, width: number, height: number, heights = [0]) => ({
+    ...createDocument({ width, height }),
+    ...(kind ? { kind } : {}),
+    pages: heights.map((h, i) => ({
+      id: `p${i}`,
+      background: '#fff',
+      elements: [],
+      ...(h ? { height: h } : {}),
+    })),
+  })
+
+  it("sizes every PDF page to that page's own height, at the document's px to the inch", async () => {
+    expect(await pageSizes(blank('site', 1440, 900, [3000, 0]))).toEqual([
+      [1080, 2250],
+      [1080, 675],
     ])
+  })
+
+  it('an A4 design exports at A4: 595.28 × 841.89 pt', async () => {
+    const [[w, h]] = (await pageSizes(blank('design', 794, 1123))) as [[number, number]]
+    expect(Math.abs(w - 595.28)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(h - 841.89)).toBeLessThanOrEqual(0.5)
+    // a document saved before kinds is a design
+    expect(await pageSizes(blank(undefined, 794, 1123))).toEqual([[595.5, 842.25]])
+  })
+
+  it('a US Letter design exports at 612 × 792 pt', async () => {
+    expect(await pageSizes(blank('design', 816, 1056))).toEqual([[612, 792]])
+    // the other paper presets at their real size, within half a point
+    for (const [w, h, wPt, hPt] of [
+      [1123, 1587, 841.89, 1190.55], // A3
+      [559, 794, 419.53, 595.28], // A5
+      [397, 559, 297.64, 419.53], // A6
+      [816, 1344, 612, 1008], // US Legal
+      [1056, 1632, 792, 1224], // Tabloid
+    ] as const) {
+      const [[pw, ph]] = (await pageSizes(blank('design', w, h))) as [[number, number]]
+      expect([Math.abs(pw - wPt) <= 0.5, Math.abs(ph - hPt) <= 0.5]).toEqual([true, true])
+    }
+  })
+
+  it("a deck's PDF page is its PowerPoint slide size", async () => {
+    // 1920 × 1080 px at 6350 EMU a px: PowerPoint's 16:9, 13.333 × 7.5 in
+    expect(await pageSizes(blank('deck', 1920, 1080))).toEqual([[960, 540]])
+    // an imported 4:3 deck (9144000 × 6858000 EMU): 10 × 7.5 in
+    expect(await pageSizes(blank('deck', 1440, 1080))).toEqual([[720, 540]])
+  })
+
+  it('no PDF page side passes 200 in', async () => {
+    const [[w, h]] = (await pageSizes(blank('site', 1440, 900, [40000]))) as [[number, number]]
+    expect(h).toBeCloseTo(14400, 1)
+    expect(w).toBeCloseTo((1440 / 40000) * 14400, 1)
+    for (const kind of ['design', 'site', 'app', 'video', 'deck'] as const)
+      for (const [pw, ph] of await pageSizes(blank(kind, 2560, 1080, [0, 19200, 30000])))
+        expect(Math.max(pw!, ph!)).toBeLessThanOrEqual(14400)
+  })
+
+  it('the page picture is never coarser than 288 dpi at 2×', async () => {
+    // dots per PDF inch of the page picture: its pixels over the page's points × 72
+    const doc = (kind: DocKind) => ({ kind, width: 1, height: 1, pages: [] })
+    const dpi = (kind: DocKind, w: number, h: number, scale?: number) => {
+      const g = pdfPageGeometry(doc(kind), w, h, scale)
+      return (g.pictureScale * w) / ((g.ptPerPx * w) / 72)
+    }
+    for (const kind of ['design', 'site', 'app', 'video', 'deck'] as const) {
+      expect(dpi(kind, 794, 1123)).toBeCloseTo(288, 6)
+      expect(dpi(kind, 1920, 1080, 1)).toBeCloseTo(144, 6)
+      expect(dpi(kind, 1920, 1080, 3)).toBeCloseTo(432, 6)
+    }
+    // before: 2 picture px a page px on every kind; now never fewer (a deck keeps 2, the
+    // others draw 3 so the bigger page keeps its density)
+    expect(pdfPageGeometry(doc('deck'), 1920, 1080).pictureScale).toBe(2)
+    expect(pdfPageGeometry(doc('design'), 794, 1123).pictureScale).toBe(3)
+    // a long page stays within the canvas limits, and never below what it had before
+    const long = pdfPageGeometry(doc('site'), 1440, 15000)
+    expect(15000 * long.pictureScale).toBeLessThanOrEqual(32767)
+    expect(long.pictureScale).toBeGreaterThanOrEqual(2)
+    const big = pdfPageGeometry(doc('design'), 8000, 8000)
+    expect(8000 * 8000 * big.pictureScale ** 2).toBeLessThanOrEqual(268_435_456)
+    expect(big.pictureScale).toBeGreaterThanOrEqual(2)
+  })
+
+  it('draws the page picture at the dpi scale', async () => {
+    vi.mocked(withRenderedPage).mockImplementationOnce(async (_page, _w, _h, draw) =>
+      draw(document.createElement('div')),
+    )
+    await exportPdf(blank('design', 794, 1123))
+    expect(vi.mocked(pagePicture).mock.calls[0]![2]).toBe(3)
   })
 
   it("each PDF page's progress paints before the next page is drawn", async () => {

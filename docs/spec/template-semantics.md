@@ -162,10 +162,10 @@ Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Sch
   a list and its type differ, and the test fails when the schema's properties and a list
   differ. Two fields the files carry are missing from the types: `Template.motion` and the
   i18n entry's `source` (the source hashes, Translations).
-- **Every template passes it**, except a short list of known ones (`KNOWN` in the test), each
-  waiting for a decision (TODO.md); the list only shrinks. The validator does not run the
-  schema yet: it adds about 13 s to a full run and would fail the known templates; it joins
-  the validator once the list is empty.
+- **Every template passes it.** Speaker notes are one string, paragraphs separated by a blank line (`\n\n`);
+  a page has no `slug`, a template has no `schema` field, and an `i18n` entry holds all its
+  translated tags in `tags`. The validator does not run the schema yet: it adds about
+  13 s to a full run; it joins the validator later.
 - **`.glad` files** have their own schema, made from the reader's gate
   (architecture.md, Site metadata: `gladSchema()`, published as `schema/glad.json`); a
   template is not a `.glad` file, so the two stay apart.

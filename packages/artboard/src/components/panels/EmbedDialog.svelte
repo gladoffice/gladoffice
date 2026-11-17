@@ -19,6 +19,8 @@
     onInsert,
   }: { open: boolean; onClose: () => void; onInsert: (embed: ParsedEmbed) => void } = $props()
 
+  /** an embed code's shape; not translated */
+  const PLACEHOLDER = '<iframe src="https://…"></iframe>'
   let code = $state('')
   let error = $state<EmbedError | null>(null)
 
@@ -59,11 +61,12 @@
       <textarea
         class="embed-code"
         data-embed-code
+        data-command="dialog.embed.code"
         spellcheck="false"
         autofocus
         aria-invalid={error ? 'true' : undefined}
         aria-describedby="artboard-embed-hint"
-        placeholder={'<iframe src="https://…"></iframe>'}
+        placeholder={PLACEHOLDER}
         bind:value={code}
         oninput={() => (error = null)}></textarea>
     </label>
@@ -81,7 +84,9 @@
       )}
     </p>
     <div class="actions">
-      <button type="button" class="cancel" onclick={onClose}>{t('Cancel')}</button>
+      <button type="button" class="cancel" onclick={onClose} data-command="dialog.embed.Cancel"
+        >{t('Cancel')}</button
+      >
       <button type="submit" data-embed-insert class="embed-insert">{t('Insert')}</button>
     </div>
   </form>

@@ -39,6 +39,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
+import { writeFileUnshared } from '../../../../tools/packs/unshared.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const TEMPLATES = join(here, '..', '..', 'templates')
@@ -574,13 +575,13 @@ async function main() {
       const buf = await download(url)
       const sha256 = createHash('sha256').update(buf).digest('hex')
       const file = `${sha256.slice(0, 16)}.woff2`
-      writeFileSync(join(dir, file), buf)
+      writeFileUnshared(join(dir, file), buf)
       byUrl.set(url, { file, sha256, size: buf.length })
     })
     // one entry per file: the weights a variable file covers merge into one range
     const list = faceList(p.faces, byUrl)
-    writeFileSync(join(dir, lic.file), lic.text)
-    writeFileSync(join(dir, 'faces.json'), `${JSON.stringify(list)}\n`)
+    writeFileUnshared(join(dir, lic.file), lic.text)
+    writeFileUnshared(join(dir, 'faces.json'), `${JSON.stringify(list)}\n`)
     const size = [...byUrl.values()].reduce((n, x) => n + x.size, 0)
     bytes += size
     files += byUrl.size
@@ -623,7 +624,7 @@ function writeManifest(manifest) {
   const lines = Object.entries(manifest.families)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([family, m]) => `${JSON.stringify(family)}:${JSON.stringify(m)}`)
-  writeFileSync(
+  writeFileUnshared(
     join(OUT, 'manifest.json'),
     `{"version":${manifest.version},"families":{\n${lines.join(',\n')}\n}}\n`,
   )

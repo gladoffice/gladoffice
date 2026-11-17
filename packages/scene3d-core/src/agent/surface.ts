@@ -100,7 +100,7 @@ export function sceneTools(): AgentToolCapability[] {
       tool: {
         name: 'model3d_apply',
         description:
-          'Edit the scene with a batch of operations (add, remove, duplicate, move, transform, rename, visible, set, material, scene; animation: key, unkey, retime, clip, clipRemove, duration). Atomic; one undoable change. Fields: guide {"topic": "ops"} and guide {"topic": "animation"}.',
+          'Edit the scene with a batch of operations (add, remove, duplicate, move, transform, rename, visible, set, material, scene; animation: key, unkey, retime, clip, clipRemove, duration; modelling: mesh, boolean). Atomic; one undoable change. Fields: guide {"topic": "ops"}, guide {"topic": "animation"} and guide {"topic": "modelling"}.',
         inputSchema: {
           type: 'object',
           properties: {

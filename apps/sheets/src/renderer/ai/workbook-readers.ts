@@ -101,6 +101,23 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
   }
 
   try {
+    const tables = (workbook.getTableList?.() ?? []).filter((table) => table.subUnitId === sheetId)
+    if (tables.length > 0) {
+      lines.push(`Tables: ${tables.length}:`)
+      for (const table of tables) {
+        // a session table's column names as the save writes them
+        const session = state?.editJournal.tableAdds.find(
+          (entry) => entry.sheetId === sheetId && entry.name === table.name,
+        )
+        const columns = session?.columnNames ?? table.columns.map((column) => column.displayName)
+        lines.push(`- ${table.name} ${a1(table.range)} columns[${columns.join(', ')}]`)
+      }
+    }
+  } catch {
+    // the table plugin is not loaded
+  }
+
+  try {
     const filter = worksheet.getFilter()
     if (filter) {
       const bounds = filter.getRange().getRange()

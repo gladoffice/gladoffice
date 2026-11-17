@@ -1277,4 +1277,6 @@ export const ko = {
   appEditPictureInTab: '이미지를 새 탭에서 편집',
   appOpenInNewTab: '새 탭에서 열기',
   appPicture: '이미지',
+  appClipboardAccess: 'GladOffice가 클립보드에 액세스하도록 허용해 주세요.',
+  appAdvancedOptions: '고급 옵션',
 } satisfies Record<keyof typeof zh, string>

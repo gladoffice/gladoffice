@@ -176,9 +176,19 @@ The app's own routes are hash routes, so they never reach it.
 `licenses.html`, `zh/licenses.html` and generated `zh-TW/licenses.html` use the same
 head, theme, language fallback and navigation as About and Privacy. The page has these
 short sections: open source (MIT, LICENSE and repository), ownership of users' files,
-additional permission, templates, pictures (CC0), Phosphor icons (MIT), 408 font families (OFL or Apache,
+additional permission, templates, pictures (CC0), icons (Phosphor Icons, Octicons and Fluent UI
+System Icons under MIT, Lucide under ISC; release audit 2026-11-17), 408 font families (OFL or Apache,
 embedding, reserved names and OFL's ban on selling fonts alone), music and sounds,
 upstream and third-party credits, source offers, trademarks and copyright contact.
+
+**GladOffice's own copyright line** reads `© Tom Chen & GladOffice contributors` everywhere
+it appears, with the year where the line has one, and `Copyright (c) 2026 Tom Chen & GladOffice
+contributors` in a licence file (owner decision, 2026-11-17): LICENSE-APACHE, the licences
+of the PDF editor, the template library and the style picker, the desktop installers' and bundles'
+copyright (`apps/desktop/src-tauri/tauri.conf.json`, `bundle.copyright`) and the crate
+authors. Lines about others never change: NOTICE's GenOffice attribution, fonts, libraries
+and vendored code keep their own. Acceptance: `GladOffice's own licence files name the owner
+and the contributors` (`tools/web-notices/tests/generator.test.mjs`).
 
 The additional permission lets users use documents, slides, sites, videos, music and
 other works made with GladOffice's templates, pictures, icons, music and sounds for any
@@ -193,7 +203,8 @@ sources (OpenScore, PDMX, Mutopia and those in NOTICE). Exported MP3, WAV, FLAC,
 PDF/PNG/SVG scores and videos fall under the additional permission.
 
 Credits name GenOffice (Apache-2.0, Genspark), PDFium, PDF.js, HarfBuzz, QuickJS,
-Tesseract, and ONNX Runtime and U²-Net (Remove Background, editors.md). The PDF and design editors are GladOffice code (Apache-2.0), with no separate
+Tesseract, three.js (3D models and scenes), and ONNX Runtime and U²-Net (Remove Background,
+editors.md). The PDF and design editors are GladOffice code (Apache-2.0), with no separate
 internal-project attribution in public notices, READMEs or generated licence files. Links
 lead to `licenses/LICENSE`, `licenses/NOTICE` and `licenses/THIRD-PARTY-NOTICES.txt`.
 Source offers link to the MPL-2.0 MTX decoder's `packages/pptx-engine/src/vendor/mtx`

@@ -269,6 +269,9 @@ Alpha ships it on, with no Preview label. With it off:
   angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
   centre of the shape's own box, as long as the box's extent in that direction; without
   a box (the artboard background) it turns the current line about its middle.
+- **Gradient stops:** **+ Stop** adds a stop at 50 % in the current colour and selects it,
+  so the Stop field and the colour controls then edit the new stop; **Remove** takes the
+  selected stop away while more than two are left.
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.
@@ -319,7 +322,7 @@ Alpha ships it on, with no Preview label. With it off:
   `@gladoffice/platform/unzip-capped` (at most 64 MB an entry, 256 MB in all, 1,000
   entries declared: fflate allocates what an entry declares; security review 2026-11-13,
   acceptance `a dotLottie whose entries declare more than the caps is refused before it is
-  unpacked`). The id is the file
+unpacked`). The id is the file
   name's letters, digits, `-` and `_`, else `animation`. The Export dialog's **dotLottie**
   tab sits after Lottie: the same Lottie warnings and JSON source preview, no Copy (a binary
   file), the file named `<tab>.lottie`, saved as `application/zip` (the type players and
@@ -476,8 +479,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 - Chrome colours come from `packages/ui/src/tokens.css` and follow the theme live; the
   editor's accent is the SVG kind colour (`--kind-svg-accent*`), as Image uses its own.
   Bar heights, control sizes, radii and type sizes are the suite's shared tokens. All
-  editor CSS is scoped to the editor's root and never overrides suite tokens. Artwork, the
-  artboard and exports are document content and are the same in both themes.
+  editor CSS is scoped to the editor's root and overrides no suite token but `--accent`
+  and `--accent-dark`, set to the kind colour as in every editor (shell.md, UI
+  consistency); controls take the shared focus ring. Artwork, the artboard and exports
+  are document content and are the same in both themes.
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
   editor's own entries) above the editor, exactly as in Image and Code & Text
   (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
@@ -698,7 +703,9 @@ format: [svg-asset-library.md](svg-asset-library.md).
   reader's language or English; `fetchSvgAsset(asset)` fetches the file and names it
   `<name>.svg`. The picker `@gladoffice/svg/asset-picker` (`AssetPicker.svelte`) is a
   search field over a grid of tiles (the thumbnail, `<img loading="lazy">`, the name and
-  the tags); the host passes its strings and the language. Its module, the manifest and
+  the tags); the host passes its strings and the language. Since 2026-11-17 it is in the
+  gallery frame, with the categories as its rail ([gallery-frame.md](gallery-frame.md), The
+  SVG assets picker). Its module, the manifest and
   every thumbnail load only when a host opens the source, never in a first open (each
   editor's first-open request budget, `tools/check-web-build.mjs`, is unchanged).
 - **Design, Slides, Website & App and Video** (`packages/artboard`): the Uploads panel
@@ -737,9 +744,12 @@ pick or a host without assets changes nothing` (`apps/svg/src/store/insert-asset
   E2E `svg: the library button sits right after quick access`
   (`e2e/web/quick-access.spec.ts`).
 - **Home:** the SVG Vector card's count reads "{n} assets" (`assetCount`) and is a link to
-  `#/new/svg?assets` (handled in-app on a plain click, `plainClick`); the count is the
-  manifest's length, read when Home loads its template counts (idle, not in the first
-  paint). With `FEATURE_SVG` off there is no SVG card.
+  `#/new/svg?assets` (handled in-app on a plain click, `plainClick`); the count is every
+  asset the picker offers, the samples plus the library (`SVG_ASSET_COUNT`: the manifest's
+  length plus the library index's, which the build reads into
+  `GLADOFFICE_SVG_LIBRARY_COUNT`, so every import and fetch shows on the next build or dev
+  server start; the samples alone in a checkout without the library pack), read when Home
+  loads its template counts (idle, not in the first paint). With `FEATURE_SVG` off there is no SVG card.
 - **Acceptance:** (`apps/svg/src/samples.test.ts`) `assets load with names and tags in the
 reader's language`, `search finds every word in the names or tags, in the reader's
 language or English`, `every asset says whether it moves, as its file does`, `an asset file
@@ -748,7 +758,8 @@ is fetched with a name in the reader's language`; (`packages/artboard`)
 selected placeholder`, `svg_asset_search finds assets by name and tag`,
   `svg_asset_insert places an asset as one undo step`, `svg_asset_insert puts an asset into
 an image element`; (`apps/web/tests`) `the template gallery has no svg category`,
-  `New from asset opens an asset in a new SVG tab`, `the svg card counts assets`; E2E
+  `New from asset opens an asset in a new SVG tab`, `the svg card counts assets`, `the svg
+card counts the library's assets at build time`; E2E
   (`e2e/web/svg-assets.spec.ts`) `an animated SVG asset plays in a design and exports a
 still`, `an animated SVG asset moves in a video export`, `the template gallery no longer
 lists the SVG assets`, `Home's SVG Vector card counts assets and opens them`.
@@ -761,6 +772,7 @@ Beta samples line (`feat/samples-svg`), and two pointers (`svg-cursor-arrow`,
 template gallery; they are now SVG assets, and the files keep the contract below, which is
 what the samples line delivers and what the hosts read. Their files are served beside the
 template files like the music and model libraries'.
+
 - **(a) Where the files go.** Everything is in `apps/svg/samples/`, in git:
   - `samples.json`, the manifest (c);
   - `files/<id>.svg`, one per sample (b);
@@ -1056,6 +1068,7 @@ converts text to outlines or keeps font names`
 - `weight is Regular or Bold and alignment is Left, Center or Right`
 - `the gradient angle sets from and to across the shape's box`
 - `a gradient angle preset turns the line`
+- `the Fill picker sets a colour by hex or swatch, a gradient with stops, or none`
 - `the canvas shows no focus ring after a press`
 - `the Node tool wears the spline pointer and point types are labelled`
 - `distribute shows disabled with two layers`

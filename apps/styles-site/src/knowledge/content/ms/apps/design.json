@@ -85,7 +85,7 @@
     {
       "h2": "Menyimpan dan mengeksport",
       "paragraphs": [
-        "Setiap halaman menjadi satu halaman PDF pada 144 piksel seinci. Teks ialah teks sebenar yang boleh dipilih dalam fonnya sendiri apabila fon boleh dibenamkan; jika tidak, ia menjadi sebahagian imej halaman dan notis menamakan fon itu. Pautan kekal boleh diklik.",
+        "Setiap halaman menjadi satu halaman PDF pada 96 piksel seinci, supaya reka bentuk A4 atau US Letter menjadi halaman bersaiz A4 atau Letter sebenar. Teks ialah teks sebenar yang boleh dipilih dalam fonnya sendiri apabila fon boleh dibenamkan; jika tidak, ia menjadi sebahagian imej halaman dan notis menamakan fon itu. Pautan kekal boleh diklik.",
         "Eksport HTML dan SVG membenamkan fail fon yang diperlukan."
       ]
     }

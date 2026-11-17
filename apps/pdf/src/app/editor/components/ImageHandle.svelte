@@ -154,12 +154,7 @@
     event.preventDefault();
     event.stopPropagation();
     onSelect();
-    const at = { x: event.clientX, y: event.clientY };
-    if (event.buttons)
-      window.addEventListener('pointerup', () => setTimeout(() => imageMenu?.open(at)), {
-        once: true,
-      });
-    else imageMenu.open(at);
+    imageMenu.openAtPointer(event);
   }}
   onclick={(e) => {
     e.stopPropagation();
@@ -199,19 +194,27 @@
   entries={[
     {
       label: t('imageTools.cutout'),
+      command: 'image-menu.cutout',
       onSelect: () => {
         openImageTools('cutout');
       },
     },
     {
       label: t('imageTools.edit'),
+      command: 'image-menu.edit',
       onSelect: () => {
         openImageTools('edit');
       },
     },
     // a linked tab (docs/spec/image-editor.md, Linked tab)
     ...(linkHost.openLinked
-      ? [{ label: t('imageTools.editInTab'), onSelect: () => void openImageTools('tab') }]
+      ? [
+          {
+            label: t('imageTools.editInTab'),
+            command: 'image-menu.editInTab',
+            onSelect: () => void openImageTools('tab'),
+          },
+        ]
       : []),
   ]}
 />

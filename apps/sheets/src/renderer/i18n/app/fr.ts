@@ -1321,4 +1321,6 @@ export const fr = {
   appEditPictureInTab: 'Modifier l’image dans un nouvel onglet',
   appOpenInNewTab: 'Ouvrir dans un nouvel onglet',
   appPicture: 'Image',
+  appClipboardAccess: 'Veuillez autoriser GladOffice à accéder à votre presse-papiers.',
+  appAdvancedOptions: 'Options avancées',
 } satisfies Record<keyof typeof zh, string>

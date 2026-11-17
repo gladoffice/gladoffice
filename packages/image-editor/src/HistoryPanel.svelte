@@ -50,7 +50,7 @@
     cursor: pointer;
   }
   .pe-history button[aria-current] {
-    background: var(--bg-selected, var(--bg-hover));
+    background: var(--bg-selected);
     font-weight: 600;
   }
   .pe-undone {

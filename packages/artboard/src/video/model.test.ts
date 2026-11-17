@@ -185,10 +185,17 @@ describe('element times', () => {
     expect(design.clicks).toHaveLength(1)
   })
 
+  it('a file keeps a time window shorter than 100 ms', () => {
+    // the editor's own edits keep 100 ms; a file's 70 ms counter step is kept, not dropped
+    expect(validTime({ start: 400, end: 470 })).toBe(true)
+    expect(validTime({ end: 1 })).toBe(true)
+  })
+
   it('element times are checked and fitted to their scene', () => {
     expect(validTime({ start: 0, end: 100 })).toBe(true)
     expect(validTime({ end: 500 })).toBe(true)
-    expect(validTime({ start: 400, end: 450 })).toBe(false)
+    expect(validTime({ start: 400, end: 400 })).toBe(false)
+    expect(validTime({ start: 400, end: 300 })).toBe(false)
     expect(validTime({ start: -1 })).toBe(false)
     expect(validTime({ start: 1, other: 2 })).toBe(false)
     expect(validTime('soon')).toBe(false)
@@ -324,12 +331,11 @@ describe('the video kind', () => {
   it('resize offers a video the video sizes', () => {
     expect(resizePresets('video').map((p) => `${p.width}×${p.height}`)).toEqual([
       '1920×1080',
-      '1080×1920',
       '1080×1080',
       '1080×1350',
       '1440×1080',
       '2560×1080',
     ])
-    expect(resizePresets('design').some((p) => p.category === 'video')).toBe(true)
+    expect(resizePresets('design').some((p) => p.category === 'video')).toBe(false)
   })
 })

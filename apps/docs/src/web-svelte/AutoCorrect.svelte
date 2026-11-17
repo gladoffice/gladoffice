@@ -67,6 +67,8 @@
     <label class="protect-check"
       ><input
         type="radio"
+        data-command="dialog.autocorrect-paste-default"
+        data-value={mode}
         name="{id}-default-paste-mode"
         checked={pasteMode === mode}
         onchange={() => pick(mode)}

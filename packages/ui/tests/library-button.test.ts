@@ -30,6 +30,16 @@ it('the library button shows its icon, short label and tooltip', () => {
     command: 'svg.library',
   })
   expect(button.dataset.command).toBe('svg.library')
+  expect(button.hasAttribute('aria-expanded')).toBe(false)
+  // one that opens a popover says so, and whether it is open
+  const popover = render({
+    label: 'Sound effects',
+    tooltip: 'Sound effects',
+    popup: 'dialog',
+    expanded: true,
+  })
+  expect(popover.getAttribute('aria-haspopup')).toBe('dialog')
+  expect(popover.getAttribute('aria-expanded')).toBe('true')
   expect(button.tagName).toBe('BUTTON')
   expect(button.getAttribute('type')).toBe('button')
   expect(button.getAttribute('aria-label')).toBe('Insert from SVG assets')

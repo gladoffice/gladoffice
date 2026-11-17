@@ -484,10 +484,6 @@
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     color: var(--accent);
   }
-  .music-shortcuts-button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-  }
   @media (pointer: coarse) {
     .music-shortcuts-button {
       min-width: 44px;

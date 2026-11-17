@@ -14,7 +14,6 @@ import '@gladoffice/web/src/site-footer.css'
 import { htmlDir } from '@gladoffice/i18n'
 import { hreflangOf, ogLocale } from '../../lib/seo'
 import { LANGS, type KnowledgeLang } from '../lib/content'
-import { iconSheet } from '../lib/format-icon'
 import { graphHtml, breadcrumbList, type Crumb } from '../lib/jsonld'
 import { headLinks } from '../lib/head'
 import { pathOf } from '../lib/links'
@@ -74,9 +73,8 @@ const topbar = LANGS.reduce(
   bar!,
 )
 const graph = graphHtml([breadcrumbList(crumbs), ...jsonLd])
-// the page first, so the icon sheet holds every icon it refers to (Icons)
+// the icons the body refers to are drawn in the site's icon file after the build (Icons)
 const body = await Astro.slots.render('default')
-const sheet = iconSheet(body)
 ---
 
 <!doctype html>
@@ -126,7 +124,7 @@ const sheet = iconSheet(body)
     {!notFound && <Fragment set:html={graph} />}
   </head>
   <body class={bodyClass} style={bodyStyle}>
-    <Fragment set:html={sheet + logoDefs} />
+    <Fragment set:html={logoDefs} />
     <a class="skip" href="#main">{s.skipToContent}</a>
     <Fragment set:html={topbar} />
     {/* the theme switch shown before the first paint, as on the style site */}

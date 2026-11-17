@@ -3,7 +3,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { uiStore } from '@/app/stores/uiStore';
-  import { pageActions } from '@/app/document/pageActions';
+  import { pageActions, targetPages } from '@/app/document/pageActions';
   import { t, watch } from '@/web-svelte/reactive';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
@@ -23,7 +23,9 @@
   let dropAt = $state<number | null>(null);
   let menuPage = $state<number | null>(null);
   const draggedPages = (index: number) => (selectedPages.includes(index) ? selectedPages : [index]);
-  const menuTargets = () => (menuPage === null ? [] : draggedPages(menuPage));
+  // Empty panel space acts like the ribbon: the selection, else the current page.
+  const menuTargets = () => (menuPage === null ? targetPages() : draggedPages(menuPage));
+  const menuAnchor = () => menuPage ?? viewStore.getState().currentPage;
   const isFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
   /** Insert mode of the Add files dialog at a gap between thumbnails (zero-based). */
   const insertAt = (gap: number) =>
@@ -57,7 +59,7 @@
   oncontextmenu={(event) => {
     event.preventDefault();
     menuPage = null;
-    menu.open({ x: event.clientX, y: event.clientY });
+    menu.openAtPointer(event);
   }}
   ondragleave={(event) => {
     if (!list.contains(event.relatedTarget as Node)) dropAt = null;
@@ -68,6 +70,7 @@
       <button
         type="button"
         aria-label={t('addFiles.insertHere')}
+        data-command="pages-panel.insertHere"
         data-tip={t('addFiles.insertHere')}
         data-testid={`insert-gap-${at}`}
         onclick={() => insertAt(at)}
@@ -85,7 +88,7 @@
         event.preventDefault();
         event.stopPropagation();
         menuPage = i;
-        menu.open({ x: event.clientX, y: event.clientY });
+        menu.openAtPointer(event);
       }}
     >
       <PageThumb
@@ -140,40 +143,49 @@
   entries={[
     {
       label: t('layout.menu.rotateRight'),
+      command: 'pages-menu.rotateRight',
       onSelect: () => void pageActions.rotate(menuTargets(), 1),
     },
     {
       label: t('layout.menu.rotateLeft'),
+      command: 'pages-menu.rotateLeft',
       onSelect: () => void pageActions.rotate(menuTargets(), -1),
     },
     {
       label: t('layout.menu.rotate180'),
+      command: 'pages-menu.rotate180',
       onSelect: () => void pageActions.rotate(menuTargets(), 2),
     },
     'separator',
     {
       label: t('layout.menu.insertBefore'),
-      onSelect: () => void pageActions.insertBlank(menuPage ?? 0),
+      command: 'pages-menu.insertBefore',
+      onSelect: () => void pageActions.insertBlank(menuAnchor()),
     },
     {
       label: t('layout.menu.insertAfter'),
-      onSelect: () => void pageActions.insertBlank((menuPage ?? 0) + 1),
+      command: 'pages-menu.insertAfter',
+      onSelect: () => void pageActions.insertBlank(menuAnchor() + 1),
     },
     {
       label: t('layout.menu.insertFile'),
-      onSelect: () => insertAt((menuPage ?? viewStore.getState().currentPage) + 1),
+      command: 'pages-menu.insertFile',
+      onSelect: () => insertAt(menuAnchor() + 1),
     },
     {
       label: t('layout.menu.duplicate'),
+      command: 'pages-menu.duplicate',
       onSelect: () => void pageActions.duplicate(menuTargets()),
     },
     'separator',
     {
       label: t('layout.menu.extract'),
+      command: 'pages-menu.extract',
       onSelect: () => uiStore.getState().openDialog('extractPages', { pages: menuTargets() }),
     },
     {
       label: t('layout.menu.delete'),
+      command: 'pages-menu.delete',
       disabled: pages.length <= 1,
       onSelect: () => void pageActions.delete(menuTargets()),
     },
@@ -212,12 +224,10 @@
     transition-property: opacity;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
-    outline-style: none;
   }
 
   .insert:focus-visible {
     opacity: 100%;
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   @media (hover: none) {

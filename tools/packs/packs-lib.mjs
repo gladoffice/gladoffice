@@ -13,12 +13,22 @@
  * The tar writer is our own (ustar, sorted entries, zero mtime and owner), so the
  * same files always give the same pack bytes on every platform, and a pack lost
  * before upload can be rebuilt from the files it pins.
+ *
+ * Disk: a machine's clones and worktrees would each hold a full copy of the files
+ * (5 to 24 GB). `fetchPacks` with `share` extracts each pack once into a read-only
+ * store in the machine's cache and hard-links the files into the checkout, copying
+ * only where a link is impossible (another volume, a file system without links).
+ * The linked files are one inode: never edit them in place.
  */
 import { createHash } from 'node:crypto'
 import {
+  chmodSync,
   closeSync,
+  constants,
   copyFileSync,
   existsSync,
+  linkSync,
+  lstatSync,
   mkdirSync,
   openSync,
   readFileSync,
@@ -73,6 +83,8 @@ export function groupOf(rel) {
 
 const BLOCK = 512
 const CHUNK = 8 * 1024 * 1024
+/** The cache folder that holds each pack's files, extracted once (see `fetchPacks`, `share`) */
+const STORE_DIR = 'extracted'
 
 /** The lock file, or an empty one */
 export function readLock(root, repo = 'gladoffice/gladoffice') {
@@ -301,6 +313,103 @@ function extractTar(tarPath, want) {
   return written
 }
 
+/** Where the machine cache keeps the files of pack `name`, extracted once */
+export function storePath(cacheDir, name) {
+  return join(cacheDir, STORE_DIR, name.replace(/\.tar$/, ''))
+}
+
+/** Whether two paths are one file (same device and inode) */
+function sameFile(a, b) {
+  const x = statSync(a, { bigint: true })
+  const y = statSync(b, { bigint: true })
+  return x.dev === y.dev && x.ino === y.ino && x.ino !== 0n
+}
+
+/**
+ * Puts the pinned file `src` at `dest`: a hard link, or a copy where linking fails
+ * (another volume: EXDEV, a file system without links, too many links). An existing
+ * `dest` holding other bytes is refused unless `replace`; with it, the old entry is
+ * replaced by a new one (the rename never writes through a link, so the shared
+ * file stays as pinned). Returns 'link', 'copy' or 'present' (already the same bytes).
+ * With `link: false` it only copies.
+ */
+export function placeFile(src, dest, { replace = false, link = true } = {}) {
+  if (lstatSafe(dest)) {
+    if (sameFile(src, dest)) return 'present'
+    const same = statSync(src).size === statSync(dest).size && sha256File(src) === sha256File(dest)
+    if (!replace) {
+      if (same) return 'present'
+      throw new Error(
+        `${dest} exists with other bytes than the pinned file; not overwritten (fetch --replace takes the pin)`,
+      )
+    }
+  }
+  mkdirSync(dirname(dest), { recursive: true })
+  const tmp = `${dest}.part`
+  rmSync(tmp, { force: true })
+  let how = 'copy'
+  if (link)
+    try {
+      linkSync(src, tmp)
+      how = 'link'
+    } catch {
+      // fall back to a copy
+    }
+  if (how === 'copy') {
+    // the copy is the checkout's own file: writable, unlike the read-only store file
+    copyFileSync(src, tmp, constants.COPYFILE_FICLONE)
+    chmodSync(tmp, 0o644)
+  }
+  renameSync(tmp, dest)
+  return how
+}
+
+function lstatSafe(path) {
+  try {
+    return lstatSync(path)
+  } catch {
+    return null
+  }
+}
+
+/** Whether `store` holds every file `entries` ([rel, [sha256, size]]) names, at its pinned size */
+function storeComplete(store, entries) {
+  return entries.every(([rel, [, size]]) => {
+    const stat = lstatSafe(join(store, rel))
+    return stat?.isFile() && stat.size === size
+  })
+}
+
+/**
+ * Extracts the files `entries` of `tarPath` into `store`, each checked against its
+ * pin, made read-only (the checkouts link to them), and renamed into place as a whole:
+ * a store that exists is complete. A run that loses the race to another one keeps its
+ * store.
+ */
+function buildStore(tarPath, store, entries) {
+  const tmp = `${store}.part-${process.pid}`
+  rmSync(tmp, { recursive: true, force: true })
+  try {
+    const want = new Map(
+      entries.map(([rel, [sha256, size]]) => [rel, { dest: join(tmp, rel), sha256, size }]),
+    )
+    const written = extractTar(tarPath, want)
+    if (written.length !== want.size) {
+      const absent = [...want.keys()].filter((rel) => !written.includes(rel))
+      throw new Error(`${tarPath} lacks ${absent.slice(0, 3).join(', ')}`)
+    }
+    for (const { dest } of want.values()) chmodSync(dest, 0o444)
+    mkdirSync(dirname(store), { recursive: true })
+    try {
+      renameSync(tmp, store)
+    } catch (error) {
+      if (!existsSync(store)) throw error
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+}
+
 /** Splits sorted entries ({ name, size }) into runs of at most `limit` tar bytes */
 export function planPacks(entries, limit = PACK_LIMIT) {
   const packs = []
@@ -468,17 +577,31 @@ async function obtainPack(
  * is set (after pulling a regenerated picture). Packs are read and deleted from
  * `cacheDir`, or with `keep` kept there and reused (the machine's shared cache, or
  * CI's cached folder); with `tidy` too, packs `groups` no longer need are removed
- * from it (a cache only this checkout uses). A pack of an optional group that cannot be
- * obtained is skipped, not an error: it is not published yet. Returns { packs, files }
- * fetched and `unpublished`, the optional packs skipped.
+ * from it (a cache only this checkout uses). With `share` (the machine's cache, not CI's
+ * archived one), each pack is extracted once into `<cacheDir>/extracted/<pack>/`, read-only
+ * and checked against the pins, and the checkout's files are hard links to it (`placeFile`),
+ * so any number of worktrees cost no further disk; a store that exists serves a fetch
+ * without the pack. A pack of an optional group that cannot be obtained is skipped, not an
+ * error: it is not published yet. Returns { packs, files } fetched and `unpublished`, the
+ * optional packs skipped.
  * @param {string} root
  * @param {{ files: Record<string, [string, number, string]>, packs: Record<string, { tag: string, bytes: number, sha256: string }>, repo: string }} lock
- * @param {{ source: string, groups?: string[], cacheDir: string, token?: string, replace?: boolean, keep?: boolean, tidy?: boolean, log?: (line: string) => void }} options
+ * @param {{ source: string, groups?: string[], cacheDir: string, token?: string, replace?: boolean, keep?: boolean, tidy?: boolean, share?: boolean, log?: (line: string) => void }} options
  */
 export async function fetchPacks(
   root,
   lock,
-  { source, groups = GROUPS, cacheDir, token, replace = false, keep = false, tidy = false, log },
+  {
+    source,
+    groups = GROUPS,
+    cacheDir,
+    token,
+    replace = false,
+    keep = false,
+    tidy = false,
+    share = false,
+    log,
+  },
 ) {
   const present = new Set(managedOnDisk(root))
   const current = (rel, sha256, size) => {
@@ -495,7 +618,26 @@ export async function fetchPacks(
   let files = 0
   let packs = 0
   const unpublished = []
+  /** Links (or copies) the wanted files from the pack's store; says how many were copied */
+  const fromStore = (name, store, want) => {
+    let copied = 0
+    for (const [rel, target] of want)
+      if (placeFile(join(store, rel), target.dest, { replace }) === 'copy') copied++
+    log?.(
+      `${name}: ${want.size} file(s), ${want.size - copied} linked` +
+        (copied ? `, ${copied} copied (no hard link possible)` : ''),
+    )
+    files += want.size
+    packs++
+  }
   for (const [name, want] of [...byPack].sort(([a], [b]) => a.localeCompare(b))) {
+    const store = storePath(cacheDir, name)
+    /** every file the lock pins to this pack: the store holds all of them, once */
+    const pinned = () => Object.entries(lock.files).filter(([, pin]) => pin[2] === name)
+    if (share && storeComplete(store, pinned())) {
+      fromStore(name, store, want)
+      continue
+    }
     const dest = join(cacheDir, name)
     const { bytes, sha256 } = lock.packs[name]
     const cached =
@@ -515,6 +657,17 @@ export async function fetchPacks(
         )
         continue
       }
+    if (share) {
+      // a damaged store (a file removed) is built again; the tar stays where it was
+      rmSync(store, { recursive: true, force: true })
+      try {
+        buildStore(path, store, pinned())
+      } finally {
+        if (path === dest && !keep) rmSync(dest, { force: true })
+      }
+      fromStore(name, store, want)
+      continue
+    }
     log?.(`${name}: ${want.size} file(s)`)
     packs++
     if (keep && path !== dest) {
@@ -540,7 +693,11 @@ export async function fetchPacks(
         .map(([, pin]) => pin[2]),
     )
     for (const file of readdirSync(cacheDir))
-      if (!needed.has(file)) rmSync(join(cacheDir, file), { force: true })
+      if (file !== STORE_DIR && !needed.has(file)) rmSync(join(cacheDir, file), { force: true })
+    const stores = join(cacheDir, STORE_DIR)
+    if (existsSync(stores))
+      for (const dir of readdirSync(stores))
+        if (!needed.has(`${dir}.tar`)) rmSync(join(stores, dir), { recursive: true, force: true })
   }
   return { packs, files, unpublished }
 }

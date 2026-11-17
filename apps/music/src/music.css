@@ -140,17 +140,15 @@
 .music-primary:hover {
   background: var(--accent-dark);
 }
-.music-tool:focus-visible,
-.music-primary:focus-visible,
-.music-select:focus-visible,
+/* controls take the shared focus ring (packages/ui/src/tokens.css); the score fills its
+   area, so it draws the same ring inset (docs/spec/shell.md, UI consistency) */
 .music-score:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 .music-scrubber {
   width: 140px;
   height: 24px;
-  accent-color: var(--accent);
   cursor: pointer;
 }
 .music-spinner {
@@ -195,19 +193,7 @@
 .music-edit-score {
   color: var(--accent);
 }
-.gladoffice-music input[type='number'],
-.gladoffice-music input[type='text'],
-.music-select,
-.music-panel select,
-.music-popover select {
-  height: var(--control-height);
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-}
+/* fields, selects and ranges: the shared form controls (the root has gladoffice-form) */
 .music-render-state {
   margin-inline-start: auto;
   color: var(--text-secondary);
@@ -408,6 +394,7 @@
   position: absolute;
   z-index: 2;
   height: auto;
+  min-height: 0;
   min-width: 4ch;
   padding: 1px 2px;
   border: 1px solid var(--music-select-edge);
@@ -619,7 +606,6 @@
 .music-track-mix input[type='range'] {
   min-width: 0;
   height: 24px;
-  accent-color: var(--accent);
 }
 .music-track-more {
   display: inline-flex;
@@ -728,7 +714,6 @@
 .music-field input[type='range'] {
   min-width: 0;
   height: 24px;
-  accent-color: var(--accent);
 }
 .music-check {
   display: flex;
@@ -963,6 +948,7 @@
 .music-zoom-percent {
   width: 48px;
   height: 24px;
+  min-height: 0;
   padding: 0;
   border: none;
   border-radius: var(--radius-sm);
@@ -1055,14 +1041,7 @@
 }
 
 .music-count-in {
-  height: var(--control-height);
   max-width: 9rem;
-  padding: 0 var(--space-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
   font-size: var(--text-sm);
 }
 /* suggested chords: chrome feedback over the paper, never exported */
@@ -1215,7 +1194,6 @@
   .music-track-name,
   .music-track-more,
   .music-menu button,
-  .music-select,
   .music-panel select,
   .music-popover select,
   .music-count-in,

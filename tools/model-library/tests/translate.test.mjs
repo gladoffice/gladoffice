@@ -3,7 +3,16 @@
 // merging finished batches, and the check.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  cpSync,
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
@@ -148,6 +157,43 @@ test('merge writes sorted files and takes a complete language off the pending li
   }
 })
 
+test('merge replaces the hard links of a fetched translations folder and leaves their store as it was', () => {
+  const { root, dir, out } = folders(['de', 'fr'])
+  try {
+    const words = { Armchair: 'x', 'Floor lamp': 'y', seat: 'z' }
+    const finish = (lang) => {
+      exportTo(out, { catalogue, dir })
+      const batch = JSON.parse(readFileSync(join(out, `${lang}.json`), 'utf8'))
+      writeFileSync(
+        join(out, `${lang}.json`),
+        JSON.stringify(fill(batch, (e) => words[e.en] ?? e.en)),
+      )
+      for (const other of TARGETS)
+        if (other !== lang) rmSync(join(out, `${other}.json`), { force: true })
+      return mergeFrom(out, { catalogue, dir })
+    }
+    assert.deepEqual(finish('fr').merged, ['fr'])
+    // what `assets:fetch` makes: read-only hard links to the machine's store
+    const store = join(root, 'store')
+    mkdirSync(store)
+    for (const name of ['fr.json', 'pending.json']) {
+      linkSync(join(dir, name), join(store, name))
+      chmodSync(join(store, name), 0o444)
+    }
+    const stored = {
+      fr: readFileSync(join(store, 'fr.json'), 'utf8'),
+      pending: readFileSync(join(store, 'pending.json'), 'utf8'),
+    }
+    assert.deepEqual(finish('de').merged, ['de'])
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'pending.json'), 'utf8')).pending, [])
+    assert.ok(readFileSync(join(dir, 'de.json'), 'utf8').includes('"names"'))
+    assert.equal(readFileSync(join(store, 'fr.json'), 'utf8'), stored.fr)
+    assert.equal(readFileSync(join(store, 'pending.json'), 'utf8'), stored.pending)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('check fails on a missing translation outside the pending list', () => {
   const full = {
     names: { 'kenney-furniture-armchair': 'Fauteuil', 'kenney-furniture-lamp': 'Lampadaire' },
@@ -271,7 +317,8 @@ test("--svg-library exports, merges and checks the library's names and tags like
     assert.deepEqual(mergeFrom(out, { catalogue, dir }), { merged: ['fr'], problems: [] })
     const text = readFileSync(join(dir, 'fr.json'), 'utf8')
     assert.deepEqual(JSON.parse(text), {
-      license: 'SPDX-License-Identifier: MIT',
+      // the library's own licence, from its index (svg-asset-library.md, 1)
+      license: 'SPDX-License-Identifier: CC0-1.0',
       names: { 'cat-sitting': 'Chat assis', 'teacher-pointing': 'Enseignante' },
       source: {
         'cat-sitting': sourceHash('Sitting cat'),

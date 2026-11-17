@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { CellValueType } from '@univerjs/core'
 import { FontCache } from '@univerjs/engine-render'
 import { SheetInterceptorService } from '@univerjs/sheets'

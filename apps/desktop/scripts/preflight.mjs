@@ -30,7 +30,7 @@ export function readSources(root = defaultRoot) {
     root,
     nativeRoot,
     config,
-    shell: readFileSync(resolve(root, 'apps/web/src/file-kind.ts'), 'utf8'),
+    shell: readFileSync(resolve(root, 'apps/web/src/shell-registry.ts'), 'utf8'),
     cargo: readFileSync(resolve(nativeRoot, 'Cargo.toml'), 'utf8'),
   }
 }
@@ -41,10 +41,10 @@ function check(id, ok, detail) {
 
 export function inspectSources({ config, shell, nativeRoot }) {
   const advertised = config.bundle.fileAssociations.flatMap((association) => association.ext)
-  // Read only the declared arrays, not strings in comments, tests or fallback routes.
+  // Read only the kind registry's arrays, not strings in comments or the open-with choices.
   const editorBlock = shell.slice(
-    shell.indexOf('export const editors:'),
-    shell.indexOf('// Formats that are binary'),
+    shell.indexOf('export const kindRegistry'),
+    shell.indexOf('satisfies Record<EditorKind, KindEntry>'),
   )
   const shellExtensions = [...editorBlock.matchAll(/extensions:\s*\[([^\]]*)\]/g)].flatMap(
     (match) => [...match[1].matchAll(/'([a-z0-9]+)'/g)].map((extension) => extension[1]),

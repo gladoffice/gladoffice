@@ -63,8 +63,8 @@ export default {
   picturesText:
     'GladOfficeの画像は、貢献者がAIの支援を受けて作成し、CC0 1.0 Universalに基づいてパブリックドメインに提供しています。',
   iconsHeading: 'アイコン',
-  iconsText:
-    'Phosphor Iconsは、MITライセンスのサードパーティー製アイコンライブラリです。ライセンス全文は{notices}に記載されています。',
+  iconLibrariesText:
+    'アイコンには、サードパーティー製アイコンライブラリのPhosphor Icons、Octicons、Fluent UI System Icons（MITライセンス）とLucide（ISCライセンス）を使用しています。ライセンス全文は{notices}に記載されています。',
   fontsHeading: 'フォント',
   fontsText:
     'GladOfficeに含まれるすべてのフォントファミリーのライセンスは、SIL Open Font License（OFL）またはApache 2.0です。文書への埋め込みが許可されています。予約フォント名（Reserved Font Names）とローカルでの名称変更は、{notice}および{notices}のフォントライセンスに記載されています。OFLフォントのファイルを単体で販売することはできません。',
@@ -93,6 +93,7 @@ export default {
   builtOnCode: 'CodeMirror、marked、KaTeX、Mermaid（Code & Text）；',
   builtOnMusic: 'VexFlowとtonal（Music）；',
   builtOnLayout: 'Pretext、opentype.js、HarfBuzz、Mediabunny（レイアウト、フォント、動画）；',
+  builtOn3d: 'three.js（3Dモデルとシーン）；',
   builtOnPictures: 'ONNX RuntimeとU²-Net（画像の背景削除）；',
   enginesText: '各ライセンスとクレジットは{notices}に、その他の謝辞は{notice}に記載されています。',
   mtxText:

@@ -8,7 +8,8 @@
  * is kept unless --force. The machine is shared: it waits while the 1-minute load is
  * above `maxLoad`.
  */
-import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
+import { writeFileUnshared } from '../packs/unshared.mjs'
+import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { loadavg } from 'node:os'
@@ -220,7 +221,7 @@ export async function renderThumbs({
         const bytes = Buffer.from(data.slice(data.indexOf(',') + 1), 'base64')
         if (bytes.toString('ascii', 8, 12) !== 'WEBP') throw new Error('the page gave no WebP')
         mkdirSync(dirname(join(FILES, entry.thumb)), { recursive: true })
-        writeFileSync(join(FILES, entry.thumb), bytes)
+        writeFileUnshared(join(FILES, entry.thumb), bytes)
         done++
       } catch (error) {
         console.warn(`  ${entry.id}: ${error.message}`)

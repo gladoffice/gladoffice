@@ -500,8 +500,9 @@ one left).
   numbers, chord symbols at least 24 × 24, track names, the play-order chips' remove
   buttons, sliders and the scrubber 24 px, Mute and Solo 28 × 28, the drum steps 24 px
   high, chord and expression chips, the Sound disclosure and checkbox and radio rows
-  28 px, the playback cursor's handle 24 px wide. Every select in the editor, the
-  Transpose popover's Interval included, has the panel's select style (28 px). On a
+  28 px, the playback cursor's handle 24 px wide. Every select, field and slider in the editor, the
+  Transpose popover's Interval included, is the shared form control (the editor's root
+  has `gladoffice-form`; selects and fields 28 px; shell.md, UI consistency). On a
   coarse pointer (`@media (pointer: coarse)`, one block at the end of `music.css`)
   the toolbar and palette tools, panel tabs, toggles, chips, steps, selects, fields,
   menu rows and the bar-number strip grow to 44 px. Test

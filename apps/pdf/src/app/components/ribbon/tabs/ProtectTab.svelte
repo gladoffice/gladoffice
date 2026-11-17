@@ -49,6 +49,7 @@
     active={tool === id}
     onclick={() => viewStore.getState().setTool(tool === id ? 'hand' : id)}
     {testId}
+    command={`tool.${id}`}
     {hint}
   />
 {/snippet}
@@ -56,6 +57,7 @@
   <RibbonButton
     icon={Lock}
     label={t('ribbon.protect.password')}
+    command="ribbon.protect.password"
     disabled={d || encrypted}
     onclick={() => openDialog('protect')}
     testId="protect-password"
@@ -64,6 +66,7 @@
   <RibbonButton
     icon={LockOpen}
     label={t('ribbon.protect.removeSecurity')}
+    command="ribbon.protect.removeSecurity"
     disabled={d || !encrypted}
     onclick={() => openDialog('removeSecurity')}
     testId="protect-remove-security"
@@ -71,6 +74,7 @@
   <RibbonButton
     icon={Eraser}
     label={t('ribbon.protect.removeMetadata')}
+    command="ribbon.protect.removeMetadata"
     disabled={d}
     onclick={() => void removeMetadata()}
     testId="protect-remove-metadata"
@@ -87,6 +91,7 @@
   <RibbonButton
     icon={BadgeCheck}
     label={t('ribbon.protect.certify')}
+    command="ribbon.protect.certify"
     disabled={d}
     onclick={() =>
       openDialog('sign', { pageIndex: viewStore.getState().currentPage, certify: true })}
@@ -96,6 +101,7 @@
   <RibbonButton
     icon={ShieldCheck}
     label={t('ribbon.protect.validate')}
+    command="ribbon.protect.validate"
     disabled={d}
     onclick={() => viewStore.getState().setLeftPanel('signatures')}
     testId="protect-validate"
@@ -103,12 +109,14 @@
   <RibbonButton
     icon={ShieldCheck}
     label={t('signatures.trustStore')}
+    command="ribbon.signatures.trustStore"
     onclick={() => openDialog('trust')}
     testId="protect-trust"
   />
   <RibbonButton
     icon={KeyRound}
     label={t('ribbon.protect.digitalId')}
+    command="ribbon.protect.digitalId"
     onclick={() => openDialog('createId')}
     testId="protect-create-id"
   />
@@ -131,6 +139,7 @@
   <RibbonButton
     icon={Eraser}
     label={t('ribbon.protect.applyRedactions')}
+    command="ribbon.protect.applyRedactions"
     disabled={d}
     onclick={() => openDialog('applyRedactions')}
     testId="protect-apply-redactions"

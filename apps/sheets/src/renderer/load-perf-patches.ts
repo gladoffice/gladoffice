@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Univer rebuilds every header "unhide" arrow (one shape per hidden run, each
  * disposal scheduling its own MessageChannel task) on every skeleton change.

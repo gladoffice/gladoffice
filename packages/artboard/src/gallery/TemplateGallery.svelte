@@ -2,8 +2,8 @@
 <script lang="ts">
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
-  import { inView } from '@gladoffice/ui/in-view'
-  import { plainClick } from '@gladoffice/ui/plain-click'
+  import GalleryFrame from '@gladoffice/ui/svelte/GalleryFrame.svelte'
+  import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
   import { locale, t } from '../i18n'
   import type { TemplateMeta } from '../types'
   import { rankByLanguage } from '../utils/lang'
@@ -22,7 +22,6 @@
     searchCatalog,
   } from './catalogSearch'
   import TemplateCard from './TemplateCard.svelte'
-  import GallerySidebar from './GallerySidebar.svelte'
   import GalleryFilterRow from './GalleryFilterRow.svelte'
   import GalleryFilterChips from './GalleryFilterChips.svelte'
   import { sizeOptions, withSize } from './sizes'
@@ -67,6 +66,23 @@
     const name = tree.find((entry) => entry.id === id)?.name
     return name ? name() : t(library.categoryLabel?.(id) ?? id)
   }
+  /** the frame's rail and chips: parents with their children, the editor icons */
+  const frameCategories = $derived(
+    tree.map((entry) => ({
+      id: entry.id,
+      label: categoryName(entry.id),
+      icon: entry.icon,
+      children: entry.children?.map((id) => ({ id, label: categoryName(id) })),
+    })),
+  )
+  const frameLabels = $derived({
+    categories: t('Categories'),
+    all: t('All'),
+    search: t('Search by name, tag or style'),
+    clear: t('Clear'),
+    fold: (name: string, folded: boolean) =>
+      t(folded ? 'Show {name} categories' : 'Hide {name} categories', { name }),
+  })
 
   const PAGE = 48
 
@@ -341,13 +357,6 @@
     }
   }
 
-  /** a category link: a plain click chooses it in place, any other is the browser's */
-  function chooseCategory(event: MouseEvent, id: string | undefined) {
-    if (!plainClick(event)) return
-    event.preventDefault()
-    set({ category: id })
-  }
-
   // a new result list starts again with its first page of cards
   let shown = $derived.by(() => {
     void results
@@ -355,59 +364,26 @@
   })
 </script>
 
-{#snippet categoryChip(id: string | undefined, label: string)}
-  <a
-    href={galleryHref({ ...filters, category: id })}
-    onclick={(event) => chooseCategory(event, id)}
-    aria-current={category === id ? 'page' : undefined}
-    class="category-chip"
-    class:current={category === id}
-  >
-    {label}
-  </a>
-{/snippet}
-
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
-  <div class="gallery">
-    <GallerySidebar {tree} {categoryName} {category} {filters} onChoose={chooseCategory} />
-
-    <main class="results">
-      <h1 class="title">
-        {category ? categoryName(category) : t('Template library')}
-      </h1>
-
-      <!-- search + filters -->
-      <div class="search-row">
-        <div class="search">
-          <svg
-            viewBox="0 0 24 24"
-            class="search-icon"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
-          </svg>
-          <input
-            value={query}
-            oninput={(event) => set({ query: event.currentTarget.value })}
-            placeholder={t('Search by name, tag or style')}
-            class="search-input"
-          />
-          {#if query}
-            <button
-              type="button"
-              onclick={() => set({ query: '' })}
-              class="search-clear"
-              title={t('Clear')}
-            >
-              ✕
-            </button>
-          {/if}
-        </div>
-      </div>
-
+  <GalleryFrame
+    categories={frameCategories}
+    {category}
+    onChoose={(id) => set({ category: id })}
+    href={(id) => galleryHref({ ...filters, category: id })}
+    {query}
+    onQuery={(text) => set({ query: text })}
+    heading={category ? categoryName(category) : t('Template library')}
+    labels={frameLabels}
+    status={searching
+      ? t('Searching…')
+      : results.length === 1
+        ? t('1 template')
+        : t('{count} templates', { count: results.length })}
+    statusAttrs={{ 'data-testid': 'template-count' }}
+    searchAttrs={{ 'data-gallery-search': '' }}
+    clearAttrs={{ 'data-command': 'gallery.Clear' }}
+  >
+    {#snippet filterRow()}
       <GalleryFilterRow
         {set}
         {sizeChoices}
@@ -435,7 +411,8 @@
         {uses}
         onUsesOpen={() => (wantUseNames = true)}
       />
-
+    {/snippet}
+    {#snippet filterChips()}
       {#if style || looks.length || uses.length || filters.tag || authors.length}
         <GalleryFilterChips
           {filters}
@@ -449,55 +426,30 @@
           {names}
         />
       {/if}
+    {/snippet}
 
-      <!-- small screens: categories as chips -->
-      <div class="category-chips" data-category-chips>
-        {@render categoryChip(undefined, t('All'))}
-        {#each tree as entry (entry.id)}
-          {@render categoryChip(entry.id, categoryName(entry.id))}
-          {#each entry.children ?? [] as id (id)}
-            {@render categoryChip(id, categoryName(id))}
-          {/each}
-        {/each}
+    {#if failed}
+      <div role="alert" class="load-failed">
+        <p>{t('Could not load template')}</p>
+        <button type="button" class="retry" data-command="gallery.Retry" onclick={() => retry++}
+          >{t('Retry')}</button
+        >
       </div>
-
-      <p class="template-count" data-testid="template-count">
-        {searching
-          ? t('Searching…')
-          : results.length === 1
-            ? t('1 template')
-            : t('{count} templates', { count: results.length })}
-      </p>
-
-      {#if failed}
-        <div role="alert" class="load-failed">
-          <p>{t('Could not load template')}</p>
-          <button type="button" class="retry" onclick={() => retry++}>{t('Search')}</button>
+    {:else if !searching}
+      {#if results.length}
+        <GalleryGrid hasMore={shown < results.length} more={() => (shown += PAGE)}>
+          {#each results.slice(0, shown) as meta (meta.id)}
+            <TemplateCard {meta} {library} {onPreview} badges={view.badges} />
+          {/each}
+        </GalleryGrid>
+      {:else}
+        <div class="no-results">
+          <p class="no-results-title">{t('No templates found')}</p>
+          <p class="no-results-hint">{t('Try a different keyword or category.')}</p>
         </div>
-      {:else if !searching}
-        {#if results.length}
-          <div class="card-grid">
-            {#each results.slice(0, shown) as meta (meta.id)}
-              <TemplateCard {meta} {library} {onPreview} badges={view.badges} />
-            {/each}
-          </div>
-          {#if shown < results.length}
-            <!-- grows the grid as the user scrolls: the DOM never holds thousands of cards -->
-            <div
-              {@attach inView(() => (shown += PAGE), { rootMargin: '800px', repeat: true })}
-              class="more"
-              aria-hidden="true"
-            ></div>
-          {/if}
-        {:else}
-          <div class="no-results">
-            <p class="no-results-title">{t('No templates found')}</p>
-            <p class="no-results-hint">{t('Try a different keyword or category.')}</p>
-          </div>
-        {/if}
       {/if}
-    </main>
-  </div>
+    {/if}
+  </GalleryFrame>
   {#if pickerOpen && Picker && stylePicker}
     <Picker
       service={stylePicker}
@@ -519,120 +471,6 @@
 </div>
 
 <style>
-  .category-chip {
-    flex-shrink: 0;
-    cursor: pointer;
-    border-radius: calc(infinity * 1px);
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    background-color: var(--color-ink-100);
-    color: var(--color-ink-600);
-  }
-
-  .category-chip.current {
-    background-color: var(--color-brand-600);
-    color: var(--color-on-brand);
-  }
-
-  .gallery {
-    display: flex;
-    gap: 2rem;
-  }
-
-  .results {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .title {
-    font-size: 1.5rem;
-    line-height: calc(2 / 1.5);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    color: var(--color-ink-950);
-  }
-
-  .search-row {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .search {
-    display: flex;
-    min-width: 0;
-    flex: 1;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.75rem;
-  }
-
-  .search:focus-within {
-    border-color: var(--color-brand-400);
-  }
-
-  .search-icon {
-    height: 1rem;
-    width: 1rem;
-    flex-shrink: 0;
-    color: var(--color-ink-400);
-  }
-
-  .search-input {
-    width: 100%;
-    min-width: 0;
-    background-color: transparent;
-    padding-block: 0.625rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    outline-style: none;
-  }
-
-  .search-input::placeholder {
-    color: var(--color-ink-400);
-  }
-
-  .search-clear {
-    color: var(--color-ink-400);
-  }
-
-  @media (hover: hover) {
-    .search-clear:hover {
-      color: var(--color-ink-700);
-    }
-  }
-
-  .category-chips {
-    margin-top: 0.75rem;
-    display: flex;
-    gap: 0.375rem;
-    overflow-x: auto;
-    padding-bottom: 0.25rem;
-  }
-
-  @media (width >= 64rem) {
-    .category-chips {
-      display: none;
-    }
-  }
-
-  .template-count {
-    margin-top: 1rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    color: var(--color-ink-400);
-  }
-
   .load-failed {
     margin-top: 1rem;
     font-size: 0.875rem;
@@ -648,30 +486,6 @@
     border-color: var(--color-ink-200);
     padding-inline: 0.75rem;
     padding-block: 0.5rem;
-  }
-
-  .card-grid {
-    margin-top: 0.75rem;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  @media (width >= 40rem) {
-    .card-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @media (width >= 80rem) {
-    .card-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .more {
-    height: 2.5rem;
   }
 
   .no-results {

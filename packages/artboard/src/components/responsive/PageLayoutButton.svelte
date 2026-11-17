@@ -10,6 +10,7 @@
 <button
   type="button"
   data-convert-page
+  data-command="responsive.page-layout.Make page responsive"
   title={t('Lay out this page with auto layout so it adapts to tablet and phone')}
   class={GHOST_BTN}
   onclick={() => {

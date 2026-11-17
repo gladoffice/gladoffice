@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
 # tools/model-library
 
 Developer tools for the model library (`packages/model-library`, docs/spec/scene3d.md,

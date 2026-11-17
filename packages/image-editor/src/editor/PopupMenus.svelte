@@ -15,7 +15,14 @@
 </script>
 
 {#if ed.flyout}
-  <div class="gladoffice-menu pe-popup" role="menu" aria-label={ed.t('moreTools')} {@attach menuAt({ x: ed.flyout.x, y: ed.flyout.y })} bind:this={ed.popup} data-pe-flyout={ed.flyout.group.group.id}>
+  <div
+    class="gladoffice-menu pe-popup"
+    role="menu"
+    aria-label={ed.t('moreTools')}
+    {@attach menuAt({ x: ed.flyout.x, y: ed.flyout.y })}
+    bind:this={ed.popup}
+    data-pe-flyout={ed.flyout.group.group.id}
+  >
     {#each ed.flyout.group.tools as def (def.id)}
       <button
         type="button"
@@ -27,14 +34,23 @@
         }}
         data-pe-flyout-tool={def.id}
         ><span class="gladoffice-menu-label"
-          ><span class="gladoffice-menu-check" aria-hidden="true">{def.id === ed.tool ? '✓' : ''}</span><Icon icon={def.icon} size={16} />{ed.t(def.name)}</span
+          ><span class="gladoffice-menu-check" aria-hidden="true"
+            >{def.id === ed.tool ? '✓' : ''}</span
+          ><Icon icon={def.icon} size={16} />{ed.t(def.name)}</span
         ><kbd>{ed.flyout.group.group.letter}</kbd></button
       >
     {/each}
   </div>
 {/if}
 {#if ed.menu?.id === 'adjustment'}
-  <div class="gladoffice-menu pe-popup" role="menu" aria-label={ed.t('newAdjustmentLayer')} {@attach menuAt({ x: ed.menu.x, y: ed.menu.y })} bind:this={ed.popup} data-pe-menu="adjustment">
+  <div
+    class="gladoffice-menu pe-popup"
+    role="menu"
+    aria-label={ed.t('newAdjustmentLayer')}
+    {@attach menuAt({ x: ed.menu.x, y: ed.menu.y })}
+    bind:this={ed.popup}
+    data-pe-menu="adjustment"
+  >
     {#each ed.adjustments as adjustment (adjustment.id)}
       <button
         type="button"
@@ -43,7 +59,8 @@
           closePopups(ed)
           void newAdjustmentLayer(ed, adjustment.id)
         }}
-        {...{ [`data-pe-adjustment-${adjustment.id}`]: '' }}><span class="gladoffice-menu-label">{ed.t(adjustment.name)}</span></button
+        {...{ [`data-pe-adjustment-${adjustment.id}`]: '' }}
+        ><span class="gladoffice-menu-label">{ed.t(adjustment.name)}</span></button
       >
     {/each}
   </div>

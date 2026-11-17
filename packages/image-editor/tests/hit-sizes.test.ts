@@ -22,7 +22,8 @@ function rule(source: string, selector: string, from = 0): string {
   const open = source.indexOf('{', at)
   return source.slice(open + 1, source.indexOf('}', open))
 }
-const px = (decls: string, prop: string) => Number(new RegExp(`(?:^|[;\\s])${prop}: (\\d+)px`).exec(decls)?.[1])
+const px = (decls: string, prop: string) =>
+  Number(new RegExp(`(?:^|[;\\s])${prop}: (\\d+)px`).exec(decls)?.[1])
 
 describe('hit sizes', () => {
   it('every control of the editor is at least 24 px on a desktop', () => {
@@ -45,8 +46,7 @@ describe('hit sizes', () => {
     expect(px(check, 'min-height')).toBe(28)
     expect(check).toMatch(/cursor: pointer/)
     expect(px(rule(markers, '.pe-markers {'), 'height')).toBe(20)
-    expect(px(rule(library, '.pe-library .pe-library-swatch {'), 'height')).toBe(24)
-    expect(px(rule(library, '.pe-library .pe-library-chip {'), 'height')).toBe(28)
+    expect(px(rule(library, '.pe-library-swatch {'), 'height')).toBe(24)
     expect(px(rule(batch, '\n  select {'), 'height')).toBe(28)
   })
 
@@ -54,7 +54,8 @@ describe('hit sizes', () => {
     const coarse = (source: string) => {
       const at = source.indexOf('@media (pointer: coarse)')
       expect(at).toBeGreaterThan(0)
-      return source.slice(at, source.indexOf('\n  }\n', at))
+      // a selector list wrapped over several lines reads as one
+      return source.slice(at, source.indexOf('\n  }\n', at)).replace(/\s+\)/g, ')')
     }
     for (const [source, selector] of [
       [editor, "button:where(:not(.gladoffice-tool-button)))"],
@@ -65,7 +66,10 @@ describe('hit sizes', () => {
       [headMenus, '.pe-menu-feather > button'],
     ] as const) {
       const block = coarse(source)
-      expect(px(rule(block, selector), 'min-height') || px(rule(block, selector), 'height'), selector).toBe(44)
+      expect(
+        px(rule(block, selector), 'min-height') || px(rule(block, selector), 'height'),
+        selector,
+      ).toBe(44)
     }
   })
 })

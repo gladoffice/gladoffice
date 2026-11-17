@@ -186,7 +186,8 @@ copy".
 **Scanned PDFs.** When none of the first pages (up to five) has text and at least one
 has a picture, a bar above the pages says the PDF looks scanned and offers Recognize
 text (the OCR dialog). Its close button hides it for that document until it is opened
-again.
+again. Where the bar is narrow (a phone with the Pages panel open), Recognize text wraps
+below the message; it never covers the text and the message never breaks a word per line.
 
 **Add files dialog** (`apps/pdf/src/app/add-files/`): one dialog for every way pages
 come in. It takes any number of files of these kinds, mixed: PDF; pictures (PNG, JPEG,
@@ -214,6 +215,12 @@ page's size when inserting, A4 or Letter). Other files are listed as skipped, by
 - A "+" between page thumbnails opens Insert mode at that place; files dropped between
   thumbnails are inserted there at once with the default options. Files dropped on
   Home's PDF card open a new PDF tab made from them (`EditorContext.sources`).
+- A right-click on a page thumbnail (or on the panel's empty part) opens its menu, which
+  stays open after the button is released. Where the browser opens a context menu on
+  the press (Linux), the release would light-dismiss it at once, so the menu opens after
+  the release; every PDF context menu opens through one helper (`ActionMenu`'s
+  `openAtPointer`). Acceptance: `a real right-click on a page thumbnail keeps its menu
+open` (`e2e/web/pdf-layout.spec.ts`).
 - Conversion happens first, behind a busy bar with Cancel and "Converting name (2 of
   5)"; the document changes only once everything converted. A file that fails stops
   the whole action and says which file and why; nothing is added. PDFs use their pages;
@@ -261,6 +268,7 @@ element took.
   - `PDF Save image as shows an error toast when the save fails` (unit)
   - `PDF scanned document offers OCR in a bar that can be closed` (unit)
   - `PDF with text or without pictures shows no scanned bar` (unit)
+  - `the scanned PDF bar wraps Recognize text below its message at phone width` (E2E, e2e/web/ui-consistency.spec.ts)
   - `shell converts an Office file to PDF in a hidden editor` (apps/web unit)
   - `shell drop overlay lets a drop reach a file drop zone` (apps/web unit)
 

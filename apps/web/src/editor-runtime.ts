@@ -478,7 +478,6 @@ window.addEventListener('gladoffice-save-request', (event) => {
   })
 })
 window.addEventListener('gladoffice-open-request', () => send({ type: 'command', command: 'open' }))
-window.addEventListener('gladoffice-home-request', () => send({ type: 'command', command: 'home' }))
 // File › Rename… of the shared File menu: the shell renames the tab (shell.md, Tabs › Names)
 window.addEventListener('gladoffice-rename-request', () =>
   send({ type: 'command', command: 'rename' }),

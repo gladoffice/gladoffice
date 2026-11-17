@@ -84,7 +84,8 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   rules and report every deviation; they never invent or fix notes.
 - **Sources:** CC0 or public domain only: OpenScore, Mutopia entries marked Public
   Domain, or OMR of public-domain scans such as IMSLP. Never CC-BY or CC-BY-SA, not
-  even with credit.
+  even with credit. The approved sources and their conditions are listed in
+  [../assets-sources.md](../assets-sources.md).
 - **Which pieces** (owner decision, 2026-10-24): the composer died at least 70 years
   ago and the work was first published at least 95 years ago, that is in 1930 or
   earlier as of 2026. Both facts, with their evidence, are recorded per piece; the date
@@ -355,7 +356,7 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   voice) and its ornament goes to the sounding note, a turn as a delayed turn and an
   inverted turn as a delayed inverted turn (other ornaments as they are, unless the
   note has one), reported as `placeholder note without a notehead silenced; its
-  ornament moved to the sounding note`. A voice other than 1 that held such a
+ornament moved to the sounding note`. A voice other than 1 that held such a
   placeholder and otherwise only rests the source does not print (`print-object="no"`)
   and gaps is left out of that bar. A notehead-less note with nothing sounding under it
   still plays.
@@ -541,7 +542,7 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   same limit, counted as it reads, and refuses a voice's 4,097th bar as it reads it (a 6
   MB tune of 4 million notes took over 2 GB, 200,000 one-note bars 9 s before the score
   check refused them; security review 2026-11-13; acceptance `music ABC refuses more than
-  200,000 notes before notating them`).
+200,000 notes before notating them`).
 - Export is type 1, PPQ 480: a conductor track with title, the arranger's tempo map
   (including ramp steps and fermatas), meter and key events, then one track per score
   track. Notes, velocities, repeated passages and expanded auto patterns come from
@@ -968,7 +969,7 @@ the bars' natural widths as on screen.
   serves as a heading any more, and a link item of the File menu (Music library…) is
   not underlined (`packages/ui/src/file-menu.css`). Test
   (`apps/music/tests/import-export.test.ts`): `File › Export is a submenu with every
-  format and the accompaniment option`. A Chromium end-to-end test, `music editor exports FLAC, a PDF
+format and the accompaniment option`. A Chromium end-to-end test, `music editor exports FLAC, a PDF
 score and score images`, checks each of the four downloads is non-empty and of its
   type. `exportFormats` exposes musicxml, mid, midi, abc, wav and supported compressed
   formats; `exportAs` captures bytes, and the menu writes through `context.exportFile`.
@@ -988,7 +989,7 @@ score and score images`, checks each of the four downloads is non-empty and of i
   history stay as they were, and no report or error shows. While an import or an export
   runs, another Import… or export starts nothing. Acceptance
   (`apps/music/tests/import-export.test.ts`): `a music import shows its step and Cancel
-  leaves the score and its history unchanged`; (E2E, `e2e/web/music-long-actions.spec.ts`)
+leaves the score and its history unchanged`; (E2E, `e2e/web/music-long-actions.spec.ts`)
   `a music import shows its step and Cancel leaves the score unchanged`.
   Direct MusicXML/MXL/MIDI/ABC opens also convert on mount (an ABC file's first tune). Conversions use a fresh
   file id and the source basename with `.gladmusic`, so saving cannot overwrite
@@ -1003,9 +1004,9 @@ score and score images`, checks each of the four downloads is non-empty and of i
   whose `format` is not `gladmusic` is refused as "it is not a GladOffice music file."
   (`notGladmusic`) rather than with the parser's field names. Tests
   (`apps/music/tests/import-export.test.ts`): `an import failure names every import
-  format and has one full stop`; (`apps/music/tests/names.test.ts`) `a reason's closing
-  full stop is dropped in every script`; (`apps/music/tests/mount.test.ts`) `a file that is not
-  a GladOffice music file says so in plain words`.
+format and has one full stop`; (`apps/music/tests/names.test.ts`) `a reason's closing
+full stop is dropped in every script`; (`apps/music/tests/mount.test.ts`) `a file that is not
+a GladOffice music file says so in plain words`.
 - Shell, Home, PWA and desktop register musicxml, mxl, mid, midi and abc as music.
   MIME mappings include notation formats (`text/vnd.abc` for ABC) and MP3/Ogg.
   MusicXML and ABC are protected from extension-only renaming by the platform's

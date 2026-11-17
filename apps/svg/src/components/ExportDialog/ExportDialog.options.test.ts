@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Export dialog's own options and actions, each checked by what reaches the saved file,
+// the clipboard or the host (docs/spec/svg-editor.md, Export; docs/testing/coverage/svg.json).
+import { fireEvent, render } from '@testing-library/svelte'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createDefaultProject } from '../../model/factories'
+import type { Project } from '../../model/types'
+import { Editor, editorContext } from '../../store/editor.svelte'
+import ExportDialog from './ExportDialog.svelte'
+
+/** The raster step without a canvas: what the dialog asked for. */
+const png = vi.hoisted(() => ({ calls: [] as Record<string, unknown>[] }))
+vi.mock('../../io/png-export', async (actual) => ({
+  ...(await actual<typeof import('../../io/png-export')>()),
+  exportPng: async (_project: Project, options: Record<string, unknown>) => {
+    png.calls.push(options)
+    return new Uint8Array([0x89, 0x50, 0x4e, 0x47])
+  },
+}))
+
+afterEach(() => {
+  png.calls = []
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
+
+function animated(): Project {
+  const project = { ...createDefaultProject(), name: 'Logo', background: '#abcdef' }
+  return {
+    ...project,
+    tracks: [
+      {
+        id: 'fade',
+        nodeId: project.rootIds[0]!,
+        property: 'opacity',
+        keyframes: [
+          { id: 'a', time: 0, value: 1, easing: { kind: 'linear' } },
+          { id: 'b', time: 1000, value: 0, easing: { kind: 'linear' } },
+        ],
+      },
+    ],
+  }
+}
+
+function open(project = animated()) {
+  const exportFile = vi.fn(async (_file: { name: string; bytes: Uint8Array }) => true)
+  const onClose = vi.fn()
+  const editor = new Editor({
+    host: {
+      request: () => undefined,
+      pickFile: async () => null,
+      exportFile,
+      documentName: () => 'Logo',
+    },
+  })
+  const view = render(ExportDialog, {
+    props: { project, currentTime: 0, onClose },
+    context: editorContext(editor),
+  })
+  const tab = (label: string) =>
+    [...view.container.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
+      (button) => button.textContent === label,
+    )!
+  const button = (label: string) =>
+    [...view.container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (element) => element.textContent?.trim() === label,
+    )!
+  const status = () => view.container.querySelector('.export-dialog-status')!.textContent
+  const saved = async () => {
+    await vi.waitFor(() => expect(exportFile).toHaveBeenCalled(), { timeout: 20_000 })
+    const file = exportFile.mock.calls.at(-1)![0]
+    exportFile.mockClear()
+    return { name: file.name, text: new TextDecoder().decode(file.bytes) }
+  }
+  return { ...view, exportFile, onClose, tab, button, status, saved }
+}
+
+describe('Export dialog options', { timeout: 30_000 }, () => {
+  it('Copy to clipboard puts the SVG markup on the clipboard', async () => {
+    const writeText = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    const dialog = open()
+    await fireEvent.click(dialog.tab('Static SVG'))
+    await fireEvent.click(dialog.button('Copy to clipboard'))
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledOnce())
+    const [markup] = writeText.mock.calls[0] as unknown as [string]
+    expect(markup).toMatch(/^<svg[\s>]/)
+    await vi.waitFor(() => expect(dialog.status()).toBe('Copied to clipboard.'))
+    // a refused clipboard says so
+    writeText.mockRejectedValueOnce(new Error('denied'))
+    await fireEvent.click(dialog.button('Copy to clipboard'))
+    await vi.waitFor(() => expect(dialog.status()).toBe('Unable to copy.'))
+  })
+
+  it('a typed file name is the saved name, with the extension added', async () => {
+    const dialog = open()
+    await fireEvent.click(dialog.tab('Static SVG'))
+    const name = dialog.container.querySelector<HTMLInputElement>('.export-filename-field input')!
+    await fireEvent.input(name, { target: { value: 'Poster' } })
+    await fireEvent.click(dialog.button('Download'))
+    expect((await dialog.saved()).name).toBe('Poster.svg')
+  })
+
+  it('Loop animation off writes an animation that plays once', async () => {
+    const dialog = open()
+    await fireEvent.click(dialog.tab('Animated SVG'))
+    await fireEvent.click(dialog.button('Download'))
+    expect((await dialog.saved()).text).toContain('animation-iteration-count:infinite')
+    const loop = dialog.container.querySelector<HTMLInputElement>('.export-loop-option input')!
+    await fireEvent.click(loop)
+    await fireEvent.click(dialog.button('Download'))
+    const once = (await dialog.saved()).text
+    expect(once).toContain('animation-iteration-count:1')
+    expect(once).not.toContain('animation-iteration-count:infinite')
+  })
+
+  it('PNG takes the chosen scale and the project, transparent or a custom background', async () => {
+    const dialog = open()
+    await fireEvent.click(dialog.tab('PNG'))
+    const scale = (label: string) =>
+      [...dialog.container.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find(
+        (radio) => radio.textContent === label,
+      )!
+    await fireEvent.click(scale('2×'))
+    await fireEvent.click(dialog.button('Download'))
+    const first = await dialog.saved()
+    expect(first.name).toBe('Logo.png')
+    expect(png.calls.at(-1)).toMatchObject({ scale: 2, background: '#abcdef' })
+
+    const background = dialog.container.querySelector<HTMLSelectElement>(
+      '.export-video-background select',
+    )!
+    await fireEvent.change(background, { target: { value: 'transparent' } })
+    await fireEvent.click(dialog.button('Download'))
+    await dialog.saved()
+    expect(png.calls.at(-1)).toMatchObject({ background: null })
+
+    await fireEvent.change(background, { target: { value: 'custom' } })
+    const colour = dialog.getByLabelText('Custom background color') as HTMLInputElement
+    await fireEvent.input(colour, { target: { value: '#112233' } })
+    await fireEvent.click(dialog.button('Download'))
+    await dialog.saved()
+    expect(png.calls.at(-1)).toMatchObject({ background: '#112233' })
+  })
+
+  it('Close, Escape and a press on the backdrop close the dialog', async () => {
+    const dialog = open()
+    await fireEvent.click(dialog.getByRole('button', { name: 'Close export dialog' }))
+    expect(dialog.onClose).toHaveBeenCalledTimes(1)
+    await fireEvent.keyDown(window, { key: 'Escape' })
+    expect(dialog.onClose).toHaveBeenCalledTimes(2)
+    const backdrop = dialog.container.querySelector<HTMLElement>('.export-dialog-backdrop')!
+    await fireEvent.mouseDown(backdrop)
+    expect(dialog.onClose).toHaveBeenCalledTimes(3)
+    // a press inside the dialog keeps it
+    await fireEvent.mouseDown(dialog.container.querySelector('.export-dialog')!)
+    expect(dialog.onClose).toHaveBeenCalledTimes(3)
+  })
+})

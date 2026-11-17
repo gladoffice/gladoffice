@@ -80,17 +80,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.code-tools .gladoffice-tool-button:focus-visible,
-.code-toolbar .gladoffice-menubar-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-/* the syntax menu sits at the row's end and opens towards its start */
+/* the syntax menu sits at the row's end; the shared menu bar keeps its menu in the window */
 .code-syntax-bar {
   margin-inline-start: auto;
-}
-.code-syntax-bar .gladoffice-menu.gladoffice-menu {
-  inset-inline: auto 0;
 }
 /* a long menu (every syntax, a long outline) scrolls inside its panel */
 .code-toolbar .gladoffice-menu.gladoffice-menu {

@@ -65,7 +65,7 @@ export function checkDescription(lang: DescriptionLang, text: string, en?: strin
     const fixed = lang === 'zh' ? zhQuotes(cjkSpacing(text)) : jaQuotes(cjkSpacing(text))
     if (fixed !== text) out.push('CJK typography (spacing or quotation marks)')
   }
-  if (lang === 'fr' && /[^  ][:;!?](\s|$)/.test(text.replace(/https?:\S+/g, '')))
+  if (lang === 'fr' && /[^\u00a0\u202f][:;!?](\s|$)/.test(text.replace(/https?:\S+/g, '')))
     out.push('French: no non-breaking space before : ; ! ?')
   return out
 }

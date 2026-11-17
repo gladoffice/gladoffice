@@ -10,6 +10,7 @@ import {
   messageForError,
   readHashRoute,
   SCENE_LIST,
+  SOUND_EFFECTS,
   templateRoute,
   tileKind,
 } from '../file-kind'
@@ -17,7 +18,7 @@ import { t } from '../i18n/runtime.svelte'
 import { hiddenCategory } from '../template-counts'
 import type { NewFormat, NewTarget } from '../new-links'
 import { notify } from './notices.svelte'
-import { ui } from './ui.svelte'
+import { openHomePage, ui } from './ui.svelte'
 import { activate, createTab, openFilesIn, type Tab } from './workspace.svelte'
 
 type Category = (typeof homeCategories)[number]
@@ -56,6 +57,14 @@ export function openSceneList(): void {
  */
 export function openImageLibrary(): void {
   createTab('image', undefined, undefined, true, IMAGE_LIBRARY)
+}
+
+/**
+ * A new Audio tab with its Sound effects list open (docs/spec/audio.md, Sound effects): Home's
+ * Audio card count and its new link.
+ */
+export function openSoundEffects(): void {
+  createTab('audio', undefined, undefined, true, SOUND_EFFECTS)
 }
 
 /**
@@ -131,11 +140,16 @@ async function seed(format: NewFormat, id: Category['id']): Promise<OfficeFile |
  * document.
  */
 export async function openNewLink(target: NewTarget | undefined): Promise<void> {
-  history.replaceState(null, '', `${location.pathname}${location.search}#/home`)
-  // a viewer has no new document: its link asks for a file of its formats (viewers.md)
-  if (target && isViewer(target.category)) {
+  // a viewer has no new document: its link asks for a file of its formats; a browser shows
+  // a picker only right after a click or key, so without one the Other viewers page, whose
+  // button asks (viewers.md, The viewer frame)
+  const viewer = target && isViewer(target.category) ? target.category : undefined
+  const picker = viewer && navigator.userActivation?.isActive !== false
+  const route = viewer && !picker ? 'viewers' : 'home'
+  history.replaceState(null, '', `${location.pathname}${location.search}#/${route}`)
+  if (viewer) {
     activate('home', false)
-    return openFilesIn(target.category)
+    return picker ? openFilesIn(viewer) : openHomePage('viewers')
   }
   const category = target && homeCategories.find((card) => card.id === target.category)
   if (!category) return activate('home', false)
@@ -146,6 +160,10 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
   if (target.library) {
     activate('home', false)
     return openImageLibrary()
+  }
+  if (target.sounds) {
+    activate('home', false)
+    return openSoundEffects()
   }
   if (target.assets) {
     activate('home', false)

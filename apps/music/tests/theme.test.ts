@@ -57,8 +57,17 @@ it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', 
     ['.music-cursor-handle', /width: 24px/],
   ]
   for (const [selector, size] of desktop) expect(rule(selector), selector).toMatch(size)
-  // the Transpose popover's select takes the panel's select style
-  expect(css).toMatch(/\.music-popover select,?\s[^{]*\{\s*height: var\(--control-height\)/)
+  // every select, field and slider (the Transpose popover's included) is the shared form
+  // control: the root opts in and no local rule draws a select of its own
+  const editor = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), '../src/MusicEditor.svelte'),
+    'utf8',
+  )
+  expect(editor).toContain('class="gladoffice-music gladoffice-form"')
+  expect(css).not.toMatch(
+    /(^|\n)[^@{}\n]*(?<![\w-])select(?![\w-])[^{}]*\{[^}]*(border|background):/,
+  )
+  expect(css).not.toMatch(/accent-color/)
   // touch: one block at the end of the file
   const coarse = css.slice(css.lastIndexOf('@media (pointer: coarse)'))
   expect(css.indexOf('@media (pointer: coarse)')).toBe(css.lastIndexOf('@media (pointer: coarse)'))

@@ -1,0 +1,291 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Clarinet Concerto, K.622 — II Adagio",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDeath": "1791-12-05",
+  "firstPublicationYear": 1801,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Clarinet_Concerto_in_A_major,_K.622_(Mozart,_Wolfgang_Amadeus)",
+      "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus",
+    "composer_death_verified": true,
+    "publication_statement": "1801 - Offenbach: J. André, Plate 1595 (parts)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1801,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://musescore.com/score/5486316",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5486316; Clarinet Concerto in A major K.622 - II. Adagio; original archive mxl/1/47/QmbUn1kSCXgwKEBqk8w4AjF6X1yUnNfzzLEedyvE4HAGUN.mxl; source measure ordinals 1-98 of 98"
+  },
+  "credits": [
+    "Wolfgang Amadeus Mozart",
+    "PDMX v9 / MuseScore 5486316; Clarinet Concerto in A major K.622 - II. Adagio; original archive mxl/1/47/QmbUn1kSCXgwKEBqk8w4AjF6X1yUnNfzzLEedyvE4HAGUN.mxl; source measure ordinals 1-98 of 98",
+    "https://musescore.com/score/5486316"
+  ],
+  "sourceRecord": "Clarinet Concerto, K.622 — II Adagio\nComposer: Wolfgang Amadeus Mozart\nComposer dates: 1756-01-27 – 1791-12-05\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1801; documented publication upper bound: None\nPublication statement: 1801 - Offenbach: J. André, Plate 1595 (parts)\nDate recheck: {\"publication_year_or_upper_bound\": 1801, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Clarinet_Concerto_in_A_major,_K.622_(Mozart,_Wolfgang_Amadeus), https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus\n\nSTATUS: needs review — 11 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/mozart-clarinet-concerto-2/mozart-clarinet-concerto-2.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5486316\nEdition: PDMX v9 / MuseScore 5486316; Clarinet Concerto in A major K.622 - II. Adagio; original archive mxl/1/47/QmbUn1kSCXgwKEBqk8w4AjF6X1yUnNfzzLEedyvE4HAGUN.mxl; source measure ordinals 1-98 of 98\nSelection: whole source movement/piece: measure ordinals 1-98 of 98; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/8/5486316.json\", \"mxl\": \"./mxl/1/47/QmbUn1kSCXgwKEBqk8w4AjF6X1yUnNfzzLEedyvE4HAGUN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.74\", \"n_ratings\": \"47\", \"n_views\": \"2302\", \"n_tracks\": \"12\", \"song_length.bars\": \"98\", \"song_length.seconds\": \"292.99999999218664\", \"n_notes\": \"2305\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Flauta\", \"instrument\": \"Flauta\", \"gm\": \"74\"}, {\"id\": \"P2\", \"name\": \"Flauta\", \"instrument\": \"Flauta\", \"gm\": \"74\"}, {\"id\": \"P3\", \"name\": \"Fagot\", \"instrument\": \"Fagot\", \"gm\": \"71\"}, {\"id\": \"P4\", \"name\": \"Fagot\", \"instrument\": \"Fagot\", \"gm\": \"71\"}, {\"id\": \"P5\", \"name\": \"Corno en Re\", \"instrument\": \"Corno en Re\", \"gm\": \"61\"}, {\"id\": \"P6\", \"name\": \"Corno en Re\", \"instrument\": \"Corno en Re\", \"gm\": \"61\"}, {\"id\": \"P7\", \"name\": \"Clarinete en La\", \"instrument\": \"Clarinete en La\", \"gm\": \"72\"}, {\"id\": \"P8\", \"name\": \"Violines\", \"instrument\": \"Violines\", \"gm\": \"49\"}, {\"id\": \"P9\", \"name\": \"Violines\", \"instrument\": \"Violines\", \"gm\": \"49\"}, {\"id\": \"P10\", \"name\": \"Violas\", \"instrument\": \"Violas\", \"gm\": \"49\"}, {\"id\": \"P11\", \"name\": \"Violonchelos\", \"instrument\": \"Violonchelos\", \"gm\": \"49\"}, {\"id\": \"P12\", \"name\": \"Contrabajos\", \"instrument\": \"Contrabajos\", \"gm\": \"49\"}], \"bars\": [98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98], \"staves\": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"pitched_notes\": 2362, \"first\": [{\"number\": \"1\", \"key\": \"2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"72\"], \"words\": [\"Adagio\"]}, {\"number\": \"1\", \"key\": \"2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"72\"], \"words\": []}, {\"number\": \"1\", \"key\": \"2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"72\"], \"words\": []}, {\"number\": \"1\", \"key\": \"2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"72\"], \"words\": []}, {\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"72\"], \"words\": []}, {\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"72\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"F\", \"octave\": \"5\"}, {\"step\": \"A\", \"octave\": \"5\"}], \"durations\": [\"24\", \"36\", \"12\"], \"words\": []}, {\"number\": \"1\", \"key\": \"2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}], \"durations\": [\"12\", \"12\", \"12\", \"12\", \"12\", \"12\"], \"words\": []}, {\"number\": \"1\", \"key\": \"2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"12\", \"12\", \"12\", \"12\", \"12\", \"12\"], \"words\": []}, {\"number\": \"1\", \"key\": \"2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"72\"], \"words\": []}, {\"number\": \"1\", \"key\": \"2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}], \"durations\": [\"72\"], \"words\": []}, {\"number\": \"1\", \"key\": \"2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"72\"], \"words\": []}], \"last\": [{\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"6\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"alter\": \"1\", \"octave\": \"5\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"alter\": \"1\", \"octave\": \"3\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"C\", \"octave\": \"5\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"C\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}], \"durations\": [\"48\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"alter\": \"1\", \"octave\": \"3\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"2\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"98\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 98\nMain importer report: import-report.jsonl; all 11 entries remain unexplained.\nCategory counts: {\"a\": 6, \"b\": 5, \"total\": 11, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 2295 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mozart-clarinet-concerto-2.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"D major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Flauta\", \"preset\": \"flute\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Flauta\", \"preset\": \"flute\", \"pan\": -0.45}, {\"id\": \"track3\", \"name\": \"Fagot\", \"preset\": \"clarinet\", \"pan\": -0.35}, {\"id\": \"track4\", \"name\": \"Fagot\", \"preset\": \"clarinet\", \"pan\": -0.25}, {\"id\": \"track5\", \"name\": \"Corno en Re\", \"preset\": \"frenchHorn\", \"pan\": -0.15}, {\"id\": \"track6\", \"name\": \"Corno en Re\", \"preset\": \"frenchHorn\", \"pan\": -0.05}, {\"id\": \"track7\", \"name\": \"Clarinete en La\", \"preset\": \"clarinet\", \"pan\": 0.05}, {\"id\": \"track8\", \"name\": \"Violines\", \"preset\": \"stringSection\", \"pan\": 0.15}, {\"id\": \"track9\", \"name\": \"Violines\", \"preset\": \"stringSection\", \"pan\": 0.25}, {\"id\": \"track10\", \"name\": \"Violas\", \"preset\": \"stringSection\", \"pan\": 0.35}, {\"id\": \"track11\", \"name\": \"Violonchelos\", \"preset\": \"stringSection\", \"pan\": 0.45}, {\"id\": \"track12\", \"name\": \"Contrabajos\", \"preset\": \"stringSection\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP29515\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Clarinet_Concerto_in_A_major,_K.622_(Mozart,_Wolfgang_Amadeus)\nLocal scan: sources/mozart-clarinet-concerto-2/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#29515 - 5.42MB, 58 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 72211×⇩ - homerdundas PDF scanned by UME homerdundas (2009/3/13) Editor Ernst Rudorff (1840–1916) Publisher. Info. Mozarts Werke, Serie XII, Bd.2, No.20 (pp.207-64)Leipzig: Breitkopf & Härtel, 1881. Plate W.A.M. 622. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['29515']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5486316\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5486316.json\", \"mxl\": \"./mxl/1/47/QmbUn1kSCXgwKEBqk8w4AjF6X1yUnNfzzLEedyvE4HAGUN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6018231\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clarinet Concerto in A major; measures=[359, 359, 359, 359, 359, 359, 359, 359, 359, 359, 359, 359]; parts=Flauta I, Flauta II, Fagott I, Fagott II, Corno en La , Corno en La, Clarinete en La, Violines I, Violines II, Violas, Violonchelos, Contrabajos\nPer-score licence facts: {\"metadata\": \"./metadata/2/6018231.json\", \"mxl\": \"./mxl/2/0/Qmc1rSV9iWeSfQmyuoCxhUTMS5AKVT3xDcQiCzoqMaxJBh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1497861\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[101, 101]; parts=Clarinette en Si♭, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/1497861.json\", \"mxl\": \"./mxl/14/46/QmWuRBYP4TxCxj3oZ7hoS1doaG8QUaVZmUNTDSCcnoyKNY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4063251\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[98]; parts=Flute\nPer-score licence facts: {\"metadata\": \"./metadata/8/4063251.json\", \"mxl\": \"./mxl/9/21/QmRg9CqoSFUuogCtCthbmxYoj5RNzdAopFPC1SMSgr8nzZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5190236\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Concerto in A Major, K.622 for Clarinet and Orchestra; measures=[98]; parts=Clarinette en Si♭\nPer-score licence facts: {\"metadata\": \"./metadata/5/5190236.json\", \"mxl\": \"./mxl/9/0/QmR16gJTuBUY2CRsHYqLGf12cmz2VEAfRLtuoj6mUeq97p.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5946930\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clarinet concerto; measures=[24]; parts=Classical Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/7/5946930.json\", \"mxl\": \"./mxl/4/5/Qme6EwjyP1uqiHWyR4qQEEpC7fZXLSGMS6AXynb58EEp6Q.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5611188\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clarinet Concerto in A major; measures=[811, 811, 811, 811, 811, 811, 811, 811, 811, 811, 811, 811, 811]; parts=B♭ Clarinet, A Clarinet, Flute 1, Flute 2, Bassoon 1, Bassoon 2, Horn in F 1, Horn in F 2, Violin 1, Violin 2, Viola, Violoncello, Contrabass\nPer-score licence facts: {\"metadata\": \"./metadata/6/5611188.json\", \"mxl\": \"./mxl/0/54/QmayXtapBwKQUeLXGnXMVEyjVw9CGq7XtBZJtH8LSGCyrx.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5604138\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Concerto for Clarinet and Orchestra in A; measures=[354, 354, 354, 354, 354, 354, 354, 354, 354]; parts=Flutes, Bassoons, Horns in A, Solo Clarinet in A, Violins I., Violins II., Violas, Violoncellos\nand Basses, Contrabasses\nPer-score licence facts: {\"metadata\": \"./metadata/8/5604138.json\", \"mxl\": \"./mxl/8/17/QmQeWBCgzBcp6AC5zh4kMMqJsAv4MBarbkVLfuq9s1dVYJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5294134\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Clarinet Concerto in A major; measures=[359, 359, 359, 359, 359, 359, 359, 359, 359, 359, 359, 359]; parts=Flauta, Flauta, Fagot, Fagot, Corno en La, Corno en La, Clarinete en La, Violines, Violines, Violas, Violonchelos, Contrabajos\nPer-score licence facts: {\"metadata\": \"./metadata/6/5294134.json\", \"mxl\": \"./mxl/5/10/QmfAnXUsFrLJi8z6AAXHM8C6BYXpytpJJNsGnRXcC8UWTu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3499976\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[99, 99]; parts=Flute, Harp\nPer-score licence facts: {\"metadata\": \"./metadata/0/3499976.json\", \"mxl\": \"./mxl/5/24/QmfHWTXYurN4sEmsFSsRjBT8t6g9PBwEg2aC7XkiuEinkX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1635\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: accompaniment-only: supplied score/MIDI omits the solo clarinet\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Clarinet_Concerto_in_A_major,_K.622_(Mozart,_Wolfgang_Amadeus)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Clarinet_Concerto_in_A_major,_K.622_(Mozart,_Wolfgang_Amadeus)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mozart-clarinet-concerto-2.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track4",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track4",
+        "section": "score",
+        "bar": 12
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track4",
+        "section": "score",
+        "bar": 28
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track3",
+        "section": "score",
+        "bar": 30
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track4",
+        "section": "score",
+        "bar": 30
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 31
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 31
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track3",
+        "section": "score",
+        "bar": 31
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track4",
+        "section": "score",
+        "bar": 31
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track4",
+        "section": "score",
+        "bar": 31
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track4",
+        "section": "score",
+        "bar": 31
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 53
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track7",
+        "section": "score",
+        "bar": 53
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track4",
+        "section": "score",
+        "bar": 82
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track7",
+        "section": "score",
+        "bar": 92
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track7",
+        "section": "score",
+        "bar": 92
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Corno en Re",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinete en La",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      { "kind": "dropped", "part": "Violines", "measure": 46, "what": "up-bow" },
+      { "kind": "dropped", "part": "Violines", "measure": 47, "what": "fingering" },
+      { "kind": "dropped", "part": "Violines", "measure": 50, "what": "fingering" },
+      { "kind": "dropped", "part": "Violines", "measure": 51, "what": "fingering" },
+      { "kind": "dropped", "part": "Violines", "measure": 89, "what": "fingering" },
+      { "kind": "dropped", "part": "Violines", "measure": 91, "what": "fingering" },
+      {
+        "kind": "approximated",
+        "part": "Contrabajos",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corno en Re",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Clarinete en La",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Clarinet Concerto, K.622 — II Adagio · NEEDS REVIEW",
+      "to": "Clarinet Concerto, K. 622, II Adagio"
+    },
+    { "field": "composer", "from": null, "to": "Wolfgang Amadeus Mozart" }
+  ]
+}

@@ -29,6 +29,8 @@ import type {
 } from './panel-models'
 import { resolvePivotSource } from './pivot-source'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { beginUndoBatch } from './undo-batch'
+import { attachVisualUndoToLastStep, topUndoElement } from './univer-sync'
 import {
   applyAiPivotAdd,
   applyGrownPivotOutput,
@@ -150,7 +152,66 @@ function adoptPivotOutput(
 /// Recomputes every pivot table on the sheet from fresh source values and
 /// writes the data area back (journaled like manual edits). The layout is
 /// the file's own — drift fails closed inside the engine.
+/**
+ * Refreshes every pivot on the sheet as one undo step: the grid writes undo natively,
+ * the bookkeeping the save writes (definitions, output bounds, cache refresh) with them.
+ */
 export function refreshPivotTables(ctx: PivotActionContext, sheetId: string): number {
+  return withPivotRefreshUndo(ctx, () => refreshSheetPivots(ctx, sheetId))
+}
+
+/**
+ * Runs pivot refreshes in one undo batch and attaches to it the restore of the pivot
+ * bookkeeping they change (sheets-agent.md, Undo).
+ */
+function withPivotRefreshUndo<T>(ctx: PivotActionContext, refresh: () => T): T {
+  const state = ctx.lazyWorkbookRef.current
+  const runtime = ctx.univerRef.current
+  if (!state || !runtime) return refresh()
+  const snapshot = () => ({
+    cacheRefresh: new Set(state.editJournal.pivotCacheRefresh),
+    refreshUpdates: new Map(state.editJournal.pivotRefreshUpdates),
+    definitions: new Map(state.pivotDefinitions),
+    sheets: state.file.sheets.map((sheet) => ({
+      ranges: sheet.pivotRanges.map((range) => ({ ...range })),
+      outputs: sheet.pivotTables.map((pivot) => pivot.outputRef),
+    })),
+  })
+  const restore = (to: ReturnType<typeof snapshot>) => () => {
+    const journal = state.editJournal
+    journal.pivotCacheRefresh.clear()
+    for (const path of to.cacheRefresh) journal.pivotCacheRefresh.add(path)
+    journal.pivotRefreshUpdates.clear()
+    for (const [path, update] of to.refreshUpdates) journal.pivotRefreshUpdates.set(path, update)
+    state.pivotDefinitions.clear()
+    for (const [path, definition] of to.definitions) state.pivotDefinitions.set(path, definition)
+    state.file.sheets.forEach((sheet, index) => {
+      const saved = to.sheets[index]
+      if (!saved) return
+      sheet.pivotRanges.forEach((range, at) => Object.assign(range, saved.ranges[at]))
+      sheet.pivotTables.forEach((pivot, at) => {
+        pivot.outputRef = saved.outputs[at] ?? pivot.outputRef
+      })
+    })
+    if (ctx.lazyWorkbookRef.current === state) ctx.setPendingEdits(journalSize(journal))
+  }
+  const before = snapshot()
+  const top = topUndoElement(runtime)
+  const batch = beginUndoBatch(runtime, { userAction: true })
+  let result: T
+  try {
+    result = refresh()
+  } catch (error) {
+    batch.settle()
+    restore(before)()
+    throw error
+  }
+  batch.settle()
+  attachVisualUndoToLastStep(runtime, { undo: restore(before), redo: restore(snapshot()) }, top)
+  return result
+}
+
+function refreshSheetPivots(ctx: PivotActionContext, sheetId: string): number {
   const state = ctx.lazyWorkbookRef.current
   const runtime = ctx.univerRef.current
   if (!state || !runtime) throw new Error(t('appOpenXlsxFirst'))
@@ -475,9 +536,10 @@ export function handleRefreshAllPivots(ctx: PivotActionContext): string | null {
   if (pivotSheets.length === 0) return t('appWorkbookNoPivot')
   let count = 0
   try {
-    for (const sheet of pivotSheets) {
-      count += refreshPivotTables(ctx, sheet.id)
-    }
+    // every pivot of the workbook in one undo step
+    withPivotRefreshUndo(ctx, () => {
+      for (const sheet of pivotSheets) count += refreshSheetPivots(ctx, sheet.id)
+    })
   } catch (e) {
     return e instanceof Error ? e.message : t('appRefreshFailed')
   }

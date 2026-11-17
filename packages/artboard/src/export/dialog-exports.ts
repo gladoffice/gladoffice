@@ -6,10 +6,9 @@
  * on use.
  */
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
-import type { ArtboardDocument, DocKind, Page } from '../types'
+import type { ArtboardDocument, ColorScheme, DocKind, Page } from '../types'
 import { pageHeight } from '../utils/pages'
 import { fontsSettled } from '../fonts/loader'
-import { editor } from '../store/editorStore.svelte'
 import { htmlOutputFor } from './formats'
 import { pictureFonts, rasterizePage } from './rasterize'
 import type { VideoPlan } from './video/plan'
@@ -97,7 +96,10 @@ export async function svgExport(
   return { blob, file: zip ? `${name}-svg.zip` : `${name}.svg` }
 }
 
-/** `doc` as HTML: one file, or its folder as a ZIP (by default a website's or app's) */
+/**
+ * `doc` as HTML: one file, or its folder as a ZIP (by default a website's or app's);
+ * `loadScheme` gives the document's colour scheme (the editor's `loadScheme`)
+ */
 export async function htmlExport(
   doc: ArtboardDocument,
   name: string,
@@ -107,13 +109,16 @@ export async function htmlExport(
     exact?: boolean
     uiLang: string
     onMissingFonts?: (families: string[]) => void
+    loadScheme?: () => Promise<ColorScheme | null>
   },
 ): Promise<Written> {
   const output = opts.format ?? htmlOutputFor(kind)
   const { exportHtml } = await import('./html/bundle')
   // a website or app carries both colour schemes (docs/spec/editors.md, Light and dark colours)
   const scheme =
-    kind === 'site' || kind === 'app' ? await editor.loadScheme().catch(() => null) : null
+    (kind === 'site' || kind === 'app') && opts.loadScheme
+      ? await opts.loadScheme().catch(() => null)
+      : null
   const blob = await exportHtml(doc, kind, {
     format: output,
     uiLang: opts.uiLang,

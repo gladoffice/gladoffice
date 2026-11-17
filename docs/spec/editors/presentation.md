@@ -26,12 +26,55 @@ Part of [editors.md](../editors.md).
     groups (flattened into their children), links, entrance animations (typewriter
     becomes a wipe), transitions and speaker notes. Anything it cannot write is
     counted in a notice, never dropped silently.
-- **Resize by kind** (owner decision, 2026-11-09). Design's Resize (the top bar button,
-  File › Resize design, the canvas menu and the command palette) offers every size; in
-  Slides it offers only slide sizes (16:9, 4:3 and a custom size); Website & App have no
-  Resize at all, since the width preview shows other screens and a resize would only scale
-  the page (`resize offers every size in a design, slide sizes in a deck and nothing on a
-website or app`).
+- **Resize by kind** (owner decisions, 2026-11-09 and 2026-11-17). Design's Resize (the top
+  bar button, File › Resize design, the canvas menu and the command palette) offers every
+  design size, never a video size; in Slides it offers only slide sizes (16:9, 4:3 and a
+  custom size); in Video only the video sizes; Website & App have no Resize at all, since
+  the width preview shows other screens and a resize would only scale the page (`resize
+offers design sizes in a design, slide sizes in a deck and nothing on a website or app`,
+  `a design never offers a video size`).
+- **Size presets** (owner decision, 2026-11-17; `data/presets.ts`). One catalogue, each
+  size once, filtered by the document's kind (category `video` only in a video,
+  `presentation` alone in a deck):
+  - **One entry per size.** Two presets never share a size in either orientation; sizes
+    that served several uses are one entry with a use hint under it (A4: "Flyer, document,
+    menu, certificate"). Pixels are what a document stores, so renaming or merging a
+    preset changes no saved file.
+  - **Order in a design:** paper first (A3, A4, A5, A6, US Letter, US Legal, Tabloid),
+    then print (18 × 24 in poster, 5 × 7 in card, business card), social (Instagram, 4:5
+    Instagram post, Facebook, X / Twitter, LinkedIn, YouTube, Pinterest), screen (16:9 and
+    4:3 presentation) and web (web banner, logo, infographic).
+  - **Sizes** are CSS px; paper at 96 px to the inch (A4 794 × 1123, A3 1123 × 1587, A5
+    559 × 794, A6 397 × 559, US Letter 816 × 1056, US Legal 816 × 1344, Tabloid
+    1056 × 1632); slides at PowerPoint's 144 px to the inch (16:9 1920 × 1080, 4:3
+    1440 × 1080); social sizes as the networks publish them (Facebook cover 1640 × 624).
+  - **Names put the size first** ("A4", "18 × 24 in poster", "16:9 presentation"), in
+    every language; a name that holds a size or a ratio takes it as `{size}`, so it turns
+    with the orientation (9:16 in portrait).
+  - **Orientation.** Every size has a portrait and a landscape form; a square one has
+    one. The Resize dialog shows each size once and a Portrait / Landscape switch above
+    the list (the editor's `Segmented`); it starts on the document's own orientation
+    (portrait for a square one), shows every size in that orientation, and flipping it
+    turns the chosen size too. Created copies take the switch's orientation.
+    Acceptance (`data/presets.test.ts`): `no two presets of a kind share a size in either
+orientation`, `a design lists paper sizes first`, `every preset turns to the other
+orientation and a square one stays`, `a named size turns its size or ratio with the
+orientation`; (`components/dialogs/ResizeDialog.test.ts`) `the orientation switch turns
+every size and the chosen one`.
+- **New-document sizes** (owner decision, 2026-11-17). While a new design or video has one
+  page and it is empty, the empty page shows a small size chooser under its hints
+  (`components/canvas/SizeChooser.svelte`, loaded only then): a design offers A4 portrait
+  (chosen in a new design, which opens at 794 × 1123), A4 landscape and Square
+  (1080 × 1080); a video 16:9, 9:16 and 1:1 ([video.md](../video.md), 1). Both end in a
+  **More** button that opens the Resize dialog, with its sizes for that kind. While the
+  chooser shows, the page comes up whole (Fit width & height, not the long-page width fit
+  an A4 page gets in a wide canvas), so the chooser is in view. Website & App and Slides
+  have no chooser. Acceptance (`components/canvas/SizeChooser.test.ts`):
+  `a new design offers A4 portrait, A4 landscape and Square with A4 portrait chosen`,
+  `More opens the Resize dialog`; (`data/presets.test.ts`) `a new design or video offers
+its sizes while its one page is empty`; (`e2e/web/new-sizes.spec.ts`) `a new design opens A4
+portrait and More opens Resize with design sizes`, `a new video's More opens Resize with
+video sizes`.
 - **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
   uses PowerPoint's arrangement inside the artboard editor:
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
@@ -336,7 +379,41 @@ loan, a savings plan, a quick what-if.
   audience window share them (typing in either updates both). The next-slide preview uses
   the same values. While an input has the focus the show's keys (arrows, Space, Page
   keys, B, W, numbers, Home, End, …) do not fire; Escape leaves the input, and the next
-  Escape ends the show as usual. A click or tap on an input never advances the slide. With the pen on, the ink layer covers the slide and takes the press, as for every other element. Escape in real full screen is the browser's own: it ends the full screen and the page never sees the key. While an input has the focus that Escape is still the one that leaves the input: the input loses the focus and the show goes on in the window; the next Escape ends the show. Acceptance: `leaving full screen while an input has the focus keeps the show` (`packages/artboard/src/components/show/calc-live.test.ts`), `typing in Present updates the result` (`e2e/web/interactive-slides.spec.ts`, Firefox and WebKit leave full screen on Escape).
+  Escape ends the show as usual. A click or tap on an input never advances the slide. With the pen on, the ink layer covers the slide and takes the press, as for every other element.
+- **Escape in full screen (Present; owner decision, 2026-11-17):**
+  - Where the browser has the Keyboard Lock API (`navigator.keyboard.lock`, Chromium and
+    Edge, only in full screen), the show locks Escape while it is full screen and unlocks
+    it when it leaves full screen or ends. The page then sees the key: a short press
+    while an input has the focus only leaves the input and the show stays full screen; a
+    short press with no input focused ends the show, as now and as in PowerPoint (on the
+    key's release, so that a held key never ends it). Holding Escape is the browser's own:
+    it leaves full screen and the show goes on in the window.
+  - Where Keyboard Lock is missing (Firefox, Safari, WebKitGTK) or the browser refuses
+    the lock, Escape in real full screen is the browser's own: it ends the full screen and
+    the page never sees the key. While an input has the focus that Escape is still the
+    one that leaves the input: the input loses the focus and the show goes on in the
+    window; the next Escape ends the show. With no input focused, leaving full screen
+    ends the show.
+  - The lock is feature-detected and a refused lock never throws. The presenter view, the
+    audience window and Present for websites and apps keep their own Escape; nothing
+    else changes.
+  - Only a top-level page may lock keys: the slides editor runs in a same-origin frame of
+    the shell and asks through the top window's `navigator.keyboard`.
+  - Acceptance:
+    - `packages/artboard/src/components/show/escape-lock.test.ts`:
+      `Escape in full screen: decisions with and without Keyboard Lock`.
+    - `packages/artboard/src/components/show/calc-live.test.ts`:
+      `leaving full screen while an input has the focus keeps the show`,
+      `with Keyboard Lock a short Escape in an input keeps full screen and the next one ends the show`,
+      `with Keyboard Lock holding Escape leaves full screen and keeps the show`,
+      `the show unlocks Escape when it ends`,
+      `a refused Keyboard Lock keeps the window behaviour`.
+    - `e2e/web/interactive-slides.spec.ts`: `typing in Present updates the result` (Firefox
+      and WebKit leave full screen on Escape);
+      `Present asks for the Escape lock in full screen and releases it when the show ends`
+      (Chromium only). A headless browser may grant the lock without holding the key back
+      and does not leave full screen on a held key, so the held-key path is covered by the
+      unit tests only.
 - **Exports:**
   - PNG, JPG, SVG, PDF and print draw the inputs with their defaults and the results'
     stored text: still pictures of the defaults.

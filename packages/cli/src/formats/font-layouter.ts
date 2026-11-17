@@ -74,7 +74,7 @@ export async function fontLayouter(dir: string): Promise<TextLayouter> {
   const fontOf = (family: string, face: HostedFace, weight: number) => {
     const key = `${family}|${face.file}|${weight}`
     if (!fonts.has(key)) {
-      let loaded: Face | null = null
+      let loaded: Face | null
       try {
         const slug = manifest.families[family]!.slug
         const bytes = readFileSync(join(dir, slug, face.file))

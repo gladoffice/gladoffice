@@ -732,7 +732,7 @@ describe('loading a translation', () => {
     const fetch = vi.fn(async (url: URL) =>
       String(url).includes('/translations/')
         ? new Response(JSON.stringify({ [withTr.id]: { texts: { [key]: '測試' } } }))
-        : new Response(JSON.stringify(raw)),
+        : new Response(JSON.stringify({ [withTr.id]: raw })),
     )
     vi.stubGlobal('fetch', fetch)
     const tw = await loadTemplate(withTr.id, 'zh-TW')
@@ -756,7 +756,7 @@ describe('loading a translation', () => {
     vi.stubGlobal('fetch', async (url: URL) =>
       String(url).includes('/translations/')
         ? new Response('', { status: 404 })
-        : new Response(JSON.stringify(raw)),
+        : new Response(JSON.stringify({ [other.id]: raw })),
     )
     const own = await loadTemplate(other.id, 'zh-TW')
     expect(textElements(own)[0]!.el.text).toBe(textElements(raw)[0]!.el.text)

@@ -68,7 +68,7 @@ const lookup = (lang: Lang, key: StringKey, params?: Params): string => {
   let text: string | undefined
   for (const dictionary of loaded[lang] ?? []) if ((text = dictionary[key]) !== undefined) break
   text ??= english[key] ?? String(key)
-  return format(platformShortcuts(text, lang), params)
+  return format(platformShortcuts(text, lang), params, lang)
 }
 
 // the most recent translation, so a message shown later (the status line) can be
