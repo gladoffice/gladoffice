@@ -447,16 +447,44 @@ test('a drawing that spans less than 80 % of its box on both axes fails', () => 
   assert.ok(!make(1000).errors.some((e) => e.rule === 'padding'))
 })
 
-test('a long prop held in a hand warns', () => {
-  const sword = withMeta(
-    (m) => (m.bones['x-sword'] = { parent: 'hand-r', pivot: [540, 540], tip: [560, 800] }),
+test('a long prop held in a hand warns unless it points down in setup and the walk poses', () => {
+  const lance = withMeta(
+    (m) => (m.bones['x-sword'] = { parent: 'hand-r', pivot: [540, 540], tip: [800, 560] }),
   )
-  const r = checkAsset(sword, PERSON_FILE)
+  const r = checkAsset(lance, PERSON_FILE)
   assert.ok(r.warnings.some((w) => w.rule === 'held-prop' && w.message.includes('x-sword')))
+  const down = withMeta(
+    (m) => (m.bones['x-sword'] = { parent: 'hand-r', pivot: [540, 540], tip: [470, 800] }),
+  )
+  assert.ok(!checkAsset(down, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
   const knife = withMeta(
     (m) => (m.bones['x-knife'] = { parent: 'hand-r', pivot: [540, 540], tip: [545, 600] }),
   )
   assert.ok(!checkAsset(knife, PERSON_FILE).warnings.some((w) => w.rule === 'held-prop'))
+})
+
+test('shaded-game warns on a flat value spread', () => {
+  const flat = [
+    { id: 'primary', color: '#808080', tones: { shade: '#707070' } },
+    { id: 'secondary', color: '#ADB7D6' },
+    { id: 'accent', color: '#E47869' },
+    { id: 'outline', color: '#183E37' },
+  ]
+  const body = `<rect x="20" y="20" width="960" height="960" fill="#808080" data-gladoffice-swatch="primary"/><circle cx="500" cy="500" r="40" fill="#707070" data-gladoffice-swatch="primary.shade"/><circle cx="300" cy="300" r="40" fill="#ADB7D6" data-gladoffice-swatch="secondary"/><circle cx="700" cy="700" r="40" fill="#E47869" data-gladoffice-swatch="accent"/>`
+  const r = checkAsset(
+    asset({
+      id: 'symbols-tile-shaded-game',
+      category: 'symbols',
+      style: 'shaded-game',
+      view: 'icon',
+      size: null,
+      swatches: flat,
+      body,
+    }),
+    'symbols-tile-shaded-game.svg',
+  )
+  assert.ok(r.warnings.some((w) => w.rule === 'value-spread' && w.message.includes('primary')))
+  assert.ok(!r.warnings.some((w) => w.rule === 'shaded-outline'))
 })
 
 test('a character-large or character-small humanoid fills the box instead of 2 mm per unit', () => {
@@ -521,10 +549,10 @@ test('every standard pose lists its contact feet, and a contact foot off the gro
       for (const foot of pose.contact)
         assert.match(foot, /^(foot|paw-front|paw-hind)-[lr]$/, `${rig.id} ${id}`)
     }
-  // Fable's cat ships trot-reach values for its own legs: all four paws on the ground.
+  // The cat master ships values for its own legs in both trot poses: every contact paw down.
   const cat = checkAsset(CAT, CAT_FILE)
   assert.ok(!has(cat.warnings, 'contact', 'trot-reach'))
-  assert.ok(has(cat.warnings, 'contact', 'trot-passing'))
+  assert.ok(!has(cat.warnings, 'contact', 'trot-passing'))
   const standard = withMeta((m) => (m.poses['trot-reach'] = {}), CAT)
   assert.ok(has(checkAsset(standard, CAT_FILE).warnings, 'contact', 'in trot-reach'))
 })
@@ -615,4 +643,45 @@ test('a joint hidden at rest but open at the range extremes warns (rom-sweep)', 
   assert.ok(!has([...r.errors, ...r.warnings], 'joint', 'shin-r'))
   assert.ok(has(r.warnings, 'rom-sweep', 'in sweep, the outline shows'))
   assert.match(posedSvg(PERSON, r.meta, 'sweep', r.shapes), /bone="shin-r" transform="matrix/)
+})
+
+test('landmarks: the long-armed presenter has short legs, not long arms', () => {
+  // GUIDE-v2: the presenters' arms were about right; the crotch and fingertips sat low.
+  const file = 'people-presenter-mono-line.svg'
+  const text = readFileSync(new URL(`./fixtures/long-armed/${file}`, import.meta.url), 'utf8')
+  const r = checkAsset(text, file)
+  const landmarks = r.warnings.find((w) => w.rule === 'landmarks')
+  assert.ok(landmarks, 'landmarks warns')
+  assert.match(landmarks.message, /fingertip/)
+  assert.ok(!r.warnings.some((w) => w.rule === 'arm-frame'), 'the arm itself fits its frame')
+})
+
+test('a straight horizontal arm in a shipped pose warns stiff-arm', () => {
+  const stiff = withMeta((m) => (m.poses['walk-passing'] = { 'upper-arm-r': -79, 'forearm-r': 0 }))
+  const r = checkAsset(stiff, PERSON_FILE)
+  assert.ok(r.warnings.some((w) => w.rule === 'stiff-arm' && w.message.includes('walk-passing')))
+  assert.ok(!checkAsset(PERSON, PERSON_FILE).warnings.some((w) => w.rule === 'stiff-arm'))
+})
+
+test('hands that hang away from the body or shoulders too wide warn in a front view', () => {
+  // The A/B presenter the owner judged long-armed (2026-11-17): splayed hands, wide shoulders.
+  const file = 'people-presenter-mono-line.svg'
+  const text = readFileSync(new URL(`./fixtures/long-armed/${file}`, import.meta.url), 'utf8')
+  const r = checkAsset(text, file)
+  assert.deepEqual(r.errors, [])
+  assert.ok(r.warnings.some((w) => w.rule === 'hand-hang'))
+  assert.ok(r.warnings.some((w) => w.rule === 'shoulder-width'))
+  // The side-view person has no front-view hand or shoulder warning.
+  const person = checkAsset(PERSON, PERSON_FILE)
+  assert.ok(!person.warnings.some((w) => w.rule === 'hand-hang' || w.rule === 'shoulder-width'))
+})
+
+test('shaded-outline warns on a hard contour of dark strokes', () => {
+  // The goblin was redrawn before the owner's no-outline verdict: it has a dark stroke contour.
+  const file = 'people-goblin-scout-shaded-game.svg'
+  const text = readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8')
+  assert.ok(checkAsset(text, file).warnings.some((w) => w.rule === 'shaded-outline'))
+  // Removing every stroke from it removes the warning.
+  const bare = text.replace(/ stroke="#[0-9A-Fa-f]{6}"/g, '')
+  assert.ok(!checkAsset(bare, file).warnings.some((w) => w.rule === 'shaded-outline'))
 })

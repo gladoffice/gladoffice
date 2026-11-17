@@ -5,7 +5,7 @@
   import type { BackgroundImage, ShapeElement } from '../../types'
   import { t } from '../../i18n'
   import { naturalTile, PICTURE_TYPES, readPicture } from '../picture'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import Segmented from '../ui/Segmented.svelte'

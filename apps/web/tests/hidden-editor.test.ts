@@ -233,3 +233,35 @@ it('a save that stops reporting progress times out and an abort rejects at once'
   await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
   expect(document.querySelector('.hidden-editor')).toBeNull()
 })
+
+it('exportAs passes settings to the editor', async () => {
+  const exportAs = vi.fn(
+    async (
+      _format: string,
+      options?: { onProgress?(p: { done?: number; total?: number }): void },
+    ) => {
+      options?.onProgress?.({ done: 3, total: 4 })
+      return out('deck.gif')
+    },
+  )
+  const editor = await openHidden(source('deck.glad'), 'design', {
+    lang: 'en',
+    pageEditor: async () => ({
+      mountEditor: async () =>
+        ({
+          save: async () => out('x'),
+          exportFormats: () => [{ id: 'gif', extensions: ['gif'], mimeType: 'image/gif' }],
+          exportAs,
+          dispose() {},
+        }) satisfies EditorHandle,
+    }),
+  })
+  const progress = vi.fn()
+  expect((await editor.exportAs('gif', progress, { width: 360, fps: 10 })).name).toBe('deck.gif')
+  expect(exportAs).toHaveBeenCalledWith(
+    'gif',
+    expect.objectContaining({ settings: { width: 360, fps: 10 } }),
+  )
+  expect(progress).toHaveBeenCalledWith(3, 4)
+  await editor.dispose()
+})

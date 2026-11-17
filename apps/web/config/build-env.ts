@@ -55,6 +55,9 @@ export const writeModelLibrary = (outDir: string) =>
 // the SVG editor's sample files, copied the same way into the template files' svg/ folder
 // (docs/spec/svg-editor.md, Samples)
 export const svgSamples = resolve(repoRoot, 'apps/svg/samples/files')
+// the SVG asset library (the svg-library pack), copied into the samples' svg/library/
+// (docs/spec/svg-asset-library.md, 14); absent until fetched
+export const svgLibrary = resolve(repoRoot, 'apps/svg/library')
 // The font site, built beside dist (docs/spec/architecture.md, Fonts site); without it a
 // build serves the font files from dist/fonts/, and dev servers read the package's own.
 export const fontSiteDir = resolve(repoRoot, 'dist-font')

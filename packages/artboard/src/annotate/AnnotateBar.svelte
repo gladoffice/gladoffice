@@ -7,7 +7,7 @@
   import { editor } from '../store/editorStore.svelte'
   import { getEditorConfig } from '../components/config'
   import { errorToast, toast } from '../components/overlays.svelte'
-  import Icon from '../components/ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { preview } from '../components/responsive/preview.svelte'
   import { pageHeight } from '../utils/pages'
   import { aabbOf } from '../utils/geometry'

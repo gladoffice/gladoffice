@@ -36,7 +36,7 @@
   import { ALIGN_LABEL, VALIGN_LABEL } from './shared'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import FontPickerPopover from '../pickers/FontPickerPopover.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'

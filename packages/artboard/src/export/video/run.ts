@@ -22,6 +22,7 @@ import { model3dReader } from './model3d'
 import { blurScene, type BlurOptions } from './blur'
 import { drawLook, gradedCanvas, grainTile } from './look'
 import { grainCell, type Film } from '../../video/film'
+import type { VideoQuality } from '@gladoffice/platform/export-settings'
 
 export interface VideoJob {
   plan: VideoPlan
@@ -40,6 +41,8 @@ export interface VideoJob {
    * frame (`grain` false: without its grain)
    */
   film?: { blur?: BlurOptions; look?: Film; grain?: boolean }
+  /** the encoder's quality (the media library's preset); absent: high */
+  quality?: VideoQuality
 }
 
 /** where pages come from: rendered on the page's main thread, kept until released */

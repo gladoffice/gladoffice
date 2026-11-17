@@ -1169,7 +1169,7 @@ function checkElement(errors, el, W, H, path, cat) {
         })
       break
     }
-    case 'shape': {
+    case 'shape':
       if (!cat.SHAPE_IDS.has(el.shapeId)) errors.push(`${where}: unknown shapeId "${el.shapeId}"`)
       checkFill(errors, el.fill, where)
       if (typeof el.strokeWidth !== 'number') errors.push(`${where}: strokeWidth must be number`)
@@ -1182,15 +1182,13 @@ function checkElement(errors, el, W, H, path, cat) {
       if (el.strokeGradient !== undefined)
         checkFill(errors, el.strokeGradient, `${where} stroke gradient`)
       break
-    }
-    case 'line': {
+    case 'line':
       checkColor(errors, el.stroke, where)
       if (typeof el.strokeWidth !== 'number' || el.strokeWidth < 1)
         errors.push(`${where}: strokeWidth must be >= 1`)
       if (!STROKE_STYLES.has(el.strokeStyle)) errors.push(`${where}: bad strokeStyle`)
       if (!CAPS.has(el.startCap) || !CAPS.has(el.endCap)) errors.push(`${where}: bad line cap`)
       break
-    }
     case 'image': {
       if (typeof el.src !== 'string') errors.push(`${where}: src must be a string`)
       // owner decision, 2026-11-10: a template's empty frame renders as a checkerboard
@@ -1310,6 +1308,8 @@ function checkElement(errors, el, W, H, path, cat) {
         errors.push(`${where}: media fit must be cover`)
       break
     }
+    case 'form': // a form control (website-app.md; a deck's number input): checked above
+      break
     // a 3D model carries its GLB and a picture of it (docs/spec/scene3d-embed.md)
     case 'model3d': {
       if (typeof el.src !== 'string' || !/^data:model\/gltf-binary;base64,/.test(el.src))

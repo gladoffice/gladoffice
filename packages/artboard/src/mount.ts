@@ -20,7 +20,9 @@ import { annotate } from './annotate/state.svelte'
 import { parseGladOfficeFile, safeFileName, serializeDoc } from './export/gladoffice-file'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
-import { setLang, t } from './i18n'
+import { locale, setLang, t } from './i18n'
+import { htmlLang } from '@gladoffice/i18n'
+import { exportSettingsFor } from '@gladoffice/platform/export-settings'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, AudioClip, DocKind } from './types'
 import { templateApplied, templateMusic } from './utils/template-sound'
@@ -29,9 +31,11 @@ import { pageHeight } from './utils/pages'
 import { resolveKind } from './export/html/kind'
 import {
   CONVERTED_TYPES,
+  GLADOFFICE_MIME,
   PPTX_MIME,
   exportFormats,
   exportsToSlides,
+  playsAsVideo,
   pptxSaveFormats,
   pptxType,
   type ConvertedFormat,
@@ -47,8 +51,7 @@ export { pickFromLibrary } from './model3d/host'
 import { ensureDocumentFonts, retryDocumentFonts } from './fonts/loader'
 import { loadTextFonts } from './keep/measure'
 
-/** Media type of `.glad` files (a JSON snapshot of the design). */
-export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
+export { GLADOFFICE_MIME }
 const toSlides = (doc: ArtboardDocument) => exportsToSlides(resolveKind(doc))
 
 /** What `fromPptx` returns: the deck, what its import found, and how to save it onto
@@ -636,7 +639,7 @@ export async function mountEditor(
       return true
     },
     // the Export dialog's formats, written nowhere (export/formats.ts)
-    exportFormats: () => exportFormats(resolveKind(editor.documentNow), !!toPptx),
+    exportFormats: () => exportFormats(resolveKind(editor.documentNow), !!toPptx, !!source),
     async exportAs(format, options) {
       const doc = editor.documentNow
       const name = safeFileName(doc.name)
@@ -644,11 +647,19 @@ export async function mountEditor(
       let file = `${name}.${format}`
       // asked by an AI or a batch: no font choice, the fallback fonts and a notice
       // (conversions.md 10.3)
-      const failedFonts = ['pdf', 'png', 'zip', 'handouts'].includes(format)
+      const failedFonts = ['pdf', 'png', 'zip', 'handouts', 'jpeg', 'mp4', 'webm', 'gif'].includes(
+        format,
+      )
         ? await retryDocumentFonts(doc)
         : []
+      // the fonts an SVG or HTML export could not embed (the dialog's notice)
+      let notEmbedded: string[] = []
+      const onMissingFonts = (families: string[]) => (notEmbedded = families)
       // a long deck reports each page, which keeps the workspace control's request alive
       const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
+      // the Export dialog's own code (export/dialog-exports.ts), loaded on use
+      const dialog = () => import('./export/dialog-exports')
+      const settings = options?.settings
       if (format === 'pdf')
         blob = await (await import('./export/pdf')).exportPdf(doc, { onProgress })
       else if (format === 'png') {
@@ -659,25 +670,48 @@ export async function mountEditor(
           format: 'png',
           number: editor.pageIndex + 1,
         })
-      } else if (format === 'zip') {
-        const [{ rasterizePage, pictureFonts }, { zipPictures }] = await Promise.all([
-          import('./export/rasterize'),
-          import('./export/images'),
-        ])
-        const fonts = pictureFonts()
-        const pictures: Blob[] = []
-        for (const [i, page] of doc.pages.entries()) {
-          pictures.push(
-            await rasterizePage(page, doc.width, pageHeight(doc, page), {
-              format: 'png',
-              number: i + 1,
-              fonts,
-            }),
-          )
-          onProgress(i + 1, doc.pages.length)
-        }
-        blob = await zipPictures(name, 'png', pictures)
-        file = `${name}-png.zip`
+      } else if (format === 'zip' || format === 'jpeg') {
+        // every page in one zip: a PNG's at the page's own default, a JPEG's as asked
+        const images = exportSettingsFor('images', settings)
+        ;({ blob, file } = await (
+          await dialog()
+        ).pagesZip(
+          doc,
+          name,
+          format === 'zip'
+            ? { format: 'png' }
+            : { format: 'jpeg', scale: images.scale!, quality: images.quality! / 100 },
+          { after: onProgress },
+        ))
+      } else if (format === 'svg')
+        ({ blob, file } = await (
+          await dialog()
+        ).svgExport(
+          doc,
+          name,
+          doc.pages.map((_, i) => i),
+          { onMissingFonts, zip: true },
+        ))
+      else if (format === 'html')
+        ({ blob, file } = await (
+          await dialog()
+        ).htmlExport(doc, name, resolveKind(doc), {
+          uiLang: htmlLang(locale.current),
+          onMissingFonts,
+        }))
+      else if (format === 'mp4' || format === 'webm' || format === 'gif') {
+        if (!playsAsVideo(resolveKind(doc))) throw new Error(`Unknown export format: ${format}`)
+        ;({ blob, file } = await (
+          await dialog()
+        ).motionExport(
+          doc,
+          name,
+          format,
+          exportSettingsFor(format === 'gif' ? 'gif' : 'video', settings),
+          onProgress,
+        ))
+      } else if (format === 'glad' && source) {
+        blob = new Blob([serializeDoc(doc)], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && resolveKind(doc) === 'deck') {
         blob = await (
           await import('./export/handouts')
@@ -698,12 +732,24 @@ export async function mountEditor(
         bytes: new Uint8Array(await blob.arrayBuffer()),
         mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
-        ...(failedFonts.length
+        ...(failedFonts.length || notEmbedded.length
           ? {
               notices: [
-                t('Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.', {
-                  fonts: failedFonts.join(', '),
-                }),
+                ...(failedFonts.length
+                  ? [
+                      t(
+                        'Some fonts could not be downloaded: {fonts}. Exported with fallback fonts.',
+                        { fonts: failedFonts.join(', ') },
+                      ),
+                    ]
+                  : []),
+                ...(notEmbedded.length
+                  ? [
+                      t('Exported. Not embedded, so other devices may show another font: {fonts}', {
+                        fonts: notEmbedded.join(', '),
+                      }),
+                    ]
+                  : []),
               ],
             }
           : {}),

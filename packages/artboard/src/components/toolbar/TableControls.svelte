@@ -28,7 +28,7 @@
   } from '../../utils/table'
   import { changeCell as changeCellAt, changeTable, pickedCell } from '../canvas/tableCommands'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'

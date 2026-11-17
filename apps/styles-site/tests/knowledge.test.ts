@@ -495,8 +495,15 @@ describe('knowledge site', () => {
     expect(ids).toEqual(['ki-fl-epub', 'ki-fsb-jpeg', 'ki-fs-pdf', 'ki-t-pdf', 'ki-g-check'])
     // the symbol is the inline icon's drawing, its label letters each outlined once
     const [, page, fill] = /<path d="([^"]+)" fill="([^"]+)"/.exec(formatIcon({ ext: 'epub' }))!
-    expect(sheet).toContain(`<path id="ki-s-page-l" d="${page}"/>`)
-    expect(sheet).toContain(`<use href="#ki-s-page-l" fill="${fill}"`)
+    expect(sheet).toContain(`<path id="ki-s-page-l" d="${page}" style=`)
+    expect(sheet).toContain(`<use href="#ki-s-page-l" fill="${fill}"/>`)
+    // what every icon of a cut shares is drawn once: a chip's blank page is two references
+    const chip = /<symbol id="ki-fsb-jpeg".*?<\/symbol>/.exec(sheet)![0]
+    expect(chip).toMatch(
+      /^<symbol [^>]*><use href="#ki-s-page-s" fill="#[0-9a-f]{6}"\/><use href="#ki-s-top-s" fill="#[0-9a-f]{6}"\/><\/symbol>$/,
+    )
+    expect(sheet.split('<g id="ki-s-top-s"').length - 1).toBe(1)
+    expect(sheet).not.toMatch(/\d\.\d{6,}/)
     for (const ch of 'EPUBDF') expect(sheet.split(`<path id="ki-l-${ch}"`).length - 1, ch).toBe(1)
     expect(sheet).toContain('<use href="#ki-l-E"')
     expect(() => iconSheet('<use href="#ki-g-no-such-glyph"/>')).toThrow()
@@ -513,7 +520,7 @@ describe('knowledge site', () => {
       const html = readFileSync(join(out, file), 'utf8')
       const refs = new Set([...html.matchAll(/<use href="#(ki-[^"]+)"/g)].map((m) => m[1]))
       // symbols, and the shapes and letters they share
-      const defined = [...html.matchAll(/<(?:symbol|path) id="(ki-[^"]+)"/g)].map((m) => m[1])
+      const defined = [...html.matchAll(/<(?:symbol|path|g) id="(ki-[^"]+)"/g)].map((m) => m[1])
       expect(new Set(defined).size, file).toBe(defined.length)
       expect(new Set(defined), file).toEqual(refs)
     }
@@ -583,6 +590,10 @@ describe('knowledge site', () => {
     if (!existsSync(out)) return
     const { over } = pageWeights(out)
     expect(over).toEqual([])
+    // the chrome's copies carry no hydration markers; the label outlines no space before a minus
+    const pdf = readFileSync(join(out, 'formats/pdf.html'), 'utf8')
+    expect(pdf).not.toMatch(/<!--(?:\[-?\d*|\]|)-->/)
+    expect(pdf).not.toMatch(/<path id="ki-l-[^"]+" d="[^"]* -/)
     expect(WEIGHT_BUDGET).toEqual({
       typical: 60_000,
       page: 100_000,

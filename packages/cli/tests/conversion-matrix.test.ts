@@ -534,4 +534,17 @@ describe('conversion matrix (gladoffice convert)', () => {
     expect(await refused(fx('matrix.docx'), 'pdf')).toContain('GladOffice app')
     expect(await refused(fx('matrix.docx'), 'odt')).toContain('detail.supported')
   })
+
+  it("an app-only dialog export points to the app's Batch convert", async () => {
+    // conversions.md 10.7: drawn pages and video are app-only
+    for (const [source, to] of [
+      ['matrix.glad', 'mp4'],
+      ['matrix.glad', 'jpg'],
+      ['matrix.pdf', 'jpg'],
+    ] as const) {
+      const r = await run(['convert', fx(source), '--to', to, '--json'], { cwd: dir })
+      expect(r.code).toBe(1)
+      expect(r.json().suggestion).toContain(`#/convert?to=${to}`)
+    }
+  })
 })

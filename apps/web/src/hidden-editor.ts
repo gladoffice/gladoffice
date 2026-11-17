@@ -21,6 +21,7 @@ import {
   type Reply,
   type SaveFormat,
 } from '@gladoffice/platform'
+import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { Lang } from '@gladoffice/i18n'
 import { editorControlFor } from './agent-endpoint'
 import { captureEditor } from './capture-editor'
@@ -64,10 +65,11 @@ export class HiddenEditorError extends Error {
 export interface HiddenEditor {
   /** Save As `format` as an AI would: the editor asks nothing (agent-rpc.md) */
   save(format: string, settings?: EditorSaveOptions['settings']): Promise<EditorCapture>
-  /** the workspace control's export */
+  /** the workspace control's export; `settings` are a dialog export's options (10.7) */
   exportAs(
     format: string,
     onProgress?: (done: number, total?: number) => void,
+    settings?: ExportSettings,
   ): Promise<EditorCapture>
   saveFormats(): SaveFormat[]
   exportFormats(): Promise<SaveFormat[]>
@@ -113,7 +115,11 @@ interface Connection {
     options: EditorSaveOptions,
     progress: () => void,
   ): Promise<{ file: EditorCapture } | { notReady: true }>
-  exportAs(format: string, onProgress: (progress: AgentProgress) => void): Promise<Reply<unknown>>
+  exportAs(
+    format: string,
+    onProgress: (progress: AgentProgress) => void,
+    settings?: ExportSettings,
+  ): Promise<Reply<unknown>>
   exportFormats(): Promise<Reply<unknown>>
   saveFormats(): SaveFormat[]
 }
@@ -206,14 +212,18 @@ export async function openHidden(
         )
         return 'file' in outcome ? outcome.file : undefined
       }),
-    exportAs: (format, onProgress) =>
+    exportAs: (format, onProgress, settings) =>
       waiting(async () => {
         const reply = await guarded(idleMs, (alive) =>
-          live.exportAs(format, (progress) => {
-            alive()
-            if (progress.done !== undefined || progress.total !== undefined)
-              onProgress?.(progress.done ?? 0, progress.total)
-          }),
+          live.exportAs(
+            format,
+            (progress) => {
+              alive()
+              if (progress.done !== undefined || progress.total !== undefined)
+                onProgress?.(progress.done ?? 0, progress.total)
+            },
+            settings,
+          ),
         )
         if (reply.ok) return reply.value as EditorCapture
         // still opening, or another export of its own running: ask again
@@ -274,7 +284,8 @@ function mountIsland(
           ...(saveOptions.settings ? { settings: saveOptions.settings } : {}),
         } satisfies ShellToEditor)
       }),
-    exportAs: (format, onProgress) => rpc.control.exportAs({ format }, { onProgress }),
+    exportAs: (format, onProgress, settings) =>
+      rpc.control.exportAs({ format, ...(settings ? { settings } : {}) }, { onProgress }),
     exportFormats: () => rpc.control.exportFormats({}),
     saveFormats: () => formats,
   }
@@ -432,9 +443,9 @@ function mountPage(
         if (openFailure !== undefined) throw failed(openFailure)
         return { file: await captureEditor(opened, saveOptions, progress) }
       },
-      exportAs: (format, onProgress) => {
+      exportAs: (format, onProgress, settings) => {
         if (openFailure !== undefined) return Promise.reject(failed(openFailure))
-        return control.exportAs({ format }, { onProgress })
+        return control.exportAs({ format, ...(settings ? { settings } : {}) }, { onProgress })
       },
       exportFormats: () => control.exportFormats({}),
       saveFormats: () => opened.saveFormats?.() ?? [],

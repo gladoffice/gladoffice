@@ -8,7 +8,7 @@
   import { locale } from '../../../i18n/locale.svelte'
   import { toast } from '../../overlays.svelte'
   import { pageHeight } from '../../../utils/pages'
-  import Icon from '../../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { AnimateIcon } from '../../ui/animate-icon'
 
   /** Auto-animate this page (scene), or all of them; the Animate panel holds the stack. */

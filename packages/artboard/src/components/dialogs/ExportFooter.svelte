@@ -3,7 +3,7 @@
   import { ClipboardCopy } from 'lucide'
   import { canCopyEditorError } from '@gladoffice/platform/error-report'
   import { t } from '../../i18n'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
 
   /** The Export dialog's footer: the progress, Export and a failure stay in view below the options */
   let {

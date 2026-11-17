@@ -4,7 +4,7 @@
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pagePlacement } from '../../utils/transform'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { isImagePlaceholder, pickAndFillImage } from './placeholders'
   import { isSlot } from '../../media/slot'
 

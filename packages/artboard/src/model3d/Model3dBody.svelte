@@ -2,7 +2,7 @@
 <script lang="ts">
   import { Box } from 'lucide'
   import type { Model3dElement } from '../types'
-  import Icon from '../components/ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { canvasHost } from '../components/canvas/host'
   import { mediaIsStill } from '../media/playing.svelte'
   import { embedPlace } from '../embed/preview.svelte'

@@ -13,7 +13,7 @@
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { toast } from '../overlays.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import AudienceSlide from './AudienceSlide.svelte'
   import InkLayer from '../show/InkLayer.svelte'
@@ -21,6 +21,7 @@
   import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import ShowSlide from '../show/ShowSlide.svelte'
   import { showSession, showSounds, showTimeline, soundWindow, type ShowStep } from '../show/stage'
+  import { CalcLive, calcLiveContext, fieldKey, provideCalcLive } from '../../calc/live.svelte'
 
   /**
    * Presenter view: this window shows the current slide, the next one, the speaker
@@ -38,6 +39,12 @@
   })
   /** the motion level, read when the show starts (docs/spec/motion.md, 1.5 and 9.26) */
   const motion = policyMotionLevel(untrack(() => editor.doc.motion?.policy))
+  /**
+   * the values typed into number inputs: this show's own, from the defaults, the same
+   * object in both windows (docs/spec/editors/presentation.md, Interactive slides)
+   */
+  const live = new CalcLive(() => show.doc)
+  provideCalcLive(live)
   const showNumber = ++showSession.count
   $effect(() => () => {
     ui.customShow = null
@@ -142,6 +149,8 @@
     editor.setPageIndex(show.index)
   }
   const onKey = (e: KeyboardEvent) => {
+    // a key typed into a number input on a slide is the input's
+    if (fieldKey(e)) return
     if ((e.target as HTMLElement).closest?.('button') && (e.key === ' ' || e.key === 'Enter'))
       return
     if (tools.key(e, page.id)) {
@@ -195,6 +204,7 @@
     const app = mount(AudienceSlide, {
       target: win.document.body,
       props: { show, win, onKey, tools, motion, number: showNumber },
+      context: calcLiveContext(live),
     })
     const closed = () => end()
     win.addEventListener('pagehide', closed)
@@ -321,7 +331,8 @@
         {#if next}
           {@const height = pageHeight(show.doc, next)}
           {@const scale = 260 / show.doc.width}
-          <div class="next-frame" style:width="260px" style:height="{height * scale}px">
+          <!-- a picture of the next slide (with the typed values): its inputs take no typing -->
+          <div class="next-frame" inert style:width="260px" style:height="{height * scale}px">
             <div style:transform="scale({scale})" style:transform-origin="top left">
               <PageRenderer page={next} width={show.doc.width} {height} number={nextIndex + 1} />
             </div>

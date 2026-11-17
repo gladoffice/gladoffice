@@ -16,13 +16,15 @@
  *
  * With `--samples` each command works on the SVG editor's samples instead
  * (`apps/svg/samples/`, docs/spec/svg-editor.md, Samples): the same files, rules and checks.
+ * With `--svg-library` (or `--svg-library=<folder>`) it works on the SVG asset library
+ * (`apps/svg/library/`, docs/spec/svg-asset-library.md, Import into the library) the same way.
  *
  * zh-TW is generated from zh (tools/zh-tw.mjs) and never exported, merged or checked here.
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { glossary, NAMES, RULES as UI_RULES, TARGETS } from '../i18n-untranslated.mjs'
 
@@ -85,6 +87,27 @@ export const SAMPLE_RULES = [
   `Keep each text under ${MAX_LENGTH} characters. Keep numbers and brand names as they are.`,
   ...RULES.slice(4, -1),
   'When done, run: node tools/model-library/translate.mjs merge --samples <the folder of this file>',
+]
+
+/** The SVG asset library (docs/spec/svg-asset-library.md, Import into the library) */
+export const SVG_LIBRARY = join(ROOT, 'apps/svg/library')
+
+/** the library's `index.json` in the catalogue's shape (each asset has its category) */
+export const readSvgLibrary = (dir = SVG_LIBRARY) => ({
+  models: JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).assets,
+})
+
+/** The rules for the library: an SVG asset that documents insert in place of a 3D model */
+export const SVG_LIBRARY_RULES = [
+  'Each entry is the name of an SVG asset (a person, an animal, an object, a vehicle, a building, a piece of nature or a symbol) in a library of drawings that documents, slides and videos insert, or a search tag of the library. Set `translation` to the text in this language.',
+  RULES[1]
+    .replace('the library tile', 'the picker tile')
+    .replace("the model's picture", "the asset's picture"),
+  RULES[2]
+    .replace('models that carry the tag', 'assets that carry the tag')
+    .replace('such models', 'such assets'),
+  ...SAMPLE_RULES.slice(3, -1),
+  'When done, run: node tools/model-library/translate.mjs merge --svg-library <the folder of this file>',
 ]
 
 /** `translations/pending.json`'s list */
@@ -308,13 +331,33 @@ export function mergeFrom(from, { catalogue = readCatalogue(), dir = TRANSLATION
   return { merged, problems }
 }
 
+/** What a command works on: `{ what, catalogue, dir, rules }` from its flags */
+function setOf(flags) {
+  const library = flags.find((flag) => /^--svg-library(=|$)/.test(flag))
+  if (library) {
+    const folder = library.includes('=')
+      ? resolve(library.slice(library.indexOf('=') + 1))
+      : SVG_LIBRARY
+    if (!existsSync(join(folder, 'index.json'))) {
+      console.error(`no SVG library at ${folder}: index.json is missing (bun run assets:fetch)`)
+      process.exit(1)
+    }
+    const dir = join(folder, 'translations')
+    return { what: 'SVG library', catalogue: readSvgLibrary(folder), dir, rules: SVG_LIBRARY_RULES }
+  }
+  if (flags.includes('--samples'))
+    return {
+      what: 'SVG sample',
+      catalogue: readSamples(),
+      dir: SAMPLE_TRANSLATIONS,
+      rules: SAMPLE_RULES,
+    }
+  return { what: 'model library', catalogue: readCatalogue(), dir: TRANSLATIONS, rules: RULES }
+}
+
 function main(args) {
-  const samples = args.includes('--samples')
-  const [command, dir] = args.filter((arg) => arg !== '--samples')
-  const set = samples
-    ? { catalogue: readSamples(), dir: SAMPLE_TRANSLATIONS, rules: SAMPLE_RULES }
-    : { catalogue: readCatalogue(), dir: TRANSLATIONS, rules: RULES }
-  const what = samples ? 'SVG sample' : 'model library'
+  const [command, dir] = args.filter((arg) => !arg.startsWith('--'))
+  const set = setOf(args.filter((arg) => arg.startsWith('--')))
   if (command === 'export' && dir) {
     const counts = exportTo(dir, set)
     const list = Object.entries(counts)
@@ -335,10 +378,12 @@ function main(args) {
     const problems = checkProblems(set.catalogue, readTranslations(set.dir), pending)
     for (const problem of problems) console.error(problem)
     if (problems.length) process.exit(1)
-    console.log(`${what} translations: complete except ${pending.join(', ') || 'none'}`)
+    console.log(`${set.what} translations: complete except ${pending.join(', ') || 'none'}`)
     return
   }
-  console.error('usage: translate.mjs [--samples] export <dir> | merge <dir> | check')
+  console.error(
+    'usage: translate.mjs [--samples | --svg-library[=<folder>]] export <dir> | merge <dir> | check',
+  )
   process.exit(2)
 }
 

@@ -181,7 +181,7 @@ it("the workspace control exports the PDF through the Convert tab's own actions"
   await open(ORIGINAL);
   await editFox();
   const ids = handle!.exportFormats!().map((format) => format.id);
-  expect(ids).toEqual(['docx', 'xlsx', 'pptx', 'images', 'png', 'txt']);
+  expect(ids).toEqual(['docx', 'xlsx', 'pptx', 'images', 'jpeg', 'png', 'txt']);
   // the text with the unsaved edit, handed back instead of saved
   const txt = await handle!.exportAs!('txt');
   expect(txt).toMatchObject({ name: 'source.txt', mimeType: 'text/plain' });

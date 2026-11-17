@@ -27,7 +27,7 @@
   import { beatGrid, rulerMarks, type Tempo } from '../../video/beats'
   import { loadPieceTempos, piecesWithoutTempo } from '../../video/piece-tempo'
   import NumberField from '../ui/NumberField.svelte'
-  import Icon from '../ui/Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Splitter from '../panels/Splitter.svelte'
   import { shownSize } from '../panels/paneSize'
   import AudioLanes from './AudioLanes.svelte'

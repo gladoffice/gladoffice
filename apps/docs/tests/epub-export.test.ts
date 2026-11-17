@@ -7,7 +7,7 @@ import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import type { DocsHost } from '../src/web/host'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
-import { exportEpub } from '../src/renderer/file-actions'
+import { exportEpub, exportFile, type FileActionContext } from '../src/renderer/file-actions'
 
 const picture =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
@@ -19,6 +19,57 @@ afterEach(() => {
 })
 
 const text = (value: string) => [{ type: 'text', text: value }]
+
+function story(): Editor {
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [
+        { type: 'docParagraph', content: text('Ein Vorwort, das vor jeder Überschrift steht.') },
+        { type: 'docHeading', attrs: { level: 1 }, content: text('Das Haus am Fluss') },
+        { type: 'docParagraph', content: text('Es war einmal ein kleines Haus am Fluss.') },
+        { type: 'docHeading', attrs: { level: 2 }, content: text('Am Ufer') },
+        { type: 'docParagraph', content: text('Und dann kam der Winter über das Land.') },
+      ],
+    },
+  })
+  editors.push(editor)
+  return editor
+}
+
+it('Docs exports EPUB without its dialog, with a table of contents and the first heading as title', async () => {
+  setModuleLang('en')
+  const editor = story()
+  const host = { exportFile: vi.fn<DocsHost['exportFile']>(async () => true) }
+  const ctx = {
+    editor,
+    doc: {
+      parsed: await parseDocx(await buildBlankDocx()),
+      filePath: null,
+      fileName: 'Geschichte.docx',
+      hash: '',
+    },
+    host,
+    setStatus: vi.fn(),
+  } as unknown as FileActionContext
+  // the workspace control's export: handed back, not written, no dialog
+  const file = (await exportFile(ctx, 'epub'))!
+  expect(host.exportFile).not.toHaveBeenCalled()
+  expect(file).toMatchObject({ name: 'Geschichte.epub', mimeType: 'application/epub+zip' })
+  let zip = unzipSync(file.bytes)
+  expect(strFromU8(zip['OEBPS/content.opf']!)).toContain('<dc:title>Das Haus am Fluss</dc:title>')
+  // the table of contents is on by default: Heading 1 and 2
+  let nav = strFromU8(zip['OEBPS/nav.xhtml']!)
+  expect(nav).toContain('Am Ufer')
+  // off: the navigation lists the chapters only
+  const plain = (await exportFile(ctx, 'epub', undefined, { toc: false }))!
+  zip = unzipSync(plain.bytes)
+  nav = strFromU8(zip['OEBPS/nav.xhtml']!)
+  expect(nav).not.toContain('Am Ufer')
+  expect(nav).toContain('Das Haus am Fluss')
+})
 
 it('a document with headings saves as an EPUB with a table of contents', async () => {
   setModuleLang('en')

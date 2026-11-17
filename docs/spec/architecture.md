@@ -389,6 +389,14 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
   `rows of plain values never reach the XML parser`,
   `rows a rule changes are fixed among plain rows, which keep their bytes and order`,
   `a cell whose children are out of order is not taken for a plain row`.
+  An XML part of 1 MiB or more is inflated by the platform's own zlib
+  (`DecompressionStream`, `RepairOptions.inflate`), smaller parts by fflate as before:
+  in Chromium the 190 MiB worksheet inflates in 0.75-0.9 s against fflate's 3.2-9.6 s
+  on the shared machine at load 40 (2026-11-17). A part it cannot read is read by
+  fflate. The CLI keeps fflate (`inflate: null`): Node's `DecompressionStream` is no
+  faster there. Acceptance (`large-sheet.test.ts`): `a large XML part is inflated by
+  the browser inflater, small parts by fflate`, `a part the browser inflater cannot
+  read is read by fflate`.
 - **Rules:**
   - drawings: a Word drawing without `wp:docPr`, a picture without `pic:nvPicPr`
     (`pic:cNvPr` with its drawing's id and name, `pic:cNvPicPr`) or `pic:spPr`
@@ -1408,6 +1416,9 @@ the picture site`, `a picture's name gives its picture site`).
     copy, `--group <g>` fetches only the named groups), `assets:status` lists its missing
     files apart, and the build warns instead of refusing. `models` is optional until the
     owner uploads its pack.
+  - The SVG asset library (`apps/svg/library/`, written by `tools/svg-assets/import.mjs`;
+    svg-asset-library.md, 14) is a fourth packed folder, group `svg-library`, served in the
+    template files' `svg/library/`. It is optional until its first pack is published.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
     sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark),
