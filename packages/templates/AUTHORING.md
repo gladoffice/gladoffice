@@ -227,6 +227,13 @@ stretches with the box; it may be open, for curves: give it `"fill":"transparent
 `shadow`, `flipH`, `flipV`. Recipes: Lines, edges and depth below.
 Shapes stretch to their box (non-uniform OK — wide pills, tall ovals).
 
+**Rounded corners come from the outline, never from `radius`.** `radius` is a picture's
+field; the validator rejects it on a shape (or any element but a picture or a form
+control). For a rounded rectangle use `"shapeId": "rounded-rect"`: its corners are circular,
+12 % of the shorter side. For another size add
+`"adjust": { "adj": <radius ÷ min(width, height) × 100000> }` (a 400×200 card with 24 px
+corners: `"adj": 12000`; at most 50000, a pill).
+
 **Valid shapeId values (ONLY these):**
 rect, rounded-rect, pill, circle, triangle, right-triangle, diamond, pentagon, hexagon, octagon,
 parallelogram, trapezoid, semicircle, quarter-circle, ring, squircle, cross, pie, crescent,
@@ -353,7 +360,7 @@ transparent picture placed directly on the page (TASTE.md §14; IMAGES.md, Cut-o
 or ellipse shape behind it. Shapes:
 
 - a circle or an ellipse: `"radius": "circle"` (a non-square box gives an ellipse);
-- soft corners: `"radius": <px>`;
+- soft corners: `"radius": <px>` (pictures only: a shape is rounded with `rounded-rect`);
 - any other outline: `"mask": "<shape id>"`, a shape id from the shape library
   (`packages/artboard/src/data/shapes.ts`, the ids `shapeId` takes). The validator rejects
   `mask` on anything but a picture, and ids it does not know.

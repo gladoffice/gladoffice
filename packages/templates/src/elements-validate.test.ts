@@ -206,6 +206,26 @@ describe('validator: pictures cut to a shape', () => {
       /mask is for pictures only/,
     )
   })
+
+  it('the validator rejects radius on a shape and points to rounded-rect', () => {
+    const shape = {
+      id: 's',
+      type: 'shape',
+      ...box,
+      shapeId: 'rect',
+      fill: '#000000',
+      strokeWidth: 0,
+    }
+    for (const radius of [0, 24, 'circle'])
+      expect(errorsOf(doc([{ ...shape, radius }])).join(), String(radius)).toMatch(
+        /radius is for pictures.*shapeId "rounded-rect"/,
+      )
+    expect(errorsOf(doc([{ ...text('Inter'), radius: 8 }])).join()).toMatch(
+      /radius is for pictures/,
+    )
+    expect(errorsOf(doc([picture({ radius: 24 })]))).toEqual([])
+    expect(errorsOf(doc([picture({ radius: 'circle' })]))).toEqual([])
+  })
 })
 
 describe('validator: fonts that are not GladOffice fonts', () => {
