@@ -575,17 +575,22 @@ by `scripts/make-icon-data.mjs` from `node_modules/lucide` and the Barlow Semi C
 of the font site; Lucide ISC, Barlow OFL, both recorded in `ASSET-MODIFICATIONS.md`). One
 folded page per format in its category's colour, shaded per format inside the category; under
 48 px the small cut. App tiles are the app's kind tiles; viewer tiles have the soft colours
-of the samples' table (`APPS`). No icon files are written, so the file count stays one HTML
-file per page.
+of the samples' table (`APPS`). No file is written per icon or per page.
 
-Each distinct icon is drawn once per page: the page refers to it with
-`<svg …><use href="#ki-…"/></svg>`, and a hidden `<svg>` sheet of `<symbol>`s at the top of
-`<body>` holds the drawing. The symbol id encodes the icon's inputs (`ki-fl-epub` a format
-icon of 48 px and up, `ki-fs-epub` the small cut, `ki-fsb-epub` the blank small page of a
-chip, `ki-t-pdf` an app tile, `ki-g-check` a glyph), so ids are unique per page by
-construction; the layout renders the page's body, collects the ids it refers to and writes
-their symbols (`iconSheet`). What every format icon of a cut shares is drawn once in the
-sheet's `<defs>` (Build and hosting, Page weight): the page outline with its edge paint
+Each distinct icon is drawn once for the whole site, in one icon file (owner decision,
+2026-11-17): `/_knowledge/icons.<hash>.svg`, a sheet of `<symbol>`s, content-hashed and cached
+as immutable like the other `_knowledge/*` files. A page refers to an icon with
+`<svg … width height><use href="/_knowledge/icons.<hash>.svg#ki-…"/></svg>`. The symbol id
+encodes the icon's inputs (`ki-fl-epub` a format icon of 48 px and up, `ki-fs-epub` the small
+cut, `ki-fsb-epub` the blank small page of a chip, `ki-t-pdf` an app tile, `ki-g-check` a
+glyph), so ids are unique by construction. The pages render with `<use href="#ki-…">`; the
+build then collects the ids every page refers to, writes their symbols into the file
+(`iconSheet`, which fails the build on an id no icon has) and points each reference at the
+file. Every reference's `<svg>` carries its width and height, so the page lays out the same
+before the file arrives (no layout shift); without the file (it failed or is blocked) the
+icons are empty boxes of their size, and the page reads and works the same, since an icon
+that means something has its name in `aria-label` and every icon sits beside its text. What
+every format icon of a cut shares is drawn once in the file's `<defs>` (Build and hosting, Page weight): the page outline with its edge paint
 (`ki-s-page-<cut>`), the label band (`ki-s-band-<cut>`), and the flap with its shadow and
 the page's inner hairline as one group (`ki-s-top-<cut>`, the flap's colour from the
 reference); a format's symbol holds only its colours and label, so a chip's blank page is two
@@ -652,7 +657,9 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   questions. Index pages and the hub:
   `CollectionPage` with an `ItemList`.
 - **Sitemaps.** `sitemap-knowledge-<lang>.xml` at the site root for each language that has at
-  least one translated page (English always), each URL with its `hreflang` alternates;
+  least one translated page (English always), each URL a plain `<loc>`. The alternates are in
+  each page's `<head>` (`hreflang`, Languages), which search engines read, so the sitemaps do
+  not repeat them (owner decision, 2026-11-17: they were 21 × 658 KB);
   `/sitemap.xml` lists them beside the app's and the styles site's.
 - The hub and the index pages are indexed.
 
@@ -682,7 +689,7 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   `the Knowledge 404 page links to the hub and the app and is not indexed`
   (`apps/styles-site/tests/knowledge.test.ts`, on the built site when it is there),
   `a 404 page is no misrouted file` (`tools/tests/wrangler-config.test.mjs`).
-- **File count.** One HTML file per page and language, one stylesheet, no per-page assets:
+- **File count.** One HTML file per page and language, one stylesheet, one icon file, no per-page assets:
   pages × 21 + a few. With about 230 pages that is about 4,900 files; the build prints the
   count and a test refuses more than 9,000.
 - **Page weight.** Landing pages stay light: the typical (median) English format and
@@ -708,7 +715,10 @@ budget` checks the built site when it is there. The 100 KB line holds for the En
   languages took the site to 415.7 MB and the English PDF page to 101 KB; the icon sheet now
   draws what every format icon of a cut shares once (Icons), the label outlines lose the
   space before a minus sign, and the chrome's copies drop the main site's hydration markers
-  (`<!--[-->`, `<!---->`: the Knowledge pages never hydrate the chrome). The chrome itself is
+  (`<!--[-->`, `<!---->`: the Knowledge pages never hydrate the chrome). That took it to 394
+  MB; then (owner decision, 2026-11-17) the icon sheet that every page carried inline (68 MB
+  over the site) became the one cached icon file (Icons), and the sitemaps lost their
+  per-language alternate links (13 MB; Search engines). The chrome itself is
   shared with the style site and changes there. Test: `the logo wordmark is drawn once and
 the page script is one cached file`.
 - **Headers.** Its own Worker serves only the Knowledge pages, so `_headers` has one
@@ -790,7 +800,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `titles and descriptions are unique across the site`
 - `the built site stays under the file budget`
 - `a knowledge page stays under its weight budget`
-- `each icon is drawn once per page and every reference has its symbol`
+- `each icon is drawn once in the site's icon file and every reference has its symbol`
 - `the top bar and the site footer have a Knowledge link after Styles`
 - `the Knowledge link has a menu of Apps, File formats and Conversions on Knowledge pages only`
   (`knowledge-chrome.test.ts`)

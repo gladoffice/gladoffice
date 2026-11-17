@@ -350,8 +350,8 @@ const GLYPH_PAINT =
 
 // --- the icon sheet (docs/spec/knowledge-site.md, Icons) -----------------------------------
 // A page refers to each icon with `<use href="#ki-…">`; the id encodes the icon's inputs, so
-// the layout can draw every referred icon once as a `<symbol>` (iconSheet) and ids are unique
-// per page by construction. `ki-f<l|s>[b]-<ext>`: a format icon, large or small cut, `b`
+// the build can draw every referred icon once as a `<symbol>` in the site's one icon file
+// (iconSheet, scripts/knowledge-icons.ts) and point the references at it (pointIcons). `ki-f<l|s>[b]-<ext>`: a format icon, large or small cut, `b`
 // blank (no label); `ki-t-<kind>` an app tile; `ki-g-<name>` a glyph.
 
 /** a format icon's symbol id, or undefined when its inputs do not fit one (a custom label or category) */
@@ -390,11 +390,11 @@ function symbolOf(id: string): string | undefined {
 }
 
 /** the ids an HTML text refers to with `<use href="#ki-…">`, in first-use order */
-const iconRefs = (html: string) => [...new Set([...html.matchAll(/<use href="#(ki-[a-z0-9-]+)"/g)].map((m) => m[1]!))]
+export const iconRefs = (html: string) => [...new Set([...html.matchAll(/<use href="#(ki-[a-z0-9-]+)"/g)].map((m) => m[1]!))]
 
 /**
- * The hidden sheet of every icon an HTML text refers to, each drawn once. An id no icon has
- * throws, so a broken reference fails the build.
+ * The icon file's text: every icon an HTML text refers to as a `<symbol>`, each drawn once. An
+ * id no icon has throws, so a broken reference fails the build.
  */
 export function iconSheet(html: string): string {
   const symbols = iconRefs(html).map((id) => {
@@ -413,6 +413,9 @@ export function iconSheet(html: string): string {
       .map((ref) => `<path id="${ref.slice(1)}" d="${LETTERS[ref.slice(-1)]![1].replaceAll(' -', '-')}"/>`),
   ]
   return symbols.length
-    ? `<svg xmlns="http://www.w3.org/2000/svg" class="icon-sheet" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">${letters.length ? `<defs>${letters.join('')}</defs>` : ''}${symbols.join('')}</svg>`
+    ? `<svg xmlns="http://www.w3.org/2000/svg">${letters.length ? `<defs>${letters.join('')}</defs>` : ''}${symbols.join('')}</svg>`
     : ''
 }
+
+/** a page's icon references pointed at the icon file at `file` (an absolute path) */
+export const pointIcons = (html: string, file: string) => html.replaceAll('<use href="#ki-', `<use href="${file}#ki-`)

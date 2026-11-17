@@ -7,9 +7,12 @@
  */
 import { createHash } from 'node:crypto'
 
-/** a shared script's address: content-hashed, so `_knowledge/*` stays immutable */
-export const cachedScriptPath = (name, script) =>
-  `/_knowledge/${name}.${createHash('sha256').update(script).digest('hex').slice(0, 10)}.js`
+/** a shared file's address: content-hashed, so `_knowledge/*` stays immutable */
+export const cachedFilePath = (name, text, ext) =>
+  `/_knowledge/${name}.${createHash('sha256').update(text).digest('hex').slice(0, 10)}.${ext}`
+
+/** a shared script's address */
+export const cachedScriptPath = (name, script) => cachedFilePath(name, script, 'js')
 
 /** the main site's page script's address */
 export const chromeScriptPath = (script) => cachedScriptPath('site', script)

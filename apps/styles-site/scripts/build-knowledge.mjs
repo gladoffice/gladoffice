@@ -7,7 +7,9 @@
  *      the main site's top bar, the heading font, today's style when the style site's data
  *      is there),
  *   3. `astro build --config astro.knowledge.config.mjs` into dist-knowledge/,
- *   4. `_redirects` (the format spellings) and `_headers` (the security headers and the content
+ *   4. the one icon file (scripts/knowledge-icons.ts, under Bun: every icon the pages refer to,
+ *      the pages pointed at it),
+ *   5. `_redirects` (the format spellings) and `_headers` (the security headers and the content
  *      security policy with the inline scripts by hash), and prints the file count.
  * dist-knowledge/ deploys as a static-assets Worker of its own on the Knowledge paths of
  * gladoffice.com (wrangler.knowledge.toml).
@@ -60,6 +62,9 @@ run('npx', ['astro', 'build', '--silent', '--config', 'astro.knowledge.config.mj
   cwd: SITE_ROOT,
   env: childEnv,
 })
+
+// every icon the pages refer to, drawn once in the site's icon file (knowledge-icons.ts)
+run('bun', [join(SITE_ROOT, 'scripts', 'knowledge-icons.ts')], { cwd: SITE_ROOT })
 
 // the links to pages that do not exist yet (GLADOFFICE_KNOWLEDGE_ALLOW_MISSING=1)
 if (existsSync(MISSING)) {
