@@ -18,7 +18,7 @@ import { checkJointsAndPoses } from './joints.mjs'
 import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 
-export { RIGS, boneTree }
+export { RIGS }
 
 const NAMESPACE = 'https://gladoffice.com/ns/svg-asset/1'
 const readJson = (relative) =>
