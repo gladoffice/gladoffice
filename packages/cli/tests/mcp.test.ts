@@ -15,6 +15,7 @@ import { createMcpServer } from '../src/mcp/server'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
 import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
 import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
+import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import {
   buildArgv,
@@ -864,6 +865,13 @@ describe('mcp server', () => {
     expect((keyframes.contents[0] as { text: string }).text).toBe(keyframesGuide())
     expect((await call('guide', { domain: 'design', topic: 'keyframes' })).text).toBe(
       keyframesGuide(),
+    )
+    const explainer = await client.readResource({
+      uri: 'gladoffice://guide/design/video-explainer',
+    })
+    expect((explainer.contents[0] as { text: string }).text).toBe(VIDEO_EXPLAINER_GUIDE)
+    expect((await call('guide', { domain: 'design', topic: 'video-explainer' })).text).toBe(
+      VIDEO_EXPLAINER_GUIDE,
     )
   })
 

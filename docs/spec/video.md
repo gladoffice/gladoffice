@@ -1217,6 +1217,28 @@ initial JS or another kind's first open.
     10-20 s social, 15-45 s promo, 45-120 s explainer; Douyin, Xiaohongshu, TikTok, Reels or
     Shorts mean vertical 9:16; sound on unless silence is asked for; user media is looked at
     before it is described (`video-motion-guide.test.ts`: `holds round 2`).
+- **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
+  explainer of light through a water drop, one diagram built up under narration).
+  `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a
+  separate topic for explainer and diagram videos, written from GladOffice's own rules: one
+  point; one running example; one visible change that proves it; positions computed from a
+  formula or the data (a ray's angle from the law it shows, a bar from its value), never
+  placed by eye; one colour per quantity (declared with a `palette spectrum` or `palette
+  data` notes line, so `design_check` does not count them as too many colours); labels that
+  appear on the word that names them, from the narration's word timings; an "illustrative,
+  not to scale" label where the picture exaggerates; and the rules that relax for a
+  single-shot explainer (one diagram and one camera over the whole film: shot length,
+  camera variety and transitions), declared by an `explainer` line in the scene's notes,
+  which `shot-length` honours (motion/checker.md). It ends with a worked mini-example in
+  ops (a beam bent at a surface, its angle computed, its label on the spoken word). It
+  reaches the AI as `guide design video-explainer` (CLI), `guide("design",
+  "video-explainer")` (MCP), the `gladoffice://guide/design/video-explainer` resource and
+  the in-app guide topic `video-explainer` of a video document (the video op group's
+  topics); the motion guide points to it in one line. Acceptance
+  (`agent/video-explainer-guide.test.ts`, `packages/cli/tests/guide.test.ts`,
+  `packages/cli/tests/mcp.test.ts`): `the explainer guide holds the recipe and a worked
+  example in ops`, `the explainer guide's example ops apply to a video`, `is a guide topic
+  of a video document only`, `guide design video-explainer returns the explainer guide`.
 - **Storyboard first** (c1, owner-approved 2026-11-18). Asked for a new video, the in-app agent
   first answers with the treatment and the shot table (the guide's format, with the observe
   column) and waits for the user to confirm or change it; only then does it call the ops. A

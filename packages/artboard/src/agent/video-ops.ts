@@ -13,6 +13,7 @@ import { SFX_IDS, isSfxId, sfxInfo } from '@gladoffice/music-core/sfx-ids'
 import { effectsOf } from '../animation/effects'
 import { soundSummary } from '../sound/sounds'
 import { VIDEO_MOTION_GUIDE } from './video-motion-guide'
+import { VIDEO_EXPLAINER_GUIDE } from './video-explainer-guide'
 import type { ArtboardDocument, AudioClip, Page } from '../types'
 import {
   AUDIO_TRACKS,
@@ -577,6 +578,12 @@ const VIDEO_OPS: DesignOpGroup = {
       summary:
         'motion craft for a video: shots, beats, easing, cuts, photos, footage, a software demo',
       text: () => VIDEO_MOTION_GUIDE,
+    },
+    {
+      name: 'video-explainer',
+      summary:
+        'explainer and diagram videos: one point, positions from formulas, labels on the word',
+      text: () => VIDEO_EXPLAINER_GUIDE,
     },
   ],
   prompt: PROMPT,

@@ -485,6 +485,10 @@ keeps the flow order`).
     text parameters, the word swap's words, Draw on's range and the keyframes' fields (motion/build-policy-and-hovers.md 9.35;
     test `animation ops write effect params and an absolute start`).
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
+    `setNotes` (a page's notes: a slide's speaker notes, a scene's notes, where the motion
+    checker reads `key`, `breath` and `explainer` lines and `design_check` a `palette` line;
+    empty text removes them; video-gaps item 17, 2026-11-18: an outside agent had no way
+    to write them),
     `setBackground` (Format Background: reset, fill, picture, hide background
     graphics, Apply to All), `applyTheme` (Design › Themes: a built-in theme and
     colour or font overrides), `findReplace` (Replace All, optionally one page; case
@@ -1014,7 +1018,10 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
   - `fonts`: more than 3 font families on a page (warn). `colors`: more than 4 colour
     families on a page, text, fills and strokes (info; more than 5 warn): the
     neutrals are one family, other colours one per 30° of hue, so tints and shades of
-    a hue count once.
+    a hue count once. A page whose notes hold the line `palette spectrum` or `palette data`
+    (a spectrum, a colour scale or a chart's series, where each colour is a quantity) is not
+    checked for colours; the finding's fix names that line and `setNotes` (video-gaps item 17,
+    2026-11-18: the rainbow's seven bands were reported as too many colours).
   - `stretched`: a picture drawn more than 5 % out of its aspect (warn; 15 % error).
     `upscaled`: a picture drawn larger than its source by more than 1.5× (warn; 3×
     error), at 1920 px wide for slides and 1× elsewhere. The source size is read from
@@ -1034,6 +1041,17 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     evaluation, 2026-11-13: asked for an FAQ and for a menu page on a three-page café site, the
     model added a page in the site's style that no nav, footer or button linked to, and its own
     reviews found no defects. Designs, decks and videos are never checked.
+- **Clipped away** (video-gaps item 16, 2026-11-18: the rainbow rebuild's rings, cut to a bow by
+  their group's wipe, were reported running behind labels beyond the cut). `off-page`,
+  `overlap` and `crossing` count only what an element's clips leave visible: the clips of its
+  groups and its own, each the element's resting clip, which is the clip a `keyframes` step
+  ends on (it holds it after it ends; the last such step wins) or else its `clipShape`,
+  measured in the element's box grown by its outset (motion/masks-blend.md 10.2; a group's
+  is 0), turned
+  with it. A text whose ink is clipped away entirely is not checked for these three, the
+  ink of one partly clipped is its visible part, a stroke counts only at its points inside
+  every clip, and a filled shape or a cover only by its part inside them. The motion
+  checker's framing measures the same way at each key moment (motion/checker.md, Framing).
 - **One page.** With `page`, only that page's findings are listed (the validator's
   findings of other pages too stay out) and the overlay is that page, drawn even when it
   has no findings (`design check with a page keeps to that page and draws its overlay`).
@@ -1087,6 +1105,9 @@ fixture per check):
 - `off-page keeps estimated text to its box and passes a swipe row's later cards`
 - `crossing and overlap measure a turned shape by its turned outline`
 - `fonts and colors flag a page with too many of each`
+- `colors passes a page whose notes declare a spectrum or data palette`
+- `off-page, overlap and crossing count only what a group's clip leaves visible`
+- `crossing passes a ring cut away by its group's resting keyframes clip`
 - `stretched and upscaled read the picture header`
 - `empty-frame flags a picture frame with no picture and passes a placed picture`
 - `unlinked-page flags a site page no other page links to and passes one the nav links to`

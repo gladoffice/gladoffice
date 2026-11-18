@@ -707,6 +707,70 @@ describe('design critic', () => {
     expect(only(critique(doc('deck', shapes.slice(0, 3))), 'colors')).toEqual([])
   })
 
+  it('colors passes a page whose notes declare a spectrum or data palette', () => {
+    const hues = ['#e11d48', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#d946ef']
+    const bands = hues.map((fill, i) => createShape({ id: `b${i}`, fill, x: 40 + i * 200, y: 700, width: 150, height: 150 }))
+    const flagged = only(critique(doc('video', bands)), 'colors')
+    expect(flagged).toHaveLength(1)
+    expect(flagged[0]!.fix).toContain('palette spectrum')
+    for (const notes of ['palette spectrum', 'key 1200\npalette: data']) {
+      const d = doc('video', bands)
+      d.pages[0]!.notes = notes
+      expect(only(critique(d), 'colors')).toEqual([])
+    }
+  })
+
+  // the rainbow rebuild (video-gaps item 16): rings larger than the page, cut to a bow by a group's clip
+  const ringGroup = (over: Partial<GroupElement> = {}): GroupElement => ({
+    id: 'bow', type: 'group', x: -400, y: 200, width: 1800, height: 1800, rotation: 0, opacity: 1,
+    children: [createShape({ id: 'ring', shapeId: 'circle', x: 0, y: 0, width: 1800, height: 1800, fill: 'transparent', stroke: '#ff3b3b', strokeWidth: 24 })],
+    ...over,
+  })
+  // a label on the ring's right side, where the clip has cut it away
+  const label = () => text({ id: 'lab', text: 'Refraction', x: 1280, y: 1000, width: 260, height: 60 })
+
+  it("off-page, overlap and crossing count only what a group's clip leaves visible", () => {
+    const crossing = (g: GroupElement) => only(critique(doc('video', [g, label()])), 'crossing').map((i) => i.ids)
+    expect(crossing(ringGroup())).toEqual([['lab', 'ring']])
+    // inset [top, right, bottom, left] %: the right 30 % of the group is cut away
+    expect(crossing(ringGroup({ clipShape: { inset: [0, 30, 0, 0] } }))).toEqual([])
+    // a clip that keeps the label's side still crosses
+    expect(crossing(ringGroup({ clipShape: { inset: [0, 0, 0, 30] } }))).toEqual([['lab', 'ring']])
+    // a text past the page edge, clipped by its group to inside the page
+    const strip = (clip?: GroupElement['clipShape']): GroupElement => ({
+      id: 'strip', type: 'group', x: 1700, y: 100, width: 600, height: 100, rotation: 0, opacity: 1,
+      children: [text({ id: 'long', text: 'Quarterly results run long', x: 0, y: 0, width: 600, height: 60 })],
+      ...(clip ? { clipShape: clip } : {}),
+    })
+    expect(only(critique(doc('deck', [strip()])), 'off-page').map((i) => i.ids)).toEqual([['long']])
+    expect(only(critique(doc('deck', [strip({ inset: [0, 70, 0, 0] })])), 'off-page')).toEqual([])
+    // two texts overlapping where one of them is clipped away
+    const over = (clip?: GroupElement['clipShape']): GroupElement => ({
+      id: 'over', type: 'group', x: 100, y: 100, width: 1200, height: 200, rotation: 0, opacity: 1,
+      children: [text({ id: 'b', text: 'Second line', x: 20, y: 10, width: 600 })],
+      ...(clip ? { clipShape: clip } : {}),
+    })
+    const a = text({ id: 'a', text: 'First heading', x: 100, y: 100, width: 600 })
+    expect(only(critique(doc('deck', [a, over()])), 'overlap')).toHaveLength(1)
+    expect(only(critique(doc('deck', [a, over({ inset: [0, 0, 0, 80] })])), 'overlap')).toEqual([])
+  })
+
+  it("crossing passes a ring cut away by its group's resting keyframes clip", () => {
+    const wipe = (inset: number[]) => ({
+      effect: 'keyframes' as const, duration: 950, delay: 0, trigger: 'auto' as const, order: 0, at: 4000,
+      params: { kf: JSON.stringify([{ offset: 0, inset: [0, 100, 0, 0] }, { offset: 1, inset }]) },
+    })
+    const crossing = (g: GroupElement) => only(critique(doc('video', [g, label()])), 'crossing')
+    // the wipe ends with the right 30 % still cut away: the ring never reaches the label
+    expect(crossing(ringGroup({ animations: [wipe([0, 30, 0, 0])] }))).toEqual([])
+    // a wipe that ends open shows the whole ring
+    expect(crossing(ringGroup({ animations: [wipe([0, 0, 0, 0])] }))).toHaveLength(1)
+    // the ring's own resting clip counts too
+    const own = ringGroup()
+    own.children[0]!.clipShape = { inset: [0, 30, 0, 0] }
+    expect(crossing(own)).toEqual([])
+  })
+
   it('stretched and upscaled read the picture header', () => {
     expect(pictureHeaderSize(png(640, 480))).toEqual({ width: 640, height: 480 })
     const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0x01, 0xe0, 0x02, 0x80, 3, 0, 0, 0, 0])

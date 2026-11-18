@@ -46,6 +46,7 @@ One row per shot: time range in beats, the object (a noun you can point at, neve
 - at least 3 kinds of camera move, never the same move on 3 shots in a row; neighbours differ in direction, light or geometry;
 - at most a third of the shots led by text, and neither the first nor the last (the end card excepted);
 - 3-5 kinds of transition, at most a third plain cuts, no fade or dissolve between two shots.
+An explainer or diagram video (one point proven by one diagram) follows guide video-explainer; built as a single shot, it is exempt from these shot rules.
 
 Content right, motion still weak (rework these): a move in and out of equal size and length, so nothing lands; only a thumbnail or an icon moves while the frame stays a layout; the main action ends early and a slow push fills the rest of the shot.
 

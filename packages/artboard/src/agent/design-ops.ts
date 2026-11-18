@@ -727,7 +727,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   {
     name: 'arrange',
-    summary: 'z-order, group, align, distribute and lay out in a row, column or grid',
+    summary: 'z-order, group, align, distribute, rows, columns, grids',
     ops: [
       'reorderElement',
       'groupElements',
@@ -763,12 +763,13 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   {
     name: 'pages',
-    summary: 'pages and slides: add, copy, remove, move, hide, layout, background, size',
+    summary: 'pages: add, copy, remove, move, hide, notes, layout, background, size',
     ops: [
       'addPage',
       'removePage',
       'moveSlide',
       'setHidden',
+      'setNotes',
       'setSlideLayout',
       'setBackground',
       'resizeDocument',
@@ -1194,10 +1195,7 @@ function targetsOf(doc: ArtboardDocument, op: Op): [string, ReturnType<typeof lo
 /** ops whose `id` names something else than an existing element (a new embed, a section) */
 const ID_NOT_ELEMENT = new Set(['addEmbed', 'renameSection', 'removeSection', 'moveSection'])
 
-/**
- * An op naming elements by `id`/`ids` and also given a `page` (in its schema or not):
- * each element must be on that page (agent-editors.md, Design and Slides).
- */
+/** An op naming elements by `id`/`ids` and given a `page`: each must be on that page */
 function checkGivenPage(doc: ArtboardDocument, raw: unknown, op: Op) {
   const page = (raw as { page?: unknown }).page
   if ((typeof page !== 'number' && typeof page !== 'string') || ID_NOT_ELEMENT.has(op.op)) return
