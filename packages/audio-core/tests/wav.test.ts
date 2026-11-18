@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { readWav, writeWav } from '../src/wav'
+import { isWav, readWav, writeWav } from '../src/wav'
 
 function header(
   format: number,
@@ -79,5 +79,32 @@ describe('wav', () => {
     const c = readWav(header(0, 2, 8000, 16, pcm, 1))
     expect(c.channels.map((ch) => ch[0])).toEqual([0.5, -1])
     expect(() => readWav(new Uint8Array(20))).toThrow()
+  })
+
+  it('an RF64 WAV opens, its sizes taken from the bytes there are', () => {
+    // RF64 (and BW64): the RIFF sizes are 0xFFFFFFFF, the real ones sit in a ds64 chunk
+    const pcm = new Uint8Array(8)
+    ;[1000, -2000, 16384, -32768].forEach((v, i) => new DataView(pcm.buffer).setInt16(i * 2, v, true))
+    const riff = header(1, 2, 44100, 16, pcm)
+    const ds64 = new Uint8Array(8 + 28)
+    ds64.set([...'ds64'].map((c) => c.charCodeAt(0)))
+    new DataView(ds64.buffer).setUint32(4, 28, true)
+    for (const id of ['RF64', 'BW64']) {
+      const rf64 = new Uint8Array(riff.length + ds64.length)
+      rf64.set(riff.subarray(0, 12))
+      rf64.set(ds64, 12)
+      rf64.set(riff.subarray(12), 12 + ds64.length)
+      rf64.set([...id].map((c) => c.charCodeAt(0)))
+      const view = new DataView(rf64.buffer)
+      view.setUint32(4, 0xffffffff, true)
+      view.setUint32(rf64.length - pcm.length - 4, 0xffffffff, true)
+      expect(isWav(rf64), id).toBe(true)
+      const back = readWav(rf64)
+      expect(back.sampleRate).toBe(44100)
+      expect(back.channels.map((c) => [...c])).toEqual([
+        [1000 / 32768, 16384 / 32768],
+        [-2000 / 32768, -1],
+      ])
+    }
   })
 })

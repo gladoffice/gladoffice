@@ -37,6 +37,9 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   `mp3Trim` in audio-core's sniffer; the samples FFmpeg keeps). Any other length means the
   decoder trimmed it, fully or in part (an MP3 stream-copied out of an MP4, whose Lavf tag
   Firefox trims only by the decoder's 529 samples), and it is never cut again.
+- A WAV is read by audio-core's own reader in every browser and in the CLI: PCM (8 to 32
+  bits), float and WAVE_FORMAT_EXTENSIBLE, in a RIFF, RF64 or BW64 file (the over-4-GB
+  form recorders write; its 0xFFFFFFFF data size reads as the bytes there are).
 - **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the picture editor does with
   formats it only opens; a note in the toolbar's line says so when it opens ("This
@@ -439,7 +442,7 @@ first use and stay out of the first open.
 `packages/audio-core/tests/`:
 
 - `wav.test.ts`: `a 16-bit and a 24-bit WAV read back sample for sample`, `a float and
-an extensible WAV open`
+an extensible WAV open`, `an RF64 WAV opens, its sizes taken from the bytes there are`
 - `edit.test.ts`: `cut removes the range and paste inserts it at the cursor`, `trim keeps
 only the selection`, `undo restores the samples without copying the file`
 - `effects.test.ts`: `gain and normalize reach the asked peak`, `fades start and end at

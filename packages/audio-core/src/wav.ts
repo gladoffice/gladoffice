@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * WAV reading and writing (docs/spec/audio.md, Formats). Reads PCM (8, 16, 24 and 32-bit),
- * IEEE float (32 and 64-bit) and WAVE_FORMAT_EXTENSIBLE; writes 16 or 24-bit PCM.
+ * IEEE float (32 and 64-bit) and WAVE_FORMAT_EXTENSIBLE, in RIFF or in RF64/BW64 (the >4 GB
+ * form: its 0xFFFFFFFF data size reads as the bytes there are); writes 16 or 24-bit PCM.
  */
 import type { Channels } from './model'
 
@@ -15,7 +16,7 @@ export interface WavAudio {
 const tag = (bytes: Uint8Array, at: number) => String.fromCharCode(...bytes.subarray(at, at + 4))
 
 export function isWav(bytes: Uint8Array): boolean {
-  return bytes.length >= 12 && tag(bytes, 0) === 'RIFF' && tag(bytes, 8) === 'WAVE'
+  return bytes.length >= 12 && ['RIFF', 'RF64', 'BW64'].includes(tag(bytes, 0)) && tag(bytes, 8) === 'WAVE'
 }
 
 export function readWav(bytes: Uint8Array): WavAudio {
