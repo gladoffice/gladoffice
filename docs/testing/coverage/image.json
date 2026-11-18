@@ -188,6 +188,14 @@
       "flags": "m",
       "prefix": "op.",
       "min": 5
+    },
+    {
+      "id": "frame-strip",
+      "files": [
+        "packages/image-editor/src/animation/*.svelte"
+      ],
+      "pattern": "data-command=\"image\\.frames\\.([\\w-]+)\"",
+      "prefix": "frames."
     }
   ],
   "commands": [
@@ -3055,6 +3063,192 @@
         "packages/image-editor/tests/agent-ops.test.ts › flattenFrames dissolves the Frames group",
         "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
         "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.animation",
+      "label": "animation",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › the Animation button makes an animation, then shows and hides the strip",
+        "e2e/web/image-editor-animation.spec.ts › Make animation shows the frame strip",
+        "e2e/web/image-editor-animation.spec.ts › Close hides the strip and the Animation button shows it again"
+      ],
+      "status": "covered",
+      "note": "Make animation on a picture that is not one; shows or hides the frame strip on an animation (data-command image.layers.animation)."
+    },
+    {
+      "id": "frames.play",
+      "label": "play",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › playback shows each frame for its delay over the speed and stops at the first edit",
+        "e2e/web/image-editor-animation.spec.ts › Play shows the frames in turn and Pause stops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.pause",
+      "label": "pause",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › playback shows each frame for its delay over the speed and stops at the first edit",
+        "e2e/web/image-editor-animation.spec.ts › Play shows the frames in turn and Pause stops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.loop",
+      "label": "loop",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › playback shows each frame for its delay over the speed and stops at the first edit",
+        "e2e/web/image-editor-animation.spec.ts › loop off writes a GIF that plays once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.times",
+      "label": "loopTimes",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › Add frame, Delete frame, Times and Flatten frames to layers are one step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.speed",
+      "label": "previewSpeed",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › playback shows each frame for its delay over the speed and stops at the first edit"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.onion",
+      "label": "onionSkin",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › onion skin is never in the output",
+        "e2e/web/image-editor-animation.spec.ts › onion skin shows the next frame on the canvas only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.select",
+      "label": "frameNumber",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a click selects the frame and its layer, Ctrl-click adds one, and Set delay sets them in one step",
+        "e2e/web/image-editor-animation.spec.ts › Make animation shows the frame strip"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.reorder",
+      "label": "stepReorderFrames",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a frame's delay field sets its delay on Enter, its eye skips it, Alt+→ moves it",
+        "e2e/web/image-editor-animation.spec.ts › dragging a frame reorders the layers and undo restores them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.skip",
+      "label": "skipFrame",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a frame's delay field sets its delay on Enter, its eye skips it, Alt+→ moves it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.delay",
+      "label": "frameDelay",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a frame's delay field sets its delay on Enter, its eye skips it, Alt+→ moves it",
+        "e2e/web/image-editor-animation.spec.ts › a delay edited in the strip is saved in the GIF"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.add",
+      "label": "addFrame",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › Add frame, Delete frame, Times and Flatten frames to layers are one step each",
+        "e2e/web/image-editor-animation.spec.ts › Add frame duplicates the current frame"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.delete",
+      "label": "deleteFrame",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › Add frame, Delete frame, Times and Flatten frames to layers are one step each",
+        "e2e/web/image-editor-animation.spec.ts › Delete frame removes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.set-delay-ms",
+      "label": "frameDelay",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a click selects the frame and its layer, Ctrl-click adds one, and Set delay sets them in one step",
+        "e2e/web/image-editor-animation.spec.ts › Set delay sets every selected frame"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.set-delay",
+      "label": "setDelay",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a click selects the frame and its layer, Ctrl-click adds one, and Set delay sets them in one step",
+        "e2e/web/image-editor-animation.spec.ts › Set delay sets every selected frame"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.flatten",
+      "label": "flattenFrames",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › Add frame, Delete frame, Times and Flatten frames to layers are one step each",
+        "e2e/web/image-editor-animation.spec.ts › Flatten frames to layers ends the animation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.close",
+      "label": "closeFrames",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › the Animation button makes an animation, then shows and hides the strip",
+        "e2e/web/image-editor-animation.spec.ts › Close hides the strip and the Animation button shows it again"
       ],
       "status": "covered"
     }
