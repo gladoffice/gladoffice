@@ -160,6 +160,8 @@ export function keyHandlers(ed: EditorState) {
     const used = () => {
       e.preventDefault()
       e.stopImmediatePropagation()
+      // a key that runs a command stops an animation's playback (Animation, Playback)
+      ed.anim?.edited()
     }
     // the menu bar's open menu takes its own keys (the shared MenuBar: arrows, Escape)
     if (ed.barMenu) return

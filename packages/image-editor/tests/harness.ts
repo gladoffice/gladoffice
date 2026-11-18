@@ -120,10 +120,15 @@ export async function clickMenu(
 export async function found<T extends Element = HTMLElement>(
   $: (selector: string) => Element | null,
   selector: string,
+  /** ms; a module compiled cold in a busy test run can take more than the default second */
+  timeout = 1000,
 ): Promise<T> {
-  return vi.waitFor(() => {
-    const element = $(selector)
-    if (!element) throw new Error(`no ${selector} yet`)
-    return element as T
-  })
+  return vi.waitFor(
+    () => {
+      const element = $(selector)
+      if (!element) throw new Error(`no ${selector} yet`)
+      return element as T
+    },
+    { timeout },
+  )
 }

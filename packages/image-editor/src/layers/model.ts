@@ -22,7 +22,7 @@ function restoreLayer(layer: Layer, state: LayerState): void {
  * named `label`: `change` does it and may return the step of a pixel edit made with it,
  * which undoes and redoes together with it.
  */
-function restructure(doc: PictureDoc, label: Key, change: () => Step | null | void, bytes = 0): void {
+export function restructure(doc: PictureDoc, label: Key, change: () => Step | null | void, bytes = 0): void {
   const snapshot = () => ({
     layers: [...doc.layers],
     fields: doc.layers.map((l) => ({ ...l }) as LayerState),
