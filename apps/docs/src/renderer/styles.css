@@ -2027,6 +2027,9 @@ th.cell-rev-del {
 .styles-pane-foot select {
   flex: 1;
   min-width: 0;
+  /* the shared look's chevron sits 9-17 px from the end; tighter padding keeps
+     "Recommended" whole in the 264 px pane */
+  padding-inline: 4px 22px;
   font-size: 12px;
 }
 
