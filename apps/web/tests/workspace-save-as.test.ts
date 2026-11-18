@@ -569,6 +569,48 @@ it('a Save As that leaves the focus on the page hands it back to the editor', as
   expect(sent).toContainEqual({ type: 'focus' })
 })
 
+it("a Save As that leaves the focus on its frame's own page hands it back to the editor", async () => {
+  // Firefox gives the focus back to the editor's frame, but to the page inside it
+  const tab = await mounted()
+  workspace.activate(tab.id)
+  const sent: unknown[] = []
+  const send = tab.send.bind(tab)
+  tab.send = (message) => {
+    sent.push(message)
+    send(message)
+  }
+  const frame = document.body.appendChild(document.createElement('iframe'))
+  tab.frame = frame
+  frame.focus()
+  expect(document.activeElement).toBe(frame)
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(sent).toContainEqual({ type: 'focus' })
+  frame.remove()
+})
+
+it("a Save As leaves a focus on a control in the editor's frame where it is", async () => {
+  const tab = await mounted()
+  workspace.activate(tab.id)
+  const sent: unknown[] = []
+  const send = tab.send.bind(tab)
+  tab.send = (message) => {
+    sent.push(message)
+    send(message)
+  }
+  const frame = document.body.appendChild(document.createElement('iframe'))
+  tab.frame = frame
+  const button = frame.contentDocument!.body.appendChild(
+    frame.contentDocument!.createElement('button'),
+  )
+  frame.focus()
+  button.focus()
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(sent).not.toContainEqual({ type: 'focus' })
+  frame.remove()
+})
+
 it('a Save As leaves a focus that is somewhere else where it is', async () => {
   const tab = await mounted()
   workspace.activate(tab.id)
