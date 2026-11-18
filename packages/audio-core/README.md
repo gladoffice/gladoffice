@@ -20,6 +20,8 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
   module on first use: `src/dynamics.ts` (compressor, limiter), `src/space.ts` (reverb, echo),
   `src/filters.ts` (high-pass, low-pass, de-click), `src/channels.ts` (mono, swap,
   balance, speed, volume envelope).
+- `./wav-labels` (labels as WAV cue points), `./label-parts` (one part of the mix per range
+  label): the labels' files (`src/ops-labels.ts` holds their ops).
 - `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer).
 
 ## Layout

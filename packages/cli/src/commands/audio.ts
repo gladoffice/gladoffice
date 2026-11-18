@@ -6,7 +6,7 @@ export const audioCommand: CommandDef = {
   summary:
     "Read, edit, check and render sound files (WAV and FLAC) with the Audio editor's ops: tracks, loudness and quiet stretches, cut, trim, fades, normalize, loudness, noise reduction, tempo, pitch, EQ, tracks and ducking; the mix as WAV, FLAC or MP3.",
   usage:
-    'audio read <file.wav|flac> | audio apply <file.wav|flac> --ops <file|-> [--dry-run] [--out <path>] [--force] | audio check <file.wav|flac> [--target lufs] | audio render <file.wav|flac> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--force]',
+    'audio read <file.wav|flac> | audio apply <file.wav|flac> --ops <file|-> [--dry-run] [--out <path>] [--force] | audio check <file.wav|flac> [--target lufs] | audio render <file.wav|flac> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]',
   options: [
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply: validate and run the ops without writing' },
@@ -36,6 +36,11 @@ export const audioCommand: CommandDef = {
       name: 'bitrate',
       value: 'kbps',
       description: 'render: MP3 bitrate, an MPEG-1 rate from 32 to 320 (default 192)',
+    },
+    {
+      name: 'labels',
+      description:
+        'render: one file per range label, named after --out with the label ("song 01 Intro.flac")',
     },
   ],
   run: (args, ctx) => import('./audio-run').then((m) => m.run(args, ctx)),

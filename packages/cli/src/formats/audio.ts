@@ -13,6 +13,8 @@ import {
 } from '@gladoffice/audio-core'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
+import { labelParts } from '@gladoffice/audio-core/label-parts'
+import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -67,7 +69,10 @@ function decodeAudioFile(
 
 export function openAudio(bytes: Uint8Array, file: string): OpenedAudio {
   const { channels, sampleRate, bits, format } = decodeAudioFile(bytes, file)
-  const doc = AudioDoc.fromChannels(channels, sampleRate, basename(file).replace(/\.[^.]+$/, ''))
+  const one = AudioDoc.fromChannels(channels, sampleRate, basename(file).replace(/\.[^.]+$/, ''))
+  // a WAV's cue points are its labels (docs/spec/audio.md, Labels)
+  const labels = format === 'wav' ? readWavLabels(bytes) : []
+  const doc = labels.length ? new AudioDoc(sampleRate, channels.length, one.tracks, labels) : one
   return { doc, format, bits }
 }
 
@@ -147,7 +152,7 @@ export const MP3_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224
 
 /**
  * The mix in a format: WAV and FLAC at 16 or 24 bits, MP3 at `kbps` (default 192 kbit/s)
- * with the editor's encoder.
+ * with the editor's encoder. A WAV keeps the labels as cue points.
  */
 export async function encodeMix(
   doc: AudioDoc,
@@ -155,9 +160,35 @@ export async function encodeMix(
   bits: 16 | 24,
   kbps?: number,
 ): Promise<Uint8Array> {
-  const channels = mix(doc)
-  if (format === 'wav') return writeWav(channels, doc.sampleRate, bits)
-  if (format === 'flac') return encodeFlacFile(channels, doc.sampleRate, bits)
+  const bytes = await encodeChannels(mix(doc), doc.sampleRate, format, bits, kbps)
+  return format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes
+}
+
+/** each range label's part of the mix as its own file (docs/spec/audio.md, Labels) */
+export async function encodeLabelParts(
+  doc: AudioDoc,
+  format: AudioRenderFormat,
+  bits: 16 | 24,
+  kbps?: number,
+): Promise<{ name: string; bytes: Uint8Array }[]> {
+  const parts = []
+  for (const part of labelParts(doc))
+    parts.push({
+      name: part.name,
+      bytes: await encodeChannels(part.channels, doc.sampleRate, format, bits, kbps),
+    })
+  return parts
+}
+
+async function encodeChannels(
+  channels: Channels,
+  sampleRate: number,
+  format: AudioRenderFormat,
+  bits: 16 | 24,
+  kbps?: number,
+): Promise<Uint8Array> {
+  if (format === 'wav') return writeWav(channels, sampleRate, bits)
+  if (format === 'flac') return encodeFlacFile(channels, sampleRate, bits)
   const path = mp3WasmPath()
   if (!path)
     throw new CliError(EXIT.file, 'the MP3 encoder (rusty_mp3.wasm) was not found', undefined, {
@@ -165,8 +196,8 @@ export async function encodeMix(
       suggestion: 'render WAV or FLAC, or reinstall gladoffice',
     })
   // the MPEG-1 layer III rates; others are resampled to 48 kHz, as the editor does
-  const rate = [32000, 44100, 48000].includes(doc.sampleRate) ? doc.sampleRate : 48000
-  const [left, right] = resample(remap(channels, 2), doc.sampleRate, rate) as [
+  const rate = [32000, 44100, 48000].includes(sampleRate) ? sampleRate : 48000
+  const [left, right] = resample(remap(channels, 2), sampleRate, rate) as [
     Float32Array,
     Float32Array,
   ]

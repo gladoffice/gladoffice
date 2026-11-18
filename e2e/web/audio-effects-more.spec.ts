@@ -102,3 +102,28 @@ test('Swap, Balance, Change speed and Volume envelope from the Effects menu appl
   await expect(playback).toContainText('Length 0:02.000')
   await expect(undo).toBeDisabled()
 })
+
+test('a label added at the selection is renamed, saved in the WAV and exported as a range', async ({
+  page,
+}, testInfo) => {
+  const root = await openTone(page, testInfo, 'talk.wav', 0.3)
+  const wave = (await root.locator('canvas.au-wave').boundingBox())!
+  await page.mouse.move(wave.x + wave.width * 0.25, wave.y + wave.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(wave.x + wave.width * 0.5, wave.y + wave.height / 2, { steps: 5 })
+  await page.mouse.up()
+  await root.locator('[data-command="menu.edit"]').click()
+  await root.locator('[data-command="toolbar.addLabel"]').click()
+  const field = root.locator('.au-label-field')
+  await expect(field).toBeFocused()
+  await field.fill('Intro')
+  await field.press('Enter')
+  await expect(root.locator('.au-label')).toHaveText('Intro')
+  const { bytes } = await saveDownload(page, testInfo, 'talk.wav', 'wav')
+  expect(bytes.includes(Buffer.from('cue '))).toBe(true)
+  expect(bytes.includes(Buffer.from('Intro'))).toBe(true)
+  const zip = page.waitForEvent('download')
+  await root.locator('[data-command="menu.edit"]').click()
+  await root.locator('[data-command="toolbar.exportLabels"]').click()
+  expect((await zip).suggestedFilename()).toBe('talk labels.zip')
+})

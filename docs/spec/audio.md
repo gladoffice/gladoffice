@@ -443,6 +443,59 @@ point`; `apps/audio/tests/effects-more.test.ts`: `the channel effects, Change sp
 Volume envelope apply from the Effects menu`; E2E (`e2e/web/audio-effects-more.spec.ts`):
 `Swap, Balance, Change speed and Volume envelope from the Effects menu apply and undo`.
 
+### Labels (`beta/audio-labels`)
+
+Audit row A4. The document has **labels** besides its tracks: each a point (`end` equal to
+`at`) or a range on the timeline, in frames, with a text and an id unique in the document
+(`l1`, `l2`…), kept in time order (`AudioDoc.labels`). They belong to the timeline, not to a
+track, and stay where they are when the sound is edited (a cut does not move them; the agent
+moves them with `setLabel`). Labels are part of the undo history: an undo step holds the
+track list and the labels, both shared by reference, and the document is dirty when either
+changed since the save.
+
+- **Label strip**: a row under the time ruler, shown once the document has a label (its code
+  loads then: `LabelStrip.svelte`), with "Labels" in the header column (none on a phone, as
+  for the ruler). A range is a band with its text, a point a flag with its text, both in the
+  accent colour. A click on a label selects its place on the selected track (a point places
+  the cursor); a drag moves it (a range keeps its length; within the sound), one undo step
+  on release; a double click, Enter or F2 opens its text in a field (Enter keeps it, Escape
+  or an empty text leaves it as it was, leaving the field keeps it); Delete or Backspace on a
+  focused label removes it. On touch the strip and its labels are 44 px high.
+- **Edit › Add label** (⌘B / Ctrl+B): a label at the selection, a range when it is one, else
+  a point at the cursor, named "Label n" (n: the number of labels after it), whose text
+  field opens at once. One undo step for the label, one for its name.
+- **Edit › Export label ranges** (enabled once a range label exists): one WAV per range
+  label, the mix of that range at the document's bit depth, named "01 Intro.wav" (the
+  place, two digits or more, then the text without the characters file systems refuse), in a
+  ZIP named "<name> labels.zip" written through the shell's export (`EditorContext.exportFile`;
+  fflate, loaded on use, stores the WAVs uncompressed); then "2 label ranges exported." in
+  the toolbar's line. Point labels make no file.
+- **Files**: a WAV keeps the labels as RIFF cue points (`packages/audio-core/src/wav-labels.ts`):
+  the `cue ` chunk holds each label's frame, a `LIST` chunk of type `adtl` its text (`labl`)
+  and a range's length (`ltxt`, purpose `rgn `), the way sound editors that keep markers in
+  a WAV write them; opening a WAV with cue points shows them as labels (a cue point without
+  a text is "Marker n"; the reader loads only when the file has a `cue ` chunk). FLAC, MP3,
+  M4A and Ogg do not keep them: Save or Save As in one of those with labels in the document
+  carries the notice "Labels are kept only in WAV files; this file was saved without them."
+  The multitrack project file (owner decision 2026-11-18, `.gladaudio`) will keep them too.
+- **Agent, CLI and MCP** (group `labels`): `addLabel` (`text`; `at`, `to` in seconds, default
+  the selection), `setLabel` (`label`; `text`, `at`, `to`: a moved range keeps its length
+  unless `to` is given) and `removeLabel` (`label`); a time past the sound, `to` before `at`
+  or an unknown id is refused naming the field. `audio_read` lists them (`labels`: `id`,
+  `from`, `to`, `text`). `audio apply` writes a WAV with its labels; `audio render --labels`
+  (MCP `labels: true`) writes one file per range label in the format asked, named after
+  `--out` with the label ("song.flac" → "song 01 Intro.flac" beside it).
+
+Acceptance: `packages/audio-core/tests/labels.test.ts`: `label ops add, move, rename and remove
+labels as one undo step each batch`, `labels round-trip through a WAV as cue points with texts
+and range lengths`, `each range label becomes a part of the mix named by its place and text`;
+`apps/audio/tests/labels.test.ts`: `Add label names the selection and Enter keeps the text
+typed; a click selects its range`, `a WAV opens with its labels and saves them back; another
+format says it leaves them out`, `Export label ranges writes a ZIP of one WAV per range
+label`; `packages/cli/tests/audio.test.ts`: `audio_apply adds labels a WAV keeps, and
+audio_render writes a file per label range`; E2E (`e2e/web/audio-effects-more.spec.ts`): `a
+label added at the selection is renamed, saved in the WAV and exported as a range`.
+
 ## AI (owner-delegated decision, 2026-11-12)
 
 The Audio editor integrates with AI like the Music editor ([ai.md](ai.md)): hidden until

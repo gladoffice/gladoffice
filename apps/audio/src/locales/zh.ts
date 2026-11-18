@@ -134,4 +134,11 @@ export default {
   envelope: 'Volume envelope',
   startDb: 'Start gain (dB)',
   endDb: 'End gain (dB)',
+  labels: 'Labels',
+  labelName: 'Label {n}',
+  labelText: 'Label text',
+  addLabel: 'Add label',
+  exportLabels: 'Export label ranges',
+  labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
+  labelsNotKept: 'Labels are kept only in WAV files; this file was saved without them.',
 } satisfies Record<keyof typeof en, string>

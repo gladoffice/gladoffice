@@ -11,7 +11,9 @@ const RATE = 8000
 
 function doc(seconds = 4) {
   const left = sine(440, seconds, RATE)
-  const d = AudioDoc.fromChannels([left, left.slice()], RATE, 'Voice')
+  const one = AudioDoc.fromChannels([left, left.slice()], RATE, 'Voice')
+  // with a label, for the label ops
+  const d = new AudioDoc(RATE, 2, one.tracks, [{ id: 'l1', at: 0, end: RATE, text: 'Intro' }])
   return { doc: d, id: d.tracks[0]!.id }
 }
 
@@ -52,6 +54,9 @@ const VALID: Record<string, Record<string, unknown>> = {
   channels: { mode: 'mono' },
   speed: { speed: 150 },
   envelope: { points: [{ at: 0, db: -6 }] },
+  addLabel: { text: 'Intro', at: 0, to: 1 },
+  setLabel: { label: 'l1', text: 'Verse' },
+  removeLabel: { label: 'l1' },
 }
 
 /** an input each op refuses, and a word the fault names */
@@ -91,6 +96,9 @@ const INVALID: Record<string, [Record<string, unknown>, string]> = {
   channels: [{ mode: 'stereo' }, 'mode'],
   speed: [{ speed: 300 }, 'speed'],
   envelope: [{ startDb: -100 }, 'startDb'],
+  addLabel: [{ at: 1 }, 'text'],
+  setLabel: [{ label: 'l1', at: 99 }, 'at'],
+  removeLabel: [{ label: 'nope' }, 'label'],
 }
 
 describe('audio ops', () => {

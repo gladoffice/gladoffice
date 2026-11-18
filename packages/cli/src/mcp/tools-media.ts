@@ -329,18 +329,18 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A WAV or FLAC file: rate, channels, length, and per track its id, clips, loudness (LUFS), peak, quiet stretches and sections (from, to, rmsDb, peakDb, clicks). Never the samples.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+      'A WAV or FLAC file: rate, channels, length, and per track: id, clips, loudness, peak, quiet stretches and sections (from, to, rmsDb, peakDb, clicks). Never the samples.',
+    positionals: [{ key: 'file', description: '.wav or .flac' }],
   },
   {
     name: 'audio_apply',
     command: 'audio',
     verb: 'apply',
     description:
-      'Edit a WAV or FLAC file with a batch of ops (seconds), listed by name: guide("audio", <group>) gives their fields. ' +
+      'Edit a WAV or FLAC file with a batch of ops (seconds); guide("audio", <group>) gives their fields. ' +
       READ_THEN_APPLY +
       'Atomic: a rejected op writes nothing. Saves the mix.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    positionals: [{ key: 'file', description: '.wav or .flac' }],
     options: [
       {
         key: 'ops',
@@ -350,7 +350,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
-      { key: 'out', description: '.wav or .flac path (default: in place)' },
+      { key: 'out', description: '.wav or .flac (default: in place)' },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       'force',
     ],
@@ -360,9 +360,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'audio',
     verb: 'check',
     readOnly: true,
-    description:
-      'Check a WAV or FLAC file: clipping, loudness, silence at either end, DC offset.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    description: 'Check a WAV or FLAC file: clipping, loudness, silence at either end, DC offset.',
+    positionals: [{ key: 'file', description: '.wav or .flac' }],
     options: [{ key: 'target', kind: 'number', description: 'LUFS (default -16)' }],
   },
   {
@@ -371,7 +370,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'render',
     readOnly: true,
     description: 'Write the mix of a WAV or FLAC file as WAV, FLAC or MP3.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    positionals: [{ key: 'file', description: '.wav or .flac' }],
     options: [
       { key: 'out', description: '.wav, .flac or .mp3 path', required: true },
       { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
@@ -379,8 +378,9 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       {
         key: 'bitrate',
         kind: 'integer',
-        description: 'MP3 kbit/s (default 192)',
+        description: 'MP3 kbit/s',
       },
+      { key: 'labels', kind: 'boolean', description: 'a file per range label' },
       'force',
     ],
   },

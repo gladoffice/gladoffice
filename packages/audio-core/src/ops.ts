@@ -31,6 +31,7 @@ import {
 // types only: the list of sounds loads with the synthesizer (docs/spec/audio.md, AI)
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { AudioDoc, type Channels, type Clipboard, type Ducking } from './model'
+import { applyLabelOp, isLabelOp, LABEL_OPS } from './ops-labels'
 import {
   isLazyEffect,
   LAZY_EFFECTS,
@@ -249,7 +250,11 @@ const withRange = <T extends Record<string, LazyEffectSpec>>(specs: T) =>
     ]),
   ) as Record<string, OpSpec> as { [K in keyof T]: OpSpec }
 
-const OPS = { ...BASE_OPS, ...withRange(LAZY_EFFECTS) }
+const OPS = {
+  ...BASE_OPS,
+  ...withRange(LAZY_EFFECTS),
+  ...(LABEL_OPS satisfies Record<string, OpSpec>),
+}
 
 export { LAZY_EFFECT_NAMES } from './ops-effects'
 
@@ -273,6 +278,7 @@ const GROUPS: { name: string; summary: string }[] = [
   { name: 'time', summary: 'tempo, pitch, reverse, speed' },
   { name: 'space', summary: 'reverb, echo' },
   { name: 'channels', summary: 'stereo to mono, swapping left and right, balance' },
+  { name: 'labels', summary: 'labels naming points and ranges of the sound' },
   { name: 'tracks', summary: 'adding, removing and changing tracks: volume, mute, solo, ducking' },
 ]
 
@@ -807,6 +813,8 @@ function applyOne(state: State, op: AudioOp): string {
       return `set ${Object.keys(patch).join(', ')} of ${nameOf(doc, id)}`
     }
     default: {
+      if (isLabelOp(op.op))
+        return applyLabelOp(doc, { ...op, op: op.op }, state.selection, usageOf(op.op))
       const name = op.op as LazyEffectName
       const run = need(state.modules.effects?.[name], op)
       return effect(state, op, LAZY_EFFECTS[name].label(op), (c, r) => run(c, r, op))
@@ -830,7 +838,7 @@ export function applyAudioOpsSync(
   env: AudioOpEnv = {},
   modules: AudioOpModules = {},
 ): AudioOpsResult {
-  const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks)
+  const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels)
   const state: State = {
     doc: scratch,
     selection: env.selection ?? { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 },
@@ -848,8 +856,8 @@ export function applyAudioOpsSync(
       return failure(index, rawOps[index], err)
     }
   }
-  const changed = scratch.tracks !== doc.tracks
-  if (changed) doc.commit(scratch.tracks)
+  const changed = scratch.tracks !== doc.tracks || scratch.labels !== doc.labels
+  if (changed) doc.commit(scratch.tracks, scratch.labels)
   return { summary, selection: state.selection, clipboard: state.clipboard, changed }
 }
 
