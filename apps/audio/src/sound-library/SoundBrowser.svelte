@@ -7,8 +7,6 @@
      dialog holds it. Its strings are its own dictionary; the sounds' names are the artboard's. -->
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte'
-  import { Play, Square } from 'lucide'
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import GalleryFrame, { type GalleryCategory } from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
   import { uiLang } from '@gladoffice/i18n/lazy-strings'
@@ -21,7 +19,6 @@
     type SfxId,
   } from '@gladoffice/music-core/sfx-ids'
   import { searchSfx } from '@gladoffice/music-core/sfx-search'
-  import { Player } from '../player'
   import { en } from './locales/en'
   import { soundLibraryStringsFor, soundLibraryText, type SoundLibraryKey } from './strings'
 
@@ -127,21 +124,46 @@
     }),
   )
 
-  // the preview: the Audio editor's player, the sound rendered as its Sound effects renders it
+  // the preview: the sound rendered as the Audio editor's Sound effects renders it, played
+  // once in a context of its own (the editor's player stays out of this chunk, so the Audio
+  // editor's first open keeps its files)
   const RATE = 48_000
-  const player = new Player()
-  player.onEnded = () => (playing = null)
-  onDestroy(() => player.dispose())
+  let context: AudioContext | undefined
+  let source: AudioBufferSourceNode | undefined
+  function stop() {
+    if (source) source.onended = null
+    source?.stop()
+    source = undefined
+  }
+  onDestroy(() => {
+    stop()
+    void context?.close()
+  })
 
   async function preview(id: SfxId) {
+    stop()
     if (playing === id) {
-      player.stop()
       playing = null
       return
     }
     playing = id
     const { renderSfx } = await import('@gladoffice/music-core/sfx')
-    if (playing === id) player.play([renderSfx(id, RATE)], RATE, 0)
+    if (playing !== id) return
+    const samples = renderSfx(id, RATE)
+    context ??= new AudioContext()
+    const buffer = context.createBuffer(1, samples.length, RATE)
+    buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
+    const node = context.createBufferSource()
+    node.buffer = buffer
+    node.connect(context.destination)
+    node.onended = () => {
+      if (source === node) {
+        source = undefined
+        playing = null
+      }
+    }
+    source = node
+    node.start()
   }
 
   /** a choice while one is being placed waits: it is dropped */
@@ -208,7 +230,7 @@
               title={t(playing === id ? 'stop' : 'play', { name })}
               aria-pressed={playing === id}
               onclick={() => void preview(id)}
-              data-sound-play><Icon icon={playing === id ? Square : Play} size={14} /></button
+              data-sound-play>{playing === id ? '■' : '▶'}</button
             >
           </div>
         {/each}
