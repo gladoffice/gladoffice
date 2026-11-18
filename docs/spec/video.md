@@ -760,6 +760,17 @@ sounds.ts`), a video element's own sound staying on its clip.
   ignored; the progress row's Cancel is the one way to stop it, and a toast then says
   "Export cancelled".
 - A sound that cannot be decoded is skipped and named in the notice.
+- **Colour of the MP4** (video gaps, 2026-11-18): the encoder gets each frame as
+  limited-range BT.709 I420 (luma 16-235, chroma 16-240; tagged primaries, transfer and
+  matrix BT.709, `fullRange: false`), converted from the canvas's pixels in the worker or on
+  the page where the frames are drawn (`export/video/i420.ts`, `rgbaToI420`), not as the
+  canvas itself: Chrome writes a canvas's frames as full-range sRGB (`yuvj420p`), which some
+  players and platforms show with the wrong contrast and the MP4 delivery check refuses.
+  Every MP4 and WebM is `yuv420p`, the app's Save As MP4 and the CLI's alike
+  (`export/video/i420.test.ts`: `maps known colours to limited-range BT.709 (white 235, black
+  16)`, `averages each 2 × 2 block for the chroma and keeps every pixel in the luma`, `takes an
+  odd size, its edge chroma from the pixels it has`; `packages/cli/tests/video-export.test.ts`
+  with verify-mp4's `one H.264 yuv420p video stream`).
 
 Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
 Video with all its scenes`, `a design still opens Export on PNG`, `Seconds per page is
@@ -917,6 +928,30 @@ loads only when a composition is opened`.
   draw), the HyperFrames writer (`frameCss` writes skew in `transform`, after a 3-D turn,
   as the player does); the Remotion writer lists an element that blurs, skews or clips as
   lost, as it does every motion beyond opacity, position, scale and rotation (13).
+  - **Keyframes reference** (2026-11-18, the rainbow rebuild): `keyframesGuide()`
+    (`agent/keyframes-guide.ts`) is the agent's full reference of `params.kf` and the
+    step's own params, built from the effect's constants (`KEYFRAME_PROPS`, their limits
+    and rests, the clip kinds, the easing ids and the shaped easings' ranges) so it cannot
+    drift: every animatable field with its unit, range and rest, the clip shapes, `ease`
+    (the named ids, CSS keywords, `cubic-bezier`, `steps`, `spring(z,w)`, `back(s)`,
+    `elastic(n)`), `origin`, `add`, `noise`, `noiseTurn`, `noiseHz`, `seed`, and the `path`
+    effect's `orient` and `facing`, one short example each. It states what the element
+    shows before its step starts: inside its element time, the step's first frame (the
+    values at offset 0; a property first named later is at rest there), as
+    `animation-fill-mode: both`, in the player, the preview and the video export alike;
+    outside its element time nothing. And it states that `at` is on the scene's clock, not
+    counted from the element's `time.start`. It reaches the AI as `guide design
+    keyframes` (CLI), `guide("design", "keyframes")` (MCP), the
+    `gladoffice://guide/design/keyframes` resource and the in-app guide topic `keyframes`
+    (every design document); `addAnimation`'s description and the `guide animation` notes
+    point to it, and the motion guide has one pointer to it. Acceptance
+    (`agent/video-guide-gaps.test.ts`, `packages/cli/tests/guide.test.ts`,
+    `packages/cli/tests/mcp.test.ts`): `the keyframes guide names every field the parser
+    keeps`, `the keyframes guide names every param the effect reads`, `the keyframes guide
+    names every easing id and shaped easing`, `a keyframes step shows its first frame
+    before its at, inside its element time`, `at counts from the scene's start, not the
+    element's`, `the player holds a waiting keyframes step at its first frame`, `guide
+    design keyframes returns the keyframes reference`.
   - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
     characters, except `kf`, which may be up to `KF_MAX_LENGTH` (131 072 since 2026-11-15,
     motion/masks-blend.md 10.3) characters: 64 keyframes with every property at its longest
@@ -1060,8 +1095,9 @@ initial JS or another kind's first open.
   - export: in the app, `exportVideo` (format MP4, WebM, GIF or HyperFrames; resolution,
     frame rate, sound) starts the same export the dialog runs and saves through the usual
     save prompt; it is not undoable and counts as an action the user confirms (the
-    surface's rule for exports). The CLI and MCP have no encoder: `render` writes a frame
-    at `--time` (PNG) and `convert` writes a HyperFrames composition from a `.glad` video.
+    surface's rule for exports). The CLI and MCP write a frame at `--time` (`render`, PNG), a
+    HyperFrames composition (`convert --to zip`) and the MP4 itself (`convert --to mp4`,
+    below).
   - An op with an unknown sound id or piece id is rejected with the list; times outside
     the scene or the limits of section 1 are rejected with the allowed range.
 - **Create.** `design_create` and the editor's AI take kind `video` (a size preset of
@@ -1122,6 +1158,22 @@ initial JS or another kind's first open.
   each shot, never cropping; and the agent's report giving each check (`design check`, the
   rendered frames, the exported MP4) as `passed`, `failed` or `not_run`
   (`video-motion-guide.test.ts`: `holds the research round`).
+  Motion round 2 (owner-approved 2026-11-18), within the same line budget:
+  - **pixel evidence**: the brief's requirements become a must-have list; each must-have is
+    reported with a time and what the frame shows there, and is FAIL when it is not seen;
+    a frame is first read cold (what a stranger sees: the subject, its size, the brightest
+    thing, what can be read) and only then compared with the brief; the rendered frames of
+    the passed/failed/not_run report are this evidence, at the observe column's moments;
+  - **sound design** (section 3): a timbre that matches the material (paper, wood, metal,
+    glass, water); a near-silence before a key moment; sound across a cut (a pre-lap or a
+    tail); an instrument palette that follows the style; no machine-gun repeats. A sound clip
+    has no pitch or rate of its own (`AudioClip`; only a media clip's `rate` resamples), so
+    the per-hit variation is guide text only: a sibling sound or a volume step per repeat,
+    chosen once and the same on every render, never a random pick per render;
+  - **one-sentence requests**: defaults stated in the treatment instead of questions:
+    10-20 s social, 15-45 s promo, 45-120 s explainer; Douyin, Xiaohongshu, TikTok, Reels or
+    Shorts mean vertical 9:16; sound on unless silence is asked for; user media is looked at
+    before it is described (`video-motion-guide.test.ts`: `holds round 2`).
 - **Storyboard first** (c1, owner-approved 2026-11-18). Asked for a new video, the in-app agent
   first answers with the treatment and the shot table (the guide's format, with the observe
   column) and waits for the user to confirm or change it; only then does it call the ops. A
@@ -1134,8 +1186,37 @@ initial JS or another kind's first open.
   the length (`videoLength`) within max(0.1 s, one frame); a full decode without errors; a seek
   to the first, middle and last frame that decodes; the audio policy (required when the
   document has audio clips, else silent; AAC unless `--audio-codec` names another). It prints
-  each check as passed or failed and the file's SHA-256 (`tools/tests/verify-mp4.test.mjs`,
+  each check as passed, warning or failed and the file's SHA-256 (`tools/tests/verify-mp4.test.mjs`,
   skipped where ffmpeg is missing).
+  Signal checks (motion round 2, owner-approved 2026-11-18), all by ffmpeg filters
+  (`ebur128`, `silencedetect`, `blackdetect`, `freezedetect`) and the decoded samples; a
+  warning never makes the run fail:
+  - with an audio stream: integrated loudness in **-16 to -14 LUFS** (warning; the window of
+    the social platforms); true peak at most **-1 dBTP** (failed: it clips after the
+    platforms' own encode); clipping, three or more samples in a row at full scale (failed);
+    silence of the mix longer than **`--max-silence`** seconds (3, at -50 dB) (warning: a
+    breath is shorter); the audio stream's length within max(0.1 s, one frame) of the video
+    stream's (failed);
+  - black stretches of at least 0.5 s (warning: a dark design may be meant) and frozen
+    stretches longer than **`--max-freeze`** seconds (1.5, at -60 dB: an exact repeat, a
+    stalled capture, never a slow drift) (warning).
+  Failed for delivery defects no design wants (peaks, clipping, a short audio track);
+  warning where a design may mean it (loudness, silence, black, a still frame).
+  (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
+  SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
+  option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`.)
+- **A/V sync** (motion round 2): `node tools/av-sync.mjs <file.glad|template.json>` prints
+  the video's sound events: every sound effect, transition sound and clip of the sfx lane on
+  the video's clock, from the export's own sound plan (`planAudio`), each with the moment its
+  sound starts to be heard (a built-in sound's own onset, measured on its rendered samples);
+  events closer than 60 ms are one, and a built-in sound that swells in with no onset (a
+  whoosh, a riser) is listed but not timed. `verify-mp4 --sync` finds the onset of each event in the
+  MP4's decoded mix (the rise of a 5 ms energy over the 40 ms before it, within 250 ms of the
+  event) and reports the offset per event, passed within **one frame** (`--fps`); an event
+  with no onset fails. Tooling only (`tools/tests/av-sync.test.mjs`: `the event table holds
+  the sound effects, transition sounds and sfx clips on the video's clock`, `onsets found in a
+  mix within a frame of their events`, `an MP4 whose sound is late fails the sync check`).
+
 - **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
   hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
   `svg-cursor-arrow` and `svg-cursor-hand` (svg-editor.md, SVG assets: the Uploads panel's SVG
@@ -1187,6 +1268,41 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     picture: text segments mid-rise, a count up's number, strokes drawn so far, pieces
     (2026-11-14; before, segments and count ups showed at rest). Transitions show at rest;
     clicks of a page that is not a video's are not played.
+  - **MP4 from the CLI and MCP** (video gaps, 2026-11-18; an outside agent rebuilt a video
+    through the MCP and had no way to deliver the film). `convert clip.glad --to mp4` (the MCP
+    `convert` with `to: "mp4"`) runs the app's own export (`exportVideo`,
+    `export/video/index.ts`: its frame capture, its WebCodecs encoder and MP4 writer, its sound
+    mix and its caption burn-in) in the local Chrome the CLI renders with; there is no second
+    encoder and no ffmpeg. A route of `convert`, not a tool of its own: it writes a file from a
+    file as the other routes do, and its options stay within the MCP budget. The page opens at
+    an `https` address the CLI answers itself (`DiagramBrowser` with `secure`), because
+    WebCodecs needs a secure context and `about:blank` is not one; every other request is
+    refused, so the page still fetches nothing. The plumbing is the shared headless export
+    (`packages/cli/src/formats/headless-export.ts`, `headlessExport(path, ctx, fn, args,
+    opts)`, with the page side `src/design-page-export.ts`): any export the page script
+    exposes runs through it, not only the video. The sound is the document's own: the clips'
+    audio is in the `.glad` as data URLs (`addAudioClip file` reads the file when the op
+    runs), the built-in sounds are synthesized in the page. The bytes come back to Node in
+    chunks of 4 MB (base64), under any DevTools message limit. A frame counter keeps the run
+    alive; an export that draws no new frame for 120 s is stopped (`conversion_failed`).
+    Options, with the Export dialog's start values: `--fps` (30; 1-60), `--resolution` (the
+    short side in px, 1080; or `page`), `--quality` (`medium`, `high`, `very-high`; high),
+    `--no-sound`, `--no-captions` (the sound and the burned captions are on when the document
+    has them, as in the dialog), `--srt` (the captions also as `<name>.srt` beside the MP4, the
+    app's SRT writer `captionsFile`; a warning when there are none). A design or deck that is
+    not a video plays each page 5 s, as the dialog starts. `detail` gives `width`, `height`,
+    `fps`, `frames`, `duration_ms`, `video_codec`, `audio_codec` (null without sound), `notes`
+    (the export's own: `fallback`, `no-sound`, `sound-skipped`, `simplified`, ...), with
+    `skipped` and `simplified` when set, `srt` and `fonts`. Where the browser has no AAC
+    encoder (Chrome on Linux: H.264 yes, AAC no, 2026-11-18) the sound is Opus in the MP4, as
+    in the app, and a warning `audio_opus` says so; where it writes no MP4 at all the export's
+    fallback writes WebM beside it (`<name>.webm`, `fallback` in `notes`, a warning).
+    Without a browser the answer is `unsupported` as for `render`. Acceptance
+    (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
+    --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
+    writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
+    (`packages/cli/tests/mcp-workflows-office.test.ts`) `the convert tool writes an MP4 from a
+    video`.
   - Template search: `design search --kind video` finds the video categories only, and
     `--kind design` finds none of them.
 
@@ -1283,7 +1399,12 @@ background?, position? }`: the font family (absent: the document's body font), t
 - **AI and CLI.** `design read` shows the cues (start, end, text) and the style; ops
   `setCaptions` (replace all cues: the natural way for the model to write or translate
   them), `addCaption`, `setCaption`, `removeCaption`, `setCaptionStyle`; the CLI's
-  `design apply` also takes a subtitle file path in `setCaptions`. `design check` warns
+  `design apply` also takes a subtitle file path in `setCaptions`. `setCaptionStyle`'s
+  `size` is a share of the frame's short side, never px (2026-11-18, the rainbow rebuild
+  passed 50): its schema description and the op's usage say so with an example (0.046 is
+  about 50 px on a 1080 px frame), and a size outside 0.02-0.12 is refused with a message
+  naming the unit and that example (`video-guide-gaps.test.ts`: `setCaptionStyle refuses a
+  px size with the unit and an example`). `design check` warns
   about a cue past the video's end and a cue faster than 25 characters a second (hint).
 - **As built** (`video/captions.ts`, `video/subtitles.ts`, `video/ops.ts`;
   `components/video/CaptionRow.svelte`, `CaptionStyle.svelte`, `CaptionLayer.svelte`,
