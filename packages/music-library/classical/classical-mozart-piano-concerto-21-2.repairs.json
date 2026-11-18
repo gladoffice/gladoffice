@@ -1,0 +1,1245 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Concerto No.21, K.467 — II Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDeath": "1791-12-05",
+  "firstPublicationYear": 1800,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Piano_Concerto_No.21_in_C_major,_K.467_(Mozart,_Wolfgang_Amadeus)",
+      "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus",
+    "composer_death_verified": true,
+    "publication_statement": "1800 - Breitkopf & Härtel (or earlier)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1800,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://musescore.com/score/5173092",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5173092; Mozart: Piano Concerto No. 21 in C Major K. 467 - II. Andante; original archive mxl/16/35/QmYoSb5q8XUyPXGaizifu1QRsVLToY1aCQV5gDrMUa99vw.mxl; source measure ordinals 1-104 of 104"
+  },
+  "credits": [
+    "Wolfgang Amadeus Mozart",
+    "PDMX v9 / MuseScore 5173092; Mozart: Piano Concerto No. 21 in C Major K. 467 - II. Andante; original archive mxl/16/35/QmYoSb5q8XUyPXGaizifu1QRsVLToY1aCQV5gDrMUa99vw.mxl; source measure ordinals 1-104 of 104",
+    "https://musescore.com/score/5173092"
+  ],
+  "sourceRecord": "Piano Concerto No.21, K.467 — II Andante\nComposer: Wolfgang Amadeus Mozart\nComposer dates: 1756-01-27 – 1791-12-05\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1800; documented publication upper bound: None\nPublication statement: 1800 - Breitkopf & Härtel (or earlier)\nDate recheck: {\"publication_year_or_upper_bound\": 1800, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Piano_Concerto_No.21_in_C_major,_K.467_(Mozart,_Wolfgang_Amadeus), https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus\n\nSTATUS: needs review — 59 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/mozart-piano-concerto-21-2/mozart-piano-concerto-21-2.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5173092\nEdition: PDMX v9 / MuseScore 5173092; Mozart: Piano Concerto No. 21 in C Major K. 467 - II. Andante; original archive mxl/16/35/QmYoSb5q8XUyPXGaizifu1QRsVLToY1aCQV5gDrMUa99vw.mxl; source measure ordinals 1-104 of 104\nSelection: whole source movement/piece: measure ordinals 1-104 of 104; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/2/5173092.json\", \"mxl\": \"./mxl/16/35/QmYoSb5q8XUyPXGaizifu1QRsVLToY1aCQV5gDrMUa99vw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.64\", \"n_ratings\": \"33\", \"n_views\": \"1777\", \"n_tracks\": \"10\", \"song_length.bars\": \"104\", \"song_length.seconds\": \"511.9047618911517\", \"n_notes\": \"4008\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Flauto.\", \"instrument\": \"Flauta\", \"gm\": \"74\"}, {\"id\": \"P2\", \"name\": \"Oboi.\", \"instrument\": \"Oboe\", \"gm\": \"69\"}, {\"id\": \"P3\", \"name\": \"Fagotti.\", \"instrument\": \"Fagot\", \"gm\": \"71\"}, {\"id\": \"P4\", \"name\": \"Corni in F.\", \"instrument\": \"Trompa en Fa\", \"gm\": \"61\"}, {\"id\": \"P5\", \"name\": \"Pianoforte.\", \"instrument\": \"Piano\", \"gm\": \"1\"}, {\"id\": \"P6\", \"name\": \"Violino I.\", \"instrument\": \"Violines\", \"gm\": \"49\"}, {\"id\": \"P7\", \"name\": \"Violino II.\", \"instrument\": \"Violines\", \"gm\": \"49\"}, {\"id\": \"P8\", \"name\": \"Viola.\", \"instrument\": \"Violas\", \"gm\": \"49\"}, {\"id\": \"P9\", \"name\": \"Violoncello e\\nBasso.\", \"instrument\": \"Violonchelos\", \"gm\": \"49\"}, {\"id\": \"P10\", \"name\": \"Contrabasso.\", \"instrument\": \"Contrabajos\", \"gm\": \"49\"}], \"bars\": [104, 104, 104, 104, 104, 104, 104, 104, 104, 104], \"staves\": [1, 1, 1, 1, 2, 1, 1, 1, 1, 1], \"pitched_notes\": 4008, \"first\": [{\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"96\"], \"words\": [\"II. Andante.\\n\", \"TUTTI\"]}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"96\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"96\"], \"words\": []}, {\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"96\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"96\", \"96\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"96\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 12, \"pitches\": [{\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}], \"durations\": [\"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\"], \"words\": [\"Con Sordino\"]}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 24, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}], \"durations\": [\"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\"], \"words\": [\"Con Sordino\"]}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}], \"durations\": [\"12\", \"12\", \"12\", \"12\", \"12\", \"12\", \"24\"], \"words\": [\"pizz.\"]}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"A\", \"octave\": \"2\"}, {\"step\": \"C\", \"octave\": \"3\"}], \"durations\": [\"12\", \"12\", \"12\", \"12\", \"12\", \"12\", \"24\"], \"words\": [\"pizz.\"]}], \"last\": [{\"number\": \"104\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"48\"], \"words\": []}, {\"number\": \"104\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"48\", \"24\", \"24\", \"48\"], \"words\": []}, {\"number\": \"104\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"C\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"2\"}], \"durations\": [\"24\", \"24\", \"48\", \"24\", \"24\", \"48\"], \"words\": []}, {\"number\": \"104\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"48\", \"24\", \"24\", \"48\"], \"words\": []}, {\"number\": \"104\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"F\", \"octave\": \"5\"}, {\"step\": \"F\", \"octave\": \"6\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"24\", \"48\", \"24\", \"24\", \"24\", \"48\"], \"words\": []}, {\"number\": \"104\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"48\"], \"words\": []}, {\"number\": \"104\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"48\"], \"words\": []}, {\"number\": \"104\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"3\"}], \"durations\": [\"24\", \"24\", \"48\"], \"words\": []}, {\"number\": \"104\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"3\"}], \"durations\": [\"24\", \"24\", \"48\"], \"words\": []}, {\"number\": \"104\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"octave\": \"2\"}], \"durations\": [\"24\", \"24\", \"48\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 104\nMain importer report: import-report.jsonl; all 59 entries remain unexplained.\nCategory counts: {\"a\": 2, \"b\": 57, \"total\": 59, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 3900 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mozart-piano-concerto-21-2.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 63, \"key\": \"F major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Flauto.\", \"preset\": \"flute\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Oboi.\", \"preset\": \"clarinet\", \"pan\": -0.44}, {\"id\": \"track3\", \"name\": \"Fagotti.\", \"preset\": \"clarinet\", \"pan\": -0.33}, {\"id\": \"track4\", \"name\": \"Corni in F.\", \"preset\": \"frenchHorn\", \"pan\": -0.22}, {\"id\": \"track5\", \"name\": \"Pianoforte. 1\", \"preset\": \"piano\", \"pan\": -0.11}, {\"id\": \"track6\", \"name\": \"Pianoforte. 2\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track7\", \"name\": \"Violino I.\", \"preset\": \"stringSection\", \"pan\": 0.11}, {\"id\": \"track8\", \"name\": \"Violino II.\", \"preset\": \"stringSection\", \"pan\": 0.22}, {\"id\": \"track9\", \"name\": \"Viola.\", \"preset\": \"stringSection\", \"pan\": 0.33}, {\"id\": \"track10\", \"name\": \"Violoncello e Basso.\", \"preset\": \"stringSection\", \"pan\": 0.44}, {\"id\": \"track11\", \"name\": \"Contrabasso.\", \"preset\": \"stringSection\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP516497\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Piano_Concerto_No.21_in_C_major,_K.467_(Mozart,_Wolfgang_Amadeus)\nLocal scan: sources/mozart-piano-concerto-21-2/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#516497 - 17.50MB, 56 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 1545×⇩ - Feduol PDF scanned by Unknown Feduol (2008/12/23) Editor Series XVI editors (exact editor not specified) Otto Goldschmidt (1829-1907)Joseph Joachim (1831-1907)Carl Reinecke (1824-1910)Ernst Rudorff (1840-1916)Paul Waldersee (1831-1906) Publisher. Info. Mozarts Werke, Serie XVI, Bd.3, No.21 (pp.1-56 (237-92))Leipzig: Breitkopf & Härtel, 1878. Plate W.A.M. 467. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['516497']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover large score vol. (reprint)\",\"isbn\":\"ASIN:0486235998\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/3667186\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Piano Concerto No. 21 in C-Major; measures=[104, 104]; parts=Piano I, Piano II\nPer-score licence facts: {\"metadata\": \"./metadata/1/3667186.json\", \"mxl\": \"./mxl/7/10/QmPAiAnfCj6XrH3ofvRLy5yjCQbidz8WoCAb738C2v2NtQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5173092\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5173092.json\", \"mxl\": \"./mxl/16/35/QmYoSb5q8XUyPXGaizifu1QRsVLToY1aCQV5gDrMUa99vw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5925319\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=WAM C 21 Mov II in 2; measures=[104]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5925319.json\", \"mxl\": \"./mxl/9/46/QmRugkvD6qQvyi7uNQ2cNzwzEDamf2MkkaK2WkYV2ra5eC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5934123\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Mozart  concerto 21 Andante ; measures=[104]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5934123.json\", \"mxl\": \"./mxl/11/22/QmTGEyC2TRZdpJdjPuLzTHrwqtiNZgeMtGDCV7z1s1q5VM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/23653\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Not selected: no valid associated MXL inspected for this catalogue match; no permission/download approval is pending.\nPer-score licence facts: {\"metadata\": \"./metadata/4/23653.json\", \"mxl\": \"NA\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Piano_Concerto_No.21_in_C_major,_K.467_(Mozart,_Wolfgang_Amadeus)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Piano_Concerto_No.21_in_C_major,_K.467_(Mozart,_Wolfgang_Amadeus)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mozart-piano-concerto-21-2.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 11,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 12,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 13,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 14,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 15,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 16,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 16,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 17,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 8,
+        "track": "track3",
+        "section": "score",
+        "bar": 22
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 9,
+        "track": "track3",
+        "section": "score",
+        "bar": 22
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 10,
+        "track": "track3",
+        "section": "score",
+        "bar": 22
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 11,
+        "track": "track3",
+        "section": "score",
+        "bar": 22
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 12,
+        "track": "track3",
+        "section": "score",
+        "bar": 22
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 8,
+        "track": "track3",
+        "section": "score",
+        "bar": 22,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 9,
+        "track": "track3",
+        "section": "score",
+        "bar": 22,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 10,
+        "track": "track3",
+        "section": "score",
+        "bar": 22,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 11,
+        "track": "track3",
+        "section": "score",
+        "bar": 22,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 12,
+        "track": "track3",
+        "section": "score",
+        "bar": 22,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 23
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 23,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 44,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 45,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 46,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 47,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 48,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 49,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 49,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 40 is outside clarinet's range 50-94",
+        "value": 40,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 50,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 55,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 55,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 56,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 56,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 42 is outside clarinet's range 50-94",
+        "value": 42,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 57,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 57,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 60
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track3",
+        "section": "score",
+        "bar": 60
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track3",
+        "section": "score",
+        "bar": 60
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 82,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 83,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 84,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 85,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 86,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 87,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 87,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 88,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 95,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track3",
+        "section": "score",
+        "bar": 95,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track3",
+        "section": "score",
+        "bar": 95,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 96,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 8,
+        "track": "track3",
+        "section": "score",
+        "bar": 103
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 9,
+        "track": "track3",
+        "section": "score",
+        "bar": 103
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 10,
+        "track": "track3",
+        "section": "score",
+        "bar": 103
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 11,
+        "track": "track3",
+        "section": "score",
+        "bar": 103
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 12,
+        "track": "track3",
+        "section": "score",
+        "bar": 103
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 8,
+        "track": "track3",
+        "section": "score",
+        "bar": 103,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 9,
+        "track": "track3",
+        "section": "score",
+        "bar": 103,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 10,
+        "track": "track3",
+        "section": "score",
+        "bar": 103,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 11,
+        "track": "track3",
+        "section": "score",
+        "bar": 103,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 12,
+        "track": "track3",
+        "section": "score",
+        "bar": 103,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 104
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track3",
+        "section": "score",
+        "bar": 104,
+        "voice": 2
+      }
+    ],
+    "deviations": [
+      { "kind": "dropped", "part": "Flauto.", "measure": 95, "what": "lyrics" },
+      { "kind": "dropped", "part": "Oboi.", "measure": 95, "what": "lyrics" },
+      {
+        "kind": "approximated",
+        "part": "Corni in F.",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni in F.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 12,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 13,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 13,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 14,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 14,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 15,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 15,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 16,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 16,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 49,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 83,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 83,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 84,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 84,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 85,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 85,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 86,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 86,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 87,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 87,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 96,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 50,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 73,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 96,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni in F.",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni in F.",
+        "measure": 36,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 38,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 40,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 52,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 62,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 62,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 65,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 71,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 72,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 72,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 76,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 76,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 78,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 95,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Pianoforte.",
+        "measure": 98,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola.",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola.",
+        "measure": 44,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola.",
+        "measure": 50,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola.",
+        "measure": 66,
+        "what": "nested tuplets flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flauto.",
+        "measure": 8,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Flauto.",
+        "measure": 10,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 8,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Oboi.",
+        "measure": 95,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 8,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 10,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni in F.",
+        "measure": 8,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni in F.",
+        "measure": 10,
+        "what": "colliding dyn; last mark used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Piano Concerto No.21, K.467 — II Andante · NEEDS REVIEW",
+      "to": "Elvira Madigan — Piano Concerto No. 21, K. 467, II Andante"
+    }
+  ]
+}

@@ -619,7 +619,8 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
   places the chosen picture as a new layer named after it, centred and scaled down to fit
   as Add picture as layer does, makes it the active layer and chooses the Move tool, so it
   can be moved and transformed at once. One undo step.
-- **The browser** is a dialog with:
+- **The browser** is a dialog with (since 2026-11-17 in the gallery frame, with the subject
+  groups as its category rail: [gallery-frame.md](gallery-frame.md), The image library browser):
   - one text box that searches everything: subject, styles (their names and aliases),
     keywords, colour names and kind, in any interface language, through the template
     search lexicon (a query's words map to the shared English concepts; the lexicon is
@@ -1157,6 +1158,25 @@ double-click on a layer's name renames it in one undo step and Escape keeps the 
 `the full Layers panel renames a layer on a double-click`, `the status bar's Layers button
 opens the layers and history as a sheet and closes it`, `the brush size has a number field
 beside its slider`.
+**UI consistency** (owner decisions, 2026-11-17; shell.md, UI consistency): the editor root
+sets `--accent`, `--accent-dark` and `--on-accent` from the Image kind colour (the Edit
+image modal too) and opts into the shared form controls (`gladoffice-form`), as does the
+Batch convert dialog, which also opens outside the editor. The canvas around the picture is
+`--canvas`; the active layer row, the current History step and a checked flyout tool fill
+with `--bg-selected`. The start card's buttons and fields are the editor's (28 px, radius 6,
+token border), Start drawing in the kind colour; every dialog primary (OK, Apply, Convert,
+the cut-out dialog's Apply) is filled with `--accent`. The editor's dialog card and the
+Shortcuts and Remove background dialogs have `--radius-lg` and a 1 px `--border`; Remove
+background opens inside the editor so it takes its kind colour. Popup rows (menus, flyouts,
+the adjustment-layer menu) are the File menu's: 29 px, `7px 10px`, radius 5. The editor's
+blanket button rules are scoped to its own containers and never restyle the File trigger
+or the quick-access buttons. Acceptance (`tests/ui-consistency.test.ts`, and
+`packages/cutout/tests/look.test.ts`): `the canvas is the shared canvas grey`, `selected
+rows fill with --bg-selected`, `the editor and the batch dialog use the shared form
+controls`, `the start card gets the editor buttons and fields, its primary in the kind
+colour`, `dialog primaries are the kind colour`, `dialogs have the large radius and a 1 px
+border`, `popup rows are 29 px, 7px 10px, radius 5`, `no blanket button rule reaches the
+File trigger or the quick-access buttons`, `the editor keeps the one shared focus ring`.
 Strings live in the package's own dictionaries (21 languages, English source,
 `satisfies` against it), switched live like Remove Background's.
 

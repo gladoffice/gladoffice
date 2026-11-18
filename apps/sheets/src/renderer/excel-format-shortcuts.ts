@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Excel's Ctrl+Shift+<symbol> number-format and border shortcuts, matched
 /// by `event.code` because the shifted digit keys report symbols in `key`.
 /// The Home tab's quick buttons share the Excel style codes below.

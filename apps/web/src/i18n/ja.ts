@@ -641,9 +641,7 @@ export default {
   svgAssetsFailed: 'SVG素材を読み込めませんでした',
   svgAssetsLoading: 'SVG素材を読み込み中…',
   svgAssetsStyle: 'スタイル',
-  svgAssetsCategory: 'カテゴリ',
   svgAssetsAllStyles: 'すべてのスタイル',
-  svgAssetsAllCategories: 'すべてのカテゴリ',
   svgAssetsStyleFlatCut: 'フラットな切り絵',
   svgAssetsStyleMonoLine: 'モノライン',
   svgAssetsStyleRoundedCartoon: '丸みのあるカートゥーン',
@@ -655,8 +653,16 @@ export default {
   svgAssetsCategoryBuildings: '建物',
   svgAssetsCategoryNature: '自然',
   svgAssetsCategorySymbols: '記号',
+  svgAssetsCategories: 'カテゴリ',
+  svgAssetsAll: 'すべて',
+  svgAssetsMoving: 'アニメーション付きまたはリグ付き',
+  svgAssetsCount: '{count, plural, other {素材#件}}',
+  svgAssetsClearSearch: '検索をクリア',
   svgAssetOpenFailed: '{name}を開けませんでした。',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '画像{n}件',
   openImageLibrary: '画像ライブラリを開く',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '効果音{n}件',
+  openSoundEffects: '効果音を開く',
 } satisfies ShellStrings

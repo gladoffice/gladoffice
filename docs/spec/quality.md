@@ -1044,6 +1044,17 @@ library controls are links to the library route that handle only a plain click`
   the unreferenced dragonbox target or bigint, whose XFA build is disabled. The
   build-source review is in `tools/web-notices/README.md`. Acceptance:
   `the PDFium wasm package brings in the licenses of the libraries it links`.
+  `bun run check:licence-headers` (`tools/check-licence-headers.mjs`) holds AGENTS.md ›
+  Licenses: a source file at a path that exists in the GenOffice clone base (UPSTREAM.md;
+  `cd185020b5` in this history) and changed since then starts with
+  `SPDX-License-Identifier: Apache-2.0`, then `Modified by GladOffice.`; a new source file has
+  an `SPDX-License-Identifier` line. Gaining only the SPDX line is no change; vendored,
+  generated and fixture folders are not checked; a GenOffice file rewritten so that no
+  upstream code is left stays Apache-2.0 and is listed in the tool's `REWRITTEN` with its reason.
+  Acceptance (`tools/tests/check-licence-headers.test.mjs`):
+  `a changed GenOffice file without Apache-2.0 and the notice fails`,
+  `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
+  `the command compares with the base commit and names each problem`.
 
 ## Long actions
 
@@ -1335,6 +1346,10 @@ the message>`, at most 80 characters. Body (English Markdown, not a UI string): 
   and the Export dialog's failure line, Music's status line for a failed playback, import,
   export or example song, and Code & Text's status line for a failed Word export (Music
   and Code & Text showed these in a browser alert before, which cannot hold a button).
+- **The addresses look like the app's links.** The two addresses (GitHub Issues and the
+  email) take the accent colour (`--accent`), visited or not, in both themes, never the
+  browser's default blue and purple (UI audit, 2026-11-17). Acceptance: `the failure
+panel's links use the accent colour in both themes` (`e2e/web/shell-basics.spec.ts`).
 - **One shared action.** Editors call `copyEditorError` in `@gladoffice/platform/error-report`,
   which hands the error to the host's handler: the shell page's for Code & Text and Music,
   the editor frame's (`apps/web/src/editor-runtime.ts`) for the others, which builds the

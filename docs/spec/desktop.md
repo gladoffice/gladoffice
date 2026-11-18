@@ -421,6 +421,8 @@ Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
 `a stale second bundle or no bundle at all fails instead of picking one`,
 `the Install dialog's download links name exactly the release assets`,
 `the Linux package is named gladoffice and its launcher shows GladOffice`,
+`the installers and packages carry the owner's copyright line` (`© 2026 Tom Chen & GladOffice
+contributors`; site-pages.md, Licences page),
 `the release workflow builds Linux and Windows on release tags and uploads the named assets`,
 `a release signs its update packages, publishes latest.json and builds the signed apt repository`,
 `the Linux and Windows window has no native title bar and macOS keeps its traffic lights over

@@ -1306,4 +1306,6 @@ export const de = {
   appEditPictureInTab: 'Bild in neuem Tab bearbeiten',
   appOpenInNewTab: 'In neuem Tab öffnen',
   appPicture: 'Bild',
+  appClipboardAccess: 'Bitte erlauben Sie GladOffice den Zugriff auf Ihre Zwischenablage.',
+  appAdvancedOptions: 'Erweiterte Optionen',
 } satisfies Record<keyof typeof zh, string>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { ERROR_VALUE_RE } from '../src/renderer/workbook-scan'
 import { describe, expect, it, vi } from 'vitest'
 

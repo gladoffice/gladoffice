@@ -617,9 +617,7 @@ export default {
   svgAssetsFailed: 'לא ניתן לטעון את משאבי SVG',
   svgAssetsLoading: 'טוען משאבי SVG…',
   svgAssetsStyle: 'סגנון',
-  svgAssetsCategory: 'קטגוריה',
   svgAssetsAllStyles: 'כל הסגנונות',
-  svgAssetsAllCategories: 'כל הקטגוריות',
   svgAssetsStyleFlatCut: 'מגזרות נייר שטוחות',
   svgAssetsStyleMonoLine: 'קו בעובי אחיד',
   svgAssetsStyleRoundedCartoon: 'מצויר מעוגל',
@@ -631,8 +629,16 @@ export default {
   svgAssetsCategoryBuildings: 'מבנים',
   svgAssetsCategoryNature: 'טבע',
   svgAssetsCategorySymbols: 'סמלים',
+  svgAssetsCategories: 'קטגוריות',
+  svgAssetsAll: 'הכול',
+  svgAssetsMoving: 'מונפשים או בעלי שלד',
+  svgAssetsCount: '{count, plural, one {# משאב} two {# משאבים} other {# משאבים}}',
+  svgAssetsClearSearch: 'ניקוי החיפוש',
   svgAssetOpenFailed: 'לא ניתן לפתוח את {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} תמונות',
   openImageLibrary: 'פתיחת ספריית התמונות',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '{n} אפקטים קוליים',
+  openSoundEffects: 'פתיחת האפקטים הקוליים',
 } satisfies ShellStrings

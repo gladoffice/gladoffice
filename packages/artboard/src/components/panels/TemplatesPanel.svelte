@@ -239,7 +239,7 @@
           </div>
         {/if}
       {:else}
-        <div class="filters">
+        <div class="filters gladoffice-form">
           <select bind:value={category} aria-label={t('Category')} class="artboard-select">
             <option value="all">{t('All categories')}</option>
             {#each categories as c (c)}

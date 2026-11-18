@@ -1,0 +1,396 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Carmen — Habanera",
+  "composer": "Georges Bizet",
+  "composerDeath": "1875-06-03",
+  "firstPublicationYear": 1875,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Carmen_(Bizet,_Georges)",
+      "https://imslp.org/wiki/Category:Bizet,_Georges"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Bizet,_Georges",
+    "composer_death_verified": true,
+    "publication_statement": "1875 – Paris: Choudens",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1875,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/1832781",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 1832781; Habanera; original archive mxl/17/20/QmZFxSv65McvcJmNtoihmwwUecvZSwyaPkxT6TPckLgiPP.mxl; source measure ordinals 1-120 of 120"
+  },
+  "credits": [
+    "Georges Bizet",
+    "PDMX v9 / MuseScore 1832781; Habanera; original archive mxl/17/20/QmZFxSv65McvcJmNtoihmwwUecvZSwyaPkxT6TPckLgiPP.mxl; source measure ordinals 1-120 of 120",
+    "https://musescore.com/score/1832781"
+  ],
+  "sourceRecord": "Carmen — Habanera\nComposer: Georges Bizet\nComposer dates: 1838-10-25 – 1875-06-03\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1875; documented publication upper bound: None\nPublication statement: 1875 – Paris: Choudens\nDate recheck: {\"publication_year_or_upper_bound\": 1875, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Carmen_(Bizet,_Georges), https://imslp.org/wiki/Category:Bizet,_Georges\n\nSTATUS: needs review — 115 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/bizet-carmen-habanera/bizet-carmen-habanera.musicxml\nEncoding licence text: Public Domain Mark 1.0\nLicence URL: https://creativecommons.org/publicdomain/mark/1.0/\nSource URL: https://musescore.com/score/1832781\nEdition: PDMX v9 / MuseScore 1832781; Habanera; original archive mxl/17/20/QmZFxSv65McvcJmNtoihmwwUecvZSwyaPkxT6TPckLgiPP.mxl; source measure ordinals 1-120 of 120\nSelection: whole source movement/piece: measure ordinals 1-120 of 120; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/4/1832781.json\", \"mxl\": \"./mxl/17/20/QmZFxSv65McvcJmNtoihmwwUecvZSwyaPkxT6TPckLgiPP.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"0.0\", \"n_ratings\": \"0\", \"n_views\": \"1971\", \"n_tracks\": \"20\", \"song_length.bars\": \"120\", \"song_length.seconds\": \"397.91666665616606\", \"n_notes\": \"4021\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Flute\", \"instrument\": \"Flute\", \"gm\": \"74\"}, {\"id\": \"P2\", \"name\": \"Flute\", \"instrument\": \"Flute\", \"gm\": \"74\"}, {\"id\": \"P3\", \"name\": \"Oboe\", \"instrument\": \"Oboe\", \"gm\": \"69\"}, {\"id\": \"P4\", \"name\": \"A Clarinet\", \"instrument\": \"A Clarinet\", \"gm\": \"72\"}, {\"id\": \"P5\", \"name\": \"Bassoon\", \"instrument\": \"Bassoon\", \"gm\": \"71\"}, {\"id\": \"P6\", \"name\": \"Horn in D\", \"instrument\": \"Horn in D\", \"gm\": \"61\"}, {\"id\": \"P7\", \"name\": \"Horn in C\", \"instrument\": \"Horn in C\", \"gm\": \"61\"}, {\"id\": \"P8\", \"name\": \"A Trumpet\", \"instrument\": \"B♭ Trumpet\", \"gm\": \"57\"}, {\"id\": \"P9\", \"name\": \"Timpani\", \"instrument\": \"Timpani\", \"gm\": \"48\"}, {\"id\": \"P10\", \"name\": \"Triangle\", \"instrument\": \"Mute Triangle\", \"gm\": \"1\"}, {\"id\": \"P11\", \"name\": \"Tom Toms\", \"instrument\": \"Low Tom 2\", \"gm\": \"1\"}, {\"id\": \"P12\", \"name\": \"Violin\", \"instrument\": \"Violin\", \"gm\": \"41\"}, {\"id\": \"P13\", \"name\": \"Violin\", \"instrument\": \"Violin\", \"gm\": \"41\"}, {\"id\": \"P14\", \"name\": \"Viola\", \"instrument\": \"Viola\", \"gm\": \"42\"}, {\"id\": \"P15\", \"name\": \"Carmen\", \"instrument\": \"Soprano\", \"gm\": \"53\"}, {\"id\": \"P16\", \"name\": \"Soprano\", \"instrument\": \"Soprano\", \"gm\": \"53\"}, {\"id\": \"P17\", \"name\": \"Tenor\", \"instrument\": \"Tenor\", \"gm\": \"53\"}, {\"id\": \"P18\", \"name\": \"Bass\", \"instrument\": \"Bass\", \"gm\": \"53\"}, {\"id\": \"P19\", \"name\": \"Violoncello\", \"instrument\": \"Violoncello\", \"gm\": \"43\"}, {\"id\": \"P20\", \"name\": \"Contrabass\", \"instrument\": \"Contrabass\", \"gm\": \"44\"}], \"bars\": [120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120], \"staves\": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"pitched_notes\": 3770, \"first\": [{\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": [\"Allegretto quasi andantino \"]}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-4\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-3\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-4\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"D\", \"octave\": \"2\"}, {\"step\": \"A\", \"octave\": \"2\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"2\"}], \"durations\": [\"6\", \"3\", \"3\", \"6\", \"6\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}], \"last\": [{\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"6\"}], \"durations\": [\"9\", \"3\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"6\"}], \"durations\": [\"9\", \"3\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"6\"}], \"durations\": [\"9\", \"3\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"F\", \"octave\": \"5\"}], \"durations\": [\"9\", \"3\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"A\", \"octave\": \"2\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}], \"durations\": [\"9\", \"3\", \"3\", \"6\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"C\", \"octave\": \"4\"}], \"durations\": [\"12\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"5\"}], \"durations\": [\"12\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"5\"}], \"durations\": [\"12\", \"6\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"A\", \"octave\": \"2\"}, {\"step\": \"D\", \"octave\": \"3\"}], \"durations\": [\"9\", \"3\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"12\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"6\"}], \"durations\": [\"6\", \"6\", \"3\", \"3\", \"6\", \"6\"], \"words\": [\"arco\"]}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"5\"}], \"durations\": [\"6\", \"6\", \"3\", \"3\", \"6\", \"6\"], \"words\": [\"arco\"]}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}], \"durations\": [\"6\", \"6\", \"3\", \"3\", \"6\", \"6\"], \"words\": [\"arco\"]}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"5\"}], \"durations\": [\"18\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"5\"}], \"durations\": [\"18\", \"18\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"4\"}], \"durations\": [\"18\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"18\", \"18\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"2\"}, {\"step\": \"D\", \"octave\": \"3\"}], \"durations\": [\"6\", \"6\", \"3\", \"3\", \"6\", \"6\"], \"words\": []}, {\"number\": \"120\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"1\"}, {\"step\": \"D\", \"octave\": \"2\"}], \"durations\": [\"6\", \"3\", \"3\", \"6\", \"6\"], \"words\": [\"arco\"]}]}\n\nCONVERSION / PLAYBACK\nImported measures: 120\nMain importer report: import-report.jsonl; all 115 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 115, \"total\": 115, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 3756 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/bizet-carmen-habanera.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 72, \"key\": \"F major\", \"timeSig\": [2, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Flute\", \"preset\": \"flute\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Flute\", \"preset\": \"flute\", \"pan\": -0.492105}, {\"id\": \"track3\", \"name\": \"Oboe\", \"preset\": \"clarinet\", \"pan\": -0.434211}, {\"id\": \"track4\", \"name\": \"A Clarinet\", \"preset\": \"clarinet\", \"pan\": -0.376316}, {\"id\": \"track5\", \"name\": \"Bassoon\", \"preset\": \"clarinet\", \"pan\": -0.318421}, {\"id\": \"track6\", \"name\": \"Horn in D\", \"preset\": \"frenchHorn\", \"pan\": -0.260526}, {\"id\": \"track7\", \"name\": \"Horn in C\", \"preset\": \"frenchHorn\", \"pan\": -0.202632}, {\"id\": \"track8\", \"name\": \"A Trumpet\", \"preset\": \"trumpet\", \"pan\": -0.144737}, {\"id\": \"track9\", \"name\": \"Timpani\", \"preset\": \"timpani\", \"pan\": -0.086842}, {\"id\": \"track10\", \"name\": \"Triangle\", \"preset\": \"epiano\", \"pan\": -0.028947}, {\"id\": \"track11\", \"name\": \"Tom Toms\", \"preset\": \"epiano\", \"pan\": 0.028947}, {\"id\": \"track12\", \"name\": \"Violin\", \"preset\": \"violin\", \"pan\": 0.086842}, {\"id\": \"track13\", \"name\": \"Violin\", \"preset\": \"violin\", \"pan\": 0.144737}, {\"id\": \"track14\", \"name\": \"Viola\", \"preset\": \"viola\", \"pan\": 0.202632}, {\"id\": \"track15\", \"name\": \"Carmen\", \"preset\": \"choir\", \"pan\": 0.260526}, {\"id\": \"track16\", \"name\": \"Soprano\", \"preset\": \"choir\", \"pan\": 0.318421}, {\"id\": \"track17\", \"name\": \"Tenor\", \"preset\": \"choir\", \"pan\": 0.376316}, {\"id\": \"track18\", \"name\": \"Bass\", \"preset\": \"choir\", \"pan\": 0.434211}, {\"id\": \"track19\", \"name\": \"Violoncello\", \"preset\": \"cello\", \"pan\": 0.492105}, {\"id\": \"track20\", \"name\": \"Contrabass\", \"preset\": \"doubleBass\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP517383\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Carmen_(Bizet,_Georges)\nLocal scan: sources/bizet-carmen-habanera/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#517383 - 51.19MB, 583 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 3089×⇩ - Hobbypianist PDF scanned by Unknown Hobbypianist (2008/8/5) Editor First edition (reprint) Publisher. Info. Paris: Choudens Pére et Fils, n.d.[1877]. Plate A.C. 3795. Reprinted Budapest: Könemann, 1994. Plate K 1005. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['517383']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5967281\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Habanera; measures=[44, 44, 44]; parts=Violin, Violoncello, Viola\nPer-score licence facts: {\"metadata\": \"./metadata/8/5967281.json\", \"mxl\": \"./mxl/1/27/QmbJ6KayTQEQ8tiiYdqnoFadwTTN4nJ5KKeNVHwiDtb7wJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2265906\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/2265906.json\", \"mxl\": \"./mxl/2/5/Qmc6P2a11mJaEgAdyvsqiWW9dSt7HazcVSSsU7oRtQ3ptu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1398776\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[12]; parts=Guitare\nPer-score licence facts: {\"metadata\": \"./metadata/4/1398776.json\", \"mxl\": \"./mxl/7/9/QmPaCnwmSuhbXDtUM1C9Qvf9Ub1rSosMdhBKrHTJY5MpKS.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6029634\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=大阪しぐれ; measures=[33]; parts=Classical Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/4/6029634.json\", \"mxl\": \"./mxl/16/39/QmYQc1qpPFy7mBKPotyQhQqYdXHMtEAVddP6L97ryXECoE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5979950\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/5979950.json\", \"mxl\": \"./mxl/9/8/QmR9aAkS2E1wDTUXT2q6iDhAE4tUWmptdbPe51u3ReLVW3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5913347\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Habanera; measures=[62, 62, 62]; parts=Soprano, Mezzo-soprano, Contre-alto\nPer-score licence facts: {\"metadata\": \"./metadata/1/5913347.json\", \"mxl\": \"./mxl/8/15/QmQd4n4XbeNEBmEjEQYyJdZTNr1qBXs5kcfFvtw73LuxrK.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1832781\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/4/1832781.json\", \"mxl\": \"./mxl/17/20/QmZFxSv65McvcJmNtoihmwwUecvZSwyaPkxT6TPckLgiPP.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Carmen_(Bizet,_Georges)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Carmen_(Bizet,_Georges)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/bizet-carmen-habanera.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 60
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 60
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 60
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 61
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 61
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 61
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 63
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 63
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track5",
+        "section": "score",
+        "bar": 63
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 38 is outside clarinet's range 50-94",
+        "value": 38,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track5",
+        "section": "score",
+        "bar": 64
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 120
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "A Clarinet",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn in D",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn in C",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "A Trumpet",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "approximated",
+        "part": "Triangle",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tom Toms",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Carmen",
+        "measure": 12,
+        "what": "slide"
+      },
+      {
+        "kind": "dropped",
+        "part": "Carmen",
+        "measure": 16,
+        "what": "slide"
+      },
+      {
+        "kind": "dropped",
+        "part": "Carmen",
+        "measure": 72,
+        "what": "slide"
+      },
+      {
+        "kind": "dropped",
+        "part": "Carmen",
+        "measure": 76,
+        "what": "slide"
+      },
+      {
+        "kind": "approximated",
+        "part": "A Clarinet",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "A Clarinet",
+        "measure": 20,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "A Clarinet",
+        "measure": 64,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "A Clarinet",
+        "measure": 80,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn in D",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn in D",
+        "measure": 20,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn in D",
+        "measure": 64,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Horn in D",
+        "measure": 80,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "A Trumpet",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "A Trumpet",
+        "measure": 20,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "A Trumpet",
+        "measure": 64,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "A Trumpet",
+        "measure": 80,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "corrected",
+        "part": "Tom Toms",
+        "measure": 20,
+        "what": "all 162 notes of the part, written with General MIDI key 43 (toms), play on the tambourine (key 54); the part is the Tambour de Basque in the Choudens print (p. 79)",
+        "explained": "owner override, owner decision 2026-11-10: play the part on the tambourine (Tambour de Basque), as the print has it"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Carmen — Habanera · NEEDS REVIEW",
+      "to": "Habanera — Carmen"
+    },
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the Habanera opens in D minor (its refrain is in D major)"
+    },
+    {
+      "track": "track11",
+      "from": "Tom Toms",
+      "to": "Tambourine",
+      "date": "2026-11-10",
+      "what": "track named by its part: the encoding's \"Tom Toms\" part is the Tambour de Basque in the Choudens print (p. 79), and plays on the tambourine by owner decision 2026-11-10 (a corrected deviation in the score)"
+    }
+  ]
+}

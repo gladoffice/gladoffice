@@ -8,6 +8,11 @@ import { mount } from 'svelte'
 // Own the shared converter runner before any editor iframe imports it.
 import '@gladoffice/office-convert'
 import '@gladoffice/ui/tokens.css'
+// the shared form controls and MenuSelect look for the shell and every editor mounted in the
+// page (docs/spec/shell.md, UI consistency); Sheets, the one framed editor that uses them,
+// inlines its own copy (apps/sheets/src/renderer/styles.css)
+import '@gladoffice/ui/form-controls.css'
+import '@gladoffice/ui/menu-select.css'
 import './topbar.css'
 import './site-footer.css'
 import './dialog.css'

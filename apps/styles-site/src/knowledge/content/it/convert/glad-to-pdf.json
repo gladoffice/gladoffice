@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Ogni pagina con le proprie dimensioni e altezza, a 144 pixel per pollice. Un post 1080 × 1080 diventa una pagina quadrata di 7,5 pollici."
+      "text": "Ogni pagina con le proprie dimensioni e altezza, a 96 pixel per pollice, in modo che un progetto A4 o US Letter venga stampato nelle dimensioni reali del foglio. Un post 1080 × 1080 diventa una pagina quadrata di 11,25 pollici."
     },
     {
       "text": "Testo come vero testo selezionabile e ricercabile nel proprio font, incorporato nel file come sottoinsieme."

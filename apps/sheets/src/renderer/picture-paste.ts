@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Clipboard / drag-and-drop bitmaps become floating pictures anchored at a
  * cell, the way Excel handles a pasted screenshot. Univer's own paste path

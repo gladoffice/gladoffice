@@ -115,6 +115,11 @@ jobs:
       - name: Check package cycles
         run: bun run check:cycles
 
+      # Every user-facing command has an entry naming the tests that check it
+      # (docs/testing/coverage.md).
+      - name: Check the feature coverage map
+        run: bun run check:coverage-map
+
       # ESLint's content-keyed cache: a run lints only the files that changed since the
       # cache's run; a new eslint config or dependency starts it afresh
       - name: Lint cache

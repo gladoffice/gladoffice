@@ -1,0 +1,58 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Gnossienne No.3",
+  "composer": "Erik Satie",
+  "composerDeath": "1925-07-01",
+  "firstPublicationYear": 1893,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Gnossiennes_(Satie,_Erik)",
+      "https://imslp.org/wiki/Category:Satie,_Erik"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Satie,_Erik",
+    "composer_death_verified": true,
+    "publication_statement": "1893 (Nos.1–3), 1968 (Nos.4–6)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1893,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "early-20th-century",
+  "source": {
+    "url": "https://musescore.com/score/3138556",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 3138556; Erik Satie - Gnossienne No.3; original archive mxl/11/26/QmTjtmaXgH4Xr81Xkdgs4YFRTwvuoXcoGagyjmez2pkuEJ.mxl; source measure ordinals 1-54 of 54"
+  },
+  "credits": [
+    "Erik Satie",
+    "PDMX v9 / MuseScore 3138556; Erik Satie - Gnossienne No.3; original archive mxl/11/26/QmTjtmaXgH4Xr81Xkdgs4YFRTwvuoXcoGagyjmez2pkuEJ.mxl; source measure ordinals 1-54 of 54",
+    "https://musescore.com/score/3138556"
+  ],
+  "sourceRecord": "Gnossienne No.3\nComposer: Erik Satie\nComposer dates: 1866-05-17 – 1925-07-01\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1893; documented publication upper bound: None\nPublication statement: 1893 (Nos.1–3), 1968 (Nos.4–6)\nDate recheck: {\"publication_year_or_upper_bound\": 1893, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Gnossiennes_(Satie,_Erik), https://imslp.org/wiki/Category:Satie,_Erik\n\nSTATUS: needs review — 0 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/satie-gnossienne-3/satie-gnossienne-3.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/3138556\nEdition: PDMX v9 / MuseScore 3138556; Erik Satie - Gnossienne No.3; original archive mxl/11/26/QmTjtmaXgH4Xr81Xkdgs4YFRTwvuoXcoGagyjmez2pkuEJ.mxl; source measure ordinals 1-54 of 54\nSelection: whole source movement/piece: measure ordinals 1-54 of 54; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/7/3138556.json\", \"mxl\": \"./mxl/11/26/QmTjtmaXgH4Xr81Xkdgs4YFRTwvuoXcoGagyjmez2pkuEJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.81\", \"n_ratings\": \"145\", \"n_views\": \"12299\", \"n_tracks\": \"1\", \"song_length.bars\": \"54\", \"song_length.seconds\": \"431.99999998848\", \"n_notes\": \"624\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [54], \"staves\": [2], \"pitched_notes\": 624, \"first\": [{\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 14, \"pitches\": [{\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"D\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"2\"}], \"durations\": [\"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"8\"], \"words\": [\"Lent \"]}], \"last\": [{\"number\": \"54\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 7, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"2\"}], \"durations\": [\"8\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"8\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 54\nMain importer report: import-report.jsonl; all 0 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 0, \"total\": 0, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 600 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 0 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/satie-gnossienne-3.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"C major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP03007\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Gnossiennes_(Satie,_Erik)\nLocal scan: sources/satie-gnossienne-1/printed-1913.pdf\nScan download: https://s9.imslp.org/files/imglnks/usimg/6/6b/IMSLP03007-Satie-Gnossiennes123orEd.pdf\nBibliographic listing: Nos.1–3 *#03007 - 0.29MB, 6 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 28740×⇩ - Carolus PDF scanned by Unknown Carolus (2007/1/01) Publisher. Info. Paris: Rouart, Lerolle & Cie., 1913. Plate R.L. 9884-9886 & Cie. Copyright Public Domain [tag/del] Misc. Notes Possibly scanned from the Dover reprint. Purchase Javascript is required for this feature.JGINITsearchbars['3007']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486259781\"}]}};\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/satie-gnossienne-1/printed-1913.pdf\nSheet range: 5-6\nSelection: Complete No.3, Rouart-Lerolle1913 printed edition; unbarred notation retained\nLicence: Public Domain\nListing: https://imslp.org/wiki/Gnossiennes_(Satie,_Erik)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/6113924\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Gnossienne No. 3; measures=[11]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/6113924.json\", \"mxl\": \"./mxl/1/54/QmbytAu6y5T6zgLnKPQxWsQiyXMpN9vYGGTxFK5wreMhbV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3138556\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/7/3138556.json\", \"mxl\": \"./mxl/11/26/QmTjtmaXgH4Xr81Xkdgs4YFRTwvuoXcoGagyjmez2pkuEJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2131\nLicence text: Creative Commons Attribution-ShareAlike 4.0; licence URL: https://www.mutopiaproject.org/legal.html\nDecision: rejected: encoding licence not allowed; score file not downloaded or imported\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Gnossiennes_(Satie,_Erik)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Gnossiennes_(Satie,_Erik)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/satie-gnossienne-3.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": []
+  },
+  "presentation": [
+    { "field": "title", "from": "Gnossienne No.3 · NEEDS REVIEW", "to": "Gnossienne No. 3" },
+    { "field": "composer", "from": null, "to": "Erik Satie" },
+    { "field": "key", "from": "C major", "to": "A minor", "why": "Gnossienne No. 3 is in A minor" }
+  ]
+}

@@ -20,6 +20,7 @@ import { acceptDroppedFiles, compositionNames, notifyComposition, openFiles } fr
 import { armCaptureTimeout, autosave, exportForTab, exportFromEditor, saveTab } from './save'
 import { beginRename, createTab, fileMenuNew, fileMenuState, openWith, stopLoading } from './tabs'
 import { captureEditor } from '../../capture-editor'
+import { focusWithoutRing } from '../../focus-guard'
 import { createEditorAgentEndpoint } from '../../agent-endpoint'
 import { currentLang, t } from '../../i18n/runtime.svelte'
 import { IMAGE_LIBRARY, editorKinds, fileKind, isViewer, kindForFile } from '../../file-kind'
@@ -326,7 +327,8 @@ export async function mountInPage(
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)
-      else if (message.type === 'focus') handle?.focus?.()
+      // the shell's hand-over shows no focus ring (shell.md, Focus), as in an island's frame
+      else if (message.type === 'focus') focusWithoutRing(window, () => handle?.focus?.())
       // the editor prints itself; printing this page would print the shell
       else if (message.type === 'print')
         container.dispatchEvent(new CustomEvent('gladoffice-print-request', { cancelable: true }))

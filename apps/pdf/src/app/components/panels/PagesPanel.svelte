@@ -59,7 +59,7 @@
   oncontextmenu={(event) => {
     event.preventDefault();
     menuPage = null;
-    menu.open({ x: event.clientX, y: event.clientY });
+    menu.openAtPointer(event);
   }}
   ondragleave={(event) => {
     if (!list.contains(event.relatedTarget as Node)) dropAt = null;
@@ -88,7 +88,7 @@
         event.preventDefault();
         event.stopPropagation();
         menuPage = i;
-        menu.open({ x: event.clientX, y: event.clientY });
+        menu.openAtPointer(event);
       }}
     >
       <PageThumb
@@ -224,12 +224,10 @@
     transition-property: opacity;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
-    outline-style: none;
   }
 
   .insert:focus-visible {
     opacity: 100%;
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   @media (hover: none) {

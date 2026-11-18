@@ -600,9 +600,7 @@ export default {
   svgAssetsFailed: '无法加载SVG素材',
   svgAssetsLoading: '正在加载SVG素材…',
   svgAssetsStyle: '风格',
-  svgAssetsCategory: '类别',
   svgAssetsAllStyles: '全部风格',
-  svgAssetsAllCategories: '全部类别',
   svgAssetsStyleFlatCut: '扁平剪纸',
   svgAssetsStyleMonoLine: '单线描',
   svgAssetsStyleRoundedCartoon: '圆润卡通',
@@ -614,8 +612,16 @@ export default {
   svgAssetsCategoryBuildings: '建筑',
   svgAssetsCategoryNature: '自然',
   svgAssetsCategorySymbols: '符号',
+  svgAssetsCategories: '类别',
+  svgAssetsAll: '全部',
+  svgAssetsMoving: '带动画或骨骼绑定',
+  svgAssetsCount: '{count, plural, other {#个素材}}',
+  svgAssetsClearSearch: '清除搜索',
   svgAssetOpenFailed: '无法打开{name}。',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n}张图片',
   openImageLibrary: '打开图片库',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '{n}个音效',
+  openSoundEffects: '打开音效',
 } satisfies ShellStrings

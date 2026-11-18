@@ -1,0 +1,2127 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Requiem, K.626 — Lacrimosa (Süssmayr completion)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDeath": "1791-12-05",
+  "firstPublicationYear": 1800,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Requiem_in_D_minor,_K.626_(Mozart,_Wolfgang_Amadeus)",
+      "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus",
+    "composer_death_verified": true,
+    "publication_statement": "1800 (score); 1812 (parts) Score – Leipzig: Breitkopf und Härtel, 178 pages. Parts – Vienna: Chemische druckerei, Plates 1806 (instr), 1812 (vocal)",
+    "publication_verified": true,
+    "other_contributors": [
+      {
+        "name": "Franz Xaver Süssmayr",
+        "death_year": 1803,
+        "role": "completion",
+        "verification": "bibliographic attribution; source-specific role and dates require final human review"
+      }
+    ],
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1800,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://musescore.com/score/2918781",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 2918781; Requiem in D Minor K. 626 III. Sequentia: Lacrimosa By W. A. Mozart; original archive mxl/16/54/QmYyNzGvQ3GLKXeE3DBMyDYvPhotZHY8N6SBGTCW6UCiAY.mxl; source measure ordinals 1-30 of 30"
+  },
+  "credits": [
+    "Wolfgang Amadeus Mozart",
+    "PDMX v9 / MuseScore 2918781; Requiem in D Minor K. 626 III. Sequentia: Lacrimosa By W. A. Mozart; original archive mxl/16/54/QmYyNzGvQ3GLKXeE3DBMyDYvPhotZHY8N6SBGTCW6UCiAY.mxl; source measure ordinals 1-30 of 30",
+    "https://musescore.com/score/2918781"
+  ],
+  "sourceRecord": "Requiem, K.626 — Lacrimosa (Süssmayr completion)\nComposer: Wolfgang Amadeus Mozart\nComposer dates: 1756-01-27 – 1791-12-05\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1800; documented publication upper bound: None\nPublication statement: 1800 (score); 1812 (parts) Score – Leipzig: Breitkopf und Härtel, 178 pages. Parts – Vienna: Chemische druckerei, Plates 1806 (instr), 1812 (vocal)\nDate recheck: {\"publication_year_or_upper_bound\": 1800, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Requiem_in_D_minor,_K.626_(Mozart,_Wolfgang_Amadeus), https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus\n\nSTATUS: needs review — 279 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/mozart-requiem-lacrimosa/mozart-requiem-lacrimosa.musicxml\nEncoding licence text: Public Domain Mark 1.0\nLicence URL: https://creativecommons.org/publicdomain/mark/1.0/\nSource URL: https://musescore.com/score/2918781\nEdition: PDMX v9 / MuseScore 2918781; Requiem in D Minor K. 626 III. Sequentia: Lacrimosa By W. A. Mozart; original archive mxl/16/54/QmYyNzGvQ3GLKXeE3DBMyDYvPhotZHY8N6SBGTCW6UCiAY.mxl; source measure ordinals 1-30 of 30\nSelection: whole source movement/piece: measure ordinals 1-30 of 30; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/0/2918781.json\", \"mxl\": \"./mxl/16/54/QmYyNzGvQ3GLKXeE3DBMyDYvPhotZHY8N6SBGTCW6UCiAY.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.86\", \"n_ratings\": \"64\", \"n_views\": \"2798\", \"n_tracks\": \"16\", \"song_length.bars\": \"30\", \"song_length.seconds\": \"195.60007823719508\", \"n_notes\": \"2250\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Corni di Bassetto.\", \"instrument\": \"Basset Horn\", \"gm\": \"72\"}, {\"id\": \"P2\", \"name\": \"Fagotti.\", \"instrument\": \"Bassoon\", \"gm\": \"71\"}, {\"id\": \"P3\", \"name\": \"Trombe in D.\", \"instrument\": \"D Trumpet\", \"gm\": \"57\"}, {\"id\": \"P4\", \"name\": \"Timpani in D.A.\", \"instrument\": \"Timpani\", \"gm\": \"48\"}, {\"id\": \"P5\", \"name\": \"Trombone I.\", \"instrument\": \"Alto Trombone\", \"gm\": \"58\"}, {\"id\": \"P6\", \"name\": \"Trombone II.\", \"instrument\": \"Tenor Trombone\", \"gm\": \"58\"}, {\"id\": \"P7\", \"name\": \"Trombone III.\", \"instrument\": \"Bass Trombone\", \"gm\": \"58\"}, {\"id\": \"P8\", \"name\": \"Violino I.\", \"instrument\": \"Violins\", \"gm\": \"49\"}, {\"id\": \"P9\", \"name\": \"Violino II.\", \"instrument\": \"Violins\", \"gm\": \"49\"}, {\"id\": \"P10\", \"name\": \"Viola.\", \"instrument\": \"Violas\", \"gm\": \"49\"}, {\"id\": \"P11\", \"name\": \"Soprano.\", \"instrument\": \"Soprano\", \"gm\": \"53\"}, {\"id\": \"P12\", \"name\": \"Alto.\", \"instrument\": \"Alto\", \"gm\": \"53\"}, {\"id\": \"P13\", \"name\": \"Tenore.\", \"instrument\": \"Tenor\", \"gm\": \"53\"}, {\"id\": \"P14\", \"name\": \"Basso.\", \"instrument\": \"Bass\", \"gm\": \"53\"}, {\"id\": \"P15\", \"name\": \"Violoncello,\\nBasso ed Organo.\", \"instrument\": \"Violoncellos\", \"gm\": \"49\"}, {\"id\": \"P16\", \"name\": \"Organ\", \"instrument\": \"Organ\", \"gm\": \"20\"}], \"bars\": [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30], \"staves\": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], \"pitched_notes\": 2250, \"first\": [{\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": [\"Larghetto.\"]}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-3\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 8, \"pitches\": [{\"step\": \"C\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"6\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"5\"}], \"durations\": [\"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"C\", \"alter\": \"1\", \"octave\": \"5\"}], \"durations\": [\"4\", \"2\", \"4\", \"2\", \"4\", \"2\", \"4\", \"2\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}], \"durations\": [\"4\", \"2\", \"4\", \"2\", \"4\", \"2\", \"4\", \"2\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": [\"l\"]}, {\"number\": \"1\", \"key\": \"-1\", \"mode\": null, \"time\": [\"12\", \"8\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}], \"last\": [{\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"C\", \"alter\": \"1\", \"octave\": \"5\"}, {\"step\": \"E\", \"octave\": \"5\"}], \"durations\": [\"24\", \"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"24\", \"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"5\"}], \"durations\": [\"24\", \"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"5\"}], \"durations\": [\"24\", \"24\", \"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"5\"}], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"A\", \"octave\": \"3\"}], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 1, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"2\"}], \"durations\": [\"24\", \"24\"], \"words\": []}, {\"number\": \"30\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 5, \"pitches\": [{\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"A\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"F\", \"alter\": \"1\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}], \"durations\": [\"24\", \"24\", \"24\", \"24\", \"24\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 30\nMain importer report: import-report.jsonl; all 279 entries remain unexplained.\nCategory counts: {\"a\": 106, \"b\": 173, \"total\": 279, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 2141 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 0 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mozart-requiem-lacrimosa.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 50, \"key\": \"C major\", \"timeSig\": [12, 8]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Corni di Bassetto.\", \"preset\": \"clarinet\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Fagotti.\", \"preset\": \"clarinet\", \"pan\": -0.476667}, {\"id\": \"track3\", \"name\": \"Trombe in D.\", \"preset\": \"trumpet\", \"pan\": -0.403333}, {\"id\": \"track4\", \"name\": \"Timpani in D.A.\", \"preset\": \"timpani\", \"pan\": -0.33}, {\"id\": \"track5\", \"name\": \"Trombone I.\", \"preset\": \"trombone\", \"pan\": -0.256667}, {\"id\": \"track6\", \"name\": \"Trombone II.\", \"preset\": \"trombone\", \"pan\": -0.183333}, {\"id\": \"track7\", \"name\": \"Trombone III.\", \"preset\": \"trombone\", \"pan\": -0.11}, {\"id\": \"track8\", \"name\": \"Violino I.\", \"preset\": \"stringSection\", \"pan\": -0.036667}, {\"id\": \"track9\", \"name\": \"Violino II.\", \"preset\": \"stringSection\", \"pan\": 0.036667}, {\"id\": \"track10\", \"name\": \"Viola.\", \"preset\": \"stringSection\", \"pan\": 0.11}, {\"id\": \"track11\", \"name\": \"Soprano.\", \"preset\": \"choir\", \"pan\": 0.183333}, {\"id\": \"track12\", \"name\": \"Alto.\", \"preset\": \"choir\", \"pan\": 0.256667}, {\"id\": \"track13\", \"name\": \"Tenore.\", \"preset\": \"choir\", \"pan\": 0.33}, {\"id\": \"track14\", \"name\": \"Basso.\", \"preset\": \"choir\", \"pan\": 0.403333}, {\"id\": \"track15\", \"name\": \"Violoncello, Basso ed Organo.\", \"preset\": \"stringSection\", \"pan\": 0.476667}, {\"id\": \"track16\", \"name\": \"Organ\", \"preset\": \"organ\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP533522\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Requiem_in_D_minor,_K.626_(Mozart,_Wolfgang_Amadeus)\nLocal scan: sources/mozart-requiem-lacrimosa/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#533522 - 102.60MB, 192 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 968×⇩ - Carolus PDF scanned by US-Bpr Carolus (2018/7/27) Editor First edition Language Latin / German Translator Johann Arnold Minder (1770–1839), German text Publisher. Info. Leipzig: Breitkopf und Härtel, n.d.[1800]. Copyright Public Domain [tag/del] Misc. Notes Boston Public Library, Music Department (US-Bp): Brown collection.Includes German text by Johann Adam Hiller (1728-1804) and parody by Christian August Heinrich Clodius (1772-1836) at end of score. Purchase Javascript is required for this feature.JGINITsearchbars['533522']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/84679\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[30]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/84679.json\", \"mxl\": \"./mxl/1/20/QmbFJiTtMT3uqxSWcyM8s1iaqoFc56xRqAuwuy4krZL8sn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2739066\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=III. Confutatis; measures=[40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]; parts=Corni di Bassetto\nin F., Fagotti., Trombe in D., Timpani in D.A., Trombone alto\ned tenore., Trombone basso., Violino I., Violino II., Viola., Soprano., Alto., Tenore., Basso., Violoncello,\nBasso ed Organo., Organ\nPer-score licence facts: {\"metadata\": \"./metadata/9/2739066.json\", \"mxl\": \"./mxl/1/3/Qmb4Lk965XruxC3WUZMF6H7oPRaPgMBhcHpN5HYpnMztEH.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4875427\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Requiem Mass; measures=[60]; parts=Orgona\nPer-score licence facts: {\"metadata\": \"./metadata/9/4875427.json\", \"mxl\": \"./mxl/1/17/Qmbe4CQ9Vt4xkRiGejJC3dQ3nVf9JqkqoMb3GsgGt2y4Bc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2919006\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Süßmayr Sanctus; measures=[38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38]; parts=Corni di Bassetto, Fagotti, Trombe in D, Timpani in D, A, Trombone alto, Trombone tenore, Trombone basso, Violino I, Violino II, Viola, Soprano, Alto, Tenore, Basso, Violoncello, Contrabasso, Organo\nPer-score licence facts: {\"metadata\": \"./metadata/3/2919006.json\", \"mxl\": \"./mxl/1/27/QmbJDudupzNae6uqZDg4XhTrtS8fRUJvYTihp9eeb5Y5Mg.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2918861\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Mozart Domine Jesu; measures=[78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78]; parts=Corni di Bassetto\nin F., Fagotti., Trombone I., Trombone II., Trombone III., Violino I., Violino II., Viola., Soprano., Alto., Tenore., Basso., Violoncello,\nBasso ed Organo., Organ\nPer-score licence facts: {\"metadata\": \"./metadata/1/2918861.json\", \"mxl\": \"./mxl/2/37/QmcPJuXpGesXgzy5fcqdVUUwZHqLhMK7A27L36uTxfEQnm.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5872774\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Dies Irae Piano; measures=[68, 68]; parts=Flauta dulce \ny voz, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5872774.json\", \"mxl\": \"./mxl/2/15/QmcdyJNmKCHdtSKERCi94KNezcRd1QiAeyq7WxTAxzphw5.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1913\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[30]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/1913.json\", \"mxl\": \"./mxl/2/18/QmcEUzb7QMJeTCwi57Q6nN4vT9UW6h66gMkLFW62VoDyuo.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2919076\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Mozart Lux Aeterna; measures=[82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82]; parts=Corni di Bassetto, Fagotti, Trombe in D, Timpani in D, A, Trombone alto, Trombone tenore, Trombone basso, Violino I, Violino II, Viola, Soprano, Alto, Tenore, Basso, Violoncello, Contrabasso, Organo\nPer-score licence facts: {\"metadata\": \"./metadata/6/2919076.json\", \"mxl\": \"./mxl/7/43/QmPSDehUeJySKzfRhGcyeFqV8ket1fRPuS6L11TXtnfryA.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5394508\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5394508.json\", \"mxl\": \"./mxl/7/52/QmPxakKydoaDFVdQnevj2tCqnSX2NQ2dnjZsvLXN92Sujy.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5854422\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Lacrimosa; measures=[30, 30, 30, 30]; parts=Flute, Oboe, B♭ Clarinet, Bassoon\nPer-score licence facts: {\"metadata\": \"./metadata/3/5854422.json\", \"mxl\": \"./mxl/3/30/QmdLjnxPtyB18waNXfB8A7k9UVFHv9aWADazo7zhMEMgaj.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2733156\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Mozart Dies Irae; measures=[68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68]; parts=Corni di Bassetto\nin F., Fagotti., Trombe in D., Timpani in D. A., Trombone alto., Trombone tenore., Trombone basso., Violino I., Violino II., Viola., Soprano., Alto., Tenore., Basso., Violoncello,\nBasso ed Organo., Organ\nPer-score licence facts: {\"metadata\": \"./metadata/5/2733156.json\", \"mxl\": \"./mxl/3/32/QmdMJZk6TkfyHb4ed9HcUqubFsy1ZgEBdWs7HmfaXX9uek.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5925938\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[30]; parts=Grand Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5925938.json\", \"mxl\": \"./mxl/3/3/Qmd4LXw6yYBcgDVYHxnBdgwG8kx3s5joxGnj8zYg9wiHKy.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5520570\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Lacrimosa; measures=[30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]; parts=Corni di Bassetto., Fagotti., Trombe in D., Timpani in D.A., Trombone I., Trombone II., Trombone III., Violino I., Violino II., Viola., Soprano., Alto., Tenore., Basso., Violoncello,\nBasso ed Organo., Organ\nPer-score licence facts: {\"metadata\": \"./metadata/6/5520570.json\", \"mxl\": \"./mxl/3/39/QmdQsMxrwo3CncKRjGpyjdCSeMj3R7fVm2ygVCUdB5SFHB.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1704031\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=1a Kyrie; measures=[52, 52, 52, 52]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/1/1704031.json\", \"mxl\": \"./mxl/16/15/QmYdCZ5iYaA81gWEHvgvWggFVk4883xYSr7hfN5TcoATt8.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2918781\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/0/2918781.json\", \"mxl\": \"./mxl/16/54/QmYyNzGvQ3GLKXeE3DBMyDYvPhotZHY8N6SBGTCW6UCiAY.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1901236\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Requiem in D Minor; measures=[452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452, 452]; parts=B♭ Clarinet 1, B♭ Clarinet 2, Basset Horn 1, Basset Horn 2, Bassoon 1, Bassoon 2, D Trumpet 1, D Trumpet 2, Alto Trombone, Tenor Trombone, Bass Trombone, Timpani, Soprano, Alto, Tenor, Bass, Violin 1, Violin 2, Viola, Violoncello, Contrabass\nPer-score licence facts: {\"metadata\": \"./metadata/7/1901236.json\", \"mxl\": \"./mxl/16/47/QmYUDta72tW7dvMfp7qRwoNKc45SnpzQCU7QPYDjk1xACp.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5520614\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Mozart Lux Aeterna; measures=[82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82, 82]; parts=Corni di Bassetto, Fagotti, Trombe in D, Timpani in D, A, Trombone alto, Trombone tenore, Trombone basso, Violino I, Violino II, Viola, Soprano, Alto, Tenore, Basso, Violoncello, Contrabasso, Organo\nPer-score licence facts: {\"metadata\": \"./metadata/9/5520614.json\", \"mxl\": \"./mxl/10/24/QmSHq93SCbXju4LwXfDVdsYTRXkBGGENibYYEFVBhA9XZ3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2733076\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Kyrie Mozart; measures=[52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52]; parts=Corni di Bassetto\nin F., Fagotti., Trombe in D., Timpani in D. A., Trombone alto., Trombone tenore., Trombone basso., Violino I., Violino II., Viola., Soprano., Alto., Tenore., Basso., Violoncello,\nBasso ed Organo., Organ\nPer-score licence facts: {\"metadata\": \"./metadata/4/2733076.json\", \"mxl\": \"./mxl/12/32/QmUMBmodYhdsV7kUhWgdXXZhqj7FWaZLtEYPFo24t1GuSF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2919051\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Süßmayr Benedictus; measures=[76, 76, 76, 76, 76, 76, 76, 76, 76, 76, 76, 76, 76, 76, 76, 76]; parts=Corni di Basetto, Fagotti, Trombe in B, Trombone alto, Trombone tenore, Trombone basso, Violino I, Violino II, Viola, Soprano, Alto, Tenore, Basso, Violoncello, Contrabasso, Organo\nPer-score licence facts: {\"metadata\": \"./metadata/4/2919051.json\", \"mxl\": \"./mxl/12/38/QmUqmuTi3oeq2hesPtfhaCikrgcCuyPZbgJbhJbAxcmTpM.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2738576\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Mozart Recordare ; measures=[130, 130, 130, 130, 130, 130, 130, 130, 130, 130]; parts=Corni di Bassetto\nin F., Fagotti., Violino I., Violino II., Viola., Soprano\nsolo., Alto\nsolo., Tenore\nsolo., Basso\nsolo., Violoncello\ned Basso.\nPer-score licence facts: {\"metadata\": \"./metadata/8/2738576.json\", \"mxl\": \"./mxl/12/38/QmUqEK6bMsC8UUg7oYTXaoN6VSG3VNgHk8J4kyKHMfJKFT.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2919066\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Agnus Dei; measures=[51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51]; parts=Corni di Bassetto, Fagotti, Trombe in D, Timpani in D, A, Trombone alto, Trombone tenore, Trombone basso, Violino I, Violino II, Viola, Soprano, Alto, Tenore, Basso, Violoncello, Contrabasso, Organo\nPer-score licence facts: {\"metadata\": \"./metadata/5/2919066.json\", \"mxl\": \"./mxl/9/33/QmRnUjXdS2QH4gdVqVsoYXJTGvMvqRADtHRLGGVUi2YgMb.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5761582\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5761582.json\", \"mxl\": \"./mxl/0/0/Qma1qU8ywCZ8p9h3eoL2uR3Ld7sgZXSotgCszHZmFUkVR1.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/2918941\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Hostias; measures=[89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89]; parts=Corni di Bassetto\nin F., Fagotti., Trombone I., Trombone II., Trombone III., Violino I., Violino II., Viola., Soprano., Alto., Tenore., Basso., Violoncello,\nBasso ed Organo., Organo\nPer-score licence facts: {\"metadata\": \"./metadata/2/2918941.json\", \"mxl\": \"./mxl/8/28/QmQksCxMfB98mB7A64t39qvkC38qAHWGJNHvJtPRHZJaX9.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2736126\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rex Tremendae Majestatis ; measures=[22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22, 22]; parts=Corni di Bassetto\nin F., Fagotti., Trombe in D., Timpani in D.A., Trombone I., Trombone II., Trombone III., Violino I., Violino II., Viola., Soprano., Alto., Tenore., Basso., Violoncello,\nBasso ed Organo., Pipe Organ\nPer-score licence facts: {\"metadata\": \"./metadata/7/2736126.json\", \"mxl\": \"./mxl/11/13/QmTcdGV4RcXKSzQARMbcQ2bG4HPuf4nkcdYWyvvmJXpiGs.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5907896\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Weihnachtsfest Cho r2019; measures=[25, 25, 25, 25, 25]; parts=Soprano, Alto, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/5907896.json\", \"mxl\": \"./mxl/11/41/QmTR4noBNFgsMHe8eq91XN1GasWdKjTid7P3rFA41jc17E.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/970821\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Requiem Mass in D minor; measures=[48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48]; parts=Basset Horn I, Basset Horn II, Bassoon I, Bassoon II, D Trumpet I, D Trumpet II, Timpani, Alto Trombone, Tenor Trombone, Bass Trombone, Violins I, Violins II, Violas, Soprano, Alto, Tenor, Bass, Violoncellos, Contrabasses, Pipe Organ\nPer-score licence facts: {\"metadata\": \"./metadata/8/970821.json\", \"mxl\": \"./mxl/11/1/QmT2XvKN4EaqRWF9eRV6C4Z3GC1AAe5ccRvYYZ2AAnHrRn.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5520578\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Süßmayr Sanctus; measures=[38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38, 38]; parts=Corni di Bassetto, Fagotti, Trombe in D, Timpani in D, A, Trombone alto, Trombone tenore, Trombone basso, Violino I, Violino II, Viola, Soprano, Alto, Tenore, Basso, Violoncello, Contrabasso, Organo\nPer-score licence facts: {\"metadata\": \"./metadata/8/5520578.json\", \"mxl\": \"./mxl/11/33/QmTn7znvDBwmpjsoSzbtFC3Z5E38rQojvwMXZbV1oFQgEN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5298190\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rex tremendae majestatis; measures=[22, 22, 22, 22, 22]; parts=Soprano, Alto, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5298190.json\", \"mxl\": \"./mxl/5/39/QmfQpjQhm9vxbuLi9YPx5XCyXtnPuMaqYzit6EFSMrMN7s.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/218111\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[30, 30, 30, 30, 30]; parts=Soprano, Alto, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/218111.json\", \"mxl\": \"./mxl/5/0/Qmf1caPaw7tTatP43DGHsTEruJhAfSC6p8tKPTecfDkk3J.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5213354\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Requiem Mass in D Minor; measures=[30]; parts=Organo\nPer-score licence facts: {\"metadata\": \"./metadata/1/5213354.json\", \"mxl\": \"./mxl/5/53/QmfXCAiiNu7iq2UaqeZpnvjLNPyP5bHU7AX682M2kNGo2o.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/158288\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68]; parts=Horn, Bassoon, C Trumpet, Timpani, Trombone, Violins 1, Violins 2, Violas, Soprano, Alto, Tenor, Bass, Violoncellos\nPer-score licence facts: {\"metadata\": \"./metadata/5/158288.json\", \"mxl\": \"./mxl/6/15/QmNd4JhAn9DLDm1AHTU3dtMgR5qT3ghjQwCik3PYRWRoWU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Requiem_in_D_minor,_K.626_(Mozart,_Wolfgang_Amadeus)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Requiem_in_D_minor,_K.626_(Mozart,_Wolfgang_Amadeus)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mozart-requiem-lacrimosa.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track2",
+        "section": "score",
+        "bar": 3,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 3,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "track14",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track14",
+        "section": "score",
+        "bar": 3,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track2",
+        "section": "score",
+        "bar": 4,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 4,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "track14",
+        "section": "score",
+        "bar": 4
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track14",
+        "section": "score",
+        "bar": 4,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 5,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track2",
+        "section": "score",
+        "bar": 5,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "track14",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "track14",
+        "section": "score",
+        "bar": 5,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 7,
+        "track": "track14",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside choir's range 48-84",
+        "value": 43,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 10,
+        "track": "track14",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 8,
+        "track": "track14",
+        "section": "score",
+        "bar": 6,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside choir's range 48-84",
+        "value": 43,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 11,
+        "track": "track14",
+        "section": "score",
+        "bar": 6,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track2",
+        "section": "score",
+        "bar": 7,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track2",
+        "section": "score",
+        "bar": 8,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 74 is outside trombone's range 40-72",
+        "value": 74,
+        "min": 40,
+        "max": 72,
+        "preset": "trombone",
+        "note": 2,
+        "track": "track5",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 74 is outside trombone's range 40-72",
+        "value": 74,
+        "min": 40,
+        "max": 72,
+        "preset": "trombone",
+        "note": 3,
+        "track": "track5",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 73 is outside trombone's range 40-72",
+        "value": 73,
+        "min": 40,
+        "max": 72,
+        "preset": "trombone",
+        "note": 4,
+        "track": "track5",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track14",
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "track14",
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track14",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "track14",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 11,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 11,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside choir's range 48-84",
+        "value": 43,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track14",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track14",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 12,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 12,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track14",
+        "section": "score",
+        "bar": 12
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track14",
+        "section": "score",
+        "bar": 12
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 13,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 13,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track14",
+        "section": "score",
+        "bar": 13
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 14,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track2",
+        "section": "score",
+        "bar": 18,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track14",
+        "section": "score",
+        "bar": 18
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 19,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 19,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track2",
+        "section": "score",
+        "bar": 19,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside choir's range 48-84",
+        "value": 41,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track14",
+        "section": "score",
+        "bar": 19
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track2",
+        "section": "score",
+        "bar": 20,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 20,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "track2",
+        "section": "score",
+        "bar": 20,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track2",
+        "section": "score",
+        "bar": 21,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track2",
+        "section": "score",
+        "bar": 22,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 22,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "track14",
+        "section": "score",
+        "bar": 22
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track14",
+        "section": "score",
+        "bar": 22,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "track2",
+        "section": "score",
+        "bar": 23,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 23,
+        "voice": 3
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "track14",
+        "section": "score",
+        "bar": 23
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track14",
+        "section": "score",
+        "bar": 23,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 25,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 25,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track2",
+        "section": "score",
+        "bar": 26,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "track2",
+        "section": "score",
+        "bar": 26,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "track2",
+        "section": "score",
+        "bar": 26,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside choir's range 48-84",
+        "value": 43,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track14",
+        "section": "score",
+        "bar": 26
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track14",
+        "section": "score",
+        "bar": 26
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track14",
+        "section": "score",
+        "bar": 26
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "track2",
+        "section": "score",
+        "bar": 27,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "track14",
+        "section": "score",
+        "bar": 27
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "track14",
+        "section": "score",
+        "bar": 27
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "track14",
+        "section": "score",
+        "bar": 27
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      { "kind": "dropped", "part": "Corni di Bassetto.", "measure": 5, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Corni di Bassetto.",
+        "measure": 8,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "Corni di Bassetto.",
+        "measure": 19,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Corni di Bassetto.", "measure": 30, "what": "barline fermata" },
+      { "kind": "dropped", "part": "Fagotti.", "measure": 5, "what": "lyrics" },
+      {
+        "kind": "approximated",
+        "part": "Trombe in D.",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches"
+      },
+      {
+        "kind": "dropped",
+        "part": "Timpani in D.A.",
+        "measure": 21,
+        "what": "sound dynamics 140.00 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone I.",
+        "measure": 5,
+        "what": "sound dynamics 17.78 disagrees with p"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone I.",
+        "measure": 8,
+        "what": "sound dynamics 71.11 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone I.",
+        "measure": 9,
+        "what": "sound dynamics 17.78 disagrees with p"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone I.",
+        "measure": 11,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone I.",
+        "measure": 26,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone I.",
+        "measure": 29,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone II.",
+        "measure": 5,
+        "what": "sound dynamics 17.78 disagrees with p"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone II.",
+        "measure": 8,
+        "what": "sound dynamics 71.11 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone II.",
+        "measure": 9,
+        "what": "sound dynamics 17.78 disagrees with p"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone II.",
+        "measure": 11,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone II.",
+        "measure": 26,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone II.",
+        "measure": 29,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone III.",
+        "measure": 5,
+        "what": "sound dynamics 17.78 disagrees with p"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone III.",
+        "measure": 8,
+        "what": "sound dynamics 71.11 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone III.",
+        "measure": 9,
+        "what": "sound dynamics 17.78 disagrees with p"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone III.",
+        "measure": 11,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone III.",
+        "measure": 15,
+        "what": "sound dynamics 17.78 disagrees with p"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone III.",
+        "measure": 24,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone III.",
+        "measure": 26,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "Trombone III.",
+        "measure": 28,
+        "what": "sound dynamics without a written dynamic"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violino I.",
+        "measure": 11,
+        "what": "sound dynamics 140.00 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violino I.",
+        "measure": 21,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violino I.",
+        "measure": 29,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violino I.",
+        "measure": 30,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Viola.", "measure": 10, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 3, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 4, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 5, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 6, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 7, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 8,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Soprano.", "measure": 8, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 9,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Soprano.", "measure": 9, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 10, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 11,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Soprano.", "measure": 11, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 12, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 13, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 14, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 15, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 16, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 17, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 18, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 19,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Soprano.", "measure": 19, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 22,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Soprano.", "measure": 22, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 23, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 24, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 25, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 26, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 27, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 28, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 29,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Soprano.", "measure": 29, "what": "lyrics" },
+      { "kind": "dropped", "part": "Soprano.", "measure": 30, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 3, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 4, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 5, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 6, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 7, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 8,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Alto.", "measure": 8, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 9,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Alto.", "measure": 9, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 10, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 11,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Alto.", "measure": 11, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 12, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 13, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 14, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 15, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 16, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 17, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 18, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 19,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Alto.", "measure": 19, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 22,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Alto.", "measure": 22, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 23, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 25, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 26, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 27, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 28, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 29,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Alto.", "measure": 29, "what": "lyrics" },
+      { "kind": "dropped", "part": "Alto.", "measure": 30, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 3, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 4, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 5, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 6, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 7, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 8,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Tenore.", "measure": 8, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 9,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Tenore.", "measure": 9, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 10, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 11,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Tenore.", "measure": 11, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 12, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 13, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 14, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 15, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 16, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 17, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 18, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 19, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 22,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Tenore.", "measure": 22, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 23, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 24, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 25, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 26, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 27, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 28, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 29,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Tenore.", "measure": 29, "what": "lyrics" },
+      { "kind": "dropped", "part": "Tenore.", "measure": 30, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 3, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 4, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 5, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 6, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 7, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Basso.",
+        "measure": 8,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Basso.", "measure": 8, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Basso.",
+        "measure": 9,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Basso.", "measure": 9, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 10, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Basso.",
+        "measure": 11,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Basso.", "measure": 11, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 12, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 13, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 14, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 15, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 16, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 17, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 18, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 19, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Basso.",
+        "measure": 22,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Basso.", "measure": 22, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 23, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 24, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 25, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Basso.",
+        "measure": 26,
+        "what": "sound dynamics without a written dynamic"
+      },
+      { "kind": "dropped", "part": "Basso.", "measure": 26, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 27, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 28, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Basso.",
+        "measure": 29,
+        "what": "sound dynamics 141.11 disagrees with f"
+      },
+      { "kind": "dropped", "part": "Basso.", "measure": 29, "what": "lyrics" },
+      { "kind": "dropped", "part": "Basso.", "measure": 30, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 8,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 11,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 12,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 13,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 14,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 15,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 16,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 17,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 18,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 22,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 23,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 24,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 25,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 26,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 27,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 28,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 29,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 30,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 30,
+        "what": "barline fermata"
+      },
+      {
+        "kind": "dropped",
+        "part": "Organ",
+        "measure": 8,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Organ",
+        "measure": 11,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Organ",
+        "measure": 15,
+        "what": "sound dynamics 17.78 disagrees with p"
+      },
+      {
+        "kind": "dropped",
+        "part": "Organ",
+        "measure": 21,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Organ",
+        "measure": 26,
+        "what": "sound dynamics 17.78 disagrees with p"
+      },
+      {
+        "kind": "dropped",
+        "part": "Organ",
+        "measure": 29,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombe in D.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Timpani in D.A.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone I.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone II.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombone III.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violino I.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violino II.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello, Basso ed Organo.",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Organ",
+        "measure": 1,
+        "what": "conflicting key; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 8,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 13,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 14,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Corni di Bassetto.",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 8,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 13,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 14,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Fagotti.",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombe in D.",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombe in D.",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Trombe in D.",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 5,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Soprano.",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 5,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Alto.",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 5,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Tenore.",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 4,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 4,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 5,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 23,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Basso.",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Requiem, K.626 — Lacrimosa (Süssmayr completion) · NEEDS REVIEW",
+      "to": "Lacrimosa — Requiem, K. 626"
+    },
+    { "field": "composer", "from": "Mozart", "to": "Wolfgang Amadeus Mozart" },
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "D minor",
+      "why": "the Lacrimosa is in D minor; the encoding has no key signature"
+    }
+  ]
+}

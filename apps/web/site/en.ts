@@ -63,8 +63,8 @@ export const en = {
   picturesText:
     'GladOffice’s images are made by its contributors with the help of AI and are dedicated to the public domain under CC0 1.0 Universal.',
   iconsHeading: 'Icons',
-  iconsText:
-    'Phosphor Icons is a third-party icon library under the MIT licence. Its full licence is in {notices}.',
+  iconLibrariesText:
+    'The icons come from third-party icon libraries: Phosphor Icons, Octicons and Fluent UI System Icons under the MIT licence, and Lucide under the ISC licence. Their full licences are in {notices}.',
   fontsHeading: 'Fonts',
   fontsText:
     'All font families included in GladOffice are licensed under the SIL Open Font License (OFL) or Apache 2.0. Embedding them in documents is allowed. Reserved Font Names and any local renaming are documented in {notice} and the font licences in {notices}. OFL font files may not be sold on their own.',
@@ -93,6 +93,7 @@ export const en = {
   builtOnCode: 'CodeMirror, marked, KaTeX and Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow and tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video);',
+  builtOn3d: 'three.js (3D models and scenes);',
   builtOnPictures: 'ONNX Runtime and U²-Net (removing image backgrounds);',
   enginesText:
     'Their licences and credits are in {notices}; further acknowledgements are in {notice}.',

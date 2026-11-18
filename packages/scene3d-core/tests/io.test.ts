@@ -141,6 +141,14 @@ describe('3D model', () => {
     for (const [input] of fetch.mock.calls) expect(String(input)).not.toMatch(/^data:/)
   })
 
+  test('an OBJ with no OBJ statement is unreadable', async () => {
+    const noise = new Uint8Array([0x7d, 0x2e, 0xe8, 0x08, 0x0a, 0x9b, 0xf3, 0x75, 0x16, 0x73, 0x97])
+    await expect(loadModel(noise, 'bad.obj')).rejects.toThrow(ModelError)
+    // an OBJ of comments is an empty model
+    const empty = await loadModel(utf8('# nothing yet\n'), 'empty.obj')
+    expect(empty.object.children).toHaveLength(0)
+  })
+
   test('a GLB opens with its triangles', async () => {
     const box = new Mesh(new BoxGeometry(1, 2, 3), new MeshStandardMaterial())
     const glb = await saveModel(box, 'glb')

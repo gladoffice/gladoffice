@@ -1,0 +1,343 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ave Maria (Méditation sur le premier prélude de Bach)",
+  "composer": "Charles Gounod",
+  "composerDeath": "1893-10-18",
+  "firstPublicationYear": null,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Ave_Maria,_CG_89_(Gounod,_Charles)",
+      "https://imslp.org/wiki/Category:Gounod,_Charles"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Gounod,_Charles",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP #98218 lists a vocal Complete Score in E-flat, Cincinnati: John Church Co., 1885. Used as a publication upper bound; the requested original vocal version/key still requires edition selection.",
+    "publication_verified": true,
+    "draft_first_publication_year": 1859,
+    "published_by_year": 1885,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1885,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/4809685",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4809685; Ave Maria; original archive mxl/17/49/QmZVhfXtqtjgk9W4G6R83wRyycvtZcGuLi5oo8S83iEfV3.mxl; source measure ordinals 1-41 of 41"
+  },
+  "credits": [
+    "Charles Gounod",
+    "PDMX v9 / MuseScore 4809685; Ave Maria; original archive mxl/17/49/QmZVhfXtqtjgk9W4G6R83wRyycvtZcGuLi5oo8S83iEfV3.mxl; source measure ordinals 1-41 of 41",
+    "https://musescore.com/score/4809685"
+  ],
+  "sourceRecord": "Ave Maria (Méditation sur le premier prélude de Bach)\nComposer: Charles Gounod\nComposer dates: 1818-06-17 – 1893-10-18\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: None; documented publication upper bound: 1885\nPublication statement: IMSLP #98218 lists a vocal Complete Score in E-flat, Cincinnati: John Church Co., 1885. Used as a publication upper bound; the requested original vocal version/key still requires edition selection.\nDate recheck: {\"publication_year_or_upper_bound\": 1885, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Ave_Maria,_CG_89_(Gounod,_Charles), https://imslp.org/wiki/Category:Gounod,_Charles\n\nSTATUS: needs review — 72 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/gounod-ave-maria/gounod-ave-maria.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/4809685\nEdition: PDMX v9 / MuseScore 4809685; Ave Maria; original archive mxl/17/49/QmZVhfXtqtjgk9W4G6R83wRyycvtZcGuLi5oo8S83iEfV3.mxl; source measure ordinals 1-41 of 41\nSelection: whole source movement/piece: measure ordinals 1-41 of 41; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/5/4809685.json\", \"mxl\": \"./mxl/17/49/QmZVhfXtqtjgk9W4G6R83wRyycvtZcGuLi5oo8S83iEfV3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"0.0\", \"n_ratings\": \"0\", \"n_views\": \"652\", \"n_tracks\": \"2\", \"song_length.bars\": \"41\", \"song_length.seconds\": \"149.77272726875603\", \"n_notes\": \"771\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Voix\", \"instrument\": \"Voix\", \"gm\": \"43\"}, {\"id\": \"P2\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [41, 41], \"staves\": [1, 2], \"pitched_notes\": 771, \"first\": [{\"number\": \"1\", \"key\": \"1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"32\"], \"words\": [\"Adagio\"]}, {\"number\": \"1\", \"key\": \"1\", \"mode\": null, \"time\": [\"4\", \"4\"], \"pitched_notes\": 16, \"pitches\": [{\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"B\", \"octave\": \"3\"}], \"durations\": [\"4\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"4\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"4\", \"8\", \"2\", \"2\", \"4\", \"8\"], \"words\": []}], \"last\": [{\"number\": \"41\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"32\"], \"words\": []}, {\"number\": \"41\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 5, \"pitches\": [{\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"1\"}, {\"step\": \"D\", \"octave\": \"2\"}], \"durations\": [\"8\", \"8\", \"8\", \"8\", \"16\", \"8\", \"8\", \"8\", \"16\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 41\nMain importer report: import-report.jsonl; all 72 entries remain unexplained.\nCategory counts: {\"a\": 36, \"b\": 36, \"total\": 72, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 751 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 2112 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/gounod-ave-maria.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 66, \"key\": \"G major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Voix\", \"preset\": \"cello\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track3\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP749526\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Ave_Maria,_CG_89_(Gounod,_Charles)\nLocal scan: sources/gounod-ave-maria/scan.pdf\nScan download: https://s9.imslp.org/files/imglnks/usimg/9/94/IMSLP749526-PMLP13993-Gounod-CG89a_bpt6k328306g.pdf\nBibliographic listing: Complete Score and Parts *#749526 - 2.20MB, 18 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 2168×⇩ - Alaric PDF scanned by F-Pn Alaric (2021/12/7) Editor First edition Publisher. Info. Paris: Heugel, n.d.[1853]. Plate H. 1595. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['749526']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/105942\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[71]; parts=Cello\nPer-score licence facts: {\"metadata\": \"./metadata/6/105942.json\", \"mxl\": \"./mxl/2/10/QmcABW3uKcCu5TNLkHyhnimap7W5odWQc2jStjrj7Z8B5X.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5696459\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ave Maria; measures=[40, 40]; parts=Voice, Pipe Organ\nPer-score licence facts: {\"metadata\": \"./metadata/3/5696459.json\", \"mxl\": \"./mxl/2/33/Qmcnpdd7bXsXWkbWLHgDsFrd8zjJxD44u6xQM4EdStyhBu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/249446\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ave Maria; measures=[41, 41]; parts=Flûte Traversière, Mand. oct. 5 cordes\nPer-score licence facts: {\"metadata\": \"./metadata/4/249446.json\", \"mxl\": \"./mxl/16/46/QmYuPr9rXjxv5Go5wcvjYJ7iCHUvWFn5gNazHn92od47gi.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5290059\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ave Maria; measures=[40, 40]; parts=Violín, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5290059.json\", \"mxl\": \"./mxl/12/47/QmUUavJXng3rDeW6XVAF9sfq17N3pZ2TY6GoN4ppKuHxoe.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4809685\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/5/4809685.json\", \"mxl\": \"./mxl/17/49/QmZVhfXtqtjgk9W4G6R83wRyycvtZcGuLi5oo8S83iEfV3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5938800\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5938800.json\", \"mxl\": \"./mxl/11/28/QmTkUqZcwFFdS96b5Gp79nqjtcUXZzkNyVBisXUPr3PhSK.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5366387\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Ave Maria ; measures=[36]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5366387.json\", \"mxl\": \"./mxl/11/9/QmTabZ3wyPe4DZDb9WN2SpTdgFMMTKe9oaQwjrcnJiKmfu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5799631\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Template; measures=[73, 73, 73, 73, 73, 73, 73, 73, 73]; parts=B♭ Trumpet, B♭ Trumpet, B♭ Trumpet, Soprano, Alto, Baritone, Bass, Violoncello, Pipe Organ\nPer-score licence facts: {\"metadata\": \"./metadata/1/5799631.json\", \"mxl\": \"./mxl/15/25/QmXiYMVsVhAsN28vGxuLTJoBnWB9dUNYannpSEf2YsZJM8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/105927\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[71]; parts=Cello\nPer-score licence facts: {\"metadata\": \"./metadata/5/105927.json\", \"mxl\": \"./mxl/15/57/QmXZTFPZdMKmHTXocu7mnQTksah1FzeH5ckZ7a7LmFXHGt.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Ave_Maria,_CG_89_(Gounod,_Charles)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Ave_Maria,_CG_89_(Gounod,_Charles)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/gounod-ave-maria.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 83 is outside cello's range 36-81",
+        "value": 83,
+        "min": 36,
+        "max": 81,
+        "preset": "cello",
+        "note": 1,
+        "track": "track1",
+        "section": "score",
+        "bar": 34
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 83 is outside cello's range 36-81",
+        "value": 83,
+        "min": 36,
+        "max": 81,
+        "preset": "cello",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 34
+      }
+    ],
+    "deviations": [
+      { "kind": "dropped", "part": "Voix", "measure": 5, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 6, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 7, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 8, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 9, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 10, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 11, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 12, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 13, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 14, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 15, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 16, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 17, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 18, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 19, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 20, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 21, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 22, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 23, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 24, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 25, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 26, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 27, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 28, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 29, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 30, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 31, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 32, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 33, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 34, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 35, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 36, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 37, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 38, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 39, "what": "lyrics" },
+      { "kind": "dropped", "part": "Voix", "measure": 40, "what": "lyrics" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 25,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 26,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 28,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 29,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 41,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Ave Maria (Méditation sur le premier prélude de Bach) · NEEDS REVIEW",
+      "to": "Ave Maria (Méditation)"
+    },
+    { "field": "composer", "from": "J.S. Bach", "to": "Charles Gounod" }
+  ]
+}

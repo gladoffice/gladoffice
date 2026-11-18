@@ -59,6 +59,17 @@ test('the Linux package is named gladoffice and its launcher shows GladOffice', 
   assert.match(read('gladoffice.desktop'), /^Name=GladOffice$/m)
 })
 
+test("the installers and packages carry the owner's copyright line", () => {
+  // owner decision, 2026-11-17: the installer, .deb and macOS bundle copyright (Tauri's
+  // `copyright`) and the crate authors (the .deb maintainer) name the owner and the contributors
+  const read = (name) => readFileSync(new URL(`../src-tauri/${name}`, import.meta.url), 'utf8')
+  assert.equal(
+    JSON.parse(read('tauri.conf.json')).bundle.copyright,
+    '© 2026 Tom Chen & GladOffice contributors',
+  )
+  assert.match(read('Cargo.toml'), /^authors = \["Tom Chen & GladOffice contributors"\]$/m)
+})
+
 test("the Install dialog's download links name exactly the release assets", () => {
   // DESKTOP_DOWNLOADS (apps/web/src/install-offer.ts, docs/spec/shell.md, Install)
   const offer = readFileSync(new URL('../../web/src/install-offer.ts', import.meta.url), 'utf8')

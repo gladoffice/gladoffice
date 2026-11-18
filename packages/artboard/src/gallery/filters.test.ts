@@ -72,6 +72,28 @@ async function renderGallery() {
 const count = () => screen.getByTestId('template-count').textContent!.trim()
 
 describe('the gallery filters', () => {
+  // docs/spec/gallery-frame.md, The frame
+  it('the template gallery renders in the shared gallery frame', async () => {
+    await renderGallery()
+    const frame = document.querySelector('[data-gallery-frame]')!
+    expect(frame).not.toBeNull()
+    // the rail, the heading, the search box, the phone chips, the status line and the grid
+    expect(frame.querySelector('aside nav a[aria-current="page"]')!.textContent!.trim()).toBe('All')
+    expect(frame.querySelector('main h1')!.textContent!.trim()).toBe('Template library')
+    expect(frame.querySelector('main input')!.getAttribute('placeholder')).toBe(
+      'Search by name, tag or style',
+    )
+    expect(frame.querySelector('main [data-category-chips]')).not.toBeNull()
+    expect(frame.querySelector('[data-testid="template-count"]')).not.toBeNull()
+    const grid = frame.querySelector('[data-gallery-grid]')!
+    expect(grid.querySelectorAll('[data-testid="card"]')).toHaveLength(4)
+    // the search box and the category links still drive the gallery's filters
+    await fireEvent.input(frame.querySelector('main input')!, { target: { value: 'zzz' } })
+    await waitFor(() => expect(count()).toBe('0 templates'))
+    await fireEvent.click(screen.getByTitle('Clear'))
+    await waitFor(() => expect(count()).toBe('4 templates'))
+  })
+
   it('the gallery category lists follow catalogue counts and still filter templates', async () => {
     const index = ['resume', 'flyer', 'poster', 'poster', 'flyer', 'poster', 'resume'].map(
       (category, i) => ({ ...meta(String(i), [], []), category }),

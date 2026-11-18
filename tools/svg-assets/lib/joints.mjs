@@ -162,10 +162,17 @@ export function checkJointsAndPoses({ m, shapes, error, warn }) {
       )
   }
   if (typeof m.ground !== 'number') return
-  for (const poseId of Object.keys(m.poses ?? {})) {
+  // The walk plays each key and its mirror (-l and -r swapped): a held prop or any other part
+  // stays above the ground in both (owner, 2026-11-17).
+  const grounded = Object.keys(m.poses ?? {}).flatMap((p) =>
+    p.startsWith('walk') ? [[p, false], [p, true]] : [[p, false]],
+  )
+  for (const [pose, mirrored] of grounded) {
+    const poseId = `${pose}${mirrored ? ' (mirrored)' : ''}`
     let matrices
     try {
-      matrices = poseMatrices(m, poseValues(m, poseId))
+      const values = poseValues(m, pose)
+      matrices = poseMatrices(m, mirrored ? mirror(values) : values)
     } catch {
       continue // an unknown pose is reported by the rig rules
     }

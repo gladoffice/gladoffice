@@ -75,9 +75,10 @@
     {
       "glyph": "text-cursor-input",
       "title": "Form controls",
-      "text": "Add text, email and number inputs, text areas, checkboxes, radio buttons, selects and buttons. They export as real HTML form elements with labels.",
+      "text": "Add text, email and number inputs, text areas, checkboxes, radio buttons, selects and buttons. They export as real HTML form elements with labels. A **Calculated result** shows a formula over the number inputs and updates as a visitor types.",
       "src": [
-        "docs/spec/editors.md › Website & App design › Form controls"
+        "docs/spec/editors.md › Website & App design › Form controls",
+        "docs/spec/editors/presentation.md › Interactive slides (Website & App: Calculated result in Form controls; HTML export keeps results live)"
       ]
     },
     {
@@ -135,9 +136,10 @@
   "faq": [
     {
       "q": "Do the forms send data anywhere?",
-      "a": "No. Form controls export as real inputs that a visitor can fill in, but GladOffice adds no submission, validation or form script. You or a developer connect them later.",
+      "a": "No. Form controls export as real inputs that a visitor can fill in, but GladOffice adds no submission or validation; the only script it writes for them updates calculated results. You or a developer connect them later.",
       "src": [
-        "docs/spec/editors.md › Website & App design › Form controls"
+        "docs/spec/editors.md › Website & App design › Form controls",
+        "docs/spec/editors/presentation.md › Interactive slides (Exports: one constant inline script, only on a page with a result)"
       ]
     },
     {

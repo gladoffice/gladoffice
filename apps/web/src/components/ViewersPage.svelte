@@ -89,10 +89,6 @@
     border-color: var(--border-hover);
     background: var(--bg-hover-subtle);
   }
-  .viewer-choice:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
   .viewer-tile {
     display: inline-flex;
     width: 28px;

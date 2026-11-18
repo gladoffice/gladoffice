@@ -634,9 +634,7 @@ export default {
   svgAssetsFailed: 'SVG एसेट लोड नहीं हो सके',
   svgAssetsLoading: 'SVG एसेट लोड हो रहे हैं…',
   svgAssetsStyle: 'स्टाइल',
-  svgAssetsCategory: 'श्रेणी',
   svgAssetsAllStyles: 'सभी स्टाइल',
-  svgAssetsAllCategories: 'सभी श्रेणियाँ',
   svgAssetsStyleFlatCut: 'कागज़ के सपाट कटआउट',
   svgAssetsStyleMonoLine: 'एकसमान मोटाई की रेखाएँ',
   svgAssetsStyleRoundedCartoon: 'गोल किनारों वाले कार्टून',
@@ -648,8 +646,16 @@ export default {
   svgAssetsCategoryBuildings: 'इमारतें',
   svgAssetsCategoryNature: 'प्रकृति',
   svgAssetsCategorySymbols: 'प्रतीक',
+  svgAssetsCategories: 'श्रेणियाँ',
+  svgAssetsAll: 'सभी',
+  svgAssetsMoving: 'एनिमेटेड या रिग किए हुए',
+  svgAssetsCount: '{count, plural, one {# एसेट} other {# एसेट}}',
+  svgAssetsClearSearch: 'खोज साफ़ करें',
   svgAssetOpenFailed: '{name} नहीं खुल सका।',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} इमेज',
   openImageLibrary: 'इमेज लाइब्रेरी खोलें',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '{n} ध्वनि प्रभाव',
+  openSoundEffects: 'ध्वनि प्रभाव खोलें',
 } satisfies ShellStrings

@@ -655,9 +655,7 @@ export default {
   svgAssetsFailed: 'Impossible de charger les ressources SVG',
   svgAssetsLoading: 'Chargement des ressources SVG…',
   svgAssetsStyle: 'Style',
-  svgAssetsCategory: 'Catégorie',
   svgAssetsAllStyles: 'Tous les styles',
-  svgAssetsAllCategories: 'Toutes les catégories',
   svgAssetsStyleFlatCut: 'Papier découpé',
   svgAssetsStyleMonoLine: 'Trait uniforme',
   svgAssetsStyleRoundedCartoon: 'Cartoon arrondi',
@@ -669,8 +667,16 @@ export default {
   svgAssetsCategoryBuildings: 'Bâtiments',
   svgAssetsCategoryNature: 'Nature',
   svgAssetsCategorySymbols: 'Symboles',
+  svgAssetsCategories: 'Catégories',
+  svgAssetsAll: 'Toutes',
+  svgAssetsMoving: 'Animées ou avec squelette',
+  svgAssetsCount: '{count, plural, one {# ressource} many {# ressources} other {# ressources}}',
+  svgAssetsClearSearch: 'Effacer la recherche',
   svgAssetOpenFailed: 'Impossible d’ouvrir {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} images',
   openImageLibrary: 'Ouvrir la bibliothèque d’images',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '{n} effets sonores',
+  openSoundEffects: 'Ouvrir les effets sonores',
 } satisfies ShellStrings

@@ -1,0 +1,120 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Entertainer",
+  "composer": "Scott Joplin",
+  "composerDeath": "1917-04-01",
+  "firstPublicationYear": 1902,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": ["https://imslp.org/wiki/The_Entertainer_(Joplin,_Scott)"],
+    "composer_death_verified": true,
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1902,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "publication_statement": "1902",
+    "composer_source_url": "https://imslp.org/wiki/Category:Joplin,_Scott"
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/1341366",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 1341366; The Entertainer; original archive mxl/5/27/QmfJ9kKExnxAoh69DMVttznStQaR5HRBAtqSocxW6u9ncx.mxl; source measure ordinals 1-92 of 92"
+  },
+  "credits": [
+    "Scott Joplin",
+    "PDMX v9 / MuseScore 1341366; The Entertainer; original archive mxl/5/27/QmfJ9kKExnxAoh69DMVttznStQaR5HRBAtqSocxW6u9ncx.mxl; source measure ordinals 1-92 of 92",
+    "https://musescore.com/score/1341366"
+  ],
+  "sourceRecord": "The Entertainer\nComposer: Scott Joplin\nComposer dates: 1868 – 1917-04-01\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1902; documented publication upper bound: None\nPublication statement: 1902\nDate recheck: {\"publication_year_or_upper_bound\": 1902, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/The_Entertainer_(Joplin,_Scott)\n\nSTATUS: needs review — 11 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/joplin-entertainer/joplin-entertainer.musicxml\nEncoding licence text: Public Domain Mark 1.0\nLicence URL: https://creativecommons.org/publicdomain/mark/1.0/\nSource URL: https://musescore.com/score/1341366\nEdition: PDMX v9 / MuseScore 1341366; The Entertainer; original archive mxl/5/27/QmfJ9kKExnxAoh69DMVttznStQaR5HRBAtqSocxW6u9ncx.mxl; source measure ordinals 1-92 of 92\nSelection: whole source movement/piece: measure ordinals 1-92 of 92; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/4/1341366.json\", \"mxl\": \"./mxl/5/27/QmfJ9kKExnxAoh69DMVttznStQaR5HRBAtqSocxW6u9ncx.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"0.0\", \"n_ratings\": \"0\", \"n_views\": \"943\", \"n_tracks\": \"1\", \"song_length.bars\": \"156\", \"song_length.seconds\": \"218.3333333276324\", \"n_notes\": \"2910\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [92], \"staves\": [2], \"pitched_notes\": 1709, \"first\": [{\"number\": \"1\", \"key\": \"0\", \"mode\": null, \"time\": [\"2\", \"4\"], \"pitched_notes\": 13, \"pitches\": [{\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"6\"}, {\"step\": \"E\", \"octave\": \"5\"}, {\"step\": \"E\", \"octave\": \"6\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"6\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"A\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"5\"}], \"durations\": [\"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"8\"], \"words\": []}], \"last\": [{\"number\": \"92\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 13, \"pitches\": [{\"step\": \"E\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"E\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"6\"}, {\"step\": \"C\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"2\"}, {\"step\": \"C\", \"octave\": \"3\"}], \"durations\": [\"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 92\nMain importer report: import-report.jsonl; all 11 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 11, \"total\": 11, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 1569 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 356 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/joplin-entertainer.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 90, \"key\": \"C major\", \"timeSig\": [2, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP02607\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/The_Entertainer_(Joplin,_Scott)\nLocal scan: sources/joplin-entertainer/scan.pdf\nScan download: https://s9.imslp.org/files/imglnks/usimg/8/80/IMSLP02607-Joplin_-_The_Entertainer.pdf\nBibliographic listing: Complete Score *#02607 - 2.09MB, 6 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 49722×⇩ - Feduol PDF scanned by US-Wc Feduol (2006/12/27) Editor First edition Publisher. Info. St. Louis: John Stark & Son, 1902. Plate 10-4. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['2607']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/2403271\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The Entertainer; measures=[37, 37, 37, 37, 37]; parts=B klarinet, Altový saxofon, B klarinet, Tenorový saxofon, B klarinet\nPer-score licence facts: {\"metadata\": \"./metadata/0/2403271.json\", \"mxl\": \"./mxl/1/26/QmbjiRHpfdc3FkbC4XkQJBc1zij1R6GNWwGNtykCaGs1jC.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4852105\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The Entertainer; measures=[37]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/4852105.json\", \"mxl\": \"./mxl/1/27/QmbJXNcUfabd1RNA4zq9VbxhLEUkgdJxTAzjZMPugdho5X.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5869752\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The Entertainer; measures=[43, 43, 43, 43, 43]; parts=B♭ Trumpet, Alto Saxophone, Flute, Trombone, Vibraphone\nPer-score licence facts: {\"metadata\": \"./metadata/4/5869752.json\", \"mxl\": \"./mxl/1/2/Qmb3MzkZN6mG3G12ZnRRJ1gvEeUsL3JJQ9kaW7bELhdwum.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2331941\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/2331941.json\", \"mxl\": \"./mxl/16/30/QmYLyeJcQvARotT1EJ4ssDixhH92NwZNTyVZKWBBos8jwi.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5969823\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=THE ENTERTAINER; measures=[55, 55, 55, 55]; parts=Trombone 1, Trombone 2, Trombone 3, Trombone 4\nPer-score licence facts: {\"metadata\": \"./metadata/9/5969823.json\", \"mxl\": \"./mxl/16/37/QmYPVd57o4o8CTMk78dmfhuvRLB3sMBBePFCqw1vMAJRxM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4889845\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=quartet?; measures=[52, 52, 52, 52]; parts=Bassoon 1, Bassoon 2, Bassoon 3, Bassoon 4\nPer-score licence facts: {\"metadata\": \"./metadata/4/4889845.json\", \"mxl\": \"./mxl/10/57/QmSZMiLUfv6muR6wRSc7a6sydS376f9GfofTscyzNmYiZA.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5966560\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[74]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5966560.json\", \"mxl\": \"./mxl/12/40/QmUrYwFqwicfpN8W6MriQNvqwapJNT5hN8PxLTWXdXerSQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5665535\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[92]; parts=Part_1\nPer-score licence facts: {\"metadata\": \"./metadata/5/5665535.json\", \"mxl\": \"./mxl/12/48/QmUv5mu3YsaZ6y9fzVBW9feqWfMhMehC2iEhwXNqr3E37H.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5869612\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The Entertainer; measures=[78]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5869612.json\", \"mxl\": \"./mxl/9/11/QmRbzKhmjYeoxdEVnMKNZhWUYntbdvKNR1jnx8ctmTUtj8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/98457\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[21]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/98457.json\", \"mxl\": \"./mxl/9/20/QmRFXS7DsDD4p6BLNc3gMrCPo7fT5BMoSMkSX3wcn6n1bX.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4935957\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The Entertainer; measures=[38]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/6/4935957.json\", \"mxl\": \"./mxl/9/2/QmR3MekV7PHcnJBhPimFYjCyef6r518bRwX53G5WNNzfnu.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/971461\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[54]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/971461.json\", \"mxl\": \"./mxl/4/3/Qme4jxoeRn3pSjY8e4t1fv6xvVTnL3VzWztgcWCFMdyaYE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5969854\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=THE ENTERTAINER; measures=[55, 55, 55]; parts=Trombone 1, Trombone 2, Trombone 3\nPer-score licence facts: {\"metadata\": \"./metadata/0/5969854.json\", \"mxl\": \"./mxl/0/10/QmaAx5uRgEB3rCNpU6MNj1v6aKZxhcGJiu2MiHGgkQXGji.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/227756\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[36, 36]; parts=Alto Saxophone, Bassoon\nPer-score licence facts: {\"metadata\": \"./metadata/9/227756.json\", \"mxl\": \"./mxl/0/55/QmaY9DgCCUwd6WEp5t78PdjNfkpPrECveCrvLD198DLFAv.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5519004\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The Entertainer; measures=[86]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/5519004.json\", \"mxl\": \"./mxl/0/50/QmawknvNtVu2FPBEv5uZEeNsWW1K63ssbQeCK6NnCyS8ri.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1813226\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The entertainer; measures=[52, 52, 52]; parts=Capo VII Guitar, Classical Guitar, Classical Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/5/1813226.json\", \"mxl\": \"./mxl/0/9/Qmaa6zgW92mEVQXRgeDnZEJVkdWMJzJDKx31rgGfC1nMdK.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4601711\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/4601711.json\", \"mxl\": \"./mxl/11/26/QmTjqjoJX2yofb58uE6BypwxStCrdTqFSQo3xYtNDsPQ1T.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6172471\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/6172471.json\", \"mxl\": \"./mxl/11/18/QmTEJEKQA3BoBiMBmAqhmes4QvaP6cGC5ZAL1Ao8X15ccu.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5966939\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=THE ENTERTAINER; measures=[38]; parts=Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/0/5966939.json\", \"mxl\": \"./mxl/13/24/QmVH3kRjbe3D17ztBGxCh9S55B17WLRmrVBXZMXNiLLo71.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1341366\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/4/1341366.json\", \"mxl\": \"./mxl/5/27/QmfJ9kKExnxAoh69DMVttznStQaR5HRBAtqSocxW6u9ncx.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/529126\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/529126.json\", \"mxl\": \"./mxl/5/53/QmfX2hLtYtVB4Hy5Fb2MprnMR2sL9xsfPce1JGXP6V8SHm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1809426\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=THE ENTERTAINER; measures=[92]; parts=Grand Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/1809426.json\", \"mxl\": \"./mxl/6/40/QmNrF8MNMtm9K1RuzMBsyZ5pEfaWjGeMBp8YaX646tKnde.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5912844\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[74, 74]; parts=BaccidentalFlat Clarinet, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/6/5912844.json\", \"mxl\": \"./mxl/15/16/QmXDyyUYvdXiH3X1NdGCUKBHaix5jKjF918MpRYucxHixs.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/joplin-entertainer.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 28,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 29,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "colliding ottava; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "colliding ottava; last mark used"
+      }
+    ]
+  },
+  "presentation": [
+    { "field": "title", "from": "The Entertainer · NEEDS REVIEW", "to": "The Entertainer" }
+  ]
+}

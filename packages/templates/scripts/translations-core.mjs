@@ -7,6 +7,7 @@
  */
 
 import { detectTemplateLanguage } from './detect-lang.mjs'
+import { idHash } from './shards.mjs'
 import {
   FONT_MAP,
   LATIN_LANGS,
@@ -30,14 +31,9 @@ export const CATALOGUE_NAME_LANGS = ['zh-TW', 'es', 'ja', 'ko']
 /** How many shards each language's translations are packed into. */
 export const SHARDS = 256
 
-/** The shard of a template id: two hex digits of its 32-bit FNV-1a hash. */
+/** The translation shard of a template id: two hex digits of its 32-bit FNV-1a hash. */
 export function shardOf(id) {
-  let hash = 0x811c9dc5
-  for (let i = 0; i < id.length; i++) {
-    hash ^= id.charCodeAt(i)
-    hash = Math.imul(hash, 0x01000193) >>> 0
-  }
-  return (hash % SHARDS).toString(16).padStart(2, '0')
+  return (idHash(id) % SHARDS).toString(16).padStart(2, '0')
 }
 
 /** Every text element of a template with its key `<page id>/<element id>`, groups included. */

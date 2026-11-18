@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/svg-asset-library.md, Acceptance.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
-import { formatReport, verdict } from '../check.mjs'
+import { collectAssets, formatReport, verdict } from '../check.mjs'
 import { applyMatrix, shapePoints } from '../lib/geometry.mjs'
 import { poseMatrices, poseValues, posedSvg } from '../lib/pose.mjs'
 import { RIGS, checkAsset } from '../lib/rules.mjs'
@@ -358,6 +360,26 @@ test('a folder report lists every asset with its verdict', () => {
   assert.match(report, /## broken.svg: FAIL/)
 })
 
+test("a library folder's bundles are checked asset by asset", () => {
+  // svg-asset-library.md, 14: the library keeps its assets in bundles, not .svg files
+  const library = mkdtempSync(join(tmpdir(), 'svg-check-bundles-'))
+  mkdirSync(join(library, 'bundles'))
+  writeFileSync(
+    join(library, 'bundles', 'people--flat-cut.json'),
+    JSON.stringify({ version: 1, assets: { 'people-walker-jacket-flat-cut': PERSON } }),
+  )
+  writeFileSync(join(library, 'index.json'), '{"version":1,"assets":[]}')
+  writeFileSync(join(library, 'loose.svg'), DOG)
+  const assets = collectAssets([library])
+  assert.deepEqual(
+    assets.map((a) => a.file),
+    [join(library, 'bundles', 'people--flat-cut.json', PERSON_FILE), join(library, 'loose.svg')],
+  )
+  assert.equal(assets[0].text, PERSON)
+  // the asset's file name is its id, as the id rule wants
+  assert.equal(checkAsset(assets[0].text, assets[0].file).errors.length, 0)
+})
+
 test('the rig files are consistent: parents exist, no cycles, poses name known bones', () => {
   for (const rig of Object.values(RIGS)) {
     for (const [id, bone] of Object.entries(rig.bones)) {
@@ -708,4 +730,58 @@ test('rounded-cartoon hands are 0.45–0.60 head heights from wrist to fingertip
     readFileSync(new URL(`./fixtures/hands/${dir}/${file}`, import.meta.url), 'utf8')
   assert.ok(checkAsset(read('short'), file).warnings.some((w) => w.rule === 'hand-size'))
   assert.ok(!checkAsset(read('fixed'), file).warnings.some((w) => w.rule === 'hand-size'))
+})
+
+test('pose-ground checks each walk key and its mirror', () => {
+  // Dot's P2-hands traveller: the pulled case clears the ground in the shipped keys but goes
+  // through it when the walk plays the mirrored half (owner, 2026-11-17).
+  const file = 'people-traveller-rounded-cartoon.svg'
+  const text = readFileSync(new URL(`./fixtures/props/${file}`, import.meta.url), 'utf8')
+  const ground = checkAsset(text, file).errors.filter((e) => e.rule === 'pose-ground')
+  assert.ok(ground.some((e) => e.message.includes('walk-passing (mirrored)')))
+  assert.ok(!ground.some((e) => /walk-\w+,/.test(e.message)))
+})
+
+test('cartoon-outline skips fill edges on the viewBox border (P4 layered scenes)', () => {
+  // A full-bleed sky and hill band: the box border is where the layer is cut, not a part edge.
+  const file = 'nature-sky-day-layer-back-rounded-cartoon.svg'
+  const text = readFileSync(new URL(`./fixtures/layers/${file}`, import.meta.url), 'utf8')
+  assert.deepEqual(checkAsset(text, file).warnings, [])
+  // A part off the border (the clouds) still needs its line.
+  const bare = text.replace(
+    ' data-gladoffice-swatch="cloud" stroke="#2B2B3A" stroke-width="10"',
+    ' data-gladoffice-swatch="cloud"',
+  )
+  assert.ok(checkAsset(bare, file).warnings.some((w) => w.rule === 'cartoon-outline'))
+})
+
+test('cartoon-outline counts a part filled in the outline colour as its own outline and skips soft parts', () => {
+  // Owner, 2026-11-17: dark tyres, eyes and cords are their own line; light, steam and smoke stay soft.
+  const read = (file) =>
+    readFileSync(new URL(`./fixtures/outline/${file}`, import.meta.url), 'utf8')
+  const outlined = (text, file) =>
+    !checkAsset(text, file).warnings.some((w) => w.rule === 'cartoon-outline')
+  const taxi = 'vehicles-taxi-rounded-cartoon.svg'
+  assert.ok(outlined(read(taxi), taxi))
+  // The same tyres in a light fill lose their line.
+  assert.ok(
+    !outlined(
+      read(taxi).replaceAll(
+        'fill="#2B2A45" data-gladoffice-swatch="outline"/>',
+        'fill="#D8D8E0" data-gladoffice-swatch="outline"/>',
+      ),
+      taxi,
+    ),
+  )
+  const teapot = 'objects-teapot-rounded-cartoon.svg'
+  assert.ok(outlined(read(teapot), teapot))
+  // A steam part under another bone name needs its line.
+  assert.ok(
+    !outlined(
+      read(teapot)
+        .replace('data-gladoffice-bone="steam"', 'data-gladoffice-bone="puff"')
+        .replace(/"steam"/g, '"puff"'),
+      teapot,
+    ),
+  )
 })

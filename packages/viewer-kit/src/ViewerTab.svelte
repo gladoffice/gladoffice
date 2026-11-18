@@ -47,6 +47,10 @@
     flex-direction: column;
     background: var(--surface);
     color: var(--text);
+    /* one UI font for every viewer's chrome (docs/spec/shell.md, UI consistency); a
+       viewer's document content sets its own */
+    font-family: var(--font-ui);
+    font-size: var(--text-md);
   }
   .vk-file-row {
     gap: var(--space-2);

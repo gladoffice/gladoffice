@@ -10,7 +10,14 @@ import { resolve } from 'node:path'
 import { strFromU8, unzipSync, zipSync } from 'fflate'
 import { writeEpub } from '../../packages/ebook/src/epub-write'
 import { sampleBook } from '../../packages/ebook/tests/fixtures'
-import { dropFile, fallbackFileApis, feature3d, repoRoot } from './helpers'
+import {
+  dropFile,
+  fallbackFileApis,
+  feature3d,
+  menuEntries as typeEntries,
+  pickMenu,
+  repoRoot,
+} from './helpers'
 
 /**
  * a file the entry writes: its name and its first bytes (hex), any of several, and what
@@ -623,11 +630,17 @@ async function dialogs(page: Page): Promise<Locator[]> {
   return found
 }
 
+/** a dialog whose accessible name (aria-label) or visible text matches: a gallery-frame
+ *  dialog (gallery-frame.md) starts its text with the category rail, and its heading,
+ *  the command's name, is its aria-label */
 async function dialogMatching(page: Page, text: RegExp): Promise<Locator> {
   const deadline = Date.now() + 60_000
   while (Date.now() < deadline) {
-    for (const d of await dialogs(page))
+    for (const d of await dialogs(page)) {
+      const label = ((await d.getAttribute('aria-label').catch(() => '')) ?? '').trim()
+      if (label && text.test(label)) return d
       if (text.test(((await d.innerText().catch(() => '')) ?? '').trim())) return d
+    }
     await page.waitForTimeout(250)
   }
   throw new Error(`no dialog matching ${text}`)
@@ -834,7 +847,7 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
     if (!outcome.slow) await expectFile(s, outcome, 60_000)
   } else if ('types' in outcome) {
     const chooser = page.locator('#save-format-dialog')
-    await chooser.locator('select').selectOption(choice!)
+    await pickMenu(chooser, choice!)
     const save = chooser.getByRole('button', { name: 'Save', exact: true })
     // the Picture tab asks for the quality of a lossy type first; the Audio tab asks the
     // bitrate of an MP3 or Ogg Opus (docs/spec/audio.md, Formats): OK keeps the one shown
@@ -1008,11 +1021,9 @@ async function offered(s: Session, path: string, types: boolean): Promise<string
   await choose(s, path)
   let choices: string[]
   if (types) {
-    const select = s.page.locator('#save-format-dialog select')
-    await expect(select).toBeVisible()
-    choices = await select
-      .locator('option')
-      .evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value))
+    const chooser = s.page.locator('#save-format-dialog')
+    await expect(chooser).toBeVisible()
+    choices = (await typeEntries(chooser)).map((entry) => entry.value)
   } else {
     const dialog = await dialogMatching(s.page, /^Export/)
     const buttons = dialog.locator('button[title^="Export as "]')

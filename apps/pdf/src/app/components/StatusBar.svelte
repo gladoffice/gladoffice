@@ -266,11 +266,6 @@
     align-items: center;
     justify-content: center;
     border-radius: 0.25rem;
-    outline-style: none;
-  }
-
-  .status-bar :global(.icon-button:focus-visible) {
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   .status-bar :global(.pressed) {
@@ -318,11 +313,6 @@
     border-radius: 0.25rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
-    outline-style: none;
-  }
-
-  .status-bar :global(.zoom-percent:focus-visible) {
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   @media (hover: hover) {

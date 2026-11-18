@@ -42,5 +42,5 @@ export async function setLanguage(lang: Lang): Promise<Lang> {
 
 /** Translate; inside markup this re-renders when the language changes. */
 export function t(key: ShellKey, params?: Params): string {
-  return format(state.strings[key] ?? en[key], params)
+  return format(state.strings[key] ?? en[key], params, state.lang)
 }

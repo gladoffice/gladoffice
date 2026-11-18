@@ -1,0 +1,855 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Nocturne in B-flat minor, Op.9 No.1",
+  "composer": "Frédéric Chopin",
+  "composerDeath": "1849-10-17",
+  "firstPublicationYear": 1832,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric)",
+      "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric",
+    "composer_death_verified": true,
+    "publication_statement": "1832-33",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1832,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/3705461",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 3705461; Nocturne (F.Chopin Op.9. No.1); original archive mxl/1/3/Qmb4mZdUo5xKRvq6GdCM9c3WRqi5txGt6CjzeyNRsfDXHh.mxl; source measure ordinals 1-86 of 86"
+  },
+  "credits": [
+    "Frédéric Chopin",
+    "PDMX v9 / MuseScore 3705461; Nocturne (F.Chopin Op.9. No.1); original archive mxl/1/3/Qmb4mZdUo5xKRvq6GdCM9c3WRqi5txGt6CjzeyNRsfDXHh.mxl; source measure ordinals 1-86 of 86",
+    "https://musescore.com/score/3705461"
+  ],
+  "sourceRecord": "Nocturne in B-flat minor, Op.9 No.1\nComposer: Frédéric Chopin\nComposer dates: 1810-03-01 – 1849-10-17\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1832; documented publication upper bound: None\nPublication statement: 1832-33\nDate recheck: {\"publication_year_or_upper_bound\": 1832, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric), https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric\n\nSTATUS: needs review — 132 unexplained importer deviations; source/native comparison 325 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/chopin-nocturne-op9-1/chopin-nocturne-op9-1.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/3705461\nEdition: PDMX v9 / MuseScore 3705461; Nocturne (F.Chopin Op.9. No.1); original archive mxl/1/3/Qmb4mZdUo5xKRvq6GdCM9c3WRqi5txGt6CjzeyNRsfDXHh.mxl; source measure ordinals 1-86 of 86\nSelection: whole source movement/piece: measure ordinals 1-86 of 86; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/2/3705461.json\", \"mxl\": \"./mxl/1/3/Qmb4mZdUo5xKRvq6GdCM9c3WRqi5txGt6CjzeyNRsfDXHh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.62\", \"n_ratings\": \"29\", \"n_views\": \"4557\", \"n_tracks\": \"1\", \"song_length.bars\": \"86\", \"song_length.seconds\": \"498.0178092057984\", \"n_notes\": \"1781\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"グランドピアノ\", \"gm\": \"1\"}], \"bars\": [86], \"staves\": [2], \"pitched_notes\": 1781, \"first\": [{\"number\": \"0\", \"key\": \"-5\", \"mode\": null, \"time\": [\"6\", \"4\"], \"pitched_notes\": 6, \"pitches\": [{\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"6\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"6\"}, {\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"G\", \"alter\": \"-1\", \"octave\": \"5\"}], \"durations\": [\"240\", \"240\", \"240\", \"240\", \"240\", \"240\", \"960\", \"480\"], \"words\": [\"espress.\", \"Largetto\"]}], \"last\": [{\"number\": \"85\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 11, \"pitches\": [{\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"4\"}], \"durations\": [\"2880\", \"2880\", \"2880\", \"2880\", \"2880\", \"2880\", \"120\", \"120\", \"120\", \"120\", \"480\", \"1920\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 86\nMain importer report: import-report.jsonl; all 132 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 132, \"total\": 132, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 325 difference rows / 1594 exact event matches.\nSecond permitted encoding: independent-encoding-differences.json, 108 difference rows; discrepancies are not adjudicated.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/chopin-nocturne-op9-1.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 96, \"key\": \"Db major\", \"timeSig\": [6, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP113996\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLocal scan: sources/chopin-nocturne-op9-1/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#113996 - 1.49MB, 12 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 32164×⇩ - Cypressdome PDF scanned by HathiTrust Cypressdome (2011/8/18) Editor Woldemar Bargiel (1828–1897) Publisher. Info. Friedrich Chopin's Werke. Band IV (pp.2-13)Leipzig: Breitkopf und Härtel, n.d.[1880]. Plate C. IV. 1–3. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['113996']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/3705461\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/2/3705461.json\", \"mxl\": \"./mxl/1/3/Qmb4mZdUo5xKRvq6GdCM9c3WRqi5txGt6CjzeyNRsfDXHh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4338241\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne, Op. 9, No. 2; measures=[36, 36]; parts=Flute, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/4338241.json\", \"mxl\": \"./mxl/3/30/QmdLc2evqhNAmuyUBAVJMLDiaCgJ3SoyXv6yvkd1wC7JPd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2208476\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne No. 2; measures=[35]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/2208476.json\", \"mxl\": \"./mxl/3/4/Qmd5ipEVB79GcLu47C1xmjg69dBwXjffA4YPFCe3oHLKyc.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5575313\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne Op.9.No.2; measures=[36]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5575313.json\", \"mxl\": \"./mxl/3/43/QmdS9tXrBcmSafuxWqUfuADjUvG474QRHVohrALiW9SWKH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4971147\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[9]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/4971147.json\", \"mxl\": \"./mxl/16/48/QmYvtEvj46KBb8697zTdqdq3pjp6W21CxokSTbuoawB1XU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/122967\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[38, 38]; parts=upper, lower\nPer-score licence facts: {\"metadata\": \"./metadata/7/122967.json\", \"mxl\": \"./mxl/16/21/QmYg5Aw4cC4wQBgTsxe1UqfzSJoMy3UGiTBoeFWqkfHvAq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6306868\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne; measures=[86]; parts=鋼琴\nPer-score licence facts: {\"metadata\": \"./metadata/5/6306868.json\", \"mxl\": \"./mxl/12/1/QmU2fzKUaqpWSVtDasrnU6mPVuiLiNzJ4oV3nuHqxs6v7A.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6115046\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne; measures=[49, 49]; parts=Flute, B♭ Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/7/6115046.json\", \"mxl\": \"./mxl/12/0/QmU1jjDsGnaACX4kdB1mEwi61EhPUVVpwntdt3Hv9Y9Q4U.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4843802\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[25]; parts=Trompa en Fa\nPer-score licence facts: {\"metadata\": \"./metadata/5/4843802.json\", \"mxl\": \"./mxl/9/26/QmRjuxyzdTkc9tYrHhqDMc86gLvSeoRjtXHJHftn2iZA79.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1665676\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[17]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/1665676.json\", \"mxl\": \"./mxl/9/39/QmRQW5cTfFLWvU7LkhvZ9T5MA7JgCZ2pwWcv5RDyjeujkH.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5870814\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne  Op.9  No.2; measures=[38]; parts=Pipe Organ\nPer-score licence facts: {\"metadata\": \"./metadata/3/5870814.json\", \"mxl\": \"./mxl/4/54/Qmeyjtu4qdeVj8ZwSCUV847bswqwqxSFVtoDWo1xDuUGwv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6254050\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne  Op.9  No.2; measures=[38]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/6254050.json\", \"mxl\": \"./mxl/4/18/QmeE94j6WFzcwouwfE2LTAgfVMfeS4XM7ZyLtezSmrSLUt.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5870079\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Title; measures=[85]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5870079.json\", \"mxl\": \"./mxl/17/51/QmZWD1K3y36PtELXp5iH5WK8aK7huGazupG7Ne2coFR9Tj.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5966490\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5966490.json\", \"mxl\": \"./mxl/11/39/QmTQAwmp41ZobxsLRs8QphqjhT8w5wDoWYLxLrXZNhwVaL.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1116201\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Carnaval; measures=[15]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/1116201.json\", \"mxl\": \"./mxl/5/30/QmfL5ffiKPto33RkaHmypncAM1cEqtdTVFJv8d9yN6PJMC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5285384\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Chopin Nocture Op. 9 No. 2; measures=[33]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5285384.json\", \"mxl\": \"./mxl/6/34/QmNN6zfcoxEFByxwrsrpuVGMBeRZqfMzDq7p3SRKRjcwC7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5867198\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[60]; parts=Guitar\nPer-score licence facts: {\"metadata\": \"./metadata/1/5867198.json\", \"mxl\": \"./mxl/15/44/QmXt21bjNX1ZrbfXmNKuDtXNv73njXrYAsadwZNiNSPeva.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6139372\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne (Short Version); measures=[37]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/6139372.json\", \"mxl\": \"./mxl/15/43/QmXSKixSsPLd7Cbgzey15tWvc8vq3sD6FwFMdjsgUzJmkE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5614852\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne  Op.9  No.2; measures=[36]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5614852.json\", \"mxl\": \"./mxl/15/42/QmXswqaKg3zooREQM5Tb9J64SegsnmPJUU1p5HwG1ACmMR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1261996\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/1261996.json\", \"mxl\": \"./mxl/15/39/QmXQrHJn5HY6pFY2jYeaKp4idtbn5pFKiTWSF6gfUG6nBG.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5824236\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Nocturne but it's jazz; measures=[32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]; parts=Alto Sax 1, Alto Sax 2, Tenor Sax 1, Tenor Sax 2, Bari Sax, Trumpet 1, Trumpet 2, Trumpet 3, Trumpet 4, Mellophone, Trombone 1, Trombone 2, Trombone 3, Trombone 4, Guitar, Piano, Bass, Drums\nPer-score licence facts: {\"metadata\": \"./metadata/3/5824236.json\", \"mxl\": \"./mxl/15/12/QmXBJamX5wY9UYT9FiFwspcgFa7gBbL2GN4zdHFJLagS4X.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=582\nLicence text: Creative Commons Attribution-ShareAlike 2.5; licence URL: https://www.mutopiaproject.org/legal.html\nDecision: rejected: encoding licence not allowed; score file not downloaded or imported\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Nocturnes,_Op.9_(Chopin,_Fr%C3%A9d%C3%A9ric)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/chopin-nocturne-op9-1.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "duration 13.1 ticks disagrees with written value 13.09090909090909; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "mid-bar tempo rounded to a whole tick"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "duration 13.1 ticks disagrees with written value 13.09090909090909; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "backup before measure start clamped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 5,
+        "what": "sound dynamics 61.11 disagrees with sfp"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "duration 13.1 ticks disagrees with written value 13.09090909090909; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "mid-bar tempo rounded to a whole tick"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "mid-bar tempo rounded to a whole tick"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "duration 20.6 ticks disagrees with written value 20.57142857142857; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "duration 5.1 ticks disagrees with written value 5.142857142857142; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "duration 10.3 ticks disagrees with written value 10.285714285714285; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "duration 82.3 ticks disagrees with written value 82.28571428571428; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 15,
+        "what": "sound dynamics 83.33 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 24,
+        "what": "sound dynamics 38.89 disagrees with ppp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 25,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 26,
+        "what": "sound dynamics 61.11 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 35,
+        "what": "sound dynamics 71.11 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 36,
+        "what": "sound dynamics 77.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 40,
+        "what": "sound dynamics 40.00 disagrees with ppp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 41,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 43,
+        "what": "sound dynamics 71.11 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 44,
+        "what": "sound dynamics 77.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 46,
+        "what": "sound dynamics 71.11 disagrees with sfp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 48,
+        "what": "sound dynamics 40.00 disagrees with ppp"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 49,
+        "what": "sound dynamics 54.44 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 51,
+        "what": "sound dynamics 71.11 disagrees with ff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 55,
+        "what": "sound dynamics 77.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 56,
+        "what": "sound dynamics 80.00 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 61,
+        "what": "sound dynamics 40.00 disagrees with ppp"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 73,
+        "what": "mid-bar tempo rounded to a whole tick"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 75,
+        "what": "duration 20.6 ticks disagrees with written value 20.57142857142857; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 75,
+        "what": "duration 30.9 ticks disagrees with written value 30.857142857142854; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 75,
+        "what": "duration 10.3 ticks disagrees with written value 10.285714285714285; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 76,
+        "what": "duration 6.9 ticks disagrees with written value 6.857142857142857; written value used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 77,
+        "what": "sound dynamics 77.78 disagrees with f"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 79,
+        "what": "sound dynamics 88.89 disagrees with ff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 82,
+        "what": "sound dynamics 71.11 disagrees with ff"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 83,
+        "what": "voice 1 beyond four voices per staff"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 85, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 73,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 73,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 73,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 77,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 78,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 83,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 12,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 20,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 24,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 25,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 26,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 28,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 29,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 30,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 36,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 37,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 38,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 39,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 40,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 41,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 42,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 43,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 44,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 45,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 46,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 47,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 48,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 49,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 50,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 51,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 52,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 53,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 54,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 55,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 56,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 57,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 67,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 70,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 71,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 72,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 73,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 73,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 74,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 75,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 76,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 77,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 77,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 78,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 78,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 80,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 81,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 82,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 84,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 85,
+        "what": "colliding pedal; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 85,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Nocturne in B-flat minor, Op.9 No.1 · NEEDS REVIEW",
+      "to": "Nocturne in B-flat minor, Op. 9 No. 1"
+    },
+    { "field": "composer", "from": "F.Chopin", "to": "Frédéric Chopin" },
+    {
+      "field": "key",
+      "from": "Db major",
+      "to": "Bb minor",
+      "why": "the Nocturne Op. 9 No. 1 is in B♭ minor"
+    }
+  ]
+}

@@ -3,6 +3,7 @@
  * The model library's catalogue, files and SOURCES.md (docs/spec/scene3d.md, Model
  * library), as the import tool writes them.
  */
+import { writeFileUnshared } from '../../packs/unshared.mjs'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -117,7 +118,7 @@ export function putModel(catalogue, glb, fields) {
   if (!CATEGORIES.includes(fields.category)) throw new Error(`unknown category ${fields.category}`)
   const file = `models/${id}.glb`
   mkdirSync(join(FILES, 'models'), { recursive: true })
-  writeFileSync(join(FILES, file), glb)
+  writeFileUnshared(join(FILES, file), glb)
   const tags = [...new Set(fields.tags.map((tag) => tag.toLowerCase().trim()).filter(Boolean))]
   const entry = {
     id,

@@ -161,6 +161,31 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
   return frame
 }
 
+/**
+ * A long list is the shared menu (MenuSelect; docs/spec/shell.md, UI consistency): the
+ * first menu inside `root` picks the entry whose value is `value`.
+ */
+export async function pickMenu(root: Locator, value: string): Promise<void> {
+  await root.locator('.menu-select > button').first().click()
+  await root.locator(`.menu-select-drop [role="option"][data-value="${value}"]`).click()
+}
+
+/** The entries of the first shared menu inside `root`, opened and closed again. */
+export async function menuEntries(root: Locator): Promise<{ value: string; label: string }[]> {
+  const trigger = root.locator('.menu-select > button').first()
+  await trigger.click()
+  const options = root.locator('.menu-select-drop [role="option"]')
+  await options.first().waitFor()
+  const entries = await options.evaluateAll((all) =>
+    all.map((option) => ({
+      value: (option as HTMLElement).dataset.value!,
+      label: option.textContent!.trim(),
+    })),
+  )
+  await trigger.click()
+  return entries
+}
+
 /** Whether Save As first shows the type chooser (several formats) or just downloads. */
 export const chooserOrDownload = (chooser: Locator, next: Promise<Download>) =>
   Promise.race([
@@ -187,7 +212,7 @@ export async function saveDownload(
   await fileMenuItem(page, /^Save As…/)
   const chooser = page.locator('#save-format-dialog')
   if ((await chooserOrDownload(chooser, next)) === 'chooser') {
-    if (format) await chooser.locator('select').selectOption(format)
+    if (format) await pickMenu(chooser, format)
     await chooser.getByRole('button', { name: 'Save', exact: true }).click()
     // the Picture tab asks for the quality of a JPEG, WebP or AVIF before writing it
     // (docs/spec/image-editor.md, Full picture editor → Formats): OK keeps the value shown;
@@ -220,7 +245,8 @@ export async function saveDownload(
 
 /**
  * The office converter's manifest when this build carries it (GLADOFFICE_CONVERT_DIR), else
- * null. A static host answers a missing file with the app shell, so non-JSON is missing.
+ * null: a build without it lists no modules (docs/spec/architecture.md, Deploying the
+ * converter), and a static host may answer a missing file with the app shell (non-JSON).
  */
 export async function converterManifest(
   page: Page,
@@ -229,7 +255,10 @@ export async function converterManifest(
     const response = await fetch('convert/manifest.json')
     if (!response.ok) return null
     try {
-      return (await response.json()) as { modules: Record<string, string> }
+      const manifest = (await response.json()) as { modules?: Record<string, string> }
+      return Object.keys(manifest.modules ?? {}).length
+        ? (manifest as { modules: Record<string, string> })
+        : null
     } catch {
       return null
     }

@@ -1,0 +1,197 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Le carnaval des animaux — XIII Le cygne The Swan",
+  "composer": "Camille Saint-Saëns",
+  "composerDeath": "1921-12-16",
+  "firstPublicationYear": 1887,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Le_carnaval_des_animaux_(Saint-Sa%C3%ABns,_Camille)",
+      "https://imslp.org/wiki/Category:Saint-Sa%C3%ABns,_Camille"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Saint-Sa%C3%ABns,_Camille",
+    "composer_death_verified": true,
+    "publication_statement": "1887 (No.13: Le cygne)**1922 (complete work)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1887,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/1752116",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 1752116; The Swan; original archive mxl/14/13/QmWcCzfn3WgUTS7GN9xQn4utZwtpzEw9K4toXxRhEbTDEF.mxl; source measure ordinals 1-28 of 28"
+  },
+  "credits": [
+    "Camille Saint-Saëns",
+    "PDMX v9 / MuseScore 1752116; The Swan; original archive mxl/14/13/QmWcCzfn3WgUTS7GN9xQn4utZwtpzEw9K4toXxRhEbTDEF.mxl; source measure ordinals 1-28 of 28",
+    "https://musescore.com/score/1752116"
+  ],
+  "sourceRecord": "Le carnaval des animaux — XIII Le cygne The Swan\nComposer: Camille Saint-Saëns\nComposer dates: 1835-10-09 – 1921-12-16\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1887; documented publication upper bound: None\nPublication statement: 1887 (No.13: Le cygne)**1922 (complete work)\nDate recheck: {\"publication_year_or_upper_bound\": 1887, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Le_carnaval_des_animaux_(Saint-Sa%C3%ABns,_Camille), https://imslp.org/wiki/Category:Saint-Sa%C3%ABns,_Camille\n\nSTATUS: needs review — 35 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/saint-saens-swan/saint-saens-swan.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/1752116\nEdition: PDMX v9 / MuseScore 1752116; The Swan; original archive mxl/14/13/QmWcCzfn3WgUTS7GN9xQn4utZwtpzEw9K4toXxRhEbTDEF.mxl; source measure ordinals 1-28 of 28\nSelection: whole source movement/piece: measure ordinals 1-28 of 28; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/0/1752116.json\", \"mxl\": \"./mxl/14/13/QmWcCzfn3WgUTS7GN9xQn4utZwtpzEw9K4toXxRhEbTDEF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.65\", \"n_ratings\": \"17\", \"n_views\": \"5043\", \"n_tracks\": \"3\", \"song_length.bars\": \"28\", \"song_length.seconds\": \"172.54545216066734\", \"n_notes\": \"1296\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Violoncello\", \"instrument\": \"Violoncello\", \"gm\": \"43\"}, {\"id\": \"P2\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}, {\"id\": \"P3\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [28, 28, 28], \"staves\": [1, 2, 2], \"pitched_notes\": 1296, \"first\": [{\"number\": \"1\", \"key\": \"1\", \"mode\": null, \"time\": [\"6\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": [\"Andantino grazioso\"]}, {\"number\": \"1\", \"key\": \"1\", \"mode\": null, \"time\": [\"6\", \"4\"], \"pitched_notes\": 36, \"pitches\": [{\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"D\", \"octave\": \"3\"}], \"durations\": [\"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"1\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\"], \"words\": []}, {\"number\": \"1\", \"key\": \"1\", \"mode\": null, \"time\": [\"6\", \"4\"], \"pitched_notes\": 11, \"pitches\": [{\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"B\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}], \"durations\": [\"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\", \"4\"], \"words\": []}], \"last\": [{\"number\": \"28\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"24\"], \"words\": []}, {\"number\": \"28\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 2, \"pitches\": [{\"step\": \"B\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"2\"}], \"durations\": [\"2\", \"2\", \"4\", \"16\", \"2\", \"2\", \"4\", \"16\"], \"words\": []}, {\"number\": \"28\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 7, \"pitches\": [{\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"2\"}, {\"step\": \"D\", \"octave\": \"3\"}, {\"step\": \"B\", \"octave\": \"3\"}], \"durations\": [\"2\", \"2\", \"2\", \"2\", \"2\", \"4\", \"16\", \"2\", \"2\", \"2\", \"2\", \"4\", \"16\"], \"words\": []}]}\n\nCONVERSION / PLAYBACK\nImported measures: 28\nMain importer report: import-report.jsonl; all 35 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 35, \"total\": 35, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 1285 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/saint-saens-swan.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"G major\", \"timeSig\": [6, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Violoncello\", \"preset\": \"cello\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": -0.275}, {\"id\": \"track3\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track4\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0.275}, {\"id\": \"track5\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP576538\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Le_carnaval_des_animaux_(Saint-Sa%C3%ABns,_Camille)\nLocal scan: sources/saint-saens-swan/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#576538 - 219.68MB, 72 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 1953×⇩ - Berwald PDF scanned by F-Pn Berwald (2019/6/9) Editor First edition Engraver Charles Douin, Paris Publisher. Info. Paris: Durand, 1922. Plate D. & F. 10,154. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['576538']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5949546\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The Swan; measures=[26]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5949546.json\", \"mxl\": \"./mxl/2/39/QmcQnyeMdp8rEg1iZhoB8tJo6zyxPoVo5sJnrXzv7EVAva.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1752116\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/0/1752116.json\", \"mxl\": \"./mxl/14/13/QmWcCzfn3WgUTS7GN9xQn4utZwtpzEw9K4toXxRhEbTDEF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2289776\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/2289776.json\", \"mxl\": \"./mxl/7/18/QmPEfheDWypCP4hacSjNuj6SUuor2Ccv9soyPYKw8va4su.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5951755\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The Swan; measures=[29]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5951755.json\", \"mxl\": \"./mxl/12/4/QmU5AVnxcS8akcVNzEfi8ZJqSWv6trg53PYv7c4ENeQpP2.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/807891\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[30, 30, 30, 30]; parts=Violin, Viola, Violoncello, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/807891.json\", \"mxl\": \"./mxl/4/41/QmeRh46u3Fxn4TkiPqfm7tAbdmmUxakCjSnexGW2Lc7YRz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2180726\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Le Cygne; measures=[28, 28]; parts=Violin, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/2180726.json\", \"mxl\": \"./mxl/17/45/QmZTfXFUpc665SAXbMYnYSyDfcigJ85tWhjcVurkuipHw8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6146732\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Yellow Princess; measures=[41, 41]; parts=Tenor Saxophone, Baritone Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/2/6146732.json\", \"mxl\": \"./mxl/11/44/QmTtjkxvmKroehGF6vcMR6uD9Xtq4pqm6gWfDXjrjQYkKJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6119797\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Le Carnaval des animaux; measures=[28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28]; parts=Soprano, Soprano 1, Soprano 2, Alto, Alto 1, Alto 2, Tenor, Tenor 1, Tenor 2, Bajo, Bajo 1, Bajo 2\nPer-score licence facts: {\"metadata\": \"./metadata/6/6119797.json\", \"mxl\": \"./mxl/5/7/Qmf8VojxmJPDSz5MmzKnq7pnUV8qdDnGLkqihQMPkRGDSw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Le_carnaval_des_animaux_(Saint-Sa%C3%ABns,_Camille)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Le_carnaval_des_animaux_(Saint-Sa%C3%ABns,_Camille)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/saint-saens-swan.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 24,
+        "what": "strong-accent as accent"
+      },
+      { "kind": "dropped", "part": "Piano", "measure": 1, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 2, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 3, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 4, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 5, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 6, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 7, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 8, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 9, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 18, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 19, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 20, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 21, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 27, "what": "arpeggiate" },
+      { "kind": "dropped", "part": "Piano", "measure": 28, "what": "arpeggiate" },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 27,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 25,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Le carnaval des animaux — XIII Le cygne The Swan · NEEDS REVIEW",
+      "to": "The Swan — The Carnival of the Animals, XIII"
+    },
+    { "field": "composer", "from": "C. Saint-Saëns", "to": "Camille Saint-Saëns" }
+  ]
+}

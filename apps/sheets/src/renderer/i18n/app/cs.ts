@@ -1263,4 +1263,6 @@ export const cs = {
   appEditPictureInTab: 'Upravit obrázek na nové kartě',
   appOpenInNewTab: 'Otevřít na nové kartě',
   appPicture: 'Obrázek',
+  appClipboardAccess: 'Povolte prosím aplikaci GladOffice přístup ke schránce.',
+  appAdvancedOptions: 'Rozšířené možnosti',
 } satisfies Record<keyof typeof zh, string>

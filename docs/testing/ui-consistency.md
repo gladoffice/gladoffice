@@ -35,7 +35,10 @@ this page lists what the spec asserts, as its test names.
 Per kind:
 
 - `<tile>: opens with no console error`: no console error and no uncaught page error while
-  the kind opens (a short, commented allow-list holds the browser's own noise).
+  the kind opens (a short, commented allow-list holds the browser's own noise, and, for
+  one kind at a time, the Report-Only Trusted Types reports of a library sink that
+  docs/spec/architecture.md, Trusted Types, leaves until step 4: Univer in Sheets,
+  foliate-js in E-book).
 - `<tile>: opens without a focus frame`: the focused element after opening shows no
   `:focus-visible` outline or shadow.
 - `<tile>: the File button is the kind colour at rest and on hover (<scheme>)`, light and
@@ -63,17 +66,29 @@ Per kind:
   it is inside a horizontal scroller (a control parked far off screen, a closed menu's row,
   is not counted).
 
+## Click-through findings
+
+`e2e/web/ui-consistency-clickthrough.nightly.spec.ts` holds the findings of the UI consistency
+click-through, each on its own page (rules in shell.md, quality.md, viewers.md,
+spreadsheet.md and pdf.md). They open long files (a 16,400-column CSV, a scanned PDF), so they
+run in the full tier, not the push tier (owner decision 2026-11-17: the push tier stays within
+25 minutes):
+
+- `the <kind> File row's line is the border token or none in <theme>` (Audio, Docs, Sheets;
+  light and dark): never `currentColor`.
+- `the failure panel of a corrupt eml, ics and obj links in the accent colour in <theme>`.
+- `a long editor toast wraps inside a phone-wide window`.
+- `the active tab stays in view at phone width`.
+- `Sheets names neither Univer nor "Manager named" in Name Manager and Advanced options`.
+- `the scanned PDF bar wraps Recognize text below its message at phone width`.
+
 ## Open on next (2026-11-17)
 
-Marked `test.fixme` (or listed in `knownLowContrast`) until fixed:
+Marked `test.fixme` until fixed:
 
-- `feat/ui-consistency-1`: Image's File button takes the shell blue; File's keyboard focus
-  shows the browser's ring instead of the kind colour, in every editor and viewer.
 - `feat/toolbar-family-svg`: Image puts its menus before Quick access; Image, SVG and Audio
   have no library button after Quick access yet.
-- Found by ui-consistency, not yet fixed: the shell's Save As type dialog keeps the shell blue
-  for its Save button in every kind; PDF's File label on its dark hover colour is 4.08:1; low
-  contrast chrome text in the artboard top bar (Commands, its shortcut, Saved: 3.36:1 light,
-  4.18:1 dark), the Website & App template filter segments (4.39:1), the Docs style gallery
-  labels in dark (3.67:1), the PDF page numbers in dark (4.35:1), the SVG paint opacity
-  readout (3.05:1) and its inactive Animate tab in dark (3.72:1).
+
+`feat/ui-consistency-1` fixed the rest (Image's File colour, File's keyboard ring in the kind
+colour, the Save As type dialog's Save button, PDF's dark File hover, the low-contrast chrome
+text), so `knownLowContrast` is empty.

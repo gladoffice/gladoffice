@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
+import { writeFileUnshared } from '../../../../tools/packs/unshared.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -44,7 +45,7 @@ export function registerAsset(name, file, entry, { force = false, root = ASSETS_
   }
   const size = imageSize(file, name)
   if (!size) throw new Error(`cannot read image size of ${name}`)
-  writeFileSync(join(root, 'img', name), file)
+  writeFileUnshared(join(root, 'img', name), file)
   const manifestPath = join(root, 'manifest.json')
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   const full = { ...entry, width: size.width, height: size.height, bytes: file.length }

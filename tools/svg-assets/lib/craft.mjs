@@ -32,6 +32,8 @@ const OUTLINE_DARK = 35
 const OUTLINE_PART = 0.5
 const OUTLINE_ALL = 0.9
 const OUTLINE_MIN_EDGE = 20
+const SOFT_PART =
+  /(^|-)(light|glow|beam|steam|smoke|mist|fog|haze|shine|highlight|sparkle|liquid)(-|$)/
 /** Shaded-game: the least L* between a material's lightest and darkest tone. */
 const VALUE_SPREAD = 30
 /** How far a foot's lowest point may sit from the ground (setup and contact poses). */
@@ -183,7 +185,7 @@ function boneLowest(shapes, bone, matrix) {
   return Number.isFinite(low) ? low : null
 }
 
-export function checkCraft({ m, shapes, error, warn }) {
+export function checkCraft({ m, shapes, error, warn, box }) {
   const rig = RIGS[m.rig]
   const chains = CHAINS[m.rig] ?? []
   const hasGround = typeof m.ground === 'number'
@@ -479,7 +481,7 @@ export function checkCraft({ m, shapes, error, warn }) {
   // cartoon-outline (owner, 2026-11-17: an elephant and three people with missing lines):
   // rounded-cartoon draws a thick dark outline along the silhouette and the part edges.
   if (m.style === 'rounded-cartoon') {
-    const result = cartoonOutline(shapes)
+    const result = cartoonOutline(shapes, box)
     if (result && (result.worst.share < OUTLINE_PART || result.all < OUTLINE_ALL))
       warn(
         'cartoon-outline',
@@ -572,7 +574,11 @@ function densify(points, step) {
  * edge is a part's fill boundary inside no other fill of the part and not hidden by a fill
  * drawn later; a stroke point counts when no later fill hides it. Null without fills.
  */
-function cartoonOutline(shapes) {
+function cartoonOutline(shapes, box) {
+  // P4 (layered scene sets): a fill edge lying on the viewBox border is where the picture is cut
+  // off, not a part edge, so it needs no outline (a full-bleed sky, wall or floor band).
+  const onBorder = (px, py) =>
+    !!box && (px <= 1 || py <= 1 || px >= box[0] - 1 || py >= box[1] - 1)
   const paintOf = (el, name) => {
     for (let p = el; p; p = p.parent) if (p.attrs?.has(name)) return p.attrs.get(name)
     return undefined
@@ -591,7 +597,11 @@ function cartoonOutline(shapes) {
     const low = Math.max(...x.points.map((q) => q[1]))
     return rx > 0 && ry < 0.25 * rx && low >= bottom - 40
   }
-  const fills = list.filter((x) => x.filled && !isShadow(x))
+  // Soft edges carry no line: a part whose bone is named for light, steam, smoke, a shine or
+  // a liquid seen through glass (light, glow, beam, steam, smoke, mist, fog, haze, shine,
+  // highlight, sparkle, liquid) is drawn soft on purpose (owner, 2026-11-17).
+  const isSoft = (x) => SOFT_PART.test(x.bone ?? '')
+  const fills = list.filter((x) => x.filled && !isShadow(x) && !isSoft(x))
   if (!fills.length) return null
   const visible = []
   for (const x of list) {
@@ -602,6 +612,11 @@ function cartoonOutline(shapes) {
     const later = fills.filter((o) => order.get(o) > order.get(x))
     for (const [px, py] of densify(x.points, 4))
       if (!later.some((o) => inside(o.points, px, py))) visible.push([px, py, width])
+  }
+  // A part filled in a dark outline colour (a tyre, an eye, a cord) is its own outline.
+  const selfLined = (f) => {
+    const colour = paintOf(f.el, 'fill')
+    return /^#[0-9a-f]{6}$/i.test(colour ?? '') && lightness(colour) < OUTLINE_DARK
   }
   const groups = new Map()
   for (const f of fills) groups.set(f.bone ?? '-', [...(groups.get(f.bone ?? '-') ?? []), f])
@@ -616,8 +631,10 @@ function cartoonOutline(shapes) {
       for (const [px, py] of densify(f.points, 6)) {
         if (part.some((o) => o !== f && inside(o.points, px, py))) continue
         if (later.some((o) => inside(o.points, px, py))) continue
+        if (onBorder(px, py)) continue
         tot++
-        if (visible.some(([vx, vy, w]) => Math.hypot(vx - px, vy - py) <= w / 2 + 5)) cov++
+        if (selfLined(f)) cov++
+        else if (visible.some(([vx, vy, w]) => Math.hypot(vx - px, vy - py) <= w / 2 + 5)) cov++
       }
     }
     if (tot < OUTLINE_MIN_EDGE) continue

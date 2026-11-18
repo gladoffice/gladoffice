@@ -29,7 +29,7 @@
   import NumberField from '../ui/NumberField.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Splitter from '../panels/Splitter.svelte'
-  import { shownSize } from '../panels/paneSize'
+  import { roomNextFrame, shownSize } from '../panels/paneSize'
   import AudioLanes from './AudioLanes.svelte'
   import CaptionRow from './CaptionRow.svelte'
   import ElementRows from './ElementRows.svelte'
@@ -341,7 +341,8 @@
   const toggleFold = () => (phone ? (sheet = !sheet) : timeline.toggleCollapsed())
   /** the panel's measured height, and the most the window leaves it */
   let measured = $state(0)
-  const room = $derived(timelineRoom(canvasHeight, measured))
+  let room = $state(Infinity)
+  $effect(() => roomNextFrame(timelineRoom(canvasHeight, measured), (next) => (room = next)))
   const shownHeight = $derived(shownSize(TIMELINE, timeline.height, room))
   /** Fit width's icon, as the status bar's zoom group draws it (lucide, 24 × 24) */
   const FIT_WIDTH: IconNode = [

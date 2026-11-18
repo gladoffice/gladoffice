@@ -22,6 +22,7 @@
   import { enterMode } from '../../store/mode'
   import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import { platformKeys } from '../../utils/platform-keys'
 
   let { onImportLottie }: { onImportLottie(): void } = $props()
@@ -45,6 +46,18 @@
   type MenuName = 'edit' | 'view' | 'help'
 
   let openMenu = $state<MenuName | null>(null)
+
+  /**
+   * A menu opens under its button and stays in the window, moved in from the edge on a
+   * phone (docs/spec/shell.md, Menus stay in the window).
+   */
+  function belowButton(menu: MenuName) {
+    return (node: HTMLElement) => {
+      const box = menuButtons[menu]!.getBoundingClientRect()
+      const rtl = getComputedStyle(node).direction === 'rtl'
+      return menuAt({ x: rtl ? box.right : box.left, y: box.bottom + 2 }, { rtl })(node)
+    }
+  }
   let exportOpen = $state(false)
   let shortcutsOpen = $state(false)
   let menuElement = $state<HTMLElement>()
@@ -300,7 +313,7 @@
           }}>{t(`menu.${menu}`)}</button
         >
         {#if openMenu === menu}
-          <div class="menu-popover" role="menu">
+          <div class="menu-popover" role="menu" {@attach belowButton(menu)}>
             {#each actionsFor(menu) as action, index (action === 'separator' ? `separator-${index}` : action.label)}
               {#if action === 'separator'}
                 <div class="menu-separator" role="separator"></div>

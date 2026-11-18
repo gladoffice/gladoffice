@@ -50,8 +50,4 @@
   .linked-chip:hover {
     border-color: var(--accent);
   }
-  .linked-chip:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-  }
 </style>

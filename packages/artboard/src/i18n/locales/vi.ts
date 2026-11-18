@@ -2750,6 +2750,9 @@ export default {
   Buildings: 'Tòa nhà',
   Nature: 'Thiên nhiên',
   'Symbols|SVG asset category': 'Ký hiệu',
+  'Animated or rigged': 'Có hoạt ảnh hoặc khung xương',
+  '{count, plural, one {# asset} other {# assets}}':
+    '{count, plural, other {# tài nguyên}}',
   'Found {count} SVG assets': 'Đã tìm thấy {count} tài nguyên SVG',
   'Inserted an SVG asset': 'Đã chèn một tài nguyên SVG',
   'For developers': 'Dành cho lập trình viên',

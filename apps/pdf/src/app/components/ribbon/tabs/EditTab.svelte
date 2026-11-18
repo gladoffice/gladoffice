@@ -84,7 +84,7 @@
 
 <RibbonGroup label={t('edit.groups.font')}>
   <div class="font-group">
-    <div class="font-row">
+    <div class="font-row gladoffice-form">
       <FontFamilySelect
         value={ts.fontFamily}
         documentFamilies={c.documentFamilies}
@@ -412,7 +412,7 @@
     border-width: 1px;
     border-color: var(--border-strong);
     background-color: var(--surface);
-    padding-inline: 0.25rem;
+    padding-inline-start: 0.25rem;
     font-size: 12px;
   }
 

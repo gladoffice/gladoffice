@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Local replacement for the `createUniver` helper from `@univerjs/presets`.
 ///
 /// The `@univerjs/presets` meta-package bundles every preset — including the

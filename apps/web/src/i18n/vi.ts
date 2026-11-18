@@ -635,9 +635,7 @@ export default {
   svgAssetsFailed: 'Không thể tải tài nguyên SVG',
   svgAssetsLoading: 'Đang tải tài nguyên SVG…',
   svgAssetsStyle: 'Phong cách',
-  svgAssetsCategory: 'Danh mục',
   svgAssetsAllStyles: 'Tất cả phong cách',
-  svgAssetsAllCategories: 'Tất cả danh mục',
   svgAssetsStyleFlatCut: 'Cắt giấy phẳng',
   svgAssetsStyleMonoLine: 'Nét đều',
   svgAssetsStyleRoundedCartoon: 'Hoạt hình bo tròn',
@@ -649,8 +647,16 @@ export default {
   svgAssetsCategoryBuildings: 'Tòa nhà',
   svgAssetsCategoryNature: 'Thiên nhiên',
   svgAssetsCategorySymbols: 'Ký hiệu',
+  svgAssetsCategories: 'Danh mục',
+  svgAssetsAll: 'Tất cả',
+  svgAssetsMoving: 'Có hoạt ảnh hoặc khung xương',
+  svgAssetsCount: '{count, plural, other {# tài nguyên}}',
+  svgAssetsClearSearch: 'Xóa tìm kiếm',
   svgAssetOpenFailed: 'Không mở được {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} ảnh',
   openImageLibrary: 'Mở thư viện ảnh',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '{n} hiệu ứng âm thanh',
+  openSoundEffects: 'Mở hiệu ứng âm thanh',
 } satisfies ShellStrings

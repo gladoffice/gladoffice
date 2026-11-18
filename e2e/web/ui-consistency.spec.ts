@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Automated UI consistency (docs/testing/ui-consistency.md): every editor and viewer in the
 // registry, opened once and measured in light and dark at 1280 px, then at 390 px. The test
-// names are the acceptance list there.
+// names are the acceptance list there. The click-through findings are in
+// ui-consistency-clickthrough.nightly.spec.ts (full tier).
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import {
@@ -77,27 +78,40 @@ const benignErrors: RegExp[] = [
   // the e-book viewer shows a book in a sandboxed frame without scripts on purpose
   // (docs/spec/viewers.md): Chromium reports each script the book carries as blocked
   /^Blocked script execution in '[^']*' because the document's frame is sandboxed/,
+  // WebKit's notice about the Report-Only Trusted Types header (docs/spec/architecture.md,
+  // Trusted Types, step 1), which has no report endpoint on purpose: violations show in
+  // the console, and WebKit says it will ignore the policy
+  /^The Content Security Policy 'require-trusted-types-for 'script'; trusted-types [\w -]+' was delivered in report-only mode, but does not specify a 'report-to'; the policy will have no effect\. /,
 ]
+
+/**
+ * A Report-Only Trusted Types violation, as Firefox and WebKit print it (Chromium does not).
+ * Our own HTML sinks all go through the svelte-html policy, which a source scan enforces
+ * (`packages/platform/tests/trusted-sinks.test.ts`); the libraries' sinks are left until
+ * step 4 (docs/spec/architecture.md, Trusted Types, sink inventory, group c).
+ */
+const trustedTypesReport = [
+  /^\[JavaScript Error: "Content-Security-Policy: \(Report-Only policy\) .* violates the following directive: “require-trusted-types-for ’script’“" \{file: "[^"]*" line: \d+\}\]$/,
+  /^\[Report Only\] This requires a TrustedHTML value else it violates the following Content Security Policy directive: "require-trusted-types-for 'script'"$/,
+]
+
+/**
+ * Console errors of one kind that are a library's, not the page's. Each entry says which.
+ */
+const benignErrorsOf: Record<string, RegExp[]> = {
+  // Univer's text input clears itself with innerHTML (Firefox, WebKit)
+  sheets: trustedTypesReport,
+  // the vendored foliate-js: epub.js parses each chapter with DOMParser, paginator.js
+  // writes its shadow root's style with innerHTML
+  ebook: trustedTypesReport,
+}
 
 /**
  * Chrome text under 4.5:1 that is known and not yet fixed, by tile: each a pattern of the
  * probe's description. Found by ui-consistency, not yet fixed; listed as fixme notes on the
  * test so the rest of the chrome stays checked.
  */
-const artboardTopBar = [/^span\.commands-label /, /^kbd\.commands-kbd /, /^span\.label-sm "Saved"/]
-const knownLowContrast: Record<string, RegExp[]> = {
-  slides: artboardTopBar,
-  design: artboardTopBar,
-  // the template panel's segment buttons, besides the top bar
-  web: [...artboardTopBar, /^button\.segment /],
-  movie: artboardTopBar,
-  // the ribbon's style gallery labels in dark
-  docs: [/^span\.style-card-label /],
-  // the page thumbnails' numbers in dark
-  pdf: [/^span\.label "\d+"/],
-  // the paint opacity readout (light) and the inactive Design/Animate tab (dark)
-  svg: [/^span\.paint-opacity /, /^button "Animate"/],
-}
+const knownLowContrast: Record<string, RegExp[]> = {}
 
 type Method<K extends keyof Probe> = Probe[K] extends (...args: infer A) => infer R
   ? { args: A; result: R }
@@ -155,14 +169,6 @@ for (const target of [...cards, ...viewers]) {
 
     const fileButton = (colorScheme: 'light' | 'dark') =>
       test(`${tile}: the File button is the kind colour at rest and on hover (${colorScheme})`, async () => {
-        test.fixme(
-          tile === 'image',
-          'feat/ui-consistency-1: Image File button takes the shell blue',
-        )
-        test.fixme(
-          tile === 'pdf' && colorScheme === 'dark',
-          'found by ui-consistency, not yet fixed: PDF File label on its dark hover colour is 4.08:1',
-        )
         await view(colorScheme)
         const rest = await measure(page, 'file', tile)
         expect(rest.background).toBe(rest.kind ?? officeColours[tile]?.[colorScheme])
@@ -213,7 +219,8 @@ for (const target of [...cards, ...viewers]) {
 
     // light, at 1280 px
     test(`${tile}: opens with no console error`, () => {
-      expect(errors.filter((text) => !benignErrors.some((benign) => benign.test(text)))).toEqual([])
+      const benign = [...benignErrors, ...(benignErrorsOf[tile] ?? [])]
+      expect(errors.filter((text) => !benign.some((pattern) => pattern.test(text)))).toEqual([])
     })
 
     test(`${tile}: opens without a focus frame`, async () => {
@@ -246,14 +253,22 @@ for (const target of [...cards, ...viewers]) {
     fileMenu('light')
 
     test(`${tile}: keyboard focus shows a ring in the kind colour`, async () => {
-      test.fixme(
-        true,
-        'feat/ui-consistency-1: one focus ring in --accent (File shows the browser ring)',
-      )
       await view('light')
       const trigger = root.locator('.gladoffice-file-menu-trigger')
-      await trigger.click()
-      await page.keyboard.press('Escape')
+      // reach File by keyboard: Firefox treats focus given back after a click as mouse focus.
+      // From File, step to a neighbour and back: forward first (in Firefox, Tab into an
+      // editor's frame lands on its document before File), else back first (a viewer whose
+      // File is its last control hands Tab to the browser)
+      for (const steps of [
+        ['Tab', 'Shift+Tab'],
+        ['Shift+Tab', 'Tab'],
+      ]) {
+        await trigger.click()
+        await page.keyboard.press('Escape')
+        await expect(trigger).toBeFocused()
+        for (const key of steps) await page.keyboard.press(key)
+        if (await trigger.evaluate((element) => element === document.activeElement)) break
+      }
       await expect(trigger).toBeFocused()
       const focus = await measure(page, 'focus')
       const file = await measure(page, 'file', tile)
@@ -262,10 +277,6 @@ for (const target of [...cards, ...viewers]) {
     })
 
     test(`${tile}: Save As's primary button is the kind colour`, async () => {
-      test.fixme(
-        true,
-        "found by ui-consistency, not yet fixed: the shell's Save As type dialog keeps the shell blue",
-      )
       await view('light')
       const chooser = page.locator('#save-format-dialog')
       await root.locator('.gladoffice-file-menu-trigger').click()
@@ -299,3 +310,5 @@ for (const target of [...cards, ...viewers]) {
     clipping('dark', 390)
   })
 }
+
+// The click-through findings: each test opens its own page.

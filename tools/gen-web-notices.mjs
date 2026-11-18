@@ -519,18 +519,19 @@ export function generateWebNotices({
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   /** @type {Record<string, string>} */
   const options = {}
-  for (let index = 2; index < process.argv.length; index += 2) {
-    const flag = process.argv[index]
+  const argv = process.argv.filter((arg) => arg !== '--cutout')
+  for (let index = 2; index < argv.length; index += 2) {
+    const flag = argv[index]
     if (
       !['--root', '--graph', '--output', '--dist', '--fonts'].includes(flag) ||
-      !process.argv[index + 1]
+      !argv[index + 1]
     ) {
       console.error(
-        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--fonts FONT_DIR] [--output FILE]',
+        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--fonts FONT_DIR] [--output FILE] [--cutout]',
       )
       process.exit(1)
     }
-    options[flag.slice(2)] = resolve(process.argv[index + 1])
+    options[flag.slice(2)] = resolve(argv[index + 1])
   }
   options.root ||= resolve(HERE, '..')
   options.dist ||= join(options.root, 'dist')
@@ -538,7 +539,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     console.log(
       JSON.stringify(
-        generateWebNotices(/** @type {Parameters<typeof generateWebNotices>[0]} */ (options)),
+        generateWebNotices(
+          /** @type {Parameters<typeof generateWebNotices>[0]} */ ({
+            ...options,
+            // as the web build does: Remove Background's runtime and model are shipped
+            cutout: process.argv.includes('--cutout'),
+          }),
+        ),
       ),
     )
   } catch (error) {

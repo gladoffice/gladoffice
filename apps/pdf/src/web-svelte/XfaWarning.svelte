@@ -96,15 +96,13 @@
   button:hover {
     background: var(--hover);
   }
-  button:focus-visible {
-    outline: 2px solid var(--color-border-brand);
-    outline-offset: 2px;
-  }
   .confirm {
-    background: var(--color-btn-primary);
-    color: var(--color-btn-primary-text);
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--surface);
   }
   .confirm:hover {
-    background: var(--color-btn-primary-hover);
+    border-color: var(--accent-dark);
+    background: var(--accent-dark);
   }
 </style>

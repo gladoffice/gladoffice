@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The Batch convert page (docs/spec/conversions.md, 10.2 and 10.5; shell.md, Batch convert page).
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, expect, it, vi, type Mock } from 'vitest'
 import type { OfficeFile } from '@gladoffice/platform'
 import { flushSync, mount, unmount } from 'svelte'
@@ -76,13 +79,41 @@ const rows = (target: HTMLElement) =>
     [...row.querySelectorAll('span')].map((span) => span.textContent!.trim()),
   )
 const values = (select: HTMLSelectElement) => [...select.options].map((option) => option.value)
+/** a format menu (the shared MenuSelect): its chosen value, its entries and a pick */
+const formatMenu = (menu: HTMLElement) => {
+  const open = () => {
+    fireEvent.click(menu.querySelector('button[aria-haspopup]')!)
+    flushSync()
+    return [...menu.querySelectorAll<HTMLElement>('[role="option"]')]
+  }
+  const close = () => {
+    if (menu.querySelector('[role="listbox"]')) open()
+  }
+  return {
+    get value() {
+      return menu.dataset.value
+    },
+    get label() {
+      return menu.querySelector('button[aria-haspopup]')!.textContent!.trim()
+    },
+    values() {
+      const entries = open().map((option) => option.dataset.value)
+      close()
+      return entries
+    },
+    pick(ext: string) {
+      fireEvent.click(open().find((option) => option.dataset.value === ext)!)
+      flushSync()
+    },
+  }
+}
 
 it('one format for all marks the files that cannot be written in it', async () => {
   const target = show('to=pdf')
   await add(target, 'report.docx', 'song.mp3', 'blob.bin')
   // the route chose One format for all, PDF
   expect(target.querySelector<HTMLInputElement>('[data-convert-mode="all"]')!.checked).toBe(true)
-  expect(target.querySelector<HTMLSelectElement>('[data-convert-all-target]')!.value).toBe('pdf')
+  expect(target.querySelector<HTMLElement>('[data-convert-all-target]')!.dataset.value).toBe('pdf')
   expect(rows(target)).toEqual([
     ['report.docx', 'Document', 'PDF Document (.pdf)'],
     ['song.mp3', 'Audio', 'Cannot be converted to PDF Document (.pdf)'],
@@ -111,23 +142,21 @@ it('a format per type offers only each category’s real targets', async () => {
     true,
   )
   const menu = (category: string) =>
-    target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
+    formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!)
   expect(target.querySelectorAll('[data-convert-target]')).toHaveLength(3)
-  expect(values(menu('audio'))).toEqual(['wav', 'flac', 'mp3', 'm4a', 'ogg'])
-  expect(values(menu('images'))).toContain('webp')
-  expect(values(menu('images'))).not.toContain('docx')
-  expect(values(menu('docs'))).toContain('pdf')
-  expect(values(menu('docs'))).not.toContain('mp3')
+  expect(menu('audio').values()).toEqual(['wav', 'flac', 'mp3', 'm4a', 'ogg'])
+  expect(menu('images').values()).toContain('webp')
+  expect(menu('images').values()).not.toContain('docx')
+  expect(menu('docs').values()).toContain('pdf')
+  expect(menu('docs').values()).not.toContain('mp3')
   // each starts at its first target that is not the files' own format
   expect(menu('audio').value).toBe('wav')
   expect(menu('images').value).not.toBe('png')
   expect(menu('docs').value).not.toBe('docx')
   // the label names the type as Save As does
-  expect(menu('audio').selectedOptions[0]!.textContent).toBe('WAV Audio, 16-bit (.wav)')
+  expect(menu('audio').label).toBe('WAV Audio, 16-bit (.wav)')
   // the chosen targets go to the runner
-  menu('images').value = 'webp'
-  fireEvent.change(menu('images'))
-  flushSync()
+  menu('images').pick('webp')
   fireEvent.click(target.querySelector('[data-convert-run]')!)
   await vi.waitFor(() => expect(engine.convertFiles).toHaveBeenCalled())
   const [jobs] = vi.mocked(engine.convertFiles).mock.calls[0]!
@@ -137,13 +166,8 @@ it('a format per type offers only each category’s real targets', async () => {
 it('options show only for chosen targets that have them', async () => {
   const target = show()
   await add(target, 'report.docx', 'photo.png', 'song.wav')
-  const menu = (category: string) =>
-    target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
-  const choose = (category: string, ext: string) => {
-    menu(category).value = ext
-    fireEvent.change(menu(category))
-    flushSync()
-  }
+  const choose = (category: string, ext: string) =>
+    formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!).pick(ext)
   const has = (selector: string) => target.querySelector(selector) !== null
   choose('docs', 'pdf')
   choose('audio', 'flac')
@@ -186,7 +210,7 @@ it("the route's to and from preselect the target and the accepted types", async 
   const input = () => target.querySelector<HTMLInputElement>('[data-convert-input]')!
   expect(input().accept).toBe('.docx,.md')
   expect(target.querySelector<HTMLInputElement>('[data-convert-mode="all"]')!.checked).toBe(true)
-  expect(target.querySelector<HTMLSelectElement>('[data-convert-all-target]')!.value).toBe('pdf')
+  expect(target.querySelector<HTMLElement>('[data-convert-all-target]')!.dataset.value).toBe('pdf')
   await unmount(component!)
   target.remove()
   // unknown values are ignored: no preselection, every opened type accepted
@@ -221,12 +245,8 @@ it('the page shows progress at once, and Cancel exports nothing', async () => {
 it('Settings is collapsed and shows only for targets with options', async () => {
   const target = show()
   await add(target, 'report.docx', 'deck.pptx')
-  const choose = (category: string, ext: string) => {
-    const menu = target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
-    menu.value = ext
-    fireEvent.change(menu)
-    flushSync()
-  }
+  const choose = (category: string, ext: string) =>
+    formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!).pick(ext)
   const settings = () => target.querySelector<HTMLDetailsElement>('[data-convert-settings]')
   const groups = () =>
     [...target.querySelectorAll<HTMLElement>('[data-convert-group]')].map(
@@ -252,12 +272,8 @@ it('Settings is collapsed and shows only for targets with options', async () => 
 it("Settings starts at each group's defaults and passes the chosen values to the run", async () => {
   const target = show()
   await add(target, 'report.docx', 'deck.pptx', 'scan.pdf')
-  const choose = (category: string, ext: string) => {
-    const menu = target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
-    menu.value = ext
-    fireEvent.change(menu)
-    flushSync()
-  }
+  const choose = (category: string, ext: string) =>
+    formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!).pick(ext)
   choose('docs', 'epub')
   choose('slides', 'gif')
   choose('pdf', 'jpg')
@@ -347,14 +363,16 @@ it("clicking a highlighted target sets the converter's target in either mode", a
   flushSync()
   fireEvent.click(chip(map, 'odt'))
   flushSync()
-  expect(target.querySelector<HTMLSelectElement>('[data-convert-target="docs"]')!.value).toBe('odt')
+  expect(target.querySelector<HTMLElement>('[data-convert-target="docs"]')!.dataset.value).toBe(
+    'odt',
+  )
   fireEvent.click(target.querySelector('[data-convert-mode="all"]')!)
   flushSync()
   fireEvent.click(chip(map, 'png'))
   flushSync()
   fireEvent.click(chip(map, 'webp'))
   flushSync()
-  expect(target.querySelector<HTMLSelectElement>('[data-convert-all-target]')!.value).toBe('webp')
+  expect(target.querySelector<HTMLElement>('[data-convert-all-target]')!.dataset.value).toBe('webp')
   vi.unstubAllGlobals()
 })
 
@@ -383,13 +401,12 @@ it('choosing a format opens the folded categories that hold its targets until re
 
 /** choose a target for one category of the listed files */
 function chooser(target: HTMLElement) {
-  return (category: string, ext: string) => {
-    const menu = target.querySelector<HTMLSelectElement>(`[data-convert-target="${category}"]`)!
-    menu.value = ext
-    fireEvent.change(menu)
-    flushSync()
-  }
+  return (category: string, ext: string) =>
+    formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!).pick(ext)
 }
+/** choose the one format for all */
+const chooseAll = (target: HTMLElement, ext: string) =>
+  formatMenu(target.querySelector<HTMLElement>('[data-convert-all-target]')!).pick(ext)
 function setValue(target: HTMLElement, selector: string, value: string, type = 'input'): void {
   const field = target.querySelector<HTMLInputElement | HTMLSelectElement>(selector)!
   field.value = value
@@ -423,7 +440,7 @@ it('a changed picture quality and a resize by percent reach the run', async () =
 it('a resize to fit a width and height reaches the run, kept inside its limits', async () => {
   const target = show()
   await add(target, 'photo.png')
-  setValue(target, '[data-convert-all-target]', 'jpg', 'change')
+  chooseAll(target, 'jpg')
   setValue(target, '[data-convert-resize]', 'fit', 'change')
   expect(target.querySelector('[data-convert-percent]')).toBeNull()
   setValue(target, '[data-convert-width]', '800')
@@ -435,7 +452,7 @@ it('a resize to fit a width and height reaches the run, kept inside its limits',
 it('changed video settings reach the run', async () => {
   const target = show()
   await add(target, 'deck.pptx')
-  setValue(target, '[data-convert-all-target]', 'mp4', 'change')
+  chooseAll(target, 'mp4')
   target.querySelector<HTMLDetailsElement>('[data-convert-settings]')!.open = true
   flushSync()
   const setting = (name: string, value: string) =>
@@ -468,7 +485,7 @@ it('a changed GIF frame rate and page-image scale reach the run', async () => {
 it('removing a listed file leaves it out of the run', async () => {
   const target = show()
   await add(target, 'a.docx', 'b.docx')
-  setValue(target, '[data-convert-all-target]', 'pdf', 'change')
+  chooseAll(target, 'pdf')
   fireEvent.click(within(target).getByRole('button', { name: 'Remove a.docx' }))
   flushSync()
   expect(rows(target).map((row) => row[0])).toEqual(['b.docx'])
@@ -528,7 +545,7 @@ it('the mode switch turns one format for all into a format per type and back', a
 it('a changed PDF margin reaches the run', async () => {
   const target = show()
   await add(target, 'photo.png')
-  setValue(target, '[data-convert-all-target]', 'pdf', 'change')
+  chooseAll(target, 'pdf')
   setValue(target, '[data-convert-page-size]', 'letter', 'change')
   setValue(target, '[data-convert-margin]', '25')
   expect(await runSettings(target)).toMatchObject({ pdf: { pageSize: 'letter', margin: 25 } })
@@ -543,4 +560,14 @@ it('Add files asks for files with the page’s file picker', async () => {
   // the picked files join the list
   await add(target, 'picked.docx')
   expect(rows(target).map((row) => row[0])).toEqual(['picked.docx'])
+})
+
+it('Batch convert takes its kind colour for its accent', () => {
+  // docs/spec/shell.md, UI consistency: primary buttons, links and choices in the kind colour
+  const source = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), '../../src/components/ConvertPage.svelte'),
+    'utf8',
+  )
+  expect(source).toContain('--accent: var(--kind-convert-accent);')
+  expect(source).toContain('--accent-dark: var(--kind-convert-accent-hover);')
 })

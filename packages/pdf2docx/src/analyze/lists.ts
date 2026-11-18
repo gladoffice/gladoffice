@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
  * List detection (pdf2docx rule 5): paragraph blocks whose lines start with a

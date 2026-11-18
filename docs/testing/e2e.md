@@ -46,6 +46,11 @@ to run a tier locally, is in [`ci.md`](ci.md).
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
   ```
 
+- `bun run assets:fetch` hard-links the pictures, fonts and model files of a worktree to one
+  read-only store in the machine's pack cache (`~/.cache/gladoffice/packs/extracted/`), so a
+  worktree costs no disk; the files are shared, so never edit them in place (`--copy` copies
+  instead; `tools/packs/README.md`).
+
 - A sparse worktree (template pictures under `packages/templates/assets/img/` and `src/`
   not checked out) builds with `GLADOFFICE_SPARSE_BUILD=1 bun run build:web`; the build is
   marked sparse, `check-web-build` skips only the template-picture checks, and `build:site`

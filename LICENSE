@@ -2,7 +2,7 @@ GladOffice licensing
 
 The original upstream Apache License text is preserved verbatim in
 LICENSE-APACHE. Upstream-derived code remains Apache-2.0.
-New original GladOffice code is Apache-2.0, under LICENSE-APACHE (GladOffice contributors).
+New original GladOffice code is Apache-2.0, under LICENSE-APACHE (Tom Chen & GladOffice contributors).
 Per-file SPDX notices identify the applicable license where the format supports
 comments; JSON package metadata uses license fields. Third-party notices and
 asset licenses retain their original terms. NOTICE retains upstream attribution.

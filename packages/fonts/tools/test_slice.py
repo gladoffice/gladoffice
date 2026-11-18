@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+import os
 import tempfile
 import unittest
 import hashlib
@@ -7,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
-from slice import HOSTED, ROOT, build_family, codepoints, complete_ranges, slice_font, verified_download
+from slice import HOSTED, ROOT, build_family, codepoints, complete_ranges, slice_font, unshare, verified_download
 
 
 class SliceTests(unittest.TestCase):
@@ -117,6 +118,41 @@ class SliceTests(unittest.TestCase):
                 with TTFont(root / asset['file']) as original:
                     self.assertEqual(covered, set(original.getBestCmap()))
             self.assertEqual((font_dir / 'OFL.txt').read_bytes(), (root / 'OFL.txt').read_bytes())
+
+    def test_unshare_removes_only_a_link_shared_with_another_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            store = root / 'store.woff2'
+            store.write_bytes(b'pinned')
+            store.chmod(0o444)
+            linked = root / 'linked.woff2'
+            os.link(store, linked)
+            own = root / 'own.woff2'
+            own.write_bytes(b'mine')
+            for path in (linked, own, root / 'absent.woff2'):
+                unshare(path)
+            self.assertFalse(linked.exists())
+            self.assertEqual(store.read_bytes(), b'pinned')
+            self.assertEqual(own.read_bytes(), b'mine')
+
+    def test_slicing_over_fetched_hard_links_replaces_them_and_leaves_the_store(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, profile, family = self.family_fixture(directory)
+            store = root / 'store'
+            build_family(profile, family, ['U+20-7F'], store, 2)
+            checkout = root / 'checkout'
+            for path in sorted(store.rglob('*')):
+                target = checkout / path.relative_to(store)
+                if path.is_dir():
+                    target.mkdir(parents=True, exist_ok=True)
+                else:
+                    os.link(path, target)
+                    path.chmod(0o444)
+            before = {path: path.read_bytes() for path in store.rglob('*') if path.is_file()}
+            build_family(profile, family, ['U+20-7F'], checkout, 2)
+            for path, data in before.items():
+                self.assertEqual(path.read_bytes(), data)
+                self.assertFalse(os.path.samefile(path, checkout / path.relative_to(store)))
 
     def test_renamed_slices_replace_reserved_names_and_keep_license_records(self):
         with tempfile.TemporaryDirectory() as directory:

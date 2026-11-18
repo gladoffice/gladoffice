@@ -85,7 +85,7 @@
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "Jede Seite wird zu einer PDF-Seite mit 144 Pixeln pro Zoll. Text bleibt echter, auswählbarer Text in seiner Schrift, wenn diese eingebettet werden kann. Andernfalls wird er Teil des Seitenbildes, und ein Hinweis nennt die Schrift. Links bleiben anklickbar.",
+        "Jede Seite wird zu einer PDF-Seite mit 96 Pixeln pro Zoll, sodass ein Design in A4 oder US Letter eine Seite mit den tatsächlichen Maßen von A4 oder Letter ergibt. Text bleibt echter, auswählbarer Text in seiner Schrift, wenn diese eingebettet werden kann. Andernfalls wird er Teil des Seitenbildes, und ein Hinweis nennt die Schrift. Links bleiben anklickbar.",
         "HTML- und SVG-Exporte betten die benötigten Schriftdateien ein."
       ]
     }

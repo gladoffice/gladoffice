@@ -58,3 +58,20 @@ test('pdf page layout operations survive save and reopen', async ({ page }, info
   expect(extractPageText(doc, 1)).not.toContain('Sample page')
   doc.dispose()
 })
+
+test('a real right-click on a page thumbnail keeps its menu open', async ({ page }) => {
+  // docs/spec/editors/pdf.md: where the menu opens on the press, the release must not
+  // light-dismiss it
+  const frame = await openPdf(page)
+  const thumb = frame.getByTestId('thumb-0')
+  await expect(thumb).toBeVisible()
+  const box = (await thumb.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.up({ button: 'right' })
+  const menu = frame.getByRole('menu')
+  await expect(menu).toBeVisible()
+  await page.waitForTimeout(300)
+  await expect(menu).toBeVisible()
+  await expect(menu.getByRole('menuitem').first()).toBeVisible()
+})

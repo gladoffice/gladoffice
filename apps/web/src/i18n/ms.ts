@@ -642,9 +642,7 @@ export default {
   svgAssetsFailed: 'Aset SVG tidak dapat dimuatkan',
   svgAssetsLoading: 'Memuatkan aset SVG…',
   svgAssetsStyle: 'Gaya',
-  svgAssetsCategory: 'Kategori',
   svgAssetsAllStyles: 'Semua gaya',
-  svgAssetsAllCategories: 'Semua kategori',
   svgAssetsStyleFlatCut: 'Potongan kertas rata',
   svgAssetsStyleMonoLine: 'Garisan seragam',
   svgAssetsStyleRoundedCartoon: 'Kartun bulat',
@@ -656,8 +654,16 @@ export default {
   svgAssetsCategoryBuildings: 'Bangunan',
   svgAssetsCategoryNature: 'Alam',
   svgAssetsCategorySymbols: 'Simbol',
+  svgAssetsCategories: 'Kategori',
+  svgAssetsAll: 'Semua',
+  svgAssetsMoving: 'Beranimasi atau mempunyai rig',
+  svgAssetsCount: '{count, plural, other {# aset}}',
+  svgAssetsClearSearch: 'Kosongkan carian',
   svgAssetOpenFailed: 'Tidak dapat membuka {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} imej',
   openImageLibrary: 'Buka pustaka imej',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: '{n} kesan bunyi',
+  openSoundEffects: 'Buka kesan bunyi',
 } satisfies ShellStrings

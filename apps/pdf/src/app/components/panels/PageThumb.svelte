@@ -139,11 +139,6 @@
     gap: 0.25rem;
     border-radius: 0.25rem;
     padding: 0.375rem;
-    outline-style: none;
-  }
-
-  .thumb:focus-visible {
-    box-shadow: 0 0 0 2px var(--accent);
   }
 
   .selected {

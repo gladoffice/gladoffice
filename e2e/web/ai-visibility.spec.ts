@@ -68,6 +68,17 @@ for (const item of editors) {
   })
 }
 
+test('sheets at phone width shows no AI group until a provider is configured', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await newDocument(page, 'New Sheet')
+  const frame = await editor(page, 'sheets')
+  // the ribbon folds at this width: the AI assistant group is a "group ▾" button
+  await expect(frame.locator('.ribbon-group.folded').first()).toBeAttached()
+  await page.waitForTimeout(1000)
+  expect(await visibleAiLabels(frame)).toEqual([])
+  await expect(frame.locator('.ribbon-group-fold', { hasText: 'AI assistant' })).toBeHidden()
+})
+
 test('docs: AI hides again once the key is forgotten, also in newly opened editors', async ({
   page,
 }) => {

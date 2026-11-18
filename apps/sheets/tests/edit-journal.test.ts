@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { CellValueType } from '@univerjs/core'
 import { describe, expect, it } from 'vitest'
 

@@ -544,14 +544,18 @@
               <Picker
                 lang={props.lang}
                 labels={{
+                  title: t('ribbonSvgAssets'),
                   search: t('ribbonSvgAssetsSearch'),
+                  clear: t('ribbonSvgAssetsClearSearch'),
                   empty: t('ribbonSvgAssetsEmpty'),
                   failed: t('ribbonSvgAssetsFailed'),
                   loading: t('ribbonSvgAssetsLoading'),
+                  categoriesTitle: t('ribbonSvgAssetsCategories'),
+                  all: t('ribbonSvgAssetsAll'),
+                  moving: t('ribbonSvgAssetsMoving'),
+                  count: (count) => t('ribbonSvgAssetsCount', { count }),
                   style: t('ribbonSvgAssetsStyle'),
-                  category: t('ribbonSvgAssetsCategory'),
                   allStyles: t('ribbonSvgAssetsAllStyles'),
-                  allCategories: t('ribbonSvgAssetsAllCategories'),
                   styles: {
                     'flat-cut': t('ribbonSvgAssetsStyleFlatCut'),
                     'mono-line': t('ribbonSvgAssetsStyleMonoLine'),
@@ -569,6 +573,7 @@
                   },
                 }}
                 busy={assetBusy}
+                compact
                 onpick={(asset) => void pickSvgAsset(asset)}
               />
             {:else}

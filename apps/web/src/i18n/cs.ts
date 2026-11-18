@@ -641,9 +641,7 @@ export default {
   svgAssetsFailed: 'SVG grafiky se nepodařilo načíst',
   svgAssetsLoading: 'Načítají se SVG grafiky…',
   svgAssetsStyle: 'Styl',
-  svgAssetsCategory: 'Kategorie',
   svgAssetsAllStyles: 'Všechny styly',
-  svgAssetsAllCategories: 'Všechny kategorie',
   svgAssetsStyleFlatCut: 'Papírové výstřižky',
   svgAssetsStyleMonoLine: 'Monoline',
   svgAssetsStyleRoundedCartoon: 'Oblý kreslený styl',
@@ -655,8 +653,16 @@ export default {
   svgAssetsCategoryBuildings: 'Budovy',
   svgAssetsCategoryNature: 'Příroda',
   svgAssetsCategorySymbols: 'Symboly',
+  svgAssetsCategories: 'Kategorie',
+  svgAssetsAll: 'Vše',
+  svgAssetsMoving: 'Animované nebo s kostrou',
+  svgAssetsCount: '{count, plural, one {# grafika} few {# grafiky} many {# grafiky} other {# grafik}}',
+  svgAssetsClearSearch: 'Vymazat hledání',
   svgAssetOpenFailed: 'Nelze otevřít {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: 'Obrázky: {n}',
   openImageLibrary: 'Otevřít knihovnu obrázků',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: 'Zvukové efekty: {n}',
+  openSoundEffects: 'Otevřít zvukové efekty',
 } satisfies ShellStrings

@@ -3,12 +3,38 @@
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { withRenderedPage } from './rasterize'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { pageHeight } from '../utils/pages'
+import { pageHeight, pxPerInch } from '../utils/pages'
 import { pdfFonts } from '../fonts/pdf-faces'
 import { pictureFonts } from '@gladoffice/fonts/picture'
 
-/** PDF points per page px: 144 px to the inch, as PowerPoint's slides (pptx-artboard). */
-const PX_TO_PT = 0.5
+/** the longest PDF page side, in points: 200 in, the PDF limit */
+const MAX_PAGE_PT = 14400
+/** the page picture's dots per PDF inch at scale 1 (the Export dialog's 1×, 2×, 3×) */
+const DPI_PER_SCALE = 144
+/** the largest canvas the browsers draw: a side, and an area (Chromium's) */
+const MAX_CANVAS_SIDE = 32767
+const MAX_CANVAS_AREA = 268_435_456
+
+/**
+ * A page's PDF geometry (docs/spec/editors/design.md, PDF and print page size): points per
+ * page px at the document's px to the inch, scaled down whole so no side passes 200 in;
+ * and the page picture's pixels per page px, `scale` × 144 dots per PDF inch whatever the
+ * page size, within the browser's canvas limits.
+ */
+export function pdfPageGeometry(
+  doc: Parameters<typeof pxPerInch>[0],
+  width: number,
+  height: number,
+  scale = 2,
+): { ptPerPx: number; pictureScale: number } {
+  const ptPerPx = Math.min(72 / pxPerInch(doc), MAX_PAGE_PT / Math.max(width, height))
+  const pictureScale = Math.min(
+    ((scale * DPI_PER_SCALE) / 72) * ptPerPx,
+    MAX_CANVAS_SIDE / Math.max(width, height),
+    Math.sqrt(MAX_CANVAS_AREA / (width * height)),
+  )
+  return { ptPerPx, pictureScale }
+}
 
 /**
  * Export document pages as a multi-page PDF (docs/spec/parity/slides-replacement.md, row
@@ -24,7 +50,7 @@ export async function exportPdf(
   opts: {
     /** page indexes to include, default all */
     pageIndexes?: number[]
-    /** picture scale, default 2 */
+    /** picture density: `scale` × 144 dots per PDF inch, default 2 (288 dpi) */
     scale?: number
     onProgress?: (done: number, total: number) => void
     /** the families whose text stays in the page picture, for the export notice */
@@ -52,6 +78,7 @@ export async function exportPdf(
   for (const i of indexes) {
     const page = doc.pages[i]!
     const [w, h] = [doc.width, pageHeight(doc, page)]
+    const { ptPerPx, pictureScale } = pdfPageGeometry(doc, w, h, opts.scale)
     const { words, jpeg, links } = await withRenderedPage(
       page,
       w,
@@ -72,22 +99,22 @@ export async function exportPdf(
         try {
           const words = await text.readWords(node, fonts.choose, load)
           const svg = await domToForeignObjectSvg(node, { font: await pictureFont(node) })
-          return { words, jpeg: await text.pagePicture(node, svg, opts.scale ?? 2), links }
+          return { words, jpeg: await text.pagePicture(node, svg, pictureScale), links }
         } finally {
           for (const { leaf } of covered) leaf.removeAttribute('data-pdf-picture-text')
         }
       },
       i + 1,
     )
-    const out = pdf.addPage([w * PX_TO_PT, h * PX_TO_PT])
+    const out = pdf.addPage([w * ptPerPx, h * ptPerPx])
     const picture = await pdf.embedJpg(jpeg)
-    out.drawImage(picture, { x: 0, y: 0, width: w * PX_TO_PT, height: h * PX_TO_PT })
+    out.drawImage(picture, { x: 0, y: 0, width: w * ptPerPx, height: h * ptPerPx })
     for (const link of links) {
       const rect = [
-        link.x * PX_TO_PT,
-        (h - link.y - link.height) * PX_TO_PT,
-        (link.x + link.width) * PX_TO_PT,
-        (h - link.y) * PX_TO_PT,
+        link.x * ptPerPx,
+        (h - link.y - link.height) * ptPerPx,
+        (link.x + link.width) * ptPerPx,
+        (h - link.y) * ptPerPx,
       ]
       const annot = pdf.context.register(
         pdf.context.obj({
@@ -100,7 +127,7 @@ export async function exportPdf(
       )
       out.node.addAnnot(annot)
     }
-    drawn.push({ out, words })
+    drawn.push({ out, words, ptPerPx })
     // each page's progress paints before the next page is drawn
     if (opts.onProgress) {
       opts.onProgress(++done, indexes.length)
@@ -114,7 +141,7 @@ export async function exportPdf(
     load,
     text.subsetter(text.fetchSubsetWasm),
   )
-  for (const { out, words } of drawn) await text.drawWords(out, words, PX_TO_PT, faces)
+  for (const { out, words, ptPerPx } of drawn) await text.drawWords(out, words, ptPerPx, faces)
   const bytes = await pdf.save()
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })
 }

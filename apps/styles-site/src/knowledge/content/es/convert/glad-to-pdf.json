@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Cada página con su tamaño y altura propios, a 144 píxeles por pulgada. Una publicación de 1080 × 1080 produce una página cuadrada de 7.5 pulgadas."
+      "text": "Cada página con su tamaño y altura propios, a 96 píxeles por pulgada, para que un diseño A4 o US Letter se imprima al tamaño real del papel. Una publicación de 1080 × 1080 produce una página cuadrada de 11.25 pulgadas."
     },
     {
       "text": "El texto como texto real, seleccionable y buscable, con un subconjunto de su propia fuente incrustado en el archivo."

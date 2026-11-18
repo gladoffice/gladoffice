@@ -1,0 +1,856 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Gnossienne No.1",
+  "composer": "Erik Satie",
+  "composerDeath": "1925-07-01",
+  "firstPublicationYear": 1893,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Gnossiennes_(Satie,_Erik)",
+      "https://imslp.org/wiki/Category:Satie,_Erik"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Satie,_Erik",
+    "composer_death_verified": true,
+    "publication_statement": "1893 (Nos.1–3), 1968 (Nos.4–6)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1893,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "early-20th-century",
+  "source": {
+    "url": "https://musescore.com/score/6113833",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6113833; Gnossienne No. 1; original archive mxl/13/17/QmVeE1aDqUrQejS65Eswo3mKcktLRsGwtuA47TC5sSofKE.mxl; source measure ordinals 1-11 of 11"
+  },
+  "credits": [
+    "Erik Satie",
+    "PDMX v9 / MuseScore 6113833; Gnossienne No. 1; original archive mxl/13/17/QmVeE1aDqUrQejS65Eswo3mKcktLRsGwtuA47TC5sSofKE.mxl; source measure ordinals 1-11 of 11",
+    "https://musescore.com/score/6113833"
+  ],
+  "sourceRecord": "Gnossienne No.1\nComposer: Erik Satie\nComposer dates: 1866-05-17 – 1925-07-01\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1893; documented publication upper bound: None\nPublication statement: 1893 (Nos.1–3), 1968 (Nos.4–6)\nDate recheck: {\"publication_year_or_upper_bound\": 1893, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Gnossiennes_(Satie,_Erik), https://imslp.org/wiki/Category:Satie,_Erik\n\nSTATUS: needs review — 5 unexplained importer deviations; source/native comparison 855 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/satie-gnossienne-1/satie-gnossienne-1.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/6113833\nEdition: PDMX v9 / MuseScore 6113833; Gnossienne No. 1; original archive mxl/13/17/QmVeE1aDqUrQejS65Eswo3mKcktLRsGwtuA47TC5sSofKE.mxl; source measure ordinals 1-11 of 11\nSelection: whole source movement/piece: measure ordinals 1-11 of 11; all retained note XML unchanged; only inherited source attributes copied at section start\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/7/6113833.json\", \"mxl\": \"./mxl/13/17/QmVeE1aDqUrQejS65Eswo3mKcktLRsGwtuA47TC5sSofKE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.22\", \"n_ratings\": \"6\", \"n_views\": \"554\", \"n_tracks\": \"1\", \"song_length.bars\": \"11\", \"song_length.seconds\": \"381.17647057833216\", \"n_notes\": \"872\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [11], \"staves\": [2], \"pitched_notes\": 872, \"first\": [{\"number\": \"0\", \"key\": \"-4\", \"mode\": null, \"time\": [null, null], \"pitched_notes\": 78, \"pitches\": [{\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"E\", \"octave\": \"5\"}, {\"step\": \"F\", \"octave\": \"5\"}, {\"step\": \"E\", \"octave\": \"5\"}, {\"step\": \"F\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"D\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"C\", \"octave\": \"5\"}, {\"step\": \"B\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"E\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"G\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"C\", \"octave\": \"3\"}], \"durations\": [\"2\", \"1\", \"1\", \"2\", \"2\", null, \"4\", null, \"4\", \"2\", \"1\", \"1\", \"2\", \"2\", null, \"4\", null, \"4\", \"2\", \"1\", \"1\", \"2\", \"2\", null, \"4\", null, \"4\", null, \"2\", null, \"4\", \"1\", \"1\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\"], \"words\": [\"Lent\"]}], \"last\": [{\"number\": \"0\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 76, \"pitches\": [{\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"A\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"C\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"F\", \"octave\": \"2\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"F\", \"octave\": \"2\"}], \"durations\": [null, \"4\", null, \"4\", null, \"4\", null, \"4\", null, \"2\", null, \"2\", \"4\", \"8\", null, \"4\", null, \"4\", null, \"4\", null, \"4\", null, \"2\", null, \"2\", \"4\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"2\", \"4\", \"4\", \"4\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\", \"8\"], \"words\": [\"sur la langue\"]}]}\nKnown, unrepaired source differences: [\"CompleteCC0 encoding replaces rawOMR. Original1913print isunbarred; XML has11 variable-duration line containers. No barcontents ornotes changed. Mainimporter handling ofunmetered spans remains unapproved.\", \"StandardMusic21MIDI candidate was rejected:836 pitch/onset events agree, but572 duration/grace difference rows remain. MIDI was not activated; originalXML remains the input. Seeformat-conversion-differences.json.\", \"MainMusicXMLimport currently produces only25.9seconds fromthe11 free line-containers; clipping/overlap and lost-note findings are not repaired. Preview includes4.1seconds silence padding; the complete source input remains available for the later importer work.\"]\n\nCONVERSION / PLAYBACK\nImported measures: 11\nMain importer report: import-report.jsonl; all 5 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 5, \"total\": 5, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 855 difference rows / 66 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/satie-gnossienne-1.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 102, \"key\": \"Ab major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP03007\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Gnossiennes_(Satie,_Erik)\nLocal scan: sources/satie-gnossienne-1/printed-1913.pdf\nScan download: https://s9.imslp.org/files/imglnks/usimg/6/6b/IMSLP03007-Satie-Gnossiennes123orEd.pdf\nBibliographic listing: Nos.1–3 *#03007 - 0.29MB, 6 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 28740×⇩ - Carolus PDF scanned by Unknown Carolus (2007/1/01) Publisher. Info. Paris: Rouart, Lerolle & Cie., 1913. Plate R.L. 9884-9886 & Cie. Copyright Public Domain [tag/del] Misc. Notes Possibly scanned from the Dover reprint. Purchase Javascript is required for this feature.JGINITsearchbars['3007']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486259781\"}]}};\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/satie-gnossienne-1/printed-1913.pdf\nSheet range: 1-2\nSelection: Complete No.1, Rouart-Lerolle1913 printed edition; unbarred notation retained\nLicence: Public Domain\nListing: https://imslp.org/wiki/Gnossiennes_(Satie,_Erik)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5121450\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Gnoissienne no. 1 for Flute and Harp; measures=[81, 81]; parts=Flute, Harp\nPer-score licence facts: {\"metadata\": \"./metadata/0/5121450.json\", \"mxl\": \"./mxl/7/8/QmP9JoEZdDfDxePvSeG7Le8pZ3CCZ2YyXnfWwDVxfWYgQi.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5179301\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected despite metadata title: actualXML has31measures,key0 and opening E/G instead of the printed first piece in4flats. Requested movement identity fails.\nPer-score licence facts: {\"metadata\": \"./metadata/8/5179301.json\", \"mxl\": \"./mxl/3/49/QmdV4EjTYTsxUQ5av9jmmFj7Yes4a9oHVCmYQo5YsUyRyt.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6041437\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Gnossienne No. 1; measures=[11]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/6041437.json\", \"mxl\": \"./mxl/17/31/QmZmxx7JcxUKPm9JRvX36RT1y2PVP36vfgJdz5vBtUiKmY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5997109\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=1° Gnossienne; measures=[57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57]; parts=Violín I, Violín II, Viola, Violonchelo, Contrabajo, Xilófono, Triángulo, Vibráfono, Bombo de concierto, Platillos, Timbales\nPer-score licence facts: {\"metadata\": \"./metadata/1/5997109.json\", \"mxl\": \"./mxl/17/17/QmZeQZnFgFopfCPrfKhaFzBTRpWTfSD6GcCZpkoUwkp235.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6113833\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/7/6113833.json\", \"mxl\": \"./mxl/13/17/QmVeE1aDqUrQejS65Eswo3mKcktLRsGwtuA47TC5sSofKE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2035\nLicence text: Creative Commons Attribution-ShareAlike 4.0; licence URL: https://www.mutopiaproject.org/legal.html\nDecision: rejected: encoding licence not allowed; score file not downloaded or imported\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Gnossiennes_(Satie,_Erik)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Gnossiennes_(Satie,_Erik)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/satie-gnossienne-1.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 13,
+        "track": "track1",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 13,
+        "track": "track1",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 14,
+        "track": "track1",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 4
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 4
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 4
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 4
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 4
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 4
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 4
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 13,
+        "track": "track1",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 14,
+        "track": "track1",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 15,
+        "track": "track1",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 7
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 7
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 7
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 13,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 14,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 15,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 16,
+        "track": "track1",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 2,
+        "track": "track1",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 3,
+        "track": "track1",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 4,
+        "track": "track1",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 5,
+        "track": "track1",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 6,
+        "track": "track1",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 7,
+        "track": "track1",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 8,
+        "track": "track1",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 9,
+        "track": "track1",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 10,
+        "track": "track1",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 11,
+        "track": "track1",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 12,
+        "track": "track1",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 13,
+        "track": "track1",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "grace-dangling",
+        "message": "a grace note with no note after it in its voice and bar is not played",
+        "note": 14,
+        "track": "track1",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "slur-open",
+        "message": "slur 1 has no end",
+        "track": "track1",
+        "note": 2,
+        "value": 1,
+        "section": "score",
+        "bar": 11
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 0,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 0,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 0,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 0,
+        "what": "colliding dyn; last mark used"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 0,
+        "what": "direction after final voice event"
+      }
+    ]
+  },
+  "presentation": [
+    { "field": "title", "from": "Gnossienne No.1 · NEEDS REVIEW", "to": "Gnossienne No. 1" },
+    { "field": "composer", "from": "Erik Satie(1866 – 1925)", "to": "Erik Satie" },
+    { "field": "key", "from": "Ab major", "to": "F minor", "why": "Gnossienne No. 1 is in F minor" }
+  ]
+}

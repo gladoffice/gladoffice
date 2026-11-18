@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
  * IR → pptx deck assembly (P25). Every PDF page becomes one slide of the same

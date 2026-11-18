@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * CELL("filename") support. Univer's builtin CELL demands exactly two
  * arguments and hard-codes the "filename" info_type to #VALUE!, which breaks

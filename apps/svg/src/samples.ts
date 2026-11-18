@@ -9,7 +9,8 @@
  * `svg/` folder; dev servers and unit tests read the package's own `samples/files/`. The
  * library's approved assets follow the samples (svg-asset-library.md, Import into the
  * library): its index and translations are fetched, not bundled, when the source first
- * opens. No Svelte, no editor module, no DOM.
+ * opens, and a bundle of SVG texts (one per category and style) only when a tile, an insert
+ * or a new document needs one of its assets. No Svelte, no editor module, no DOM.
  */
 import manifest from '../samples/samples.json'
 
@@ -20,6 +21,8 @@ export interface SvgSample {
   name: string
   /** English, lower case */
   tags: string[]
+  /** one of `SVG_ASSET_CATEGORIES`, from its tags (gallery-frame.md, The SVG assets picker) */
+  category: SvgAssetCategory
   /** the artboard's size in px */
   width: number
   height: number
@@ -53,6 +56,13 @@ export interface SampleTranslations {
 
 /** The assets, in the order the pickers show them */
 export const SAMPLES: readonly SvgSample[] = (manifest as SampleManifest).samples
+
+/**
+ * How many assets the source offers: the samples and the library (its index's size, which
+ * the build reads; none in a checkout without the pack). Home's SVG Vector card shows it.
+ */
+export const SVG_ASSET_COUNT: number =
+  SAMPLES.length + (Number(import.meta.env.GLADOFFICE_SVG_LIBRARY_COUNT) || 0)
 
 // variables, not literals: the bundler must not resolve the folders as assets
 const PACKAGE_FILES = '../samples/files/'
@@ -155,15 +165,18 @@ export interface SvgAsset {
   width: number
   height: number
   animated: boolean
-  /** the WebP thumbnail */
+  /** the WebP thumbnail; empty for a library asset (`loadSvgAssetThumbs`) */
   thumb: string
-  /** the `.svg` file */
+  /** the `.svg` file; a library asset's is its bundle's URL with `#<id>` */
   url: string
+  /** a library asset's bundle: the URL of its category and style's SVG texts */
+  bundle?: string
   /** what search matches, lower case: the names and tags in the reader's language and English */
   words: string
+  /** the picker's rail: every asset has one, the samples' from the manifest */
+  category: SvgAssetCategory
   /** a library asset (the samples have none of these) */
   library?: true
-  category?: SvgAssetCategory
   style?: SvgAssetStyle
   rig?: string
 }
@@ -186,6 +199,7 @@ export function svgAsset(
     thumb: sampleThumbUrl(sample.id, base),
     url: sampleUrl(sample.id, base),
     words: [name, ...tags, sample.name, ...sample.tags].join(' ').toLowerCase(),
+    category: sample.category,
   }
 }
 
@@ -198,7 +212,7 @@ function libraryAsset(
   const { id, category, style, rig } = entry
   const name = own(translations?.names, id) ?? entry.name
   const tags = entry.tags.map((tag) => own(translations?.tags, tag) ?? tag)
-  const file = encodeURIComponent(id)
+  const bundle = new URL(`bundles/${category}--${style}.json`, library).href
   return {
     id,
     name,
@@ -206,8 +220,9 @@ function libraryAsset(
     width: entry.width,
     height: entry.height,
     animated: false,
-    thumb: new URL(`files/thumbs/${file}.webp`, library).href,
-    url: new URL(`files/${file}.svg`, library).href,
+    thumb: '',
+    bundle,
+    url: `${bundle}#${encodeURIComponent(id)}`,
     words: [name, ...tags, entry.name, ...entry.tags].join(' ').toLowerCase(),
     category,
     style,
@@ -283,13 +298,83 @@ export function searchSvgAssets(assets: readonly SvgAsset[], query: string): Svg
   return assets.filter((asset) => words.every((word) => asset.words.includes(word)))
 }
 
-/** An asset's file: its bytes and a file name in the reader's language */
+/** Whether an asset moves or stands on a rig: the picker's Animated or rigged toggle */
+export const svgAssetMoves = (asset: Pick<SvgAsset, 'animated' | 'rig'>): boolean =>
+  asset.animated || (!!asset.rig && asset.rig !== 'none')
+
+/** The picker's filters (gallery-frame.md, The SVG assets picker); empty means any */
+export interface SvgAssetFilter {
+  query?: string
+  category?: SvgAssetCategory | ''
+  style?: SvgAssetStyle | ''
+  /** only the assets that are animated or rigged */
+  moving?: boolean
+}
+
+/**
+ * The assets the picker shows for `filter`, in their own order, and each category's count:
+ * how many choosing it would show with the other filters and the search (`total`, All's).
+ */
+export function filterSvgAssets(
+  assets: readonly SvgAsset[],
+  { query = '', category = '', style = '', moving = false }: SvgAssetFilter,
+): { shown: SvgAsset[]; counts: Record<SvgAssetCategory, number>; total: number } {
+  const counts = Object.fromEntries(SVG_ASSET_CATEGORIES.map((id) => [id, 0])) as Record<
+    SvgAssetCategory,
+    number
+  >
+  const matching = searchSvgAssets(assets, query).filter(
+    (asset) => (!style || asset.style === style) && (!moving || svgAssetMoves(asset)),
+  )
+  for (const asset of matching) if (Object.hasOwn(counts, asset.category)) counts[asset.category]++
+  const shown = category ? matching.filter((asset) => asset.category === category) : matching
+  return { shown, counts, total: matching.length }
+}
+
+/** A library bundle's SVG texts by id (fetched once a session); none when it fails */
+async function loadBundle(url: string, fetcher: typeof fetch): Promise<Record<string, string>> {
+  const bundle = await fetchOnce<{ assets?: Record<string, string> }>(url, fetcher)
+  return bundle?.assets && typeof bundle.assets === 'object' ? bundle.assets : {}
+}
+
+/**
+ * The tile pictures of `assets`' library assets by id: each one's SVG text as a data URL.
+ * Loads only the bundles those assets are in, each once a session; a bundle that fails
+ * gives its assets none. A sample has its `thumb` file instead.
+ */
+export async function loadSvgAssetThumbs(
+  assets: readonly Pick<SvgAsset, 'id' | 'bundle'>[],
+  fetcher: typeof fetch = fetch,
+): Promise<Record<string, string>> {
+  const urls = [...new Set(assets.flatMap((asset) => (asset.bundle ? [asset.bundle] : [])))]
+  const bundles = new Map(
+    await Promise.all(urls.map(async (url) => [url, await loadBundle(url, fetcher)] as const)),
+  )
+  const thumbs: Record<string, string> = {}
+  for (const { id, bundle } of assets) {
+    const text = bundle ? bundles.get(bundle)?.[id] : undefined
+    if (typeof text === 'string') thumbs[id] = `data:image/svg+xml,${encodeURIComponent(text)}`
+  }
+  return thumbs
+}
+
+/**
+ * An asset's file: its bytes and a file name in the reader's language. A library asset
+ * (`<bundle>#<id>`) is read from its bundle.
+ */
 export async function fetchSvgAsset(
   asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
   fetcher: typeof fetch = fetch,
 ): Promise<{ name: string; bytes: Uint8Array }> {
+  const stem = asset.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || asset.id
+  const hash = asset.url.indexOf('#')
+  if (hash !== -1) {
+    const id = decodeURIComponent(asset.url.slice(hash + 1))
+    const text = (await loadBundle(asset.url.slice(0, hash), fetcher))[id]
+    if (typeof text !== 'string') throw new Error(`${asset.id}: not in its library bundle`)
+    return { name: `${stem}.svg`, bytes: new TextEncoder().encode(text) }
+  }
   const response = await fetcher(asset.url)
   if (!response.ok) throw new Error(`${asset.id}: HTTP ${response.status}`)
-  const stem = asset.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || asset.id
   return { name: `${stem}.svg`, bytes: new Uint8Array(await response.arrayBuffer()) }
 }

@@ -1,0 +1,102 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Sleeping Beauty, Op.66 — No.6 Waltz — piano version (Sergei Rachmaninoff, Jurgenson 17025a, 1891)",
+  "composer": "Pyotr Ilyich Tchaikovsky",
+  "composerDeath": "1893-11-06",
+  "firstPublicationYear": 1890,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Sleeping_Beauty,_Op.66_(Tchaikovsky,_Pyotr_Ilyich)",
+      "https://imslp.org/wiki/Category:Tchaikovsky,_Pyotr"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Tchaikovsky,_Pyotr",
+    "composer_death_verified": true,
+    "publication_statement": "1889-91 - Moscow: Jurgenson Piano (arr. Siloti), 207 pages. Plate 15895.1890* - Full score, D. Rahter. 705 pages in 2 vols.1891 - Piano 4 hands (arr. Rachmaninoff), 365 pages. Plates 17015–047.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1890,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/4014186",
+    "license": "CC0",
+    "edition": "piano version (Sergei Rachmaninoff, Jurgenson 17025a, 1891); PDMX v9 / MuseScore 4014186; Sleeping Beauty; archive mxl/2/42/QmcsZVheVtcaFM4mn9qVLAW9Vh3D8tTG4r54452M6vFWvg.mxl; source measure ordinals 1-300 of 300"
+  },
+  "pianoVersion": {
+    "arranger": "Sergei Rachmaninoff",
+    "arranger_death_year": 1943,
+    "arrangement_publication_year": 1891,
+    "instrumentation": "piano four hands",
+    "edition": "P. Jurgenson, plate 17025a, 1891",
+    "local": "sources/tchaikovsky-sleeping-beauty/piano-version/IMSLP894583.pdf",
+    "secondo_scan": "sources/tchaikovsky-sleeping-beauty/piano-version/IMSLP894584.pdf",
+    "listing_url": "https://imslp.org/wiki/Sleeping_Beauty,_Op.66_(Tchaikovsky,_Pyotr_Ilyich)",
+    "licence": "Public Domain",
+    "title_label": "piano version (Sergei Rachmaninoff, Jurgenson 17025a, 1891)",
+    "date_reference": "https://en.tchaikovsky-research.net/pages/The_Sleeping_Beauty"
+  },
+  "credits": [
+    "Pyotr Ilyich Tchaikovsky",
+    "piano version (Sergei Rachmaninoff, Jurgenson 17025a, 1891); PDMX v9 / MuseScore 4014186; Sleeping Beauty; archive mxl/2/42/QmcsZVheVtcaFM4mn9qVLAW9Vh3D8tTG4r54452M6vFWvg.mxl; source measure ordinals 1-300 of 300",
+    "https://musescore.com/score/4014186"
+  ],
+  "sourceRecord": "The Sleeping Beauty, Op.66 — No.6 Waltz — piano version (Sergei Rachmaninoff, Jurgenson 17025a, 1891)\nComposer: Pyotr Ilyich Tchaikovsky\nComposer dates: 1840-05-07 – 1893-11-06\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1890; documented publication upper bound: None\nPublication statement: 1889-91 - Moscow: Jurgenson Piano (arr. Siloti), 207 pages. Plate 15895.1890* - Full score, D. Rahter. 705 pages in 2 vols.1891 - Piano 4 hands (arr. Rachmaninoff), 365 pages. Plates 17015–047.\nDate recheck: {\"publication_year_or_upper_bound\": 1890, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Sleeping_Beauty,_Op.66_(Tchaikovsky,_Pyotr_Ilyich), https://imslp.org/wiki/Category:Tchaikovsky,_Pyotr\n\nSTATUS: needs review — 0 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nFAILED OMR ATTEMPT\n{\n  \"attempt\": \"Audiveris5.11 whole selected section; sourceIMSLP321427 pages1-32\",\n  \"fatal_pages\": 1,\n  \"error_examples\": [\n    \"org.audiveris.omr.step.StepException: No regularly spaced lines found\"\n  ],\n  \"result\": \"Whole-section OMR failed: org.audiveris.omr.step.StepException: No regularly spaced lines found. No complete export accepted. Source and failed recognition retained; no partial score or note/bar repairs.\"\n}\n\nCHOSEN INPUT\nInput: sources/tchaikovsky-sleeping-beauty/tchaikovsky-sleeping-beauty.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/4014186\nEdition: piano version (Sergei Rachmaninoff, Jurgenson 17025a, 1891); PDMX v9 / MuseScore 4014186; Sleeping Beauty; archive mxl/2/42/QmcsZVheVtcaFM4mn9qVLAW9Vh3D8tTG4r54452M6vFWvg.mxl; source measure ordinals 1-300 of 300\nSelection: Whole source section, measure ordinals 1-300 of 300; retained note XML unchanged; inherited attributes copied at the section boundary only.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/2/4014186.json\", \"mxl\": \"./mxl/2/42/QmcsZVheVtcaFM4mn9qVLAW9Vh3D8tTG4r54452M6vFWvg.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"0.0\", \"n_ratings\": \"0\", \"n_views\": \"546\", \"n_tracks\": \"2\", \"song_length.bars\": \"300\", \"song_length.seconds\": \"248.72704660544457\", \"n_notes\": \"3937\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}, {\"id\": \"P2\", \"name\": \"Piano\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [300, 300], \"staves\": [2, 2], \"pitched_notes\": 3937, \"first\": [{\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 8, \"pitches\": [{\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"5\"}, {\"step\": \"F\", \"octave\": \"5\"}, {\"step\": \"G\", \"octave\": \"5\"}, {\"step\": \"A\", \"octave\": \"5\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"G\", \"octave\": \"4\"}, {\"step\": \"A\", \"octave\": \"4\"}], \"durations\": [\"6\", \"2\", \"2\", \"2\", \"6\", \"2\", \"2\", \"2\"], \"words\": []}, {\"number\": \"1\", \"key\": \"-2\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 5, \"pitches\": [{\"step\": \"F\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"D\", \"octave\": \"4\"}, {\"step\": \"F\", \"octave\": \"1\"}, {\"step\": \"F\", \"octave\": \"2\"}], \"durations\": [\"4\", \"8\", \"8\", \"8\", \"4\", \"4\", \"8\"], \"words\": []}], \"last\": [{\"number\": \"300\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"12\", \"12\"], \"words\": []}, {\"number\": \"300\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"12\", \"12\"], \"words\": []}]}\nPrinted reference comparison (findings only; not approval): {\n  \"access_date\": \"2026-10-25\",\n  \"scan\": \"sources/tchaikovsky-sleeping-beauty/piano-version/IMSLP894583.pdf\",\n  \"secondo_scan\": \"sources/tchaikovsky-sleeping-beauty/piano-version/IMSLP894584.pdf\",\n  \"key_time\": \"B-flat major, 3/4\",\n  \"first_last\": \"Printed No.5 Valse (ballet No.6) Allegro Tempo di Valse opening; final B-flat cadence followed by two rest/fermata bars. Full source300 bars retained, including its two trailing rest bars; final light-heavy bar is300.\",\n  \"printed_bar_count\": \"Full encoding300; independent printed tally pending. Blank ending bars retained, not repaired or removed.\",\n  \"human_approval\": false\n}\n\nCONVERSION / PLAYBACK\nImported measures: 300\nMain importer report: import-report.jsonl; all 0 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 0, \"total\": 0, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 3837 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/tchaikovsky-sleeping-beauty.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 220, \"key\": \"Bb major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track3\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track4\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP321427\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Sleeping_Beauty,_Op.66_(Tchaikovsky,_Pyotr_Ilyich)\nLocal scan: sources/tchaikovsky-sleeping-beauty/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#321427 - 2.48MB, 32 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 5189×⇩ - Emblyadell PDF scanned by US-R Emblyadell (2014/4/9) Publisher. Info. Moscow: P. Jurgenson, n.d.[1891]. Plate 17154. Copyright Public Domain [tag/del] Misc. Notes This file is part of the Sibley Mirroring Project. Purchase Javascript is required for this feature.JGINITsearchbars['321427']={};\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/tchaikovsky-sleeping-beauty/scan.pdf\nOriginal sheet range: 1-32\nOMR input: sources/tchaikovsky-sleeping-beauty/omr-whole-pages/whole-pages.pdf\nOMR sheet range: 1-32\nSelection: Complete original orchestral WaltzNo6, Jurgenson1891 Plate17154\nLicence: Public Domain\nListing: https://imslp.org/wiki/Sleeping_Beauty,_Op.66_(Tchaikovsky,_Pyotr_Ilyich)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n{\"source\": \"sources/tchaikovsky-sleeping-beauty/scan.pdf\", \"original_pages\": \"1-32\", \"longest_edge_pixels\": 4800, \"method\": \"Poppler whole printed CropBox rasterization, JPEG quality96, then Pillow PDF; no custom cropping, binarization, symbols or music edits\"}\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/168747\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[32]; parts=BaccidentalFlat Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/9/168747.json\", \"mxl\": \"./mxl/1/39/QmbQK9GGeiEDimTVvEYWW8euJvUdeHQWG2fx3ccHbTP1VF.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4014186\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/2/4014186.json\", \"mxl\": \"./mxl/2/42/QmcsZVheVtcaFM4mn9qVLAW9Vh3D8tTG4r54452M6vFWvg.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4292671\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Sleeping Beauty Duet (Waltz); measures=[298, 298]; parts=Piano, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/4292671.json\", \"mxl\": \"./mxl/2/45/QmcToAuigRsMqZ2GMX3s9WYviWSyrV4iXvt3dSefyxmw2i.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5974179\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[298, 298, 298]; parts=Primo, Secondo, B♭ Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/6/5974179.json\", \"mxl\": \"./mxl/14/11/QmWbH6ou7RZByRmuEgyye1qz7sx7T9RCjyQtfm5Pdro6dD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5894207\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/5894207.json\", \"mxl\": \"./mxl/10/40/QmSrYYXWPYZ3nvjjUfWk7qahMXRzwrv4fFwPevfx43bJ7S.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4719866\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Sleeping Beauty Duet (Waltz) - Bass; measures=[298]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/4719866.json\", \"mxl\": \"./mxl/9/21/QmRgmsaAdyW7SYQvF9jiZc2HNznZTr6g4Ac6JhmUz58oBF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5945468\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[37, 37]; parts=Primo, Secondo\nPer-score licence facts: {\"metadata\": \"./metadata/2/5945468.json\", \"mxl\": \"./mxl/8/4/QmQ5kZDAVBeWBxRkRUeMvqHUdVNzih1tqdD8tHG7xbhbNQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5915557\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Tchaikovsky Sleeping Beauty Waltz ; measures=[301, 301, 301, 301, 301]; parts=Flute, Oboe, B♭ Clarinet, Horn in F, Baritone Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/6/5915557.json\", \"mxl\": \"./mxl/8/48/QmQviN9LjzjSEPyajCxMyC23AMqx47WshcjrGdxAJcjpxv.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Sleeping_Beauty,_Op.66_(Tchaikovsky,_Pyotr_Ilyich)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Sleeping_Beauty,_Op.66_(Tchaikovsky,_Pyotr_Ilyich)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/tchaikovsky-sleeping-beauty.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": []
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "The Sleeping Beauty, Op.66 — No.6 Waltz — piano version (Sergei Rachmaninoff, Jurgenson 17025a, 1891) · NEEDS REVIEW",
+      "to": "Sleeping Beauty Waltz — The Sleeping Beauty, Op. 66 No. 6"
+    },
+    { "field": "composer", "from": "Tchaikovsky", "to": "Pyotr Ilyich Tchaikovsky" },
+    {
+      "track": "track1",
+      "from": "Piano 1",
+      "to": "Primo right hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the piano duet (Rachmaninoff's arrangement for piano four hands) names both parts Piano; the first is the upper part (primo), the second the lower (secondo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "track2",
+      "from": "Piano 2",
+      "to": "Primo left hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the piano duet (Rachmaninoff's arrangement for piano four hands) names both parts Piano; the first is the upper part (primo), the second the lower (secondo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "track3",
+      "from": "Piano 1",
+      "to": "Secondo right hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the piano duet (Rachmaninoff's arrangement for piano four hands) names both parts Piano; the first is the upper part (primo), the second the lower (secondo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "track4",
+      "from": "Piano 2",
+      "to": "Secondo left hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the piano duet (Rachmaninoff's arrangement for piano four hands) names both parts Piano; the first is the upper part (primo), the second the lower (secondo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

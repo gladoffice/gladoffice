@@ -1,0 +1,619 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Concerto No.1, Op.23 — I opening section — piano version (Pyotr Ilyich Tchaikovsky, Rahter, plate 2920, ca.1890, two pianos, 1890)",
+  "composer": "Pyotr Ilyich Tchaikovsky",
+  "composerDeath": "1893-11-06",
+  "firstPublicationYear": 1875,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Piano_Concerto_No.1,_Op.23_(Tchaikovsky,_Pyotr)",
+      "https://imslp.org/wiki/Category:Tchaikovsky,_Pyotr"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Tchaikovsky,_Pyotr",
+    "composer_death_verified": true,
+    "publication_statement": "1875 A ; 1879-80 B ; 1890? C – Moscow: P. Jurgenson Version A — Moscow: P. Jurgenson Parts Arrangement for 2 pianos Full score - Moscow: Muzgiz, 1955in Pyotr Tchaikovsky: Complete Collected Works, vol.28. Plate M. 24321 Г. Version B — Moscow: P. Jurgenson Full score, 154 pages. Plate 2590 Arrangement for 2 pianos — Hamburg: D. Rahter, 1880 Version C — Moscow: P. Jurgenson Full score, 154 pages. Plate 2590 Parts Arrangement for 2 pianos",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1875,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://musescore.com/score/5364293",
+    "license": "CC0",
+    "edition": "piano version (Pyotr Ilyich Tchaikovsky, Rahter, plate 2920, ca.1890, two pianos, 1890); PDMX v9 / MuseScore 5364293; Tchaikovsky Piano Concerto No. 1 1st Mvmt (arr. for 2 pianos); archive mxl/12/39/QmUQwaxp8sn7nWnmYRAu1iVtY7tfV7kSBgrV4DNcUr5eEr.mxl; source measure ordinals 1-111 of 674"
+  },
+  "pianoVersion": {
+    "arranger": "Pyotr Ilyich Tchaikovsky",
+    "arranger_death_year": 1893,
+    "arrangement_publication_year": 1890,
+    "edition": "Rahter, plate 2920, ca.1890, two pianos",
+    "print": {
+      "file_index": "IMSLP270617",
+      "href": "/images/4/4e/SIBLEY1802.26132.7afd-39087011954114score.pdf",
+      "licence": "Public Domain",
+      "is_scanned": true,
+      "tab": null,
+      "file_description": "Complete Score *#270617 - 6.69MB, 68 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 15416×⇩ - Aldona PDF scanned by US-R Aldona (2013/2/21)",
+      "listing_text": "Complete Score *#270617 - 6.69MB, 68 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 15416×⇩ - Aldona PDF scanned by US-R Aldona (2013/2/21) Complete Score (with bar numbers) *#516201 - 24.49MB, 68 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 503×⇩ - Mveszpremi PDF scanned by US-R Mveszpremi (2018/3/20) Arranger Composer Engraver Leipzig: C.G. Röder. Publisher. Info. Leipzig: D. Rahter, n.d.(ca.1890). Plate 2920. Copyright Public Domain [tag/del/mrg] Misc. Notes Title page states 'Neue, vom Componisten revidierte Ausgabe'This file is part of the Sibley Mirroring Project. Purchase Javascript is required for this feature.JGINITsearchbars['270617']={};"
+    },
+    "local": "sources/tchaikovsky-piano-concerto-1/piano-version/IMSLP270617.pdf",
+    "scan_url": "https://s9.imslp.org/files/imglnks/usimg/4/4e/IMSLP270617-SIBLEY1802.26132.7afd-39087011954114score.pdf",
+    "listing_url": "https://imslp.org/wiki/Piano_Concerto_No.1,_Op.23_(Tchaikovsky,_Pyotr)",
+    "licence": "Public Domain",
+    "title_label": "piano version (Pyotr Ilyich Tchaikovsky, Rahter, plate 2920, ca.1890, two pianos, 1890)",
+    "search_date": "2026-10-25",
+    "instrumentation": "two pianos"
+  },
+  "credits": [
+    "Pyotr Ilyich Tchaikovsky",
+    "piano version (Pyotr Ilyich Tchaikovsky, Rahter, plate 2920, ca.1890, two pianos, 1890); PDMX v9 / MuseScore 5364293; Tchaikovsky Piano Concerto No. 1 1st Mvmt (arr. for 2 pianos); archive mxl/12/39/QmUQwaxp8sn7nWnmYRAu1iVtY7tfV7kSBgrV4DNcUr5eEr.mxl; source measure ordinals 1-111 of 674",
+    "https://musescore.com/score/5364293"
+  ],
+  "sourceRecord": "Piano Concerto No.1, Op.23 — I opening section — piano version (Pyotr Ilyich Tchaikovsky, Rahter, plate 2920, ca.1890, two pianos, 1890)\nComposer: Pyotr Ilyich Tchaikovsky\nComposer dates: 1840-05-07 – 1893-11-06\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1875; documented publication upper bound: None\nPublication statement: 1875 A ; 1879-80 B ; 1890? C – Moscow: P. Jurgenson Version A — Moscow: P. Jurgenson Parts Arrangement for 2 pianos Full score - Moscow: Muzgiz, 1955in Pyotr Tchaikovsky: Complete Collected Works, vol.28. Plate M. 24321 Г. Version B — Moscow: P. Jurgenson Full score, 154 pages. Plate 2590 Arrangement for 2 pianos — Hamburg: D. Rahter, 1880 Version C — Moscow: P. Jurgenson Full score, 154 pages. Plate 2590 Parts Arrangement for 2 pianos\nDate recheck: {\"publication_year_or_upper_bound\": 1875, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Piano_Concerto_No.1,_Op.23_(Tchaikovsky,_Pyotr), https://imslp.org/wiki/Category:Tchaikovsky,_Pyotr\n\nSTATUS: needs review — 91 unexplained importer deviations; source/native comparison 302 difference rows; printed-score and human review incomplete.\n\nFAILED OMR ATTEMPT\n{\n  \"attempt\": \"Audiveris5.11 whole selected section; sourceIMSLP105370 pages3-18\",\n  \"fatal_pages\": 1,\n  \"error_examples\": [\n    \"java.lang.NullPointerException: Cannot invoke \\\"org.audiveris.omr.sheet.rhythm.Measure.purgeVoices()\\\" because \\\"measure\\\" is null\"\n  ],\n  \"result\": \"Whole-section OMR failed: java.lang.NullPointerException: Cannot invoke \\\"org.audiveris.omr.sheet.rhythm.Measure.purgeVoices()\\\" because \\\"measure\\\" is null. No complete export accepted. Source and failed recognition retained; no partial score or note/bar repairs.\"\n}\n\nCHOSEN INPUT\nInput: sources/tchaikovsky-piano-concerto-1/tchaikovsky-piano-concerto-1.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://creativecommons.org/publicdomain/zero/1.0/\nSource URL: https://musescore.com/score/5364293\nEdition: piano version (Pyotr Ilyich Tchaikovsky, Rahter, plate 2920, ca.1890, two pianos, 1890); PDMX v9 / MuseScore 5364293; Tchaikovsky Piano Concerto No. 1 1st Mvmt (arr. for 2 pianos); archive mxl/12/39/QmUQwaxp8sn7nWnmYRAu1iVtY7tfV7kSBgrV4DNcUr5eEr.mxl; source measure ordinals 1-111 of 674\nSelection: Whole source section, measure ordinals 1-111 of 674; retained note XML unchanged; inherited attributes copied at the section boundary only.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nPDMX dataset/collection rights review: ASSET-MODIFICATIONS.md, PDMX rights review; collection CC BY is not the score licence.\nExact per-score fields: {\"metadata\": \"./metadata/0/5364293.json\", \"mxl\": \"./mxl/12/39/QmUQwaxp8sn7nWnmYRAu1iVtY7tfV7kSBgrV4DNcUr5eEr.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\", \"subset:no_license_conflict\": \"True\", \"rating\": \"4.85\", \"n_ratings\": \"120\", \"n_views\": \"23132\", \"n_tracks\": \"2\", \"song_length.bars\": \"674\", \"song_length.seconds\": \"1237.778162565561\", \"n_notes\": \"19667\"}\nRaw internal rights fields: []\nRaw part/staff counts and first/last measures: {\"parts\": [{\"id\": \"P1\", \"name\": \"Piano I\", \"instrument\": \"Piano\", \"gm\": \"1\"}, {\"id\": \"P2\", \"name\": \"Piano II\", \"instrument\": \"Piano\", \"gm\": \"1\"}], \"bars\": [674, 674], \"staves\": [2, 2], \"pitched_notes\": 19667, \"first\": [{\"number\": \"1\", \"key\": \"-5\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 0, \"pitches\": [], \"durations\": [\"1440\", \"1440\"], \"words\": [\"Andante non troppo e molto maesoso\"]}, {\"number\": \"1\", \"key\": \"-5\", \"mode\": null, \"time\": [\"3\", \"4\"], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"F\", \"octave\": \"4\"}, {\"step\": \"D\", \"alter\": \"-1\", \"octave\": \"4\"}, {\"step\": \"C\", \"octave\": \"4\"}], \"durations\": [\"1440\", \"480\", \"240\", \"240\", \"240\", \"240\", \"1440\"], \"words\": []}], \"last\": [{\"number\": \"674\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 3, \"pitches\": [{\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"2\"}], \"durations\": [\"1920\", \"1920\", \"1920\"], \"words\": []}, {\"number\": \"674\", \"key\": null, \"mode\": null, \"time\": [null, null], \"pitched_notes\": 4, \"pitches\": [{\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"3\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"0\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"1\"}, {\"step\": \"B\", \"alter\": \"-1\", \"octave\": \"2\"}], \"durations\": [\"1920\", \"1920\", \"1920\", \"1920\"], \"words\": []}]}\nPrinted reference comparison (findings only; not approval): {\n  \"access_date\": \"2026-10-25\",\n  \"method\": \"Visual review of existing PD printed pages; no recognition software or OMR run. Raw XML first/last events and source measure inventory read programmatically.\",\n  \"scan\": \"sources/tchaikovsky-piano-concerto-1/piano-version/IMSLP270617.pdf\",\n  \"licence\": \"Public Domain\",\n  \"human_approval\": false,\n  \"printed_bar_count\": \"Not independently recounted across every printed page; source count below is an encoding count, not a claimed print tally.\",\n  \"physical_pages\": \"2-7; introduction ends before Allegro con spirito\",\n  \"key_time\": \"5 flats, 3/4; first piano initial rests\",\n  \"first_last\": \"Two-piano opening Andante non troppo e molto maestoso and concluding fermata/double bar checked; source ordinals 1-111; Allegro con spirito at 112 excluded.\"\n}\n\nCONVERSION / PLAYBACK\nImported measures: 111\nMain importer report: import-report.jsonl; all 91 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 91, \"total\": 91, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 302 difference rows / 4130 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/tchaikovsky-piano-concerto-1.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 88, \"key\": \"Db major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Piano I 1\", \"preset\": \"piano\", \"pan\": -0.3}, {\"id\": \"track2\", \"name\": \"Piano I 2\", \"preset\": \"piano\", \"pan\": -0.5}, {\"id\": \"track3\", \"name\": \"Piano II 1\", \"preset\": \"piano\", \"pan\": 0.5}, {\"id\": \"track4\", \"name\": \"Piano II 2\", \"preset\": \"piano\", \"pan\": 0.3}]\n\nPRINTED REFERENCE\nFile: IMSLP105370\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Piano_Concerto_No.1,_Op.23_(Tchaikovsky,_Pyotr)\nLocal scan: sources/tchaikovsky-piano-concerto-1/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#105370 - 13.08MB, 154 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 30218×⇩ - Caprotti PDF scanned by RUS-Mrg Caprotti (2011/6/14) Editor First edition Publisher. Info. Moscow: P. Jurgenson, n.d.(after 1890). Plate 2590. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['105370']={};\nSelected printed-section findings (not approval): {\n  \"reference\": \"IMSLP105370, Jurgenson Plate2590, printedafter1890\",\n  \"section\": \"Whole opening introduction physical3-18upper; fermata/doublebar closes the original introduction, Allegroconspirito starts in the lower system of18 and is excluded.\",\n  \"printed_bar_count\": \"Independent full count, opening key/time and first/last note-event comparison pending.\",\n  \"human_approval\": false\n}\n\nOMR WHOLE-SECTION SELECTION\nSource PDF: sources/tchaikovsky-piano-concerto-1/scan.pdf\nOriginal sheet range: 3-18\nOMR input: sources/tchaikovsky-piano-concerto-1/omr-original-systems/whole-original-systems.pdf\nOMR sheet range: 1-16\nSelection: Complete opening introduction Allegro non troppo e molto maestoso, original piano/orchestra score; stop after the upper physical18 fermata/doublebar, before lower Allegroconspirito\nLicence: Public Domain\nListing: https://imslp.org/wiki/Piano_Concerto_No.1,_Op.23_(Tchaikovsky,_Pyotr)\nWhole printed pages selected from visual page-title overview; no note/bar edits. OMR output remains unverified.\n{\"source\": \"sources/tchaikovsky-piano-concerto-1/scan.pdf\", \"whole_system_crops\": [[3, 0.0, 1.0], [4, 0.0, 1.0], [5, 0.0, 1.0], [6, 0.0, 1.0], [7, 0.0, 1.0], [8, 0.0, 1.0], [9, 0.0, 1.0], [10, 0.0, 1.0], [11, 0.0, 1.0], [12, 0.0, 1.0], [13, 0.0, 1.0], [14, 0.0, 1.0], [15, 0.0, 1.0], [16, 0.0, 1.0], [17, 0.0, 1.0], [18, 0.0, 0.535]], \"full_page_longest_edge_pixels\": 4800, \"method\": \"Poppler whole-page rasterization then exact pixel crops of original systems or complete ending bars at a movement doublebar; Purcell excludes the supplemental piano reduction; no original voice/bar/note/symbol edits\"}\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/2716181\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Concerto para Piano No. 1, Op. 23 - 1° Mov.; measures=[72]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/2716181.json\", \"mxl\": \"./mxl/1/31/QmbmWnH2K9yAWM3DnR6RmC1MeFpb3aba4p3gPky9t54aAa.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5871238\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5871238.json\", \"mxl\": \"./mxl/7/1/QmP2LJXZC2HbirKSGtvAt534gdhB6jAoBQiQFExazV9sWJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5328056\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Piano Concerto No. 1; measures=[301, 301]; parts=Piano I, Piano II\nPer-score licence facts: {\"metadata\": \"./metadata/7/5328056.json\", \"mxl\": \"./mxl/10/3/QmS4Mt93jhj9AFBN8L9UqbtdrhTCRyS7L9u7HNdNioYvgX.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5364293\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Chosen whole encoding/section; licence field and conflict flag verified; original part/staff inventory and all retained note XML recorded. Printed comparison remains unapproved.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5364293.json\", \"mxl\": \"./mxl/12/39/QmUQwaxp8sn7nWnmYRAu1iVtY7tfV7kSBgrV4DNcUr5eEr.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5317610\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Piano Concerto No. 1; measures=[171, 171]; parts=Piano I, Piano II\nPer-score licence facts: {\"metadata\": \"./metadata/6/5317610.json\", \"mxl\": \"./mxl/8/22/QmQGnEro2fNwHLZ9nmdry7ukt6GcfcVoF8x6qqqdZAkTD8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5895897\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5895897.json\", \"mxl\": \"./mxl/15/21/QmXgCzrBGTpN5iA2mcZPHRMqh1bnvqToFgSm7Lriev8dzw.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Piano_Concerto_No.1,_Op.23_(Tchaikovsky,_Pyotr)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Piano_Concerto_No.1,_Op.23_(Tchaikovsky,_Pyotr)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/tchaikovsky-piano-concerto-1.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      { "kind": "dropped", "part": "Piano I", "measure": 40, "what": "breath-mark" },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 41,
+        "what": "duration 1.7 ticks disagrees with written value 1.7142857142857142; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 42,
+        "what": "duration 1.7 ticks disagrees with written value 1.7142857142857142; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 45,
+        "what": "duration 1.7 ticks disagrees with written value 1.7142857142857142; written value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 46,
+        "what": "duration 1.7 ticks disagrees with written value 1.7142857142857142; written value used"
+      },
+      { "kind": "dropped", "part": "Piano I", "measure": 48, "what": "breath-mark" },
+      { "kind": "dropped", "part": "Piano I", "measure": 51, "what": "breath-mark" },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 21,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 40,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 40,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 41,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 41,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 42,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 42,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 43,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 43,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 44,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 44,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 45,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 45,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 46,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 46,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 48,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 51,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 52,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 52,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 53,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 53,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 54,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 54,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 56,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 56,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 57,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 57,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 58,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 58,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 62,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 62,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 66,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 66,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 67,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 67,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 68,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 68,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 69,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 69,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 70,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 70,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 71,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 71,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 72,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 72,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 73,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 73,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 74,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 74,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 80,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 80,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 88,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 99,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 99,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 104,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 104,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 25,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 25,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 26,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 26,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 28,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 28,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 29,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 29,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 30,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 30,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 31,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 31,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 32,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 32,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 51,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 55,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 55,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 56,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 56,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 57,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 57,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 58,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 58,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 44,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano I",
+        "measure": 89,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 1,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano II",
+        "measure": 15,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Piano Concerto No.1, Op.23 — I opening section — piano version (Pyotr Ilyich Tchaikovsky, Rahter, plate 2920, ca.1890, two pianos, 1890) · NEEDS REVIEW",
+      "to": "Piano Concerto No. 1, Op. 23, I (opening)"
+    },
+    {
+      "field": "composer",
+      "from": "Arr. for 2 pianos by the composer",
+      "to": "Pyotr Ilyich Tchaikovsky"
+    }
+  ]
+}

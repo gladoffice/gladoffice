@@ -154,7 +154,10 @@ A file no editor or viewer claims is never just refused.
   ZIP (and, by its first entries, DOCX, XLSX, PPTX, EPUB, ODT, ODS, ODP, JAR/APK), PDF,
   PNG, JPEG, GIF, WebP, BMP, ICO, TIFF, PSD, HEIC/AVIF, MP4/MOV, WebM/MKV, MP3, WAV,
   FLAC, OGG, MIDI, 7z, RAR, gzip, TAR, TTF/OTF, WOFF, WOFF2, SQLite, ELF, PE (exe/dll),
-  Mach-O, WASM, CFB (old Office), RTF, glTF binary. `sniffFile(bytes)` returns
+  Mach-O, WASM, CFB (old Office), RTF, glTF binary (the whole GLB header: `glTF`, version 2,
+  a total length that holds a chunk, and a first chunk of type `JSON`; the four bytes `glTF`
+  alone name nothing, test "only a real GLB header names glTF binary; four bytes glTF alone
+  do not"). `sniffFile(bytes)` returns
   `{ id, label, kind? }`: `label` is the format's own name (not translated), `kind` the
   editor or viewer that opens such a file, when one is registered on this build
   (`fileKind` of a canonical name such as `x.zip`; the module has no list of kinds of its
@@ -412,7 +415,8 @@ exports as an HTML page`.
 - **All pages as one ZIP**: PNG and JPG export of more than one page gives one ZIP
   (`fflate`) of `<name>-01.png` …; a single page is still one picture.
 - **Design → PowerPoint**: a design that is not a deck exports `.pptx` with one slide per
-  page at the page's size (the existing PPTX saver).
+  page at the page's size in inches: a design px is 9525 EMU, a deck's 6350
+  ([editors/design.md](editors/design.md), PDF and print page size).
 - **Design → Word** in the Export dialog: phase 2 of
   [design-docx-export.md](design-docx-export.md) (the menu entry, loading the document's
   fonts first, progress per page).
@@ -446,7 +450,8 @@ As built (2026-11-12):
   past 99 pages.
 - A presentation has one slide size: Design → PowerPoint gives every slide the first
   page's size, and a page of another height is fitted to it with the layout-aware resize
-  (`slidesOfOneSize`, `packages/artboard/src/export/pptx-pages.ts`). PowerPoint is offered
+  (`pptxDocument`, `packages/artboard/src/export/pptx-pages.ts`, which also scales a
+  design's px to PowerPoint's). PowerPoint is offered
   for designs (not websites and apps) when the host can write it, as for decks.
 - Word is offered for designs (not decks, websites and apps); see
   [design-docx-export.md](design-docx-export.md), Status.

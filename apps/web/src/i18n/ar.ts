@@ -627,9 +627,7 @@ export default {
   svgAssetsFailed: 'تعذّر تحميل موارد SVG',
   svgAssetsLoading: 'جارٍ تحميل موارد SVG…',
   svgAssetsStyle: 'النمط',
-  svgAssetsCategory: 'الفئة',
   svgAssetsAllStyles: 'كل الأنماط',
-  svgAssetsAllCategories: 'جميع الفئات',
   svgAssetsStyleFlatCut: 'قصاصات ورق مسطحة',
   svgAssetsStyleMonoLine: 'خطوط موحدة السماكة',
   svgAssetsStyleRoundedCartoon: 'كرتون مستدير',
@@ -641,8 +639,16 @@ export default {
   svgAssetsCategoryBuildings: 'مبانٍ',
   svgAssetsCategoryNature: 'طبيعة',
   svgAssetsCategorySymbols: 'رموز',
+  svgAssetsCategories: 'الفئات',
+  svgAssetsAll: 'الكل',
+  svgAssetsMoving: 'متحركة أو بهيكل عظمي',
+  svgAssetsCount: '{count, plural, zero {# موارد} one {# مورد} two {# موردان} few {# موارد} many {# موردًا} other {# مورد}}',
+  svgAssetsClearSearch: 'مسح البحث',
   svgAssetOpenFailed: 'تعذّر فتح {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: 'صور: {n}',
   openImageLibrary: 'فتح مكتبة الصور',
+  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
+  soundEffectCount: 'المؤثرات الصوتية: {n}',
+  openSoundEffects: 'فتح المؤثرات الصوتية',
 } satisfies ShellStrings

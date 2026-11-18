@@ -2362,7 +2362,7 @@
       "surface": "dialog",
       "defined": "apps/svg/src/assets/AssetPicker.svelte",
       "tests": [
-        "apps/svg/src/assets/AssetPicker.test.ts › the picker filters by style and category together with the search"
+        "apps/svg/src/assets/AssetPicker.test.ts › search matches names and tags in the interface language and English"
       ],
       "status": "covered",
       "manual": true
@@ -2373,7 +2373,7 @@
       "surface": "dialog",
       "defined": "apps/svg/src/assets/AssetPicker.svelte",
       "tests": [
-        "apps/svg/src/assets/AssetPicker.test.ts › the picker filters by style and category together with the search"
+        "apps/svg/src/assets/AssetPicker.test.ts › the style filter and the animated or rigged toggle narrow the grid and the counts"
       ],
       "status": "covered",
       "manual": true
@@ -2384,7 +2384,8 @@
       "surface": "dialog",
       "defined": "apps/svg/src/assets/AssetPicker.svelte",
       "tests": [
-        "apps/svg/src/assets/AssetPicker.test.ts › the picker filters by style and category together with the search"
+        "apps/svg/src/assets/AssetPicker.test.ts › choosing a category keeps its assets",
+        "apps/svg/src/assets/AssetPicker.test.ts › the compact picker shows the categories as chips"
       ],
       "status": "covered",
       "manual": true
