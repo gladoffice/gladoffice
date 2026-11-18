@@ -17,7 +17,7 @@
     },
     {
       "label": "Gambar baru",
-      "text": "Artboard putih 800 × 600, atau salah satu dari sekitar 40 contoh di File › Baru dari template"
+      "text": "Artboard putih berukuran 800 × 600 atau aset dari File › Baru dari aset…"
     },
     {
       "label": "Mengekspor",
@@ -49,6 +49,11 @@
       "glyph": "bone",
       "title": "Tulang untuk tokoh",
       "text": "Bangun kerangka dengan alat **Tulang**, hubungkan bagian tokoh ke tulangnya, lalu atur pose lengan atau kaki dengan menyeret target IK-nya."
+    },
+    {
+      "glyph": "library",
+      "title": "Pustaka aset",
+      "text": "File › Baru dari aset… membuka pustaka berisi gambar dalam empat gaya: Potongan kertas datar, Garis seragam, Kartun membulat, dan Seni gim berbayang. Gambar terbagi dalam tujuh kategori: Orang, Hewan, Benda, Kendaraan, Bangunan, Alam, dan Simbol. Orang dan hewan sudah memiliki kerangka, sehingga Anda dapat menggunakan menu **Gerakan** di panel Tulang untuk membuatnya berjalan, berlari, atau duduk mulai dari posisi kepala putar. Melalui tab **Swatch**, Anda dapat mengganti satu warna di semua bagian gambar yang menggunakan warna itu."
     },
     {
       "glyph": "repeat",
@@ -87,7 +92,8 @@
     {
       "h2": "Dengan aplikasi lain",
       "paragraphs": [
-        "Gambar SVG dapat ditempatkan dalam dokumen [Desain](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya diputar di sana. Klik kanan, lalu pilih **Edit di editor vektor SVG** untuk mengubahnya di tab tersendiri."
+        "Gambar SVG dapat ditempatkan dalam dokumen [Desain](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya diputar di sana. Klik kanan, lalu pilih **Edit di editor vektor SVG** untuk mengubahnya di tab tersendiri.",
+        "Pustaka aset juga tersedia melalui **Aset SVG** di panel Unggahan pada Desain, Presentasi, Situs Web & Aplikasi, dan Video. Aset dari pustaka disisipkan sebagai bentuk yang dapat diedit, dengan satu grup untuk setiap bagian. Anda dapat mengubah warna-warnanya sekaligus dari bilah alat."
       ]
     },
     {

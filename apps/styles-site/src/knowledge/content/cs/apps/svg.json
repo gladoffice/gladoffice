@@ -17,7 +17,7 @@
     },
     {
       "label": "Nová kresba",
-      "text": "Bílá pracovní plocha 800 × 600 nebo některá z přibližně 40 ukázek v Soubor › Nový ze šablony…"
+      "text": "Bílá pracovní plocha 800 × 600 nebo grafika vybraná příkazem Soubor › Nový z grafiky…"
     },
     {
       "label": "Exportuje",
@@ -49,6 +49,11 @@
       "glyph": "bone",
       "title": "Kosti pro postavy",
       "text": "Nástrojem **Kost** vytvořte kostru, připojte části postavy ke kostem a tažením cíle IK nastavte pózu paže či nohy."
+    },
+    {
+      "glyph": "library",
+      "title": "Knihovna grafiky",
+      "text": "Příkaz Soubor › Nový z grafiky… otevře knihovnu, která obsahuje kresby ve čtyřech stylech (Papírové výstřižky, Monoline, Oblý kreslený styl a Stínovaná herní grafika) a sedmi kategoriích: Lidé, Zvířata, Předměty, Vozidla, Budovy, Příroda a Symboly. Postavy lidí a zvířat už mají kostru, takže v nabídce **Pohyb** na panelu Kosti můžete nastavit, aby od pozice přehrávací hlavy šly, běžely nebo se posadily. Když na kartě **Vzorníky** změníte barvu, nahradí se všude, kde je v kresbě použita."
     },
     {
       "glyph": "repeat",
@@ -87,7 +92,8 @@
     {
       "h2": "Spolupráce s dalšími aplikacemi",
       "paragraphs": [
-        "Kresbu SVG lze vložit jako obrázek do dokumentu [Design](apps/design) nebo [Video](apps/movie) a animace se v něm přehrává. Klikněte pravým tlačítkem a zvolte **Upravit v editoru SVG vektoru**, abyste se pustili do úprav na vlastní kartě."
+        "Kresbu SVG lze vložit jako obrázek do dokumentu [Design](apps/design) nebo [Video](apps/movie) a animace se v něm přehrává. Klikněte pravým tlačítkem a zvolte **Upravit v editoru SVG vektoru**, abyste se pustili do úprav na vlastní kartě.",
+        "Knihovnu grafiky najdete také pod položkou **SVG grafiky** na panelu Nahrané soubory v aplikacích „Design“, „Prezentace“, „Web a aplikace“ a „Video“. Každá část grafiky se vloží jako samostatná skupina upravitelných tvarů. Jejich barvy můžete měnit najednou z panelu nástrojů."
       ]
     },
     {

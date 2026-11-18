@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Formularsteuerelemente",
-      "text": "Fügen Sie Text-, E-Mail- und Zahleneingaben, Textbereiche, Kontrollkästchen, Optionsfelder, Auswahllisten und Schaltflächen hinzu. Sie werden als echte HTML-Formularelemente mit Beschriftungen exportiert."
+      "text": "Fügen Sie Text-, E-Mail- und Zahleneingaben, Textbereiche, Kontrollkästchen, Optionsfelder, Auswahllisten und Schaltflächen hinzu. Sie werden als echte HTML-Formularelemente mit Beschriftungen exportiert. Ein **Berechnetes Ergebnis** zeigt den Wert einer Formel an, die mit den Zahlenfeldern rechnet. Der Wert aktualisiert sich während der Eingabe."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Senden die Formulare Daten irgendwohin?",
-      "a": "Nein. Formularsteuerelemente werden als echte, ausfüllbare Eingaben exportiert. GladOffice fügt aber weder Übermittlung noch Validierung oder Formularskripte hinzu. Sie oder ein Entwickler binden sie später an."
+      "a": "Nein. Formularsteuerelemente werden als echte Eingabefelder exportiert, die Besucher ausfüllen können. GladOffice fügt weder eine Übermittlungsfunktion noch eine Validierung hinzu. Das einzige Skript, das GladOffice für die Felder erzeugt, aktualisiert berechnete Ergebnisse. Sie oder ein Entwickler binden sie später an."
     },
     {
       "q": "Kann ich mobile App-Bildschirme gestalten?",

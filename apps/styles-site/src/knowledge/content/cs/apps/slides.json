@@ -114,6 +114,14 @@
     {
       "q": "Má exportované video zvuk?",
       "a": "Zatím ne. Export videa zapisuje pouze obraz a pokud prezentace obsahuje klipy, upozornění to oznámí."
+    },
+    {
+      "q": "Mohou diváci do snímku zadávat čísla?",
+      "a": "Ano. Na panelu Prvky můžete ve skupině **Interaktivní** přidat **Číselné pole** a **Vypočítaný výsledek**. Ve vzorci pro výsledek používejte názvy vstupních polí, například `price * qty`. V režimu Prezentovat se při zadání čísla do pole ihned přepočítají všechny výsledky, a to i na dalších snímcích a v zobrazení předvádějícího. V obrázcích, PDF a PowerPointu se zobrazí výsledky pro výchozí hodnoty; při exportu do HTML zůstanou výpočty interaktivní."
+    },
+    {
+      "q": "Jak opustit režim celé obrazovky bez ukončení prezentace?",
+      "a": "V prohlížečích Chrome a Edge podržte klávesu Esc: režim celé obrazovky se ukončí a prezentace bude pokračovat v okně. Krátkým stisknutím Esc prezentaci ukončíte, ale pokud právě zadáváte číslo, pouze opustíte číselné pole. Ve Firefoxu a Safari se stisknutím Esc vždy vypne režim celé obrazovky. Prezentace přitom skončí jen tehdy, když není aktivní číselné pole."
     }
   ],
   "related": [

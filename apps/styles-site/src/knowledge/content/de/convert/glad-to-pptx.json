@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "Ein Zahlenfeld wird zu einem Textfeld mit seinem Standardwert. Ein berechnetes Ergebnis wird zu einem Textfeld mit dem Ergebnis für diese Standardwerte."
+    },
+    {
       "text": "Schriftstärken außer normal und fett werden einer dieser beiden zugeordnet; Schriften werden nicht eingebettet."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "Auch andere Designs lassen sich als PowerPoint exportieren, mit einer Folie pro Seite. Präsentationen haben nur eine Foliengröße; alle Folien übernehmen daher die Größe der ersten Seite, Seiten anderer Höhe werden eingepasst."
+        },
+        {
+          "text": "Die Folien behalten die Größe des Designs in Zoll: Aus einem A4-Design wird eine A4-Folie, aus 16 px großem Text wird Text in 12 pt. Beim erneuten Öffnen hat die Präsentation dieselben Maße in Zoll, in der Breite und Höhe aber jeweils die 1,5-fache Pixelzahl. Eine A4-Seite mit 794 × 1123 Pixeln hat dann 1191 × 1685 Pixel."
         },
         {
           "text": "Websites und App-Bildschirme lassen sich nicht als PowerPoint exportieren."

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Nowy film",
-      "text": "16:9 w 1920 × 1080; także 9:16, 1:1, 4:5, 4:3 i 21:9"
+      "text": "16:9 w rozdzielczości 1920 × 1080. Gdy pierwsza scena jest pusta, dostępne są także proporcje 9:16 i 1:1. Opcja **Więcej** otwiera okno zmiany rozmiaru, w którym można wybrać 4:5, 4:3 lub 21:9, w każdym przypadku w pionie lub w poziomie"
     },
     {
       "label": "Długość",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Sceny na osi czasu",
-      "text": "Sceny odtwarzają się kolejno. Przeciągnij krawędź sceny, aby ustawić długość, i bloki, aby zmienić kolejność. Każdy element ma pasek czasu, dzięki czemu jest widoczny tylko przez część sceny."
+      "text": "Sceny odtwarzają się kolejno. Przeciągnij krawędź sceny, aby ustawić długość, i bloki, aby zmienić kolejność. Pasek czasu każdego elementu określa, w której części sceny element jest widoczny. W wyeksportowanym filmie element pojawia się w tym samym przedziale czasu co w podglądzie, nawet jeśli ten przedział jest bardzo krótki."
     },
     {
       "glyph": "sparkles",

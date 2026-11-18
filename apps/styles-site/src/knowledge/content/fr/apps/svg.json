@@ -17,7 +17,7 @@
     },
     {
       "label": "Nouveau dessin",
-      "text": "Un plan de travail blanc de 800 × 600, ou l’un des quelque 40 exemples de Fichier › Nouveau à partir d’un modèle"
+      "text": "Un plan de travail blanc de 800 × 600 ou une ressource à ouvrir via Fichier › Nouveau à partir d’une ressource…"
     },
     {
       "label": "Exportations",
@@ -49,6 +49,11 @@
       "glyph": "bone",
       "title": "Os pour les personnages",
       "text": "Créez un squelette avec **Os**, attachez les parties d’un personnage aux os et posez un bras ou une jambe en déplaçant sa cible de cinématique inverse."
+    },
+    {
+      "glyph": "library",
+      "title": "Bibliothèque de ressources",
+      "text": "Fichier › Nouveau à partir d’une ressource… ouvre une bibliothèque de dessins répartis en quatre styles (Papier découpé, Trait uniforme, Cartoon arrondi et Graphisme de jeu ombré) et sept catégories : Personnes, Animaux, Objets, Véhicules, Bâtiments, Nature et Symboles. Les personnages et les animaux disposent déjà d’un squelette : le menu **Mouvement** du panneau Os permet de les faire marcher, courir ou s’asseoir à partir de la position de la tête de lecture. L’onglet **Nuancier** modifie une couleur partout où elle apparaît dans le dessin."
     },
     {
       "glyph": "repeat",
@@ -87,7 +92,8 @@
     {
       "h2": "Avec les autres applications",
       "paragraphs": [
-        "Un dessin SVG peut être placé comme image dans un document [Design](apps/design) ou [Vidéo](apps/movie), où son animation est lue. Cliquez dessus avec le bouton droit et choisissez **Modifier dans l’éditeur SVG vectoriel** pour le modifier dans un onglet distinct."
+        "Un dessin SVG peut être placé comme image dans un document [Design](apps/design) ou [Vidéo](apps/movie), où son animation est lue. Cliquez dessus avec le bouton droit et choisissez **Modifier dans l’éditeur SVG vectoriel** pour le modifier dans un onglet distinct.",
+        "Vous trouverez aussi la bibliothèque sous **Ressources SVG** dans le panneau Imports des applications Design, Présentation, Site web et application et Vidéo. Lorsque vous insérez une ressource, ses formes restent modifiables, avec un groupe par partie ; vous pouvez modifier ses couleurs en une seule opération depuis la barre d’outils."
       ]
     },
     {

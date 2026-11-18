@@ -17,7 +17,7 @@
     },
     {
       "label": "Dibujo nuevo",
-      "text": "Una mesa de trabajo blanca de 800 × 600, o una de unas 40 muestras en Archivo comprimido › Nuevo a partir de plantilla…"
+      "text": "Una mesa de trabajo blanca de 800 × 600 o un recurso de Archivo › Nuevo a partir de recurso…"
     },
     {
       "label": "Exporta",
@@ -49,6 +49,11 @@
       "glyph": "bone",
       "title": "Huesos para personajes",
       "text": "Crea un esqueleto con **Hueso**, vincula las partes de un personaje a sus huesos y coloca un brazo o una pierna arrastrando su objetivo IK."
+    },
+    {
+      "glyph": "library",
+      "title": "Biblioteca de recursos",
+      "text": "Archivo › Nuevo a partir de recurso… abre una biblioteca de dibujos en cuatro estilos (Recortes de papel, Trazo uniforme, Cartoon redondeado y Arte de juego sombreado) y siete categorías: personas, animales, objetos, vehículos, edificios, naturaleza y símbolos. Las personas y los animales ya tienen esqueleto, de modo que el menú **Movimiento** del panel Huesos permite hacer que caminen, corran o se sienten a partir de la posición del cabezal de reproducción. Al cambiar un color en la pestaña **Muestras**, se actualiza en todas las partes del dibujo que lo usan."
     },
     {
       "glyph": "repeat",
@@ -87,7 +92,8 @@
     {
       "h2": "Con otras aplicaciones",
       "paragraphs": [
-        "Un dibujo SVG se puede colocar como imagen en un documento de [Diseño](apps/design) o [Vídeo](apps/movie), y su animación se reproduce allí. Haz clic derecho y elige **Editar en el editor de vector SVG** para cambiarlo en su propia pestaña."
+        "Un dibujo SVG se puede colocar como imagen en un documento de [Diseño](apps/design) o [Vídeo](apps/movie), y su animación se reproduce allí. Haz clic derecho y elige **Editar en el editor de vector SVG** para cambiarlo en su propia pestaña.",
+        "También encontrarás la biblioteca en **Recursos SVG**, en el panel Subidas de Diseño, Presentación, Sitio web y aplicación y Vídeo. Cada recurso se inserta como formas editables agrupadas por partes; puedes cambiar sus colores en conjunto desde la barra de herramientas."
       ]
     },
     {

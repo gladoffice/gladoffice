@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Controles de formulario",
-      "text": "Añade campos de texto, correo y números, áreas de texto, casillas, botones de opción, listas desplegables y botones. Se exportan como elementos HTML de formulario reales con etiquetas."
+      "text": "Añade campos de texto, correo y números, áreas de texto, casillas, botones de opción, listas desplegables y botones. Se exportan como elementos HTML de formulario reales con etiquetas. Un **Resultado calculado** muestra el resultado de una fórmula que usa los campos numéricos y se actualiza mientras el visitante escribe."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "¿Los formularios envían datos a algún lugar?",
-      "a": "No. Los controles se exportan como campos reales que el visitante puede rellenar, pero GladOffice no añade envío, validación ni scripts de formulario. Tú o un desarrollador podéis conectarlos después."
+      "a": "No. Los controles se exportan como campos reales que el visitante puede rellenar, pero GladOffice no añade funciones de envío ni de validación; el único script que genera para esos campos actualiza los resultados calculados. Tú o un desarrollador podéis conectarlos después."
     },
     {
       "q": "¿Puedo diseñar pantallas de aplicaciones móviles?",

@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "Un campo numerico diventa una casella di testo con il valore predefinito; un risultato calcolato diventa una casella di testo con il risultato ottenuto dai valori predefiniti."
+    },
+    {
       "text": "I pesi dei font diversi da normale e grassetto diventano uno dei due e i font non vengono incorporati."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "Anche un progetto che non è una presentazione si esporta in PowerPoint, una diapositiva per pagina. Una presentazione ha un solo formato diapositiva, quindi tutte assumono le dimensioni della prima pagina e le pagine di altra altezza vengono adattate."
+        },
+        {
+          "text": "Le diapositive mantengono le dimensioni in pollici del design: un design A4 diventa una diapositiva A4 e un testo da 16 px passa a 12 pt. Quando riapri il file, le dimensioni della presentazione in pollici sono le stesse, ma quelle in pixel sono moltiplicate per 1,5: una pagina A4 da 794 × 1123 diventa quindi di 1191 × 1685."
         },
         {
           "text": "Siti web e schermate di app non si esportano in PowerPoint."

@@ -114,6 +114,14 @@
     {
       "q": "Video xuất có âm thanh không?",
       "a": "Chưa. Xuất video chỉ ghi hình; có thông báo khi bản trình bày chứa các đoạn phim."
+    },
+    {
+      "q": "Khán giả có thể nhập số vào trang chiếu không?",
+      "a": "Có. Trong bảng Phần tử, nhóm **Tương tác** cho phép thêm **Ô nhập số** và **Kết quả tính toán**; công thức tính dùng tên các ô nhập, chẳng hạn như `price * qty`. Ở chế độ Trình chiếu, khi bạn nhập số vào một ô, mọi kết quả đều cập nhật ngay, kể cả trên các trang chiếu sau và trong Chế độ xem Người thuyết trình. Khi xuất sang ảnh, PDF hoặc PowerPoint, kết quả hiển thị theo giá trị mặc định; khi xuất sang HTML, kết quả vẫn thay đổi theo số được nhập."
+    },
+    {
+      "q": "Làm cách nào để thoát toàn màn hình mà không kết thúc trình chiếu?",
+      "a": "Trong Chrome và Edge, nhấn giữ Esc để thoát toàn màn hình và tiếp tục trình chiếu trong cửa sổ. Nhấn nhanh Esc để kết thúc trình chiếu; nếu đang nhập số, thao tác này chỉ đưa bạn ra khỏi ô nhập. Trong Firefox và Safari, nhấn Esc luôn thoát toàn màn hình và cũng kết thúc trình chiếu, trừ khi con trỏ đang ở trong ô nhập số."
     }
   ],
   "related": [

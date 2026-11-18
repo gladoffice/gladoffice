@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Przebieg fali z powiększeniem",
-      "text": "Każda ścieżka pokazuje przebieg fali pod linijką czasu. Powiększaj, pomniejszaj, przewijaj oraz odtwarzaj, wstrzymuj lub zapętlaj zaznaczenie z paska sterowania odtwarzaniem."
+      "text": "Pod linijką czasu każda ścieżka pokazuje przebieg fali, a jeśli jest pusta, wyświetla wskazówkę, jak dodać dźwięk. Powiększaj, pomniejszaj, przewijaj oraz odtwarzaj, wstrzymuj lub zapętlaj zaznaczenie z paska sterowania odtwarzaniem."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Ścieżki i automatyczne ściszanie",
       "text": "Dodawaj ścieżki, importuj dźwięk na ścieżkę i ustawiaj jej głośność, wyciszenie oraz solo. Automatyczne ściszanie obniża głośność innych ścieżek, gdy słychać ścieżkę głosową; możesz ustawić jego wielkość oraz czas narastania i zanikania."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Wbudowane efekty dźwiękowe",
+      "text": "Przycisk **Efekty dźwiękowe** obok polecenia Importuj audio wyświetla listę 22 wbudowanych dźwięków wraz z czasem ich trwania. Odtwórz dźwięk, aby go odsłuchać, lub wybierz go, aby wstawić klip w miejscu kursora. Wstawienie można cofnąć w jednym kroku. Od tej chwili z klipem można pracować jak z każdym innym dźwiękiem."
     },
     {
       "glyph": "combine",

@@ -17,7 +17,7 @@
     },
     {
       "label": "Nuovo disegno",
-      "text": "Una tavola bianca 800 × 600 o uno dei circa 40 esempi in File › Nuovo da modello"
+      "text": "Una tavola bianca di 800 × 600 o una risorsa scelta da File › Nuovo da risorsa…"
     },
     {
       "label": "Esporta",
@@ -49,6 +49,11 @@
       "glyph": "bone",
       "title": "Ossa per i personaggi",
       "text": "Costruisci uno scheletro con lo strumento **Osso**, collega le parti di un personaggio alle ossa e metti in posa un braccio o una gamba trascinando il bersaglio IK."
+    },
+    {
+      "glyph": "library",
+      "title": "Libreria di risorse",
+      "text": "File › Nuovo da risorsa… apre una libreria di disegni in quattro stili (Ritagli di carta, Tratto uniforme, Cartoon arrotondato e Grafica di gioco ombreggiata) e sette categorie: Persone, Animali, Oggetti, Veicoli, Edifici, Natura e Simboli. Persone e animali hanno già uno scheletro: con il menu **Movimento** del pannello Ossa puoi farli camminare, correre o sedere a partire dalla posizione dell’indicatore di riproduzione. Nella scheda **Campioni** puoi modificare un colore in tutti i punti del disegno in cui compare."
     },
     {
       "glyph": "repeat",
@@ -87,7 +92,8 @@
     {
       "h2": "Con altre app",
       "paragraphs": [
-        "Un disegno SVG può essere inserito in un documento [Design](apps/design) o [Video](apps/movie) come immagine e l'animazione viene riprodotta lì. Fai clic destro e scegli **Modifica nell’editor SVG vettoriale** per cambiarlo in una scheda propria."
+        "Un disegno SVG può essere inserito in un documento [Design](apps/design) o [Video](apps/movie) come immagine e l'animazione viene riprodotta lì. Fai clic destro e scegli **Modifica nell’editor SVG vettoriale** per cambiarlo in una scheda propria.",
+        "Puoi aprire la libreria anche da **Risorse SVG** nel pannello Caricamenti delle app «Design», «Presentazione», «Sito web e app» e «Video». Ogni risorsa viene inserita come insieme di forme modificabili, con un gruppo per ogni parte. Puoi cambiarne i colori insieme dalla barra degli strumenti."
       ]
     },
     {

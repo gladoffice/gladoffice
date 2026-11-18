@@ -17,7 +17,7 @@
     },
     {
       "label": "Bản vẽ mới",
-      "text": "Bảng vẽ trắng 800 × 600 hoặc một trong khoảng 40 mẫu tại Tệp › Mới từ mẫu…"
+      "text": "Bảng vẽ trắng 800 × 600 hoặc một tài nguyên từ Tệp › Mới từ tài nguyên…"
     },
     {
       "label": "Xuất",
@@ -49,6 +49,11 @@
       "glyph": "bone",
       "title": "Xương cho nhân vật",
       "text": "Dựng bộ xương bằng công cụ **Xương**, gắn các phần nhân vật vào xương, tạo dáng tay hoặc chân bằng cách kéo đích IK."
+    },
+    {
+      "glyph": "library",
+      "title": "Thư viện tài nguyên",
+      "text": "Tệp › Mới từ tài nguyên… mở thư viện gồm hình vẽ thuộc bốn phong cách (Cắt giấy phẳng, Nét đều, Hoạt hình bo tròn và Trò chơi có đổ bóng) và bảy danh mục: Người, Động vật, Đồ vật, Phương tiện, Tòa nhà, Thiên nhiên và Ký hiệu. Hình người và động vật có sẵn khung xương; dùng trình đơn **Chuyển động** trong bảng Xương để nhân vật đi, chạy hoặc ngồi từ vị trí đầu phát. Trong thẻ **Bảng màu mẫu**, khi bạn đổi một màu, mọi chỗ dùng màu đó trong hình vẽ đều thay đổi."
     },
     {
       "glyph": "repeat",
@@ -87,7 +92,8 @@
     {
       "h2": "Kết hợp ứng dụng khác",
       "paragraphs": [
-        "Có thể đặt bản vẽ SVG vào tài liệu [Thiết kế](apps/design) hoặc [Video](apps/movie) dưới dạng ảnh, hoạt ảnh vẫn phát ở đó. Nhấp phải và chọn **Chỉnh sửa trong trình chỉnh sửa vector SVG** để sửa trong tab riêng."
+        "Có thể đặt bản vẽ SVG vào tài liệu [Thiết kế](apps/design) hoặc [Video](apps/movie) dưới dạng ảnh, hoạt ảnh vẫn phát ở đó. Nhấp phải và chọn **Chỉnh sửa trong trình chỉnh sửa vector SVG** để sửa trong tab riêng.",
+        "Bạn cũng có thể mở thư viện tài nguyên từ mục **Tài nguyên SVG** trong bảng Tải lên của bốn ứng dụng: Thiết kế, Bản trình bày, Trang web và ứng dụng, Video. Tài nguyên được chèn dưới dạng các hình có thể chỉnh sửa, mỗi bộ phận là một nhóm; bạn có thể đổi màu đồng loạt từ thanh công cụ."
       ]
     },
     {

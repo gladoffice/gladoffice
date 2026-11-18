@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Nuovo video",
-      "text": "16:9 a 1920 × 1080; anche 9:16, 1:1, 4:5, 4:3 e 21:9"
+      "text": "16:9 a 1920 × 1080. Se la prima scena è vuota, puoi scegliere anche 9:16 e 1:1; **Altro** apre Ridimensiona, che offre i formati 4:5, 4:3 e 21:9, ciascuno in verticale o in orizzontale"
     },
     {
       "label": "Durata",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Scene su una timeline",
-      "text": "Le scene vengono riprodotte una dopo l'altra. Trascina il bordo di una scena per impostarne la durata e i blocchi per riordinarli. Ogni elemento ha una barra temporale, così può apparire solo per parte della scena."
+      "text": "Le scene vengono riprodotte una dopo l'altra. Trascina il bordo di una scena per impostarne la durata e i blocchi per riordinarli. La barra temporale di ogni elemento stabilisce in quale parte della scena compare; per quanto breve, l’intervallo è lo stesso nell’anteprima e nel video esportato."
     },
     {
       "glyph": "sparkles",

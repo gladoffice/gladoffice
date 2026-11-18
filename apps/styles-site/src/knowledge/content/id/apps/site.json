@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Kontrol formulir",
-      "text": "Tambahkan input teks, email, dan angka, area teks, kotak centang, tombol radio, daftar pilihan, serta tombol. Semuanya diekspor sebagai elemen formulir HTML asli beserta label."
+      "text": "Tambahkan input teks, email, dan angka, area teks, kotak centang, tombol radio, daftar pilihan, serta tombol. Semuanya diekspor sebagai elemen formulir HTML asli beserta label. **Hasil perhitungan** menampilkan nilai yang dihitung dari input angka. Nilai itu langsung berubah saat pengunjung mengetik."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Apakah formulir mengirim data ke suatu tempat?",
-      "a": "Tidak. Kontrol formulir diekspor sebagai input asli yang dapat diisi pengunjung, tetapi GladOffice tidak menambahkan pengiriman, validasi, atau skrip formulir. Anda atau pengembang menghubungkannya nanti."
+      "a": "Tidak. Kontrol formulir diekspor sebagai kolom input yang dapat diisi pengunjung, tetapi GladOffice tidak menambahkan fungsi pengiriman atau validasi. Satu-satunya skrip yang dibuat GladOffice untuk kolom tersebut berfungsi memperbarui hasil perhitungan. Anda atau pengembang menghubungkannya nanti."
     },
     {
       "q": "Bisakah saya mendesain layar aplikasi ponsel?",
