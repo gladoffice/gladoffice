@@ -85,6 +85,7 @@ export type TypedKey =
   | 'xlsx-data'
   | 'content-pages'
   | 'object'
+  | 'records'
 
 export type TypedSchemas = Record<TypedKey, JsonSchema>
 
@@ -136,6 +137,8 @@ export async function computeTypedSchemas(): Promise<TypedSchemas> {
     'xlsx-data': xlsxDataSchema(),
     'content-pages': WRITE_CONTENT_INPUT.properties.pages as unknown as JsonSchema,
     object: { type: 'object' },
+    // merge's data: one record (an object) or several (mail merge)
+    records: { anyOf: [{ type: 'object' }, { type: 'array', items: { type: 'object' } }] },
   }
 }
 
