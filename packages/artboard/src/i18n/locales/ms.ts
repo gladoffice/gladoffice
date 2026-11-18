@@ -2821,4 +2821,5 @@ export default {
   'SVG vector asset library': 'Pustaka aset vektor SVG',
   'Sound effects library': 'Pustaka kesan bunyi',
   'Choose from image library': 'Pilih daripada pustaka imej',
+  Texture: 'Texture',
 } satisfies Record<MessageKey, string>

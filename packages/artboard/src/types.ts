@@ -12,6 +12,8 @@ import type { ElementComposite } from './animation/clip-shape'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings } from './types-motion'
 export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
+import type { Grainy } from './textures/grain'
+export type { Grain } from './textures/grain'
 import type { AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 import type { AudioClip, Captions } from './types-video'
@@ -362,10 +364,8 @@ export interface ElementAnimation {
   params?: Record<string, number | string | boolean>
   /** a named easing (EASING_IDS), steps(n) or cubic-bezier(…), not the effect's own */
   easing?: EasingId
-  /**
-   * the id of an element on the same page whose effect this one follows in time: it
-   * starts with it, or when a route-draw's head reaches this element (docs/spec/motion.md, 9.7)
-   */
+  /** the id of an element on the same page whose effect this one follows in time: it starts
+   * with it, or when a route-draw's head reaches this element (docs/spec/motion.md, 9.7) */
   sync?: string
   /** a text effect's segments: lines, words or graphemes (docs/spec/motion.md, 1.9) */
   split?: 'line' | 'word' | 'grapheme'
@@ -1025,7 +1025,7 @@ export type ImageRecolor =
   | { kind: 'biLevel'; threshold: number }
   | { kind: 'clrChange'; from: string; to: string; useA: boolean }
 
-export interface ImageElement extends ElementBase, Effects, AssetProvenance {
+export interface ImageElement extends ElementBase, Effects, AssetProvenance, Grainy {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
@@ -1546,7 +1546,7 @@ export type CanvasElement =
 
 export type ElementType = CanvasElement['type']
 
-export interface Page {
+export interface Page extends Grainy {
   id: string
   background: Fill
   elements: CanvasElement[]

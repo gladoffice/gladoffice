@@ -47,6 +47,7 @@ import { drawnGeometry, drawnSvg } from '../utils/drawn'
 import { embedPlaceholderSvg } from '../embed/embed'
 import { createText } from '../utils/factory'
 import { imageFilterCss } from '../utils/image-filters'
+import { grainSvg } from '../textures/grain'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /**
@@ -361,6 +362,8 @@ function imageSvg(el: ImageElement, defs: Defs): string {
     // an animated SVG picture is its un-animated drawing (a still file, the same everywhere)
     body = `<g${flip(el)}><image href="${escapeMarkup(artworkStill(el.src))}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${filterCss(el)}/></g>`
   } else body = `<rect width="${n(el.width)}" height="${n(el.height)}" fill="#eef0f4"/>`
+  if (el.src && el.grain)
+    body += grainSvg(el.grain, defs.id(), { x: 0, y: 0, w: el.width, h: el.height })
   let border = ''
   if (el.borderWidth && el.borderColor && outline) {
     // along the shape, inside it: a stroke twice the border's width, clipped
@@ -836,7 +839,8 @@ export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOpt
     `<rect width="${n(w)}" height="${n(h)}" fill="${paint(defs, page.background, { w, h })}"/>` +
     backgroundImageSvg(defs, page.backgroundImage, w, h)
   const numbered = { ...opts, pageNumber: pageIndex + 1 }
-  const body = page.elements.map((el) => elementSvg(el, defs, numbered)).join('\n')
+  const grain = page.grain ? `\n${grainSvg(page.grain, defs.id(), { x: 0, y: 0, w, h })}` : ''
+  const body = page.elements.map((el) => elementSvg(el, defs, numbered)).join('\n') + grain
   const style = opts.fonts?.length
     ? `<style>\n${embeddedFontCss(opts.fonts, fontDataUrl)}\n</style>\n`
     : ''

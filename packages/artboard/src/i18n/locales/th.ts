@@ -2744,4 +2744,5 @@ export default {
   'SVG vector asset library': 'คลังแอสเซ็ตเวกเตอร์ SVG',
   'Sound effects library': 'คลังเอฟเฟกต์เสียง',
   'Choose from image library': 'เลือกจากคลังรูปภาพ',
+  Texture: 'Texture',
 } satisfies Record<MessageKey, string>

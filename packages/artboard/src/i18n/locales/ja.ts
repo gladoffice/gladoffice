@@ -2780,4 +2780,5 @@ export default {
   'SVG vector asset library': 'SVGベクター素材ライブラリ',
   'Sound effects library': '効果音ライブラリ',
   'Choose from image library': '画像ライブラリから選択',
+  Texture: 'Texture',
 } satisfies Record<MessageKey, string>

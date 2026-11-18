@@ -2719,4 +2719,5 @@ export default {
   'SVG vector asset library': 'ספריית משאבי SVG וקטוריים',
   'Sound effects library': 'ספריית אפקטים קוליים',
   'Choose from image library': 'בחירה מספריית התמונות',
+  Texture: 'Texture',
 } satisfies Record<MessageKey, string>
