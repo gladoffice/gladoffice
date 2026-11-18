@@ -21,7 +21,9 @@ function projectOf(nodes: SceneNode[], overrides: Partial<Project> = {}): Projec
     height: 200,
     background: 'rgba(0,0,0,0)',
     nodes: Object.fromEntries(nodes.map((node) => [node.id, node])),
-    rootIds: nodes.filter((node) => !nodes.some((n) => n.type === 'group' && n.children.includes(node.id))).map((n) => n.id),
+    rootIds: nodes
+      .filter((node) => !nodes.some((n) => n.type === 'group' && n.children.includes(node.id)))
+      .map((n) => n.id),
     ...overrides,
   }
 }
@@ -120,7 +122,11 @@ describe('exportPdf', () => {
   })
 
   it('opacity and colour alpha become graphics states', async () => {
-    const inner = createRect({ id: 'in', opacity: 0.5, fill: { kind: 'solid', color: 'rgba(0,128,0,0.5)' } })
+    const inner = createRect({
+      id: 'in',
+      opacity: 0.5,
+      fill: { kind: 'solid', color: 'rgba(0,128,0,0.5)' },
+    })
     const group = createGroup({ id: 'g', opacity: 0.5, children: ['in'] })
     const content = streams((await exportPdf(projectOf([group, inner]))).bytes)
     // 0.5 × 0.5 down the tree, then the colour's own 0.5

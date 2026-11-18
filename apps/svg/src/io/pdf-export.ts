@@ -133,7 +133,11 @@ async function drawNode(
     return
   }
   // clip paths, masks and filters stay in the SVG only
-  if (Object.entries(node.attrs ?? {}).some(([name, value]) => name !== 'fill' && name !== 'stroke' && value.includes('url(')))
+  if (
+    Object.entries(node.attrs ?? {}).some(
+      ([name, value]) => name !== 'fill' && name !== 'stroke' && value.includes('url('),
+    )
+  )
     w.notes.add('keptMarkup')
   const local = matrixForTransform(node.transform)
   const world = multiplyMatrices(parent, local)
@@ -278,7 +282,12 @@ async function drawText(w: Writer, node: TextNode, opacity: number): Promise<voi
   const { lib } = w
   if (!node.text.trim()) return
   w.notes.add('textFont')
-  w.textFamilies.add(node.fontFamily.split(',')[0]!.trim().replace(/^["']|["']$/g, ''))
+  w.textFamilies.add(
+    node.fontFamily
+      .split(',')[0]!
+      .trim()
+      .replace(/^["']|["']$/g, ''),
+  )
   const bold = node.fontWeight >= 600
   const key = bold ? lib.StandardFonts.HelveticaBold : lib.StandardFonts.Helvetica
   let font = w.fonts.get(key)
@@ -287,9 +296,16 @@ async function drawText(w: Writer, node: TextNode, opacity: number): Promise<voi
     w.fonts.set(key, font)
   }
   // characters WinAnsi cannot write are left out
-  const text = [...node.text].filter((char) => font.getCharacterSet().includes(char.codePointAt(0)!)).join('')
+  const text = [...node.text]
+    .filter((char) => font.getCharacterSet().includes(char.codePointAt(0)!))
+    .join('')
   if (!text) return
-  const paint = node.fill.kind === 'solid' ? node.fill : node.fill.kind === 'none' ? null : { kind: 'solid' as const, color: node.fill.stops[0]?.color ?? '#000000' }
+  const paint =
+    node.fill.kind === 'solid'
+      ? node.fill
+      : node.fill.kind === 'none'
+        ? null
+        : { kind: 'solid' as const, color: node.fill.stops[0]?.color ?? '#000000' }
   if (!paint) return
   const color = rgbaOf(paint.color) ?? { r: 0, g: 0, b: 0, a: 1 }
   const width = font.widthOfTextAtSize(text, node.fontSize)
@@ -326,7 +342,10 @@ async function drawImage(
     if (match)
       try {
         const bytes = fromBase64(match[2]!.replace(/\s+/g, ''))
-        image = match[1]!.toLowerCase() === 'png' ? await w.pdf.embedPng(bytes) : await w.pdf.embedJpg(bytes)
+        image =
+          match[1]!.toLowerCase() === 'png'
+            ? await w.pdf.embedPng(bytes)
+            : await w.pdf.embedJpg(bytes)
       } catch {
         image = null
       }

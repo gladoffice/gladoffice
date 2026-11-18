@@ -32,13 +32,7 @@
   /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
   type MediaFormat = 'mp4' | 'webm' | 'gif' | 'frames'
   type ExportFormat =
-    | 'animated-svg'
-    | 'static-svg'
-    | 'png'
-    | 'pdf'
-    | 'lottie'
-    | 'dotlottie'
-    | MediaFormat
+    'animated-svg' | 'static-svg' | 'png' | 'pdf' | 'lottie' | 'dotlottie' | MediaFormat
   type BackgroundMode = 'project' | 'transparent' | 'custom'
 
   const FORMAT_DETAILS: Record<
@@ -433,7 +427,8 @@
         <h2 id="export-dialog-title" class="gladoffice-dialog-title">{t('export.title')}</h2>
         <p>{t('export.description')}</p>
       </div>
-      <button data-close
+      <button
+        data-close
         class="gladoffice-dialog-close"
         type="button"
         aria-label={t('export.close')}
