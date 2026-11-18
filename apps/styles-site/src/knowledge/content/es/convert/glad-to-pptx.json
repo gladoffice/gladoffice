@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "Cada campo numérico se convierte en un cuadro de texto con su valor predeterminado, y cada resultado calculado, en otro cuadro de texto con el resultado que corresponde a esos valores predeterminados."
+    },
+    {
       "text": "Los grosores de fuente distintos de normal y negrita pasan a uno de esos dos, y las fuentes no se incrustan."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "Un diseño que no sea una presentación también se exporta como PowerPoint, con una diapositiva por página. Una presentación tiene un solo tamaño de diapositiva, así que todas adoptan el de la primera página y las páginas de otra altura se ajustan a él."
+        },
+        {
+          "text": "Las diapositivas conservan el tamaño del diseño en pulgadas: un diseño A4 se convierte en una diapositiva A4, y el texto de 16 px pasa a 12 pt. Al volver a abrirlo, el archivo es una presentación del mismo tamaño en pulgadas, pero con el ancho y el alto en píxeles multiplicados por 1,5: una página A4 de 794 × 1123 pasa a medir 1191 × 1685."
         },
         {
           "text": "Los sitios web y las pantallas de aplicaciones no se exportan como PowerPoint."

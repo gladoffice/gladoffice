@@ -114,6 +114,14 @@
     {
       "q": "Apakah ekspor video memiliki suara?",
       "a": "Belum. Ekspor video hanya menulis gambar; pemberitahuan menjelaskannya jika presentasi memiliki klip."
+    },
+    {
+      "q": "Bisakah audiens mengetik angka pada slide?",
+      "a": "Ya. Di grup **Interaktif** pada panel Elemen, Anda dapat menambahkan **Input angka** dan **Hasil perhitungan**. Rumusnya menggunakan nama kolom input, misalnya `price * qty`. Setelah Anda memilih Presentasikan, setiap angka yang dimasukkan langsung memperbarui semua hasil, termasuk pada slide berikutnya dan di Tampilan Penyaji. Gambar, PDF, dan PowerPoint menampilkan hasil berdasarkan nilai bawaan. Dalam ekspor HTML, hasil tetap berubah saat angka yang dimasukkan berubah."
+    },
+    {
+      "q": "Bagaimana cara keluar dari layar penuh tanpa mengakhiri peragaan slide?",
+      "a": "Di Chrome dan Edge, tekan dan tahan Escape untuk keluar dari layar penuh dan melanjutkan peragaan di jendela. Menekan Escape sebentar akan mengakhiri peragaan, kecuali jika Anda sedang mengetik di kolom angka. Dalam hal itu, Anda hanya keluar dari kolom tersebut. Di Firefox dan Safari, Escape selalu menutup layar penuh. Peragaan juga berakhir kecuali jika fokus berada pada kolom angka."
     }
   ],
   "related": [

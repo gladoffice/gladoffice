@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "O campo numérico vira uma caixa de texto com o valor padrão. O resultado calculado também vira uma caixa de texto, com o resultado obtido a partir dos valores padrão dos campos."
+    },
+    {
       "text": "Pesos de fonte diferentes de normal e negrito viram um dos dois, e as fontes não são incorporadas."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "Um design que não é uma apresentação também exporta como PowerPoint, um slide por página. Uma apresentação tem um único tamanho de slide, então todos os slides adotam o tamanho da primeira página, e páginas de outra altura são ajustadas a ele."
+        },
+        {
+          "text": "Os slides mantêm as dimensões do design em polegadas: um design A4 vira um slide A4, e um texto de 16 px passa a ter 12 pt. Quando você reabre o arquivo, a apresentação mantém as dimensões em polegadas, mas a largura e a altura em pixels são multiplicadas por 1,5. Assim, uma página A4 de 794 × 1123 volta com 1191 × 1685 pixels."
         },
         {
           "text": "Sites e telas de apps não exportam como PowerPoint."

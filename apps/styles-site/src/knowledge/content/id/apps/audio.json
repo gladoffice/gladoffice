@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Bentuk gelombang dengan zoom",
-      "text": "Setiap trek menampilkan bentuk gelombangnya di bawah penggaris waktu. Perbesar, perkecil, gulir, dan putar, jeda, atau ulangi pilihan melalui bilah kontrol pemutaran."
+      "text": "Setiap trek menampilkan bentuk gelombangnya di bawah penggaris waktu; trek yang masih kosong menunjukkan cara menambahkan suara. Perbesar, perkecil, gulir, dan putar, jeda, atau ulangi pilihan melalui bilah kontrol pemutaran."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Trek dan ducking",
       "text": "Tambahkan trek, impor audio ke trek, serta atur volume, bisukan, dan solo tiap trek. Ducking menurunkan volume trek lain saat trek suara manusia berbunyi, dengan pengaturan besaran, waktu masuk, dan waktu pulih."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efek suara bawaan",
+      "text": "Tombol **Efek suara** di sebelah Impor audio menampilkan 22 suara bawaan beserta durasinya. Putar salah satu suara untuk mendengarkannya, atau pilih untuk menyisipkannya sebagai klip di posisi kursor. Penyisipan ini dapat diurungkan dalam satu langkah. Selanjutnya, klip itu dapat diedit seperti klip audio lainnya."
     },
     {
       "glyph": "combine",

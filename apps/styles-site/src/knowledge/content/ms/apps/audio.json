@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Bentuk gelombang dengan zum",
-      "text": "Setiap trek memaparkan bentuk gelombangnya di bawah pembaris masa. Zum masuk dan keluar, tatal, dan main, jeda atau gelungkan pilihan dari bar kawalan main balik."
+      "text": "Setiap trek memaparkan bentuk gelombangnya di bawah pembaris masa; trek yang kosong menunjukkan cara menambah bunyi. Zum masuk dan keluar, tatal, dan main, jeda atau gelungkan pilihan dari bar kawalan main balik."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Trek dan perendahan automatik",
       "text": "Tambah trek, import audio ke dalam trek dan tetapkan kelantangan, redam dan solo setiap trek. Perendahan automatik merendahkan trek lain apabila trek suara berbunyi, dengan jumlah, masa serangan dan pelepasan."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Kesan bunyi terbina dalam",
+      "text": "Butang **Kesan bunyi** di sebelah Import audio menyenaraikan 22 bunyi terbina dalam berserta tempoh setiap bunyi. Anda boleh memainkan bunyi untuk mendengarnya atau memilihnya untuk menyisipkan klip pada kedudukan kursor; anda boleh membatalkan penyisipan itu dalam satu langkah. Selepas itu, anda boleh menyunting klip itu seperti audio lain."
     },
     {
       "glyph": "combine",

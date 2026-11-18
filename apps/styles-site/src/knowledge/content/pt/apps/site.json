@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Controles de formulário",
-      "text": "Adicione campos de texto, e-mail e número, áreas de texto, caixas de seleção, botões de opção, listas de seleção e botões. Eles são exportados como elementos reais de formulário HTML com rótulos."
+      "text": "Adicione campos de texto, e-mail e número, áreas de texto, caixas de seleção, botões de opção, listas de seleção e botões. Eles são exportados como elementos reais de formulário HTML com rótulos. O **Resultado calculado** mostra o resultado de uma fórmula que usa os campos numéricos e se atualiza à medida que o visitante digita."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Os formulários enviam dados para algum lugar?",
-      "a": "Não. Os controles são exportados como campos reais que o visitante pode preencher, mas o GladOffice não adiciona envio, validação ou script de formulário. Você ou um desenvolvedor faz essa conexão depois."
+      "a": "Não. Os controles são exportados como campos reais que o visitante pode preencher, mas o GladOffice não envia nem valida os dados. O único script gerado para esses campos serve para atualizar os resultados calculados. Você ou um desenvolvedor faz essa conexão depois."
     },
     {
       "q": "Posso criar telas de apps móveis?",

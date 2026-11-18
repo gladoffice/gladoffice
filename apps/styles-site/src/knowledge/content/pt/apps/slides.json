@@ -114,6 +114,14 @@
     {
       "q": "A exportação de vídeo tem som?",
       "a": "Ainda não. Ela grava apenas a imagem, e o aviso informa isso quando a apresentação contém clipes."
+    },
+    {
+      "q": "O público pode digitar números em um slide?",
+      "a": "Sim. No painel Elementos, o grupo **Interativo** permite adicionar um **Campo numérico** e um **Resultado calculado**. A fórmula usa os nomes dos campos, como em `price * qty`. No modo Apresentar, digitar um número atualiza todos os resultados na hora, inclusive nos slides seguintes e no modo de exibição do apresentador. Imagens, PDF e PowerPoint mostram os resultados dos valores padrão; na exportação para HTML, os resultados continuam a mudar conforme os valores digitados."
+    },
+    {
+      "q": "Como sair da tela cheia sem encerrar a apresentação?",
+      "a": "No Chrome e no Edge, mantenha a tecla Esc pressionada: a apresentação sai da tela cheia e continua na janela. Um toque rápido em Esc encerra a apresentação ou, se você estiver digitando em um campo numérico, apenas tira o foco desse campo. No Firefox e no Safari, Esc sempre desativa a tela cheia e também encerra a apresentação, a menos que um campo numérico esteja com o foco."
     }
   ],
   "related": [

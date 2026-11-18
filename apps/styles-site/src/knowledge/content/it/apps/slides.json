@@ -114,6 +114,14 @@
     {
       "q": "L'esportazione video ha audio?",
       "a": "Non ancora. L'esportazione video scrive solo l'immagine e l'avviso lo segnala quando la presentazione contiene clip."
+    },
+    {
+      "q": "Il pubblico può inserire numeri in una diapositiva?",
+      "a": "Sì. Dal gruppo **Interattivo** del pannello Elementi puoi aggiungere un **Campo numerico** e un **Risultato calcolato** con una formula che usa i nomi dei campi, ad esempio `price * qty`. In modalità Presenta, quando inserisci un numero in un campo, tutti i risultati si aggiornano subito, anche nelle diapositive successive e nella Visualizzazione relatore. Nelle immagini, nei PDF e in PowerPoint compaiono i risultati dei valori predefiniti; nell’esportazione HTML continuano ad aggiornarsi quando i valori cambiano."
+    },
+    {
+      "q": "Come esco dalla modalità a schermo intero senza interrompere la presentazione?",
+      "a": "In Chrome ed Edge, tieni premuto Esc: esci dalla modalità a schermo intero e la presentazione continua nella finestra. Se premi Esc brevemente, la presentazione termina; se stai digitando in un campo numerico, esci soltanto dal campo. In Firefox e Safari, Esc chiude sempre la modalità a schermo intero. Termina anche la presentazione, tranne quando il cursore si trova in un campo numerico."
     }
   ],
   "related": [

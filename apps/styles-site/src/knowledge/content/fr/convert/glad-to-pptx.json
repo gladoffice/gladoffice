@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "Un champ numérique devient une zone de texte qui affiche sa valeur par défaut, et un résultat calculé devient une zone de texte qui affiche le résultat obtenu avec les valeurs par défaut."
+    },
+    {
       "text": "Les graisses autres que normal et gras deviennent l’une de ces deux valeurs, et les polices ne sont pas intégrées."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "Une autre création peut aussi être exportée en PowerPoint, avec une diapositive par page. Une présentation n’ayant qu’une taille de diapositive, toutes prennent celle de la première page ; les pages de hauteur différente y sont ajustées."
+        },
+        {
+          "text": "Les diapositives conservent les dimensions en pouces du design : un design A4 devient une diapositive A4 et un texte de 16 px passe à 12 pt. À la réouverture, la présentation conserve ces dimensions en pouces, mais chaque dimension en pixels est multipliée par 1,5 : une page A4 de 794 × 1123 passe ainsi à 1191 × 1685."
         },
         {
           "text": "Les sites et écrans d’application ne s’exportent pas en PowerPoint."

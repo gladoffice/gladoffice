@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "Zamiast pola liczbowego pojawia się pole tekstowe z wartością domyślną. Wynik obliczeń również staje się polem tekstowym: pokazuje wynik dla domyślnych wartości pól liczbowych."
+    },
+    {
       "text": "Grubości czcionki inne niż zwykła i pogrubiona stają się jedną z tych dwóch; czcionki nie są osadzane."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "Projekt inny niż prezentacja też eksportuje PowerPoint, po slajdzie na stronę. Prezentacja ma jeden rozmiar slajdu, więc każdy przyjmuje rozmiar pierwszej strony, a strony innej wysokości są do niego dopasowywane."
+        },
+        {
+          "text": "Slajdy zachowują wymiary projektu w calach: projekt A4 staje się slajdem A4, a tekst o rozmiarze 16 px ma po konwersji 12 pt. Po ponownym otwarciu plik jest prezentacją o tych samych wymiarach w calach, ale zarówno szerokość, jak i wysokość w pikselach są 1,5 razy większe niż przed konwersją. Dlatego strona A4 o wymiarach 794 × 1123 ma po otwarciu 1191 × 1685 pikseli."
         },
         {
           "text": "Witryny i ekrany aplikacji nie eksportują PowerPoint."

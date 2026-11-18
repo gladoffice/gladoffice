@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "Input angka menjadi kotak teks yang menampilkan nilai bawaannya, dan hasil perhitungan menjadi kotak teks yang menampilkan hasil berdasarkan nilai bawaan tersebut."
+    },
+    {
       "text": "Ketebalan font selain reguler dan tebal menjadi salah satu dari keduanya, dan font tidak ditanam."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "Desain yang bukan presentasi juga bisa diekspor sebagai PowerPoint, satu slide per halaman. Presentasi memiliki satu ukuran slide, sehingga setiap slide memakai ukuran halaman pertama dan halaman dengan tinggi berbeda disesuaikan dengannya."
+        },
+        {
+          "text": "Ukuran slide dalam inci tetap sama dengan ukuran desain: desain A4 menjadi slide A4, dan teks 16 px menjadi 12 pt. Saat dibuka kembali, berkas tersebut menjadi presentasi dengan ukuran yang sama dalam inci, tetapi lebar dan tingginya dalam piksel masing-masing menjadi 1,5 kali ukuran semula. Halaman A4 yang semula berukuran 794 × 1123 piksel menjadi 1191 × 1685 piksel."
         },
         {
           "text": "Situs dan layar aplikasi tidak diekspor sebagai PowerPoint."

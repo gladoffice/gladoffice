@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Wellenform mit Zoom",
-      "text": "Jede Spur zeigt ihre Wellenform unter einem Zeitlineal. Vergrößern, verkleinern und scrollen Sie. Über die Transportleiste können Sie die Auswahl abspielen, pausieren oder in einer Schleife wiedergeben."
+      "text": "Jede Spur zeigt ihre Wellenform unter einem Zeitlineal. Ist die Spur leer, zeigt sie an, wie Sie Ton hinzufügen. Vergrößern, verkleinern und scrollen Sie. Über die Transportleiste können Sie die Auswahl abspielen, pausieren oder in einer Schleife wiedergeben."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Spuren und Ducking",
       "text": "Fügen Sie Spuren hinzu, importieren Sie Audio in eine Spur und stellen Sie Lautstärke, Stumm und Solo je Spur ein. Ducking senkt die anderen Spuren ab, während eine Sprachspur klingt, mit Einstellungen für Stärke, Attack und Release."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Integrierte Soundeffekte",
+      "text": "Die Schaltfläche **Soundeffekte** neben Audio importieren listet 22 integrierte Klänge mit ihrer Dauer auf. Spielen Sie einen Klang zur Probe ab oder wählen Sie ihn aus, um ihn als Clip an der Cursorposition einzufügen. Das Einfügen lässt sich in einem Schritt rückgängig machen. Danach lässt sich der Clip wie jeder andere Audioclip bearbeiten."
     },
     {
       "glyph": "combine",

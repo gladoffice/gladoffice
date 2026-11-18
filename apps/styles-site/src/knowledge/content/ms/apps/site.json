@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Kawalan borang",
-      "text": "Tambah input teks, e-mel dan nombor, kawasan teks, kotak semak, butang radio, senarai pilihan dan butang. Ia dieksport sebagai unsur borang HTML sebenar dengan label."
+      "text": "Tambah input teks, e-mel dan nombor, kawasan teks, kotak semak, butang radio, senarai pilihan dan butang. Ia dieksport sebagai unsur borang HTML sebenar dengan label. **Hasil pengiraan** memaparkan nilai formula yang menggunakan medan nombor dan dikemas kini semasa pelawat menaip."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Adakah borang menghantar data ke mana-mana?",
-      "a": "Tidak. Kawalan borang dieksport sebagai input sebenar yang boleh diisi pelawat, tetapi GladOffice tidak menambah penghantaran, pengesahan atau skrip borang. Anda atau pembangun menyambungkannya kemudian."
+      "a": "Tidak. Kawalan borang dieksport sebagai medan yang boleh diisi oleh pelawat, tetapi GladOffice tidak menambah fungsi untuk menghantar atau mengesahkan data. GladOffice menjana satu skrip sahaja untuk medan tersebut, iaitu skrip yang mengemas kini hasil pengiraan. Anda atau pembangun menyambungkannya kemudian."
     },
     {
       "q": "Bolehkah saya mereka skrin aplikasi mudah alih?",
