@@ -206,7 +206,8 @@ fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be 
   `design_apply`, `text_apply`, `music_apply`, `model3d_apply`, `svg_apply`, and
   `create_pptx` with ops) refuses an
   unknown op and a misspelt field with the op's index, a reason and a did-you-mean or
-  usage hint on the failure itself, and writes nothing.
+  usage hint on the failure itself, and writes nothing (modes, `ops_file` and the
+  failure shape: Op batches below).
 - **Render outputs**: `render` (PDF; `.pptx` and `.glad` when a local browser is found) and
   `music_render` (WAV, MP3, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
   image count, pixel size, and audio length from the WAV and FLAC headers.
@@ -214,6 +215,62 @@ fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be 
 Acceptance (`packages/cli/tests/mcp-coverage.test.ts`):
 `every registered tool is called through the server by a test`,
 `every live tool, static or mirrored, is called through the server by a test`.
+
+## Op batches (every `*_apply`)
+
+One contract for every op batch, CLI `<domain> apply` and MCP `<domain>_apply` alike
+(docs, sheet, slides, design, text, music, audio, svg, image, model3d, and every apply
+added later). The shared code is `packages/cli/src/batch.ts`.
+
+- **Ops from a file.** The CLI takes `--ops <file|->`. Every MCP `*_apply` takes the ops
+  inline (`ops`, a JSON array) or as a path (`ops_file`, the same path rules as `file`:
+  absolute or relative to the server's working directory, inside
+  `GLADOFFICE_ALLOWED_ROOTS`; over HTTP also an uploaded file's URL). Giving both is
+  refused (`invalid_argument`) before anything runs; giving neither is `missing_argument`.
+- **Modes.** `atomic` (the default), `best_effort` and `stop_on_error`. CLI:
+  `--mode <atomic|best_effort|stop_on_error>` or the short flags `--best-effort` /
+  `--stop-on-error` (two different modes at once are refused); MCP: `mode`.
+  - atomic: a rejected op writes nothing; the error lists every rejected op (below).
+  - best_effort: every op that can apply does, the file is written, the answer is
+    `status: "partial"` with the rejected ops.
+  - stop_on_error: the ops before the first rejection apply and are written; the rest are
+    reported as skipped.
+  - Any mode where no op applied is an error, and nothing is written.
+- **One shape.** Every rejected op is an entry of `detail.failures`:
+  `{ index, op, error, reason, usage?, valid_range?, available?, supported?, did_you_mean? }`
+  (`index` is the op's place in the batch as sent, `error` the message). `detail.batch`
+  is `{ total, applied, failed, skipped }`. A partial answer also carries
+  `detail.retry: { indexes, note }`: the ops that were not applied (failed, and for
+  stop_on_error the skipped ones too), so the agent fixes and resends only those. Ids and
+  block indexes the applied ops changed must be read again before the resend.
+- **All errors at once.** An atomic batch and a `--dry-run` / `dry_run` validate every
+  op and report all rejections in one answer, not just the first. The ops run in order
+  against the simulated state: a rejected op is left out and the run goes on with the
+  rest (the same pass best_effort makes), so ids created earlier in the batch exist for
+  later ops. An op that depends on a rejected one (it targets an id the rejected op
+  would have created, or an index it would have shifted) is reported with its own reason
+  (usually `target_not_found` or `out_of_range`); fixing the first op fixes it. Checks
+  that judge the whole batch (a design left invalid, a mix of sheet ops that cannot share
+  a batch) stay one batch-level error. An atomic batch still writes nothing.
+- **Suggestions.** A rejection's `suggestion` names the real ways on: fix op N (and the
+  others in `detail.failures`) and resend the batch, or resend with mode `best_effort`
+  (`--best-effort`) so the valid ops apply and only the rejected ones come back. It never
+  says "resend the whole batch".
+- **Wiring a new apply.** The command lists `...BATCH_OPTIONS` among its options and runs
+  its ops through `runOpBatch(ops, mode, attempt)` (one call); the MCP tool gets
+  `ops_file` and `mode` from `resolveTool` for any tool with verb `apply`, with no line of
+  its own.
+
+Acceptance (`packages/cli/tests/batch-domains.test.ts`, one parameterized suite over every
+apply domain, CLI and MCP; the modes' details per domain in `batch-modes.test.ts`):
+
+- `<domain> apply reads the ops from a file on the CLI and from ops_file over MCP`
+- `<domain> apply best effort applies the ops around a bad one and lists it for retry`
+- `<domain> apply dry run reports both bad ops at once`
+- `<domain> apply atomic reports both bad ops and writes nothing`
+- `every MCP apply tool takes ops_file and mode`
+- `ops and ops_file together are refused before anything runs`
+- `a rejection suggests best effort instead of resending the whole batch`
 
 ## Lifecycle
 
