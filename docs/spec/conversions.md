@@ -82,7 +82,9 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
   ties. GB18030 reads the bytes of Shift-JIS and EUC-KR text as ideographs too, so the
   score counts kana and the most frequent hangul syllables above an ideograph: Japanese
   and Korean text is told from GBK by its bytes, whatever the UI language (2026-11-12,
-  found by the conversion matrix). Sheets' CSV import calls the same function; the duplicate is deleted
+  found by the conversion matrix). Bopomofo scores below zero: it is how Big5 reads GBK's full-width
+  punctuation, so GBK prose with “” —— …… is not taken for Big5 (2026-11-18, found by the
+  text corpus). Sheets' CSV import calls the same function; the duplicate is deleted
   (`apps/sheets/src/shared/csv-charset.ts` and the scorer in
   `packages/xlsx-gateway/src/gateway/csv-import.ts`, an engine file already marked
   `Modified by GladOffice.`; when the gateway cannot import the platform package without

@@ -87,6 +87,16 @@ describe('text files', () => {
     }
   })
 
+  it('GBK text with curly quotes, dashes and ellipses is not read as Big5', () => {
+    // GBK's full-width punctuation (，：) reads as Big5 bopomofo, and its “” —— ……
+    // as ideographs there: dialogue in Chinese prose went to Big5 even with a zh hint
+    const text = '他说：“今天天气很好，我们去公园吧。”她回答：“好啊——不过要早点回来……”\n'
+    const encoded = encodeText(text, 'gb18030', false)!
+    expect(detectLegacyEncoding(encoded)).toBe('gb18030')
+    expect(decodeText(encoded)?.text).toBe(text)
+    expect(decodeText(encoded, LEGACY_ENCODING_BY_LANG.zh)?.text).toBe(text)
+  })
+
   it('the preferred encoding breaks a tie between legacy encodings', () => {
     // these bytes decode to plausible CJK in both GBK and Shift-JIS
     const text = '都市,人口\n東京,37\n'
