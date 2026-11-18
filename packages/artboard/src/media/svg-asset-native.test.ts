@@ -50,6 +50,15 @@ describe('native insert', () => {
     ])
   })
 
+  it('the asset group records the library id from the metadata', () => {
+    const { group } = assetElements(WALKER, { width: 500 })
+    expect(group.assetId).toBe('people-walker-jacket-flat-cut')
+    // the pack is the host's to know (svgAssets.ts), never the file's
+    expect(group.assetPack).toBeUndefined()
+    // the parts carry no provenance of their own
+    expect((group.children as GroupElement[]).some((c) => c.assetId)).toBe(false)
+  })
+
   it('a name given replaces the asset’s own', () => {
     expect(assetElements(WALKER, { width: 100 }, 'Spaziergänger').group.name).toBe('Spaziergänger')
   })

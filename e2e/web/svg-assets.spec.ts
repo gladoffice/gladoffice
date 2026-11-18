@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
+import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { recolourSwatch } from '../../packages/ui/src/swatches'
 import { dropFile, editor, fallbackFileApis, featureSvg, featureSvgOff, repoRoot } from './helpers'
@@ -256,6 +257,46 @@ test.describe('the SVG library in the SVG assets source', () => {
     for (const bone of ['root', 'hips', 'head'])
       await expect(svg.locator(`[data-bone-row="${bone}"]`)).toBeAttached()
     await expect(svg.getByRole('button', { name: 'Motion' })).toBeVisible()
+  })
+})
+
+/** the pack a library bundle is pinned to in packs.json (svg-asset-library.md, 13 Provenance) */
+const packOf = (bundle: string) =>
+  (
+    JSON.parse(readFileSync(join(repoRoot, 'packs.json'), 'utf8')) as {
+      files: Record<string, [string, number, string]>
+    }
+  ).files[`apps/svg/library/bundles/${bundle}.json`]?.[2]?.replace(/\.tar$/, '')
+
+test.describe('provenance of an inserted library asset', () => {
+  test.skip(!featureSvg, featureSvgOff)
+  test.skip(!library.length, 'no SVG library in apps/svg/library (run bun run assets:fetch)')
+
+  test('a natively inserted library asset records its id and pack', async ({ page }, testInfo) => {
+    const asset = library[0]!
+    const pack = packOf(`${asset.category}--${asset.style}`)
+    expect(pack).toMatch(/^svg-library-/)
+    await page.goto('/')
+    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    const frame = await editor(page, 'design')
+    await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+    await frame.locator('[data-svg-assets-toggle]').click()
+    const picker = frame.locator('[data-svg-assets]')
+    await expect(picker.locator('[data-svg-asset]').first()).toBeVisible()
+    await picker.locator('[data-svg-assets-style] select').selectOption(asset.style)
+    await picker.locator('[data-svg-assets-search]').fill(asset.name)
+    await picker.locator(`[data-svg-asset="${asset.id}"]`).click()
+    await expect(frame.locator('[data-asset-swatches] [data-asset-swatch]').first()).toBeVisible()
+    // the document as Ctrl+S writes it: the asset group carries both fields
+    const next = page.waitForEvent('download')
+    await frame.locator('.artboard-root').press('Control+s')
+    const download = await next
+    const path = testInfo.outputPath(download.suggestedFilename())
+    await download.saveAs(path)
+    const doc = parseGladOfficeFile(await readFile(path, 'utf8'))
+    const groups = doc.pages[0]!.elements.filter((el) => el.type === 'group')
+    expect(groups).toHaveLength(1)
+    expect(groups[0]).toMatchObject({ assetId: asset.id, assetPack: pack })
   })
 })
 

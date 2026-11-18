@@ -7,6 +7,7 @@ import { beforeEach, expect, it } from 'vitest'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { createDocument, createImage } from '../utils/factory'
 import type { GroupElement, ImageElement } from '../types'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { svgArtworkOf } from './artwork'
 import { placeSvgAsset } from './svgAssets'
 
@@ -105,4 +106,58 @@ it('a dropped asset file goes in natively where it is dropped; another SVG does 
   const plain = new File([markup], 'ball.svg', { type: 'image/svg+xml' })
   expect(await placeAssetFile(plain, { placeholderId: null })).toBe(false)
   expect(editor.doc.pages[0]!.elements).toHaveLength(1)
+})
+
+// provenance (docs/spec/svg-asset-library.md, 13)
+it('a library asset chosen from the source records its id and pack', async () => {
+  const pack = 'svg-library-20261117s-06'
+  const id = await placeSvgAsset({ ...walker, pack }, walkerFetch)
+  const group = findElement(editor.doc.pages[0]!, id) as GroupElement
+  expect(group).toMatchObject({ assetId: 'people-walker-jacket-flat-cut', assetPack: pack })
+})
+
+it('a dropped asset file records its id and no pack', async () => {
+  const { placeAssetFile } = await import('../components/canvas/placeholders')
+  const file = new File([WALKER], 'walker.svg', { type: 'image/svg+xml' })
+  expect(await placeAssetFile(file, { placeholderId: null, at: { x: 300, y: 200 } })).toBe(true)
+  const group = editor.doc.pages[0]!.elements[0] as GroupElement
+  expect(group.assetId).toBe('people-walker-jacket-flat-cut')
+  expect(group).not.toHaveProperty('assetPack')
+})
+
+it('a sample records its id and no pack', async () => {
+  const id = await placeSvgAsset(asset, fetcher)
+  const picture = findElement(editor.doc.pages[0]!, id) as ImageElement
+  expect(picture.assetId).toBe('svg-bouncing-ball')
+  expect(picture).not.toHaveProperty('assetPack')
+  // into a placeholder too, in the same step
+  const frame = createImage({ src: '', width: 300, height: 300 })
+  editor.addElements([frame])
+  editor.select([frame.id])
+  const steps = editor.past.length
+  await placeSvgAsset(asset, fetcher)
+  expect((findElement(editor.doc.pages[0]!, frame.id) as ImageElement).assetId).toBe(
+    'svg-bouncing-ball',
+  )
+  expect(editor.past.length).toBe(steps + 1)
+})
+
+it('provenance survives save and reopen, copy and paste', async () => {
+  const pack = 'svg-library-20261117s-06'
+  const id = await placeSvgAsset({ ...walker, pack }, walkerFetch)
+  const reopened = parseGladOfficeFile(serializeDoc(editor.doc))
+  const saved = findElement(reopened.pages[0]!, id) as GroupElement
+  expect(saved).toMatchObject({ assetId: 'people-walker-jacket-flat-cut', assetPack: pack })
+  editor.select([id])
+  editor.copySelection()
+  expect(editor.paste()).toBe(true)
+  const copy = editor.doc.pages[0]!.elements.at(-1) as GroupElement
+  expect(copy.id).not.toBe(id)
+  expect(copy).toMatchObject({ assetId: 'people-walker-jacket-flat-cut', assetPack: pack })
+})
+
+it('a new picture source drops the provenance', async () => {
+  const id = await placeSvgAsset(asset, fetcher)
+  editor.setImageSource([id], 'data:image/png;base64,AA', 1)
+  expect((findElement(editor.doc.pages[0]!, id) as ImageElement).assetId).toBeUndefined()
 })
