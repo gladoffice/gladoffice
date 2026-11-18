@@ -2282,6 +2282,9 @@ export default {
   'Soft plasma': 'Plasma morbido',
   Intensity: 'Intensità',
   'Still frame at': 'Fotogramma fisso a',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'Piatto girevole',
   'Turns to and fro in 3D with a glint of light.':
     'Ruota avanti e indietro in 3D con un lampo di luce.',

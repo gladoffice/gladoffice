@@ -2253,6 +2253,9 @@ export default {
   'Soft plasma': 'Měkká plazma',
   Intensity: 'Intenzita',
   'Still frame at': 'Statický snímek v',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'Otáčivý podstavec',
   'Turns to and fro in 3D with a glint of light.': 'Otáčí se ve 3D sem a tam s odleskem světla.',
   Tilt: 'Náklon',

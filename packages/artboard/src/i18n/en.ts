@@ -2287,6 +2287,9 @@ export const en = {
   'Soft plasma': 'Soft plasma',
   Intensity: 'Intensity',
   'Still frame at': 'Still frame at',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'Turntable',
   'Turns to and fro in 3D with a glint of light.': 'Turns to and fro in 3D with a glint of light.',
   Tilt: 'Tilt',

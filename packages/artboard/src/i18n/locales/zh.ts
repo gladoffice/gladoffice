@@ -2171,6 +2171,9 @@ export default {
   'Soft plasma': '柔和等离子',
   Intensity: '强度',
   'Still frame at': '定格于',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: '转盘',
   'Turns to and fro in 3D with a glint of light.': '在3D中来回转动，并闪过一道光泽。',
   Tilt: '倾斜',

@@ -2248,6 +2248,9 @@ export default {
   'Soft plasma': 'कोमल प्लाज़्मा',
   Intensity: 'तीव्रता',
   'Still frame at': 'यहाँ स्थिर फ़्रेम',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'टर्नटेबल',
   'Turns to and fro in 3D with a glint of light.': '3D में रोशनी की झलक के साथ आगे-पीछे घूमता है।',
   Tilt: 'झुकाव',

@@ -1,12 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import {
-    GROUP_LABEL,
-    GROUP_ORDER,
-    searchRows,
-    type CatalogueRow,
-  } from '../../../animation/catalogue'
+  import { GROUP_LABEL, GROUP_ORDER, type CatalogueRow } from '../../../animation/catalogue'
+  import { searchRows } from '../../../animation/catalogue-search'
   import { t } from '../../../i18n'
   import type { Page, TransitionEffect } from '../../../types'
   import MotionPreview from './MotionPreview.svelte'

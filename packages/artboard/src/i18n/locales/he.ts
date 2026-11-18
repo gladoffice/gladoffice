@@ -2194,6 +2194,9 @@ export default {
   'Soft plasma': 'פלזמה רכה',
   Intensity: 'עוצמה',
   'Still frame at': 'פריים סטטי ב-',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'פלטפורמה מסתובבת',
   'Turns to and fro in 3D with a glint of light.': 'מסתובב בתלת־ממד הלוך ושוב עם הבזק אור.',
   Tilt: 'הטיה',

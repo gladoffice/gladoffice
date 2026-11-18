@@ -2272,6 +2272,9 @@ export default {
   'Soft plasma': 'Zacht plasma',
   Intensity: 'Intensiteit',
   'Still frame at': 'Stilstaand beeld bij',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'Draaischijf',
   'Turns to and fro in 3D with a glint of light.': 'Draait in 3D heen en weer met een lichtglans.',
   Tilt: 'Kanteling',

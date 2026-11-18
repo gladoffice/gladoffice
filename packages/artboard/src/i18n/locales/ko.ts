@@ -2239,6 +2239,9 @@ export default {
   'Soft plasma': '부드러운 플라스마',
   Intensity: '강도',
   'Still frame at': '정지 프레임 위치',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: '턴테이블',
   'Turns to and fro in 3D with a glint of light.': '빛이 반짝이며 3D로 좌우로 회전합니다.',
   Tilt: '기울기',

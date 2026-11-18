@@ -2275,6 +2275,9 @@ export default {
   'Soft plasma': 'Miękka plazma',
   Intensity: 'Intensywność',
   'Still frame at': 'Nieruchoma klatka przy',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'Talerz obrotowy',
   'Turns to and fro in 3D with a glint of light.':
     'Obraca się w 3D tam i z powrotem z błyskiem światła.',

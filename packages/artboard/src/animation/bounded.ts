@@ -21,9 +21,10 @@ const bound = (s: Step): Step => {
   return {
     ...s,
     reps,
-    // the shader background's and the lens's clocks rest with it
+    // the shader background's, the lens's and a living picture's clocks rest with it
     ...(s.gl ? { gl: { ...s.gl, r: reps } } : {}),
     ...(s.lens ? { lens: { ...s.lens, n: reps } } : {}),
+    ...(s.lp ? { lp: { ...s.lp, r: reps } } : {}),
   }
 }
 
@@ -39,5 +40,7 @@ export function boundLoops(t: Timeline): Timeline {
  * needs the pause toggle (owner decision, 2026-11-02; a long single pass does not)
  */
 export function endlessMotion(t: Timeline): boolean {
-  return [...t.auto, ...t.clicks.flat(), ...(t.loops ?? [])].some((s) => s.kind === 'loop' && !s.reps)
+  return [...t.auto, ...t.clicks.flat(), ...(t.loops ?? [])].some(
+    (s) => s.kind === 'loop' && !s.reps,
+  )
 }

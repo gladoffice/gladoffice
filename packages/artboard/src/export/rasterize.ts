@@ -8,6 +8,8 @@ import PageRenderer from '../components/canvas/PageRenderer.svelte'
 import { STILL } from '../media/playing.svelte'
 import { fontedPage, stillPage } from '../media/artwork'
 import { hasChart, loadChartRenderer } from '../chart/render'
+import { livingStills } from '../animation/living-still'
+import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import { pictureFonts, type PictureFont } from '@gladoffice/fonts/picture'
 
 export { pictureFonts }
@@ -81,6 +83,8 @@ export async function mountRenderedPage(
 ): Promise<{ node: HTMLElement; dispose(): void }> {
   // a chart draws once its renderer is there: load it before the page renders
   if (hasChart(page.elements)) await loadChartRenderer()
+  // a living picture's still is drawn first, so the page shows it at once (living-photo.md)
+  if (FEATURE_LIVING) await livingStills(page)
   // an animated SVG picture shows its un-animated drawing, in every browser alike; an SVG
   // picture's text carries its fonts, which an image cannot see on the page
   const drawn = await fontedPage(stillPage(page))

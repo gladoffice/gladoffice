@@ -2260,6 +2260,9 @@ export default {
   'Soft plasma': 'Мягкая плазма',
   Intensity: 'Интенсивность',
   'Still frame at': 'Статичный кадр на',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'Поворотный стол',
   'Turns to and fro in 3D with a glint of light.':
     'Поворачивается в 3D туда и обратно с бликом света.',
