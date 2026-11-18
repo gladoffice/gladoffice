@@ -127,7 +127,26 @@ export const LETTERS: Record<string, string> = {
 }
 
 /** all-capital words read as words, not spelled (others of up to three letters are spelled) */
-export const READ_ACRONYMS = new Set(['nasa', 'nato', 'asap', 'sql', 'jpeg', 'unesco', 'unicef', 'covid', 'opec', 'fifa', 'laser', 'radar', 'gif', 'ram', 'rom', 'scuba', 'aids', 'ikea'])
+export const READ_ACRONYMS = new Set([
+  'nasa',
+  'nato',
+  'asap',
+  'sql',
+  'jpeg',
+  'unesco',
+  'unicef',
+  'covid',
+  'opec',
+  'fifa',
+  'laser',
+  'radar',
+  'gif',
+  'ram',
+  'rom',
+  'scuba',
+  'aids',
+  'ikea',
+])
 
 /** abbreviations written with a final full stop, and the words read for them */
 export const ABBREVIATIONS: Record<string, string> = {
@@ -235,28 +254,125 @@ export const CURRENCIES: Record<string, [string, string, string, string]> = {
 }
 
 /** determiners and possessives: after them a heteronym is read as the noun */
-const DETERMINERS = new Set(['the', 'a', 'an', 'this', 'that', 'these', 'those', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'no', 'any', 'some', 'every', 'each', 'of', 'world', 'new', 'live'])
+const DETERMINERS = new Set([
+  'the',
+  'a',
+  'an',
+  'this',
+  'that',
+  'these',
+  'those',
+  'my',
+  'your',
+  'his',
+  'her',
+  'its',
+  'our',
+  'their',
+  'no',
+  'any',
+  'some',
+  'every',
+  'each',
+  'of',
+  'world',
+  'new',
+  'live',
+])
 /** words after which a heteronym is read as the verb */
-const VERB_CUES = new Set(['to', 'will', 'would', 'can', 'could', 'should', 'must', 'may', 'might', 'shall', 'i', 'we', 'you', 'they', "don't", "didn't", "won't", "can't", 'not', 'please', 'and', 'let'])
+const VERB_CUES = new Set([
+  'to',
+  'will',
+  'would',
+  'can',
+  'could',
+  'should',
+  'must',
+  'may',
+  'might',
+  'shall',
+  'i',
+  'we',
+  'you',
+  'they',
+  "don't",
+  "didn't",
+  "won't",
+  "can't",
+  'not',
+  'please',
+  'and',
+  'let',
+])
 
 /**
  * Heteronyms: [noun or default form, verb or other form, when the other form applies]. The
  * context is the lowercase previous and next words.
  */
-export const HETERONYMS: Record<string, [string, string, (prev: string, next: string) => boolean]> = {
-  read: ['ɹˈid', 'ɹˈɛd', (prev) => ['have', 'has', 'had', 'was', 'were', 'been', 'be', 'is', 'are', "i've", "we've", "you've", 'being'].includes(prev)],
-  live: ['lˈɪv', 'lˈIv', (prev, next) => ['a', 'the', 'is', 'was', 'are', 'were', 'go', 'went', 'goes', 'going'].includes(prev) || ['concert', 'music', 'broadcast', 'show', 'stream', 'event', 'performance', 'audience', 'wire', 'action'].includes(next)],
-  lead: ['lˈid', 'lˈɛd', (prev) => ['of', 'the', 'with', 'and'].includes(prev)],
-  record: ['ɹˈɛkəɹd', 'ɹəkˈɔɹd', (prev) => VERB_CUES.has(prev)],
-  wind: ['wˈɪnd', 'wˈInd', (prev) => VERB_CUES.has(prev)],
-  tear: ['tˈɪɹ', 'tˈɛɹ', (prev) => VERB_CUES.has(prev)],
-  close: ['klˈOz', 'klˈOs', (prev, next) => next === 'to' || ['is', 'are', 'was', 'were', 'very', 'so', 'too', 'be', 'get', 'getting', 'a'].includes(prev)],
-  use: ['jˈuz', 'jˈus', (prev) => DETERMINERS.has(prev)],
-  present: ['pɹˈɛzᵊnt', 'pɹizˈɛnt', (prev) => VERB_CUES.has(prev)],
-  object: ['ˈɑbʤəkt', 'əbʤˈɛkt', (prev) => VERB_CUES.has(prev)],
-  produce: ['pɹədˈus', 'pɹˈOdˌus', (prev) => DETERMINERS.has(prev)],
-  desert: ['dˈɛzəɹt', 'dəzˈɜɹt', (prev) => VERB_CUES.has(prev)],
-  wound: ['wˈWnd', 'wˈund', (prev) => DETERMINERS.has(prev)],
-  dove: ['dˈʌv', 'dˈOv', (prev) => !DETERMINERS.has(prev)],
-  bass: ['bˈAs', 'bˈæs', (prev, next) => ['caught', 'catch', 'fish', 'large', 'sea'].includes(prev) || next === 'fishing'],
-}
+export const HETERONYMS: Record<string, [string, string, (prev: string, next: string) => boolean]> =
+  {
+    read: [
+      'ɹˈid',
+      'ɹˈɛd',
+      (prev) =>
+        [
+          'have',
+          'has',
+          'had',
+          'was',
+          'were',
+          'been',
+          'be',
+          'is',
+          'are',
+          "i've",
+          "we've",
+          "you've",
+          'being',
+        ].includes(prev),
+    ],
+    live: [
+      'lˈɪv',
+      'lˈIv',
+      (prev, next) =>
+        ['a', 'the', 'is', 'was', 'are', 'were', 'go', 'went', 'goes', 'going'].includes(prev) ||
+        [
+          'concert',
+          'music',
+          'broadcast',
+          'show',
+          'stream',
+          'event',
+          'performance',
+          'audience',
+          'wire',
+          'action',
+        ].includes(next),
+    ],
+    lead: ['lˈid', 'lˈɛd', (prev) => ['of', 'the', 'with', 'and'].includes(prev)],
+    record: ['ɹˈɛkəɹd', 'ɹəkˈɔɹd', (prev) => VERB_CUES.has(prev)],
+    wind: ['wˈɪnd', 'wˈInd', (prev) => VERB_CUES.has(prev)],
+    tear: ['tˈɪɹ', 'tˈɛɹ', (prev) => VERB_CUES.has(prev)],
+    close: [
+      'klˈOz',
+      'klˈOs',
+      (prev, next) =>
+        next === 'to' ||
+        ['is', 'are', 'was', 'were', 'very', 'so', 'too', 'be', 'get', 'getting', 'a'].includes(
+          prev,
+        ),
+    ],
+    use: ['jˈuz', 'jˈus', (prev) => DETERMINERS.has(prev)],
+    present: ['pɹˈɛzᵊnt', 'pɹizˈɛnt', (prev) => VERB_CUES.has(prev)],
+    object: ['ˈɑbʤəkt', 'əbʤˈɛkt', (prev) => VERB_CUES.has(prev)],
+    produce: ['pɹədˈus', 'pɹˈOdˌus', (prev) => DETERMINERS.has(prev)],
+    desert: ['dˈɛzəɹt', 'dəzˈɜɹt', (prev) => VERB_CUES.has(prev)],
+    wound: ['wˈWnd', 'wˈund', (prev) => DETERMINERS.has(prev)],
+    dove: ['dˈʌv', 'dˈOv', (prev) => !DETERMINERS.has(prev)],
+    bass: [
+      'bˈAs',
+      'bˈæs',
+      (prev, next) =>
+        ['caught', 'catch', 'fish', 'large', 'sea'].includes(prev) || next === 'fishing',
+    ],
+  }

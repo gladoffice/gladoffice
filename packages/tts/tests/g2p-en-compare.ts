@@ -8,7 +8,8 @@
 
 const MARKS = /([;:,.!?—…“”()])/g
 
-const phonemeWords = (ps: string): string[] => ps.replace(MARKS, ' $1 ').split(/\s+/).filter(Boolean)
+const phonemeWords = (ps: string): string[] =>
+  ps.replace(MARKS, ' $1 ').split(/\s+/).filter(Boolean)
 
 const isMark = (w: string): boolean => /^[;:,.!?—…“”()]$/.test(w)
 
@@ -20,7 +21,11 @@ function editDistance(a: string, b: string): number {
   for (let i = 1; i <= x.length; i++) {
     const next = [i]
     for (let j = 1; j <= y.length; j++) {
-      next[j] = Math.min((row[j] ?? 0) + 1, (next[j - 1] ?? 0) + 1, (row[j - 1] ?? 0) + (x[i - 1] === y[j - 1] ? 0 : 1))
+      next[j] = Math.min(
+        (row[j] ?? 0) + 1,
+        (next[j - 1] ?? 0) + 1,
+        (row[j - 1] ?? 0) + (x[i - 1] === y[j - 1] ? 0 : 1),
+      )
     }
     row = next
   }
@@ -28,7 +33,8 @@ function editDistance(a: string, b: string): number {
 }
 
 const unstressed = (w: string): string => w.replace(/[ˈˌ]/g, '')
-const tolerated = (expected: string, got: string): boolean => editDistance(unstressed(expected), unstressed(got)) <= 1
+const tolerated = (expected: string, got: string): boolean =>
+  editDistance(unstressed(expected), unstressed(got)) <= 1
 
 export interface WordResult {
   expected: string
@@ -45,7 +51,11 @@ export function compareWords(expected: string, got: string): WordResult[] {
   const at = (i: number, j: number): number => (i < 0 ? j + 1 : j < 0 ? i + 1 : (d[i]?.[j] ?? 0))
   for (let i = 0; i < a.length; i++)
     for (let j = 0; j < b.length; j++)
-      (d[i] as number[])[j] = Math.min(at(i - 1, j) + 1, at(i, j - 1) + 1, at(i - 1, j - 1) + cost(a[i] ?? '', b[j] ?? ''))
+      (d[i] as number[])[j] = Math.min(
+        at(i - 1, j) + 1,
+        at(i, j - 1) + 1,
+        at(i - 1, j - 1) + cost(a[i] ?? '', b[j] ?? ''),
+      )
   const out: WordResult[] = []
   let i = a.length - 1
   let j = b.length - 1
@@ -53,7 +63,12 @@ export function compareWords(expected: string, got: string): WordResult[] {
     const x = a[i] ?? ''
     if (j >= 0 && at(i, j) === at(i - 1, j - 1) + cost(x, b[j] ?? '')) {
       const y = b[j] ?? ''
-      if (!isMark(x)) out.push({ expected: x, got: y, verdict: x === y ? 'exact' : tolerated(x, y) ? 'tolerated' : 'outside' })
+      if (!isMark(x))
+        out.push({
+          expected: x,
+          got: y,
+          verdict: x === y ? 'exact' : tolerated(x, y) ? 'tolerated' : 'outside',
+        })
       i--
       j--
     } else if (j >= 0 && at(i, j) === at(i, j - 1) + 1) j--

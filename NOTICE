@@ -137,6 +137,22 @@ Both licences are in packages/cutout/assets. It runs with onnxruntime-web 1.31.1
 served unmodified from our own origin on first use. All three are listed with their full
 licences in licenses/THIRD-PARTY-NOTICES.txt.
 
+Offline speech model and data
+
+Offline text to speech (packages/tts) runs Kokoro-82M v1.1-zh by hexgrad
+(https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh, Apache License 2.0) in the browser and
+the CLI, from the ONNX export by onnx-community
+(https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX, Apache License 2.0), its
+weights quantised to 4 bits by GladOffice (ASSET-MODIFICATIONS.md). Its model card states
+that the Chinese speakers' data was licensed to its authors by LongMaoData
+(https://www.longmaosoft.com/). The pronunciation data is built from the CMU
+Pronouncing Dictionary (https://github.com/cmusphinx/cmudict, BSD-style licence,
+Copyright (c) Carnegie Mellon University), the jieba dictionary
+(https://github.com/fxsjy/jieba, MIT) and pypinyin's phrase and character readings
+(https://github.com/mozillazg/python-pinyin, MIT). It runs with onnxruntime-web 1.31.1, as
+Remove Background does. The files are downloaded from our own origin on first use; their
+licences are listed in licenses/THIRD-PARTY-NOTICES.txt.
+
 Optional LibreOffice converter
 
 The optional WebAssembly converter uses LibreOffice under the Mozilla Public

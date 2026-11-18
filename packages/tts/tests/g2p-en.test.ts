@@ -22,7 +22,8 @@ const RECORDED = { exact: 92, withinTolerance: 98.5 }
 
 const UNIT = 'we read unit symbols after a number as words; misaki spells them letter by letter'
 const ABBR = 'we expand the abbreviation; misaki spells it or reads it as written (espeak fallback)'
-const NAME = 'a name in neither CMUdict nor our rules; misaki has it in its own dictionary or reads it with espeak'
+const NAME =
+  'a name in neither CMUdict nor our rules; misaki has it in its own dictionary or reads it with espeak'
 
 /** expected (misaki) words outside the tolerance, each with why we differ */
 const KNOWN: Record<string, string> = {
@@ -71,7 +72,8 @@ describe.skipIf(!hasData)('English G2P golden set', () => {
   const outside = results.filter((r) => r.verdict === 'outside')
   if (process.env.G2P_EN_REPORT) {
     console.log(`exact ${exact} %, within tolerance ${within} %, words ${results.length}`)
-    for (const r of results.filter((x) => x.verdict !== 'exact')) console.log(`${r.expected}\t${r.got ?? '-'}\t${r.text}`)
+    for (const r of results.filter((x) => x.verdict !== 'exact'))
+      console.log(`${r.expected}\t${r.got ?? '-'}\t${r.text}`)
   }
 
   it('reads at least the recorded share of words exactly as misaki', () => {
@@ -81,7 +83,11 @@ describe.skipIf(!hasData)('English G2P golden set', () => {
     expect(within).toBeGreaterThanOrEqual(RECORDED.withinTolerance)
   })
   it('lists every word outside the tolerance with its reason', () => {
-    expect(outside.filter((r) => !(r.expected in KNOWN)).map((r) => `${r.expected} ≠ ${r.got ?? '-'} (${r.text})`)).toEqual([])
+    expect(
+      outside
+        .filter((r) => !(r.expected in KNOWN))
+        .map((r) => `${r.expected} ≠ ${r.got ?? '-'} (${r.text})`),
+    ).toEqual([])
   })
 })
 

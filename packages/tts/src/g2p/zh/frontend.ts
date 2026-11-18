@@ -14,12 +14,65 @@ export const UNK = '❓'
 
 /** misaki's ZH_MAP: initials, finals and the marks that pass through */
 const ZH_MAP: Record<string, string> = {
-  b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ', g: 'ㄍ', k: 'ㄎ', h: 'ㄏ',
-  j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ',
-  a: 'ㄚ', o: 'ㄛ', e: 'ㄜ', ie: 'ㄝ', ai: 'ㄞ', ei: 'ㄟ', ao: 'ㄠ', ou: 'ㄡ', an: 'ㄢ', en: 'ㄣ',
-  ang: 'ㄤ', eng: 'ㄥ', er: 'ㄦ', i: 'ㄧ', u: 'ㄨ', v: 'ㄩ', ii: 'ㄭ', iii: '十', ve: '月', ia: '压',
-  ian: '言', iang: '阳', iao: '要', in: '阴', ing: '应', iong: '用', iou: '又', ong: '中', ua: '穵',
-  uai: '外', uan: '万', uang: '王', uei: '为', uen: '文', ueng: '瓮', uo: '我', van: '元', vn: '云',
+  b: 'ㄅ',
+  p: 'ㄆ',
+  m: 'ㄇ',
+  f: 'ㄈ',
+  d: 'ㄉ',
+  t: 'ㄊ',
+  n: 'ㄋ',
+  l: 'ㄌ',
+  g: 'ㄍ',
+  k: 'ㄎ',
+  h: 'ㄏ',
+  j: 'ㄐ',
+  q: 'ㄑ',
+  x: 'ㄒ',
+  zh: 'ㄓ',
+  ch: 'ㄔ',
+  sh: 'ㄕ',
+  r: 'ㄖ',
+  z: 'ㄗ',
+  c: 'ㄘ',
+  s: 'ㄙ',
+  a: 'ㄚ',
+  o: 'ㄛ',
+  e: 'ㄜ',
+  ie: 'ㄝ',
+  ai: 'ㄞ',
+  ei: 'ㄟ',
+  ao: 'ㄠ',
+  ou: 'ㄡ',
+  an: 'ㄢ',
+  en: 'ㄣ',
+  ang: 'ㄤ',
+  eng: 'ㄥ',
+  er: 'ㄦ',
+  i: 'ㄧ',
+  u: 'ㄨ',
+  v: 'ㄩ',
+  ii: 'ㄭ',
+  iii: '十',
+  ve: '月',
+  ia: '压',
+  ian: '言',
+  iang: '阳',
+  iao: '要',
+  in: '阴',
+  ing: '应',
+  iong: '用',
+  iou: '又',
+  ong: '中',
+  ua: '穵',
+  uai: '外',
+  uan: '万',
+  uang: '王',
+  uei: '为',
+  uen: '文',
+  ueng: '瓮',
+  uo: '我',
+  van: '元',
+  vn: '云',
 }
 for (const p of ';:,.!?/—…"()“” 12345R') ZH_MAP[p] = p
 
@@ -29,15 +82,17 @@ const ER = '儿'
 
 /** misaki's must_erhua and not_erhua */
 const MUST_ERHUA = new Set(
-  ('妥妥儿 媳妇儿 寻老礼儿 小院儿 撒欢儿 老汉儿 胡同儿 范儿 '
-  ).trim().split(" "),
+  '妥妥儿 媳妇儿 寻老礼儿 小院儿 撒欢儿 老汉儿 胡同儿 范儿 '.trim().split(' '),
 )
 const NOT_ERHUA = new Set(
-  ('一儿 为儿 乞儿 体弱儿 侄儿 侄孙儿 俺儿 可儿 女儿 妻儿 婴儿 婴幼儿 ' +
+  (
+    '一儿 为儿 乞儿 体弱儿 侄儿 侄孙儿 俺儿 可儿 女儿 妻儿 婴儿 婴幼儿 ' +
     '孙儿 孤儿 少儿 幼儿 应采儿 患儿 我儿 护儿 拐儿 救儿 替儿 有儿 流浪儿 ' +
     '混血儿 狗儿 猪儿 猫儿 男儿 瞒儿 祖儿 红孩儿 美儿 聋儿 脑瘫儿 舫儿 ' +
     '花儿 虐儿 虫儿 蜜雪儿 连体儿 马儿 鸟儿 '
-  ).trim().split(" "),
+  )
+    .trim()
+    .split(' '),
 )
 
 interface ZhToken {
@@ -64,16 +119,28 @@ function initialsFinals(word: string, data: ZhData): { initials: string[]; final
   return { initials, finals }
 }
 
-function erhua(initials: string[], finals: string[], word: string, pos: string): [string[], string[]] {
+function erhua(
+  initials: string[],
+  finals: string[],
+  word: string,
+  pos: string,
+): [string[], string[]] {
   const last = finals.length - 1
   if (word[last] === ER && finals[last] === 'er1') finals[last] = 'er2'
-  if (!MUST_ERHUA.has(word) && (NOT_ERHUA.has(word) || ['a', 'j', 'nr'].includes(pos))) return [initials, finals]
+  if (!MUST_ERHUA.has(word) && (NOT_ERHUA.has(word) || ['a', 'j', 'nr'].includes(pos)))
+    return [initials, finals]
   if (finals.length !== word.length) return [initials, finals]
   const newInitials: string[] = []
   const newFinals: string[] = []
   finals.forEach((phn, i) => {
     const prev = newFinals.length - 1
-    if (i === last && word[i] === ER && ['er2', 'er5'].includes(phn) && !NOT_ERHUA.has(word.slice(-2)) && prev >= 0) {
+    if (
+      i === last &&
+      word[i] === ER &&
+      ['er2', 'er5'].includes(phn) &&
+      !NOT_ERHUA.has(word.slice(-2)) &&
+      prev >= 0
+    ) {
       const f = newFinals[prev] ?? ''
       newFinals[prev] = f.slice(0, -1) + 'R' + f.slice(-1)
     } else {
@@ -128,7 +195,14 @@ export function zhFrontend(text: string, data: ZhData): ZhToken[] {
     }
     if (last && !X_ENG.has(last.tag) && !last.whitespace) last.whitespace = '/'
     const { initials, finals } = initialsFinals(word, data)
-    const toned = modifiedTone(word, pos, finals, data, text.slice(start - 1, start), text.slice(at, at + 2))
+    const toned = modifiedTone(
+      word,
+      pos,
+      finals,
+      data,
+      text.slice(start - 1, start),
+      text.slice(at, at + 2),
+    )
     const [i2, f2] = erhua(initials, toned, word, pos)
     token.phonemes = symbols(i2, f2)
     tokens.push(token)

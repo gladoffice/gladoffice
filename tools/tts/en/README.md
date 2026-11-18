@@ -19,10 +19,10 @@ Spec: [docs/spec/tts.md](../../../docs/spec/tts.md), section 4. Runtime code:
 
 Source (BSD-2-Clause style licence, Carnegie Mellon University):
 
-| File | URL | SHA-256 |
-|---|---|---|
+| File           | URL                                                                                                         | SHA-256                                                            |
+| -------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `cmudict.dict` | `https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict` | `81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22` |
-| `LICENSE` | `https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/LICENSE` | `bd4ce8e44170a5f9f481310ca85c51de3c4f851a65e679b40e603b143bd3542a` |
+| `LICENSE`      | `https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/LICENSE`      | `bd4ce8e44170a5f9f481310ca85c51de3c4f851a65e679b40e603b143bd3542a` |
 
 Commit `74790861f652b15e4ac49015a90074ad62a27690` (2025-10-24). Sizes (2026-11-18): 126,037
 words, 95,499 kept; `lexicon.txt` 1,442 KiB, 613 KiB gzipped.

@@ -87,11 +87,24 @@ export function toMisaki(input: readonly string[]): string {
     const prev = phones[i - 1]
     const next = phones[i + 1]
     if (!isVowel(p)) {
-      if (p === 'T' && prev && next && i > 0 && (isVowel(prev) || prev === 'R') && isVowel(next) && stressOf(next) === 0) {
+      if (
+        p === 'T' &&
+        prev &&
+        next &&
+        i > 0 &&
+        (isVowel(prev) || prev === 'R') &&
+        isVowel(next) &&
+        stressOf(next) === 0
+      ) {
         // a t between a vowel (or r) and an unstressed vowel is flapped; before a syllabic
         // n it is a glottal stop, which misaki writes t and drops the schwa (kitten)
         const after = phones[i + 2]
-        if (isVowel(prev) && base(next) === 'AH' && after === 'N' && (i + 3 === n || !isVowel(phones[i + 3] ?? ''))) {
+        if (
+          isVowel(prev) &&
+          base(next) === 'AH' &&
+          after === 'N' &&
+          (i + 3 === n || !isVowel(phones[i + 3] ?? ''))
+        ) {
           out += 'tn'
           i += 2
           continue
@@ -110,8 +123,10 @@ export function toMisaki(input: readonly string[]): string {
     if (b === 'IY' && next === 'R') v = 'ɪ'
     if (stress === 0) {
       const last = i === n - 2
-      if ((b === 'AH' || b === 'IH') && last && next === 'D' && (prev === 'T' || prev === 'D')) v = 'ᵻ'
-      else if ((b === 'AH' || b === 'IH') && last && next === 'Z' && prev && SIBILANT.has(prev)) v = 'ᵻ'
+      if ((b === 'AH' || b === 'IH') && last && next === 'D' && (prev === 'T' || prev === 'D'))
+        v = 'ᵻ'
+      else if ((b === 'AH' || b === 'IH') && last && next === 'Z' && prev && SIBILANT.has(prev))
+        v = 'ᵻ'
       else if (
         b === 'AH' &&
         next &&

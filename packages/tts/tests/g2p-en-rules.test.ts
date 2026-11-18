@@ -46,10 +46,21 @@ describe('inflections and stress', () => {
     expect(addS(['K', 'AE1', 'T'])).toEqual(['K', 'AE1', 'T', 'S'])
     expect(addS(['B', 'AA1', 'K', 'S'])).toEqual(['B', 'AA1', 'K', 'S', 'IH0', 'Z'])
     expect(addEd(['W', 'EY1', 'T'])).toEqual(['W', 'EY1', 'T', 'IH0', 'D'])
-    expect(derive('stopped', (w) => (w === 'stop' ? ['S', 'T', 'AA1', 'P'] : undefined))).toEqual(['S', 'T', 'AA1', 'P', 'T'])
+    expect(derive('stopped', (w) => (w === 'stop' ? ['S', 'T', 'AA1', 'P'] : undefined))).toEqual([
+      'S',
+      'T',
+      'AA1',
+      'P',
+      'T',
+    ])
   })
   it('round-trips phone codes', () => {
-    expect(decodePhones(encodePhones(['DH', 'AH0', 'ZH', 'OY2']))).toEqual(['DH', 'AH0', 'ZH', 'OY2'])
+    expect(decodePhones(encodePhones(['DH', 'AH0', 'ZH', 'OY2']))).toEqual([
+      'DH',
+      'AH0',
+      'ZH',
+      'OY2',
+    ])
   })
   it('joins compound parts with one primary stress and spells acronyms', () => {
     expect(joinParts(['ɡlˈæd', 'ˈɔfəs'])).toBe('ɡlˌædˈɔfəs')
@@ -65,7 +76,9 @@ describe('inflections and stress', () => {
 const LEXICON = fileURLToPath(new URL('../files/en/lexicon.txt', import.meta.url))
 
 describe.skipIf(!existsSync(LEXICON))('enG2P (needs packages/tts/files/en/)', () => {
-  const data = existsSync(LEXICON) ? loadEnData({ 'lexicon.txt': readFileSync(LEXICON, 'utf8') }) : loadEnData({ 'lexicon.txt': '' })
+  const data = existsSync(LEXICON)
+    ? loadEnData({ 'lexicon.txt': readFileSync(LEXICON, 'utf8') })
+    : loadEnData({ 'lexicon.txt': '' })
   it('reads a single word and a short phrase, as the Chinese G2P hands them over', () => {
     expect(phonemeString(enG2P('GladOffice', data))).toBe('ɡlˌædˈɔfəs')
     expect(phonemeString(enG2P('PDF', data))).toBe('pˌidˌiˈɛf')
@@ -78,7 +91,9 @@ describe.skipIf(!existsSync(LEXICON))('enG2P (needs packages/tts/files/en/)', ()
     const money = words.find((w) => w.text === '$1.2')
     expect(money?.phonemes).toBe('wˈʌn pYnt tˈu')
     expect(words.find((w) => w.text === 'million')?.phonemes).toBe('mˈɪljᵊn dˈɑləɹz')
-    expect(phonemeString(words)).toBe('sˈAlz ɹˈOz tə wˈʌn pYnt tˈu mˈɪljᵊn dˈɑləɹz (fˈɔɹTi tˈu pYnt fˈIv pəɹsˈɛnt).')
+    expect(phonemeString(words)).toBe(
+      'sˈAlz ɹˈOz tə wˈʌn pYnt tˈu mˈɪljᵊn dˈɑləɹz (fˈɔɹTi tˈu pYnt fˈIv pəɹsˈɛnt).',
+    )
   })
   it('marks punctuation and reads it as misaki does', () => {
     const words = enG2P('Wait - what?', data)

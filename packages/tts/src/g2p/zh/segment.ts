@@ -40,14 +40,17 @@ function route(sentence: string, data: ZhData): string[] {
   for (let idx = n - 1; idx >= 0; idx--) {
     let top: { score: number; end: number } | undefined
     for (const x of dag[idx] ?? []) {
-      const score = Math.log(data.freq.get(sentence.slice(idx, x + 1)) || 1) - data.logTotal + (best[x + 1]?.score ?? 0)
+      const score =
+        Math.log(data.freq.get(sentence.slice(idx, x + 1)) || 1) -
+        data.logTotal +
+        (best[x + 1]?.score ?? 0)
       // Python's max over (score, x) tuples: ties go to the larger x
       if (!top || score > top.score || (score === top.score && x > top.end)) top = { score, end: x }
     }
     best[idx] = top ?? { score: 0, end: idx }
   }
   const words: string[] = []
-  for (let x = 0; x < n; ) {
+  for (let x = 0; x < n;) {
     const y = (best[x]?.end ?? x) + 1
     words.push(sentence.slice(x, y))
     x = y
@@ -115,9 +118,11 @@ export function cutForSearch(text: string, data: ZhData): string[] {
   const out: string[] = []
   for (const w of cut(text, data)) {
     if (w.length > 2)
-      for (let i = 0; i < w.length - 1; i++) if (data.freq.get(w.slice(i, i + 2))) out.push(w.slice(i, i + 2))
+      for (let i = 0; i < w.length - 1; i++)
+        if (data.freq.get(w.slice(i, i + 2))) out.push(w.slice(i, i + 2))
     if (w.length > 3)
-      for (let i = 0; i < w.length - 2; i++) if (data.freq.get(w.slice(i, i + 3))) out.push(w.slice(i, i + 3))
+      for (let i = 0; i < w.length - 2; i++)
+        if (data.freq.get(w.slice(i, i + 3))) out.push(w.slice(i, i + 3))
     out.push(w)
   }
   return out

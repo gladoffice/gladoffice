@@ -15,7 +15,24 @@ interface Mapped {
 }
 
 const DIGIT = '零一二三四五六七八九'
-const UNITS = ['', '十', '百', '千', '万', '十', '百', '千', '亿', '十', '百', '千', '万', '十', '百', '千']
+const UNITS = [
+  '',
+  '十',
+  '百',
+  '千',
+  '万',
+  '十',
+  '百',
+  '千',
+  '亿',
+  '十',
+  '百',
+  '千',
+  '万',
+  '十',
+  '百',
+  '千',
+]
 /** words after which 2 reads liang3 */
 const LIANG_BEFORE =
   /^(小时|分钟|公斤|千克|公里|千米|厘米|毫米|星期|个月|[个位只条张本次件种台辆家名双对份杯瓶块片天周岁倍斤吨米元万千亿口层句遍门所间部套首碗盘])/
@@ -25,9 +42,24 @@ const RANGE_BEFORE =
 
 /** misaki's map_punctuation */
 const PUNCT: Record<string, string> = {
-  '、': ', ', '，': ', ', '。': '. ', '．': '. ', '！': '! ', '：': ': ', '；': '; ', '？': '? ',
-  '«': ' “', '»': '” ', '《': ' “', '》': '” ', '「': ' “', '」': '” ', '【': ' “', '】': '” ',
-  '（': ' (', '）': ') ',
+  '、': ', ',
+  '，': ', ',
+  '。': '. ',
+  '．': '. ',
+  '！': '! ',
+  '：': ': ',
+  '；': '; ',
+  '？': '? ',
+  '«': ' “',
+  '»': '” ',
+  '《': ' “',
+  '》': '” ',
+  '「': ' “',
+  '」': '” ',
+  '【': ' “',
+  '】': '” ',
+  '（': ' (',
+  '）': ') ',
 }
 
 const digits = (s: string): string => [...s].map((d) => DIGIT[Number(d)] ?? d).join('')
@@ -48,7 +80,11 @@ export function cardinal(numeral: string): string {
       if (i > 0 && !out.endsWith('零')) out += '零'
     }
   }
-  out = out.replaceAll('零零', '零').replaceAll('零万', '万').replaceAll('零亿', '亿').replaceAll('亿万', '亿')
+  out = out
+    .replaceAll('零零', '零')
+    .replaceAll('零万', '万')
+    .replaceAll('零亿', '亿')
+    .replaceAll('亿万', '亿')
   out = out.replace(/^零+|零+$/g, '')
   out = out.replace(/([万亿])零([一二三四五六七八九][千])/g, '$1$2')
   if (out.startsWith('一十')) out = out.slice(1)
@@ -86,7 +122,9 @@ const RULES: Rule[] = [
     // ISO and slash dates: 2026-11-18
     re: /(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?![\d])/y,
     read: (m) =>
-      validDate(Number(m[2]), Number(m[3])) ? `${digits(m[1] ?? '')}年${cardinal(m[2] ?? '')}月${cardinal(m[3] ?? '')}日` : null,
+      validDate(Number(m[2]), Number(m[3]))
+        ? `${digits(m[1] ?? '')}年${cardinal(m[2] ?? '')}月${cardinal(m[3] ?? '')}日`
+        : null,
   },
   {
     // times: 14:05, 9:00:30
@@ -102,14 +140,21 @@ const RULES: Rule[] = [
     },
   },
   // phone-like groups: 010-12345678, 400-800-8888
-  { re: /(\d{3,4})-(\d{3,8})(?:-(\d{3,8}))?(?![\d])/y, read: (m) => phoneDigits(m.slice(1).join('')) },
+  {
+    re: /(\d{3,4})-(\d{3,8})(?:-(\d{3,8}))?(?![\d])/y,
+    read: (m) => phoneDigits(m.slice(1).join('')),
+  },
   {
     // ranges before a measure word: 3-5 ge4
     re: /(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)/y,
     read: (m, _prev, rest) => {
       if (!RANGE_BEFORE.test(rest)) return null
       const [a = '', b = ''] = [m[1], m[2]]
-      return decimal(...(a.split('.') as [string, string?])) + '到' + decimal(...(b.split('.') as [string, string?]))
+      return (
+        decimal(...(a.split('.') as [string, string?])) +
+        '到' +
+        decimal(...(b.split('.') as [string, string?]))
+      )
     },
   },
   {
@@ -134,8 +179,14 @@ const RULES: Rule[] = [
     },
   },
   // percentages and degrees Celsius
-  { re: /(-?)(\d[\d,]*)(?:\.(\d+))?[%％]/y, read: (m) => '百分之' + (m[1] ? '负' : '') + decimal(m[2] ?? '', m[3]) },
-  { re: /(-?)(\d+)(?:\.(\d+))?℃/y, read: (m) => (m[1] ? '负' : '') + decimal(m[2] ?? '', m[3]) + '摄氏度' },
+  {
+    re: /(-?)(\d[\d,]*)(?:\.(\d+))?[%％]/y,
+    read: (m) => '百分之' + (m[1] ? '负' : '') + decimal(m[2] ?? '', m[3]),
+  },
+  {
+    re: /(-?)(\d+)(?:\.(\d+))?℃/y,
+    read: (m) => (m[1] ? '负' : '') + decimal(m[2] ?? '', m[3]) + '摄氏度',
+  },
   // digit strings: a leading zero, or eleven digits and more (phone numbers)
   { re: /(0\d+|\d{11,})(?![\d.])/y, read: (m) => phoneDigits(m[1] ?? '') },
   // four-digit years
@@ -173,7 +224,11 @@ export function normalize(input: string): Mapped {
     const prev = src[i - 1] ?? ''
     // a number starts here, not inside another number; a minus sign not after a word
     const next = src[i + 1] ?? ''
-    if (START.test(ch) && !/[0-9.]/.test(prev) && (ch !== '-' || (/\d/.test(next) && !/[A-Za-z]/.test(prev)))) {
+    if (
+      START.test(ch) &&
+      !/[0-9.]/.test(prev) &&
+      (ch !== '-' || (/\d/.test(next) && !/[A-Za-z]/.test(prev)))
+    ) {
       let done = false
       for (const rule of RULES) {
         rule.re.lastIndex = i

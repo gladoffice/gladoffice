@@ -35,22 +35,22 @@ interface ZhFiles {
  * misaki, Apache-2.0), already in our syllable form.
  */
 const MISAKI_PHRASES: Record<string, string> = {
-  '开户行': 'k-ai1 h-u4 h-ang2',
-  '发卡行': 'f-a4 k-a3 h-ang2',
-  '放款行': 'f-ang4 k-uan3 h-ang2',
-  '茧行': 'j-ian3 h-ang2',
-  '行号': 'h-ang2 h-ao4',
-  '各地': 'g-e4 d-i4',
-  '借还款': 'j-ie4 h-uan2 k-uan3',
-  '时间为': 'sh-i2 j-ian1 -uei2',
-  '为准': '-uei2 zh-uen3',
-  '色差': 's-e4 ch-a1',
-  '嗲': 'd-ia3',
-  '呗': 'b-ei5',
-  '不': 'b-u4',
-  '咗': 'z-uo5',
-  '嘞': 'l-ei5',
-  '掺和': 'ch-an1 h-uo5',
+  开户行: 'k-ai1 h-u4 h-ang2',
+  发卡行: 'f-a4 k-a3 h-ang2',
+  放款行: 'f-ang4 k-uan3 h-ang2',
+  茧行: 'j-ian3 h-ang2',
+  行号: 'h-ang2 h-ao4',
+  各地: 'g-e4 d-i4',
+  借还款: 'j-ie4 h-uan2 k-uan3',
+  时间为: 'sh-i2 j-ian1 -uei2',
+  为准: '-uei2 zh-uen3',
+  色差: 's-e4 ch-a1',
+  嗲: 'd-ia3',
+  呗: 'b-ei5',
+  不: 'b-u4',
+  咗: 'z-uo5',
+  嘞: 'l-ei5',
+  掺和: 'ch-an1 h-uo5',
 }
 /**
  * Our own readings (Apache-2.0) for common words whose default reading is wrong, checked against
@@ -72,12 +72,15 @@ const OUR_WORDS: Record<string, string> = {
 const OUR_FREQ = 1000
 
 /** misaki puts the neutral reading of de first for this character */
-const MISAKI_CHARS: Record<string, string> = { '地': 'd-e5' }
+const MISAKI_CHARS: Record<string, string> = { 地: 'd-e5' }
 
 const text = (data: string | Uint8Array): string =>
   typeof data === 'string' ? data : new TextDecoder().decode(data)
 
-const lines = (data: string | Uint8Array): string[] => text(data).split('\n').filter((line) => line.trim())
+const lines = (data: string | Uint8Array): string[] =>
+  text(data)
+    .split('\n')
+    .filter((line) => line.trim())
 
 export function loadZhData(files: ZhFiles): ZhData {
   const freq = new Map<string, number>()
@@ -105,10 +108,12 @@ export function loadZhData(files: ZhFiles): ZhData {
     if (freq.get(word)) continue
     freq.set(word, OUR_FREQ)
     tags.set(word, 'v')
-    for (let i = 1; i < word.length; i++) if (!freq.has(word.slice(0, i))) freq.set(word.slice(0, i), 0)
+    for (let i = 1; i < word.length; i++)
+      if (!freq.has(word.slice(0, i))) freq.set(word.slice(0, i), 0)
   }
   const phrasePrefixes = new Set<string>()
-  for (const word of phrases.keys()) for (let i = 1; i <= word.length; i++) phrasePrefixes.add(word.slice(0, i))
+  for (const word of phrases.keys())
+    for (let i = 1; i <= word.length; i++) phrasePrefixes.add(word.slice(0, i))
   const chars = new Map<string, Syllable>()
   for (const line of lines(files.chars)) {
     const tab = line.indexOf('\t')

@@ -30,10 +30,11 @@ const MONTH = '月'
 const HAO = '号'
 const DAY = new Set('日号')
 const DIAN = '点'
-const PUNC = new Set('、：，；。？！“”‘’\':,;.?!')
+const PUNC = new Set("、：，；。？！“”‘’':,;.?!")
 /** misaki's must_neural_tone_words and must_not_neural_tone_words */
 const MUST_NEUTRAL = new Set(
-  ('一辈 丈人 丈夫 上司 上头 下巴 下水 不由 世故 东家 东西 两口 丧气 ' +
+  (
+    '一辈 丈人 丈夫 上司 上头 下巴 下水 不由 世故 东家 东西 两口 丧气 ' +
     '丫头 主意 买卖 事情 云彩 交情 亲家 亲戚 人家 什么 介绍 休息 伙计 ' +
     '似的 位置 体面 作坊 佩服 使唤 便宜 倒腾 兄弟 先生 关系 养活 冒失 ' +
     '冤家 冤枉 冷战 凉快 凑合 凤凰 出息 分析 利害 利索 利落 别人 别扭 ' +
@@ -66,21 +67,27 @@ const MUST_NEUTRAL = new Set(
     '邋遢 那个 那么 部分 里头 里脊 钥匙 铁匠 铃铛 铺盖 锄头 门道 闺女 ' +
     '阔气 队伍 难为 风筝 馄饨 馒头 首饰 马虎 骆驼 骨头 高粱 鸳鸯 麻利 ' +
     '麻烦 '
-  ).trim().split(" "),
+  )
+    .trim()
+    .split(' '),
 )
 const MUST_NOT_NEUTRAL = new Set(
-  ('人人 以下 佼佼 冉冉 分子 卵子 原子 吵吵 哈哈 女子 娃哈哈 学子 ' +
+  (
+    '人人 以下 佼佼 冉冉 分子 卵子 原子 吵吵 哈哈 女子 娃哈哈 学子 ' +
     '家家户户 局地 干嘛 幺幺 恳恳 想想 打打 攘攘 数数 整整 死死 熙熙 瓜子 ' +
     '电子 男子 留得 石子 算子 考考 耕地 花花草草 莘莘 莲子 落地 虎虎 袅袅 ' +
     '量子 青青 '
-  ).trim().split(" "),
+  )
+    .trim()
+    .split(' '),
 )
 
 const tone = (final: string, t: string): string => final.slice(0, -1) + t
 const toneOf = (final: string | undefined): string => (final ?? '').slice(-1)
 const allThree = (finals: readonly string[]): boolean => finals.every((f) => toneOf(f) === '3')
 const isReduplication = (word: string): boolean => word.length === 2 && word[0] === word[1]
-const inNeutral = (word: string): boolean => MUST_NEUTRAL.has(word) || MUST_NEUTRAL.has(word.slice(-2))
+const inNeutral = (word: string): boolean =>
+  MUST_NEUTRAL.has(word) || MUST_NEUTRAL.has(word.slice(-2))
 
 /** finals with yi fixed to n2 for the interjection en (pypinyin >= 0.44 gives none) */
 function wordFinals(word: string, data: ZhData): string[] {
@@ -95,7 +102,9 @@ function wordFinals(word: string, data: ZhData): string[] {
 function splitWord(word: string, data: ZhData): [string, string] {
   const parts = cutForSearch(word, data).sort((a, b) => a.length - b.length)
   const first = parts[0] ?? word
-  return word.indexOf(first) === 0 ? [first, word.slice(first.length)] : [word.slice(0, word.length - first.length), first]
+  return word.indexOf(first) === 0
+    ? [first, word.slice(first.length)]
+    : [word.slice(0, word.length - first.length), first]
 }
 
 function neutralSandhi(word: string, pos: string, input: string[], data: ZhData): string[] {
@@ -103,7 +112,8 @@ function neutralSandhi(word: string, pos: string, input: string[], data: ZhData)
   if (MUST_NOT_NEUTRAL.has(word)) return finals
   const last = finals.length - 1
   for (let j = 1; j < word.length; j++)
-    if (word[j] === word[j - 1] && 'nva'.includes(pos[0] ?? '-')) finals[j] = tone(finals[j] ?? '', '5')
+    if (word[j] === word[j - 1] && 'nva'.includes(pos[0] ?? '-'))
+      finals[j] = tone(finals[j] ?? '', '5')
   const ge = word.indexOf('个')
   const end = word.slice(-1)
   const before = ge >= 1 ? (word[ge - 1] ?? '') : ''
@@ -116,9 +126,16 @@ function neutralSandhi(word: string, pos: string, input: string[], data: ZhData)
     finals[last] = tone(finals[last] ?? '', '5')
   else if (word.length > 1 && '上下'.includes(end) && ['s', 'l', 'f'].includes(pos))
     finals[last] = tone(finals[last] ?? '', '5')
-  else if (word.length > 1 && '来去'.includes(end) && '上下进出回过起开'.includes(word.slice(-2, -1)))
+  else if (
+    word.length > 1 &&
+    '来去'.includes(end) &&
+    '上下进出回过起开'.includes(word.slice(-2, -1))
+  )
     finals[last] = tone(finals[last] ?? '', '5')
-  else if ((ge >= 1 && (NUMERIC.has(before) || '几有两半多各整每做是'.includes(before))) || word === '个')
+  else if (
+    (ge >= 1 && (NUMERIC.has(before) || '几有两半多各整每做是'.includes(before))) ||
+    word === '个'
+  )
     finals[ge] = tone(finals[ge] ?? '', '5')
   else if (inNeutral(word)) finals[last] = tone(finals[last] ?? '', '5')
 
@@ -126,7 +143,8 @@ function neutralSandhi(word: string, pos: string, input: string[], data: ZhData)
   const lists = [finals.slice(0, parts[0].length), finals.slice(parts[0].length)]
   parts.forEach((part, i) => {
     const list = lists[i] ?? []
-    if (inNeutral(part) && list.length) list[list.length - 1] = tone(list[list.length - 1] ?? '', '5')
+    if (inNeutral(part) && list.length)
+      list[list.length - 1] = tone(list[list.length - 1] ?? '', '5')
   })
   finals = lists.flat()
   return finals
@@ -145,14 +163,16 @@ function keepsYi1(word: string, i: number, before: string, after: string): boole
   const prev = i > 0 ? (word[i - 1] ?? '') : before
   const rest = word.slice(i + 1) + after
   const next = rest[0] ?? ''
-  if (prev === DI || NUMERALS.has(prev) || DIGITS.has(next) || next === MONTH || next === HAO) return true
+  if (prev === DI || NUMERALS.has(prev) || DIGITS.has(next) || next === MONTH || next === HAO)
+    return true
   if (prev === MONTH && DAY.has(next)) return true
   return next === DIAN && DIGITS.has(rest[1] ?? '')
 }
 
 function yiSandhi(word: string, finals: string[], before: string, after: string): string[] {
   if (word.includes(YI) && [...word].every((c) => c === YI || NUMERIC.has(c))) return finals
-  if (word.length === 3 && word[1] === YI && word[0] === word[2]) finals[1] = tone(finals[1] ?? '', '5')
+  if (word.length === 3 && word[1] === YI && word[0] === word[2])
+    finals[1] = tone(finals[1] ?? '', '5')
   else if (word.startsWith('第一')) finals[1] = tone(finals[1] ?? '', '1')
   else
     for (let i = 0; i + 1 < word.length; i++) {
@@ -180,7 +200,12 @@ function threeSandhi(word: string, input: string[], data: ZhData): string[] {
       lists.forEach((sub, i) => {
         const first = lists[0] ?? []
         if (allThree(sub) && sub.length === 2) sub[0] = tone(sub[0] ?? '', '2')
-        else if (i === 1 && !allThree(sub) && toneOf(sub[0]) === '3' && toneOf(first[first.length - 1]) === '3')
+        else if (
+          i === 1 &&
+          !allThree(sub) &&
+          toneOf(sub[0]) === '3' &&
+          toneOf(first[first.length - 1]) === '3'
+        )
           first[first.length - 1] = tone(first[first.length - 1] ?? '', '2')
       })
       return lists.flat()
@@ -194,7 +219,14 @@ function threeSandhi(word: string, input: string[], data: ZhData): string[] {
 }
 
 /** misaki's modified_tone; `before` and `after` are the text around the word (our yi rule) */
-export function modifiedTone(word: string, pos: string, finals: string[], data: ZhData, before: string, after: string): string[] {
+export function modifiedTone(
+  word: string,
+  pos: string,
+  finals: string[],
+  data: ZhData,
+  before: string,
+  after: string,
+): string[] {
   let out = buSandhi(word, finals)
   out = yiSandhi(word, out, before, after)
   out = neutralSandhi(word, pos, out, data)
@@ -221,7 +253,16 @@ function mergeYi(seg: Seg[]): Seg[] {
     const prev = seg[i - 1]
     const next = seg[i + 1]
     const last = first[first.length - 1]
-    if (i >= 1 && word === YI && prev && next && last && prev[0] === next[0] && prev[1] === 'v' && !X_ENG.has(next[1])) {
+    if (
+      i >= 1 &&
+      word === YI &&
+      prev &&
+      next &&
+      last &&
+      prev[0] === next[0] &&
+      prev[1] === 'v' &&
+      !X_ENG.has(next[1])
+    ) {
       last[0] = last[0] + YI + next[0]
       i++
     } else first.push([word, pos])
@@ -245,14 +286,24 @@ function mergeReduplication(seg: Seg[]): Seg[] {
   return out
 }
 
-function mergeThreeTones(seg: Seg[], data: ZhData, test: (a: string[], b: string[]) => boolean): Seg[] {
+function mergeThreeTones(
+  seg: Seg[],
+  data: ZhData,
+  test: (a: string[], b: string[]) => boolean,
+): Seg[] {
   const finals = seg.map(([word, pos]) => (X_ENG.has(pos) ? ['0'] : wordFinals(word, data)))
   const merged = seg.map(() => false)
   const out: Seg[] = []
   seg.forEach(([word, pos], i) => {
     const prev = seg[i - 1]
     const last = out[out.length - 1]
-    if (!X_ENG.has(pos) && prev && last && test(finals[i - 1] ?? [], finals[i] ?? []) && !merged[i - 1]) {
+    if (
+      !X_ENG.has(pos) &&
+      prev &&
+      last &&
+      test(finals[i - 1] ?? [], finals[i] ?? []) &&
+      !merged[i - 1]
+    ) {
       if (!isReduplication(prev[0]) && prev[0].length + word.length <= 3) {
         last[0] += word
         merged[i] = true
@@ -279,6 +330,10 @@ export function preMerge(input: Seg[], data: ZhData): Seg[] {
   seg = mergeYi(seg)
   seg = mergeReduplication(seg)
   seg = mergeThreeTones(seg, data, (a, b) => allThree(a) && allThree(b))
-  seg = mergeThreeTones(seg, data, (a, b) => toneOf(a[a.length - 1]) === '3' && toneOf(b[0]) === '3')
+  seg = mergeThreeTones(
+    seg,
+    data,
+    (a, b) => toneOf(a[a.length - 1]) === '3' && toneOf(b[0]) === '3',
+  )
   return mergeEr(seg)
 }

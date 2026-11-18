@@ -32,8 +32,10 @@ export function applyStress(ps: string, stress: number | undefined): string {
   if (stress < -1) return ps.replaceAll(PRIMARY, '').replaceAll(SECONDARY, '')
   if (stress === -1 || ((stress === 0 || stress === -0.5) && ps.includes(PRIMARY)))
     return ps.replaceAll(SECONDARY, '').replaceAll(PRIMARY, SECONDARY)
-  if ((stress === 0 || stress === 0.5 || stress === 1) && !marked) return hasVowel(ps) ? restress(SECONDARY, ps) : ps
-  if (stress >= 1 && !ps.includes(PRIMARY) && ps.includes(SECONDARY)) return ps.replaceAll(SECONDARY, PRIMARY)
+  if ((stress === 0 || stress === 0.5 || stress === 1) && !marked)
+    return hasVowel(ps) ? restress(SECONDARY, ps) : ps
+  if (stress >= 1 && !ps.includes(PRIMARY) && ps.includes(SECONDARY))
+    return ps.replaceAll(SECONDARY, PRIMARY)
   if (stress > 1 && !marked) return hasVowel(ps) ? restress(PRIMARY, ps) : ps
   return ps
 }
@@ -51,7 +53,10 @@ export function joinParts(parts: readonly string[], firstIsLetter = false): stri
   if (idx.length === 2 && firstIsLetter) {
     const j = idx[1]?.i ?? 0
     ps[j] = applyStress(ps[j] ?? '', -0.5)
-  } else if (idx.length >= 2 && idx.filter((x) => x.primary).length > Math.floor((idx.length + 1) / 2)) {
+  } else if (
+    idx.length >= 2 &&
+    idx.filter((x) => x.primary).length > Math.floor((idx.length + 1) / 2)
+  ) {
     const lower = [...idx]
       .sort((a, b) => Number(a.primary) - Number(b.primary) || a.w - b.w || a.i - b.i)
       .slice(0, Math.floor(idx.length / 2))

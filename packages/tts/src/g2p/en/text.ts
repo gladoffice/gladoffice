@@ -12,7 +12,15 @@ export type Piece =
   /** a written word, read with its context */
   | { kind: 'word'; text: string; start: number; end: number; word: string }
   /** words read for a number, symbol or abbreviation; `s` adds the plural ending */
-  | { kind: 'say'; text: string; start: number; end: number; words: string[]; s?: boolean; spell?: string }
+  | {
+      kind: 'say'
+      text: string
+      start: number
+      end: number
+      words: string[]
+      s?: boolean
+      spell?: string
+    }
   /** a punctuation mark, read as itself ('' when silent) */
   | { kind: 'punct'; text: string; start: number; end: number; mark: string }
 
@@ -93,8 +101,15 @@ export function pieces(text: string): Piece[] {
       const after = /^\s+([a-z]+)/.exec(text.slice(end()))?.[1]
       if (after && SCALE.has(after)) {
         currency = sign
-        out.push({ kind: 'say', text: raw, start, end: end(), words: numberWords(amount.replaceAll(',', '')).words })
-      } else out.push({ kind: 'say', text: raw, start, end: end(), words: moneyWords(sign, amount) })
+        out.push({
+          kind: 'say',
+          text: raw,
+          start,
+          end: end(),
+          words: numberWords(amount.replaceAll(',', '')).words,
+        })
+      } else
+        out.push({ kind: 'say', text: raw, start, end: end(), words: moneyWords(sign, amount) })
     } else if (g.num) {
       // a minus sign only at the start of a word; elsewhere the hyphen is a dash
       if (raw.startsWith('-') && start > 0 && !/\s/.test(text[start - 1] ?? '')) {
@@ -105,13 +120,28 @@ export function pieces(text: string): Piece[] {
         out.push({ kind: 'say', text: raw, start: s, end: s + raw.length, words, s: plural })
         continue
       }
-      const { words, s } = raw.startsWith('.') ? { words: decimal('0' + raw).split(' ').slice(1), s: false } : numberWords(raw)
+      const { words, s } = raw.startsWith('.')
+        ? {
+            words: decimal('0' + raw)
+              .split(' ')
+              .slice(1),
+            s: false,
+          }
+        : numberWords(raw)
       out.push({ kind: 'say', text: raw, start, end: end(), words, s })
     } else if (g.dotted) {
       const lower = raw.toLowerCase()
       const abbr = ABBREVIATIONS[lower]
       if (abbr) out.push({ kind: 'say', text: raw, start, end: end(), words: abbr.split(' ') })
-      else out.push({ kind: 'say', text: raw, start, end: end(), words: [], spell: lower.replaceAll('.', '') })
+      else
+        out.push({
+          kind: 'say',
+          text: raw,
+          start,
+          end: end(),
+          words: [],
+          spell: lower.replaceAll('.', ''),
+        })
     } else if (g.word) {
       let word = raw
       if (word.endsWith('.')) {
@@ -128,17 +158,34 @@ export function pieces(text: string): Piece[] {
       const lower = word.toLowerCase()
       const prev = out[out.length - 1]
       const unit = UNITS[lower]
-      if (unit && prev?.kind === 'say' && /\d$/.test(prev.text) && !prev.spell && (word === lower || word.length > 1)) {
+      if (
+        unit &&
+        prev?.kind === 'say' &&
+        /\d$/.test(prev.text) &&
+        !prev.spell &&
+        (word === lower || word.length > 1)
+      ) {
         const one = prev.words.length === 1 && prev.words[0] === 'one'
-        out.push({ kind: 'say', text: word, start, end: end(), words: (one ? unit[0] : unit[1]).split(' ') })
-      } else if ((lower === 'am' || lower === 'pm') && prev?.kind === 'say' && /\d$/.test(prev.text)) {
+        out.push({
+          kind: 'say',
+          text: word,
+          start,
+          end: end(),
+          words: (one ? unit[0] : unit[1]).split(' '),
+        })
+      } else if (
+        (lower === 'am' || lower === 'pm') &&
+        prev?.kind === 'say' &&
+        /\d$/.test(prev.text)
+      ) {
         out.push({ kind: 'say', text: word, start, end: end(), words: [], spell: lower })
       } else if (currency && SCALE.has(lower)) {
         const units = CURRENCIES[currency]?.[1] ?? ''
         currency = undefined
         out.push({ kind: 'say', text: word, start, end: end(), words: [lower, units] })
       } else out.push({ kind: 'word', text: word, start, end: end(), word })
-      if (raw !== m[0]) out.push({ kind: 'punct', text: '.', start: end(), end: end() + 1, mark: '.' })
+      if (raw !== m[0])
+        out.push({ kind: 'punct', text: '.', start: end(), end: end() + 1, mark: '.' })
     } else if (g.degree) {
       const unit = UNITS[raw.toLowerCase()]
       out.push({ kind: 'say', text: raw, start, end: end(), words: (unit?.[1] ?? '').split(' ') })

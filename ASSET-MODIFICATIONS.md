@@ -365,6 +365,31 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   unmodified into `cutout/<hash>/`, the WebGPU binary cut into two pieces under the
   host's file limit (docs/spec/architecture.md, Heavy files on use).
 
+## Offline speech files (packages/tts/files, the `tts` pack)
+
+- `model.onnx`: Kokoro-82M v1.1-zh (hexgrad, Apache-2.0), from the ONNX export
+  `onnx-community/Kokoro-82M-v1.1-zh-ONNX` at revision
+  `6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3` (`onnx/model.onnx`, 339,369,442 bytes, sha256
+  `94b973941b1852754f979be5d5e20be666d5c81d9bb886b88ae1dc85c9b895ca`); upstream
+  `hexgrad/Kokoro-82M-v1.1-zh` at revision `01e7505bd6a7a2ac4975463114c3a7650a9f7218`.
+  Modified by GladOffice: the weights quantised to int4, weight only (q4; owner decision,
+  2026-11-18), by `tools/tts/model/` (its README records the exact steps and checks). The
+  model card says the Chinese speakers' data was "freely and permissively granted" by
+  LongMaoData; that statement is all the licence information published for that data, and
+  the owner accepted it (2026-11-18).
+- `voices/<id>.bin`: the model's voice style vectors, unmodified (Apache-2.0); the list and
+  each file's SHA-256 are in `tools/tts/model/README.md`.
+- `LICENSE-kokoro.txt`: the Apache-2.0 text from hexgrad/kokoro, unmodified.
+- `zh/dict.txt`: the jieba dictionary (v0.42.1, MIT) trimmed to its 100,000 most useful lines;
+  `zh/phrases.txt` and `zh/chars.txt`: pypinyin's default phrase readings and the first
+  reading of each character (v0.55.0, MIT), rewritten in a compact form;
+  `zh/LICENSE-jieba.txt`, `zh/LICENSE-pypinyin.txt` unmodified. Built by
+  `tools/tts/zh/build.mjs` (sources and SHA-256 in its README).
+- `en/lexicon.txt`: the CMU Pronouncing Dictionary (BSD-style) with one pronunciation per word
+  and the regular inflections the runtime rebuilds left out; `en/LICENSE-cmudict.txt`
+  unmodified. Built by `tools/tts/en/build.mjs`.
+- The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
+
 ## Office test corpora
 
 `fixtures/docs` (32 .docx), `fixtures/sheets` (30 .xlsx) and `fixtures/slides` (12 .pptx)

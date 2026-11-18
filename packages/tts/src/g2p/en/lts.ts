@@ -157,7 +157,8 @@ function restress(phones: string[], w: string): string[] {
   const ending = PENULT.find((e) => w.endsWith(e))
   if (ending && vowels.length > 1) {
     // count the ending's vowels from the end
-    const endVowels = ending === 'tion' || ending === 'sion' ? 1 : ending.replace(/[^aeiouy]/g, '').length
+    const endVowels =
+      ending === 'tion' || ending === 'sion' ? 1 : ending.replace(/[^aeiouy]/g, '').length
     target = vowels[Math.max(0, vowels.length - 1 - endVowels)] ?? target
   }
   return phones.map((p, i) => {
@@ -165,6 +166,8 @@ function restress(phones: string[], w: string): string[] {
     const b = p.slice(0, -1)
     if (i === target) return b + '1'
     // unstressed short vowels reduce to a schwa
-    return (b === 'AE' || b === 'AH' || b === 'EH' || b === 'AA' ? 'AH' : b === 'ER' ? 'ER' : b) + '0'
+    return (
+      (b === 'AE' || b === 'AH' || b === 'EH' || b === 'AA' ? 'AH' : b === 'ER' ? 'ER' : b) + '0'
+    )
   })
 }

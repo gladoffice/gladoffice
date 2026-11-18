@@ -10,11 +10,11 @@ Spec: [docs/spec/tts.md](../../../docs/spec/tts.md), section 3. Code: `packages/
 `packages/tts/files/zh/` (git-ignored; the `tts` pack), with the two licence files
 (`LICENSE-jieba.txt`, `LICENSE-pypinyin.txt`). The output is deterministic.
 
-| Source | Version | File | SHA-256 | Licence |
-|---|---|---|---|---|
-| [jieba](https://github.com/fxsjy/jieba) | tag v0.42.1 (commit 1e20c89b66f56c9301b0feed211733ffaa1bd72a) | `jieba/dict.txt` | `7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8` | MIT (`LICENSE`, `18ba0984839f85853b29fadaf992f7dba8fd0ca0fbeae34de2b8735222dc7a37`) |
+| Source                                                 | Version                                                       | File                         | SHA-256                                                            | Licence                                                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [jieba](https://github.com/fxsjy/jieba)                | tag v0.42.1 (commit 1e20c89b66f56c9301b0feed211733ffaa1bd72a) | `jieba/dict.txt`             | `7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8` | MIT (`LICENSE`, `18ba0984839f85853b29fadaf992f7dba8fd0ca0fbeae34de2b8735222dc7a37`)     |
 | [pypinyin](https://github.com/mozillazg/python-pinyin) | tag v0.55.0 (commit f8a1794649e26b1bceec1dcf13ad01ab9a7df58a) | `pypinyin/phrases_dict.json` | `a45ff140a6b631ca9c82127b280a2f414e0aba6bb2824a0e9d1e77fff359c665` | MIT (`LICENSE.txt`, `1e6c90014b4912815c296ee64bb6f6280af47e6d4c5d80e86232dfc5defe764c`) |
-| pypinyin | tag v0.55.0 | `pypinyin/pinyin_dict.json` | `5f294c01e6c6c0a1c8e329c79335a3f8e0b27d06bf1de7a99244b765892d1e5b` | MIT (as above) |
+| pypinyin                                               | tag v0.55.0                                                   | `pypinyin/pinyin_dict.json`  | `5f294c01e6c6c0a1c8e329c79335a3f8e0b27d06bf1de7a99244b765892d1e5b` | MIT (as above)                                                                          |
 
 Where pypinyin's default data comes from (checked at the pinned submodule commits):
 
@@ -31,12 +31,12 @@ Where pypinyin's default data comes from (checked at the pinned submodule commit
 
 Output (2026-11-18):
 
-| File | Content | Raw bytes | gzip -9 |
-|---|---|---:|---:|
-| `dict.txt` | jieba format, 100,000 lines: every one-character word and the most frequent longer words | 1,395,473 | 600,670 |
-| `phrases.txt` | 47,111 phrase readings | 1,350,775 | 494,099 |
-| `chars.txt` | 20,924 first readings, U+4E00 to U+9FFF | 211,049 | 84,095 |
-| total | | 2,957,297 | 1,178,864 |
+| File          | Content                                                                                  | Raw bytes |   gzip -9 |
+| ------------- | ---------------------------------------------------------------------------------------- | --------: | --------: |
+| `dict.txt`    | jieba format, 100,000 lines: every one-character word and the most frequent longer words | 1,395,473 |   600,670 |
+| `phrases.txt` | 47,111 phrase readings                                                                   | 1,350,775 |   494,099 |
+| `chars.txt`   | 20,924 first readings, U+4E00 to U+9FFF                                                  |   211,049 |    84,095 |
+| total         |                                                                                          | 2,957,297 | 1,178,864 |
 
 ## Golden tests (`golden.py`, `cases.json`)
 

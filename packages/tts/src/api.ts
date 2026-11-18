@@ -69,9 +69,7 @@ export interface SpeakOptions {
  * must download `bytes` first), `ready` (stored, works offline).
  */
 export type SpeechAvailability =
-  | { state: 'missing' }
-  | { state: 'download'; bytes: number }
-  | { state: 'ready'; bytes: number }
+  { state: 'missing' } | { state: 'download'; bytes: number } | { state: 'ready'; bytes: number }
 
 /** what the browser client (`@gladoffice/tts/client`) and the Node entry (`@gladoffice/tts/node`) offer */
 export interface SpeechEngine {

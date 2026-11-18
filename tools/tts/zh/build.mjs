@@ -65,7 +65,8 @@ async function download(source) {
   if (!response.ok) throw new Error(`${source.url}: HTTP ${response.status}`)
   const data = Buffer.from(await response.arrayBuffer())
   const got = sha256(data)
-  if (got !== source.sha256) throw new Error(`${source.url}: SHA-256 ${got}, expected ${source.sha256}`)
+  if (got !== source.sha256)
+    throw new Error(`${source.url}: SHA-256 ${got}, expected ${source.sha256}`)
   return data.toString('utf8')
 }
 
@@ -79,11 +80,39 @@ const FINALS = new Set(
 )
 /** tone-marked letters to letter + tone digit, as pypinyin's phonetic_symbol table */
 const SYMBOLS = {
-  ā: 'a1', á: 'a2', ǎ: 'a3', à: 'a4', ē: 'e1', é: 'e2', ě: 'e3', è: 'e4', ō: 'o1', ó: 'o2',
-  ǒ: 'o3', ò: 'o4', ī: 'i1', í: 'i2', ǐ: 'i3', ì: 'i4', ū: 'u1', ú: 'u2', ǔ: 'u3', ù: 'u4',
-  ü: 'v', ǖ: 'v1', ǘ: 'v2', ǚ: 'v3', ǜ: 'v4', ń: 'n2', ň: 'n3', ǹ: 'n4', ḿ: 'm2', ế: 'ê2', ề: 'ê4',
+  ā: 'a1',
+  á: 'a2',
+  ǎ: 'a3',
+  à: 'a4',
+  ē: 'e1',
+  é: 'e2',
+  ě: 'e3',
+  è: 'e4',
+  ō: 'o1',
+  ó: 'o2',
+  ǒ: 'o3',
+  ò: 'o4',
+  ī: 'i1',
+  í: 'i2',
+  ǐ: 'i3',
+  ì: 'i4',
+  ū: 'u1',
+  ú: 'u2',
+  ǔ: 'u3',
+  ù: 'u4',
+  ü: 'v',
+  ǖ: 'v1',
+  ǘ: 'v2',
+  ǚ: 'v3',
+  ǜ: 'v4',
+  ń: 'n2',
+  ň: 'n3',
+  ǹ: 'n4',
+  ḿ: 'm2',
+  ế: 'ê2',
+  ề: 'ê4',
 }
-const MULTI_SYMBOLS = { 'm̄': 'm1', 'm̀': 'm4', 'ê̄': 'ê1', 'ê̌': 'ê3' }
+const MULTI_SYMBOLS = { m̄: 'm1', m̀: 'm4', ê̄: 'ê1', ê̌: 'ê3' }
 
 const initialOf = (pinyin, strict = true) =>
   (strict ? INITIALS : [...INITIALS, 'y', 'w']).find((i) => pinyin.startsWith(i)) ?? ''
@@ -143,7 +172,12 @@ export function trimDict(text, size = DICT_SIZE) {
   })
   longer.sort((a, b) => b.freq - a.freq || a.index - b.index)
   const keep = new Set([...single, ...longer.slice(0, size - single.length)].map((e) => e.index))
-  return lines.filter((_, index) => keep.has(index)).map((line) => line.trim()).join('\n') + '\n'
+  return (
+    lines
+      .filter((_, index) => keep.has(index))
+      .map((line) => line.trim())
+      .join('\n') + '\n'
+  )
 }
 
 export function phrasesFile(json) {

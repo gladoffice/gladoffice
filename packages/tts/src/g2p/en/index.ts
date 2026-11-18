@@ -11,7 +11,6 @@ import { applyStress, spelled, suffixS, VOWELS } from './stress'
 import { type Piece, pieces } from './text'
 import { LETTERS } from './words'
 
-
 /** the files of packages/tts/files/en/ by name, as text or bytes */
 type EnFiles = Readonly<Record<string, string | Uint8Array>>
 
@@ -49,7 +48,11 @@ const NEUTRAL: WordContext = { prev: '', next: '', nextVowel: false }
 
 function sayPhonemes(piece: Extract<Piece, { kind: 'say' }>, data: EnData): string {
   if (piece.spell !== undefined) return spelled([...piece.spell].map((c) => LETTERS[c] ?? ''))
-  const ps = piece.words.map((w) => (w === 'point' ? applyStress(wordPhonemes(w, data, NEUTRAL), -2) : wordPhonemes(w, data, NEUTRAL)))
+  const ps = piece.words.map((w) =>
+    w === 'point'
+      ? applyStress(wordPhonemes(w, data, NEUTRAL), -2)
+      : wordPhonemes(w, data, NEUTRAL),
+  )
   if (piece.s && ps.length) ps[ps.length - 1] = suffixS(ps[ps.length - 1] ?? '')
   return ps.join(' ')
 }
@@ -63,7 +66,14 @@ export function enG2P(text: string, data: EnData): PhonemeWord[] {
     // a space after a spoken piece, and between two spoken pieces written together (42.5%)
     const spoken = p.kind !== 'punct' && following !== undefined && following.kind !== 'punct'
     const join = (after !== undefined && /\s/.test(after)) || spoken ? ' ' : ''
-    return { text: text.slice(p.start, p.end), start: p.start, end: p.end, phonemes: '', join, ...(p.kind === 'punct' ? { punct: true } : {}) }
+    return {
+      text: text.slice(p.start, p.end),
+      start: p.start,
+      end: p.end,
+      phonemes: '',
+      join,
+      ...(p.kind === 'punct' ? { punct: true } : {}),
+    }
   })
   // right to left, as misaki does, so that "the", "a" and "to" know the next sound
   let nextVowel: boolean | null = null
@@ -85,10 +95,18 @@ export function enG2P(text: string, data: EnData): PhonemeWord[] {
       // a silent piece (a stray symbol) passes its space to the piece before it
       const before = words[i - 1]
       const after = words[i + 1]
-      if (before && !before.join) before.join = out.join || (list[i - 1]?.kind !== 'punct' && after?.phonemes && !after.punct ? ' ' : '')
+      if (before && !before.join)
+        before.join =
+          out.join || (list[i - 1]?.kind !== 'punct' && after?.phonemes && !after.punct ? ' ' : '')
       out.join = ''
     }
-    if (piece.kind !== 'punct' || piece.mark) next = piece.kind === 'word' ? piece.word.toLowerCase() : piece.kind === 'say' ? (piece.words[0] ?? '') : ''
+    if (piece.kind !== 'punct' || piece.mark)
+      next =
+        piece.kind === 'word'
+          ? piece.word.toLowerCase()
+          : piece.kind === 'say'
+            ? (piece.words[0] ?? '')
+            : ''
   }
   return words
 }

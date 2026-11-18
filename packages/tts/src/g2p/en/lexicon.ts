@@ -32,7 +32,26 @@ function lexiconPhones(word: string, data: EnData, depth = 0): string[] | undefi
   return derive(word, (stem) => lexiconPhones(stem, data, depth + 1))
 }
 
-const PREFIXES = ['un', 're', 'pre', 'dis', 'mis', 'non', 'co', 'anti', 'over', 'under', 'out', 'super', 'sub', 'inter', 'micro', 'cyber', 'multi', 'self']
+const PREFIXES = [
+  'un',
+  're',
+  'pre',
+  'dis',
+  'mis',
+  'non',
+  'co',
+  'anti',
+  'over',
+  'under',
+  'out',
+  'super',
+  'sub',
+  'inter',
+  'micro',
+  'cyber',
+  'multi',
+  'self',
+]
 
 /** a split into two or three lexicon words (sand|castle, glad|office); undefined if none */
 function compound(w: string, data: EnData, parts = 2): string[] | undefined {
@@ -47,7 +66,8 @@ function compound(w: string, data: EnData, parts = 2): string[] | undefined {
     }
   }
   for (const p of PREFIXES) {
-    if (w.length > p.length + 2 && w.startsWith(p) && lexiconPhones(w.slice(p.length), data)) return [p, w.slice(p.length)]
+    if (w.length > p.length + 2 && w.startsWith(p) && lexiconPhones(w.slice(p.length), data))
+      return [p, w.slice(p.length)]
   }
   return undefined
 }
@@ -75,12 +95,16 @@ const american = (w: string): string =>
 
 /** the prefix un- keeps its vowel and a secondary stress (unexpected → ˌʌn) */
 const unPrefix = (w: string, phones: string[]): string[] =>
-  w.startsWith('un') && phones[0] === 'AH0' && phones[1] === 'N' && phones.length > 3 ? ['AH2', ...phones.slice(1)] : phones
+  w.startsWith('un') && phones[0] === 'AH0' && phones[1] === 'N' && phones.length > 3
+    ? ['AH2', ...phones.slice(1)]
+    : phones
 
 /** -day keeps its diphthong with a secondary stress (Tuesday → tˈuzdˌA) */
 const daySuffix = (w: string, phones: string[]): string[] => {
   const n = w.endsWith('days') ? phones.length - 1 : phones.length
-  return /days?$/.test(w) && phones[n - 2] === 'D' && phones[n - 1] === 'IY0' ? [...phones.slice(0, n - 1), 'EY2', ...phones.slice(n)] : phones
+  return /days?$/.test(w) && phones[n - 2] === 'D' && phones[n - 1] === 'IY0'
+    ? [...phones.slice(0, n - 1), 'EY2', ...phones.slice(n)]
+    : phones
 }
 
 /** a lowercase word without context: lexicon, compound or prefix, letter-to-sound */
@@ -90,7 +114,10 @@ function plainWord(w: string, data: EnData): string {
   const phones = lexiconPhones(w, data) ?? lexiconPhones(american(w), data)
   if (phones) return toMisaki(daySuffix(w, unPrefix(w, phones)))
   const parts = compound(w, data, 3)
-  if (parts) return joinParts(parts.map((p) => PREFIX_PHONEMES[p] ?? toMisaki(lexiconPhones(p, data) ?? letterToSound(p))))
+  if (parts)
+    return joinParts(
+      parts.map((p) => PREFIX_PHONEMES[p] ?? toMisaki(lexiconPhones(p, data) ?? letterToSound(p))),
+    )
   return toMisaki(letterToSound(w))
 }
 
@@ -107,7 +134,8 @@ function acronym(word: string, data: EnData): string | undefined {
     const extra = EXTRA_WORDS[lower]
     if (extra) return applyStress(extra, 2) + (plural ? 'z' : '')
     const phones = data.lexicon.has(lower) ? lexiconPhones(lower, data) : undefined
-    if (phones && phones.filter((p) => p.endsWith('1')).length === 1) ps = applyStress(toMisaki(phones), 2)
+    if (phones && phones.filter((p) => p.endsWith('1')).length === 1)
+      ps = applyStress(toMisaki(phones), 2)
   }
   ps ??= spelled([...lower].map((c) => LETTERS[c] ?? ''))
   return plural ? ps + 'z' : ps
@@ -131,7 +159,23 @@ function contextual(word: string, ctx: WordContext): string | undefined {
       return ctx.nextVowel === null ? 'tˈu' : ctx.nextVowel ? 'tʊ' : 'tə'
     case 'in':
     case 'In': {
-      const particle = ctx.nextVowel === null || ['from', 'to', 'with', 'on', 'at', 'for', 'and', 'or', 'here', 'there', 'again', 'now', 'too'].includes(ctx.next)
+      const particle =
+        ctx.nextVowel === null ||
+        [
+          'from',
+          'to',
+          'with',
+          'on',
+          'at',
+          'for',
+          'and',
+          'or',
+          'here',
+          'there',
+          'again',
+          'now',
+          'too',
+        ].includes(ctx.next)
       return particle ? 'ˈɪn' : 'ɪn'
     }
     case 'I':
@@ -146,7 +190,10 @@ function contextual(word: string, ctx: WordContext): string | undefined {
     case 'That':
       return 'ðˌæt'
     case 'that':
-      return ctx.nextVowel === null || !(ctx.next in FUNCTION_WORDS || ctx.next === 'i' || ctx.next === 'the') ? 'ðˈæt' : 'ðæt'
+      return ctx.nextVowel === null ||
+        !(ctx.next in FUNCTION_WORDS || ctx.next === 'i' || ctx.next === 'the')
+        ? 'ðˈæt'
+        : 'ðæt'
     case 'this':
       return ctx.nextVowel === null ? 'ðˈɪs' : 'ðɪs'
   }
@@ -183,7 +230,11 @@ export function wordPhonemes(word: string, data: EnData, ctx: WordContext): stri
   }
   const camel = word.match(/[A-Z]?[a-z]+|[A-Z]+(?![a-z])/g)
   if (camel && camel.length > 1 && camel.join('') === word) {
-    return joinParts(camel.map((p) => (isUpper(p) && p.length > 1 ? (acronym(p, data) ?? '') : plainWord(p.toLowerCase(), data))))
+    return joinParts(
+      camel.map((p) =>
+        isUpper(p) && p.length > 1 ? (acronym(p, data) ?? '') : plainWord(p.toLowerCase(), data),
+      ),
+    )
   }
   const known = lexiconPhones(w, data) ? w : w.replace(/'/g, '')
   return applyStress(plainWord(known, data), capStress(word))

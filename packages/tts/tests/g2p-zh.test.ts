@@ -16,7 +16,10 @@ import { cardinal, normalize } from '../src/g2p/zh/normalize'
 const here = dirname(fileURLToPath(import.meta.url))
 const FILES = join(here, '../files/zh')
 const present = ['dict.txt', 'phrases.txt', 'chars.txt'].every((f) => existsSync(join(FILES, f)))
-if (!present) console.warn(`g2p-zh: ${FILES} is missing (run node tools/tts/zh/build.mjs); the golden tests are skipped`)
+if (!present)
+  console.warn(
+    `g2p-zh: ${FILES} is missing (run node tools/tts/zh/build.mjs); the golden tests are skipped`,
+  )
 
 interface Case {
   cat: string
@@ -25,7 +28,9 @@ interface Case {
   en?: Record<string, string>
   reason?: string
 }
-const fixture = JSON.parse(readFileSync(join(here, 'fixtures/g2p-zh.json'), 'utf8')) as { cases: Case[] }
+const fixture = JSON.parse(readFileSync(join(here, 'fixtures/g2p-zh.json'), 'utf8')) as {
+  cases: Case[]
+}
 
 const stub =
   (recorded: Record<string, string> = {}): EnglishG2P =>
@@ -45,20 +50,23 @@ describe.skipIf(!present)('Chinese G2P golden set', () => {
     : undefined
 
   for (const cat of [...new Set(fixture.cases.map((c) => c.cat))]) {
-    it.each(fixture.cases.filter((c) => c.cat === cat).map((c) => [c.text, c] as const))(`${cat}: %s`, (_, c) => {
-      const words = zhG2P(c.text, data!, stub(c.en))
-      expect(phonemeString(words)).toBe(c.expected)
-      // the words point back at the text as written, in order, and cover everything but spaces
-      let at = 0
-      for (const w of words) {
-        expect(w.start).toBeGreaterThanOrEqual(at)
-        expect(w.end).toBeGreaterThan(w.start)
-        expect(w.text).toBe(c.text.slice(w.start, w.end))
-        expect(c.text.slice(at, w.start).trim()).toBe('')
-        at = w.end
-      }
-      expect(c.text.slice(at).trim()).toBe('')
-    })
+    it.each(fixture.cases.filter((c) => c.cat === cat).map((c) => [c.text, c] as const))(
+      `${cat}: %s`,
+      (_, c) => {
+        const words = zhG2P(c.text, data!, stub(c.en))
+        expect(phonemeString(words)).toBe(c.expected)
+        // the words point back at the text as written, in order, and cover everything but spaces
+        let at = 0
+        for (const w of words) {
+          expect(w.start).toBeGreaterThanOrEqual(at)
+          expect(w.end).toBeGreaterThan(w.start)
+          expect(w.text).toBe(c.text.slice(w.start, w.end))
+          expect(c.text.slice(at, w.start).trim()).toBe('')
+          at = w.end
+        }
+        expect(c.text.slice(at).trim()).toBe('')
+      },
+    )
   }
 
   it('keeps a number written as digits as one word', () => {

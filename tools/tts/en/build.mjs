@@ -73,7 +73,8 @@ export function parseCmudict(text) {
 /** the entries `derive` cannot rebuild, shortest first so every stem is final when used */
 export function prune(words) {
   const kept = new Map()
-  const lookup = (w, depth = 0) => kept.get(w) ?? (depth < 2 ? derive(w, (s) => lookup(s, depth + 1)) : undefined)
+  const lookup = (w, depth = 0) =>
+    kept.get(w) ?? (depth < 2 ? derive(w, (s) => lookup(s, depth + 1)) : undefined)
   const order = [...words.keys()].sort((a, b) => a.length - b.length || (a < b ? -1 : 1))
   for (const w of order) {
     const phones = words.get(w)

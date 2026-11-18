@@ -7,8 +7,49 @@
  * right, so the runtime and the build always agree.
  */
 
-const VOWELS = ['AA', 'AE', 'AH', 'AO', 'AW', 'AY', 'EH', 'ER', 'EY', 'IH', 'IY', 'OW', 'OY', 'UH', 'UW']
-const CONSONANTS = ['B', 'CH', 'D', 'DH', 'F', 'G', 'HH', 'JH', 'K', 'L', 'M', 'N', 'NG', 'P', 'R', 'S', 'SH', 'T', 'TH', 'V', 'W', 'Y', 'Z', 'ZH']
+const VOWELS = [
+  'AA',
+  'AE',
+  'AH',
+  'AO',
+  'AW',
+  'AY',
+  'EH',
+  'ER',
+  'EY',
+  'IH',
+  'IY',
+  'OW',
+  'OY',
+  'UH',
+  'UW',
+]
+const CONSONANTS = [
+  'B',
+  'CH',
+  'D',
+  'DH',
+  'F',
+  'G',
+  'HH',
+  'JH',
+  'K',
+  'L',
+  'M',
+  'N',
+  'NG',
+  'P',
+  'R',
+  'S',
+  'SH',
+  'T',
+  'TH',
+  'V',
+  'W',
+  'Y',
+  'Z',
+  'ZH',
+]
 
 /** every phone with its stress digit for vowels, in code order */
 const PHONES: readonly string[] = [
@@ -95,7 +136,8 @@ const candidates = (w: string): [string, (s: readonly string[]) => string[]][] =
     const stem = w.slice(0, -2)
     const ly = (s: readonly string[]) => [...s, 'L', 'IY0']
     add(stem, ly)
-    if (stem.endsWith('i')) add(stem.slice(0, -1) + 'y', (s) => [...s.slice(0, -1), 'AH0', 'L', 'IY0'])
+    if (stem.endsWith('i'))
+      add(stem.slice(0, -1) + 'y', (s) => [...s.slice(0, -1), 'AH0', 'L', 'IY0'])
   }
   if (w.endsWith('ness') && w.length > 6) add(w.slice(0, -4), (s) => [...s, 'N', 'AH0', 'S'])
   if (w.endsWith('ers') && w.length > 5) add(w.slice(0, -3), (s) => [...s, 'ER0', 'Z'])
@@ -125,6 +167,8 @@ export const samePhones = (a: readonly string[], b: readonly string[]): boolean 
   return a.every((p, i) => {
     if (p === b[i]) return true
     const reduced = (x: string) => x === 'AH0' || x === 'IH0'
-    return i === n - 2 && reduced(p) && reduced(b[i] ?? '') && (a[n - 1] === 'D' || a[n - 1] === 'Z')
+    return (
+      i === n - 2 && reduced(p) && reduced(b[i] ?? '') && (a[n - 1] === 'D' || a[n - 1] === 'Z')
+    )
   })
 }
