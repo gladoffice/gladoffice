@@ -11,7 +11,7 @@ deck/pages/02.json   { "title": "Where the margin went", "type": "content", "lay
 
 `title`, `type` and `layout` echo the page's outline entry; the builder ignores them, the checks compare them. `gladoffice slides check deck/pages/01.json` builds and audits one file, then checks it against `outline.json` and `style.md` (looked up beside the file and one folder up, or `--outline <file>`): file `NN.json` is outline entry `pages[N-1]`; an echoed field that disagrees or placeholder copy exits 1, a missing title or a planned photo without an image is a warning, and colors the style sheet does not name are listed in `detail.style.offPalette`. `gladoffice create --type pptx --spec deck/pages [--outline deck/outline.json] --out deck.pptx` takes every `*.json` in the folder in name order (`01`, `02`, … `10`), one slide each, runs the same checks on every file and refuses to build when the page count differs from the outline or a page disagrees with its entry. `gladoffice slides replace deck.pptx --slide n --spec deck/pages/NN.json` rebuilds slide n from its file after checking it against entry n.
 
-`--spec` also accepts one file holding the whole deck, `{ "pages": [ {...}, {...} ] }`, a bare array of pages, or a single page object. Up to 60 pages. Every page becomes one 16:9 slide; the canvas is **1280 × 720 px**, origin top-left, all `x` `y` `w` `h` integers in px. Elements paint in array order (first = bottom). Colors are `#RRGGBB` or `#RRGGBBAA` (`AA` alpha, `00` transparent).
+`--spec` also accepts one file holding the whole deck, `{ "pages": [ {...}, {...} ] }`, a bare array of pages, or a single page object. Up to 60 pages. Every page becomes one 16:9 slide; the canvas is **1280 × 720 px**, origin top-left, all `x` `y` `w` `h` integers in px (1 px = 9525 EMU in the built deck, the unit `slides read` and `slides apply` use; `"80px"` strings work there too). Elements paint in array order (first = bottom). Colors are `#RRGGBB` or `#RRGGBBAA` (`AA` alpha, `00` transparent).
 
 ## Outline
 
@@ -105,9 +105,55 @@ Run fields: `text` (required), `sizePt` (6 to 160), `bold`, `italic`, `color`, `
 
 `url` is a local file path (absolute, or relative to the current directory and then to the spec file's folder), a `data:` URL, or an `http(s)` URL that gladoffice downloads. The image is center-cropped to fill its box (object-fit: cover), so give the box roughly the picture's aspect ratio: a box that keeps less than half of the picture (a portrait product shot in a flat strip) lands but is reported as a warning. Up to 8 images per page. An image that cannot be read is dropped and listed in `detail.imageFailures`.
 
+**Chart**
+
+```json
+{
+  "type": "chart",
+  "kind": "bar",
+  "x": 80,
+  "y": 160,
+  "w": 720,
+  "h": 460,
+  "title": "Installs per quarter",
+  "categories": ["Q1", "Q2", "Q3", "Q4"],
+  "series": [{ "name": "Installs", "values": [40, 85, 150, 260] }],
+  "dataLabels": true,
+  "sizePt": 16,
+  "color": "#16302B",
+  "colors": ["#E07A3F"]
+}
+```
+
+A native PowerPoint chart (the one the slides op `addChart` makes; `setChart` edits it after the build). `kind` is `bar` (columns), `barStacked`, `line`, `area`, `pie`, `doughnut`, `scatter`, `radar` or `comboBarLine` (the last series as a line); `"barDir": "bar"` turns columns into horizontal bars. `categories` holds 1 to 200 labels and `series` 1 to 24 `{name, values}` with exactly one number per category: the real figures, never rounded into a story. Optional: `title`; `legend` (`none`, `bottom`, `top`, `right`, `left`; default `none` for a single series of a non-pie chart, else `bottom`); `dataLabels` (default false); `sizePt` (the chart's text in pt, 6 to 72, default 14); `color` (the chart's text color, default the theme's; set a light one on a dark page); `font`; `colors` (series colors, cycled; slices for a pie or doughnut); `holeSizePct` (doughnut, 10 to 90, default 50).
+
+**Table**
+
+```json
+{
+  "type": "table",
+  "x": 80,
+  "y": 160,
+  "w": 800,
+  "h": 200,
+  "rows": [
+    ["Plan", "Price", "Seats"],
+    ["Basic", "$10", 1],
+    ["Team", "$40", 10]
+  ],
+  "colWidths": [400, 200, 200],
+  "headerFill": "#16302B",
+  "headerColor": "#FFFFFF",
+  "borderColor": "#D0D7DE",
+  "sizePt": 16
+}
+```
+
+A native PowerPoint table (the slides ops `addTable`, `setTableStyle` and `setTableCell`). `rows` is 1 to 50 rows of 1 to 20 cells (strings or numbers), every row the same length. Optional: `header` (default true: the first row is bold, in `headerColor` on `headerFill`); `colWidths` (px, one per column, scaled to fill `w`; default equal); `style` (a preset: `none`, `lightGrid` (default, grey lines), `zebraBlue`, `zebraGray`, `headerDarkBlue`, `headerOrange`, `noBorder`, `fullBorder`); `fill` (body cells); `borderColor` (1 pt lines on every cell); `color`, `font` and `sizePt` (pt, 6 to 72, default 14) for the cell text. Rows share `h` evenly; a row whose text needs more room grows, so leave space below a table.
+
 ## Validation
 
-Elements missing numeric geometry, lying fully outside the canvas, or of an unknown type are dropped with a warning; boxes that stick out are clamped to the canvas. Text elements without any text and shapes without fill or stroke are dropped. Two text boxes on one page with identical or near-identical text (a subtitle restating the chart caption) are kept but warned about, as is an image box that crops away more than half of its picture. A page with no surviving element fails; the deck fails only when no page survives. Everything dropped or warned about is reported in `detail.issues` per page. Up to 48 elements per page.
+Elements missing numeric geometry or lying fully outside the canvas are dropped with a warning; boxes that stick out are clamped to the canvas. An element of an unknown `type` (there is no `connector` or `diagram` element: add those after the build with the slides ops `addConnector` and `addSmartArt`), or a chart or table that cannot be built as written (a series whose length differs from `categories`, rows of different lengths, an unknown `style`), refuses the page with the element's number and the reason, and a deck build is refused whole rather than built without the page. A field a chart or table does not take is reported as a warning. Text elements without any text and shapes without fill or stroke are dropped. Two text boxes on one page with identical or near-identical text (a subtitle restating the chart caption) are kept but warned about, as is an image box that crops away more than half of its picture. A page with no surviving element fails; the deck fails only when no page survives. Everything dropped or warned about is reported in `detail.issues` per page. Up to 48 elements per page.
 
 ## After building
 

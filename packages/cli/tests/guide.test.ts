@@ -111,6 +111,21 @@ describe('op catalogs', () => {
     expect(one.stdout).toContain(OP_DOCS.setText!.body.slice(0, 40))
   })
 
+  it('no slides guide or op usage names edit_chart', async () => {
+    // docs/spec/agent-editors.md, Slides charts and tables for outside agents
+    for (const topic of [[], ['table'], ['insert'], ['setChart'], ['design'], ['spec']]) {
+      const r = await run(['guide', 'slides', ...topic])
+      expect(r.code).toBe(0)
+      expect(r.stdout).not.toContain('edit_chart')
+    }
+    const table = await run(['guide', 'slides', 'table'])
+    expect(table.stdout).toContain('### setChart')
+    expect(table.stdout).toContain('fontSize')
+    for (const [name, doc] of Object.entries(OP_DOCS)) {
+      expect(`${name} ${doc.sig} ${doc.body}`).not.toContain('edit_chart')
+    }
+  })
+
   it('builds the docs catalog from the op registry and the tool schemas', async () => {
     const json = await run(['guide', 'docs', '--json'])
     expect(json.code).toBe(0)
