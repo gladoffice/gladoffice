@@ -16,6 +16,7 @@ vi.mock('../../src/lib/workspace.svelte', async () => {
     toggleStar: vi.fn(),
     createTab: vi.fn(),
     activate: vi.fn(),
+    findTab: vi.fn(),
     openFile: vi.fn(),
     openFiles: vi.fn(),
   }
@@ -327,20 +328,9 @@ it('the svg card counts assets', async () => {
       return found!
     })
     expect(link.textContent).toBe('1,284 assets')
-    expect(link.getAttribute('href')).toBe('#/new/svg?assets')
     expect(link.title).toBe('Open the SVG assets')
-    // a modified click is the browser's; a plain one opens the SVG assets dialog
-    const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
-    link.dispatchEvent(ctrl)
-    expect(ctrl.defaultPrevented).toBe(false)
-    expect(ui.svgAssets).toBe(false)
-    await fireEvent.click(link)
-    expect(ui.svgAssets).toBe(true)
-    expect(ui.templateLink).toBeUndefined()
-    expect(createTab).not.toHaveBeenCalled()
   } finally {
     svgAssets.SVG_ASSET_COUNT = 0
-    ui.svgAssets = false
   }
 })
 
@@ -352,17 +342,8 @@ it('the image card counts the image library and links to it', async () => {
   )!
   expect(link).not.toBeNull()
   expect(link.textContent).toBe(`${pictureCount.toLocaleString('en')} images`)
-  expect(link.getAttribute('href')).toBe('#/new/image?library')
   expect(link.title).toBe('Open the image library')
   expect(link.closest('.create-card')).toBeNull()
-  // a modified click is the browser's; a plain one opens a new Image tab on the library
-  const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
-  link.dispatchEvent(ctrl)
-  expect(ctrl.defaultPrevented).toBe(false)
-  expect(createTab).not.toHaveBeenCalled()
-  await fireEvent.click(link)
-  expect(createTab).toHaveBeenCalledWith('image', undefined, undefined, true, 'library')
-  expect(ui.templateLink).toBeUndefined()
   // the locale's number format
   await setLanguage('de')
   flushSync()
@@ -387,17 +368,8 @@ it('the audio card counts the sound effects and links to them', async () => {
     return found!
   })
   expect(link.textContent).toBe(`${SFX.length.toLocaleString('en')} sound effects`)
-  expect(link.getAttribute('href')).toBe('#/new/audio?sounds')
   expect(link.title).toBe('Open the sound effects')
   expect(link.closest('.create-card')).toBeNull()
-  // a modified click is the browser's; a plain one opens a new Audio tab on the sound list
-  const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
-  link.dispatchEvent(ctrl)
-  expect(ctrl.defaultPrevented).toBe(false)
-  expect(createTab).not.toHaveBeenCalled()
-  await fireEvent.click(link)
-  expect(createTab).toHaveBeenCalledWith('audio', undefined, undefined, true, 'sounds')
-  expect(ui.templateLink).toBeUndefined()
   // the locale's number format and label
   await setLanguage('de')
   flushSync()

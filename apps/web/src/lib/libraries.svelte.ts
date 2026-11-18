@@ -18,7 +18,7 @@ import {
 import { hashOverlay } from './hash-overlay'
 import { openMusicLibrary } from './music-library.svelte'
 import { ui } from './ui.svelte'
-import { activate, findTab } from './workspace/state.svelte'
+import { activate, findTab } from './workspace.svelte'
 
 /** the picture, SVG asset or sound library's view while it shows */
 export const libraries = $state<{ view: LibraryView | undefined }>({ view: undefined })

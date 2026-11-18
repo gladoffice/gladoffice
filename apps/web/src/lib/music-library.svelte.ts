@@ -10,7 +10,7 @@ import { t } from '../i18n/runtime.svelte'
 import { splitOrigin, withOrigin } from '../libraries'
 import { hashOverlay } from './hash-overlay'
 import { notify } from './notices.svelte'
-import { findTab } from './workspace/state.svelte'
+import { findTab } from './workspace.svelte'
 
 /**
  * `params`: the view's address parameters (docs/spec/music-library.md, Links); `from`: the
