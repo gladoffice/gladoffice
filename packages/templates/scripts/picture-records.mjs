@@ -106,12 +106,18 @@ const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
  */
 export function derivedFields(name, asset, use, sources = {}) {
   const own = asset.origin === 'stylepick'
+  // a typical picture (IMAGES.md §11a): made for no template, always in the library
+  const typical = asset.origin === 'typical'
   const styles = own ? [...(asset.styles ?? [])] : [...(use?.styles ?? [])].sort(byCodePoint)
-  const sentence = subjectSentence(asset.prompt)
+  const sentence =
+    subjectSentence(asset.prompt) ??
+    (typical ? asset.description?.trim().replace(/\.$/, '') || undefined : undefined)
   // the subject the picture is labelled with (stylepick's data/picture-subjects.json), else
-  // one its sentence or description names (keywords), else a style picture's own
+  // a typical picture's main subject, else one its sentence or description names
+  // (keywords), else a style picture's own
   const subject =
     sources.subjects?.[name] ??
+    (typical ? asset.subjects?.[0] : undefined) ??
     sources.subjectOf?.(sentence ?? asset.description, name) ??
     (own ? asset.subject : undefined)
   const out = { styles }
@@ -119,14 +125,24 @@ export function derivedFields(name, asset, use, sources = {}) {
   if (subject) out.subject = subject
   if (asset.flags?.length) out.flags = [...asset.flags]
   if (asset.thumb) out.thumb = true
-  const reason = !own ? exclusion(name, asset, use, sources.listed) : undefined
+  const reason = !own && !typical ? exclusion(name, asset, use, sources.listed) : undefined
   if (reason) {
     out.library = false
     out.reason = reason
   }
   out.kind = kindOf(asset, reason)
   out.orientation = orientationOf(asset.width / asset.height)
-  const keywords = sources.concepts ? keywordsOf(sentence, sources.concepts) : []
+  // a typical picture adds the concepts of its tags and, for English searches until the
+  // lexicon has them, the tags themselves (IMAGES.md §11a)
+  const tags = typical ? (asset.tags ?? []) : []
+  const keywords = sources.concepts
+    ? [
+        ...new Set([
+          ...[sentence, ...tags].flatMap((text) => keywordsOf(text, sources.concepts)),
+          ...tags,
+        ]),
+      ]
+    : []
   if (keywords.length) out.keywords = keywords
   return out
 }

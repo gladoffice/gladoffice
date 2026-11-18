@@ -273,6 +273,56 @@ its files` checks that every accepted row of `packages/stylepick/stimuli/manifes
   aspect (width / height) is below 1.3: `pictureFitsSlot(record, slot)` in
   `scripts/picture-library.mjs`, the one place the rule lives, for the ranking to call.
 
+## 11a. Typical pictures (picture library)
+
+Besides the template pictures and the style pictures, the library holds **typical pictures**:
+plain photos (and abstract backgrounds) of the subjects people put into a presentation,
+résumé, website or post (an office meeting, a portrait, a family meal, a city skyline, a
+festival), made for no template and in no style. The first set, Dot's package PX1
+(2026-11-18), has 497 of them in 17 categories (people at work, portraits, family, office,
+technology, education, health, nature, holidays, travel, abstract, city, food, animals,
+sport, home, industry); each was reviewed by eye before the import.
+
+- **Files**: `assets/img/img1-typical-<id>.webp` on picture site 1 (`<id>` is the package's
+  item id, `people-work-001`), byte for byte as delivered (WebP, at most 400 KB, longest side
+  at most 2400 px). No thumbnail.
+- **Records**: `assets/manifest.json` with the fields of section 9 (`kind` `photo` or
+  `illustration`, `method` `native`, `author` `Dot`, `generator` `Dot: <model>`, the exact
+  `prompt`, `CC0-1.0`, the delivery's `description`) and these:
+
+  | field      | meaning                                                                             |
+  | ---------- | ----------------------------------------------------------------------------------- |
+  | `origin`   | `typical`                                                                           |
+  | `pack`     | the delivery package (`PX1`)                                                        |
+  | `subjects` | the package's subject ids (`packages/stylepick/data/subjects.json`), main one first |
+  | `tags`     | the delivery's 5 to 10 English search tags                                          |
+
+  The main subject is also the picture's label in `packages/stylepick/data/picture-subjects.json`.
+
+- **In the library** (section 12): a typical picture is always in (never `unused`), like a
+  style picture; its `subjectSentence` is its description without the final full stop, and
+  its `keywords` are the lexicon concepts of its description and its tags, then the tags
+  themselves. A tag that is no lexicon concept (`woman`, `wheelchair`) is thus found by an
+  English search in the browser and in `picture_search`; other languages find it once the
+  lexicon has it as a concept with its translations (the import lists such tags for the
+  lexicon's next translation job, TODO.md).
+- **Import**, idempotent, after the visual review:
+
+  ```bash
+  node tools/images/import-typical-pictures.mjs --pack PX1 --date 2026-11-18 <folder>... [--dry-run]
+  node scripts/build-index.mjs   # or build-library.mjs, then the browser index
+  ```
+
+  Each folder holds the kept `<id>.webp` and `<id>.json` pairs. The tool checks every pair
+  (the sidecar's fields, its SHA-256, size and pixel size against the WebP, the licence, a
+  known subject) and stops before writing anything when one fails. It then copies the new
+  or changed pictures and writes their records and labels; running it again changes nothing.
+
+- Tests: `a typical picture is always in the library, with its description and tags`
+  (`src/picture-library.test.ts`); `imports typical pictures with their records and labels`,
+  `refuses a typical picture whose sidecar does not match its file`
+  (`src/typical-pictures.test.ts`).
+
 ## 12. Picture library records
 
 The picture library (`docs/spec/stylepick.md`, Picture library) needs, for every picture, what
