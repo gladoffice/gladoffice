@@ -1067,7 +1067,7 @@ strip`, `Play shows the frames in turn and Pause stops`, `a delay edited in the 
 in the GIF`, `Add frame duplicates the current frame`, `Delete frame removes it`, `dragging a
 frame reorders the layers and undo restores them`, `onion skin shows the next frame on the
 canvas only`, `loop off writes a GIF that plays once`, `Set delay sets every selected frame`,
-`Flatten frames to layers ends the animation`, `an APNG and an animated WebP open as frames`,
+`Flatten frames to layers ends the animation`, `an APNG and an animated WebP open as frames`, `without ImageDecoder an APNG and an animated WebP open as frames through our readers`,
 `Close hides the strip and the Animation button shows it again`.
 
 ### Budgets
