@@ -250,7 +250,7 @@
 </script>
 
 <div
-  class="find-panel"
+  class="find-panel gladoffice-form"
   role="dialog"
   tabindex="-1"
   aria-label={t('appFindPlaceholder')}

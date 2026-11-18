@@ -110,3 +110,30 @@ it('the Docs dialog primary buttons take the frame, which fills them with the ki
   )
   expect(styles).not.toMatch(/gladoffice-dialog-primary/)
 })
+
+const rule = (selector: string) =>
+  styles.match(new RegExp(`\\n${selector.replace(/[.*()]/g, '\\$&')} \\{([^}]*)\\}`))![1]!
+
+it('the Docs status message keeps the status bar text colour, not dimmed with opacity', () => {
+  expect(rule('.status-msg')).not.toMatch(/opacity/)
+})
+
+it('the Find panel Go To button is filled with the kind colour', () => {
+  expect(rule('.find-action-primary')).toMatch(
+    /background: var\(--accent\);\s*border-color: var\(--accent\);\s*color: var\(--on-accent, var\(--surface\)\);/,
+  )
+  expect(rule('.find-action-primary:hover:not(:disabled)')).toMatch(
+    /background: var\(--accent-dark\);/,
+  )
+})
+
+it('the Find panel and the Styles pane selects take the shared form look', () => {
+  const find = readFileSync(join(src, 'web-svelte/Find.svelte'), 'utf8')
+  const pane = readFileSync(join(src, 'web-svelte/StylesPane.svelte'), 'utf8')
+  expect(find).toContain('class="find-panel gladoffice-form"')
+  expect(pane).toContain('class="styles-pane-foot gladoffice-form"')
+  // the shared look draws the chevron as a background image and keeps room for it
+  for (const selector of ['.find-select', '.styles-pane-foot select']) {
+    expect(rule(selector), selector).not.toMatch(/\b(appearance|background|padding):/)
+  }
+})

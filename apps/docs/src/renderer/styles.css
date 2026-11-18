@@ -2028,11 +2028,6 @@ th.cell-rev-del {
   flex: 1;
   min-width: 0;
   font-size: 12px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 2px 4px;
 }
 
 .styles-pane-new {
@@ -7138,7 +7133,6 @@ body.docs-crop-active
 }
 
 .status-msg {
-  opacity: 0.85;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -8030,12 +8024,7 @@ body.docs-crop-active
 
 .find-select {
   height: 28px;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  padding: 0 6px;
   font-size: 12px;
-  background: var(--surface);
-  color: var(--text);
 }
 
 .find-goto-input {
@@ -8094,13 +8083,13 @@ body.docs-crop-active
 }
 
 .find-action-primary {
-  background: var(--word-blue);
-  border-color: var(--word-blue);
-  color: var(--docs-on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent, var(--surface));
 }
 
 .find-action-primary:hover:not(:disabled) {
-  background: var(--word-blue-dark, var(--word-blue));
+  background: var(--accent-dark);
 }
 
 .rb-editing {
