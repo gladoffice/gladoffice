@@ -154,6 +154,10 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     loop?: boolean
     /** background music from the library: the piece's id (as `MediaElement.music`) */
     piece?: string
+    /** a music clip dips while a voice clip plays (section 4, Ducking); music lane only */
+    duck?: { amount: number; attack: number; release: number }
+    /** played this many times as fast, its pitch following (0.25 to 4, absent 1; section 4) */
+    rate?: number
   }
   ```
 
@@ -712,6 +716,44 @@ sounds.ts`), a video element's own sound staying on its clip.
   video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
   list nor the resampler, and Design's and Slides' first-open helpers stay unsplit (2,
   Budgets).
+- **Ducking** (video gaps item 8, 2026-11-18). A music clip's `duck {amount, attack,
+  release}` (dB 1-40, default 12; ms 0-2000, defaults 150 and 400) takes its level down by
+  `amount` dB while a voice clip plays: the voice clips' spans (every clip of the Voice
+  lane with a volume above 0) are merged where the gap between two is shorter than
+  `attack + release`; over each merged span the music's gain ramps down linearly from
+  `attack` ms before the voice starts (the mix knows what comes: the music is down when
+  the first word is), holds, and ramps back up over `release` ms after the voice ends. One
+  pure envelope (`video/duck.ts`, `duckEnvelope(clip, clips)`: points of ms on the video's
+  clock and a gain factor, linear between) is applied by the export mix (`PlannedSound.
+  duck`, multiplied in `mixWindow`) and by the preview (a second gain node per music clip,
+  scheduled with the same points). Only the music lane ducks (`duck` on another lane is
+  dropped); the timeline has no control for it yet (AI and files only).
+- **Loudness** (video gaps item 8). `film.loudness` (`setFilm {loudness}`, LUFS, -24 to
+  -10; absent: off; the guide recommends -14, the platforms' level) normalises the whole
+  export's mix: the mix is measured (ITU-R BS.1770-4 integrated loudness, K-weighted and
+  gated: `@gladoffice/audio-core`'s meter, streamed a window at a time), one gain brings
+  it to the target, and the limiter's ceiling drops from full scale to -1.5 dBFS so the
+  true peak stays at or under -1 dBTP; a second measuring pass corrects the gain for what
+  the limiter took (`export/video/audio-master.ts`, `masterMix`: the gain folded into
+  each sound's volume, the ceiling on `AudioJob.ceiling`). Off (absent), the mix is as
+  before. The preview plays without it (it is an export setting). A silent mix is left
+  as it is.
+- **Per-clip rate** (video gaps, optional item). `AudioClip.rate` (0.25-4 as a media clip's, absent 1) plays
+  a clip faster or slower with its pitch (the source resampled, as a media clip's rate):
+  a repeated sound effect at 0.94 and 1.06 sounds like two hits, not a machine gun.
+  `duration` stays ms on the video's clock and `offset` ms of the source. The export
+  (`PlannedSound.rate`) and the preview (`playbackRate`) play it; the timeline's waveform
+  draws the source as it is. AI: `addAudioClip`/`setAudioClip {rate}`.
+- Acceptance (`video/duck.test.ts`, `export/video/audio-mix.test.ts`,
+  `export/video/audio-master.test.ts`, `export/video/audio-plan.test.ts`,
+  `video/preview-audio.test.ts`, `agent/video-ops.test.ts`, `packages/audio-core`):
+  `the music is down by amount during the voice and back after release`, `voice clips
+  closer than attack plus release duck as one`, `a normalised mix measures -14 LUFS and
+  peaks at most -1 dBTP` (also measured by ffmpeg's ebur128 where ffmpeg is installed),
+  `a mix without loudness is unchanged`, `the streamed meter reads what the whole-buffer
+  meter reads`, `a clip at rate 2 plays its source twice as fast`, `the preview schedules
+  the duck and the rate`, `the audio ops set duck and rate and refuse them where they do
+  not fit`, `setFilm sets and resets loudness`.
 - **MP4 sound is AAC** (owner decision, 2026-11-18): every MP4 the app writes carries AAC
   (`mp4a.40.2`) whenever the runtime encodes it (`AudioEncoder.isConfigSupported`), and
   Opus only where it does not. This covers the video export here (`chooseAudioCodec`, for
@@ -1042,7 +1084,7 @@ initial JS or another kind's first open.
   transition and transition sound; each element with its time (`start`, `end`) and its
   motions (effect, trigger, absolute start on the scene's clock, duration, sound); the
   audio lanes with every clip (id, lane, name, start, duration, offset, volume, fades,
-  loop, library piece or built-in sound id). Bytes are never shown, only names.
+  loop, duck, rate, library piece or built-in sound id). Bytes are never shown, only names.
 - **Ops**, each an undoable operation through the same store operations as the user's
   own edits (one undo step per op batch, as the other design ops):
   - scenes: `addScene`, `removeScene`, `moveScene` (the existing page ops), and
@@ -1055,7 +1097,8 @@ initial JS or another kind's first open.
   - audio: `addAudioClip` (lane `music` with a music library piece id, lane `sfx` with a
     built-in sound id, lane `voice` or any lane with a local audio file path in the CLI;
     the in-app agent may use audio the user attached to the chat), `setAudioClip` (start,
-    duration, offset, volume, fades, loop: move and trim), `removeAudioClip`; no audio
+    duration, offset, volume, fades, loop: move and trim; `duck` on a music clip and
+    `rate`, section 4), `removeAudioClip`; no audio
     bytes from the model;
   - export: in the app, `exportVideo` (format MP4, WebM, GIF or HyperFrames; resolution,
     frame rate, sound) starts the same export the dialog runs and saves through the usual

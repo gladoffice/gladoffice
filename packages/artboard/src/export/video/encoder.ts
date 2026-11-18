@@ -201,7 +201,7 @@ export async function webCodecsSink(
     const end = Math.min(until, audio.frames)
     while (sent < end) {
       const n = Math.min(RATE, end - sent)
-      const [left, right] = mixWindow(audio.sounds, sources, sent, n, audio.frames)
+      const [left, right] = mixWindow(audio.sounds, sources, sent, n, audio.frames, audio.ceiling)
       const data = new Float32Array(2 * n)
       data.set(left)
       data.set(right, n)

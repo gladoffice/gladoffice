@@ -6,6 +6,7 @@ import {
   fadeOut,
   gain,
   loudness,
+  loudnessMeter,
   matchLoudness,
   normalize,
   removeSilence,
@@ -52,6 +53,18 @@ describe('effects', () => {
     expect(
       Math.abs(loudness(gapped, RATE) - loudness([sine(1000, 4, RATE, 0.1)], RATE)),
     ).toBeLessThan(0.5)
+  })
+
+  it('the streamed meter reads what the whole-buffer meter reads', () => {
+    const left = noise(3 * RATE, 0.2)
+    const right = sine(220, 3, RATE, 0.3)
+    const whole = loudness([left.slice(), right.slice()], RATE)
+    const meter = loudnessMeter(RATE, 2)
+    // windows of odd lengths, as an export's mix comes
+    for (let at = 0; at < left.length; at += 7001)
+      meter.add([left.subarray(at, at + 7001), right.subarray(at, at + 7001)])
+    expect(meter.lufs()).toBeCloseTo(whole, 6)
+    expect(loudnessMeter(RATE, 2).lufs()).toBe(-Infinity)
   })
 
   it('remove silence drops quiet stretches longer than the minimum', () => {

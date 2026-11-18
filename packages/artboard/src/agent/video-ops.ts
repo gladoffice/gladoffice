@@ -17,6 +17,8 @@ import type { ArtboardDocument, AudioClip, Page } from '../types'
 import {
   AUDIO_TRACKS,
   MAX_CLIPS,
+  RATE_MAX,
+  RATE_MIN,
   SCENE_MAX,
   SCENE_MIN,
   TIME_MIN,
@@ -40,6 +42,7 @@ import {
   type ClipResult,
 } from '../video/clips'
 import { beatGrid } from '../video/beats'
+import { DUCK_AMOUNT, DUCK_ATTACK, DUCK_RELEASE, fitDuck } from '../video/duck'
 import { autoSteps, retime } from '../video/retime'
 import { audioLanes, sceneBlocks, sceneRows } from '../video/rows'
 import { dropDesignOpGroup, registerDesignOpGroup, type DesignOpGroup } from './design-ops'
@@ -79,6 +82,40 @@ const clipFields = {
   fadeIn: z.number().min(0).optional().describe('ms'),
   fadeOut: z.number().min(0).optional().describe('ms'),
   loop: z.boolean().optional(),
+  duck: z
+    .object({
+      amount: z
+        .number()
+        .min(DUCK_AMOUNT[0])
+        .max(DUCK_AMOUNT[1])
+        .optional()
+        .describe(`dB down (default ${DUCK_AMOUNT[2]})`),
+      attack: z
+        .number()
+        .min(DUCK_ATTACK[0])
+        .max(DUCK_ATTACK[1])
+        .optional()
+        .describe(`ms it goes down before the voice (default ${DUCK_ATTACK[2]})`),
+      release: z
+        .number()
+        .min(DUCK_RELEASE[0])
+        .max(DUCK_RELEASE[1])
+        .optional()
+        .describe(`ms it comes back after (default ${DUCK_RELEASE[2]})`),
+    })
+    .strict()
+    .nullable()
+    .optional()
+    .describe('a music clip dips under every voice clip ({} for the defaults; null: off)'),
+  rate: z
+    .number()
+    .min(RATE_MIN)
+    .max(RATE_MAX)
+    .nullable()
+    .optional()
+    .describe(
+      `playback speed, ${RATE_MIN} to ${RATE_MAX}, the pitch following (vary repeated sounds 0.9-1.1; null: 1)`,
+    ),
 }
 
 const SCHEMAS = {
@@ -200,6 +237,10 @@ function made(result: ClipResult): AudioClip {
   return result.clip
 }
 
+/** the lane an addAudioClip op puts its clip on: given, else by its source */
+const laneOf = (op: Extract<VideoOp, { op: 'addAudioClip' }>) =>
+  op.lane ?? (op.sound !== undefined ? 'sfx' : op.piece !== undefined ? 'music' : 'voice')
+
 function addAudioClip(
   doc: ArtboardDocument,
   op: Extract<VideoOp, { op: 'addAudioClip' }>,
@@ -230,7 +271,10 @@ function addAudioClip(
   const offset = op.offset ?? 0
   const known = op.sound !== undefined ? sfxInfo(op.sound).seconds * 1000 : read!.duration
   if (known !== undefined) inRange(offset, 0, Math.max(0, known - 1), 'offset')
-  const playable = known === undefined ? undefined : known - offset
+  const rate = op.rate ?? 1
+  if (op.duck && laneOf(op) !== 'music') throw new OpError('only a music clip ducks under the voice')
+  // ms on the video's clock the source lasts at its rate
+  const playable = known === undefined ? undefined : (known - offset) / rate
   if (op.duration !== undefined)
     inRange(
       op.duration,
@@ -245,13 +289,12 @@ function addAudioClip(
   const rest = Math.max(CLIP_MIN, length - start)
   const duration =
     op.duration ?? (op.loop || playable === undefined ? rest : Math.min(playable, rest))
-  const lane =
-    op.lane ?? (op.sound !== undefined ? 'sfx' : op.piece !== undefined ? 'music' : 'voice')
+  const track = laneOf(op)
   // the clip as the timeline's pickers make it (video/clips.ts), then the op's own fields
   const seconds = (known ?? duration) / 1000
   const base = made(
     op.sound !== undefined
-      ? clipFromSound(doc, op.sound, start, lane)
+      ? clipFromSound(doc, op.sound, start, track)
       : op.piece !== undefined
         ? clipFromPiece(doc, {
             src: read!.src,
@@ -264,11 +307,11 @@ function addAudioClip(
             ...(read!.bpm !== undefined ? { bpm: read!.bpm } : {}),
             ...(read!.beatsPerBar !== undefined ? { beatsPerBar: read!.beatsPerBar } : {}),
           })
-        : clipFromAudio(doc, { lane, name: read!.name, src: read!.src, seconds, at: start }),
+        : clipFromAudio(doc, { lane: track, name: read!.name, src: read!.src, seconds, at: start }),
   )
   const clip = fitClip({
     ...base,
-    track: lane,
+    track,
     ...(op.id !== undefined ? { id: op.id } : {}),
     ...(op.name !== undefined ? { name: op.name } : {}),
     duration,
@@ -277,6 +320,8 @@ function addAudioClip(
     fadeIn: op.fadeIn,
     fadeOut: op.fadeOut,
     loop: op.loop,
+    ...(op.duck ? { duck: fitDuck(op.duck) } : {}),
+    ...(op.rate != null ? { rate: op.rate } : {}),
   })
   doc.audio = addClip(doc, clip).audio
   return { op: op.op, created: clip.id, duration: clip.duration }
@@ -367,7 +412,19 @@ function applyVideoOp(
       if (patch.start !== undefined)
         inRange(patch.start, 0, Math.max(0, videoLength(doc) - 1), 'start')
       if (patch.duration !== undefined) inRange(patch.duration, CLIP_MIN, VIDEO_MAX, 'duration')
-      doc.audio = updateClip(doc, clip.id, patch).audio
+      if (patch.duck && clip.track !== 'music')
+        throw new OpError(`clip "${clip.id}" is on the ${clip.track} lane: only a music clip ducks`)
+      // null turns ducking off and the rate back to 1
+      const { duck, rate, ...rest } = patch
+      const next = updateClip(doc, clip.id, {
+        ...rest,
+        ...(duck ? { duck: fitDuck(duck) } : {}),
+        ...(rate != null ? { rate } : {}),
+      }).audio!
+      const i = next.findIndex((c) => c.id === clip.id)
+      if (duck === null) delete next[i]!.duck
+      if (rate === null) delete next[i]!.rate
+      doc.audio = next
       return { op: op.op, id: clip.id }
     }
     case 'removeAudioClip': {
@@ -395,6 +452,8 @@ function clipSummary(c: AudioClip) {
     ...(c.fadeIn ? { fadeIn: c.fadeIn } : {}),
     ...(c.fadeOut ? { fadeOut: c.fadeOut } : {}),
     ...(c.loop ? { loop: true } : {}),
+    ...(c.duck ? { duck: c.duck } : {}),
+    ...(c.rate !== undefined ? { rate: c.rate } : {}),
     ...(c.piece ? { piece: c.piece } : {}),
     ...(c.bpm !== undefined ? { bpm: c.bpm } : {}),
     ...(c.beatsPerBar !== undefined ? { beatsPerBar: c.beatsPerBar } : {}),
@@ -489,7 +548,7 @@ const NOTES = [
   'A video: pages are scenes played in order; each lasts its length (default 5000 ms; the video at most 30 minutes). Add, copy, remove and move scenes with addPage, removePage and moveSlide.',
   "Times are ms. An element shows from start to end on its scene's clock (setElementTime); its entrance effects count from its start.",
   "Triggers: With the page (auto) and loop only; a click step plays as an automatic one. retimeAnimation sets one step's absolute start; addAnimation, setAnimation and setTransition: guide animation.",
-  'Audio lanes music, sfx and voice on the video clock: addAudioClip with sound (built-in), piece (music library) or file (a local audio file, the CLI); setAudioClip; removeAudioClip. Audio bytes never come from you.',
+  'Audio lanes music, sfx and voice on the video clock: addAudioClip with sound (built-in), piece (music library) or file (a local audio file, the CLI); setAudioClip; removeAudioClip. Audio bytes never come from you. A music clip under a voice: duck {} (12 dB down while the voice plays). A sound repeated several times: a rate per repeat (0.94, 1.06) so it never sounds like a machine gun. setFilm loudness -14 normalises the export to -14 LUFS with the true peak at most -1 dBTP.',
   'A Music clip of a library piece has the tempo: design read shows video.beats { bpm, beatsPerBar, firstBeat } when one has; beat n is at firstBeat + n × 60000 / bpm ms on the video clock, so place cuts and hits on beats.',
   'design read shows video: { length, scenes: [{ page, start, length, transition, elements: [{ id, start, end, motions: [{ index, effect, trigger, start, duration }] }] }], audio: { music, sfx, voice }, captions? }.',
   ...CAPTION_NOTES,

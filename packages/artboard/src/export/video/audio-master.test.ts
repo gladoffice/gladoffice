@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: Apache-2.0
+// A video export's mix normalised to a loudness (docs/spec/video.md, 4, Loudness).
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { loudness, writeWav } from '@gladoffice/audio-core'
+import { RATE, framesIn, mixWindow, type AudioJob, type Source } from './audio-mix'
+import type { PlannedSound } from './audio-plan'
+import { MASTER_CEILING, loudnessTarget, masterMix } from './audio-master'
+
+const SECONDS = 6
+const sound = (over: Partial<PlannedSound>): PlannedSound => ({
+  role: 'track',
+  name: 'Sound',
+  src: 'music',
+  start: 0,
+  offset: 0,
+  volume: 1,
+  fadeIn: 0,
+  fadeOut: 0,
+  loop: false,
+  ...over,
+})
+
+/** a quiet pad (three sines) and a voice-like burst of noise in syllables, both deterministic */
+function sources(): [string, Source][] {
+  const n = framesIn(SECONDS * 1000)
+  const pad = new Float32Array(n).map((_, i) => {
+    const t = i / RATE
+    return 0.008 * (Math.sin(2 * Math.PI * 110 * t) + Math.sin(2 * Math.PI * 220 * t) + Math.sin(2 * Math.PI * 330 * t))
+  })
+  let seed = 7
+  const voice = new Float32Array(framesIn(3000)).map((_, i) => {
+    seed = (seed * 1_103_515_245 + 12_345) >>> 0
+    const syllable = Math.abs(Math.sin((Math.PI * i) / framesIn(250)))
+    return 0.06 * syllable * (seed / 2 ** 31 - 1)
+  })
+  // a hit far louder than the rest: the limiter must hold it under the ceiling
+  const hit = new Float32Array(framesIn(60)).map(
+    (_, i) => 0.45 * Math.exp(-i / framesIn(15)) * Math.sin((2 * Math.PI * 900 * i) / RATE),
+  )
+  return [
+    ['music', [pad, pad]],
+    ['voice', [voice]],
+    ['hit', [hit]],
+  ]
+}
+
+const job = (): AudioJob => ({
+  codec: 'opus',
+  sounds: [
+    sound({ src: 'music', duration: SECONDS * 1000, volume: 0.5 }),
+    sound({ src: 'voice', start: 1500, lane: 'voice' }),
+    sound({ src: 'hit', start: 4700, lane: 'sfx' }),
+  ],
+  sources: sources(),
+  frames: framesIn(SECONDS * 1000),
+})
+
+/** the whole mix as the encoder takes it, a second at a time */
+function mixed(j: AudioJob): [Float32Array, Float32Array] {
+  const src = new Map(j.sources)
+  const l = new Float32Array(j.frames)
+  const r = new Float32Array(j.frames)
+  for (let from = 0; from < j.frames; from += RATE) {
+    const n = Math.min(RATE, j.frames - from)
+    const [a, b] = mixWindow(j.sounds, src, from, n, j.frames, j.ceiling)
+    l.set(a, from)
+    r.set(b, from)
+  }
+  return [l, r]
+}
+
+const peakDb = (chs: Float32Array[]) =>
+  20 * Math.log10(Math.max(...chs.map((c) => c.reduce((m, x) => Math.max(m, Math.abs(x)), 0))))
+
+/** ffmpeg's own reading (tools/mp4-signal.mjs: ebur128 with true peak), when it is installed */
+async function ffmpegReading(channels: Float32Array[]) {
+  const signal = await import(new URL('../../../../../tools/mp4-signal.mjs', import.meta.url).href)
+  if (!signal.hasFfmpeg()) return null
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-loudness-'))
+  try {
+    const file = join(dir, 'mix.wav')
+    writeFileSync(file, writeWav(channels, RATE, 24))
+    return signal.audioSignal(file) as { integrated: number; truePeak: number }
+  } finally {
+    if (dir.startsWith(join(tmpdir(), 'gladoffice-loudness-'))) rmSync(dir, { recursive: true })
+  }
+}
+
+describe('loudness', () => {
+  it('a normalised mix measures -14 LUFS and peaks at most -1 dBTP', async () => {
+    const before = mixed(job())
+    expect(loudness(before, RATE)).toBeLessThan(-20)
+    const out = masterMix(job(), -14)
+    expect(out.ceiling).toBe(MASTER_CEILING)
+    const after = mixed(out)
+    expect(Math.abs(loudness(after, RATE) + 14)).toBeLessThan(1)
+    // the hit, raised with the rest, is held under the ceiling
+    expect(peakDb(before) - 14 - loudness(before, RATE)).toBeGreaterThan(0)
+    expect(peakDb(after)).toBeLessThanOrEqual(-1.5 + 1e-6)
+    const ff = await ffmpegReading(after)
+    if (ff) {
+      expect(Math.abs(ff.integrated + 14)).toBeLessThan(1)
+      expect(ff.truePeak).toBeLessThanOrEqual(-1)
+    }
+  }, 30_000)
+
+  it('a mix without loudness is unchanged', () => {
+    const doc = { kind: 'video' as const, film: {} }
+    expect(loudnessTarget(doc)).toBeNull()
+    expect(loudnessTarget({ ...doc, film: { loudness: -14 } })).toBe(-14)
+    expect(loudnessTarget({ ...doc, film: { loudness: -3 } })).toBeNull()
+    expect(loudnessTarget({ kind: 'design', film: { loudness: -14 } })).toBeNull()
+    // a silent mix is left as it is
+    const quiet: AudioJob = { ...job(), sounds: [] }
+    expect(masterMix(quiet, -14)).toBe(quiet)
+  })
+})

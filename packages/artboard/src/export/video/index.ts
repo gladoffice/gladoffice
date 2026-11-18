@@ -32,6 +32,7 @@ import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
 import { filmJob } from './look'
 import { filmOf } from '../../video/film'
+import { loudnessTarget, masterMix } from './audio-master'
 
 type VideoFormat = 'mp4' | 'webm' | 'gif' | 'apng' | 'webp'
 
@@ -118,6 +119,7 @@ async function audioJob(
   sounds: PlannedSound[],
   plan: VideoPlan,
   codec: AudioJob['codec'],
+  loudness: number | null,
 ): Promise<{ job: AudioJob | null; skipped: string[] }> {
   const { renderSfx } = await import('@gladoffice/music-core/sfx')
   const { sources, skipped } = await readSources(sounds, {
@@ -126,10 +128,14 @@ async function audioJob(
   })
   const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }
-  return {
-    job: { codec, sounds: playing, sources: [...sources], frames: framesIn(plan.duration) },
-    skipped,
+  const job: AudioJob = {
+    codec,
+    sounds: playing,
+    sources: [...sources],
+    frames: framesIn(plan.duration),
   }
+  // the film's loudness (docs/spec/video.md, 4, Loudness): normalised before the encoder mixes
+  return { job: loudness === null ? job : masterMix(job, loudness), skipped }
 }
 
 /** the pictures a page's layers hand to a worker (moved, not copied) */
@@ -184,7 +190,7 @@ export async function exportVideo(
     const note = choice.kind === 'image' ? 'image-no-sound' : soundNote(choice, codec)
     if (note) notes.add(note)
     else if (codec) {
-      ;({ job: audio, skipped } = await audioJob(sounds, plan, codec))
+      ;({ job: audio, skipped } = await audioJob(sounds, plan, codec, loudnessTarget(doc)))
       if (skipped.length) notes.add('sound-skipped')
     }
   }

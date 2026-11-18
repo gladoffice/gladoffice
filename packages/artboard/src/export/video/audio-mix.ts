@@ -23,6 +23,8 @@ export interface AudioJob {
   sources: [string, Source][]
   /** frames at `RATE`: the video's length */
   frames: number
+  /** the limiter's ceiling (absent: full scale); a loudness-normalised mix's (audio-master.ts) */
+  ceiling?: number
 }
 
 /**
@@ -38,20 +40,37 @@ export const framesIn = (ms: number) => Math.round((ms * RATE) / 1000)
 /** the level the limiter starts to bend at */
 const KNEE = 0.8
 
-/** a sample's level bent smoothly towards (never reaching) full scale above the knee */
-export function softLimit(x: number): number {
+/**
+ * a sample's level bent smoothly towards (never reaching) the ceiling (full scale when
+ * absent) above the knee, 0.8 of the ceiling
+ */
+export function softLimit(x: number, ceiling = 1): number {
   const a = Math.abs(x)
-  if (a <= KNEE) return x
-  const y = KNEE + (1 - KNEE) * Math.tanh((a - KNEE) / (1 - KNEE))
-  // tanh reaches 1 in floating point far above the knee: stay just under full scale
-  return Math.sign(x) * Math.min(y, 0.999)
+  const knee = KNEE * ceiling
+  if (a <= knee) return x
+  const room = ceiling - knee
+  const y = knee + room * Math.tanh((a - knee) / room)
+  // tanh reaches 1 in floating point far above the knee: stay just under the ceiling
+  return Math.sign(x) * Math.min(y, 0.999 * ceiling)
+}
+
+/** a ducked sound's gain at frame `f` of the mix, its cursor moved on (frames come in order) */
+function duckAt(points: readonly (readonly [number, number])[], f: number, at: { i: number }) {
+  const ms = (f * 1000) / RATE
+  if (!points.length || ms <= points[0]![0] || ms >= points[points.length - 1]![0]) return 1
+  while (at.i < points.length - 1 && points[at.i + 1]![0] < ms) at.i++
+  const [t0, g0] = points[at.i]!
+  const [t1, g1] = points[at.i + 1]!
+  return t1 > t0 ? g0 + ((g1 - g0) * (ms - t0)) / (t1 - t0) : g1
 }
 
 /**
  * The mix's frames [`from`, `from + length`) of a video `total` frames long, as two
  * channels: each sound from its start for its duration (the source once when it has
  * none; a looped one repeats its source), from `offset` into its source, at its volume
- * with linear fades in and out, summed and soft-limited. Frames past `total` are silent.
+ * with linear fades in and out and its duck envelope, summed and soft-limited under
+ * `ceiling` (full scale when absent; `limit` false leaves the sum as it is, for measuring).
+ * Frames past `total` are silent.
  */
 export function mixWindow(
   sounds: readonly PlannedSound[],
@@ -59,6 +78,8 @@ export function mixWindow(
   from: number,
   length: number,
   total: number,
+  ceiling = 1,
+  limit = true,
 ): [Float32Array, Float32Array] {
   const left = new Float32Array(length)
   const right = new Float32Array(length)
@@ -80,19 +101,22 @@ export function mixWindow(
     const fadeOut = Math.min(played, framesIn(s.fadeOut))
     const a = Math.max(from, start)
     const b = Math.min(to, start + played)
+    const cursor = { i: 0 }
     for (let f = a; f < b; f++) {
       const i = f - start
       let g = s.volume
       if (i < fadeIn) g *= i / fadeIn
       if (played - i < fadeOut) g *= (played - i) / fadeOut
+      if (s.duck) g *= duckAt(s.duck, f, cursor)
       const k = s.loop ? (offset + i) % n : offset + i
       left[f - from]! += l[k]! * g
       right[f - from]! += r[k]! * g
     }
   }
-  for (let i = 0; i < length; i++) {
-    left[i] = softLimit(left[i]!)
-    right[i] = softLimit(right[i]!)
-  }
+  if (limit)
+    for (let i = 0; i < length; i++) {
+      left[i] = softLimit(left[i]!, ceiling)
+      right[i] = softLimit(right[i]!, ceiling)
+    }
   return [left, right]
 }

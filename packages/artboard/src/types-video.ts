@@ -29,6 +29,17 @@ export interface AudioClip {
   beatsPerBar?: number
   /** ms into the piece where `src` begins (the music picker's start trim, absent 0): the beat grid's origin */
   pieceStart?: number
+  /** a music clip dips while a voice clip plays (docs/spec/video.md, 4, Ducking) */
+  duck?: AudioDuck
+  /** played this many times as fast, the pitch following: 0.25 to 4, absent 1 */
+  rate?: number
+}
+
+/** how a music clip ducks under the voice: dB down, ms to go down and to come back */
+export interface AudioDuck {
+  amount: number
+  attack: number
+  release: number
 }
 
 /** a caption on a video's clock, ms (docs/spec/video.md, 10) */
