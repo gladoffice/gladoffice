@@ -4,10 +4,11 @@ import { EXPORT_AREAS } from '../exports/routes'
 import type { CommandDef } from '../registry'
 
 /**
- * Conversions that run in this process. Targets that need a page layout
- * engine (anything to PDF, HTML to Word) are not available outside the app;
- * they answer `unsupported`. Diagrams in Markdown are drawn in a local browser
- * when there is one (formats/diagrams.ts).
+ * Conversions that run in this process. The app's own exports (PDF, pictures, video
+ * and more of designs, decks, Word, Excel and SVG files) are the headless export areas
+ * (exports/routes.ts); what neither makes (HTML to Word, other sources to PDF) answers
+ * `unsupported`. Diagrams in Markdown are drawn in a local browser when there is one
+ * (formats/diagrams.ts).
  */
 export const ROUTES: Record<string, readonly string[]> = {
   pdf: ['docx', 'pptx', 'xlsx'],
@@ -66,14 +67,14 @@ export function describeRoutes(): string {
 export const convertCommand: CommandDef = {
   name: 'convert',
   summary:
-    "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html) are the app's own exports in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website).",
+    "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website).",
   usage:
     'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--jpeg-quality <1-100>] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt]',
   options: [
     {
       name: 'to',
       value: 'format',
-      description: 'target or <category>=<format> (docs=pdf,sheets=csv): ' + describeRoutes(),
+      description: 'format, or <category>=<format> (docs=pdf): ' + describeRoutes(),
     },
     {
       name: 'out',

@@ -18,9 +18,9 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert documents (routes in `to`; .glad/.pptx/.docx/.xlsx exports run in local Chrome; hyperframes/zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
+      'Convert files (routes in `to`; app exports run in local Chrome; hyperframes/zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
     positionals: [
-      { key: 'file', description: 'path of the source document', optional: true },
+      { key: 'file', description: 'source path', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
     ],
     options: [
