@@ -18,7 +18,7 @@ const IN_BYTES = 4 * 1024 * 1024
 /** a long file takes a while to decode */
 const DECODE_MS = 300_000
 
-export interface BrowserDecoded {
+interface BrowserDecoded {
   channels: Channels
   sampleRate: number
   bits: 16 | 24
