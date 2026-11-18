@@ -3,7 +3,7 @@
  * What the Chinese and English G2P return (docs/spec/tts.md, 2-4): the input as a list of
  * words and marks, each with its phonemes in Kokoro's symbols and its span in the input, so
  * that word times (src/timing.ts) and captions can show the text as the user wrote it
- * ("2026年", "$1.2 million") while the model reads its phonemes.
+ * ("$1.2 million", a year written in digits) while the model reads its phonemes.
  */
 export interface PhonemeWord {
   /** the original text of this word or mark, exactly `input.slice(start, end)` */

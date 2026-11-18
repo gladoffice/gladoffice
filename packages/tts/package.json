@@ -6,7 +6,8 @@
   "type": "module",
   "description": "Offline text to speech (Kokoro v1.1-zh in onnxruntime): Chinese and English G2P, tokenizer, chunked streaming synthesis and word times; no UI",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
