@@ -265,6 +265,18 @@
       void import('./editor/PopupMenus.svelte').then((module) => (Popups = module.default))
   })
 
+  /** an animation loads the frame strip, playback and onion skin (src/animation/, Budgets);
+   *  one open as an animation plays once it is shown */
+  const openedAnimated = untrack(() => ed.animated)
+  $effect(() => {
+    if (ed.animated && !ed.anim) void ed.loadAnimation(openedAnimated)
+  })
+  // the canvas and the strip follow the active layer's frame
+  $effect(() => {
+    void [ed.active, ed.anim]
+    untrack(() => ed.anim?.follow())
+  })
+
   /** the extra options packs add to the active tool, loaded when it is first chosen */
   $effect(() => {
     for (const def of ed.extraOptions)
@@ -289,6 +301,7 @@
   <OptionsBar {ed} />
   <div class="pe-body">
     <ToolRail {ed} />
+    <div class="pe-stage">
     <!-- a picture dropped here becomes a layer (A picture dropped on the canvas) -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
@@ -302,7 +315,10 @@
         bind:this={ed.canvas}
         data-pe-canvas
         tabindex="-1"
-        onpointerdown={(e) => onPointerDown(ed, e)}
+        onpointerdown={(e) => {
+          ed.anim?.edited()
+          onPointerDown(ed, e)
+        }}
         onpointermove={(e) => onPointerMove(ed, e)}
         onpointerup={(e) => onPointerUp(ed, e)}
         onpointercancel={(e) => onPointerUp(ed, e)}
@@ -378,6 +394,9 @@
           >
         {/if}
       </div>
+    </div>
+    <!-- an animation's frame strip, docked under the canvas (Animation) -->
+    {#if ed.anim && ed.animated && !ed.framesClosed}<ed.anim.Strip {ed} anim={ed.anim} />{/if}
     </div>
     <LayersColumn {ed} id={layersId} hasOpenPicture={Boolean(openPicture)} />
   </div>
@@ -469,6 +488,7 @@
           .pe-rail,
           .pe-layers,
           .pe-status,
+          .pe-frames,
           .pe-start,
           .pe-notices
         )
@@ -529,8 +549,15 @@
     /* the rail's height comes from here (100cqh) */
     container-type: size;
   }
+  .pe-stage {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
   .pe-viewport {
     position: relative;
+    min-height: 0;
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -611,6 +638,7 @@
             .pe-rail,
             .pe-layers,
             .pe-status,
+            .pe-frames,
             .pe-start,
             .pe-notices
           )

@@ -20,6 +20,8 @@ export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.
 /** the document's `onChange` */
 export function docChanged(ed: EditorState) {
   const { doc, composite } = ed
+  // any change of the picture stops an animation's playback (Animation, Playback)
+  ed.anim?.edited()
   ed.version++
   // the start card goes for good at the first edit
   if (ed.starting && doc.history.steps.length) ed.starting = false
@@ -85,7 +87,9 @@ function paint(ed: EditorState) {
       if ((cx + cy) % 2) ctx.fillRect(x + cx * cell, y + cy * cell, cell, cell)
   ctx.restore()
   ctx.imageSmoothingEnabled = zoom < 2
-  ctx.drawImage(ed.composite, x, y, w, h)
+  // a playing animation's frame instead of the picture; else onion skin over it (display only)
+  ctx.drawImage(ed.showing ?? ed.composite, x, y, w, h)
+  if (!ed.showing) ed.anim?.onion(ctx, x, y, w, h)
   if (patchDrag) drawPatchPreview(ed, ctx)
   else ed.previewOf = null
   // marching ants (with Patch, they follow the pointer to the source)
