@@ -1,14 +1,26 @@
 // SPDX-License-Identifier: MIT
 // A video template's caption cues in the template translations (docs/spec/
 // template-semantics.md, Translations, Storage; Sound and captions).
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { applyTranslation, captionProblems, zhTwFromZh } from '../scripts/translations-core.mjs'
 import { readFamilies } from '../scripts/build-translations.mjs'
 import { sourceHash, staleItems } from '../scripts/translation-sources.mjs'
 import { apply, extract, makeJob } from '../tools/translations.mjs'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const ID = 'mobile-video-fixture'
 const text = (id: string, value: string) => ({
@@ -47,7 +59,7 @@ const fixture = () => ({
 })
 
 function root(t: object = fixture()) {
-  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-captions-'))
+  const dir = tempDir('gladoffice-tr-captions-')
   mkdirSync(join(dir, 'templates'))
   writeFileSync(join(dir, 'templates', `${ID}.json`), JSON.stringify(t))
   return dir
@@ -57,7 +69,7 @@ const stored = (dir: string, lang: string) =>
 
 /** extracts `lang` jobs (stale ones too) and translates every item as `fr` would */
 function translate(dir: string, lang: string, stale = false) {
-  const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-captions-jobs-'))
+  const jobs = tempDir('gladoffice-tr-captions-jobs-')
   extract({ ids: [ID], lang, out: jobs, root: dir, stale })
   const file = join(jobs, `${ID}.${lang}.json`)
   const job = JSON.parse(readFileSync(file, 'utf8'))
@@ -118,7 +130,7 @@ describe('caption cues in the template translations', () => {
       },
     })
     // a cue the template does not have is refused
-    const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-captions-bad-'))
+    const jobs = tempDir('gladoffice-tr-captions-bad-')
     const bad = { ...makeJob(fixture(), 'en', 'es')!, items: [] as object[] }
     bad.items.push({ key: 'cue:nope', role: 'caption', text: 'Hello', translation: 'Hola' })
     writeFileSync(join(jobs, `${ID}.es.json`), JSON.stringify(bad))

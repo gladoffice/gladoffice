@@ -3,12 +3,17 @@
 // docs/spec/pdf-reading-ui.md).
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
+
+const tempDirs: string[] = []
+test.afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
 
 test.use({ deviceScaleFactor: Number(process.env.GLADOFFICE_LONG_LIST_DPR ?? 1) })
 test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium performance guard')
@@ -61,6 +66,7 @@ async function longPdf(pages: number): Promise<string> {
       })
   }
   const dir = mkdtempSync(join(tmpdir(), 'gladoffice-long-pdf-'))
+  tempDirs.push(dir)
   const path = join(dir, `long-${pages}.pdf`)
   writeFileSync(path, await pdf.save())
   return path
