@@ -251,6 +251,8 @@ const withRange = <T extends Record<string, LazyEffectSpec>>(specs: T) =>
 
 const OPS = { ...BASE_OPS, ...withRange(LAZY_EFFECTS) }
 
+export { LAZY_EFFECT_NAMES } from './ops-effects'
+
 export type AudioOpName = keyof typeof OPS
 export const AUDIO_OP_NAMES = Object.keys(OPS) as AudioOpName[]
 

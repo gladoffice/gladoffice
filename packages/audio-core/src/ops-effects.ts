@@ -85,4 +85,6 @@ export const LAZY_EFFECTS = {
 
 export type LazyEffectName = keyof typeof LAZY_EFFECTS
 
+export const LAZY_EFFECT_NAMES = Object.keys(LAZY_EFFECTS) as LazyEffectName[]
+
 export const isLazyEffect = (name: string): name is LazyEffectName => name in LAZY_EFFECTS

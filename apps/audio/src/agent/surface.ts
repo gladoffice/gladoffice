@@ -11,6 +11,7 @@ import { SFX_IDS, sfxInfo } from '@gladoffice/music-core/sfx-ids'
 import {
   applyAudioOpsSync,
   audioOpCatalogBody,
+  LAZY_EFFECT_NAMES,
   type AudioSelection,
 } from '@gladoffice/audio-core/ops'
 import type {
@@ -128,6 +129,7 @@ function deletedSeconds(
       tempo: same,
       pitch: same,
       sfx: { renderSfx: () => new Float32Array(0), SFX_IDS, sfxInfo },
+      effects: Object.fromEntries(LAZY_EFFECT_NAMES.map((name) => [name, same])),
       files,
     },
   )

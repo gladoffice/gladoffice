@@ -221,6 +221,13 @@ describe('audio agent', () => {
     // a small cut, an effect, or a batch the editor refuses anyway is not asked about
     expect(await assess([{ op: 'delete', from: 0, to: 0.5 }])).toEqual({ ok: true, value: null })
     expect(await assess([{ op: 'tempo', speed: 200 }])).toEqual({ ok: true, value: null })
+    // a lazily loaded effect stands in as itself, so a deletion beside it still asks
+    expect(
+      await assess([
+        { op: 'compressor', ratio: 3 },
+        { op: 'delete', from: 0, to: 1.5 },
+      ]),
+    ).toMatchObject({ value: { kind: 'delete-content' } })
     expect(await assess([{ op: 'delete', from: 0, to: 9 }])).toEqual({ ok: true, value: null })
     // assessing changes nothing
     expect(await savedSeconds(h)).toBe(2)
