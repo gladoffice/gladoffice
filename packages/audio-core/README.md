@@ -16,6 +16,8 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
 - `./inspect`: `describeAudio` (for `audio_read`) and `checkAudio` (for `audio_check`).
 - `./flac`, `./flac-decode`: the FLAC encoder, and a minimal decoder for the CLI and tests.
 - `./noise` (noise reduction), `./stretch` (tempo and pitch): loaded on use.
+- `src/ops-effects.ts`: the catalogue's Beta effects (schemas and notes), each loading its
+  module on first use: `src/dynamics.ts` (compressor, limiter).
 - `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer).
 
 ## Layout

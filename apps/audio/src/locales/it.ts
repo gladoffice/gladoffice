@@ -104,4 +104,12 @@ export default {
   bitrate: 'Bitrate',
   kbps: '{n} kbps',
   save: 'Salva',
+  compressor: 'Compressor',
+  limiter: 'Limiter',
+  ratio: 'Ratio',
+  attackMs: 'Attack (ms)',
+  releaseMs: 'Release (ms)',
+  makeupDb: 'Makeup gain (dB)',
+  inputGainDb: 'Input gain (dB)',
+  ceilingDb: 'Ceiling (dBFS)',
 } satisfies Record<keyof typeof en, string>

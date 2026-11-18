@@ -120,6 +120,23 @@ describe('audio command', () => {
     expect(codes).not.toContain('leading-silence')
   })
 
+  it('audio_apply compresses and limits a WAV', async () => {
+    const path = voice(dir, 'dynamics.wav')
+    const out = join(dir, 'limited.wav')
+    const r = await call('audio_apply', {
+      file: path,
+      ops: [
+        { op: 'compressor', thresholdDb: -24, ratio: 4, makeupDb: 6 },
+        { op: 'limiter', gainDb: 12, ceilingDb: -2 },
+      ],
+      out,
+    })
+    expect(r.isError, r.text).toBe(false)
+    const level = peak(readWav(readFileSync(out)).channels)
+    expect(level).toBeLessThanOrEqual(10 ** (-2 / 20) + 1e-4)
+    expect(level).toBeGreaterThan(0.7)
+  })
+
   it('audio_apply inserts a built-in sound effect', async () => {
     const path = voice(dir, 'sfx.wav')
     const out = join(dir, 'with-sfx.wav')

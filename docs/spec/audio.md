@@ -310,6 +310,49 @@ height; a click on the ruler seeks; Zoom to fit shows it all`.
     with that sentence and Try again, which decodes the file again, as a cancelled Docs
     conversion does (docs-format-entry.md). Nothing is saved or recovered for that tab.
 
+## More effects (Beta)
+
+Beta (owner-approved plan, 2026-11-18; audit row A2). No feature switch: the entry point is
+the Effects menu, where each effect is one more row after Reverse, in the order below, and
+its dialog is the same modal effect dialog as Gain's (Preview, Cancel, Apply; on the
+selection or the whole track; one undo step; values clamped to their ranges). Each effect is
+an op of the catalogue (AI, below) in `packages/audio-core/src/ops-effects.ts`, whose code
+loads with the first batch that uses it (`load()`), so the editor's first open carries only
+the op's schema and note, never the effect. The agent, the CLI and MCP get the same ops and
+their guide entries; the MCP `audio_apply` tool lists them by name only.
+
+### Compressor and limiter (`beta/audio-dynamics`)
+
+`packages/audio-core/src/dynamics.ts`. Both link the channels: the loudest channel at each
+frame drives one gain for all of them, so the stereo image holds and a silent channel stays
+silent.
+
+- **Compressor** (op `compressor`, group `level`): feed-forward, a peak detector and a hard
+  knee. Above `thresholdDb` (dBFS, -60 to 0, default -18) the level rises only 1/`ratio` as
+  fast (1 to 20, default 4): a peak `over` dB above the threshold is turned down by
+  `over × (1 − 1/ratio)`. The gain reduction (in dB) moves toward that target with a
+  one-pole time constant of `attackMs` while it grows (0.1 to 200 ms, default 10) and of
+  `releaseMs` while it shrinks (10 to 2000 ms, default 150); `makeupDb` (0 to 24 dB,
+  default 0) raises the whole range after. The dialog's fields: Threshold (dB), Ratio,
+  Attack (ms), Release (ms), Makeup gain (dB).
+- **Limiter** (op `limiter`, group `level`): brick-wall with a 5 ms lookahead. `gainDb`
+  (0 to 24 dB, default 0) raises the range first, then no sample of the result goes above
+  `ceilingDb` (-24 to 0 dBFS, default -1). The gain each frame needs is the least over the
+  next 5 ms, averaged over 5 ms, so it glides down before a peak and never after it; it
+  comes back with a one-pole `releaseMs` (1 to 1000 ms, default 50). The sound more than
+  5 ms before the first peak over the ceiling is untouched. Fields: Input gain (dB),
+  Ceiling (dBFS), Release (ms).
+
+Acceptance: `packages/audio-core/tests/dynamics.test.ts`: `the compressor turns a loud part
+down by the ratio above the threshold and leaves a quiet part`, `the compressor's attack
+and release follow their times and the channels share one gain`, `the limiter keeps every
+sample under the ceiling and leaves quiet sound alone`, `compressor and limiter ops run on
+the range as one undo step`; `packages/audio-core/tests/ops.test.ts`: `every op validates
+its input and names the fault`; `apps/audio/tests/effects-more.test.ts`: `Compressor and
+Limiter apply from the Effects menu as one undo step`; `packages/cli/tests/audio.test.ts`:
+`audio_apply compresses and limits a WAV`; E2E (`e2e/web/audio-effects-more.spec.ts`,
+Chromium): `the Limiter from the Effects menu applies and undoes`.
+
 ## AI (owner-delegated decision, 2026-11-12)
 
 The Audio editor integrates with AI like the Music editor ([ai.md](ai.md)): hidden until

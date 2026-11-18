@@ -20,6 +20,8 @@ export type EffectId =
   | 'pitch'
   | 'eq'
   | 'reverse'
+  | 'compressor'
+  | 'limiter'
 
 export interface Param {
   key: Key
@@ -99,4 +101,24 @@ export const EFFECTS: Effect[] = [
     ).map(([key, field]) => p(key, field, -12, 12, 0.5, 0)),
   },
   { id: 'reverse', op: 'reverse', params: [] },
+  {
+    id: 'compressor',
+    op: 'compressor',
+    params: [
+      p('thresholdDb', 'thresholdDb', -60, 0, 1, -18),
+      p('ratio', 'ratio', 1, 20, 0.5, 4),
+      p('attackMs', 'attackMs', 0.1, 200, 1, 10),
+      p('releaseMs', 'releaseMs', 10, 2000, 10, 150),
+      p('makeupDb', 'makeupDb', 0, 24, 0.5, 0),
+    ],
+  },
+  {
+    id: 'limiter',
+    op: 'limiter',
+    params: [
+      p('inputGainDb', 'gainDb', 0, 24, 0.5, 0),
+      p('ceilingDb', 'ceilingDb', -24, 0, 0.1, -1),
+      p('releaseMs', 'releaseMs', 1, 1000, 5, 50),
+    ],
+  },
 ]

@@ -31,6 +31,13 @@ import {
 // types only: the list of sounds loads with the synthesizer (docs/spec/audio.md, AI)
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { AudioDoc, type Channels, type Clipboard, type Ducking } from './model'
+import {
+  isLazyEffect,
+  LAZY_EFFECTS,
+  type LazyEffectName,
+  type LazyEffectSpec,
+  type RangeEffect,
+} from './ops-effects'
 import { remap } from './resample'
 
 // ── schemas ───────────────────────────────────────────────────────────
@@ -71,7 +78,7 @@ interface OpSpec {
   example?: string
 }
 
-const OPS = {
+const BASE_OPS = {
   select: {
     group: 'edit',
     note: 'Select a range of a track (from = to places the cursor); without from and to, the whole track. Later ops default to it.',
@@ -233,6 +240,17 @@ const OPS = {
   },
 } satisfies Record<string, OpSpec>
 
+/** the lazily loaded effects (./ops-effects), each on a range like the others */
+const withRange = <T extends Record<string, LazyEffectSpec>>(specs: T) =>
+  Object.fromEntries(
+    Object.entries(specs).map(([name, spec]) => [
+      name,
+      { ...spec, fields: { ...RANGE, ...spec.fields } },
+    ]),
+  ) as Record<string, OpSpec> as { [K in keyof T]: OpSpec }
+
+const OPS = { ...BASE_OPS, ...withRange(LAZY_EFFECTS) }
+
 export type AudioOpName = keyof typeof OPS
 export const AUDIO_OP_NAMES = Object.keys(OPS) as AudioOpName[]
 
@@ -242,7 +260,7 @@ const GROUPS: { name: string; summary: string }[] = [
     summary:
       'selection, clipboard, delete, trim, split, crossfade, join, built-in sound effects, silence',
   },
-  { name: 'level', summary: 'gain, normalize, fades, loudness' },
+  { name: 'level', summary: 'gain, normalize, fades, loudness, compressor, limiter' },
   { name: 'repair', summary: 'noise reduction, removing silence, EQ' },
   { name: 'time', summary: 'tempo, pitch, reverse' },
   { name: 'tracks', summary: 'adding, removing and changing tracks: volume, mute, solo, ducking' },
@@ -414,6 +432,8 @@ export interface AudioOpModules {
   /** the synthesizer and its list of sounds, for insertSound */
   sfx?: Pick<typeof import('@gladoffice/music-core/sfx'), 'renderSfx' | 'SFX_IDS' | 'sfxInfo'>
   files?: Map<string, Channels>
+  /** the lazily loaded effects the batch uses (./ops-effects) */
+  effects?: Partial<Record<LazyEffectName, RangeEffect>>
 }
 
 export interface AudioOpsApplied {
@@ -776,6 +796,11 @@ function applyOne(state: State, op: AudioOp): string {
       doc.setTrack(id, patch)
       return `set ${Object.keys(patch).join(', ')} of ${nameOf(doc, id)}`
     }
+    default: {
+      const name = op.op as LazyEffectName
+      const run = need(state.modules.effects?.[name], op)
+      return effect(state, op, LAZY_EFFECTS[name].label(op), (c, r) => run(c, r, op))
+    }
   }
 }
 
@@ -841,6 +866,8 @@ export async function applyAudioOps(
   const names = new Set(ops.map((op) => op.op))
   if (names.has('noiseReduction')) modules.reduceNoise = (await import('./noise')).reduceNoise
   if (names.has('insertSound')) modules.sfx = await import('@gladoffice/music-core/sfx')
+  for (const name of names)
+    if (isLazyEffect(name)) (modules.effects ??= {})[name] = await LAZY_EFFECTS[name].load()
   if (names.has('tempo') || names.has('pitch')) {
     const stretch = await import('./stretch')
     modules.tempo = stretch.tempo

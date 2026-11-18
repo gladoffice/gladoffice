@@ -106,4 +106,12 @@ export default {
   bitrate: 'ビットレート',
   kbps: '{n} kbps',
   save: '保存',
+  compressor: 'Compressor',
+  limiter: 'Limiter',
+  ratio: 'Ratio',
+  attackMs: 'Attack (ms)',
+  releaseMs: 'Release (ms)',
+  makeupDb: 'Makeup gain (dB)',
+  inputGainDb: 'Input gain (dB)',
+  ceilingDb: 'Ceiling (dBFS)',
 } satisfies Record<keyof typeof en, string>

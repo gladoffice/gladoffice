@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Audio editor's Beta effects (docs/spec/audio.md, More effects): each from the Effects
+// menu through its dialog, checked by the sound the editor saves, then undone.
+import { writeFile } from 'node:fs/promises'
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
+import { readWav, writeWav } from '../../packages/audio-core/src/wav'
+import { fallbackFileApis, openFile, saveDownload } from './helpers'
+
+test.setTimeout(120_000)
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+})
+
+const RATE = 44100
+
+/** a WAV of two seconds of a stereo tone at `amp`, opened in an Audio tab */
+async function openTone(page: Page, testInfo: TestInfo, name: string, amp: number) {
+  const tone = Float32Array.from(
+    { length: RATE * 2 },
+    (_, i) => amp * Math.sin((2 * Math.PI * 440 * i) / RATE),
+  )
+  const path = testInfo.outputPath(name)
+  await writeFile(path, writeWav([tone, tone.slice()], RATE))
+  await page.goto('/')
+  await openFile(page, path)
+  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="audio"]')
+  await expect(root.locator('.gladoffice-file-menu-trigger')).toBeVisible()
+  return root
+}
+
+/** Effects › `name`, its fields filled in order, then Apply */
+async function applyEffect(root: Locator, name: string, values: number[]) {
+  await root.locator('[data-au-effects]').click()
+  await root.getByRole('menuitem', { name, exact: true }).click()
+  const dialog = root.getByRole('dialog', { name })
+  const fields = dialog.locator('input[type="number"]')
+  for (const [i, value] of values.entries()) await fields.nth(i).fill(String(value))
+  await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+}
+
+const peakOf = (bytes: Buffer) =>
+  Math.max(...readWav(bytes).channels.map((c) => c.reduce((m, x) => Math.max(m, Math.abs(x)), 0)))
+
+test('the Limiter from the Effects menu applies and undoes', async ({ page }, testInfo) => {
+  const root = await openTone(page, testInfo, 'loud.wav', 0.9)
+  // Input gain, Ceiling, Release
+  await applyEffect(root, 'Limiter', [0, -6, 50])
+  const { bytes } = await saveDownload(page, testInfo, 'loud.wav', 'wav')
+  expect(peakOf(bytes)).toBeLessThanOrEqual(10 ** (-6 / 20) + 1e-3)
+  const undo = root.getByRole('button', { name: 'Undo', exact: true })
+  await undo.click()
+  await expect(undo).toBeDisabled()
+})

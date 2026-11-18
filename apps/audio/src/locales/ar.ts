@@ -105,4 +105,12 @@ export default {
   bitrate: 'معدل البتات',
   kbps: '{n} كيلوبت/ث',
   save: 'حفظ',
+  compressor: 'Compressor',
+  limiter: 'Limiter',
+  ratio: 'Ratio',
+  attackMs: 'Attack (ms)',
+  releaseMs: 'Release (ms)',
+  makeupDb: 'Makeup gain (dB)',
+  inputGainDb: 'Input gain (dB)',
+  ceilingDb: 'Ceiling (dBFS)',
 } satisfies Record<keyof typeof en, string>
