@@ -46,6 +46,8 @@ describe("the editors' shared helpers", () => {
       // artboard editor) that reports to it: each a chunk of its own otherwise
       'packages/ui/src/toast-bus.ts',
       'packages/ui/src/svelte/lazy-part.svelte.ts',
+      // the WAV reader and writer: the Audio editor opens with it, Video narration loads it on use
+      'packages/audio-core/src/wav.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
