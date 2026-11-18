@@ -23,13 +23,10 @@ export const sharedHelpers =
  * 0.7 KB Brotli it does not use. They join the `FileMenu` chunk, which every first open but
  * Design's and Slides' loads anyway and the shell does not (config/shared-library-chunk.ts).
  * Design and Slides load the chunk too since the loader of first-use parts joined. None
- * imports anything but Svelte, `@gladoffice/i18n` and the toast bus. The WAV reader and writer
- * (`@gladoffice/audio-core/wav`, about 0.8 KB, types only) joined them (docs/spec/tts.md): the
- * Audio editor opens with it and the Video editor's narration loads it on use, so on its own it
- * was one request more in the Audio editor's first open.
+ * imports anything but Svelte, `@gladoffice/i18n` and the toast bus.
  */
 export const editorHelpers =
-  /\/packages\/(?:ui\/src\/(?:editable-target|toast-bus|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings|audio-core\/src\/wav)\.ts$/
+  /\/packages\/(?:ui\/src\/(?:editable-target|toast-bus|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
