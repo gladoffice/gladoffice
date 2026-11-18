@@ -712,6 +712,26 @@ sounds.ts`), a video element's own sound staying on its clip.
   video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
   list nor the resampler, and Design's and Slides' first-open helpers stay unsplit (2,
   Budgets).
+- **MP4 sound is AAC** (owner decision, 2026-11-18): every MP4 the app writes carries AAC
+  (`mp4a.40.2`) whenever the runtime encodes it (`AudioEncoder.isConfigSupported`), and
+  Opus only where it does not. This covers the video export here (`chooseAudioCodec`, for
+  every document with sound: designs, decks, video documents) and the Video viewer's Save
+  As MP4 (viewers.md, Video › Save As: Opus sound is re-encoded as AAC, and kept as Opus
+  only where AAC is not encoded; its MediaRecorder fallback asks
+  `video/mp4;codecs=avc1,mp4a.40.2` before `video/mp4;codecs=avc1,opus`). The Audio and
+  Music editors' M4A is AAC only and is not offered where AAC is not encoded; Ogg Opus is
+  their Opus format. The CLI and MCP write no MP4 (Batch convert in the app does).
+  Runtimes: Chrome and Edge (Windows, macOS) and Safari encode AAC; Firefox and Chromium
+  builds without proprietary codecs (Playwright's Chromium on Linux, so every MP4 our
+  Linux E2E writes) have no AAC encoder and write Opus. The desktop app (Tauri 2,
+  architecture.md → Desktop) encodes AAC on Windows (WebView2, Edge's Chromium) and macOS
+  (WKWebView); on Linux WebKitGTK encodes through GStreamer, so AAC needs an AAC encoder
+  element (gst-libav's `avenc_aac` or `voaacenc`), which desktop distributions usually
+  install with the GStreamer plugins WebKitGTK pulls in (Playwright's WebKit 26.5 here
+  answered yes for AAC and Opus, 2026-11-18); without one the file is Opus. No code
+  differs per shell: the same probe decides. `tools/verify-mp4.mjs` (branch
+  feat/motion-guide-research) requires AAC by default and takes `--audio-codec opus` for
+  files made where AAC is not encoded.
 - **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`: AAC
   in MP4 where `AudioEncoder.isConfigSupported` accepts it, else Opus (MP4 or WebM). No
   encoder is bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,
@@ -750,7 +770,13 @@ Acceptance (`export/video/audio-plan.test.ts`, `audio-mix.test.ts`, `encoder.tes
 `e2e/web/video-export.spec.ts`): `the audio plan lists effect, transition, music, media and
 track sounds at their times`, `an element outside its time makes no sound in a video`, `the mix places a clip at its start with its gain and
 fades`, `the mix is cut at the video's end and never clips`, `the audio codec is AAC in MP4
-when supported, else Opus, else none with a notice`, `a deck with sound effects exports to
+when supported, else Opus, else none with a notice`, `MP4 sound is AAC where the browser
+encodes it, else Opus` and `MediaRecorder writes MP4 with AAC where it can, else with Opus`
+(`packages/viewer-video/tests/`), `Save As offers M4A only where the browser encodes AAC,
+and Ogg Opus without it` (`apps/audio/tests/formats.test.ts`), `music m4a is offered only
+where the browser encodes AAC` (`apps/music/tests/audio-m4a.test.ts`), `Save As MP4 writes
+AAC sound where the browser encodes AAC, else Opus` (E2E,
+`e2e/web/viewers-video.nightly.spec.ts`), `a deck with sound effects exports to
 MP4 with an audio track of the planned length` (E2E), `a video document's music clip is in
 the exported WebM` (E2E).
 
