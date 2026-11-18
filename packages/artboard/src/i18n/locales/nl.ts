@@ -2816,4 +2816,5 @@ export default {
   'SVG vector asset library': 'SVG-vectorassetbibliotheek',
   'Sound effects library': 'Geluidseffectenbibliotheek',
   'Choose from image library': 'Kiezen uit afbeeldingenbibliotheek',
+  Texture: 'Texture',
 } satisfies Record<MessageKey, string>

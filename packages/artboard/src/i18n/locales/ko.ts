@@ -2779,4 +2779,5 @@ export default {
   'SVG vector asset library': 'SVG 벡터 에셋 라이브러리',
   'Sound effects library': '효과음 라이브러리',
   'Choose from image library': '이미지 라이브러리에서 선택',
+  Texture: 'Texture',
 } satisfies Record<MessageKey, string>

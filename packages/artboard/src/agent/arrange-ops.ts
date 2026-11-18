@@ -10,6 +10,7 @@ import {
   ungroupElements,
 } from '../utils/arrange'
 import { uid } from '../utils/id'
+import { GRAIN_KINDS, keepGrain } from '../textures/grain'
 import { fixPositions } from '../utils/ungroup'
 import { normalizeLinkUrl } from '../utils/links'
 import { designScaleOf } from '../utils/pages'
@@ -140,6 +141,25 @@ export const ARRANGE_OP_SCHEMAS = {
         .describe('a mirrored copy below (shapes and pictures)'),
     })
     .describe('Shadow (text, shapes, pictures), glow, soft edges and reflection; null removes one'),
+  setGrain: z
+    .object({
+      op: z.literal('setGrain'),
+      id: elementId.optional(),
+      page: pageRef.optional(),
+      grain: z
+        .object({
+          kind: z.enum(GRAIN_KINDS),
+          amount: z.number().min(0).max(1),
+          size: z
+            .number()
+            .positive()
+            .optional()
+            .describe('px: film 0.5–8, halftone dot pitch 2–48'),
+        })
+        .strict()
+        .nullable(),
+    })
+    .describe('Film grain or halftone dots over a picture (id) or a page; null removes it'),
   setImageFill: z
     .object({ op: z.literal('setImageFill'), id: elementId, picture: picture.nullable() })
     .describe(
@@ -282,6 +302,17 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
         else if (value !== undefined) fx[key] = value
       }
       return { op: op.op, id: el.id }
+    }
+    case 'setGrain': {
+      if ((op.id === undefined) === (op.page === undefined))
+        throw new OpError('give id (a picture) or page')
+      const target =
+        op.page !== undefined ? doc.pages[pageIndex(doc, op.page)]! : element(doc, op.id!).el
+      if ('type' in target && target.type !== 'image')
+        throw new OpError(`a ${target.type} element takes no grain (pictures and pages only)`)
+      target.grain = op.grain ?? undefined
+      keepGrain(target)
+      return { op: op.op, ...(op.page !== undefined ? { page: target.id } : { id: target.id }) }
     }
     case 'setImageFill': {
       const { el } = element(doc, op.id)

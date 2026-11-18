@@ -705,6 +705,46 @@ play and export as every animated SVG picture does; the AI has `svg_asset_search
   `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
 and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 
+### Grain and halftone (Beta)
+
+Audit K2 (2026-11-18): risograph and print looks need grain and halftone dots on static
+designs; `setFilm grain` is for videos only. Beta: the branch lands after the Alpha release
+(tmp/PENDING-BETA.md); no feature switch (no new module in a first-open bundle beyond a
+few lines, no entry point of its own).
+
+- **Model:** `grain` (`textures/grain.ts`, `Grain`) on a picture element and on a page:
+  `kind` `film` (grey noise laid over with `overlay`) or `halftone` (a 45° screen of black
+  dots laid over with `multiply`), `amount` 0 to 1 (the layer's opacity) and `size` px (film:
+  the grain's cell, 0.5 to 8, default 1.5; halftone: the dots' pitch, 2 to 48, default 8).
+  Out-of-range numbers are clamped; an unknown kind or an amount of 0 means none. The page's
+  grain is what the user calls the design's or the frame's texture.
+- **Deterministic:** the texture is an SVG made from those numbers alone: film grain is
+  `feTurbulence` fractal noise with a fixed seed (7), turned grey; halftone is an SVG
+  pattern. The same markup draws the canvas, thumbnails, PNG, JPEG, PDF, the website and
+  the SVG export, so every export matches what the canvas shows. The video film grain tile
+  (`video/film.ts`) is not reused: it is a 256 px noise PNG (about 190 KB in each exported
+  page) that moves every frame, while this one is a few hundred bytes and still.
+- **Drawing:** a picture's grain lies inside its frame (clipped like the picture, over it);
+  a page's grain is the page's last layer, over every element, and takes no clicks.
+- **Exports:** PNG, JPEG and the page picture of a PDF bake it in. In a PDF the real text
+  is drawn over the page picture, so a page's grain lies under the text (the text stays
+  selectable). The website keeps it as inline SVG (a responsive page moves the page's
+  grain over every section). The SVG export writes it as a nested SVG with its blend and
+  opacity. PowerPoint: a picture's grain is drawn into the picture (as its filters are,
+  pptx-mapping.md); a page's grain is not written. Videos have their own film grain
+  (`setFilm`, motion/film-post.md); a design grain in a video is not guaranteed on moving
+  parts.
+- **UI:** a **Texture** row (None, Film grain, Halftone; then Amount 1 to 100 % and Size) in
+  the picture's Filters popover (Reset there resets the filters only) and in Format
+  Background for the page. Apply to all pages copies the page's grain with the background.
+- **Agent:** `setGrain {id | page, grain: {kind, amount, size?} | null}` (the format group);
+  an element that is not a picture is refused.
+- **Acceptance:** `a grain is clamped to its ranges and seeded`, `setGrain puts a grain on a
+  picture and on a page`, `setGrain refuses an element that is not a picture`, `a grain
+  survives a .glad round trip`, `the page and its pictures draw their grain over them`,
+  `the SVG export draws the grain`, `a picture with grain goes with its grain drawn in`;
+  E2E `e2e/web/design-grain.spec.ts` (`Format Background puts film grain over the page`).
+
 ### Picture filters (Design, Website & App, Slides)
 
 A picture element has `filters` (`ImageFilters`, `packages/artboard/src/types.ts`):

@@ -2682,4 +2682,5 @@ export default {
   'SVG vector asset library': 'SVG矢量素材库',
   'Sound effects library': '音效库',
   'Choose from image library': '从图片库选择',
+  Texture: 'Texture',
 } satisfies Record<MessageKey, string>

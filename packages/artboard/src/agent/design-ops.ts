@@ -742,7 +742,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   {
     name: 'format',
     summary: 'effects, picture fill, links and shades',
-    ops: ['setEffects', 'setImageFill', 'setLink', 'makeRamp'],
+    ops: ['setEffects', 'setGrain', 'setImageFill', 'setLink', 'makeRamp'],
   },
   {
     name: 'tables',

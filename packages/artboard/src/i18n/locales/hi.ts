@@ -2787,4 +2787,5 @@ export default {
   'SVG vector asset library': 'SVG वेक्टर एसेट लाइब्रेरी',
   'Sound effects library': 'ध्वनि प्रभाव लाइब्रेरी',
   'Choose from image library': 'इमेज लाइब्रेरी से चुनें',
+  Texture: 'Texture',
 } satisfies Record<MessageKey, string>

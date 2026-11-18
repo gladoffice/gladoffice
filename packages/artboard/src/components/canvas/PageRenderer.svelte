@@ -4,6 +4,7 @@
   import { fillToCss } from '../../utils/fills'
   import BackgroundImageLayer from './BackgroundImageLayer.svelte'
   import ElementNode from './ElementNode.svelte'
+  import GrainLayer from './GrainLayer.svelte'
   import { providePageNumber } from './pageNumber'
   import { resolvedPage } from '../../layout/render'
   import type { Resolved } from '../../layout/resolve'
@@ -63,4 +64,5 @@
   {#each shown.elements as el (el.id)}
     <ElementNode {el} siblings={shown.elements} />
   {/each}
+  {#if page.grain}<GrainLayer grain={page.grain} />{/if}
 </div>

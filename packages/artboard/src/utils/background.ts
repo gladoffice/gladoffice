@@ -43,5 +43,7 @@ export function copyBackground(from: Page, page: Page): void {
   page.background = JSON.parse(JSON.stringify(from.background)) as Fill
   if (from.backgroundImage) page.backgroundImage = { ...from.backgroundImage }
   else delete page.backgroundImage
+  if (from.grain) page.grain = { ...from.grain }
+  else delete page.grain
   hideBackgroundGraphics(page, hide)
 }

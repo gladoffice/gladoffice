@@ -2791,4 +2791,5 @@ export default {
   'SVG vector asset library': 'Knihovna vektorových SVG grafik',
   'Sound effects library': 'Knihovna zvukových efektů',
   'Choose from image library': 'Vybrat z knihovny obrázků',
+  Texture: 'Texture',
 } satisfies Record<MessageKey, string>

@@ -2779,4 +2779,5 @@ export default {
   'SVG vector asset library': 'Thư viện tài nguyên vector SVG',
   'Sound effects library': 'Thư viện hiệu ứng âm thanh',
   'Choose from image library': 'Chọn từ thư viện ảnh',
+  Texture: 'Texture',
 } satisfies Record<MessageKey, string>

@@ -10,7 +10,6 @@ import {
   ICON_LIBRARIES,
   ICON_WEIGHTS,
   NAV_STYLES,
-  NEUTRAL_FILTERS,
   ORNAMENT_KINDS,
   STROKE_KINDS,
   STROKE_PARAMS,
@@ -23,8 +22,6 @@ import {
   type CanvasElement,
   type CellBorder,
   type ChartElement,
-  type ImageElement,
-  type ImageFilters,
   type MediaElement,
   type MusicTrim,
   type EmbedElement,
@@ -44,6 +41,8 @@ import { isShapeId } from '../data/shapes'
 import { NUMBER_STYLES } from '../text/list'
 import { cleanVariation, isFontStretch } from '../text/axes'
 import { safeLinkUrl } from '../utils/links'
+import { sanitizeFilters } from '../utils/image-filters'
+import { keepGrain } from '../textures/grain'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
@@ -800,17 +799,6 @@ function safeImageSrc(src: unknown): boolean {
   return !src.startsWith('/') || new URL(src, HERE).origin === HERE
 }
 
-const FILTER_KEYS = Object.keys(NEUTRAL_FILTERS) as (keyof ImageFilters)[]
-
-/** a picture's filters: each a finite number, else neutral */
-function sanitizeFilters(el: ImageElement) {
-  const raw = (el.filters ?? {}) as unknown as Record<string, unknown>
-  const clean = { ...NEUTRAL_FILTERS }
-  if (typeof raw === 'object')
-    for (const k of FILTER_KEYS) if (isFiniteNumber(raw[k])) clean[k] = raw[k]
-  el.filters = clean
-}
-
 /**
  * Numbers that renderers write into markup are finite numbers (a bad one takes its
  * default), and colours are plain colours (a required one takes its default, an
@@ -1430,6 +1418,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
     if (p.role !== undefined && !PAGE_ROLE_SET.has(p.role)) delete p.role
     sanitizeCustom(p)
+    keepGrain(page)
     if (
       p.advanceAfter !== undefined &&
       !(isFiniteNumber(p.advanceAfter) && p.advanceAfter >= 0 && p.advanceAfter <= 86400000)
