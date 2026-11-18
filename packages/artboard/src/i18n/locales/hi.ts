@@ -2612,6 +2612,10 @@ export default {
     'माइक्रोफ़ोन की अनुमति नहीं दी गई। रिकॉर्ड करने के लिए ब्राउज़र में अनुमति दें।',
   'The microphone could not be used.': 'माइक्रोफ़ोन का उपयोग नहीं हो सका।',
   'Nothing was recorded.': 'कुछ भी रिकॉर्ड नहीं हुआ।',
+  'Generate narration from text…': 'Generate narration from text…',
+  'Generate narration': 'Generate narration',
+  'Replace the captions under the narration?': 'Replace the captions under the narration?',
+  'Narration could not be generated.': 'Narration could not be generated.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'एक वीडियो में अधिकतम 64 ऑडियो क्लिप हो सकती हैं।',
   'Add scene': 'दृश्य जोड़ें',

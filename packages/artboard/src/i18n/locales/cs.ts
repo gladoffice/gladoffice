@@ -2619,6 +2619,10 @@ export default {
     'Přístup k mikrofonu byl zamítnut. Pro nahrávání jej v prohlížeči povolte.',
   'The microphone could not be used.': 'Mikrofon se nepodařilo použít.',
   'Nothing was recorded.': 'Nic se nenahrálo.',
+  'Generate narration from text…': 'Generate narration from text…',
+  'Generate narration': 'Generate narration',
+  'Replace the captions under the narration?': 'Replace the captions under the narration?',
+  'Narration could not be generated.': 'Narration could not be generated.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Video může obsahovat nejvýše 64 zvukových klipů.',
   'Add scene': 'Přidat scénu',

@@ -482,6 +482,14 @@ fitted with the preview stage margin, so Play does not resize it`).
     Stop (or Esc) adds the take at the playhead, named "Voice recording"; a denied
     permission, no microphone or an empty take is said inline. While recording, a click
     outside does not close the popover.
+  - Voice: **Generate narration from text…** (below Upload audio, `data-voice-narration`;
+    docs/spec/tts.md, 7) closes the popover and opens the speech dialog
+    (`@gladoffice/tts-ui`, loaded only on this click, as is `@gladoffice/tts`). Its
+    result becomes one Voice clip at the playhead (named after the text's first words,
+    a WAV data URL) and word-timed captions for the clip's span. When captions already
+    overlap that span, a confirmation asks first (Cancel, Replace); Cancel adds nothing.
+    Clip and captions are one undo step. A refusal (64 clips, the 30-minute end, over
+    50 MB) is said in a toast. Pure part: `video/narration.ts` `addNarration`.
 - **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
   area shows the frame at that time on a preview stage over the editing canvas (the show's
   renderer and the player's `seek`, the same frames the export draws); Play plays from
