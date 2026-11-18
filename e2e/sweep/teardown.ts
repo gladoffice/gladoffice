@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { outDir, testUrl, today } from './out'
+import { allowedReason } from './allow'
 import { dedupe, renderReport, type Finding, type KindStats } from './report'
 
 export default function writeReport(): void {
@@ -22,7 +23,7 @@ export default function writeReport(): void {
     stats[data.kind] = data.stats
     findings.push(...data.findings)
   }
-  const groups = dedupe(findings)
+  const groups = dedupe(findings).map((group) => ({ ...group, allowed: allowedReason(group) }))
   const project = process.env.GLADOFFICE_SWEEP_PROJECT ?? 'chromium'
   writeFileSync(join(out, 'findings.json'), JSON.stringify(groups, null, 1))
   writeFileSync(

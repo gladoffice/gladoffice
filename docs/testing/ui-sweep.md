@@ -80,6 +80,20 @@ its text, so a row of alike items is one finding with an example. Identical find
 several states are one entry with a count. A `click-failed` marked _covered, perhaps by the
 sweep_ is most likely a panel the sweep opened and could not close: check it before filing.
 
+A number field drawn as a plain text field (`appearance: textfield`, the shared form look in
+`packages/ui/src/form-controls.css`) is not a `native-control` finding; only one that keeps
+the browser's spin buttons is.
+
+## Triage and the allow-list
+
+Each finding is a real bug (fix it: colours through the tokens, native controls only under the
+native-controls rule in `docs/spec/shell.md`, a click that fails with a test first), a false
+positive of the sweep (fix the rule here and in `e2e/sweep/`, with a unit test), or intended.
+An intended finding gets an entry in `e2e/sweep/allow.ts`: the kind, the type, the target
+(exact or a pattern) and the reason. The report still lists it, counted in the `allowed` column
+and shown with its reason in a closed block under its kind, so an allow-list entry that stops
+matching anything is easy to see and delete.
+
 ## Output
 
 - `<out>/<kind>/<scheme>-<width>-<n>-<slug>.png`: a screenshot of every state the sweep
@@ -87,7 +101,8 @@ sweep_ is most likely a panel the sweep opened and could not close: check it bef
 - `<out>/<kind>/findings.json`: that kind's raw findings;
 - `<out>/findings.json`: every kind's findings, deduplicated;
 - `<out>/REPORT.md`: a table of kinds × finding types, then each kind's findings with the
-  states and the first screenshot.
+  states and the first screenshot; ellipsis clipping and allow-listed findings are counted
+  apart and listed in closed blocks.
 
 Shell findings (outside the editor panel) are reported once, under `shell`.
 
@@ -98,5 +113,5 @@ Shell findings (outside the editor panel) are reported once, under `shell`.
   larger cap sweeps deeper.
 - Contrast is measured on computed colours, not on pixels: a translucent layer over a
   picture is skipped, not guessed.
-- The pure parts (contrast, the deny-list, the report) have unit tests in
+- The pure parts (contrast, the deny-list, the allow-list, the report) have unit tests in
   `tools/tests/ui-sweep.test.mjs` (`bun run test:web:unit`).

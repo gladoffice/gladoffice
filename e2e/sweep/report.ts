@@ -33,10 +33,12 @@ export interface Finding {
   screenshot?: string
 }
 
-interface Grouped extends Omit<Finding, 'state' | 'screenshot'> {
+export interface Grouped extends Omit<Finding, 'state' | 'screenshot'> {
   count: number
   states: string[]
   screenshot?: string
+  /** why it is intended (e2e/sweep/allow.ts), if it is */
+  allowed?: string
 }
 
 /** how one kind's sweep went */
@@ -48,6 +50,14 @@ export interface KindStats {
   /** why it stopped early, if it did */
   stopped?: string
 }
+
+/**
+ * whether a select, range or number field keeps the browser's own look; a number field drawn
+ * as a text field has the shared form look (packages/ui/src/form-controls.css), without spin
+ * buttons
+ */
+export const keepsNativeLook = (control: string, appearance: string): boolean =>
+  !!appearance && appearance !== 'none' && !(control === 'number' && appearance === 'textfield')
 
 const key = (f: Pick<Finding, 'kind' | 'type' | 'target' | 'detail' | 'note'>) =>
   [f.kind, f.type, f.target, f.detail, f.note ?? ''].join('\u0000')
@@ -99,7 +109,8 @@ interface ReportMeta {
   stats: Record<string, KindStats>
 }
 
-const intended = (g: Grouped) => g.type === 'clipped-text' && g.note === 'ellipsis'
+const ellipsis = (g: Grouped) => !g.allowed && g.type === 'clipped-text' && g.note === 'ellipsis'
+const intended = (g: Grouped) => !!g.allowed || ellipsis(g)
 
 function item(g: Grouped): string {
   const note = g.note && !intended(g) ? ` _(${cell(g.note)})_` : ''
@@ -108,7 +119,8 @@ function item(g: Grouped): string {
     g.example && !g.target.includes(`"${g.example}"`) ? ` e.g. "${cell(g.example)}"` : ''
   const states = g.states.slice(0, 3).join(', ') + (g.states.length > 3 ? ', …' : '')
   const shot = g.screenshot ? ` [screenshot](${encodeURI(g.screenshot)})` : ''
-  return `- ${code(g.target)}${example}: ${cell(g.detail)}${measure}${note} ×${g.count} (${states})${shot}`
+  const reason = g.allowed ? ` — ${cell(g.allowed)}` : ''
+  return `- ${code(g.target)}${example}: ${cell(g.detail)}${measure}${note} ×${g.count} (${states})${shot}${reason}`
 }
 
 /** REPORT.md: a kinds × types table, then each kind's findings */
@@ -123,42 +135,49 @@ export function renderReport(groups: Grouped[], meta: ReportMeta): string {
     '',
     'Each row counts distinct findings (identical ones in several states are one); see',
     '`docs/testing/ui-sweep.md` for what each type means. Text cut off with an ellipsis is',
-    'counted apart (`ellipsis`): most of it is intended.',
+    'counted apart (`ellipsis`): most of it is intended. Allow-listed findings',
+    '(`e2e/sweep/allow.ts`) are counted apart too (`allowed`), each with its reason.',
     '',
-    `| kind | ${findingTypes.join(' | ')} | total | ellipsis | states | clicks | time |`,
-    `| --- | ${findingTypes.map(() => '---:').join(' | ')} | ---: | ---: | ---: | ---: | ---: |`,
+    `| kind | ${findingTypes.join(' | ')} | total | ellipsis | allowed | states | clicks | time |`,
+    `| --- | ${findingTypes.map(() => '---:').join(' | ')} | ---: | ---: | ---: | ---: | ---: | ---: |`,
   ]
   for (const kind of kinds) {
     const mine = groups.filter((g) => g.kind === kind && !intended(g))
-    const ellipsis = groups.filter((g) => g.kind === kind && intended(g)).length || ''
+    const clipped = groups.filter((g) => g.kind === kind && ellipsis(g)).length || ''
+    const allowed = groups.filter((g) => g.kind === kind && g.allowed).length || ''
     const stats = meta.stats[kind]
     const counts = findingTypes.map((type) => mine.filter((g) => g.type === type).length || '')
     const time = stats ? `${Math.round(stats.ms / 1000)} s${stats.stopped ? ' ⚠' : ''}` : ''
     lines.push(
-      `| [${kind}](#${kind}) | ${counts.join(' | ')} | ${mine.length} | ${ellipsis} | ${stats?.states ?? ''} | ${stats?.clicks ?? ''} | ${time} |`,
+      `| [${kind}](#${kind}) | ${counts.join(' | ')} | ${mine.length} | ${clipped} | ${allowed} | ${stats?.states ?? ''} | ${stats?.clicks ?? ''} | ${time} |`,
     )
   }
   for (const kind of kinds) {
     const mine = groups.filter((g) => g.kind === kind && !intended(g))
-    const ellipsis = groups.filter((g) => g.kind === kind && intended(g))
+    const clipped = groups.filter((g) => g.kind === kind && ellipsis(g))
+    const allowed = groups.filter((g) => g.kind === kind && g.allowed)
     const stats = meta.stats[kind]
     lines.push('', `## ${kind}`, '')
     if (stats?.stopped) lines.push(`Stopped early: ${stats.stopped}.`, '')
     if (stats) lines.push(`${stats.clicks} clicks, ${stats.denied} controls left alone.`, '')
-    if (!mine.length && !ellipsis.length) lines.push('No findings.')
+    if (!mine.length && !clipped.length && !allowed.length) lines.push('No findings.')
     for (const type of findingTypes) {
       const ofType = mine.filter((g) => g.type === type)
       if (!ofType.length) continue
       lines.push(`### ${type} (${ofType.length})`, '', ...ofType.map(item), '')
     }
-    if (ellipsis.length)
-      lines.push(
-        `<details><summary>clipped with an ellipsis (${ellipsis.length})</summary>`,
-        '',
-        ...ellipsis.map(item),
-        '',
-        '</details>',
-      )
+    for (const [summary, list] of [
+      ['clipped with an ellipsis', clipped],
+      ['allowed', allowed],
+    ] as const)
+      if (list.length)
+        lines.push(
+          `<details><summary>${summary} (${list.length})</summary>`,
+          '',
+          ...list.map(item),
+          '',
+          '</details>',
+        )
   }
   return lines.join('\n').replace(/\n+$/, '') + '\n'
 }

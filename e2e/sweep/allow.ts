@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+// The UI sweep's allow-list (docs/testing/ui-sweep.md, Triage and the allow-list): findings
+// that are intended, each with its reason. The report still lists them, apart. Pure:
+// tools/tests/ui-sweep.test.mjs imports it under Node.
+import type { Finding, FindingType } from './report'
+
+export interface Allowed {
+  /** the kind it applies to; every kind when left out */
+  kind?: string
+  type: FindingType
+  /** the finding's target, exactly or as a pattern */
+  target: string | RegExp
+  reason: string
+}
+
+export const allowed: Allowed[] = []
+
+/** the reason a finding is allowed, if an entry of the list matches it */
+export function allowedReason(
+  finding: Pick<Finding, 'kind' | 'type' | 'target'>,
+  list: Allowed[] = allowed,
+): string | undefined {
+  return list.find(
+    (entry) =>
+      (!entry.kind || entry.kind === finding.kind) &&
+      entry.type === finding.type &&
+      (typeof entry.target === 'string'
+        ? entry.target === finding.target
+        : entry.target.test(finding.target)),
+  )?.reason
+}
