@@ -175,7 +175,14 @@ async function load(
   return {
     catalog,
     text: (group) => {
-      if (index) return docs.opSignatureIndex()
+      // the ops this surface can call (the app's own index leaves out the file ops and setChart)
+      if (index)
+        return catalog.groups
+          .map(
+            (g) =>
+              `## ${g.name}\n${g.ops.map((op) => `${op} ${catalog.ops.find((e) => e.op === op)!.signature}`).join('\n')}`,
+          )
+          .join('\n')
       if (group) return withFileOps(docs.opGuide(group)!)
       return [
         'Op groups (`gladoffice guide slides <group>` prints one; `gladoffice guide slides <op>` prints one op):',
@@ -187,7 +194,7 @@ async function load(
         "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (no target), or `create --type pptx --design-md <file>`.",
         'Units are EMU (914400 per inch; suffixes in/cm/mm/pt/px accepted); font sizes are pt. `gladoffice slides read <file>` lists ids and geometry.',
         'Vocabulary:',
-        docs.opVocabulary(),
+        catalog.groups.map((g) => `- ${g.name}: ${g.ops.join(', ')}`).join('\n'),
       ].join('\n')
     },
   }

@@ -48,6 +48,7 @@ import { CliError, EXIT, type CommandResult } from '../result'
 import { KINDS } from './design'
 import { styleText } from './guide-run'
 import { designMdDesign, designMdError, readDesignMd } from '../formats/design-md'
+import { outsideApp } from '../surface'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search', 'pictures', 'apply-template', 'write']
 
@@ -309,7 +310,8 @@ async function check(
       mark: i.n,
       ids: i.ids,
       box: i.box,
-      fix: i.fix,
+      // the critic is shared with the app, whose tools its advice may name
+      fix: i.fix && outsideApp(i.fix, 'cli'),
     })),
   ]
   const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)

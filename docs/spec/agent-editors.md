@@ -155,6 +155,15 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
   `replace_image`, `set_slide_background`, `apply_ops`, `web_search`, the comments pane)
   are rewritten for both surfaces to what an outside agent uses (`outsideApp`); the
   pptx-ops markdown stays as the app's assistant reads it.
+- **Names that exist in another domain only** pass the scan above, so they are rewritten
+  by name (capability audit, 2026-11-18): the slides op reference sends a chart edit to
+  the app's `edit_chart` tool, which the CLI has only for Word and Excel; outside the app
+  it reads `setChart`, whose `patch` (the engine's chart edit: kind, barDir, categories,
+  series, title, colorScheme, legendPos, dataLabels, gridlines, axis titles, gapWidthPct,
+  holeSizePct, switchRowCol, pointColors) is documented in the table group
+  (`packages/cli/src/formats/pptx-file-ops.ts`), listed in the slides vocabulary and
+  `--index`, and named by a rejected op's usage line. The design critic's colour advice
+  names the `applyTheme` op instead of the app's `restyle_design` in `design check`.
 - **MCP wording** (`packages/cli/src/mcp/wording.ts`): every result (summary, hints such
   as `next` and `suggestion`, errors) and guide the server returns has each backticked
   `gladoffice …` command turned into its tool call, found from the tool table
@@ -189,7 +198,11 @@ Acceptance (`packages/cli/tests/mcp-wording.test.ts`):
 `every tool, schema and resource text names MCP tools and real ops`,
 `every guide of every domain, group and op over MCP names MCP tools and real ops`,
 `hints in results and errors over MCP name MCP tools and real ops`,
-`every gladoffice command a hint in the sources names becomes a tool call over MCP`.
+`every gladoffice command a hint in the sources names becomes a tool call over MCP`;
+`packages/cli/tests/surface-tool-names.test.ts`:
+`the slides guide documents setChart and its patch fields, never the app edit_chart tool`,
+`a rejected setChart gives its patch usage, not the app edit_chart tool`,
+`design check fixes name design ops, not the app restyle_design tool`.
 
 ## MCP coverage
 
