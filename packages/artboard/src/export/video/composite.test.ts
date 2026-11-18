@@ -428,4 +428,77 @@ describe('masks and blends in the video export (masks-blend.md 10.5)', () => {
     expect(cover).toContain('drawImage(0,-100,400,400)')
     expect(cover).toContain('rect(0,0,400,200)')
   })
+
+  it('a clip on an element with an outset covers its stroke and glow at inset 0', () => {
+    // a 400 x 20 beam with a 12 px glow (outset 12): inset 0 is the box grown by 12 px
+    expect(clipOf({ inset: [0, 0, 0, 0] }, 400, 20, 12)).toEqual({ rect: [-12, -12, 424, 44] })
+    expect(clipOf({ inset: [0, 50, 0, 0] }, 400, 20, 12)).toEqual({ rect: [-12, -12, 212, 44] })
+    expect(clipOf({ circle: [50, 50, 50] }, 400, 20, 0)).toEqual(
+      clipOf({ circle: [50, 50, 50] }, 400, 20),
+    )
+    const beam = (id: string, over: Partial<CanvasElement> = {}) =>
+      createShape({
+        id,
+        x: 100,
+        y: 100,
+        width: 400,
+        height: 20,
+        glow: { color: '#ff3b3b', size: 12 },
+        ...over,
+      } as never)
+    const wipe = planned([
+      beam('w', {
+        animation: kf([
+          { offset: 0, inset: [0, 100, 0, 0] },
+          { offset: 1, inset: [0, 0, 0, 0] },
+        ]),
+      }),
+      beam('s', { y: 300, clipShape: { inset: [0, 0, 0, 0] } }),
+    ])
+    expect(wipe.meta.targets.w!.outset).toBe(12)
+    const shapeOf = (id: string, t: number) =>
+      wipe.at(t).ops.find((o) => wipe.meta.layers[o.layer]!.chain.includes(id))!.clips.map(
+        (c) => c.shape,
+      )
+    expect(shapeOf('w', 1000)).toEqual([{ rect: [-12, -12, 424, 44] }])
+    expect(shapeOf('s', 0)).toEqual([{ rect: [-12, -12, 424, 44] }])
+    // a group's outset is 0: a window still clips to its box
+    const win = planned([group([createShape({ id: 'p' })], { clipShape: { inset: [0, 0, 0, 0] } })])
+    expect(win.meta.targets.g!.clip).toEqual({ rect: [0, 0, 400, 200] })
+  })
+
+  it('a plus-lighter element draws with canvas lighter', () => {
+    const { meta, at } = planned([
+      createShape({ id: 'red', fill: '#ff0000', blend: 'plus-lighter' }),
+      createShape({
+        id: 'green',
+        x: 200,
+        fill: '#00ff00',
+        blend: 'plus-lighter',
+        animation: kf([
+          { offset: 0, x: 0 },
+          { offset: 1, x: 50 },
+        ]),
+      }),
+    ])
+    expect(meta.targets.red!.blend).toBe('plus-lighter')
+    const { ctx, calls } = recorder()
+    const page: DrawnPage = {
+      meta,
+      layers: meta.layers.map(() => ({ picture })),
+      placement: { scale: 1, x: 0, y: 0 },
+    }
+    drawFrame(
+      ctx,
+      [{ page: 0, ops: at(500).ops }],
+      () => page,
+      () => ({ canvas: {} as never, ctx }),
+    )
+    // the page's own layer, then each beam added to it
+    expect(calls.filter((c) => c.startsWith('drawImage'))).toEqual([
+      'drawImage:source-over',
+      'drawImage:lighter',
+      'drawImage:lighter',
+    ])
+  })
 })
