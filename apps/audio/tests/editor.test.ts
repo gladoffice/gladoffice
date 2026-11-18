@@ -196,7 +196,7 @@ describe('audio editor', () => {
     expect(quick.nextElementSibling?.querySelector('[data-au-sounds]')).not.toBeNull()
     expect(
       [...row.querySelectorAll('.gladoffice-menubar-button')].map((b) => b.textContent?.trim()),
-    ).toEqual(['Edit', 'Effects'])
+    ).toEqual(['Edit', 'Effects', 'Insert'])
     expect(
       [...row.querySelectorAll<HTMLElement>('[data-toolbar-group]')].map(
         (group) => group.dataset.toolbarGroup,

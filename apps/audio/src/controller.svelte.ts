@@ -20,6 +20,7 @@ import {
   type AudioOpEnv,
   type AudioOpModules,
   type AudioOpsResult,
+  type Spoken,
 } from '@gladoffice/audio-core/ops'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
@@ -30,6 +31,15 @@ import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
 import type { Recording } from './recorder'
+
+/** what the speech dialog hands back (`@gladoffice/tts-ui`'s SpeechDialogResult) */
+interface SpeechMade {
+  speech: Spoken
+  text: string
+  voice: string
+  speed: number
+  speechLang: 'zh' | 'en'
+}
 
 interface Selection {
   track: string
@@ -169,12 +179,13 @@ export class AudioController {
   }
 
   /** the ops' view of the selection, the clipboard and the noise profile */
-  #env(load?: AudioOpEnv['load']): AudioOpEnv {
+  #env(load?: AudioOpEnv['load'], speak?: AudioOpEnv['speak']): AudioOpEnv {
     return {
       selection: { ...this.selection },
       ...(this.clipboard ? { clipboard: this.clipboard } : {}),
       ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
       ...(load ? { load } : {}),
+      ...(speak ? { speak } : {}),
     }
   }
 
@@ -202,14 +213,18 @@ export class AudioController {
    * A batch of ops (docs/spec/audio.md, AI): one undo step, or nothing and the failing
    * op's index. The agent edits through this, as the effects do.
    */
-  async apply(ops: readonly unknown[], load?: AudioOpEnv['load']): Promise<AudioOpsResult> {
+  async apply(
+    ops: readonly unknown[],
+    load?: AudioOpEnv['load'],
+    speak?: AudioOpEnv['speak'],
+  ): Promise<AudioOpsResult> {
     this.stop()
     this.busy = true
     this.message = ''
     try {
       // "Working…" shows before the work holds the page (docs/spec/shell.md, Long actions)
       await nextPaint()
-      return this.#took(await applyAudioOps(this.doc, ops, this.#env(load)))
+      return this.#took(await applyAudioOps(this.doc, ops, this.#env(load, speak)))
     } finally {
       this.busy = false
     }
@@ -416,6 +431,41 @@ export class AudioController {
       },
     ])
     return !('failure' in result)
+  }
+
+  /**
+   * Insert speech… (docs/spec/tts.md, 8): the speech dialog, loaded on use, then the speech
+   * in at the cursor (the playhead while playing), one undo step; false when cancelled.
+   */
+  async insertSpeech(target?: HTMLElement): Promise<boolean> {
+    const at = this.playing ? this.player.position() : this.selection.start
+    const { openSpeechDialog } = await import('@gladoffice/tts-ui')
+    const result = await openSpeechDialog({
+      mode: 'insert',
+      lang: this.lang,
+      ...(target ? { target } : {}),
+    })
+    return result ? this.putSpeech(result, at) : false
+  }
+
+  /** speech made by the dialog, through the `tts` op at frame `at`: one undo step */
+  putSpeech(result: SpeechMade, at = this.selection.start): boolean {
+    this.stop()
+    this.message = ''
+    const spoken = { ...result.speech }
+    const op = {
+      op: 'tts',
+      text: result.text,
+      voice: result.voice,
+      speed: result.speed,
+      lang: result.speechLang,
+      at: at / this.rate,
+      ...(this.doc.tracks.length ? {} : { name: this.t('speechTrack') }),
+    }
+    return !(
+      'failure' in
+      this.#took(applyAudioOpsSync(this.doc, [op], this.#env(), { speech: () => spoken }))
+    )
   }
 
   removeTrack(id: string): void {

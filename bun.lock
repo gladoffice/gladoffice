@@ -62,6 +62,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/tts-ui": "*",
         "@gladoffice/ui": "*",
         "lucide": "^1.48.0",
         "svelte": "^5.57.2",
