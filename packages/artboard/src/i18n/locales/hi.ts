@@ -2787,4 +2787,13 @@ export default {
   'SVG vector asset library': 'SVG वेक्टर एसेट लाइब्रेरी',
   'Sound effects library': 'ध्वनि प्रभाव लाइब्रेरी',
   'Choose from image library': 'इमेज लाइब्रेरी से चुनें',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

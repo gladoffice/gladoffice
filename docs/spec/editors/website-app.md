@@ -533,3 +533,41 @@ none or two cover the frame`, `corner radius is written as rect or rounded-rect`
 shows the insertion line and reorders`, `a layout frame's background is edited through the
 frame`, `remove auto layout keeps every child in place`, `editing text in a layout frame
 grows the frame as you type`.
+
+### Website settings (Beta)
+
+Audit J5 and TODO (owner, 2026-11-10; Beta): an exported website names itself to browsers,
+search engines and link previews. Beta: the branch lands after the Alpha release
+(tmp/PENDING-BETA.md); no feature switch: the entry is one File menu item of website
+documents, and its dialog and the share picture's renderer load only when used.
+
+- **Model:** `ArtboardDocument.site` (`site/settings.ts`, `SiteSettings`): `title` (at most
+  120 characters; absent: the document's name), `description` (at most 300), `shareImage`
+  (a data URL; absent: the first page), `favicon` (a data URL: PNG, SVG, ICO, WebP, JPEG
+  or GIF) and `lang` (a BCP 47 tag; absent: detected from the text). Spaces are collapsed;
+  a malformed field is dropped when the file opens; no keywords, canonical address or
+  analytics.
+- **File › Website settings…** (website documents only) opens a dialog with Site title (the
+  document's name as its placeholder), Description, Share picture (First page, or a picture
+  chosen from a file or the selected picture element, with Remove), Favicon (a file, with
+  Remove) and Language (Automatic, then the interface languages by name). Save is one undo
+  step; Cancel and Esc leave the document as it was.
+- **Export:** every page of a website's HTML export writes `<title>` as "<page> – <site
+  title>" (the site title alone where the page has no name or the same one), `<html
+  lang>` (and `dir` from it), `<meta name="description">`, `og:type` `website`,
+  `og:title`, `og:description`, `og:image`, `twitter:card` (`summary_large_image` with a
+  picture, else `summary`) and `<link rel="icon">`. The pictures are files beside the pages
+  (`share.<ext>`, `favicon.<ext>`), named relatively: a crawler that needs an absolute
+  `og:image` needs the site's address, which GladOffice does not ask for. The default share
+  picture is the first shown page's top at 1200 × 630 as a JPEG, drawn when the site is
+  exported (not when presented); where it cannot be drawn there is no `og:image`. Decks,
+  designs, apps and videos export none of these tags.
+- **Agent:** `setSiteSettings {title?, description?, shareImage?, favicon?, lang?}` (the
+  document group; pictures as `setImageFill` takes them: a data URL or an image element's
+  picture; null clears a field; a language that is not a tag is refused). It is taken on any
+  document; only a website's export writes it.
+- **Acceptance:** `cleanSite keeps well-formed settings and drops the rest`,
+  `setSiteSettings writes the settings and refuses a malformed language`, `site settings
+survive a .glad round trip`, `the exported site carries its title, description, share
+picture, favicon and language`; E2E `e2e/web/design-site-settings.spec.ts` (`Website
+settings are saved with the website`).

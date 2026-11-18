@@ -2736,4 +2736,13 @@ export default {
   'SVG vector asset library': 'مكتبة موارد SVG المتجهة',
   'Sound effects library': 'مكتبة المؤثرات الصوتية',
   'Choose from image library': 'اختيار من مكتبة الصور',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

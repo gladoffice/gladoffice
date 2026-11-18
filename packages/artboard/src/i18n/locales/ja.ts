@@ -2780,4 +2780,13 @@ export default {
   'SVG vector asset library': 'SVGベクター素材ライブラリ',
   'Sound effects library': '効果音ライブラリ',
   'Choose from image library': '画像ライブラリから選択',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

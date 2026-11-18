@@ -2719,4 +2719,13 @@ export default {
   'SVG vector asset library': 'ספריית משאבי SVG וקטוריים',
   'Sound effects library': 'ספריית אפקטים קוליים',
   'Choose from image library': 'בחירה מספריית התמונות',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

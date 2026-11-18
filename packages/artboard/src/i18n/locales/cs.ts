@@ -2791,4 +2791,13 @@ export default {
   'SVG vector asset library': 'Knihovna vektorových SVG grafik',
   'Sound effects library': 'Knihovna zvukových efektů',
   'Choose from image library': 'Vybrat z knihovny obrázků',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

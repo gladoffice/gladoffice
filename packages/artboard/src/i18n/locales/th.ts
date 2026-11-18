@@ -2744,4 +2744,13 @@ export default {
   'SVG vector asset library': 'คลังแอสเซ็ตเวกเตอร์ SVG',
   'Sound effects library': 'คลังเอฟเฟกต์เสียง',
   'Choose from image library': 'เลือกจากคลังรูปภาพ',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

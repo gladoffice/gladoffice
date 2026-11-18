@@ -2821,4 +2821,13 @@ export default {
   'SVG vector asset library': 'Pustaka aset vektor SVG',
   'Sound effects library': 'Pustaka kesan bunyi',
   'Choose from image library': 'Pilih daripada pustaka imej',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

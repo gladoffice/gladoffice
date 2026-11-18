@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: Apache-2.0
+// A website's settings (docs/spec/editors/website-app.md, Website settings): the site's
+// title, description, share picture, favicon and language, kept in the .glad and written into
+// the exported site's <head>. Pure: no browser global.
+import { escapeMarkup } from '@gladoffice/platform/escape'
+
+export interface SiteSettings {
+  /** the site's name; absent: the document's name */
+  title?: string
+  /** one or two sentences for search results and link previews */
+  description?: string
+  /** the picture a shared link shows (og:image), a data URL; absent: the first page's top */
+  shareImage?: string
+  /** the browser tab's icon, a data URL (PNG, SVG, ICO, WebP, JPEG or GIF) */
+  favicon?: string
+  /** the language of the text (a BCP 47 tag such as en or pt-BR); absent: detected */
+  lang?: string
+}
+
+/** what keeps them: the document */
+export interface SiteDoc {
+  /** a website's settings (website-app.md, Website settings) */
+  site?: SiteSettings
+}
+
+export const SITE_TITLE_MAX = 120
+export const SITE_DESCRIPTION_MAX = 300
+const PICTURE = /^data:image\/(png|jpeg|webp|gif|svg\+xml|x-icon|vnd\.microsoft\.icon)[;,]/i
+const LANG = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i
+
+const text = (v: unknown, max: number) =>
+  typeof v === 'string' && v.trim() ? v.trim().replace(/\s+/g, ' ').slice(0, max) : undefined
+
+/** settings from a file or an op: each field well-formed or gone; undefined when none is left */
+export function cleanSite(raw: unknown): SiteSettings | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const r = raw as Record<string, unknown>
+  const out: SiteSettings = {}
+  const title = text(r.title, SITE_TITLE_MAX)
+  const description = text(r.description, SITE_DESCRIPTION_MAX)
+  if (title) out.title = title
+  if (description) out.description = description
+  for (const key of ['shareImage', 'favicon'] as const) {
+    const v = r[key]
+    if (typeof v === 'string' && PICTURE.test(v)) out[key] = v
+  }
+  if (typeof r.lang === 'string' && LANG.test(r.lang)) out.lang = r.lang
+  return Object.keys(out).length ? out : undefined
+}
+
+/** `doc`'s settings as `cleanSite` keeps them, or none */
+export function keepSite(doc: SiteDoc): void {
+  const site = cleanSite(doc.site)
+  if (site) doc.site = site
+  else delete doc.site
+}
+
+const EXT: Record<string, string> = {
+  png: 'png',
+  jpeg: 'jpg',
+  webp: 'webp',
+  gif: 'gif',
+  'svg+xml': 'svg',
+  'x-icon': 'ico',
+  'vnd.microsoft.icon': 'ico',
+}
+
+/** a picture's file name in the export: `stem` and its type's extension */
+export function siteFileName(stem: string, dataUrl: string): string {
+  const type = PICTURE.exec(dataUrl)?.[1]?.toLowerCase() ?? 'png'
+  return `${stem}.${EXT[type] ?? 'png'}`
+}
+
+/** a page's title: "<page> – <site>", or the site's alone */
+export const sitePageTitle = (site: string, page?: string): string =>
+  page && page !== site ? `${page} – ${site}` : site
+
+/**
+ * The <head> tags after <title>: description, Open Graph, Twitter card and favicon. `files`
+ * are the exported pictures' paths; no keywords, canonical address or analytics.
+ */
+export function siteHeadTags(
+  site: SiteSettings,
+  title: string,
+  files: { share?: string; favicon?: string },
+): string {
+  const tags: string[] = []
+  const meta = (attr: 'name' | 'property', key: string, value: string) =>
+    tags.push(`<meta ${attr}="${key}" content="${escapeMarkup(value)}">`)
+  if (site.description) meta('name', 'description', site.description)
+  meta('property', 'og:type', 'website')
+  meta('property', 'og:title', title)
+  if (site.description) meta('property', 'og:description', site.description)
+  if (files.share) meta('property', 'og:image', files.share)
+  meta('name', 'twitter:card', files.share ? 'summary_large_image' : 'summary')
+  if (files.favicon) tags.push(`<link rel="icon" href="${escapeMarkup(files.favicon)}">`)
+  return tags.join('\n')
+}

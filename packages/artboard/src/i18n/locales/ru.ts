@@ -2806,4 +2806,13 @@ export default {
   'SVG vector asset library': 'Библиотека векторных ресурсов SVG',
   'Sound effects library': 'Библиотека звуковых эффектов',
   'Choose from image library': 'Выбрать из библиотеки изображений',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

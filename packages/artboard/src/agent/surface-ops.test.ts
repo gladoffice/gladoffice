@@ -224,6 +224,11 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'setSiteSettings',
+    [{ op: 'setSiteSettings', title: 'Studio', description: 'Our work.' }],
+    () => expect(editor.doc.site).toEqual({ title: 'Studio', description: 'Our work.' }),
+  ],
+  [
     'setImageFill',
     [{ op: 'setImageFill', id: 'a', picture: { image: 'img', transparency: 0.25 } }],
     () =>

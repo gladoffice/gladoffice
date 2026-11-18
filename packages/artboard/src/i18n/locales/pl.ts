@@ -2819,4 +2819,13 @@ export default {
   'SVG vector asset library': 'Biblioteka wektorowych zasobów SVG',
   'Sound effects library': 'Biblioteka efektów dźwiękowych',
   'Choose from image library': 'Wybierz z biblioteki obrazów',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

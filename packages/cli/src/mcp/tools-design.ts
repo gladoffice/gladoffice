@@ -23,7 +23,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     description:
       'Edit a .glad design with a batch of ops (elements, arrange, effects, tables, charts, animations, pages, slides, theme, sections, template fields; video timing and audio: guide("design", "video")), listed by name: read guide("design", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op writes nothing. detail.check holds the template validator verdict; ops that add validator errors are refused. dry_run validates without writing.',
+      "Atomic: a rejected op writes nothing. detail.check: the template validator's verdict; ops adding validator errors are refused. dry_run only validates.",
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       {

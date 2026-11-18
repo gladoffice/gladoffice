@@ -10,6 +10,7 @@ import {
   ungroupElements,
 } from '../utils/arrange'
 import { uid } from '../utils/id'
+import { cleanSite, keepSite, SITE_DESCRIPTION_MAX, SITE_TITLE_MAX } from '../site/settings'
 import { fixPositions } from '../utils/ungroup'
 import { normalizeLinkUrl } from '../utils/links'
 import { designScaleOf } from '../utils/pages'
@@ -140,6 +141,18 @@ export const ARRANGE_OP_SCHEMAS = {
         .describe('a mirrored copy below (shapes and pictures)'),
     })
     .describe('Shadow (text, shapes, pictures), glow, soft edges and reflection; null removes one'),
+  setSiteSettings: z
+    .object({
+      op: z.literal('setSiteSettings'),
+      title: z.string().max(SITE_TITLE_MAX).nullable().optional(),
+      description: z.string().max(SITE_DESCRIPTION_MAX).nullable().optional(),
+      shareImage: picture.nullable().optional().describe('default: the first page'),
+      favicon: picture.nullable().optional(),
+      lang: z.string().nullable().optional().describe('BCP 47, e.g. en, pt-BR'),
+    })
+    .describe(
+      "A website's title, description, share picture, favicon and language (its export writes them); null clears one",
+    ),
   setImageFill: z
     .object({ op: z.literal('setImageFill'), id: elementId, picture: picture.nullable() })
     .describe(
@@ -282,6 +295,20 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
         else if (value !== undefined) fx[key] = value
       }
       return { op: op.op, id: el.id }
+    }
+    case 'setSiteSettings': {
+      const { op: _op, ...given } = op
+      const next: Record<string, unknown> = { ...doc.site }
+      for (const [key, value] of Object.entries(given)) {
+        if (value === null) delete next[key]
+        else if (value !== undefined)
+          next[key] = typeof value === 'object' ? pictureOf(doc, value).src : value
+      }
+      if (typeof next.lang === 'string' && cleanSite({ lang: next.lang })?.lang !== next.lang)
+        throw new OpError(`"${next.lang}" is not a language tag (en, pt-BR)`)
+      doc.site = next
+      keepSite(doc)
+      return { op: op.op }
     }
     case 'setImageFill': {
       const { el } = element(doc, op.id)

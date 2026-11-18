@@ -1,0 +1,241 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { LANGS, htmlLang } from '@gladoffice/i18n'
+  import { blobToDataUrl } from '@gladoffice/platform/base64'
+  import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
+  import { locale } from '../../i18n/locale.svelte'
+  import {
+    keepSite,
+    SITE_DESCRIPTION_MAX,
+    SITE_TITLE_MAX,
+    type SiteSettings,
+  } from '../../site/settings'
+  import Modal from '../ui/Modal.svelte'
+  import { ui } from '../uiState.svelte'
+
+  /** File › Website settings… (docs/spec/editors/website-app.md, Website settings). */
+  const open = $derived(ui.dialog === 'site-settings')
+  const close = () => (ui.dialog = null)
+
+  let title = $state('')
+  let description = $state('')
+  let shareImage = $state<string | undefined>()
+  let favicon = $state<string | undefined>()
+  let lang = $state('')
+
+  // each opening starts from what the document keeps
+  $effect.pre(() => {
+    if (!open) return
+    untrack(() => {
+      const site = editor.doc.site ?? {}
+      title = site.title ?? ''
+      description = site.description ?? ''
+      shareImage = site.shareImage
+      favicon = site.favicon
+      lang = site.lang ?? ''
+    })
+  })
+
+  /** the selected picture element's picture, offered as the share picture */
+  const selected = $derived.by(() => {
+    const el = editor.selectedElements[0]
+    return editor.selectedElements.length === 1 && el?.type === 'image' && el.src
+      ? el.src
+      : undefined
+  })
+
+  const names = $derived(new Intl.DisplayNames([locale.current], { type: 'language' }))
+  const languages = $derived(
+    LANGS.map((l) => htmlLang(l)).map((tag) => ({ tag, name: names.of(tag) ?? tag })),
+  )
+
+  async function choose(input: HTMLInputElement, set: (src: string) => void) {
+    const file = input.files?.[0]
+    input.value = ''
+    if (file) set(await blobToDataUrl(file))
+  }
+
+  const save = () => {
+    const next: SiteSettings = { title, description, shareImage, favicon, lang }
+    editor.mapDocument((d) => {
+      d.site = next
+      keepSite(d)
+    })
+    close()
+  }
+</script>
+
+{#snippet picture(
+  label: string,
+  key: string,
+  src: string | undefined,
+  set: (src: string | undefined) => void,
+  empty?: string,
+)}
+  <div class="field" data-site-picture={key}>
+    <span class="label">{label}</span>
+    <div class="picture-row">
+      {#if src}
+        <img class="thumb" {src} alt={label} />
+      {:else if empty}
+        <span class="empty">{empty}</span>
+      {/if}
+      <label class="button">
+        {t('Choose picture…')}
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/x-icon"
+          class="file"
+          onchange={(e) => void choose(e.currentTarget, set)}
+        />
+      </label>
+      {#if key === 'share' && selected && selected !== src}
+        <button type="button" class="button" onclick={() => set(selected)}>
+          {t('Use selected picture')}
+        </button>
+      {/if}
+      {#if src}
+        <button type="button" class="button" onclick={() => set(undefined)}>{t('Remove')}</button>
+      {/if}
+    </div>
+  </div>
+{/snippet}
+
+<Modal {open} onClose={close} title={t('Website settings')}>
+  <div class="site-settings" data-site-settings>
+    <label class="field">
+      <span class="label">{t('Site title')}</span>
+      <input
+        bind:value={title}
+        maxlength={SITE_TITLE_MAX}
+        placeholder={editor.doc.name}
+        data-site-title
+      />
+    </label>
+    <label class="field">
+      <span class="label">{t('Description')}</span>
+      <textarea
+        bind:value={description}
+        maxlength={SITE_DESCRIPTION_MAX}
+        rows="3"
+        data-site-description></textarea>
+    </label>
+    {@render picture(
+      t('Share picture'),
+      'share',
+      shareImage,
+      (s) => (shareImage = s),
+      t('First page'),
+    )}
+    {@render picture(t('Favicon'), 'favicon', favicon, (s) => (favicon = s))}
+    <label class="field">
+      <span class="label">{t('Language')}</span>
+      <select bind:value={lang} data-site-lang>
+        <option value="">{t('Automatic')}</option>
+        {#each languages as l (l.tag)}<option value={l.tag}>{l.name}</option>{/each}
+        {#if lang && !languages.some((l) => l.tag === lang)}<option value={lang}>{lang}</option
+          >{/if}
+      </select>
+    </label>
+    <div class="gladoffice-dialog-actions">
+      <button type="button" onclick={close}>{t('Cancel')}</button>
+      <button type="button" class="gladoffice-dialog-primary" data-site-save onclick={save}
+        >{t('Save')}</button
+      >
+    </div>
+  </div>
+</Modal>
+
+<style>
+  .site-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .label {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-500);
+  }
+
+  input:not(.file),
+  textarea,
+  select {
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-ink-200);
+    background-color: var(--color-surface);
+    color: var(--color-ink-800);
+    padding: 0.375rem 0.5rem;
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  select {
+    cursor: pointer;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .picture-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .thumb {
+    height: 2.5rem;
+    max-width: 5rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--color-ink-200);
+    object-fit: cover;
+  }
+
+  .empty {
+    font-size: 0.8125rem;
+    color: var(--color-ink-500);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    height: 2rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-ink-200);
+    background-color: var(--color-surface);
+    color: var(--color-ink-800);
+    padding-inline: 0.625rem;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  .button:hover {
+    background-color: var(--color-ink-50);
+  }
+
+  .button:focus-within,
+  .button:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 1px;
+  }
+
+  .file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>

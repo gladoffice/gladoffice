@@ -2779,4 +2779,13 @@ export default {
   'SVG vector asset library': 'Thư viện tài nguyên vector SVG',
   'Sound effects library': 'Thư viện hiệu ứng âm thanh',
   'Choose from image library': 'Chọn từ thư viện ảnh',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

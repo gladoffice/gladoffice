@@ -2682,4 +2682,13 @@ export default {
   'SVG vector asset library': 'SVG矢量素材库',
   'Sound effects library': '音效库',
   'Choose from image library': '从图片库选择',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  'Description': 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  'Favicon': 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 } satisfies Record<MessageKey, string>

@@ -2807,6 +2807,15 @@ export const en = {
   'SVG vector asset library': 'SVG vector asset library',
   'Sound effects library': 'Sound effects library',
   'Choose from image library': 'Choose from image library',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  Description: 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  Favicon: 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
 }
 
 export type MessageKey = keyof typeof en
