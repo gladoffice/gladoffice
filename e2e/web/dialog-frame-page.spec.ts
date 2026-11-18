@@ -81,6 +81,18 @@ async function measure(page: Page, dialog: Locator, kind: string): Promise<Frame
     }, kind)
   // the pointer rests in the corner, so no earlier click leaves it over a button
   await page.mouse.move(0, 0)
+  // an editor may ease its colours in after a theme switch: read once the primary holds still
+  const settle = async () => {
+    const primary = dialog.locator('.gladoffice-dialog-actions .gladoffice-dialog-primary')
+    let last = ''
+    for (let tries = 0; tries < 30; tries++) {
+      const now = await primary.evaluate((node) => getComputedStyle(node).backgroundColor)
+      if (now === last) return
+      last = now
+      await page.waitForTimeout(60)
+    }
+  }
+  await settle()
   const frame = await read()
   await dialog.locator('.gladoffice-dialog-actions .gladoffice-dialog-primary').hover()
   // an editor may ease the colour in: read it once it holds still
