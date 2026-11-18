@@ -427,6 +427,16 @@ describe('svg op catalog', () => {
       expect.objectContaining({ id: 'reach', boneIds: ['arm', 'hand'], targetId: 'goal' }),
     ])
     expect(project.ik![0]!.bend).toBe(-run(project, [{ op: 'flipBend', id: 'reach' }]).ik![0]!.bend)
+    // an IK id where a bone belongs names the constraint's target bone
+    expect(
+      applySvgOpsWith(project, [
+        { op: 'setKeys', bone: 'reach', property: 'x', keys: [{ time: 0, value: 1 }] },
+      ]),
+    ).toEqual({
+      failure: expect.objectContaining({
+        error: 'no bone "reach": "reach" is an IK constraint; its target bone is "goal"',
+      }),
+    })
     expect(applySvgOpsWith(project, [{ op: 'reparentBone', id: 'hip', parent: 'hand' }])).toEqual({
       failure: expect.objectContaining({ error: expect.stringContaining('under itself') }),
     })

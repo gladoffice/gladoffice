@@ -125,7 +125,7 @@ fine once you know the table id from the first result).
 
 | Field         | Type                                                                | Notes                                                                    |
 | ------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| rows, cols    | integer >= 1                                                        |                                                                          |
+| rows, cols    | integer >= 1                                                        | Count of rows / columns \|                                               |
 | offset        | `{x, y, cx, cy}` EMU                                                | Columns and rows split the frame equally unless widths/heights are given |
 | colWidthsEmu  | number[]                                                            | Exactly `cols` positive values                                           |
 | rowHeightsEmu | number[]                                                            | Exactly `rows` positive values                                           |

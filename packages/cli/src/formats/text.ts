@@ -7,7 +7,7 @@ import {
 } from '@gladoffice/code/agent/text-ops'
 // the strict UTF-8 and UTF-16 decoder (fatal, BOM), bundled from source like text-ops
 import { decodeText as decodeBytes } from '@gladoffice/platform/text'
-import { renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
+import { groupExamples, renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
 import { CliError, EXIT } from '../result'
 
 /**
@@ -68,5 +68,6 @@ export function textOpCatalog(): OpCatalog {
 }
 
 export function textGuideText(): string {
-  return [...TEXT_GUIDE_INTRO, '', ...renderGroups(textOpCatalog())].join('\n')
+  const catalog = textOpCatalog()
+  return [...TEXT_GUIDE_INTRO, '', ...renderGroups(catalog), ...groupExamples(catalog)].join('\n')
 }

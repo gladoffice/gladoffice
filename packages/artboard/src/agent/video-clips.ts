@@ -29,7 +29,7 @@ export const CLIP_SCHEMAS = {
       rate: z
         .number()
         .optional()
-        .describe(`playback speed, ${RATE_MIN} to ${RATE_MAX} (1 normal; the pitch follows)`),
+        .describe(`playback speed multiple, ${RATE_MIN} to ${RATE_MAX} (1 normal; the pitch follows)`),
       muted: z.boolean().optional(),
       fadeIn: z.number().min(0).optional().describe('ms'),
       fadeOut: z.number().min(0).optional().describe('ms'),
@@ -44,7 +44,7 @@ export const CLIP_SCHEMAS = {
     .object({
       op: z.literal('splitElement'),
       id: elementId,
-      at: z.number().describe("ms on the scene's clock, inside the element's time"),
+      at: z.number().describe("ms ≥ 0 on the scene's clock, inside the element's time"),
       newId: z.string().min(1).optional(),
     })
     .strict()

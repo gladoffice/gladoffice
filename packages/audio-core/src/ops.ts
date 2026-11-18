@@ -54,11 +54,12 @@ const file: JsonSchema = {
 }
 const DUCKING: JsonSchema = {
   type: ['object', 'null'],
-  description: 'lower the other tracks while this one sounds; null turns it off',
+  description:
+    'this track (a voice) triggers: while it sounds above about -40 dBFS, every other track without ducking of its own goes down; {amount: dB 0 to 48, attack: s 0 to 2, release: s 0 to 5}; null turns it off',
   properties: {
-    amount: num('how far the others go down, dB', 0, 48),
-    attack: num('seconds to go down', 0, 2),
-    release: num('seconds to come back', 0, 5),
+    amount: num('dB the other tracks go down, 0 to 48', 0, 48),
+    attack: num('seconds to go down, 0 to 2', 0, 2),
+    release: num('seconds to come back, 0 to 5', 0, 5),
   },
   required: ['amount', 'attack', 'release'],
 }
@@ -168,8 +169,11 @@ const OPS = {
     fields: {
       ...RANGE,
       reductionDb: num('dB', 6, 48),
-      profileFrom: num('start of the noise sample, seconds', 0),
-      profileTo: num('end of the noise sample, seconds', 0),
+      profileFrom: num(
+        'start of the noise sample, seconds; required with profileTo (only the editor can use noise it captured instead)',
+        0,
+      ),
+      profileTo: num('end of the noise sample, seconds, at least 0.1 s after profileFrom', 0),
     },
     example: '{"op":"noiseReduction","profileFrom":0,"profileTo":0.8}',
   },
@@ -199,11 +203,20 @@ const OPS = {
     note: 'Change the speed of the range to `speed` percent (50 to 200) and keep the pitch.',
     fields: { ...RANGE, speed: num('percent', 50, 200) },
     required: ['speed'],
+    example: '{"op":"tempo","from":0,"to":2,"speed":90}',
   },
   pitch: {
     group: 'time',
     note: 'Move the pitch of the range by whole `semitones` (-12 to 12) and keep the length.',
-    fields: { ...RANGE, semitones: { type: 'integer', minimum: -12, maximum: 12 } },
+    fields: {
+      ...RANGE,
+      semitones: {
+        type: 'integer',
+        description: 'semitones, -12 to 12',
+        minimum: -12,
+        maximum: 12,
+      },
+    },
     required: ['semitones'],
   },
   reverse: { group: 'time', note: 'Play the range backwards.', fields: RANGE },
@@ -215,7 +228,7 @@ const OPS = {
       file,
       at: num('seconds', 0),
     },
-    example: '{"op":"addTrack","name":"Music","file":"attachment:0"}',
+    example: '{"op":"addTrack","name":"Music","file":"music.wav"}',
   },
   removeTrack: { group: 'tracks', note: 'Remove a track.', fields: { track } },
   setTrack: {
@@ -224,7 +237,7 @@ const OPS = {
     fields: {
       track,
       name: { type: 'string' },
-      volume: num('linear gain', 0, 2),
+      volume: num('linear gain as a multiple, 0 to 2, 1 as recorded', 0, 2),
       mute: { type: 'boolean' },
       solo: { type: 'boolean' },
       ducking: DUCKING,

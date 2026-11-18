@@ -202,7 +202,7 @@ const PAGE_NUMBER_FORMATS = new Set([
   'thaiNumbers',
 ])
 
-const LENGTH_HINT = 'a number of twips or a string with a unit: "2.54cm", "1in", "72pt", "10mm"'
+const LENGTH_HINT = 'twips (a number, ≥ 0) or a string with a unit: "2.54cm", "1in", "72pt", "10mm"'
 
 export const PAGE_SETUP_TOOL: AgentToolDef = {
   name: 'set_page_setup',
@@ -214,12 +214,14 @@ export const PAGE_SETUP_TOOL: AgentToolDef = {
     properties: {
       section: {
         type: 'integer',
+        minimum: 0,
         description:
           'section index (0-based) to change; omit with blockIndex omitted = every section',
       },
       blockIndex: {
         type: 'integer',
-        description: 'change the section that contains this block index',
+        minimum: 0,
+        description: 'change the section that contains this block index (0-based)',
       },
       paper: {
         type: 'string',
@@ -232,23 +234,32 @@ export const PAGE_SETUP_TOOL: AgentToolDef = {
         type: 'object',
         description: `any of top, right, bottom, left, header, footer, gutter; each ${LENGTH_HINT}`,
         properties: {
-          top: { type: ['string', 'number'] },
-          right: { type: ['string', 'number'] },
-          bottom: { type: ['string', 'number'] },
-          left: { type: ['string', 'number'] },
-          header: { type: ['string', 'number'], description: 'header distance from the page top' },
+          top: { type: ['string', 'number'], minimum: 0, description: 'twips or a length' },
+          right: { type: ['string', 'number'], minimum: 0, description: 'twips or a length' },
+          bottom: { type: ['string', 'number'], minimum: 0, description: 'twips or a length' },
+          left: { type: ['string', 'number'], minimum: 0, description: 'twips or a length' },
+          header: {
+            type: ['string', 'number'],
+            minimum: 0,
+            description: 'header distance from the page top, twips or a length',
+          },
           footer: {
             type: ['string', 'number'],
-            description: 'footer distance from the page bottom',
+            minimum: 0,
+            description: 'footer distance from the page bottom, twips or a length',
           },
-          gutter: { type: ['string', 'number'], description: 'extra binding margin' },
+          gutter: {
+            type: ['string', 'number'],
+            minimum: 0,
+            description: 'extra binding margin, twips or a length',
+          },
         },
       },
       columns: {
         type: 'object',
         description: 'text columns of the section',
         properties: {
-          count: { type: 'integer', description: '1-12' },
+          count: { type: 'integer', minimum: 1, maximum: 12, description: 'number of columns, 1-12' },
           spacing: {
             type: ['string', 'number'],
             description: `gap between columns, ${LENGTH_HINT}`,
@@ -267,8 +278,9 @@ export const PAGE_SETUP_TOOL: AgentToolDef = {
       },
       pageNumberStart: {
         type: ['integer', 'null'],
+        minimum: 0,
         description:
-          'restart page numbering at this value; null = continue from the previous section',
+          'restart page numbering at this page number; null = continue from the previous section',
       },
       pageNumberFormat: {
         type: 'string',
@@ -288,7 +300,8 @@ export const SECTION_BREAK_TOOL: AgentToolDef = {
     properties: {
       afterBlockIndex: {
         type: 'integer',
-        description: 'the break goes after this block index; -1 = before the first block',
+        minimum: -1,
+        description: 'the break goes after this block index (0-based); -1 = before the first block',
       },
       type: {
         type: 'string',

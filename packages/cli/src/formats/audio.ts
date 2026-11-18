@@ -17,7 +17,14 @@ import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import type { IssueDraft } from '../check'
-import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
+import {
+  groupExamples,
+  FIELD_NOTATION,
+  renderGroups,
+  signatureFromSchema,
+  withFingerprint,
+  type OpCatalog,
+} from '../op-catalog'
 import { mp3WasmPath } from '../resources'
 import { findBrowser } from './diagrams'
 import { CliError, EXIT } from '../result'
@@ -109,7 +116,7 @@ const AUDIO_GUIDE_INTRO = [
   'Audio ops (`gladoffice audio apply --ops`): a JSON array; every entry has "op". A batch is atomic: one rejected op changes nothing.',
   'Times are seconds. track is a track id from `gladoffice audio read` (a file opens as one track, t1 or the like); an op without track, from and to acts on the whole first track, or on the range a select op chose earlier in the batch.',
   'Files: WAV and FLAC open directly; MP3, M4A, Ogg and Opus are decoded in a local Chrome, Chromium or Edge (none: an unsupported error). join and addTrack take such a path in file, resampled to the document. The file saves as the mix of its tracks: in place as WAV, FLAC or MP3, other formats need --out.',
-  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
+  FIELD_NOTATION,
 ]
 
 /** The guide prints each op's typed fields: the MCP tools advertise the ops by name only. */
@@ -121,14 +128,11 @@ export function audioGuideText(group?: string): string {
       e.schema ? { ...e, signature: signatureFromSchema(e.schema) } : e,
     ),
   }
-  const examples = catalog.ops
-    .filter((e) => (!group || e.group === group) && e.examples?.length)
-    .flatMap((e) => e.examples!)
   return [
     ...AUDIO_GUIDE_INTRO,
     '',
     ...renderGroups(typed, group),
-    ...(examples.length ? ['', 'Examples:', ...examples.map((x) => `  ${x}`)] : []),
+    ...groupExamples(catalog, group),
     '',
     '`gladoffice audio check` lists clipping, loudness, silence at the ends and DC offset; `gladoffice audio render --out sound.mp3` writes the mix.',
   ].join('\n')

@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import type { CommandContext, CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'
@@ -13,8 +14,11 @@ import { audioGuideText, audioOpCatalog } from '../formats/audio'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
 import {
+  FIELD_NOTATION,
+  groupExamples,
   opLines,
   renderGroups,
+  signatureFromSchema,
   withFingerprint,
   type GuideDomain,
   type OpCatalog,
@@ -31,7 +35,7 @@ import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
 
-const DOMAINS: readonly GuideDomain[] = [
+const ALL_DOMAINS: readonly GuideDomain[] = [
   'slides',
   'docs',
   'sheets',
@@ -44,6 +48,20 @@ const DOMAINS: readonly GuideDomain[] = [
   'image',
   'pdf',
 ]
+
+/**
+ * The domains of this build: 3D only with the 3D switch on, SVG only with the SVG switch on,
+ * as the MCP guide tool lists them (docs/spec/scene3d.md, Feature switch).
+ */
+const domains = (): GuideDomain[] =>
+  ALL_DOMAINS.filter((d) => (d !== '3d' || FEATURE_3D) && (d !== 'svg' || FEATURE_SVG))
+
+/** topics beyond the op groups, per domain */
+const EXTRA_TOPICS: Partial<Record<GuideDomain, string[]>> = {
+  slides: ['design', 'spec'],
+  design: ['design', 'video-motion', 'check'],
+  '3d': ['recipe', 'gallery'],
+}
 
 /**
  * Every op reference is generated from the definition the executor validates against (the pptx-ops
@@ -73,15 +91,16 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
     return fingerprints(domain, json)
   }
+  if (domain === undefined) return guideIndex(json)
   if (!isDomain(domain)) {
+    const names = [...domains(), 'viewers'].join('|')
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, 3d, svg, audio, image, pdf, viewers, export (what each file becomes and which command makes it)',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|pdf|viewers|export' },
+      `guides available for: ${[...domains(), 'viewers', 'export'].join(', ')} (export: what each file becomes and which command makes it)`,
+      { usage: `gladoffice guide ${names}|export` },
       {
-        reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion:
-          'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|pdf`',
+        reason: 'invalid_argument',
+        suggestion: 'run `gladoffice guide` for every domain with its groups',
       },
     )
   }
@@ -140,8 +159,34 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
 }
 
 function isDomain(value: string | undefined): value is GuideDomain {
-  return (DOMAINS as readonly string[]).includes(value ?? '')
+  return (domains() as string[]).includes(value ?? '')
 }
+
+/** `guide` alone: every domain with its groups and extra topics, the notation and the length rule */
+async function guideIndex(json: boolean): Promise<CommandResult> {
+  const lines = [
+    "Guides: `gladoffice guide <domain>` lists a domain's groups and ops; `gladoffice guide <domain> <group>` prints the group's fields and examples; `gladoffice guide <domain> <op>` one op.",
+  ]
+  const groups: Record<string, string[]> = {}
+  for (const d of domains()) {
+    groups[d] = (await load(d, undefined, false)).catalog.groups.map((g) => g.name)
+    const extra = EXTRA_TOPICS[d]
+    lines.push(`  ${d}: ${groups[d]!.join(', ')}${extra ? `; also ${extra.join(', ')}` : ''}`)
+  }
+  lines.push(
+    '  viewers: the read commands for e-books, email, notebooks, calendars and contacts, archives, fonts, paged documents and CAD drawings',
+    "  style <style-id>: a visual style's brief (--prompt: its AI prompt)",
+    '',
+    ...GUIDE_CONVENTIONS,
+  )
+  return { summary: lines.join('\n'), ...(json ? { detail: { domains: groups } } : {}) }
+}
+
+/** said once, in the guide index (docs/spec/agent-editors.md, Guide completeness) */
+const GUIDE_CONVENTIONS = [
+  FIELD_NOTATION,
+  'Lengths: docs lengths (paragraph indents and spacing, table widths and margins, page setup, pictures, text boxes) and slides positions and sizes take a number in the field\'s unit (twips, points, EMU) or a string with a unit: "12pt", "2.54cm", "0.5in", "80px". Design and SVG lengths are page px numbers.',
+]
 
 interface Loaded {
   catalog: OpCatalog
@@ -234,10 +279,11 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
   const lines = [
     'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
     'Targets: { "blockIndexes": [..] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image", "headingLevel"? }; get indexes from `gladoffice docs read`.',
-    'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
+    FIELD_NOTATION,
     "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",
     '',
     ...renderGroups(catalog, group),
+    ...groupExamples(catalog, group),
   ]
   if (!group || group === 'content') lines.push('', htmlRules)
   return lines.join('\n')
@@ -257,10 +303,20 @@ function opIndex(catalog: OpCatalog, group?: string): string {
   return lines.join('\n')
 }
 
+/**
+ * One op: its typed signature, note, the field descriptions and its examples (the JSON schema
+ * is in `--json`); slides ops print their reference section.
+ */
 function opText(entry: OpEntry): string {
-  const lines = opLines(entry)
+  const { schema } = entry
+  const lines = opLines(schema ? { ...entry, signature: signatureFromSchema(schema) } : entry)
   if (entry.doc) lines.push('', entry.doc)
-  else if (entry.schema) lines.push('', JSON.stringify(entry.schema, null, 2))
+  else if (schema) {
+    for (const [key, field] of Object.entries(schema.properties ?? {}))
+      if (key !== 'op' && field.description) lines.push(`      ${key}: ${field.description}`)
+  }
+  if (entry.examples?.length && !entry.doc)
+    lines.push('', 'Examples:', ...entry.examples.map((x) => `  ${x}`))
   return lines.join('\n')
 }
 
@@ -268,9 +324,9 @@ async function fingerprints(
   domain: GuideDomain | undefined,
   json: boolean,
 ): Promise<CommandResult> {
-  const domains = domain ? [domain] : DOMAINS
   const out: Record<string, string> = {}
-  for (const d of domains) out[d] = (await load(d, undefined, false)).catalog.fingerprint
+  for (const d of domain ? [domain] : domains())
+    out[d] = (await load(d, undefined, false)).catalog.fingerprint
   return {
     summary: Object.entries(out)
       .map(([d, fp]) => `${d} ${fp}`)

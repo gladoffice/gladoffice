@@ -10,7 +10,7 @@
 import { didYouMean, OpError, signatureOf, type OpFailure } from '@gladoffice/platform/op-catalog'
 import type { Project } from '../model/types'
 import { loadClipper, type Clipper } from './boolean'
-import { SVG_GUIDE_INTRO, svgGuideTopics } from './guide'
+import { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics } from './guide'
 import { schemaError } from './schema'
 import { OPS, type SvgOpName, SVG_OP_NAMES, opSchema } from './svg-ops-catalog'
 import { type Context, type Op, defined, APPLY } from './svg-ops-apply'
@@ -18,7 +18,7 @@ export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
 export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
 
 export { describeSvg, type DescribeOptions } from './describe'
-export { SVG_GUIDE_INTRO, svgGuideTopics }
+export { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics }
 
 // ── running a batch ────────────────────────────────────────────────────
 

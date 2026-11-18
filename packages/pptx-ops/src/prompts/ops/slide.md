@@ -270,8 +270,9 @@ Adds a review comment to the page.
 `{authorId,idx}`
 
 Removes a comment identified by its author id and index within that author's
-comments on the page (both come from the comments pane data).
+comments on the page (both come from the comments pane data; an author's first
+comment has idx 1).
 
 ```json
-{ "op": "deleteComment", "target": { "slide": 0 }, "authorId": 0, "idx": 0 }
+{ "op": "deleteComment", "target": { "slide": 0 }, "authorId": 0, "idx": 1 }
 ```

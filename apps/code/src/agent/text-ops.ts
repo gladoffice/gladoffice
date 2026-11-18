@@ -71,6 +71,13 @@ const OP_SCHEMAS = {
     .describe('Apply a unified diff; every hunk must match the current text'),
 } as const
 
+/** Examples by op, for a five-line file (alpha … epsilon); the guide prints them. */
+const EXAMPLES: Partial<Record<keyof typeof OP_SCHEMAS, string[]>> = {
+  replaceLines: ['{"op":"replaceLines","from":2,"to":3,"text":"BETA\\nGAMMA"}'],
+  insert: ['{"op":"insert","line":1,"text":"# Greek letters"}'],
+  replaceText: ['{"op":"replaceText","find":"delta","replace":"Delta"}'],
+}
+
 type TextOpName = keyof typeof OP_SCHEMAS
 const OP_NAMES = Object.keys(OP_SCHEMAS) as TextOpName[]
 type Op = { [K in TextOpName]: z.infer<(typeof OP_SCHEMAS)[K]> }[TextOpName]
@@ -92,6 +99,7 @@ export function textOpCatalogBody(): OpCatalogBody {
         signature: signatureOf(schema),
         note: OP_SCHEMAS[op].description,
         schema,
+        ...(EXAMPLES[op] ? { examples: EXAMPLES[op] } : {}),
       }
     }),
   }

@@ -31,18 +31,21 @@ const HOW_TO: Record<string, string[]> = {
     'boolean flattens curves within 0.1 px and writes one path with the first shape’s style, at its place in the layer order; the shapes it used are removed. Text, images, lines and groups are refused.',
   ],
   animate: [
-    'How to: the timeline runs from 0 to duration (ms). setKeys writes a key per time (replacing a key at the same time); a key’s easing shapes the move to the next key. Properties: x, y (position), rotation, scaleX, scaleY, opacity, fillColor, strokeColor (solid paints only), strokeWidth, dashOffset (line drawing: dash the stroke first) and pathD (morph: the same commands as the path’s d).',
+    'How to: the timeline runs from 0 to duration (ms). setKeys writes a key per time (replacing a key at the same time); a key’s easing shapes the move to the next key (linear by default, hold, a preset or a cubic bezier [x1, y1, x2, y2] with x1 and x2 from 0 to 1). Properties: x, y (position), rotation, scaleX, scaleY, opacity, fillColor, strokeColor (solid paints only), strokeWidth, dashOffset (line drawing: dash the stroke first) and pathD (morph: the same commands as the path’s d).',
     'A loop: give the last key the same value as the first. Keys of a bone move it relative to its parent bone, like setBone.',
   ],
   bones: [
     'How to rig: add a root bone at the hip, then child bones from each pivot to the next (thigh from the hip to the knee, shin from the knee to the ankle); attach each part to its bone (attach), which moves it rigidly about the pivot. Draw order stays the layers’ order.',
-    'How to animate a limb with IK: addIk on the shin (its parent, the thigh, joins the chain) makes a target bone at the ankle; key the target’s x and y with setKeys {bone: target}, and the two bones follow. Rotation keys of bones in an IK chain are ignored. flipBend turns the knee the other way.',
+    'How to animate a limb with IK: {"op":"addIk","bone":"shin","id":"legIk","target":"foot"} adds the IK constraint legIk to the shin (its parent, the thigh, joins the chain) and makes the target bone foot at the ankle. The id names the constraint (for removeIk and flipBend); the target is a bone: key its x and y with setKeys {"bone":"foot"}, and the two bones follow. Rotation keys of bones in an IK chain are ignored. flipBend turns the knee the other way.',
     'A walk cycle: duration about 1000 ms; key each foot target’s x and y at 0, 250, 500, 750 and 1000 ms (lift the foot by a negative y while it moves forward, the last key equal to the first), the second foot half a cycle later, and the hip’s y down a little at each step.',
   ],
   document: [
     'How to: the artboard is the exported image; its background colour is the page behind it.',
   ],
 }
+
+/** The how-to lines of a group (after its ops), for a guide that renders the ops its own way. */
+export const svgGuideHowTo = (group: string): readonly string[] => HOW_TO[group] ?? []
 
 /** The guide topics of a catalog: one per group, with the how-to lines after its ops. */
 export function svgGuideTopics(catalog: Pick<OpCatalogBody, 'groups' | 'ops'>): GuideTopic[] {

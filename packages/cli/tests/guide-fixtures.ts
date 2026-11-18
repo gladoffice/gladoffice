@@ -1,0 +1,322 @@
+// SPDX-License-Identifier: Apache-2.0
+// One fixture file per guide domain for guide-completeness.test.ts: made with the CLI's own create
+// commands (or the smallest valid file where a domain has none), holding the ids the guide
+// examples name. Test-only. Each domain's builder is its own function: change only yours.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
+import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { PNG } from 'pngjs'
+import { expect } from 'vitest'
+import { writeWav } from '@gladoffice/audio-core/wav'
+import type { GuideDomain } from '../src/op-catalog'
+import { run } from './helpers'
+
+export const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+
+interface Fixture {
+  /** the CLI command whose `apply` runs the domain's ops */
+  command: string
+  /** the file to apply to, relative to the fixture folder */
+  file: string
+  /** placeholder ids the examples use (e_TEXT) → the fixture's real ids */
+  ids?: Record<string, string>
+}
+
+type Cli = (argv: string[], cwd: string) => ReturnType<typeof run>
+
+async function ok(cli: Cli, argv: string[], dir: string): Promise<void> {
+  const r = await cli([...argv, '--json'], dir)
+  expect(r.code, `${argv.join(' ')}: ${r.stdout}${r.stderr}`).toBe(0)
+}
+
+function ops(dir: string, list: unknown[], name = 'setup.json'): string {
+  writeFileSync(join(dir, name), JSON.stringify(list))
+  return name
+}
+
+function png(dir: string, name: string, width: number, height: number): void {
+  const p = new PNG({ width, height })
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      p.data.set(x < width / 2 ? [220, 60, 40, 255] : [40, 90, 200, 255], (y * width + x) * 4)
+  writeFileSync(join(dir, name), PNG.sync.write(p))
+}
+
+async function pdfFile(dir: string, name: string, pages: number, form = false): Promise<void> {
+  const pdf = await PDFDocument.create()
+  const font = await pdf.embedFont(StandardFonts.Helvetica)
+  for (let i = 0; i < pages; i++) {
+    const page = pdf.addPage([612, 792])
+    page.drawText(`Page ${i + 1}`, { x: 72, y: 720, font })
+  }
+  if (form) {
+    const [first, second] = pdf.getPages()
+    const f = pdf.getForm()
+    f.createTextField('FullName').addToPage(first!, { x: 72, y: 660, width: 200, height: 20 })
+    f.createTextField('Email').addToPage(first!, { x: 72, y: 630, width: 200, height: 20 })
+    f.createTextField('Phone').addToPage(first!, { x: 72, y: 600, width: 200, height: 20 })
+    f.createCheckBox('Agree').addToPage(first!, { x: 72, y: 570, width: 14, height: 14 })
+    const country = f.createDropdown('Country')
+    country.addOptions(['France', 'Japan'])
+    f.createTextField('City').addToPage(second!, { x: 72, y: 660, width: 200, height: 20 })
+    country.addToPage(second!, { x: 72, y: 620, width: 120, height: 20 })
+  }
+  writeFileSync(join(dir, name), await pdf.save())
+}
+
+export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fixture>> = {
+  async slides(dir, cli) {
+    // the pptx-ops examples name placeholder ids (e_TEXT, e_SHAPE, …): a deck with one element
+    // of each kind on slide 0 and a blank slide 1, the placeholders mapped to the ids read back
+    png(dir, 'photo.png', 32, 24)
+    const box = (x: number, y: number, cx = 1828800, cy = 914400) => ({ x, y, cx, cy })
+    await ok(
+      cli,
+      [
+        'create',
+        '--type',
+        'pptx',
+        '--ops',
+        ops(dir, [
+          {
+            op: 'addElement',
+            target: { slide: 0 },
+            kind: 'textbox',
+            offset: box(914400, 685800, 7315200),
+            paragraphs: [{ runs: [{ text: 'Acme Corp 2023' }] }],
+          },
+          { op: 'addElement', target: { slide: 0 }, kind: 'rect', offset: box(914400, 2286000) },
+          { op: 'addPicture', target: { slide: 0 }, bytes: 'photo.png', offset: box(4572000, 2286000) },
+          { op: 'addElement', target: { slide: 0 }, kind: 'line', offset: box(914400, 4572000, 1828800, 0) },
+          { op: 'addTable', target: { slide: 0 }, rows: 3, cols: 3, offset: box(914400, 5029200, 3657600) },
+          { op: 'addElement', target: { slide: 0 }, kind: 'ellipse', offset: box(7000000, 2286000, 914400) },
+          { op: 'addElement', target: { slide: 0 }, kind: 'ellipse', offset: box(7000000, 3500000, 914400) },
+          { op: 'addBlankSlide', target: { slide: 0 } },
+        ]),
+        '--out',
+        'deck.pptx',
+      ],
+      dir,
+    )
+    type El = { id: string; type: string; name?: string; children?: El[] }
+    const read = async () =>
+      (await cli(['slides', 'read', 'deck.pptx', '--json'], dir)).json().detail.pages[0]
+        .elements as El[]
+    const ellipses = (await read()).filter((e) => e.name?.startsWith('Shape') && e.name !== 'Shape 3')
+    await ok(
+      cli,
+      [
+        'slides',
+        'apply',
+        'deck.pptx',
+        '--ops',
+        ops(dir, [{ op: 'groupElements', target: { slide: 0 }, els: ellipses.map((e) => e.id) }]),
+      ],
+      dir,
+    )
+    const els = await read()
+    const text = els.find((e) => e.type === 'text')!.id
+    const anim = { op: 'addAnimation', target: { slide: 0, el: text }, effect: 'fade' }
+    await ok(
+      cli,
+      [
+        'slides',
+        'apply',
+        'deck.pptx',
+        '--ops',
+        ops(dir, [
+          anim,
+          anim,
+          anim,
+          { op: 'addComment', target: { slide: 0 }, text: 'A note.', author: 'Reviewer' },
+          { op: 'setSlideSize', cx: 9144000, cy: 6858000 },
+          { op: 'addSection', atSlideIndex: 0, name: 'Intro' },
+          { op: 'addSection', atSlideIndex: 1, name: 'Body' },
+        ]),
+      ],
+      dir,
+    )
+    // `slides read` does not list sections: the id from the file
+    const presentation = strFromU8(unzipSync(readFileSync(join(dir, 'deck.pptx')))['ppt/presentation.xml']!)
+    const sectionId = /<p14:section [^>]*id="([^"]+)"/.exec(presentation)![1]!
+    const by = (test: (e: El) => boolean) => els.find(test)!.id
+    const group = els.find((e) => e.type === 'group')!
+    const ids = {
+      e_TEXT: by((e) => e.type === 'text'),
+      e_SHAPE: by((e) => e.name === 'Shape 3'),
+      e_PICTURE: by((e) => e.type === 'picture'),
+      e_LINE: by((e) => e.name?.includes('Connector') === true),
+      e_TABLE: by((e) => e.type === 'table'),
+      e_GROUP: group.id,
+      e_CHILD: group.children![0]!.id,
+      SECTION_ID: sectionId,
+    }
+    return { command: 'slides', file: 'deck.pptx', ids }
+  },
+
+  async docs(dir, cli) {
+    writeFileSync(
+      join(dir, 'a.md'),
+      [
+        '# Title',
+        '',
+        'First paragraph with some words.',
+        '',
+        'Second paragraph.',
+        '',
+        '- one',
+        '- two',
+        '',
+        '| a | b |',
+        '| - | - |',
+        '| 1 | 2 |',
+        '| 3 | 4 |',
+        '',
+        'Last paragraph.',
+        '',
+      ].join('\n'),
+    )
+    await ok(cli, ['create', '--type', 'docx', '--from', 'a.md', '--out', 'a.docx'], dir)
+    png(dir, 'photo.png', 64, 48)
+    return { command: 'docs', file: 'a.docx' }
+  },
+
+  async sheets(dir, cli) {
+    writeFileSync(
+      join(dir, 'table.json'),
+      JSON.stringify([
+        ['item', 'qty', 'price'],
+        ['Apple', 2, 1.5],
+        ['Pear', 5, 0.8],
+        ['Plum', 3, 2.25],
+      ]),
+    )
+    await ok(cli, ['create', '--type', 'xlsx', '--from', 'table.json', '--out', 'book.xlsx'], dir)
+    return { command: 'sheet', file: 'book.xlsx' }
+  },
+
+  async design(dir, cli) {
+    // a video, so the video group's examples run too; the other groups take it as any design
+    await ok(cli, ['design', 'create', '--blank', '1280x720', '--kind', 'video', '--out', 'd.glad'], dir)
+    await ok(
+      cli,
+      [
+        'design',
+        'apply',
+        'd.glad',
+        '--ops',
+        ops(dir, [
+          { op: 'addElement', page: 0, element: { type: 'text', id: 'title', text: 'Title', x: 80, y: 60, width: 600, height: 80 } },
+          { op: 'addElement', page: 0, element: { type: 'shape', id: 'box', x: 80, y: 200, width: 300, height: 200 } },
+          { op: 'addElement', page: 0, element: { type: 'text', id: 'body', text: 'Body text', x: 420, y: 200, width: 400, height: 120 } },
+        ]),
+      ],
+      dir,
+    )
+    png(dir, 'photo.png', 64, 48)
+    return { command: 'design', file: 'd.glad' }
+  },
+
+  async text(dir) {
+    writeFileSync(join(dir, 'a.txt'), ['alpha', 'beta', 'gamma', 'delta', 'epsilon', ''].join('\n'))
+    return { command: 'text', file: 'a.txt' }
+  },
+
+  async music(dir, cli) {
+    await ok(cli, ['music', 'create', '--out', 'song.gladmusic'], dir)
+    // the starter's melody is empty: four quarter notes in bars 1 and 2 of section "a"
+    const melody = [72, 74, 76, 77, 79, 77, 76, 74].map((pitch) => ({ pitch, dur: { base: 4 } }))
+    const clip = { format: 'gladmusic-clip', version: 1, kind: 'notes', events: melody }
+    await ok(
+      cli,
+      [
+        'music',
+        'apply',
+        'song.gladmusic',
+        '--ops',
+        ops(dir, [{ op: 'paste', section: 'a', bar: 1, clip }]),
+      ],
+      dir,
+    )
+    return { command: 'music', file: 'song.gladmusic' }
+  },
+
+  async '3d'(dir, cli) {
+    await ok(
+      cli,
+      [
+        'model3d',
+        'create',
+        '--out',
+        'scene.glb',
+        '--ops',
+        ops(dir, [
+          { op: 'add', id: 'n1', node: { kind: 'primitive', shape: 'box', params: { width: 1 } } },
+          { op: 'add', id: 'n2', node: { kind: 'primitive', shape: 'sphere', params: { radius: 0.5 }, position: [1, 0, 0] } },
+        ]),
+      ],
+      dir,
+    )
+    return { command: 'model3d', file: 'scene.glb' }
+  },
+
+  async svg(dir, cli) {
+    await ok(cli, ['svg', 'create', '--out', 'd.svg', '--width', '800', '--height', '600'], dir)
+    await ok(
+      cli,
+      [
+        'svg',
+        'apply',
+        'd.svg',
+        '--ops',
+        ops(dir, [
+          { op: 'addEllipse', id: 'sun', cx: 600, cy: 120, rx: 60, ry: 60, fill: '#ffcc00' },
+          { op: 'addRect', id: 'a', x: 100, y: 100, width: 120, height: 120, fill: '#3366ff' },
+          { op: 'addRect', id: 'b', x: 160, y: 160, width: 120, height: 120, fill: '#33aa66' },
+          { op: 'addEllipse', id: 'ball', cx: 400, cy: 100, rx: 30, ry: 30, fill: '#ff8800' },
+          // a leg for the bones examples: hip, thigh and shin (addIk makes the foot)
+          { op: 'addBone', id: 'hip', from: { x: 400, y: 300 } },
+          {
+            op: 'addBone',
+            id: 'thigh',
+            parent: 'hip',
+            from: { x: 400, y: 300 },
+            to: { x: 400, y: 380 },
+          },
+          {
+            op: 'addBone',
+            id: 'shin',
+            parent: 'thigh',
+            from: { x: 400, y: 380 },
+            to: { x: 400, y: 460 },
+          },
+        ]),
+      ],
+      dir,
+    )
+    return { command: 'svg', file: 'd.svg' }
+  },
+
+  async audio(dir) {
+    const rate = 8000
+    const tone = new Float32Array(20 * rate)
+    for (let i = 0; i < tone.length; i++) tone[i] = 0.2 * Math.sin((2 * Math.PI * 440 * i) / rate)
+    writeFileSync(join(dir, 'a.wav'), writeWav([tone, tone.slice()], rate))
+    writeFileSync(join(dir, 'music.wav'), writeWav([tone.slice(0, 5 * rate)], rate))
+    return { command: 'audio', file: 'a.wav' }
+  },
+
+  async image(dir) {
+    png(dir, 'photo.png', 1280, 960)
+    png(dir, 'logo.png', 64, 64)
+    return { command: 'image', file: 'photo.png' }
+  },
+
+  async pdf(dir) {
+    await pdfFile(dir, 'doc.pdf', 8, true)
+    await pdfFile(dir, 'appendix.pdf', 2)
+    await pdfFile(dir, 'cover.pdf', 1)
+    return { command: 'pdf', file: 'doc.pdf' }
+  },
+}

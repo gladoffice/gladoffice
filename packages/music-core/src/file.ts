@@ -45,8 +45,8 @@ export const MAX_FORM = 256
 export const MAX_TRACKS = 64
 
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
-const midi = z.number().int().min(0).max(127)
-const vel = z.number().min(0).max(1)
+const midi = z.number().int().min(0).max(127).describe('MIDI pitch, 0 to 127')
+const vel = z.number().min(0).max(1).describe('velocity, 0 to 1')
 
 const durationBase = z.union(
   DURATION_BASES.map((b) => z.literal(b)) as [z.ZodLiteral<1>, z.ZodLiteral<2>],
@@ -60,11 +60,11 @@ const timeSigSchema = z.tuple([
   z.number().int().min(1).max(16),
   z.union([z.literal(2), z.literal(4), z.literal(8)]),
 ])
-const bpmSchema = z.number().min(1).max(1000)
+const bpmSchema = z.number().min(1).max(1000).describe('BPM')
 const tupletSchema = z
   .strictObject({
-    n: z.number().int().min(2).max(32),
-    m: z.number().int().min(1).max(32),
+    n: z.number().int().min(2).max(32).describe('notes in the group'),
+    m: z.number().int().min(1).max(32).describe('in the time of this many notes'),
     unit: durationBase,
   })
   .refine((t) => t.n !== t.m, 'n and m must differ')
@@ -74,7 +74,7 @@ export const hairpinSchema = z.enum(['cresc', 'dim', 'end'])
 export const pedalSchema = z.enum(['down', 'up', 'change'])
 export const graceSchema = z.enum(['acciaccatura', 'appoggiatura'])
 const slurNumbers = z
-  .array(z.number().int().min(1).max(16))
+  .array(z.number().int().min(1).max(16).describe('slur index, 1 to 16'))
   .min(1)
   .max(16)
   .refine((list) => new Set(list).size === list.length, 'slur numbers are listed once')
@@ -113,13 +113,13 @@ export const rehearsalSchema = z.string().min(1).max(20)
 const arpSchema = z.enum(['up', 'down'])
 const lyricSchema = z.strictObject({
   text: z.string().min(1).max(40),
-  verse: z.number().int().min(1).max(LYRIC_VERSES).optional(),
+  verse: z.number().int().min(1).max(LYRIC_VERSES).optional().describe('1-based verse'),
   syllabic: z.enum(['begin', 'middle', 'end']).optional(),
   extend: z.literal(true).optional(),
 })
 export const rampSchema = z.strictObject({
   bpm: bpmSchema,
-  bars: z.number().int().min(1).max(512),
+  bars: z.number().int().min(1).max(512).describe('bars'),
 })
 
 export const noteEventSchema = z.strictObject({
@@ -128,7 +128,7 @@ export const noteEventSchema = z.strictObject({
   dur: durationSchema,
   tie: z.union([z.literal(true), z.array(midi).min(1).max(16)]).optional(),
   vel: vel.optional(),
-  voice: z.number().int().min(2).max(8).optional(),
+  voice: z.number().int().min(2).max(8).optional().describe('voice, 2 to 8 (absent: 1)'),
   tuplet: tupletSchema.optional(),
   grace: graceSchema.optional(),
   art: articulationsSchema.optional(),
@@ -148,10 +148,7 @@ export const noteEventSchema = z.strictObject({
   pedalAt: z
     .array(
       z.strictObject({
-        at: z
-          .number()
-          .positive()
-          .max(16 * 192),
+        at: z.number().positive().max(3072).describe('ticks into the event, 192 a whole'),
         pedal: pedalSchema,
       }),
     )

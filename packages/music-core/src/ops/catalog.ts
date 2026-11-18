@@ -101,27 +101,30 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
     '{"op":"set_bar_notes","section":"a","bar":3,"track":"low","voice":2,"notes":"C3/2 G2/2"}',
   ],
   set_note: ['{"op":"set_note","section":"a","bar":1,"note":2,"pitch":"F#5","dur":"8"}'],
-  transpose: ['{"op":"transpose","section":"b","steps":2}'],
+  transpose: ['{"op":"transpose","section":"a","steps":2}'],
   add_tuplet: ['{"op":"add_tuplet","section":"a","bar":2,"note":1,"n":3}'],
   set_expression: [
     '{"op":"set_expression","section":"a","bar":1,"note":1,"dyn":"p","hairpin":"cresc"}',
   ],
   set_bar: [
-    '{"op":"set_bar","section":"b","bar":1,"timeSig":[3,4],"tempo":72}',
+    '{"op":"set_bar","section":"a","bar":1,"timeSig":[3,4],"tempo":72}',
     '{"op":"set_bar","section":"a","bar":4,"repeatEnd":2}',
   ],
   set_chord: ['{"op":"set_chord","section":"a","bar":3,"beat":3,"symbol":"Em7"}'],
-  set_track_pattern: ['{"op":"set_track_pattern","track":"kick","section":"intro","pattern":null}'],
+  set_track_pattern: ['{"op":"set_track_pattern","track":"kick","section":"a","pattern":null}'],
+  set_track_instrument: ['{"op":"set_track_instrument","track":"pad","params":{"attack":1.2}}'],
+  set_track_mix: ['{"op":"set_track_mix","track":"pad","gainDb":-12,"pan":-0.5,"reverbSend":0.6}'],
+  set_master: ['{"op":"set_master","compression":1,"reverb":{"decay":3,"wet":0.8}}'],
   set_section_mix: [
-    '{"op":"set_section_mix","section":"intro","track":"kick","mute":true}',
-    '{"op":"set_section_mix","section":"b","track":"pad","gainDb":4}',
+    '{"op":"set_section_mix","section":"a","track":"kick","mute":true}',
+    '{"op":"set_section_mix","section":"a","track":"pad","gainDb":4}',
   ],
   add_track: [
     '{"op":"add_track","role":"bass","name":"Bass line"}',
     '{"op":"add_track","kind":"auto","role":"drums","drum":"snare"}',
   ],
   set_track_name: ['{"op":"set_track_name","track":"melody","name":"Violin I"}'],
-  set_track_clef: ['{"op":"set_track_clef","track":"cello","clef":"tenor"}'],
+  set_track_clef: ['{"op":"set_track_clef","track":"melody","clef":"tenor"}'],
   freeze_track: ['{"op":"freeze_track","track":"arp"}'],
   move_notes: [
     '{"op":"move_notes","section":"a","notes":[{"bar":1,"note":2},{"bar":1,"note":3}],"steps":1}',
@@ -129,7 +132,7 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   paste: [
     '{"op":"paste","section":"a","bar":5,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":"D5","dur":"4"},{"pitch":"E5","dur":"2"}]}}',
   ],
-  set_lyrics: ['{"op":"set_lyrics","section":"a","bar":1,"text":"Twin-kle twin-kle lit-tle star"}'],
+  set_lyrics: ['{"op":"set_lyrics","section":"a","bar":1,"text":"Hel-lo my friend"}'],
   harmonize: ['{"op":"harmonize","section":"a"}'],
   transpose_piece: ['{"op":"transpose_piece","semitones":-2}'],
 }

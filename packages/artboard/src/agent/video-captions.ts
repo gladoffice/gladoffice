@@ -29,7 +29,7 @@ import { VIDEO_MAX } from '../video/model'
 import type { OpRecord } from './op-common'
 import { fontFamilies } from './validate'
 
-const ms = (what: string) => z.number().describe(`${what}, ms on the video clock`)
+const ms = (what: string) => z.number().describe(`${what}, ms ≥ 0 on the video clock`)
 const text = z
   .string()
   .max(CUE_TEXT_MAX)
