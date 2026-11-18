@@ -52,7 +52,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. Atomic: a rejected op writes nothing. Ops needing a browser or a model are refused here.',
+      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. Atomic: a rejected op writes nothing. Browser and model ops are refused.',
     positionals: [{ key: 'file', description: 'path of the picture' }],
     options: [
       {
