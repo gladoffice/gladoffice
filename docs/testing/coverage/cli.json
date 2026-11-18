@@ -511,7 +511,11 @@
       "defined": "packages/cli/src/commands/image-run.ts",
       "tests": [
         "packages/cli/tests/image.test.ts › image apply crops and adjusts a PNG on disk",
-        "packages/cli/tests/image.test.ts › image apply edits and applies a layer mask of a PNG on disk"
+        "packages/cli/tests/image.test.ts › image apply edits and applies a layer mask of a PNG on disk",
+        "packages/cli/tests/image-formats.test.ts › image apply writes a palette PNG with --colors and --dither",
+        "packages/cli/tests/image-formats.test.ts › image apply writes a lossless WebP without a browser",
+        "packages/cli/tests/image-formats.test.ts › an empty batch with --out converts and without --out is refused",
+        "packages/cli/tests/image-formats.test.ts › a flag the target format does not take is refused"
       ],
       "status": "covered"
     },
@@ -520,7 +524,8 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/image-run.ts",
       "tests": [
-        "packages/cli/tests/image.test.ts › image read prints the layers of a PSD"
+        "packages/cli/tests/image.test.ts › image read prints the layers of a PSD",
+        "packages/cli/tests/image-formats.test.ts › image read writes a preview PNG and reports its path"
       ],
       "status": "covered"
     },
@@ -1353,7 +1358,8 @@
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
-        "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser"
+        "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser",
+        "packages/cli/tests/image-formats.test.ts › image_read section preview attaches the PNG over MCP"
       ],
       "status": "covered",
       "note": "reads a PNG over MCP and checks its size in the answer"

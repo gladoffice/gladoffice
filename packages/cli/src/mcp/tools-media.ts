@@ -42,17 +42,18 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'read',
     readOnly: true,
+    images: true,
     description:
-      'A picture (PNG, PSD, TIFF, TGA) as text: size, layers top first with their index from the bottom, the selection and history; section pixels: the main colours.',
+      'A picture as text: size, layers (index from the bottom), selection, history, preview PNG path (section preview attaches it).',
     positionals: [{ key: 'file', description: 'path of the picture' }],
-    options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels'] }],
+    options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels', 'preview'] }],
   },
   {
     name: 'image_apply',
     command: 'image',
     verb: 'apply',
     description:
-      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. Ops needing a browser or a model are refused here.',
+      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. ops [] with out converts.',
     positionals: [{ key: 'file', description: 'path of the picture' }],
     options: [
       {
@@ -63,7 +64,10 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
-      'out',
+      { key: 'out', description: 'png jpg webp gif tif psd tga bmp' },
+      { key: 'quality', kind: 'number', description: 'jpg webp 1-100' },
+      { key: 'lossless', kind: 'boolean', description: 'webp' },
+      { key: 'colors', kind: 'number', description: 'png 0|2-256, gif' },
       'force',
     ],
   },

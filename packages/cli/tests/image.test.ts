@@ -95,11 +95,11 @@ describe('image command', () => {
       ['Background', 100],
       ['Notes', 25],
     ])
-    // a JPEG is refused, naming the formats that work
+    // a broken JPEG is refused: not readable with a browser, unsupported without one
     writeFileSync(join(dir, 'photo.jpg'), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]))
-    const jpeg = await cli(['image', 'read', join(dir, 'photo.jpg')], dir)
+    const jpeg = await cli(['image', 'read', join(dir, 'photo.jpg'), '--preview', join(dir, 'p.png')], dir)
     expect(jpeg.code).not.toBe(0)
-    expect(jpeg.stdout + jpeg.stderr).toMatch(/cannot read JPEG pictures here.*PNG, PSD, TIFF and TGA/)
+    expect(JSON.parse(jpeg.stdout).error).toMatch(/^(invalid_file|unsupported)$/)
   })
 
   it('image apply edits and applies a layer mask of a PNG on disk', async () => {
@@ -137,11 +137,27 @@ describe('image command', () => {
     expect(readFileSync(path).equals(before)).toBe(true)
   })
 
+  it('image apply refuses the frames ops: the command line opens and saves no animation', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const before = readFileSync(path)
+    const ops = join(dir, 'frames.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'invertColors' }, { op: 'makeAnimation' }]))
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code).not.toBe(0)
+    const error = JSON.parse(r.stdout || r.stderr)
+    expect(error.detail.failures[0]).toMatchObject({ index: 1, op: 'makeAnimation', reason: 'op_rejected' })
+    expect(error.detail.failures[0].error).toMatch(/^makeAnimation: the command line opens and saves no animation.*live_connect/)
+    expect(readFileSync(path).equals(before)).toBe(true)
+    const guide = await run(['guide', 'image', 'frames'], { cwd: dir, env })
+    expect(guide.stdout).toMatch(/^ {2}setFrameDelay — not available headless: the command line opens and saves no animation/m)
+  })
+
   it('guide image lists the op groups', async () => {
     const dir = tempDir()
     const r = await run(['guide', 'image'], { cwd: dir, env })
     expect(r.code, r.stderr).toBe(0)
-    for (const group of ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture'])
+    for (const group of ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture', 'frames'])
       expect(r.stdout).toMatch(new RegExp(`^ {2}${group}: `, 'm'))
     const filter = await run(['guide', 'image', 'filter'], { cwd: dir, env })
     expect(filter.stdout).toMatch(/gaussianBlur \{radius\?: n, layer\?: n\}/)

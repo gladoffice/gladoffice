@@ -10,6 +10,20 @@ export type Quad = [Point, Point, Point, Point]
 export type Box = [number, number, number, number]
 type Matrix = number[] // 3 × 3, row-major
 
+/** the box round a layer's content (its pixels that are not wholly transparent), or null */
+export function contentBox(p: Pixels): Box | null {
+  let [x0, y0, x1, y1] = [p.width, p.height, 0, 0]
+  for (let y = 0; y < p.height; y++)
+    for (let x = 0, i = y * p.width * 4 + 3; x < p.width; x++, i += 4)
+      if (p.data[i]) {
+        if (x < x0) x0 = x
+        if (x >= x1) x1 = x + 1
+        if (y < y0) y0 = y
+        if (y >= y1) y1 = y + 1
+      }
+  return x1 > x0 ? [x0, y0, x1, y1] : null
+}
+
 export function boxQuad([x0, y0, x1, y1]: Box): Quad {
   return [
     [x0, y0],
@@ -78,10 +92,9 @@ export function apply(m: Matrix, x: number, y: number): Point {
 export const flipH = (q: Quad): Quad => [q[1], q[0], q[3], q[2]]
 export const flipV = (q: Quad): Quad => [q[3], q[2], q[1], q[0]]
 
-/** the corners turned by `degrees` (clockwise on screen) about their centre */
-export function rotate(q: Quad, degrees: number): Quad {
-  const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4
-  const cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4
+/** the corners turned by `degrees` (clockwise on screen) about their centre, or about `about` */
+export function rotate(q: Quad, degrees: number, about?: Point): Quad {
+  const [cx, cy] = about ?? [(q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4]
   const r = (degrees * Math.PI) / 180
   const cos = Math.cos(r)
   const sin = Math.sin(r)
