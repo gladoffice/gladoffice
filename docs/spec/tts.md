@@ -203,6 +203,28 @@ global outside `src/worker.ts` and `src/client.ts`.
   (plays the first sentence). Generate adds one audio clip on the Voice lane at the
   playhead and captions with word timing for its span (replacing captions it overlaps
   after a confirmation), as one undo step.
+- **As built (video, 2026-11-18):** the item is in the Voice lane's `+` popover
+  (`components/video/audio/AddClipMenu.svelte`, `data-voice-narration`, docs/spec/video.md
+  3); a click closes the popover and calls `generateNarration` (`audio/narrate.ts`), which
+  imports `@gladoffice/tts-ui` on use and calls `openSpeechDialog({ mode: 'narration',
+  lang, target })`. Nothing of tts or tts-ui is in the video editor's first open.
+- `addNarration(doc, { speech, at, name, cues })` (`packages/artboard/src/video/
+  narration.ts`, pure) → `{ doc, clip }` or `{ refusal }` (`ClipRefusal` of
+  `video/clips.ts`): the clip is `{ track: 'voice', src, name, start: at, duration }`
+  with `src` the speech as 16-bit mono WAV (`@gladoffice/audio-core/wav` `writeWav`) in a
+  data URL and `duration` the speech's length; every caption that overlaps
+  `[at, at + duration)` is removed and `cues` (from `wordsToCues(words, lang, at)` of
+  `video/subtitles.ts`, with `words` in ms) are added. The caller asks first when
+  `overlappingCues(doc, at, duration)` finds any, then applies the result with one
+  `editor.mapDocument` (one undo step). The clip's name is the text's first 40
+  characters (an ellipsis when cut). The agent op (9) calls the same `addNarration`.
+- Acceptance (`video/narration.test.ts`): `addNarration adds one voice clip at the
+  playhead`, `addNarration adds word-timed captions for the clip's span`, `addNarration
+  replaces overlapping captions`, `addNarration refuses a full video and changes nothing`;
+  (`components/video/audio/narrate.test.ts`): `Generate narration from text opens the
+  speech dialog and applies the result as one undo step`, `overlapping captions are
+  replaced only after the confirmation`; E2E `e2e/web/tts-narration.spec.ts`: `generate
+  narration adds a voice clip and word-timed captions`.
 
 ## 8. Audio editor
 

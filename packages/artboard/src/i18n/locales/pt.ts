@@ -2647,6 +2647,11 @@ export default {
     'O acesso ao microfone foi negado. Permita-o no navegador para gravar.',
   'The microphone could not be used.': 'Não foi possível usar o microfone.',
   'Nothing was recorded.': 'Nada foi gravado.',
+  'Generate narration from text…': 'Gerar narração a partir de texto…',
+  'Generate narration': 'Gerar narração',
+  'Replace the captions under the narration?':
+    'Substituir as legendas que se sobrepõem à narração?',
+  'Narration could not be generated.': 'Não foi possível gerar a narração.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Um vídeo comporta no máximo 64 clipes de áudio.',
   'Add scene': 'Adicionar cena',

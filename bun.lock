@@ -529,6 +529,7 @@
         "@gladoffice/pptx-ops": "*",
         "@gladoffice/scene3d": "*",
         "@gladoffice/scene3d-core": "*",
+        "@gladoffice/tts-ui": "*",
         "@gladoffice/ui": "*",
         "@phosphor-icons/core": "2.1.1",
         "fflate": "^0.8.3",

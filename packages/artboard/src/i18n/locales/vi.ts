@@ -2607,6 +2607,10 @@ export default {
     'Quyền truy cập micrô bị từ chối. Hãy cho phép trong trình duyệt để ghi âm.',
   'The microphone could not be used.': 'Không thể sử dụng micrô.',
   'Nothing was recorded.': 'Chưa ghi được gì.',
+  'Generate narration from text…': 'Tạo lời thuyết minh từ văn bản…',
+  'Generate narration': 'Tạo lời thuyết minh',
+  'Replace the captions under the narration?': 'Thay phụ đề trùng với lời thuyết minh?',
+  'Narration could not be generated.': 'Không thể tạo lời thuyết minh.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Một video chứa tối đa 64 đoạn âm thanh.',
   'Add scene': 'Thêm cảnh',

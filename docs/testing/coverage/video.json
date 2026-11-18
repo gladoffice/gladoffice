@@ -952,6 +952,20 @@
       "manual": true
     },
     {
+      "id": "audio-lane.narration",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/audio/narrate.test.ts › Generate narration from text opens the speech dialog and applies the result as one undo step",
+        "packages/artboard/src/components/video/audio/narrate.test.ts › overlapping captions are replaced only after the confirmation",
+        "packages/artboard/src/video/narration.test.ts › addNarration adds word-timed captions for the clip's span",
+        "e2e/web/tts-narration.spec.ts › generate narration adds a voice clip and word-timed captions"
+      ],
+      "label": "Generate narration from text…",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/audio/AddClipMenu.svelte",
+      "manual": true
+    },
+    {
       "id": "audio-lane.full-refusal",
       "status": "covered",
       "tests": [
