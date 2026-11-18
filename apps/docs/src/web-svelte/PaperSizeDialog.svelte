@@ -52,7 +52,7 @@
   }
 </script>
 
-<Dialog label={t('ribbonPaperSizeDialogTitle')} {onClose} {returnFocus}>
+<Dialog {lang} label={t('ribbonPaperSizeDialogTitle')} {onClose} {returnFocus}>
   <div class="modal-row margin-row">
     <label>
       {t('ribbonPaperWidth')}
@@ -103,10 +103,12 @@
     </div>
   {/if}
   {#if tooSmall}<div class="modal-error" role="alert">{t('ribbonMarginTooLarge')}</div>{/if}
-  <div class="modal-actions">
-    <button class="btn-ghost" onclick={onClose}>{t('appCancel')}</button>
-    <button class="btn-primary" disabled={!canEdit || outOfRange || tooSmall} onclick={submit}
-      >{t('appOk')}</button
+  <div class="gladoffice-dialog-actions">
+    <button onclick={onClose}>{t('appCancel')}</button>
+    <button
+      class="gladoffice-dialog-primary"
+      disabled={!canEdit || outOfRange || tooSmall}
+      onclick={submit}>{t('appOk')}</button
     >
   </div>
 </Dialog>

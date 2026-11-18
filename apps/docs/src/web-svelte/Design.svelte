@@ -290,6 +290,7 @@
 </div>
 {#if promptTarget}
   <Dialog
+    {lang}
     label={t('ribbonWatermarkCustomTitle')}
     onClose={() => {
       promptTarget = null
@@ -311,13 +312,12 @@
         }}
       /></label
     >
-    <div class="modal-actions">
+    <div class="gladoffice-dialog-actions">
       <button
-        class="btn-ghost"
         onclick={() => {
           promptTarget = null
         }}>{t('appCancel')}</button
-      ><button class="btn-primary" disabled={!promptEnabled} onclick={submitWatermark}
+      ><button class="gladoffice-dialog-primary" disabled={!promptEnabled} onclick={submitWatermark}
         >{t('appOk')}</button
       >
     </div>

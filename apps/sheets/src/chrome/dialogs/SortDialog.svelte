@@ -25,8 +25,12 @@
   }
 </script>
 
-<Dialog label={t('appCustomSort')} className="sort-dialog" onClose={chrome.closeDialog}>
-  <header>{t('appSort')}</header>
+<Dialog
+  label={t('appCustomSort')}
+  className="sort-dialog"
+  onClose={chrome.closeDialog}
+  title={t('appSort')}
+>
   <div class="dialog-body">
     <label class="sort-header-check">
       <input type="checkbox" bind:checked={hasHeader} />
@@ -55,10 +59,10 @@
       </div>
     {/each}
   </div>
-  <footer class="dialog-actions">
+  <footer class="gladoffice-dialog-actions">
     <button onclick={chrome.closeDialog}>{t('appCancel')}</button>
     <button
-      class="primary"
+      class="gladoffice-dialog-primary"
       disabled={levels.every((level) => level.colIndex === NONE)}
       onclick={apply}>{t('appOk')}</button
     >

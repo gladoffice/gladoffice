@@ -45,19 +45,49 @@ it('the Docs chrome draws no focus ring of its own', () => {
   ])
 })
 
-it('the Docs dialogs fill their primary button with the kind colour', () => {
-  const primary = styles.match(
-    /\.modal-actions button\.primary,\s*\.modal-actions \.btn-primary \{([^}]*)\}/,
-  )
-  expect(primary![1]).toContain('background: var(--accent);')
-  expect(styles).not.toMatch(/\.modal-actions[^{]*\{[^}]*--color-btn-primary/)
+/** the footer of every Docs dialog: the shared actions row, its last button the primary */
+const dialogFiles = () =>
+  readdirSync(join(src, 'web-svelte'))
+    .filter((name) => name.endsWith('.svelte'))
+    .map((name) => [name, readFileSync(join(src, 'web-svelte', name), 'utf8')] as const)
+
+it('the Docs dialogs take the shared dialog frame and no local rule fights it', () => {
+  const raw = readFileSync(join(src, 'renderer/styles.css'), 'utf8')
+  expect(raw).toMatch(/^[^{]*@import '@gladoffice\/ui\/dialog-frame\.css';/)
+  const wrapper = readFileSync(join(src, 'web-svelte/Dialog.svelte'), 'utf8')
+  expect(wrapper).toContain('class={`modal gladoffice-dialog gladoffice-form ${className}`}')
+  for (const name of ['header', 'title', 'close'])
+    expect(wrapper).toContain(`gladoffice-dialog-${name}"`)
+  expect(wrapper).toMatch(/<h2 class="gladoffice-dialog-title">/)
+  // the wrapper's own card rule keeps no radius, padding, border or shadow
+  expect(wrapper.match(/\.modal \{([^}]*)\}/)![1]).not.toMatch(/radius|padding|border|shadow/)
+  expect(wrapper).not.toMatch(/@media[^{]*\{\s*\.modal \{[^}]*padding/)
+  // the sheet states none of the frame's values for the card, the title or the footer
+  expect(styles.match(/\.modal \{([^}]*)\}/)![1]).not.toMatch(/radius|padding|shadow|background/)
+  expect(styles).not.toMatch(/\.modal h2/)
+  expect(styles).not.toMatch(/\.modal(-actions|\.gs-form)[^{]*\{[^}]*(padding|shadow)/)
+  expect(styles).not.toMatch(/modal-actions|btn-ghost/)
+})
+
+it('every Docs dialog footer is the shared actions row with the primary last', () => {
+  let rows = 0
+  for (const [name, source] of dialogFiles()) {
+    expect(source, name).not.toContain('modal-actions')
+    for (const m of source.matchAll(/<div class="gladoffice-dialog-actions">(.*?)<\/div>/gs)) {
+      rows++
+      const buttons = [...m[1]!.matchAll(/<button\b[^>]*>/g)].map((b) => b[0])
+      expect(buttons.at(-1), name).toContain('gladoffice-dialog-primary')
+      expect(buttons.slice(0, -1).join(''), name).not.toContain('gladoffice-dialog-primary')
+    }
+  }
+  expect(rows).toBeGreaterThanOrEqual(25)
 })
 
 it('the Docs dialogs give their native controls the shared form look', () => {
   const raw = readFileSync(join(src, 'renderer/styles.css'), 'utf8')
   expect(raw).toMatch(/^[^{]*@import '@gladoffice\/ui\/form-controls\.css';/)
   expect(readFileSync(join(src, 'web-svelte/Dialog.svelte'), 'utf8')).toContain(
-    'class={`modal gladoffice-form ${className}`}',
+    'modal gladoffice-dialog gladoffice-form ${className}',
   )
   // no dialog select rule wipes the shared chevron or the room it takes
   for (const m of styles.matchAll(/\.modal select \{([^}]*)\}/g)) {
@@ -72,9 +102,11 @@ it('dim text on a selected fill takes the full text colour in Docs', () => {
   )
 })
 
-it('the Docs dialog primary buttons read on the kind colour in both themes', () => {
-  const primary = styles.match(
-    /\.modal-actions button\.primary,\s*\.modal-actions \.btn-primary \{([^}]*)\}/,
+it('the Docs dialog primary buttons take the frame, which fills them with the kind colour', () => {
+  // the frame paints `.gladoffice-dialog-primary` with --accent on --on-accent (else --surface)
+  const frame = readFileSync(join(src, '../../../packages/ui/src/dialog-frame.css'), 'utf8')
+  expect(frame).toMatch(
+    /gladoffice-dialog-primary\)\s*\{[^}]*background: var\(--accent\);[^}]*color: var\(--on-accent, var\(--surface\)\);/,
   )
-  expect(primary![1]).toContain('color: var(--surface);')
+  expect(styles).not.toMatch(/gladoffice-dialog-primary/)
 })

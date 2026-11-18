@@ -325,7 +325,7 @@
 
 <dialog
   id="template-gallery"
-  class="shell-dialog gallery-dialog"
+  class="shell-dialog gladoffice-dialog gallery-dialog"
   aria-label={t('templateGallery')}
   bind:this={dialog}
   onclose={() => {
@@ -335,11 +335,12 @@
   }}
 >
   <!-- the gallery's own heading names it -->
-  <button
-    class="icon-button gallery-dialog-close"
+  <button data-close
+    type="button"
+    class="gladoffice-dialog-close gallery-dialog-close"
     aria-label={t('close')}
-    onclick={() => dialog?.close()}>{@html trustedHtml(icon('close'))}</button
-  >
+    onclick={() => dialog?.close()}
+  ></button>
   {#if galleryOpen}
     <div class="gladoffice-artboard gallery-dialog-body template-gallery-body">
       {#await dialogs then module}

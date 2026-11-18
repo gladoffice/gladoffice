@@ -2720,8 +2720,45 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
 - **Selected rows** (active layer, current history step, checked tool) fill with
   `--bg-selected`, a token visibly darker than `--hover` in both themes.
 
+- **One dialog frame** (phase 2, owner 2026-11-17; `packages/ui/src/dialog-frame.css`).
+  Every editor's dialogs share one frame: `--surface` with a 1 px `--border`, `--radius-lg`,
+  `--shadow-modal-strong`, 20 px padding, at most the window less 16 px on each side. The
+  title bar is one row: the title at the start (15 px, `--text-lg`, weight 600) and a
+  28 px close button (×, drawn in CSS, 16 px glyph, `data-close`, so the dialog's first focus
+  goes to its first real control; named Close in every editor, Audio and Music included, and reachable with Tab) at the end, 16 px above the body. The
+  actions sit at the bottom end, 8 px apart, 20 px below the body: secondary actions first
+  and the primary (filled with the kind colour, `--accent`) last, so it is at the end edge
+  in both directions; each button 32 px tall, radius `--radius-md`. A dialog takes the frame
+  with the classes `gladoffice-dialog`, `-dialog-header`, `-dialog-title`, `-dialog-close`,
+  `-dialog-actions` and `-dialog-primary` (zero specificity, like the form controls). The
+  shell loads the stylesheet for itself and every editor mounted in the page; Docs, Sheets
+  and PDF inline it into their frame's stylesheet; the artboard island, whose first-open
+  CSS has a byte budget, states the same values in its own dialog styles: `Modal.svelte` for
+  every artboard dialog and OverlayHost's choice dialog, whose close is the editor's 28 px
+  icon button so the first-open CSS does not grow (`the artboard modal states the shared
+  dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
+  `e2e/web/dialog-frame-artboard.spec.ts`). The shell's dialogs (Close, Save,
+  confirm, the bridge question, Save as type, About, AI settings, Install, App updates) take
+  the whole frame; the command palette, the template gallery, SVG assets and the music
+  library take its box and close button and keep their own size and edge-to-edge body;
+  Remove background (`packages/cutout`) takes the whole frame in every host. The shell's
+  element defaults (`button` font and colour, `h2`) leave the frame's buttons and title
+  alone, so its zero-specificity values apply.
+- **One tooltip look and timing** (phase 2, quick version). Every tooltip the suite draws
+  itself (the ScreenTip, Home's card tooltips) takes the `--tooltip-*` tokens (font, radius, width)
+  and the shared colours: the UI font at 12 px, `--surface` with a 1 px `--border-strong`,
+  `--radius-md`, `--shadow-menu`, at most 280 px wide; and one timing, `TOOLTIP_DELAY_MS` 500 ms to show and 100 ms to reshow while
+  warm (`packages/ui/src/tooltip-timing.ts`). A native `title` tooltip is drawn by the
+  browser and keeps its own look and delay.
+
 Acceptance:
 
+- `the dialog frame carries zero specificity and the shared values`, `a dialog's close button
+  never takes the dialog's first focus` and `tooltips take one look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
+  uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`; the shell's in
+  `e2e/web/dialog-frame-shell.spec.ts`, unit tests `shell: …`, `cutout: …` and
+  `music-library: …` in `apps/web/tests/components/dialog-frame.test.ts`,
+  `packages/cutout/tests/look.test.ts` and `packages/music-library/tests/dialog-frame.test.ts`).
 - `the shared focus ring is 2px of the accent, offset 2`, `the form controls carry zero
 specificity and inherit the font`, `the File trigger outranks blanket button rules` and
   `the UI font is one token` and `secondary text tokens reach 4.5:1 on every chrome surface

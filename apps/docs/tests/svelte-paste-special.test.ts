@@ -64,7 +64,7 @@ function setup(read: () => Promise<ClipboardPayload> = async () => rich) {
   flushSync()
   const radios = () => [...target.querySelectorAll<HTMLInputElement>('input[type="radio"]')]
   const radio = (value: string) => radios().find((input) => input.value === value)!
-  const ok = () => target.querySelector<HTMLButtonElement>('.primary')!
+  const ok = () => target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
   const ready = async () => vi.waitFor(() => expect(radios().length).toBeGreaterThan(0))
   return { editor, opener, target, onClose, props, dispose, radios, radio, ok, ready }
 }
@@ -204,7 +204,7 @@ it.each(['cancel', 'backdrop'])(
     const ui = setup()
     await ui.ready()
     if (action === 'cancel')
-      ui.target.querySelector<HTMLButtonElement>('button:not(.primary)')!.click()
+      ui.target.querySelector<HTMLButtonElement>('button:not(.gladoffice-dialog-primary)')!.click()
     if (action === 'backdrop') {
       // a press on the dialog itself, outside its box
       const dialog = ui.target.querySelector('dialog')!

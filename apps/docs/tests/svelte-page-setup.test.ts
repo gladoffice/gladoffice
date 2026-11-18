@@ -155,7 +155,7 @@ it('Svelte page setup validates margins and applies mirror settings on Enter', (
     onClose,
     lang: 'en',
   })
-  const ok = target.querySelector<HTMLButtonElement>('.btn-primary')!
+  const ok = target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
   type(input(target, 'Left'), '8 in')
   expect(ok.disabled).toBe(true)
   key(input(target, 'Left'), 'Enter')
@@ -187,7 +187,7 @@ it('Svelte paper size preserves orientation, validates limits and applies scope'
   expect(input(target, 'Height').value).toBe('8.5"')
   const scope = target.querySelector('select')!
   expect(scope.value).toBe('section')
-  const ok = target.querySelector<HTMLButtonElement>('.btn-primary')!
+  const ok = target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
   type(input(target, 'Width'), '23 in')
   expect(ok.disabled).toBe(true)
   expect(target.querySelector('[role="alert"]')).not.toBeNull()
@@ -219,7 +219,7 @@ it('Svelte paper size defaults to document scope for a single section and keeps 
   expect(target.querySelector('select')?.value).toBe('document')
   type(input(target, 'Width'), '8 in')
   type(input(target, 'Height'), '8 in')
-  flushSync(() => target.querySelector<HTMLButtonElement>('.btn-primary')!.click())
+  flushSync(() => target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click())
   expect(onApply).toHaveBeenCalledExactlyOnceWith(11520, 11520, 'document')
 })
 
@@ -483,7 +483,9 @@ it('page setup dialogs reject a draft submission after entering read-only mode',
     })
     key(field, 'Enter')
     expect(onApply).not.toHaveBeenCalled()
-    expect(view.target.querySelector<HTMLButtonElement>('.btn-primary')!.disabled).toBe(true)
+    expect(
+      view.target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.disabled,
+    ).toBe(true)
     expect(field.disabled).toBe(true)
     expect(view.target.querySelector('select')!.disabled).toBe(true)
     expect(onClose).not.toHaveBeenCalled()

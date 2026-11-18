@@ -253,7 +253,7 @@ it('Docs Svelte Word Count retains every statistic and modal focus across langua
   }
   disposers.push(dispose)
   flushSync()
-  const button = target.querySelector<HTMLButtonElement>('button')!
+  const button = target.querySelector<HTMLButtonElement>('button:not([data-close])')!
   for (const lang of LANGS) {
     props.lang = lang
     await tick()

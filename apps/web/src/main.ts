@@ -13,6 +13,7 @@ import '@gladoffice/ui/tokens.css'
 // inlines its own copy (apps/sheets/src/renderer/styles.css)
 import '@gladoffice/ui/form-controls.css'
 import '@gladoffice/ui/menu-select.css'
+import '@gladoffice/ui/dialog-frame.css'
 import './topbar.css'
 import './site-footer.css'
 import './dialog.css'

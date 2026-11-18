@@ -9,8 +9,12 @@
   let hasHeader = $state(true)
 </script>
 
-<Dialog label={t('appRemoveDuplicates')} className="sort-dialog" onClose={chrome.closeDialog}>
-  <header>{t('appRemoveDuplicates')}</header>
+<Dialog
+  label={t('appRemoveDuplicates')}
+  className="sort-dialog"
+  onClose={chrome.closeDialog}
+  title={t('appRemoveDuplicates')}
+>
   <div class="dialog-body">
     <p class="dialog-note">{t('appRemoveDuplicatesNote')}</p>
     <label class="sort-header-check">
@@ -18,10 +22,10 @@
       {t('appMyDataHasHeaders')}
     </label>
   </div>
-  <footer class="dialog-actions">
+  <footer class="gladoffice-dialog-actions">
     <button onclick={chrome.closeDialog}>{t('appCancel')}</button>
     <button
-      class="primary"
+      class="gladoffice-dialog-primary"
       onclick={() => {
         chrome.run(`remove-duplicates:${hasHeader ? 1 : 0}`)
         chrome.closeDialog()

@@ -170,6 +170,8 @@ export const en = {
   diatonicChords: 'Chords of the key',
   removeChord: 'Remove',
   cancel: 'Cancel',
+  /** the dialog frame's × button (docs/spec/shell.md, UI consistency) */
+  close: 'Close',
   apply: 'Apply',
   // marks (docs/spec/music.md, Editing marks)
   marks: 'Marks',

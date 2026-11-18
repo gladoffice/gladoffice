@@ -145,7 +145,13 @@
   }
 </script>
 
-<Dialog label={t('appProtectTitle')} class="protect-dialog gs-form" onClose={cancel} {returnFocus}>
+<Dialog
+  {lang}
+  label={t('appProtectTitle')}
+  class="protect-dialog gs-form"
+  onClose={cancel}
+  {returnFocus}
+>
   <p class="modal-desc">{t('appProtectDesc')}</p>
   <h3 class="protect-section-title">{t('appProtectSecurity')}</h3>
   <div class="fld-row">
@@ -271,9 +277,9 @@
   >
   {#if errorKey}<FieldError>{t(errorKey)}</FieldError>{/if}
   {#if failure}<FieldError>{t('appProtectFailed', { error: failure })}</FieldError>{/if}
-  <div class="modal-actions">
+  <div class="gladoffice-dialog-actions">
     <button onclick={cancel}>{t('appCancel')}</button><button
-      class="btn-primary"
+      class="gladoffice-dialog-primary"
       {disabled}
       onclick={() => void submit()}>{t('appOk')}</button
     >

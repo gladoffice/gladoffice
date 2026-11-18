@@ -29,7 +29,7 @@
   data-command={command}
   class={[
     'button',
-    variant === 'primary' && 'primary',
+    variant === 'primary' && 'primary gladoffice-dialog-primary',
     variant === 'secondary' && 'secondary',
     variant === 'danger' && 'danger',
   ]}
@@ -38,29 +38,34 @@
 </button>
 
 <style>
+  /* In a footer (gladoffice-dialog-actions) the shared dialog frame draws the button; in the
+     dialog's body it keeps this look, the same values. */
   .button {
     max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  :global(:not(.gladoffice-dialog-actions)) > .button {
     border-radius: var(--radius-md);
     padding-inline: 0.875rem;
     padding-block: 0.375rem;
     font-size: 13px;
     font-weight: 500;
-    overflow-wrap: break-word;
   }
 
-  .primary {
+  :global(:not(.gladoffice-dialog-actions)) > .primary {
     flex-shrink: 0;
     background-color: var(--accent);
     color: var(--surface);
   }
 
   @media (hover: hover) {
-    .primary:hover {
+    :global(:not(.gladoffice-dialog-actions)) > .primary:hover {
       background-color: var(--accent-dark);
     }
   }
 
-  .secondary {
+  :global(:not(.gladoffice-dialog-actions)) > .secondary {
     border-style: solid;
     border-width: 1px;
     border-color: var(--border-strong);
@@ -69,12 +74,14 @@
   }
 
   @media (hover: hover) {
-    .secondary:hover {
+    :global(:not(.gladoffice-dialog-actions)) > .secondary:hover {
       background-color: var(--surface-subtle);
     }
   }
 
+  /* a destructive primary keeps the danger colour */
   .danger {
+    border-color: var(--danger);
     background-color: var(--danger);
     color: var(--pdf-on-accent);
   }

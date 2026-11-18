@@ -23,7 +23,8 @@
   // the keyboard comes in: the first field, else Apply
   // (`$effect` would read the `effect` prop as a store)
   onMount(() => {
-    const first = box.querySelector<HTMLElement>('input') ?? box.querySelector('.au-primary')
+    const first =
+      box.querySelector<HTMLElement>('input') ?? box.querySelector('.gladoffice-dialog-primary')
     first?.focus()
   })
 
@@ -65,7 +66,10 @@
       void apply()
     } else if (event.key === 'Tab' && !modeless) {
       // Tab goes round the dialog's own controls
-      const controls = [...box.querySelectorAll<HTMLElement>('input, button:not(:disabled)')]
+      // in document order, the × first (a selector list's own order is not guaranteed)
+      const controls = [...box.querySelectorAll<HTMLElement>('*')].filter((el) =>
+        el.matches('input, button:not(:disabled):not([tabindex="-1"])'),
+      )
       const at = controls.indexOf(document.activeElement as HTMLElement)
       const next = event.shiftKey ? at - 1 : at + 1
       if (at < 0 || next < 0 || next >= controls.length) {
@@ -79,7 +83,7 @@
 <!-- a modeless dialog floats over the tracks and leaves the waveform free -->
 <div class={modeless ? 'au-float' : 'au-backdrop'}>
   <div
-    class="au-dialog gladoffice-form"
+    class="au-dialog gladoffice-dialog gladoffice-form"
     role="dialog"
     aria-modal={modeless ? 'false' : 'true'}
     aria-labelledby="au-effect-title"
@@ -87,56 +91,68 @@
     bind:this={box}
     onkeydown={keydown}
   >
-    <h2 id="au-effect-title">{controller.t(effect.id)}</h2>
-    {#if effect.id === 'noise'}
-      <!-- two numbered steps, the selection changed between them (docs/spec/audio.md) -->
-      <p class="au-note">{controller.t('noiseStep1')}</p>
+    <div class="gladoffice-dialog-header">
+      <h2 class="gladoffice-dialog-title" id="au-effect-title">{controller.t(effect.id)}</h2>
       <button
+        data-close
         type="button"
-        class="au-button"
-        data-command="dialog.effect.takeProfile"
-        disabled={!controller.hasRange}
-        onclick={() => controller.takeNoiseProfile()}>{controller.t('takeProfile')}</button
-      >
-      {#if controller.noiseProfile}
-        <p class="au-note" role="status">{controller.t('profileTaken')}</p>
-      {/if}
-      <p class="au-note">{controller.t('noiseStep2')}</p>
-    {:else if effect.id === 'crossfade'}
-      <p class="au-note">{controller.t('crossfadeNote')}</p>
-    {:else}
-      <p class="au-note">{controller.t('noSettings')}</p>
-    {/if}
-    {#if effect.params.length}
-      {#each effect.params as param, i (param.key)}
-        <label class="au-field"
-          >{controller.t(param.key)}
-          <input
-            type="number"
-            data-command={`dialog.effect.param.${param.key}`}
-            min={param.min}
-            max={param.max}
-            step={param.step}
-            bind:value={values[i]}
-          /></label
+        class="gladoffice-dialog-close"
+        aria-label={controller.t('close')}
+        onclick={close}
+      ></button>
+    </div>
+    <div class="au-body">
+      {#if effect.id === 'noise'}
+        <!-- two numbered steps, the selection changed between them (docs/spec/audio.md) -->
+        <p class="au-note">{controller.t('noiseStep1')}</p>
+        <button
+          type="button"
+          class="au-button"
+          data-command="dialog.effect.takeProfile"
+          disabled={!controller.hasRange}
+          onclick={() => controller.takeNoiseProfile()}>{controller.t('takeProfile')}</button
         >
-      {/each}
-    {/if}
-    {#if controller.message}
-      <p class="au-note au-error" role="alert">{controller.message}</p>
-    {/if}
-    <div class="au-actions">
+        {#if controller.noiseProfile}
+          <p class="au-note" role="status">{controller.t('profileTaken')}</p>
+        {/if}
+        <p class="au-note">{controller.t('noiseStep2')}</p>
+      {:else if effect.id === 'crossfade'}
+        <p class="au-note">{controller.t('crossfadeNote')}</p>
+      {:else}
+        <p class="au-note">{controller.t('noSettings')}</p>
+      {/if}
+      {#if effect.params.length}
+        {#each effect.params as param, i (param.key)}
+          <label class="au-field"
+            >{controller.t(param.key)}
+            <input
+              type="number"
+              data-command={`dialog.effect.param.${param.key}`}
+              min={param.min}
+              max={param.max}
+              step={param.step}
+              bind:value={values[i]}
+            /></label
+          >
+        {/each}
+      {/if}
+      {#if controller.message}
+        <p class="au-note au-error" role="alert">{controller.message}</p>
+      {/if}
+    </div>
+    <div class="gladoffice-dialog-actions">
       <button
         type="button"
-        class="au-button"
         data-command="dialog.effect.preview"
         disabled={controller.busy || blocked}
         onclick={preview}>{controller.t('preview')}</button
       >
-      <span class="au-spacer"></span>
+      <button type="button" data-command="dialog.effect.cancel" onclick={close}
+        >{controller.t('cancel')}</button
+      >
       <button
         type="button"
-        class="au-button au-primary"
+        class="gladoffice-dialog-primary"
         data-command="dialog.effect.apply"
         disabled={controller.busy || blocked}
         onclick={apply}
@@ -145,9 +161,6 @@
           : controller.busy
             ? controller.t('working')
             : controller.t('apply')}</button
-      >
-      <button type="button" class="au-button" data-command="dialog.effect.cancel" onclick={close}
-        >{controller.t('cancel')}</button
       >
     </div>
   </div>
@@ -170,19 +183,11 @@
   }
   .au-dialog {
     min-width: 300px;
-    max-width: 420px;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-modal-strong);
+    max-width: min(420px, calc(100vw - 32px));
+  }
+  .au-body {
     display: grid;
     gap: 8px;
-  }
-  h2 {
-    margin: 0 0 4px;
-    font-size: var(--text-md);
   }
   .au-field {
     display: flex;
@@ -201,13 +206,5 @@
   }
   .au-error {
     color: var(--danger);
-  }
-  .au-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .au-spacer {
-    flex: 1;
   }
 </style>

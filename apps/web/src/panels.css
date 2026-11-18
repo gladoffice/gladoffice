@@ -279,20 +279,10 @@
   color: var(--text-secondary);
   font-size: 14px;
 }
-.dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-end;
-}
-.dialog-actions .primary-button {
-  padding: 9px 18px;
-}
 .save-format-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
-  margin-top: 15px;
   font-size: 13px;
 }
 /* the type menu fills the row; its look is @gladoffice/ui menu-select.css */
@@ -302,14 +292,13 @@
 }
 .shell-dialog p.save-format-notice {
   min-height: 1.7em;
-  margin: 10px 0 20px;
+  margin: 10px 0 0;
 }
 .ai-dialog {
   width: 650px;
   max-width: calc(100vw - 32px);
   max-height: calc(100dvh - 40px);
   overflow: auto;
-  padding: 20px;
 }
 #ai-panel {
   font-size: 13px;
@@ -477,20 +466,12 @@
   width: 680px;
   max-width: calc(100vw - 32px);
 }
-@media (max-width: 600px), (max-height: 720px) {
-  .shell-dialog.install-dialog {
-    --shell-dialog-padding: 18px;
-  }
-}
 @media (max-height: 720px) {
   .shell-dialog.install-dialog {
     max-height: calc(100dvh - 16px);
   }
-  .install-dialog .ai-dialog-heading {
+  .install-dialog .gladoffice-dialog-header {
     margin-bottom: 8px;
-  }
-  .install-dialog h2 {
-    font-size: 17px;
   }
   .install-dialog .shell-dialog-body > p {
     margin-bottom: 0;

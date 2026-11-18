@@ -245,14 +245,18 @@
     aria-modal="true"
     aria-labelledby={headingId}
     tabindex="-1"
-    class="cutout-panel"
+    class="gladoffice-dialog cutout-panel"
     data-remove-background
   >
-    <div class="cutout-head">
-      <h2 id={headingId}>{t('title')}</h2>
-      <button type="button" class="cutout-close" data-close aria-label={t('close')} onclick={cancel}
-        >✕</button
-      >
+    <div class="gladoffice-dialog-header cutout-head">
+      <h2 id={headingId} class="gladoffice-dialog-title">{t('title')}</h2>
+      <button
+        type="button"
+        class="gladoffice-dialog-close"
+        data-close
+        aria-label={t('close')}
+        onclick={cancel}
+      ></button>
     </div>
     {#if unreadable}
       <p class="cutout-note">{t('cannotChange')}</p>
@@ -336,11 +340,11 @@
         </label>
       {/if}
     {/if}
-    <div class="cutout-actions">
+    <div class="gladoffice-dialog-actions cutout-actions">
       <button type="button" class="cutout-secondary" onclick={cancel}>{t('cancel')}</button>
       <button
         type="button"
-        class="cutout-primary"
+        class="gladoffice-dialog-primary cutout-primary"
         data-cutout-apply
         disabled={!result}
         onclick={apply}>{t('apply')}</button
@@ -360,6 +364,8 @@
     padding: 16px;
     background: var(--color-bg-overlay);
   }
+  /* the frame (border, radius, padding, title bar, actions) is the shared dialog frame,
+     @gladoffice/ui/dialog-frame.css, which every host page loads (shell.md, UI consistency) */
   .cutout-panel {
     width: min(720px, 100%);
     max-height: calc(100dvh - 32px);
@@ -367,41 +373,14 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--color-text-primary);
-    box-shadow: var(--shadow-modal-strong);
-    font-family: var(--font-ui, inherit);
-    font-size: 14px;
     outline: none;
   }
+  /* with the panel's 12 px gap: the frame's 16 px under the title bar, 20 px above the actions */
   .cutout-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    margin-bottom: 4px;
   }
-  h2 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-  }
-  button {
-    cursor: pointer;
-    font: inherit;
-  }
-  .cutout-close {
-    width: 28px;
-    height: 28px;
-    border: 0;
-    border-radius: var(--radius-8, 8px);
-    background: none;
-    color: var(--color-text-secondary);
-  }
-  .cutout-close:hover {
-    background: var(--bg-hover);
-    color: var(--color-text-primary);
+  .cutout-actions {
+    margin-top: 8px;
   }
   .cutout-methods {
     display: flex;
@@ -413,6 +392,7 @@
     border: 1px solid var(--border);
   }
   .cutout-methods button {
+    font: inherit;
     padding: 5px 14px;
     border: 0;
     border-radius: var(--radius-6, 6px);
@@ -514,35 +494,6 @@
   .cutout-hint {
     font-size: 12px;
     color: var(--color-text-tertiary);
-  }
-  .cutout-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-  .cutout-secondary,
-  .cutout-primary {
-    padding: 6px 14px;
-    border-radius: var(--radius-8, 8px);
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .cutout-secondary {
-    border: 1px solid var(--border);
-    background: none;
-    color: var(--color-text-primary);
-  }
-  .cutout-secondary:hover {
-    background: var(--bg-hover);
-  }
-  /* the primary in the host editor's kind colour (docs/spec/shell.md, UI consistency) */
-  .cutout-primary {
-    border: 0;
-    background: var(--accent, var(--color-btn-primary));
-    color: var(--on-accent, var(--surface));
-  }
-  .cutout-primary:hover:not(:disabled) {
-    background: var(--accent-dark, var(--color-btn-primary-hover));
   }
   @media (max-width: 520px) {
     .cutout-panes {

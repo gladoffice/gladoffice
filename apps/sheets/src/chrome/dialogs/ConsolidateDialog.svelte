@@ -47,8 +47,7 @@
   }
 </script>
 
-<Dialog label={t('dlgConsTitle')} onClose={chrome.closeDialog}>
-  <header>{t('dlgConsTitle')}</header>
+<Dialog label={t('dlgConsTitle')} onClose={chrome.closeDialog} title={t('dlgConsTitle')}>
   <div class="dialog-grid">
     <label>
       {t('dlgConsFunction')}
@@ -120,8 +119,8 @@
     </p>
   </div>
   {#if error}<p class="dialog-note" role="alert">{error}</p>{/if}
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="primary-action" onclick={ok}>{t('dlgOk')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+    <button class="gladoffice-dialog-primary" onclick={ok}>{t('dlgOk')}</button>
   </div>
 </Dialog>

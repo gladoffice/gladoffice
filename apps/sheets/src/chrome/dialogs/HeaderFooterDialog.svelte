@@ -82,8 +82,7 @@
   }
 </script>
 
-<Dialog label={t('dlgHfTitle')} onClose={chrome.closeDialog}>
-  <header>{t('dlgHfTitle')}</header>
+<Dialog label={t('dlgHfTitle')} onClose={chrome.closeDialog} title={t('dlgHfTitle')}>
   <div class="dialog-grid" style:grid-template-columns="1fr 1fr 1fr">
     {#each SECTIONS as [key, label] (key)}
       <label>
@@ -104,8 +103,8 @@
     <p class="dialog-note dialog-span">{t('dlgHfNote')}</p>
   </div>
   {#if error}<p class="dialog-note" role="alert">{error}</p>{/if}
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="primary-action" onclick={ok}>{t('dlgOk')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+    <button class="gladoffice-dialog-primary" onclick={ok}>{t('dlgOk')}</button>
   </div>
 </Dialog>

@@ -436,7 +436,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <dialog
-  class="music-library"
+  class="gladoffice-dialog music-library"
   aria-labelledby="music-library-title"
   bind:this={dialog}
   onclose={() => {
@@ -445,9 +445,9 @@
   }}
   onpointerdown={pointerdown}
 >
-  <header class="ml-header">
+  <header class="gladoffice-dialog-header ml-header">
     <div class="ml-title">
-      <h2 id="music-library-title">{t('libraryTitle')}</h2>
+      <h2 id="music-library-title" class="gladoffice-dialog-title">{t('libraryTitle')}</h2>
       {#if catalog}
         <span class="ml-count" aria-live="polite"
           >{t('pieceCount', {
@@ -457,16 +457,12 @@
         >
       {/if}
     </div>
-    <button
+    <button data-close
       type="button"
-      class="ml-icon-button"
+      class="gladoffice-dialog-close"
       aria-label={t('close')}
-      title={t('close')}
       onclick={() => dialog?.close()}
-      ><svg viewBox="0 0 16 16" aria-hidden="true"
-        ><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" /></svg
-      ></button
-    >
+    ></button>
   </header>
 
   <div class="ml-search" role="search">
@@ -562,33 +558,28 @@
 </dialog>
 
 <style>
+  /* the frame (border, radius, shadow, backdrop, title bar) is the shared dialog frame,
+     @gladoffice/ui/dialog-frame.css, which the shell loads; the library's own size and
+     edge-to-edge body keep the padding inside its parts */
   .music-library {
     width: min(1600px, calc(100vw - 32px));
     max-width: none;
     height: min(1000px, calc(100dvh - 48px));
     max-height: none;
     padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-modal-strong);
     overflow: hidden;
-    font-size: 13px;
   }
   .music-library[open] {
     display: flex;
     flex-direction: column;
-  }
-  .music-library::backdrop {
-    background: var(--color-bg-overlay);
   }
   .music-library :global(svg) {
     width: 16px;
     height: 16px;
     flex: none;
   }
-  button,
+  /* the frame's close button keeps its own colour (dialog-frame.css) */
+  button:not(:where(.gladoffice-dialog-close)),
   a {
     cursor: pointer;
     font: inherit;
@@ -604,39 +595,22 @@
     outline-offset: 1px;
   }
   .ml-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 16px 20px 10px;
+    padding: 20px 20px 0;
   }
   .ml-title {
+    flex: 1;
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
     gap: 6px 12px;
     min-width: 0;
   }
-  h2 {
-    margin: 0;
-    font-size: 19px;
-    font-weight: 650;
+  /* the count follows the title, so the title takes only its own width */
+  .ml-title h2 {
+    flex: none;
   }
   .ml-count {
     color: var(--text-tertiary);
-  }
-  .ml-icon-button {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    background: transparent;
-  }
-  .ml-icon-button:hover {
-    background: var(--hover);
   }
   .ml-search {
     display: flex;

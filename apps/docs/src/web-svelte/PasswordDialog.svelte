@@ -54,7 +54,7 @@
   }
 </script>
 
-<Dialog label={title} class="gs-form pwd-dialog" onClose={cancel} {returnFocus}>
+<Dialog {lang} label={title} class="gs-form pwd-dialog" onClose={cancel} {returnFocus}>
   <p class="modal-desc">{body}</p>
   <label class="fld" class:has-error={!!message}
     >{label}
@@ -79,9 +79,9 @@
     />
     {#if message}<FieldError>{message}</FieldError>{/if}
   </label>
-  <div class="modal-actions">
+  <div class="gladoffice-dialog-actions">
     <button onclick={cancel}>{cancelLabel}</button><button
-      class="btn-primary"
+      class="gladoffice-dialog-primary"
       disabled={disabled || !value}
       onclick={() => void submit()}>{submitLabel}</button
     >

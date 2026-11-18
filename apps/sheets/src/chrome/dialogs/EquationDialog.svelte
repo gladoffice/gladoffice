@@ -108,8 +108,12 @@
   }
 </script>
 
-<Dialog label={t('dlgEquationTitle')} className="equation-dialog" onClose={chrome.closeDialog}>
-  <header>{t('dlgEquationTitle')}</header>
+<Dialog
+  label={t('dlgEquationTitle')}
+  className="equation-dialog"
+  onClose={chrome.closeDialog}
+  title={t('dlgEquationTitle')}
+>
   <section class="dialog-body">
     <div class="equation-presets">
       {#each presets as preset (preset.latex)}
@@ -147,10 +151,12 @@
       {/if}
     </div>
   </section>
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="primary" disabled={!preview || !('mathml' in preview) || busy} onclick={insert}
-      >{t('dlgOk')}</button
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+    <button
+      class="gladoffice-dialog-primary"
+      disabled={!preview || !('mathml' in preview) || busy}
+      onclick={insert}>{t('dlgOk')}</button
     >
   </div>
 </Dialog>

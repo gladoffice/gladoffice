@@ -84,6 +84,7 @@
 </script>
 
 <Dialog
+  {lang}
   label={t(creating ? 'ribbonStyleDialogNew' : 'ribbonStyleDialogModify')}
   class="style-dialog"
   {onClose}
@@ -253,9 +254,11 @@
   >
     AaBbCcYyZz
   </div>
-  <div class="modal-actions">
-    <button class="btn-ghost" onclick={onClose}>{t('appCancel')}</button>
-    <button class="btn-primary" disabled={!canSubmit} onclick={submit}>{t('appOk')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={onClose}>{t('appCancel')}</button>
+    <button class="gladoffice-dialog-primary" disabled={!canSubmit} onclick={submit}
+      >{t('appOk')}</button
+    >
   </div>
 </Dialog>
 

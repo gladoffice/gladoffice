@@ -286,7 +286,13 @@
   }
 </script>
 
-<Dialog label={dialogTitle} class={kind === 'chart' ? 'modal-chart' : ''} {onClose} {returnFocus}>
+<Dialog
+  {lang}
+  label={dialogTitle}
+  class={kind === 'chart' ? 'modal-chart' : ''}
+  {onClose}
+  {returnFocus}
+>
   {#if kind === 'bookmark' || kind === 'crossRef'}
     {#if kind === 'bookmark'}
       <div class="modal-row">
@@ -423,17 +429,13 @@
       >
     </div>
   {/if}
-  <div class="modal-actions">
-    {#if kind === 'link' && link}<button
-        class="btn-ghost"
-        disabled={!writable}
-        onclick={() => applyLink(true)}>{t('ribbonLinkRemove')}</button
+  <div class="gladoffice-dialog-actions">
+    {#if kind === 'link' && link}<button disabled={!writable} onclick={() => applyLink(true)}
+        >{t('ribbonLinkRemove')}</button
       >{/if}
-    <button class="btn-ghost" onclick={onClose}
-      >{t(kind === 'bookmark' ? 'ribbonClose' : 'ribbonCancel')}</button
-    >
+    <button onclick={onClose}>{t(kind === 'bookmark' ? 'ribbonClose' : 'ribbonCancel')}</button>
     {#if kind === 'link' || kind === 'table' || kind === 'chart'}<button
-        class="btn-primary"
+        class="gladoffice-dialog-primary"
         data-command={`dialog.insert-${kind}`}
         disabled={!writable || (kind === 'link' && !linkUrl.trim())}
         onclick={insert}

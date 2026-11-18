@@ -58,7 +58,7 @@
     {/if}
     <p class="note">{t('dialogs.split.zipNote')}</p>
   </div>
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={mode === 'ranges' && !rangesValid} onclick={submit}>
       {t('dialogs.split.submit')}

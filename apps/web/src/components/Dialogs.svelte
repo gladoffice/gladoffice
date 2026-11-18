@@ -71,39 +71,45 @@
 
 <dialog
   id="close-dialog"
-  class="shell-dialog {kindClass(dialogs.close?.kind)}"
+  class="shell-dialog gladoffice-dialog {kindClass(dialogs.close?.kind)}"
   bind:this={closeDialog}
   onclose={() => dialogs.close?.answer((closeDialog!.returnValue || 'cancel') as CloseAnswer)}
 >
   <form method="dialog">
-    <h2>{t('closeTitle')}</h2>
+    <div class="gladoffice-dialog-header">
+      <h2 class="gladoffice-dialog-title">{t('closeTitle')}</h2>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+    </div>
     <p id="close-message">{dialogs.close ? t('closeMessage', { name: dialogs.close.name }) : ''}</p>
-    <div class="dialog-actions">
-      <button value="cancel" class="quiet-button">{t('cancel')}</button>
-      <button value="discard" class="quiet-button">{t('discard')}</button>
-      <button value="save" class="primary-button">{t('save')}</button>
+    <div class="gladoffice-dialog-actions">
+      <button value="cancel">{t('cancel')}</button>
+      <button value="discard">{t('discard')}</button>
+      <button value="save" class="gladoffice-dialog-primary">{t('save')}</button>
     </div>
   </form>
 </dialog>
 
 <dialog
   id="save-dialog"
-  class="shell-dialog {kindClass(dialogs.saveReady?.kind)}"
+  class="shell-dialog gladoffice-dialog {kindClass(dialogs.saveReady?.kind)}"
   bind:this={saveDialog}
   onclose={() => dialogs.saveReady?.cancel()}
 >
   <form method="dialog">
-    <h2>{t('saveReadyTitle')}</h2>
+    <div class="gladoffice-dialog-header">
+      <h2 class="gladoffice-dialog-title">{t('saveReadyTitle')}</h2>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+    </div>
     <p id="save-ready-message">
       {dialogs.saveReady ? t('saveReadyPrompt', { name: dialogs.saveReady.name }) : ''}
     </p>
-    <div class="dialog-actions">
-      <button value="cancel" class="quiet-button">{t('cancel')}</button>
+    <div class="gladoffice-dialog-actions">
+      <button value="cancel">{t('cancel')}</button>
       <!-- svelte-ignore a11y_autofocus -->
       <button
         type="button"
         id="continue-save"
-        class="primary-button"
+        class="gladoffice-dialog-primary"
         autofocus
         onclick={() => {
           // Start the save inside this trusted click, then close the dialog.
@@ -117,53 +123,64 @@
 
 <dialog
   id="confirm-dialog"
-  class="shell-dialog"
+  class="shell-dialog gladoffice-dialog"
   aria-labelledby="confirm-title"
   aria-describedby="confirm-message"
   bind:this={confirmDialog}
   onclose={() => dialogs.confirm?.answer(confirmDialog!.returnValue === 'confirm')}
 >
   <form method="dialog">
-    <h2 id="confirm-title">{dialogs.confirm?.title ?? ''}</h2>
+    <div class="gladoffice-dialog-header">
+      <h2 id="confirm-title" class="gladoffice-dialog-title">{dialogs.confirm?.title ?? ''}</h2>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+    </div>
     <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
-    <div class="dialog-actions">
-      <button value="cancel" class="quiet-button">{t('cancel')}</button>
-      <button value="confirm" class="primary-button">{dialogs.confirm?.confirm ?? ''}</button>
+    <div class="gladoffice-dialog-actions">
+      <button value="cancel">{t('cancel')}</button>
+      <button value="confirm" class="gladoffice-dialog-primary"
+        >{dialogs.confirm?.confirm ?? ''}</button
+      >
     </div>
   </form>
 </dialog>
 
 <dialog
   id="bridge-dialog"
-  class="shell-dialog"
+  class="shell-dialog gladoffice-dialog"
   aria-labelledby="bridge-title"
   aria-describedby="bridge-message bridge-detail"
   bind:this={bridgeDialog}
   onclose={() => dialogs.bridge?.answer(bridgeDialog!.returnValue === 'allow')}
 >
   <form method="dialog">
-    <h2 id="bridge-title">{t('bridgeAskTitle')}</h2>
+    <div class="gladoffice-dialog-header">
+      <h2 id="bridge-title" class="gladoffice-dialog-title">{t('bridgeAskTitle')}</h2>
+      <button data-close value="deny" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+    </div>
     <p id="bridge-message">
       {dialogs.bridge ? t('bridgeAskMessage', { name: dialogs.bridge.name }) : ''}
     </p>
     <p id="bridge-detail">{t('bridgeAskDetail')}</p>
-    <div class="dialog-actions">
-      <button value="deny" class="quiet-button">{t('bridgeDeny')}</button>
-      <button value="allow" class="primary-button">{t('bridgeAllow')}</button>
+    <div class="gladoffice-dialog-actions">
+      <button value="deny">{t('bridgeDeny')}</button>
+      <button value="allow" class="gladoffice-dialog-primary">{t('bridgeAllow')}</button>
     </div>
   </form>
 </dialog>
 
 <dialog
   id="save-format-dialog"
-  class="shell-dialog {kindClass(dialogs.saveFormat?.kind)}"
+  class="shell-dialog gladoffice-dialog {kindClass(dialogs.saveFormat?.kind)}"
   aria-labelledby="save-format-title"
   bind:this={formatDialog}
   onclose={() =>
     dialogs.saveFormat?.answer(formatDialog!.returnValue === 'save' ? chosenFormat : undefined)}
 >
   <form method="dialog" class="gladoffice-form">
-    <h2 id="save-format-title">{t('saveFormatTitle')}</h2>
+    <div class="gladoffice-dialog-header">
+      <h2 id="save-format-title" class="gladoffice-dialog-title">{t('saveFormatTitle')}</h2>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+    </div>
     {#if dialogs.saveFormat}
       {@const request = dialogs.saveFormat}
       <div
@@ -186,11 +203,9 @@
         {chosenNotice ? t(chosenNotice) : ''}
       </p>
     {/if}
-    <div class="dialog-actions">
-      <button value="cancel" class="quiet-button" data-command="dialog.save-format.cancel"
-        >{t('cancel')}</button
-      >
-      <button value="save" class="primary-button" data-command="dialog.save-format"
+    <div class="gladoffice-dialog-actions">
+      <button value="cancel" data-command="dialog.save-format.cancel">{t('cancel')}</button>
+      <button value="save" class="gladoffice-dialog-primary" data-command="dialog.save-format"
         >{t('save')}</button
       >
     </div>

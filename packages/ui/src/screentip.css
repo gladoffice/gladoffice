@@ -6,13 +6,13 @@
 .ui-screentip {
   position: fixed;
   z-index: 100000;
-  max-width: 280px;
+  max-width: var(--tooltip-max-width);
   padding: 5px 10px;
-  border-radius: var(--radius-6);
+  border-radius: var(--tooltip-radius);
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text-primary);
-  font: 12px/1.45 var(--gs-font-sans);
+  font: var(--tooltip-font);
   box-shadow: var(--shadow-menu);
   pointer-events: none;
   visibility: hidden;

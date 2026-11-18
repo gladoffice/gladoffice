@@ -4,6 +4,7 @@
      and Cancel, as they do everywhere else in the dialog. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import DialogHeader from '../DialogHeader.svelte'
   import type { Key } from '../i18n'
   import type { ToolContext } from '../tools/context'
   import type { AdjustSession } from './registry'
@@ -37,32 +38,29 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-adjust" {onkeydown} data-pe-adjust={title}>
-  <h3>{ctx.t(title)}</h3>
-  {@render children()}
-  <div class="pe-adjust-buttons">
+  <DialogHeader title={ctx.t(title)} close={ctx.t('close')} onclose={cancel} />
+  <div class="pe-adjust-body">
+    {@render children()}
+  </div>
+  <div class="gladoffice-dialog-actions pe-adjust-actions">
     <label><input type="checkbox" bind:checked={session.preview} /> {ctx.t('preview')}</label>
-    <button type="button" class="pe-text-button" onclick={reset}>{ctx.t('reset')}</button>
-    <button type="button" class="pe-text-button" onclick={cancel}>{ctx.t('cancel')}</button>
-    <button type="button" class="pe-text-button pe-primary" onclick={ok} data-pe-adjust-ok>{ctx.t('ok')}</button>
+    <button type="button" onclick={reset}>{ctx.t('reset')}</button>
+    <button type="button" onclick={cancel}>{ctx.t('cancel')}</button>
+    <button type="button" class="gladoffice-dialog-primary" onclick={ok} data-pe-adjust-ok>{ctx.t('ok')}</button>
   </div>
 </div>
 
 <style>
-  .pe-adjust {
+  .pe-adjust-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
-  .pe-adjust-buttons {
-    display: flex;
+  /* Preview stays at the start of the actions' row */
+  .pe-adjust-actions {
     align-items: center;
-    gap: 4px;
   }
-  .pe-adjust-buttons label {
+  .pe-adjust-actions label {
     margin-inline-end: auto;
-  }
-  h3 {
-    margin: 0;
-    font-size: 13px;
   }
 </style>

@@ -69,6 +69,7 @@ export default {
   preview: 'Pratinjau',
   apply: 'Terapkan',
   cancel: 'Batal',
+  close: 'Tutup',
   working: 'Memproses…',
   cannotDecode: 'Browser ini tidak dapat mendekode {name}.',
   cannotWrite: '{codec} tidak dapat ditulis; file disimpan sebagai {format}.',

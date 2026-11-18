@@ -438,7 +438,7 @@ describe('site pages', () => {
       expect(dialog.closest('main, header'), file).toBeNull()
       expect(dialog.classList.contains('shell-dialog')).toBe(true)
       expect(dialog.querySelector('h2')!.textContent).toBe(strings.aboutGladOffice)
-      expect(dialog.querySelector('.ai-dialog-heading button')!.getAttribute('aria-label')).toBe(
+      expect(dialog.querySelector('.gladoffice-dialog-close')!.getAttribute('aria-label')).toBe(
         strings.close,
       )
       expect(dialog.querySelector('#about-version')!.textContent).toContain(options.version)
@@ -491,7 +491,7 @@ describe('site pages', () => {
     }
     expect(click().defaultPrevented).toBe(true)
     expect(dialog.hasAttribute('open')).toBe(true)
-    dialog.querySelector<HTMLButtonElement>('.ai-dialog-heading button')!.click()
+    dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-close')!.click()
     expect(dialog.hasAttribute('open')).toBe(false)
     expect(about.getAttribute('href')).toBe('../#/about')
     dom.window.close()

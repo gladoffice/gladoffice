@@ -52,7 +52,7 @@
         {copied ? t('dialogs.error.copied') : t('dialogs.error.copyFailed')}
       </p>
     {/if}
-    <div class="pdf-actions">
+    <div class="gladoffice-dialog-actions">
       <Button onclick={() => void report()} testId="error-dialog-copy"
         >{t('dialogs.error.copyDetails')}</Button
       >

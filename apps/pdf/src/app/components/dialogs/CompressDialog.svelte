@@ -75,7 +75,7 @@
       </label>
     </div>
   </div>
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" onclick={submit} command="dialog.compress">{t('dialogs.compress.submit')}</Button>
   </div>

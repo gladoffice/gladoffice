@@ -19,7 +19,7 @@
     const owner = dialog.ownerDocument;
     const launcher = owner.activeElement as HTMLElement | null;
     dialog.showModal();
-    dialog.querySelector('button')?.focus({ preventScroll: true });
+    dialog.querySelector<HTMLElement>('button:not([data-close])')?.focus({ preventScroll: true });
     return () => {
       const restore = dialog.contains(owner.activeElement) || owner.activeElement === owner.body;
       dialog.close();
@@ -31,6 +31,7 @@
 
 <dialog
   bind:this={dialog}
+  class="gladoffice-dialog"
   aria-labelledby={`${id}-title`}
   aria-describedby={`${id}-message`}
   oncancel={(event) => {
@@ -38,14 +39,25 @@
     onRespond(state, false);
   }}
 >
-  <h2 id={`${id}-title`}>{state.kind === 'save' ? labels.saveTitle : labels.title}</h2>
+  <div class="gladoffice-dialog-header">
+    <h2 id={`${id}-title`} class="gladoffice-dialog-title">
+      {state.kind === 'save' ? labels.saveTitle : labels.title}
+    </h2>
+    <button
+      type="button"
+      class="gladoffice-dialog-close"
+      data-close
+      aria-label={labels.close}
+      onclick={() => onRespond(state, false)}
+    ></button>
+  </div>
   <p id={`${id}-message`}>{state.kind === 'save' ? labels.saveMessage : labels.openMessage}</p>
-  <footer>
+  <footer class="gladoffice-dialog-actions">
     <button type="button" onclick={() => onRespond(state, false)}
       >{state.kind === 'save' ? labels.cancel : labels.close}</button
     >
     {#if state.kind === 'save'}
-      <button type="button" class="confirm" onclick={() => onRespond(state, true)}
+      <button type="button" class="gladoffice-dialog-primary" onclick={() => onRespond(state, true)}
         >{labels.continueSave}</button
       >
     {/if}
@@ -53,56 +65,13 @@
 </dialog>
 
 <style>
+  /* the card, the title bar and the footer are the shared dialog frame (dialog-frame.css) */
   dialog {
-    box-sizing: border-box;
     width: min(440px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
-    padding: var(--space-6);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    color: var(--text);
-    background: var(--surface);
-    box-shadow: var(--shadow-modal-strong);
-    font: var(--text-md) var(--font-ui);
-  }
-  dialog::backdrop {
-    background: var(--color-bg-overlay);
-  }
-  h2 {
-    margin: 0 0 var(--space-4);
-    font-size: var(--text-lg);
   }
   p {
     margin: 0;
     line-height: 1.6;
-  }
-  footer {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-top: var(--space-6);
-  }
-  button {
-    min-height: var(--control-height);
-    padding: var(--space-2) var(--space-4);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--text);
-    background: var(--surface);
-    font: inherit;
-    cursor: pointer;
-  }
-  button:hover {
-    background: var(--hover);
-  }
-  .confirm {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--surface);
-  }
-  .confirm:hover {
-    border-color: var(--accent-dark);
-    background: var(--accent-dark);
   }
 </style>

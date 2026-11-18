@@ -144,6 +144,7 @@ export default {
   diatonicChords: 'Hợp âm trong giọng',
   removeChord: 'Xóa',
   cancel: 'Hủy',
+  close: 'Đóng',
   apply: 'Áp dụng',
   // panel
   panel: 'Cài đặt bài hát',

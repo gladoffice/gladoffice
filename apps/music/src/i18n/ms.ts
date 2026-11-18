@@ -146,6 +146,7 @@ export default {
   diatonicChords: 'Kord dalam nada ini',
   removeChord: 'Alih keluar',
   cancel: 'Batal',
+  close: 'Tutup',
   apply: 'Guna',
   // panel
   panel: 'Tetapan lagu',

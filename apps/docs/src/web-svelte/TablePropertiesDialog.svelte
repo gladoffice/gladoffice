@@ -242,6 +242,7 @@
 {/snippet}
 
 <Dialog
+  {lang}
   label={t('ribbonTableProperties')}
   class="gs-form table-properties-dialog"
   onClose={close}
@@ -488,9 +489,9 @@
       <p class="modal-desc">{t('ribbonAltTextHint')}</p>
     </section>
   {/if}
-  <div class="modal-actions">
+  <div class="gladoffice-dialog-actions">
     <button type="button" onclick={close}>{t('ribbonCancel')}</button>
-    <button type="button" class="primary" disabled={!allowed} onclick={submit}
+    <button type="button" class="gladoffice-dialog-primary" disabled={!allowed} onclick={submit}
       >{t('ribbonOk')}</button
     >
   </div>

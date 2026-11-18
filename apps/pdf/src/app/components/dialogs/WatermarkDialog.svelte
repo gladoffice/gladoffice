@@ -119,7 +119,7 @@
     </label>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={operation.close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"

@@ -1665,7 +1665,9 @@ function mountPending(file: OfficeFile) {
   const dialog = async () => {
     await vi.waitFor(() => expect(target.querySelector('input')).not.toBeNull())
     const input = target.querySelector<HTMLInputElement>('input')!
-    const buttons = [...target.querySelectorAll<HTMLButtonElement>('.modal-actions button')]
+    const buttons = [
+      ...target.querySelectorAll<HTMLButtonElement>('.gladoffice-dialog-actions button'),
+    ]
     return {
       text: () => target.textContent ?? '',
       submit(password: string) {

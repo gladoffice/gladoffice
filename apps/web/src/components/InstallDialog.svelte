@@ -125,16 +125,19 @@
 
 <dialog
   id="install-dialog"
-  class="shell-dialog install-dialog"
+  class="shell-dialog gladoffice-dialog install-dialog"
   aria-labelledby="install-title"
   bind:this={dialog}
   onclose={installClosed}
 >
-  <div class="ai-dialog-heading">
-    <h2 id="install-title">{t('installTitle')}</h2>
-    <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
-      >{@html trustedHtml(icon('close'))}</button
-    >
+  <div class="gladoffice-dialog-header">
+    <h2 id="install-title" class="gladoffice-dialog-title">{t('installTitle')}</h2>
+    <button data-close
+      type="button"
+      class="gladoffice-dialog-close"
+      aria-label={t('close')}
+      onclick={() => dialog?.close()}
+    ></button>
   </div>
   <div class="shell-dialog-body">
     {#if !install.installed}

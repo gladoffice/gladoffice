@@ -69,6 +69,7 @@ export default {
   preview: 'Podgląd',
   apply: 'Zastosuj',
   cancel: 'Anuluj',
+  close: 'Zamknij',
   working: 'Trwa przetwarzanie…',
   cannotDecode: 'Ta przeglądarka nie może zdekodować pliku {name}.',
   cannotWrite: 'Nie można zapisać formatu {codec}; plik zostanie zapisany jako {format}.',

@@ -32,6 +32,7 @@
 
 <dialog
   bind:this={dialog}
+  class="gladoffice-dialog"
   aria-labelledby={titleId}
   oncancel={(event) => {
     event.preventDefault();
@@ -51,7 +52,16 @@
       close();
   }}
 >
-  <h2 id={titleId}>{t('file.cjkRegion')}</h2>
+  <div class="gladoffice-dialog-header">
+    <h2 id={titleId} class="gladoffice-dialog-title">{t('file.cjkRegion')}</h2>
+    <button
+      type="button"
+      class="gladoffice-dialog-close"
+      data-close
+      aria-label={t('common.close')}
+      onclick={close}
+    ></button>
+  </div>
   <select
     bind:this={select}
     aria-label={t('file.cjkRegion')}
@@ -63,44 +73,29 @@
     <option value="TC">{t('file.cjkTC')}</option>
     <option value="JP">{t('file.cjkJP')}</option>
   </select>
-  <footer><button type="button" onclick={close}>{t('common.close')}</button></footer>
+  <footer class="gladoffice-dialog-actions">
+    <button type="button" class="gladoffice-dialog-primary" onclick={close}
+      >{t('common.close')}</button
+    >
+  </footer>
 </dialog>
 
 <style>
+  /* the card, the title bar and the footer are the shared dialog frame (dialog-frame.css) */
   dialog {
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
     width: min(22rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 2rem);
     overflow: auto;
-    padding: 1rem;
     margin: auto;
   }
-  dialog::backdrop {
-    background: var(--color-bg-overlay);
-  }
-  h2 {
-    margin: 0 0 1rem;
-    font-size: 1rem;
-    font-weight: 600;
-  }
-  select,
-  button {
-    color: var(--text);
-    background: var(--surface);
+  select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.4rem 0.6rem;
     border: 1px solid var(--border);
     border-radius: 4px;
+    color: var(--text);
+    background: var(--surface);
     font: inherit;
-    padding: 0.4rem 0.6rem;
-  }
-  select {
-    width: 100%;
-  }
-  footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 1rem;
   }
 </style>

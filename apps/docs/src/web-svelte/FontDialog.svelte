@@ -216,6 +216,7 @@
 </script>
 
 <Dialog
+  {lang}
   label={t('appFontDialogTitle')}
   class="font-dialog"
   {onClose}
@@ -448,9 +449,9 @@
       >{t('appFontPreviewSample')}</span
     >
   </div>
-  <div class="modal-actions">
-    <button class="btn-ghost" onclick={onClose}>{t('appCancel')}</button><button
-      class="btn-primary"
+  <div class="gladoffice-dialog-actions">
+    <button onclick={onClose}>{t('appCancel')}</button><button
+      class="gladoffice-dialog-primary"
       {disabled}
       onclick={apply}>{t('appOk')}</button
     >

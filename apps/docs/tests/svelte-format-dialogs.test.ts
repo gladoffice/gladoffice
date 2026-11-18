@@ -165,7 +165,7 @@ it('Svelte Paragraph dialog applies explicitly reselected alignment to mixed par
   const { target } = paragraph(editor)
   expect(target.querySelector('[aria-label="Alignment"]')!.getAttribute('data-value')).toBe('right')
   pick(target, 'Alignment', 'right')
-  click(target.querySelector('.btn-primary')!)
+  click(target.querySelector('.gladoffice-dialog-primary')!)
   expect(editor.state.doc.child(0).attrs).toMatchObject({ align: 'right', spaceAfter: 240 })
   expect(editor.state.doc.child(1).attrs).toMatchObject({ align: 'right', spaceAfter: 0 })
   editor.commands.undo()
@@ -195,7 +195,7 @@ it('Svelte Paragraph dialog applies explicitly restored spacing and indents to m
   type(input(target, 'Left indent'), '0')
   type(input(target, 'Space afterpt'), '12')
   type(input(target, 'Space afterpt'), '0')
-  click(target.querySelector('.btn-primary')!)
+  click(target.querySelector('.gladoffice-dialog-primary')!)
   for (let index = 0; index < 2; index++)
     expect(editor.state.doc.child(index).attrs).toMatchObject({
       indentLeft: 0,
@@ -224,7 +224,7 @@ it('Svelte Paragraph dialog applies explicitly restored pagination flags to mixe
   tab(target, 1)
   click(input(target, 'Keep with next'))
   click(input(target, 'Keep with next'))
-  click(target.querySelector('.btn-primary')!)
+  click(target.querySelector('.gladoffice-dialog-primary')!)
   expect(editor.state.doc.child(0).attrs).toMatchObject({ keepNext: false, keepLines: true })
   expect(editor.state.doc.child(1).attrs).toMatchObject({ keepNext: false, keepLines: false })
 })
@@ -262,7 +262,7 @@ it('Svelte Font dialog preserves mixed runs and applies both tabs in one undo st
   editor.on('transaction', ({ transaction }) => {
     if (transaction.docChanged) transactions++
   })
-  click(target.querySelector('.btn-primary')!)
+  click(target.querySelector('.gladoffice-dialog-primary')!)
   expect(transactions).toBe(1)
   const runs = [...Array(editor.state.doc.firstChild!.childCount)].map((_, index) =>
     editor.state.doc.firstChild!.child(index),
@@ -325,7 +325,7 @@ it('Svelte Font dialog preserves every effect and character-spacing option', () 
   type(input(target, 'Scale (%)'), '900')
   expect(input(target, 'Scale (%)').value).toBe('600')
   expect(preview.querySelector('span')!.style.verticalAlign).toBe('-2.5pt')
-  click(target.querySelector('.btn-primary')!)
+  click(target.querySelector('.gladoffice-dialog-primary')!)
   expect(attrs(editor)).toMatchObject({
     color: '123456',
     sizeHalfPoints: 28,
@@ -388,7 +388,7 @@ it('Svelte Font dialog keeps local and document fonts and localized size choices
   })
   expect(fields[3].textContent).toContain(fontSizeLabel(13.5, 'zh'))
   pick(view.target, translate('zh', 'appFontSizeLabel'), fontSizeLabel(16, 'zh'))
-  click(view.target.querySelector('.btn-primary')!)
+  click(view.target.querySelector('.gladoffice-dialog-primary')!)
   expect(attrs(editor)).toMatchObject({
     fontAscii: 'Lato',
     font: 'Arial',
@@ -427,7 +427,7 @@ it('Font dialog font fields pick through the shared picker and Escape closes onl
   expect(latin.getAttribute('aria-expanded')).toBe('false')
   expect(document.activeElement).toBe(latin)
   expect(onClose).not.toHaveBeenCalled()
-  click(view.target.querySelector('.btn-primary')!)
+  click(view.target.querySelector('.gladoffice-dialog-primary')!)
   expect(attrs(editor).fontAscii).toBe('Lato')
 })
 
@@ -450,7 +450,7 @@ it("Font dialog lists every device font only from the picker's own click and ask
   click(listAll())
   expect(query).toHaveBeenCalledTimes(2)
   click(await fontRow(view.target, 'Gesture Font'))
-  click(view.target.querySelector('.btn-primary')!)
+  click(view.target.querySelector('.gladoffice-dialog-primary')!)
   expect(attrs(view.editor).fontAscii).toBe('Gesture Font')
 })
 
@@ -476,7 +476,7 @@ it('Svelte Paragraph dialog retains all spacing, indent and pagination controls'
   tab(target, 1)
   for (const field of target.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
     click(field)
-  click(target.querySelector('.btn-primary')!)
+  click(target.querySelector('.gladoffice-dialog-primary')!)
   expect(editor.state.doc.firstChild!.attrs).toMatchObject({
     lineRule: 'exact',
     lineRawTwips: 370,
@@ -530,7 +530,7 @@ it('Svelte Paragraph dialog respects inherited flags, RTL and locked outline lev
   expect(input(target, 'Keep with next').checked).toBe(true)
   expect(input(target, 'Keep lines together').checked).toBe(true)
   expect(input(target, 'Widow/Orphan control').checked).toBe(false)
-  click(target.querySelector('.btn-primary')!)
+  click(target.querySelector('.gladoffice-dialog-primary')!)
   expect(editor.state.doc.firstChild!.attrs).toMatchObject({
     styleId: 'Custom',
     level: 2,
@@ -554,7 +554,7 @@ for (const kind of ['font', 'paragraph'] as const) {
     const selection = sub.state.selection
     if (kind === 'font') click(input(view.target, 'Small caps'))
     else pick(view.target, 'Alignment', 'center')
-    click(view.target.querySelector('.btn-primary')!)
+    click(view.target.querySelector('.gladoffice-dialog-primary')!)
     expect(sub.state.doc.toJSON()).not.toEqual(initial)
     expect(sub.state.selection.eq(selection)).toBe(true)
     expect(owner.state.doc.textContent).toBe('Target')
@@ -581,7 +581,7 @@ for (const kind of ['font', 'paragraph'] as const) {
       const view = kind === 'font' ? font(owner) : paragraph(owner)
       if (kind === 'font') click(input(view.target, 'Small caps'))
       else pick(view.target, 'Alignment', 'center')
-      const ok = view.target.querySelector<HTMLButtonElement>('.btn-primary')!
+      const ok = view.target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
       let before: JSONContent
       flushSync(() => {
         if (change === 'canEdit') view.props.canEdit = false
@@ -720,7 +720,7 @@ for (const kind of ['font', 'paragraph'] as const) {
     const view = kind === 'font' ? font(editor) : paragraph(editor)
     if (kind === 'font') click(input(view.target, 'Small caps'))
     else pick(view.target, 'Alignment', 'center')
-    click(view.target.querySelector('.btn-primary')!)
+    click(view.target.querySelector('.gladoffice-dialog-primary')!)
     const values: Record<string, unknown> = {}
     editor.state.doc.descendants((node) => {
       if (kind === 'paragraph' && node.type.name === 'docParagraph')

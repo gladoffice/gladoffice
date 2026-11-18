@@ -60,7 +60,7 @@
     />{label}</label
   >
 {/snippet}
-<Dialog label={t('ribbonZoomDialog')} class="gs-form zoom-dialog" {onClose}>
+<Dialog {lang} label={t('ribbonZoomDialog')} class="gs-form zoom-dialog" {onClose}>
   <form
     novalidate
     onsubmit={(event) => {
@@ -93,9 +93,9 @@
       />
       <span>%</span>
     </label>
-    <div class="modal-actions">
+    <div class="gladoffice-dialog-actions">
       <button type="button" onclick={onClose}>{t('ribbonCancel')}</button>
-      <button type="submit" class="primary">{t('ribbonOk')}</button>
+      <button type="submit" class="gladoffice-dialog-primary">{t('ribbonOk')}</button>
     </div>
   </form>
 </Dialog>

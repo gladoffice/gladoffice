@@ -140,6 +140,7 @@
       unavailable: t('imageTools.unavailable'),
       apply: t('common.apply'),
       cancel: t('common.cancel'),
+      close: t('common.close'),
     }}
     lang={normalizeLang(lang())}
     returnFocus={request.payload?.returnFocus instanceof HTMLElement
