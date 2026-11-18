@@ -13,8 +13,6 @@ import {
   applyAudioOpsSync,
   audioOpCatalogBody,
   type AudioSelection,
-  type SpeechRequest,
-  type Spoken,
 } from '@gladoffice/audio-core/ops'
 import type {
   AgentHostPort,
@@ -186,19 +184,6 @@ async function loadAttachment(
   )
 }
 
-/**
- * Speech for a `tts` op (docs/spec/tts.md, 9), made by the browser client loaded on use. The
- * agent never starts the first-use download: the person decides about it in Insert speech….
- */
-async function speak(request: SpeechRequest, signal: AbortSignal): Promise<Spoken> {
-  const { speech } = await import('@gladoffice/tts/client')
-  const found = await speech.availability()
-  if (found.state === 'missing') throw new Error('speech is not available in this build')
-  if (found.state === 'download')
-    throw new Error('the speech files are not downloaded: Insert speech… downloads them once')
-  return speech.speakAll(request, { signal })
-}
-
 export function createAudioAgentSurface(
   controller: AudioController,
   readAttachment?: AgentHostPort['readAttachment'],
@@ -219,7 +204,8 @@ export function createAudioAgentSurface(
     const result = await controller.apply(
       ops,
       (file) => loadAttachment(controller, run, readAttachment, file),
-      (request) => speak(request, run.signal),
+      async (request) =>
+        (await import('@gladoffice/tts-ui/agent-speech')).agentSpeech(request, run.signal),
     )
     if ('failure' in result)
       return {

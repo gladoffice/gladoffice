@@ -6,7 +6,8 @@
   "type": "module",
   "description": "The speech dialog shared by the Video and Audio editors: text, voice, speed, Preview, and the first-use download with progress and Cancel (loaded on use)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./agent-speech": "./src/agent-speech.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
