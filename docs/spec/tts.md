@@ -14,10 +14,12 @@ come later. Proof of concept and licence review: `../tmp/tts-poc/` (not in git).
   `tools/tts/model/README.md`. Its model card says the Chinese speakers' data was "licensed
   from LongMaoData"; the owner accepts that note, and it is stated on `/licenses`, in
   `NOTICE` and in `ASSET-MODIFICATIONS.md`.
-- **Quantisation:** q8 or q4 (weight-only), chosen by the owner after listening to the
-  samples (`tools/tts/model/`). Until then the build uses q8.
-- **Voices:** four, a woman's and a man's voice for each language. English tries `af_maple`
-  first; Kokoro v1.0 is the fallback if the owner rejects it (not now).
+- **Quantisation:** q4 (int4 weight-only, 47 MB raw, 42 MB Brotli; owner, 2026-11-18, after
+  listening to the samples made by `tools/tts/model/`). Only q4 is shipped; q8 and q8w stay
+  outside the repository for reference.
+- **Voices:** Chinese `zf_001` (woman) and `zm_010` (man); English `af_maple`, `af_sol` and
+  `bf_vale` (British), all women: v1.1-zh has no English man's voice. The English choice may
+  still change after the owner has listened; Kokoro v1.0 is the fallback (not now).
 - **No GPL in shipped code.** espeak-ng and misaki may be used only at development time, to
   generate the expected outputs of the golden tests. English uses CMUdict (BSD); misaki's
   dictionaries are not shipped (their source is unconfirmed). Chinese uses the jieba
@@ -126,7 +128,7 @@ global outside `src/worker.ts` and `src/client.ts`.
 
 - Nothing is downloaded or bundled for any editor's first open; `node
   tools/check-web-build.mjs` passes with unchanged budgets.
-- The model (one variant), the four voices and the G2P data live in a packed folder,
+- The model (q4), the five voices and the G2P data live in a packed folder,
   `packages/tts/files/`, group `tts` (`tools/packs`, optional until its pack is published:
   recorded for push day), fetched by `bun run assets:fetch`.
 - The build copies them into `tts/<hash>/` (named by their content), compressed as gzip
@@ -148,7 +150,7 @@ global outside `src/worker.ts` and `src/client.ts`.
 ## 7. Video editor: Voice lane
 
 - The Voice lane's menu gains **Generate narration from text…**: a dialog with the text,
-  the voice (the four voices, by language), the speed (0.5 to 2, absent 1) and **Preview**
+  the voice (the five voices, by language), the speed (0.5 to 2, absent 1) and **Preview**
   (plays the first sentence). Generate adds one audio clip on the Voice lane at the
   playhead and captions with word timing for its span (replacing captions it overlaps
   after a confirmation), as one undo step.
