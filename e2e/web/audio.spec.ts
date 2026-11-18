@@ -65,7 +65,7 @@ test("Home's sound effects count opens the sound effects library", async ({ page
   const sounds = page.locator('#library-dialog')
   await expect(sounds).toHaveAttribute('data-library', 'sounds')
   await expect(sounds.locator('[data-sound]')).toHaveCount(n)
-  await sounds.locator('[data-sound="chime"]').click()
+  await sounds.locator('[data-sound="chime"] [data-sound-choose]').click()
   await expect(sounds).toHaveCount(0)
   // one new Audio tab with the sound in it
   const root = await audioEditor(page)

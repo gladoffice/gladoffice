@@ -95,7 +95,7 @@
       name,
       load: async () => {
         const { soundFile } = await import('@gladoffice/audio/sound-file')
-        const file = await soundFile(id, name)
+        const file = await soundFile(id as Parameters<typeof soundFile>[0], name)
         return () => newDocument('audio', file)
       },
       insert: async () => ({ library: 'sounds', sound: id, name }),
