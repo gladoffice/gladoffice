@@ -189,11 +189,17 @@ test('Escape closes the side panel and the appearance, so a phone gets its page 
   // on a phone the panel lies over the page and its Previous page button
   named('Contents, bookmarks and notes').click()
   flushSync()
+  // the panel's button is a disclosure: it says the panel is open and which it is
+  const opened = named('Contents, bookmarks and notes')
+  expect(opened.getAttribute('aria-expanded')).toBe('true')
+  expect(target.querySelector('.eb-panel')!.id).toBe(opened.getAttribute('aria-controls'))
   const tab = target.querySelector<HTMLButtonElement>('[role="tab"]')!
   tab.focus()
   expect(escape(tab)).toBe(true)
   expect(target.querySelector('.eb-panel')).toBeNull()
-  expect(named('Contents, bookmarks and notes').getAttribute('aria-pressed')).toBe('false')
+  const toggle = named('Contents, bookmarks and notes')
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  expect(toggle.hasAttribute('aria-pressed')).toBe(false)
   // the focus stays in the reader, so the page keys still turn pages
   expect(document.activeElement).toBe(target.querySelector('.eb'))
   named('Appearance').click()

@@ -77,6 +77,8 @@
   let chapterHref = $state('')
   let cfi = $state('')
   let panel = $state<'contents' | 'bookmarks' | 'notes' | null>(null)
+  // the side panel's id, for its button's aria-controls (one viewer can show twice)
+  const panelId = $props.id()
   let appearanceOpen = $state(false)
   let selection = $state<{ index: number; range: Range; text: string } | null>(null)
   let editing = $state<string | null>(null)
@@ -315,7 +317,8 @@
     <button
       type="button"
       class="eb-button"
-      aria-pressed={panel !== null}
+      aria-expanded={panel !== null}
+      aria-controls={panelId}
       aria-label={t('sidePanel')}
       title={t('sidePanel')}
       onclick={() => (panel = panel ? null : 'contents')}
@@ -412,7 +415,7 @@
 
   <div class="eb-main">
     {#if panel}
-      <aside class="eb-panel" aria-label={t('sidePanel')}>
+      <aside class="eb-panel" id={panelId} aria-label={t('sidePanel')}>
         <div class="eb-tabs" role="tablist">
           {#each ['contents', 'bookmarks', 'notes'] as const as tab (tab)}
             <button

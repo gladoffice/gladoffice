@@ -364,7 +364,8 @@ inflates to at most 32 MB, a real font in full`).
   and Down, and swipes; a progress slider with the chapter's name.
 - A side panel with **Contents** (the book's table of contents, the current chapter
   marked), **Bookmarks** and **Notes** (highlights, each with an optional note). On a
-  phone (600 px or narrower) the panel lies over the page; its button or Escape closes it,
+  phone (600 px or narrower) the panel lies over the page; its button (a disclosure:
+  `aria-expanded`, `aria-controls` the panel) or Escape closes it,
   and Escape closes the Appearance too, leaving the focus in the reader (acceptance `Escape
 closes the side panel and the appearance, so a phone gets its page back`).
   Selecting text offers Highlight and Add note (in the footer row, so the page never
